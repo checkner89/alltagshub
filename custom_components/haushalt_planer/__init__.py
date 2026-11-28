@@ -1,0 +1,57 @@
+import asyncio
+from copy import deepcopy
+from pathlib import Path
+from homeassistant.components import frontend,panel_custom,websocket_api
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+from .planner import initial,clean,ensure,generate,monday
+DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
+async def async_setup(hass,config):
+    await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change)
+    return True
+async def async_setup_entry(hass,entry):
+    store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
+    hass.data[DOMAIN]={'store':store,'data':data,'lock':asyncio.Lock()}
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.0',require_admin=False)
+    return True
+async def async_unload_entry(hass,entry):
+    frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
+def snapshot(data,today):
+    key=monday(today).isoformat()
+    return {'people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':data['weeks'].get(key,[]),'overdue':[r for k,rows in data['weeks'].items() if k<key for r in rows if not r['done']]}
+@websocket_api.websocket_command({'type':'haushalt_planer/get'})
+@websocket_api.async_response
+async def ws_get(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    async with rt['lock']:
+        data=deepcopy(rt['data']); today=dt_util.now().date()
+        if ensure(data,today): data['revision']+=1; await rt['store'].async_save(data); rt['data']=data
+        connection.send_result(msg['id'],snapshot(data,today))
+@websocket_api.websocket_command({'type':'haushalt_planer/change','payload':dict})
+@websocket_api.async_response
+async def ws_change(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    payload=msg['payload']; action=payload.get('action')
+    if action!='toggle' and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    async with rt['lock']:
+        data=deepcopy(rt['data']); today=dt_util.now().date(); ensure(data,today); week=monday(today); key=week.isoformat()
+        try:
+            if action=='toggle':
+                row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
+                if row is None or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
+                row['done']=payload['done']
+            elif action=='configure':
+                if payload.get('revision')!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
+                data['people'],data['tasks']=clean(payload.get('people'),payload.get('tasks')); data['weeks'][key]=generate(data,week,data['weeks'][key],today)
+            elif action=='reassign':
+                row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in data['people'] if p['id']==who),None)
+                if not row or row['done'] or (who and not person): raise ValueError('Ungültige Zuweisung.')
+                row['person']=who or ''; row['person_name']=person['name'] if person else 'Nicht zugeteilt'
+            else: raise ValueError('Unbekannte Aktion.')
+        except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        data['revision']+=1; await rt['store'].async_save(data); rt['data']=data
+        connection.send_result(msg['id'],snapshot(data,today))
