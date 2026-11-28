@@ -4,6 +4,7 @@ from pathlib import Path
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 from .planner import initial,clean,ensure,generate,monday
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
@@ -13,8 +14,19 @@ async def async_setup(hass,config):
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
-    hass.data[DOMAIN]={'store':store,'data':data,'lock':asyncio.Lock()}
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.0',require_admin=False)
+    rt={'store':store,'data':data,'lock':asyncio.Lock()}
+    hass.data[DOMAIN]=rt
+    async def refresh_week(now):
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt: return
+            updated=deepcopy(rt['data'])
+            if ensure(updated,dt_util.now().date()):
+                updated['revision']+=1
+                await store.async_save(updated)
+                rt['data']=updated
+    await refresh_week(dt_util.now())
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.1',require_admin=False)
+    entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     return True
 async def async_unload_entry(hass,entry):
     frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
@@ -50,7 +62,7 @@ async def ws_change(hass,connection,msg):
             elif action=='reassign':
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in data['people'] if p['id']==who),None)
                 if not row or row['done'] or (who and not person): raise ValueError('Ungültige Zuweisung.')
-                row['person']=who or ''; row['person_name']=person['name'] if person else 'Nicht zugeteilt'
+                row['person']=who or ''; row['person_name']=person['name'] if person else 'Nicht zugeteilt'; row['manual']=True
             else: raise ValueError('Unbekannte Aktion.')
         except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         data['revision']+=1; await rt['store'].async_save(data); rt['data']=data

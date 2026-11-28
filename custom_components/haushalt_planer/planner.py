@@ -32,10 +32,18 @@ def generate(data,week,existing=None,start=None):
         if (week-timedelta(weeks=4)).isoformat()<=key<week.isoformat():
             for r in old:
                 if r['person'] in history: history[r['person']]+=r['minutes']
+    def preserve(r):
+        rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); used.setdefault(r['task'],set()).add(day); who=r['person']
+        if who in load: load[who]+=r['minutes']; daily[who,day]=daily.get((who,day),0)+r['minutes']
+    tasks={t['id']:t for t in data['tasks']}
     for r in existing or []:
-        if r['done'] or r['date']<start.isoformat():
-            rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); used.setdefault(r['task'],set()).add(day); who=r['person']
-            if who in load: load[who]+=r['minutes']; daily[who,day]=daily.get((who,day),0)+r['minutes']
+        if r['done'] or r['date']<start.isoformat(): preserve(r)
+    for r in existing or []:
+        if r['done'] or r['date']<start.isoformat() or not r.get('manual'): continue
+        t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
+        if not t or day not in t['days'] or day in prev or len(prev)>=t['count'] or (who and who not in people): continue
+        row=dict(r,name=t['name'],minutes=t['minutes'],person_name=people[who]['name'] if who else 'Nicht zugeteilt')
+        preserve(row)
     for t in sorted(data['tasks'],key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
         prev=used.setdefault(t['id'],set())
         for _ in range(max(0,t['count']-len(prev))):

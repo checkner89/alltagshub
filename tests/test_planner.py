@@ -1,0 +1,60 @@
+import importlib.util
+from pathlib import Path
+from datetime import date
+import unittest
+
+spec=importlib.util.spec_from_file_location('planner',Path(__file__).resolve().parents[1]/'custom_components/haushalt_planer/planner.py')
+planner=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(planner)
+
+class PlannerTests(unittest.TestCase):
+    def setUp(self):
+        self.data=planner.initial()
+        self.data['people'],self.data['tasks']=planner.clean(
+            [{'id':'a','name':'A','days':list(range(7))},{'id':'b','name':'B','days':list(range(7))}],
+            [{'id':'t','name':'Reinigung','minutes':20,'count':2,'days':list(range(7)),'fixed':''}])
+        self.week=date(2026,11,30)
+
+    def test_week_created_once(self):
+        self.assertTrue(planner.ensure(self.data,self.week))
+        self.assertFalse(planner.ensure(self.data,self.week))
+        self.assertEqual(len(self.data['weeks'][self.week.isoformat()]),2)
+
+    def test_balanced(self):
+        rows=planner.generate(self.data,self.week)
+        self.assertEqual({r['person'] for r in rows},{'a','b'})
+
+    def test_manual_kept(self):
+        rows=planner.generate(self.data,self.week)
+        r=rows[0]; r.update(manual=True,person='b',person_name='B')
+        new=planner.generate(self.data,self.week,rows,self.week)
+        self.assertEqual(next(x for x in new if x['id']==r['id'])['person'],'b')
+        self.assertEqual(len(new),2)
+
+    def test_deleted_person_not_preserved(self):
+        rows=planner.generate(self.data,self.week)
+        rows[0].update(manual=True,person='b')
+        self.data['people']=self.data['people'][:1]
+        new=planner.generate(self.data,self.week,rows,self.week)
+        self.assertEqual({r['person'] for r in new},{'a'})
+
+    def test_done_preserved(self):
+        rows=planner.generate(self.data,self.week)
+        rows[0]['done']=True
+        self.data['tasks']=[]
+        new=planner.generate(self.data,self.week,rows,self.week)
+        self.assertEqual(new,[rows[0]])
+
+    def test_frequency_decrease(self):
+        rows=planner.generate(self.data,self.week)
+        for r in rows: r['manual']=True
+        self.data['tasks'][0]['count']=1
+        self.assertEqual(len(planner.generate(self.data,self.week,rows,self.week)),1)
+
+    def test_unassigned_manual_kept(self):
+        rows=planner.generate(self.data,self.week)
+        rows[0].update(manual=True,person='',person_name='Nicht zugeteilt')
+        new=planner.generate(self.data,self.week,rows,self.week)
+        self.assertEqual(next(r for r in new if r['id']==rows[0]['id'])['person'],'')
+
+if __name__=='__main__': unittest.main()
