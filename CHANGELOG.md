@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.12
+- Mela-Import und Datensicherung gegenseitig ausschließen; abgelaufene Sitzungen vor neuen Transfers bereinigen.
+- Sitzungsdauer nur bei gültigen Blöcken oder erfolgreicher Archivprüfung verlängern; temporäre Dateien und Importstatus beim Ablauf freigeben.
+- Nicht gespeicherte Rezeptbilder nach fehlgeschlagenem Speichern bereinigen.
+
 ## 0.3.11
 - Unterbrochene Backup-Uploads im selben Tab fortsetzen oder verwerfen; Wiederherstellung bleibt ein separater bestätigungspflichtiger Schritt.
 - Übertragene, gesamte und verbleibende Dateigröße bei Importen und Sicherungen anzeigen.
