@@ -1,0 +1,108 @@
+"""Paged recipe reads and media-backed Mela import."""
+import json, zipfile, unicodedata
+from uuid import uuid4
+from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
+from .recipe_media import REF
+PAGE=24
+
+def key(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
+
+def recipe_page(items,media,query='',favorites=False,page=0):
+    if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0: raise ValueError('Ungültige Rezeptsuchanfrage.')
+    q=key(query)
+    matches=[r for r in items if (not favorites or r['favorite']) and q in key(' '.join([r['title'],r['ingredients'],*r['categories']]))]
+    matches.sort(key=lambda r:r['title'].casefold()); page=min(page,max(0,(len(matches)-1)//PAGE))
+    result=[]
+    for r in matches[page*PAGE:(page+1)*PAGE]:
+        row={k:r[k] for k in ('id','title','categories','yield','totalTime','favorite')}; row['images']=[]
+        if r['images']:
+            try:
+                first=r['images'][0]
+                if REF.fullmatch(first): row['images']=[media.read(first,True)]
+            except ValueError: pass
+        result.append(row)
+    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE}
+
+def recipe_detail(items,rid):
+    item=next((x for x in items if x['id']==rid),None)
+    if item is None: raise ValueError('Rezept nicht gefunden.')
+    return item
+
+def recipe_image(items,media,rid,ref):
+    item=recipe_detail(items,rid)
+    if not isinstance(ref,str) or not REF.fullmatch(ref) or ref not in item['images']: raise ValueError('Rezeptbild nicht verfügbar.')
+    return {'image':media.read(ref)}
+
+def save_recipe(data,payload,media):
+    items=data.setdefault('recipes',[]); action=payload.get('action')
+    if action=='recipe_add':
+        current=None
+        if len(items)>=MAX_LIBRARY: raise ValueError('Maximal 2000 Rezepte möglich.')
+    elif action in ('recipe_edit','recipe_delete','recipe_favorite'): current=recipe_detail(items,payload.get('id'))
+    else: raise ValueError('Unbekannte Rezeptaktion. Bitte Mela-Dateiimport verwenden.')
+    if action=='recipe_delete': items.remove(current); return
+    if action=='recipe_favorite':
+        if type(payload.get('favorite')) is not bool: raise ValueError('Ungültiger Rezeptstatus.')
+        current['favorite']=payload['favorite']; return
+    photos=payload.get('images',[])
+    if not isinstance(photos,list) or len(photos)>10: raise ValueError('Maximal 10 Bilder pro Rezept.')
+    out=clean_recipe({**payload,'images':[]})
+    for img in photos:
+        if not isinstance(img,str): raise ValueError('Ungültiges Rezeptbild.')
+        if current and img in current['images']: ref=img
+        elif REF.fullmatch(img): raise ValueError('Ungültiger Bildverweis.')
+        else: ref=media.save(img)
+        if ref not in out['images']: out['images'].append(ref)
+    if current: current.update(out)
+    else:
+        uid=uuid4().hex; items.append({'id':uid,'mela_id':uid,**out})
+
+def import_archive(data,file,media,keep_images,progress):
+    items=data.setdefault('recipes',[]); known={r['mela_id']:r for r in items}
+    report={'added':0,'duplicates':0,'skipped_images':0,'skipped_recipes':0,'restored_images':0,'errors':[]}
+    def add(value):
+        if not isinstance(value,dict): raise ValueError('Ungültiges Rezept.')
+        source=value.get('id')
+        if not isinstance(source,str) or not source.strip() or len(source)>2000: raise ValueError('Mela-Rezept-ID fehlt oder ist ungültig.')
+        existing=known.get(source); item=existing if existing is not None else clean_recipe({**value,'images':[]})
+        photos=value.get('images',[])
+        if not isinstance(photos,list): raise ValueError('Ungültige Rezeptbilder.')
+        if existing is None and len(items)>=MAX_LIBRARY: raise ValueError('Maximal 2000 Rezepte möglich.')
+        if existing: report['duplicates']+=1
+        for img in photos:
+            if not keep_images or len(item['images'])>=10:
+                report['skipped_images']+=1; continue
+            try: ref=media.save(img)
+            except (ValueError,OSError): report['skipped_images']+=1; continue
+            if ref not in item['images']:
+                item['images'].append(ref)
+                if existing: report['restored_images']+=1
+        if not existing:
+            new={'id':uuid4().hex,'mela_id':source,**item}; items.append(new); known[source]=new; report['added']+=1
+    def error(name,err):
+        report['skipped_recipes']+=1
+        if len(report['errors'])<20: report['errors'].append(str(name)[-120:]+': '+str(err)[:160])
+    def process(raw,name):
+        try: add(json.loads(raw.decode('utf-8-sig')))
+        except (ValueError,TypeError,UnicodeError,RecursionError) as err: error(name,err)
+    def tick(n,total): progress({'processed':n,'total':total,**{k:v for k,v in report.items() if k!='errors'}})
+    file.seek(0)
+    if file.read(2)==b'PK':
+        file.seek(0)
+        with zipfile.ZipFile(file) as z:
+            entries=[x for x in z.infolist() if not x.is_dir() and x.filename.lower().endswith('.melarecipe') and not x.filename.startswith('__MACOSX/')]
+            if not entries or len(entries)>MAX_LIBRARY or sum(x.file_size for x in entries)>MAX_EXPANDED: raise ValueError('Mela-Archiv leer oder zu groß (max. 1 GiB entpackt).')
+            total=len(entries); tick(0,total)
+            for n,entry in enumerate(entries,1):
+                try:
+                    if entry.file_size>MAX_ENTRY: raise ValueError('Einzelrezept zu groß.')
+                    with z.open(entry) as stream: raw=stream.read(MAX_ENTRY+1)
+                    if len(raw)>MAX_ENTRY: raise ValueError('Einzelrezept zu groß.')
+                    process(raw,entry.filename)
+                except (ValueError,RuntimeError,zipfile.BadZipFile,NotImplementedError,OSError) as err: error(entry.filename,err)
+                tick(n,total)
+    else:
+        file.seek(0); tick(0,1); raw=file.read(MAX_ENTRY+1)
+        if len(raw)>MAX_ENTRY: raise ValueError('Einzelrezept zu groß (max. 64 MiB).')
+        process(raw,'Mela'); tick(1,1)
+    return report

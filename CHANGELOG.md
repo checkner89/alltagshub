@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.2.6.3
+- Mela-Import bis 500 MiB; Verarbeitungsfortschritt und Fehlerbericht je Rezept.
+- Private, separate Bilddateien mit 1600-Pixel-Optimierung und 240-Pixel-Vorschau; bestehende Bilder werden migriert, fehlende können beim Reimport ergänzt werden.
+- Serverseitige Rezeptseiten und authentifiziertes Nachladen von Detailbildern statt Rezeptbildern in Haushaltsdaten.
+
 ## 0.2.6.2
 - Kompakte einzeilige Gruppennavigation, Dropdowns und ausgeblendete deaktivierte Module.
 - Mela-Import in Blöcken bis 128 MiB; bis 2.000 Rezepte, optionale Bilder und Importbericht.

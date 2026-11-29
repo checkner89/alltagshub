@@ -383,4 +383,56 @@ class PlannerTests(unittest.TestCase):
             self.assertEqual(import_large_mela(self.data,c['file'],True)['duplicates'],1)
         finally: u.close()
 
+    def test_media_library_import_and_restore(self):
+        from household_test.recipe_media import Media
+        from household_test.recipe_library import import_archive,recipe_page,recipe_detail,recipe_image,save_recipe
+        from PIL import Image
+        import tempfile,base64,json,io,zipfile
+        raw=io.BytesIO(); Image.new('RGB',(800,600),'red').save(raw,'JPEG')
+        img=base64.b64encode(raw.getvalue()).decode()
+        with tempfile.TemporaryDirectory() as path:
+            media=Media(path)
+            archive=io.BytesIO()
+            with zipfile.ZipFile(archive,'w') as z:
+                z.writestr('ok.melarecipe',json.dumps({'id':'mela','title':'Pasta','ingredients':'250 g Nudeln','images':[img]}))
+                z.writestr('bad.melarecipe','not json')
+            progress=[]
+            report=import_archive(self.data,archive,media,False,progress.append)
+            self.assertEqual(report['added'],1)
+            self.assertEqual(report['skipped_recipes'],1)
+            self.assertEqual(report['skipped_images'],1)
+            item=self.data['recipes'][0]; item['title']='Meine Pasta'
+            report=import_archive(self.data,archive,media,True,progress.append)
+            self.assertEqual(report['restored_images'],1)
+            self.assertEqual(item['title'],'Meine Pasta')
+            ref=item['images'][0]
+            self.assertTrue(ref.startswith('media:'))
+            self.assertEqual(recipe_page(self.data['recipes'],media,'pasta')['total'],1)
+            thumb=recipe_page(self.data['recipes'],media)['items'][0]['images'][0]
+            with Image.open(io.BytesIO(base64.b64decode(thumb))) as small:
+                self.assertLessEqual(max(small.size),240)
+            self.assertEqual(recipe_detail(self.data['recipes'],item['id']),item)
+            self.assertTrue(recipe_image(self.data['recipes'],media,item['id'],ref)['image'])
+            with self.assertRaises(ValueError): recipe_image(self.data['recipes'],media,'not-found',ref)
+            self.assertEqual(progress[-1]['processed'],2)
+            save_recipe(self.data,{'action':'recipe_delete','id':item['id']},media)
+            media.collect(self.data['recipes'])
+            self.assertFalse(media.file(ref).exists())
+
+    def test_upload_110_mib_in_chunks(self):
+        from household_test.recipe_upload import Upload
+        import tempfile,base64
+        with tempfile.TemporaryDirectory() as path:
+            upload=Upload(path)
+            size=110*1024*1024; chunk=b'x'*(256*1024)
+            encoded=base64.b64encode(chunk).decode()
+            session=upload.start('a',size,True)['session']
+            try:
+                for offset in range(0,size,len(chunk)):
+                    upload.chunk('a',session,offset,encoded)
+                c=upload.get('a',session)
+                self.assertEqual(c['offset'],size)
+                c['file'].seek(0,2); self.assertEqual(c['file'].tell(),size)
+            finally: upload.close()
+
 if __name__=='__main__': unittest.main()

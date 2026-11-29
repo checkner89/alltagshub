@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.6.2 is a preview release. Shopping, pantry and recipe library with Mela file exchange are available; meal planning is planned.
+Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.6.3 is a preview release. Shopping, pantry and recipe library with Mela file exchange are available; meal planning is planned.
 
 ## Features
 - Weekly calendar, task library with optional scheduling and recurring tasks.
@@ -29,9 +29,9 @@ The shared local shopping list supports quantities, ten categories, notes, editi
 Track quantities, minimum stock, structured units, location, category and optional date label. Filter low stock or dates within seven days and add shortfalls explicitly to the local shopping list. Duplicate open names are blocked. No external lists are modified. Disabling retains stock; the confirmed reset removes local pantry items. Recipe matching is planned.
 
 ## Recipes and Mela
-Create and edit recipes, search, favourite, import Mela JSON or ZIP exports up to 128 MiB and export individual recipes. JPEG/PNG images are bounded; existing Mela IDs are skipped. Simple numeric amounts scale for recognized units. No live Mela synchronization. See the German guide for limits.
+Create and edit recipes, search, favourite, import Mela JSON or ZIP exports up to 500 MiB and export individual recipes. JPEG/PNG images are stored privately and optimized to 1600 pixels; existing Mela IDs are skipped. Simple numeric amounts scale for recognized units. No live Mela synchronization. See the German guide for limits.
 
 ## Support
 ☕ Alltagshub is free. If it makes your everyday life easier, you can support its continued development by [buying me a coffee](https://buymeacoffee.com/christophht). Contributions are optional and all features remain free.
 
-Large imports use 256 KiB chunks and report omitted images; max 2,000 recipes, 256 MiB expanded archive, 32 MiB per recipe. Images are optional, existing 6 MiB image budget remains. Navigation is grouped into Home, Shopping, Recipes and Manage.
+Large imports use 256 KiB chunks, max 2,000 recipes, 1 GiB expanded archive, 64 MiB per recipe. Images are optional, privately stored with a 1 GiB media budget and 128 MiB free-space reserve. Pages contain 24 recipe summaries with thumbnails; details load photos separately via authenticated HA websocket. Invalid recipes and omitted photos are reported. Re-import retains existing text and can restore missing images. Include alltagshub_media in HA backups. Navigation is grouped into Home, Shopping, Recipes and Manage.

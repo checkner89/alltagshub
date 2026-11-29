@@ -5,10 +5,13 @@ import tempfile
 from time import monotonic
 from uuid import uuid4
 from .recipes import MAX_ARCHIVE
+import shutil
 
 class Upload:
-    def __init__(self):
+    def __init__(self,path=None):
         self.current=None
+        self.path=path
+        self.progress=None
     def close(self):
         if self.current:
             self.current['file'].close()
@@ -18,8 +21,10 @@ class Upload:
     def start(self,user,size,images):
         self.expire()
         if self.current: raise ValueError('Ein Mela-Import läuft bereits.')
-        if type(size) is not int or not 1<=size<=MAX_ARCHIVE or type(images) is not bool: raise ValueError('Ungültige Mela-Dateigröße (max. 128 MiB).')
-        self.current={'user':user,'session':uuid4().hex,'size':size,'images':images,'offset':0,'last':monotonic(),'file':tempfile.TemporaryFile()}
+        self.progress=None
+        if type(size) is not int or not 1<=size<=MAX_ARCHIVE or type(images) is not bool: raise ValueError('Ungültige Mela-Dateigröße (max. 500 MiB).')
+        if self.path and shutil.disk_usage(self.path).free<size+128*1024*1024: raise ValueError('Nicht genügend freier Speicher für Mela-Import.')
+        self.current={'user':user,'session':uuid4().hex,'size':size,'images':images,'offset':0,'last':monotonic(),'file':tempfile.TemporaryFile(dir=self.path)}
         return {'session':self.current['session']}
     def get(self,user,session):
         self.expire()

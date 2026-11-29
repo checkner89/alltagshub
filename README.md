@@ -5,13 +5,13 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.2.6.2-115e55)
+![Version](https://img.shields.io/badge/Version-0.2.6.3-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 ![Languages](https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-52766c)
 
 Alltagshub ist dein zentraler Organisationsbereich direkt in Home Assistant. Plane Aufgaben, verteile Verantwortung fair und behalte im Blick, was zu Hause ansteht. Die Integration verbindet deinen Alltag mit deinem Smart Home – lokal, übersichtlich und ohne zusätzliche Anmeldung.
 
-**Aktuell: Version 0.2.6.2 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung und Rezeptbibliothek mit Mela-Dateiaustausch sind verfügbar. Essensplanung und automatischer Zutatenabgleich sind geplant.
+**Aktuell: Version 0.2.6.3 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung und Rezeptbibliothek mit Mela-Dateiaustausch sind verfügbar. Essensplanung und automatischer Zutatenabgleich sind geplant.
 
 ## ✨ Funktionen
 
@@ -74,7 +74,7 @@ Das Modul verwaltet bis zu 500 lokale Vorratsartikel mit Bestand, Mindestmenge, 
 
 ### Rezepte & Mela
 
-Rezepte manuell anlegen, bearbeiten, suchen und als Favoriten markieren. Zutaten, Anleitung, Zeiten, Portionen, Kategorien, Quelle, Notizen und Nährwerte bleiben als Text erhalten; JPEG/PNG-Bilder werden lokal gespeichert. Einzelne Mela-Rezepte (.melarecipe JSON) oder Sammlungen (.melarecipes ZIP) bis 128 MiB importieren; vorhandene Mela-IDs werden übersprungen. Einzelne Rezepte lassen sich als .melarecipe exportieren. Mela ignoriert beim Import bestimmte Statusfelder wie Favoriten. Die Bibliothek unterstützt maximal 2.000 Rezepte, 10 Bilder je Rezept, 2 MB Base64 je Bild und 6 MB Base64 insgesamt. Große Archive werden blockweise übertragen (128 MiB Datei, 256 MiB entpackte Rezeptdaten, 32 MiB je Rezept). Bilder können beim Import deaktiviert werden; zu große, nicht unterstützte oder nicht mehr in den Bildspeicher passende Bilder werden ausgelassen und im Ergebnis gezählt. Fehlerhafte Rezepttexte führen weiterhin zum Abbruch ohne Teilimport. Die Mengenanzeige skaliert nur einfache Zahlen mit bekannten Einheiten bei eindeutig numerischer Portionsangabe; Brüche, Bereiche und andere Freitexte bleiben unverändert. Keine Live-Synchronisation mit Mela, kein iCloud-Zugriff. Das Modul kann deaktiviert werden, ohne Daten zu löschen; ein bestätigter Datenreset entfernt die lokalen Rezepte.
+Rezepte manuell anlegen, bearbeiten, suchen und als Favoriten markieren. Mela-Dateien (.melarecipe JSON / .melarecipes ZIP) bis 500 MiB importieren; maximal 2.000 Rezepte, 1 GiB entpackte Rezeptdaten und 64 MiB je Rezept. Die Übertragung erfolgt blockweise, die Verarbeitung zeigt die Anzahl bearbeiteter Rezepte. Fehlerhafte Einzelrezepte werden übersprungen und im Bericht ausgewiesen. Bereits vorhandene Mela-IDs behalten ihre Texte, fehlende Bilder können beim erneuten Import ergänzt werden. JPEG/PNG-Bilder werden separat im privaten Konfigurationsordner alltagshub_media gespeichert, mit maximal 1600 Pixeln Kantenlänge als JPEG optimiert und kleinen 240-Pixel-Vorschaubildern. Maximal 10 Bilder je Rezept, 20 MiB Eingangsbild, 1 GiB Medienbudget; mindestens 128 MiB freier Speicher bleiben reserviert. Bilder werden nur über authentifizierte HA-Websocket-Aufrufe geliefert. Die Übersicht lädt jeweils 24 Rezepte; Detailbilder werden erst beim Öffnen nachgeladen. Export einzelner Rezepte enthält die optimierten Bilder. Die lokale HA-Sicherung sollte den privaten Medienordner einschließen. Keine Live-Synchronisation mit Mela. Der bestätigte Datenreset entfernt die lokalen Rezepte und zugehörigen Medien. Die Mengenanzeige skaliert nur einfache Zahlen mit bekannten Einheiten bei eindeutig numerischer Portionsangabe; andere Angaben bitte prüfen.
 
 ### Kalender
 
