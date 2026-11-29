@@ -1,6 +1,6 @@
 # Alltagshub für Home Assistant
 
-![Alltagshub](assets/alltagshub.svg)
+<img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/main/assets/alltagshub.svg" alt="Alltagshub" width="120" height="120" />
 
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
