@@ -294,4 +294,27 @@ class PlannerTests(unittest.TestCase):
         self.assertNotIn('calendar_cache',result)
         self.assertNotIn('reminder_sent',result)
 
+    def test_shopping_crud_and_clear(self):
+        from household_test.shopping import change_shopping
+        change_shopping(self.data,{'action':'shopping_add','name':'Milch','quantity':'2 l','category':'dairy'})
+        item=self.data['shopping'][0]
+        self.assertEqual(item['quantity'],'2 l')
+        change_shopping(self.data,{'action':'shopping_edit','id':item['id'],'name':'Hafermilch','quantity':'1 l','category':'dairy'})
+        self.assertEqual(item['name'],'Hafermilch')
+        change_shopping(self.data,{'action':'shopping_toggle','id':item['id'],'done':True})
+        with self.assertRaises(ValueError): change_shopping(self.data,{'action':'shopping_clear'})
+        self.assertEqual(len(self.data['shopping']),1)
+        change_shopping(self.data,{'action':'shopping_clear','confirmation':'CLEAR_COMPLETED'})
+        self.assertEqual(self.data['shopping'],[])
+
+    def test_shopping_validation_and_reset(self):
+        from household_test.shopping import change_shopping
+        with self.assertRaises(ValueError): change_shopping(self.data,{'action':'shopping_add','name':' '})
+        with self.assertRaises(ValueError): change_shopping(self.data,{'action':'shopping_add','name':'Milch','category':'invalid'})
+        change_shopping(self.data,{'action':'shopping_add','name':'Milch'})
+        self.assertTrue(planner.preferences(self.data)['shopping_enabled'])
+        self.data['settings']={'shopping_enabled':False}
+        self.assertFalse(planner.preferences(self.data)['shopping_enabled'])
+        self.assertNotIn('shopping',planner.reset_household(self.data,'RESET'))
+
 if __name__=='__main__': unittest.main()
