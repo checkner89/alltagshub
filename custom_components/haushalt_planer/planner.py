@@ -4,6 +4,9 @@ from uuid import uuid4
 DAYS=list(range(7))
 def monday(day): return day-timedelta(days=day.weekday())
 def initial(): return {'people':[],'tasks':[],'weeks':{},'revision':0}
+def is_planned(task):
+    return task.get('planned','days' in task)
+
 def clean(people,tasks,today=None):
     today=today or date.today()
     if not isinstance(people,list) or not isinstance(tasks,list) or len(people)>30 or len(tasks)>100: raise ValueError('Maximal 30 Personen und 100 Aufgaben.')
@@ -35,6 +38,14 @@ def clean(people,tasks,today=None):
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
     for x in tasks:
+        description=x.get('description','')
+        if not isinstance(description,str) or len(description)>4000: raise ValueError('Beschreibung darf maximal 4000 Zeichen enthalten.')
+        planned=is_planned(x)
+        if type(planned) is not bool: raise ValueError('Ungültiger Planungsstatus.')
+        base={'id':ident(x),'name':label(x.get('name')),'description':description.strip(),'planned':planned}
+        if not planned:
+            t.append(base)
+            continue
         allowed=days(x.get('days')); count=num(x.get('count'),1,7); fixed=x.get('fixed') or ''
         mode=x.get('mode','weekly')
         if mode not in ('weekly','daily','monthly'): raise ValueError('Ungültiges Wiederholungsintervall.')
@@ -46,12 +57,13 @@ def clean(people,tasks,today=None):
         except (ValueError,TypeError): raise ValueError('Ungültiger Intervallstart.')
         if mode!='weekly': every=1; count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
-        t.append({'id':ident(x),'name':label(x.get('name')),'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor})
+        t.append({**base,'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor})
     if len({x['id'] for x in t})!=len(t): raise ValueError('Doppelte Aufgaben-ID.')
     return p,t
 
 def schedule(t,week):
     """Return (allowed day indexes in this week, number of occurrences)."""
+    if not is_planned(t): return [],0
     mode=t.get('mode','weekly')
     allowed=t['days']
     if mode=='daily': return allowed,len(allowed)
@@ -98,7 +110,7 @@ def edit_occurrence(data,week,today,payload):
     if action=='move':
         target=date.fromisoformat(payload.get('date',''))
         task=tasks.get(row['task'])
-        if not task or not today<=target<week+timedelta(days=7) or target.weekday() not in task['days']:
+        if not task or not is_planned(task) or not today<=target<week+timedelta(days=7) or target.weekday() not in task['days']:
             raise ValueError('Nur erlaubte, verbleibende Tage dieser Woche sind möglich.')
         if task.get('mode')=='monthly' and target.month!=date.fromisoformat(row['date']).month:
             raise ValueError('Monatliche Aufgaben bleiben im selben Monat.')
@@ -134,10 +146,10 @@ def generate(data,week,existing=None,start=None):
     for r in existing or []:
         if closed(r) or r['date']<start.isoformat() or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
-        if not t or day not in t['days'] or day in prev or len(prev)>=schedule(t,week)[1] or (who and (who not in people or not available_on(people[who],date.fromisoformat(r['date'])))): continue
-        row=dict(r,name=t['name'],minutes=t['minutes'],person_name=people[who]['name'] if who else 'Nicht zugeteilt')
+        if not t or not is_planned(t) or day not in t['days'] or day in prev or len(prev)>=schedule(t,week)[1] or (who and (who not in people or not available_on(people[who],date.fromisoformat(r['date'])))): continue
+        row=dict(r,name=t['name'],description=t.get('description',''),minutes=t['minutes'],person_name=people[who]['name'] if who else 'Nicht zugeteilt')
         preserve(row)
-    for t in sorted(data['tasks'],key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
+    for t in sorted((t for t in data['tasks'] if is_planned(t)),key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
         prev=used.setdefault(t['id'],set())
         allowed,count=schedule(t,week)
         for _ in range(max(0,count-len(prev))):
@@ -149,8 +161,28 @@ def generate(data,week,existing=None,start=None):
                 d,p=min(candidates,key=lambda x:(load[x[1]['id']],-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),history[x[1]['id']],x[0],x[1]['id']))
                 who=p['id']; name=p['name']; load[who]+=t['minutes']; daily[who,d]=daily.get((who,d),0)+t['minutes']
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name='Nicht zugeteilt'
-            prev.add(d); rows.append({'id':f"{t['id']}:{week.isoformat()}:{d}",'task':t['id'],'name':t['name'],'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
+            prev.add(d); rows.append({'id':f"{t['id']}:{week.isoformat()}:{d}",'task':t['id'],'name':t['name'],'description':t.get('description',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
+def configure(data,people,tasks,today):
+    """Update the catalog without reshuffling the plan for catalog-only changes."""
+    old_people,old_tasks=clean(data['people'],data['tasks'],today)
+    new_people,new_tasks=clean(people,tasks,today)
+    def planning(items):
+        return {t['id']:{k:v for k,v in t.items() if k not in ('name','description')} for t in items if is_planned(t)}
+    replan=old_people!=new_people or planning(old_tasks)!=planning(new_tasks)
+    data['people'],data['tasks']=new_people,new_tasks
+    week=monday(today)
+    key=week.isoformat()
+    rows=data['weeks'].get(key,[])
+    if replan:
+        data['weeks'][key]=generate(data,week,rows,today)
+    # Update labels for remaining open occurrences; historical entries stay intact.
+    lookup={t['id']:t for t in new_tasks}
+    for r in data['weeks'].get(key,[]):
+        t=lookup.get(r['task'])
+        if t and not closed(r) and r['date']>=today.isoformat():
+            r.update(name=t['name'],description=t.get('description',''))
+
 def ensure(data,today):
     week=monday(today); key=week.isoformat()
     if key in data['weeks']: return False

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.1.5
+- Aufgabenbibliothek ohne Pflichtzuordnung: Name und optionale Beschreibung.
+- Eigenständige Planungsverwaltung, Aktivieren und Deaktivieren je Aufgabe.
+- Abwärtskompatibel mit vorhandenen Aufgaben; reine Katalogänderungen verändern keine Terminzuordnung.
+
 ## 0.1.4
 - Responsive Wochenansicht und kompakte HA-Theme-Oberfläche.
 - Eigenständige Aufgabenbibliothek und Personenübersicht.

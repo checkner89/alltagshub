@@ -1,4 +1,4 @@
-# Haushalt Planer 0.1.4 – Testversion
+# Haushalt Planer 0.1.5 – Testversion
 
 Lokaler Haushaltsplaner für Home Assistant.
 
@@ -27,3 +27,7 @@ Nächste Woche zeigt eine unverbindliche, schreibgeschützte Vorschau auf Basis 
 ## Oberfläche (0.1.4)
 
 Eigenständige Aufgabenbibliothek (alle gespeicherten Aufgaben, auch ohne Termin), Personenübersicht, getrennte Bearbeitungsbereiche mit gemeinsamem Entwurf und Speichern, responsives Wochenraster, HA-Theme-Unterstützung. Administratoren können offene Aufgaben am Desktop über den Ziehgriff auf einen verbleibenden Tag der aktuellen Woche ziehen; dieselben serverseitigen Prüfungen wie beim Verschieben über das Menü gelten. Auf Touch-Geräten steht das Aufgabenmenü zur Verfügung. Die Folgewoche bleibt eine Vorschau. Die Planungslogik selbst ist unverändert.
+
+## Aufgabenbibliothek und getrennte Planung (0.1.5)
+
+Neue Aufgaben benötigen nur einen Namen; die Beschreibung (maximal 4000 Zeichen) ist optional. Ohne aktive Planung werden weder Zuständigkeit, Dauer, Wochentage noch Wiederholung gespeichert oder validiert. Unter Aufgaben > Planung kann eine Aufgabe später in den Haushaltsplan aufgenommen werden. Bestehende Aufgaben mit Planungsdaten bleiben aktiv. Beim Deaktivieren werden ihre Planungsparameter entfernt; vergangene, erledigte und ausgesetzte Vorkommen bleiben erhalten, zukünftige offene Vorkommen entfallen bei der Neuplanung. Reine Katalogänderungen lösen keine Neuverteilung bestehender Termine aus. Beispielaufgaben werden ebenfalls ohne Planung angelegt. Erinnerungen sind auf eine spätere Version verschoben.

@@ -120,4 +120,39 @@ class PlannerTests(unittest.TestCase):
         self.assertFalse(planner.available_on(p,self.week+timedelta(days=1)))
         self.assertTrue(planner.available_on(p,self.week+timedelta(days=2)))
 
+    def test_catalog_only(self):
+        people,tasks=planner.clean([], [{'name':'Staubsaugen','description':'Alle Böden'}],self.week)
+        self.assertEqual(tasks[0]['description'],'Alle Böden')
+        self.assertFalse(tasks[0]['planned'])
+        self.assertNotIn('days',tasks[0])
+        self.assertNotIn('minutes',tasks[0])
+        self.assertEqual(planner.generate({'people':people,'tasks':tasks,'weeks':{}},self.week),[])
+
+    def test_catalog_change_does_not_replan(self):
+        planner.ensure(self.data,self.week)
+        key=self.week.isoformat()
+        rows=self.data['weeks'][key]
+        rows[0]['person']='b'
+        planner.configure(self.data,self.data['people'],self.data['tasks']+[{'name':'Neue Aufgabe','description':'Nur Bibliothek'}],self.week)
+        self.assertEqual(self.data['weeks'][key],rows)
+        self.assertEqual(self.data['weeks'][key][0]['person'],'b')
+
+    def test_deactivate_preserves_done(self):
+        planner.ensure(self.data,self.week)
+        key=self.week.isoformat()
+        rows=self.data['weeks'][key]
+        rows[0]['done']=True
+        t={**self.data['tasks'][0],'planned':False}
+        planner.configure(self.data,self.data['people'],[t],self.week)
+        self.assertEqual(self.data['weeks'][key],[rows[0]])
+        self.assertEqual(planner.generate(self.data,self.week+timedelta(weeks=1)),[])
+
+    def test_activate_catalog_task(self):
+        _,tasks=planner.clean([], [{'name':'Staubsaugen','description':'Alle Böden'}],self.week)
+        t={**tasks[0],'planned':True,'days':[0],'count':1,'minutes':15}
+        self.data['tasks']=planner.clean(self.data['people'],[t],self.week)[1]
+        rows=planner.generate(self.data,self.week)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]['description'],'Alle Böden')
+
 if __name__=='__main__': unittest.main()
