@@ -68,5 +68,9 @@ Settings → General → Notification center centralizes per-person Companion Ap
 ## Cross-module demo (0.3.6)
 Try demo below the navigation or in general settings, including non-admin users. Ten sample views for Alex and Sam: dashboard, calendar, tasks, statistics, shopping, pantry, recipes, meals, maintenance and management. Interactively complete tasks, edit the sample shopping list, adjust stock, favorite recipes, scale servings, plan meals and add ingredient shortfalls to sample shopping. Record maintenance with simplified history and follow-up dates, manage sample rooms and dashboard cards, preview notifications and backup counts. These are simplified simulations, not every production editing feature. Real file transfers, HA calendars, device actions, native sensors and notifications are not used in demo. Browser component memory only; reset restores examples, exit discards them and returns to the previous view/drafts. Requires a loaded integration.
 
+## Performance and stability (0.3.8)
+
+Fewer background refreshes and DOM rebuilds; hidden tabs pause. All 0.3.7 UX improvements are retained.
+
 ## UX review (0.3.7)
 Eight collapsible general-settings groups preserve open state during rendering; invalid fields in closed groups are revealed. Compact mobile navigation, responsive inputs, touch targets, focus restoration, unsaved shopping/pantry guard and pending recipe-search invalidation when entering demo. Demo shortcut on dashboard and in settings. Chromium browser tests with a simulated HA backend across DE/EN, light/dark and 320/390/768/1440 px supplement existing tests. No claim of live HA or Safari testing.
