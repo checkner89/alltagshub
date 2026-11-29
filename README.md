@@ -1,4 +1,4 @@
-# Haushalt Planer 0.1.3 – Testversion
+# Haushalt Planer 0.1.4 – Testversion
 
 Lokaler Haushaltsplaner für Home Assistant.
 
@@ -23,3 +23,7 @@ Wöchentlich (1–7 Vorkommen pro aktiver Woche, alle 1–52 Wochen mit Startwoc
 ## Personen und Wochenvorschau (0.1.3)
 
 Nächste Woche zeigt eine unverbindliche, schreibgeschützte Vorschau auf Basis der aktuellen Aufgaben und Personen. Beim Speichern wird bei leerem aktuellem Plan und vorhandener Vorschau direkt diese geöffnet. HA-Personen können einzeln in den Einstellungen übernommen werden; die Verknüpfung speichert die Entitäts-ID, nicht den Live-Anwesenheitsstatus. Wochenbudgets (0 = unbegrenzt) begrenzen die automatische Zuweisung; übersteigt eine Aufgabe das verfügbare Budget aller geeigneten Personen, bleibt sie sichtbar als nicht zugeteilt. Datumsbasierte Abwesenheiten gelten einschließlich Anfangs- und Endtag. Manuelle Zuweisungen können das Budget überschreiten. Bereits vergangene oder erledigte Aufgaben bleiben unverändert. Eine gültige manuelle Zuweisung kann bei neuer Abwesenheit neu geplant werden. Vorschau ist keine gespeicherte Folgewoche. Keine personenbezogenen Daten werden im Repository abgelegt.
+
+## Oberfläche (0.1.4)
+
+Eigenständige Aufgabenbibliothek (alle gespeicherten Aufgaben, auch ohne Termin), Personenübersicht, getrennte Bearbeitungsbereiche mit gemeinsamem Entwurf und Speichern, responsives Wochenraster, HA-Theme-Unterstützung. Administratoren können offene Aufgaben am Desktop über den Ziehgriff auf einen verbleibenden Tag der aktuellen Woche ziehen; dieselben serverseitigen Prüfungen wie beim Verschieben über das Menü gelten. Auf Touch-Geräten steht das Aufgabenmenü zur Verfügung. Die Folgewoche bleibt eine Vorschau. Die Planungslogik selbst ist unverändert.

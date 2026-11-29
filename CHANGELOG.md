@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.1.4
+- Responsive Wochenansicht und kompakte HA-Theme-Oberfläche.
+- Eigenständige Aufgabenbibliothek und Personenübersicht.
+- Getrennte Bearbeitungsbereiche, gemeinsamer Entwurf, sichtbare Speicherleiste.
+- Desktop-Drag-and-Drop mit serverseitiger Validierung; Verschiebemenü als mobile Alternative.
+
 ## 0.1.3
 - Vorschau der nächsten Woche, Hinweis bei leerer aktueller Woche und automatischer Wechsel nach Speichern bei vorhandener Vorschau.
 - HA-Personen einzeln übernehmen, Wochenbudgets, datumsbasierte Abwesenheiten und Urlaub.

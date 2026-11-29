@@ -26,7 +26,7 @@ async def async_setup_entry(hass,entry):
                 await store.async_save(updated)
                 rt['data']=updated
     await refresh_week(dt_util.now())
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.3',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.4',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     return True
 async def async_unload_entry(hass,entry):
@@ -36,7 +36,7 @@ def snapshot(data,today):
     next_week=monday(today)+timedelta(weeks=1)
     preview=generate(data,next_week)
     rows=data['weeks'].get(key,[])
-    return {'version':'0.1.3','people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+    return {'version':'0.1.4','people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get'})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
