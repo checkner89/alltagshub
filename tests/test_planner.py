@@ -624,6 +624,56 @@ class PlannerTests(unittest.TestCase):
                 self.assertEqual(b.chunk(c,0,base64.b64encode(b'abc').decode())['received'],3)
             finally: b.close()
 
+    def test_recipe_transfer_replay_exact_only(self):
+        from household_test.recipe_upload import Upload
+        import base64
+        u=Upload()
+        enc=lambda raw: base64.b64encode(raw).decode()
+        try:
+            s=u.start('a',6,True)['session']
+            self.assertEqual(u.chunk('a',s,0,enc(b'abc'))['received'],3)
+            self.assertEqual(u.chunk('a',s,0,enc(b'abc'))['received'],3)
+            with self.assertRaises(ValueError): u.chunk('a',s,0,enc(b'abd'))
+            with self.assertRaises(ValueError): u.chunk('b',s,0,enc(b'abc'))
+            self.assertEqual(u.chunk('a',s,3,enc(b'def'))['received'],6)
+            with self.assertRaises(ValueError): u.chunk('a',s,0,enc(b'abc'))
+            self.assertEqual(u.chunk('a',s,3,enc(b'def'))['received'],6)
+            c=u.get('a',s); c['file'].seek(0)
+            self.assertEqual(c['file'].read(),b'abcdef')
+        finally: u.close()
+
+    def test_backup_upload_replay_exact_only(self):
+        from household_test.backup import Backup
+        import tempfile,base64
+        enc=lambda raw: base64.b64encode(raw).decode()
+        with tempfile.TemporaryDirectory() as path:
+            b=Backup(path); c=b.start('admin','import',6)
+            try:
+                self.assertEqual(b.chunk(c,0,enc(b'abc'))['received'],3)
+                self.assertEqual(b.chunk(c,0,enc(b'abc'))['received'],3)
+                with self.assertRaises(ValueError): b.chunk(c,0,enc(b'abd'))
+                self.assertEqual(b.chunk(c,3,enc(b'def'))['received'],6)
+                with self.assertRaises(ValueError): b.chunk(c,0,enc(b'abc'))
+                self.assertEqual(b.chunk(c,3,enc(b'def'))['received'],6)
+                c['file'].seek(0); self.assertEqual(c['file'].read(),b'abcdef')
+                c['candidate']={}
+                with self.assertRaises(ValueError): b.chunk(c,3,enc(b'def'))
+            finally: b.close()
+
+    def test_backup_download_replay_last_only(self):
+        from household_test.backup import Backup,BLOCK
+        import tempfile,base64
+        with tempfile.TemporaryDirectory() as path:
+            b=Backup(path); c=b.start('admin','export')
+            try:
+                raw=b'x'*BLOCK+b'abc'; c['file'].write(raw); c['size']=len(raw)
+                first=b.chunk(c,0); self.assertEqual(b.chunk(c,0),first)
+                last=b.chunk(c,BLOCK); self.assertEqual(b.chunk(c,BLOCK),last)
+                self.assertEqual(last['received'],len(raw))
+                self.assertEqual(base64.b64decode(first['chunk'])+base64.b64decode(last['chunk']),raw)
+                with self.assertRaises(ValueError): b.chunk(c,0)
+            finally: b.close()
+
     def test_dashboard_layout_independent_users(self):
         from household_test.dashboard import default_layout,clean_layout,user_layout
         people=[{'id':'a'},{'id':'b'}]
