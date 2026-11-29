@@ -707,4 +707,49 @@ class PlannerTests(unittest.TestCase):
         result=grouped_entity_ids(entries,{'d':'a'},lambda eid:eid!='sensor.private',{'a','b'})
         self.assertEqual(result,{'a':['sensor.inherited'],'b':['sensor.override']})
 
+    def test_notification_center_opt_in_and_modules(self):
+        today=self.week
+        p=self.data['people'][0]
+        p['reminder']={'enabled':True,'service':'mobile_app_test','language':'de','daily_tasks':False,'maintenance':True,'low_stock':True,'expiry':True,'digest':True}
+        self.data['maintenance']=[{'name':'Filter','archived':False,'completed':False,'due':today.isoformat()},{'name':'Archiv','archived':True,'completed':False,'due':today.isoformat()}]
+        self.data['pantry']=[{'name':'Milch','quantity':1,'minimum':2,'expiry':today.isoformat()},{'name':'Leer','quantity':0,'minimum':0,'expiry':today.isoformat()}]
+        self.data['shopping']=[{'done':False}]
+        self.data['meals']=[{'date':today.isoformat()}]
+        jobs=planner.reminder_jobs(self.data,today,'08:00')
+        self.assertEqual(len(jobs),1)
+        message=jobs[0]['message']
+        for name in ('Filter','Milch','MHD','Einkaufsartikel: 1','Mahlzeiten heute: 1'): self.assertIn(name,message)
+        self.assertNotIn('Archiv',message); self.assertNotIn('Leer',message)
+        self.data['reminder_sent']={jobs[0]['key']:today.isoformat()}
+        self.assertEqual(planner.reminder_jobs(self.data,today,'08:00'),[])
+        self.data['reminder_sent']={}
+        self.data['settings']={'maintenance_enabled':False,'pantry_enabled':False,'shopping_enabled':False,'meals_enabled':False}
+        message=planner.reminder_jobs(self.data,today,'08:00')[0]['message']
+        for name in ('Filter','Milch','MHD','Einkaufsartikel','Mahlzeiten'): self.assertNotIn(name,message)
+
+    def test_notification_quiet_hours_and_legacy_defaults(self):
+        cfg=planner.clean_reminder({})
+        self.assertTrue(cfg['daily_tasks'])
+        self.assertFalse(any(cfg[k] for k in ('maintenance','low_stock','expiry','digest','quiet')))
+        cfg=planner.clean_reminder({'quiet':True,'quiet_start':'22:00','quiet_end':'07:00'})
+        for t in ('22:00','23:59','00:00','06:59'): self.assertTrue(planner.quiet_at(cfg,t))
+        for t in ('07:00','12:00','21:59'): self.assertFalse(planner.quiet_at(cfg,t))
+        with self.assertRaises(ValueError): planner.clean_reminder({'quiet':True,'quiet_start':'07:00','quiet_end':'07:00'})
+        with self.assertRaises(ValueError): planner.clean_reminder({'digest':'yes'})
+        p=self.data['people'][0]
+        p['reminder']={'enabled':True,'service':'mobile_app_test','digest':True,'quiet':True,'time':'23:00'}
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'23:00'),[])
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'07:00'),[])
+
+    def test_notification_same_minute_combines_keys(self):
+        today=self.week
+        p=self.data['people'][0]
+        self.data['weeks']={today.isoformat():[{'id':'x','person':p['id'],'date':today.isoformat(),'name':'Test','done':False}]}
+        p['reminder']={'enabled':True,'service':'mobile_app_test','time':'08:00','overdue':True,'overdue_time':'08:00','digest':True}
+        jobs=planner.reminder_jobs(self.data,today,'08:00')
+        self.assertEqual(len(jobs),1)
+        self.assertEqual(set(jobs[0]['keys']),{p['id']+':daily',p['id']+':overdue'})
+        self.data['reminder_sent']={k:today.isoformat() for k in jobs[0]['keys']}
+        self.assertEqual(planner.reminder_jobs(self.data,today,'08:00'),[])
+
 if __name__=='__main__': unittest.main()

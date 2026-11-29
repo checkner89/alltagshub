@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.5
+- Zentrale persönliche Push-Einstellungen für Aufgaben, Wartungen, niedrige Vorräte, MHD-Prüfhinweise und Tageszusammenfassung.
+- Optionale Ruhezeiten, DE/EN, tägliche Deduplizierung und gemeinsame Nachricht bei gleicher Versandzeit.
+- Bestehende Erinnerungen bleiben erhalten; neue Inhalte standardmäßig deaktiviert.
+
 ## 0.3.4
 - Native HA-Bereiche und Etagen lesend übernehmen oder mit lokalen Räumen verknüpfen.
 - Raumbezogene Entitätsvorschläge in Aufgabenplanung und Hauswartung.
