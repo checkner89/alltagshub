@@ -15,13 +15,14 @@ from .pantry import change_pantry
 from .recipe_media import Media
 from .recipe_library import recipe_page,recipe_detail,recipe_image,save_recipe,import_archive
 from .recipe_upload import Upload
+from .meals import change_meals,meal_week,week_start,clean_calendar_entity
 from .availability import blocked_days
 from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read)
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
@@ -109,7 +110,7 @@ async def async_setup_entry(hass,entry):
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v0263',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.2.6.3',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v027',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.2.7',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
@@ -130,7 +131,7 @@ def snapshot(data,today,requested=None,unlocked=False):
     protected=bool(data.get('settings',{}).get('password_hash'))
     people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder')} for p in data['people']]
     tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
-    return {'version':'0.2.6.3','recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+    return {'version':'0.2.7','meal_calendar':data.get('settings',{}).get('meal_calendar',''),'recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
@@ -172,14 +173,18 @@ async def ws_change(hass,connection,msg):
     shopping_actions=('shopping_add','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import')
-    if action not in ('toggle','actual',*shopping_actions,*pantry_actions,*recipe_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    meal_actions=('meal_add','meal_edit','meal_delete')
+    if action not in ('toggle','actual',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         data=deepcopy(rt['data']); today=dt_util.now().date(); ensure(data,today); week=monday(today); key=week.isoformat()
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
             if action in ('configure','password','reset') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
-            if action in recipe_actions:
+            if action in meal_actions:
+                if not preferences(data)['meals_enabled']: raise ValueError('Essensplanung ist deaktiviert.')
+                change_meals(data,payload,today)
+            elif action in recipe_actions:
                 if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
                 try: await hass.async_add_executor_job(save_recipe,data,payload,rt['media'])
                 except (ValueError,OSError):
@@ -216,6 +221,10 @@ async def ws_change(hass,connection,msg):
                 previous={p['id']:p.get('reminder',{}) for p in data['people']}
                 prefs=clean_preferences(payload.get('preferences',preferences(data)))
                 data.setdefault('settings',{}).update(prefs)
+                if 'meal_calendar' in payload:
+                    entity=clean_calendar_entity(payload['meal_calendar'])
+                    if entity and entity!=data['settings'].get('meal_calendar') and hass.states.get(entity) is None: raise ValueError('Essenskalender nicht verfügbar.')
+                    data['settings']['meal_calendar']=entity
                 configure(data,payload.get('people'),payload.get('tasks'),today)
                 for person in data['people']:
                     cfg=person['reminder']; old=previous.get(person['id'],{})
@@ -286,3 +295,17 @@ async def ws_recipe_read(hass,connection,msg):
             else: raise ValueError('Unbekannte Rezeptaktion.')
         except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
+
+@websocket_api.websocket_command({'type':'haushalt_planer/meal_read','payload':dict})
+@websocket_api.async_response
+async def ws_meal_read(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    p=msg['payload']
+    async with rt['lock']:
+        try:
+            if not preferences(rt['data'])['meals_enabled']: raise ValueError('Essensplanung ist deaktiviert.')
+            start=week_start(p.get('week'),dt_util.now().date())
+            rows=meal_week(rt['data'],start)
+        except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        connection.send_result(msg['id'],{'week':start.isoformat(),'items':rows})
