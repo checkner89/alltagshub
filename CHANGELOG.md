@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.1.6
+- Kalender als Startseite mit Wochenpfeilen, Heute, Tagesauswahl und Wochenagenda.
+- Zwölf Wochen vor/zurück, berechnete Vorschau und gespeicherte Historie.
+- Überarbeitete helle/dunkle Kontrastpaletten, mobile Kalenderleiste und größere Bedienflächen.
+
 ## 0.1.5
 - Aufgabenbibliothek ohne Pflichtzuordnung: Name und optionale Beschreibung.
 - Eigenständige Planungsverwaltung, Aktivieren und Deaktivieren je Aufgabe.

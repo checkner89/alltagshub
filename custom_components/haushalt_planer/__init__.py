@@ -2,12 +2,13 @@ import asyncio
 from copy import deepcopy
 from pathlib import Path
 from datetime import timedelta,date
+import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
-from .planner import initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure
+from .planner import initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
@@ -26,18 +27,18 @@ async def async_setup_entry(hass,entry):
                 await store.async_save(updated)
                 rt['data']=updated
     await refresh_week(dt_util.now())
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.5',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.6',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     return True
 async def async_unload_entry(hass,entry):
     frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
-def snapshot(data,today):
+def snapshot(data,today,requested=None):
     key=monday(today).isoformat()
     next_week=monday(today)+timedelta(weeks=1)
     preview=generate(data,next_week)
     rows=data['weeks'].get(key,[])
-    return {'version':'0.1.5','people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
-@websocket_api.websocket_command({'type':'haushalt_planer/get'})
+    return {'version':'0.1.6',**calendar_view(data,today,requested),'people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+@websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
@@ -45,7 +46,9 @@ async def ws_get(hass,connection,msg):
     async with rt['lock']:
         data=deepcopy(rt['data']); today=dt_util.now().date()
         if ensure(data,today): data['revision']+=1; await rt['store'].async_save(data); rt['data']=data
-        connection.send_result(msg['id'],snapshot(data,today))
+        try: result=snapshot(data,today,msg.get('week'))
+        except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        connection.send_result(msg['id'],result)
 @websocket_api.websocket_command({'type':'haushalt_planer/change','payload':dict})
 @websocket_api.async_response
 async def ws_change(hass,connection,msg):

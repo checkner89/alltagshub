@@ -183,6 +183,17 @@ def configure(data,people,tasks,today):
         if t and not closed(r) and r['date']>=today.isoformat():
             r.update(name=t['name'],description=t.get('description',''))
 
+def calendar_view(data,today,requested=None):
+    """Read-only calendar navigation, at most 12 weeks in either direction."""
+    current=monday(today)
+    selected=current if requested is None else date.fromisoformat(requested)
+    delta=(selected-current).days
+    if selected.weekday()!=0 or abs(delta)>84: raise ValueError('Bitte eine Woche innerhalb von zwölf Wochen wählen.')
+    key=selected.isoformat()
+    if selected>current:
+        return {'calendar_week':key,'calendar_rows':generate(data,selected),'calendar_mode':'preview'}
+    return {'calendar_week':key,'calendar_rows':data['weeks'].get(key,[]),'calendar_mode':'current' if selected==current else 'history','calendar_recorded':key in data['weeks']}
+
 def ensure(data,today):
     week=monday(today); key=week.isoformat()
     if key in data['weeks']: return False

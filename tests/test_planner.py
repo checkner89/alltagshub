@@ -155,4 +155,20 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]['description'],'Alle Böden')
 
+    def test_calendar_navigation(self):
+        planner.ensure(self.data,self.week)
+        current=planner.calendar_view(self.data,self.week)
+        self.assertEqual(current['calendar_mode'],'current')
+        before=dict(self.data['weeks'])
+        future=planner.calendar_view(self.data,self.week,(self.week+timedelta(weeks=3)).isoformat())
+        self.assertEqual(future['calendar_mode'],'preview')
+        self.assertEqual(len(future['calendar_rows']),2)
+        self.assertEqual(self.data['weeks'],before)
+        past=planner.calendar_view(self.data,self.week,(self.week-timedelta(weeks=1)).isoformat())
+        self.assertFalse(past['calendar_recorded'])
+        with self.assertRaises(ValueError):
+            planner.calendar_view(self.data,self.week,(self.week+timedelta(weeks=13)).isoformat())
+        with self.assertRaises(ValueError):
+            planner.calendar_view(self.data,self.week,(self.week+timedelta(days=1)).isoformat())
+
 if __name__=='__main__': unittest.main()
