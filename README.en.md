@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.4 is a preview release. Shopping lists are available; pantry, recipes and meal planning are planned.
+Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.5 is a preview release. Shopping and pantry are available; recipes, Mela import and meal planning are planned.
 
 ## Features
 - Weekly calendar, task library with optional scheduling and recurring tasks.
@@ -24,3 +24,6 @@ Try the isolated interactive sample calendar, tasks and statistics from the setu
 
 ## Shopping
 The shared local shopping list supports quantities, ten categories, notes, editing, checking off and clearing completed items. Alternatively select an existing HA to-do list to add, complete or delete items directly via native actions. No copying or synchronization between sources. Disable the module under General without losing local items. Reset clears only local shopping data, not external lists.
+
+## Pantry
+Track quantities, minimum stock, structured units, location, category and optional date label. Filter low stock or dates within seven days and add shortfalls explicitly to the local shopping list. Duplicate open names are blocked. No external lists are modified. Disabling retains stock; the confirmed reset removes local pantry items. Recipe matching is planned.
