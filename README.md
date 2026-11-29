@@ -213,6 +213,8 @@ Unter Verwaltung → Einstellungen → Allgemein → Benachrichtigungszentrale s
 
 ### Transfersicherheit (0.3.12)
 
+Einstellungen zeigen den Speicherbereich nur bei tatsächlichen Änderungen; zurückgenommene Änderungen sind wieder sauber. Auf Smartphones sind alle vier Einstellungsreiter ohne horizontales Scrollen sichtbar.
+
 Mela-Importe und Datensicherungen laufen nicht gleichzeitig. Abgelaufene Transfers werden vor dem nächsten Start bereinigt; nur gültige Blöcke verlängern die Sitzung. Der Speicherbedarf großer Backup-Downloads im Browser bleibt unverändert.
 
 ### Transfermanagement (0.3.11)
