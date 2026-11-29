@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.3.18
+Kumulatives Release mit den Funktionspaketen 0.3.16–0.3.18.
+- Kochmodus mit einzelnen vorhandenen Zubereitungsabsätzen, großen Texten, Zutatencheckliste und optionaler Screen Wake Lock API; Freigabe beim Verlassen.
+- Offene Zutaten gesammelt und bestätigt auf die interne Einkaufsliste übernehmen; identische offene Artikel bleiben erhalten.
+- Favoriten im Rezeptdetail, Rezepte direkt mit gewählter Portionsmenge einplanen; geplante Portionen beim Öffnen übernehmen.
+- Optionale Originalportionen je Mahlzeit bei uneindeutiger Mela-Menge, für Vorratsabgleich und Backup erhalten.
+- Drei neue Sensoren (Rezeptanzahl, Mahlzeiten heute, abgelaufene Vorräte) und zwei Binärsensoren (offener Einkauf, abgelaufene Vorräte). Deaktivierte Module liefern keine Werte. Keine neuen Geräteaktionen.
+
 ## 0.3.15
 - Eigenständige Rezeptdetailansicht mit Bild, Titel, Zeitangaben, Kategorien und kompaktem Aktionsmenü.
 - Portionsregler mit Plus/Minus und frei wählbarer Zielmenge; fehlende Ausgangsportionen manuell festlegen, ohne Originalrezept zu verändern.
