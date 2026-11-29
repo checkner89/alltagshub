@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.6
+- Interaktiver Beispielhaushalt mit zehn Ansichten und modulübergreifendem Zutatenabgleich.
+- Lokale Demo-Verwaltung, Wartungshistorie, Benachrichtigungs- und Sicherungsvorschau; keine HA-Aufrufe oder Dateiübertragung.
+- Direkter Demo-Einstieg auch ohne Administratorrechte, Zurücksetzen und Rückkehr zur vorherigen Ansicht.
+
 ## 0.3.5
 - Zentrale persönliche Push-Einstellungen für Aufgaben, Wartungen, niedrige Vorräte, MHD-Prüfhinweise und Tageszusammenfassung.
 - Optionale Ruhezeiten, DE/EN, tägliche Deduplizierung und gemeinsame Nachricht bei gleicher Versandzeit.
