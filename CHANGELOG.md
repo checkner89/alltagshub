@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.1.2
+- Tägliche, monatliche und mehrwöchige Wiederholungen mit Startwoche.
+- Offene Aufgaben innerhalb der laufenden Woche verschieben, Zuständigkeiten tauschen und einzelne Vorkommen aussetzen oder reaktivieren.
+- Ausgesetzte Aufgaben in Fortschritt, Rückstand und Aufwand getrennt behandeln.
+- Bestehende Wochenaufgaben bleiben kompatibel.
+
 ## 0.1.1
 - Automatische Wochenplanung beim HA-Start und täglich um 00:05 Uhr.
 - Gültige manuelle Zuweisungen bei Neuplanung erhalten.

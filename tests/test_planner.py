@@ -1,6 +1,6 @@
 import importlib.util
 from pathlib import Path
-from datetime import date
+from datetime import date,timedelta
 import unittest
 
 spec=importlib.util.spec_from_file_location('planner',Path(__file__).resolve().parents[1]/'custom_components/haushalt_planer/planner.py')
@@ -56,5 +56,31 @@ class PlannerTests(unittest.TestCase):
         rows[0].update(manual=True,person='',person_name='Nicht zugeteilt')
         new=planner.generate(self.data,self.week,rows,self.week)
         self.assertEqual(next(r for r in new if r['id']==rows[0]['id'])['person'],'')
+
+    def test_intervals(self):
+        t=self.data['tasks'][0]
+        t.update(every=2,anchor=self.week.isoformat())
+        self.assertEqual(len(planner.generate(self.data,self.week)),2)
+        self.assertEqual(planner.generate(self.data,self.week+timedelta(weeks=1)),[])
+        t.update(mode='daily',days=[0,2,4])
+        self.assertEqual(len(planner.generate(self.data,self.week)),3)
+        t.update(mode='monthly',monthday=31,days=list(range(7)))
+        rows=planner.generate(self.data,date(2027,2,22))
+        self.assertEqual([r['date'] for r in rows],['2027-02-28'])
+
+    def test_move_swap_skip(self):
+        planner.ensure(self.data,self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        r,other=rows
+        planner.edit_occurrence(self.data,self.week,self.week,{'action':'move','id':r['id'],'date':'2026-12-01'})
+        self.assertEqual(r['date'],'2026-12-01')
+        original=r['person']
+        planner.edit_occurrence(self.data,self.week,self.week,{'action':'swap','id':r['id'],'other':other['id']})
+        self.assertEqual(other['person'],original)
+        planner.edit_occurrence(self.data,self.week,self.week,{'action':'skip','id':r['id'],'skipped':True})
+        self.assertTrue(planner.closed(r))
+        self.assertEqual(len(planner.generate(self.data,self.week,rows,self.week)),2)
+        planner.edit_occurrence(self.data,self.week,self.week,{'action':'skip','id':r['id'],'skipped':False})
+        self.assertFalse(planner.closed(r))
 
 if __name__=='__main__': unittest.main()

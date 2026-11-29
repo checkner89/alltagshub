@@ -1,9 +1,11 @@
 from datetime import date,timedelta
+from calendar import monthrange
 from uuid import uuid4
 DAYS=list(range(7))
 def monday(day): return day-timedelta(days=day.weekday())
 def initial(): return {'people':[],'tasks':[],'weeks':{},'revision':0}
-def clean(people,tasks):
+def clean(people,tasks,today=None):
+    today=today or date.today()
     if not isinstance(people,list) or not isinstance(tasks,list) or len(people)>30 or len(tasks)>100: raise ValueError('Maximal 30 Personen und 100 Aufgaben.')
     def label(v):
         if not isinstance(v,str) or not v.strip() or len(v.strip())>100: raise ValueError('Bitte gültige Namen eingeben.')
@@ -20,34 +22,109 @@ def clean(people,tasks):
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
     for x in tasks:
         allowed=days(x.get('days')); count=num(x.get('count'),1,7); fixed=x.get('fixed') or ''
-        if count>len(allowed): raise ValueError('Häufigkeit darf Anzahl erlaubter Tage nicht überschreiten.')
+        mode=x.get('mode','weekly')
+        if mode not in ('weekly','daily','monthly'): raise ValueError('Ungültiges Wiederholungsintervall.')
+        every=num(x.get('every',1),1,52)
+        monthday=num(x.get('monthday',1),1,31)
+        if not allowed: raise ValueError('Mindestens einen erlaubten Tag auswählen.')
+        if mode=='weekly' and count>len(allowed): raise ValueError('Häufigkeit darf Anzahl erlaubter Tage nicht überschreiten.')
+        try: anchor=monday(date.fromisoformat(x.get('anchor') or today.isoformat())).isoformat()
+        except (ValueError,TypeError): raise ValueError('Ungültiger Intervallstart.')
+        if mode!='weekly': every=1; count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
-        t.append({'id':ident(x),'name':label(x.get('name')),'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed})
+        t.append({'id':ident(x),'name':label(x.get('name')),'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor})
     if len({x['id'] for x in t})!=len(t): raise ValueError('Doppelte Aufgaben-ID.')
     return p,t
+
+def schedule(t,week):
+    """Return (allowed day indexes in this week, number of occurrences)."""
+    mode=t.get('mode','weekly')
+    allowed=t['days']
+    if mode=='daily': return allowed,len(allowed)
+    if mode=='monthly':
+        # Month boundary is never crossed. If no allowed weekday remains after
+        # the target, use the last allowed weekday before it.
+        selected=[]
+        months={(d.year,d.month) for d in (week,week+timedelta(days=6))}
+        for year,month in months:
+            length=monthrange(year,month)[1]
+            target=min(t.get('monthday',1),length)
+            candidates=[date(year,month,n) for n in range(1,length+1) if date(year,month,n).weekday() in allowed]
+            if not candidates: continue
+            chosen=next((d for d in candidates if d.day>=target),candidates[-1])
+            if week<=chosen<week+timedelta(days=7): selected.append(chosen.weekday())
+        return sorted(selected),len(selected)
+    anchor=date.fromisoformat(t.get('anchor') or week.isoformat())
+    distance=(week-anchor).days//7
+    if distance<0 or distance%t.get('every',1): return [],0
+    return allowed,t['count']
+
+def closed(row):
+    return row['done'] or row.get('skipped',False)
+
+def edit_occurrence(data,week,today,payload):
+    """Mutate a copy of the current plan; invalid edits raise ValueError."""
+    rows=data['weeks'][week.isoformat()]
+    row=next((r for r in rows if r['id']==payload.get('id')),None)
+    action=payload.get('action')
+    if not row or row['done']: raise ValueError('Offene Aufgabe nicht gefunden.')
+    if action=='skip':
+        value=payload.get('skipped')
+        if type(value) is not bool: raise ValueError('Ungültiger Status.')
+        row['skipped']=value; row['manual']=True
+        return
+    if row.get('skipped'): raise ValueError('Aufgabe zuerst wieder aktivieren.')
+    tasks={t['id']:t for t in data['tasks']}
+    people={p['id']:p for p in data['people']}
+    def available(person,day):
+        return not person or (person in people and day.weekday() in people[person]['days'])
+    if action=='move':
+        target=date.fromisoformat(payload.get('date',''))
+        task=tasks.get(row['task'])
+        if not task or not today<=target<week+timedelta(days=7) or target.weekday() not in task['days']:
+            raise ValueError('Nur erlaubte, verbleibende Tage dieser Woche sind möglich.')
+        if task.get('mode')=='monthly' and target.month!=date.fromisoformat(row['date']).month:
+            raise ValueError('Monatliche Aufgaben bleiben im selben Monat.')
+        if any(r is not row and r['task']==row['task'] and r['date']==target.isoformat() for r in rows):
+            raise ValueError('Diese Aufgabe ist an diesem Tag bereits eingeplant.')
+        if not available(row['person'],target): raise ValueError('Person ist an diesem Tag nicht verfügbar. Bitte zuerst neu zuweisen.')
+        if target.isoformat()!=row['date']:
+            row.update(date=target.isoformat(),id='moved:'+uuid4().hex,manual=True)
+    elif action=='swap':
+        other=next((r for r in rows if r['id']==payload.get('other')),None)
+        if not other or other is row or closed(other) or not other['person'] or not row['person'] or row['person']==other['person']:
+            raise ValueError('Zwei offene Aufgaben verschiedener Personen auswählen.')
+        if not available(other['person'],date.fromisoformat(row['date'])) or not available(row['person'],date.fromisoformat(other['date'])):
+            raise ValueError('Tausch nicht möglich: Person an diesem Tag nicht verfügbar.')
+        a,b=row['person'],other['person']
+        row.update(person=b,person_name=people[b]['name'],manual=True)
+        other.update(person=a,person_name=people[a]['name'],manual=True)
+    else: raise ValueError('Unbekannte Aktion.')
+    rows.sort(key=lambda r:(r['date'],r['name'],r['id']))
 
 def generate(data,week,existing=None,start=None):
     start=start or week; people={p['id']:p for p in data['people']}; load={i:0 for i in people}; history=dict(load); daily={}; used={}; rows=[]
     for key,old in data['weeks'].items():
         if (week-timedelta(weeks=4)).isoformat()<=key<week.isoformat():
             for r in old:
-                if r['person'] in history: history[r['person']]+=r['minutes']
+                if r['person'] in history and not r.get('skipped'): history[r['person']]+=r['minutes']
     def preserve(r):
         rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); used.setdefault(r['task'],set()).add(day); who=r['person']
-        if who in load: load[who]+=r['minutes']; daily[who,day]=daily.get((who,day),0)+r['minutes']
+        if who in load and not r.get('skipped'): load[who]+=r['minutes']; daily[who,day]=daily.get((who,day),0)+r['minutes']
     tasks={t['id']:t for t in data['tasks']}
     for r in existing or []:
-        if r['done'] or r['date']<start.isoformat(): preserve(r)
+        if closed(r) or r['date']<start.isoformat(): preserve(r)
     for r in existing or []:
-        if r['done'] or r['date']<start.isoformat() or not r.get('manual'): continue
+        if closed(r) or r['date']<start.isoformat() or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
-        if not t or day not in t['days'] or day in prev or len(prev)>=t['count'] or (who and who not in people): continue
+        if not t or day not in t['days'] or day in prev or len(prev)>=schedule(t,week)[1] or (who and who not in people): continue
         row=dict(r,name=t['name'],minutes=t['minutes'],person_name=people[who]['name'] if who else 'Nicht zugeteilt')
         preserve(row)
     for t in sorted(data['tasks'],key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
         prev=used.setdefault(t['id'],set())
-        for _ in range(max(0,t['count']-len(prev))):
-            available=[d for d in t['days'] if d not in prev and week+timedelta(days=d)>=start]
+        allowed,count=schedule(t,week)
+        for _ in range(max(0,count-len(prev))):
+            available=[d for d in allowed if d not in prev and week+timedelta(days=d)>=start]
             if not available: break
             candidates=[(d,p) for d in available for p in people.values() if d in p['days'] and (not t['fixed'] or t['fixed']==p['id'])]
             def spacing(d): return min((abs(d-v) for v in prev),default=7)
@@ -62,5 +139,5 @@ def ensure(data,today):
     if key in data['weeks']: return False
     data['weeks'][key]=generate(data,week)
     for old in list(data['weeks']):
-        if old<(week-timedelta(weeks=12)).isoformat() and all(r['done'] for r in data['weeks'][old]): del data['weeks'][old]
+        if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) for r in data['weeks'][old]): del data['weeks'][old]
     return True
