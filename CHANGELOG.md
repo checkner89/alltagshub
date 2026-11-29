@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.0
+- Erweiterte Haushaltsorganisation: Aufgabenprioritäten (niedrig, normal, hoch), Prioritätsfilter und Checklisten mit unabhängigem Fortschritt je geplantem Termin.
+- Checklisten je Aufgabe mit bis zu 30 eindeutigen Punkten; Änderungen aktualisieren zukünftige offene Termine und behalten noch vorhandene abgehakte Punkte. Abgehakte Checklisten schließen die Gesamtaufgabe nicht automatisch.
+- Bestehende automatische Aufgabenverteilung bleibt unverändert; ältere Backups erhalten kompatible Standardwerte.
+
 ## 0.3.19
 - Nach erfolgreich gespeicherten Einstellungen erscheint ein einheitlicher Erfolgsdialog mit Häkchen und OK. Keine Erfolgsmeldung bei Fehlern oder unveränderten Einstellungen.
 
