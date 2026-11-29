@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from time import monotonic
 from uuid import uuid4
 from PIL import Image
-from .planner import clean, clean_preferences, initial, ensure
+from .planner import clean, clean_preferences, initial, ensure, clean_priority, clean_checklist
 from .rooms import clean_rooms, assign_rooms
 from .shopping import clean_item
 from .pantry import clean_stock
@@ -85,6 +85,8 @@ def validated(data,scope,current,today):
                 check(start<=day(x['date'])<=start+timedelta(days=6))
                 row={k:txt(x.get(k,''),4000 if k=='description' else 240,k in ('id','task','name')) for k in ('id','task','name','description','room_id','room_name','date','person','person_name')}
                 row['minutes']=integer(x['minutes'],1,480); row['done']=flag(x['done'])
+                row['priority']=clean_priority(x.get('priority','normal')); row['checklist']=clean_checklist(x.get('checklist',[])); row['checklist_done']=clean_checklist(x.get('checklist_done',[]))
+                check(set(row['checklist_done'])<=set(row['checklist']))
                 for k in ('manual','skipped'):
                     if k in x: row[k]=flag(x[k])
                 if 'actual_minutes' in x: row['actual_minutes']=integer(x['actual_minutes'],1,1440)
