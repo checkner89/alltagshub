@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.3.19
+- Nach erfolgreich gespeicherten Einstellungen erscheint ein einheitlicher Erfolgsdialog mit Häkchen und OK. Keine Erfolgsmeldung bei Fehlern oder unveränderten Einstellungen.
+
 ## 0.3.18
 Kumulatives Release mit den Funktionspaketen 0.3.16–0.3.18.
 - Kochmodus mit einzelnen vorhandenen Zubereitungsabsätzen, großen Texten, Zutatencheckliste und optionaler Screen Wake Lock API; Freigabe beim Verlassen.
