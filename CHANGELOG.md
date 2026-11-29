@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.11
+- Unterbrochene Backup-Uploads im selben Tab fortsetzen oder verwerfen; Wiederherstellung bleibt ein separater bestätigungspflichtiger Schritt.
+- Übertragene, gesamte und verbleibende Dateigröße bei Importen und Sicherungen anzeigen.
+- Automatische GitHub-Releases für erfolgreich getestete Versionen auf main; Versionen und Changelog synchron für den Marketplace.
+
 ## 0.3.10
 - Unterbrochene Mela-Uploads im selben Browser-Tab manuell fortsetzen oder verwerfen, solange die serverseitige Sitzung verfügbar ist.
 - Fortsetzung ab dem zuletzt bestätigten Block; kein erneuter automatischer Importabschluss.
