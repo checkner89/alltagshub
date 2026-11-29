@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Current version: 0.3.19. Shopping, pantry, recipe library with Mela file exchange and meal planning are available; room assignment and conservative ingredient matching are available.
+Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Current version: 0.4.0. Shopping, pantry, recipe library with Mela file exchange and meal planning are available; room assignment and conservative ingredient matching are available.
 
 ## Features
 - Weekly calendar, task library with optional scheduling and recurring tasks.
@@ -67,6 +67,10 @@ Settings → General → Notification center centralizes per-person Companion Ap
 
 ## Cross-module demo (0.3.6)
 Try demo below the navigation or in general settings, including non-admin users. Ten sample views for Alex and Sam: dashboard, calendar, tasks, statistics, shopping, pantry, recipes, meals, maintenance and management. Interactively complete tasks, edit the sample shopping list, adjust stock, favorite recipes, scale servings, plan meals and add ingredient shortfalls to sample shopping. Record maintenance with simplified history and follow-up dates, manage sample rooms and dashboard cards, preview notifications and backup counts. These are simplified simulations, not every production editing feature. Real file transfers, HA calendars, device actions, native sensors and notifications are not used in demo. Browser component memory only; reset restores examples, exit discards them and returns to the previous view/drafts. Requires a loaded integration.
+
+## Extended household organization (0.4.0)
+
+Tasks have low, normal or high priority and a library filter. Define up to 30 unique checklist items per task; each scheduled occurrence has independent progress and is completed separately. Priority does not change automatic allocation. Older data and backups remain compatible.
 
 ## Save confirmation (0.3.19)
 

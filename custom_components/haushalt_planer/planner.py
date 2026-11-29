@@ -132,6 +132,33 @@ def reminder_jobs(data,today,clock,language='de'):
 def is_planned(task):
     return task.get('planned','days' in task)
 
+PRIORITIES=('low','normal','high')
+def clean_priority(value):
+    if value not in PRIORITIES: raise ValueError('Ungültige Priorität.')
+    return value
+
+def clean_checklist(value):
+    if not isinstance(value,list) or len(value)>30: raise ValueError('Maximal 30 Checklistenpunkte.')
+    result=[]
+    for item in value:
+        if not isinstance(item,str) or not item.strip() or len(item.strip())>160: raise ValueError('Ungültiger Checklistenpunkt.')
+        item=item.strip()
+        if item in result: raise ValueError('Checklistenpunkte müssen eindeutig sein.')
+        result.append(item)
+    return result
+
+def checklist_fields(task,row=None):
+    points=list(task.get('checklist',[]))
+    checked=(row or {}).get('checklist_done',[])
+    return {'priority':task.get('priority','normal'),'checklist':points,'checklist_done':[x for x in points if x in checked]}
+
+def toggle_checklist(row,item,done):
+    if closed(row) or type(done) is not bool or not isinstance(item,str) or item not in row.get('checklist',[]): raise ValueError('Ungültiger Checklistenpunkt oder geschlossene Aufgabe.')
+    checked=set(row.get('checklist_done',[]))
+    if done: checked.add(item)
+    else: checked.discard(item)
+    row['checklist_done']=[x for x in row['checklist'] if x in checked]
+
 def clean(people,tasks,today=None):
     today=today or date.today()
     if not isinstance(people,list) or not isinstance(tasks,list) or len(people)>30 or len(tasks)>100: raise ValueError('Maximal 30 Personen und 100 Aufgaben.')
@@ -167,7 +194,7 @@ def clean(people,tasks,today=None):
         if not isinstance(description,str) or len(description)>4000: raise ValueError('Beschreibung darf maximal 4000 Zeichen enthalten.')
         planned=is_planned(x)
         if type(planned) is not bool: raise ValueError('Ungültiger Planungsstatus.')
-        base={'id':ident(x),'name':label(x.get('name')),'description':description.strip(),'planned':planned,'room_id':label(x['room_id']) if x.get('room_id') else '', 'room_name':label(x['room_name']) if x.get('room_name') else ''}
+        base={'id':ident(x),'name':label(x.get('name')),'description':description.strip(),'priority':clean_priority(x.get('priority','normal')),'checklist':clean_checklist(x.get('checklist',[])),'planned':planned,'room_id':label(x['room_id']) if x.get('room_id') else '', 'room_name':label(x['room_name']) if x.get('room_name') else ''}
         if not planned:
             t.append(base)
             continue
@@ -315,13 +342,14 @@ def generate(data,week,existing=None,start=None):
         rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); used.setdefault(r['task'],set()).add(day); who=r['person']
         if who in load and not r.get('skipped'): load[who]+=r['minutes']; daily[who,day]=daily.get((who,day),0)+r['minutes']
     tasks={t['id']:t for t in data['tasks']}
+    old_by_id={r['id']:r for r in existing or []}
     for r in existing or []:
         if closed(r) or r['date']<start.isoformat(): preserve(r)
     for r in existing or []:
         if closed(r) or r['date']<start.isoformat() or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
         if not t or not is_planned(t) or day not in t['days'] or day in prev or len(prev)>=schedule(t,week)[1] or (who and (who not in people or not available_on(people[who],date.fromisoformat(r['date'])))): continue
-        row=dict(r,name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),minutes=t['minutes'],person_name=people[who]['name'] if who else 'Nicht zugeteilt')
+        row=dict(r,name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),minutes=t['minutes'],person_name=people[who]['name'] if who else 'Nicht zugeteilt',**checklist_fields(t,r))
         preserve(row)
     for t in sorted((t for t in data['tasks'] if is_planned(t)),key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
         prev=used.setdefault(t['id'],set())
@@ -335,14 +363,14 @@ def generate(data,week,existing=None,start=None):
                 d,p=min(candidates,key=lambda x:((load[x[1]['id']]+t['minutes'])/capacity[x[1]['id']],history[x[1]['id']]/capacity[x[1]['id']],0 if x[0] in x[1].get('homeoffice',[]) else 1,-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),x[0],x[1]['id']))
                 who=p['id']; name=p['name']; load[who]+=t['minutes']; daily[who,d]=daily.get((who,d),0)+t['minutes']
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name='Nicht zugeteilt'
-            prev.add(d); rows.append({'id':f"{t['id']}:{week.isoformat()}:{d}",'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
+            prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"; rows.append({'id':rid,**checklist_fields(t,old_by_id.get(rid)),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
 def configure(data,people,tasks,today):
     """Update the catalog without reshuffling the plan for catalog-only changes."""
     old_people,old_tasks=clean(data['people'],data['tasks'],today)
     new_people,new_tasks=clean(people,tasks,today)
     def planning(items):
-        return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name')} for t in items if is_planned(t)}
+        return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','priority','checklist')} for t in items if is_planned(t)}
     def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity')} for x in items]
     replan=availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     data['people'],data['tasks']=new_people,new_tasks
@@ -356,7 +384,7 @@ def configure(data,people,tasks,today):
     for r in data['weeks'].get(key,[]):
         t=lookup.get(r['task'])
         if t and not closed(r) and r['date']>=today.isoformat():
-            r.update(name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''))
+            r.update(name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),**checklist_fields(t,r))
             person=next((x for x in new_people if x['id']==r['person']),None)
             if person: r['person_name']=person['name']
 

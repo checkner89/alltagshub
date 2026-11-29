@@ -755,6 +755,52 @@ class PlannerTests(unittest.TestCase):
         m=metrics(self.data,today)
         for k in ('recipes_count','meals_today','expired_stock','has_shopping','has_expired_stock'): self.assertNotIn(k,m)
 
+    def test_task_checklist_progress_independent_and_preserved(self):
+        from datetime import datetime
+        task=self.data['tasks'][0]
+        task.update(priority='high',checklist=['Mirror','Floor'])
+        planner.ensure(self.data,self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        self.assertEqual(len(rows),2)
+        planner.toggle_checklist(rows[0],'Mirror',True)
+        self.assertEqual(rows[0]['checklist_done'],['Mirror'])
+        self.assertEqual(rows[1]['checklist_done'],[])
+        self.assertTrue(all(not r['checklist_done'] for r in planner.generate(self.data,self.week+timedelta(days=7))))
+        changed={**task,'checklist':['Mirror','Sink']}
+        planner.configure(self.data,self.data['people'],[changed],self.week)
+        self.assertEqual(rows[0]['checklist_done'],['Mirror'])
+        self.assertEqual(rows[0]['checklist'],['Mirror','Sink'])
+        self.assertFalse(rows[0]['done'])
+        planner.toggle_done(rows[0],True,datetime.now())
+        with self.assertRaises(ValueError): planner.toggle_checklist(rows[0],'Sink',True)
+        planner.toggle_done(rows[0],False,datetime.now())
+        planner.toggle_checklist(rows[0],'Mirror',False)
+        self.assertEqual(rows[0]['checklist_done'],[])
+
+    def test_task_checklist_validation_and_legacy_backup(self):
+        from household_test.backup import validated,export_data
+        task=self.data['tasks'][0]
+        for patch in ({'priority':'urgent'},{'checklist':['A',' A ']},{'checklist':'A'},{'checklist':['x'*161]},{'checklist':[str(i) for i in range(31)]}):
+            with self.assertRaises(ValueError): planner.clean(self.data['people'],[{**task,**patch}],self.week)
+        task.update(priority='high',checklist=['A','B'])
+        planner.ensure(self.data,self.week)
+        row=self.data['weeks'][self.week.isoformat()][0]
+        planner.toggle_checklist(row,'A',True)
+        archive=export_data(self.data,'all')
+        restored=validated(archive,'all',planner.initial(),self.week)
+        self.assertEqual(restored['weeks'],self.data['weeks'])
+        self.assertEqual(restored['tasks'][0]['priority'],'high')
+        archive['weeks'][self.week.isoformat()][0]['checklist_done']=['unknown']
+        with self.assertRaises(ValueError): validated(archive,'all',planner.initial(),self.week)
+        for t in archive['tasks']:
+            for key in ('priority','checklist'): t.pop(key,None)
+        for items in archive['weeks'].values():
+            for item in items:
+                for key in ('priority','checklist','checklist_done'): item.pop(key,None)
+        restored=validated(archive,'all',planner.initial(),self.week)
+        self.assertEqual(restored['tasks'][0]['priority'],'normal')
+        self.assertEqual(restored['weeks'][self.week.isoformat()][0]['checklist_done'],[])
+
     def test_dashboard_layout_independent_users(self):
         from household_test.dashboard import default_layout,clean_layout,user_layout
         people=[{'id':'a'},{'id':'b'}]
