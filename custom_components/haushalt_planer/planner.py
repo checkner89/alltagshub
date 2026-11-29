@@ -137,6 +137,51 @@ def clean_priority(value):
     if value not in PRIORITIES: raise ValueError('Ungültige Priorität.')
     return value
 
+def clean_project(value):
+    if not isinstance(value,str) or len(value.strip())>100 or any(ord(x)<32 for x in value): raise ValueError('Ungültiger Projektname.')
+    return ' '.join(value.split())
+
+def project_summary(data,today):
+    """Project progress counts tasks, not historical repetitions."""
+    week=monday(today).isoformat()
+    tasks={t['id']:t for t in data['tasks'] if t.get('project')}
+    occurrences={}
+    for key,rows in data['weeks'].items():
+        for r in rows:
+            t=tasks.get(r['task'])
+            if not t or r.get('skipped'): continue
+            if (t.get('mode')=='once' and r.get('one_time')) or (t.get('mode')!='once' and not r.get('one_time') and key==week):
+                occurrences.setdefault(t['id'],[]).append(r)
+    groups={}
+    for t in tasks.values():
+        name=t['project']; group=groups.setdefault(name.casefold(),{'name':name,'tasks':[],'done':0,'total':0,'open':0,'unscheduled':0})
+        rows=occurrences.get(t['id'],[]) if is_planned(t) else []
+        if rows and t.get('mode')=='once': rows=[max(rows,key=lambda x:x['date'])]
+        complete=bool(rows) and all(r['done'] for r in rows)
+        group['total']+=1; group['done']+=int(complete); group['open']+=int(bool(rows) and not complete); group['unscheduled']+=int(not rows)
+        group['tasks'].append({'id':t['id'],'name':t['name'],'priority':t.get('priority','normal'),'done':complete,'scheduled':bool(rows),'due_date':min((r['date'] for r in rows if not r['done']),default='')})
+    return sorted(groups.values(),key=lambda g:g['name'].casefold())
+
+def claim_person(people,user_id,owner_for_entity):
+    if not user_id: return ''
+    matches=[p['id'] for p in people if p.get('entity') and owner_for_entity(p['entity'])==user_id]
+    return matches[0] if len(matches)==1 else ''
+
+def self_assign(data,row_id,person_id,release,today):
+    if not person_id or type(release) is not bool: raise ValueError('Keine eindeutige HA-Person verknüpft.')
+    people={p['id']:p for p in effective_people(data)}
+    person=people.get(person_id)
+    row=next((r for rows in data['weeks'].values() for r in rows if r['id']==row_id),None)
+    if not person or not row or closed(row) or row['date']> (monday(today)+timedelta(days=6)).isoformat(): raise ValueError('Offene Aufgabe nicht gefunden.')
+    task=next((t for t in data['tasks'] if t['id']==row['task']),None)
+    if not task or (task.get('fixed') and task['fixed']!=person_id): raise ValueError('Aufgabe ist fest zugeteilt.')
+    if release:
+        if row['person']!=person_id or task.get('fixed'): raise ValueError('Nur eigene flexibel zugeteilte Aufgaben können freigegeben werden.')
+        row.update(person='',person_name='Nicht zugeteilt',manual=True)
+    else:
+        if row['person'] or not available_on(person,max(today,date.fromisoformat(row['date']))): raise ValueError('Aufgabe bereits vergeben oder Person nicht verfügbar.')
+        row.update(person=person_id,person_name=person['name'],manual=True)
+
 def clean_checklist(value):
     if not isinstance(value,list) or len(value)>30: raise ValueError('Maximal 30 Checklistenpunkte.')
     result=[]
@@ -150,7 +195,7 @@ def clean_checklist(value):
 def checklist_fields(task,row=None):
     points=list(task.get('checklist',[]))
     checked=(row or {}).get('checklist_done',[])
-    return {'priority':task.get('priority','normal'),'checklist':points,'checklist_done':[x for x in points if x in checked]}
+    return {'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked]}
 
 def toggle_checklist(row,item,done):
     if closed(row) or type(done) is not bool or not isinstance(item,str) or item not in row.get('checklist',[]): raise ValueError('Ungültiger Checklistenpunkt oder geschlossene Aufgabe.')
@@ -194,7 +239,7 @@ def clean(people,tasks,today=None):
         if not isinstance(description,str) or len(description)>4000: raise ValueError('Beschreibung darf maximal 4000 Zeichen enthalten.')
         planned=is_planned(x)
         if type(planned) is not bool: raise ValueError('Ungültiger Planungsstatus.')
-        base={'id':ident(x),'name':label(x.get('name')),'description':description.strip(),'priority':clean_priority(x.get('priority','normal')),'checklist':clean_checklist(x.get('checklist',[])),'planned':planned,'room_id':label(x['room_id']) if x.get('room_id') else '', 'room_name':label(x['room_name']) if x.get('room_name') else ''}
+        base={'id':ident(x),'name':label(x.get('name')),'description':description.strip(),'priority':clean_priority(x.get('priority','normal')),'project':clean_project(x.get('project','')),'checklist':clean_checklist(x.get('checklist',[])),'planned':planned,'room_id':label(x['room_id']) if x.get('room_id') else '', 'room_name':label(x['room_name']) if x.get('room_name') else ''}
         if not planned:
             t.append(base)
             continue
@@ -356,6 +401,7 @@ def generate(data,week,existing=None,start=None):
         if who in load and not r.get('skipped'): load[who]+=r['minutes']; daily[who,day]=daily.get((who,day),0)+r['minutes']
     tasks={t['id']:t for t in data['tasks']}
     old_by_id={r['id']:r for r in existing or []}
+    completed_once={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time') and closed(r)}
     for r in existing or []:
         if closed(r) or r['date']<start.isoformat(): preserve(r)
     for r in existing or []:
@@ -367,7 +413,7 @@ def generate(data,week,existing=None,start=None):
     for t in sorted((t for t in data['tasks'] if is_planned(t)),key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
         prev=used.setdefault(t['id'],set())
         allowed,count=schedule(t,week)
-        if t.get('mode')=='once' and any(r['task']==t['id'] and r.get('one_time') and closed(r) for items in data['weeks'].values() for r in items): continue
+        if t.get('mode')=='once' and t['id'] in completed_once: continue
         for _ in range(max(0,count-len(prev))):
             available=[d for d in allowed if d not in prev and (t.get('mode')=='once' or week+timedelta(days=d)>=start)]
             if not available: break
@@ -384,7 +430,7 @@ def configure(data,people,tasks,today):
     old_people,old_tasks=clean(data['people'],data['tasks'],today)
     new_people,new_tasks=clean(people,tasks,today)
     def planning(items):
-        return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','priority','checklist')} for t in items if is_planned(t)}
+        return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','priority','checklist','project')} for t in items if is_planned(t)}
     def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity')} for x in items]
     replan=availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     old_once={t['id']:t for t in old_tasks if t.get('mode')=='once'}
