@@ -46,3 +46,6 @@ Calculate weekly ingredient requirements from local linked recipes, scaling clea
 
 ## Stability & performance
 Automatic refresh pauses during editing. Ingredient reports remain visible while the revision is unchanged; adding shortfalls checks the revision server-side. Meal recipe selection omits thumbnails. Responsive layouts, long names, focus indicators and touch targets were refined. Language switching is deferred during active requests. Automated tests are not a substitute for live browser testing.
+
+## Home maintenance (0.3.0)
+Home → Maintenance: recurring and one-time deadlines, eight optional templates, seven categories, due date, days/weeks/months/years, room and optional HA entity and note. Choose intervals from manufacturer or professional guidance. Status and room filters, overdue and next-30-day overview. Completion date starts the next interval; one-time tasks close. Archive/restore retains history (up to 200 entries including archived, last 200 completions per entry). History includes dates, title, room, entity, optional note and signed-in HA user name. All authenticated users can use the shared module. No device control, automatic completion or push reminders. Disable without data loss; confirmed household reset clears local maintenance data.

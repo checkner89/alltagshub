@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.0
+- Hauswartung mit einmaligen und wiederkehrenden Fristen, Raum- und optionaler HA-Entitätszuordnung, Vorlagen und Statusfiltern.
+- Erledigungsdokumentation, automatische nächste Fälligkeit ab Abschlussdatum, Archiv und Historie; Schutz gegen veraltete Bearbeitungen.
+- Eigenständiger Modulschalter in DE/EN; keine Geräteaktionen oder Push-Erinnerungen.
+
 ## 0.2.9
 - Stabilere automatische Aktualisierung während Bearbeitungen und Zutatenberechnungen; serverseitiger Revisionscheck bei Einkaufsübernahme.
 - Rezeptwahl ohne unnötige Vorschaubilder, weniger Sucharbeit bei leerer Suchanfrage.
