@@ -17,6 +17,7 @@ class Upload:
         if self.current:
             self.current['file'].close()
             self.current=None
+            self.progress=None
     def expire(self):
         if self.current and monotonic()-self.current['last']>900: self.close()
     def start(self,user,size,images):
@@ -31,8 +32,9 @@ class Upload:
         self.expire()
         c=self.current
         if not c or c['user']!=user or c['session']!=session: raise ValueError('Import-Sitzung nicht verfügbar.')
-        c['last']=monotonic()
         return c
+    def touch(self,c):
+        c['last']=monotonic()
     def chunk(self,user,session,offset,encoded):
         c=self.get(user,session)
         if type(offset) is not int or offset<0 or not isinstance(encoded,str) or len(encoded)>349528: raise ValueError('Ungültiger Importblock.')
@@ -42,8 +44,10 @@ class Upload:
         digest=hashlib.sha256(raw).digest()
         if offset!=c['offset']:
             if c.get('last_block')==(offset,len(raw),digest) and offset+len(raw)==c['offset']:
+                self.touch(c)
                 return {'received':c['offset']}
             raise ValueError('Ungültiger Importblock.')
         c['file'].write(raw); c['offset']+=len(raw)
         c['last_block']=(offset,len(raw),digest)
+        self.touch(c)
         return {'received':c['offset']}

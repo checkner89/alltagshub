@@ -674,6 +674,44 @@ class PlannerTests(unittest.TestCase):
                 with self.assertRaises(ValueError): b.chunk(c,0)
             finally: b.close()
 
+    def test_recipe_transfer_expiry_after_valid_block_only(self):
+        from household_test.recipe_upload import Upload
+        from unittest.mock import patch
+        u=Upload()
+        try:
+            with patch('household_test.recipe_upload.monotonic',return_value=100):
+                session=u.start('a',6,True)['session']
+                c=u.get('a',session); f=c['file']
+            with patch('household_test.recipe_upload.monotonic',return_value=500):
+                with self.assertRaises(ValueError): u.chunk('a',session,1,'YWJj')
+                self.assertEqual(c['last'],100)
+                u.chunk('a',session,0,'YWJj')
+                self.assertEqual(c['last'],500)
+            with patch('household_test.recipe_upload.monotonic',return_value=1401):
+                u.expire()
+                self.assertIsNone(u.current); self.assertTrue(f.closed)
+                self.assertIsNone(u.progress)
+        finally: u.close()
+
+    def test_backup_transfer_expiry_after_valid_block_only(self):
+        from household_test.backup import Backup
+        from unittest.mock import patch
+        import tempfile
+        with tempfile.TemporaryDirectory() as path:
+            b=Backup(path)
+            try:
+                with patch('household_test.backup.monotonic',return_value=100):
+                    c=b.start('admin','import',6); f=c['file']
+                with patch('household_test.backup.monotonic',return_value=500):
+                    b.get('admin',c['session'])
+                    with self.assertRaises(ValueError): b.chunk(c,1,'YWJj')
+                    self.assertEqual(c['last'],100)
+                    b.chunk(c,0,'YWJj'); self.assertEqual(c['last'],500)
+                with patch('household_test.backup.monotonic',return_value=1401):
+                    b.expire()
+                    self.assertIsNone(b.current); self.assertTrue(f.closed)
+            finally: b.close()
+
     def test_dashboard_layout_independent_users(self):
         from household_test.dashboard import default_layout,clean_layout,user_layout
         people=[{'id':'a'},{'id':'b'}]

@@ -169,14 +169,16 @@ class Backup:
         return self.current
     def get(self,user,session):
         self.expire(); c=self.current
-        check(c and c['user']==user and c['session']==session); c['last']=monotonic(); return c
+        check(c and c['user']==user and c['session']==session); return c
+    def touch(self,c):
+        c['last']=monotonic()
     def chunk(self,c,offset,encoded=None):
         check(type(offset) is int and 0<=offset<c['size'])
         if c['mode']=='export':
             check(offset==c['offset'] or offset==c.get('last_offset'))
             c['file'].seek(offset); raw=c['file'].read(min(BLOCK,c['size']-offset))
             check(bool(raw))
-            c['offset']=offset+len(raw); c['last_offset']=offset
+            c['offset']=offset+len(raw); c['last_offset']=offset; self.touch(c)
             return {'chunk':base64.b64encode(raw).decode(),'received':c['offset']}
         check('candidate' not in c and isinstance(encoded,str) and len(encoded)<=349528)
         raw=base64.b64decode(encoded,validate=True)
@@ -184,6 +186,8 @@ class Backup:
         digest=hashlib.sha256(raw).digest()
         if offset!=c['offset']:
             check(c.get('last_block')==(offset,len(raw),digest) and offset+len(raw)==c['offset'])
+            self.touch(c)
             return {'received':c['offset']}
         c['file'].write(raw); c['offset']+=len(raw); c['last_block']=(offset,len(raw),digest)
+        self.touch(c)
         return {'received':c['offset']}
