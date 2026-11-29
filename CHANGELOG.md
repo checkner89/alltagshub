@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.15
+- Eigenständige Rezeptdetailansicht mit Bild, Titel, Zeitangaben, Kategorien und kompaktem Aktionsmenü.
+- Portionsregler mit Plus/Minus und frei wählbarer Zielmenge; fehlende Ausgangsportionen manuell festlegen, ohne Originalrezept zu verändern.
+- Mengenbereiche, Brüche, ungefähre Mengen und Stückzahlen skalieren; Zutaten abhakbar, Zubereitung in Absätzen und Quelle als Link.
+
 ## 0.3.14
 - Live-Suche in der Aufgabenbibliothek nach Name, Beschreibung und Raum; kombinierbare Raum- und Planungsstatusfilter, Trefferzahl und Zurücksetzen.
 - Aufgabenfilter unabhängig vom Kalender; Trefferliste ohne kompletten Neuaufbau aktualisieren, nächste Termine effizient in einem Durchlauf ermitteln.
