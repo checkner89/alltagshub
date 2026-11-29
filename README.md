@@ -1,4 +1,4 @@
-# Haushalt Planer 0.1.6 – Testversion
+# Haushalt Planer 0.1.7 – Testversion
 
 Lokaler Haushaltsplaner für Home Assistant.
 
@@ -35,3 +35,7 @@ Neue Aufgaben benötigen nur einen Namen; die Beschreibung (maximal 4000 Zeichen
 ## Kalender und Kontrast (0.1.6)
 
 Startseite ist der Kalender. Wochenpfeile navigieren jeweils bis zwölf Wochen zurück oder voraus; Heute springt zur aktuellen Woche und wählt den heutigen Tag. Tage antippen filtert die Agenda, Ganze Woche hebt den Tagesfilter auf. Zukünftige Wochen sind unverbindliche Vorschauen auf Basis des aktuellen Plans, historische Wochen zeigen vorhandene Einträge und sind hier schreibgeschützt. Die Berechnung speichert keine zukünftigen Wochen. Alle Eingaben und Texte nutzen abgestimmte helle/dunkle Farbpaletten entsprechend HA-Darkmode (System-Fallback). Aufgabenverwaltung und Personen bleiben getrennt. Erinnerungen sind noch nicht enthalten.
+
+## Sprache und Erinnerungen (0.1.7)
+
+Deutsch und Englisch entsprechend der HA-Profilsprache (andere Sprachen: Englisch). Die Sidebar richtet sich nach der HA-Systemsprache. Benutzereingaben bleiben unverändert. Unter Personen > Bearbeiten > Erinnerungen je Person die Push-Funktion einschalten, Companion-App-Aktion wählen und Uhrzeiten speichern. Standard: aus. Tagesübersicht enthält offene Aufgaben für heute, optionale Abendübersicht auch ältere offene Aufgaben. Keine Meldungen bei leerer Liste oder hinterlegter Abwesenheit. Versand erfolgt nur bei laufendem HA zur eingestellten Minute in dessen Zeitzone; kein Nachholen bei Ausfall. Pro Person und Typ höchstens ein Versandversuch am Tag, persistent vor Versand markiert (auch bei Fehlern kein automatischer erneuter Versuch). Benachrichtigungen folgen der HA-Systemsprache oder der gewählten Sprache pro Person. Aufgabeninhalte werden nicht übersetzt. Keine Testnachricht automatisch versendet.

@@ -1,9 +1,49 @@
 from datetime import date,timedelta
 from calendar import monthrange
 from uuid import uuid4
+import re
 DAYS=list(range(7))
 def monday(day): return day-timedelta(days=day.weekday())
 def initial(): return {'people':[],'tasks':[],'weeks':{},'revision':0}
+def clean_reminder(value):
+    if not isinstance(value,dict): raise ValueError('Ungültige Erinnerung.')
+    enabled=value.get('enabled',False)
+    overdue=value.get('overdue',False)
+    service=value.get('service','')
+    language=value.get('language','auto')
+    if type(enabled) is not bool or type(overdue) is not bool: raise ValueError('Ungültige Erinnerung.')
+    if not isinstance(service,str) or (service and not re.fullmatch(r'mobile_app_[a-z0-9_]{1,120}',service)): raise ValueError('Ungültiger Benachrichtigungsdienst.')
+    if enabled and not service: raise ValueError('Bitte ein Benachrichtigungsgerät auswählen.')
+    if language not in ('auto','de','en'): raise ValueError('Ungültige Sprache.')
+    def clock(v):
+        if not isinstance(v,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',v): raise ValueError('Ungültige Erinnerungszeit.')
+        return v
+    return {'enabled':enabled,'overdue':overdue,'service':service,'language':language,'time':clock(value.get('time','08:00')),'overdue_time':clock(value.get('overdue_time','19:00'))}
+
+def reminder_jobs(data,today,clock,language='de'):
+    """Pure selection; caller persists daily deduplication before dispatch."""
+    stamp=today.isoformat()
+    sent=data.get('reminder_sent',{})
+    jobs=[]
+    rows=[r for items in data['weeks'].values() for r in items if not closed(r)]
+    for person in data['people']:
+        cfg=clean_reminder(person.get('reminder',{}))
+        if not cfg['enabled']: continue
+        if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
+        lang=cfg['language'] if cfg['language']!='auto' else ('de' if str(language).lower().startswith('de') else 'en')
+        own=[r for r in rows if r['person']==person['id']]
+        for kind,when,selected in (
+            ('daily',cfg['time'],[r for r in own if r['date']==stamp]),
+            ('overdue',cfg['overdue_time'],[r for r in own if r['date']<=stamp] if cfg['overdue'] else [])):
+            key=person['id']+':'+kind
+            if clock!=when or not selected or sent.get(key)==stamp: continue
+            title=('Haushalt – heute' if kind=='daily' else 'Haushalt – noch offen') if lang=='de' else ('Household – today' if kind=='daily' else 'Household – still open')
+            ordered=sorted(selected,key=lambda r:(r['date'],r['name']))
+            message='\n'.join('• '+r['name'][:100] for r in ordered[:10])
+            if len(ordered)>10: message+='\n+'+str(len(ordered)-10)+(' weitere' if lang=='de' else ' more')
+            jobs.append({'key':key,'service':cfg['service'],'title':title,'message':message})
+    return jobs
+
 def is_planned(task):
     return task.get('planned','days' in task)
 
@@ -33,7 +73,7 @@ def clean(people,tasks,today=None):
             periods.append({'start':start,'end':end})
         entity=x.get('entity','')
         if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
-        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity}
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{}))}
     p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
@@ -169,7 +209,8 @@ def configure(data,people,tasks,today):
     new_people,new_tasks=clean(people,tasks,today)
     def planning(items):
         return {t['id']:{k:v for k,v in t.items() if k not in ('name','description')} for t in items if is_planned(t)}
-    replan=old_people!=new_people or planning(old_tasks)!=planning(new_tasks)
+    def availability(items): return [{k:v for k,v in x.items() if k!='reminder'} for x in items]
+    replan=availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     data['people'],data['tasks']=new_people,new_tasks
     week=monday(today)
     key=week.isoformat()

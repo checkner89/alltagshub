@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.1.7
+- Automatische deutsche/englische Oberfläche anhand der HA-Profilsprache.
+- Optionale tägliche und abendliche Companion-App-Push-Erinnerungen pro Person, persistente Deduplizierung.
+
 ## 0.1.6
 - Kalender als Startseite mit Wochenpfeilen, Heute, Tagesauswahl und Wochenagenda.
 - Zwölf Wochen vor/zurück, berechnete Vorschau und gespeicherte Historie.

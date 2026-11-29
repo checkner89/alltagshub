@@ -171,4 +171,26 @@ class PlannerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             planner.calendar_view(self.data,self.week,(self.week+timedelta(days=1)).isoformat())
 
+    def test_reminders_disabled_default(self):
+        planner.ensure(self.data,self.week)
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),[])
+
+    def test_reminder_selection_and_dedup(self):
+        planner.ensure(self.data,self.week)
+        self.data['weeks'][self.week.isoformat()][0].update(person='a',date=self.week.isoformat())
+        self.data['people'][0]['reminder']={'enabled':True,'service':'mobile_app_test','language':'en'}
+        jobs=planner.reminder_jobs(self.data,self.week,'08:00')
+        self.assertEqual(len(jobs),1)
+        self.assertEqual(jobs[0]['title'],'Household – today')
+        self.data['reminder_sent']={jobs[0]['key']:self.week.isoformat()}
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),[])
+        self.data['reminder_sent']={}
+        self.data['people'][0]['absences']=[{'start':self.week.isoformat(),'end':self.week.isoformat()}]
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),[])
+
+    def test_reminder_validation(self):
+        with self.assertRaises(ValueError): planner.clean_reminder({'enabled':True})
+        with self.assertRaises(ValueError): planner.clean_reminder({'time':'25:00'})
+        with self.assertRaises(ValueError): planner.clean_reminder({'service':'send_message'})
+
 if __name__=='__main__': unittest.main()

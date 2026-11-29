@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from copy import deepcopy
 from pathlib import Path
 from datetime import timedelta,date
@@ -8,7 +9,8 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
-from .planner import initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view
+from .planner import initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs
+_LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
@@ -27,8 +29,30 @@ async def async_setup_entry(hass,entry):
                 await store.async_save(updated)
                 rt['data']=updated
     await refresh_week(dt_util.now())
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.6',require_admin=False)
+    async def dispatch_reminders(now):
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt: return
+            updated=deepcopy(rt['data']); local=dt_util.now(); changed=ensure(updated,local.date())
+            jobs=reminder_jobs(updated,local.date(),local.strftime('%H:%M'),hass.config.language)
+            if jobs:
+                sent=updated.setdefault('reminder_sent',{})
+                sent.update({job['key']:local.date().isoformat() for job in jobs})
+                cutoff=(local.date()-timedelta(days=2)).isoformat()
+                updated['reminder_sent']={k:v for k,v in sent.items() if v>=cutoff}
+            if changed: updated['revision']+=1
+            if changed or jobs:
+                await store.async_save(updated); rt['data']=updated
+        for job in jobs:
+            if hass.data.get(DOMAIN) is not rt: return
+            if not hass.services.has_service('notify',job['service']):
+                _LOGGER.warning('Configured household mobile notification action is unavailable'); continue
+            try:
+                await hass.services.async_call('notify',job['service'],{'title':job['title'],'message':job['message']},blocking=True)
+            except Exception:
+                _LOGGER.exception('Household reminder delivery failed')
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt' if str(hass.config.language).lower().startswith('de') else 'Household',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.7',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
+    entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     return True
 async def async_unload_entry(hass,entry):
     frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
@@ -37,7 +61,7 @@ def snapshot(data,today,requested=None):
     next_week=monday(today)+timedelta(weeks=1)
     preview=generate(data,next_week)
     rows=data['weeks'].get(key,[])
-    return {'version':'0.1.6',**calendar_view(data,today,requested),'people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+    return {'version':'0.1.7',**calendar_view(data,today,requested),'people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
@@ -66,6 +90,9 @@ async def ws_change(hass,connection,msg):
             elif action=='configure':
                 if payload.get('revision')!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 configure(data,payload.get('people'),payload.get('tasks'),today)
+                for person in data['people']:
+                    cfg=person['reminder']
+                    if cfg['enabled'] and not hass.services.has_service('notify',cfg['service']): raise ValueError('Benachrichtigungsgerät nicht verfügbar.')
             elif action=='reassign':
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in data['people'] if p['id']==who),None)
                 if not row or closed(row) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
