@@ -1,4 +1,4 @@
-# Haushalt Planer 0.1.8 – Testversion
+# Haushalt Planer 0.1.9 – Testversion
 
 Lokaler Haushaltsplaner für Home Assistant.
 
@@ -43,3 +43,7 @@ Deutsch und Englisch entsprechend der HA-Profilsprache (andere Sprachen: Englisc
 ## Statistik und Aufgabenverteilung (0.1.8)
 
 Statistik für aktuelle Kalenderwoche oder 4/12 Kalenderwochen einschließlich der aktuellen Woche. Grundlage ist der geplante Aufgabentag, nicht der Erledigungszeitpunkt. Geplante Minuten enthalten offene und erledigte, nicht ausgesetzte Vorkommen. Ist-Zeit wird bei erledigten Aufgaben freiwillig manuell eingetragen (1–1440 Minuten; leer = nicht erfasst), nie geschätzt. Wiederöffnen entfernt Ist-Zeit und Erledigungszeitpunkt. Alle angemeldeten Haushaltsnutzer können wie beim Abhaken die Ist-Zeit ändern. Die Historie zeigt bis zu 100 erledigte Vorkommen je Zeitraum; vorhandene Aufbewahrung der Wochen bleibt unverändert. Die automatische Verteilung minimiert die projizierte relative Auslastung anhand Wochenbudgets; ohne Budget gilt für den Vergleich der Durchschnitt der gesetzten Budgets bzw. gleiche Gewichtung ohne Budgets. Bei Gleichstand zählt die relative historische Last (vier Wochen; erfasste Ist-Zeit bei erledigten Aufgaben, sonst Planzeit), danach zeitlicher Abstand. Wochenbudgets bleiben Obergrenzen für automatische Zuweisung. Bestehende Pläne werden durch das Update nicht automatisch neu verteilt. Festzuordnung, Verfügbarkeit und manuelle Änderungen bleiben maßgeblich.
+
+## Qualitätssicherung (0.1.9)
+
+ISO-Kalenderwochen auch zum Jahreswechsel korrigiert. Eine erstmals erzeugte Woche wird ab heute geplant, nicht rückwirkend. Reine Personen-Namensänderungen, HA-Verknüpfungen und Erinnerungseinstellungen verteilen keine bestehenden Termine neu. Offene zukünftige Einträge erhalten aktualisierte Namen. Bei konkurrierenden Änderungen bleibt der Entwurf erhalten; er kann nach ausdrücklicher Bestätigung neu geladen werden. Die Formularprüfung umfasst auch ausgeblendete Bearbeitungsbereiche. Automatisches Aktualisieren pausiert bei fokussierten Steuerelementen. Kein neuer Datenbankaufbau; bisherige Daten bleiben kompatibel. Tests: `python -m unittest discover -s tests -v`, `node --test tests/ui.test.mjs`.

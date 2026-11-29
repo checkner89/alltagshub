@@ -1,5 +1,5 @@
-import {HaushaltPanel as GermanPanel} from './panel_de.js?v=0.1.8';
-import {HaushaltPanel as EnglishPanel} from './panel_en.js?v=0.1.8';
+import {HaushaltPanel as GermanPanel} from './panel_de.js?v=0.1.9';
+import {HaushaltPanel as EnglishPanel} from './panel_en.js?v=0.1.9';
 if(!customElements.get('haushalt-panel-de'))customElements.define('haushalt-panel-de',GermanPanel);
 if(!customElements.get('haushalt-panel-en'))customElements.define('haushalt-panel-en',EnglishPanel);
 class HouseholdHost extends HTMLElement {
@@ -10,7 +10,7 @@ class HouseholdHost extends HTMLElement {
             const old=this.innerPanel;
             const next=document.createElement('haushalt-panel-'+locale);
             this.locale=locale;
-            if(old){for(const k of ['tab','filter','weekStart','selectedDay','editTab','statsPeriod','draft','data'])next[k]=old[k];}
+            if(old){for(const k of ['tab','filter','weekStart','selectedDay','editTab','statsPeriod','conflict','draft','data'])next[k]=old[k];}
             this.innerPanel=next; next.hass=h;
             this.replaceChildren(next);
         }else this.innerPanel.hass=h;
