@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.2.6.1
+- Buy Me a Coffee mit bestätigter Profiladresse im App-Header, in der Marketplace-Beschreibung (DE/EN) und GitHub-Funding-Konfiguration.
+
 ## 0.2.6
 - Rezeptbibliothek, Favoriten, Suche und einfacher Portionsrechner.
 - Mela JSON/ZIP-Import und Einzelrezept-Export mit begrenzten lokalen Bildern.

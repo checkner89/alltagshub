@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.6 is a preview release. Shopping, pantry and recipe library with Mela file exchange are available; meal planning is planned.
+Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.6.1 is a preview release. Shopping, pantry and recipe library with Mela file exchange are available; meal planning is planned.
 
 ## Features
 - Weekly calendar, task library with optional scheduling and recurring tasks.
@@ -32,4 +32,4 @@ Track quantities, minimum stock, structured units, location, category and option
 Create and edit recipes, search, favourite, import Mela JSON or ZIP exports up to 8 MB and export individual recipes. JPEG/PNG images are bounded; existing Mela IDs are skipped. Simple numeric amounts scale for recognized units. No live Mela synchronization. See the German guide for limits.
 
 ## Support
-☕ Alltagshub is free. The Buy Me a Coffee profile link will be added once confirmed. Feedback is welcome on GitHub.
+☕ Alltagshub is free. If it makes your everyday life easier, you can support its continued development by [buying me a coffee](https://buymeacoffee.com/christophht). Contributions are optional and all features remain free.

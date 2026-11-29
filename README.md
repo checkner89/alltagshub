@@ -5,13 +5,13 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.2.6-115e55)
+![Version](https://img.shields.io/badge/Version-0.2.6.1-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 ![Languages](https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-52766c)
 
 Alltagshub ist dein zentraler Organisationsbereich direkt in Home Assistant. Plane Aufgaben, verteile Verantwortung fair und behalte im Blick, was zu Hause ansteht. Die Integration verbindet deinen Alltag mit deinem Smart Home – lokal, übersichtlich und ohne zusätzliche Anmeldung.
 
-**Aktuell: Version 0.2.6 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung und Rezeptbibliothek mit Mela-Dateiaustausch sind verfügbar. Essensplanung und automatischer Zutatenabgleich sind geplant.
+**Aktuell: Version 0.2.6.1 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung und Rezeptbibliothek mit Mela-Dateiaustausch sind verfügbar. Essensplanung und automatischer Zutatenabgleich sind geplant.
 
 ## ✨ Funktionen
 
@@ -137,6 +137,10 @@ Alltagshub befindet sich in aktiver Entwicklung. Fehler oder Ideen gerne über [
 
 [English overview](README.en.md) · [Changelog](CHANGELOG.md) · [Quality checks](https://github.com/checkner89/haushalt-planer/actions)
 
-## Projekt unterstuetzen
+## ☕ Projekt unterstützen
 
-☕ Alltagshub ist kostenlos. Wenn dir die Integration hilft, freue ich mich über Feedback, Ideen und Unterstützung bei der Weiterentwicklung. Ein Buy-me-a-Coffee-Link wird ergänzt, sobald das Profil bestätigt ist. Bis dahin findest du das Projekt auf [GitHub](https://github.com/checkner89/haushalt-planer).
+Alltagshub ist kostenlos. Wenn dir die Integration den Alltag erleichtert und du die weitere Entwicklung unterstützen möchtest, freue ich mich über einen Kaffee. Jede Unterstützung ist freiwillig – alle Funktionen bleiben kostenlos.
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
+
+[Jetzt einen Kaffee spendieren](https://buymeacoffee.com/christophht)
