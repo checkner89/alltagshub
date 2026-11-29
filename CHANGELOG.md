@@ -3,7 +3,7 @@
 ## 0.2.6
 - Rezeptbibliothek, Favoriten, Suche und einfacher Portionsrechner.
 - Mela JSON/ZIP-Import und Einzelrezept-Export mit begrenzten lokalen Bildern.
-- Dezentes Support-Symbol mit Projektlink; Spendenadresse noch nicht bestätigt.
+- Dezentes Support-Symbol und freiwillige Unterstützung über Buy Me a Coffee.
 
 ## 0.2.5
 - Vorratsverwaltung mit Mindestbestand, Einheiten, Lagerort, Datum, Kategorien und Notizen.

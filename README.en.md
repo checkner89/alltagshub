@@ -32,4 +32,6 @@ Track quantities, minimum stock, structured units, location, category and option
 Create and edit recipes, search, favourite, import Mela JSON or ZIP exports up to 8 MB and export individual recipes. JPEG/PNG images are bounded; existing Mela IDs are skipped. Simple numeric amounts scale for recognized units. No live Mela synchronization. See the German guide for limits.
 
 ## Support
-☕ Alltagshub is free. The Buy Me a Coffee profile link will be added once confirmed. Feedback is welcome on GitHub.
+☕ Alltagshub is free. If you enjoy using it and would like to support its continued development, feel free to buy me a coffee. Contributions are entirely optional – all features remain free.
+
+[☕ Buy me a coffee](https://buymeacoffee.com/christophht)

@@ -137,6 +137,8 @@ Alltagshub befindet sich in aktiver Entwicklung. Fehler oder Ideen gerne über [
 
 [English overview](README.en.md) · [Changelog](CHANGELOG.md) · [Quality checks](https://github.com/checkner89/haushalt-planer/actions)
 
-## Projekt unterstuetzen
+## ☕ Projekt unterstützen
 
-☕ Alltagshub ist kostenlos. Wenn dir die Integration hilft, freue ich mich über Feedback, Ideen und Unterstützung bei der Weiterentwicklung. Ein Buy-me-a-Coffee-Link wird ergänzt, sobald das Profil bestätigt ist. Bis dahin findest du das Projekt auf [GitHub](https://github.com/checkner89/haushalt-planer).
+Alltagshub ist kostenlos. Wenn dir die Integration gefällt und du die Weiterentwicklung unterstützen möchtest, freue ich mich über einen Kaffee. Jede Unterstützung ist freiwillig – alle Funktionen bleiben kostenlos verfügbar.
+
+[☕ Buy me a coffee](https://buymeacoffee.com/christophht)
