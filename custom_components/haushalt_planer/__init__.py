@@ -27,7 +27,7 @@ from .dashboard import clean_layout,user_layout,today_meals
 from .metrics import metrics
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done,toggle_checklist
+from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done,toggle_checklist,project_summary,claim_person,self_assign
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR]
@@ -140,7 +140,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v041',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.4.1',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v045',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.4.5',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
@@ -156,7 +156,13 @@ async def async_unload_entry(hass,entry):
             await hass.async_add_executor_job(rt['upload'].close)
             await hass.async_add_executor_job(rt['backup'].close)
     frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
-def snapshot(data,today,requested=None,unlocked=False):
+def linked_person(hass,data,user):
+    def owner(entity):
+        state=hass.states.get(entity)
+        return state.attributes.get('user_id') if state is not None else None
+    return claim_person(data['people'],user.id,owner)
+
+def snapshot(data,today,requested=None,unlocked=False,person_id=''):
     key=monday(today).isoformat()
     next_week=monday(today)+timedelta(weeks=1)
     preview=generate(data,next_week)
@@ -164,7 +170,7 @@ def snapshot(data,today,requested=None,unlocked=False):
     protected=bool(data.get('settings',{}).get('password_hash'))
     people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder')} for p in data['people']]
     tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
-    return {'version':'0.4.1','today_meals':today_meals(data,today),'maintenance':maintenance_summary(data,today) if preferences(data)['maintenance_enabled'] else [],'rooms':data.get('rooms',[]),'meal_calendar':data.get('settings',{}).get('meal_calendar',''),'recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+    return {'version':'0.4.5','projects':project_summary(data,today),'self_person':person_id,'today_meals':today_meals(data,today),'maintenance':maintenance_summary(data,today) if preferences(data)['maintenance_enabled'] else [],'rooms':data.get('rooms',[]),'meal_calendar':data.get('settings',{}).get('meal_calendar',''),'recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
@@ -173,7 +179,7 @@ async def ws_get(hass,connection,msg):
     async with rt['lock']:
         data=deepcopy(rt['data']); today=dt_util.now().date()
         if ensure(data,today): data['revision']+=1; await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
-        try: result=snapshot(data,today,msg.get('week'),rt['access'].allowed(connection.user,msg.get('token'),bool(data.get('settings',{}).get('password_hash'))))
+        try: result=snapshot(data,today,msg.get('week'),rt['access'].allowed(connection.user,msg.get('token'),bool(data.get('settings',{}).get('password_hash'))),linked_person(hass,data,connection.user))
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
 @websocket_api.websocket_command({'type':'haushalt_planer/unlock','payload':dict})
@@ -208,7 +214,7 @@ async def ws_change(hass,connection,msg):
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
-    if action not in ('toggle','actual','checklist_toggle',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         data=deepcopy(rt['data']); today=dt_util.now().date(); ensure(data,today); week=monday(today); key=week.isoformat()
         try:
@@ -240,6 +246,8 @@ async def ws_change(hass,connection,msg):
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None or row.get('skipped') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
                 toggle_done(row,payload['done'],dt_util.now())
+            elif action=='self_assign':
+                self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
             elif action=='checklist_toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None: raise ValueError('Aufgabe nicht gefunden.')
@@ -289,7 +297,7 @@ async def ws_change(hass,connection,msg):
         except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         data['revision']+=1; await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
         if action in recipe_actions or action=='reset': await hass.async_add_executor_job(rt['media'].collect,data.get('recipes',[]))
-        connection.send_result(msg['id'],snapshot(data,today,unlocked=unlocked))
+        connection.send_result(msg['id'],snapshot(data,today,unlocked=unlocked,person_id=linked_person(hass,data,connection.user)))
     if action=='configure': hass.async_create_task(rt['calendar_sync'](dt_util.now()))
 
 @websocket_api.websocket_command({'type':'haushalt_planer/recipe_upload','payload':dict})
