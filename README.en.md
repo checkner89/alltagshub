@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.2 is a preview release. Shopping lists, pantry, recipes and meal planning are planned, not available yet.
+Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.3 is a preview release. Shopping lists, pantry, recipes and meal planning are planned, not available yet.
 
 ## Features
 - Weekly calendar, task library with optional scheduling and recurring tasks.
@@ -18,3 +18,6 @@ Add `checkner89/haushalt-planer` as a custom integration repository in the HA Ma
 Task viewing and completion use your HA session; configuration requires admin rights. Device rules never start devices, and external calendar events are never edited. Future weeks are read-only previews. Actual time is not inferred. Reminder delivery requires HA to be running at the selected time. Data reset retains the password and does not delete HA devices or calendars.
 
 See the [German guide](README.md) for detailed behavior, limitations and setup.
+
+## Demo and templates
+Try the isolated interactive sample calendar, tasks and statistics from the setup guide or Settings → General. Nothing is written to HA. Search 63 templates in eight categories and add individual names and descriptions to your task draft without scheduling them.
