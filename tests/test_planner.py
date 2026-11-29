@@ -344,4 +344,24 @@ class PlannerTests(unittest.TestCase):
         change_pantry(self.data,{'action':'pantry_delete','id':item['id']})
         self.assertEqual(self.data['pantry'],[])
 
+    def test_mela_import_export_fields_and_duplicates(self):
+        from household_test.recipes import change_recipes
+        import base64,json,io,zipfile
+        raw={'id':'mela-test','title':'Pasta','ingredients':'250 g Nudeln','instructions':'Kochen','yield':'2','favorite':True,'categories':['Dinner']}
+        buf=io.BytesIO()
+        with zipfile.ZipFile(buf,'w') as z: z.writestr('Pasta.melarecipe',json.dumps(raw))
+        payload={'action':'recipe_import','file':base64.b64encode(buf.getvalue()).decode()}
+        change_recipes(self.data,payload)
+        change_recipes(self.data,payload)
+        self.assertEqual(len(self.data['recipes']),1)
+        self.assertEqual(self.data['recipes'][0]['ingredients'],'250 g Nudeln')
+        self.assertTrue(self.data['recipes'][0]['favorite'])
+        self.assertNotIn('recipes',planner.reset_household(self.data,'RESET'))
+
+    def test_recipe_validation(self):
+        from household_test.recipes import clean_recipe
+        with self.assertRaises(ValueError): clean_recipe({'title':''})
+        with self.assertRaises(ValueError): clean_recipe({'title':'X','images':['PHN2Zz4=']})
+        self.assertEqual(clean_recipe({'title':'X'})['images'],[])
+
 if __name__=='__main__': unittest.main()
