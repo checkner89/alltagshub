@@ -712,6 +712,49 @@ class PlannerTests(unittest.TestCase):
                     self.assertIsNone(b.current); self.assertTrue(f.closed)
             finally: b.close()
 
+    def test_batch_shopping_atomic_and_duplicate_safe(self):
+        from household_test.shopping import change_shopping
+        p={'action':'shopping_add_many','items':[{'name':'Reis','quantity':'250 g'},{'name':' reis ','quantity':'250 g'},{'name':'Reis','quantity':'500 g'},{'name':'Salz'}]}
+        change_shopping(self.data,p)
+        self.assertEqual(len(self.data['shopping']),3)
+        change_shopping(self.data,p)
+        self.assertEqual(len(self.data['shopping']),3)
+        before=[dict(x) for x in self.data['shopping']]
+        with self.assertRaises(ValueError): change_shopping(self.data,{'action':'shopping_add_many','items':[{'name':'New'},{'name':''}]})
+        self.assertEqual(self.data['shopping'],before)
+        self.data['shopping'][0]['done']=True
+        change_shopping(self.data,p)
+        self.assertEqual(len(self.data['shopping']),4)
+
+    def test_meal_manual_original_portions_and_known_yield_precedence(self):
+        from household_test.meals import change_meals,meal_week
+        from household_test.ingredients import ingredient_report
+        self.data['recipes']=[{'id':'r','title':'Pasta','yield':'','ingredients':'250 g Nudeln'}]
+        p={'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':4,'base_servings':2,'recipe_id':'r','title':'Pasta'}
+        change_meals(self.data,p,self.week)
+        self.assertEqual(meal_week(self.data,self.week)[0]['base_servings'],2)
+        self.assertEqual(ingredient_report(self.data,self.week)['items'][0]['needed'],500)
+        self.data['recipes'][0]['yield']='für 4 Personen'
+        self.assertEqual(ingredient_report(self.data,self.week)['items'][0]['needed'],250)
+        for bad in (True,-1,101,'2'):
+            with self.assertRaises(ValueError): change_meals(self.data,{**p,'base_servings':bad},self.week)
+        self.assertEqual(len(self.data['meals']),1)
+
+    def test_new_native_metrics_respect_modules_and_date(self):
+        from household_test.metrics import metrics
+        today=self.week
+        self.data['recipes']=[{'id':'r','title':'Pasta'}]
+        self.data['shopping']=[{'done':False}]
+        self.data['pantry']=[{'quantity':1,'minimum':0,'expiry':today.isoformat()},{'quantity':1,'minimum':0,'expiry':(today-timedelta(days=1)).isoformat()},{'quantity':1,'minimum':0,'expiry':''}]
+        self.data['meals']=[{'id':'m','date':today.isoformat(),'slot':'dinner','recipe_id':'r','title':'Pasta'}]
+        m=metrics(self.data,today)
+        self.assertEqual((m['recipes_count'],m['meals_today'],m['expired_stock']),(1,1,1))
+        self.assertTrue(m['has_shopping']); self.assertTrue(m['has_expired_stock'])
+        self.assertEqual(metrics(self.data,today+timedelta(days=1))['expired_stock'],2)
+        self.data['settings']={k+'_enabled':False for k in ('shopping','pantry','recipes','meals')}
+        m=metrics(self.data,today)
+        for k in ('recipes_count','meals_today','expired_stock','has_shopping','has_expired_stock'): self.assertNotIn(k,m)
+
     def test_dashboard_layout_independent_users(self):
         from household_test.dashboard import default_layout,clean_layout,user_layout
         people=[{'id':'a'},{'id':'b'}]
@@ -766,7 +809,7 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(m['has_low_stock']); self.assertTrue(m['has_due_maintenance'])
         self.assertEqual((m['next_meal'],m['next_meal_date']),('Updated dish',today))
         self.assertEqual(metrics(self.data,today+timedelta(days=1))['next_meal'],'Tomorrow')
-        self.assertEqual(len(SENSOR_DEFS),9); self.assertEqual(len(BINARY_DEFS),3)
+        self.assertEqual(len(SENSOR_DEFS),12); self.assertEqual(len(BINARY_DEFS),5)
         self.assertEqual(set(m),{x[0] for x in SENSOR_DEFS+BINARY_DEFS})
         self.data['settings']={k+'_enabled':False for k in ('shopping','pantry','maintenance','meals')}
         m=metrics(self.data,today)
