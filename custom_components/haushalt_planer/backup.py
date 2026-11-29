@@ -189,4 +189,5 @@ class Backup:
             self.touch(c)
             return {'received':c['offset']}
         c['file'].write(raw); c['offset']+=len(raw); c['last_block']=(offset,len(raw),digest)
+        self.touch(c)
         return {'received':c['offset']}
