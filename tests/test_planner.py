@@ -844,6 +844,63 @@ class PlannerTests(unittest.TestCase):
         for bad in ('','2026-02-30','2300-01-01'):
             with self.assertRaises(ValueError): planner.clean(self.data['people'],[{**task,'due_date':bad}],self.week)
 
+    def test_project_progress_and_backup(self):
+        from datetime import datetime
+        from household_test.backup import validated,export_data
+        base=self.data['tasks'][0]
+        tasks=[{**base,'project':' Garden ','count':2},{**base,'id':'once','project':'garden','mode':'once','due_date':self.week.isoformat()},{**base,'id':'unscheduled','project':'Garden','planned':False}]
+        planner.configure(self.data,self.data['people'],tasks,self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        rec=[r for r in rows if r['task']=='t']; one=next(r for r in rows if r['task']=='once')
+        planner.toggle_done(rec[0],True,datetime.now())
+        planner.toggle_done(one,True,datetime.now())
+        groups=planner.project_summary(self.data,self.week)
+        self.assertEqual(len(groups),1)
+        self.assertEqual((groups[0]['done'],groups[0]['total'],groups[0]['open'],groups[0]['unscheduled']),(1,3,1,1))
+        planner.toggle_done(rec[1],True,datetime.now())
+        self.assertEqual(planner.project_summary(self.data,self.week)[0]['done'],2)
+        planner.ensure(self.data,self.week+timedelta(days=7))
+        self.assertEqual(planner.project_summary(self.data,self.week+timedelta(days=7))[0]['done'],1)
+        restored=validated(export_data(self.data,'all'),'all',planner.initial(),self.week)
+        self.assertEqual(restored['tasks'][0]['project'],'Garden')
+        self.assertEqual(restored['weeks'],self.data['weeks'])
+        for bad in (None,'x'*101,'A\nB'):
+            with self.assertRaises(ValueError): planner.clean_project(bad)
+
+    def test_self_assignment_identity_and_permissions(self):
+        from datetime import datetime
+        self.data['people'][0]['entity']='person.a'; self.data['people'][1]['entity']='person.b'
+        owners={'person.a':'user_a','person.b':'user_b'}
+        self.assertEqual(planner.claim_person(self.data['people'],'user_a',owners.get),'a')
+        self.assertEqual(planner.claim_person(self.data['people'],'other',owners.get),'')
+        self.assertEqual(planner.claim_person(self.data['people'],'user_a',lambda _: 'user_a'),'')
+        planner.ensure(self.data,self.week)
+        r=self.data['weeks'][self.week.isoformat()][0]
+        r.update(person='',person_name='Nicht zugeteilt')
+        planner.self_assign(self.data,r['id'],'a',False,self.week)
+        self.assertEqual(r['person'],'a')
+        with self.assertRaises(ValueError): planner.self_assign(self.data,r['id'],'b',False,self.week)
+        with self.assertRaises(ValueError): planner.self_assign(self.data,r['id'],'b',True,self.week)
+        planner.self_assign(self.data,r['id'],'a',True,self.week)
+        self.assertEqual(r['person'],'')
+        self.data['tasks'][0]['fixed']='b'
+        with self.assertRaises(ValueError): planner.self_assign(self.data,r['id'],'a',False,self.week)
+        planner.self_assign(self.data,r['id'],'b',False,self.week)
+        with self.assertRaises(ValueError): planner.self_assign(self.data,r['id'],'b',True,self.week)
+        planner.toggle_done(r,True,datetime.now())
+        with self.assertRaises(ValueError): planner.self_assign(self.data,r['id'],'b',True,self.week)
+
+    def test_dashboard_migration_keeps_existing_preferences(self):
+        from household_test.dashboard import LEGACY_WIDGETS,WIDGETS,user_layout
+        old={'order':list(reversed(LEGACY_WIDGETS)),'visible':['today'],'person':'a','start':'week'}
+        new=user_layout({'u':old},'u',[{'id':'a'}])
+        self.assertEqual(new['order'][:6],old['order'])
+        self.assertEqual(new['order'][6:],list(WIDGETS[6:]))
+        self.assertEqual(new['visible'],['today',*WIDGETS[6:]])
+        self.assertEqual(new['person'],'a')
+        self.assertEqual(new['start'],'week')
+        self.assertEqual(old['visible'],['today'])
+
     def test_dashboard_layout_independent_users(self):
         from household_test.dashboard import default_layout,clean_layout,user_layout
         people=[{'id':'a'},{'id':'b'}]
