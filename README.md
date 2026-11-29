@@ -211,6 +211,10 @@ Unter Verwaltung → Einstellungen → Allgemein → Benachrichtigungszentrale s
 
 Über „Demo ausprobieren“ direkt unter der Navigation (auch ohne Administratorrechte) oder in den allgemeinen Einstellungen öffnest du einen unabhängigen Beispielhaushalt mit Alex und Sam. Zehn Ansichten: Startseite, Kalender, Aufgaben, Statistik, Einkauf, Vorräte, Rezepte, Essensplan, Hauswartung und Verwaltung. Probiere Aufgaben abhaken, Einkaufsartikel hinzufügen/entfernen, Bestände anpassen, Rezeptfavoriten und Portionsskalierung, Mahlzeiten planen und Zutatenfehlmengen auf die Beispiel-Einkaufsliste übernehmen. Wartungen lassen sich als erledigt dokumentieren; eine vereinfachte Historie und Folgetermine werden angezeigt. In der Beispielverwaltung kannst du Räume hinzufügen, Dashboard-Karten ein-/ausblenden sowie Benachrichtigungs- und Sicherungsvorschauen öffnen. Diese Ansichten sind vereinfachte Simulationen, nicht sämtliche produktiven Bearbeitungsfunktionen. Echte Dateiimporte, Exporte, HA-Kalender, Geräteaktionen, native Sensoren und Push-Versand bleiben außerhalb der Demo. Alle Änderungen liegen ausschließlich im Arbeitsspeicher der Browser-Komponente. Zurücksetzen stellt die Beispieldaten wieder her; Verlassen verwirft sie und zeigt die vorherige Ansicht einschließlich bestehender Entwürfe. Keine Demo-Daten werden an HA übertragen. Die Demo benötigt eine geladene Alltagshub-Integration.
 
+### Transfersicherheit (0.3.12)
+
+Mela-Importe und Datensicherungen laufen nicht gleichzeitig. Abgelaufene Transfers werden vor dem nächsten Start bereinigt; nur gültige Blöcke verlängern die Sitzung. Der Speicherbedarf großer Backup-Downloads im Browser bleibt unverändert.
+
 ### Transfermanagement (0.3.11)
 
 Backup-Uploads können wie Mela-Importe im selben Tab fortgesetzt oder verworfen werden. Fortschritt enthält übertragene und verbleibende MiB. Sitzungen laufen nach 15 Minuten Inaktivität ab; der Download bleibt speichergebunden. Nach erfolgreicher Qualitätssicherung auf `main` werden versionierte GitHub-Releases automatisch veröffentlicht. Der Marketplace übernimmt diese für das Custom Repository beim nächsten Abruf; keine automatische Installation.
