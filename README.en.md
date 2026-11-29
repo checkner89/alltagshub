@@ -70,6 +70,8 @@ Try demo below the navigation or in general settings, including non-admin users.
 
 ## Transfer safety (0.3.12)
 
+Settings show the save bar only for actual changes; reverted changes are clean again. On phones all four settings tabs are visible without horizontal scrolling.
+
 Mela imports and backups cannot run concurrently. Expired sessions are cleaned up before new transfers; only valid blocks renew the session. Large backup downloads remain memory-bound in the browser.
 
 ## Transfer management (0.3.11)
