@@ -5,13 +5,13 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.2.2-115e55)
+![Version](https://img.shields.io/badge/Version-0.2.3-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 ![Languages](https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-52766c)
 
 Alltagshub ist dein zentraler Organisationsbereich direkt in Home Assistant. Plane Aufgaben, verteile Verantwortung fair und behalte im Blick, was zu Hause ansteht. Die Integration verbindet deinen Alltag mit deinem Smart Home – lokal, übersichtlich und ohne zusätzliche Anmeldung.
 
-**Aktuell: Version 0.2.2 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorrat, Rezepte und Essensplanung sind geplant, aber noch nicht enthalten.
+**Aktuell: Version 0.2.3 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorrat, Rezepte und Essensplanung sind geplant, aber noch nicht enthalten.
 
 ## ✨ Funktionen
 
@@ -56,6 +56,10 @@ Alternativ kannst du den Ordner `custom_components/haushalt_planer` aus diesem R
 ### Start-Guide
 
 Beim ersten Öffnen führt dich der Assistent als HA-Administrator durch vier Schritte: Allgemein, Personen, Aufgaben und Planung. Du kannst ihn überspringen, später erneut starten und vorhandene Daten weiterverwenden. Passwortänderungen werden separat gespeichert.
+
+### Demo & Aufgabenvorlagen
+
+Im Einrichtungsassistenten (Allgemein) oder später unter Einstellungen → Allgemein kannst du die Demo starten. Sie zeigt einen separaten interaktiven Beispielkalender, Aufgaben und Statistiken. Alle Demo-Änderungen bleiben ausschließlich im Browser-Arbeitsspeicher; echte Daten, Entwürfe, Geräte und Erinnerungen bleiben unberührt. Beim Verlassen oder Neuladen endet die Demo. Unter Aufgaben → Bearbeiten findest du 63 Vorlagen aus acht Kategorien, mit Suche, Kategorienfilter und Dropdown. Eine gewählte Vorlage übernimmt nur Name und Beschreibung in den Entwurf; sie ist zunächst nicht eingeplant. Bereits vorhandene Vorlagen sind deaktiviert. Speichere anschließend wie gewohnt.
 
 ### Kalender
 

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.2.3
+- Isolierter interaktiver Demo-Modus im Start-Guide und unter Allgemein.
+- 63 zweisprachige Aufgabenvorlagen in acht Kategorien, Suche, Filter und Dropdown.
+- Versionsanzeige aus geladenem Backend mit Frontend-/Backend-Abweichungshinweis.
+
 ## 0.2.2
 - Neuer Produktname Alltagshub; bestehende Integrations-ID, Speicher und Repository bleiben erhalten.
 - Dezente Petrol-/Salbeipaletten, Logo-Kurzmarke, Navigationssymbole und wärmere Flächen in Hell/Dunkel.
