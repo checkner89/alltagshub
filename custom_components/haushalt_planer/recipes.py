@@ -8,6 +8,10 @@ from uuid import uuid4
 
 MAX_FILE=8*1024*1024
 MAX_IMAGES=6*1024*1024
+MAX_LIBRARY=2000
+MAX_ARCHIVE=128*1024*1024
+MAX_EXPANDED=256*1024*1024
+MAX_ENTRY=32*1024*1024
 FIELDS={'title':160,'text':4000,'yield':120,'prepTime':100,'cookTime':100,'totalTime':100,
         'ingredients':16000,'instructions':32000,'notes':8000,'nutrition':8000,'link':2000}
 
@@ -58,7 +62,7 @@ def parse_mela(encoded):
     return result
 
 def validate_library(items):
-    if len(items)>300: raise ValueError('Maximal 300 Rezepte möglich.')
+    if len(items)>MAX_LIBRARY: raise ValueError('Maximal 2000 Rezepte möglich.')
     if sum(len(img) for r in items for img in r['images'])>MAX_IMAGES: raise ValueError('Bildspeicher voll (max. 6 MB Base64). Bitte kleinere Bilder verwenden.')
 
 def change_recipes(data,payload):
@@ -84,3 +88,49 @@ def change_recipes(data,payload):
             item['favorite']=payload['favorite']
         else: raise ValueError('Unbekannte Aktion.')
     validate_library(items)
+
+
+def import_large_mela(data, file, keep_images=True):
+    """Read an archive entry by entry; retain valid text if photos do not fit."""
+    items=data.setdefault('recipes',[])
+    known={x['mela_id'] for x in items}
+    image_budget=MAX_IMAGES-sum(len(img) for r in items for img in r['images'])
+    report={'added':0,'duplicates':0,'skipped_images':0}
+    def add(value):
+        nonlocal image_budget
+        if not isinstance(value,dict): raise ValueError('Ungültiges Rezept.')
+        source=value.get('id')
+        if not isinstance(source,str) or not source.strip() or len(source)>2000: raise ValueError('Mela-Rezept-ID fehlt oder ist ungültig.')
+        if source in known: report['duplicates']+=1; return
+        photos=value.get('images',[])
+        if not isinstance(photos,list): raise ValueError('Ungültige Rezeptbilder.')
+        item=clean_recipe({**value,'images':[]})
+        for img in photos:
+            if not keep_images or len(item['images'])>=10 or not isinstance(img,str) or len(img)>min(image_budget,2*1024*1024):
+                report['skipped_images']+=1; continue
+            try: clean_recipe({'title':'image','images':[img]})
+            except ValueError: report['skipped_images']+=1; continue
+            item['images'].append(img); image_budget-=len(img)
+        if len(items)>=MAX_LIBRARY: raise ValueError('Maximal 2000 Rezepte möglich.')
+        items.append({'id':uuid4().hex,'mela_id':source,**item}); known.add(source); report['added']+=1
+    try:
+        file.seek(0)
+        if file.read(2)==b'PK':
+            file.seek(0)
+            with zipfile.ZipFile(file) as z:
+                entries=[x for x in z.infolist() if not x.is_dir() and x.filename.lower().endswith('.melarecipe') and not x.filename.startswith('__MACOSX/')]
+                if not entries or len(entries)>MAX_LIBRARY or sum(x.file_size for x in entries)>MAX_EXPANDED or any(x.file_size>MAX_ENTRY for x in entries):
+                    raise ValueError('Mela-Archiv leer oder zu groß.')
+                for entry in entries:
+                    with z.open(entry) as stream:
+                        raw=stream.read(MAX_ENTRY+1)
+                    if len(raw)>MAX_ENTRY: raise ValueError('Einzelrezept zu groß.')
+                    add(json.loads(raw.decode('utf-8-sig')))
+        else:
+            file.seek(0); raw=file.read(MAX_ENTRY+1)
+            if len(raw)>MAX_ENTRY: raise ValueError('Einzelrezept zu groß (max. 32 MiB).')
+            add(json.loads(raw.decode('utf-8-sig')))
+    except (zipfile.BadZipFile,RuntimeError,UnicodeError,TypeError,binascii.Error,json.JSONDecodeError,NotImplementedError,RecursionError,OSError) as err:
+        raise ValueError('Mela-Datei konnte nicht gelesen werden.') from err
+    validate_library(items)
+    return report
