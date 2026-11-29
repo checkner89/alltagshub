@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.1
+- Einmalige Aufgaben mit festem Fälligkeitsdatum statt Wiederholung; auch verpasste Fälligkeiten werden nachgeholt und bleiben überfällig.
+- Fälligkeit in der Planung ändern, ohne doppelte offene Termine zu erzeugen. Abgeschlossene einmalige Aufgaben werden nicht erneut erzeugt. Backups erhalten den Terminstatus.
+
 ## 0.4.0
 - Erweiterte Haushaltsorganisation: Aufgabenprioritäten (niedrig, normal, hoch), Prioritätsfilter und Checklisten mit unabhängigem Fortschritt je geplantem Termin.
 - Checklisten je Aufgabe mit bis zu 30 eindeutigen Punkten; Änderungen aktualisieren zukünftige offene Termine und behalten noch vorhandene abgehakte Punkte. Abgehakte Checklisten schließen die Gesamtaufgabe nicht automatisch.
