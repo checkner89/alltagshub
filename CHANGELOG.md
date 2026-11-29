@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.3.7
+- Acht aufklappbare Einstellungsgruppen mit Validierung und Erhalt des geöffneten Zustands.
+- Kompakte mobile Navigation, bessere Eingabe- und Fokusbehandlung, responsives Layout.
+- Schutz ungespeicherter Vorrats- und Einkaufsangaben; ausstehende Rezeptabfragen bei Demo-Start ungültig machen.
+- Chromium-Browsertests zusätzlich zu bisherigen Regressionstests.
+
 ## 0.3.6
 - Interaktiver Beispielhaushalt mit zehn Ansichten und modulübergreifendem Zutatenabgleich.
 - Lokale Demo-Verwaltung, Wartungshistorie, Benachrichtigungs- und Sicherungsvorschau; keine HA-Aufrufe oder Dateiübertragung.
