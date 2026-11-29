@@ -44,6 +44,15 @@
       },
       "completion_rate": {
         "name": "Alltagshub Completion rate"
+      },
+      "recipes_count": {
+        "name": "Alltagshub Recipes"
+      },
+      "meals_today": {
+        "name": "Alltagshub Meals today"
+      },
+      "expired_stock": {
+        "name": "Alltagshub Expired stock"
       }
     },
     "binary_sensor": {
@@ -55,6 +64,12 @@
       },
       "has_due_maintenance": {
         "name": "Alltagshub Maintenance due"
+      },
+      "has_shopping": {
+        "name": "Alltagshub Shopping pending"
+      },
+      "has_expired_stock": {
+        "name": "Alltagshub Stock expired"
       }
     }
   }
