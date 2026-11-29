@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Haushalt Planer",
+        "title": "Alltagshub",
         "description": "Leer lassen, um ohne zusätzliches Passwort einzurichten. Du kannst es später aktivieren.",
         "data": {
           "password": "Optionales Einstellungspasswort"
@@ -10,7 +10,7 @@
       }
     },
     "abort": {
-      "single_instance_allowed": "Der Haushaltsplaner wurde bereits eingerichtet."
+      "single_instance_allowed": "Alltagshub wurde bereits eingerichtet."
     },
     "error": {
       "invalid_password": "Das Passwort muss 8–128 Zeichen enthalten."

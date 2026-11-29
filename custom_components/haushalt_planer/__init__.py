@@ -98,7 +98,9 @@ async def async_setup_entry(hass,entry):
             ensure(updated,now.date())
             if device_complete(updated,entity,old.state,new.state,now.date(),now):
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt' if str(hass.config.language).lower().startswith('de') else 'Household',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.2.1',require_admin=False)
+    if entry.title == 'Haushalt Planer':
+        hass.config_entries.async_update_entry(entry,title='Alltagshub')
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.2.2',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
@@ -116,7 +118,7 @@ def snapshot(data,today,requested=None,unlocked=False):
     protected=bool(data.get('settings',{}).get('password_hash'))
     people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder')} for p in data['people']]
     tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
-    return {'version':'0.2.1','preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+    return {'version':'0.2.2','preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):

@@ -103,7 +103,6 @@
   "Abenderinnerung um": "Evening reminder at",
   "Sprache der Erinnerungen": "Reminder language",
   "Nur zugewiesene, offene Aufgaben; keine Meldung bei Urlaub oder leerer Liste.": "Assigned open tasks only; no message during an absence or when the list is empty.",
-  "HAUSHALTSPLANER": "HOUSEHOLD PLANNER",
   "Dein Kalender": "Your calendar",
   "Alles, was im Haushalt ansteht.": "Everything that needs doing at home.",
   "Person filtern": "Filter by person",
@@ -227,5 +226,6 @@
   "Alle Daten löschen": "Delete all data",
   "Entfernt Aufgaben, Personen, Historie, erfasste Zeiten und Verknüpfungen. Einstellungen werden zurückgesetzt. Der Passwortschutz bleibt erhalten. Eine Wiederherstellung ist nur aus einer vorherigen Sicherung möglich.": "Removes tasks, people, history, recorded times and links. Settings are reset. Password protection is retained. Recovery requires a prior backup.",
   "Alle Aufgaben, Personen, Historie, Zeiten und Verknüpfungen unwiderruflich löschen? Die Einstellungen werden zurückgesetzt; der Passwortschutz bleibt erhalten. Tippe RESET zur Bestätigung.": "Permanently delete all tasks, people, history, times and links? Settings will be reset; password protection remains. Type RESET to confirm.",
-  "Haushaltsdaten gelöscht.": "Household data deleted."
+  "Haushaltsdaten gelöscht.": "Household data deleted.",
+  "Dein Alltag. Dein Zuhause.": "Your everyday. Your home."
 }

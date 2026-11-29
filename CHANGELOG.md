@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.2.2
+- Neuer Produktname Alltagshub; bestehende Integrations-ID, Speicher und Repository bleiben erhalten.
+- Dezente Petrol-/Salbeipaletten, Logo-Kurzmarke, Navigationssymbole und wärmere Flächen in Hell/Dunkel.
+- Marketplace-README neu strukturiert, englische Kurzübersicht und klare Trennung zwischen verfügbaren Funktionen und Roadmap.
+- Einkaufsliste folgt in einer späteren Version.
+
 ## 0.2.1
 - Kalenderintegration über HA-Kalender, belegte Tage, Arbeitszeitkalender und bevorzugte Homeoffice-Tage.
 - Geschützter Haushaltsreset mit expliziter Bestätigung, Passwortschutz bleibt bestehen.

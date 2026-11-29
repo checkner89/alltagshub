@@ -11,6 +11,6 @@ class HaushaltConfigFlow(config_entries.ConfigFlow, domain="haushalt_planer"):
             password=user_input.get('password','')
             try:
                 encoded=await self.hass.async_add_executor_job(hash_password,password) if password else ''
-                return self.async_create_entry(title="Haushalt Planer",data={'password_hash':encoded})
+                return self.async_create_entry(title="Alltagshub",data={'password_hash':encoded})
             except ValueError: errors['password']='invalid_password'
         return self.async_show_form(step_id="user",data_schema=vol.Schema({vol.Optional('password'):selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))}),errors=errors)

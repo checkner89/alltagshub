@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Household planner",
+        "title": "Alltagshub",
         "description": "Leave blank to set up without an additional password. You can enable it later.",
         "data": {
           "password": "Optional settings password"
@@ -10,7 +10,7 @@
       }
     },
     "abort": {
-      "single_instance_allowed": "The household planner is already configured."
+      "single_instance_allowed": "Alltagshub is already configured."
     },
     "error": {
       "invalid_password": "Password must contain 8–128 characters."
