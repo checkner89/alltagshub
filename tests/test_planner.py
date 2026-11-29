@@ -9,11 +9,11 @@ spec.loader.exec_module(planner)
 
 class PlannerTests(unittest.TestCase):
     def setUp(self):
+        self.week=date(2026,11,30)
         self.data=planner.initial()
         self.data['people'],self.data['tasks']=planner.clean(
             [{'id':'a','name':'A','days':list(range(7))},{'id':'b','name':'B','days':list(range(7))}],
-            [{'id':'t','name':'Reinigung','minutes':20,'count':2,'days':list(range(7)),'fixed':''}])
-        self.week=date(2026,11,30)
+            [{'id':'t','name':'Reinigung','minutes':20,'count':2,'days':list(range(7)),'fixed':''}],self.week)
 
     def test_week_created_once(self):
         self.assertTrue(planner.ensure(self.data,self.week))
@@ -82,5 +82,16 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(len(planner.generate(self.data,self.week,rows,self.week)),2)
         planner.edit_occurrence(self.data,self.week,self.week,{'action':'skip','id':r['id'],'skipped':False})
         self.assertFalse(planner.closed(r))
+
+    def test_invalid_moves(self):
+        planner.ensure(self.data,self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        r,other=rows
+        for target in (other['date'],'2026-12-07','2026-11-29'):
+            with self.assertRaises(ValueError):
+                planner.edit_occurrence(self.data,self.week,self.week,{'action':'move','id':r['id'],'date':target})
+        self.data['people'][0]['days']=[0]
+        with self.assertRaises(ValueError):
+            planner.edit_occurrence(self.data,self.week,self.week,{'action':'move','id':r['id'],'date':'2026-12-01'})
 
 if __name__=='__main__': unittest.main()
