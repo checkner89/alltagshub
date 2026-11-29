@@ -171,12 +171,60 @@ def edit_occurrence(data,week,today,payload):
     else: raise ValueError('Unbekannte Aktion.')
     rows.sort(key=lambda r:(r['date'],r['name'],r['id']))
 
+def set_actual(row,minutes):
+    if not row.get('done') or row.get('skipped'): raise ValueError('Nur erledigte Aufgaben können eine Ist-Zeit erhalten.')
+    if minutes is None: row.pop('actual_minutes',None)
+    elif type(minutes) is not int or not 1<=minutes<=1440: raise ValueError('Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.')
+    else: row['actual_minutes']=minutes
+
+def toggle_done(row,done,now):
+    if type(done) is not bool or row.get('skipped'): raise ValueError('Ungültiger Status.')
+    if done and not row.get('done'): row['completed_at']=now.isoformat()
+    if not done:
+        row.pop('completed_at',None)
+        row.pop('actual_minutes',None)
+    row['done']=done
+
+def statistics(data,today):
+    """Report by scheduled date; actual duration is never inferred."""
+    current=monday(today)
+    rows=[r for items in data['weeks'].values() for r in items]
+    result={}
+    for period in (1,4,12):
+        start=current-timedelta(weeks=period-1)
+        end=current+timedelta(days=6)
+        selected=[r for r in rows if start.isoformat()<=r['date']<=end.isoformat()]
+        total={'planned':0,'actual':0,'recorded':0,'done':0,'open':0,'skipped':0}
+        people={p['id']:{'id':p['id'],'name':p['name'],**total} for p in data['people']}
+        def add(bucket,r):
+            if r.get('skipped'):
+                bucket['skipped']+=1
+                return
+            bucket['planned']+=r['minutes']
+            if r['done']:
+                bucket['done']+=1
+                if type(r.get('actual_minutes')) is int:
+                    bucket['actual']+=r['actual_minutes']
+                    bucket['recorded']+=1
+            else: bucket['open']+=1
+        for r in selected:
+            who=r['person']
+            if who not in people:
+                people[who]={'id':who,'name':r['person_name'],**{k:0 for k in total}}
+            add(people[who],r); add(total,r)
+        recent=sorted((r for r in selected if r['done'] and not r.get('skipped')),key=lambda r:(r.get('completed_at') or r['date'],r['id']),reverse=True)
+        result[str(period)]={'start':start.isoformat(),'end':end.isoformat(),'weeks_recorded':sum(1 for k in data['weeks'] if start.isoformat()<=k<=current.isoformat()),'total':total,'people':list(people.values()),'history':[{'id':r['id'],'name':r['name'],'person':r['person'],'person_name':r['person_name'],'date':r['date'],'minutes':r['minutes'],'actual_minutes':r.get('actual_minutes'),'completed_at':r.get('completed_at')} for r in recent[:100]],'history_total':len(recent)}
+    return result
+
 def generate(data,week,existing=None,start=None):
     start=start or week; people={p['id']:p for p in data['people']}; load={i:0 for i in people}; history=dict(load); daily={}; used={}; rows=[]
+    budgets=[p['budget'] for p in people.values() if p.get('budget',0)>0]
+    default_budget=sum(budgets)/len(budgets) if budgets else 1
+    capacity={k:p.get('budget',0) or default_budget for k,p in people.items()}
     for key,old in data['weeks'].items():
         if (week-timedelta(weeks=4)).isoformat()<=key<week.isoformat():
             for r in old:
-                if r['person'] in history and not r.get('skipped'): history[r['person']]+=r['minutes']
+                if r['person'] in history and not r.get('skipped'): history[r['person']]+=r.get('actual_minutes',r['minutes']) if r.get('done') else r['minutes']
     def preserve(r):
         rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); used.setdefault(r['task'],set()).add(day); who=r['person']
         if who in load and not r.get('skipped'): load[who]+=r['minutes']; daily[who,day]=daily.get((who,day),0)+r['minutes']
@@ -198,7 +246,7 @@ def generate(data,week,existing=None,start=None):
             candidates=[(d,p) for d in available for p in people.values() if available_on(p,week+timedelta(days=d)) and (not t['fixed'] or t['fixed']==p['id']) and (not p.get('budget',0) or load[p['id']]+t['minutes']<=p['budget'])]
             def spacing(d): return min((abs(d-v) for v in prev),default=7)
             if candidates:
-                d,p=min(candidates,key=lambda x:(load[x[1]['id']],-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),history[x[1]['id']],x[0],x[1]['id']))
+                d,p=min(candidates,key=lambda x:((load[x[1]['id']]+t['minutes'])/capacity[x[1]['id']],history[x[1]['id']]/capacity[x[1]['id']],-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),x[0],x[1]['id']))
                 who=p['id']; name=p['name']; load[who]+=t['minutes']; daily[who,d]=daily.get((who,d),0)+t['minutes']
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name='Nicht zugeteilt'
             prev.add(d); rows.append({'id':f"{t['id']}:{week.isoformat()}:{d}",'task':t['id'],'name':t['name'],'description':t.get('description',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})

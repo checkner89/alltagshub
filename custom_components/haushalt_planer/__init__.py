@@ -9,7 +9,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
-from .planner import initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs
+from .planner import initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
@@ -50,7 +50,7 @@ async def async_setup_entry(hass,entry):
                 await hass.services.async_call('notify',job['service'],{'title':job['title'],'message':job['message']},blocking=True)
             except Exception:
                 _LOGGER.exception('Household reminder delivery failed')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt' if str(hass.config.language).lower().startswith('de') else 'Household',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.7',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt' if str(hass.config.language).lower().startswith('de') else 'Household',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.8',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     return True
@@ -61,7 +61,7 @@ def snapshot(data,today,requested=None):
     next_week=monday(today)+timedelta(weeks=1)
     preview=generate(data,next_week)
     rows=data['weeks'].get(key,[])
-    return {'version':'0.1.7',**calendar_view(data,today,requested),'people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+    return {'version':'0.1.8','statistics':statistics(data,today),**calendar_view(data,today,requested),'people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
@@ -79,14 +79,19 @@ async def ws_change(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     payload=msg['payload']; action=payload.get('action')
-    if action!='toggle' and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual') and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         data=deepcopy(rt['data']); today=dt_util.now().date(); ensure(data,today); week=monday(today); key=week.isoformat()
         try:
             if action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None or row.get('skipped') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
-                row['done']=payload['done']
+                toggle_done(row,payload['done'],dt_util.now())
+            elif action=='actual':
+                row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
+                if row is None: raise ValueError('Aufgabe nicht gefunden.')
+                if 'minutes' not in payload: raise ValueError('Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.')
+                set_actual(row,payload['minutes'])
             elif action=='configure':
                 if payload.get('revision')!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 previous={p['id']:p.get('reminder',{}) for p in data['people']}

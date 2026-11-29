@@ -193,4 +193,31 @@ class PlannerTests(unittest.TestCase):
         with self.assertRaises(ValueError): planner.clean_reminder({'time':'25:00'})
         with self.assertRaises(ValueError): planner.clean_reminder({'service':'send_message'})
 
+    def test_stats_actual_and_skip(self):
+        from datetime import datetime
+        planner.ensure(self.data,self.week)
+        first,second=self.data['weeks'][self.week.isoformat()]
+        planner.toggle_done(first,True,datetime(2026,11,30,12))
+        planner.set_actual(first,35)
+        second['skipped']=True
+        t=planner.statistics(self.data,self.week)['1']['total']
+        self.assertEqual((t['planned'],t['actual'],t['recorded'],t['done'],t['skipped']),(20,35,1,1,1))
+        planner.toggle_done(first,False,datetime(2026,11,30,13))
+        self.assertNotIn('actual_minutes',first)
+        with self.assertRaises(ValueError): planner.set_actual(first,10)
+
+    def test_missing_actual_not_inferred(self):
+        planner.ensure(self.data,self.week)
+        self.data['weeks'][self.week.isoformat()][0]['done']=True
+        t=planner.statistics(self.data,self.week)['4']['total']
+        self.assertEqual((t['actual'],t['recorded'],t['done']),(0,0,1))
+
+    def test_relative_budget_distribution(self):
+        self.data['people'][0]['budget']=60
+        self.data['people'][1]['budget']=120
+        self.data['tasks'][0]['count']=6
+        rows=planner.generate(self.data,self.week)
+        self.assertEqual(sum(r['person']=='a' for r in rows),2)
+        self.assertEqual(sum(r['person']=='b' for r in rows),4)
+
 if __name__=='__main__': unittest.main()

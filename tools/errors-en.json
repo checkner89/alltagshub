@@ -36,5 +36,7 @@
   "Bitte ein Benachrichtigungsgerät auswählen.": "Choose a notification device.",
   "Ungültige Sprache.": "Invalid language.",
   "Ungültige Erinnerungszeit.": "Invalid reminder time.",
-  "Benachrichtigungsgerät nicht verfügbar.": "Notification device unavailable."
+  "Benachrichtigungsgerät nicht verfügbar.": "Notification device unavailable.",
+  "Nur erledigte Aufgaben können eine Ist-Zeit erhalten.": "Only completed tasks can have an actual time.",
+  "Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.": "Actual time must be between 1 and 1440 minutes."
 }

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.1.8
+- Statistik für 1/4/12 Wochen, geplante und manuell erfasste Zeit, Personenverteilung und Aufgabenhistorie.
+- Optionale Ist-Zeit und Erledigungszeitpunkt; keine Schätzung für alte Einträge.
+- Budgetrelative automatische Aufgabenverteilung mit historischer Last als Gleichstandskriterium.
+
 ## 0.1.7
 - Automatische deutsche/englische Oberfläche anhand der HA-Profilsprache.
 - Optionale tägliche und abendliche Companion-App-Push-Erinnerungen pro Person, persistente Deduplizierung.

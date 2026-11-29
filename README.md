@@ -1,4 +1,4 @@
-# Haushalt Planer 0.1.7 – Testversion
+# Haushalt Planer 0.1.8 – Testversion
 
 Lokaler Haushaltsplaner für Home Assistant.
 
@@ -39,3 +39,7 @@ Startseite ist der Kalender. Wochenpfeile navigieren jeweils bis zwölf Wochen z
 ## Sprache und Erinnerungen (0.1.7)
 
 Deutsch und Englisch entsprechend der HA-Profilsprache (andere Sprachen: Englisch). Die Sidebar richtet sich nach der HA-Systemsprache. Benutzereingaben bleiben unverändert. Unter Personen > Bearbeiten > Erinnerungen je Person die Push-Funktion einschalten, Companion-App-Aktion wählen und Uhrzeiten speichern. Standard: aus. Tagesübersicht enthält offene Aufgaben für heute, optionale Abendübersicht auch ältere offene Aufgaben. Keine Meldungen bei leerer Liste oder hinterlegter Abwesenheit. Versand erfolgt nur bei laufendem HA zur eingestellten Minute in dessen Zeitzone; kein Nachholen bei Ausfall. Pro Person und Typ höchstens ein Versandversuch am Tag, persistent vor Versand markiert (auch bei Fehlern kein automatischer erneuter Versuch). Benachrichtigungen folgen der HA-Systemsprache oder der gewählten Sprache pro Person. Aufgabeninhalte werden nicht übersetzt. Keine Testnachricht automatisch versendet.
+
+## Statistik und Aufgabenverteilung (0.1.8)
+
+Statistik für aktuelle Kalenderwoche oder 4/12 Kalenderwochen einschließlich der aktuellen Woche. Grundlage ist der geplante Aufgabentag, nicht der Erledigungszeitpunkt. Geplante Minuten enthalten offene und erledigte, nicht ausgesetzte Vorkommen. Ist-Zeit wird bei erledigten Aufgaben freiwillig manuell eingetragen (1–1440 Minuten; leer = nicht erfasst), nie geschätzt. Wiederöffnen entfernt Ist-Zeit und Erledigungszeitpunkt. Alle angemeldeten Haushaltsnutzer können wie beim Abhaken die Ist-Zeit ändern. Die Historie zeigt bis zu 100 erledigte Vorkommen je Zeitraum; vorhandene Aufbewahrung der Wochen bleibt unverändert. Die automatische Verteilung minimiert die projizierte relative Auslastung anhand Wochenbudgets; ohne Budget gilt für den Vergleich der Durchschnitt der gesetzten Budgets bzw. gleiche Gewichtung ohne Budgets. Bei Gleichstand zählt die relative historische Last (vier Wochen; erfasste Ist-Zeit bei erledigten Aufgaben, sonst Planzeit), danach zeitlicher Abstand. Wochenbudgets bleiben Obergrenzen für automatische Zuweisung. Bestehende Pläne werden durch das Update nicht automatisch neu verteilt. Festzuordnung, Verfügbarkeit und manuelle Änderungen bleiben maßgeblich.
