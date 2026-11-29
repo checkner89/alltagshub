@@ -33,6 +33,8 @@ def change_meals(data,payload,today):
     if slot not in SLOTS: raise ValueError('Ungültige Mahlzeit.')
     servings=payload.get('servings')
     if type(servings) is not int or not 1<=servings<=100: raise ValueError('Portionen müssen zwischen 1 und 100 liegen.')
+    base=payload.get('base_servings',0)
+    if type(base) is not int or not 0<=base<=100: raise ValueError('Ungültige Ausgangsportionen.')
     recipe_id=clean_text(payload.get('recipe_id',''),100)
     title=clean_text(payload.get('title',''),160)
     if recipe_id:
@@ -40,7 +42,7 @@ def change_meals(data,payload,today):
         if r is None: raise ValueError('Rezept nicht gefunden.')
         title=r['title']
     if not title: raise ValueError('Bitte ein Gericht eingeben.')
-    row={'date':day,'slot':slot,'servings':servings,'recipe_id':recipe_id,'title':title,'note':clean_text(payload.get('note',''),500)}
+    row={'date':day,'slot':slot,'servings':servings,'recipe_id':recipe_id,'base_servings':base if recipe_id else 0,'title':title,'note':clean_text(payload.get('note',''),500)}
     if action=='meal_add':
         if len(items)>=3000: raise ValueError('Maximal 3000 Essensplaneinträge möglich.')
         items.append({'id':uuid4().hex,**row})
