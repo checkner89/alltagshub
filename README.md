@@ -5,13 +5,13 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.2.7-115e55)
+![Version](https://img.shields.io/badge/Version-0.2.8-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 ![Languages](https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-52766c)
 
 Alltagshub ist dein zentraler Organisationsbereich direkt in Home Assistant. Plane Aufgaben, verteile Verantwortung fair und behalte im Blick, was zu Hause ansteht. Die Integration verbindet deinen Alltag mit deinem Smart Home – lokal, übersichtlich und ohne zusätzliche Anmeldung.
 
-**Aktuell: Version 0.2.7 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung, Rezeptbibliothek und Essensplanung mit optionaler Mela-Kalenderanbindung sind verfügbar. Automatischer Zutatenabgleich ist geplant.
+**Aktuell: Version 0.2.8 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung, Rezeptbibliothek und Essensplanung mit optionaler Mela-Kalenderanbindung sind verfügbar. Zutatenabgleich und Raumverwaltung sind verfügbar.
 
 ## ✨ Funktionen
 
@@ -71,7 +71,7 @@ Unter Einkauf kannst du Artikel mit Menge, Kategorie und optionaler Notiz anlege
 
 ### Vorratsverwaltung
 
-Das Modul verwaltet bis zu 500 lokale Vorratsartikel mit Bestand, Mindestmenge, Einheit, Kategorie, Lagerort, optionalem Haltbarkeitsdatum und Notiz. Suche und Filter zeigen niedrige Bestände oder Datumsangaben bis sieben Tage im Voraus einschließlich vergangener Daten. Die Anzeige ist keine Beurteilung der Genießbarkeit. Fehlmengen können ausdrücklich zur internen Einkaufsliste hinzugefügt werden; ein bereits offener gleichnamiger Artikel verhindert doppelte Übernahme. Keine automatische Änderung externer HA-Listen oder Bestände. Einheiten werden strukturiert gespeichert, als Grundlage für späteren Zutatenabgleich. Das Modul kann ohne Datenverlust deaktiviert werden; der bestätigte Datenreset löscht auch Vorräte. Der automatische Zutatenabgleich folgt separat.
+Das Modul verwaltet bis zu 500 lokale Vorratsartikel mit Bestand, Mindestmenge, Einheit, Kategorie, Lagerort, optionalem Haltbarkeitsdatum und Notiz. Suche und Filter zeigen niedrige Bestände oder Datumsangaben bis sieben Tage im Voraus einschließlich vergangener Daten. Die Anzeige ist keine Beurteilung der Genießbarkeit. Fehlmengen können ausdrücklich zur internen Einkaufsliste hinzugefügt werden; ein bereits offener gleichnamiger Artikel verhindert doppelte Übernahme. Keine automatische Änderung externer HA-Listen oder Bestände. Einheiten werden strukturiert gespeichert, als Grundlage für späteren Zutatenabgleich. Das Modul kann ohne Datenverlust deaktiviert werden; der bestätigte Datenreset löscht auch Vorräte. Der Zutatenabgleich nutzt die gespeicherten Bestände.
 
 ### Rezepte & Mela
 
@@ -81,7 +81,15 @@ Rezepte manuell anlegen, bearbeiten, suchen und als Favoriten markieren. Mela-Da
 
 Unter Küche → Essensplan kannst du Mahlzeiten für sieben Tage planen, Wochen wechseln, eigene Gerichte eintragen oder Rezepte aus der durchsuchbaren Bibliothek auswählen. Vier Mahlzeitentypen (Frühstück, Mittagessen, Abendessen, Snack), 1–100 Portionen und eine optionale Notiz pro Eintrag; mehrere Gerichte pro Mahlzeit sind möglich. Die Einträge sind für angemeldete HA-Nutzer gemeinsam verfügbar und lassen sich bearbeiten oder löschen. Es werden höchstens 3.000 lokale Einträge gespeichert. Die Wochenansicht erlaubt ungefähr ein Jahr vor und zurück. Wird ein verknüpftes Rezept gelöscht, bleibt der gespeicherte Gerichtstitel im Essensplan erhalten; die Verknüpfung kann beim Bearbeiten gelöst werden. Unter Allgemein lässt sich das Modul ohne Datenverlust deaktivieren.
 
-Optional: Wähle als Administrator unter Einstellungen → Allgemein einen **bereits in HA verfügbaren, dedizierten Essenskalender** aus (z. B. den in Mela ausgewählten Apple-Kalender, sofern dieser über eine geeignete HA-Kalenderintegration verfügbar ist). Speichere die Einstellungen. Alltagshub ruft für die angezeigte Woche `calendar.get_events` mit dem angemeldeten HA-Nutzer auf und zeigt die Titel der Termine an ihrem Starttag in einem separaten, schreibgeschützten Bereich. Startdaten werden in der HA-Zeitzone ausgewertet; ganztägige Termine behalten ihr Kalenderdatum. Bis zu 500 Kalenderereignisse pro Woche werden berücksichtigt. Bei fehlenden Berechtigungen oder einem nicht erreichbaren Kalender erscheint ein Hinweis, lokale Mahlzeiten bleiben nutzbar. Es gibt keine automatische Zuordnung externer Titel zu Rezepten, keine Änderung von Kalenderterminen und keinen direkten iCloud-Zugriff. Kalenderereignisse werden nicht dauerhaft in Alltagshub gespeichert. Ein tatsächlicher Live-Test mit Mela ist erforderlich. Zutatenabgleich und Einkaufslistenübernahme folgen separat.
+Optional: Wähle als Administrator unter Einstellungen → Allgemein einen **bereits in HA verfügbaren, dedizierten Essenskalender** aus (z. B. den in Mela ausgewählten Apple-Kalender, sofern dieser über eine geeignete HA-Kalenderintegration verfügbar ist). Speichere die Einstellungen. Alltagshub ruft für die angezeigte Woche `calendar.get_events` mit dem angemeldeten HA-Nutzer auf und zeigt die Titel der Termine an ihrem Starttag in einem separaten, schreibgeschützten Bereich. Startdaten werden in der HA-Zeitzone ausgewertet; ganztägige Termine behalten ihr Kalenderdatum. Bis zu 500 Kalenderereignisse pro Woche werden berücksichtigt. Bei fehlenden Berechtigungen oder einem nicht erreichbaren Kalender erscheint ein Hinweis, lokale Mahlzeiten bleiben nutzbar. Es gibt keine automatische Zuordnung externer Titel zu Rezepten, keine Änderung von Kalenderterminen und keinen direkten iCloud-Zugriff. Kalenderereignisse werden nicht dauerhaft in Alltagshub gespeichert. Ein tatsächlicher Live-Test mit Mela ist erforderlich. Der Zutatenabgleich berücksichtigt lokal geplante, mit Rezepten verknüpfte Mahlzeiten.
+
+### Räume & Aufgaben
+
+Lege unter Verwaltung → Einstellungen → Allgemein bis zu 100 Räume oder Außenbereiche an. Speichere die Einstellungen. Unter Aufgaben kannst du jedem Eintrag optional einen Raum zuordnen. Auch beim Übernehmen einer Aufgabenvorlage ist die Raumwahl möglich: dieselbe Vorlage kann für unterschiedliche Räume separat übernommen und geplant werden. Im Kalender und in der Aufgabenbibliothek sind Räume sichtbar und filterbar. Die Raumverwaltung ist lokal und unabhängig von HA-Bereichen. Umbenennungen verändern keine bestehende Aufgabenverteilung; vergangene und erledigte Einträge behalten ihre bisherige Raumbezeichnung. Beim Entfernen eines Raums bleiben Aufgaben nach Bestätigung ohne Raum erhalten.
+
+### Zutatenabgleich
+
+Unter Küche → Essensplan → Zutatenabgleich berechnest du den Bedarf der angezeigten Woche. Die Berechnung verwendet eindeutig numerische Portionsangaben und Zutatenzeilen wie `250 g Reis`, `1 l Milch` oder `2 Stück Eier`. Massen und Volumen werden jeweils in g bzw. ml umgerechnet, aber nie ineinander. Die Zuordnung erfolgt nach exakten, normalisierten Produktnamen und kompatiblen Einheiten. Unklare Mengen, nicht erkannte Einheiten, fehlende Portionsangaben und Gerichte ohne verknüpftes Rezept erscheinen zur manuellen Prüfung. Externe Kalendertermine werden nicht automatisch Rezepten zugeordnet. Bestände werden nicht verbraucht oder anhand von Haltbarkeitsdaten bewertet. Bestätige die Übernahme eindeutiger Fehlmengen auf die interne Einkaufsliste. Bereits offene gleichnamige Artikel werden nicht verändert oder doppelt angelegt; deren Mengen sowie gleichnamige Zutaten mit unterschiedlichen Einheiten bitte prüfen. Keine externen Listenänderungen. Die Berechnung ist eine Planungshilfe, keine Garantie für vollständige Zutatenlisten.
 
 ### Kalender
 
@@ -133,7 +141,7 @@ Die Oberfläche nutzt ruhige Petrol- und Salbeitöne, warme neutrale Flächen un
 
 Alltagshub wächst schrittweise über die Haushaltsorganisation hinaus. Folgende Module sind **geplant und noch nicht verfügbar**:
 
-- Automatischer Zutaten- und Vorratsabgleich
+- Erweiterte Zutatenzuordnung und Einheiten
 - Hauswartung und wiederkehrende Erinnerungen
 - Individuelle Dashboards, native HA-Entitäten und Automatisierungen
 - Datenexport, Import und Sicherungsfunktionen

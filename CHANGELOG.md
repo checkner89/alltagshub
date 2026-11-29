@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.8
+- Zentrale Räume mit optionaler Aufgaben- und Vorlagenzuordnung; Raumfilter in Kalender und Bibliothek.
+- Wochenbezogener Zutaten- und Vorratsabgleich mit eindeutiger Portionsumrechnung, kompatiblen Einheiten, manueller Prüfliste und bestätigter Übernahme zur internen Einkaufsliste.
+
 ## 0.2.7
 - Gemeinsamer Wochen-Essensplan mit vier Mahlzeitentypen, Portionen, Freitext, Notizen und Rezeptverknüpfung.
 - Optionaler, lesender Zugriff auf einen vorhandenen HA-Essenskalender; getrennte Anzeige externer Termine.
