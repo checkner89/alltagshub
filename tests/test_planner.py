@@ -801,6 +801,49 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(restored['tasks'][0]['priority'],'normal')
         self.assertEqual(restored['weeks'][self.week.isoformat()][0]['checklist_done'],[])
 
+    def test_one_time_due_date_and_missed_week_recovery(self):
+        from datetime import datetime
+        due=self.week+timedelta(days=2)
+        task={**self.data['tasks'][0],'mode':'once','due_date':due.isoformat(),'checklist':['A']}
+        planner.configure(self.data,self.data['people'],[task],self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]['date'],due.isoformat())
+        self.assertTrue(rows[0]['one_time'])
+        self.assertEqual(planner.generate(self.data,self.week+timedelta(days=7)),[])
+        planner.toggle_done(rows[0],True,datetime.now())
+        self.assertFalse(planner.ensure(self.data,self.week))
+        self.assertEqual(len(rows),1)
+        self.data['weeks']={}
+        later=self.week+timedelta(days=14)
+        self.assertTrue(planner.ensure(self.data,later))
+        old=self.data['weeks'][self.week.isoformat()]
+        self.assertEqual(len(old),1)
+        self.assertEqual(old[0]['date'],due.isoformat())
+        self.assertFalse(old[0]['done'])
+        self.assertFalse(planner.ensure(self.data,later))
+        planner.toggle_done(old[0],True,datetime.now())
+        planner.ensure(self.data,later+timedelta(weeks=20))
+        self.assertTrue(old[0]['done'])
+        self.assertEqual(len([r for rs in self.data['weeks'].values() for r in rs if r.get('one_time')]),1)
+
+    def test_one_time_rescheduling_and_backup(self):
+        from household_test.backup import validated,export_data
+        task={**self.data['tasks'][0],'mode':'once','due_date':self.week.isoformat()}
+        planner.configure(self.data,self.data['people'],[task],self.week)
+        new=self.week+timedelta(days=9)
+        planner.configure(self.data,self.data['people'],[{**task,'due_date':new.isoformat()}],self.week)
+        self.assertEqual(self.data['weeks'][self.week.isoformat()],[])
+        planner.ensure(self.data,new)
+        rows=self.data['weeks'][planner.monday(new).isoformat()]
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]['date'],new.isoformat())
+        restored=validated(export_data(self.data,'all'),'all',planner.initial(),new)
+        self.assertEqual(restored['weeks'],self.data['weeks'])
+        self.assertEqual(restored['tasks'][0]['due_date'],new.isoformat())
+        for bad in ('','2026-02-30','2300-01-01'):
+            with self.assertRaises(ValueError): planner.clean(self.data['people'],[{**task,'due_date':bad}],self.week)
+
     def test_dashboard_layout_independent_users(self):
         from household_test.dashboard import default_layout,clean_layout,user_layout
         people=[{'id':'a'},{'id':'b'}]
