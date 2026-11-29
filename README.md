@@ -5,18 +5,19 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.2.5-115e55)
+![Version](https://img.shields.io/badge/Version-0.2.6-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 ![Languages](https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-52766c)
 
 Alltagshub ist dein zentraler Organisationsbereich direkt in Home Assistant. Plane Aufgaben, verteile Verantwortung fair und behalte im Blick, was zu Hause ansteht. Die Integration verbindet deinen Alltag mit deinem Smart Home – lokal, übersichtlich und ohne zusätzliche Anmeldung.
 
-**Aktuell: Version 0.2.5 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste und Vorratsverwaltung sind verfügbar. Rezepte, Mela-Dateiimport und Essensplanung sind geplant.
+**Aktuell: Version 0.2.6 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung und Rezeptbibliothek mit Mela-Dateiaustausch sind verfügbar. Essensplanung und automatischer Zutatenabgleich sind geplant.
 
 ## ✨ Funktionen
 
 | Bereich | Was du damit machen kannst |
 | --- | --- |
+| Rezepte | Eigene Rezeptbibliothek, Favoriten, Suche, Bilder, einfache Portionsumrechnung und Mela-Dateiaustausch. |
 | Vorrat | Bestände, Mindestmengen, Lagerorte, Einheiten, Datumsangaben und Fehlmengen zur lokalen Einkaufsliste. |
 | Einkauf | Gemeinsame lokale Liste mit Mengen, Kategorien und Notizen; optional direkte HA-To-do-Liste. |
 | Kalender | Wochenübersicht mit Tagesauswahl, Heute-Sprung und bis zu zwölf Wochen vor/zurück. |
@@ -71,6 +72,10 @@ Unter Einkauf kannst du Artikel mit Menge, Kategorie und optionaler Notiz anlege
 
 Das Modul verwaltet bis zu 500 lokale Vorratsartikel mit Bestand, Mindestmenge, Einheit, Kategorie, Lagerort, optionalem Haltbarkeitsdatum und Notiz. Suche und Filter zeigen niedrige Bestände oder Datumsangaben bis sieben Tage im Voraus einschließlich vergangener Daten. Die Anzeige ist keine Beurteilung der Genießbarkeit. Fehlmengen können ausdrücklich zur internen Einkaufsliste hinzugefügt werden; ein bereits offener gleichnamiger Artikel verhindert doppelte Übernahme. Keine automatische Änderung externer HA-Listen oder Bestände. Einheiten werden strukturiert gespeichert, als Grundlage für späteren Zutatenabgleich. Das Modul kann ohne Datenverlust deaktiviert werden; der bestätigte Datenreset löscht auch Vorräte. Mela-Import, Kalenderanbindung und automatischer Zutatenabgleich folgen separat.
 
+### Rezepte & Mela
+
+Rezepte manuell anlegen, bearbeiten, suchen und als Favoriten markieren. Zutaten, Anleitung, Zeiten, Portionen, Kategorien, Quelle, Notizen und Nährwerte bleiben als Text erhalten; JPEG/PNG-Bilder werden lokal gespeichert. Einzelne Mela-Rezepte (.melarecipe JSON) oder Sammlungen (.melarecipes ZIP) bis 8 MB importieren; vorhandene Mela-IDs werden übersprungen. Einzelne Rezepte lassen sich als .melarecipe exportieren. Mela ignoriert beim Import bestimmte Statusfelder wie Favoriten. Die Bibliothek unterstützt maximal 300 Rezepte, 10 Bilder je Rezept, 2 MB Base64 je Bild und 6 MB Base64 insgesamt. Zu große oder nicht unterstützte Dateien werden abgelehnt, nicht teilweise importiert. Die Mengenanzeige skaliert nur einfache Zahlen mit bekannten Einheiten bei eindeutig numerischer Portionsangabe; Brüche, Bereiche und andere Freitexte bleiben unverändert. Keine Live-Synchronisation mit Mela, kein iCloud-Zugriff. Das Modul kann deaktiviert werden, ohne Daten zu löschen; ein bestätigter Datenreset entfernt die lokalen Rezepte.
+
 ### Kalender
 
 Die Startseite zeigt den Wochenkalender, Aufgabenfortschritt und offene Aufgaben. Mit den Pfeilen wechselst du zwischen Wochen; mit Heute springst du zum aktuellen Tag. Wähle einen Tag aus oder zeige die gesamte Woche. Vergangene Wochen zeigen gespeicherte Einträge, zukünftige Wochen unverbindliche Vorschauen. Beide sind in der Kalenderansicht schreibgeschützt.
@@ -121,7 +126,7 @@ Die Oberfläche nutzt ruhige Petrol- und Salbeitöne, warme neutrale Flächen un
 
 Alltagshub wächst schrittweise über die Haushaltsorganisation hinaus. Folgende Module sind **geplant und noch nicht verfügbar**:
 
-- Rezepte und Essensplanung
+- Essensplanung und Zutatenabgleich
 - Hauswartung und wiederkehrende Erinnerungen
 - Individuelle Dashboards, native HA-Entitäten und Automatisierungen
 - Datenexport, Import und Sicherungsfunktionen
@@ -131,3 +136,7 @@ Alltagshub wächst schrittweise über die Haushaltsorganisation hinaus. Folgende
 Alltagshub befindet sich in aktiver Entwicklung. Fehler oder Ideen gerne über [GitHub Issues](https://github.com/checkner89/haushalt-planer/issues) melden. Details zu Änderungen stehen im [Changelog](CHANGELOG.md). Die automatisierte Testpipeline prüft Python und JavaScript; sie ersetzt keine Live-Abnahme in deiner individuellen HA-Installation.
 
 [English overview](README.en.md) · [Changelog](CHANGELOG.md) · [Quality checks](https://github.com/checkner89/haushalt-planer/actions)
+
+## Projekt unterstuetzen
+
+☕ Alltagshub ist kostenlos. Wenn dir die Integration hilft, freue ich mich über Feedback, Ideen und Unterstützung bei der Weiterentwicklung. Ein Buy-me-a-Coffee-Link wird ergänzt, sobald das Profil bestätigt ist. Bis dahin findest du das Projekt auf [GitHub](https://github.com/checkner89/haushalt-planer).
