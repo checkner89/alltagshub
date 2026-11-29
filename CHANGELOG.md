@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.8
+- Hintergrundaktualisierung ohne vollständigen Neuaufbau unveränderter Ansichten; pausiert bei ausgeblendetem Browser-Tab.
+- Ausstehende Rezeptbilder und Essensplan-Abfragen beim Demo-Start und beim Entfernen des Panels invalidieren.
+- Zusätzliche Regressionstests in DE/EN; alle UX-Änderungen aus 0.3.7 bleiben erhalten.
+
 ## 0.3.7
 - Acht aufklappbare Einstellungsgruppen mit Validierung und Erhalt des geöffneten Zustands.
 - Kompakte mobile Navigation, bessere Eingabe- und Fokusbehandlung, responsives Layout.
