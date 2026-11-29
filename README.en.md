@@ -68,6 +68,10 @@ Settings → General → Notification center centralizes per-person Companion Ap
 ## Cross-module demo (0.3.6)
 Try demo below the navigation or in general settings, including non-admin users. Ten sample views for Alex and Sam: dashboard, calendar, tasks, statistics, shopping, pantry, recipes, meals, maintenance and management. Interactively complete tasks, edit the sample shopping list, adjust stock, favorite recipes, scale servings, plan meals and add ingredient shortfalls to sample shopping. Record maintenance with simplified history and follow-up dates, manage sample rooms and dashboard cards, preview notifications and backup counts. These are simplified simulations, not every production editing feature. Real file transfers, HA calendars, device actions, native sensors and notifications are not used in demo. Browser component memory only; reset restores examples, exit discards them and returns to the previous view/drafts. Requires a loaded integration.
 
+## Recipe details (0.3.15)
+
+Recipe details offer a compact action menu, ingredient checklist and serving controls. If the original serving count is missing, specify it for the current view. Serving adjustments and checkmarks are not persisted; ambiguous quantities and instructions remain unchanged.
+
 ## Task library (0.3.14)
 
 Search tasks by name, description or room and combine room and scheduling-status filters. Calendar filters remain independent.
