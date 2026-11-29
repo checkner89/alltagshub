@@ -1,10 +1,48 @@
 from datetime import date,timedelta
 from calendar import monthrange
 from uuid import uuid4
+from .availability import clean_calendar
 import re
 DAYS=list(range(7))
 def monday(day): return day-timedelta(days=day.weekday())
 def initial(): return {'people':[],'tasks':[],'weeks':{},'revision':0}
+
+def reset_household(data,confirmation):
+    """Clear household content while retaining the administrator's password."""
+    if confirmation!='RESET': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
+    result=initial()
+    result['revision']=data['revision']
+    result['settings']={**preferences(result),'password_hash':data.get('settings',{}).get('password_hash','')}
+    return result
+
+def preferences(data):
+    return {'planned_time':True,'actual_time':True,'guide_done':False,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done')}}
+
+def clean_preferences(value):
+    if not isinstance(value,dict): raise ValueError('Ungültige Einstellungen.')
+    result=preferences({'settings':value})
+    if any(type(v) is not bool for v in result.values()): raise ValueError('Ungültige Einstellungen.')
+    return result
+
+def clean_device(value):
+    if not isinstance(value,dict): raise ValueError('Ungültige Geräteverknüpfung.')
+    entity=value.get('entity',''); before=value.get('from',''); after=value.get('to','')
+    if not entity: return {}
+    if not isinstance(entity,str) or not re.fullmatch(r'[a-z0-9_]+\.[a-z0-9_]+',entity) or not all(isinstance(v,str) and 0<len(v)<=100 and v not in ('unknown','unavailable') for v in (before,after)) or before==after: raise ValueError('Ungültige Geräteverknüpfung.')
+    return {'entity':entity,'from':before,'to':after}
+
+def effective_people(data):
+    cache=data.get('calendar_cache',{})
+    return [dict(p,calendar_blocked=cache.get(p['id'],{}).get('days',[]) if cache.get(p['id'],{}).get('config')==p.get('calendar') else []) for p in data['people']]
+
+def device_complete(data,entity,before,after,today,now):
+    if before in ('unknown','unavailable',None) or after in ('unknown','unavailable',None) or before==after: return 0
+    ids={t['id'] for t in data['tasks'] if is_planned(t) and t.get('device')=={'entity':entity,'from':before,'to':after}}
+    count=0
+    for r in data['weeks'].get(monday(today).isoformat(),[]):
+        if r['task'] in ids and r['date']==today.isoformat() and not closed(r):
+            toggle_done(r,True,now); r['completion_source']='device'; count+=1
+    return count
 def clean_reminder(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Erinnerung.')
     enabled=value.get('enabled',False)
@@ -73,7 +111,7 @@ def clean(people,tasks,today=None):
             periods.append({'start':start,'end':end})
         entity=x.get('entity','')
         if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
-        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{}))}
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[]))}
     p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
@@ -97,7 +135,7 @@ def clean(people,tasks,today=None):
         except (ValueError,TypeError): raise ValueError('Ungültiger Intervallstart.')
         if mode!='weekly': every=1; count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
-        t.append({**base,'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor})
+        t.append({**base,'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,'device':clean_device(x.get('device',{}))})
     if len({x['id'] for x in t})!=len(t): raise ValueError('Doppelte Aufgaben-ID.')
     return p,t
 
@@ -126,7 +164,7 @@ def schedule(t,week):
     return allowed,t['count']
 
 def available_on(person,day):
-    return day.weekday() in person['days'] and not any(a['start']<=day.isoformat()<=a['end'] for a in person.get('absences',[]))
+    return day.weekday() in person['days'] and day.isoformat() not in person.get('calendar_blocked',[]) and not any(a['start']<=day.isoformat()<=a['end'] for a in person.get('absences',[]))
 
 def closed(row):
     return row['done'] or row.get('skipped',False)
@@ -144,7 +182,7 @@ def edit_occurrence(data,week,today,payload):
         return
     if row.get('skipped'): raise ValueError('Aufgabe zuerst wieder aktivieren.')
     tasks={t['id']:t for t in data['tasks']}
-    people={p['id']:p for p in data['people']}
+    people={p['id']:p for p in effective_people(data)}
     def available(person,day):
         return not person or (person in people and available_on(people[person],day))
     if action=='move':
@@ -183,6 +221,7 @@ def toggle_done(row,done,now):
     if not done:
         row.pop('completed_at',None)
         row.pop('actual_minutes',None)
+        row.pop('completion_source',None)
     row['done']=done
 
 def statistics(data,today):
@@ -217,7 +256,7 @@ def statistics(data,today):
     return result
 
 def generate(data,week,existing=None,start=None):
-    start=start or week; people={p['id']:p for p in data['people']}; load={i:0 for i in people}; history=dict(load); daily={}; used={}; rows=[]
+    start=start or week; people={p['id']:p for p in effective_people(data)}; load={i:0 for i in people}; history=dict(load); daily={}; used={}; rows=[]
     budgets=[p['budget'] for p in people.values() if p.get('budget',0)>0]
     default_budget=sum(budgets)/len(budgets) if budgets else 1
     capacity={k:p.get('budget',0) or default_budget for k,p in people.items()}
@@ -246,7 +285,7 @@ def generate(data,week,existing=None,start=None):
             candidates=[(d,p) for d in available for p in people.values() if available_on(p,week+timedelta(days=d)) and (not t['fixed'] or t['fixed']==p['id']) and (not p.get('budget',0) or load[p['id']]+t['minutes']<=p['budget'])]
             def spacing(d): return min((abs(d-v) for v in prev),default=7)
             if candidates:
-                d,p=min(candidates,key=lambda x:((load[x[1]['id']]+t['minutes'])/capacity[x[1]['id']],history[x[1]['id']]/capacity[x[1]['id']],-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),x[0],x[1]['id']))
+                d,p=min(candidates,key=lambda x:((load[x[1]['id']]+t['minutes'])/capacity[x[1]['id']],history[x[1]['id']]/capacity[x[1]['id']],0 if x[0] in x[1].get('homeoffice',[]) else 1,-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),x[0],x[1]['id']))
                 who=p['id']; name=p['name']; load[who]+=t['minutes']; daily[who,d]=daily.get((who,d),0)+t['minutes']
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name='Nicht zugeteilt'
             prev.add(d); rows.append({'id':f"{t['id']}:{week.isoformat()}:{d}",'task':t['id'],'name':t['name'],'description':t.get('description',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
@@ -256,7 +295,7 @@ def configure(data,people,tasks,today):
     old_people,old_tasks=clean(data['people'],data['tasks'],today)
     new_people,new_tasks=clean(people,tasks,today)
     def planning(items):
-        return {t['id']:{k:v for k,v in t.items() if k not in ('name','description')} for t in items if is_planned(t)}
+        return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device')} for t in items if is_planned(t)}
     def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity')} for x in items]
     replan=availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     data['people'],data['tasks']=new_people,new_tasks
