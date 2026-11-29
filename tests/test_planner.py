@@ -686,4 +686,25 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(metrics(planner.initial(),today)['shopping_items'],0)
         self.assertIsNone(metrics(planner.initial(),today)['next_meal_date'])
 
+    def test_native_room_links_preserve_local_identity(self):
+        from household_test.rooms import clean_rooms,resolve_room_links,assign_rooms
+        previous=[{'id':'r','name':'Küche'}]
+        areas={'k':{'id':'k','name':'Kitchen','ha_floor_id':'eg','ha_floor_name':'Erdgeschoss'}}
+        linked=resolve_room_links(clean_rooms([{'id':'r','name':'Küche','ha_area_id':'k','ha_floor_name':'wrong'}]),previous,areas)
+        self.assertEqual(linked,[{'id':'r','name':'Küche','ha_area_id':'k','ha_floor_id':'eg','ha_floor_name':'Erdgeschoss'}])
+        self.assertEqual(assign_rooms([{'id':'t','room_id':'r'}],linked)[0]['room_name'],'Küche')
+        self.assertEqual(resolve_room_links(linked,linked,{}),linked)
+        with self.assertRaises(ValueError): resolve_room_links(linked,previous,{})
+        with self.assertRaises(ValueError): clean_rooms([*linked,{'id':'b','name':'Bad','ha_area_id':'k'}])
+        self.assertEqual(clean_rooms(previous),previous)
+
+    def test_native_room_device_inheritance_and_permissions(self):
+        from household_test.rooms import grouped_entity_ids
+        from types import SimpleNamespace
+        def entity(eid,area=None,device='d',disabled=None):
+            return SimpleNamespace(entity_id=eid,area_id=area,device_id=device,disabled_by=disabled)
+        entries=[entity('sensor.inherited'),entity('sensor.override','b'),entity('sensor.private'),entity('sensor.disabled',disabled='user'),entity('sensor.unassigned',device='none')]
+        result=grouped_entity_ids(entries,{'d':'a'},lambda eid:eid!='sensor.private',{'a','b'})
+        self.assertEqual(result,{'a':['sensor.inherited'],'b':['sensor.override']})
+
 if __name__=='__main__': unittest.main()
