@@ -68,6 +68,10 @@ Settings → General → Notification center centralizes per-person Companion Ap
 ## Cross-module demo (0.3.6)
 Try demo below the navigation or in general settings, including non-admin users. Ten sample views for Alex and Sam: dashboard, calendar, tasks, statistics, shopping, pantry, recipes, meals, maintenance and management. Interactively complete tasks, edit the sample shopping list, adjust stock, favorite recipes, scale servings, plan meals and add ingredient shortfalls to sample shopping. Record maintenance with simplified history and follow-up dates, manage sample rooms and dashboard cards, preview notifications and backup counts. These are simplified simulations, not every production editing feature. Real file transfers, HA calendars, device actions, native sensors and notifications are not used in demo. Browser component memory only; reset restores examples, exit discards them and returns to the previous view/drafts. Requires a loaded integration.
 
+## Resumable Mela imports (0.3.10)
+
+Resume or discard an interrupted upload in the same tab, starting from the last acknowledged block. The session expires after 15 minutes of inactivity. Reloading or closing the tab loses the local file. If finalization is unconfirmed, check the recipe list first.
+
 ## Transfer resilience (0.3.9)
 
 A failed block transfer is retried once while the same session remains available. Identical replay of the most recent block does not duplicate data. Import finalization and restore are never retried automatically.
