@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.2.7
+- Gemeinsamer Wochen-Essensplan mit vier Mahlzeitentypen, Portionen, Freitext, Notizen und Rezeptverknüpfung.
+- Optionaler, lesender Zugriff auf einen vorhandenen HA-Essenskalender; getrennte Anzeige externer Termine.
+- Küche-Dropdown und eigener Modulschalter; DE/EN.
+
 ## 0.2.6.3
 - Mela-Import bis 500 MiB; Verarbeitungsfortschritt und Fehlerbericht je Rezept.
 - Private, separate Bilddateien mit 1600-Pixel-Optimierung und 240-Pixel-Vorschau; bestehende Bilder werden migriert, fehlende können beim Reimport ergänzt werden.

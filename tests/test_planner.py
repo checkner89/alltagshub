@@ -435,4 +435,41 @@ class PlannerTests(unittest.TestCase):
                 c['file'].seek(0,2); self.assertEqual(c['file'].tell(),size)
             finally: upload.close()
 
+    def test_meal_plan_crud_and_recipe_link(self):
+        from household_test.meals import change_meals,meal_week,week_start
+        self.data['recipes']=[{'id':'r','title':'Pasta'}]
+        p={'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':2,'recipe_id':'r','title':'ignored','note':'Test'}
+        change_meals(self.data,p,self.week)
+        row=meal_week(self.data,self.week)[0]
+        self.assertEqual(row['title'],'Pasta')
+        self.assertTrue(row['recipe_available'])
+        self.assertEqual(week_start(self.week.isoformat(),self.week),self.week)
+        self.data['recipes'][0]['title']='Neue Pasta'
+        self.assertEqual(meal_week(self.data,self.week)[0]['title'],'Neue Pasta')
+        self.data['recipes']=[]
+        self.assertFalse(meal_week(self.data,self.week)[0]['recipe_available'])
+        self.assertEqual(meal_week(self.data,self.week)[0]['title'],'Pasta')
+        change_meals(self.data,{**p,'action':'meal_edit','id':row['id'],'recipe_id':'','title':'Suppe','servings':4},self.week)
+        self.assertEqual(meal_week(self.data,self.week)[0]['servings'],4)
+        self.assertEqual(meal_week(self.data,self.week+timedelta(days=7)),[])
+        change_meals(self.data,{'action':'meal_delete','id':row['id']},self.week)
+        self.assertEqual(meal_week(self.data,self.week),[])
+
+    def test_meal_validation_preferences_and_reset(self):
+        from household_test.meals import change_meals,week_start,clean_calendar_entity
+        p={'action':'meal_add','date':self.week.isoformat(),'slot':'lunch','servings':2,'title':'Suppe'}
+        for bad in ({'servings':True},{'servings':0},{'slot':'other'},{'date':'2026-02-30'},{'recipe_id':'missing'},{'title':''}):
+            with self.assertRaises(ValueError): change_meals(self.data,{**p,**bad},self.week)
+        self.assertEqual(self.data['meals'],[])
+        with self.assertRaises(ValueError): week_start('2026-12-01',self.week)
+        with self.assertRaises(ValueError): clean_calendar_entity('switch.light')
+        self.assertEqual(clean_calendar_entity('calendar.meals'),'calendar.meals')
+        change_meals(self.data,p,self.week)
+        self.data['settings']={'meals_enabled':False,'meal_calendar':'calendar.meals'}
+        self.assertFalse(planner.preferences(self.data)['meals_enabled'])
+        self.assertEqual(len(self.data['meals']),1)
+        cleared=planner.reset_household(self.data,'RESET')
+        self.assertNotIn('meals',cleared)
+        self.assertNotIn('meal_calendar',cleared['settings'])
+
 if __name__=='__main__': unittest.main()
