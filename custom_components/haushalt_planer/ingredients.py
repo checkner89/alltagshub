@@ -6,8 +6,8 @@ from .meals import meal_week
 from .shopping import change_shopping
 
 UNITS={'g':('g',1),'kg':('g',1000),'ml':('ml',1),'l':('ml',1000),'stück':('piece',1),'stk':('piece',1),'piece':('piece',1),'pieces':('piece',1)}
-PATTERN=re.compile(r'^\s*(\d+(?:[.,]\d+)?)\s+(kg|g|ml|l|stück|stk\.?|pieces?)\s+(.+?)\s*$',re.I)
-YIELD=re.compile(r'^\s*(\d+)\s*(?:portionen|servings?|personen|people)?\s*$',re.I)
+PATTERN=re.compile(r'^\s*(\d{1,7}(?:[.,]\d{1,6})?)\s+(kg|g|ml|l|stück|stk\.?|pieces?)\s+(.+?)\s*$',re.I)
+YIELD=re.compile(r'^\s*(\d{1,3})\s*(?:portionen|servings?|personen|people)?\s*$',re.I)
 
 def parse_line(line):
     m=PATTERN.fullmatch(line)

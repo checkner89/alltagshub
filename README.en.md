@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.8 is a preview release. Shopping, pantry, recipe library with Mela file exchange and meal planning are available; room assignment and conservative ingredient matching are available.
+Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.9 is a preview release. Shopping, pantry, recipe library with Mela file exchange and meal planning are available; room assignment and conservative ingredient matching are available.
 
 ## Features
 - Weekly calendar, task library with optional scheduling and recurring tasks.
@@ -43,3 +43,6 @@ Plan meals for seven days, navigate weeks, add a free-text dish or select a reci
 Create rooms under Settings → General, optionally assign each task or template to a room, and filter tasks and calendar by room. Same template can be used in different rooms. Renaming does not reschedule tasks; historical records keep their room label. Removing a room unlinks tasks, not deletes them. Room catalog is local and independent of HA areas.
 
 Calculate weekly ingredient requirements from local linked recipes, scaling clear numeric serving counts and quantities with compatible units (g/kg, ml/l, pieces). Match exact normalized names. Unclear quantities or meals without recipes require manual review. Explicitly add shortfalls to the local shopping list; existing open names are not modified, and incompatible units need checking. No stock consumption or food-safety assessment. No external list writes.
+
+## Stability & performance
+Automatic refresh pauses during editing. Ingredient reports remain visible while the revision is unchanged; adding shortfalls checks the revision server-side. Meal recipe selection omits thumbnails. Responsive layouts, long names, focus indicators and touch targets were refined. Language switching is deferred during active requests. Automated tests are not a substitute for live browser testing.

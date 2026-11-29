@@ -5,13 +5,13 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.2.8-115e55)
+![Version](https://img.shields.io/badge/Version-0.2.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 ![Languages](https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-52766c)
 
 Alltagshub ist dein zentraler Organisationsbereich direkt in Home Assistant. Plane Aufgaben, verteile Verantwortung fair und behalte im Blick, was zu Hause ansteht. Die Integration verbindet deinen Alltag mit deinem Smart Home – lokal, übersichtlich und ohne zusätzliche Anmeldung.
 
-**Aktuell: Version 0.2.8 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung, Rezeptbibliothek und Essensplanung mit optionaler Mela-Kalenderanbindung sind verfügbar. Zutatenabgleich und Raumverwaltung sind verfügbar.
+**Aktuell: Version 0.2.9 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung, Rezeptbibliothek und Essensplanung mit optionaler Mela-Kalenderanbindung sind verfügbar. Zutatenabgleich und Raumverwaltung sind verfügbar.
 
 ## ✨ Funktionen
 
@@ -161,3 +161,7 @@ Alltagshub ist kostenlos. Wenn dir die Integration den Alltag erleichtert und du
 [Jetzt einen Kaffee spendieren](https://buymeacoffee.com/christophht)
 
 Die Hauptnavigation ist auf vier Gruppen reduziert: Haushalt, Einkauf (inkl. Vorrat), Küche (Rezepte und Essensplan) und Verwaltung (Personen, Statistik, Einstellungen). Deaktivierte Module werden ausgeblendet.
+
+### Stabilität & Performance (0.2.9)
+
+Automatische Aktualisierungen pausieren während aktiver Bearbeitungen. Ein berechneter Zutatenbericht bleibt bei unverändertem Datenstand erhalten; bei zwischenzeitlichen Änderungen muss neu berechnet werden. Die Übernahme prüft die Revision auch serverseitig. Die Rezeptwahl im Essensplan lädt keine Vorschaubilder. Mobile Layouts, lange Namen, Fokusmarkierungen und Touch-Flächen wurden gezielt überarbeitet. Ein Sprachwechsel unterbricht keinen laufenden Import. Die automatisierten Tests ersetzen keine vollständige Browser- oder Live-HA-Prüfung.
