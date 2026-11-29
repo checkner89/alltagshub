@@ -12,7 +12,8 @@ from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password
 from .shopping import change_shopping
 from .pantry import change_pantry
-from .recipes import change_recipes,import_large_mela
+from .recipe_media import Media
+from .recipe_library import recipe_page,recipe_detail,recipe_image,save_recipe,import_archive
 from .recipe_upload import Upload
 from .availability import blocked_days
 from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done
@@ -20,7 +21,7 @@ _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read)
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
@@ -29,7 +30,10 @@ async def async_setup_entry(hass,entry):
         await store.async_save(data)
     if 'password_hash' in entry.data:
         hass.config_entries.async_update_entry(entry,data={k:v for k,v in entry.data.items() if k!='password_hash'})
-    rt={'store':store,'data':data,'lock':asyncio.Lock(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload()}
+    media=await hass.async_add_executor_job(Media,hass.config.path('alltagshub_media'))
+    if await hass.async_add_executor_job(media.migrate,data.get('recipes',[])):
+        await store.async_save(data)
+    rt={'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -105,7 +109,7 @@ async def async_setup_entry(hass,entry):
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v0262',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.2.6.2',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v0263',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.2.6.3',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
@@ -126,7 +130,7 @@ def snapshot(data,today,requested=None,unlocked=False):
     protected=bool(data.get('settings',{}).get('password_hash'))
     people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder')} for p in data['people']]
     tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
-    return {'version':'0.2.6.2','recipes':data.get('recipes',[]) if preferences(data)['recipes_enabled'] else [],'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+    return {'version':'0.2.6.3','recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
@@ -177,7 +181,9 @@ async def ws_change(hass,connection,msg):
             if action in ('configure','password','reset') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
             if action in recipe_actions:
                 if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
-                change_recipes(data,payload)
+                try: await hass.async_add_executor_job(save_recipe,data,payload,rt['media'])
+                except (ValueError,OSError):
+                    await hass.async_add_executor_job(rt['media'].collect,rt['data'].get('recipes',[])); raise ValueError('Rezept konnte nicht gespeichert werden. Bitte Felder und Speicher prüfen.')
             elif action in pantry_actions:
                 if not preferences(data)['pantry_enabled']: raise ValueError('Vorratsverwaltung ist deaktiviert.')
                 change_pantry(data,payload,preferences(data)['shopping_enabled'])
@@ -223,6 +229,7 @@ async def ws_change(hass,connection,msg):
             else: raise ValueError('Unbekannte Aktion.')
         except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         data['revision']+=1; await rt['store'].async_save(data); rt['data']=data
+        if action in recipe_actions or action=='reset': await hass.async_add_executor_job(rt['media'].collect,data.get('recipes',[]))
         connection.send_result(msg['id'],snapshot(data,today,unlocked=unlocked))
     if action=='configure': hass.async_create_task(rt['calendar_sync'](dt_util.now()))
 
@@ -232,6 +239,10 @@ async def ws_recipe_upload(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     p=msg['payload']; action=p.get('action'); user=connection.user.id; upload=rt['upload']
+    if action=='status':
+        c=upload.current
+        if not c or c['user']!=user or c['session']!=p.get('session'): connection.send_error(msg['id'],'invalid_input','Import-Sitzung nicht verfügbar.'); return
+        connection.send_result(msg['id'],upload.progress or {'processed':0,'total':0}); return
     async with rt['lock']:
         try:
             if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
@@ -246,10 +257,32 @@ async def ws_recipe_upload(hass,connection,msg):
                     else:
                         if c['offset']!=c['size']: raise ValueError('Import unvollständig.')
                         data=deepcopy(rt['data'])
-                        result=await hass.async_add_executor_job(import_large_mela,data,c['file'],c['images'])
+                        try:
+                            result=await hass.async_add_executor_job(import_archive,data,c['file'],rt['media'],c['images'],lambda status:setattr(upload,'progress',status))
+                        except Exception as err:
+                            await hass.async_add_executor_job(rt['media'].collect,rt['data'].get('recipes',[]))
+                            raise ValueError('Mela-Archiv konnte nicht verarbeitet werden.') from err
                         data['revision']+=1
                         await rt['store'].async_save(data); rt['data']=data
+                        await hass.async_add_executor_job(rt['media'].collect,data.get('recipes',[]))
                 finally: await hass.async_add_executor_job(upload.close)
             else: raise ValueError('Unbekannte Aktion.')
+        except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        connection.send_result(msg['id'],result)
+
+@websocket_api.websocket_command({'type':'haushalt_planer/recipe_read','payload':dict})
+@websocket_api.async_response
+async def ws_recipe_read(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    p=msg['payload']; action=p.get('action')
+    async with rt['lock']:
+        try:
+            if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
+            items=rt['data'].get('recipes',[])
+            if action=='list': result=await hass.async_add_executor_job(recipe_page,items,rt['media'],p.get('query',''),p.get('favorites',False),p.get('page',0))
+            elif action=='detail': result=recipe_detail(items,p.get('id'))
+            elif action=='image': result=await hass.async_add_executor_job(recipe_image,items,rt['media'],p.get('id'),p.get('ref'))
+            else: raise ValueError('Unbekannte Rezeptaktion.')
         except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
