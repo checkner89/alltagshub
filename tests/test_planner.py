@@ -364,4 +364,23 @@ class PlannerTests(unittest.TestCase):
         with self.assertRaises(ValueError): clean_recipe({'title':'X','images':['PHN2Zz4=']})
         self.assertEqual(clean_recipe({'title':'X'})['images'],[])
 
+    def test_large_mela_upload_and_omitted_images(self):
+        from household_test.recipe_upload import Upload
+        from household_test.recipes import import_large_mela
+        import base64,json,io,zipfile
+        raw={'id':'large','title':'Pasta','ingredients':'250 g Nudeln','images':['invalid'] }
+        buf=io.BytesIO()
+        with zipfile.ZipFile(buf,'w') as z: z.writestr('Pasta.melarecipe',json.dumps(raw))
+        b=buf.getvalue(); u=Upload()
+        try:
+            session=u.start('a',len(b),True)['session']
+            with self.assertRaises(ValueError): u.chunk('b',session,0,base64.b64encode(b).decode())
+            with self.assertRaises(ValueError): u.chunk('a',session,1,base64.b64encode(b).decode())
+            u.chunk('a',session,0,base64.b64encode(b).decode())
+            c=u.get('a',session)
+            report=import_large_mela(self.data,c['file'],True)
+            self.assertEqual(report,{'added':1,'duplicates':0,'skipped_images':1})
+            self.assertEqual(import_large_mela(self.data,c['file'],True)['duplicates'],1)
+        finally: u.close()
+
 if __name__=='__main__': unittest.main()

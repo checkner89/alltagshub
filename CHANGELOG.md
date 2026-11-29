@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.6.2
+- Kompakte einzeilige Gruppennavigation, Dropdowns und ausgeblendete deaktivierte Module.
+- Mela-Import in Blöcken bis 128 MiB; bis 2.000 Rezepte, optionale Bilder und Importbericht.
+
 ## 0.2.6.1
 - Buy Me a Coffee mit bestätigter Profiladresse im App-Header, in der Marketplace-Beschreibung (DE/EN) und GitHub-Funding-Konfiguration.
 
