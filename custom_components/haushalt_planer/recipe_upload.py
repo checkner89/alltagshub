@@ -1,6 +1,7 @@
 """One bounded temporary upload, tied to the initiating HA account."""
 import base64
 import binascii
+import hashlib
 import tempfile
 from time import monotonic
 from uuid import uuid4
@@ -34,9 +35,15 @@ class Upload:
         return c
     def chunk(self,user,session,offset,encoded):
         c=self.get(user,session)
-        if type(offset) is not int or offset!=c['offset'] or not isinstance(encoded,str) or len(encoded)>349528: raise ValueError('Ungültiger Importblock.')
+        if type(offset) is not int or offset<0 or not isinstance(encoded,str) or len(encoded)>349528: raise ValueError('Ungültiger Importblock.')
         try: raw=base64.b64decode(encoded,validate=True)
         except (ValueError,binascii.Error): raise ValueError('Ungültiger Importblock.')
         if not raw or len(raw)>262144 or offset+len(raw)>c['size']: raise ValueError('Ungültiger Importblock.')
+        digest=hashlib.sha256(raw).digest()
+        if offset!=c['offset']:
+            if c.get('last_block')==(offset,len(raw),digest) and offset+len(raw)==c['offset']:
+                return {'received':c['offset']}
+            raise ValueError('Ungültiger Importblock.')
         c['file'].write(raw); c['offset']+=len(raw)
+        c['last_block']=(offset,len(raw),digest)
         return {'received':c['offset']}

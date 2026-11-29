@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.9
+- Letzten Dateiübertragungsblock bei verlorener Antwort sicher wiederholen; SHA-256-Abgleich verhindert doppelte oder veränderte Upload-Blöcke.
+- Mela- und Backup-Übertragungen mit einmaligem Wiederholungsversuch sowie strenger Prüfung der Bestätigungen.
+- Abschluss und Wiederherstellung werden nicht automatisch wiederholt; bestehende UX und Dateigrößenlimits bleiben erhalten.
+
 ## 0.3.8
 - Hintergrundaktualisierung ohne vollständigen Neuaufbau unveränderter Ansichten; pausiert bei ausgeblendetem Browser-Tab.
 - Ausstehende Rezeptbilder und Essensplan-Abfragen beim Demo-Start und beim Entfernen des Panels invalidieren.
