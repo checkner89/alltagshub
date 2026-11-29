@@ -19,13 +19,14 @@ from .meals import change_meals,meal_week,week_start,clean_calendar_entity
 from .rooms import clean_rooms,assign_rooms
 from .ingredients import ingredient_report,add_missing
 from .maintenance import change_maintenance,maintenance_summary,item_by_id,unlink_rooms
+from .backup import Backup,create_archive,read_archive,install_media
 from .availability import blocked_days
 from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup)
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
@@ -37,7 +38,7 @@ async def async_setup_entry(hass,entry):
     media=await hass.async_add_executor_job(Media,hass.config.path('alltagshub_media'))
     if await hass.async_add_executor_job(media.migrate,data.get('recipes',[])):
         await store.async_save(data)
-    rt={'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path)}
+    rt={'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -52,6 +53,7 @@ async def async_setup_entry(hass,entry):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
             await hass.async_add_executor_job(rt['upload'].expire)
+            await hass.async_add_executor_job(rt['backup'].expire)
             updated=deepcopy(rt['data']); local=dt_util.now(); changed=ensure(updated,local.date())
             jobs=reminder_jobs(updated,local.date(),local.strftime('%H:%M'),hass.config.language)
             if jobs:
@@ -113,7 +115,7 @@ async def async_setup_entry(hass,entry):
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v030',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.3.0',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v031',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.3.1',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
@@ -124,7 +126,9 @@ async def async_setup_entry(hass,entry):
 async def async_unload_entry(hass,entry):
     rt=hass.data.get(DOMAIN)
     if rt:
-        async with rt['lock']: await hass.async_add_executor_job(rt['upload'].close)
+        async with rt['lock']:
+            await hass.async_add_executor_job(rt['upload'].close)
+            await hass.async_add_executor_job(rt['backup'].close)
     frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
 def snapshot(data,today,requested=None,unlocked=False):
     key=monday(today).isoformat()
@@ -134,7 +138,7 @@ def snapshot(data,today,requested=None,unlocked=False):
     protected=bool(data.get('settings',{}).get('password_hash'))
     people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder')} for p in data['people']]
     tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
-    return {'version':'0.3.0','maintenance':maintenance_summary(data,today) if preferences(data)['maintenance_enabled'] else [],'rooms':data.get('rooms',[]),'meal_calendar':data.get('settings',{}).get('meal_calendar',''),'recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+    return {'version':'0.3.1','maintenance':maintenance_summary(data,today) if preferences(data)['maintenance_enabled'] else [],'rooms':data.get('rooms',[]),'meal_calendar':data.get('settings',{}).get('meal_calendar',''),'recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
@@ -221,6 +225,7 @@ async def ws_change(hass,connection,msg):
             elif action=='reset':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 data=reset_household(data,payload.get('confirmation'))
+                await hass.async_add_executor_job(rt['backup'].close)
                 await hass.async_add_executor_job(rt['upload'].close)
                 ensure(data,today)
                 rt['access'].reset(); unlocked=not protected
@@ -342,3 +347,51 @@ async def ws_maintenance_history(hass,connection,msg):
             item=item_by_id(rt['data'],msg['payload'].get('id'))
             connection.send_result(msg['id'],{'items':list(reversed(item['history'])),'total':item['history_count']})
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err))
+
+@websocket_api.websocket_command({'type':'haushalt_planer/backup','payload':dict})
+@websocket_api.async_response
+async def ws_backup(hass,connection,msg):
+    rt=hass.data.get(DOMAIN); p=msg['payload']; action=p.get('action')
+    if not rt or not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Sicherungen verwalten.'); return
+    async with rt['lock']:
+        current=rt['data']; b=rt['backup']; media=rt['media']; user=connection.user.id
+        if not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))):
+            connection.send_error(msg['id'],'unauthorized','Einstellungen sind gesperrt.'); return
+        try:
+            if action in ('export','import'):
+                if rt['upload'].current: raise ValueError('Ein Rezeptimport läuft bereits.')
+                c=await hass.async_add_executor_job(b.start,user,action,p.get('size',0))
+                try:
+                    if action=='export': c['size']=await hass.async_add_executor_job(create_archive,current,p.get('scope'),media,c['file'])
+                    result={'session':c['session'],'size':c['size']}
+                except Exception:
+                    await hass.async_add_executor_job(b.close); raise
+            else:
+                c=await hass.async_add_executor_job(b.get,user,p.get('session'))
+                if action=='chunk': result=await hass.async_add_executor_job(b.chunk,c,p.get('offset'),p.get('chunk'))
+                elif action=='close': await hass.async_add_executor_job(b.close); result={}
+                elif action=='preview' and c['mode']=='import' and c['offset']==c['size']:
+                    candidate,scope,counts=await hass.async_add_executor_job(read_archive,c['file'],current,dt_util.now().date())
+                    c.update(candidate=candidate,revision=current['revision'],scope=scope)
+                    result={'scope':scope,'counts':counts,'revision':current['revision']}
+                elif action=='restore' and c['mode']=='import' and 'candidate' in c:
+                    if p.get('confirmation')!='RESTORE' or c['revision']!=current['revision']: raise ValueError('Daten wurden geändert oder Bestätigung fehlt. Bitte erneut prüfen.')
+                    if rt['upload'].current: raise ValueError('Ein Rezeptimport läuft bereits.')
+                    candidate=c['candidate']
+                    if c['scope']!='all':
+                        for key in ('reminder_sent','calendar_cache'):
+                            if key in current: candidate[key]=deepcopy(current[key])
+                    try:
+                        await hass.async_add_executor_job(install_media,c['file'],media)
+                        await rt['store'].async_save(candidate)
+                    except Exception:
+                        await hass.async_add_executor_job(media.collect,current.get('recipes',[])); raise
+                    rt['data']=candidate
+                    await hass.async_add_executor_job(media.collect,candidate.get('recipes',[]))
+                    await hass.async_add_executor_job(b.close)
+                    result={'restored':True}
+                else: raise ValueError('Ungültige Sicherungsaktion.')
+        except Exception as err:
+            _LOGGER.warning('Alltagshub backup operation failed: %s',type(err).__name__)
+            connection.send_error(msg['id'],'invalid_input','Sicherung konnte nicht verarbeitet werden. Datei, Speicher, Freigabe und Datenstand prüfen.'); return
+        connection.send_result(msg['id'],result)

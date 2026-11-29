@@ -566,4 +566,62 @@ class PlannerTests(unittest.TestCase):
         self.assertFalse(planner.preferences(self.data)['maintenance_enabled'])
         self.assertNotIn('maintenance',planner.reset_household(self.data,'RESET'))
 
+    def test_backup_full_roundtrip_and_media(self):
+        from household_test.backup import create_archive,read_archive,install_media
+        from household_test.recipe_media import Media
+        from household_test.recipe_library import save_recipe
+        from household_test.shopping import change_shopping
+        from PIL import Image
+        import tempfile,io,base64,zipfile,json
+        planner.ensure(self.data,self.week)
+        self.data['settings']={'password_hash':'private','meal_calendar':'calendar.test'}
+        self.data['people'][0]['reminder']['enabled']=True
+        self.data['people'][0]['reminder']['service']='mobile_app_test'
+        change_shopping(self.data,{'action':'shopping_add','name':'Milch'})
+        with tempfile.TemporaryDirectory() as a,tempfile.TemporaryDirectory() as b:
+            media=Media(a); target=Media(b)
+            raw=io.BytesIO(); Image.new('RGB',(800,600),'red').save(raw,'JPEG')
+            save_recipe(self.data,{'action':'recipe_add','title':'Pasta','images':[base64.b64encode(raw.getvalue()).decode()]},media)
+            archive=io.BytesIO(); create_archive(self.data,'all',media,archive)
+            with zipfile.ZipFile(archive) as z:
+                doc=json.loads(z.read('alltagshub.json'))
+                self.assertNotIn('password_hash',doc['data']['settings'])
+            current=planner.initial(); current['settings']={'password_hash':'retained'}
+            restored,scope,counts=read_archive(archive,current,self.week)
+            self.assertEqual(scope,'all')
+            self.assertEqual(counts['recipes'],1)
+            self.assertEqual(restored['settings']['password_hash'],'retained')
+            self.assertFalse(restored['people'][0]['reminder']['enabled'])
+            self.assertEqual(restored['weeks'],self.data['weeks'])
+            self.assertEqual(restored['shopping'],self.data['shopping'])
+            ref=restored['recipes'][0]['images'][0]
+            self.assertFalse(target.file(ref).exists())
+            install_media(archive,target)
+            self.assertTrue(target.file(ref,True).exists())
+            self.assertEqual(target.file(ref).read_bytes(),media.file(ref).read_bytes())
+
+    def test_backup_module_and_invalid_archive(self):
+        from household_test.backup import create_archive,read_archive,Backup
+        from household_test.recipe_media import Media
+        import tempfile,io,zipfile,json,base64
+        with tempfile.TemporaryDirectory() as path:
+            media=Media(path); self.data['shopping']=[{'id':'s','name':'Milch','quantity':'1 l','category':'dairy','note':'','done':False}]
+            file=io.BytesIO(); create_archive(self.data,'shopping',media,file)
+            current=planner.initial(); current['pantry']=[{'id':'keep'}]
+            out,scope,counts=read_archive(file,current,self.week)
+            self.assertEqual(out['pantry'],current['pantry'])
+            self.assertEqual(out['shopping'],self.data['shopping'])
+            self.assertNotIn('shopping',current)
+            bad=io.BytesIO()
+            with zipfile.ZipFile(bad,'w') as z:
+                z.writestr('alltagshub.json',json.dumps({'format':'alltagshub','schema':1,'scope':'shopping','data':{'shopping':self.data['shopping']}}))
+                z.writestr('../outside','bad')
+            with self.assertRaises(ValueError): read_archive(bad,current,self.week)
+            b=Backup(path); c=b.start('admin','import',3)
+            try:
+                with self.assertRaises(ValueError): b.get('other',c['session'])
+                with self.assertRaises(ValueError): b.chunk(c,1,'YWJj')
+                self.assertEqual(b.chunk(c,0,base64.b64encode(b'abc').decode())['received'],3)
+            finally: b.close()
+
 if __name__=='__main__': unittest.main()

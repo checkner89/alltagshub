@@ -1,0 +1,181 @@
+"""Portable, versioned Alltagshub ZIP backups. Never extracts arbitrary paths."""
+import base64, hashlib, io, json, shutil, tempfile, zipfile
+from copy import deepcopy
+from datetime import date, datetime, timedelta
+from time import monotonic
+from uuid import uuid4
+from PIL import Image
+from .planner import clean, clean_preferences, initial, ensure
+from .rooms import clean_rooms, assign_rooms
+from .shopping import clean_item
+from .pantry import clean_stock
+from .recipes import clean_recipe
+from .meals import SLOTS
+from .maintenance import clean_entry
+from .recipe_media import REF
+
+LIMIT=1280*1024*1024
+JSON_LIMIT=128*1024*1024
+BLOCK=256*1024
+SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings'),
+        'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
+def check(ok):
+    if not ok: raise ValueError('Ungültige oder nicht unterstützte Alltagshub-Sicherung.')
+def txt(v,n=200,required=False):
+    check(isinstance(v,str) and len(v)<=n and (not required or bool(v.strip())))
+    return v
+def integer(v,a,b):
+    check(type(v) is int and a<=v<=b); return v
+def flag(v):
+    check(type(v) is bool); return v
+def day(v):
+    d=date.fromisoformat(txt(v,10)); check(d.isoformat()==v and 1900<=d.year<=2200); return d
+def rows(v,n):
+    check(isinstance(v,list) and len(v)<=n and all(isinstance(x,dict) for x in v))
+    return v
+def identified(v,n):
+    seen=set()
+    for x in rows(v,n):
+        rid=txt(x.get('id'),240,True); check(rid not in seen); seen.add(rid)
+        yield rid,x
+def refs(data):
+    return {s for r in data.get('recipes',[]) for s in r['images'] if REF.fullmatch(s)}
+def export_data(data,scope):
+    check(scope in SCOPES)
+    result={k:deepcopy(data.get(k,{} if k in ('weeks','settings') else [])) for k in SCOPES[scope]}
+    if 'settings' in result: result['settings']=clean_preferences(result['settings'])
+    return result
+def summary(data):
+    return {k:sum(len(v) for v in x.values()) if k=='weeks' else len(x) for k,x in data.items() if k!='settings'}
+def create_archive(data,scope,media,file):
+    payload=export_data(data,scope)
+    raw=json.dumps({'format':'alltagshub','schema':1,'scope':scope,'data':payload},ensure_ascii=False,allow_nan=False).encode()
+    check(len(raw)<=JSON_LIMIT)
+    image_paths=[media.file(ref) for ref in refs(payload)]
+    check(all(p.is_file() and p.stat().st_size<=1536*1024 for p in image_paths))
+    estimate=len(raw)+sum(p.stat().st_size for p in image_paths)+2*1024*1024
+    check(estimate<=LIMIT and shutil.disk_usage(media.path).free>estimate+128*1024*1024)
+    with zipfile.ZipFile(file,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=3,allowZip64=True) as z:
+        z.writestr('alltagshub.json',raw)
+        for ref in sorted(refs(payload)):
+            p=media.file(ref); check(p.is_file() and p.stat().st_size<=1536*1024)
+            z.write(p,'media/'+ref[6:]+'.jpg',compress_type=zipfile.ZIP_STORED)
+    check(file.tell()<=LIMIT)
+    return file.tell()
+def validated(data,scope,current,today):
+    check(isinstance(data,dict) and set(data)==set(SCOPES[scope]))
+    out=deepcopy(current) if scope!='all' else initial()
+    if scope=='all':
+        out['rooms']=clean_rooms(data['rooms'])
+        pp,tt=clean(data['people'],assign_rooms(data['tasks'],out['rooms']),today)
+        # Imported links cannot silently resume side effects.
+        for p in pp: p['reminder']['enabled']=False; p['calendar']={}
+        for t in tt:
+            if 'device' in t: t['device']={}
+        out.update(people=pp,tasks=tt)
+        out['settings']={**clean_preferences(data['settings']),'password_hash':current.get('settings',{}).get('password_hash','')}
+        if current.get('settings',{}).get('meal_calendar'): out['settings']['meal_calendar']=current['settings']['meal_calendar']
+        check(isinstance(data['weeks'],dict) and len(data['weeks'])<=600)
+        seen=set()
+        for week,items in data['weeks'].items():
+            start=day(week); check(start.weekday()==0)
+            cleanrows=[]
+            for rid,x in identified(items,700):
+                check(rid not in seen); seen.add(rid)
+                check(start<=day(x['date'])<=start+timedelta(days=6))
+                row={k:txt(x.get(k,''),4000 if k=='description' else 240,k in ('id','task','name')) for k in ('id','task','name','description','room_id','room_name','date','person','person_name')}
+                row['minutes']=integer(x['minutes'],1,480); row['done']=flag(x['done'])
+                for k in ('manual','skipped'):
+                    if k in x: row[k]=flag(x[k])
+                if 'actual_minutes' in x: row['actual_minutes']=integer(x['actual_minutes'],1,1440)
+                if 'completed_at' in x:
+                    v=txt(x['completed_at'],100); datetime.fromisoformat(v); row['completed_at']=v
+                if 'completion_source' in x: row['completion_source']=txt(x['completion_source'],100)
+                cleanrows.append(row)
+            out['weeks'][week]=cleanrows
+    if 'shopping' in data: out['shopping']=[{'id':rid,**clean_item(x),'done':flag(x['done'])} for rid,x in identified(data['shopping'],500)]
+    if 'pantry' in data: out['pantry']=[{'id':rid,**clean_stock(x)} for rid,x in identified(data['pantry'],500)]
+    if 'recipes' in data:
+        out['recipes']=[]; known=set()
+        for rid,x in identified(data['recipes'],2000):
+            mid=txt(x.get('mela_id'),2000,True); check(mid not in known); known.add(mid)
+            photos=x.get('images',[]); check(isinstance(photos,list) and len(photos)<=10)
+            r=clean_recipe({**x,'images':[]})
+            for img in photos:
+                check(isinstance(img,str))
+                if not REF.fullmatch(img): clean_recipe({'title':'image','images':[img]})
+                r['images'].append(img)
+            out['recipes'].append({'id':rid,'mela_id':mid,**r})
+    if 'meals' in data:
+        out['meals']=[]
+        for rid,x in identified(data['meals'],3000):
+            day(x['date']); check(x['slot'] in SLOTS)
+            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':integer(x['servings'],1,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500)})
+    if 'maintenance' in data:
+        out['maintenance']=[]; roomids={r['id'] for r in out.get('rooms',[])}
+        for rid,x in identified(data['maintenance'],200):
+            value=clean_entry(out,{**x,'room_id':x['room_id'] if x['room_id'] in roomids else ''})
+            hist=[]
+            for h in rows(x['history'],200):
+                day(h['completed_on']); day(h['scheduled_due'])
+                hist.append({k:txt(h[k],1000 if k=='note' else 255) for k in ('completed_on','scheduled_due','name','room_name','entity','note','actor')})
+            count=integer(x['history_count'],len(hist),10**9)
+            out['maintenance'].append({'id':rid,**value,'archived':flag(x['archived']),'completed':flag(x['completed']),'history':hist,'history_count':count,'version':integer(x['version'],1,10**9)+1})
+    out['revision']=current['revision']+1
+    ensure(out,today)
+    return out
+def read_archive(file,current,today):
+    file.seek(0)
+    with zipfile.ZipFile(file) as z:
+        entries=z.infolist(); names=[e.filename for e in entries]
+        check(len(names)==len(set(names)) and len(names)<=20001 and 'alltagshub.json' in names)
+        check(sum(e.file_size for e in entries)<=LIMIT)
+        info=z.getinfo('alltagshub.json'); check(info.file_size<=JSON_LIMIT)
+        doc=json.loads(z.read(info)); check(isinstance(doc,dict) and doc.get('format')=='alltagshub' and doc.get('schema')==1)
+        scope=doc.get('scope'); check(scope in SCOPES)
+        candidate=validated(doc['data'],scope,current,today)
+        expected={'media/'+r[6:]+'.jpg' for r in refs(doc['data'])}
+        check(set(names)==expected|{'alltagshub.json'})
+        for name in expected:
+            check(z.getinfo(name).file_size<=1536*1024)
+            raw=z.read(name); check(hashlib.sha256(raw).hexdigest()==name[6:-4])
+            with Image.open(io.BytesIO(raw)) as im:
+                check(im.format=='JPEG' and max(im.size)<=1600); im.verify()
+    return candidate,scope,summary(doc['data'])
+def install_media(file,media):
+    file.seek(0)
+    with zipfile.ZipFile(file) as z:
+        for name in z.namelist():
+            if name=='alltagshub.json': continue
+            raw=z.read(name); ref='media:'+name[6:-4]
+            media._write(media.file(ref),raw)
+            if not media.file(ref,True).exists():
+                with Image.open(io.BytesIO(raw)) as im:
+                    im.thumbnail((240,240)); b=io.BytesIO(); im.convert('RGB').save(b,'JPEG',quality=70)
+                media._write(media.file(ref,True),b.getvalue())
+
+class Backup:
+    def __init__(self,path): self.path=path; self.current=None
+    def close(self):
+        if self.current: self.current['file'].close(); self.current=None
+    def expire(self):
+        if self.current and monotonic()-self.current['last']>900: self.close()
+    def start(self,user,mode,size=0):
+        self.expire(); check(not self.current)
+        check(mode in ('export','import'))
+        if mode=='import':
+            integer(size,1,LIMIT); check(shutil.disk_usage(self.path).free>size+128*1024*1024)
+        self.current={'user':user,'session':uuid4().hex,'mode':mode,'file':tempfile.TemporaryFile(dir=self.path),'size':size,'offset':0,'last':monotonic()}
+        return self.current
+    def get(self,user,session):
+        self.expire(); c=self.current
+        check(c and c['user']==user and c['session']==session); c['last']=monotonic(); return c
+    def chunk(self,c,offset,encoded=None):
+        check(type(offset) is int and offset==c['offset'] and offset<c['size'])
+        if c['mode']=='export':
+            c['file'].seek(offset); raw=c['file'].read(BLOCK); c['offset']+=len(raw)
+            return {'chunk':base64.b64encode(raw).decode(),'received':c['offset']}
+        check('candidate' not in c and isinstance(encoded,str) and len(encoded)<=349528)
+        raw=base64.b64decode(encoded,validate=True)
+        check(0<len(raw)<=BLOCK and offset+len(raw)<=c['size'])
+        c['file'].write(raw); c['offset']+=len(raw); return {'received':c['offset']}
