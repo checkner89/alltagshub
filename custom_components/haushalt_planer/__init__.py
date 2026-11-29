@@ -2,23 +2,30 @@ import asyncio
 import logging
 from copy import deepcopy
 from pathlib import Path
-from datetime import timedelta,date
+from datetime import timedelta,date,datetime,time
 import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
-from .planner import initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done
+from .security import Access,hash_password,verify_password
+from .availability import blocked_days
+from .planner import preferences,clean_preferences,effective_people,device_complete,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock)
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
-    rt={'store':store,'data':data,'lock':asyncio.Lock()}
+    if 'settings' not in data:
+        data['settings']={**preferences(data),'password_hash':entry.data.get('password_hash','')}
+        await store.async_save(data)
+    if 'password_hash' in entry.data:
+        hass.config_entries.async_update_entry(entry,data={k:v for k,v in entry.data.items() if k!='password_hash'})
+    rt={'store':store,'data':data,'lock':asyncio.Lock(),'access':Access(),'calendar_lock':asyncio.Lock()}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -50,19 +57,66 @@ async def async_setup_entry(hass,entry):
                 await hass.services.async_call('notify',job['service'],{'title':job['title'],'message':job['message']},blocking=True)
             except Exception:
                 _LOGGER.exception('Household reminder delivery failed')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt' if str(hass.config.language).lower().startswith('de') else 'Household',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.9',require_admin=False)
+    async def calendar_sync(now):
+        if rt['calendar_lock'].locked() or hass.data.get(DOMAIN) is not rt: return
+        async with rt['calendar_lock']:
+            async with rt['lock']:
+                configs={p['id']:p['calendar'] for p in rt['data']['people'] if p.get('calendar',{}).get('entity')}
+            if not configs: return
+            today=dt_util.now().date(); start=today; end=today+timedelta(days=91)
+            results={}
+            for who,cfg in configs.items():
+                entity=cfg['entity']
+                try:
+                    response=await hass.services.async_call('calendar','get_events',{'start_date_time':datetime.combine(start,time.min,dt_util.get_default_time_zone()).isoformat(),'end_date_time':datetime.combine(end,time.min,dt_util.get_default_time_zone()).isoformat()},target={'entity_id':entity},blocking=True,return_response=True)
+                    days=blocked_days(response[entity]['events'],start,end,hass.config.time_zone,cfg['limit'])
+                    results[who]={'config':cfg,'days':days}
+                except Exception:
+                    _LOGGER.warning('Household calendar availability could not be updated for %s',entity)
+            async with rt['lock']:
+                if hass.data.get(DOMAIN) is not rt: return
+                updated=deepcopy(rt['data']); cache=updated.setdefault('calendar_cache',{})
+                current={p['id']:p.get('calendar',{}) for p in updated['people']}
+                changed=False
+                for who,value in results.items():
+                    if current.get(who)==value['config'] and cache.get(who)!=value:
+                        cache[who]=value; changed=True
+                if changed:
+                    # Recalculate remaining open work only; retain past and completed rows.
+                    ensure(updated,today); week=monday(today); key=week.isoformat()
+                    updated['weeks'][key]=generate(updated,week,updated['weeks'][key],today)
+                    updated['revision']+=1; await store.async_save(updated); rt['data']=updated
+    async def state_changed(event):
+        old=event.data.get('old_state'); new=event.data.get('new_state')
+        if old is None or new is None or old.state==new.state: return
+        entity=event.data.get('entity_id')
+        if not any(t.get('device',{}).get('entity')==entity for t in rt['data']['tasks']): return
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt: return
+            updated=deepcopy(rt['data']); now=dt_util.now()
+            ensure(updated,now.date())
+            if device_complete(updated,entity,old.state,new.state,now.date(),now):
+                updated['revision']+=1; await store.async_save(updated); rt['data']=updated
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt' if str(hass.config.language).lower().startswith('de') else 'Household',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.2.1',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
+    entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
+    entry.async_on_unload(async_track_time_change(hass,calendar_sync,minute=[0,30],second=15))
+    rt['calendar_sync']=calendar_sync
+    hass.async_create_task(calendar_sync(dt_util.now()))
     return True
 async def async_unload_entry(hass,entry):
     frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
-def snapshot(data,today,requested=None):
+def snapshot(data,today,requested=None,unlocked=False):
     key=monday(today).isoformat()
     next_week=monday(today)+timedelta(weeks=1)
     preview=generate(data,next_week)
     rows=data['weeks'].get(key,[])
-    return {'version':'0.1.9','statistics':statistics(data,today),**calendar_view(data,today,requested),'people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
-@websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str})
+    protected=bool(data.get('settings',{}).get('password_hash'))
+    people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder')} for p in data['people']]
+    tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
+    return {'version':'0.2.1','preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+@websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
@@ -70,9 +124,21 @@ async def ws_get(hass,connection,msg):
     async with rt['lock']:
         data=deepcopy(rt['data']); today=dt_util.now().date()
         if ensure(data,today): data['revision']+=1; await rt['store'].async_save(data); rt['data']=data
-        try: result=snapshot(data,today,msg.get('week'))
+        try: result=snapshot(data,today,msg.get('week'),rt['access'].allowed(connection.user,msg.get('token'),bool(data.get('settings',{}).get('password_hash'))))
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
+@websocket_api.websocket_command({'type':'haushalt_planer/unlock','payload':dict})
+@websocket_api.async_response
+async def ws_unlock(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt or not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    async with rt['lock']:
+        encoded=rt['data'].get('settings',{}).get('password_hash','')
+        access=rt['access']
+        if not access.permit_attempt(connection.user): connection.send_error(msg['id'],'rate_limit','Zu viele Versuche. Bitte später erneut versuchen.'); return
+        if encoded and not await hass.async_add_executor_job(verify_password,msg['payload'].get('password'),encoded):
+            connection.send_error(msg['id'],'invalid_password','Falsches Passwort.'); return
+        connection.send_result(msg['id'],{'token':access.issue(connection.user)})
 @websocket_api.websocket_command({'type':'haushalt_planer/change','payload':dict})
 @websocket_api.async_response
 async def ws_change(hass,connection,msg):
@@ -83,24 +149,35 @@ async def ws_change(hass,connection,msg):
     async with rt['lock']:
         data=deepcopy(rt['data']); today=dt_util.now().date(); ensure(data,today); week=monday(today); key=week.isoformat()
         try:
+            protected=bool(data.get('settings',{}).get('password_hash'))
+            unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
+            if action in ('configure','password') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
             if action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None or row.get('skipped') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
                 toggle_done(row,payload['done'],dt_util.now())
             elif action=='actual':
+                if not preferences(data)['actual_time']: raise ValueError('Ist-Zeiterfassung ist deaktiviert.')
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None: raise ValueError('Aufgabe nicht gefunden.')
                 if 'minutes' not in payload: raise ValueError('Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.')
                 set_actual(row,payload['minutes'])
+            elif action=='password':
+                mode=payload.get('mode')
+                if mode not in ('set','remove'): raise ValueError('Ungültige Einstellungen.')
+                data.setdefault('settings',{} )['password_hash']=await hass.async_add_executor_job(hash_password,payload.get('password')) if mode=='set' else ''
+                rt['access'].reset(); unlocked=not bool(data['settings']['password_hash'])
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 previous={p['id']:p.get('reminder',{}) for p in data['people']}
+                prefs=clean_preferences(payload.get('preferences',preferences(data)))
+                data.setdefault('settings',{}).update(prefs)
                 configure(data,payload.get('people'),payload.get('tasks'),today)
                 for person in data['people']:
                     cfg=person['reminder']; old=previous.get(person['id'],{})
                     if cfg['enabled'] and (not old.get('enabled') or old.get('service')!=cfg['service']) and not hass.services.has_service('notify',cfg['service']): raise ValueError('Benachrichtigungsgerät nicht verfügbar.')
             elif action=='reassign':
-                row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in data['people'] if p['id']==who),None)
+                row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in effective_people(data) if p['id']==who),None)
                 if not row or closed(row) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
                 row['person']=who or ''; row['person_name']=person['name'] if person else 'Nicht zugeteilt'; row['manual']=True
             elif action in ('move','swap','skip'):
@@ -108,4 +185,5 @@ async def ws_change(hass,connection,msg):
             else: raise ValueError('Unbekannte Aktion.')
         except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         data['revision']+=1; await rt['store'].async_save(data); rt['data']=data
-        connection.send_result(msg['id'],snapshot(data,today))
+        connection.send_result(msg['id'],snapshot(data,today,unlocked=unlocked))
+    if action=='configure': hass.async_create_task(rt['calendar_sync'](dt_util.now()))
