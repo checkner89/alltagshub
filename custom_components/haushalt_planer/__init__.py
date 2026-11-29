@@ -11,12 +11,12 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password
 from .availability import blocked_days
-from .planner import preferences,clean_preferences,effective_people,device_complete,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done
+from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock)
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
@@ -51,6 +51,7 @@ async def async_setup_entry(hass,entry):
                 await store.async_save(updated); rt['data']=updated
         for job in jobs:
             if hass.data.get(DOMAIN) is not rt: return
+            if rt['data'].get('reminder_sent',{}).get(job['key'])!=local.date().isoformat(): continue
             if not hass.services.has_service('notify',job['service']):
                 _LOGGER.warning('Configured household mobile notification action is unavailable'); continue
             try:
@@ -139,6 +140,15 @@ async def ws_unlock(hass,connection,msg):
         if encoded and not await hass.async_add_executor_job(verify_password,msg['payload'].get('password'),encoded):
             connection.send_error(msg['id'],'invalid_password','Falsches Passwort.'); return
         connection.send_result(msg['id'],{'token':access.issue(connection.user)})
+@websocket_api.websocket_command({'type':'haushalt_planer/lock'})
+@websocket_api.async_response
+async def ws_lock(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt or not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    async with rt['lock']:
+        rt['access'].revoke(connection.user)
+        connection.send_result(msg['id'],{})
+
 @websocket_api.websocket_command({'type':'haushalt_planer/change','payload':dict})
 @websocket_api.async_response
 async def ws_change(hass,connection,msg):
@@ -151,7 +161,7 @@ async def ws_change(hass,connection,msg):
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
-            if action in ('configure','password') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
+            if action in ('configure','password','reset') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
             if action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None or row.get('skipped') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
@@ -162,6 +172,11 @@ async def ws_change(hass,connection,msg):
                 if row is None: raise ValueError('Aufgabe nicht gefunden.')
                 if 'minutes' not in payload: raise ValueError('Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.')
                 set_actual(row,payload['minutes'])
+            elif action=='reset':
+                if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
+                data=reset_household(data,payload.get('confirmation'))
+                ensure(data,today)
+                rt['access'].reset(); unlocked=not protected
             elif action=='password':
                 mode=payload.get('mode')
                 if mode not in ('set','remove'): raise ValueError('Ungültige Einstellungen.')

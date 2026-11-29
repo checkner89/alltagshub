@@ -47,5 +47,6 @@
   "Ist-Zeiterfassung ist deaktiviert.": "Actual time recording is disabled.",
   "Ungültige Geräteverknüpfung.": "Invalid device link.",
   "Ungültiger Kalender.": "Invalid calendar.",
-  "Kalendergrenze muss 1 bis 1440 Minuten betragen.": "Calendar threshold must be 1–1440 minutes."
+  "Kalendergrenze muss 1 bis 1440 Minuten betragen.": "Calendar threshold must be 1–1440 minutes.",
+  "Löschen muss ausdrücklich bestätigt werden.": "Deletion must be explicitly confirmed."
 }

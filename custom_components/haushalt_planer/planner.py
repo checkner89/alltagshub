@@ -7,6 +7,14 @@ DAYS=list(range(7))
 def monday(day): return day-timedelta(days=day.weekday())
 def initial(): return {'people':[],'tasks':[],'weeks':{},'revision':0}
 
+def reset_household(data,confirmation):
+    """Clear household content while retaining the administrator's password."""
+    if confirmation!='RESET': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
+    result=initial()
+    result['revision']=data['revision']
+    result['settings']={**preferences(result),'password_hash':data.get('settings',{}).get('password_hash','')}
+    return result
+
 def preferences(data):
     return {'planned_time':True,'actual_time':True,'guide_done':False,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done')}}
 

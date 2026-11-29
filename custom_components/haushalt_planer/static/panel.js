@@ -10,7 +10,7 @@ class HouseholdHost extends HTMLElement {
             const old=this.innerPanel;
             const next=document.createElement('haushalt-panel-'+locale);
             this.locale=locale;
-            if(old){for(const k of ['tab','filter','weekStart','selectedDay','editTab','statsPeriod','conflict','draft','data','token','wizard','guideOffered','pendingEdit'])next[k]=old[k];}
+            if(old){for(const k of ['tab','filter','weekStart','selectedDay','editTab','statsPeriod','conflict','draft','data','token','unlockUntil','wizard','guideOffered','pendingEdit'])next[k]=old[k];}
             this.innerPanel=next; next.hass=h;
             this.replaceChildren(next);
         }else this.innerPanel.hass=h;

@@ -277,4 +277,21 @@ class PlannerTests(unittest.TestCase):
         a.reset()
         self.assertFalse(a.allowed(user,token,True))
 
+    def test_reset_requires_confirmation_and_preserves_password(self):
+        planner.ensure(self.data,self.week)
+        self.data['settings']={'password_hash':'test-hash','actual_time':False,'guide_done':True}
+        self.data['calendar_cache']={'test':{}}
+        self.data['reminder_sent']={'test':'2026-11-30'}
+        self.data['revision']=10
+        with self.assertRaises(ValueError): planner.reset_household(self.data,'wrong')
+        self.assertTrue(self.data['people'])
+        result=planner.reset_household(self.data,'RESET')
+        self.assertEqual((result['people'],result['tasks'],result['weeks']),([],[],{}))
+        self.assertEqual(result['settings']['password_hash'],'test-hash')
+        self.assertFalse(result['settings']['guide_done'])
+        self.assertTrue(result['settings']['actual_time'])
+        self.assertEqual(result['revision'],10)
+        self.assertNotIn('calendar_cache',result)
+        self.assertNotIn('reminder_sent',result)
+
 if __name__=='__main__': unittest.main()

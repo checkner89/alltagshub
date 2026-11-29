@@ -39,5 +39,7 @@ class Access:
         self.tokens[user.id]=(token,monotonic()+900)
         self.attempts.pop(user.id,None)
         return token
+    def revoke(self,user):
+        self.tokens.pop(user.id,None)
     def reset(self):
         self.tokens.clear()

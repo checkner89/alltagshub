@@ -2,6 +2,7 @@
 
 ## 0.2.1
 - Kalenderintegration über HA-Kalender, belegte Tage, Arbeitszeitkalender und bevorzugte Homeoffice-Tage.
+- Geschützter Haushaltsreset mit expliziter Bestätigung, Passwortschutz bleibt bestehen.
 
 ## 0.2.0
 - Zentrale Einstellungen, optionaler serverseitiger Passwortschutz und Einrichtungsassistent.
