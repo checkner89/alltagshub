@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.1
+- ZIP-Sicherung aller lokalen Daten oder einzelner Module einschließlich Rezeptbildern.
+- Blockweiser Transfer, serverseitige Validierung und Vorschau; explizite Wiederherstellungsbestätigung, Revisionsprüfung und Administrator-/Passwortschutz.
+- Keine externen Listen- oder Kalenderdaten, keine Passwort-Hashes; importierte automatische Aktionen bleiben deaktiviert.
+
 ## 0.3.0
 - Hauswartung mit einmaligen und wiederkehrenden Fristen, Raum- und optionaler HA-Entitätszuordnung, Vorlagen und Statusfiltern.
 - Erledigungsdokumentation, automatische nächste Fälligkeit ab Abschlussdatum, Archiv und Historie; Schutz gegen veraltete Bearbeitungen.
