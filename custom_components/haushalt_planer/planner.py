@@ -198,7 +198,7 @@ def clean(people,tasks,today=None):
         if not planned:
             t.append(base)
             continue
-        allowed=days(x.get('days')); count=num(x.get('count'),1,7); fixed=x.get('fixed') or ''
+        allowed=days(x.get('days',[])); count=num(x.get('count',1),1,7); fixed=x.get('fixed') or ''
         mode=x.get('mode','weekly')
         if mode not in ('weekly','daily','monthly','once'): raise ValueError('Ungültiges Wiederholungsintervall.')
         if mode=='once':
@@ -359,13 +359,13 @@ def generate(data,week,existing=None,start=None):
     for r in existing or []:
         if closed(r) or r['date']<start.isoformat() or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
-        if not t or not is_planned(t) or day not in t['days'] or day in prev or len(prev)>=schedule(t,week)[1] or (who and (who not in people or not available_on(people[who],date.fromisoformat(r['date'])))): continue
+        if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in t['days'] or day in prev or len(prev)>=schedule(t,week)[1] or (who and (who not in people or not available_on(people[who],date.fromisoformat(r['date'])))): continue
         row=dict(r,name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),minutes=t['minutes'],person_name=people[who]['name'] if who else 'Nicht zugeteilt',**checklist_fields(t,r))
         preserve(row)
     for t in sorted((t for t in data['tasks'] if is_planned(t)),key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
         prev=used.setdefault(t['id'],set())
         allowed,count=schedule(t,week)
-        if t.get('mode')=='once' and any(r['task']==t['id'] and closed(r) for items in data['weeks'].values() for r in items): continue
+        if t.get('mode')=='once' and any(r['task']==t['id'] and r.get('one_time') and closed(r) for items in data['weeks'].values() for r in items): continue
         for _ in range(max(0,count-len(prev))):
             available=[d for d in allowed if d not in prev and (t.get('mode')=='once' or week+timedelta(days=d)>=start)]
             if not available: break
@@ -375,7 +375,7 @@ def generate(data,week,existing=None,start=None):
                 d,p=min(candidates,key=lambda x:((load[x[1]['id']]+t['minutes'])/capacity[x[1]['id']],history[x[1]['id']]/capacity[x[1]['id']],0 if x[0] in x[1].get('homeoffice',[]) else 1,-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),x[0],x[1]['id']))
                 who=p['id']; name=p['name']; load[who]+=t['minutes']; daily[who,d]=daily.get((who,d),0)+t['minutes']
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name='Nicht zugeteilt'
-            prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"; rows.append({'id':rid,**checklist_fields(t,old_by_id.get(rid)),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
+            prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
 def configure(data,people,tasks,today):
     """Update the catalog without reshuffling the plan for catalog-only changes."""
@@ -389,7 +389,7 @@ def configure(data,people,tasks,today):
     new_lookup={t['id']:t for t in new_tasks}
     for key,items in data['weeks'].items():
         # Removing or rescheduling an open one-time task replaces its old occurrence.
-        data['weeks'][key]=[r for r in items if closed(r) or r['task'] not in old_once or (new_lookup.get(r['task'],{}).get('mode')=='once' and new_lookup[r['task']]['due_date']==old_once[r['task']]['due_date'])]
+        data['weeks'][key]=[r for r in items if closed(r) or not r.get('one_time') or r['task'] not in old_once or (new_lookup.get(r['task'],{}).get('mode')=='once' and new_lookup[r['task']]['due_date']==old_once[r['task']]['due_date'])]
     data['people'],data['tasks']=new_people,new_tasks
     week=monday(today)
     key=week.isoformat()
@@ -420,7 +420,7 @@ def calendar_view(data,today,requested=None):
 def ensure_once(data,today):
     """Materialize missed one-time tasks even if HA was offline on their due date."""
     changed=False
-    seen={r['task'] for items in data['weeks'].values() for r in items}
+    seen={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time')}
     people={p['id']:p for p in effective_people(data)}
     for t in data['tasks']:
         if not is_planned(t) or t.get('mode')!='once' or t['id'] in seen: continue
@@ -428,7 +428,7 @@ def ensure_once(data,today):
         if due>today: continue
         week=monday(due).isoformat()
         who=t['fixed'] if t['fixed'] in people and available_on(people[t['fixed']],due) else ''
-        row={'id':f"{t['id']}:{week}:{due.weekday()}",**checklist_fields(t),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':due.isoformat(),'person':who,'person_name':people[who]['name'] if who else 'Nicht zugeteilt','done':False}
+        row={'id':f"{t['id']}:{week}:{due.weekday()}:once",'one_time':True,**checklist_fields(t),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':due.isoformat(),'person':who,'person_name':people[who]['name'] if who else 'Nicht zugeteilt','done':False}
         data['weeks'].setdefault(week,[]).append(row); changed=True
     return changed
 
