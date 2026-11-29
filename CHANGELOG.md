@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.10
+- Unterbrochene Mela-Uploads im selben Browser-Tab manuell fortsetzen oder verwerfen, solange die serverseitige Sitzung verfügbar ist.
+- Fortsetzung ab dem zuletzt bestätigten Block; kein erneuter automatischer Importabschluss.
+- Pausierte Datei bleibt nur im Arbeitsspeicher; keine persistente Speicherung im Browser.
+
 ## 0.3.9
 - Letzten Dateiübertragungsblock bei verlorener Antwort sicher wiederholen; SHA-256-Abgleich verhindert doppelte oder veränderte Upload-Blöcke.
 - Mela- und Backup-Übertragungen mit einmaligem Wiederholungsversuch sowie strenger Prüfung der Bestätigungen.
