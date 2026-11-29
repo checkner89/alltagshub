@@ -1,0 +1,48 @@
+"""Small, read-only household metrics; no I/O and no personal identifiers."""
+from datetime import date
+from .planner import monday, preferences, closed
+from .meals import SLOTS
+
+SENSOR_DEFS=(
+    ('open_tasks','offene_aufgaben','mdi:clipboard-list-outline','measurement'),
+    ('tasks_today','aufgaben_heute','mdi:calendar-today','measurement'),
+    ('overdue_tasks','uberfallige_aufgaben','mdi:clock-alert-outline','measurement'),
+    ('shopping_items','einkaufsartikel','mdi:cart-outline','measurement'),
+    ('low_stock','niedrige_vorrate','mdi:package-variant','measurement'),
+    ('due_maintenance','fallige_wartungen','mdi:wrench-clock','measurement'),
+    ('next_meal','nachste_mahlzeit','mdi:food-fork-drink',None),
+    ('next_meal_date','nachste_mahlzeit_datum','mdi:calendar',None),
+    ('completion_rate','erledigungsquote','mdi:chart-donut','measurement'),
+)
+BINARY_DEFS=(
+    ('has_overdue','aufgaben_uberfallig','mdi:clock-alert-outline'),
+    ('has_low_stock','vorrate_niedrig','mdi:package-variant'),
+    ('has_due_maintenance','wartung_fallig','mdi:wrench-clock'),
+)
+
+def metrics(data,today):
+    p=preferences(data); day=today.isoformat(); week=monday(today).isoformat()
+    weeks=data.get('weeks',{})
+    current=[r for r in weeks.get(week,[]) if not r.get('skipped')]
+    active=[r for k,rows in weeks.items() if k<=week for r in rows if not closed(r)]
+    overdue=sum(r['date']<day for r in active)
+    result={'open_tasks':len(active),'tasks_today':sum(r['date']==day for r in active),
+            'overdue_tasks':overdue,'has_overdue':overdue>0,
+            'completion_rate':round(100*sum(bool(r['done']) for r in current)/len(current),1) if current else None}
+    if p['shopping_enabled']:
+        result['shopping_items']=sum(not x['done'] for x in data.get('shopping',[]))
+    if p['pantry_enabled']:
+        count=sum(x['quantity']<x['minimum'] for x in data.get('pantry',[]))
+        result.update(low_stock=count,has_low_stock=count>0)
+    if p['maintenance_enabled']:
+        count=sum(not x['archived'] and not x['completed'] and x['due']<=day for x in data.get('maintenance',[]))
+        result.update(due_maintenance=count,has_due_maintenance=count>0)
+    if p['meals_enabled']:
+        # Meal slots have no clock time. Pick first scheduled slot from today onwards,
+        # not a guessed time or a claim that a meal has been eaten.
+        meals=(m for m in data.get('meals',[]) if m['date']>=day)
+        meal=min(meals,key=lambda m:(m['date'],SLOTS.index(m['slot']),m['id']),default=None)
+        recipes={r['id']:r['title'] for r in data.get('recipes',[])}
+        result['next_meal']=(recipes.get(meal['recipe_id'],meal['title'])[:255] if meal else None)
+        result['next_meal_date']=date.fromisoformat(meal['date']) if meal else None
+    return result

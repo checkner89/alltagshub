@@ -177,3 +177,24 @@ Unter Verwaltung → Einstellungen → Allgemein steht die Datensicherung für H
 ### Persönliche Startseite (0.3.2)
 
 Alltagshub öffnet standardmäßig die Tagesübersicht unter Haushalt → Startseite. Sechs Karten zeigen offene Aufgaben des heutigen Tages, überfällige Aufgaben, lokal geplante Mahlzeiten, überfällige bzw. innerhalb von 30 Tagen fällige Wartungen, offene interne Einkaufsartikel und Vorräte unter Mindestbestand. Jede Karte enthält die Gesamtzahl, bis zu fünf Einträge und einen direkten Einstieg in das jeweilige Modul. Externe Kalender- und Einkaufslisteneinträge werden auf der Startseite nicht aggregiert. Deaktivierte Module werden ausgeblendet. Unter Ansicht anpassen lassen sich Karten ein-/ausblenden, mit Pfeiltasten sortieren, Aufgaben auf eine Person filtern und die Startansicht (Startseite oder Kalender) festlegen. Jede HA-Anmeldung besitzt ihre eigene serverseitig gespeicherte Ansicht; sie gilt auf allen Geräten mit demselben Konto. Keine Administratorrechte nötig. Der Personenfilter ist eine Darstellungshilfe, keine Zugriffsbeschränkung. Persönliche Ansichten liegen getrennt vom gemeinsamen Datenbestand und sind nicht Bestandteil der Alltagshub-ZIP-Sicherung; ein Haushaltsreset verändert sie nicht. Nicht mehr vorhandene Personen werden automatisch als Alle Personen behandelt.
+
+### Native Home-Assistant-Entitäten (0.3.3)
+
+Nach dem Neustart findest du unter Einstellungen → Geräte & Dienste → Alltagshub neun Sensoren und drei Binärsensoren. Die Entitäten sind schreibgeschützt, besitzen stabile Unique-IDs und werden bei gespeicherten Änderungen sowie beim Tageswechsel aktualisiert. Die vorgeschlagenen Entity-IDs können bei Namenskonflikten abweichen; HA-Umbenennungen bleiben erhalten. Keine Automatisierungen, Helfer oder Lovelace-Karten werden automatisch erstellt.
+
+| Vorgeschlagene Entity-ID | Bedeutung |
+|---|---|
+| `sensor.alltagshub_offene_aufgaben` | Offene Aufgaben der aktuellen Woche und nicht erledigte ältere Aufgaben |
+| `sensor.alltagshub_aufgaben_heute` | Heute fällige offene Aufgaben |
+| `sensor.alltagshub_uberfallige_aufgaben` | Offene Aufgaben vor dem heutigen Datum |
+| `sensor.alltagshub_einkaufsartikel` | Offene interne Einkaufsartikel |
+| `sensor.alltagshub_niedrige_vorrate` | Vorratsartikel unter Mindestbestand |
+| `sensor.alltagshub_fallige_wartungen` | Heute fällige und überfällige aktive Wartungen |
+| `sensor.alltagshub_nachste_mahlzeit` | Erstes geplantes lokales Gericht ab heute; standardmäßig deaktiviert (Rezeptname in HA-Historie) |
+| `sensor.alltagshub_nachste_mahlzeit_datum` | Datum dieses Gerichts |
+| `sensor.alltagshub_erledigungsquote` | Anteil erledigter nicht übersprungener Aufgaben der aktuellen Woche, einschließlich geplanter zukünftiger Aufgaben |
+| `binary_sensor.alltagshub_aufgaben_uberfallig` | Mindestens eine überfällige Aufgabe |
+| `binary_sensor.alltagshub_vorrate_niedrig` | Mindestens ein Artikel unter Mindestbestand |
+| `binary_sensor.alltagshub_wartung_fallig` | Mindestens eine heute fällige oder überfällige Wartung |
+
+Die Mahlzeiten haben keine Uhrzeiten oder Erledigungsstatus; der erste Mahlzeitentyp des aktuellen Tages bleibt bis zum Tageswechsel maßgeblich. Wenn keine Mahlzeit geplant ist oder keine Aufgabe zur Berechnung der Quote vorhanden ist, lautet der Wert unbekannt. Deaktivierte Module liefern nicht verfügbar statt Null. Die Sensoren bilden den gemeinsamen Haushalt ab, nicht den persönlichen Dashboard-Filter. Keine externen Kalender oder Einkaufslisten und keine personenbezogenen Listenattribute. Zahlen und aktivierte Rezeptnamen können im HA-Recorder gespeichert werden; der Rezeptname lässt sich in der Entitätenverwaltung aktivieren oder deaktivieren. Die drei Binärsensoren und numerischen Sensoren können in eigenen Automatisierungen verwendet werden. Die IDs in der tatsächlichen Entitätenverwaltung prüfen.

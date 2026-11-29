@@ -651,4 +651,39 @@ class PlannerTests(unittest.TestCase):
         self.data.setdefault('settings',{})['meals_enabled']=False
         self.assertEqual(today_meals(self.data,self.week),{'items':[],'total':0})
 
+    def test_native_metrics_counts_and_date_rollover(self):
+        from household_test.metrics import metrics
+        today=self.week
+        def row(n,day,done=False,skipped=False): return {'id':str(n),'date':day.isoformat(),'done':done,'skipped':skipped}
+        self.data['weeks']={(today-timedelta(days=7)).isoformat():[row(1,today-timedelta(days=2)),row(2,today-timedelta(days=1),True)],
+                            today.isoformat():[row(3,today),row(4,today,True),row(5,today,False,True),row(6,today+timedelta(days=1))]}
+        m=metrics(self.data,today)
+        self.assertEqual((m['open_tasks'],m['tasks_today'],m['overdue_tasks']),(3,1,1))
+        self.assertAlmostEqual(m['completion_rate'],33.3)
+        self.assertTrue(m['has_overdue'])
+        tomorrow=metrics(self.data,today+timedelta(days=1))
+        self.assertEqual((tomorrow['tasks_today'],tomorrow['overdue_tasks']),(1,2))
+        self.assertIsNone(metrics(planner.initial(),today)['completion_rate'])
+
+    def test_native_metrics_modules_and_meal_date(self):
+        from household_test.metrics import metrics,SENSOR_DEFS,BINARY_DEFS
+        today=self.week
+        self.data['shopping']=[{'done':False},{'done':True}]
+        self.data['pantry']=[{'quantity':1,'minimum':2},{'quantity':2,'minimum':2}]
+        self.data['maintenance']=[{'archived':False,'completed':False,'due':today.isoformat()},{'archived':True,'completed':False,'due':today.isoformat()},{'archived':False,'completed':False,'due':(today+timedelta(days=1)).isoformat()}]
+        self.data['recipes']=[{'id':'r','title':'Updated dish'}]
+        self.data['meals']=[{'id':'a','date':today.isoformat(),'slot':'dinner','recipe_id':'','title':'Dinner'},{'id':'b','date':today.isoformat(),'slot':'lunch','recipe_id':'r','title':'Old dish'},{'id':'c','date':(today+timedelta(days=1)).isoformat(),'slot':'breakfast','recipe_id':'','title':'Tomorrow'}]
+        m=metrics(self.data,today)
+        self.assertEqual((m['shopping_items'],m['low_stock'],m['due_maintenance']),(1,1,1))
+        self.assertTrue(m['has_low_stock']); self.assertTrue(m['has_due_maintenance'])
+        self.assertEqual((m['next_meal'],m['next_meal_date']),('Updated dish',today))
+        self.assertEqual(metrics(self.data,today+timedelta(days=1))['next_meal'],'Tomorrow')
+        self.assertEqual(len(SENSOR_DEFS),9); self.assertEqual(len(BINARY_DEFS),3)
+        self.assertEqual(set(m),{x[0] for x in SENSOR_DEFS+BINARY_DEFS})
+        self.data['settings']={k+'_enabled':False for k in ('shopping','pantry','maintenance','meals')}
+        m=metrics(self.data,today)
+        for k in ('shopping_items','low_stock','due_maintenance','next_meal','next_meal_date','has_low_stock','has_due_maintenance'): self.assertNotIn(k,m)
+        self.assertEqual(metrics(planner.initial(),today)['shopping_items'],0)
+        self.assertIsNone(metrics(planner.initial(),today)['next_meal_date'])
+
 if __name__=='__main__': unittest.main()
