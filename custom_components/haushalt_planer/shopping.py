@@ -25,6 +25,19 @@ def change_shopping(data,payload):
         value=clean_item(payload)
         if len(items)>=500: raise ValueError('Maximal 500 Einkaufsartikel möglich.')
         items.append({'id':uuid4().hex,**value,'done':False})
+    elif action=='shopping_add_many':
+        rows=payload.get('items')
+        if not isinstance(rows,list) or not 1<=len(rows)<=200 or any(not isinstance(x,dict) for x in rows): raise ValueError('Ungültige Zutatenliste.')
+        values=[clean_item(x) for x in rows]
+        def key(x): return (' '.join(x['name'].casefold().split()),' '.join(x['quantity'].casefold().split()))
+        existing={key(x) for x in items if not x['done']}
+        additions=[]
+        for value in values:
+            k=key(value)
+            if k not in existing:
+                additions.append({'id':uuid4().hex,**value,'done':False}); existing.add(k)
+        if len(items)+len(additions)>500: raise ValueError('Maximal 500 Einkaufsartikel möglich.')
+        items.extend(additions)
     elif action=='shopping_clear':
         if payload.get('confirmation')!='CLEAR_COMPLETED': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
         data['shopping']=[x for x in items if not x['done']]
