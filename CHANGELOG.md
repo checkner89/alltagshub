@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.4
+- Native HA-Bereiche und Etagen lesend übernehmen oder mit lokalen Räumen verknüpfen.
+- Raumbezogene Entitätsvorschläge in Aufgabenplanung und Hauswartung.
+- Keine automatischen Registry-Änderungen, keine doppelten Bereichsverknüpfungen; bestehende lokale IDs bleiben erhalten.
+
 ## 0.3.3
 - Neun native Sensoren und drei Binärsensoren mit stabilen Unique-IDs und Push-Aktualisierung.
 - Modulstatus, Tageswechsel, Revisionsänderungen und leere Datenbestände berücksichtigt.
