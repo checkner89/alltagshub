@@ -87,7 +87,7 @@ def validated(data,scope,current,today):
                 row['minutes']=integer(x['minutes'],1,480); row['done']=flag(x['done'])
                 row['priority']=clean_priority(x.get('priority','normal')); row['checklist']=clean_checklist(x.get('checklist',[])); row['checklist_done']=clean_checklist(x.get('checklist_done',[]))
                 check(set(row['checklist_done'])<=set(row['checklist']))
-                for k in ('manual','skipped'):
+                for k in ('manual','skipped','one_time'):
                     if k in x: row[k]=flag(x[k])
                 if 'actual_minutes' in x: row['actual_minutes']=integer(x['actual_minutes'],1,1440)
                 if 'completed_at' in x:
