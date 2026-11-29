@@ -472,4 +472,39 @@ class PlannerTests(unittest.TestCase):
         self.assertNotIn('meals',cleared)
         self.assertNotIn('meal_calendar',cleared['settings'])
 
+    def test_room_assignment_and_planning_preservation(self):
+        from household_test.rooms import clean_rooms,assign_rooms
+        rooms=clean_rooms([{'id':'k','name':'Küche'},{'id':'b','name':'Bad'}])
+        planner.ensure(self.data,self.week)
+        tasks=assign_rooms([{**self.data['tasks'][0],'room_id':'k'}],rooms)
+        planner.configure(self.data,self.data['people'],tasks,self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        self.assertTrue(rows)
+        self.assertEqual(rows[0]['room_name'],'Küche')
+        before=[(r['id'],r['person'],r['date']) for r in rows]
+        rooms[0]['name']='Wohnküche'
+        planner.configure(self.data,self.data['people'],assign_rooms(self.data['tasks'],rooms),self.week)
+        self.assertEqual([(r['id'],r['person'],r['date']) for r in self.data['weeks'][self.week.isoformat()]],before)
+        self.assertEqual(self.data['weeks'][self.week.isoformat()][0]['room_name'],'Wohnküche')
+        with self.assertRaises(ValueError): assign_rooms(tasks,[])
+        with self.assertRaises(ValueError): clean_rooms([{'id':'a','name':'Bad'},{'id':'b','name':'BAD'}])
+
+    def test_weekly_ingredient_matching_and_shopping(self):
+        from household_test.ingredients import ingredient_report,add_missing,parse_line
+        from household_test.meals import change_meals
+        from household_test.pantry import change_pantry
+        self.data['recipes']=[{'id':'r','title':'Reisgericht','yield':'2 Portionen','ingredients':'250 g Reis\n1 l Milch\nSalz nach Geschmack'}]
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':4,'recipe_id':'r','title':'Reisgericht'},self.week)
+        change_pantry(self.data,{'action':'pantry_add','name':'Reis','quantity':0.3,'unit':'kg','category':'pantry'})
+        change_pantry(self.data,{'action':'pantry_add','name':'Milch','quantity':2,'unit':'l','category':'dairy'})
+        report=ingredient_report(self.data,self.week)
+        rice=next(x for x in report['items'] if x['name']=='Reis')
+        self.assertEqual((rice['needed'],rice['stock'],rice['missing']),(500,300,200))
+        self.assertEqual(report['manual_count'],1)
+        self.assertIsNone(parse_line('1/2 kg Reis'))
+        self.assertEqual(add_missing(self.data,self.week),1)
+        self.assertEqual(self.data['shopping'][0]['quantity'],'200 g')
+        self.assertEqual(add_missing(self.data,self.week),0)
+        self.assertEqual(self.data['pantry'][0]['quantity'],0.3)
+
 if __name__=='__main__': unittest.main()

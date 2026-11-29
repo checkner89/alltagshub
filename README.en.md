@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.7 is a preview release. Shopping, pantry, recipe library with Mela file exchange and meal planning are available; ingredient matching is planned.
+Alltagshub (formerly Haushalt Planer) is a local household organization panel for Home Assistant. Version 0.2.8 is a preview release. Shopping, pantry, recipe library with Mela file exchange and meal planning are available; room assignment and conservative ingredient matching are available.
 
 ## Features
 - Weekly calendar, task library with optional scheduling and recurring tasks.
@@ -37,4 +37,9 @@ Create and edit recipes, search, favourite, import Mela JSON or ZIP exports up t
 Large imports use 256 KiB chunks, max 2,000 recipes, 1 GiB expanded archive, 64 MiB per recipe. Images are optional, privately stored with a 1 GiB media budget and 128 MiB free-space reserve. Pages contain 24 recipe summaries with thumbnails; details load photos separately via authenticated HA websocket. Invalid recipes and omitted photos are reported. Re-import retains existing text and can restore missing images. Include alltagshub_media in HA backups. Navigation is grouped into Home, Shopping, Kitchen and Manage.
 
 ## Meal planning
-Plan meals for seven days, navigate weeks, add a free-text dish or select a recipe, choose breakfast/lunch/dinner/snack, servings and a note. Up to 3,000 local entries, with a module toggle. Select an existing dedicated HA meal calendar under Settings → General (e.g. Mela's selected Apple calendar if exposed in HA). The weekly view reads events via the signed-in HA user's calendar.get_events permissions and displays titles at their start date separately, read-only. No calendar writes, persistent external event storage, direct iCloud access or automatic ingredient matching. Live Mela interoperability needs testing.
+Plan meals for seven days, navigate weeks, add a free-text dish or select a recipe, choose breakfast/lunch/dinner/snack, servings and a note. Up to 3,000 local entries, with a module toggle. Select an existing dedicated HA meal calendar under Settings → General (e.g. Mela's selected Apple calendar if exposed in HA). The weekly view reads events via the signed-in HA user's calendar.get_events permissions and displays titles at their start date separately, read-only. No calendar writes, persistent external event storage, direct iCloud access or automatic matching of external events to recipes. Live Mela interoperability needs testing.
+
+## Rooms and ingredients
+Create rooms under Settings → General, optionally assign each task or template to a room, and filter tasks and calendar by room. Same template can be used in different rooms. Renaming does not reschedule tasks; historical records keep their room label. Removing a room unlinks tasks, not deletes them. Room catalog is local and independent of HA areas.
+
+Calculate weekly ingredient requirements from local linked recipes, scaling clear numeric serving counts and quantities with compatible units (g/kg, ml/l, pieces). Match exact normalized names. Unclear quantities or meals without recipes require manual review. Explicitly add shortfalls to the local shopping list; existing open names are not modified, and incompatible units need checking. No stock consumption or food-safety assessment. No external list writes.

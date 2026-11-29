@@ -1,7 +1,7 @@
 {
   "domain": "haushalt_planer",
   "name": "Alltagshub",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "config_flow": true,
   "dependencies": [
     "http",
