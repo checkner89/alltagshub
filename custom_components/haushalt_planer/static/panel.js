@@ -1,7 +1,7 @@
-import {HaushaltPanel as GermanPanel} from './panel_de.js?v=0.3.2';
-import {HaushaltPanel as EnglishPanel} from './panel_en.js?v=0.3.2';
-if(!customElements.get('haushalt-panel-de-v032'))customElements.define('haushalt-panel-de-v032',GermanPanel);
-if(!customElements.get('haushalt-panel-en-v032'))customElements.define('haushalt-panel-en-v032',EnglishPanel);
+import {HaushaltPanel as GermanPanel} from './panel_de.js?v=0.3.3';
+import {HaushaltPanel as EnglishPanel} from './panel_en.js?v=0.3.3';
+if(!customElements.get('haushalt-panel-de-v033'))customElements.define('haushalt-panel-de-v033',GermanPanel);
+if(!customElements.get('haushalt-panel-en-v033'))customElements.define('haushalt-panel-en-v033',EnglishPanel);
 class HouseholdHost extends HTMLElement {
     set hass(h) {
         this._hass=h;
@@ -9,7 +9,7 @@ class HouseholdHost extends HTMLElement {
         if(this.innerPanel&&this.locale!==locale&&(this.innerPanel.busy||this.innerPanel.importProgress!==null)){this.innerPanel.hass=h;return;}
         if(!this.innerPanel||this.locale!==locale){
             const old=this.innerPanel;
-            const next=document.createElement('haushalt-panel-'+locale+'-v032');
+            const next=document.createElement('haushalt-panel-'+locale+'-v033');
             this.locale=locale;
             if(old){for(const k of ['tab','filter','weekStart','selectedDay','editTab','statsPeriod','conflict','draft','data','token','unlockUntil','wizard','guideOffered','pendingEdit','demoActive','demoPage','demoWeek','demoDone','templateQuery','templateGroup','templateSelected','shoppingSource','shoppingNative','shoppingNativeLoaded','shoppingDraft','pantryDraft','pantryFilter','pantryQuery','recipeDraft','recipeEditing','recipeSelected','recipeQuery','recipeFavorites','recipeServings','importImages','importProgress','recipeItems','recipeTotal','recipePage','recipeDetail','recipePictures','importReport','importStatus','mealWeek','mealRows','mealEvents','mealDraft','mealQuery','mealRecipes','mealRecipePage','mealRecipeTotal','mealError','mealExternalError','mealPickerOpen','roomFilter','templateRoom','ingredientReport','maintenanceDraft','maintenanceCompletion','maintenanceHistory','maintenanceFilter','maintenanceRoom','backupScope','backupPreview','backupSession','backupProgress','dashboardLayout','dashboardDraft','dashboardLoaded','dashboardInitialized','dashboardError'])next[k]=old[k];}
             this.innerPanel=next; next.hass=h;
@@ -19,4 +19,4 @@ class HouseholdHost extends HTMLElement {
     get hass(){return this._hass;}
     connectedCallback(){this.style.display='block';if(this._hass)this.hass=this._hass;}
 }
-if(!customElements.get('haushalt-planer-panel-v032'))customElements.define('haushalt-planer-panel-v032',HouseholdHost);
+if(!customElements.get('haushalt-planer-panel-v033'))customElements.define('haushalt-planer-panel-v033',HouseholdHost);

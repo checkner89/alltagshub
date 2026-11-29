@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.3
+- Neun native Sensoren und drei Binärsensoren mit stabilen Unique-IDs und Push-Aktualisierung.
+- Modulstatus, Tageswechsel, Revisionsänderungen und leere Datenbestände berücksichtigt.
+- DE/EN-Entitätsnamen; Rezeptname standardmäßig deaktiviert. Keine automatisch angelegten Automatisierungen.
+
 ## 0.3.2
 - Persönliche Startseite mit sechs Karten, direkter Modulnavigation und responsivem Layout.
 - Karten ein-/ausblenden, sortieren, Aufgaben nach Person filtern und Startansicht wählen.

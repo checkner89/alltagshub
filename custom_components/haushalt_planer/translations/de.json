@@ -15,5 +15,47 @@
     "error": {
       "invalid_password": "Das Passwort muss 8–128 Zeichen enthalten."
     }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Alltagshub Offene Aufgaben"
+      },
+      "tasks_today": {
+        "name": "Alltagshub Aufgaben heute"
+      },
+      "overdue_tasks": {
+        "name": "Alltagshub Überfällige Aufgaben"
+      },
+      "shopping_items": {
+        "name": "Alltagshub Einkaufsartikel"
+      },
+      "low_stock": {
+        "name": "Alltagshub Niedrige Vorräte"
+      },
+      "due_maintenance": {
+        "name": "Alltagshub Fällige Wartungen"
+      },
+      "next_meal": {
+        "name": "Alltagshub Nächste geplante Mahlzeit"
+      },
+      "next_meal_date": {
+        "name": "Alltagshub Datum nächste Mahlzeit"
+      },
+      "completion_rate": {
+        "name": "Alltagshub Erledigungsquote"
+      }
+    },
+    "binary_sensor": {
+      "has_overdue": {
+        "name": "Alltagshub Aufgaben überfällig"
+      },
+      "has_low_stock": {
+        "name": "Alltagshub Vorräte niedrig"
+      },
+      "has_due_maintenance": {
+        "name": "Alltagshub Wartung fällig"
+      }
+    }
   }
 }
