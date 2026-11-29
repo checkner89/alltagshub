@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.13
+- Einheitliche App-Dialoge in Deutsch und Englisch statt nativer Browser-Popups; passende Hell-/Dunkeldarstellung, Tastaturbedienung und sichere Abbruchoption.
+- Sicherheitsbestätigungen RESET und RESTORE bleiben erforderlich; Bestätigung erst bei exakt eingegebenem Text aktiv.
+- Versionsangaben und Dokumentation synchronisiert.
+
 ## 0.3.12
 - Einstellungen: Speichern und Verwerfen nur bei tatsächlichen Änderungen; unveränderte Entwürfe erzeugen keine Schreibvorgänge oder Rückfragen.
 - Alle vier Einstellungsreiter auf Smartphones in einem sichtbaren 2×2-Raster ohne horizontales Scrollen.
