@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.3.14
+- Live-Suche in der Aufgabenbibliothek nach Name, Beschreibung und Raum; kombinierbare Raum- und Planungsstatusfilter, Trefferzahl und Zurücksetzen.
+- Aufgabenfilter unabhängig vom Kalender; Trefferliste ohne kompletten Neuaufbau aktualisieren, nächste Termine effizient in einem Durchlauf ermitteln.
+
 ## 0.3.13
 - Einheitliche App-Dialoge in Deutsch und Englisch statt nativer Browser-Popups; passende Hell-/Dunkeldarstellung, Tastaturbedienung und sichere Abbruchoption.
 - Sicherheitsbestätigungen RESET und RESTORE bleiben erforderlich; Bestätigung erst bei exakt eingegebenem Text aktiv.
