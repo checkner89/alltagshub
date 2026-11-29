@@ -317,4 +317,31 @@ class PlannerTests(unittest.TestCase):
         self.assertFalse(planner.preferences(self.data)['shopping_enabled'])
         self.assertNotIn('shopping',planner.reset_household(self.data,'RESET'))
 
+    def test_pantry_restock_and_validation(self):
+        from household_test.pantry import change_pantry
+        change_pantry(self.data,{'action':'pantry_add','name':'Milch','quantity':0.5,'minimum':2,'unit':'l','category':'dairy'})
+        item=self.data['pantry'][0]
+        self.assertEqual(item['ingredient_key'],'milch')
+        with self.assertRaises(ValueError): change_pantry(self.data,{'action':'pantry_restock','id':item['id']},False)
+        change_pantry(self.data,{'action':'pantry_restock','id':item['id']})
+        self.assertEqual(self.data['shopping'][0]['quantity'],'1.5 l')
+        with self.assertRaises(ValueError): change_pantry(self.data,{'action':'pantry_restock','id':item['id']})
+        self.assertEqual(item['quantity'],0.5)
+        for v in ('NaN','Infinity',-1,True):
+            with self.assertRaises(ValueError): change_pantry(self.data,{'action':'pantry_add','name':'X','quantity':v})
+        with self.assertRaises(ValueError): change_pantry(self.data,{'action':'pantry_add','name':'X','expiry':'2026-02-30'})
+        self.assertNotIn('pantry',planner.reset_household(self.data,'RESET'))
+
+    def test_pantry_edit_delete_and_preference(self):
+        from household_test.pantry import change_pantry
+        change_pantry(self.data,{'action':'pantry_add','name':'Reis','quantity':100,'minimum':50,'unit':'g'})
+        item=self.data['pantry'][0]
+        change_pantry(self.data,{'action':'pantry_edit','id':item['id'],'name':'Reis','quantity':25,'minimum':50,'unit':'g'})
+        self.assertEqual(item['quantity'],25)
+        self.data['settings']={'pantry_enabled':False}
+        self.assertFalse(planner.preferences(self.data)['pantry_enabled'])
+        self.assertEqual(len(self.data['pantry']),1)
+        change_pantry(self.data,{'action':'pantry_delete','id':item['id']})
+        self.assertEqual(self.data['pantry'],[])
+
 if __name__=='__main__': unittest.main()
