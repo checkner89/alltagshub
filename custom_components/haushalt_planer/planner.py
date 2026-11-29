@@ -350,7 +350,9 @@ def generate(data,week,existing=None,start=None):
             for r in old:
                 if r['person'] in history and not r.get('skipped'): history[r['person']]+=r.get('actual_minutes',r['minutes']) if r.get('done') else r['minutes']
     def preserve(r):
-        rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); used.setdefault(r['task'],set()).add(day); who=r['person']
+        rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); task=tasks.get(r['task']);
+        if task is None or bool(r.get('one_time'))==(task.get('mode')=='once'): used.setdefault(r['task'],set()).add(day)
+        who=r['person']
         if who in load and not r.get('skipped'): load[who]+=r['minutes']; daily[who,day]=daily.get((who,day),0)+r['minutes']
     tasks={t['id']:t for t in data['tasks']}
     old_by_id={r['id']:r for r in existing or []}
@@ -405,6 +407,11 @@ def configure(data,people,tasks,today):
             person=next((x for x in new_people if x['id']==r['person']),None)
             if person: r['person_name']=person['name']
     ensure_once(data,today)
+    for items in data['weeks'].values():
+        for r in items:
+            t=lookup.get(r['task'])
+            if r.get('one_time') and t and t.get('mode')=='once' and not closed(r):
+                r.update(name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),**checklist_fields(t,r))
 
 def calendar_view(data,today,requested=None):
     """Read-only calendar navigation, at most 12 weeks in either direction."""
@@ -440,5 +447,5 @@ def ensure(data,today):
     changed=ensure_once(data,today) or changed
     once_ids={t['id'] for t in data['tasks'] if t.get('mode')=='once'}
     for old in list(data['weeks']):
-        if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) and r['task'] not in once_ids for r in data['weeks'][old]): del data['weeks'][old]; changed=True
+        if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) and not (r.get('one_time') and r['task'] in once_ids) for r in data['weeks'][old]): del data['weeks'][old]; changed=True
     return changed
