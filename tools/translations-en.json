@@ -170,5 +170,9 @@
   "Geplante Minuten": "Planned minutes",
   "Maximal 100 Einträge werden angezeigt.": "Up to 100 entries are displayed.",
   "Erledigt am": "Completed on",
-  "Noch keine geplante Zeit": "No planned time yet"
+  "Noch keine geplante Zeit": "No planned time yet",
+  "Ungespeicherte Änderungen verwerfen und aktuellen Stand laden?": "Discard unsaved changes and load the latest version?",
+  "Aktueller Stand geladen.": "Latest version loaded.",
+  "Aktuellen Stand laden": "Load latest version",
+  "Plan wurde geändert.": "Schedule has changed."
 }

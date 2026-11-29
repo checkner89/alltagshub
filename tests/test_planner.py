@@ -220,4 +220,22 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(sum(r['person']=='a' for r in rows),2)
         self.assertEqual(sum(r['person']=='b' for r in rows),4)
 
+    def test_midweek_initial_week(self):
+        day=self.week+timedelta(days=4)
+        self.assertTrue(planner.ensure(self.data,day))
+        rows=self.data['weeks'][self.week.isoformat()]
+        self.assertTrue(rows)
+        self.assertTrue(all(r['date']>=day.isoformat() for r in rows))
+
+    def test_rename_keeps_assignments(self):
+        from copy import deepcopy
+        planner.ensure(self.data,self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        before=[(r['id'],r['person'],r['date']) for r in rows]
+        people=deepcopy(self.data['people'])
+        people[0]['name']='Updated'
+        planner.configure(self.data,people,self.data['tasks'],self.week)
+        self.assertEqual([(r['id'],r['person'],r['date']) for r in self.data['weeks'][self.week.isoformat()]],before)
+        self.assertTrue(all(r['person_name']=='Updated' for r in rows if r['person']=='a'))
+
 if __name__=='__main__': unittest.main()

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.1.9
+- ISO-Kalenderwochen, Entwurfskonflikte, Formularvalidierung und Fokus bei Aktualisierung korrigiert.
+- Keine rückwirkenden Aufgaben bei erstmaliger Wochenanlage; keine Neuverteilung bei reinen Personen-Metadatenänderungen.
+- Automatisierte Python- und JavaScript-Regressionsprüfungen vorbereitet.
+
 ## 0.1.8
 - Statistik für 1/4/12 Wochen, geplante und manuell erfasste Zeit, Personenverteilung und Aufgabenhistorie.
 - Optionale Ist-Zeit und Erledigungszeitpunkt; keine Schätzung für alte Einträge.

@@ -257,7 +257,7 @@ def configure(data,people,tasks,today):
     new_people,new_tasks=clean(people,tasks,today)
     def planning(items):
         return {t['id']:{k:v for k,v in t.items() if k not in ('name','description')} for t in items if is_planned(t)}
-    def availability(items): return [{k:v for k,v in x.items() if k!='reminder'} for x in items]
+    def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity')} for x in items]
     replan=availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     data['people'],data['tasks']=new_people,new_tasks
     week=monday(today)
@@ -271,6 +271,8 @@ def configure(data,people,tasks,today):
         t=lookup.get(r['task'])
         if t and not closed(r) and r['date']>=today.isoformat():
             r.update(name=t['name'],description=t.get('description',''))
+            person=next((x for x in new_people if x['id']==r['person']),None)
+            if person: r['person_name']=person['name']
 
 def calendar_view(data,today,requested=None):
     """Read-only calendar navigation, at most 12 weeks in either direction."""
@@ -286,7 +288,7 @@ def calendar_view(data,today,requested=None):
 def ensure(data,today):
     week=monday(today); key=week.isoformat()
     if key in data['weeks']: return False
-    data['weeks'][key]=generate(data,week)
+    data['weeks'][key]=generate(data,week,start=today)
     for old in list(data['weeks']):
         if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) for r in data['weeks'][old]): del data['weeks'][old]
     return True
