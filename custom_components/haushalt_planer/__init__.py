@@ -1,12 +1,13 @@
 import asyncio
 from copy import deepcopy
 from pathlib import Path
+from datetime import timedelta,date
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
-from .planner import initial,clean,ensure,generate,monday,closed,edit_occurrence
+from .planner import initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
@@ -25,14 +26,17 @@ async def async_setup_entry(hass,entry):
                 await store.async_save(updated)
                 rt['data']=updated
     await refresh_week(dt_util.now())
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.2',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel',sidebar_title='Haushalt',sidebar_icon='mdi:home-heart',module_url=URL+'/panel.js?v=0.1.3',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     return True
 async def async_unload_entry(hass,entry):
     frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
 def snapshot(data,today):
     key=monday(today).isoformat()
-    return {'people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':data['weeks'].get(key,[]),'overdue':[r for k,rows in data['weeks'].items() if k<key for r in rows if not closed(r)]}
+    next_week=monday(today)+timedelta(weeks=1)
+    preview=generate(data,next_week)
+    rows=data['weeks'].get(key,[])
+    return {'version':'0.1.3','people':data['people'],'tasks':data['tasks'],'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get'})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
@@ -61,7 +65,7 @@ async def ws_change(hass,connection,msg):
                 data['people'],data['tasks']=clean(payload.get('people'),payload.get('tasks'),today); data['weeks'][key]=generate(data,week,data['weeks'][key],today)
             elif action=='reassign':
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in data['people'] if p['id']==who),None)
-                if not row or closed(row) or (who and not person): raise ValueError('Ungültige Zuweisung.')
+                if not row or closed(row) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
                 row['person']=who or ''; row['person_name']=person['name'] if person else 'Nicht zugeteilt'; row['manual']=True
             elif action in ('move','swap','skip'):
                 edit_occurrence(data,week,today,payload)

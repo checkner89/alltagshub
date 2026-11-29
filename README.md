@@ -1,4 +1,4 @@
-# Haushalt Planer 0.1.2 – Testversion
+# Haushalt Planer 0.1.3 – Testversion
 
 Lokaler Haushaltsplaner für Home Assistant.
 
@@ -19,3 +19,7 @@ Alle angemeldeten HA-Nutzer sehen die gemeinsame Liste und dürfen Aufgaben abha
 ## Flexible Planung (0.1.2)
 
 Wöchentlich (1–7 Vorkommen pro aktiver Woche, alle 1–52 Wochen mit Startwoche), täglich an erlaubten Wochentagen oder monatlich am gewählten Kalendertag (bei Bedarf nächster erlaubter Wochentag im Monat, sonst letzter erlaubter davor; 29–31 werden in kürzeren Monaten begrenzt). Änderungen wirken auf den Rest der aktuellen Woche. Über das Aufgabenmenü können Administratoren offene Vorkommen innerhalb der laufenden Woche auf verbleibende erlaubte Tage verschieben, Zuständigkeiten zweier offener Aufgaben tauschen oder einmalig aussetzen und wieder aktivieren. Ein Tausch ändert nur die Personen, nicht die Termine. Ausgesetzte Aufgaben zählen nicht zur offenen oder geplanten Arbeitslast. Bestehende Aufgaben ohne Intervallangabe bleiben wöchentlich. Monatsaufgaben werden nicht in einen anderen Monat verschoben. Die Testversion muss nach dem Update in HA neu geladen werden.
+
+## Personen und Wochenvorschau (0.1.3)
+
+Nächste Woche zeigt eine unverbindliche, schreibgeschützte Vorschau auf Basis der aktuellen Aufgaben und Personen. Beim Speichern wird bei leerem aktuellem Plan und vorhandener Vorschau direkt diese geöffnet. HA-Personen können einzeln in den Einstellungen übernommen werden; die Verknüpfung speichert die Entitäts-ID, nicht den Live-Anwesenheitsstatus. Wochenbudgets (0 = unbegrenzt) begrenzen die automatische Zuweisung; übersteigt eine Aufgabe das verfügbare Budget aller geeigneten Personen, bleibt sie sichtbar als nicht zugeteilt. Datumsbasierte Abwesenheiten gelten einschließlich Anfangs- und Endtag. Manuelle Zuweisungen können das Budget überschreiten. Bereits vergangene oder erledigte Aufgaben bleiben unverändert. Eine gültige manuelle Zuweisung kann bei neuer Abwesenheit neu geplant werden. Vorschau ist keine gespeicherte Folgewoche. Keine personenbezogenen Daten werden im Repository abgelegt.

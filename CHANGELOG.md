@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.1.3
+- Vorschau der nächsten Woche, Hinweis bei leerer aktueller Woche und automatischer Wechsel nach Speichern bei vorhandener Vorschau.
+- HA-Personen einzeln übernehmen, Wochenbudgets, datumsbasierte Abwesenheiten und Urlaub.
+- Verfügbarkeitsprüfung auch bei direkter Zuweisung und Neuplanung.
+
 ## 0.1.2
 - Tägliche, monatliche und mehrwöchige Wiederholungen mit Startwoche.
 - Offene Aufgaben innerhalb der laufenden Woche verschieben, Zuständigkeiten tauschen und einzelne Vorkommen aussetzen oder reaktivieren.

@@ -94,4 +94,30 @@ class PlannerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             planner.edit_occurrence(self.data,self.week,self.week,{'action':'move','id':r['id'],'date':'2026-12-01'})
 
+    def test_budget_and_absence(self):
+        a,b=self.data['people']
+        a.update(budget=10)
+        b.update(absences=[{'start':self.week.isoformat(),'end':(self.week+timedelta(days=6)).isoformat()}])
+        rows=planner.generate(self.data,self.week)
+        self.assertEqual(len(rows),2)
+        self.assertTrue(all(not r['person'] for r in rows))
+        a['budget']=20
+        rows=planner.generate(self.data,self.week)
+        self.assertEqual(sum(r['person']=='a' for r in rows),1)
+
+    def test_next_week_when_current_has_no_days(self):
+        self.data['tasks'][0].update(days=[3,4,5],count=1,fixed='a')
+        self.assertEqual(planner.generate(self.data,self.week,start=self.week+timedelta(days=6)),[])
+        preview=planner.generate(self.data,self.week+timedelta(weeks=1))
+        self.assertEqual(len(preview),1)
+        self.assertEqual(preview[0]['person'],'a')
+        self.assertFalse(self.data['weeks'])
+
+    def test_absence_inclusive(self):
+        p=self.data['people'][0]
+        p['absences']=[{'start':'2026-11-30','end':'2026-12-01'}]
+        self.assertFalse(planner.available_on(p,self.week))
+        self.assertFalse(planner.available_on(p,self.week+timedelta(days=1)))
+        self.assertTrue(planner.available_on(p,self.week+timedelta(days=2)))
+
 if __name__=='__main__': unittest.main()

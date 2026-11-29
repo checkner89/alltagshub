@@ -17,7 +17,21 @@ def clean(people,tasks,today=None):
         if type(v) is not int or not a<=v<=b: raise ValueError(f'Wert muss zwischen {a} und {b} liegen.')
         return v
     def ident(x): return label(x.get('id') or uuid4().hex)
-    p=[{'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days'))} for x in people]
+    def iso(v):
+        try: return date.fromisoformat(v).isoformat()
+        except (ValueError,TypeError): raise ValueError('Ungültiges Abwesenheitsdatum.')
+    def person(x):
+        absences=x.get('absences',[])
+        if not isinstance(absences,list) or len(absences)>100: raise ValueError('Maximal 100 Abwesenheiten je Person.')
+        periods=[]
+        for a in absences:
+            start,end=iso(a.get('start')),iso(a.get('end'))
+            if end<start: raise ValueError('Abwesenheitsende liegt vor dem Beginn.')
+            periods.append({'start':start,'end':end})
+        entity=x.get('entity','')
+        if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity}
+    p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
     for x in tasks:
@@ -59,6 +73,9 @@ def schedule(t,week):
     if distance<0 or distance%t.get('every',1): return [],0
     return allowed,t['count']
 
+def available_on(person,day):
+    return day.weekday() in person['days'] and not any(a['start']<=day.isoformat()<=a['end'] for a in person.get('absences',[]))
+
 def closed(row):
     return row['done'] or row.get('skipped',False)
 
@@ -77,7 +94,7 @@ def edit_occurrence(data,week,today,payload):
     tasks={t['id']:t for t in data['tasks']}
     people={p['id']:p for p in data['people']}
     def available(person,day):
-        return not person or (person in people and day.weekday() in people[person]['days'])
+        return not person or (person in people and available_on(people[person],day))
     if action=='move':
         target=date.fromisoformat(payload.get('date',''))
         task=tasks.get(row['task'])
@@ -117,7 +134,7 @@ def generate(data,week,existing=None,start=None):
     for r in existing or []:
         if closed(r) or r['date']<start.isoformat() or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
-        if not t or day not in t['days'] or day in prev or len(prev)>=schedule(t,week)[1] or (who and who not in people): continue
+        if not t or day not in t['days'] or day in prev or len(prev)>=schedule(t,week)[1] or (who and (who not in people or not available_on(people[who],date.fromisoformat(r['date'])))): continue
         row=dict(r,name=t['name'],minutes=t['minutes'],person_name=people[who]['name'] if who else 'Nicht zugeteilt')
         preserve(row)
     for t in sorted(data['tasks'],key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
@@ -126,7 +143,7 @@ def generate(data,week,existing=None,start=None):
         for _ in range(max(0,count-len(prev))):
             available=[d for d in allowed if d not in prev and week+timedelta(days=d)>=start]
             if not available: break
-            candidates=[(d,p) for d in available for p in people.values() if d in p['days'] and (not t['fixed'] or t['fixed']==p['id'])]
+            candidates=[(d,p) for d in available for p in people.values() if available_on(p,week+timedelta(days=d)) and (not t['fixed'] or t['fixed']==p['id']) and (not p.get('budget',0) or load[p['id']]+t['minutes']<=p['budget'])]
             def spacing(d): return min((abs(d-v) for v in prev),default=7)
             if candidates:
                 d,p=min(candidates,key=lambda x:(load[x[1]['id']],-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),history[x[1]['id']],x[0],x[1]['id']))
