@@ -624,4 +624,31 @@ class PlannerTests(unittest.TestCase):
                 self.assertEqual(b.chunk(c,0,base64.b64encode(b'abc').decode())['received'],3)
             finally: b.close()
 
+    def test_dashboard_layout_independent_users(self):
+        from household_test.dashboard import default_layout,clean_layout,user_layout
+        people=[{'id':'a'},{'id':'b'}]
+        layout=default_layout(); layout['person']='a'; layout['start']='week'
+        layout['order'].reverse(); layout['visible']=['shopping','today']
+        saved=clean_layout(layout,people)
+        self.assertEqual(saved['visible'],['shopping','today'])
+        self.assertEqual(user_layout({'u1':saved},'u1',people),saved)
+        self.assertEqual(user_layout({'u1':saved},'u2',people),default_layout())
+        self.assertEqual(user_layout({'u1':saved},'u1',[] )['person'],'')
+        self.assertEqual(saved['person'],'a')
+        for bad in ({'order':['today']*6},{'visible':['unknown']},{'person':'missing'},{'start':'other'}):
+            with self.assertRaises(ValueError): clean_layout({**layout,**bad},people)
+
+    def test_dashboard_meals_only_today_and_disabled(self):
+        from household_test.dashboard import today_meals
+        from household_test.meals import change_meals
+        for n in range(7):
+            change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':2,'title':'Suppe'},self.week)
+        change_meals(self.data,{'action':'meal_add','date':(self.week+timedelta(days=1)).isoformat(),'slot':'lunch','servings':1,'title':'Pasta'},self.week)
+        report=today_meals(self.data,self.week)
+        self.assertEqual(report['total'],7)
+        self.assertEqual(len(report['items']),5)
+        self.assertTrue(all(x['title']=='Suppe' for x in report['items']))
+        self.data.setdefault('settings',{})['meals_enabled']=False
+        self.assertEqual(today_meals(self.data,self.week),{'items':[],'total':0})
+
 if __name__=='__main__': unittest.main()

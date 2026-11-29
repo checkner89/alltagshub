@@ -20,13 +20,14 @@ from .rooms import clean_rooms,assign_rooms
 from .ingredients import ingredient_report,add_missing
 from .maintenance import change_maintenance,maintenance_summary,item_by_id,unlink_rooms
 from .backup import Backup,create_archive,read_archive,install_media
+from .dashboard import clean_layout,user_layout,today_meals
 from .availability import blocked_days
 from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard)
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
@@ -38,7 +39,9 @@ async def async_setup_entry(hass,entry):
     media=await hass.async_add_executor_job(Media,hass.config.path('alltagshub_media'))
     if await hass.async_add_executor_job(media.migrate,data.get('recipes',[])):
         await store.async_save(data)
-    rt={'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
+    layouts=await dashboard_store.async_load() or {}
+    rt={'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -115,7 +118,7 @@ async def async_setup_entry(hass,entry):
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v031',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.3.1',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v032',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.3.2',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
@@ -138,7 +141,7 @@ def snapshot(data,today,requested=None,unlocked=False):
     protected=bool(data.get('settings',{}).get('password_hash'))
     people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder')} for p in data['people']]
     tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
-    return {'version':'0.3.1','maintenance':maintenance_summary(data,today) if preferences(data)['maintenance_enabled'] else [],'rooms':data.get('rooms',[]),'meal_calendar':data.get('settings',{}).get('meal_calendar',''),'recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
+    return {'version':'0.3.2','today_meals':today_meals(data,today),'maintenance':maintenance_summary(data,today) if preferences(data)['maintenance_enabled'] else [],'rooms':data.get('rooms',[]),'meal_calendar':data.get('settings',{}).get('meal_calendar',''),'recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
@@ -394,4 +397,23 @@ async def ws_backup(hass,connection,msg):
         except Exception as err:
             _LOGGER.warning('Alltagshub backup operation failed: %s',type(err).__name__)
             connection.send_error(msg['id'],'invalid_input','Sicherung konnte nicht verarbeitet werden. Datei, Speicher, Freigabe und Datenstand prüfen.'); return
+        connection.send_result(msg['id'],result)
+
+@websocket_api.websocket_command({'type':'haushalt_planer/dashboard','payload':dict})
+@websocket_api.async_response
+async def ws_dashboard(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    p=msg['payload']; user=connection.user.id
+    async with rt['dashboard_lock']:
+        try:
+            people=rt['data']['people']
+            if p.get('action')=='get': result=user_layout(rt['layouts'],user,people)
+            elif p.get('action')=='save':
+                result=clean_layout(p.get('layout'),people)
+                layouts={**rt['layouts'],user:result}
+                if len(layouts)>1000: raise ValueError('Zu viele persönliche Dashboards.')
+                await rt['dashboard_store'].async_save(layouts); rt['layouts']=layouts
+            else: raise ValueError('Ungültige Dashboard-Aktion.')
+        except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)

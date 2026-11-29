@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.2
+- Persönliche Startseite mit sechs Karten, direkter Modulnavigation und responsivem Layout.
+- Karten ein-/ausblenden, sortieren, Aufgaben nach Person filtern und Startansicht wählen.
+- Serverseitige Layoutspeicherung je HA-Konto, getrennt von Haushaltsdaten und Revision; DE/EN.
+
 ## 0.3.1
 - ZIP-Sicherung aller lokalen Daten oder einzelner Module einschließlich Rezeptbildern.
 - Blockweiser Transfer, serverseitige Validierung und Vorschau; explizite Wiederherstellungsbestätigung, Revisionsprüfung und Administrator-/Passwortschutz.
