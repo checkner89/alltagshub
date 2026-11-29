@@ -1,0 +1,100 @@
+"""Maintenance reminders with explicit completion and retained history."""
+from calendar import monthrange
+from datetime import date,timedelta
+from uuid import uuid4
+import re
+
+CATEGORIES=('appliance','heating','safety','filter','garden','warranty','other')
+INTERVALS=('once','days','weeks','months','years')
+MAX_ITEMS=200
+MAX_HISTORY=200
+
+def txt(v,n,required=False):
+    if not isinstance(v,str) or len(v)>n or (required and not v.strip()): raise ValueError('Ungültiger Wartungseintrag.')
+    return v.strip()
+
+def day(v):
+    if not isinstance(v,str): raise ValueError('Ungültiges Wartungsdatum.')
+    d=date.fromisoformat(v)
+    if d.isoformat()!=v or not 1900<=d.year<=2200: raise ValueError('Ungültiges Wartungsdatum.')
+    return d
+
+def next_due(d,unit,interval):
+    if unit=='once': return ''
+    if unit=='days': result=d+timedelta(days=interval)
+    elif unit=='weeks': result=d+timedelta(weeks=interval)
+    else:
+        offset=interval*(12 if unit=='years' else 1)
+        year,month=divmod(d.year*12+d.month-1+offset,12)
+        result=date(year,month+1,min(d.day,monthrange(year,month+1)[1]))
+    return day(result.isoformat()).isoformat()
+
+def clean_entry(data,payload):
+    name=txt(payload.get('name',''),120,True)
+    category=payload.get('category','other')
+    unit=payload.get('unit','once')
+    interval=payload.get('interval',1)
+    if category not in CATEGORIES or unit not in INTERVALS or type(interval) is not int or not 1<=interval<=365: raise ValueError('Ungültiges Wartungsintervall.')
+    if unit=='years' and interval>50: raise ValueError('Ungültiges Wartungsintervall.')
+    if unit=='months' and interval>120: raise ValueError('Ungültiges Wartungsintervall.')
+    due=day(payload.get('due')).isoformat()
+    if unit!='once': next_due(day(due),unit,interval)
+    room=txt(payload.get('room_id',''),100)
+    rooms={r['id']:r['name'] for r in data.get('rooms',[])}
+    if room and room not in rooms: raise ValueError('Wartungsraum nicht gefunden.')
+    entity=txt(payload.get('entity',''),255)
+    if entity and not re.fullmatch(r'[a-z0-9_]+\.[a-z0-9_]+',entity): raise ValueError('Ungültige Geräteverknüpfung.')
+    return {'name':name,'category':category,'unit':unit,'interval':interval,'due':due,'room_id':room,'room_name':rooms.get(room,''),'entity':entity,'note':txt(payload.get('note',''),1000)}
+
+def item_by_id(data,rid):
+    item=next((x for x in data.get('maintenance',[]) if x['id']==rid),None)
+    if item is None: raise ValueError('Wartung nicht gefunden.')
+    return item
+
+def change_maintenance(data,payload,today,actor=''):
+    items=data.setdefault('maintenance',[])
+    action=payload.get('action')
+    if action=='maintenance_add':
+        value=clean_entry(data,payload)
+        if len(items)>=MAX_ITEMS: raise ValueError('Maximal 200 Wartungen möglich.')
+        items.append({'id':uuid4().hex,**value,'archived':False,'completed':False,'history':[],'history_count':0,'version':1})
+        return
+    item=item_by_id(data,payload.get('id'))
+    if type(payload.get('version')) is not int or payload['version']!=item['version']: raise ValueError('Wartung wurde geändert. Bitte neu laden.')
+    if action=='maintenance_edit':
+        if item['archived'] or item['completed']: raise ValueError('Wartung ist abgeschlossen oder archiviert.')
+        item.update(clean_entry(data,payload))
+    elif action=='maintenance_complete':
+        if item['archived'] or item['completed']: raise ValueError('Wartung ist abgeschlossen oder archiviert.')
+        done=day(payload.get('completed_on',today.isoformat()))
+        if done>today or (item['history'] and done<day(item['history'][-1]['completed_on'])): raise ValueError('Ungültiges Abschlussdatum.')
+        note=txt(payload.get('completion_note',''),1000)
+        due=next_due(done,item['unit'],item['interval'])
+        rooms={r['id']:r['name'] for r in data.get('rooms',[])}
+        history={'completed_on':done.isoformat(),'scheduled_due':item['due'],'name':item['name'],'room_name':rooms.get(item['room_id'],''),'entity':item['entity'],'note':note,'actor':txt(actor,200)}
+        item['history']=(item['history']+[history])[-MAX_HISTORY:]
+        item['history_count']+=1
+        if due: item['due']=due
+        else: item['completed']=True
+    elif action=='maintenance_archive':
+        if type(payload.get('archived')) is not bool: raise ValueError('Ungültiger Wartungsstatus.')
+        item['archived']=payload['archived']
+    else: raise ValueError('Unbekannte Aktion.')
+    item['version']+=1
+
+def maintenance_summary(data,today):
+    rooms={r['id']:r['name'] for r in data.get('rooms',[])}
+    result=[]
+    for item in data.get('maintenance',[]):
+        row={k:v for k,v in item.items() if k!='history'}
+        row['room_name']=rooms.get(row['room_id'],'')
+        row['last_completed']=item['history'][-1]['completed_on'] if item['history'] else ''
+        row['status']='archived' if item['archived'] else 'completed' if item['completed'] else 'overdue' if day(item['due'])<today else 'soon' if day(item['due'])<=today+timedelta(days=30) else 'planned'
+        result.append(row)
+    return sorted(result,key=lambda r:(r['archived'],r['completed'],r['due'],r['name'].casefold()))
+
+def unlink_rooms(data,rooms):
+    ids={r['id'] for r in rooms}
+    for item in data.get('maintenance',[]):
+        if item['room_id'] and item['room_id'] not in ids:
+            item['room_id']=''; item['room_name']=''; item['version']+=1

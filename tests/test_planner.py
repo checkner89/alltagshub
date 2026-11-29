@@ -526,4 +526,44 @@ class PlannerTests(unittest.TestCase):
         with self.assertRaises(ValueError): clean_rooms([{'id':'a','name':'Bad'},{'id':' a ','name':'Küche'}])
         with self.assertRaises(ValueError): assign_rooms([None],[])
 
+    def test_maintenance_recurring_history_and_concurrency(self):
+        from household_test.maintenance import change_maintenance,maintenance_summary,unlink_rooms
+        today=date(2026,1,31)
+        self.data['rooms']=[{'id':'k','name':'Küche'}]
+        change_maintenance(self.data,{'action':'maintenance_add','name':'Filter','due':'2026-01-30','unit':'months','interval':1,'room_id':'k','entity':'sensor.filter'},today)
+        item=self.data['maintenance'][0]
+        self.assertEqual(maintenance_summary(self.data,today)[0]['status'],'overdue')
+        p={'action':'maintenance_complete','id':item['id'],'version':1,'completed_on':'2026-01-31','completion_note':'Gewechselt'}
+        change_maintenance(self.data,p,today,'A')
+        self.assertEqual(item['due'],'2026-02-28')
+        self.assertEqual(item['history'][0]['actor'],'A')
+        self.assertEqual(item['history'][0]['scheduled_due'],'2026-01-30')
+        self.assertEqual(maintenance_summary(self.data,today)[0]['status'],'soon')
+        self.assertNotIn('history',maintenance_summary(self.data,today)[0])
+        with self.assertRaises(ValueError): change_maintenance(self.data,p,today)
+        unlink_rooms(self.data,[])
+        self.assertEqual(item['room_id'],'')
+        self.assertEqual(item['history'][0]['room_name'],'Küche')
+        change_maintenance(self.data,{'action':'maintenance_archive','id':item['id'],'version':3,'archived':True},today)
+        self.assertEqual(maintenance_summary(self.data,today)[0]['status'],'archived')
+        self.assertEqual(len(item['history']),1)
+
+    def test_maintenance_one_time_and_validation(self):
+        from household_test.maintenance import change_maintenance,maintenance_summary,next_due
+        today=self.week
+        p={'action':'maintenance_add','name':'Garantie','due':today.isoformat(),'unit':'once','interval':1,'category':'warranty'}
+        for bad in ({'due':'2026-02-30'},{'interval':True},{'unit':'hour'},{'room_id':'unknown'},{'entity':'invalid'},{'category':'invalid'}):
+            with self.assertRaises(ValueError): change_maintenance(self.data,{**p,**bad},today)
+        change_maintenance(self.data,p,today)
+        item=self.data['maintenance'][0]
+        c={'action':'maintenance_complete','id':item['id'],'version':1}
+        with self.assertRaises(ValueError): change_maintenance(self.data,{**c,'completed_on':(today+timedelta(days=1)).isoformat()},today)
+        change_maintenance(self.data,c,today)
+        self.assertEqual(maintenance_summary(self.data,today)[0]['status'],'completed')
+        with self.assertRaises(ValueError): change_maintenance(self.data,{**c,'version':2},today)
+        self.assertEqual(next_due(date(2024,2,29),'years',1),'2025-02-28')
+        self.data['settings']={'maintenance_enabled':False}
+        self.assertFalse(planner.preferences(self.data)['maintenance_enabled'])
+        self.assertNotIn('maintenance',planner.reset_household(self.data,'RESET'))
+
 if __name__=='__main__': unittest.main()
