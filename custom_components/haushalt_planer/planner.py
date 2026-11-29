@@ -56,7 +56,41 @@ def clean_reminder(value):
     def clock(v):
         if not isinstance(v,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',v): raise ValueError('Ungültige Erinnerungszeit.')
         return v
-    return {'enabled':enabled,'overdue':overdue,'service':service,'language':language,'time':clock(value.get('time','08:00')),'overdue_time':clock(value.get('overdue_time','19:00'))}
+    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet')}
+    if any(type(v) is not bool for v in flags.values()): raise ValueError('Ungültige Erinnerung.')
+    start=clock(value.get('quiet_start','22:00')); end=clock(value.get('quiet_end','07:00'))
+    if flags['quiet'] and start==end: raise ValueError('Ruhezeit benötigt unterschiedliche Uhrzeiten.')
+    return {'enabled':enabled,'overdue':overdue,'service':service,'language':language,'time':clock(value.get('time','08:00')),'overdue_time':clock(value.get('overdue_time','19:00')),**flags,'quiet_start':start,'quiet_end':end}
+
+def quiet_at(cfg,clock):
+    if not cfg['quiet']: return False
+    start,end=cfg['quiet_start'],cfg['quiet_end']
+    return start<=clock<end if start<end else clock>=start or clock<end
+
+def reminder_summary(data, cfg, today, own, lang):
+    stamp=today.isoformat(); p=preferences(data); de=lang=='de'
+    lines=[]
+    def group(title,items):
+        if not items: return
+        lines.append(title+': '+str(len(items)))
+        lines.extend('• '+str(x)[:100] for x in items[:5])
+        if len(items)>5: lines.append('+'+str(len(items)-5)+(' weitere' if de else ' more'))
+    if cfg['daily_tasks']:
+        group('Aufgaben heute' if de else 'Tasks today',[r['name'] for r in own if r['date']==stamp])
+    if cfg['maintenance'] and p['maintenance_enabled']:
+        group('Fällige Wartungen' if de else 'Due maintenance',[r['name'] for r in data.get('maintenance',[]) if not r['archived'] and not r['completed'] and r['due']<=stamp])
+    if p['pantry_enabled']:
+        if cfg['low_stock']: group('Niedrige Vorräte' if de else 'Low stock',[x['name'] for x in data.get('pantry',[]) if x['quantity']<x['minimum']])
+        if cfg['expiry']:
+            cutoff=(today+timedelta(days=3)).isoformat()
+            group('MHD prüfen (bis +3 Tage)' if de else 'Check best-before (within 3 days)',[x['name']+' · '+x['expiry'] for x in data.get('pantry',[]) if x['quantity']>0 and x.get('expiry') and x['expiry']<=cutoff])
+    if cfg['digest']:
+        counts=[('Offene eigene Aufgaben' if de else 'Own open tasks',sum(r['date']<=stamp for r in own))]
+        if p['shopping_enabled']: counts.append(('Einkaufsartikel' if de else 'Shopping items',sum(not x['done'] for x in data.get('shopping',[]))))
+        if p['meals_enabled']: counts.append(('Mahlzeiten heute' if de else 'Meals today',sum(x['date']==stamp for x in data.get('meals',[]))))
+        lines.extend(k+': '+str(v) for k,v in counts)
+    return '\n'.join(lines)
+
 
 def reminder_jobs(data,today,clock,language='de'):
     """Pure selection; caller persists daily deduplication before dispatch."""
@@ -66,12 +100,18 @@ def reminder_jobs(data,today,clock,language='de'):
     rows=[r for items in data['weeks'].values() for r in items if not closed(r)]
     for person in data['people']:
         cfg=clean_reminder(person.get('reminder',{}))
-        if not cfg['enabled']: continue
+        if not cfg['enabled'] or quiet_at(cfg,clock): continue
         if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
         lang=cfg['language'] if cfg['language']!='auto' else ('de' if str(language).lower().startswith('de') else 'en')
         own=[r for r in rows if r['person']==person['id']]
+        extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest'))
+        if extra and clock==cfg['time']:
+            key=person['id']+':daily'
+            message=reminder_summary(data,cfg,today,own,lang)
+            if message and sent.get(key)!=stamp:
+                jobs.append({'key':key,'service':cfg['service'],'title':'Alltagshub – Tagesübersicht' if lang=='de' else 'Alltagshub – daily overview','message':message})
         for kind,when,selected in (
-            ('daily',cfg['time'],[r for r in own if r['date']==stamp]),
+            ('daily',cfg['time'],[r for r in own if r['date']==stamp] if cfg['daily_tasks'] and not extra else []),
             ('overdue',cfg['overdue_time'],[r for r in own if r['date']<=stamp] if cfg['overdue'] else [])):
             key=person['id']+':'+kind
             if clock!=when or not selected or sent.get(key)==stamp: continue
@@ -80,7 +120,14 @@ def reminder_jobs(data,today,clock,language='de'):
             message='\n'.join('• '+r['name'][:100] for r in ordered[:10])
             if len(ordered)>10: message+='\n+'+str(len(ordered)-10)+(' weitere' if lang=='de' else ' more')
             jobs.append({'key':key,'service':cfg['service'],'title':title,'message':message})
-    return jobs
+    combined={}
+    for job in jobs:
+        who=job['key'].rsplit(':',1)[0]
+        if who in combined:
+            old=combined[who]; old.setdefault('keys',[old['key']]).append(job['key'])
+            old['message']+='\n\n'+job['message']
+        else: combined[who]=job
+    return list(combined.values())
 
 def is_planned(task):
     return task.get('planned','days' in task)
