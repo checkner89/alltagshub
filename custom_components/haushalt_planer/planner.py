@@ -16,7 +16,7 @@ def reset_household(data,confirmation):
     return result
 
 def preferences(data):
-    return {'planned_time':True,'actual_time':True,'guide_done':False,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done')}}
+    return {'planned_time':True,'actual_time':True,'guide_done':False,'shopping_enabled':True,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','shopping_enabled')}}
 
 def clean_preferences(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Einstellungen.')

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.2.4
+- Gemeinsame Einkaufsliste mit Mengen, Kategorien, Notizen, Bearbeiten und Erledigt-Status.
+- Optional direkte Nutzung bestehender HA-To-do-Listen ohne Kopie oder automatische Synchronisierung.
+- Modulschalter in den Einstellungen; versionsspezifische Frontend-Komponenten.
+
 ## 0.2.3
 - Isolierter interaktiver Demo-Modus im Start-Guide und unter Allgemein.
 - 63 zweisprachige Aufgabenvorlagen in acht Kategorien, Suche, Filter und Dropdown.
