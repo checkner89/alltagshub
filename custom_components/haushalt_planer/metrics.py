@@ -13,11 +13,16 @@ SENSOR_DEFS=(
     ('next_meal','nachste_mahlzeit','mdi:food-fork-drink',None),
     ('next_meal_date','nachste_mahlzeit_datum','mdi:calendar',None),
     ('completion_rate','erledigungsquote','mdi:chart-donut','measurement'),
+    ('recipes_count','rezepte','mdi:book-open-variant','measurement'),
+    ('meals_today','mahlzeiten_heute','mdi:food','measurement'),
+    ('expired_stock','abgelaufene_vorrate','mdi:calendar-alert','measurement'),
 )
 BINARY_DEFS=(
     ('has_overdue','aufgaben_uberfallig','mdi:clock-alert-outline'),
     ('has_low_stock','vorrate_niedrig','mdi:package-variant'),
     ('has_due_maintenance','wartung_fallig','mdi:wrench-clock'),
+    ('has_shopping','einkauf_offen','mdi:cart-outline'),
+    ('has_expired_stock','vorrate_abgelaufen','mdi:calendar-alert'),
 )
 
 def metrics(data,today):
@@ -31,13 +36,19 @@ def metrics(data,today):
             'completion_rate':round(100*sum(bool(r['done']) for r in current)/len(current),1) if current else None}
     if p['shopping_enabled']:
         result['shopping_items']=sum(not x['done'] for x in data.get('shopping',[]))
+        result['has_shopping']=result['shopping_items']>0
     if p['pantry_enabled']:
         count=sum(x['quantity']<x['minimum'] for x in data.get('pantry',[]))
         result.update(low_stock=count,has_low_stock=count>0)
+        expired=sum(bool(x.get('expiry')) and x['expiry']<day for x in data.get('pantry',[]))
+        result.update(expired_stock=expired,has_expired_stock=expired>0)
     if p['maintenance_enabled']:
         count=sum(not x['archived'] and not x['completed'] and x['due']<=day for x in data.get('maintenance',[]))
         result.update(due_maintenance=count,has_due_maintenance=count>0)
+    if p['recipes_enabled']:
+        result['recipes_count']=len(data.get('recipes',[]))
     if p['meals_enabled']:
+        result['meals_today']=sum(m['date']==day for m in data.get('meals',[]))
         # Meal slots have no clock time. Pick first scheduled slot from today onwards,
         # not a guessed time or a claim that a meal has been eaten.
         meals=(m for m in data.get('meals',[]) if m['date']>=day)

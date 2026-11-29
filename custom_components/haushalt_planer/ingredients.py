@@ -7,7 +7,7 @@ from .shopping import change_shopping
 
 UNITS={'g':('g',1),'kg':('g',1000),'ml':('ml',1),'l':('ml',1000),'stück':('piece',1),'stk':('piece',1),'piece':('piece',1),'pieces':('piece',1)}
 PATTERN=re.compile(r'^\s*(\d{1,7}(?:[.,]\d{1,6})?)\s+(kg|g|ml|l|stück|stk\.?|pieces?)\s+(.+?)\s*$',re.I)
-YIELD=re.compile(r'^\s*(\d{1,3})\s*(?:portionen|servings?|personen|people)?\s*$',re.I)
+YIELD=re.compile(r'^\s*(?:(?:für|for|serves)\s+)?(\d{1,3})\s*(?:portion(?:en)?|servings?|person(?:en)?|people|persons?)?\s*$',re.I)
 
 def parse_line(line):
     m=PATTERN.fullmatch(line)
@@ -26,9 +26,10 @@ def ingredient_report(data,start):
         if not r:
             missing_recipes.append(meal['title']); continue
         base=YIELD.fullmatch(r.get('yield',''))
-        if not base or not 1<=int(base[1])<=100:
+        original=int(base[1]) if base and 1<=int(base[1])<=100 else meal.get('base_servings',0)
+        if type(original) is not int or not 1<=original<=100:
             manual.append({'recipe':r['title'],'line':'Portionsangabe / servings: '+r.get('yield','')}); continue
-        scale=Decimal(meal['servings'])/Decimal(base[1])
+        scale=Decimal(meal['servings'])/Decimal(original)
         for line in r.get('ingredients','').splitlines():
             if not line.strip(): continue
             line_count+=1

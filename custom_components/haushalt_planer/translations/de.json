@@ -44,6 +44,15 @@
       },
       "completion_rate": {
         "name": "Alltagshub Erledigungsquote"
+      },
+      "recipes_count": {
+        "name": "Alltagshub Rezepte"
+      },
+      "meals_today": {
+        "name": "Alltagshub Mahlzeiten heute"
+      },
+      "expired_stock": {
+        "name": "Alltagshub Abgelaufene Vorräte"
       }
     },
     "binary_sensor": {
@@ -55,6 +64,12 @@
       },
       "has_due_maintenance": {
         "name": "Alltagshub Wartung fällig"
+      },
+      "has_shopping": {
+        "name": "Alltagshub Einkauf offen"
+      },
+      "has_expired_stock": {
+        "name": "Alltagshub Vorräte abgelaufen"
       }
     }
   }

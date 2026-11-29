@@ -5,13 +5,13 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.3.15-115e55)
+![Version](https://img.shields.io/badge/Version-0.3.18-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 ![Languages](https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-52766c)
 
 Alltagshub ist dein zentraler Organisationsbereich direkt in Home Assistant. Plane Aufgaben, verteile Verantwortung fair und behalte im Blick, was zu Hause ansteht. Die Integration verbindet deinen Alltag mit deinem Smart Home – lokal, übersichtlich und ohne zusätzliche Anmeldung.
 
-**Aktuell: Version 0.3.15.** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung, Rezeptbibliothek und Essensplanung mit optionaler Mela-Kalenderanbindung sind verfügbar. Zutatenabgleich und Raumverwaltung sind verfügbar.
+**Aktuell: Version 0.3.18.** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorratsverwaltung, Rezeptbibliothek und Essensplanung mit optionaler Mela-Kalenderanbindung sind verfügbar. Zutatenabgleich und Raumverwaltung sind verfügbar.
 
 ## ✨ Funktionen
 
@@ -210,6 +210,12 @@ Unter Verwaltung → Einstellungen → Allgemein → Benachrichtigungszentrale s
 ### Modulübergreifender Demo-Modus (0.3.6)
 
 Über „Demo ausprobieren“ direkt unter der Navigation (auch ohne Administratorrechte) oder in den allgemeinen Einstellungen öffnest du einen unabhängigen Beispielhaushalt mit Alex und Sam. Zehn Ansichten: Startseite, Kalender, Aufgaben, Statistik, Einkauf, Vorräte, Rezepte, Essensplan, Hauswartung und Verwaltung. Probiere Aufgaben abhaken, Einkaufsartikel hinzufügen/entfernen, Bestände anpassen, Rezeptfavoriten und Portionsskalierung, Mahlzeiten planen und Zutatenfehlmengen auf die Beispiel-Einkaufsliste übernehmen. Wartungen lassen sich als erledigt dokumentieren; eine vereinfachte Historie und Folgetermine werden angezeigt. In der Beispielverwaltung kannst du Räume hinzufügen, Dashboard-Karten ein-/ausblenden sowie Benachrichtigungs- und Sicherungsvorschauen öffnen. Diese Ansichten sind vereinfachte Simulationen, nicht sämtliche produktiven Bearbeitungsfunktionen. Echte Dateiimporte, Exporte, HA-Kalender, Geräteaktionen, native Sensoren und Push-Versand bleiben außerhalb der Demo. Alle Änderungen liegen ausschließlich im Arbeitsspeicher der Browser-Komponente. Zurücksetzen stellt die Beispieldaten wieder her; Verlassen verwirft sie und zeigt die vorherige Ansicht einschließlich bestehender Entwürfe. Keine Demo-Daten werden an HA übertragen. Die Demo benötigt eine geladene Alltagshub-Integration.
+
+### Kochmodus, Essensplanung und HA-Integration (0.3.18)
+
+Kumulatives Release der Funktionspakete 0.3.16–0.3.18. Der Kochmodus zeigt vorhandene Zubereitungsabsätze einzeln und lässt Zutaten abhaken. Bildschirm aktiv halten funktioniert nur, wenn der Browser die Screen Wake Lock API erlaubt. Offene Zutaten können nach Bestätigung gesammelt auf die interne Einkaufsliste übertragen werden. Exakt gleiche offene Artikel werden übersprungen; abweichende Mengen bleiben getrennt. Rezepte direkt in den Essensplan übernehmen, geplante Portionen wieder öffnen und fehlende Originalportionen optional je Mahlzeit für den konservativen Vorratsabgleich hinterlegen.
+
+Neue native Entitäten: sensor.alltagshub_rezepte, sensor.alltagshub_mahlzeiten_heute, sensor.alltagshub_abgelaufene_vorrate, binary_sensor.alltagshub_einkauf_offen und binary_sensor.alltagshub_vorrate_abgelaufen. Abgelaufen bedeutet Datum vor heute, nicht automatisch ungenießbar. Keine automatische Geräteaktion. Deaktivierte Module liefern keine Werte.
 
 ### Rezeptansicht (0.3.15)
 
