@@ -38,5 +38,14 @@
   "Ungültige Erinnerungszeit.": "Invalid reminder time.",
   "Benachrichtigungsgerät nicht verfügbar.": "Notification device unavailable.",
   "Nur erledigte Aufgaben können eine Ist-Zeit erhalten.": "Only completed tasks can have an actual time.",
-  "Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.": "Actual time must be between 1 and 1440 minutes."
+  "Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.": "Actual time must be between 1 and 1440 minutes.",
+  "Einstellungen sind gesperrt.": "Settings are locked.",
+  "Falsches Passwort.": "Incorrect password.",
+  "Zu viele Versuche. Bitte später erneut versuchen.": "Too many attempts. Try again later.",
+  "Passwort muss 8 bis 128 Zeichen enthalten.": "Password must contain 8–128 characters.",
+  "Ungültige Einstellungen.": "Invalid settings.",
+  "Ist-Zeiterfassung ist deaktiviert.": "Actual time recording is disabled.",
+  "Ungültige Geräteverknüpfung.": "Invalid device link.",
+  "Ungültiger Kalender.": "Invalid calendar.",
+  "Kalendergrenze muss 1 bis 1440 Minuten betragen.": "Calendar threshold must be 1–1440 minutes."
 }

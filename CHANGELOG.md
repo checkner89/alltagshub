@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.2.1
+- Kalenderintegration über HA-Kalender, belegte Tage, Arbeitszeitkalender und bevorzugte Homeoffice-Tage.
+
+## 0.2.0
+- Zentrale Einstellungen, optionaler serverseitiger Passwortschutz und Einrichtungsassistent.
+- Unabhängige Plan-/Ist-Zeiteingaben; optionale Geräte-Zustandsregeln für automatische Erledigung.
+
 ## 0.1.9
 - ISO-Kalenderwochen, Entwurfskonflikte, Formularvalidierung und Fokus bei Aktualisierung korrigiert.
 - Keine rückwirkenden Aufgaben bei erstmaliger Wochenanlage; keine Neuverteilung bei reinen Personen-Metadatenänderungen.

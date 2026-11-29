@@ -3,7 +3,11 @@ from pathlib import Path
 from datetime import date,timedelta
 import unittest
 
-spec=importlib.util.spec_from_file_location('planner',Path(__file__).resolve().parents[1]/'custom_components/haushalt_planer/planner.py')
+import sys, types
+package=types.ModuleType('household_test')
+package.__path__=[str(Path(__file__).resolve().parents[1]/'custom_components/haushalt_planer')]
+sys.modules['household_test']=package
+spec=importlib.util.spec_from_file_location('household_test.planner',Path(package.__path__[0])/'planner.py')
 planner=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(planner)
 
@@ -237,5 +241,40 @@ class PlannerTests(unittest.TestCase):
         planner.configure(self.data,people,self.data['tasks'],self.week)
         self.assertEqual([(r['id'],r['person'],r['date']) for r in self.data['weeks'][self.week.isoformat()]],before)
         self.assertTrue(all(r['person_name']=='Updated' for r in rows if r['person']=='a'))
+
+    def test_device_completion(self):
+        from datetime import datetime
+        self.data['tasks'][0]['device']={'entity':'vacuum.test','from':'cleaning','to':'docked'}
+        planner.ensure(self.data,self.week)
+        self.assertEqual(planner.device_complete(self.data,'vacuum.test','unknown','docked',self.week,datetime.now()),0)
+        self.assertEqual(planner.device_complete(self.data,'vacuum.test','cleaning','docked',self.week,datetime.now()),1)
+        self.assertEqual(planner.device_complete(self.data,'vacuum.test','cleaning','docked',self.week,datetime.now()),0)
+        self.assertTrue(self.data['weeks'][self.week.isoformat()][0]['done'])
+
+    def test_calendar_overlap_and_all_day(self):
+        from household_test.availability import blocked_days
+        events=[{'start':'2026-11-30T09:00:00+01:00','end':'2026-11-30T12:00:00+01:00'},{'start':'2026-11-30T10:00:00+01:00','end':'2026-11-30T13:00:00+01:00'},{'start':'2026-12-01','end':'2026-12-02'}]
+        self.assertEqual(blocked_days(events,self.week,self.week+timedelta(days=7),'Europe/Berlin',300),['2026-12-01'])
+        self.assertEqual(blocked_days(events,self.week,self.week+timedelta(days=7),'Europe/Berlin',240),['2026-11-30','2026-12-01'])
+
+    def test_calendar_blocks_assignment(self):
+        a,b=self.data['people']; a['calendar']={'entity':'calendar.test','limit':360}
+        self.data['calendar_cache']={'a':{'config':a['calendar'],'days':[(self.week+timedelta(days=i)).isoformat() for i in range(7)]}}
+        self.assertEqual({r['person'] for r in planner.generate(self.data,self.week)},{'b'})
+
+    def test_password_hash_and_access(self):
+        from household_test.security import hash_password,verify_password,Access
+        from types import SimpleNamespace
+        encoded=hash_password('test-password-123')
+        self.assertNotIn('test-password-123',encoded)
+        self.assertTrue(verify_password('test-password-123',encoded))
+        self.assertFalse(verify_password('wrong-password',encoded))
+        a=Access(); user=SimpleNamespace(id='a',is_admin=True); other=SimpleNamespace(id='b',is_admin=True)
+        self.assertFalse(a.allowed(user,None,True))
+        token=a.issue(user)
+        self.assertTrue(a.allowed(user,token,True))
+        self.assertFalse(a.allowed(other,token,True))
+        a.reset()
+        self.assertFalse(a.allowed(user,token,True))
 
 if __name__=='__main__': unittest.main()
