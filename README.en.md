@@ -68,6 +68,10 @@ Settings → General → Notification center centralizes per-person Companion Ap
 ## Cross-module demo (0.3.6)
 Try demo below the navigation or in general settings, including non-admin users. Ten sample views for Alex and Sam: dashboard, calendar, tasks, statistics, shopping, pantry, recipes, meals, maintenance and management. Interactively complete tasks, edit the sample shopping list, adjust stock, favorite recipes, scale servings, plan meals and add ingredient shortfalls to sample shopping. Record maintenance with simplified history and follow-up dates, manage sample rooms and dashboard cards, preview notifications and backup counts. These are simplified simulations, not every production editing feature. Real file transfers, HA calendars, device actions, native sensors and notifications are not used in demo. Browser component memory only; reset restores examples, exit discards them and returns to the previous view/drafts. Requires a loaded integration.
 
+## Consistent dialogs (0.3.13)
+
+Confirmations and actual-time inputs use the app design. Cancel and Escape do not change data. RESET and RESTORE still require the exact confirmation text.
+
 ## Transfer safety (0.3.12)
 
 Settings show the save bar only for actual changes; reverted changes are clean again. On phones all four settings tabs are visible without horizontal scrolling.
