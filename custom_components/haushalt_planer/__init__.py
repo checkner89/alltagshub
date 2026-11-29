@@ -89,10 +89,11 @@ async def ws_change(hass,connection,msg):
                 row['done']=payload['done']
             elif action=='configure':
                 if payload.get('revision')!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
+                previous={p['id']:p.get('reminder',{}) for p in data['people']}
                 configure(data,payload.get('people'),payload.get('tasks'),today)
                 for person in data['people']:
-                    cfg=person['reminder']
-                    if cfg['enabled'] and not hass.services.has_service('notify',cfg['service']): raise ValueError('Benachrichtigungsgerät nicht verfügbar.')
+                    cfg=person['reminder']; old=previous.get(person['id'],{})
+                    if cfg['enabled'] and (not old.get('enabled') or old.get('service')!=cfg['service']) and not hass.services.has_service('notify',cfg['service']): raise ValueError('Benachrichtigungsgerät nicht verfügbar.')
             elif action=='reassign':
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in data['people'] if p['id']==who),None)
                 if not row or closed(row) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
