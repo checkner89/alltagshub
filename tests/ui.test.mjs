@@ -10,6 +10,7 @@ for(const lang of ['de','en']){
   const src=readFileSync(new URL('../custom_components/haushalt_planer/static/panel_'+lang+'.js',import.meta.url),'utf8');
   const Panel=new Function('HTMLElement',src.replace('export {HaushaltPanel};','return HaushaltPanel;'))(FakeElement);
   const make=()=>{const p=new Panel();p._hass={user:{is_admin:true},states:{},services:{notify:{}}};p.data=structuredClone(data);return p};
+  test(lang+' Alltagshub brand and palette',()=>{const p=make();p.render();assert.ok(p.shadowRoot.innerHTML.includes('<h1>Alltagshub</h1>'));assert.ok(p.shadowRoot.innerHTML.includes('--accent:#115e55'));assert.ok(p.shadowRoot.innerHTML.includes('--accent:#91d8bc'));});
   test(lang+' ISO weeks',()=>{const p=make();for(const [date,week] of [['2020-12-28',53],['2021-01-04',1],['2021-01-11',2],['2026-12-28',53],['2027-01-04',1]])assert.equal(p.weekNumber(date),week)});
   test(lang+' task data unchanged and escaped',()=>{const p=make();p.tab='catalog';p.render();assert.ok(p.shadowRoot.innerHTML.includes('Staubsaugen &lt;test&gt;'));assert.ok(p.shadowRoot.innerHTML.includes(lang==='de'?'Nicht eingeplant':'Not scheduled'))});
   test(lang+' calendar navigation',()=>{const p=make();p.load=()=>{};p.click({target:{closest(){return {dataset:{action:'week-next'}}}}});assert.equal(p.weekStart,'2026-11-30')});

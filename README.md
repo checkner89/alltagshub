@@ -1,55 +1,121 @@
-# Haushalt Planer 0.2.1 – Testversion
+# Alltagshub für Home Assistant
 
-Lokaler Haushaltsplaner für Home Assistant.
+![Alltagshub](assets/alltagshub.svg)
 
-## Marketplace-Installation
+**Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
-In Home Assistant unter Einstellungen > Marketplace das öffentliche Repository `checkner89/haushalt-planer` als Integration hinzufügen, installieren und Home Assistant neu starten. Anschließend unter Geräte & Dienste die Integration hinzufügen.
+[![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
+![Version](https://img.shields.io/badge/Version-0.2.2-115e55)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
+![Languages](https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-52766c)
 
-## Manuelle Installation und Hinweise
+Alltagshub ist dein zentraler Organisationsbereich direkt in Home Assistant. Plane Aufgaben, verteile Verantwortung fair und behalte im Blick, was zu Hause ansteht. Die Integration verbindet deinen Alltag mit deinem Smart Home – lokal, übersichtlich und ohne zusätzliche Anmeldung.
 
-1. Sicherung von Home Assistant erstellen.
-2. ZIP entpacken; den Ordner `custom_components/haushalt_planer` nach `/config/custom_components/haushalt_planer` kopieren. Der Ordner `/config` ist das Verzeichnis mit `configuration.yaml`.
-3. Home Assistant neu starten.
-4. Einstellungen > Geräte & Dienste > Integration hinzufügen > Haushalt Planer. Bestätigen.
-5. Menü Haushalt öffnen. Unter Einstellungen Personen und Aufgaben anlegen, verfügbare und erlaubte Wochentage angeben und speichern.
+**Aktuell: Version 0.2.2 (Testversion).** Alltagshub hieß zuvor Haushalt Planer. Einkaufsliste, Vorrat, Rezepte und Essensplanung sind geplant, aber noch nicht enthalten.
 
-Alle angemeldeten HA-Nutzer sehen die gemeinsame Liste und dürfen Aufgaben abhaken. Nur HA-Administratoren ändern Stammdaten oder Zuweisungen. Die Daten bleiben lokal in HA Storage. Keine externen Dienste. Neue Wochen werden beim Start der Integration, täglich um 00:05 Uhr (HA-Zeitzone) und beim Öffnen/Abfragen der Übersicht erstellt. Gültige manuelle Zuweisungen bleiben bei einer Neuplanung erhalten. Bei erstmaliger Einrichtung mitten in der Woche wird nur der Rest der Woche geplant; wenn nicht genügend erlaubte Tage verbleiben, können weniger Vorkommen erscheinen. Nicht zuweisbare Vorkommen werden als solche angezeigt. Die automatische Zuweisung ist eine heuristische Verteilung nach Minuten, Tagesverfügbarkeit und vergangenen Wochen als Gleichstandsentscheidung; manuelle Änderungen dürfen hiervon abweichen. Noch keine Push-Nachrichten, HA-Entitäten, individuellen Benutzerrechte, Kalenderanbindung. Vollständig verpasste Wochen während eines HA-Ausfalls werden nicht nachträglich erstellt. Beim Entfernen der Integration bleiben lokale Daten für eine spätere Neuinstallation erhalten. Version 0.1.0 wurde in einer HA-Instanz geladen und ihre API geprüft. Version 0.1.1 ist eine Testversion.
+## ✨ Funktionen
 
-## Flexible Planung (0.1.2)
+| Bereich | Was du damit machen kannst |
+| --- | --- |
+| Kalender | Wochenübersicht mit Tagesauswahl, Heute-Sprung und bis zu zwölf Wochen vor/zurück. |
+| Aufgabenbibliothek | Aufgaben mit Name und optionaler Beschreibung anlegen, auch ohne Termin, Dauer oder Person. |
+| Automatische Planung | Täglich, wöchentlich, alle 1–52 Wochen oder monatlich; flexible Wochentage und Zuständigkeiten. |
+| Faire Verteilung | Individuelle Wochenbudgets, Verfügbarkeiten und historische Belastung berücksichtigen. |
+| Personen | HA-Personen übernehmen, Urlaub, Abwesenheiten und Homeoffice-Tage hinterlegen. |
+| Smart Home | Aufgaben durch einen ausdrücklich konfigurierten Zustandswechsel automatisch abschließen. |
+| Kalenderanbindung | Bereits in HA integrierte Kalender als Verfügbarkeitsinformation nutzen. |
+| Erinnerungen | Individuelle Tagesübersicht und optionale Abend-Pushs über die Companion App. |
+| Statistik | Geplanter Aufwand, freiwillig erfasste Ist-Zeit und Historie für 1, 4 oder 12 Wochen. |
+| Einstellungen | Start-Guide, unabhängige Zeiterfassungsoptionen, optionaler Passwortschutz und bestätigter Datenreset. |
+| Design | Responsive Oberfläche mit dezenter Petrol-/Salbeipalette, automatischem Hell-/Dunkelmodus und DE/EN. |
 
-Wöchentlich (1–7 Vorkommen pro aktiver Woche, alle 1–52 Wochen mit Startwoche), täglich an erlaubten Wochentagen oder monatlich am gewählten Kalendertag (bei Bedarf nächster erlaubter Wochentag im Monat, sonst letzter erlaubter davor; 29–31 werden in kürzeren Monaten begrenzt). Änderungen wirken auf den Rest der aktuellen Woche. Über das Aufgabenmenü können Administratoren offene Vorkommen innerhalb der laufenden Woche auf verbleibende erlaubte Tage verschieben, Zuständigkeiten zweier offener Aufgaben tauschen oder einmalig aussetzen und wieder aktivieren. Ein Tausch ändert nur die Personen, nicht die Termine. Ausgesetzte Aufgaben zählen nicht zur offenen oder geplanten Arbeitslast. Bestehende Aufgaben ohne Intervallangabe bleiben wöchentlich. Monatsaufgaben werden nicht in einen anderen Monat verschoben. Die Testversion muss nach dem Update in HA neu geladen werden.
+## 🚀 Installation & Einrichtung
 
-## Personen und Wochenvorschau (0.1.3)
+### 1. Über den Marketplace (empfohlen)
 
-Nächste Woche zeigt eine unverbindliche, schreibgeschützte Vorschau auf Basis der aktuellen Aufgaben und Personen. Beim Speichern wird bei leerem aktuellem Plan und vorhandener Vorschau direkt diese geöffnet. HA-Personen können einzeln in den Einstellungen übernommen werden; die Verknüpfung speichert die Entitäts-ID, nicht den Live-Anwesenheitsstatus. Wochenbudgets (0 = unbegrenzt) begrenzen die automatische Zuweisung; übersteigt eine Aufgabe das verfügbare Budget aller geeigneten Personen, bleibt sie sichtbar als nicht zugeteilt. Datumsbasierte Abwesenheiten gelten einschließlich Anfangs- und Endtag. Manuelle Zuweisungen können das Budget überschreiten. Bereits vergangene oder erledigte Aufgaben bleiben unverändert. Eine gültige manuelle Zuweisung kann bei neuer Abwesenheit neu geplant werden. Vorschau ist keine gespeicherte Folgewoche. Keine personenbezogenen Daten werden im Repository abgelegt.
+1. Öffne in Home Assistant **Einstellungen → Marketplace**.
+2. Füge das öffentliche Repository `checkner89/haushalt-planer` als benutzerdefiniertes Repository vom Typ **Integration** hinzu.
+3. Wähle Alltagshub (bei älteren Installationen Haushalt Planer) und lade es herunter.
+4. Starte Home Assistant neu.
+5. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und suche nach **Alltagshub**.
+6. Optional kannst du bei der Einrichtung ein zusätzliches Passwort für die Einstellungen setzen.
+7. Öffne **Alltagshub** in der Seitenleiste.
 
-## Oberfläche (0.1.4)
+Keine manuellen Helfer oder Einträge in der configuration.yaml erforderlich. Die Integration ist derzeit als Custom Repository verfügbar; eine Aufnahme in den offiziellen Standardkatalog wird nicht behauptet.
 
-Eigenständige Aufgabenbibliothek (alle gespeicherten Aufgaben, auch ohne Termin), Personenübersicht, getrennte Bearbeitungsbereiche mit gemeinsamem Entwurf und Speichern, responsives Wochenraster, HA-Theme-Unterstützung. Administratoren können offene Aufgaben am Desktop über den Ziehgriff auf einen verbleibenden Tag der aktuellen Woche ziehen; dieselben serverseitigen Prüfungen wie beim Verschieben über das Menü gelten. Auf Touch-Geräten steht das Aufgabenmenü zur Verfügung. Die Folgewoche bleibt eine Vorschau. Die Planungslogik selbst ist unverändert.
+### 2. Bestehende Installation aktualisieren
 
-## Aufgabenbibliothek und getrennte Planung (0.1.5)
+Vor einem Update empfiehlt sich eine HA-Sicherung. Lade die neue Version über den Marketplace herunter und starte HA neu. Das Repository, die Integrations-ID `haushalt_planer`, die Panel-URL und der lokale Datenspeicher bleiben unverändert. Eine Neuinstallation ist nicht nötig. Ein individuell vergebener Integrationstitel wird nicht überschrieben.
 
-Neue Aufgaben benötigen nur einen Namen; die Beschreibung (maximal 4000 Zeichen) ist optional. Ohne aktive Planung werden weder Zuständigkeit, Dauer, Wochentage noch Wiederholung gespeichert oder validiert. Unter Aufgaben > Planung kann eine Aufgabe später in den Haushaltsplan aufgenommen werden. Bestehende Aufgaben mit Planungsdaten bleiben aktiv. Beim Deaktivieren werden ihre Planungsparameter entfernt; vergangene, erledigte und ausgesetzte Vorkommen bleiben erhalten, zukünftige offene Vorkommen entfallen bei der Neuplanung. Reine Katalogänderungen lösen keine Neuverteilung bestehender Termine aus. Beispielaufgaben werden ebenfalls ohne Planung angelegt. Erinnerungen sind auf eine spätere Version verschoben.
+### 3. Manuelle Installation
 
-## Kalender und Kontrast (0.1.6)
+Alternativ kannst du den Ordner `custom_components/haushalt_planer` aus diesem Repository nach `/config/custom_components/haushalt_planer` kopieren. Danach HA neu starten und die Integration hinzufügen.
 
-Startseite ist der Kalender. Wochenpfeile navigieren jeweils bis zwölf Wochen zurück oder voraus; Heute springt zur aktuellen Woche und wählt den heutigen Tag. Tage antippen filtert die Agenda, Ganze Woche hebt den Tagesfilter auf. Zukünftige Wochen sind unverbindliche Vorschauen auf Basis des aktuellen Plans, historische Wochen zeigen vorhandene Einträge und sind hier schreibgeschützt. Die Berechnung speichert keine zukünftigen Wochen. Alle Eingaben und Texte nutzen abgestimmte helle/dunkle Farbpaletten entsprechend HA-Darkmode (System-Fallback). Aufgabenverwaltung und Personen bleiben getrennt. Erinnerungen sind noch nicht enthalten.
+## 📖 Bedienungsanleitung
 
-## Sprache und Erinnerungen (0.1.7)
+### Start-Guide
 
-Deutsch und Englisch entsprechend der HA-Profilsprache (andere Sprachen: Englisch). Die Sidebar richtet sich nach der HA-Systemsprache. Benutzereingaben bleiben unverändert. Unter Personen > Bearbeiten > Erinnerungen je Person die Push-Funktion einschalten, Companion-App-Aktion wählen und Uhrzeiten speichern. Standard: aus. Tagesübersicht enthält offene Aufgaben für heute, optionale Abendübersicht auch ältere offene Aufgaben. Keine Meldungen bei leerer Liste oder hinterlegter Abwesenheit. Versand erfolgt nur bei laufendem HA zur eingestellten Minute in dessen Zeitzone; kein Nachholen bei Ausfall. Pro Person und Typ höchstens ein Versandversuch am Tag, persistent vor Versand markiert (auch bei Fehlern kein automatischer erneuter Versuch). Benachrichtigungen folgen der HA-Systemsprache oder der gewählten Sprache pro Person. Aufgabeninhalte werden nicht übersetzt. Keine Testnachricht automatisch versendet.
+Beim ersten Öffnen führt dich der Assistent als HA-Administrator durch vier Schritte: Allgemein, Personen, Aufgaben und Planung. Du kannst ihn überspringen, später erneut starten und vorhandene Daten weiterverwenden. Passwortänderungen werden separat gespeichert.
 
-## Statistik und Aufgabenverteilung (0.1.8)
+### Kalender
 
-Statistik für aktuelle Kalenderwoche oder 4/12 Kalenderwochen einschließlich der aktuellen Woche. Grundlage ist der geplante Aufgabentag, nicht der Erledigungszeitpunkt. Geplante Minuten enthalten offene und erledigte, nicht ausgesetzte Vorkommen. Ist-Zeit wird bei erledigten Aufgaben freiwillig manuell eingetragen (1–1440 Minuten; leer = nicht erfasst), nie geschätzt. Wiederöffnen entfernt Ist-Zeit und Erledigungszeitpunkt. Alle angemeldeten Haushaltsnutzer können wie beim Abhaken die Ist-Zeit ändern. Die Historie zeigt bis zu 100 erledigte Vorkommen je Zeitraum; vorhandene Aufbewahrung der Wochen bleibt unverändert. Die automatische Verteilung minimiert die projizierte relative Auslastung anhand Wochenbudgets; ohne Budget gilt für den Vergleich der Durchschnitt der gesetzten Budgets bzw. gleiche Gewichtung ohne Budgets. Bei Gleichstand zählt die relative historische Last (vier Wochen; erfasste Ist-Zeit bei erledigten Aufgaben, sonst Planzeit), danach zeitlicher Abstand. Wochenbudgets bleiben Obergrenzen für automatische Zuweisung. Bestehende Pläne werden durch das Update nicht automatisch neu verteilt. Festzuordnung, Verfügbarkeit und manuelle Änderungen bleiben maßgeblich.
+Die Startseite zeigt den Wochenkalender, Aufgabenfortschritt und offene Aufgaben. Mit den Pfeilen wechselst du zwischen Wochen; mit Heute springst du zum aktuellen Tag. Wähle einen Tag aus oder zeige die gesamte Woche. Vergangene Wochen zeigen gespeicherte Einträge, zukünftige Wochen unverbindliche Vorschauen. Beide sind in der Kalenderansicht schreibgeschützt.
 
-## Qualitätssicherung (0.1.9)
+Offene Aufgaben der laufenden Woche können Administratoren auf erlaubte verbleibende Tage verschieben, Zuständigkeiten tauschen oder einzelne Vorkommen aussetzen und reaktivieren. Am Desktop funktioniert Verschieben auch über den Ziehgriff. Auf Touch-Geräten steht das Aufgabenmenü zur Verfügung.
 
-ISO-Kalenderwochen auch zum Jahreswechsel korrigiert. Eine erstmals erzeugte Woche wird ab heute geplant, nicht rückwirkend. Reine Personen-Namensänderungen, HA-Verknüpfungen und Erinnerungseinstellungen verteilen keine bestehenden Termine neu. Offene zukünftige Einträge erhalten aktualisierte Namen. Bei konkurrierenden Änderungen bleibt der Entwurf erhalten; er kann nach ausdrücklicher Bestätigung neu geladen werden. Die Formularprüfung umfasst auch ausgeblendete Bearbeitungsbereiche. Automatisches Aktualisieren pausiert bei fokussierten Steuerelementen. Kein neuer Datenbankaufbau; bisherige Daten bleiben kompatibel. Tests: `python -m unittest discover -s tests -v`, `node --test tests/ui.test.mjs`.
+### Aufgaben & Planung
 
-## 0.2.0 / 0.2.1
+Unter Aufgaben kannst du mit einem Namen und einer optionalen Beschreibung eine Aufgabe anlegen. Erst im separaten Bereich Planung entscheidest du, ob sie in den Wochenplan aufgenommen wird. Dort stellst du Wiederholung, erlaubte Tage und – sofern aktiviert – die geplante Dauer ein. Die Zuständigkeit kann automatisch verteilt oder fest vorgegeben werden.
 
-Zentraler Admin-Einstellungsbereich mit optionalem zusätzlichem Passwort bei Installation oder später. Hash mit zufälligem Salt und scrypt; serverseitige Prüfung, Freigabe 15 Minuten je HA-Benutzer, höchstens fünf Fehlversuche in fünf Minuten. Der Schutz betrifft Einstellungen, nicht normale Aufgabenansicht und Abhaken. Passwortänderung wird getrennt gespeichert. Kein Klartextpasswort in der Datenbank oder im Browser-Speicher. Ohne Passwort bleiben HA-Administratorrechte erforderlich. Bei vergessenem Passwort muss ein HA-Administrator über eine gesicherte Wiederherstellung vorgehen. Start-Guide führt durch Allgemein, Personen, Aufgaben und Planung; bestehende Daten werden nicht zurückgesetzt. Planzeit-Eingabe und Ist-Zeit-Erfassung unabhängig umschaltbar; bei deaktivierter Planzeit werden neue geplante Aufgaben intern mit 20 Minuten gewichtet. Historische Zeiten bleiben erhalten; die Statistik kann sie weiter anzeigen. Alle HA-Nutzer dürfen weiterhin Aufgaben abhaken. Geräteverknüpfungen sind opt-in je geplante Aufgabe, mit exaktem vorherigem und neuem Zustand; keine Geräteaktionen. Nur offene Vorkommen für heute werden abgeschlossen; kein Erfolg allein aus einem unbekannten Zustand oder beim Neustart. Ein Zustand wie cleaning → docked kann auch bei abgebrochener Reinigung auftreten, daher geeignete Erfolgssignale wählen. Kalender werden über HA calendar.get_events ausgelesen, einmal bei Start und dann alle 30 Minuten, bis 91 Tage im Voraus; nur blockierte Tage gespeichert. Ganztägige Termine oder die Summe nicht überlappender belegter Minuten ab der eingestellten Grenze blockieren einen Tag. Keine Terminänderungen, keine Speicherung von Titel oder Beschreibung. Bei Fehler bleibt der letzte gültige Stand bestehen; ohne gültige Daten wird keine zusätzliche Kalenderblockade angenommen. Homeoffice-Tage werden bei sonst gleichwertiger Planung bevorzugt. Kalenderänderungen können offene Restwochenaufgaben neu verteilen; vergangene und erledigte Aufgaben bleiben. Keine direkte Google-/Outlook-Anmeldung im Plugin, verwende in HA verfügbare Kalender. Keine automatische Geräte- oder Kalenderzuordnung.
+Neue Wochen werden beim HA-Start, täglich um 00:05 Uhr und beim Abrufen erzeugt. Eine erstmalig mitten in der Woche angelegte Woche enthält nur verbleibende Tage; dadurch können weniger Vorkommen als vorgesehen entstehen. Vergangene und erledigte Aufgaben bleiben bei einer Neuplanung erhalten. Nicht zuweisbare Aufgaben bleiben sichtbar.
 
-Alle Daten löschen (Allgemein): Administrator, ggf. gültige Passwortfreigabe, aktuelle Revision und exakte Bestätigung RESET erforderlich. Löscht lokale Haushaltsaufgaben, Personen, Historie, Kalendercache, Erinnerungsstatus und Verknüpfungen; setzt Funktionspräferenzen und Guide zurück. Passwort-Hash und HA-Integration bleiben erhalten. Es werden keine HA-Entitäten, Geräte, Kalendertermine oder Sicherungen gelöscht. Vorherige Sicherungen bleiben außerhalb der Integration erhalten. Manuelles Sperren widerruft den Token serverseitig; nach Ablauf wird die Oberfläche beim nächsten 30-Sekunden-Tick geschlossen.
+### Personen & Verfügbarkeit
+
+Lege Personen selbst an oder übernimm bereits vorhandene HA-Personen. Konfiguriere verfügbare Wochentage, Wochenbudget (0 = unbegrenzt), Abwesenheitszeiträume und optional Homeoffice-Tage. Das Budget ist bei automatischer Zuweisung eine Obergrenze; manuelle Änderungen können davon abweichen. Die Planung nutzt eine Heuristik und garantiert keine mathematisch optimale Verteilung.
+
+### Smart-Home-Verknüpfungen (optional)
+
+Unter Planung kannst du eine HA-Entität mit einer geplanten Aufgabe verbinden und den exakten vorherigen und neuen Zustand hinterlegen. Nur ein entsprechender Zustandswechsel kann eine offene Aufgabe für heute erledigen. Beispiel: Ein geeignetes Erfolgssignal eines Saugroboters für Staubsaugen. `cleaning → docked` bedeutet nicht bei jedem Gerät eine erfolgreiche Reinigung; prüfe daher dein tatsächliches Erfolgssignal. Alltagshub startet keine Geräte.
+
+### Externe Kalender & Homeoffice (optional)
+
+Wähle pro Person einen bereits eingebundenen HA-Kalender. Ganztägige Termine und Tage, deren belegte Minuten die konfigurierte Grenze erreichen, blockieren die automatische Zuweisung. Überlappende Termine werden nicht doppelt gezählt. Homeoffice-Tage werden bei sonst gleichwertiger Planung bevorzugt.
+
+Die Kalender werden beim Start und alle 30 Minuten bis 91 Tage im Voraus ausgelesen. Nur blockierte Tage werden gespeichert, keine Termintitel oder Beschreibungen. Bei Abfragefehlern bleibt der letzte gültige Stand bestehen; ohne gültigen Stand wird keine zusätzliche Kalenderblockade angenommen. Es werden keine Termine erstellt oder verändert.
+
+### Erinnerungen (optional)
+
+Aktiviere unter Personen → Bearbeiten → Erinnerungen ein Companion-App-Gerät und wähle deine Uhrzeiten. Die Tagesübersicht enthält offene Aufgaben für heute, die optionale Abendübersicht auch ältere offene Aufgaben. Bei leerer Liste oder hinterlegter Abwesenheit wird keine Nachricht gesendet. Je Person und Typ gibt es höchstens einen Versandversuch pro Tag; HA muss zur eingestellten Minute laufen. Ausgefallene Erinnerungen werden nicht nachgeholt.
+
+### Statistiken & Zeiterfassung
+
+Sieh geplante Minuten, erledigte Aufgaben, freiwillig erfasste Ist-Zeiten und Personenverteilung für die aktuelle Woche bzw. vier oder zwölf Wochen. Die Auswertung nutzt den geplanten Aufgabentag. Nicht erfasste Ist-Zeiten werden nicht geschätzt. Pro Zeitraum werden bis zu 100 erledigte Einträge angezeigt. Die bisherige Aufbewahrung der gespeicherten Wochen gilt unverändert.
+
+Unter Einstellungen → Allgemein kannst du geplante und tatsächliche Zeiteingabe unabhängig voneinander deaktivieren. Bei ausgeschalteter Planzeiteingabe wird für neue Planaufgaben intern eine Standarddauer von 20 Minuten verwendet. Bereits erfasste Zeiten bleiben erhalten.
+
+### 🔐 Sicherheit & Daten
+
+Alltagshub verwendet deine vorhandene HA-Anmeldung. Alle angemeldeten HA-Nutzer dürfen die gemeinsamen Aufgaben sehen und abhaken. Änderungen an Stammdaten und Einstellungen erfordern HA-Administratorrechte; optional schützt ein zusätzliches Passwort die Einstellungen. Es wird gesalzen und gehasht gespeichert, nicht im Klartext. Die Freigabe läuft nach 15 Minuten ab; wiederholte Fehlversuche werden begrenzt.
+
+Unter Allgemein → Alle Daten löschen kannst du den Haushaltsbereich nach ausdrücklicher Eingabe von `RESET` zurücksetzen. Aufgaben, Personen, Historie, Zeiten und Verknüpfungen werden gelöscht, Funktionsoptionen zurückgesetzt. Passwortschutz, HA-Integration, Geräte, Kalendertermine und externe Sicherungen bleiben erhalten. Die Wiederherstellung erfordert eine vorherige Sicherung.
+
+### 🎨 Erscheinungsbild & Sprache
+
+Die Oberfläche nutzt ruhige Petrol- und Salbeitöne, warme neutrale Flächen und sparsame Akzente. Der Hell-/Dunkelmodus folgt Home Assistant (mit System-Fallback). Die Sprache folgt dem HA-Benutzerprofil automatisch (Deutsch oder Englisch; andere Sprachen nutzen Englisch). Eigene Namen, Aufgaben und Beschreibungen werden nicht übersetzt.
+
+## 🧩 Roadmap
+
+Alltagshub wächst schrittweise über die Haushaltsorganisation hinaus. Folgende Module sind **geplant und noch nicht verfügbar**:
+
+- Einkaufsliste und Anbindung an native HA-Listen
+- Vorratsverwaltung
+- Rezepte und Essensplanung
+- Hauswartung und wiederkehrende Erinnerungen
+- Individuelle Dashboards, native HA-Entitäten und Automatisierungen
+- Datenexport, Import und Sicherungsfunktionen
+
+## Support & Entwicklung
+
+Alltagshub befindet sich in aktiver Entwicklung. Fehler oder Ideen gerne über [GitHub Issues](https://github.com/checkner89/haushalt-planer/issues) melden. Details zu Änderungen stehen im [Changelog](CHANGELOG.md). Die automatisierte Testpipeline prüft Python und JavaScript; sie ersetzt keine Live-Abnahme in deiner individuellen HA-Installation.
+
+[English overview](README.en.md) · [Changelog](CHANGELOG.md) · [Quality checks](https://github.com/checkner89/haushalt-planer/actions)
