@@ -7,15 +7,15 @@ PAGE=24
 
 def key(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
 
-def recipe_page(items,media,query='',favorites=False,page=0):
-    if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0: raise ValueError('Ungültige Rezeptsuchanfrage.')
+def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True):
+    if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0 or type(thumbnails) is not bool: raise ValueError('Ungültige Rezeptsuchanfrage.')
     q=key(query)
-    matches=[r for r in items if (not favorites or r['favorite']) and q in key(' '.join([r['title'],r['ingredients'],*r['categories']]))]
+    matches=[r for r in items if (not favorites or r['favorite']) and (not q or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
     matches.sort(key=lambda r:r['title'].casefold()); page=min(page,max(0,(len(matches)-1)//PAGE))
     result=[]
     for r in matches[page*PAGE:(page+1)*PAGE]:
         row={k:r[k] for k in ('id','title','categories','yield','totalTime','favorite')}; row['images']=[]
-        if r['images']:
+        if thumbnails and r['images']:
             try:
                 first=r['images'][0]
                 if REF.fullmatch(first): row['images']=[media.read(first,True)]

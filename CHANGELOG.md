@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.2.9
+- Stabilere automatische Aktualisierung während Bearbeitungen und Zutatenberechnungen; serverseitiger Revisionscheck bei Einkaufsübernahme.
+- Rezeptwahl ohne unnötige Vorschaubilder, weniger Sucharbeit bei leerer Suchanfrage.
+- Kompakte mobile Layouts, Fokusmarkierungen und größere Touch-Flächen.
+- Robustere Mengen-/Raumvalidierung und Sprachwechsel während laufender Anfragen.
+
 ## 0.2.8
 - Zentrale Räume mit optionaler Aufgaben- und Vorlagenzuordnung; Raumfilter in Kalender und Bibliothek.
 - Wochenbezogener Zutaten- und Vorratsabgleich mit eindeutiger Portionsumrechnung, kompatiblen Einheiten, manueller Prüfliste und bestätigter Übernahme zur internen Einkaufsliste.

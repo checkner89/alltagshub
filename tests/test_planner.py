@@ -507,4 +507,23 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(add_missing(self.data,self.week),0)
         self.assertEqual(self.data['pantry'][0]['quantity'],0.3)
 
+    def test_recipe_picker_does_not_read_thumbnails(self):
+        from household_test.recipe_library import recipe_page
+        class NoMedia:
+            def read(self,*args): raise AssertionError('Unexpected thumbnail read')
+        items=[{'id':'r','title':'Pasta','categories':[],'yield':'2','totalTime':'20 min','favorite':False,'ingredients':'Reis','images':['media:'+'a'*64]}]
+        page=recipe_page(items,NoMedia(),thumbnails=False)
+        self.assertEqual(page['total'],1)
+        self.assertEqual(page['items'][0]['images'],[])
+        with self.assertRaises(ValueError): recipe_page(items,NoMedia(),thumbnails='false')
+
+    def test_extreme_ingredient_numbers_and_room_ids(self):
+        from household_test.ingredients import parse_line
+        from household_test.rooms import clean_rooms,assign_rooms
+        self.assertIsNone(parse_line('9'*5000+' g Reis'))
+        self.assertIsNone(parse_line('0.00000000001 g Reis'))
+        self.assertEqual(clean_rooms([{'id':' a ','name':' Küche '}]),[{'id':'a','name':'Küche'}])
+        with self.assertRaises(ValueError): clean_rooms([{'id':'a','name':'Bad'},{'id':' a ','name':'Küche'}])
+        with self.assertRaises(ValueError): assign_rooms([None],[])
+
 if __name__=='__main__': unittest.main()
