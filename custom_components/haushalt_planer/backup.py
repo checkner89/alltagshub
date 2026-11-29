@@ -110,7 +110,7 @@ def validated(data,scope,current,today):
         out['meals']=[]
         for rid,x in identified(data['meals'],3000):
             day(x['date']); check(x['slot'] in SLOTS)
-            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':integer(x['servings'],1,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500)})
+            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':integer(x['servings'],1,100),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500)})
     if 'maintenance' in data:
         out['maintenance']=[]; roomids={r['id'] for r in out.get('rooms',[])}
         for rid,x in identified(data['maintenance'],200):
