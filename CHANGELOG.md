@@ -1,9 +1,8 @@
 # Änderungen
 
-## 0.6.10
-- Neu gestaltete Rezeptbibliothek mit aufklappbarem Mela-Import.
-- Portionsregler mit Sechstel-, Drittel- und Halbportionen; Essensplan und Sicherungen unterstützen dieselben Mengen.
-- Unbekannte Originalmengen sind als Vorschlag gekennzeichnet und können ausdrücklich gespeichert werden.
-- Geometrisch zentriertes Plus-Symbol, Marketplace-Branding und überarbeitete Produktbeschreibung.
+## 0.6.11
+- Originalportionen werden nach Auswahl automatisch gespeichert, ohne andere Rezeptfelder zu überschreiben.
+- Kompakte chronologische Wochenansicht mit aufklappbaren Checklisten auch in der Demo.
+- Regressionstests für Speicherung, unveränderte Zutaten und responsive Kalenderansicht.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).

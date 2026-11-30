@@ -38,9 +38,13 @@ def save_recipe(data,payload,media):
     if action=='recipe_add':
         current=None
         if len(items)>=MAX_LIBRARY: raise ValueError('Maximal 2000 Rezepte möglich.')
-    elif action in ('recipe_edit','recipe_delete','recipe_favorite'): current=recipe_detail(items,payload.get('id'))
+    elif action in ('recipe_edit','recipe_delete','recipe_favorite','recipe_yield'): current=recipe_detail(items,payload.get('id'))
     else: raise ValueError('Unbekannte Rezeptaktion. Bitte Mela-Dateiimport verwenden.')
     if action=='recipe_delete': items.remove(current); return
+    if action=='recipe_yield':
+        value=payload.get('servings')
+        if type(value) is not int or not 1<=value<=100: raise ValueError('Ungültige Originalportionen.')
+        current['yield']=str(value); return
     if action=='recipe_favorite':
         if type(payload.get('favorite')) is not bool: raise ValueError('Ungültiger Rezeptstatus.')
         current['favorite']=payload['favorite']; return

@@ -5,9 +5,9 @@
 **Your smart home. Your everyday life. All in one place.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.6.10-115e55)
+![Version](https://img.shields.io/badge/Version-0.6.11-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.6.10 · [Deutsch](README.md)
+Version 0.6.11 · [Deutsch](README.md)
 
 Alltagshub turns Home Assistant into a central hub for everyday life: share chores fairly, manage groceries and pantry stock, collect recipes, plan meals and keep track of home maintenance. Together, local-first and without another account.
 

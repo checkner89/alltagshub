@@ -1,7 +1,7 @@
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.6.10'),
-    en:()=>import('./panel_en.js?v=0.6.10')
+    de:()=>import('./panel_de.js?v=0.6.11'),
+    en:()=>import('./panel_en.js?v=0.6.11')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';

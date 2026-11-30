@@ -375,6 +375,19 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(self.data['recipes'][0]['favorite'])
         self.assertNotIn('recipes',planner.reset_household(self.data,'RESET'))
 
+    def test_original_servings_only_update_yield(self):
+        from household_test.recipe_library import save_recipe
+        from copy import deepcopy
+        item={'id':'r','title':'Pasta','yield':'','ingredients':'250 g Pasta','images':['media:'+'a'*64]}
+        data={'recipes':[item]}
+        before=deepcopy(item)
+        save_recipe(data,{'action':'recipe_yield','id':'r','servings':2},None)
+        self.assertEqual(item,{**before,'yield':'2'})
+        for value in (True,0,101,2.5,'2'):
+            with self.assertRaises(ValueError):
+                save_recipe(data,{'action':'recipe_yield','id':'r','servings':value},None)
+        self.assertEqual(item,{**before,'yield':'2'})
+
     def test_recipe_validation(self):
         from household_test.recipes import clean_recipe
         with self.assertRaises(ValueError): clean_recipe({'title':''})
