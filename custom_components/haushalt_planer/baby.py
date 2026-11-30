@@ -4,7 +4,7 @@ from .private_records import identifier, text, integer, timestamp, require, expe
 
 TIMER_TYPES={"breast_left","breast_right","sleep","pump"}
 AMOUNT_TYPES={"bottle","pump"}
-EVENT_TYPES=TIMER_TYPES|AMOUNT_TYPES|{"solid_food","diaper_wet","diaper_dirty","diaper_mixed","care","note","routine","weight","height","head","milestone","appointment","handover","caregiver","packing"}
+EVENT_TYPES=TIMER_TYPES|AMOUNT_TYPES|{"supply","solid_food","diaper_wet","diaper_dirty","diaper_mixed","care","note","routine","weight","height","head","milestone","appointment","handover","caregiver","packing"}
 MEASUREMENTS={"weight":(1,100000),"height":(1,3000),"head":(1,1500)}
 def change_baby(data,payload,user,now):
     profile=require(data.get("profiles",{}),payload.get("profile_id"),user)
@@ -21,6 +21,10 @@ def change_baby(data,payload,user,now):
         if not current: raise ValueError("Unknown event")
         if payload.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         del events[rid]
+    elif action=="toggle_packing":
+        if not current or current["kind"]!="packing" or type(payload.get("done")) is not bool: raise ValueError("Invalid checklist item")
+        if current.get("done",False)==payload["done"]: return False
+        current["done"]=payload["done"]
     elif action=="stop":
         if not current or current["kind"] not in TIMER_TYPES: raise ValueError("Unknown timer")
         if current["end"]: return False
@@ -49,8 +53,18 @@ def change_baby(data,payload,user,now):
             elif kind=="bottle": raise ValueError("Amount required")
         elif kind in MEASUREMENTS:
             amount=integer(amount,*MEASUREMENTS[kind])
+        elif kind=="supply":
+            amount=integer(amount,0,100000)
         elif amount is not None: raise ValueError("Unexpected amount")
         event={"id":rid,"kind":kind,"start":start,"end":end,"amount":amount,"note":text(payload.get("note",""),2000),"author":current["author"] if current else user}
+        if kind=="packing":
+            done=payload.get("done",False)
+            if type(done) is not bool: raise ValueError("Invalid checklist state")
+            event["done"]=done
+        if kind=="routine":
+            repeat=payload.get("repeat","none")
+            if repeat not in ("none","daily","weekly"): raise ValueError("Invalid repeat")
+            event["repeat"]=repeat
         if current==event: return False
         events[rid]=event
     else: raise ValueError("Unknown event action")
