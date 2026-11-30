@@ -12,7 +12,6 @@ def reset_household(data,confirmation):
     if confirmation!='RESET': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
     result=initial()
     result['revision']=data['revision']
-    if 'private_modules' in data: result['private_modules']=data['private_modules']
     result['settings']={**preferences(result),'password_hash':data.get('settings',{}).get('password_hash','')}
     return result
 
