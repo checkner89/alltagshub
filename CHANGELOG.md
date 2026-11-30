@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.7.9
+
+- Optional family and finance modules, off by default, with separate local private storage and explicit per-record access grants.
+- Baby care and feeding logs, persistent sleep and nursing timers, growth records, routines, appointments, handover, packing and supplies.
+- EUR household ledger with integer cents, planned/booked totals, monthly category budgets, recurring contracts and savings goals.
+- Private weekly care and six-month finance analytics, responsive DE/EN panels and isolated fictional demos.
+- Owner-controlled private JSON backups and CSV export, generic opt-in reminders and authenticated HA care action.
+- Shared household ZIPs exclude private records; existing module data and settings are retained.
+
 ## 0.6.12
 
 - Compact auto-dismissing notices and recipe search with favourites filter.
