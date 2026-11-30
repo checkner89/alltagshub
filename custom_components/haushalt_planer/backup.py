@@ -10,7 +10,7 @@ from .rooms import clean_rooms, assign_rooms
 from .shopping import clean_item
 from .pantry import clean_stock
 from .recipes import clean_recipe
-from .meals import SLOTS
+from .meals import clean_servings, SLOTS
 from .maintenance import clean_entry
 from .rewards import clean_reward_shop
 from .recipe_media import REF
@@ -116,7 +116,7 @@ def validated(data,scope,current,today):
         out['meals']=[]
         for rid,x in identified(data['meals'],3000):
             day(x['date']); check(x['slot'] in SLOTS)
-            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':integer(x['servings'],1,100),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500)})
+            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':clean_servings(x['servings']),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500)})
     if 'maintenance' in data:
         out['maintenance']=[]; roomids={r['id'] for r in out.get('rooms',[])}
         for rid,x in identified(data['maintenance'],200):
