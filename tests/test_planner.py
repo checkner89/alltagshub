@@ -919,7 +919,7 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(self.data,before)
         self.assertEqual(search_household(self.data,'küche spüle',self.week,'tasks')['groups'][0]['items'][0]['id'],'t')
         self.assertEqual(search_household(self.data,'x',self.week),{'groups':[]})
-        self.data['settings']['recipes_enabled']=False
+        self.data.setdefault('settings',{})['recipes_enabled']=False
         self.assertEqual(search_household(self.data,'Pasta',self.week,'recipes'),{'groups':[]})
         for q,k in [(None,'all'),('x'*201,'all'),('Pasta','unknown')]:
             with self.assertRaises(ValueError): search_household(self.data,q,self.week,k)
