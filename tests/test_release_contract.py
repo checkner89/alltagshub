@@ -16,6 +16,8 @@ class ReleaseContractTests(unittest.TestCase):
         for lang in ('de','en'):
             self.assertIn("panel_"+lang+".js?v="+version,host)
             panel=(PACKAGE/f'static/panel_{lang}.js').read_text(encoding='utf-8')
+            self.assertIn("design-system.js?v="+version,panel)
+            self.assertIn("${DESIGN_CSS}",panel)
             self.assertIn("Frontend "+version,panel)
             self.assertIn("this.data.version!=='"+version+"'",panel)
         tag=re.search(r"webcomponent_name='([^']+)'",backend).group(1)
