@@ -1,0 +1,17 @@
+"""Read-only panel projection. The published household state is copy-on-write."""
+from datetime import timedelta
+from .planner import monday,generate,preferences,project_summary,statistics,calendar_view,closed
+from .challenges import challenge_summary,challenge_analytics
+from .dashboard import today_meals
+from .maintenance import maintenance_summary
+
+def snapshot(data,today,requested=None,unlocked=False,person_id=''):
+    prefs=preferences(data)
+    key=monday(today).isoformat()
+    next_week=monday(today)+timedelta(weeks=1)
+    preview=generate(data,next_week)
+    rows=data['weeks'].get(key,[])
+    protected=bool(data.get('settings',{}).get('password_hash'))
+    people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder')} for p in data['people']]
+    tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
+    return {'version':'0.6.1','challenges':challenge_summary(data,today,person_id),'challenge_analytics':challenge_analytics(data,today,person_id) if prefs['challenges_enabled'] else None,'projects':project_summary(data,today) if prefs['projects_enabled'] else [],'self_person':person_id,'today_meals':today_meals(data,today),'maintenance':maintenance_summary(data,today) if prefs['maintenance_enabled'] else [],'rooms':data.get('rooms',[]),'meal_calendar':data.get('settings',{}).get('meal_calendar',''),'recipe_count':len(data.get('recipes',[])) if prefs['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if prefs['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if prefs['shopping_enabled'] else [],'preferences':prefs,'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}

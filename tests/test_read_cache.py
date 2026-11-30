@@ -1,0 +1,67 @@
+"""Read cache regression checks without Home Assistant runtime."""
+import unittest
+from copy import deepcopy
+from datetime import date,timedelta
+from test_planner import planner
+from household_test.read_cache import ReadCache
+from household_test.snapshot import snapshot
+
+class ReadCacheTests(unittest.TestCase):
+    def setUp(self):
+        self.today=date(2026,11,30)
+        self.data=planner.initial()
+        self.data['people'],self.data['tasks']=planner.clean(
+            [{'id':'a','name':'A','days':list(range(7))},{'id':'b','name':'B','days':list(range(7))}],
+            [{'id':'t','name':'Clean','minutes':20,'count':2,'days':list(range(7)),'fixed':''}],self.today)
+        self.data['settings']={'challenges_enabled':True,'password_hash':'test'}
+        planner.ensure(self.data,self.today)
+        self.cache=ReadCache(2)
+
+    def test_equivalent_and_read_only(self):
+        original=deepcopy(self.data)
+        state,changed=self.cache.prepare(self.data,self.today)
+        self.assertIs(state,self.data); self.assertFalse(changed)
+        expected=snapshot(deepcopy(state),self.today,None,True,'a')
+        value=self.cache.view(state,self.today,None,'user-a',True,True,'a')
+        self.assertEqual(value,expected)
+        self.assertIs(self.cache.view(state,self.today,None,'user-a',True,True,'a'),value)
+        self.assertEqual(state,original)
+
+    def test_identity_permissions_and_person_isolation(self):
+        a=self.cache.view(self.data,self.today,None,'user-a',True,True,'a')
+        b=self.cache.view(self.data,self.today,None,'user-b',False,False,'b')
+        self.assertIsNot(a,b)
+        self.assertEqual(b['self_person'],'b')
+        self.assertFalse(b['settings_unlocked'])
+        self.assertNotIn('reminder',b['people'][0])
+        locked=self.cache.view(self.data,self.today,None,'user-a',True,False,'a')
+        self.assertFalse(locked['settings_unlocked'])
+        self.assertIsNot(a,locked)
+        self.assertEqual(len(self.cache.views),2)
+        replacement=deepcopy(self.data)
+        replacement['people'][0]['name']='Changed'
+        new=self.cache.view(replacement,self.today,None,'user-a',True,True,'a')
+        self.assertEqual(new['people'][0]['name'],'Changed')
+        self.assertEqual(len(self.cache.views),1)
+
+    def test_rollover_and_failed_save(self):
+        future=self.today+timedelta(days=7)
+        candidate,changed=self.cache.prepare(self.data,future)
+        self.assertTrue(changed)
+        self.assertIsNot(candidate,self.data)
+        self.assertNotIn(future.isoformat(),self.data['weeks'])
+        retry,changed=self.cache.prepare(self.data,future)
+        self.assertTrue(changed)
+        self.assertEqual(candidate,retry)
+        retry['revision']+=1
+        self.assertEqual(self.cache.prepare(retry,future),(retry,False))
+        v=self.cache.view(retry,future,None,'a',True,True,'a')
+        self.assertEqual(v['today'],future.isoformat())
+        next_day=future+timedelta(days=1)
+        v2=self.cache.view(retry,next_day,None,'a',True,True,'a')
+        self.assertEqual(v2['today'],next_day.isoformat())
+
+    def test_invalid_calendar_not_cached(self):
+        with self.assertRaises(ValueError):
+            self.cache.view(self.data,self.today,'invalid','a',True,True,'a')
+        self.assertFalse(self.cache.views)

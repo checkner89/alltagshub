@@ -10,7 +10,7 @@ class ReleaseContractTests(unittest.TestCase):
         version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
         self.assertRegex(version,r'^\d+\.\d+\.\d+$')
         backend=(PACKAGE/'__init__.py').read_text(encoding='utf-8')
-        self.assertIn("'version':'"+version+"'",backend)
+        self.assertIn("'version':'"+version+"'",(PACKAGE/'snapshot.py').read_text(encoding='utf-8'))
         self.assertIn("panel.js?v="+version,backend)
         host=(PACKAGE/'static/panel.js').read_text(encoding='utf-8')
         for lang in ('de','en'):
