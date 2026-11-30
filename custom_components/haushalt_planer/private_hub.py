@@ -44,7 +44,8 @@ def family_detail(profile,payload,now):
     matching=[e for e in events if (not kind or e["kind"]==kind) and (not query or query in e["note"].casefold())]
     matching.sort(key=lambda e:(e["start"],e["id"]),reverse=True)
     running=[deepcopy(e) for e in events if e["kind"] in TIMER_TYPES and not e["end"]]
-    return {"daily":daily,"running":running,**paginate(matching,payload)}
+    upcoming=sorted([e for e in events if e["kind"] in ("appointment","routine","caregiver","handover") and local(e["start"]).date()>=today],key=lambda e:e["start"])[:12]
+    return {"daily":daily,"running":running,"upcoming":deepcopy(upcoming),**paginate(matching,payload)}
 
 def finance_detail(book,payload,now):
     month=text(payload.get("month",now.date().isoformat()[:7]),7,True)
@@ -88,8 +89,8 @@ def mutate(data,module,payload,user,active_users,now):
     raise ValueError("Invalid action")
 
 def export_record(data,module,user,rid):
-    record=deepcopy(require(collection(data,module),rid,user))
-    # Members may export their authorized data, never another owner's access list.
+    record=deepcopy(require(collection(data,module),rid,user,True))
+    # Owner-only export; access grants and device opt-ins are never portable.
     for key in ("owner","members","revision","quick_actions"): record.pop(key,None)
     for group in ("events","entries"):
         for row in record.get(group,{}).values(): row.pop("author",None)
@@ -116,9 +117,13 @@ def restore_record(data,module,user,active_users,doc,now):
             if not isinstance(row,dict) or row.get("id")!=key: raise ValueError("Invalid backup row")
             p={**row,"action":"add","revision":record["revision"]}
             if module=="family":
-                # Preserve actual historic timestamps, close a running imported timer at its recorded start.
-                p.update(profile_id=rid,running=False,end=row.get("end") or row.get("start"))
+                running=row.get("end")==""
+                p.update(profile_id=rid,running=running,end=row.get("end",""))
                 mutate(data,module,{**p,"area":"event"},user,active_users,now)
+                if running:
+                    start=timestamp(row.get("start"))
+                    if datetime.fromisoformat(start)>now: raise ValueError("Invalid running timer")
+                    record["events"][key]["start"]=start
             elif group=="entries": mutate(data,module,{**p,"area":"entry","book_id":rid},user,active_users,now)
             else: mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
     return rid
