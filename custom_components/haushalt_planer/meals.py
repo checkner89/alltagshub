@@ -2,6 +2,7 @@
 from datetime import date,timedelta
 from uuid import uuid4
 import re
+import math
 SLOTS=('breakfast','lunch','dinner','snack')
 
 def week_start(value,today):
@@ -18,6 +19,13 @@ def clean_text(value,maxlen):
     if not isinstance(value,str) or len(value)>maxlen: raise ValueError('Ungültiger Essensplaneintrag.')
     return value.strip()
 
+def clean_servings(value):
+    """Accept whole, half and third portions on a sixth-serving grid."""
+    if type(value) not in (int,float) or not math.isfinite(value) or not 1/6<=value<=100 or abs(value*6-round(value*6))>1e-7:
+        raise ValueError('Portionen müssen zwischen 1/6 und 100 liegen.')
+    ticks=round(value*6)
+    return ticks//6 if ticks%6==0 else ticks/6
+
 def change_meals(data,payload,today):
     items=data.setdefault('meals',[])
     action=payload.get('action')
@@ -31,8 +39,7 @@ def change_meals(data,payload,today):
     if d.isoformat()!=day or abs((d-today).days)>371: raise ValueError('Ungültiges Datum.')
     slot=payload.get('slot')
     if slot not in SLOTS: raise ValueError('Ungültige Mahlzeit.')
-    servings=payload.get('servings')
-    if type(servings) is not int or not 1<=servings<=100: raise ValueError('Portionen müssen zwischen 1 und 100 liegen.')
+    servings=clean_servings(payload.get('servings'))
     base=payload.get('base_servings',0)
     if type(base) is not int or not 0<=base<=100: raise ValueError('Ungültige Ausgangsportionen.')
     recipe_id=clean_text(payload.get('recipe_id',''),100)

@@ -74,4 +74,34 @@ button:disabled{filter:none;box-shadow:none}button:not(:disabled):active{filter:
 .demo-compact small{display:block;overflow-wrap:anywhere}
 .demo-add input{min-width:0}
 @media(max-width:600px){.setup-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-steps button{min-height:44px}.demo-compact{align-items:flex-start}.demo-compact small{font-size:11px}}
+
+/* Recipe library and portion controls. Icons use geometric SVG strokes. */
+button.quick-create{width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0!important;line-height:0}
+.quick-create svg{display:block;width:24px;height:24px;flex:none}
+.recipe-library-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+.recipe-library-actions>button,.recipe-import-card summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;box-sizing:border-box}
+.recipe-library-actions svg,.portion-controls svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.recipe-import-card{min-width:0;border:1px solid var(--line);border-radius:var(--radius-control);padding:0 12px}
+.recipe-import-card summary{cursor:pointer;list-style:none;font-weight:600}
+.recipe-import-card summary::-webkit-details-marker{display:none}
+.recipe-import-card[open]{padding-bottom:12px}
+.recipe-import-card .recipe-import{display:block;max-width:100%;margin-bottom:10px}
+.recipe-import-card input[type=file]{display:block;width:100%;font-size:13px;overflow:hidden}
+.recipe-import-card input::file-selector-button{border:0;border-radius:8px;padding:8px;background:var(--accent-soft);color:var(--accent);font:inherit;margin-right:8px;cursor:pointer}
+.recipe-base-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control)}
+.recipe-base-card small{display:block;margin-top:3px}
+.recipe-portion-box{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:16px}
+.portion-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.portion-number{font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.portion-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px}
+.portion-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;line-height:0}
+input.portion-slider{appearance:auto;accent-color:var(--accent);width:100%;min-width:0;min-height:44px;padding:0;border:0;background:transparent;box-shadow:none}
+.portion-shortcuts{display:flex;gap:6px;flex-wrap:wrap}
+.portion-shortcuts button{flex:1 1 60px;min-width:0;background:var(--surface);white-space:normal}
+.meal-portion-label{font-size:20px;font-weight:700;color:var(--accent)}
+@media(max-width:600px){.recipe-library-actions{grid-template-columns:1fr}.recipe-portion-box{padding:12px}.portion-controls{gap:6px}button.quick-create{width:36px;height:36px;min-width:36px;min-height:36px}.quick-create svg{width:22px;height:22px}}
+
+.action-icon{display:inline-block;width:20px;height:20px;vertical-align:middle;flex:none}
+button:has(>.action-icon),summary:has(>.action-icon){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+header button[data-action="menu"],button[data-action="dismiss"],.recipe-row button[data-action="recipe-favorite"],.recipe-tools summary{display:grid;place-items:center;line-height:0;padding:0;min-width:36px}
 `;

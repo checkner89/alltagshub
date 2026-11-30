@@ -1,10 +1,9 @@
 # Änderungen
 
-## 0.6.9
-- Abschließender technischer Review der Optimierungsphase.
-- Ungültige Zugriffstokens werden sicher abgewiesen; abgelaufene Tokens werden entfernt.
-- Verspätete Antworten des Belohnungsshops und der Rezeptwahl werden beim Demo-Wechsel verworfen.
-- Sprachwechsel während laufender Koch- und Demo-Sitzungen werden zurückgestellt, um den Zustand zu schützen.
-- Zusätzliche zweisprachige Regressionstests und Sicherheitsprüfungen.
+## 0.6.10
+- Neu gestaltete Rezeptbibliothek mit aufklappbarem Mela-Import.
+- Portionsregler mit Sechstel-, Drittel- und Halbportionen; Essensplan und Sicherungen unterstützen dieselben Mengen.
+- Unbekannte Originalmengen sind als Vorschlag gekennzeichnet und können ausdrücklich gespeichert werden.
+- Geometrisch zentriertes Plus-Symbol, Marketplace-Branding und überarbeitete Produktbeschreibung.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).

@@ -452,6 +452,15 @@ class PlannerTests(unittest.TestCase):
                 c['file'].seek(0,2); self.assertEqual(c['file'].tell(),size)
             finally: upload.close()
 
+    def test_fractional_servings_validation(self):
+        from household_test.meals import clean_servings, change_meals, meal_week
+        self.assertEqual(clean_servings(7/3),7/3)
+        self.assertEqual(clean_servings(2.5),2.5)
+        for value in (True,0,2.1,float('nan'),float('inf'),101,'2'):
+            with self.assertRaises(ValueError): clean_servings(value)
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':7/3,'title':'Pasta'},self.week)
+        self.assertEqual(meal_week(self.data,self.week)[0]['servings'],7/3)
+
     def test_meal_plan_crud_and_recipe_link(self):
         from household_test.meals import change_meals,meal_week,week_start
         self.data['recipes']=[{'id':'r','title':'Pasta'}]

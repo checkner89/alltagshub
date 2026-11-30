@@ -29,7 +29,7 @@ def ingredient_report(data,start):
         original=int(base[1]) if base and 1<=int(base[1])<=100 else meal.get('base_servings',0)
         if type(original) is not int or not 1<=original<=100:
             manual.append({'recipe':r['title'],'line':'Portionsangabe / servings: '+r.get('yield','')}); continue
-        scale=Decimal(meal['servings'])/Decimal(original)
+        scale=Decimal(round(meal['servings']*6))/Decimal(original*6)
         for line in r.get('ingredients','').splitlines():
             if not line.strip(): continue
             line_count+=1
