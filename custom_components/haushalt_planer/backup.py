@@ -17,7 +17,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings'),
+SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
 def check(ok):
     if not ok: raise ValueError('Ungültige oder nicht unterstützte Alltagshub-Sicherung.')
@@ -42,7 +42,7 @@ def refs(data):
     return {s for r in data.get('recipes',[]) for s in r['images'] if REF.fullmatch(s)}
 def export_data(data,scope):
     check(scope in SCOPES)
-    result={k:deepcopy(data.get(k,{} if k in ('weeks','settings') else [])) for k in SCOPES[scope]}
+    result={k:deepcopy(data.get(k,{} if k in ('weeks','settings','xp_archive') else [])) for k in SCOPES[scope]}
     if 'settings' in result: result['settings']=clean_preferences(result['settings'])
     return result
 def summary(data):
@@ -63,7 +63,10 @@ def create_archive(data,scope,media,file):
     check(file.tell()<=LIMIT)
     return file.tell()
 def validated(data,scope,current,today):
-    check(isinstance(data,dict) and set(data)==set(SCOPES[scope]))
+    check(isinstance(data,dict))
+    expected=set(SCOPES[scope])
+    legacy=scope=='all' and set(data)==expected-{'xp_archive'}
+    check(set(data)==expected or legacy)
     out=deepcopy(current) if scope!='all' else initial()
     if scope=='all':
         out['rooms']=clean_rooms(data['rooms'])
@@ -123,6 +126,18 @@ def validated(data,scope,current,today):
                 hist.append({k:txt(h[k],1000 if k=='note' else 255) for k in ('completed_on','scheduled_due','name','room_name','entity','note','actor')})
             count=integer(x['history_count'],len(hist),10**9)
             out['maintenance'].append({'id':rid,**value,'archived':flag(x['archived']),'completed':flag(x['completed']),'history':hist,'history_count':count,'version':integer(x['version'],1,10**9)+1})
+    if 'xp_archive' in data:
+        archive=data['xp_archive']; check(isinstance(archive,dict) and len(archive)<=3000)
+        out['xp_archive']={}
+        for week,people in archive.items():
+            check(day(week).weekday()==0 and isinstance(people,dict) and len(people)<=700)
+            out['xp_archive'][week]={}
+            for person,value in people.items():
+                check(isinstance(value,dict) and set(value)=={'xp','completed'})
+                count=integer(value['completed'],1,700)
+                out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],count,count*96),'completed':count}
+    elif legacy:
+        out['xp_archive']=deepcopy(current.get('xp_archive',{}))
     out['revision']=current['revision']+1
     ensure(out,today)
     return out

@@ -1092,4 +1092,39 @@ class OptionalProjectsTests(unittest.TestCase):
         data['settings']['projects_enabled']=True
         self.assertEqual(search_household(data,'Secret garden',date(2026,11,30),'projects')['groups'][0]['total'],1)
 
+
+class TeamChallengeTests(unittest.TestCase):
+    def test_team_goals_profile_and_archive(self):
+        from household_test.challenges import challenge_summary,archive_week
+        today=date(2026,11,30)
+        current='2026-11-30'; old='2026-08-03'
+        data={'settings':{'challenges_enabled':True},'people':[{'id':'a','name':'A'},{'id':'b','name':'B'}],'weeks':{
+            old:[{'id':'old','person':'a','date':old,'minutes':480,'done':True}],
+            current:[{'id':'a1','person':'a','date':current,'minutes':20,'done':True},{'id':'b1','person':'b','date':current,'minutes':10,'done':False}]}}
+        result=challenge_summary(data,today,'a')
+        self.assertEqual(result['profile']['xp'],100)
+        self.assertEqual(result['profile']['level'],2)
+        self.assertEqual([(g['current'],g['target']) for g in result['goals']],[(4,5),(1,2),(1,2)])
+        self.assertEqual([p['id'] for p in result['team']],['a','b'])
+        archive_week(data,old)
+        self.assertEqual(challenge_summary(data,today,'a')['profile']['xp'],100)
+        del data['weeks'][old]
+        self.assertEqual(challenge_summary(data,today,'a')['profile']['xp'],100)
+        data['weeks'][current][0]['done']=False
+        self.assertEqual(challenge_summary(data,today,'a')['profile']['xp'],96)
+        self.assertIsNone(challenge_summary(data,today,'unknown')['profile'])
+    def test_xp_archive_backup_and_retention(self):
+        from household_test.backup import export_data,validated
+        from household_test.challenges import archive_week
+        today=date(2026,11,30); data=planner.initial()
+        old='2026-08-03'; data['xp_archive']={old:{'a':{'xp':4,'completed':1}}}
+        archive=export_data(data,'all')
+        self.assertEqual(validated(archive,'all',data,today)['xp_archive'],data['xp_archive'])
+        archive.pop('xp_archive')
+        self.assertEqual(validated(archive,'all',data,today)['xp_archive'],data['xp_archive'])
+        data['weeks'][old]=[{'id':'r','person':'a','date':old,'minutes':20,'done':True,'task':'t'}]
+        planner.ensure(data,today)
+        self.assertNotIn(old,data['weeks'])
+        self.assertEqual(data['xp_archive'][old]['a']['xp'],4)
+
 if __name__=='__main__': unittest.main()

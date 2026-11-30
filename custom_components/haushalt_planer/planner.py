@@ -493,5 +493,8 @@ def ensure(data,today):
     changed=ensure_once(data,today) or changed
     once_ids={t['id'] for t in data['tasks'] if t.get('mode')=='once'}
     for old in list(data['weeks']):
-        if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) and not (r.get('one_time') and r['task'] in once_ids) for r in data['weeks'][old]): del data['weeks'][old]; changed=True
+        if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) and not (r.get('one_time') and r['task'] in once_ids) for r in data['weeks'][old]):
+            from .challenges import archive_week
+            archive_week(data,old)
+            del data['weeks'][old]; changed=True
     return changed
