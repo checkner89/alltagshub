@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+const DESIGN_CSS=new Function(readFileSync(new URL('../custom_components/haushalt_planer/static/design-system.js',import.meta.url),'utf8').replace('export const DESIGN_CSS','const DESIGN_CSS')+'\nreturn DESIGN_CSS;')();
 class FakeElement {
   attachShadow(){this.shadowRoot={innerHTML:'',addEventListener(){},querySelector(){return null},querySelectorAll(){return []}}}
   setAttribute(){} removeAttribute(){}
@@ -8,7 +9,7 @@ class FakeElement {
 const data={today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[],tasks:[{id:'t',name:'Staubsaugen <test>',description:'Beschreibung',planned:false}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true};
 for(const lang of ['de','en']){
   const src=readFileSync(new URL('../custom_components/haushalt_planer/static/panel_'+lang+'.js',import.meta.url),'utf8');
-  const Panel=new Function('HTMLElement',src.replace('export {HaushaltPanel};','return HaushaltPanel;'))(FakeElement);
+  const Panel=new Function('HTMLElement','DESIGN_CSS',src.replace(/^import .*design-system\.js.*;\n/m,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(FakeElement,DESIGN_CSS);
   const make=()=>{const p=new Panel();p._hass={user:{is_admin:true},states:{},services:{notify:{}}};p.data=structuredClone(data);return p};
   test(lang+' optional challenges preserve data and show only when enabled',async()=>{const p=make();assert.ok(!p.navigationGroups().flatMap(g=>g[3]).some(x=>x[0]==='challenges'));p.data.preferences.challenges_enabled=true;const v={points:3,target:4,possible:5,completed:1,goal_met:false};p.data.challenges={household:v,personal:{...v,achievements:['first']},history:[{...v,week:'2026-11-30'}]};assert.ok(p.navigationGroups().flatMap(g=>g[3]).some(x=>x[0]==='challenges'));const before=JSON.stringify(p.data);p.tab='challenges';p.render();assert.ok(p.shadowRoot.innerHTML.includes('3 / 4'));assert.equal(JSON.stringify(p.data),before);p.openSettings('edit-general');assert.ok(p.challengesSettings().includes('data-pref="challenges_enabled"'));assert.equal(p.draft.preferences.challenges_enabled,true)});
   test(lang+' optional modules hide navigation, search and dashboard without deleting data',()=>{const p=make();p.data.projects=[{name:'Garden'}];p.data.preferences.projects_enabled=false;assert.ok(!p.navigation().includes('data-action="projects"'));assert.ok(!p.searchKinds().some(x=>x[0]==='projects'));assert.equal(p.dashboardEnabled('projects'),false);assert.equal(p.data.projects.length,1);p.openSettings('edit-general');assert.ok(p.moduleSettings().includes('data-pref="projects_enabled"'));assert.ok(p.shadowRoot.innerHTML.includes('header-more'));p.data.preferences.projects_enabled=true;assert.ok(p.navigation().includes('data-action="projects"'))});
