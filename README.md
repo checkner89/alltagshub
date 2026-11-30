@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.4.5-115e55)
+![Version](https://img.shields.io/badge/Version-0.4.6-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md)
 
@@ -24,7 +24,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 | Essensplanung | Wochenplan mit Portionen, Rezepten, optionalem externen Kalender und Vorratsabgleich. |
 | Hauswartung | Wartungstermine, Intervalle, Räume und Verlauf. |
 | Smart Home | Native Sensoren, optionale Erinnerungen, HA-Räume und -Etagen, explizit konfigurierte automatische Aufgabenerledigung. |
-| Einstellungen | Einrichtungsassistent, isolierte Demo, Deutsch/Englisch, Hell-/Dunkelmodus, optionaler Passwortschutz und ZIP-Datensicherung. |
+| Einstellungen | Einrichtungsassistent, isolierte Demo mit Projekten und Checklisten, Deutsch/Englisch, Hell-/Dunkelmodus, optionaler Passwortschutz und ZIP-Datensicherung. |
 
 ## Installation
 
