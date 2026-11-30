@@ -1184,4 +1184,22 @@ class GamificationIntegrationTests(unittest.TestCase):
         self.assertEqual(new['order'],old['order']+['challenges'])
         self.assertEqual(new['visible'],['today','challenges'])
 
+
+class ChallengeAnalyticsTests(unittest.TestCase):
+    def test_analytics_archived_and_missing_weeks(self):
+        from household_test.challenges import challenge_analytics
+        today=date(2026,11,30); data=planner.initial()
+        data['people']=[{'id':'a'},{'id':'b'}]
+        data['xp_archive']={'2026-11-02':{'a':{'xp':100,'completed':2}}}
+        data['weeks']={'2026-11-30':[{'id':'r','person':'a','date':'2026-11-30','minutes':20,'done':True}]}
+        result=challenge_analytics(data,today,'a')
+        self.assertEqual(len(result['weeks']),12)
+        self.assertEqual(result['weeks'][-1]['level'],2)
+        self.assertEqual(result['months'][-1]['personal_xp'],104)
+        self.assertEqual(result['months'][-1]['goals_recorded'],1)
+        self.assertEqual(result['weeks'][-2]['recorded'],0)
+        self.assertIsNone(challenge_analytics(data,today,'unknown')['weeks'][-1]['personal_xp'])
+        data['weeks']['2026-11-02']=[]
+        self.assertEqual(challenge_analytics(data,today,'a')['months'][-1]['personal_xp'],4)
+
 if __name__=='__main__': unittest.main()

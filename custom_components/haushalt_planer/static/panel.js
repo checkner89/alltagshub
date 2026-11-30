@@ -1,5 +1,5 @@
-import {HaushaltPanel as GermanPanel} from './panel_de.js?v=0.5.4';
-import {HaushaltPanel as EnglishPanel} from './panel_en.js?v=0.5.4';
+import {HaushaltPanel as GermanPanel} from './panel_de.js?v=0.5.5';
+import {HaushaltPanel as EnglishPanel} from './panel_en.js?v=0.5.5';
 if(!customElements.get('haushalt-panel-de-v049'))customElements.define('haushalt-panel-de-v049',GermanPanel);
 if(!customElements.get('haushalt-panel-en-v049'))customElements.define('haushalt-panel-en-v049',EnglishPanel);
 class HouseholdHost extends HTMLElement {
