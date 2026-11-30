@@ -1,6 +1,6 @@
 """Access-controlled facade. No private records in the shared household snapshot."""
 from copy import deepcopy
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 import json
 from .private_records import identifier, integer, text, day, timestamp, user_id, require, can_access, expected_revision
@@ -31,16 +31,32 @@ def family_detail(profile,payload,now):
     zone=now.tzinfo
     today=now.date()
     def local(value): return datetime.fromisoformat(value).astimezone(zone)
-    today_events=[e for e in events if local(e["start"]).date()==today]
-    begin=datetime.combine(today,datetime.min.time(),zone).astimezone(timezone.utc)
-    end=datetime.combine(today+timedelta(days=1),datetime.min.time(),zone).astimezone(timezone.utc)
-    def duration(e):
-        start=max(datetime.fromisoformat(e["start"]),begin)
-        stop=min(datetime.fromisoformat(e["end"]) if e["end"] else now.astimezone(timezone.utc),end)
-        return max(0,int((stop-start).total_seconds()))
-    sleep=sum(duration(e) for e in events if e["kind"]=="sleep")
-    breast=sum(duration(e) for e in events if e["kind"] in ("breast_left","breast_right"))
-    daily={"bottle_ml":sum(e["amount"] or 0 for e in today_events if e["kind"]=="bottle"),"pump_ml":sum(e["amount"] or 0 for e in today_events if e["kind"]=="pump"),"diapers":sum(e["kind"].startswith("diaper_") for e in today_events),"sleep_seconds":sleep,"breast_seconds":breast,"count":len(today_events)}
+    history=[]
+    # Split durations at local midnight, including DST and running timers.
+    buckets={}
+    for offset in range(6,-1,-1):
+        d=today-timedelta(days=offset)
+        buckets[d]={"date":d.isoformat(),"bottle_ml":0,"pump_ml":0,"diapers":0,"sleep_seconds":0,"breast_seconds":0,"count":0}
+    bounds=[(d,datetime.combine(d,datetime.min.time(),zone).astimezone(timezone.utc),datetime.combine(d+timedelta(days=1),datetime.min.time(),zone).astimezone(timezone.utc)) for d in buckets]
+    for e in events:
+        start=datetime.fromisoformat(e["start"])
+        stop=datetime.fromisoformat(e["end"]) if e["end"] else now.astimezone(timezone.utc)
+        kind_e=e["kind"]
+        d=local(e["start"]).date()
+        if d in buckets and start<=now:
+            b=buckets[d]; b["count"]+=1
+            if kind_e=="bottle": b["bottle_ml"]+=e["amount"] or 0
+            elif kind_e=="pump": b["pump_ml"]+=e["amount"] or 0
+            elif kind_e.startswith("diaper_"): b["diapers"]+=1
+        if kind_e in ("sleep","breast_left","breast_right"):
+            key="sleep_seconds" if kind_e=="sleep" else "breast_seconds"
+            for d,begin,end in bounds:
+                buckets[d][key]+=max(0,int((min(stop,end,now)-max(start,begin)).total_seconds()))
+    history=list(buckets.values())
+    daily=buckets[today]
+    measurements={}
+    for k in ("weight","height","head"):
+        measurements[k]=[{"start":e["start"],"amount":e["amount"]} for e in sorted((e for e in events if e["kind"]==k and datetime.fromisoformat(e["start"])<=now),key=lambda e:e["start"])[-20:]]
     matching=[e for e in events if (not kind or e["kind"]==kind) and (not query or query in e["note"].casefold())]
     matching.sort(key=lambda e:(e["start"],e["id"]),reverse=True)
     running=[deepcopy(e) for e in events if e["kind"] in TIMER_TYPES and not e["end"]]
@@ -55,7 +71,7 @@ def family_detail(profile,payload,now):
             start+=timedelta(days=((elapsed+step-1)//step)*step)
         if start.date()>=today: upcoming.append({**event,"occurrence":start.isoformat()})
     upcoming=sorted(upcoming,key=lambda e:datetime.fromisoformat(e["occurrence"]))[:12]
-    return {"daily":daily,"running":running,"upcoming":deepcopy(upcoming),**paginate(matching,payload)}
+    return {"daily":daily,"history":history,"measurements":measurements,"running":running,"upcoming":deepcopy(upcoming),**paginate(matching,payload)}
 
 def finance_detail(book,payload,now):
     month=text(payload.get("month",now.date().isoformat()[:7]),7,True)
@@ -67,7 +83,21 @@ def finance_detail(book,payload,now):
     category=text(payload.get("category",""),80).casefold()
     entries=[r for r in book["entries"].values() if r["date"][:7]==month and (not direction or r["direction"]==direction) and (not status or r["status"]==status) and (not category or r["category"].casefold()==category) and (not query or query in (r["category"]+" "+r["note"]).casefold())]
     entries.sort(key=lambda x:(x["date"],x["id"]),reverse=True)
-    return {"month":month,"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
+    categories={}
+    history={}
+    anchor=date.fromisoformat(month+"-01")
+    for offset in range(5,-1,-1):
+        n=anchor.year*12+anchor.month-1-offset
+        y,m=divmod(n,12)
+        history[f"{y:04d}-{m+1:02d}"]={"month":f"{y:04d}-{m+1:02d}","income":0,"expense":0}
+    for row in book["entries"].values():
+        if row["status"]!="booked": continue
+        key=row["date"][:7]
+        if key in history: history[key][row["direction"]]+=row["amount"]
+        if key==month and row["direction"]=="expense":
+            name=row["category"]
+            categories[name]=categories.get(name,0)+row["amount"]
+    return {"month":month,"history":list(history.values()),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
 
 def detail(data,module,user,payload,now):
     record=require(collection(data,module),payload.get("id"),user)
