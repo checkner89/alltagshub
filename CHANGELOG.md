@@ -1,8 +1,8 @@
 # Änderungen
 
-## 0.6.3
-- Gemeinsames Designsystem für Deutsch und Englisch mit zentralen Farb-, Typografie-, Abstands- und Radiusregeln.
-- Konsistente Formular- und Button-Zustände in Hell- und Dunkelmodus.
-- Browser-Regressionstests für gemeinsame Gestaltung und mobile Bedienbarkeit.
+## 0.6.4
+- Tastatursteuerung und zugängliche aktuelle Seitenanzeige in der gruppierten Navigation.
+- Dropdowns schließen bei Außenklick, Escape und Wechsel zu einem anderen Menü.
+- Scrollbare mobile Menüs, größere Touch-Flächen und Berücksichtigung der Safe Areas.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
