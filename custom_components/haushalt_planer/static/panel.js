@@ -1,7 +1,7 @@
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.6.8'),
-    en:()=>import('./panel_en.js?v=0.6.8')
+    de:()=>import('./panel_de.js?v=0.6.9'),
+    en:()=>import('./panel_en.js?v=0.6.9')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
@@ -27,7 +27,7 @@ class HouseholdHost extends HTMLElement {
             this.loadEpoch=(this.loadEpoch||0)+1;
             this.replaceChildren();
         }
-        if(!identityChanged&&this.innerPanel&&this.locale!==locale&&(this.innerPanel.busy||this.innerPanel.activeDialog||this.innerPanel.importProgress!==null||this.innerPanel.rewardDraft)){this.innerPanel.hass=h;return;}
+        if(!identityChanged&&this.innerPanel&&this.locale!==locale&&(this.innerPanel.busy||this.innerPanel.activeDialog||this.innerPanel.importProgress!==null||this.innerPanel.rewardDraft||this.innerPanel.recipeCooking||this.innerPanel.demoActive)){this.innerPanel.hass=h;return;}
         if(!customElements.get(tagFor(locale))){
             if(this.pendingLocale!==locale){
                 this.pendingLocale=locale;

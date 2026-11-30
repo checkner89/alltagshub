@@ -277,6 +277,23 @@ class PlannerTests(unittest.TestCase):
         a.reset()
         self.assertFalse(a.allowed(user,token,True))
 
+    def test_access_rejects_malformed_and_expired_tokens(self):
+        from household_test.security import Access
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        a=Access(); user=SimpleNamespace(id='a',is_admin=True)
+        other=SimpleNamespace(id='b',is_admin=True)
+        with patch('household_test.security.monotonic',return_value=100):
+            token=a.issue(user)
+            self.assertTrue(a.allowed(user,token,True))
+            for bad in (None,123,{},b'x','ä'*len(token),'x'*10000,token[:-1]):
+                self.assertFalse(a.allowed(user,bad,True))
+            self.assertFalse(a.allowed(other,token,True))
+            self.assertFalse(a.allowed(SimpleNamespace(id='a',is_admin=False),token,False))
+        with patch('household_test.security.monotonic',return_value=1000):
+            self.assertFalse(a.allowed(user,token,True))
+            self.assertNotIn(user.id,a.tokens)
+
     def test_reset_requires_confirmation_and_preserves_password(self):
         planner.ensure(self.data,self.week)
         self.data['settings']={'password_hash':'test-hash','actual_time':False,'guide_done':True}

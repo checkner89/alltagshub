@@ -1,10 +1,10 @@
 # Änderungen
 
-## 0.6.8
-- Vier klar strukturierte Einrichtungsschritte mit Fortschritt, direktem Demo-Einstieg und Abschluss auf der letzten Seite.
-- Schutz geänderter Einstellungen beim späteren Einrichten.
-- Demo mit 16 Bereichen einschließlich persönlicher Aufgaben, Personenübersicht und lokaler Suche.
-- Konsistente historische XP, Aufgabenanzahl und Belohnungsübersicht; Portionenauswahl im Demo-Essensplan.
-- Zusätzliche zweisprachige Regressionstests für Einrichtung, Demo-Isolation und Darstellung.
+## 0.6.9
+- Abschließender technischer Review der Optimierungsphase.
+- Ungültige Zugriffstokens werden sicher abgewiesen; abgelaufene Tokens werden entfernt.
+- Verspätete Antworten des Belohnungsshops und der Rezeptwahl werden beim Demo-Wechsel verworfen.
+- Sprachwechsel während laufender Koch- und Demo-Sitzungen werden zurückgestellt, um den Zustand zu schützen.
+- Zusätzliche zweisprachige Regressionstests und Sicherheitsprüfungen.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
