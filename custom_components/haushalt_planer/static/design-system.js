@@ -157,4 +157,7 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 .private-upcoming{padding:10px 0;border-bottom:1px solid var(--line)}.private-upcoming small{display:block}
 @media(max-width:850px){.private-metrics,.private-quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.private-metric{padding:10px}.private-metric strong{font-size:17px}.private-row{flex-direction:column;align-items:stretch;gap:8px}.private-row-actions{max-width:none;justify-content:flex-start}.private-row-actions .private-amount{margin-right:auto}.private-filter label{flex:1 1 120px}.private-filter button{flex:1 1 100%}.private-actions button{flex:1 1 auto}.private-form .head{align-items:flex-start}}
+
+.private-chart-row{display:grid;grid-template-columns:minmax(65px,1fr) minmax(40px,2fr) minmax(64px,auto);align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.private-chart-row span,.private-chart-row strong{overflow-wrap:anywhere;min-width:0}.private-chart-row strong{text-align:right;font-variant-numeric:tabular-nums}.private-chart-track{height:8px;border-radius:20px;background:var(--line);overflow:hidden}.private-chart-fill{height:100%;background:var(--accent);border-radius:20px}
+@media(max-width:360px){.private-chart-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.private-chart-track{grid-row:2;grid-column:1/-1}}
 `;
