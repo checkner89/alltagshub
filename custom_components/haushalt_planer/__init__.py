@@ -3,6 +3,8 @@ import logging
 from copy import deepcopy
 from pathlib import Path
 from datetime import timedelta,date,datetime,time
+from uuid import uuid4
+from homeassistant.exceptions import HomeAssistantError
 import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.http import StaticPathConfig
@@ -53,6 +55,9 @@ def publish_metrics(hass,rt):
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private)
+    async def log_care(call):
+        await async_log_care(hass,call)
+    hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
@@ -64,9 +69,11 @@ async def async_setup_entry(hass,entry):
     media=await hass.async_add_executor_job(Media,hass.config.path('alltagshub_media'))
     if await hass.async_add_executor_job(media.migrate,data.get('recipes',[])):
         await store.async_save(data)
+    private_store=Store(hass,1,DOMAIN+'_private')
+    private_data=await private_store.async_load() or {}
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -528,7 +535,7 @@ async def ws_private(hass,connection,msg):
         current=rt['data']
         if not preferences(current).get(module+'_enabled'):
             connection.send_error(msg['id'],'unauthorized','Module disabled'); return
-        private=current.get('private_modules',{})
+        private=rt['private_data']
         now=dt_util.now()
         try:
             if action=='list': result=private_hub.catalog(private,module,user.id)
@@ -542,8 +549,7 @@ async def ws_private(hass,connection,msg):
                 active={user.id}
                 if action=='share':
                     active={u.id for u in await hass.auth.async_get_users() if u.is_active and not u.system_generated}
-                data=deepcopy(current)
-                store=data.setdefault('private_modules',{})
+                store=deepcopy(private)
                 if action=='restore':
                     if p.get('confirmation')!='IMPORT': raise ValueError('Confirmation required')
                     rid=private_hub.restore_record(store,module,user.id,active,p.get('document'),now)
@@ -552,12 +558,31 @@ async def ws_private(hass,connection,msg):
                     changed=private_hub.mutate(store,module,p,user.id,active,now)
                     rid=p.get('profile_id') or p.get('book_id') or p.get('id')
                 if changed:
-                    data['revision']+=1
-                    await rt['store'].async_save(data)
-                    rt['data']=data
+                    await rt['private_store'].async_save(store)
+                    rt['private_data']=store
                 result={'id':rid,'changed':changed}
             connection.send_result(msg['id'],result)
         except PermissionError:
             connection.send_error(msg['id'],'unauthorized','Record not accessible')
         except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
             connection.send_error(msg['id'],'invalid_input','Invalid input or outdated revision; refresh and check values')
+
+async def async_log_care(hass,call):
+    """Authenticated, explicit opt-in only. Anonymous automations cannot write."""
+    rt=hass.data.get(DOMAIN)
+    user_id=call.context.user_id
+    if not rt or not user_id: raise HomeAssistantError("Authenticated user required")
+    user=await hass.auth.async_get_user(user_id)
+    if not user or not user.is_active or user.system_generated: raise HomeAssistantError("Not authorized")
+    async with rt['lock']:
+        if not preferences(rt['data'])['family_enabled']: raise HomeAssistantError("Module disabled")
+        store=deepcopy(rt['private_data'])
+        try:
+            profile=require(private_hub.collection(store,'family'),call.data['profile_id'],user_id)
+            if not profile.get('quick_actions',False): raise PermissionError()
+            payload={'area':'event','action':'add','profile_id':profile['id'],'revision':profile['revision'],'id':uuid4().hex,'kind':call.data['kind']}
+            if private_hub.mutate(store,'family',payload,user_id,{user_id},dt_util.now()):
+                await rt['private_store'].async_save(store)
+                rt['private_data']=store
+        except (ValueError,TypeError,KeyError,PermissionError):
+            raise HomeAssistantError("Private action not authorized or invalid") from None
