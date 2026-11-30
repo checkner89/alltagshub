@@ -1052,4 +1052,34 @@ class PlannerTests(unittest.TestCase):
         self.data['reminder_sent']={k:today.isoformat() for k in jobs[0]['keys']}
         self.assertEqual(planner.reminder_jobs(self.data,today,'08:00'),[])
 
+
+class ChallengeTests(unittest.TestCase):
+    def test_optional_points_and_undo(self):
+        from household_test.challenges import challenge_summary
+        from copy import deepcopy
+        today=date(2026,11,30)
+        data={'people':[{'id':'a'},{'id':'b'}],'weeks':{'2026-11-30':[
+            {'id':'1','person':'a','date':'2026-11-30','minutes':11,'done':True},
+            {'id':'2','person':'b','date':'2026-12-01','minutes':10,'done':False},
+            {'id':'3','person':'a','date':'2026-12-01','minutes':20,'done':True,'skipped':True},
+            {'id':'1','person':'a','date':'2026-11-30','minutes':11,'done':True}]}}
+        self.assertIsNone(challenge_summary(data,today,'a'))
+        data['settings']={'challenges_enabled':True}
+        before=deepcopy(data)
+        result=challenge_summary(data,today,'a')
+        self.assertEqual(data,before)
+        self.assertEqual(result['household']['points'],3)
+        self.assertEqual(result['household']['target'],4)
+        self.assertEqual(result['personal']['achievements'],['first','goal'])
+        self.assertEqual(len(result['history']),4)
+        self.assertIsNone(challenge_summary(data,today,'unknown')['personal'])
+        data['weeks']['2026-11-30'][0]['done']=False
+        self.assertEqual(challenge_summary(data,today,'a')['personal']['points'],0)
+    def test_empty_week_has_no_goal(self):
+        from household_test.challenges import challenge_summary
+        result=challenge_summary({'settings':{'challenges_enabled':True}},date(2026,11,30))
+        self.assertFalse(result['household']['goal_met'])
+        self.assertEqual(result['household']['target'],0)
+        self.assertFalse(planner.clean_preferences({})['challenges_enabled'])
+
 if __name__=='__main__': unittest.main()
