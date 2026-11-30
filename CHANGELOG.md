@@ -1,9 +1,9 @@
 # Änderungen
 
-## 0.6.6
-- Einheitliche Seitenköpfe für Aufgabenkatalog, Personen und Statistik-Leerzustände.
-- Konsistente Leerzustände mit Erklärungen und passenden Aktionen für Einkauf, Vorräte, Rezepte, Wartung, Personen und Suche.
-- Direkte Filterrücksetzung, keine überflüssige Rezept-Paginierung und bessere Darstellung langer Inhalte auf Mobilgeräten.
-- Zusätzlicher Entwurfsschutz beim Demo-Einstieg und zweisprachige Regressionstests.
+## 0.6.7
+- Dashboard mit Tages- und Challenge-Fortschritt und korrigierter Zählung doppelter überfälliger Aufgaben.
+- Klarere XP- und Level-Hierarchie, einheitliche Fortschrittsanzeigen und Achievement-Chips.
+- Belohnungsshop mit Guthabenübersicht, fehlenden XP und verbesserten Leer- und Fehlerzuständen.
+- Zusätzliche zweisprachige Regressionstests.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
