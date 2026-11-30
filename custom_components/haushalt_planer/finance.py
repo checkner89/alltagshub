@@ -75,3 +75,46 @@ def totals(book,month=None):
         expense=sum(r["amount"] for r in rows if r["status"]==status and r["direction"]=="expense")
         result[status]={"income":income,"expense":expense,"balance":income-expense}
     return result
+
+def change_plan(data,payload,user):
+    book=require(data.get("books",{}),payload.get("book_id"),user)
+    collection=payload.get("collection")
+    if collection not in ("budgets","contracts","goals"): raise ValueError("Invalid collection")
+    rows=book[collection]
+    rid=identifier(payload.get("id"))
+    action=payload.get("action")
+    old=rows.get(rid)
+    expected_revision(book,payload)
+    if action=="delete":
+        if not old or payload.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
+        del rows[rid]
+    elif action in ("add","edit"):
+        if action=="edit" and not old: raise ValueError("Unknown record")
+        if action=="add" and old: raise ValueError("ID already exists")
+        if not old and len(rows)>=1000: raise ValueError("Record limit")
+        row={"id":rid,"title":text(payload.get("title"),100,True),"amount":integer(payload.get("amount"),1,10**11)}
+        if collection=="budgets":
+            month=text(payload.get("month"),7,True)
+            day(month+"-01")
+            row.update(month=month,category=text(payload.get("category"),80,True))
+            if any(x["id"]!=rid and x["month"]==month and x["category"].casefold()==row["category"].casefold() for x in rows.values()): raise ValueError("Duplicate budget")
+        elif collection=="contracts":
+            interval=payload.get("interval")
+            if interval not in ("monthly","quarterly","yearly"): raise ValueError("Invalid interval")
+            row.update(interval=interval,next_date=day(payload.get("next_date")),note=text(payload.get("note",""),1000))
+        else:
+            row.update(saved=integer(payload.get("saved",0),0,10**11),target_date=day(payload["target_date"]) if payload.get("target_date") else "")
+        if old==row: return False
+        rows[rid]=row
+    else: raise ValueError("Unknown plan action")
+    book["revision"]+=1
+    return True
+
+def budget_progress(book,month):
+    day(month+"-01")
+    result=[]
+    for row in book["budgets"].values():
+        if row["month"]!=month: continue
+        spent=sum(x["amount"] for x in book["entries"].values() if x["status"]=="booked" and x["direction"]=="expense" and x["date"][:7]==month and x["category"].casefold()==row["category"].casefold())
+        result.append({**row,"spent":spent,"remaining":row["amount"]-spent})
+    return result
