@@ -63,4 +63,15 @@ button:disabled{filter:none;box-shadow:none}button:not(:disabled):active{filter:
 .challenge-analysis .challenge-goal{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:12px 0}
 .challenge-analysis .challenge-goal:last-child{border-bottom:0}
 @media(max-width:600px){.reward-actions button{white-space:normal;min-height:44px}.challenge-profile .xp-total strong,.reward-balance .xp-total strong{font-size:32px}.dashboard-card h3{overflow-wrap:anywhere}}
+
+/* Setup and isolated demo: visible steps, stable mobile actions. */
+.setup-progress{display:flex;flex-direction:column;gap:10px}
+.setup-progress h2,.setup-progress p{margin:0}
+.setup-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.setup-steps button{min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.setup-demo .reminders{margin:0;border:0;padding:0}
+.demo-compact>div:first-child{min-width:0}
+.demo-compact small{display:block;overflow-wrap:anywhere}
+.demo-add input{min-width:0}
+@media(max-width:600px){.setup-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-steps button{min-height:44px}.demo-compact{align-items:flex-start}.demo-compact small{font-size:11px}}
 `;
