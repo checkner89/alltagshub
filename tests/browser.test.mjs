@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.6.10',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
@@ -14,6 +14,16 @@ async function open(page,lang,dark){await page.goto(url);await page.evaluate(asy
 async function route(page,a){const selector='nav [data-action="'+a+'"]';const target=page.locator(selector);if(!await target.isVisible()){await target.evaluate(el=>el.closest('details').querySelector('summary').click())}await target.click();await page.waitForFunction(()=>!window.panel.busy)}
 async function noOverflow(page){const result=await page.evaluate(()=>{const p=window.panel,s=p.shadowRoot,main=s.querySelector('main'),nav=s.querySelector('nav');return {page:document.documentElement.scrollWidth-window.innerWidth,main:main.scrollWidth-main.clientWidth,nav:nav?nav.scrollWidth-nav.clientWidth:0}});assert.ok(result.page<=2&&result.main<=2&&result.nav<=2,JSON.stringify(result))}
 try{
+ if(process.env.ALLTAGSHUB_CAPTURE==='1')await test('marketplace screenshots',async()=>{
+   const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
+   for(const lang of ['de','en']){
+     const page=await browser.newPage({viewport:{width:1280,height:920},deviceScaleFactor:1,colorScheme:'light'});
+     try{await open(page,lang,false);await page.evaluate(()=>window.panel.startDemo());
+       for(const key of ['dashboard','calendar','challenges','rewards']){await demoRoute(page,key);await page.screenshot({path:new URL(lang+'-'+key+'.png',folder).pathname,animations:'disabled'});}
+       await page.setViewportSize({width:430,height:1000});await page.evaluate(lang=>{const p=window.panel;p.endDemo();p.tab='recipes';p.recipeSelected='sample';p.recipeDetail={...p.recipeBlank(),id:'sample',title:lang==='de'?'Pasta mit Tomaten':'Tomato pasta',yield:'2',totalTime:'25 min',categories:['Pasta'],ingredients:lang==='de'?'600 g Pasta\n2 Tomaten\n1 EL Olivenöl':'600 g pasta\n2 tomatoes\n1 tbsp olive oil',instructions:lang==='de'?'Pasta kochen.\nMit Tomaten und Olivenöl vermengen.':'Cook the pasta.\nMix with tomatoes and olive oil.'};p.recipeServings=7/3;p.render()},lang);await page.screenshot({path:new URL(lang+'-recipe-mobile.png',folder).pathname,animations:'disabled',fullPage:true});
+     }finally{await page.close()}
+   }
+ });
  for(const lang of ['de','en'])for(const width of [320,390,768,1440])for(const dark of [false,true]){
   await test(lang+' Chromium layout '+width+' '+(dark?'dark':'light'),async()=>{const page=await browser.newPage({viewport:{width,height:900},colorScheme:dark?'dark':'light'});const errors=[];page.on('pageerror',e=>errors.push(e.message));try{await open(page,lang,dark);assert.equal(await page.locator('alltagshub-test').getAttribute('data-theme'),dark?'dark':'light');await noOverflow(page);for(const action of ['week','catalog','people-view','stats','shopping','pantry','recipes','meals','maintenance','edit-general']){await route(page,action);await noOverflow(page)}for(const group of ['rooms','notifications','backup','security','integration','help','danger']){const el=page.locator('[data-settings-group="'+group+'"]');await el.locator('summary').click();assert.ok(await el.getAttribute('open')!==null);await noOverflow(page);await el.locator('summary').click()}assert.deepEqual(errors,[])}finally{await page.close()}})
  }
