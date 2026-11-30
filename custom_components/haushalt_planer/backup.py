@@ -148,7 +148,6 @@ def validated(data,scope,current,today):
         out['reward_shop']=deepcopy(current.get('reward_shop',{}))
         out['settings']['rewards_enabled']=current.get('settings',{}).get('rewards_enabled',False)
     if scope=='all':
-        if 'private_modules' in current: out['private_modules']=deepcopy(current['private_modules'])
         for key in ('family_enabled','finance_enabled'): out['settings'][key]=current.get('settings',{}).get(key,False)
     out['revision']=current['revision']+1
     ensure(out,today)
