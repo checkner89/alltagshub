@@ -42,4 +42,25 @@ button:disabled{filter:none;box-shadow:none}button:not(:disabled):active{filter:
 .pageintro .head{margin-bottom:0}
 .pageintro h2,.pageintro p,.catalog-main strong,.meal-entry strong{overflow-wrap:anywhere}
 @media(max-width:600px){.module-empty{padding:18px 8px}.pageintro .head{width:100%;gap:6px;justify-content:flex-start}.pageintro .head button{flex:1 1 auto;min-width:0;white-space:normal}}
+
+/* Dashboard and gamification: calm hierarchy, clear numeric measures. */
+.goal-progress{display:block;width:100%;height:10px;accent-color:var(--accent)}
+.challenge-profile,.reward-balance{display:flex;flex-direction:column;gap:12px;background:var(--hero)}
+.challenge-profile .head{margin:0;gap:8px;flex-wrap:wrap}
+.challenge-profile p{margin:0}
+.xp-total{display:flex;flex-direction:column;gap:4px;min-width:0}
+.xp-total strong{font-size:clamp(28px,5vw,40px);line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.level-pill{background:var(--accent-soft);color:var(--accent);border-radius:100px;padding:8px 12px;white-space:nowrap}
+.achievement-chip{display:inline-flex;align-items:center;margin:4px 6px 4px 0;padding:7px 10px;border:1px solid var(--line);border-radius:100px;font-size:13px;overflow-wrap:anywhere}
+.reward-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.reward-summary div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.reward-summary b{font-size:20px;overflow-wrap:anywhere}
+.reward-affordability{display:block;color:var(--muted);margin:4px 0}
+.dashboard-card-content>.goal-progress{margin:2px 0 12px}
+.dashboard-card-head>b{flex:none}
+.challenge-goal{box-shadow:none;background:transparent}
+.challenge-grid .challenge-goal{margin:0}
+.challenge-analysis .challenge-goal{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:12px 0}
+.challenge-analysis .challenge-goal:last-child{border-bottom:0}
+@media(max-width:600px){.reward-actions button{white-space:normal;min-height:44px}.challenge-profile .xp-total strong,.reward-balance .xp-total strong{font-size:32px}.dashboard-card h3{overflow-wrap:anywhere}}
 `;
