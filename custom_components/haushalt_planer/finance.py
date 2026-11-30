@@ -1,6 +1,6 @@
 """Local finance books. Monetary values are integer minor units, never floats."""
 from copy import deepcopy
-from .private_records import text, identifier, user_id, members, can_access, require, expected_revision
+from .private_records import text, identifier, user_id, members, can_access, require, expected_revision, integer, day
 
 # Initial currency support explicitly restricted to two-decimal EUR.
 CURRENCIES=("EUR",)
@@ -40,3 +40,38 @@ def change_finance(data,payload,user,active_users):
     book.update(values)
     book["revision"]+=1
     return True
+
+def change_entry(data,payload,user):
+    book=require(data.get("books",{}),payload.get("book_id"),user)
+    entries=book["entries"]
+    rid=identifier(payload.get("id"))
+    action=payload.get("action")
+    old=entries.get(rid)
+    if action=="add" and old:
+        if old["author"]==user: return False
+        raise PermissionError("Record not accessible")
+    expected_revision(book,payload)
+    if action=="delete":
+        if not old or payload.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
+        del entries[rid]
+    elif action in ("add","edit"):
+        if action=="edit" and not old: raise ValueError("Unknown entry")
+        if action=="add" and len(entries)>=10000: raise ValueError("Entry limit")
+        direction=payload.get("direction")
+        status=payload.get("status","booked")
+        if direction not in ("income","expense") or status not in ("booked","planned"): raise ValueError("Invalid entry type")
+        row={"id":rid,"amount":integer(payload.get("amount"),1,10**11),"direction":direction,"status":status,"date":day(payload.get("date")),"category":text(payload.get("category"),80,True),"note":text(payload.get("note",""),1000),"author":old["author"] if old else user}
+        if old==row: return False
+        entries[rid]=row
+    else: raise ValueError("Unknown entry action")
+    book["revision"]+=1
+    return True
+
+def totals(book,month=None):
+    rows=[r for r in book["entries"].values() if month is None or r["date"][:7]==month]
+    result={}
+    for status in ("booked","planned"):
+        income=sum(r["amount"] for r in rows if r["status"]==status and r["direction"]=="income")
+        expense=sum(r["amount"] for r in rows if r["status"]==status and r["direction"]=="expense")
+        result[status]={"income":income,"expense":expense,"balance":income-expense}
+    return result
