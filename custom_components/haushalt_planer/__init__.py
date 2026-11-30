@@ -35,7 +35,7 @@ from . import private_hub
 from .private_records import require
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
+from .planner import quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR]
@@ -111,6 +111,39 @@ async def async_setup_entry(hass,entry):
                 await hass.services.async_call('notify',job['service'],{'title':job['title'],'message':job['message']},blocking=True)
             except Exception:
                 _LOGGER.exception('Household reminder delivery failed')
+    async def private_reminders(now):
+        if hass.data.get(DOMAIN) is not rt: return
+        local=dt_util.now(); deliveries=[]
+        async with rt['lock']:
+            enabled=[m for m in ('family','finance') if preferences(rt['data'])[m+'_enabled']]
+            due=private_hub.due_reminders(rt['private_data'],local,enabled)
+            if not due: return
+            candidate=deepcopy(rt['private_data']); delivered=set()
+            for module,rid,owner in due:
+                user=await hass.auth.async_get_user(owner)
+                if not user or not user.is_active or user.system_generated: continue
+                person_id=linked_person(hass,rt['data'],user)
+                person=next((p for p in rt['data']['people'] if p['id']==person_id),None)
+                if not person: continue
+                cfg=person.get('reminder',{})
+                service=cfg.get('service','')
+                if not cfg.get('enabled') or cfg.get('time')!=local.strftime('%H:%M') or quiet_at(cfg,local.strftime('%H:%M')) or not hass.services.has_service('notify',service): continue
+                candidate[private_hub.MODULES[module]][rid]['reminder_sent']=local.date().isoformat()
+                if owner not in delivered:
+                    deliveries.append((owner,service)); delivered.add(owner)
+            if not deliveries: return
+            await rt['private_store'].async_save(candidate); rt['private_data']=candidate
+        for owner,service in deliveries:
+            if hass.data.get(DOMAIN) is not rt: return
+            try:
+                user=await hass.auth.async_get_user(owner)
+                if not user or not user.is_active: continue
+                person_id=linked_person(hass,rt['data'],user)
+                person=next((p for p in rt['data']['people'] if p['id']==person_id),None)
+                if not person or not person.get('reminder',{}).get('enabled') or person['reminder'].get('service')!=service: continue
+                await hass.services.async_call('notify',service,{'title':'Alltagshub','message':'Alltagshub: '+('Bitte prüfe deine privaten Erinnerungen.' if hass.config.language=='de' else 'Please check your private reminders.')},blocking=True)
+            except Exception:
+                _LOGGER.warning('Private reminder delivery failed')
     async def calendar_sync(now):
         if rt['calendar_lock'].locked() or hass.data.get(DOMAIN) is not rt: return
         async with rt['calendar_lock']:
@@ -157,6 +190,7 @@ async def async_setup_entry(hass,entry):
     await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.6.12',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
+    entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
     entry.async_on_unload(async_track_time_change(hass,calendar_sync,minute=[0,30],second=15))
     rt['calendar_sync']=calendar_sync
