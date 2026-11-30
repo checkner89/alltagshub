@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Version 0.6.1 · Home Assistant 2026.11.0+ · [Deutsch](README.md)
+Version 0.6.2 · Home Assistant 2026.11.0+ · [Deutsch](README.md)
 
 Alltagshub combines local household organization with your smart home, directly in Home Assistant without another account.
 
