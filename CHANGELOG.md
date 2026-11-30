@@ -1,7 +1,7 @@
 # Änderungen
 
-## 0.4.9
-- Modulübergreifende Suche in Aufgaben, Projekten, Einkaufsliste, Vorräten, Rezepten, lokalem Essensplan und Hauswartung. Gruppierte Ergebnisse, Modulfilter und direkte Navigation.
-- Begrenzte Trefferübersichten, Suche ohne Bilder oder Schreiboperationen; deaktivierte Module und externe HA-Listen/Kalender werden nicht durchsucht.
+## 0.5.0
+- Optionales Modul Alltagshub Challenges mit persönlichen Punkten, gemeinsamen Wochenzielen, Erfolgen und Vier-Wochen-Historie.
+- Punkte aus bestehenden Aufgaben, ohne separate Buchungen; standardmäßig deaktiviert.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
