@@ -15,6 +15,7 @@ def change_baby(data,payload,user,now):
     if action=="add" and current:
         if current["author"]==user: return False
         raise PermissionError("Record not accessible")
+    if action=="stop" and current and current["kind"] in TIMER_TYPES and current["end"]: return False
     expected_revision(profile,payload)
     if action=="delete":
         if not current: raise ValueError("Unknown event")
@@ -37,7 +38,7 @@ def change_baby(data,payload,user,now):
         if type(running) is not bool: raise ValueError("Invalid running flag")
         if running:
             if kind not in TIMER_TYPES or end: raise ValueError("Invalid timer")
-            if action=="add" and any(v["kind"]==kind and not v["end"] for v in events.values()): raise ValueError("Timer already running")
+            if any(v["id"]!=rid and (v["kind"]==kind or {v["kind"],kind}<={"breast_left","breast_right"}) and not v["end"] for v in events.values()): raise ValueError("Timer already running")
             if action=="add": start=timestamp(now.isoformat())
         else:
             end=timestamp(end) if end else start
