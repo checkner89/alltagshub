@@ -21,16 +21,17 @@ from .meals import change_meals,meal_week,week_start,clean_calendar_entity
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
 from .ingredients import ingredient_report,add_missing
-from .maintenance import change_maintenance,maintenance_summary,item_by_id,unlink_rooms
+from .maintenance import change_maintenance,item_by_id,unlink_rooms
 from .backup import Backup,create_archive,read_archive,install_media
-from .dashboard import clean_layout,user_layout,today_meals
+from .dashboard import clean_layout,user_layout
 from .metrics import metrics
 from .search import search_household
-from .challenges import challenge_summary,challenge_analytics
+from .snapshot import snapshot
+from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,calendar_view,reminder_jobs,statistics,set_actual,toggle_done,toggle_checklist,project_summary,claim_person,self_assign
+from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR]
@@ -63,13 +64,13 @@ async def async_setup_entry(hass,entry):
         await store.async_save(data)
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
-            updated=deepcopy(rt['data'])
-            if ensure(updated,dt_util.now().date()):
+            updated,changed=rt['read_cache'].prepare(rt['data'],dt_util.now().date())
+            if changed:
                 updated['revision']+=1
                 await store.async_save(updated)
                 rt['data']=updated
@@ -80,9 +81,10 @@ async def async_setup_entry(hass,entry):
             if hass.data.get(DOMAIN) is not rt: return
             await hass.async_add_executor_job(rt['upload'].expire)
             await hass.async_add_executor_job(rt['backup'].expire)
-            updated=deepcopy(rt['data']); local=dt_util.now(); changed=ensure(updated,local.date())
+            local=dt_util.now(); updated,changed=rt['read_cache'].prepare(rt['data'],local.date())
             jobs=reminder_jobs(updated,local.date(),local.strftime('%H:%M'),hass.config.language)
             if jobs:
+                if not changed: updated=deepcopy(updated)
                 sent=updated.setdefault('reminder_sent',{})
                 sent.update({key:local.date().isoformat() for job in jobs for key in job.get('keys',[job['key']])})
                 cutoff=(local.date()-timedelta(days=2)).isoformat()
@@ -143,7 +145,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.6.0',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.6.1',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
@@ -165,24 +167,19 @@ def linked_person(hass,data,user):
         return state.attributes.get('user_id') if state is not None else None
     return claim_person(data['people'],user.id,owner)
 
-def snapshot(data,today,requested=None,unlocked=False,person_id=''):
-    key=monday(today).isoformat()
-    next_week=monday(today)+timedelta(weeks=1)
-    preview=generate(data,next_week)
-    rows=data['weeks'].get(key,[])
-    protected=bool(data.get('settings',{}).get('password_hash'))
-    people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder')} for p in data['people']]
-    tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
-    return {'version':'0.6.0','challenges':challenge_summary(data,today,person_id),'challenge_analytics':challenge_analytics(data,today,person_id) if preferences(data)['challenges_enabled'] else None,'projects':project_summary(data,today) if preferences(data)['projects_enabled'] else [],'self_person':person_id,'today_meals':today_meals(data,today),'maintenance':maintenance_summary(data,today) if preferences(data)['maintenance_enabled'] else [],'rooms':data.get('rooms',[]),'meal_calendar':data.get('settings',{}).get('meal_calendar',''),'recipe_count':len(data.get('recipes',[])) if preferences(data)['recipes_enabled'] else 0,'pantry':data.get('pantry',[]) if preferences(data)['pantry_enabled'] else [],'shopping':data.get('shopping',[]) if preferences(data)['shopping_enabled'] else [],'preferences':preferences(data),'protected':protected,'settings_unlocked':unlocked,'statistics':statistics(data,today),**calendar_view(data,today,requested),'people':people,'tasks':tasks,'revision':data['revision'],'today':today.isoformat(),'week':key,'rows':rows,'overdue':[r for k,items in data['weeks'].items() if k<key for r in items if not closed(r)],'next_week':next_week.isoformat(),'next_rows':preview}
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     async with rt['lock']:
-        data=deepcopy(rt['data']); today=dt_util.now().date()
-        if ensure(data,today): data['revision']+=1; await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
-        try: result=snapshot(data,today,msg.get('week'),rt['access'].allowed(connection.user,msg.get('token'),bool(data.get('settings',{}).get('password_hash'))),linked_person(hass,data,connection.user))
+        today=dt_util.now().date(); cache=rt['read_cache']
+        data,changed=cache.prepare(rt['data'],today)
+        if changed: data['revision']+=1; await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
+        try:
+            unlocked=rt['access'].allowed(connection.user,msg.get('token'),bool(data.get('settings',{}).get('password_hash')))
+            person=linked_person(hass,data,connection.user)
+            result=cache.view(data,today,msg.get('week'),connection.user.id,connection.user.is_admin,unlocked,person)
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
 @websocket_api.websocket_command({'type':'haushalt_planer/unlock','payload':dict})
