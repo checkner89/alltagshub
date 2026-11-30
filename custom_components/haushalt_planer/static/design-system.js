@@ -108,4 +108,28 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 /* Compact chronological week: avoid masonry gaps and keep details optional. */
 .week-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}.week-grid.one-day{grid-template-columns:1fr}.week-grid .day-card{min-height:0;padding:14px}.week-grid .day-heading{margin-bottom:8px}.week-grid .task{padding:9px 0}.week-grid .task-checklist,.week-grid .demo-checklist{margin:0 0 8px 32px;padding:4px 8px;border:0;background:var(--accent-soft);border-radius:8px}.week-grid .demo-checklist summary,.week-grid .task-checklist summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-size:13px;font-weight:600}.week-grid .demo-checklist summary::before,.week-grid .task-checklist summary::before{content:'›';margin-right:8px}.week-grid details[open]>summary::before{transform:rotate(90deg)}.week-grid .demo-checklist .checkline{min-height:40px}.week-grid .taskcheck small{line-height:1.4}.recipe-base-card select{width:100%}.recipe-base-card small[role=status]{margin:0}
 @media(min-width:1200px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:750px){.week-grid{grid-template-columns:1fr}}
+
+/* Compact accessible feedback, library filters and navigation. */
+.notice[role=status]{position:fixed;inset:auto max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) auto;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:90;gap:12px;padding:8px 12px;border:1px solid var(--line);border-left:3px solid var(--accent);box-shadow:0 6px 24px var(--shadow);margin:0}
+.notice[role=status] button{min-width:36px;min-height:36px;flex:none}
+.recipe-filterbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.recipe-search-field{display:flex;align-items:center;flex:1 1 190px;min-width:0;gap:10px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface);margin:0}
+.recipe-search-field:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.recipe-search-field>svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.recipe-search-field input[type=search]{border:0;background:transparent;box-shadow:none;outline:0;min-width:0;width:100%;margin:0;padding:10px 0;min-height:44px}
+.recipe-favorite-filter{position:relative;margin:0;flex:none;cursor:pointer}
+.recipe-favorite-filter>input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.recipe-favorite-filter>span{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px;box-sizing:border-box}
+.recipe-favorite-filter>span>svg{width:19px;height:19px}
+.recipe-favorite-filter>input:checked+span,.recipe-row button[aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.recipe-favorite-filter>input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.group-nav .nav-group .nav-dropdown{min-width:min(240px,calc(100vw - 32px));padding:8px;border-radius:14px;max-height:min(48vh,520px);overflow-y:auto;scrollbar-width:thin;box-shadow:0 10px 28px var(--shadow)}
+.group-nav .nav-dropdown button{justify-content:space-between;text-align:left;gap:12px;border-radius:9px;min-height:42px}
+.group-nav .nav-group:last-child .nav-dropdown{left:auto;right:0}
+.points-help{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.points-help summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;min-height:32px;display:flex;align-items:center;gap:8px}
+.points-help summary::before{content:'›';font-size:18px}.points-help[open] summary::before{transform:rotate(90deg)}
+.points-help small{display:block;line-height:1.55;padding:6px 0}
+@media(max-width:600px){.group-nav .nav-group .nav-dropdown{position:absolute;left:0;right:0;width:auto;min-width:0;max-width:none}.recipe-filterbar{gap:8px}.recipe-favorite-filter>span{padding:0 10px}}
+@media(max-width:360px){.recipe-favorite-filter>span>span{display:none}.recipe-search-field{flex-basis:140px}}
 `;
