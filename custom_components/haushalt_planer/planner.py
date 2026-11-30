@@ -12,11 +12,12 @@ def reset_household(data,confirmation):
     if confirmation!='RESET': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
     result=initial()
     result['revision']=data['revision']
+    if 'private_modules' in data: result['private_modules']=data['private_modules']
     result['settings']={**preferences(result),'password_hash':data.get('settings',{}).get('password_hash','')}
     return result
 
 def preferences(data):
-    return {'planned_time':True,'actual_time':True,'guide_done':False,'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled')}}
+    return {'planned_time':True,'actual_time':True,'guide_done':False,'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled')}}
 
 def clean_preferences(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Einstellungen.')
