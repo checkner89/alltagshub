@@ -79,3 +79,41 @@ def challenge_summary(data, today, person_id=''):
     for goal in goals:
         goal['complete']=goal['target']>0 and goal['current']>=goal['target']
     return {'household':household,'personal':own,'history':history,'profile':personal_profile,'team':team,'goals':goals}
+
+def challenge_analytics(data,today,person_id=''):
+    """Bounded week/month views; archived XP retains earned points, not historical targets."""
+    current=monday(today)
+    current_key=current.isoformat()
+    weeks=data.get('weeks',{})
+    archive=data.get('xp_archive',{})
+    personal=bool(person_id and any(p['id']==person_id for p in data.get('people',[])))
+    earned={}
+    for key in sorted(set(weeks)|set(archive)):
+        if key>current_key: continue
+        if key in weeks:
+            rows=list(scored_rows(weeks[key],key))
+            total=totals(rows)
+            own=totals([(row,xp) for row,xp in rows if row.get('person')==person_id]) if personal else None
+            earned[key]={'team_xp':total['points'],'team_tasks':total['completed'],'goal':total['goal_met'] if total['target'] else None,'personal_xp':own['points'] if own is not None else None,'personal_tasks':own['completed'] if own is not None else None}
+        else:
+            values=archive[key]
+            own=values.get(person_id,{})
+            earned[key]={'team_xp':sum(v['xp'] for v in values.values()),'team_tasks':sum(v['completed'] for v in values.values()),'goal':None,'personal_xp':own.get('xp',0) if personal else None,'personal_tasks':own.get('completed',0) if personal else None}
+    cumulative=0
+    levels={}
+    for key,v in earned.items():
+        cumulative+=v['personal_xp'] or 0
+        levels[key]=1+cumulative//XP_PER_LEVEL if personal else None
+    def aggregate(keys):
+        rows=[earned[k] for k in keys if k in earned]
+        return {'recorded':len(rows),'team_xp':sum(v['team_xp'] for v in rows),'team_tasks':sum(v['team_tasks'] for v in rows),'goals_met':sum(v['goal'] is True for v in rows),'goals_recorded':sum(v['goal'] is not None for v in rows),'personal_xp':sum(v['personal_xp'] for v in rows) if personal else None,'personal_tasks':sum(v['personal_tasks'] for v in rows) if personal else None}
+    recent=[]
+    for offset in range(11,-1,-1):
+        key=(current-timedelta(weeks=offset)).isoformat()
+        recent.append({'period':key,**aggregate([key]),'level':levels.get(key)})
+    months=[]
+    y,m=today.year,today.month
+    for offset in range(2,-1,-1):
+        n=y*12+m-1-offset; month=f'{n//12:04d}-{n%12+1:02d}'
+        months.append({'period':month,**aggregate([k for k in earned if k.startswith(month)])})
+    return {'weeks':recent,'months':months,'personal':personal}
