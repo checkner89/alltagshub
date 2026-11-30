@@ -901,6 +901,29 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(new['start'],'week')
         self.assertEqual(old['visible'],['today'])
 
+    def test_global_search_module_filter_and_bounded_summaries(self):
+        from household_test.search import search_household
+        self.data['tasks'][0].update(name='Küche reinigen',project='Küche',description='Boden',checklist=['Spüle'])
+        self.data['shopping']=[{'id':'s','name':'Küchenrolle','quantity':'2','note':''}]
+        self.data['recipes']=[{'id':str(i),'title':'Küchenrezept '+str(i),'categories':[],'ingredients':'Pasta','images':['private-image']} for i in range(20)]
+        self.data['meals']=[{'id':'m','title':'Küche Pasta','date':self.week.isoformat(),'note':''}]
+        self.data['pantry']=[{'id':'p','name':'Reis','location':'Küche','note':''}]
+        self.data['maintenance']=[{'id':'w','name':'Küche Filter','due':self.week.isoformat(),'note':''}]
+        from copy import deepcopy
+        before=deepcopy(self.data)
+        groups={g['kind']:g for g in search_household(self.data,'KUCHE',self.week)['groups']}
+        self.assertEqual(set(groups),{'tasks','projects','shopping','pantry','recipes','meals','maintenance'})
+        self.assertEqual(groups['recipes']['total'],20)
+        self.assertEqual(len(groups['recipes']['items']),12)
+        self.assertEqual(set(groups['recipes']['items'][0]),{'id','title','detail','date'})
+        self.assertEqual(self.data,before)
+        self.assertEqual(search_household(self.data,'küche spüle',self.week,'tasks')['groups'][0]['items'][0]['id'],'t')
+        self.assertEqual(search_household(self.data,'x',self.week),{'groups':[]})
+        self.data['settings']['recipes_enabled']=False
+        self.assertEqual(search_household(self.data,'Pasta',self.week,'recipes'),{'groups':[]})
+        for q,k in [(None,'all'),('x'*201,'all'),('Pasta','unknown')]:
+            with self.assertRaises(ValueError): search_household(self.data,q,self.week,k)
+
     def test_dashboard_layout_independent_users(self):
         from household_test.dashboard import default_layout,clean_layout,user_layout
         people=[{'id':'a'},{'id':'b'}]
