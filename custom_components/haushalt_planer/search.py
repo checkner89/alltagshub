@@ -20,7 +20,7 @@ def search_household(data,query,today,kind='all'):
     rooms={r['id']:r['name'] for r in data.get('rooms',[])}
     groups=[]
     def group(key,source,fields):
-        if kind not in ('all',key) or (key not in ('tasks','projects') and not p[key+'_enabled']): return
+        if kind not in ('all',key) or (key!='tasks' and not p[key+'_enabled']): return
         total=0; best=[]
         for item in source:
             ident,title,detail,extra,date=fields(item)
@@ -35,7 +35,7 @@ def search_household(data,query,today,kind='all'):
     projects={}
     for t in tasks:
         if t.get('project'): projects.setdefault(t['project'].casefold(),t['project'])
-    group('tasks',tasks,lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),t.get('room_name','')), ' '.join([t.get('description',''),t.get('project',''),*t.get('checklist',[])]),''))
+    group('tasks',tasks,lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),t.get('room_name','')), ' '.join([t.get('description',''),t.get('project','') if p['projects_enabled'] else '',*t.get('checklist',[])]),''))
     group('projects',projects.values(),lambda n:(n,n,'','',''))
     group('shopping',data.get('shopping',[]),lambda t:(t['id'],t['name'],t.get('quantity',''),t.get('note',''),''))
     group('pantry',data.get('pantry',[]),lambda t:(t['id'],t['name'],t.get('location',''),t.get('note',''),''))

@@ -1082,4 +1082,14 @@ class ChallengeTests(unittest.TestCase):
         self.assertEqual(result['household']['target'],0)
         self.assertFalse(planner.clean_preferences({})['challenges_enabled'])
 
+
+class OptionalProjectsTests(unittest.TestCase):
+    def test_disabled_projects_are_not_searchable_and_keep_assignments(self):
+        from household_test.search import search_household
+        data={'settings':{'projects_enabled':False},'tasks':[{'id':'t','name':'Cleaning','project':'Secret garden'}]}
+        self.assertEqual(search_household(data,'Secret garden',date(2026,11,30)),{'groups':[]})
+        self.assertEqual(data['tasks'][0]['project'],'Secret garden')
+        data['settings']['projects_enabled']=True
+        self.assertEqual(search_household(data,'Secret garden',date(2026,11,30),'projects')['groups'][0]['total'],1)
+
 if __name__=='__main__': unittest.main()
