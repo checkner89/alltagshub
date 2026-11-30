@@ -104,4 +104,8 @@ input.portion-slider{appearance:auto;accent-color:var(--accent);width:100%;min-w
 .action-icon{display:inline-block;width:20px;height:20px;vertical-align:middle;flex:none}
 button:has(>.action-icon),summary:has(>.action-icon){display:inline-flex;align-items:center;justify-content:center;gap:6px}
 header button[data-action="menu"],button[data-action="dismiss"],.recipe-row button[data-action="recipe-favorite"],.recipe-tools summary{display:grid;place-items:center;line-height:0;padding:0;min-width:36px}
+
+/* Compact chronological week: avoid masonry gaps and keep details optional. */
+.week-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}.week-grid.one-day{grid-template-columns:1fr}.week-grid .day-card{min-height:0;padding:14px}.week-grid .day-heading{margin-bottom:8px}.week-grid .task{padding:9px 0}.week-grid .task-checklist,.week-grid .demo-checklist{margin:0 0 8px 32px;padding:4px 8px;border:0;background:var(--accent-soft);border-radius:8px}.week-grid .demo-checklist summary,.week-grid .task-checklist summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-size:13px;font-weight:600}.week-grid .demo-checklist summary::before,.week-grid .task-checklist summary::before{content:'›';margin-right:8px}.week-grid details[open]>summary::before{transform:rotate(90deg)}.week-grid .demo-checklist .checkline{min-height:40px}.week-grid .taskcheck small{line-height:1.4}.recipe-base-card select{width:100%}.recipe-base-card small[role=status]{margin:0}
+@media(min-width:1200px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:750px){.week-grid{grid-template-columns:1fr}}
 `;
