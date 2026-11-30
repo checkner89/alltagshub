@@ -44,7 +44,17 @@ def family_detail(profile,payload,now):
     matching=[e for e in events if (not kind or e["kind"]==kind) and (not query or query in e["note"].casefold())]
     matching.sort(key=lambda e:(e["start"],e["id"]),reverse=True)
     running=[deepcopy(e) for e in events if e["kind"] in TIMER_TYPES and not e["end"]]
-    upcoming=sorted([e for e in events if e["kind"] in ("appointment","routine","caregiver","handover") and local(e["start"]).date()>=today],key=lambda e:e["start"])[:12]
+    upcoming=[]
+    for event in events:
+        if event["kind"] not in ("appointment","routine","caregiver","handover"): continue
+        start=local(event["start"])
+        repeat=event.get("repeat","none")
+        if repeat in ("daily","weekly") and start.date()<today:
+            step=1 if repeat=="daily" else 7
+            elapsed=(today-start.date()).days
+            start+=timedelta(days=((elapsed+step-1)//step)*step)
+        if start.date()>=today: upcoming.append({**event,"occurrence":start.isoformat()})
+    upcoming=sorted(upcoming,key=lambda e:datetime.fromisoformat(e["occurrence"]))[:12]
     return {"daily":daily,"running":running,"upcoming":deepcopy(upcoming),**paginate(matching,payload)}
 
 def finance_detail(book,payload,now):
@@ -61,7 +71,7 @@ def finance_detail(book,payload,now):
 
 def detail(data,module,user,payload,now):
     record=require(collection(data,module),payload.get("id"),user)
-    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","members")}
+    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","members","reminder_sent")}
     base["can_manage"]=record["owner"]==user
     if base["can_manage"]: base["members"]=deepcopy(record.get("members",[]))
     return {**base,**(family_detail(record,payload,now) if module=="family" else finance_detail(record,payload,now))}
@@ -71,19 +81,30 @@ def mutate(data,module,payload,user,active_users,now):
     area=payload.get("area","record")
     if module=="family":
         if area=="record":
-            if payload.get("action")=="quick_actions":
+            if payload.get("action") in ("quick_actions","reminders"):
+                setting=payload["action"]
                 record=require(collection(data,module),payload.get("id"),user,True)
                 expected_revision(record,payload)
                 enabled=payload.get("enabled")
                 if type(enabled) is not bool: raise ValueError("Invalid preference")
-                if record.get("quick_actions",False)==enabled: return False
-                record["quick_actions"]=enabled
+                if record.get(setting,False)==enabled: return False
+                record[setting]=enabled
                 record["revision"]+=1
                 return True
             return change_family(data,payload,user,active_users)
         if area=="event": return change_baby(data,payload,user,now)
     elif module=="finance":
-        if area=="record": return change_finance(data,payload,user,active_users)
+        if area=="record":
+            if payload.get("action")=="reminders":
+                record=require(collection(data,module),payload.get("id"),user,True)
+                expected_revision(record,payload)
+                enabled=payload.get("enabled")
+                if type(enabled) is not bool: raise ValueError("Invalid preference")
+                if record.get("reminders",False)==enabled: return False
+                record["reminders"]=enabled
+                record["revision"]+=1
+                return True
+            return change_finance(data,payload,user,active_users)
         if area=="entry": return change_entry(data,payload,user)
         if area=="plan": return change_plan(data,payload,user)
     raise ValueError("Invalid action")
@@ -91,7 +112,7 @@ def mutate(data,module,payload,user,active_users,now):
 def export_record(data,module,user,rid):
     record=deepcopy(require(collection(data,module),rid,user,True))
     # Owner-only export; access grants and device opt-ins are never portable.
-    for key in ("owner","members","revision","quick_actions"): record.pop(key,None)
+    for key in ("owner","members","revision","quick_actions","reminders","reminder_sent"): record.pop(key,None)
     for group in ("events","entries"):
         for row in record.get(group,{}).values(): row.pop("author",None)
     result={"format":"alltagshub-private","schema":1,"module":module,"record":record}
@@ -127,3 +148,17 @@ def restore_record(data,module,user,active_users,doc,now):
             elif group=="entries": mutate(data,module,{**p,"area":"entry","book_id":rid},user,active_users,now)
             else: mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
     return rid
+
+def due_reminders(data,now,enabled_modules):
+    """Owner-only generic reminder hints; no private content in the message."""
+    day_key=now.date().isoformat()
+    result=[]
+    for module in enabled_modules:
+        for record in collection(data,module).values():
+            if not record.get("reminders",False) or record.get("reminder_sent")==day_key: continue
+            if module=="family":
+                due=any(datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() for row in family_detail(record,{},now)["upcoming"])
+            else:
+                due=any(row["next_date"]<=day_key for row in record["contracts"].values())
+            if due: result.append((module,record["id"],record["owner"]))
+    return result
