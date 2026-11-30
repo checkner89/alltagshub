@@ -1,7 +1,7 @@
 # Änderungen
 
-## 0.5.2
-- Challenges mit persönlichen XP-Profilen, Leveln, drei gemeinsamen Wochen-Challenges und Teamfortschritt ohne Rangliste.
-- Verdiente XP bleiben bei regulärer Bereinigung alter Aufgabenwochen erhalten; ZIP-Sicherung berücksichtigt das XP-Archiv. Das Modul bleibt optional.
+## 0.5.3
+- Persönlicher, optionaler Belohnungsshop mit eigenen Belohnungen, XP-Kosten, verfügbarem Guthaben und Einlösehistorie. Level-XP bleiben beim Einlösen erhalten.
+- Serverseitige Personenbindung, Bestätigungen, Revisionsschutz und rückwärtskompatible ZIP-Sicherung. Keine realen Käufe oder automatischen Aktionen.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).

@@ -1127,4 +1127,36 @@ class TeamChallengeTests(unittest.TestCase):
         self.assertNotIn(old,data['weeks'])
         self.assertEqual(data['xp_archive'][old]['a']['xp'],4)
 
+
+class RewardShopTests(unittest.TestCase):
+    def test_rewards_are_personal_and_redemption_does_not_reduce_level(self):
+        from household_test.rewards import change_reward,reward_summary,clean_reward_shop
+        today=date(2026,11,30); key=today.isoformat()
+        data={'settings':{'challenges_enabled':True,'rewards_enabled':True},'revision':1,'people':[{'id':'a'},{'id':'b'}],'weeks':{key:[{'id':'r','person':'a','date':key,'minutes':480,'done':True}]},'xp_archive':{'2026-08-03':{'a':{'xp':100,'completed':2}}}}
+        base={'action':'add','revision':1,'title':'Coffee','cost':100}
+        change_reward(data,base,today,'a')
+        rid=reward_summary(data,today,'a')['rewards'][0]['id']
+        self.assertEqual(reward_summary(data,today,'b')['rewards'],[])
+        redeem={'action':'redeem','id':rid,'revision':1,'confirmation':'REDEEM_REWARD'}
+        with self.assertRaises(ValueError): change_reward(data,redeem,today,'b')
+        change_reward(data,redeem,today,'a')
+        data['revision']+=1
+        self.assertEqual(reward_summary(data,today,'a')['available'],96)
+        self.assertEqual(reward_summary(data,today,'a')['earned'],196)
+        with self.assertRaises(ValueError): change_reward(data,redeem,today,'a')
+        with self.assertRaises(ValueError): change_reward(data,{**redeem,'revision':2},today,'a')
+        data['weeks'][key][0]['done']=False
+        self.assertEqual(reward_summary(data,today,'a')['available'],0)
+        self.assertEqual(clean_reward_shop(data['reward_shop']),data['reward_shop'])
+        data['settings']['rewards_enabled']=False
+        with self.assertRaises(ValueError): reward_summary(data,today,'a')
+    def test_reward_backup_and_legacy_restore(self):
+        from household_test.backup import export_data,validated
+        today=date(2026,11,30); data=planner.initial()
+        data['reward_shop']={'a':{'rewards':[{'id':'r','title':'Tea','cost':5}],'redemptions':[]}}
+        archive=export_data(data,'all')
+        self.assertEqual(validated(archive,'all',data,today)['reward_shop'],data['reward_shop'])
+        archive.pop('reward_shop')
+        self.assertEqual(validated(archive,'all',data,today)['reward_shop'],data['reward_shop'])
+
 if __name__=='__main__': unittest.main()
