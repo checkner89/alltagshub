@@ -1,0 +1,25 @@
+"""Prevent a release with mismatched frontend, backend or documentation versions."""
+import json,re,unittest
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+PACKAGE=ROOT/'custom_components'/'haushalt_planer'
+
+class ReleaseContractTests(unittest.TestCase):
+    def test_release_versions_agree(self):
+        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
+        self.assertRegex(version,r'^\d+\.\d+\.\d+$')
+        backend=(PACKAGE/'__init__.py').read_text(encoding='utf-8')
+        self.assertIn("'version':'"+version+"'",backend)
+        self.assertIn("panel.js?v="+version,backend)
+        host=(PACKAGE/'static/panel.js').read_text(encoding='utf-8')
+        for lang in ('de','en'):
+            self.assertIn("panel_"+lang+".js?v="+version,host)
+            panel=(PACKAGE/f'static/panel_{lang}.js').read_text(encoding='utf-8')
+            self.assertIn("Frontend "+version,panel)
+            self.assertIn("this.data.version!=='"+version+"'",panel)
+        tag=re.search(r"webcomponent_name='([^']+)'",backend).group(1)
+        self.assertIn("customElements.define('"+tag+"'",host)
+        self.assertIn('Version-'+version+'-',(ROOT/'README.md').read_text(encoding='utf-8'))
+        self.assertIn('Version '+version,(ROOT/'README.en.md').read_text(encoding='utf-8'))
+        self.assertIn('## '+version,(ROOT/'CHANGELOG.md').read_text(encoding='utf-8').splitlines())
