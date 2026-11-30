@@ -1,14 +1,54 @@
-import {HaushaltPanel as GermanPanel} from './panel_de.js?v=0.6.1';
-import {HaushaltPanel as EnglishPanel} from './panel_en.js?v=0.6.1';
-if(!customElements.get('haushalt-panel-de-v049'))customElements.define('haushalt-panel-de-v049',GermanPanel);
-if(!customElements.get('haushalt-panel-en-v049'))customElements.define('haushalt-panel-en-v049',EnglishPanel);
+// Load only the requested language; share in-flight imports across hosts.
+const loaders={
+    de:()=>import('./panel_de.js?v=0.6.2'),
+    en:()=>import('./panel_en.js?v=0.6.2')
+};
+const pendingModules=new Map();
+const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
+function ensureLanguage(locale){
+    if(!pendingModules.has(locale)){
+        pendingModules.set(locale,loaders[locale]().then(({HaushaltPanel})=>{
+            if(!customElements.get(tagFor(locale)))customElements.define(tagFor(locale),HaushaltPanel);
+        }).finally(()=>pendingModules.delete(locale)));
+    }
+    return pendingModules.get(locale);
+}
 class HouseholdHost extends HTMLElement {
     set hass(h) {
         const oldHass=this._hass;
-        const identityChanged=!!this.innerPanel&&(oldHass?.user?.id!==h?.user?.id||oldHass?.user?.is_admin!==h?.user?.is_admin);
+        const identityChanged=!!oldHass&&(oldHass?.user?.id!==h?.user?.id||oldHass?.user?.is_admin!==h?.user?.is_admin);
         this._hass=h;
         const locale=String(h?.locale?.language||h?.language||navigator.language||'en').toLowerCase().startsWith('de')?'de':'en';
+        // Never keep a previous user's panel visible during an asynchronous import.
+        if(identityChanged){
+            this.innerPanel=null;
+            this.locale=null;
+            this.pendingLocale=null;
+            this.loadEpoch=(this.loadEpoch||0)+1;
+            this.replaceChildren();
+        }
         if(!identityChanged&&this.innerPanel&&this.locale!==locale&&(this.innerPanel.busy||this.innerPanel.activeDialog||this.innerPanel.importProgress!==null||this.innerPanel.rewardDraft)){this.innerPanel.hass=h;return;}
+        if(!customElements.get(tagFor(locale))){
+            if(this.pendingLocale!==locale){
+                this.pendingLocale=locale;
+                const epoch=this.loadEpoch=(this.loadEpoch||0)+1;
+                ensureLanguage(locale).then(()=>{
+                    if(this.loadEpoch!==epoch)return;
+                    this.pendingLocale=null;
+                    this.hass=this._hass;
+                }).catch(()=>{
+                    if(this.loadEpoch!==epoch)return;
+                    this.pendingLocale=null;
+                    if(!this.innerPanel)this.textContent=locale==='de'?'Alltagshub konnte nicht geladen werden.':'Alltagshub could not be loaded.';
+                });
+            }
+            if(this.innerPanel)this.innerPanel.hass=h;
+            return;
+        }
+        if(this.pendingLocale){
+            this.pendingLocale=null;
+            this.loadEpoch=(this.loadEpoch||0)+1;
+        }
         if(!this.innerPanel||this.locale!==locale||identityChanged){
             const old=this.innerPanel;
             const next=document.createElement('haushalt-panel-'+locale+'-v049');
