@@ -1,7 +1,7 @@
 # Änderungen
 
-## 0.5.1
-- Kompakter Header mit vollständigem App-Namen, Schnellaktion und Mehr-Menü für Aktualisierung, Support und Version.
-- Zentrale Modulverwaltung mit deaktivierbaren Haushaltsprojekten sowie bestehenden optionalen Modulen. Daten bleiben erhalten; deaktivierte Projekte verschwinden aus Navigation, Dashboard und Suche.
+## 0.5.2
+- Challenges mit persönlichen XP-Profilen, Leveln, drei gemeinsamen Wochen-Challenges und Teamfortschritt ohne Rangliste.
+- Verdiente XP bleiben bei regulärer Bereinigung alter Aufgabenwochen erhalten; ZIP-Sicherung berücksichtigt das XP-Archiv. Das Modul bleibt optional.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
