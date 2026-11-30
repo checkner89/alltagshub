@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.6.12-115e55)
+![Version](https://img.shields.io/badge/Version-0.7.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md)
 
@@ -22,7 +22,9 @@ Alltagshub macht Home Assistant zur zentralen Organisation deines Haushalts: Auf
 | Einkauf & Vorräte | Gemeinsame Listen, Mindestbestände, Lagerorte und Vorratsabgleich. |
 | Rezepte & Essensplanung | Mela-Import/-Export, Favoriten, Kochmodus, flexible Portionsregler mit Brüchen und Wochenplan. |
 | Hauswartung & Projekte | Wartungsintervalle, Fälligkeiten, Verlauf und Projektfortschritt. |
-| Gamification (optional) | XP, Level, Erfolge, gemeinsame Challenges und persönlicher Belohnungsshop. |
+| Gamification (optional) | Alltagspunkte, Stufen, Erfolge, gemeinsame Challenges und persönlicher Belohnungsshop. |
+| Familie & Baby (optional) | Kinderprofile, Pflege, Stillen, Schlaf, Entwicklung, Termine und Packlisten. |
+| Finanzen (optional) | Haushaltsbuch in EUR, Monatsbudgets, Verträge, Sparziele und Auswertungen. |
 | Home Assistant | Sensoren, optionale Erinnerungen, HA-Räume und explizit konfigurierte automatische Aufgabenerledigung. |
 | Einrichtung & Datenschutz | Assistent, isolierte Demo, Deutsch/Englisch, Hell/Dunkel, Passwortschutz und ZIP-Backups. |
 
@@ -61,6 +63,10 @@ Alltagshub ist derzeit als Custom Repository verfügbar. Die Aufnahme in den Sta
 ## Lokal und transparent
 
 Haushaltsdaten und Rezeptbilder bleiben lokal. Konfiguration erfordert Administratorrechte; persönliche Zuordnungen sind an HA-Konten gebunden. Externe Essenskalender sind schreibgeschützt, Mela wird per Datei ausgetauscht (keine Live-Synchronisation). Backups sind unverschlüsselt und sollten sicher aufbewahrt werden. Die Integration steuert keine Geräte eigenständig.
+
+### Private Module
+
+Familie und Finanzen sind zunächst deaktiviert. Aktiviere sie in den Einstellungen; erstelle danach eigene Bereiche und erteile Zugriffe einzeln an aktive HA-Benutzer. Die Daten bleiben lokal und sind nicht Bestandteil der normalen Haushalts-ZIP. Eigentümer können private JSON-Sicherungen und CSV-Dateien exportieren. Diese Dateien sind unverschlüsselt; beim Import wird ein neuer privater Bereich ohne alte Freigaben erstellt. Keine Bankanbindung, keine medizinische Bewertung. HA-Schnellaktionen erfordern eine authentifizierte Benutzerkennung und explizite Aktivierung; sensible Werte erscheinen nicht in gemeinsamen HA-Sensoren.
 
 ## Feedback und Unterstützung
 
