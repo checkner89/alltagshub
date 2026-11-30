@@ -30,4 +30,16 @@ button:disabled{filter:none;box-shadow:none}button:not(:disabled):active{filter:
  header{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
 }
 @media(max-width:340px){header{padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}}
+
+/* Consistent, actionable empty states and long-content resilience. */
+.module-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 12px;min-width:0}
+.module-empty .empty-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-control);color:var(--accent);background:var(--accent-soft)}
+.module-empty .empty-mark svg{width:24px;height:24px}
+.module-empty strong{font-size:var(--font-heading);line-height:1.3;overflow-wrap:anywhere}
+.module-empty p{max-width:42ch;margin:0;overflow-wrap:anywhere}
+.module-empty button{margin-top:4px;max-width:100%;white-space:normal}
+.pageintro>div,.pageintro .head{min-width:0;max-width:100%}
+.pageintro .head{margin-bottom:0}
+.pageintro h2,.pageintro p,.catalog-main strong,.meal-entry strong{overflow-wrap:anywhere}
+@media(max-width:600px){.module-empty{padding:18px 8px}.pageintro .head{width:100%;gap:6px;justify-content:flex-start}.pageintro .head button{flex:1 1 auto;min-width:0;white-space:normal}}
 `;
