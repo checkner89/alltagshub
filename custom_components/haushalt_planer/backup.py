@@ -12,12 +12,13 @@ from .pantry import clean_stock
 from .recipes import clean_recipe
 from .meals import SLOTS
 from .maintenance import clean_entry
+from .rewards import clean_reward_shop
 from .recipe_media import REF
 
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive'),
+SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
 def check(ok):
     if not ok: raise ValueError('Ungültige oder nicht unterstützte Alltagshub-Sicherung.')
@@ -42,7 +43,7 @@ def refs(data):
     return {s for r in data.get('recipes',[]) for s in r['images'] if REF.fullmatch(s)}
 def export_data(data,scope):
     check(scope in SCOPES)
-    result={k:deepcopy(data.get(k,{} if k in ('weeks','settings','xp_archive') else [])) for k in SCOPES[scope]}
+    result={k:deepcopy(data.get(k,{} if k in ('weeks','settings','xp_archive','reward_shop') else [])) for k in SCOPES[scope]}
     if 'settings' in result: result['settings']=clean_preferences(result['settings'])
     return result
 def summary(data):
@@ -65,7 +66,7 @@ def create_archive(data,scope,media,file):
 def validated(data,scope,current,today):
     check(isinstance(data,dict))
     expected=set(SCOPES[scope])
-    legacy=scope=='all' and set(data)==expected-{'xp_archive'}
+    legacy=scope=='all' and set(data) in (expected-{'reward_shop'},expected-{'xp_archive'},expected-{'xp_archive','reward_shop'})
     check(set(data)==expected or legacy)
     out=deepcopy(current) if scope!='all' else initial()
     if scope=='all':
@@ -138,6 +139,11 @@ def validated(data,scope,current,today):
                 out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],count,count*96),'completed':count}
     elif legacy:
         out['xp_archive']=deepcopy(current.get('xp_archive',{}))
+    if 'reward_shop' in data:
+        out['reward_shop']=clean_reward_shop(data['reward_shop'])
+    elif legacy:
+        out['reward_shop']=deepcopy(current.get('reward_shop',{}))
+        out['settings']['rewards_enabled']=current.get('settings',{}).get('rewards_enabled',False)
     out['revision']=current['revision']+1
     ensure(out,today)
     return out
