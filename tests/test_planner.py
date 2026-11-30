@@ -1092,4 +1092,34 @@ class OptionalProjectsTests(unittest.TestCase):
         data['settings']['projects_enabled']=True
         self.assertEqual(search_household(data,'Secret garden',date(2026,11,30),'projects')['groups'][0]['total'],1)
 
+
+class FinanceTests(unittest.TestCase):
+    def test_expenses_exact_cents_revision_and_disable(self):
+        from household_test.finances import change_expense,finance_summary
+        data={'settings':{'finances_enabled':True},'revision':1}
+        base={'action':'add','revision':1,'name':'Milk','date':'2026-11-30','cents':199}
+        change_expense(data,base)
+        change_expense(data,{**base,'name':'Bread','cents':201})
+        self.assertEqual(finance_summary(data,'2026-11')['total_cents'],400)
+        for value in (True,1.1,0,-1,100000001):
+            with self.assertRaises(ValueError): change_expense(data,{**base,'cents':value})
+        with self.assertRaises(ValueError): change_expense(data,{**base,'revision':0})
+        rid=data['expenses'][0]['id']
+        with self.assertRaises(ValueError): change_expense(data,{'action':'delete','id':rid,'revision':1})
+        change_expense(data,{'action':'delete','id':rid,'revision':1,'confirmation':'DELETE_EXPENSE'})
+        data['settings']['finances_enabled']=False
+        with self.assertRaises(ValueError): finance_summary(data,'2026-11')
+        self.assertEqual(len(data['expenses']),1)
+    def test_finance_backup_legacy_preserves_expenses(self):
+        from household_test.backup import export_data,validated
+        current=planner.initial()
+        current['settings']={'finances_enabled':True}
+        current['expenses']=[{'id':'e','name':'Food','date':'2026-11-30','cents':123,'note':''}]
+        today=date(2026,11,30)
+        archive=export_data(current,'all')
+        self.assertEqual(validated(archive,'all',current,today)['expenses'],current['expenses'])
+        archive.pop('expenses')
+        self.assertEqual(validated(archive,'all',current,today)['expenses'],current['expenses'])
+        self.assertEqual(validated(export_data(current,'finances'),'finances',planner.initial(),today)['expenses'],current['expenses'])
+
 if __name__=='__main__': unittest.main()

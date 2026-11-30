@@ -12,13 +12,14 @@ from .pantry import clean_stock
 from .recipes import clean_recipe
 from .meals import SLOTS
 from .maintenance import clean_entry
+from .finances import clean_expense,LIMIT as EXPENSE_LIMIT
 from .recipe_media import REF
 
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings'),
-        'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
+SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','expenses','settings'),
+        'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'finances':('expenses',)}
 def check(ok):
     if not ok: raise ValueError('Ungültige oder nicht unterstützte Alltagshub-Sicherung.')
 def txt(v,n=200,required=False):
@@ -63,7 +64,10 @@ def create_archive(data,scope,media,file):
     check(file.tell()<=LIMIT)
     return file.tell()
 def validated(data,scope,current,today):
-    check(isinstance(data,dict) and set(data)==set(SCOPES[scope]))
+    check(isinstance(data,dict))
+    expected=set(SCOPES[scope])
+    legacy=scope=='all' and set(data)==expected-{'expenses'}
+    check(set(data)==expected or legacy)
     out=deepcopy(current) if scope!='all' else initial()
     if scope=='all':
         out['rooms']=clean_rooms(data['rooms'])
@@ -123,6 +127,11 @@ def validated(data,scope,current,today):
                 hist.append({k:txt(h[k],1000 if k=='note' else 255) for k in ('completed_on','scheduled_due','name','room_name','entity','note','actor')})
             count=integer(x['history_count'],len(hist),10**9)
             out['maintenance'].append({'id':rid,**value,'archived':flag(x['archived']),'completed':flag(x['completed']),'history':hist,'history_count':count,'version':integer(x['version'],1,10**9)+1})
+    if 'expenses' in data:
+        out['expenses']=[{'id':rid,**clean_expense(x)} for rid,x in identified(data['expenses'],EXPENSE_LIMIT)]
+    elif legacy:
+        out['expenses']=deepcopy(current.get('expenses',[]))
+        out['settings']['finances_enabled']=current.get('settings',{}).get('finances_enabled',False)
     out['revision']=current['revision']+1
     ensure(out,today)
     return out
