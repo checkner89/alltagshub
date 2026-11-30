@@ -1,10 +1,7 @@
 # Änderungen
 
-## 0.4.5
-Kumulatives Update 0.4.2–0.4.5.
-- Haushaltsprojekte: Aufgaben nach gemeinsamem Projektnamen bündeln, eigene Projektübersicht und Projektfilter.
-- Flexible Aufgabenübernahme: Freie Aufgaben mit eindeutig verknüpfter HA-Person übernehmen; eigene flexible Aufgaben freigeben.
-- Dashboard: Karten für Projekte, hohe Prioritäten und freie Aufgaben, verknüpfte Kalenderfilter und Migration persönlicher Ansichten.
-- Qualität: effizientere Auswertung abgeschlossener einmaliger Aufgaben, Validierung, Backups, Regressionstests und kompakte Dokumentation.
+## 0.4.6
+- Interaktive Demo mit Haushaltsprojekten, Prioritäten, einmaligem Termin und separatem Checklistenfortschritt je Termin.
+- Projektfortschritt und neue Dashboard-Karten aktualisieren sich ausschließlich im Demo-Arbeitsspeicher. Zurücksetzen und Verlassen behalten echte Haushaltsdaten unverändert.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
