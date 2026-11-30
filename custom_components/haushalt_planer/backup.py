@@ -66,7 +66,7 @@ def create_archive(data,scope,media,file):
 def validated(data,scope,current,today):
     check(isinstance(data,dict))
     expected=set(SCOPES[scope])
-    legacy=scope=='all' and set(data) in (expected-{'reward_shop'},expected-{'xp_archive','reward_shop'})
+    legacy=scope=='all' and set(data) in (expected-{'reward_shop'},expected-{'xp_archive'},expected-{'xp_archive','reward_shop'})
     check(set(data)==expected or legacy)
     out=deepcopy(current) if scope!='all' else initial()
     if scope=='all':
