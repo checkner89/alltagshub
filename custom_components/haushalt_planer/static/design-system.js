@@ -123,7 +123,7 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 .recipe-favorite-filter>span>svg{width:19px;height:19px}
 .recipe-favorite-filter>input:checked+span,.recipe-row button[aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
 .recipe-favorite-filter>input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
-.group-nav .nav-group .nav-dropdown{min-width:min(240px,calc(100vw - 32px));padding:8px;border-radius:14px;max-height:min(65vh,520px);overflow-y:auto;scrollbar-width:thin;box-shadow:0 10px 28px var(--shadow)}
+.group-nav .nav-group .nav-dropdown{min-width:min(240px,calc(100vw - 32px));padding:8px;border-radius:14px;max-height:min(48vh,520px);overflow-y:auto;scrollbar-width:thin;box-shadow:0 10px 28px var(--shadow)}
 .group-nav .nav-dropdown button{justify-content:space-between;text-align:left;gap:12px;border-radius:9px;min-height:42px}
 .group-nav .nav-group:last-child .nav-dropdown{left:auto;right:0}
 .points-help{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
