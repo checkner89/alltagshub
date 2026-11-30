@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Version 0.5.3 · Home Assistant 2026.11.0+ · [Deutsch](README.md)
+Version 0.5.4 · Home Assistant 2026.11.0+ · [Deutsch](README.md)
 
 Alltagshub combines local household organization with your smart home, directly in Home Assistant without another account.
 
@@ -20,7 +20,7 @@ Alltagshub combines local household organization with your smart home, directly 
 | Recipes | Mela file import/export, favourites, pictures, serving calculator, ingredient checklist and cooking mode. |
 | Meals | Weekly meal plan with servings, optional external calendar and stock matching. |
 | Maintenance | Deadlines, intervals, rooms and completion history. |
-| Smart home | Native sensors, optional reminders, HA areas/floors and explicitly configured device-state completion. |
+| Smart home | Native sensors including gamification, optional reminders, HA areas/floors and explicitly configured device-state completion. |
 | Settings | Setup guide, isolated demo with projects and checklists, German/English, light/dark mode, optional password and ZIP backups. |
 
 ## Install & use

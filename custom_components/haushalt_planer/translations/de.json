@@ -53,6 +53,15 @@
       },
       "expired_stock": {
         "name": "Alltagshub Abgelaufene Vorräte"
+      },
+      "weekly_xp": {
+        "name": "Alltagshub Wochen-XP"
+      },
+      "weekly_xp_goal": {
+        "name": "Alltagshub Wochen-XP-Ziel"
+      },
+      "challenges_completed": {
+        "name": "Alltagshub Erreichte Challenges"
       }
     },
     "binary_sensor": {
@@ -70,6 +79,9 @@
       },
       "has_expired_stock": {
         "name": "Alltagshub Vorräte abgelaufen"
+      },
+      "weekly_goal_met": {
+        "name": "Alltagshub Wochenziel erreicht"
       }
     }
   }

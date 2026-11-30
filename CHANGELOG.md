@@ -1,9 +1,8 @@
 # Änderungen
 
-## 0.5.3
-- Persönlicher, optionaler Belohnungsshop mit eigenen Belohnungen, XP-Kosten, verfügbarem Guthaben und Einlösehistorie. Level-XP bleiben beim Einlösen erhalten.
-- Serverseitige Personenbindung, Bestätigungen, Revisionsschutz und rückwärtskompatible ZIP-Sicherung. Keine realen Käufe oder automatischen Aktionen.
-
-- Kompakte Demo mit gleicher Gruppennavigation, Beispiel-XP, Team-Challenges, einlösbaren Beispielbelohnungen und kompaktem Dashboard. Doppelte Startseiten-Navigation entfernt.
+## 0.5.4
+- Native HA-Sensoren für Wochen-XP, XP-Ziel und erreichte Challenges sowie binärer Wochenziel-Sensor. Keine personenbezogenen Sensorwerte.
+- Optionaler Gamification-Fortschritt in täglichen Push-Nachrichten, mit bestehenden Ruhezeiten und Versandregeln.
+- Personalisierbare Challenges-Karte auf der Startseite und passende Demo-Integration.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).

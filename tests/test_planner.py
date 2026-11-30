@@ -978,8 +978,8 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(m['has_low_stock']); self.assertTrue(m['has_due_maintenance'])
         self.assertEqual((m['next_meal'],m['next_meal_date']),('Updated dish',today))
         self.assertEqual(metrics(self.data,today+timedelta(days=1))['next_meal'],'Tomorrow')
-        self.assertEqual(len(SENSOR_DEFS),12); self.assertEqual(len(BINARY_DEFS),5)
-        self.assertEqual(set(m),{x[0] for x in SENSOR_DEFS+BINARY_DEFS})
+        self.assertEqual(len(SENSOR_DEFS),15); self.assertEqual(len(BINARY_DEFS),6)
+        self.assertEqual(set(m),{x[0] for x in SENSOR_DEFS+BINARY_DEFS}-{'weekly_xp','weekly_xp_goal','challenges_completed','weekly_goal_met'})
         self.data['settings']={k+'_enabled':False for k in ('shopping','pantry','maintenance','meals')}
         m=metrics(self.data,today)
         for k in ('shopping_items','low_stock','due_maintenance','next_meal','next_meal_date','has_low_stock','has_due_maintenance'): self.assertNotIn(k,m)
@@ -1158,5 +1158,30 @@ class RewardShopTests(unittest.TestCase):
         self.assertEqual(validated(archive,'all',data,today)['reward_shop'],data['reward_shop'])
         archive.pop('reward_shop')
         self.assertEqual(validated(archive,'all',data,today)['reward_shop'],data['reward_shop'])
+
+
+class GamificationIntegrationTests(unittest.TestCase):
+    def test_metrics_and_optional_notification(self):
+        from household_test.metrics import metrics
+        today=date(2026,11,30); key=today.isoformat()
+        data=planner.initial()
+        data['settings']={'challenges_enabled':True}
+        data['people']=[{'id':'a','name':'A','reminder':{'enabled':True,'service':'mobile_app_test','time':'08:00','daily_tasks':False,'gamification':True}}]
+        data['weeks'][key]=[{'id':'r','person':'a','date':key,'minutes':20,'done':True}]
+        m=metrics(data,today)
+        self.assertEqual((m['weekly_xp'],m['weekly_xp_goal'],m['challenges_completed'],m['weekly_goal_met']),(4,4,3,True))
+        self.assertIn('4/4 XP',planner.reminder_jobs(data,today,'08:00')[0]['message'])
+        data['reminder_sent']={'a:daily':key}
+        self.assertEqual(planner.reminder_jobs(data,today,'08:00'),[])
+        data['reminder_sent']={}
+        data['settings']['challenges_enabled']=False
+        self.assertNotIn('weekly_xp',metrics(data,today))
+        self.assertEqual(planner.reminder_jobs(data,today,'08:00'),[])
+    def test_dashboard_migration_keeps_order_and_visibility(self):
+        from household_test.dashboard import PREVIOUS_WIDGETS,user_layout
+        old={'order':list(reversed(PREVIOUS_WIDGETS)),'visible':['today'],'person':'','start':'week'}
+        new=user_layout({'u':old},'u',[])
+        self.assertEqual(new['order'],old['order']+['challenges'])
+        self.assertEqual(new['visible'],['today','challenges'])
 
 if __name__=='__main__': unittest.main()

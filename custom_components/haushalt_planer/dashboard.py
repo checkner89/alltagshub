@@ -1,7 +1,8 @@
 """Personal dashboard layout; independent of shared household revision."""
 from copy import deepcopy
 LEGACY_WIDGETS=('today','overdue','meals','maintenance','shopping','pantry')
-WIDGETS=(*LEGACY_WIDGETS,'priority','projects','unassigned')
+PREVIOUS_WIDGETS=(*LEGACY_WIDGETS,'priority','projects','unassigned')
+WIDGETS=(*PREVIOUS_WIDGETS,'challenges')
 
 def default_layout():
     return {'order':list(WIDGETS),'visible':list(WIDGETS),'person':'','start':'dashboard'}
@@ -18,9 +19,11 @@ def clean_layout(value,people):
 def user_layout(layouts,user,people):
     value=deepcopy(layouts.get(user,default_layout()))
     if not isinstance(value,dict): return default_layout()
-    if isinstance(value.get('order'),list) and len(value['order'])==len(LEGACY_WIDGETS) and all(isinstance(x,str) for x in value['order']) and set(value['order'])==set(LEGACY_WIDGETS):
-        value['order']+=list(WIDGETS[len(LEGACY_WIDGETS):])
-        if isinstance(value.get('visible'),list): value['visible']+=list(WIDGETS[len(LEGACY_WIDGETS):])
+    for old in (LEGACY_WIDGETS,PREVIOUS_WIDGETS):
+        if isinstance(value.get('order'),list) and len(value['order'])==len(old) and all(isinstance(x,str) for x in value['order']) and set(value['order'])==set(old):
+            value['order']+=list(WIDGETS[len(old):])
+            if isinstance(value.get('visible'),list): value['visible']+=list(WIDGETS[len(old):])
+            break
     if value.get('person') not in {'',*(p['id'] for p in people)}: value['person']=''
     try: return clean_layout(value,people)
     except ValueError: return default_layout()

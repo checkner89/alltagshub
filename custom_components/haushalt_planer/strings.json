@@ -53,6 +53,15 @@
       },
       "expired_stock": {
         "name": "Alltagshub Expired stock"
+      },
+      "weekly_xp": {
+        "name": "Alltagshub Weekly XP"
+      },
+      "weekly_xp_goal": {
+        "name": "Alltagshub Weekly XP goal"
+      },
+      "challenges_completed": {
+        "name": "Alltagshub Completed challenges"
       }
     },
     "binary_sensor": {
@@ -70,6 +79,9 @@
       },
       "has_expired_stock": {
         "name": "Alltagshub Stock expired"
+      },
+      "weekly_goal_met": {
+        "name": "Alltagshub Weekly goal achieved"
       }
     }
   }
