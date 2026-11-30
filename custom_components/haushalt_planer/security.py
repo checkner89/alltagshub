@@ -27,7 +27,11 @@ class Access:
         if not user.is_admin: return False
         if not protected: return True
         record=self.tokens.get(user.id)
-        return bool(record and isinstance(token,str) and monotonic()<record[1] and hmac.compare_digest(token,record[0]))
+        if not record: return False
+        if monotonic()>=record[1]:
+            self.tokens.pop(user.id,None)
+            return False
+        return bool(isinstance(token,str) and token.isascii() and len(token)==len(record[0]) and hmac.compare_digest(token,record[0]))
     def permit_attempt(self,user):
         now=monotonic()
         values=[x for x in self.attempts.get(user.id,[]) if now-x<300]
