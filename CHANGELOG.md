@@ -1,9 +1,10 @@
 # Änderungen
 
-## 0.6.7
-- Dashboard mit Tages- und Challenge-Fortschritt und korrigierter Zählung doppelter überfälliger Aufgaben.
-- Klarere XP- und Level-Hierarchie, einheitliche Fortschrittsanzeigen und Achievement-Chips.
-- Belohnungsshop mit Guthabenübersicht, fehlenden XP und verbesserten Leer- und Fehlerzuständen.
-- Zusätzliche zweisprachige Regressionstests.
+## 0.6.8
+- Vier klar strukturierte Einrichtungsschritte mit Fortschritt, direktem Demo-Einstieg und Abschluss auf der letzten Seite.
+- Schutz geänderter Einstellungen beim späteren Einrichten.
+- Demo mit 16 Bereichen einschließlich persönlicher Aufgaben, Personenübersicht und lokaler Suche.
+- Konsistente historische XP, Aufgabenanzahl und Belohnungsübersicht; Portionenauswahl im Demo-Essensplan.
+- Zusätzliche zweisprachige Regressionstests für Einrichtung, Demo-Isolation und Darstellung.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
