@@ -1,0 +1,15 @@
+log_care:
+  fields:
+    profile_id:
+      required: true
+      selector:
+        text:
+    kind:
+      required: true
+      selector:
+        select:
+          options:
+            - diaper_wet
+            - diaper_dirty
+            - diaper_mixed
+            - care
