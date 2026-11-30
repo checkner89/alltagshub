@@ -2,6 +2,7 @@
 from datetime import date
 from .planner import monday, preferences, closed
 from .meals import SLOTS
+from .challenges import challenge_summary
 
 SENSOR_DEFS=(
     ('open_tasks','offene_aufgaben','mdi:clipboard-list-outline','measurement'),
@@ -16,6 +17,9 @@ SENSOR_DEFS=(
     ('recipes_count','rezepte','mdi:book-open-variant','measurement'),
     ('meals_today','mahlzeiten_heute','mdi:food','measurement'),
     ('expired_stock','abgelaufene_vorrate','mdi:calendar-alert','measurement'),
+    ('weekly_xp','wochen_xp','mdi:star-four-points','measurement'),
+    ('weekly_xp_goal','wochen_xp_ziel','mdi:target','measurement'),
+    ('challenges_completed','challenges_erreicht','mdi:trophy-outline','measurement'),
 )
 BINARY_DEFS=(
     ('has_overdue','aufgaben_uberfallig','mdi:clock-alert-outline'),
@@ -23,6 +27,7 @@ BINARY_DEFS=(
     ('has_due_maintenance','wartung_fallig','mdi:wrench-clock'),
     ('has_shopping','einkauf_offen','mdi:cart-outline'),
     ('has_expired_stock','vorrate_abgelaufen','mdi:calendar-alert'),
+    ('weekly_goal_met','wochenziel_erreicht','mdi:check-circle-outline'),
 )
 
 def metrics(data,today):
@@ -56,4 +61,7 @@ def metrics(data,today):
         recipes={r['id']:r['title'] for r in data.get('recipes',[])}
         result['next_meal']=(recipes.get(meal['recipe_id'],meal['title'])[:255] if meal else None)
         result['next_meal_date']=date.fromisoformat(meal['date']) if meal else None
+    if p['challenges_enabled']:
+        challenge=challenge_summary(data,today)
+        result.update(weekly_xp=challenge['household']['points'],weekly_xp_goal=challenge['household']['target'],challenges_completed=sum(g['complete'] for g in challenge['goals']),weekly_goal_met=challenge['household']['goal_met'])
     return result

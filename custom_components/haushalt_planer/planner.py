@@ -56,7 +56,7 @@ def clean_reminder(value):
     def clock(v):
         if not isinstance(v,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',v): raise ValueError('Ungültige Erinnerungszeit.')
         return v
-    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet')}
+    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet','gamification')}
     if any(type(v) is not bool for v in flags.values()): raise ValueError('Ungültige Erinnerung.')
     start=clock(value.get('quiet_start','22:00')); end=clock(value.get('quiet_end','07:00'))
     if flags['quiet'] and start==end: raise ValueError('Ruhezeit benötigt unterschiedliche Uhrzeiten.')
@@ -104,10 +104,16 @@ def reminder_jobs(data,today,clock,language='de'):
         if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
         lang=cfg['language'] if cfg['language']!='auto' else ('de' if str(language).lower().startswith('de') else 'en')
         own=[r for r in rows if r['person']==person['id']]
-        extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest'))
+        extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
         if extra and clock==cfg['time']:
             key=person['id']+':daily'
             message=reminder_summary(data,cfg,today,own,lang)
+            if cfg['gamification'] and preferences(data)['challenges_enabled']:
+                from .challenges import challenge_summary
+                progress=challenge_summary(data,today,person['id'])
+                own_progress=progress['personal']; team=progress['household']
+                line=('Challenges: '+str(sum(g['complete'] for g in progress['goals']))+'/3 · '+('Mein Wochenfortschritt' if lang=='de' else 'My weekly progress')+': '+str(own_progress['points'])+'/'+str(own_progress['target'])+' XP · '+('Team' if lang=='de' else 'Team')+': '+str(team['points'])+'/'+str(team['target'])+' XP')
+                message='\n'.join(filter(None,[message,line]))
             if message and sent.get(key)!=stamp:
                 jobs.append({'key':key,'service':cfg['service'],'title':'Alltagshub – Tagesübersicht' if lang=='de' else 'Alltagshub – daily overview','message':message})
         for kind,when,selected in (
