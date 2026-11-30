@@ -1,38 +1,71 @@
-# Alltagshub for Home Assistant
+# Alltagshub – Smart Household Manager for Home Assistant
 
-**Your everyday. Your home. All in one place.**
+![Alltagshub](https://raw.githubusercontent.com/checkner89/haushalt-planer/main/assets/alltagshub.svg)
 
-Version 0.6.9 · Home Assistant 2026.11.0+ · [Deutsch](README.md)
+**Your smart home. Your everyday life. All in one place.**
 
-Alltagshub combines local household organization with your smart home, directly in Home Assistant without another account.
+[![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
+![Version](https://img.shields.io/badge/Version-0.6.10-115e55)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
+Version 0.6.10 · [Deutsch](README.md)
 
-## Features
+Alltagshub turns Home Assistant into a central hub for everyday life: share chores fairly, manage groceries and pantry stock, collect recipes, plan meals and keep track of home maintenance. Together, local-first and without another account.
 
-| Module | What you can do |
+![Dashboard with sample data](https://raw.githubusercontent.com/checkner89/haushalt-planer/main/assets/screenshots/en-dashboard.png)
+
+## One household. One overview.
+
+| Feature | What you can do |
 | --- | --- |
-| Dashboard | Personal cards, compact header, global create menu, cross-module search, shortcuts, overdue tasks, priorities and project progress. |
-| Tasks & calendar | Templates, rooms, priorities, per-occurrence checklists, one-time and recurring due dates, personal task overview. |
-| Reward shop (optional) | Personal rewards with XP costs, available balance and redemption history; no real purchases. |
-| Challenges (optional) | XP, levels, personal profiles, achievements, shared weekly challenges and team progress. |
-| Household projects (optional) | Group tasks by project name and track progress. |
-| People | Availability, weekly budgets, absences, fair allocation and claim/release flexible tasks using linked HA persons. |
-| Shopping & pantry | Shared local shopping, optional HA to-do list, stock levels, storage and dates. |
-| Recipes | Mela file import/export, favourites, pictures, serving calculator, ingredient checklist and cooking mode. |
-| Meals | Weekly meal plan with servings, optional external calendar and stock matching. |
-| Maintenance | Deadlines, intervals, rooms and completion history. |
-| Smart home | Native sensors including gamification, optional reminders, HA areas/floors and explicitly configured device-state completion. |
-| Settings | Setup guide, isolated demo with projects and checklists, German/English, light/dark mode, optional password and ZIP backups. |
+| Dashboard & search | Personal home screen, quick actions, global search and outstanding chores. |
+| Chores & calendar | Recurring and one-off tasks, rooms, priorities, checklists and fair allocation. |
+| Shopping & pantry | Shared lists, minimum stock levels, storage locations and ingredient matching. |
+| Recipes & meal planning | Mela import/export, favourites, cooking mode, fractional portion sliders and weekly meal plans. |
+| Maintenance & projects | Maintenance intervals, due dates, history and project progress. |
+| Gamification (optional) | XP, levels, achievements, shared challenges and a personal reward shop. |
+| Home Assistant | Sensors, optional reminders, HA areas and explicitly configured automatic task completion. |
+| Setup & privacy | Setup guide, isolated demo, German/English, light/dark mode, optional password and ZIP backups. |
 
-## Install & use
+## Explore Alltagshub
 
-Add `checkner89/haushalt-planer` as a custom integration repository in the HA Marketplace (HACS), download, restart HA and add Alltagshub under Settings → Devices & services. Open the sidebar panel and follow the setup guide. Existing installations only need an update and restart. Back up before updating.
+### Chores and weekly planning
 
-Create tasks in settings, assign rooms, priorities and project names, and schedule them. Projects group tasks with the same name; recurring tasks count the current week, one-time tasks their saved occurrence. Self-assignment requires a unique linked HA person belonging to the signed-in user. Existing assignments are protected.
+![Sample weekly calendar](https://raw.githubusercontent.com/checkner89/haushalt-planer/main/assets/screenshots/en-calendar.png)
 
-Mela imports support files up to 500 MiB. Serving changes do not modify original recipes. External meal calendars are read-only; there is no direct live Mela sync. Explicitly confirm shopping transfers and backup restores. ZIP backups are unencrypted; store securely.
+### Reach goals together
 
-## Privacy & support
+![Challenges and XP](https://raw.githubusercontent.com/checkner89/haushalt-planer/main/assets/screenshots/en-challenges.png)
 
-Data and recipe pictures stay local. HA session permissions apply; configuration requires admin access. No autonomous device control or automatic external shopping-list sync. Demo data is isolated.
+### Personal rewards
 
-[Issues and ideas](https://github.com/checkner89/haushalt-planer/issues) · [Releases](https://github.com/checkner89/haushalt-planer/releases) · [Buy me a coffee](https://buymeacoffee.com/christophht) (optional; all features are free).
+![Reward shop](https://raw.githubusercontent.com/checkner89/haushalt-planer/main/assets/screenshots/en-rewards.png)
+
+### Recipes on your phone
+
+![Recipe with portion slider](https://raw.githubusercontent.com/checkner89/haushalt-planer/main/assets/screenshots/en-recipe-mobile.png)
+
+*All screenshots show the actual interface using fictional sample data.*
+
+## Installation
+
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=haushalt-planer&category=integration)
+
+Requires Home Assistant 2026.11 or newer.
+
+1. Settings → Marketplace → Add from link. Repository: `checkner89/haushalt-planer`.
+2. Install and add the integration under Devices & services. Restart Home Assistant after updates.
+3. Open Alltagshub in the sidebar and follow the setup guide or explore the isolated demo.
+
+Alltagshub is currently available as a custom repository. Inclusion in the default catalog has not yet been confirmed.
+
+## Local and transparent
+
+Household data and recipe images stay local. Configuration requires admin rights; personal assignments are tied to HA accounts. External meal calendars are read-only; Mela uses file exchange, not live sync. Backups are unencrypted and should be stored securely. The integration does not autonomously control devices.
+
+## Feedback and support
+
+[Issues and ideas](https://github.com/checkner89/haushalt-planer/issues) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+
+Alltagshub is free. If it helps your household, leave a GitHub star or support development voluntarily.
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
