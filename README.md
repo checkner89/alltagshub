@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.4.6-115e55)
+![Version](https://img.shields.io/badge/Version-0.4.7-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md)
 
@@ -15,7 +15,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 | Bereich | Möglichkeiten |
 | --- | --- |
-| Dashboard | Persönliche Karten, Schnellzugriffe, offene und überfällige Aufgaben, Prioritäten und Projektfortschritt. |
+| Dashboard | Persönliche Karten, zentraler Plus-Button, Schnellzugriffe, offene und überfällige Aufgaben, Prioritäten und Projektfortschritt. |
 | Aufgaben & Kalender | Vorlagen, Räume, Prioritäten, Checklisten, einmalige und wiederkehrende Termine; Wochenübersicht und Historie. |
 | Haushaltsprojekte | Aufgaben über gemeinsame Projektnamen bündeln und ihren Fortschritt verfolgen. |
 | Personen & Planung | Faire Verteilung nach Verfügbarkeit, Wochenbudget und Abwesenheit; freie Aufgaben mit verknüpfter HA-Person übernehmen und eigene flexible Aufgaben freigeben. |

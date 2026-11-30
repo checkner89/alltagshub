@@ -2,7 +2,7 @@
 
 **Your everyday. Your home. All in one place.**
 
-Version 0.4.6 · Home Assistant 2026.11.0+ · [Deutsch](README.md)
+Version 0.4.7 · Home Assistant 2026.11.0+ · [Deutsch](README.md)
 
 Alltagshub combines local household organization with your smart home, directly in Home Assistant without another account.
 
@@ -10,7 +10,7 @@ Alltagshub combines local household organization with your smart home, directly 
 
 | Module | What you can do |
 | --- | --- |
-| Dashboard | Personal cards, shortcuts, overdue tasks, priorities and project progress. |
+| Dashboard | Personal cards, global create menu, shortcuts, overdue tasks, priorities and project progress. |
 | Tasks & calendar | Templates, rooms, priorities, per-occurrence checklists, one-time and recurring due dates. |
 | Household projects | Group tasks by project name and track progress. |
 | People | Availability, weekly budgets, absences, fair allocation and claim/release flexible tasks using linked HA persons. |
