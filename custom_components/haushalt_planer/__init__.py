@@ -29,6 +29,8 @@ from .search import search_household
 from .snapshot import snapshot
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward
+from . import private_hub
+from .private_records import require
 from .entity import SIGNAL
 from .availability import blocked_days
 from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
@@ -50,7 +52,7 @@ def publish_metrics(hass,rt):
         async_dispatcher_send(hass,SIGNAL)
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private)
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
@@ -513,3 +515,49 @@ async def ws_reward(hass,connection,msg):
             connection.send_result(msg['id'],result)
         except (ValueError,TypeError) as err:
             connection.send_error(msg['id'],'invalid_input',str(err))
+
+@websocket_api.websocket_command({'type':'haushalt_planer/private','payload':dict})
+@websocket_api.async_response
+async def ws_private(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+    p=msg['payload']; module=p.get('module'); action=p.get('action'); user=connection.user
+    if module not in ('family','finance') or not user.is_active:
+        connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+    async with rt['lock']:
+        current=rt['data']
+        if not preferences(current).get(module+'_enabled'):
+            connection.send_error(msg['id'],'unauthorized','Module disabled'); return
+        private=current.get('private_modules',{})
+        now=dt_util.now()
+        try:
+            if action=='list': result=private_hub.catalog(private,module,user.id)
+            elif action=='detail': result=private_hub.detail(private,module,user.id,p,now)
+            elif action=='members':
+                require(private_hub.collection(private,module),p.get('id'),user.id,True)
+                users=await hass.auth.async_get_users()
+                result=[{'id':u.id,'name':u.name or u.id} for u in users if u.is_active and not u.system_generated and u.id!=user.id]
+            elif action=='export': result=private_hub.export_record(private,module,user.id,p.get('id'))
+            else:
+                active={user.id}
+                if action=='share':
+                    active={u.id for u in await hass.auth.async_get_users() if u.is_active and not u.system_generated}
+                data=deepcopy(current)
+                store=data.setdefault('private_modules',{})
+                if action=='restore':
+                    if p.get('confirmation')!='IMPORT': raise ValueError('Confirmation required')
+                    rid=private_hub.restore_record(store,module,user.id,active,p.get('document'),now)
+                    changed=True
+                else:
+                    changed=private_hub.mutate(store,module,p,user.id,active,now)
+                    rid=p.get('profile_id') or p.get('book_id') or p.get('id')
+                if changed:
+                    data['revision']+=1
+                    await rt['store'].async_save(data)
+                    rt['data']=data
+                result={'id':rid,'changed':changed}
+            connection.send_result(msg['id'],result)
+        except PermissionError:
+            connection.send_error(msg['id'],'unauthorized','Record not accessible')
+        except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
+            connection.send_error(msg['id'],'invalid_input','Invalid input or outdated revision; refresh and check values')
