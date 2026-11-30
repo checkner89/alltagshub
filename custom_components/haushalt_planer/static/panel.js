@@ -27,7 +27,7 @@ class HouseholdHost extends HTMLElement {
             this.loadEpoch=(this.loadEpoch||0)+1;
             this.replaceChildren();
         }
-        if(!identityChanged&&this.innerPanel&&this.locale!==locale&&(this.innerPanel.busy||this.innerPanel.activeDialog||this.innerPanel.importProgress!==null||this.innerPanel.rewardDraft||this.innerPanel.recipeCooking||this.innerPanel.demoActive)){this.innerPanel.hass=h;return;}
+        if(!identityChanged&&this.innerPanel&&this.locale!==locale&&(this.innerPanel.busy||this.innerPanel.activeDialog||this.innerPanel.importProgress!==null||this.innerPanel.rewardDraft||this.innerPanel.privateDraft||this.innerPanel.recipeCooking||this.innerPanel.demoActive)){this.innerPanel.hass=h;return;}
         if(!customElements.get(tagFor(locale))){
             if(this.pendingLocale!==locale){
                 this.pendingLocale=locale;
