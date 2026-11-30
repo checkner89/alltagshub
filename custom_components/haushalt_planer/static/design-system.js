@@ -100,4 +100,8 @@ input.portion-slider{appearance:auto;accent-color:var(--accent);width:100%;min-w
 .portion-shortcuts button{flex:1 1 60px;min-width:0;background:var(--surface);white-space:normal}
 .meal-portion-label{font-size:20px;font-weight:700;color:var(--accent)}
 @media(max-width:600px){.recipe-library-actions{grid-template-columns:1fr}.recipe-portion-box{padding:12px}.portion-controls{gap:6px}button.quick-create{width:36px;height:36px;min-width:36px;min-height:36px}.quick-create svg{width:22px;height:22px}}
+
+.action-icon{display:inline-block;width:20px;height:20px;vertical-align:middle;flex:none}
+button:has(>.action-icon),summary:has(>.action-icon){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+header button[data-action="menu"],button[data-action="dismiss"],.recipe-row button[data-action="recipe-favorite"],.recipe-tools summary{display:grid;place-items:center;line-height:0;padding:0;min-width:36px}
 `;
