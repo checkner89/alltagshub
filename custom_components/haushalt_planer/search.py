@@ -1,0 +1,46 @@
+"""Read-only cross-module search, with bounded result summaries."""
+from datetime import timedelta
+import unicodedata
+from .planner import preferences,monday
+
+KINDS=('tasks','projects','shopping','pantry','recipes','meals','maintenance')
+LIMIT=12
+
+def norm(value):
+    return ''.join(c for c in unicodedata.normalize('NFKD',str(value or '').casefold()) if not unicodedata.combining(c))
+
+def search_household(data,query,today,kind='all'):
+    if not isinstance(query,str) or len(query)>200 or kind not in ('all',*KINDS):
+        raise ValueError('Ungültige Suche.')
+    query=norm(query).strip()
+    if len(query)<2: return {'groups':[]}
+    terms=query.split()
+    if len(terms)>20: raise ValueError('Zu viele Suchbegriffe.')
+    p=preferences(data)
+    rooms={r['id']:r['name'] for r in data.get('rooms',[])}
+    groups=[]
+    def group(key,source,fields):
+        if kind not in ('all',key) or (key not in ('tasks','projects') and not p[key+'_enabled']): return
+        total=0; best=[]
+        for item in source:
+            ident,title,detail,extra,date=fields(item)
+            hay=norm(' '.join(str(v or '') for v in (title,detail,extra)))
+            if not all(t in hay for t in terms): continue
+            total+=1
+            rank=(0 if norm(title)==query else 1 if norm(title).startswith(query) else 2 if all(t in norm(title) for t in terms) else 3,norm(title),ident)
+            result={'id':ident,'title':title,'detail':str(detail or '')[:180],'date':date}
+            best.append((rank,result)); best.sort(key=lambda x:x[0]); del best[LIMIT:]
+        if total: groups.append({'kind':key,'total':total,'items':[r for _,r in best]})
+    tasks=data.get('tasks',[])
+    projects={}
+    for t in tasks:
+        if t.get('project'): projects.setdefault(t['project'].casefold(),t['project'])
+    group('tasks',tasks,lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),t.get('room_name','')), ' '.join([t.get('description',''),t.get('project',''),*t.get('checklist',[])]),''))
+    group('projects',projects.values(),lambda n:(n,n,'','',''))
+    group('shopping',data.get('shopping',[]),lambda t:(t['id'],t['name'],t.get('quantity',''),t.get('note',''),''))
+    group('pantry',data.get('pantry',[]),lambda t:(t['id'],t['name'],t.get('location',''),t.get('note',''),''))
+    group('recipes',data.get('recipes',[]),lambda t:(t['id'],t['title'],', '.join(t.get('categories',[])), ' '.join([t.get('text',''),t.get('ingredients','')]),''))
+    low=monday(today-timedelta(days=365)).isoformat(); high=(monday(today+timedelta(days=365))+timedelta(days=6)).isoformat()
+    group('meals',(m for m in data.get('meals',[]) if low<=m['date']<=high),lambda t:(t['id'],t['title'],t['date'],t.get('note',''),t['date']))
+    group('maintenance',data.get('maintenance',[]),lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),''),t.get('note',''),t.get('due','')))
+    return {'groups':groups}
