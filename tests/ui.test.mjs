@@ -4,6 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PlatformClient} from '../custom_components/haushalt_planer/static/platform-client.js';
+import {upcomingFamilyEvents} from '../custom_components/haushalt_planer/static/family-calendar-ui.js';
+test('family calendar filters expired events and deduplicates overlapping weeks',()=>{const future={calendar:'calendar.school',start:'2026-12-03',end:'2026-12-04',summary:'Parent meeting'},timed={calendar:'calendar.care',start:'2026-12-02T10:00:00Z',end:'2026-12-02T11:00:00Z',summary:'Care'};assert.deepEqual(upcomingFamilyEvents([future,future,timed,{...future,end:'2026-12-01'},{...timed,end:'2026-11-30T10:00:00Z'}],'2026-12-01',Date.parse('2026-12-01T10:00:00Z')),[timed,future])});
 const DESIGN_CSS=new Function(readFileSync(new URL('../custom_components/haushalt_planer/static/design-system.js',import.meta.url),'utf8').replace('export const DESIGN_CSS','const DESIGN_CSS')+'\nreturn DESIGN_CSS;')();
 class FakeElement {
   attachShadow(){this.shadowRoot={innerHTML:'',addEventListener(){},querySelector(){return null},querySelectorAll(){return []}}}
