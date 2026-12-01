@@ -41,7 +41,7 @@ async function load(p,s){
   }
   s.events=upcomingFamilyEvents(rows,p.data.today);s.failed=[...new Set(failed)];s.expires=Date.now()+CALENDAR_TTL;
  }catch{if(active(p,s,epoch,accessEpoch,week,sourceKey)){s.error=true;s.expires=Date.now()+CALENDAR_TTL}}
- finally{if(s.epoch===epoch){s.busy=false;if(p.isConnected&&permitted(p)&&scope(p)===s.scope)p.render()}}
+ finally{if(s.epoch===epoch){s.busy=false;if(!s.expires)s.loaded=false;if(p.isConnected&&permitted(p)&&scope(p)===s.scope)p.render()}}
 }
 async function draft(p,s,row,t){
  if(p.busy||p.activeDialog||!permitted(p)||!s.events.includes(row))return;
