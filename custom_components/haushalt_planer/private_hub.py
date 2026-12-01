@@ -6,7 +6,7 @@ import json
 from .private_records import identifier, integer, text, day, timestamp, user_id, require, can_access, expected_revision
 from .family import change_family
 from .baby import change_baby, TIMER_TYPES
-from .finance import change_finance, change_entry, change_plan, totals, budget_progress
+from .finance import change_finance, change_entry, change_plan, totals, budget_progress, materialize_contract
 
 PAGE=40
 MODULES={"family":"profiles","finance":"books"}
@@ -135,6 +135,7 @@ def mutate(data,module,payload,user,active_users,now):
                 record["revision"]+=1
                 return True
             return change_finance(data,payload,user,active_users)
+        if area=="recurrence": return materialize_contract(data,payload,user)
         if area=="entry": return change_entry(data,payload,user)
         if area=="plan": return change_plan(data,payload,user)
     raise ValueError("Invalid action")
@@ -176,7 +177,10 @@ def restore_record(data,module,user,active_users,doc,now):
                     if datetime.fromisoformat(start)>now: raise ValueError("Invalid running timer")
                     record["events"][key]["start"]=start
             elif group=="entries": mutate(data,module,{**p,"area":"entry","book_id":rid},user,active_users,now)
-            else: mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
+            else:
+                mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
+                if group=="contracts" and "anchor_day" in row:
+                    record["contracts"][key]["anchor_day"]=integer(row["anchor_day"],1,31)
     return rid
 
 def due_reminders(data,now,enabled_modules):

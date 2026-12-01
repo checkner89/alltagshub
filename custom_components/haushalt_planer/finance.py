@@ -1,5 +1,8 @@
 """Local finance books. Monetary values are integer minor units, never floats."""
 from copy import deepcopy
+from calendar import monthrange
+from datetime import date
+from uuid import UUID,uuid5
 from .private_records import text, identifier, user_id, members, can_access, require, expected_revision, integer, day
 
 # Initial currency support explicitly restricted to two-decimal EUR.
@@ -101,7 +104,9 @@ def change_plan(data,payload,user):
         elif collection=="contracts":
             interval=payload.get("interval")
             if interval not in ("monthly","quarterly","yearly"): raise ValueError("Invalid interval")
-            row.update(interval=interval,next_date=day(payload.get("next_date")),note=text(payload.get("note",""),1000))
+            next_date=day(payload.get("next_date"))
+            anchor=old.get("anchor_day",date.fromisoformat(next_date).day) if old and old["next_date"]==next_date else date.fromisoformat(next_date).day
+            row.update(interval=interval,next_date=next_date,anchor_day=anchor,note=text(payload.get("note",""),1000))
         else:
             row.update(saved=integer(payload.get("saved",0),0,10**11),target_date=day(payload["target_date"]) if payload.get("target_date") else "")
         if old==row: return False
@@ -118,3 +123,30 @@ def budget_progress(book,month):
         spent=sum(x["amount"] for x in book["entries"].values() if x["status"]=="booked" and x["direction"]=="expense" and x["date"][:7]==month and x["category"].casefold()==row["category"].casefold())
         result.append({**row,"spent":spent,"remaining":row["amount"]-spent})
     return result
+
+
+def next_contract_date(value,interval,anchor):
+    current=date.fromisoformat(day(value))
+    if interval not in ("monthly","quarterly","yearly"): raise ValueError("Invalid interval")
+    anchor=integer(anchor,1,31)
+    year,month=divmod(current.year*12+current.month-1+{"monthly":1,"quarterly":3,"yearly":12}[interval],12)
+    return day(date(year,month+1,min(anchor,monthrange(year,month+1)[1])).isoformat())
+
+def materialize_contract(data,payload,user):
+    """Explicit single occurrence, planned only; advance only after atomic validation."""
+    book=require(data.get("books",{}),payload.get("book_id"),user)
+    expected_revision(book,payload)
+    contract=book["contracts"].get(identifier(payload.get("id")))
+    if not contract or payload.get("confirmation")!="PLAN": raise ValueError("Confirmation required")
+    due=day(payload.get("date"))
+    if due!=contract["next_date"]: raise ValueError("Contract changed")
+    rid=uuid5(UUID(contract["id"]),"alltagshub-contract:"+book["id"]+":"+due).hex
+    entries=book["entries"]
+    if rid in entries: raise ValueError("Occurrence already exists")
+    if len(entries)>=10000: raise ValueError("Entry limit")
+    anchor=contract.get("anchor_day",date.fromisoformat(due).day)
+    following=next_contract_date(due,contract["interval"],anchor)
+    entries[rid]={"id":rid,"amount":contract["amount"],"direction":"expense","status":"planned","date":due,"category":contract["title"][:80],"note":contract.get("note",""),"author":user}
+    contract.update(next_date=following,anchor_day=anchor)
+    book["revision"]+=1
+    return True
