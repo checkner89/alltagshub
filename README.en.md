@@ -26,6 +26,7 @@ Alltagshub combines everyday household organization and smart home features insi
 | Notifications | Due and upcoming tasks, maintenance, stock expiry, warranties and shared reminders. |
 | Motivation (optional) | XP, levels, achievements, shared challenges and personal reward shop. |
 | Family & organization (optional) | Protected baby, schoolchild, adult, relative, shared family and personal profiles; care and growth, grades, exams, parent meetings, appointments, homework, to-dos and automatic per-profile HA calendar preview. |
+| AI assistant (beta, optional) | Structure recipe text, suggest dishes, draft shopping items and personal or shared tasks. Uses an existing HA AI Task entity; no automatic transfer of private data. |
 | Finance (optional) | Private EUR ledgers, income/expenses, budgets, savings goals, contracts, booking templates and annual reports. |
 | Users & devices | HA accounts, roles, personal passwords, device approval, guest and kiosk access. |
 | Personalization | Six colour themes with matching logos, light/dark/system mode, text size, quick navigation, phone dock and optional screen wake lock. |
@@ -52,6 +53,9 @@ Alltagshub combines everyday household organization and smart home features insi
 ![Colour themes and logo previews in settings](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-themes.png)
 
 *Actual app interface captured with fictional sample data. Demo views are simplified; the full guide covers additional areas. Images are recaptured automatically for releases.*
+
+### AI assistant (beta)
+![AI recipe preview on a phone, fictional test result](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-ai-recipe-mobile.png)
 
 ## Installation and first steps
 
