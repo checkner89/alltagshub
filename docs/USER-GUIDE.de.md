@@ -94,6 +94,8 @@ Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel suchen o
 
 **Portionen:** Bei einem neuen Rezept die Originalmenge eindeutig angeben. Im Rezeptdetail die Zielportionen über die Mengensteuerung anpassen – auch Brüche wie 2 ⅓. Die Originalmenge bleibt unverändert. Zutaten ohne eindeutig erkennbare Menge bitte selbst prüfen. Hake Zutaten ab, starte den Kochmodus oder plane das Rezept mit der ausgewählten Menge.
 
+**Zubereitung:** Jeder nicht leere Absatz, der als eigene Zeile im Rezepteditor erfasst wurde, wird automatisch als nummerierter Schritt dargestellt. Nutze eine Zeile pro Schritt und verzichte auf manuelle Nummern. Der Kochmodus verwendet dieselbe Reihenfolge.
+
 ![Rezeptdetail mit Portionssteuerung](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-mobile.png)
 
 ### Essensplan
