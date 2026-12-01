@@ -110,6 +110,25 @@ Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhanden
 
 ![Essensplan – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meals.png)
 
+### KI-Assistent (Beta)
+
+Der Assistent ist standardmäßig deaktiviert. Richte in Home Assistant eine Integration mit einer `ai_task.*`-Entität für Datengenerierung ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Aktiviere in Alltagshub als Administrator unter Einstellungen → Allgemein → Aktive Module den KI-Assistenten und speichere. Ein Anbieter kann lokal oder cloudbasiert arbeiten; eventuell fallen Kosten an. Zugangsdaten und Modelle werden in Home Assistant konfiguriert, nicht in Alltagshub.
+
+Öffne in der jeweiligen Ansicht das aufklappbare Feld **KI-Assistent (Beta)**. Wähle eine verfügbare AI-Task-Entität, gib maximal 12.000 Zeichen Text ein und bestätige den einzelnen Aufruf. Das HA-Konto benötigt Lese- und Steuerungsberechtigung für die gewählte Entität. Ist die Entität nicht verfügbar, die Antwort ungültig oder dauert der Aufruf zu lange, nutze die manuelle Eingabe.
+
+| Ansicht | KI-Vorschlag | Übernahme |
+| --- | --- | --- |
+| Rezepte | Ein Rezept aus eingegebenem Text strukturieren oder eine Rezeptidee erstellen. Bei einem neuen offenen Rezeptentwurf kann der Text ausdrücklich in das Eingabefeld kopiert werden. | Titel, Zutaten, Zubereitung, Notizen und Originalportionen in den Rezeptentwurf übernehmen. Fehlende Originalportionen prüfen und ergänzen. |
+| Essensplan | Bis zu sieben Gerichtsideen aus deinen Vorgaben. | Ein Gericht als Mahlzeitentwurf übernehmen, Datum und Portionen prüfen. |
+| Einkauf | Bis zu 20 Einkaufsartikel mit Mengen, soweit bekannt. | Einzelnen Artikel in den lokalen Listeneditor übernehmen. |
+| Familie & Organisation | Bis zu 20 Aufgabenideen aus ausdrücklich eingegebenem Text. | Eine Aufgabe in das ausgewählte Profil übernehmen und Fälligkeit selbst festlegen. |
+
+KI-Ausgaben sind keine verifizierten Angaben. Kontrolliere insbesondere Zutaten, Portionsmengen, Unverträglichkeiten, Termine und Aufgabentexte. Erst das Speichern im normalen Editor ändert Daten. Die Integration nutzt nur `ai_task.generate_data`, nicht Assist-Konversationen, und führt aus einer KI-Antwort keine Geräteaktionen oder Schreibbefehle aus.
+
+**Datenschutz:** Alltagshub sendet nur den bestätigten Text und fest vorgegebene Aufgabenanweisungen; keine automatischen Daten aus privaten Profilen, Kalendern, Vorräten, Finanzen oder Gesundheitsaufzeichnungen. Auch keine automatische Datei-, Kamera- oder Medienübermittlung. Eingaben und Ergebnisse bleiben flüchtig im Browser und werden bei Profilwechsel, Navigation oder Sichtbarkeitswechsel verworfen. Ein KI-Anbieter und Home Assistant können eigene Protokollierung oder Speicherung vorsehen. Keine vertraulichen oder personenbezogenen Daten eingeben. Eingeschränkte Rollen und der Demo-Modus führen keine KI-Aufrufe aus. Ein Aufruf gleichzeitig, mindestens zehn Sekunden Abstand, maximal 45 Sekunden Wartezeit. Es gibt keine Hintergrund-KI, keine automatische Speicherung und keine garantierte Verfügbarkeit einzelner KI-Anbieter.
+
+![KI-Rezeptvorschau, fiktives Testergebnis](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-ai-recipe-mobile.png)
+
 ## 7. Inventar und Hauswartung
 
 **Haushalt → Inventar:** Gegenstand hinzufügen. Bezeichnung, Kategorie, Raum, Hersteller, Modell, Seriennummer, Kaufdatum und Garantie bis erfassen. Dokumentenverweise sind Name und Ablageort (kein Datei-Upload); berechtigte Haushaltsmitglieder können sie sehen. Die Suche findet Gegenstände nach Name, Hersteller, Modell oder Raum. Über Wartung anlegen eine Vorlage für z. B. Filterwechsel, Entkalkung oder Jahreswartung auswählen und erste Fälligkeit festlegen.
