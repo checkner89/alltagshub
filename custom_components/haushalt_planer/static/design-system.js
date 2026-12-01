@@ -84,7 +84,7 @@ button.quick-create{width:44px;height:44px;min-width:44px;min-height:44px;displa
 .recipe-import-card{min-width:0;border:1px solid var(--line);border-radius:var(--radius-control);padding:0 12px}
 .recipe-import-card summary{cursor:pointer;list-style:none;font-weight:600}
 .recipe-import-card summary::-webkit-details-marker{display:none}
-.recipe-import-card[open]{padding-bottom:12px}
+.recipe-import-card[open]{padding-bottom:12px}.recipe-library-actions>.recipe-import-card[open]{grid-column:1/-1}.recipe-import-option{display:grid;gap:8px;min-width:0;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.recipe-import-option>button{width:100%;min-width:0}.recipe-import-option>strong{font-size:14px}.recipe-import-option>small{line-height:1.45}
 .recipe-import-card .recipe-import{display:block;max-width:100%;margin-bottom:10px}
 .recipe-import-card input[type=file]{display:block;width:100%;font-size:13px;overflow:hidden}
 .recipe-import-card input::file-selector-button{border:0;border-radius:8px;padding:8px;background:var(--accent-soft);color:var(--accent);font:inherit;margin-right:8px;cursor:pointer}
@@ -99,7 +99,7 @@ input.portion-slider{appearance:auto;accent-color:var(--accent);width:100%;min-w
 .portion-shortcuts{display:flex;gap:6px;flex-wrap:wrap}
 .portion-shortcuts button{flex:1 1 60px;min-width:0;background:var(--surface);white-space:normal}
 .meal-portion-label{font-size:20px;font-weight:700;color:var(--accent)}
-@media(max-width:600px){.recipe-library-actions{grid-template-columns:1fr}.recipe-portion-box{padding:12px}.portion-controls{gap:6px}button.quick-create{width:36px;height:36px;min-width:36px;min-height:36px}.quick-create svg{width:22px;height:22px}}
+@media(max-width:600px){.recipe-library-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.recipe-library-actions>button,.recipe-import-card summary{min-width:0;padding-inline:8px;overflow-wrap:anywhere;font-size:13px}.recipe-portion-box{padding:12px}.portion-controls{gap:6px}button.quick-create{width:36px;height:36px;min-width:36px;min-height:36px}.quick-create svg{width:22px;height:22px}}
 
 .action-icon{display:inline-block;width:20px;height:20px;vertical-align:middle;flex:none}
 button:has(>.action-icon),summary:has(>.action-icon){display:inline-flex;align-items:center;justify-content:center;gap:6px}
