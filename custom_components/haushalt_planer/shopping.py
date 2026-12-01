@@ -17,6 +17,7 @@ def clean_item(payload):
     if category not in CATEGORIES: raise ValueError('Ungültige Einkaufskategorie.')
     row={'name':name,'quantity':quantity,'note':note,'category':category}
     if 'list_id' in payload: row['list_id']=clean_text(payload['list_id'],100)
+    if 'custom_category' in payload: row['custom_category']=clean_text(payload['custom_category'],80)
     return row
 
 def change_shopping(data,payload):
