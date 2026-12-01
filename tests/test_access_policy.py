@@ -49,7 +49,7 @@ class PolicyTests(unittest.TestCase):
     def test_all_restricted_roles_deny_private_and_unknown_endpoints(self):
         for role in p.RESTRICTED:
             profile=self.role(role)
-            for endpoint in ("private","reward","recipe_read","recipe_upload","meal_read","maintenance_history","search","room_catalog","dashboard","backup","unlock","lock","unknown"):
+            for endpoint in ("private","reward","recipe_read","recipe_upload","ai_draft","meal_read","maintenance_history","search","room_catalog","dashboard","backup","unlock","lock","unknown"):
                 self.assertFalse(p.can_endpoint(profile,endpoint),(role,endpoint))
             self.assertFalse(p.can_change(profile,"recipe_delete"))
             self.assertFalse(p.can_change(profile,"configure"))
@@ -136,6 +136,43 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(self.errors,name)
             self.assertEqual(self.errors[0][1],"unauthorized",name)
             self.assertEqual(self.results,[],name)
+
+    async def test_ai_endpoint_requires_opt_in_permissions_and_consent(self):
+        from household_test import ai_assistant
+        from household_test.planner import preferences
+        import json
+        self.namespace.update(ai_assistant=ai_assistant,preferences=preferences,asyncio=asyncio,monotonic=lambda:100,
+                              POLICY_READ="read",POLICY_CONTROL="control",Context=lambda **kwargs:kwargs)
+        self.runtime["data"]={"settings":{}}
+        self.user.permissions=SimpleNamespace(check_entity=lambda entity,action:True)
+        result={"title":"Pasta","servings":"","ingredients":"Rice","instructions":"Cook","notes":""}
+        self.hass.states=SimpleNamespace(get=lambda entity:SimpleNamespace(state="unknown"))
+        self.hass.services=SimpleNamespace(has_service=lambda domain,service:True,async_call=AsyncMock(return_value={"data":json.dumps(result)}))
+        msg={"id":1,"payload":{"mode":"recipe","entity":"ai_task.example","text":"Recipe text","language":"en","consent":True}}
+        endpoint=self.namespace["ws_ai_draft"]
+        await endpoint(self.hass,self.connection,msg)
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        self.runtime["data"]["settings"]["ai_enabled"]=True
+        self.user.permissions.check_entity=lambda entity,action:action=="read"
+        await endpoint(self.hass,self.connection,msg)
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        self.user.permissions.check_entity=lambda entity,action:True
+        await endpoint(self.hass,self.connection,{**msg,"payload":{**msg["payload"],"consent":False}})
+        self.assertEqual(self.errors[-1][1],"invalid_input")
+        self.hass.services.async_call.assert_not_called()
+        before=deepcopy(self.runtime["data"])
+        await endpoint(self.hass,self.connection,msg)
+        self.assertEqual(self.results[-1][1],{"mode":"recipe","draft":result})
+        self.assertEqual(self.runtime["data"],before)
+        call=self.hass.services.async_call.await_args
+        self.assertEqual(call.args[:2],("ai_task","generate_data"))
+        self.assertEqual(set(call.args[2]),{"task_name","entity_id","instructions"})
+        self.assertEqual(call.kwargs["context"],{"user_id":"member"})
+        self.assertNotIn("conversation_id",call.args[2])
+        await endpoint(self.hass,self.connection,msg)
+        self.assertEqual(self.errors[-1][1],"rate_limit")
+        self.hass.services.async_call.assert_awaited_once()
+
     async def test_managed_session_and_stale_identity(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"member","managed":True})
         await self.namespace["ws_get"](self.hass,self.connection,{"id":1})
