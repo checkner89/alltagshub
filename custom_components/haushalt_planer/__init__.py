@@ -618,7 +618,7 @@ async def ws_ai_draft(hass,connection,msg):
         if not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
             connection.send_error(msg['id'],'unauthorized','AI Task entity access denied'); return
         state=hass.states.get(entity)
-        if state is None or state.state in ('unavailable','unknown') or not hass.services.has_service('ai_task','generate_data'):
+        if state is None or state.state=='unavailable' or not hass.services.has_service('ai_task','generate_data'):
             connection.send_error(msg['id'],'unavailable','Configure an AI Task data generator in Home Assistant'); return
         now=monotonic()
         if rt.get('ai_busy') or rt.get('ai_last',-100)+10>now:
