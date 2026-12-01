@@ -1,16 +1,20 @@
 """Paged recipe reads and media-backed Mela import."""
 import json, zipfile, unicodedata
 from uuid import uuid4
+from collections import Counter
 from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
 from .recipe_media import REF
 PAGE=24
 
 def key(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
 
-def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True):
-    if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0 or type(thumbnails) is not bool: raise ValueError('Ungültige Rezeptsuchanfrage.')
-    q=key(query)
-    matches=[r for r in items if (not favorites or r['favorite']) and (not q or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
+def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,category=''):
+    if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0 or type(thumbnails) is not bool or not isinstance(category,str) or len(category)>100: raise ValueError('Ungültige Rezeptsuchanfrage.')
+    q=key(query.strip()); cat=key(category.strip())
+    counts=Counter(c for r in items for c in r['categories'])
+    categories=sorted(counts,key=lambda c:(-counts[c],key(c),c))[:100]
+    if category in counts and category not in categories: categories[-1:]=[category]
+    matches=[r for r in items if (not favorites or r['favorite']) and (not cat or any(key(c)==cat for c in r['categories'])) and (not q or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
     matches.sort(key=lambda r:r['title'].casefold()); page=min(page,max(0,(len(matches)-1)//PAGE))
     result=[]
     for r in matches[page*PAGE:(page+1)*PAGE]:
@@ -21,7 +25,7 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True):
                 if REF.fullmatch(first): row['images']=[media.read(first,True)]
             except ValueError: pass
         result.append(row)
-    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE}
+    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE,'categories':categories}
 
 def recipe_detail(items,rid):
     item=next((x for x in items if x['id']==rid),None)
