@@ -13,7 +13,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
 from homeassistant.util import dt as dt_util
-from .security import Access,hash_password,verify_password
+from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping
 from .pantry import change_pantry
 from .recipe_media import Media
@@ -311,7 +311,7 @@ async def ws_change(hass,connection,msg):
             elif action=='password':
                 mode=payload.get('mode')
                 if mode not in ('set','remove'): raise ValueError('Ungültige Einstellungen.')
-                data.setdefault('settings',{} )['password_hash']=await hass.async_add_executor_job(hash_password,payload.get('password')) if mode=='set' else ''
+                data.setdefault('settings',{} )['password_hash']=await hass.async_add_executor_job(confirmed_password,payload.get('password'),payload.get('password_confirmation')) if mode=='set' else ''
                 rt['access'].reset(); unlocked=not bool(data['settings']['password_hash'])
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
