@@ -245,4 +245,8 @@ dialog.app-dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - 
 }
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
 
+
+.access-wall-summary{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.access-wall-summary>div{flex:1 1 130px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px}.access-wall-summary strong{display:block;font-size:30px;font-variant-numeric:tabular-nums}.access-wall-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}.access-wall-grid>section{min-width:0;margin:0}.access-wall-grid .access-task{gap:12px}.access-wall-grid .access-task>span,.access-wall-grid .access-task>div{min-width:0;overflow-wrap:break-word}.access-wall-grid .access-task button{min-height:44px}.recipe-category-filter{margin:8px 0 12px}.recipe-category-filter select{max-width:100%}.app-dialog #app-dialog-description{white-space:pre-wrap;overflow-wrap:break-word}
+@media(min-width:740px){.access-wall[data-access-wall-role=kiosk] .access-wall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.access-wall[data-access-wall-role=kiosk] .access-wall-grid button{min-height:52px}.access-wall[data-access-wall-role=display] .access-wall-grid{font-size:clamp(16px,2vw,24px)}}
+
 `;
