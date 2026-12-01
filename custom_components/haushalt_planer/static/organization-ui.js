@@ -38,7 +38,7 @@ async function submit(p,r,payload,t){
  p.busy=true;r.error='';p.render();
  try{const response=await p.request('change',{...payload,expected_revision:p.data.revision});if(id(p)!==user||p.accessEpoch!==epoch||!permitted(p)||p.tab!==tab)return;p.data=response;r.draft=null;p.notice=t('Gespeichert.','Saved.')}
  catch(e){if(id(p)===user&&p.accessEpoch===epoch&&permitted(p))r.error=t('Änderung nicht gespeichert. Eingaben oder Datenstand prüfen.','Change not saved. Check input or refresh data.')}
- finally{if(id(p)===user&&p.accessEpoch===epoch){p.busy=false;p.render()}}
+ finally{if(id(p)===user){p.busy=false;if(p.isConnected)p.render()}}
 }
 function openDraft(p,r,kind,value){r.draft={kind,value:copy(value)};r.error='';p.render()}
 function actions(p,r,section,t,save){
@@ -96,7 +96,8 @@ export function installOrganizationUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,groups=Panel.prototype.navigationGroups,click=Panel.prototype.click,editor=Panel.prototype.hasActiveEditor,target=Panel.prototype.editorNavigationTarget,connected=Panel.prototype.connectedCallback,disconnected=Panel.prototype.disconnectedCallback;
  Panel.prototype.navigationGroups=function(){const g=groups.call(this);if(permitted(this)){const home=g.find(x=>x[0]==='home');if(home){if(this.data.preferences?.maintenance_enabled!==false)home[3].push(['inventory',t('Inventar','Inventory')]);home[3].push(['notifications',t('Benachrichtigungen','Notifications')])}}return g};
  Panel.prototype.editorNavigationTarget=function(a){return ['inventory','notifications'].includes(a)?a:target.call(this,a)};
- Panel.prototype.hasActiveEditor=function(){return !!record(this).draft||editor.call(this)};
+ Panel.prototype.organizationDraftActive=function(){return !!record(this).draft};
+ Panel.prototype.hasActiveEditor=function(){return this.organizationDraftActive()||editor.call(this)};
  Panel.prototype.click=async function(e){const a=e.composedPath?.().find(x=>x?.matches?.('[data-action]'))?.dataset.action;if(!['inventory','notifications'].includes(a))return click.call(this,e);if(!permitted(this)||this.activeDialog||this.busy||a==='inventory'&&this.data.preferences?.maintenance_enabled===false)return;if(this.tab===a)return;
  const r=record(this);if(r.draft||this.hasActiveEditor()&&!['settings','locked'].includes(this.tab)){this.editorNotice();return}if(this.settingsDirty()&&!await this.confirmDialog(t('Ungespeicherte Änderungen verwerfen?','Discard unsaved changes?')))return;if(['family','finance'].includes(this.tab))this.privateClear();if(this.tab==='rewards')this.clearRewards();this.cancelGlobalSearch();this.draft=null;r.error='';r.filter='';this.tab=a;this.render()};
  Panel.prototype.connectedCallback=function(){connected.call(this);this._orgTimer=setInterval(()=>checkPopup(this,record(this),t),15000)};
