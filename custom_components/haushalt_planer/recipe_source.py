@@ -3,7 +3,7 @@ import asyncio
 import ipaddress
 import re
 import socket
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 from aiohttp import ClientSession, ClientTimeout, DummyCookieJar, TCPConnector
 from aiohttp.abc import AbstractResolver
 
@@ -17,11 +17,11 @@ def validate_url(value):
     if parts.scheme!='https' or not host or parts.username is not None or parts.password is not None or parts.port not in (None,443) or parts.fragment:
         raise ValueError("Only public HTTPS recipe URLs without credentials, fragments or custom ports")
     host=host.encode('idna').decode('ascii').lower()
-    if not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+',host) or not re.search(r'[a-z]',host.rsplit('.',1)[-1]):
+    if not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+',host) or not re.fullmatch(r'(?:[a-z]{2,63}|xn--[a-z0-9-]+)',host.rsplit('.',1)[-1]):
         raise ValueError("Public DNS hostname required")
     if host.endswith(('.local','.localhost','.internal','.home','.lan','.test','.invalid','.onion','.arpa')):
         raise ValueError("Public DNS hostname required")
-    return value
+    return urlunsplit(('https',host,parts.path or '/',parts.query,''))
 
 def public_ipv4(value):
     ip=ipaddress.IPv4Address(value)
