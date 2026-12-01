@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.11.0
+
+- Optionaler KI-Assistent (Beta) über bestehende HA-AI-Task-Entitäten; standardmäßig deaktiviert, ausdrückliche Bestätigung pro Anfrage. / Optional AI assistant (beta) via existing HA AI Task entities; disabled by default, explicit confirmation per request.
+- Rezeptaufbereitung, bis zu sieben Essensideen, bis zu 20 Einkaufsartikel oder Aufgabenentwürfe; Übernahme nur in vorhandene Editoren und manuelles Speichern. / Recipe preparation, up to seven meal ideas, up to 20 shopping items or task drafts; copy only into existing editors and save manually.
+- Strenge Antwortvalidierung, HA-Entitätsberechtigungen, Begrenzung und keine automatischen privaten Datenübertragungen oder Geräteaktionen. / Strict response validation, HA entity permissions, request limits and no automatic private data transfers or device actions.
+- DE/EN-Beschreibungen, Anleitungen, Screenshot- und Regressionstests ergänzt. / Updated bilingual descriptions, guides, screenshot and regression tests.
+
 ## 0.10.1
 
 - Familie: Pro HA-Konto und Familienprofil bis zu fünf Kalender automatisch in einer privaten Vorschau laden und aktualisieren; keine persistente Speicherung der Kalenderinhalte. / Family: Automatically load and refresh up to five HA calendars in a private preview per account and family profile; calendar contents are not persisted.
