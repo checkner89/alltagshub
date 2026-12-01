@@ -1,29 +1,32 @@
+import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.8.26';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'green',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping']});
 export function cleanDevice(value){
  const v=value&&typeof value==='object'?value:{},d=defaults();
- return {mode:['standard','tablet','kiosk'].includes(v.mode)?v.mode:d.mode,theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,accent:['green','blue','purple'].includes(v.accent)?v.accent:d.accent,size:[100,110,120,130].includes(v.size)?v.size:d.size,start:SHORTCUTS.includes(v.start)?v.start:d.start,shortcuts:Array.isArray(v.shortcuts)?[...new Set(v.shortcuts.filter(x=>SHORTCUTS.includes(x)))]:d.shortcuts};
+ return {mode:['standard','tablet','kiosk'].includes(v.mode)?v.mode:d.mode,theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,accent:PALETTE_KEYS.includes(v.accent)?v.accent:d.accent,size:[100,110,120,130].includes(v.size)?v.size:d.size,start:SHORTCUTS.includes(v.start)?v.start:d.start,shortcuts:Array.isArray(v.shortcuts)?[...new Set(v.shortcuts.filter(x=>SHORTCUTS.includes(x)))]:d.shortcuts};
 }
 export function moveShortcut(items,from,to){if(!items.includes(from)||!items.includes(to)||from===to)return [...items];const copy=[...items];copy.splice(copy.indexOf(from),1);copy.splice(items.indexOf(to),0,from);return copy}
 const records=new WeakMap(),names={dashboard:['Startseite','Dashboard'],week:['Kalender','Calendar'],'my-tasks':['Meine Aufgaben','My tasks'],shopping:['Einkauf','Shopping'],pantry:['Vorräte','Pantry'],meals:['Essensplan','Meal plan'],recipes:['Rezepte','Recipes']};
 function scope(p){return p.hass?.user?.id||null}
 function record(p){const id=scope(p),old=records.get(p);if(old&&old.id===id)return old;let pref=defaults();if(id)try{pref=cleanDevice(JSON.parse(globalThis.localStorage.getItem('alltagshub:device:v1:'+id)))}catch{}const r={id,pref,open:false,started:false};records.set(p,r);return r}
 function store(r){if(r.id)try{globalThis.localStorage.setItem('alltagshub:device:v1:'+r.id,JSON.stringify(r.pref))}catch{}}
-function eligible(p){return !!(scope(p)&&p.data&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.data?.access?.restricted&&!['locked','settings'].includes(p.tab)&&!p.wizard)}
+function canAppearance(p){return !!(scope(p)&&p.data&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.data?.access?.restricted&&p.tab!=='locked')}
+function eligible(p){return canAppearance(p)&&p.tab!=='settings'&&!p.wizard}
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function button(p,txt,fn){const b=el(p,'button',txt);b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
 function navAction(p,key){const target=p.shadowRoot.querySelector('nav [data-action="'+key+'"]');if(target)target.click()}
 function allowed(p){return new Set(p.navigationGroups().flatMap(g=>g[3].map(x=>x[0])))}
 function apply(p,r){const v=r.pref;p.setAttribute('data-device-mode',v.mode);if(v.theme!=='system')p.setAttribute('data-theme',v.theme);else if(typeof p.hass?.themes?.darkMode==='boolean')p.setAttribute('data-theme',p.hass.themes.darkMode?'dark':'light');else p.removeAttribute('data-theme');p.setAttribute('data-device-accent',v.accent);p.style.setProperty('--device-scale',String(v.size/100))}
 const css=':host([data-device-mode=tablet]),:host([data-device-mode=kiosk]){--touch-target:52px}:host([data-device-mode=kiosk]) main{max-width:1600px}:host{--font-body:calc(15px * var(--device-scale,1));--font-heading:calc(18px * var(--device-scale,1));--font-label:calc(13px * var(--device-scale,1))}:host([data-device-accent=blue]){--accent:#2456a2;--onaccent:#fff;--accent-soft:#e2ebfc}:host([data-device-accent=blue][data-theme=dark]){--accent:#a9c8ff;--onaccent:#152e54;--accent-soft:#263d60}:host([data-device-accent=purple]){--accent:#70439c;--onaccent:#fff;--accent-soft:#eee4f9}:host([data-device-accent=purple][data-theme=dark]){--accent:#dfbaff;--onaccent:#302044;--accent-soft:#48335e}.device-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.device-tools button{flex:0 1 auto}.device-settings label{margin:8px 0}.device-order{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}.device-order label{flex:1;min-width:80px}.device-order input{margin-inline-end:8px}:host(:fullscreen){overflow:auto;background:var(--bg)}';
-function renderPreferences(p,r,t,main){
+function setAppearance(p,r,key,value){r.pref=cleanDevice({...r.pref,[key]:value});store(r);apply(p,r);return r.pref}
+function renderPreferences(p,r,t,main,locale){
  const section=el(p,'section');section.className='device-settings';section.append(el(p,'h2',t('Dieses Gerät','This device')),el(p,'p',t('Nur Darstellung in diesem Browser. Keine Änderung der Zugriffsrechte.','Presentation in this browser only. Does not change access rights.')));
  const refresh=()=>{store(r);p.render()};
  const select=(title,key,options)=>{const label=el(p,'label',title),s=el(p,'select');s.dataset.device=key;for(const [v,caption] of options){const o=el(p,'option',caption);o.value=String(v);s.append(o)}s.value=String(r.pref[key]);s.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,[key]:key==='size'?Number(s.value):s.value});refresh()});label.append(s);section.append(label)};
  select(t('Gerätemodus','Device mode'),'mode',[['standard',t('Standard','Standard')],['tablet','Tablet'],['kiosk','Kiosk']]);
  select(t('Erscheinungsbild','Appearance'),'theme',[['system',t('System','System')],['light',t('Hell','Light')],['dark',t('Dunkel','Dark')]]);
- select(t('Akzentfarbe','Accent colour'),'accent',[['green',t('Grün','Green')],['blue',t('Blau','Blue')],['purple',t('Violett','Purple')]]);
+ section.append(renderAppearance(p.ownerDocument,r.pref,locale,(key,value)=>setAppearance(p,r,key,value),false));
  select(t('Schriftgröße','Text size'),'size',[100,110,120,130].map(n=>[n,n+' %']));
  select(t('Startseite beim Öffnen','Startup page'),'start',SHORTCUTS.filter(x=>allowed(p).has(x)).map(x=>[x,t(...names[x])]));
  section.append(el(p,'h3',t('Schnellnavigation','Quick navigation')));
@@ -40,14 +43,17 @@ function renderPreferences(p,r,t,main){
 }
 export function installDeviceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,hass=Object.getOwnPropertyDescriptor(Panel.prototype,'hass');
- Object.defineProperty(Panel.prototype,'hass',{...hass,set(h){hass.set.call(this,h);if(this.isConnected&&eligible(this))apply(this,record(this))}});
+ Object.defineProperty(Panel.prototype,'hass',{...hass,set(h){hass.set.call(this,h);if(this.isConnected&&canAppearance(this))apply(this,record(this))}});
  Panel.prototype.render=function(){
   original.call(this);if(this.activeDialog)return;const r=record(this);
-  if(!eligible(this)){r.open=false;this.removeAttribute('data-device-mode');this.removeAttribute('data-device-accent');this.style.removeProperty('--device-scale');return}
-  apply(this,r);const root=this.shadowRoot,main=root.querySelector('main'),more=root.querySelector('.header-more-menu');if(!main||!more)return;root.append(el(this,'style',css));
+  if(!canAppearance(this)){r.open=false;this.removeAttribute('data-device-mode');this.removeAttribute('data-device-accent');this.style.removeProperty('--device-scale');if(typeof this.hass?.themes?.darkMode==='boolean')this.setAttribute('data-theme',this.hass.themes.darkMode?'dark':'light');else this.removeAttribute('data-theme');return}
+  apply(this,r);const root=this.shadowRoot,main=root.querySelector('main'),more=root.querySelector('.header-more-menu');root.append(el(this,'style',css+PALETTE_CSS));
+  if(this.tab==='settings'&&this.editTab==='general'&&!this.wizard){const anchor=root.querySelector('[data-settings-group="modules"]');if(anchor)anchor.before(renderAppearance(this.ownerDocument,r.pref,locale,(key,value)=>setAppearance(this,r,key,value)));}
+  if(!eligible(this)){r.open=false;return}
+  if(!main||!more)return;
   const toggle=button(this,t('Geräteeinstellungen','Device settings'),()=>{r.open=!r.open;this.render()});toggle.dataset.deviceSettings='true';toggle.setAttribute('aria-expanded',String(r.open));more.prepend(toggle);
   if(r.pref.mode!=='standard'){const bar=el(this,'div');bar.className='device-tools';bar.setAttribute('aria-label',t('Schnellnavigation','Quick navigation'));const a=allowed(this);for(const key of r.pref.shortcuts.filter(x=>a.has(x))){const b=button(this,t(...names[key]),()=>navAction(this,key));b.disabled=this.busy;if(this.tab===key)b.setAttribute('aria-current','page');bar.append(b)}bar.append(button(this,t('Ansicht','View'),()=>{r.open=!r.open;this.render()}));if(this.ownerDocument.fullscreenElement===this)bar.append(button(this,t('Vollbild verlassen','Exit fullscreen'),()=>this.ownerDocument.exitFullscreen().catch(()=>{})));main.prepend(bar)}
-  if(r.open)renderPreferences(this,r,t,main);
+  if(r.open)renderPreferences(this,r,t,main,locale);
   if(!r.started&&!this.busy){r.started=true;if(this.tab==='dashboard'&&r.pref.start!=='dashboard'&&allowed(this).has(r.pref.start))queueMicrotask(()=>{if(this.isConnected&&eligible(this)&&this.tab==='dashboard'&&!this.busy&&!this.activeDialog)navAction(this,r.pref.start)})}
  };
 }

@@ -13,13 +13,14 @@ from .kitchen_catalog import clean_list, barcode
 from .recipes import clean_recipe
 from .meals import clean_servings, SLOTS
 from .maintenance import clean_entry
+from .organization import clean_inventory,clean_reminder
 from .rewards import clean_reward_shop
 from .recipe_media import REF
 
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('shopping_lists','shopping_products','pantry_history','meal_templates'),'shopping':('shopping_lists','shopping_products'),'pantry':('pantry_history',),'kitchen':('meal_templates',),'maintenance':()}
+EXTRA={'all':('shopping_lists','shopping_products','pantry_history','meal_templates','inventory','household_reminders'),'shopping':('shopping_lists','shopping_products'),'pantry':('pantry_history',),'kitchen':('meal_templates',),'maintenance':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
 def check(ok):
@@ -157,6 +158,11 @@ def validated(data,scope,current,today):
                 hist.append({k:txt(h[k],1000 if k=='note' else 255) for k in ('completed_on','scheduled_due','name','room_name','entity','note','actor')})
             count=integer(x['history_count'],len(hist),10**9)
             out['maintenance'].append({'id':rid,**value,'archived':flag(x['archived']),'completed':flag(x['completed']),'history':hist,'history_count':count,'version':integer(x['version'],1,10**9)+1})
+    if 'inventory' in data:
+        roomids={r['id'] for r in out.get('rooms',[])}
+        out['inventory']=[{'id':rid,**clean_inventory(out,{**x,'room_id':x.get('room_id','') if x.get('room_id') in roomids else ''}),'version':integer(x['version'],1,10**9)+1} for rid,x in identified(data['inventory'],300)]
+    if 'household_reminders' in data:
+        out['household_reminders']=[{'id':rid,**clean_reminder(x),'version':integer(x['version'],1,10**9)+1} for rid,x in identified(data['household_reminders'],300)]
     if 'xp_archive' in data:
         archive=data['xp_archive']; check(isinstance(archive,dict) and len(archive)<=3000)
         out['xp_archive']={}

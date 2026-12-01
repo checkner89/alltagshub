@@ -1,0 +1,76 @@
+"""Shared household inventory and explicit reminders. No private finance records."""
+from datetime import date
+from uuid import uuid4
+import re
+from .maintenance import change_maintenance
+
+MAX_INVENTORY=300
+MAX_REMINDERS=300
+TEMPLATES={'filter':('filter','months',3),'descale':('appliance','months',3),'annual':('appliance','years',1),'battery':('safety','months',6)}
+CATEGORIES=('appliance','electronics','furniture','tools','vehicle','other')
+ACTIONS=('inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done')
+def txt(v,n,required=False):
+    if not isinstance(v,str) or len(v)>n or required and not v.strip(): raise ValueError('Invalid household organization text')
+    return v.strip()
+def day(v,required=False):
+    v=txt(v,10,required)
+    if not v: return ''
+    d=date.fromisoformat(v)
+    if d.isoformat()!=v or not 1900<=d.year<=2200: raise ValueError('Invalid date')
+    return v
+def flag(v):
+    if type(v) is not bool: raise ValueError('Invalid flag')
+    return v
+def version(v):
+    if type(v) is not int or not 1<=v<=10**9: raise ValueError('Invalid version')
+    return v
+def clean_inventory(data,p):
+    category=p.get('category','other')
+    if category not in CATEGORIES: raise ValueError('Invalid inventory category')
+    room=txt(p.get('room_id',''),100)
+    if room and room not in {x['id'] for x in data.get('rooms',[])}: raise ValueError('Invalid room')
+    bought=day(p.get('purchase_date','')); warranty=day(p.get('warranty_until',''))
+    if bought and warranty and warranty<bought: raise ValueError('Warranty before purchase')
+    docs=p.get('documents',[])
+    if not isinstance(docs,list) or len(docs)>10 or not all(isinstance(x,dict) for x in docs): raise ValueError('Invalid document references')
+    return {'name':txt(p.get('name'),120,True),'category':category,'room_id':room,'brand':txt(p.get('brand',''),100),'model':txt(p.get('model',''),100),'serial':txt(p.get('serial',''),120),'purchase_date':bought,'warranty_until':warranty,'note':txt(p.get('note',''),1500),'documents':[{'name':txt(x.get('name'),120,True),'reference':txt(x.get('reference',''),500)} for x in docs]}
+def clean_reminder(p):
+    clock=txt(p.get('time',''),5)
+    if clock and not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',clock): raise ValueError('Invalid reminder time')
+    return {'title':txt(p.get('title'),120,True),'date':day(p.get('date'),True),'time':clock,'note':txt(p.get('note',''),1000),'done':flag(p.get('done',False))}
+def change_organization(data,p,today,actor=''):
+    action=p.get('action')
+    if action not in ACTIONS: raise ValueError('Invalid organization action')
+    inv=action.startswith('inventory_'); group='inventory' if inv else 'household_reminders'
+    rows=data.setdefault(group,[]); maximum=MAX_INVENTORY if inv else MAX_REMINDERS
+    clean=(lambda x:clean_inventory(data,x)) if inv else clean_reminder
+    if action.endswith('_add'):
+        if len(rows)>=maximum: raise ValueError('Household organization limit')
+        rows.append({'id':uuid4().hex,**clean(p),'version':1});return
+    row=next((x for x in rows if x['id']==p.get('id')),None)
+    if not row or version(p.get('version'))!=row['version']: raise ValueError('Record changed; refresh first')
+    if action.endswith('_delete'):
+        if p.get('confirmation')!='DELETE': raise ValueError('Confirmation required')
+        rows.remove(row);return
+    if action.endswith('_edit'):
+        value=clean({**row,**p})
+        row.update(value)
+    elif action=='reminder_done':
+        row['done']=flag(p.get('done'))
+    elif action=='inventory_maintenance':
+        key=p.get('template')
+        if key not in TEMPLATES: raise ValueError('Invalid maintenance template')
+        category,unit,interval=TEMPLATES[key]
+        title=txt(p.get('title'),120,True)
+        due=day(p.get('due'),True)
+        if any(not x['archived'] and not x['completed'] and x['name']==title and x['room_id']==row['room_id'] for x in data.get('maintenance',[])): raise ValueError('Maintenance already exists')
+        change_maintenance(data,{'action':'maintenance_add','name':title,'category':category,'unit':unit,'interval':interval,'due':due,'room_id':row['room_id'],'note':row['name']},today,actor)
+    row['version']+=1
+def inventory_view(data):
+    rooms={x['id']:x['name'] for x in data.get('rooms',[])}
+    return [{**x,'room_name':rooms.get(x['room_id'],'')} for x in data.get('inventory',[])]
+def unlink_inventory_rooms(data,rooms):
+    ids={r['id'] for r in rooms}
+    for item in data.get('inventory',[]):
+        if item['room_id'] and item['room_id'] not in ids:
+            item['room_id']='';item['version']+=1

@@ -19,6 +19,7 @@ from homeassistant.const import Platform
 from homeassistant.core import Context
 from homeassistant.auth.permissions.const import POLICY_READ
 from .calendar_read import clean_calendar_ids,calendar_events
+from .collection import clean_collection,collection_tasks
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping
@@ -32,6 +33,7 @@ from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
 from .ingredients import ingredient_report,add_missing
 from .maintenance import change_maintenance,item_by_id,unlink_rooms
+from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms
 from .backup import Backup,create_archive,read_archive,install_media
 from .dashboard import clean_layout,user_layout
 from .metrics import metrics
@@ -40,6 +42,7 @@ from .snapshot import snapshot
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward
 from . import private_hub, access_policy as policy
+from .finance_templates import generate_due
 from .sessions import Sessions
 from . import platform_core as platform
 from .private_records import require
@@ -89,7 +92,7 @@ async def async_setup_entry(hass,entry):
         raise ValueError('Invalid Alltagshub access store; refusing unsafe fallback')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -160,6 +163,24 @@ async def async_setup_entry(hass,entry):
                 await hass.services.async_call('notify',service,{'title':'Alltagshub','message':'Alltagshub: '+('Bitte prüfe deine privaten Erinnerungen.' if hass.config.language=='de' else 'Please check your private reminders.')},blocking=True)
             except Exception:
                 _LOGGER.warning('Private reminder delivery failed')
+    async def recurring_finance(now):
+        if hass.data.get(DOMAIN) is not rt: return
+        async with rt['lock']:
+            if not preferences(rt['data'])['finance_enabled']: return
+            candidate=deepcopy(rt['private_data']); changed=False
+            today=dt_util.now().date().isoformat()
+            for book_id,book in candidate.get('books',{}).items():
+                if not any(row.get('automatic') for row in book.get('templates',{}).values()): continue
+                owner=await hass.auth.async_get_user(book['owner'])
+                if not policy.valid_user(owner) or policy.profile_for(rt['policy'],owner)['role'] in policy.RESTRICTED: continue
+                try:
+                    updated=deepcopy(book)
+                    if generate_due(updated,today,owner.id,automatic_only=True):
+                        candidate['books'][book_id]=updated; changed=True
+                except (ValueError,TypeError,KeyError,OverflowError):
+                    _LOGGER.warning('Alltagshub recurring finance planning skipped invalid record')
+            if changed:
+                await rt['private_store'].async_save(candidate); rt['private_data']=candidate
     async def calendar_sync(now):
         if rt['calendar_lock'].locked() or hass.data.get(DOMAIN) is not rt: return
         async with rt['calendar_lock']:
@@ -189,6 +210,35 @@ async def async_setup_entry(hass,entry):
                     ensure(updated,today); week=monday(today); key=week.isoformat()
                     updated['weeks'][key]=generate(updated,week,updated['weeks'][key],today)
                     updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
+    async def collection_sync(now):
+        if rt['collection_lock'].locked() or hass.data.get(DOMAIN) is not rt: return
+        async with rt['collection_lock']:
+            async with rt['lock']:
+                raw=deepcopy(rt['data'].get('settings',{}).get('collection',{}))
+                if raw.get('enabled') is not True: return
+                try: cfg=clean_collection({**raw,'confirmation':True},raw.get('owner'))
+                except (ValueError,TypeError): return
+                user=await hass.auth.async_get_user(cfg['owner'])
+                if not policy.valid_user(user) or not user.is_admin or not user.permissions.check_entity(cfg['calendar'],POLICY_READ): return
+            today=dt_util.now().date(); tz=dt_util.get_default_time_zone()
+            args={'start_date_time':datetime.combine(today,time.min,tz).isoformat(),'end_date_time':datetime.combine(today+timedelta(days=15),time.min,tz).isoformat()}
+            try:
+                async with asyncio.timeout(12):
+                    response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':cfg['calendar']},blocking=True,return_response=True,context=Context(user_id=cfg['owner']))
+                events=calendar_events(response,cfg['calendar'])
+            except (HomeAssistantError,TimeoutError,ValueError,TypeError):
+                _LOGGER.warning('Alltagshub collection calendar unavailable'); return
+            async with rt['lock']:
+                if hass.data.get(DOMAIN) is not rt or rt['data'].get('settings',{}).get('collection',{})!=raw: return
+                user=await hass.auth.async_get_user(cfg['owner'])
+                if not policy.valid_user(user) or not user.is_admin or not user.permissions.check_entity(cfg['calendar'],POLICY_READ): return
+                updated=deepcopy(rt['data'])
+                try: count=collection_tasks(updated,events,cfg,dt_util.now().date(),tz)
+                except (ValueError,TypeError):
+                    _LOGGER.warning('Alltagshub collection tasks could not be generated'); return
+                if count:
+                    updated['revision']+=1
+                    await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
     async def state_changed(event):
         old=event.data.get('old_state'); new=event.data.get('new_state')
         if old is None or new is None or old.state==new.state: return
@@ -203,12 +253,17 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.8.22',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.8.26',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
+    entry.async_on_unload(async_track_time_change(hass,recurring_finance,hour=0,minute=15,second=0))
+    hass.async_create_task(recurring_finance(dt_util.now()))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
     entry.async_on_unload(async_track_time_change(hass,calendar_sync,minute=[0,30],second=15))
+    entry.async_on_unload(async_track_time_change(hass,collection_sync,minute=[0,30],second=45))
+    rt['collection_sync']=collection_sync
+    hass.async_create_task(collection_sync(dt_util.now()))
     rt['calendar_sync']=calendar_sync
     hass.async_create_task(calendar_sync(dt_util.now()))
     return True
@@ -300,7 +355,7 @@ async def ws_change(hass,connection,msg):
     catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
-    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -319,8 +374,11 @@ async def ws_change(hass,connection,msg):
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
-            if action in ('configure','password','reset') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
-            if action in catalog_actions:
+            if action in ('configure','password','reset','collection_config') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
+            if action in organization_actions:
+                if action.startswith('inventory_') and not preferences(data)['maintenance_enabled']: raise ValueError('Maintenance disabled')
+                change_organization(data,payload,today,connection.user.name or '')
+            elif action in catalog_actions:
                 module='meals' if action.startswith('template_') else 'shopping'
                 if not preferences(data)[module+'_enabled']: raise ValueError('Module disabled')
                 change_catalog(data,payload,today)
@@ -373,6 +431,12 @@ async def ws_change(hass,connection,msg):
                 if mode not in ('set','remove'): raise ValueError('Ungültige Einstellungen.')
                 data.setdefault('settings',{} )['password_hash']=await hass.async_add_executor_job(confirmed_password,payload.get('password'),payload.get('password_confirmation')) if mode=='set' else ''
                 rt['access'].reset(); unlocked=not bool(data['settings']['password_hash'])
+            elif action=='collection_config':
+                if type(payload.get('expected_revision')) is not int or payload['expected_revision']!=rt['data']['revision']: raise ValueError('Data changed; refresh before retrying')
+                cfg=clean_collection(payload.get('config'),connection.user.id)
+                user=await hass.auth.async_get_user(connection.user.id)
+                if cfg['enabled'] and (not policy.valid_user(user) or not user.is_admin or not user.permissions.check_entity(cfg['calendar'],POLICY_READ) or hass.states.get(cfg['calendar']) is None): raise ValueError('Calendar not available')
+                data.setdefault('settings',{})['collection']=cfg
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 previous_reminders={p['id']:p.get('reminder',{}) for p in data['people']}
@@ -385,7 +449,7 @@ async def ws_change(hass,connection,msg):
                 rooms=clean_rooms(payload.get('rooms',data.get('rooms',[])))
                 rooms=resolve_room_links(rooms,data.get('rooms',[]),area_catalog(hass))
                 data['rooms']=rooms
-                unlink_rooms(data,rooms)
+                unlink_rooms(data,rooms); unlink_inventory_rooms(data,rooms)
                 configure(data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today)
                 for person in data['people']:
                     cfg=person['reminder']; old=previous_reminders.get(person['id'],{})
@@ -406,6 +470,7 @@ async def ws_change(hass,connection,msg):
         if action in recipe_actions or action=='reset': await hass.async_add_executor_job(rt['media'].collect,data.get('recipes',[]))
         connection.send_result(msg['id'],projected(rt,data,today,profile,linked_person(hass,data,connection.user),unlocked=unlocked))
     if action=='configure': hass.async_create_task(rt['calendar_sync'](dt_util.now()))
+    if action=='collection_config': hass.async_create_task(rt['collection_sync'](dt_util.now()))
 
 @websocket_api.websocket_command({'type':'haushalt_planer/recipe_upload',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
@@ -809,13 +874,13 @@ async def ws_platform(hass,connection,msg):
             connection.send_result(msg['id'])
             return
         if action=='status':
-            connection.send_result(msg['id'],{'version':'0.8.22','live':True,'storage_schema':1}); return
+            connection.send_result(msg['id'],{'version':'0.8.26','live':True,'storage_schema':1}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
             connection.send_error(msg['id'],'unauthorized','Administrator required'); return
         now=dt_util.now().astimezone(timezone.utc)
         try:
             if action=='diagnostics':
-                result={'version':'0.8.22','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.8.26','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -856,7 +921,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.8.22 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.8.26 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()

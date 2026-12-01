@@ -1,16 +1,19 @@
-import {installCalendarUI} from './calendar-ui.js?v=0.8.22';
-import {installDeviceUI} from './device-ui.js?v=0.8.22';
+import {installFinanceUI} from './finance-phase5-ui.js?v=0.8.26';
+import {installOrganizationUI} from './organization-ui.js?v=0.8.26';
+import {installCollectionUI} from './collection-ui.js?v=0.8.26';
+import {installCalendarUI} from './calendar-ui.js?v=0.8.26';
+import {installDeviceUI} from './device-ui.js?v=0.8.26';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.8.22'),
-    en:()=>import('./panel_en.js?v=0.8.22')
+    de:()=>import('./panel_de.js?v=0.8.26'),
+    en:()=>import('./panel_en.js?v=0.8.26')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
 function ensureLanguage(locale){
     if(!pendingModules.has(locale)){
         pendingModules.set(locale,loaders[locale]().then(({HaushaltPanel})=>{
-            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);installCalendarUI(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
+            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);installCalendarUI(HaushaltPanel,locale);installCollectionUI(HaushaltPanel,locale);installOrganizationUI(HaushaltPanel,locale);installFinanceUI(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
         }).finally(()=>pendingModules.delete(locale)));
     }
     return pendingModules.get(locale);
@@ -29,7 +32,7 @@ class HouseholdHost extends HTMLElement {
             this.loadEpoch=(this.loadEpoch||0)+1;
             this.replaceChildren();
         }
-        if(!identityChanged&&this.innerPanel&&this.locale!==locale&&(this.innerPanel.busy||this.innerPanel.activeDialog||this.innerPanel.importProgress!==null||this.innerPanel.rewardDraft||this.innerPanel.privateDraft||this.innerPanel.kitchenProductDraft||this.innerPanel.accessWorking||this.innerPanel.accessAdmin||this.innerPanel.accessPersonal||this.innerPanel.recipeCooking||this.innerPanel.demoActive)){this.innerPanel.hass=h;return;}
+        if(!identityChanged&&this.innerPanel&&this.locale!==locale&&(this.innerPanel.busy||this.innerPanel.activeDialog||this.innerPanel.importProgress!==null||this.innerPanel.rewardDraft||this.innerPanel.privateDraft||this.innerPanel.kitchenProductDraft||this.innerPanel.organizationDraftActive?.()||this.innerPanel.accessWorking||this.innerPanel.accessAdmin||this.innerPanel.accessPersonal||this.innerPanel.recipeCooking||this.innerPanel.demoActive)){this.innerPanel.hass=h;return;}
         if(!customElements.get(tagFor(locale))){
             if(this.pendingLocale!==locale){
                 this.pendingLocale=locale;

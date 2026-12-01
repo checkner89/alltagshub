@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.8.26
+
+- Phase 5 consolidated: native calendars, explicit waste calendar task generation and deduplication, inventory and warranty dates, document-reference metadata, reusable maintenance templates, central due and upcoming notifications and exact local reminder times.
+- Optional in-panel tablet reminders (while the panel is open); no system push notifications. Shared inventory and reminders use the existing authorization, revision checks and all-household ZIP backup.
+- Private finance templates, opt-in automatic planned recurring bookings, annual reports, contract provider/reference/cancellation date and due-date advancement. No bank connection; imported finance templates have automation disabled.
+- Six muted click-to-switch themes in General settings and device settings; account/browser-local appearance with light, dark and system modes.
+- Documents are reference metadata, not binary attachments. Waste task generation respects the existing 100-task catalog limit. Calendar event titles are shared only after administrator opt-in.
+
+## 0.8.23
+
+- Opt-in waste collection calendar: explicitly selected HA calendar, configurable lead time and planned duration, shared one-time preparation tasks for the next 14 days.
+- Duplicate protection and permission revalidation; existing tasks are not removed automatically. Calendar titles become shared task names only after administrator consent. Automatic collection configuration is not restored from household backups.
+
 ## 0.8.22
 
 - Consolidated weekly native HA calendar view with up to five selected calendars, optional automatic loading, per-calendar failures and date/time rendering in HA timezone.

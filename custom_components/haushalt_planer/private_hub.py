@@ -7,6 +7,7 @@ from .private_records import identifier, integer, text, day, timestamp, user_id,
 from .family import change_family
 from .baby import change_baby, TIMER_TYPES
 from .finance import change_finance, change_entry, change_plan, totals, budget_progress
+from .finance_templates import change_templates, annual_report, advance_contract
 
 PAGE=40
 MODULES={"family":"profiles","finance":"books"}
@@ -97,11 +98,11 @@ def finance_detail(book,payload,now):
         if key==month and row["direction"]=="expense":
             name=row["category"]
             categories[name]=categories.get(name,0)+row["amount"]
-    return {"month":month,"history":list(history.values()),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
+    return {"month":month,"annual":annual_report(book,int(month[:4])),"templates":deepcopy(list(book.get("templates",{}).values())),"history":list(history.values()),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
 
 def detail(data,module,user,payload,now):
     record=require(collection(data,module),payload.get("id"),user)
-    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","members","reminder_sent")}
+    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","templates","members","reminder_sent")}
     base["can_manage"]=record["owner"]==user
     if base["can_manage"]: base["members"]=deepcopy(record.get("members",[]))
     return {**base,**(family_detail(record,payload,now) if module=="family" else finance_detail(record,payload,now))}
@@ -136,7 +137,8 @@ def mutate(data,module,payload,user,active_users,now):
                 return True
             return change_finance(data,payload,user,active_users)
         if area=="entry": return change_entry(data,payload,user)
-        if area=="plan": return change_plan(data,payload,user)
+        if area=="plan": return advance_contract(data,payload,user) if payload.get("action")=="advance" else change_plan(data,payload,user)
+        if area=="template": return change_templates(data,payload,user,now.date())
     raise ValueError("Invalid action")
 
 def export_record(data,module,user,rid):
@@ -159,7 +161,7 @@ def restore_record(data,module,user,active_users,doc,now):
     payload={"action":"create","id":rid,"name":source.get("name"),"birth":source.get("birth",""),"currency":source.get("currency","EUR")}
     mutate(data,module,payload,user,active_users,now)
     record=collection(data,module)[rid]
-    groups=("events",) if module=="family" else ("entries","budgets","contracts","goals")
+    groups=("events",) if module=="family" else ("entries","budgets","contracts","goals","templates")
     for group in groups:
         rows=source.get(group,{})
         if not isinstance(rows,dict) or len(rows)>(10000 if group in ("events","entries") else 1000): raise ValueError("Invalid backup records")
@@ -176,6 +178,7 @@ def restore_record(data,module,user,active_users,doc,now):
                     if datetime.fromisoformat(start)>now: raise ValueError("Invalid running timer")
                     record["events"][key]["start"]=start
             elif group=="entries": mutate(data,module,{**p,"area":"entry","book_id":rid},user,active_users,now)
+            elif group=="templates": mutate(data,module,{**p,"area":"template","book_id":rid,"automatic":False},user,active_users,now)
             else: mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
     return rid
 
@@ -189,6 +192,6 @@ def due_reminders(data,now,enabled_modules):
             if module=="family":
                 due=any(datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() for row in family_detail(record,{},now)["upcoming"])
             else:
-                due=any(row["next_date"]<=day_key for row in record["contracts"].values())
+                due=any(row["next_date"]<=day_key or bool(row.get("cancellation_date") and row["cancellation_date"]<=day_key) for row in record["contracts"].values())
             if due: result.append((module,record["id"],record["owner"]))
     return result

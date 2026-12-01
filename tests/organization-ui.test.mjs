@@ -1,0 +1,4 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {notificationItems} from '../custom_components/haushalt_planer/static/organization-ui.js';
+test('exact timed reminders use HA timezone; deduplicate task rows and omit completed reminders',()=>{const r={id:'a',title:'Due',date:'2026-12-01',time:'09:00',done:false,version:1};const data={rows:[{id:'t',name:'Task',date:'2026-11-30'}],overdue:[{id:'t',name:'Task',date:'2026-11-30'}],household_reminders:[r,{...r,id:'b',done:true}],inventory:[{id:'i',name:'Item',warranty_until:'2026-12-31'}]};const before=notificationItems(data,new Date('2026-12-01T07:59:00Z'),'Europe/Berlin');assert.equal(before.filter(x=>x.kind==='task').length,1);assert.equal(before.find(x=>x.key==='a').due,false);assert.equal(before.some(x=>x.key==='b'),false);assert.equal(notificationItems(data,new Date('2026-12-01T08:00:00Z'),'Europe/Berlin').find(x=>x.key==='a').due,true);});
