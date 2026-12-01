@@ -1,8 +1,8 @@
 import {installDeviceUI} from './device-ui.js?v=0.8.21';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.8.20'),
-    en:()=>import('./panel_en.js?v=0.8.20')
+    de:()=>import('./panel_de.js?v=0.8.21'),
+    en:()=>import('./panel_en.js?v=0.8.21')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
