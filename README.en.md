@@ -25,7 +25,7 @@ Alltagshub combines everyday household organization and smart home features insi
 | Calendar & collection | Read up to five HA calendars; optionally turn collection events from an existing HA calendar into chores. |
 | Notifications | Due and upcoming tasks, maintenance, stock expiry, warranties and shared reminders. |
 | Motivation (optional) | XP, levels, achievements, shared challenges and personal reward shop. |
-| Family & organization (optional) | Protected baby, schoolchild, adult, relative, shared family and personal profiles; care and growth, grades, exams, parent meetings, appointments, homework and to-dos. |
+| Family & organization (optional) | Protected baby, schoolchild, adult, relative, shared family and personal profiles; care and growth, grades, exams, parent meetings, appointments, homework, to-dos and automatic per-profile HA calendar preview. |
 | Finance (optional) | Private EUR ledgers, income/expenses, budgets, savings goals, contracts, booking templates and annual reports. |
 | Users & devices | HA accounts, roles, personal passwords, device approval, guest and kiosk access. |
 | Personalization | Six colour themes with matching logos, light/dark/system mode, text size, quick navigation, phone dock and optional screen wake lock. |
