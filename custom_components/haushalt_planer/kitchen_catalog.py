@@ -52,6 +52,9 @@ def change_catalog(data,p,today):
         cents=p.get("price_cents",0)
         if type(cents) is not int or not 0<=cents<=100000000: raise ValueError("Invalid price")
         row["price_cents"]=cents
+        source=p.get("source","")
+        if source not in ("","Open Food Facts"): raise ValueError("Invalid source")
+        row["source"]=source
         if type(row["favorite"]) is not bool: raise ValueError("Invalid favourite")
         if row["barcode"] and any(x.get("barcode")==row["barcode"] and x["id"]!=p.get("id") for x in products): raise ValueError("Duplicate barcode")
         if action=="product_add":
