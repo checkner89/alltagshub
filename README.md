@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.9.0-115e55)
+![Version](https://img.shields.io/badge/Version-0.9.1-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md)
 
@@ -77,7 +77,7 @@ Alltagshub ist kostenlos. Wenn es deinen Alltag erleichtert, kannst du einen Git
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
-## Benutzer, Geräte und Sicherheit (0.9.0)
+## Benutzer, Geräte und Sicherheit (0.9.1)
 
 Unter **Einstellungen → Allgemein → Benutzer & Geräte** verwalten HA-Administratoren die Alltagshub-Rollen. Bestehende aktive Konten behalten ohne ausdrückliche Zuweisung ihre bisherigen Rechte. HA-Administratoren bleiben Administratoren. Die persönliche Zuordnung für eigene Aufgaben erfolgt über die bereits verknüpfte HA-Person.
 
@@ -92,9 +92,9 @@ Für verwaltete Konten zuerst ein persönliches Passwort setzen, anschließend d
 
 Alltagshub-Rollen schützen ausschließlich Alltagshub. Für Wandtablets ein separates, nicht administratives HA-Konto verwenden; Kiosk-Design oder ausgeblendete HA-Menüs ersetzen keine HA-Berechtigungen. Familien- und Finanzbücher bleiben zusätzlich einzeln freigegeben und sind in eingeschränkten Rollen nicht zugänglich. Rollen und Geräte sind separat gespeichert und werden weder durch Haushalts-ZIP-Importe noch durch einen Haushaltsreset zurückgesetzt. Sichere die HA-Installation einschließlich dieses Speichers mit den nativen HA-Backups.
 
-## Technischer Status und Verlauf (0.9.0)
+## Technischer Status und Verlauf (0.9.1)
 
-Unter Einstellungen → Allgemein → Home-Assistant-Integration steht die Systemdiagnose mit Live-Verbindungsstatus, Backend-/Frontend-Version und Änderungsverlauf zur Verfügung (HA-Administrator, bei Passwortschutz entsperrte Einstellungen). Der Verlauf enthält bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen, keine privaten Familien- oder Finanzdaten. Nur unveränderte Einkaufslistenstatus lassen sich rückgängig machen. Die Wiederholungs-ID schützt ausgewählte gemeinsame Aktionen; keine automatische Offline-Warteschlange. Die Geräteansicht und erste Lovelace-Karte sind ab 0.9.0 verfügbar.
+Unter Einstellungen → Allgemein → Home-Assistant-Integration steht die Systemdiagnose mit Live-Verbindungsstatus, Backend-/Frontend-Version und Änderungsverlauf zur Verfügung (HA-Administrator, bei Passwortschutz entsperrte Einstellungen). Der Verlauf enthält bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen, keine privaten Familien- oder Finanzdaten. Nur unveränderte Einkaufslistenstatus lassen sich rückgängig machen. Die Wiederholungs-ID schützt ausgewählte gemeinsame Aktionen; keine automatische Offline-Warteschlange. Die Geräteansicht und erste Lovelace-Karte sind ab 0.9.1 verfügbar.
 
 ## Einkauf, Vorräte und Küche
 
@@ -110,7 +110,7 @@ Neue Daten werden in passenden ZIP-Sicherungen mitgeführt. Alte Sicherungen ble
 
 Im Menü **Weitere Aktionen → Geräteeinstellungen** lassen sich Tablet-/Kiosk-Ansicht, optionale Browser-Vollbildanzeige, Startseite, Akzent, Schriftgröße und Schnellnavigation lokal pro HA-Konto einstellen. Die Kiosk-Ansicht ist kein Ersatz für die serverseitige Kiosk-Rolle. Die Schnellnavigation lässt sich per Ziehen oder Pfeiltasten sortieren.
 
-Als JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.9.0` hinzufügen. Karte: `type: custom:alltagshub-overview-card`, `view: tasks` (alternativ `shopping` oder `calendar`), optional `entity: sensor.<eigene_entitaet>` und `title`. Die Kalenderkarte zeigt das Datum der nächsten geplanten Mahlzeit, keine externen Kalendertermine. Die Karte nutzt ausschließlich die bestehenden HA-Sensorberechtigungen.
+Als JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.9.1` hinzufügen. Karte: `type: custom:alltagshub-overview-card`, `view: tasks` (alternativ `shopping` oder `calendar`), optional `entity: sensor.<eigene_entitaet>` und `title`. Die Kalenderkarte zeigt das Datum der nächsten geplanten Mahlzeit, keine externen Kalendertermine. Die Karte nutzt ausschließlich die bestehenden HA-Sensorberechtigungen.
 
 ## Gemeinsame Kalenderansicht
 
@@ -132,12 +132,14 @@ Unter **Haushalt → Inventar** werden Gegenstände, Kauf- und Garantiedaten, R�
 
 Private Finanzbücher bieten Buchungsvorlagen, optional automatische geplante Wiederholungen, Jahresübersichten sowie Anbieter, Vertragsreferenzen und Kündigungsfristen. Automatik erfordert die Zustimmung des Eigentümers und erzeugt ausschließlich lokale geplante Einträge. Keine Bankverbindung oder Zahlungen. Wiederhergestellte Finanzvorlagen bleiben zunächst ohne Automatik.
 
-## Stabilität & Performance (0.9.0)
+## Stabilität & Performance (0.9.1)
 
 Kalendertermine werden in Blöcken zu 30 angezeigt. Kalenderinhalte werden nach fünf Minuten verworfen und bei aktivierter Automatik erneut geladen. Nicht verfügbare Kalender bleiben in der Auswahl gespeichert, ohne abgerufen zu werden. Die Schnellnavigation unterstützt nun auch Inventar, Wartungen und Benachrichtigungen. Das Benachrichtigungscenter berücksichtigt die kommende Woche und entfernt veraltete Erinnerungshinweise.
 
-## Smartphone- und Wandtablet-Ansicht (0.9.0)
+## Smartphone- und Wandtablet-Ansicht (0.9.1)
 
 Auf Smartphones steht eine optionale untere Navigation mit bis zu vier individuell sortierbaren Schnellzugriffen und **Mehr** zur Verfügung. Unter **Weitere Aktionen → Geräteeinstellungen** kann sie deaktiviert oder angepasst werden. Im Tablet-/Kiosk-Modus lässt sich optional eine Bildschirm-Wachhaltefunktion aktivieren, sofern der Browser dies unterstützt. Sie gilt nur bei sichtbarer, berechtigter Ansicht und wird beim Ausblenden oder Verlassen freigegeben. Keine Änderung der HA-Berechtigungen oder Betriebssystem-Einstellungen.
 
 Das Logo im Alltagshub-Header passt sich automatisch dem aktiven Farbtheme an. Die Designauswahl enthält passende Logovorschauen für Hell- und Dunkelmodus. Das Marketplace-Icon bleibt unverändert.
+
+Die Rezeptübersicht ist kompakt und mobiloptimiert: Rezeptbild oder Titel antippen, um ein Rezept zu öffnen; der Stern daneben bleibt eine eigenständige Favoritenaktion. Suche und Favoritenfilter stehen in einer Zeile.

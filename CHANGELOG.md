@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.1
+
+- Compact recipe library: horizontally aligned search icon, input and favourites filter; icon-only filter on phones with an accessible label.
+- Clickable recipe rows with separate favourite action, consistent thumbnails and fallback icon, no extra Open button; responsive spacing and keyboard access.
+- DE/EN browser geometry and independent-action regressions.
+
 ## 0.9.0
 
 - Theme-aware header logo and logo previews for all six palettes in light and dark mode; unchanged Marketplace icon.
