@@ -9,7 +9,7 @@ import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from aiohttp import ClientSession, DummyCookieJar
 from aiohttp import ClientError, ClientTimeout
 from time import monotonic
 import json
@@ -291,7 +291,7 @@ async def ws_change(hass,connection,msg):
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     payload=msg['payload']; action=payload.get('action')
     shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
-    pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock')
+    pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop')
     catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete')
@@ -329,7 +329,7 @@ async def ws_change(hass,connection,msg):
                 if action=='meal_shop':
                     if not preferences(data)['shopping_enabled'] or not preferences(data)['pantry_enabled'] or not preferences(data)['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
                     if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
-                    add_missing(data,week_start(payload.get('week'),today))
+                    add_missing(data,week_start(payload.get('week'),today),payload.get('list_id',''))
                 else: change_meals(data,payload,today)
             elif action in recipe_actions:
                 if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
@@ -851,10 +851,9 @@ async def ws_product_lookup(hass,connection,msg):
         rt['product_lookup_at']=now
     result=None
     try:
-        # Use a separate cookie-free client context provided by HA; no HA credentials.
-        client=async_get_clientsession(hass)
+        # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.8.20 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.8.20 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()
