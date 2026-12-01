@@ -3,9 +3,10 @@
     "step": {
       "user": {
         "title": "Alltagshub",
-        "description": "Leer lassen, um ohne zusätzliches Passwort einzurichten. Du kannst es später aktivieren.",
+        "description": "Beide Felder leer lassen, um die Einrichtung ohne zusätzliches Passwort abzuschließen.",
         "data": {
-          "password": "Optionales Einstellungspasswort"
+          "password": "Optionales Einstellungspasswort",
+          "password_confirmation": "Passwort wiederholen"
         }
       }
     },
@@ -13,7 +14,8 @@
       "single_instance_allowed": "Alltagshub wurde bereits eingerichtet."
     },
     "error": {
-      "invalid_password": "Das Passwort muss 8–128 Zeichen enthalten."
+      "invalid_password": "Das Passwort muss 8–128 Zeichen enthalten.",
+      "password_mismatch": "Die Passwörter stimmen nicht überein."
     }
   },
   "entity": {
