@@ -50,6 +50,10 @@ def change_meals(data,payload,today):
         title=r['title']
     if not title: raise ValueError('Bitte ein Gericht eingeben.')
     row={'date':day,'slot':slot,'servings':servings,'recipe_id':recipe_id,'base_servings':base if recipe_id else 0,'title':title,'note':clean_text(payload.get('note',''),500)}
+    if 'cook_id' in payload:
+        cook=clean_text(payload['cook_id'],100)
+        if cook and not any(p['id']==cook for p in data.get('people',[])): raise ValueError('Unknown cook')
+        row['cook_id']=cook
     if action=='meal_add':
         if len(items)>=3000: raise ValueError('Maximal 3000 Essensplaneinträge möglich.')
         items.append({'id':uuid4().hex,**row})
