@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.8.23
+
+- Opt-in waste collection calendar: explicitly selected HA calendar, configurable lead time and planned duration, shared one-time preparation tasks for the next 14 days.
+- Duplicate protection and permission revalidation; existing tasks are not removed automatically. Calendar titles become shared task names only after administrator consent. Automatic collection configuration is not restored from household backups.
+
 ## 0.8.22
 
 - Consolidated weekly native HA calendar view with up to five selected calendars, optional automatic loading, per-calendar failures and date/time rendering in HA timezone.
