@@ -287,6 +287,7 @@ async def ws_change(hass,connection,msg):
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
+    if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
     if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
@@ -692,8 +693,19 @@ async def ws_access(hass,connection,msg):
         try:
             if action=='status':
                 result={**policy.access_view(profile,linked_person(hass,rt['data'],user)),'has_password':bool(current['profiles'].get(user.id,{}).get('password_hash')),'session_valid':sessions.allowed(current,user,msg.get('session'))}
+            elif action=='touch':
+                if not sessions.allowed(current,user,msg.get('session'),touch=True): raise PermissionError()
+                result={'session_valid':True}
             elif action=='lock':
                 sessions.revoke_token(user,msg.get('session'))
+                result={'locked':True}
+            elif action=='self_password':
+                if not profile['managed'] or not sessions.allowed(current,user,msg.get('session')) or not sessions.permit(user): raise PermissionError()
+                old=current['profiles'].get(user.id,{}).get('password_hash','')
+                if not await hass.async_add_executor_job(verify_password,p.get('current_password'),old): raise PermissionError()
+                encoded=await hass.async_add_executor_job(confirmed_password,p.get('password'),p.get('password_confirmation'))
+                candidate=deepcopy(current); policy.set_personal_hash(candidate,user,encoded)
+                await rt['policy_store'].async_save(candidate); rt['policy']=candidate; sessions.revoke_user(user.id)
                 result={'locked':True}
             elif action in ('register','device_status','open'):
                 if not profile['managed']: raise PermissionError()
