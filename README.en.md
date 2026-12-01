@@ -43,6 +43,7 @@ Alltagshub combines everyday household organization and smart home features insi
 ### Recipes on your phone
 ![Compact recipe library with phone navigation](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
 ![Recipe detail with serving adjustment](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-mobile.png)
+![Compact import options for Mela, websites, PDFs and photos](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-import-mobile.png)
 
 ### Themes and wall tablet
 ![Colour themes and logo previews in settings](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-themes.png)
