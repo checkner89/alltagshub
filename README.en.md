@@ -57,6 +57,9 @@ Alltagshub combines everyday household organization and smart home features insi
 ### AI assistant (beta)
 ![AI recipe preview on a phone, fictional test result](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-ai-recipe-mobile.png)
 
+### New phone navigation
+![Grouped More menu with fictional data](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-navigation-mobile.png)
+
 ## Installation and first steps
 
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=haushalt-planer&category=integration)
