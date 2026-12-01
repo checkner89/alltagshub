@@ -126,7 +126,9 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_blocked_account_cannot_read_or_write_any_endpoint(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"blocked"})
         names=[n for n in self.functions if n.startswith("ws_") and n!="ws_access"]
-        self.assertEqual(len(names),17)
+        self.assertEqual(len(names),19)
+        self.assertIn('ws_recipe_source',names)
+        self.assertIn('ws_recipe_document',names)
         for name in names:
             self.errors.clear(); self.results.clear()
             await self.namespace[name](self.hass,self.connection,{"id":1,"payload":{"action":"status"}})
@@ -142,7 +144,7 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.errors[-1][1],"unauthorized")
     async def test_restricted_role_direct_private_and_import_calls(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"kiosk"})
-        for name,payload in (("ws_private",{"module":"finance","action":"list"}),("ws_recipe_upload",{"action":"status"}),("ws_change",{"action":"recipe_delete"}),("ws_search",{"query":"secret"}),("ws_product_lookup",{"barcode":"3017620422003","consent":True}),("ws_calendar_read",{"calendars":["calendar.private"],"week":"2026-11-30"}),("ws_change",{"action":"inventory_add"}),("ws_change",{"action":"reminder_add"}),("ws_change",{"action":"product_add"})):
+        for name,payload in (("ws_private",{"module":"finance","action":"list"}),("ws_recipe_upload",{"action":"status"}),("ws_recipe_source",{"url":"https://example.com/","consent":True}),("ws_recipe_document",{"kind":"pdf","file":"AA==","consent":True}),("ws_change",{"action":"recipe_delete"}),("ws_search",{"query":"secret"}),("ws_product_lookup",{"barcode":"3017620422003","consent":True}),("ws_calendar_read",{"calendars":["calendar.private"],"week":"2026-11-30"}),("ws_change",{"action":"inventory_add"}),("ws_change",{"action":"reminder_add"}),("ws_change",{"action":"product_add"})):
             await self.namespace[name](self.hass,self.connection,{"id":1,"payload":payload})
             self.assertEqual(self.errors[-1][1],"unauthorized")
             self.assertEqual(self.results,[])
