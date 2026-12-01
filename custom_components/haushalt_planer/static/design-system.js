@@ -190,4 +190,28 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 
 .kitchen-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.kitchen-actions button,.kitchen-tools button,.kitchen-product-form button{min-height:44px;white-space:normal}.kitchen-tools details,.kitchen-starters{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.kitchen-tools summary,.kitchen-starters summary{cursor:pointer;font-weight:650;min-height:36px}.kitchen-order{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:6px 0}.kitchen-order>span{min-width:0;overflow-wrap:anywhere}.kitchen-product-form{border:1px solid var(--accent);border-radius:12px;padding:12px;margin:12px 0}.kitchen-products .private-row-main small{overflow-wrap:anywhere}.kitchen-products{min-width:0}.kitchen-search{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.kitchen-search label{flex:1 1 180px;min-width:0}
 @media(max-width:600px){.kitchen-order{flex-wrap:wrap;gap:4px}.kitchen-order .kitchen-actions{margin:0}.kitchen-actions button{flex:1 1 auto}.kitchen-product-form{padding:10px}.kitchen-tools .head{flex-wrap:wrap}}
+
+/* Compact recipe list: search and independent accessible favourite controls. */
+.recipe-filterbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 0 6px}
+.recipe-search-field{display:flex;align-items:center;gap:8px;min-width:0;height:46px;padding:0 10px;box-sizing:border-box}
+.recipe-search-field>svg{width:19px;height:19px;flex:0 0 19px}
+.recipe-search-field input[type=search]{display:block;flex:1 1 0;min-width:0;width:0;height:44px;min-height:44px;max-width:100%;font-size:16px;line-height:1.25;font-weight:400;padding:0;margin:0;border:0;border-radius:0}
+.recipe-search-field input[type=search]::placeholder{font-weight:400;color:var(--muted);opacity:.85}
+.recipe-favorite-filter>span{height:46px;min-height:46px;padding:0 10px;gap:6px;white-space:nowrap;font-size:13px}
+.catalog-row.recipe-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;padding:8px 0;min-width:0}
+.recipe-row .recipe-open-row{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-width:0;min-height:64px;margin:0;padding:4px 2px;border:0;border-radius:12px;background:transparent;color:var(--ink);box-shadow:none;text-align:left;white-space:normal;line-height:1.3}
+.recipe-row .recipe-open-row:hover{background:var(--soft)}
+.recipe-row .recipe-open-row:focus-visible,.recipe-row .recipe-row-favorite:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.recipe-row .recipe-thumb{display:grid;place-items:center;align-self:start;width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--accent-soft);color:var(--accent)}
+.recipe-row .recipe-thumb .recipe-photo{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;aspect-ratio:1}
+.recipe-thumb>svg{width:26px;height:26px}
+.recipe-row-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.recipe-row-copy strong{font-size:var(--font-body);font-weight:650;line-height:1.32}
+.recipe-row-copy small{font-size:var(--font-label);font-weight:400;line-height:1.3;color:var(--muted);margin:0}
+.recipe-row-copy .recipe-row-categories{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recipe-row button.recipe-row-favorite{width:44px;min-width:44px;min-height:44px;height:44px;align-self:center;border:0;border-radius:11px;background:transparent;padding:0;box-shadow:none;color:var(--muted)}
+.recipe-row button.recipe-row-favorite[aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
+.recipe-row-favorite svg{width:22px;height:22px}
+@media(max-width:600px){.recipe-favorite-filter>span{width:46px;padding:0}.recipe-favorite-filter>span>span{display:none}.recipe-row .recipe-open-row{grid-template-columns:56px minmax(0,1fr);gap:10px;min-height:56px}.recipe-row .recipe-thumb{width:56px;height:56px}}
+@media(min-width:900px){.recipe-row .recipe-open-row{grid-template-columns:76px minmax(0,1fr);gap:14px;min-height:76px}.recipe-row .recipe-thumb{width:76px;height:76px}}
 `;
