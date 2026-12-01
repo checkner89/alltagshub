@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rezepte: Kompakte gemeinsame Importauswahl, damit die Rezeptbibliothek auf kleinen Displays sichtbar bleibt; zweisprachige Screenshot-Abdeckung. / Recipes: Compact shared import panel keeps the library prominent on small screens; bilingual screenshot coverage.
+
 - Rezepte: Lokale PDF-Textextraktion (bis 10 Seiten) und optionale JPEG-/PNG-Texterkennung mit installiertem Tesseract; begrenzte isolierte Verarbeitung und bearbeitbarer Entwurf. / Recipes: Local PDF text extraction (up to 10 pages) and optional JPEG/PNG OCR with installed Tesseract; bounded isolated processing and editable draft.
 
 - Rezepte: Abruf strukturierter Rezeptdaten von öffentlichen HTTPS-Adressen nach ausdrücklicher Bestätigung, mit Größenlimit, öffentlichen DNS-Zielen und ohne Weiterleitungen. / Recipes: Explicitly confirmed retrieval of structured recipes from public HTTPS URLs, with bounded responses, public DNS targets and no redirects.
