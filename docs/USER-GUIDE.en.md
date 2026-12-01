@@ -92,6 +92,8 @@ Under Kitchen → Recipes, create a recipe, search by title or filter favourites
 
 **Mela:** Select a `.melarecipe` or `.melarecipes` file under Import Mela. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
 
+**Import website file:** Save a recipe page as HTML (or export its Schema.org Recipe data as JSON-LD). Select the file under Kitchen → Recipes → Import website file. The limit is 2 MiB and exactly one structured recipe per file. Title, ingredients, instructions, original yield, times, category and source link if available become an editable draft. Review all fields, especially servings, before saving. Images are not downloaded automatically. Direct URL retrieval, PDF and image text recognition are not supported yet. The file is processed locally in your browser, without sending it to a cloud service.
+
 **Servings:** For a new recipe, specify its unambiguous original yield. In the detail view use serving controls to select the target yield, including fractions such as 2 ⅓. Original quantities stay unchanged. Review ingredients without recognizable quantities manually. Check off ingredients, start cooking mode or schedule the recipe using the selected yield.
 
 **Instructions:** Each non-empty line in the recipe editor is automatically displayed as a numbered step. Enter one step per line without manual numbering. Cooking mode follows the same order.
