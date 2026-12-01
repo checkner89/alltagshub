@@ -173,6 +173,6 @@ def restricted_snapshot(data,today,profile,person):
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
-    return {"version":"0.8.5","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+    return {"version":"0.8.15","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True)},
             "protected":False,"settings_unlocked":False}
