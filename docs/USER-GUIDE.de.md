@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.9.2 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.9.3 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -63,14 +63,18 @@ Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisati
 
 ### Einkaufsliste
 
-1. Einkauf → Einkaufsliste öffnen.
-2. Artikel, Menge, Kategorie und gewünschte Liste erfassen. Listen können z. B. Supermarkt und Drogerie repräsentieren.
+1. Einkauf → Einkaufsliste öffnen. Oben die gewünschte HA- oder Alltagshub-Liste und das Einkaufsziel auswählen. Die Schnelleingabe benötigt nur einen Artikelnamen; die offenen Artikel folgen direkt darunter.
+2. Bei Bedarf **Menge, Kategorie & Notiz** aufklappen. Menge, Kategorie und gewünschte Liste erfassen. Listen können z. B. Supermarkt und Drogerie repräsentieren.
 3. Artikel beim Einkauf abhaken. Produktstammsätze und Favoriten beschleunigen wiederkehrende Einkäufe.
 4. Eigene Kategorien sowie die Reihenfolge der Standardkategorien je Liste verwalten. Beim Löschen einer Liste wechseln bestehende Artikel in die Standardliste.
 
 Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal erkennen. Optional Open Food Facts ausdrücklich abfragen: Nur der Barcode wird übertragen (IP technisch sichtbar); Ergebnisse prüfen, bevor sie gespeichert werden. Datenquelle: Open Food Facts (ODbL). Keine automatische externe Synchronisation.
 
 ![Einkaufsliste – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping.png)
+
+![Einkaufsliste auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping-mobile.png)
+
+Geschäfte & Listen verwalten sowie Produkte & Favoriten findest du unterhalb der Einkaufsliste als aufklappbare Bereiche.
 
 ### Vorratsverwaltung
 
@@ -146,9 +150,11 @@ Unter Einstellungen → Allgemein → **Design & Farben** oder Weitere Aktionen 
 
 ![Design- und Farbauswahl](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-themes.png)
 
-In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgröße (100–130 %), Startseite und Schnellnavigation konfigurieren. Die Reihenfolge über Ziehen oder Pfeile ändern. Auf Smartphones bis zu vier Schnellzugriffe in der unteren Leiste einstellen; weitere Bereiche erscheinen unter Mehr. Bei unterstützendem Browser ist optional Vollbild und im Tablet-/Kiosk-Modus Wachhalten des sichtbaren Bildschirms möglich. Einstellungen gelten lokal je HA-Konto und Browser. Kiosk-Darstellung ist keine Sicherheitsrolle; verwende zusätzlich ein separates nicht administratives HA-Konto.
+In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgröße (100–130 %), Startseite und Schnellnavigation konfigurieren. Die Reihenfolge über Ziehen oder Pfeile ändern. Auf Smartphones vier Plätze der unteren Leiste direkt belegen. Wähle beispielsweise Rezepte anstelle von Kalender. Bei Auswahl eines bereits belegten Bereichs werden die Plätze getauscht. Die Vorschau zeigt die Reihenfolge; weitere Bereiche erscheinen unter Mehr. Bei unterstützendem Browser ist optional Vollbild und im Tablet-/Kiosk-Modus Wachhalten des sichtbaren Bildschirms möglich. Einstellungen gelten lokal je HA-Konto und Browser. Kiosk-Darstellung ist keine Sicherheitsrolle; verwende zusätzlich ein separates nicht administratives HA-Konto.
 
 ![Geräteeinstellungen – Beispielansicht](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-device.png)
+
+![Schnellzugriffe auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shortcuts-mobile.png)
 
 ## 12. Benutzer und Sicherheit
 
@@ -171,7 +177,7 @@ Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Siche
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.9.2` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.9.3` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

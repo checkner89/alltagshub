@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.9.2 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.9.3 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -63,14 +63,18 @@ The dashboard shows selected tiles for the day and household organization. Adjus
 
 ### Shopping list
 
-1. Open Shopping → Shopping list.
-2. Enter the item, quantity, category and chosen list. Lists may represent stores or other purposes.
+1. Open Shopping → Shopping list. Select the HA or Alltagshub list and destination at the top. Quick entry only needs an item name; open items follow immediately below.
+2. Expand **Quantity, category & note** for optional details and a destination. Lists may represent stores or other purposes.
 3. Check off items while shopping. Product records and favourites speed up repeat purchases.
 4. Manage custom categories and standard category order per list. Deleting a list moves its items to the default list.
 
 Enter a barcode manually or use local photo detection where supported. Optional Open Food Facts lookup requires explicit confirmation: only the barcode is transmitted (the IP address is technically visible). Review suggestions before saving. Data source: Open Food Facts (ODbL). No automatic external synchronization.
 
 ![Shopping list – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-shopping.png)
+
+![Shopping list on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-shopping-mobile.png)
+
+Manage stores & lists and Products & favourites are collapsible areas below the shopping list.
 
 ### Pantry
 
@@ -146,9 +150,11 @@ Under Settings → General → **Design & colours** or More actions → Device s
 
 ![Design and colour settings](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-themes.png)
 
-Under **Device settings**, choose standard, tablet or kiosk presentation, text size (100–130%), startup page and quick navigation. Reorder shortcuts with drag or arrows. On phones, customize up to four bottom shortcuts; More provides access to other areas. Supported browsers offer optional fullscreen and screen wake lock in visible tablet/kiosk mode. Preferences are local per HA account and browser. Kiosk presentation is not an authorization role; use a separate non-admin HA account.
+Under **Device settings**, choose standard, tablet or kiosk presentation, text size (100–130%), startup page and quick navigation. Reorder shortcuts with drag or arrows. On phones, directly assign four bottom navigation slots. Choose Recipes instead of Calendar, for example. Selecting an already assigned area swaps the slots. The preview shows the order; More provides access to other areas. Supported browsers offer optional fullscreen and screen wake lock in visible tablet/kiosk mode. Preferences are local per HA account and browser. Kiosk presentation is not an authorization role; use a separate non-admin HA account.
 
 ![Device settings – sample view](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-device.png)
+
+![Phone shortcut slots](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-shortcuts-mobile.png)
 
 ## 12. Users and security
 
@@ -171,7 +177,7 @@ Optional settings protection is under Password & security; enter the new passwor
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.9.2` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.9.3` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
