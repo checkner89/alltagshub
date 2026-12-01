@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unreleased
+## 0.10.0
 
 - Familie: Zusätzliche geschützte Profiltypen für Schulkinder, Erwachsene, Angehörige, gemeinsame Familie und persönliche Bereiche; persönliche Profile sind nicht freigebbar. / Family: Additional protected profile types for schoolchildren, adults, relatives, shared family and personal spaces; personal profiles cannot be shared.
 - Organisation: Noten und Fächer, Prüfungen, Hausaufgaben, Elternabende, Schul-, Familien- und Betreuungstermine sowie To-dos mit Fälligkeit und Status. / Organization: Grades and subjects, exams, homework, parent meetings, school, family and care appointments, and to-dos with due dates and status.
