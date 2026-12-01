@@ -3,9 +3,10 @@
     "step": {
       "user": {
         "title": "Alltagshub",
-        "description": "Leave blank to set up without an additional password. You can enable it later.",
+        "description": "Leave both fields blank to set up without an additional password.",
         "data": {
-          "password": "Optional settings password"
+          "password": "Optional settings password",
+          "password_confirmation": "Confirm password"
         }
       }
     },
@@ -13,7 +14,8 @@
       "single_instance_allowed": "Alltagshub is already configured."
     },
     "error": {
-      "invalid_password": "Password must contain 8–128 characters."
+      "invalid_password": "Password must contain 8–128 characters.",
+      "password_mismatch": "Passwords do not match."
     }
   },
   "entity": {

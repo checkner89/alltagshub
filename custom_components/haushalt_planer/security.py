@@ -11,6 +11,13 @@ def hash_password(password):
     digest=hashlib.scrypt(password.encode(),salt=bytes.fromhex(salt),n=16384,r=8,p=1,dklen=32).hex()
     return salt+':'+digest
 
+def confirmed_password(password,confirmation,allow_empty=False):
+    """Require exact confirmation before hashing; never store the confirmation."""
+    if not isinstance(password,str) or not isinstance(confirmation,str) or password!=confirmation:
+        raise ValueError('Passwörter stimmen nicht überein.')
+    if allow_empty and password=='': return ''
+    return hash_password(password)
+
 def verify_password(password,encoded):
     if not isinstance(password,str) or not 8<=len(password)<=128: return False
     try:

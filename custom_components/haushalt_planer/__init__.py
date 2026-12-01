@@ -13,7 +13,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
 from homeassistant.util import dt as dt_util
-from .security import Access,hash_password,verify_password
+from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping
 from .pantry import change_pantry
 from .recipe_media import Media
@@ -187,7 +187,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.7.9',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.7.10',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
@@ -311,7 +311,7 @@ async def ws_change(hass,connection,msg):
             elif action=='password':
                 mode=payload.get('mode')
                 if mode not in ('set','remove'): raise ValueError('Ungültige Einstellungen.')
-                data.setdefault('settings',{} )['password_hash']=await hass.async_add_executor_job(hash_password,payload.get('password')) if mode=='set' else ''
+                data.setdefault('settings',{} )['password_hash']=await hass.async_add_executor_job(confirmed_password,payload.get('password'),payload.get('password_confirmation')) if mode=='set' else ''
                 rt['access'].reset(); unlocked=not bool(data['settings']['password_hash'])
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')

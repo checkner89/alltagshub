@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.7.10
+
+- Double-entry confirmation for optional setup passwords and password changes; server rejects missing or mismatched confirmation.
+- Existing password hashes remain unchanged. Single password entry is still sufficient when unlocking settings.
+- German/English labels and regression tests.
+
 ## 0.7.9
 
 - Optional family and finance modules, off by default, with separate local private storage and explicit per-record access grants.
