@@ -8,7 +8,8 @@ from PIL import Image
 from .planner import clean, clean_preferences, initial, ensure, clean_priority, clean_checklist, clean_project
 from .rooms import clean_rooms, assign_rooms
 from .shopping import clean_item
-from .pantry import clean_stock
+from .pantry import clean_stock, amount, UNITS
+from .kitchen_catalog import clean_list, barcode
 from .recipes import clean_recipe
 from .meals import clean_servings, SLOTS
 from .maintenance import clean_entry
@@ -18,6 +19,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
+EXTRA={'all':('shopping_lists','shopping_products','pantry_history','meal_templates'),'shopping':('shopping_lists','shopping_products'),'pantry':('pantry_history',),'kitchen':('meal_templates',),'maintenance':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
 def check(ok):
@@ -44,6 +46,8 @@ def refs(data):
 def export_data(data,scope):
     check(scope in SCOPES)
     result={k:deepcopy(data.get(k,{} if k in ('weeks','settings','xp_archive','reward_shop') else [])) for k in SCOPES[scope]}
+    for key in EXTRA[scope]:
+        if key in data: result[key]=deepcopy(data[key])
     if 'settings' in result:
         result['settings']=clean_preferences(result['settings'])
         # Private records have a separate, owner-scoped export/restore path.
@@ -69,8 +73,9 @@ def create_archive(data,scope,media,file):
 def validated(data,scope,current,today):
     check(isinstance(data,dict))
     expected=set(SCOPES[scope])
-    legacy=scope=='all' and set(data) in (expected-{'reward_shop'},expected-{'xp_archive'},expected-{'xp_archive','reward_shop'})
-    check(set(data)==expected or legacy)
+    base=set(data)-set(EXTRA[scope])
+    legacy=scope=='all' and base in (expected-{'reward_shop'},expected-{'xp_archive'},expected-{'xp_archive','reward_shop'})
+    check(base==expected or legacy)
     out=deepcopy(current) if scope!='all' else initial()
     if scope=='all':
         out['rooms']=clean_rooms(data['rooms'])
@@ -119,7 +124,29 @@ def validated(data,scope,current,today):
         out['meals']=[]
         for rid,x in identified(data['meals'],3000):
             day(x['date']); check(x['slot'] in SLOTS)
-            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':clean_servings(x['servings']),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500)})
+            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':clean_servings(x['servings']),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500),**({'cook_id':txt(x['cook_id'],100)} if 'cook_id' in x else {})})
+    if 'shopping_lists' in data: out['shopping_lists']=[{'id':rid,**clean_list(x)} for rid,x in identified(data['shopping_lists'],30)]
+    if 'shopping_products' in data:
+        out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':'Open Food Facts' if x.get('source')=='Open Food Facts' else ''} for rid,x in identified(data['shopping_products'],500)]
+        codes=[x['barcode'] for x in out['shopping_products'] if x['barcode']]; check(len(codes)==len(set(codes)))
+    if 'pantry_history' in data:
+        out['pantry_history']=[]
+        for rid,x in identified(data['pantry_history'],1000):
+            check(x['unit'] in UNITS); day(x['date'])
+            out['pantry_history'].append({'id':rid,'stock_id':txt(x['stock_id'],100,True),'date':x['date'],'before':amount(x['before']),'after':amount(x['after']),'unit':x['unit'],**({'kind':'consume'} if x.get('kind')=='consume' else {})})
+    if 'meal_templates' in data:
+        out['meal_templates']=[]
+        for rid,x in identified(data['meal_templates'],30):
+            entries=[]
+            for row in rows(x['rows'],100):
+                check(row['slot'] in SLOTS)
+                entries.append({'slot':row['slot'],'offset':integer(row['offset'],0,6),'servings':clean_servings(row['servings']),'recipe_id':txt(row.get('recipe_id',''),100),'base_servings':integer(row.get('base_servings',0),0,100),'title':txt(row['title'],160,True),'note':txt(row.get('note',''),500),'cook_id':txt(row.get('cook_id',''),100)})
+            check(bool(entries)); out['meal_templates'].append({'id':rid,'name':txt(x['name'],80,True),'rows':entries})
+    valid_lists={x['id'] for x in out.get('shopping_lists',[])}
+    for group in ('shopping','shopping_products','pantry'):
+        for row in out.get(group,[]):
+            if row.get('list_id') and row['list_id'] not in valid_lists: row['list_id']=''
+            if group=='pantry' and 'pantry' in data and row.get('auto_restock'): row['auto_restock']=False
     if 'maintenance' in data:
         out['maintenance']=[]; roomids={r['id'] for r in out.get('rooms',[])}
         for rid,x in identified(data['maintenance'],200):

@@ -61,13 +61,14 @@ def ingredient_report(data,start):
         result.append({**row,'unit_conflict':conflict,'needed':number(row['needed']),'stock':number(row['stock']),'missing':number(deficit),'on_list':key[0] in open_names})
     return {'items':result,'manual':manual[:1000],'manual_count':len(manual),'missing_recipes':missing_recipes[:3000]}
 
-def add_missing(data,start):
+def add_missing(data,start,list_id=''):
+    if not isinstance(list_id,str) or list_id and not any(x['id']==list_id for x in data.get('shopping_lists',[])): raise ValueError('Unknown shopping list')
     report=ingredient_report(data,start); added=0
     open_names={ingredient_key(x['name']) for x in data.get('shopping',[]) if not x['done']}
     for r in report['items']:
         key=ingredient_key(r['name'])
         if r['missing']<=0 or key in open_names or r['unit_conflict']: continue
         qty=format(Decimal(str(r['missing'])).normalize(),'f')+' '+r['unit']
-        change_shopping(data,{'action':'shopping_add','name':r['name'],'quantity':qty,'category':r['category']})
+        change_shopping(data,{'action':'shopping_add','name':r['name'],'quantity':qty,'category':r['category'],'list_id':list_id})
         added+=1; open_names.add(key)
     return added

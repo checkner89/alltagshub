@@ -15,12 +15,13 @@ ROLES=("legacy","member","child","guest","kiosk","display","blocked")
 RESTRICTED=frozenset(("child","guest","kiosk","display","blocked"))
 SHARED_ACTIONS=frozenset(("toggle","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
-    "pantry_add","pantry_edit","pantry_delete","pantry_restock",
+    "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield",
     "meal_add","meal_edit","meal_delete","meal_shop",
+    "list_add","list_edit","list_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive"))
 ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip"))
-SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform"))
+SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup"))
 LIMITED_ACTIONS={
     "child":frozenset(("toggle","checklist_toggle","self_assign","shopping_add","shopping_toggle")),
@@ -173,6 +174,6 @@ def restricted_snapshot(data,today,profile,person):
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
-    return {"version":"0.8.15","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+    return {"version":"0.8.20","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True)},
             "protected":False,"settings_unlocked":False}

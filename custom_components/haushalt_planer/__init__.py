@@ -9,12 +9,17 @@ import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
+from aiohttp import ClientSession, DummyCookieJar
+from aiohttp import ClientError, ClientTimeout
+from time import monotonic
+import json
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping
+from .kitchen_catalog import change_catalog, barcode
 from .pantry import change_pantry
 from .recipe_media import Media
 from .recipe_library import recipe_page,recipe_detail,recipe_image,save_recipe,import_archive
@@ -57,7 +62,7 @@ def publish_metrics(hass,rt):
         async_dispatcher_send(hass,SIGNAL)
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup)
     async def log_care(call):
         await async_log_care(hass,call)
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
@@ -81,7 +86,7 @@ async def async_setup_entry(hass,entry):
         raise ValueError('Invalid Alltagshub access store; refusing unsafe fallback')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -195,7 +200,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.8.15',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.8.20',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
@@ -286,12 +291,13 @@ async def ws_change(hass,connection,msg):
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     payload=msg['payload']; action=payload.get('action')
     shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
-    pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock')
+    pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop')
+    catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
-    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -311,7 +317,11 @@ async def ws_change(hass,connection,msg):
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
             if action in ('configure','password','reset') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
-            if action in maintenance_actions:
+            if action in catalog_actions:
+                module='meals' if action.startswith('template_') else 'shopping'
+                if not preferences(data)[module+'_enabled']: raise ValueError('Module disabled')
+                change_catalog(data,payload,today)
+            elif action in maintenance_actions:
                 if not preferences(data)['maintenance_enabled']: raise ValueError('Hauswartung ist deaktiviert.')
                 change_maintenance(data,payload,today,connection.user.name or '')
             elif action in meal_actions:
@@ -319,7 +329,7 @@ async def ws_change(hass,connection,msg):
                 if action=='meal_shop':
                     if not preferences(data)['shopping_enabled'] or not preferences(data)['pantry_enabled'] or not preferences(data)['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
                     if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
-                    add_missing(data,week_start(payload.get('week'),today))
+                    add_missing(data,week_start(payload.get('week'),today),payload.get('list_id',''))
                 else: change_meals(data,payload,today)
             elif action in recipe_actions:
                 if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
@@ -328,7 +338,7 @@ async def ws_change(hass,connection,msg):
                     await hass.async_add_executor_job(rt['media'].collect,rt['data'].get('recipes',[])); raise ValueError('Rezept konnte nicht gespeichert werden. Bitte Felder und Speicher prüfen.')
             elif action in pantry_actions:
                 if not preferences(data)['pantry_enabled']: raise ValueError('Vorratsverwaltung ist deaktiviert.')
-                change_pantry(data,payload,preferences(data)['shopping_enabled'])
+                change_pantry(data,payload,preferences(data)['shopping_enabled'],today)
             elif action in shopping_actions:
                 if not preferences(data)['shopping_enabled']: raise ValueError('Einkaufsliste ist deaktiviert.')
                 change_shopping(data,payload)
@@ -362,7 +372,7 @@ async def ws_change(hass,connection,msg):
                 rt['access'].reset(); unlocked=not bool(data['settings']['password_hash'])
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
-                previous={p['id']:p.get('reminder',{}) for p in data['people']}
+                previous_reminders={p['id']:p.get('reminder',{}) for p in data['people']}
                 prefs=clean_preferences(payload.get('preferences',preferences(data)))
                 data.setdefault('settings',{}).update(prefs)
                 if 'meal_calendar' in payload:
@@ -375,7 +385,7 @@ async def ws_change(hass,connection,msg):
                 unlink_rooms(data,rooms)
                 configure(data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today)
                 for person in data['people']:
-                    cfg=person['reminder']; old=previous.get(person['id'],{})
+                    cfg=person['reminder']; old=previous_reminders.get(person['id'],{})
                     if cfg['enabled'] and (not old.get('enabled') or old.get('service')!=cfg['service']) and not hass.services.has_service('notify',cfg['service']): raise ValueError('Benachrichtigungsgerät nicht verfügbar.')
             elif action=='reassign':
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in effective_people(data) if p['id']==who),None)
@@ -796,13 +806,13 @@ async def ws_platform(hass,connection,msg):
             connection.send_result(msg['id'])
             return
         if action=='status':
-            connection.send_result(msg['id'],{'version':'0.8.15','live':True,'storage_schema':1}); return
+            connection.send_result(msg['id'],{'version':'0.8.20','live':True,'storage_schema':1}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
             connection.send_error(msg['id'],'unauthorized','Administrator required'); return
         now=dt_util.now().astimezone(timezone.utc)
         try:
             if action=='diagnostics':
-                result={'version':'0.8.15','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.8.20','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -817,3 +827,54 @@ async def ws_platform(hass,connection,msg):
             connection.send_result(msg['id'],result)
         except (ValueError,TypeError,KeyError):
             connection.send_error(msg['id'],'invalid_input','Action unavailable or record changed')
+
+@websocket_api.websocket_command({'type':'haushalt_planer/product_lookup','payload':dict,vol.Optional('session'):str})
+@websocket_api.async_response
+async def ws_product_lookup(hass,connection,msg):
+    """Explicit, single-barcode read from a fixed external host; no cookies or redirects."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+    p=msg['payload']
+    async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'product_lookup')
+        if profile is None: return
+        if not preferences(rt['data'])['shopping_enabled'] or p.get('consent') is not True:
+            connection.send_error(msg['id'],'unauthorized','Explicit lookup consent required'); return
+        try:
+            code=barcode(p.get('barcode',''))
+            if not code: raise ValueError()
+        except (ValueError,TypeError):
+            connection.send_error(msg['id'],'invalid_input','Invalid barcode'); return
+        last=rt.get('product_lookup_at'); now=monotonic()
+        if last is not None and now-last<2:
+            connection.send_error(msg['id'],'rate_limit','Please retry later'); return
+        rt['product_lookup_at']=now
+    result=None
+    try:
+        # Short-lived, cookie-free request, no HA credentials.
+        url='https://world.openfoodfacts.org/api/v3/product/'+code
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.8.20 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+            if response.status==404: result={'found':False}
+            elif response.status==200:
+                chunks=bytearray()
+                async for chunk in response.content.iter_chunked(8192):
+                    chunks.extend(chunk)
+                    if len(chunks)>131072: raise ValueError('Response limit')
+                doc=json.loads(chunks)
+                item=doc.get('product',{})
+                if not isinstance(item,dict): raise ValueError('Invalid response')
+                def field(key,limit):
+                    value=item.get(key)
+                    return value.strip()[:limit] if isinstance(value,str) else ''
+                name=field('product_name_de' if p.get('language')=='de' else 'product_name_en',120) or field('product_name',120)
+                result={'found':bool(name),'name':name,'quantity':field('quantity',60),'barcode':code,'source':'Open Food Facts'}
+            else: raise ValueError('Lookup unavailable')
+    except (ValueError,TypeError,AttributeError,ClientError,asyncio.TimeoutError):
+        connection.send_error(msg['id'],'unavailable','Product lookup unavailable; enter manually'); return
+    async with rt['lock']:
+        if hass.data.get(DOMAIN) is not rt:
+            connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+        if await authorize(hass,rt,connection,msg,'product_lookup') is None: return
+        if not preferences(rt['data'])['shopping_enabled']:
+            connection.send_error(msg['id'],'unauthorized','Module disabled'); return
+        connection.send_result(msg['id'],result)

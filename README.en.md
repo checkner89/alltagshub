@@ -5,9 +5,9 @@
 **Your smart home. Your everyday life. All in one place.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.8.15-115e55)
+![Version](https://img.shields.io/badge/Version-0.8.20-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.8.15 · [Deutsch](README.md)
+Version 0.8.20 · [Deutsch](README.md)
 
 Alltagshub turns Home Assistant into a central hub for everyday life: share chores fairly, manage groceries and pantry stock, collect recipes, plan meals and keep track of home maintenance. Together, local-first and without another account.
 
@@ -77,7 +77,7 @@ Alltagshub is free. If it helps your household, leave a GitHub star or support d
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
-## Users, devices and security (0.8.15)
+## Users, devices and security (0.8.20)
 
 HA administrators manage Alltagshub roles in **Settings → General → Users & devices**. Unconfigured active accounts retain their existing rights. HA administrators remain administrators. Own-task permissions use the existing HA person link.
 
@@ -92,6 +92,16 @@ For managed accounts, set a personal password first and then save the chosen rol
 
 Alltagshub roles restrict Alltagshub only. Use a separate non-admin HA account for wall tablets; hiding menus is not an HA permission boundary. Private family and finance records retain their individual access grants and are unavailable to restricted roles. Policies and device approvals live in a separate store unaffected by household ZIP imports or resets. Include this store in native HA backups.
 
-## Technical status and history (0.8.15)
+## Technical status and history (0.8.20)
 
 Settings → General → Home Assistant integration includes system diagnostics, connectivity status and change history (HA administrator, unlocked settings when protected). History includes up to 300 shared writes within 30 days, without private family or finance records. Undo is limited to unchanged shopping status. Retry IDs cover selected shared actions; there is no offline write queue. Phase 2 native kiosk improvements and Lovelace cards are not included in this technical increment.
+
+## Shopping, pantry and kitchen
+
+Named local shopping lists represent stores or other purposes. Legacy items remain in the default list. Reorder standard categories for each store, and group items using custom categories. Deleting a list moves its items to the default list without deletion.
+
+Product records support favourites, default quantity, category, preferred list, GTIN and optional EUR reference price. Local photo scanning requires browser BarcodeDetector support; manual entry and keyboard scanners remain available. The optional [Open Food Facts](https://world.openfoodfacts.org/) lookup sends only the barcode after explicit confirmation (the provider can see the source IP). Suggestions use Open Food Facts data (ODbL), may be incomplete, and require review before saving. No automatic external synchronization.
+
+Separate warning, reorder and target thresholds, explicit consumption records and optional automatic replenishment on a stock mutation. Existing open items of the same name are not duplicated. Meal-week templates add entries without overwriting existing meals; assign cooks and edit three original starter recipes alongside the existing Mela library.
+
+Matching ZIP backup scopes include new data and accept older backups. Missing list references are assigned to the default list; restoring pantry data disables automatic replenishment until re-enabled. Phase 2 native kiosk and Lovelace cards remain outstanding.

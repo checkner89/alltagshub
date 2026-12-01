@@ -1,0 +1,84 @@
+"""Phase 4 regressions: legacy data, destinations, barcode, stock and templates."""
+import unittest
+from datetime import date
+from copy import deepcopy
+from test_planner import package
+from household_test import planner, access_policy
+from household_test.shopping import change_shopping
+from household_test.pantry import change_pantry
+from household_test.kitchen_catalog import change_catalog, barcode
+from household_test.meals import change_meals, meal_week
+from household_test.backup import export_data, validated
+
+class KitchenTests(unittest.TestCase):
+    def setUp(self):
+        self.data=planner.initial()
+        self.today=date(2026,11,30)
+    def catalog(self,action,**kw):
+        change_catalog(self.data,{"action":action,**kw},self.today)
+    def make_list(self):
+        self.catalog("list_add",name="REWE")
+        return self.data["shopping_lists"][0]["id"]
+    def test_lists_preserve_legacy_and_clear_only_selected(self):
+        change_shopping(self.data,{"action":"shopping_add","name":"Legacy"})
+        rid=self.make_list()
+        change_shopping(self.data,{"action":"shopping_add","name":"Milk","list_id":rid,"custom_category":"Breakfast"})
+        with self.assertRaises(ValueError): change_shopping(self.data,{"action":"shopping_add","name":"Invalid","list_id":"unknown"})
+        for item in self.data["shopping"]: change_shopping(self.data,{"action":"shopping_toggle","id":item["id"],"done":True})
+        change_shopping(self.data,{"action":"shopping_clear","confirmation":"CLEAR_COMPLETED","list_id":rid})
+        self.assertEqual([x["name"] for x in self.data["shopping"]],["Legacy"])
+        change_shopping(self.data,{"action":"shopping_add","name":"Bread","list_id":rid})
+        self.catalog("list_delete",id=rid,confirmation="DELETE")
+        self.assertEqual(self.data["shopping"][1]["list_id"],"")
+    def test_product_and_barcode(self):
+        self.assertEqual(barcode("3017620422003"),"3017620422003")
+        with self.assertRaises(ValueError): barcode("3017620422004")
+        rid=self.make_list()
+        self.catalog("product_add",name="Milk",quantity="1 l",barcode="3017620422003",list_id=rid,price_cents=125,source="Open Food Facts",custom_category="Breakfast")
+        p=self.data["shopping_products"][0]
+        with self.assertRaises(ValueError): self.catalog("product_add",name="Duplicate",barcode=p["barcode"])
+        self.catalog("product_shop",id=p["id"]); self.catalog("product_shop",id=p["id"])
+        self.assertEqual(len(self.data["shopping"]),1)
+        self.assertEqual(self.data["shopping"][0]["custom_category"],"Breakfast")
+        self.assertEqual(self.data["shopping"][0]["list_id"],rid)
+    def test_stock_warning_target_consume_and_no_duplicates(self):
+        rid=self.make_list()
+        change_pantry(self.data,{"action":"pantry_add","name":"Rice","quantity":5,"minimum":2,"warning":4,"target":6,"unit":"kg","list_id":rid,"auto_restock":True},True,self.today)
+        item=self.data["pantry"][0]
+        change_pantry(self.data,{"action":"pantry_consume","id":item["id"],"amount":3.5},True,self.today)
+        self.assertEqual(item["quantity"],1.5)
+        self.assertEqual(self.data["shopping"][0]["quantity"],"4.5 kg")
+        self.assertEqual(self.data["shopping"][0]["list_id"],rid)
+        change_pantry(self.data,{"action":"pantry_consume","id":item["id"],"amount":0.5},True,self.today)
+        self.assertEqual(len(self.data["shopping"]),1)
+        self.assertEqual(self.data["pantry_history"][-1]["kind"],"consume")
+        with self.assertRaises(ValueError): change_pantry(self.data,{"action":"pantry_consume","id":item["id"],"amount":2},True,self.today)
+        self.assertEqual(item["quantity"],1)
+    def test_template_copy_and_idempotency(self):
+        self.data["people"]=[{"id":"p"}]
+        change_meals(self.data,{"action":"meal_add","date":"2026-11-30","slot":"dinner","title":"Pasta","servings":2,"cook_id":"p"},self.today)
+        self.catalog("template_save",week="2026-11-30",name="Weekly meals")
+        tid=self.data["meal_templates"][0]["id"]
+        self.catalog("template_apply",week="2026-12-07",id=tid)
+        self.catalog("template_apply",week="2026-12-07",id=tid)
+        rows=meal_week(self.data,date(2026,12,7))
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["cook_id"],"p")
+        self.assertEqual(rows[0]["servings"],2)
+    def test_backup_scoped_and_legacy(self):
+        rid=self.make_list()
+        self.catalog("product_add",name="Milk",list_id=rid,barcode="3017620422003",source="Open Food Facts")
+        change_shopping(self.data,{"action":"shopping_add","name":"Milk","list_id":rid})
+        backup=export_data(self.data,"shopping")
+        restored=validated(backup,"shopping",planner.initial(),self.today)
+        self.assertEqual(restored["shopping_lists"],self.data["shopping_lists"])
+        self.assertEqual(restored["shopping_products"],self.data["shopping_products"])
+        self.assertEqual(restored["shopping"],self.data["shopping"])
+        self.assertEqual(validated({"shopping":[]},"shopping",self.data,self.today)["shopping"],[])
+        self.assertNotIn("shopping_lists",export_data(planner.initial(),"shopping"))
+    def test_restricted_roles_deny_catalog_and_external_lookup(self):
+        for role in access_policy.RESTRICTED:
+            profile={"role":role,"managed":False,"others":False}
+            self.assertFalse(access_policy.can_endpoint(profile,"product_lookup"))
+            for action in ("list_add","product_add","product_shop","template_apply","pantry_consume"):
+                self.assertFalse(access_policy.can_change(profile,action))
