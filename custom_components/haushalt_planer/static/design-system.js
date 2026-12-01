@@ -160,4 +160,28 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 
 .private-chart-row{display:grid;grid-template-columns:minmax(65px,1fr) minmax(40px,2fr) minmax(64px,auto);align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.private-chart-row span,.private-chart-row strong{overflow-wrap:anywhere;min-width:0}.private-chart-row strong{text-align:right;font-variant-numeric:tabular-nums}.private-chart-track{height:8px;border-radius:20px;background:var(--line);overflow:hidden}.private-chart-fill{height:100%;background:var(--accent);border-radius:20px}
 @media(max-width:360px){.private-chart-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.private-chart-track{grid-row:2;grid-column:1/-1}}
+
+/* Restricted and administrative access surfaces. */
+.access-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;min-height:56px}
+.access-header small{color:var(--muted);overflow-wrap:anywhere}
+.access-main{max-width:1120px;margin:0 auto;padding:16px;box-sizing:border-box}
+.access-main h2{margin:0 0 12px}.access-main section{min-width:0}
+.access-login{max-width:440px;margin:clamp(16px,7vh,72px) auto;padding:24px}
+.access-login label,.access-user label:not(.checkline){display:block;margin:10px 0}
+.access-login input,.access-user input:not([type=checkbox]),.access-user select{min-height:44px;width:100%;box-sizing:border-box}
+.access-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.access-actions button,.access-main button{min-height:44px;white-space:normal}
+.access-actions input{min-width:0;flex:1 1 160px}
+.access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.access-user{padding:16px}.access-user .checkline{margin:10px 0}
+.access-person{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-width:0}
+.access-person>div{min-width:0;overflow-wrap:anywhere}.access-person h3{margin:0}
+.access-avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#115e55;color:#fff;font-weight:650}
+.access-avatar.blue{background:#1d4ed8}.access-avatar.purple{background:#6d28d9}.access-avatar.orange{background:#9a3412}.access-avatar.slate{background:#475569}.access-avatar.green{background:#047857}
+.access-device,.access-task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
+.access-device:last-child,.access-task:last-child{border-bottom:0}
+.access-device>div:first-child,.access-task>span,.access-task>div{min-width:0;overflow-wrap:anywhere}
+.access-device small,.access-task small{display:block;color:var(--muted);margin-top:4px}
+.access-task button{flex:none}
+@media(max-width:680px){.access-grid{grid-template-columns:minmax(0,1fr)}.access-main{padding:10px}.access-login{padding:16px}.access-header{padding:12px}.access-main .head{align-items:flex-start;flex-wrap:wrap}.access-device{align-items:flex-start;flex-direction:column}.access-actions button{flex:1 1 auto}}
 `;
