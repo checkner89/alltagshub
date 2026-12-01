@@ -138,9 +138,27 @@ Projects group related tasks. Statistics show distribution, time and progress ba
 
 Both modules are disabled initially. Enable them under Settings → General → Modules. Create private areas and explicitly share them with individual active HA users if needed. Shared household views do not receive private content; restricted roles cannot access these modules.
 
-### Family & baby
+### Family & organization
 
-Home → Family & baby. Create a child profile and record care events such as diapers, bottles, nursing and sleep. Document growth, appointments and packing lists. Records support organization, not medical assessment.
+Open Home → Family & organization and choose **Add profile**. Set a name and a suitable profile type. Birth date is optional. Existing baby profiles remain available and can later change to another non-personal profile type.
+
+| Profile type | Purpose |
+| --- | --- |
+| Baby | Care, diapers, bottles, nursing, sleep, growth and packing lists. |
+| Child / school | Grades with subject and optional assessment, exams, homework, school events and parent meetings. |
+| Adult / parents / relatives | Care appointments, routines, organizational notes and tasks. |
+| Shared family | Appointments and tasks shared with explicitly authorized people. |
+| Only me (private) | Personal to-dos and appointments. Cannot be shared or converted to a shared space. |
+
+**Grades:** Choose Add grade in a school profile, enter the subject, free-form grade, optional assessment and date. No automatic average or assessment is calculated. The latest 20 grades appear in the overview; older grades remain in the filterable history.
+
+**To-dos:** Add a task or homework item with a title and due date. The overview shows open and overdue tasks. Check off completed tasks and reopen them from history. The first 20 open tasks appear directly.
+
+**Appointments:** Add parent meetings, school events, exams, family or care appointments with date and time. The next twelve appear in the overview. Routines may repeat daily or weekly. Automatic import of external family calendars is not yet included.
+
+**Access:** Only owners may share with authorized HA accounts. Shared profiles grant read and write access; personal profiles cannot be shared. HA administrators do not automatically gain access through their role. Private records never appear in the shared household view. JSON/CSV exports are unencrypted; restore creates a new area without former access grants. Records support organization, not medical assessment.
+
+![School profile on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family-school-mobile.png)
 
 ![Family & baby – simplified demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family.png)
 
