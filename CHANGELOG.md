@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unreleased
+## 0.9.4
 
 - Rezepte: Kompakte gemeinsame Importauswahl, damit die Rezeptbibliothek auf kleinen Displays sichtbar bleibt; zweisprachige Screenshot-Abdeckung. / Recipes: Compact shared import panel keeps the library prominent on small screens; bilingual screenshot coverage.
 
