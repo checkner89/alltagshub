@@ -85,4 +85,44 @@ class PrivateHubTests(unittest.TestCase):
         self.event("bottle",amount=80,start=(self.now+timedelta(hours=1)).isoformat())
         self.assertEqual(self.detail("family",self.child)["daily"]["bottle_ml"],0)
 
+
+    def test_school_and_scoped_todos(self):
+        self.m("family",action="edit",id=self.child,name="School child",profile_type="child",revision=0)
+        self.event("grade",subject="Mathematics",grade="2+",title="Test")
+        with self.assertRaises(ValueError): self.event("grade",subject="",grade="2")
+        self.event("parent_meeting",title="Parent evening",start=(self.now+timedelta(days=2)).isoformat())
+        self.event("homework",title="Read chapter",subject="German",start=(self.now-timedelta(days=1)).isoformat())
+        self.event("todo",title="Sign letter",start=self.now.isoformat())
+        r=self.detail("family",self.child)
+        self.assertEqual(r["profile_type"],"child")
+        self.assertEqual(r["organization"]["open_count"],2)
+        self.assertEqual(r["organization"]["overdue_count"],1)
+        self.assertEqual(r["organization"]["recent_grades"][0]["grade"],"2+")
+        self.assertEqual(r["upcoming"][0]["title"],"Parent evening")
+        self.assertEqual(self.detail("family",self.child,query="mathematics")["total"],1)
+        todo=r["organization"]["open_todos"][0]
+        self.m("family",area="event",action="toggle_todo",id=todo["id"],profile_id=self.child,revision=r["revision"],done=True)
+        self.assertEqual(self.detail("family",self.child)["organization"]["open_count"],1)
+        doc=hub.export_record(self.data,"family","parent",self.child)
+        new=hub.restore_record(self.data,"family","other",self.users,doc,self.now)
+        restored=self.detail("family",new,"other")
+        self.assertEqual(restored["profile_type"],"child")
+        self.assertEqual(restored["organization"]["recent_grades"][0]["subject"],"Mathematics")
+        self.assertEqual(restored["organization"]["open_count"],1)
+        with self.assertRaises(PermissionError): self.detail("family",new,"parent")
+
+    def test_personal_profile_is_never_shareable(self):
+        personal=uuid4().hex
+        self.m("family",action="create",id=personal,name="Private",profile_type="personal")
+        with self.assertRaises(PermissionError): self.m("family",action="share",id=personal,revision=0,members=["partner"])
+        with self.assertRaises(ValueError): self.m("family",action="edit",id=personal,revision=0,name="Shared",profile_type="family")
+        # Even an inconsistent legacy grant cannot reveal a personal record.
+        self.data["profiles"][personal]["members"]=["partner"]
+        self.assertEqual(hub.catalog(self.data,"family","partner"),[])
+        with self.assertRaises(PermissionError): self.detail("family",personal,"partner")
+        self.m("family",area="event",action="add",id=uuid4().hex,profile_id=personal,revision=0,kind="todo",title="Private task")
+        self.assertEqual(self.detail("family",personal)["organization"]["open_count"],1)
+        self.data["profiles"][self.child].pop("profile_type")
+        self.assertFalse(self.m("family",action="edit",id=self.child,revision=0,name="Child"))
+
 if __name__=="__main__": unittest.main()
