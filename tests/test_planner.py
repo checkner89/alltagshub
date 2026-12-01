@@ -263,7 +263,13 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual({r['person'] for r in planner.generate(self.data,self.week)},{'b'})
 
     def test_password_hash_and_access(self):
-        from household_test.security import hash_password,verify_password,Access
+        from household_test.security import hash_password,verify_password,Access,confirmed_password
+        for wrong in ('wrong-password',None,''):
+            with self.assertRaises(ValueError): confirmed_password('test-password-123',wrong)
+        self.assertEqual(confirmed_password('','',True),'')
+        with self.assertRaises(ValueError): confirmed_password('','')
+        with self.assertRaises(ValueError): confirmed_password('','not-empty',True)
+        self.assertTrue(verify_password('test-password-123',confirmed_password('test-password-123','test-password-123')))
         from types import SimpleNamespace
         encoded=hash_password('test-password-123')
         self.assertNotIn('test-password-123',encoded)
