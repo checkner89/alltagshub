@@ -1,0 +1,109 @@
+// Local UI for shared inventory and notification centre, using the existing authorized change endpoint.
+const state=new WeakMap();
+const categories={appliance:['Haushaltsgerät','Appliance'],electronics:['Elektronik','Electronics'],furniture:['Möbel','Furniture'],tools:['Werkzeug','Tools'],vehicle:['Fahrzeug','Vehicle'],other:['Sonstiges','Other']};
+const templates={filter:['Filter wechseln','Replace filter'],descale:['Entkalken','Descale'],annual:['Jahreswartung','Annual maintenance'],battery:['Batterie prüfen','Check battery']};
+const blankInventory=()=>({name:'',category:'other',room_id:'',brand:'',model:'',serial:'',purchase_date:'',warranty_until:'',note:'',documents:[]});
+const blankReminder=today=>({title:'',date:today,time:'',note:'',done:false});
+const copy=v=>JSON.parse(JSON.stringify(v));
+function id(p){return p.hass?.user?.id||null}
+function record(p){const user=id(p),old=state.get(p);if(old&&old.user===user)return old;let popups=false;if(user)try{popups=localStorage.getItem('alltagshub:reminder-popups:v1:'+user)==='true'}catch{}const r={user,draft:null,error:'',filter:'',popups,shown:new Set(),popup:null};state.set(p,r);return r}
+function permitted(p){return !!(id(p)&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard)}
+function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
+function button(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.disabled=p.busy;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
+function localStamp(now,zone){try{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));return {date:parts.year+'-'+parts.month+'-'+parts.day,time:parts.hour+':'+parts.minute}}catch{return {date:now.toISOString().slice(0,10),time:now.toISOString().slice(11,16)}}}
+function addDays(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+export function notificationItems(data,now=new Date(),zone='UTC'){
+ const stamp=localStamp(now,zone),until=addDays(stamp.date,30),rows=[],seen=new Set();
+ const add=(kind,key,title,date,time='',manual=null)=>{if(!date||!title||date>until||seen.has(kind+':'+key))return;seen.add(kind+':'+key);rows.push({kind,key,title,date,time,manual,due:date<stamp.date||date===stamp.date&&(!time||time<=stamp.time)})};
+ for(const x of [...(data.rows||[]),...(data.overdue||[])])if(!x.done&&!x.skipped)add('task',x.id,x.name,x.date);
+ for(const x of data.maintenance||[])if(!x.completed&&!x.archived)add('maintenance',x.id,x.name,x.due);
+ for(const x of data.pantry||[])if(x.expiry)add('pantry',x.id,x.name,x.expiry);
+ for(const x of data.inventory||[])if(x.warranty_until)add('warranty',x.id,x.name,x.warranty_until);
+ for(const x of data.household_reminders||[])if(!x.done)add('reminder',x.id,x.title,x.date,x.time||'',x);
+ return rows.sort((a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00'))||a.title.localeCompare(b.title));
+}
+const css='.organization-view .org-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}.organization-view .org-grid section{margin:0}.org-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;margin:12px 0}.org-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.org-card{min-width:0;overflow-wrap:anywhere}.org-card h3{margin:0 0 6px}.org-card .org-detail{margin:6px 0}.org-reminder-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.org-reminder-row>div:first-child{min-width:0;flex:1 1 150px}.org-reminder-row small{display:block}.org-due{color:var(--danger);font-weight:700}.org-documents{display:grid;gap:8px}.org-document{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));align-items:end;gap:8px}.org-popup{position:fixed;inset:auto 16px 16px auto;max-width:min(360px,calc(100vw - 32px));z-index:8;padding:14px;background:var(--surface);color:var(--ink);border:2px solid var(--accent);border-radius:16px;box-shadow:0 12px 32px #0003;display:grid;gap:8px}.org-count{border-radius:99px;background:var(--accent-soft);padding:4px 8px}';
+function label(p,txt,field){const l=el(p,'label',txt);l.append(field);return l}
+function field(p,obj,key,txt,type='text',limit=120){
+ const i=el(p,type==='textarea'?'textarea':'input');if(type!=='textarea')i.type=type;if(type==='text'||type==='textarea')i.maxLength=limit;i.value=obj[key]??'';i.dataset.orgField=key;i.addEventListener('input',()=>{obj[key]=i.value});return label(p,txt,i);
+}
+function select(p,obj,key,txt,choices){
+ const i=el(p,'select');i.dataset.orgField=key;for(const [v,n] of choices){const o=el(p,'option',n);o.value=v;i.append(o)}i.value=obj[key]??'';i.addEventListener('change',()=>{obj[key]=i.value});return label(p,txt,i);
+}
+function nav(p,action){p.shadowRoot.querySelector('nav [data-action="'+action+'"]')?.click()}
+function canWrite(p,action){return p.data?.access?.actions?.includes(action)===true}
+async function submit(p,r,payload,t){
+ if(p.busy||!permitted(p)||!canWrite(p,payload.action))return;
+ const user=id(p),epoch=p.accessEpoch,tab=p.tab;
+ p.busy=true;r.error='';p.render();
+ try{const response=await p.request('change',{...payload,expected_revision:p.data.revision});if(id(p)!==user||p.accessEpoch!==epoch||!permitted(p)||p.tab!==tab)return;p.data=response;r.draft=null;p.notice=t('Gespeichert.','Saved.')}
+ catch(e){if(id(p)===user&&p.accessEpoch===epoch&&permitted(p))r.error=t('Änderung nicht gespeichert. Eingaben oder Datenstand prüfen.','Change not saved. Check input or refresh data.')}
+ finally{if(id(p)===user&&p.accessEpoch===epoch){p.busy=false;p.render()}}
+}
+function openDraft(p,r,kind,value){r.draft={kind,value:copy(value)};r.error='';p.render()}
+function actions(p,r,section,t,save){
+ const a=el(p,'div');a.className='org-actions';a.append(button(p,t('Speichern','Save'),save,'active'),button(p,t('Abbrechen','Cancel'),async()=>{if(await p.confirmDialog(t('Entwurf verwerfen?','Discard draft?'))){r.draft=null;r.error='';p.render()}}));section.append(a)
+}
+function inventoryEditor(p,r,t){
+ const d=r.draft.value,s=el(p,'section');s.append(el(p,'h2',d.id?t('Inventar bearbeiten','Edit inventory'):t('Inventar hinzufügen','Add inventory')));
+ const f=el(p,'div');f.className='org-fields';f.append(field(p,d,'name',t('Bezeichnung','Name')),select(p,d,'category',t('Kategorie','Category'),Object.entries(categories).map(([k,v])=>[k,t(...v)])),select(p,d,'room_id',t('Raum','Room'),[['',t('Kein Raum','No room')],...(p.data.rooms||[]).map(x=>[x.id,x.name])]),field(p,d,'brand',t('Hersteller','Brand')),field(p,d,'model',t('Modell','Model')),field(p,d,'serial',t('Seriennummer','Serial number')),field(p,d,'purchase_date',t('Kaufdatum','Purchase date'),'date'),field(p,d,'warranty_until',t('Garantie bis','Warranty until'),'date'));s.append(f,field(p,d,'note',t('Notiz','Note'),'textarea',1500));
+ const docs=el(p,'div');docs.className='org-documents';docs.append(el(p,'h3',t('Dokumentenverweise','Document references')),el(p,'small',t('Nur Bezeichnung und Ablageort, keine Datei-Uploads. Für berechtigte Haushaltsmitglieder sichtbar.','Names and storage locations only, no file uploads. Visible to authorized household members.')));
+ d.documents=d.documents||[];
+ for(const [i,row] of d.documents.entries()){const line=el(p,'div');line.className='org-document';line.append(field(p,row,'name',t('Dokument','Document')),field(p,row,'reference',t('Ablageort / Referenz','Location / reference'),'text',500),button(p,t('Entfernen','Remove'),()=>{d.documents.splice(i,1);p.render()}));docs.append(line)}
+ if(d.documents.length<10)docs.append(button(p,t('Dokumentenverweis hinzufügen','Add document reference'),()=>{d.documents.push({name:'',reference:''});p.render()}));s.append(docs);
+ actions(p,r,s,t,()=>submit(p,r,{...d,action:d.id?'inventory_edit':'inventory_add'},t));return s
+}
+function maintenanceEditor(p,r,t){
+ const d=r.draft.value,s=el(p,'section');s.append(el(p,'h2',t('Wartung aus Vorlage anlegen','Create maintenance from template')),select(p,d,'template',t('Vorlage','Template'),Object.entries(templates).map(([k,v])=>[k,t(...v)])),field(p,d,'title',t('Wartung','Maintenance')),field(p,d,'due',t('Erste Fälligkeit','First due date'),'date'));actions(p,r,s,t,()=>submit(p,r,{...d,action:'inventory_maintenance'},t));return s
+}
+function renderInventory(p,r,t,view){
+ const intro=el(p,'div');intro.className='pageintro';const title=el(p,'div');title.append(el(p,'h2',t('Inventar','Inventory')),el(p,'p',t('Geräte, Möbel, Garantien und Wartungen organisieren.','Organize devices, furniture, warranties and maintenance.')));intro.append(title);
+ if(canWrite(p,'inventory_add'))intro.append(button(p,t('Neuer Gegenstand','Add item'),()=>openDraft(p,r,'inventory',blankInventory()),'active'));view.append(intro);
+ if(r.draft?.kind==='inventory'){view.append(inventoryEditor(p,r,t));return}
+ if(r.draft?.kind==='maintenance'){view.append(maintenanceEditor(p,r,t));return}
+ const search=el(p,'input');search.type='search';search.placeholder=t('Inventar durchsuchen','Search inventory');search.value=r.filter;search.setAttribute('aria-label',search.placeholder);const grid=el(p,'div');grid.className='org-grid';
+ const draw=()=>{grid.replaceChildren();const query=r.filter.toLowerCase();for(const x of (p.data.inventory||[]).filter(x=>[x.name,x.brand,x.model,x.room_name].some(v=>String(v||'').toLowerCase().includes(query)))){const card=el(p,'section');card.className='org-card';card.append(el(p,'h3',x.name),el(p,'small',(categories[x.category]?t(...categories[x.category]):x.category)+' · '+(x.room_name||t('Kein Raum','No room'))));
+ for(const [k,v] of [[t('Hersteller / Modell','Brand / model'),[x.brand,x.model].filter(Boolean).join(' · ')],[t('Seriennummer','Serial number'),x.serial],[t('Kaufdatum','Purchase date'),x.purchase_date],[t('Garantie bis','Warranty until'),x.warranty_until],[t('Notiz','Note'),x.note]])if(v){const line=el(p,'p',k+': '+v);line.className='org-detail';card.append(line)}
+ if(x.documents?.length){const list=el(p,'ul');for(const doc of x.documents)list.append(el(p,'li',doc.name+(doc.reference?' · '+doc.reference:'')));card.append(list)}
+ const a=el(p,'div');a.className='org-actions';
+ if(canWrite(p,'inventory_edit'))a.append(button(p,t('Bearbeiten','Edit'),()=>openDraft(p,r,'inventory',x)));
+ if(canWrite(p,'inventory_maintenance'))a.append(button(p,t('Wartung anlegen','Create maintenance'),()=>openDraft(p,r,'maintenance',{id:x.id,version:x.version,template:'annual',title:x.name+' · '+t('Wartung','Maintenance'),due:p.data.today})));
+ if(canWrite(p,'inventory_delete'))a.append(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Inventareintrag wirklich löschen?','Delete inventory item?')))submit(p,r,{action:'inventory_delete',id:x.id,version:x.version,confirmation:'DELETE'},t)},'danger-button'));card.append(a);grid.append(card)}
+ if(!grid.children.length){const empty=el(p,'section');empty.append(el(p,'p',t('Keine Gegenstände gefunden.','No items found.')));grid.append(empty)}};
+ search.addEventListener('input',()=>{r.filter=search.value;draw()});view.append(search,grid);draw();
+}
+function reminderEditor(p,r,t){const d=r.draft.value,s=el(p,'section');s.append(el(p,'h2',d.id?t('Erinnerung bearbeiten','Edit reminder'):t('Erinnerung anlegen','Add reminder')));const fields=el(p,'div');fields.className='org-fields';fields.append(field(p,d,'title',t('Titel','Title')),field(p,d,'date',t('Datum','Date'),'date'),field(p,d,'time',t('Uhrzeit (optional)','Time (optional)'),'time'));s.append(fields,field(p,d,'note',t('Notiz','Note'),'textarea',1000));actions(p,r,s,t,()=>submit(p,r,{...d,action:d.id?'reminder_edit':'reminder_add'},t));return s}
+function renderNotifications(p,r,t,view){
+ const items=notificationItems(p.data,new Date(),p.hass?.config?.time_zone),intro=el(p,'div');intro.className='pageintro';const title=el(p,'div');title.append(el(p,'h2',t('Benachrichtigungscenter','Notification centre')),el(p,'p',t('Fällige und kommende Haushaltsaufgaben, Wartungen, Vorräte und Garantien.','Due and upcoming household tasks, maintenance, stock expiry and warranties.')));intro.append(title);
+ if(canWrite(p,'reminder_add'))intro.append(button(p,t('Neue Erinnerung','New reminder'),()=>openDraft(p,r,'reminder',blankReminder(p.data.today)),'active'));view.append(intro);
+ if(r.draft?.kind==='reminder'){view.append(reminderEditor(p,r,t));return}
+ const settings=el(p,'section'),toggle=el(p,'input');toggle.type='checkbox';toggle.checked=r.popups;toggle.dataset.reminderPopups='true';toggle.addEventListener('change',()=>{r.popups=toggle.checked;try{localStorage.setItem('alltagshub:reminder-popups:v1:'+r.user,String(r.popups))}catch{}if(!r.popups){r.popup=null;p.render()}});
+ const l=el(p,'label');l.append(toggle,el(p,'span',' '+t('Tablet-Hinweise auf diesem Gerät','Tablet hints on this device')));settings.append(l,el(p,'small',t('Zeitgenaue Erinnerungen werden nur angezeigt, solange Alltagshub geöffnet ist. Kein Push-Dienst.','Timed reminders are displayed only while Alltagshub is open. No push service.')));view.append(settings);
+ const labels={task:[t('Aufgabe','Task'),'week'],maintenance:[t('Wartung','Maintenance'),'maintenance'],pantry:[t('Vorrat','Pantry'),'pantry'],warranty:[t('Garantie','Warranty'),'inventory'],reminder:[t('Erinnerung','Reminder'),null]};
+ for(const [due,heading] of [[true,t('Jetzt fällig','Due now')],[false,t('Kommende 30 Tage','Upcoming 30 days')]]){
+ const s=el(p,'section');s.append(el(p,'h2',heading));const list=items.filter(x=>x.due===due);if(!list.length)s.append(el(p,'p',t('Keine Einträge.','No items.')));
+ for(const x of list){const line=el(p,'div');line.className='org-reminder-row';const body=el(p,'div');body.append(el(p,'strong',x.title),el(p,'small',labels[x.kind][0]+' · '+x.date+(x.time?' · '+x.time:'')));if(x.manual?.note)body.append(el(p,'small',x.manual.note));if(x.due)body.classList.add('org-due');line.append(body);const a=el(p,'div');a.className='org-actions';
+ if(x.manual){const m=x.manual;if(canWrite(p,'reminder_done'))a.append(button(p,t('Erledigt','Done'),()=>submit(p,r,{action:'reminder_done',id:m.id,version:m.version,done:true},t)));if(canWrite(p,'reminder_edit'))a.append(button(p,t('Bearbeiten','Edit'),()=>openDraft(p,r,'reminder',m)));if(canWrite(p,'reminder_delete'))a.append(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Erinnerung löschen?','Delete reminder?')))submit(p,r,{action:'reminder_delete',id:m.id,version:m.version,confirmation:'DELETE'},t)}))}
+ else if(labels[x.kind][1])a.append(button(p,t('Öffnen','Open'),()=>nav(p,labels[x.kind][1])));line.append(a);s.append(line)}view.append(s)}
+ const complete=(p.data.household_reminders||[]).filter(x=>x.done);if(complete.length){const s=el(p,'section'),details=el(p,'details');details.append(el(p,'summary',t('Erledigte Erinnerungen','Completed reminders')+' ('+complete.length+')'));for(const x of complete){const line=el(p,'div');line.className='org-reminder-row';line.append(el(p,'span',x.title+' · '+x.date));if(canWrite(p,'reminder_done'))line.append(button(p,t('Wieder öffnen','Reopen'),()=>submit(p,r,{action:'reminder_done',id:x.id,version:x.version,done:false},t)));if(canWrite(p,'reminder_delete'))line.append(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Erinnerung löschen?','Delete reminder?')))submit(p,r,{action:'reminder_delete',id:x.id,version:x.version,confirmation:'DELETE'},t)}));details.append(line)}s.append(details);view.append(s)}
+}
+function checkPopup(p,r,t){
+ if(!r.popups||!permitted(p)||p.ownerDocument.hidden||p.activeDialog||p.busy||p.hasActiveEditor()||p.tab==='settings'||!p.isConnected)return;
+ const stamp=localStamp(new Date(),p.hass?.config?.time_zone),row=notificationItems(p.data,new Date(),p.hass?.config?.time_zone).find(x=>x.manual&&x.time&&x.date===stamp.date&&x.due&&!r.shown.has(x.key+':'+x.manual.version));
+ if(row&&!r.popup){r.shown.add(row.key+':'+row.manual.version);r.popup=row;p.render()}
+}
+export function installOrganizationUI(Panel,locale){
+ const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,groups=Panel.prototype.navigationGroups,click=Panel.prototype.click,editor=Panel.prototype.hasActiveEditor,target=Panel.prototype.editorNavigationTarget,connected=Panel.prototype.connectedCallback,disconnected=Panel.prototype.disconnectedCallback;
+ Panel.prototype.navigationGroups=function(){const g=groups.call(this);if(permitted(this)){const home=g.find(x=>x[0]==='home');if(home){if(this.data.preferences?.maintenance_enabled!==false)home[3].push(['inventory',t('Inventar','Inventory')]);home[3].push(['notifications',t('Benachrichtigungen','Notifications')])}}return g};
+ Panel.prototype.editorNavigationTarget=function(a){return ['inventory','notifications'].includes(a)?a:target.call(this,a)};
+ Panel.prototype.hasActiveEditor=function(){return !!record(this).draft||editor.call(this)};
+ Panel.prototype.click=async function(e){const a=e.composedPath?.().find(x=>x?.matches?.('[data-action]'))?.dataset.action;if(!['inventory','notifications'].includes(a))return click.call(this,e);if(!permitted(this)||this.activeDialog||this.busy||a==='inventory'&&this.data.preferences?.maintenance_enabled===false)return;if(this.tab===a)return;
+ const r=record(this);if(r.draft||this.hasActiveEditor()&&!['settings','locked'].includes(this.tab)){this.editorNotice();return}if(this.settingsDirty()&&!await this.confirmDialog(t('Ungespeicherte Änderungen verwerfen?','Discard unsaved changes?')))return;if(['family','finance'].includes(this.tab))this.privateClear();if(this.tab==='rewards')this.clearRewards();this.cancelGlobalSearch();this.draft=null;r.error='';r.filter='';this.tab=a;this.render()};
+ Panel.prototype.connectedCallback=function(){connected.call(this);this._orgTimer=setInterval(()=>checkPopup(this,record(this),t),15000)};
+ Panel.prototype.disconnectedCallback=function(){clearInterval(this._orgTimer);const r=record(this);r.draft=null;r.popup=null;disconnected.call(this)};
+ Panel.prototype.render=function(){original.call(this);if(this.activeDialog)return;const r=record(this);if(!permitted(this)){r.draft=null;r.popup=null;r.error='';return}const root=this.shadowRoot,main=root.querySelector('main'),more=root.querySelector('.header-more-menu');if(!main)return;root.append(el(this,'style',css));
+ if(more&&this.tab!=='settings'&&this.tab!=='locked'){const count=notificationItems(this.data,new Date(),this.hass?.config?.time_zone).filter(x=>x.due).length,b=button(this,t('Benachrichtigungen','Notifications')+' ('+count+')',()=>nav(this,'notifications'));more.prepend(b)}
+ if(['inventory','notifications'].includes(this.tab)){if(this.tab==='inventory'&&this.data.preferences?.maintenance_enabled===false){this.tab='dashboard';this.render();return}for(const node of [...main.children])if(!node.matches('nav,.device-tools,.notice,.error'))node.remove();const view=el(this,'div');view.className='organization-view';if(r.error){const err=el(this,'p',r.error);err.setAttribute('role','alert');view.append(err)}if(this.tab==='inventory')renderInventory(this,r,t,view);else renderNotifications(this,r,t,view);main.append(view)}
+ if(r.popup&&!this.ownerDocument.hidden&&this.tab!=='settings'&&!this.hasActiveEditor()){const box=el(this,'aside');box.className='org-popup';box.setAttribute('role','status');box.append(el(this,'strong',t('Erinnerung','Reminder')),el(this,'span',r.popup.title),button(this,t('Schließen','Close'),()=>{r.popup=null;box.remove()}));root.append(box)}
+ };
+}

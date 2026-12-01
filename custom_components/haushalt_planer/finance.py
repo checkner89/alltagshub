@@ -23,7 +23,7 @@ def change_finance(data,payload,user,active_users):
             if old["name"]==name and old["currency"]==currency: return False
             raise ValueError("ID already exists")
         if len(books)>=100: raise ValueError("Book limit")
-        books[rid]={"id":rid,"owner":user,"members":[],"name":name,"currency":currency,"revision":0,"entries":{},"budgets":{},"contracts":{},"goals":{}}
+        books[rid]={"id":rid,"owner":user,"members":[],"name":name,"currency":currency,"revision":0,"entries":{},"budgets":{},"contracts":{},"goals":{},"templates":{}}
         return True
     book=require(books,rid,user,True)
     expected_revision(book,payload)
@@ -101,7 +101,8 @@ def change_plan(data,payload,user):
         elif collection=="contracts":
             interval=payload.get("interval")
             if interval not in ("monthly","quarterly","yearly"): raise ValueError("Invalid interval")
-            row.update(interval=interval,next_date=day(payload.get("next_date")),note=text(payload.get("note",""),1000))
+            next_date=day(payload.get("next_date"))
+            row.update(interval=interval,next_date=next_date,note=text(payload.get("note",""),1000),provider=text(payload.get("provider",""),120),reference=text(payload.get("reference",""),160),cancellation_date=day(payload["cancellation_date"]) if payload.get("cancellation_date") else "",anchor_day=integer(payload.get("anchor_day",int(next_date[-2:])),1,31))
         else:
             row.update(saved=integer(payload.get("saved",0),0,10**11),target_date=day(payload["target_date"]) if payload.get("target_date") else "")
         if old==row: return False
