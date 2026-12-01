@@ -10,7 +10,7 @@ import re
 REQUEST_ID=re.compile(r"^[0-9a-f]{32}$")
 RECEIPT_LIMIT=512
 AUDIT_LIMIT=300
-SAFE_UNDO={"shopping_toggle","toggle"}
+SAFE_UNDO={"shopping_toggle"}
 
 def fingerprint(payload):
     raw=json.dumps({k:v for k,v in payload.items() if k not in ("token","request_id")},sort_keys=True,separators=(",",":"),allow_nan=False)
@@ -19,9 +19,10 @@ def fingerprint(payload):
 def receipt(data,user,request_id,payload):
     if request_id is None: return False
     if not isinstance(request_id,str) or not REQUEST_ID.fullmatch(request_id): raise ValueError("Invalid request ID")
+    digest=fingerprint(payload)
     row=data.get("_receipts",{}).get(request_id)
     if row is None: return False
-    if row.get("user")!=user or row.get("fingerprint")!=fingerprint(payload): raise ValueError("Request ID conflict")
+    if row.get("user")!=user or row.get("fingerprint")!=digest: raise ValueError("Request ID conflict")
     return True
 
 def record_receipt(data,user,request_id,payload):
