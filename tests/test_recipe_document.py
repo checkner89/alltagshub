@@ -1,5 +1,7 @@
 """Offline local document import regression tests."""
 import base64
+import io
+import shutil
 import importlib.util
 import pathlib
 import unittest
@@ -36,6 +38,17 @@ class RecipeDocumentTests(unittest.IsolatedAsyncioTestCase):
     async def test_malformed_pdf(self):
         with self.assertRaises(ValueError):
             await document.extract_document('pdf',b'%PDF-invalid','en')
+
+    @unittest.skipUnless(shutil.which('tesseract') and pathlib.Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf').exists(),'Tesseract and test font not installed')
+    async def test_local_ocr(self):
+        from PIL import Image,ImageDraw,ImageFont
+        image=Image.new('RGB',(800,220),'white')
+        draw=ImageDraw.Draw(image)
+        font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',48)
+        draw.text((40,60),'Pasta 200 g',font=font,fill='black')
+        buf=io.BytesIO()
+        image.save(buf,format='PNG')
+        self.assertIn('Pasta',await document.extract_document('image',buf.getvalue(),'en'))
 
     async def test_missing_ocr_is_clear(self):
         with patch.dict('os.environ',{'PATH':''}):
