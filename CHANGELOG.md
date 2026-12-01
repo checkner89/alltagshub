@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.8.21
+
+- Device-local standard, tablet and kiosk presentation; optional browser fullscreen, startup page, theme, accent, text size and reorderable shortcuts with keyboard alternatives. No change to account permissions.
+- Read-only Lovelace sensor overview card for tasks, shopping and meal-calendar date, manual resource registration.
+- Actual task drag-and-drop and touch reordering of shared household records remain outstanding.
+
 ## 0.8.20
 
 - Named local shopping lists/stores, category ordering, custom item categories and safe reassignment to the default list when deleting a list.

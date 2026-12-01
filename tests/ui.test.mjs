@@ -114,3 +114,6 @@ for(const lang of ['de','en']){
   test(lang+' reset button and preferences',()=>{const p=make();p.openSettings('edit-general');assert.ok(p.shadowRoot.innerHTML.includes('data-action="reset-data"'));assert.ok(p.shadowRoot.innerHTML.includes('data-pref="planned_time"'));assert.ok(p.shadowRoot.innerHTML.includes('data-pref="actual_time"'));});
   test(lang+' explicit reload',async()=>{const p=make();p.tab='settings';p.conflict=true;p.draft={people:[],tasks:[],revision:1};p.request=async()=>({...data,revision:2});await p.reloadDraft();assert.equal(p.draft.revision,2);assert.equal(p.conflict,false)});
 }
+
+import {cleanDevice,moveShortcut} from '../custom_components/haushalt_planer/static/device-ui.js';
+test('device preferences reject arbitrary properties and duplicate shortcuts',()=>{assert.deepEqual(cleanDevice({mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'finance',shortcuts:['week','week','finance','shopping'],session:'secret'}),{mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'dashboard',shortcuts:['week','shopping']});assert.deepEqual(moveShortcut(['dashboard','week','shopping'],'shopping','dashboard'),['shopping','dashboard','week']);assert.deepEqual(moveShortcut(['week'],'finance','week'),['week']);});

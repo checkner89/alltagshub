@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.8.20-115e55)
+![Version](https://img.shields.io/badge/Version-0.8.21-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md)
 
@@ -77,7 +77,7 @@ Alltagshub ist kostenlos. Wenn es deinen Alltag erleichtert, kannst du einen Git
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
-## Benutzer, Geräte und Sicherheit (0.8.20)
+## Benutzer, Geräte und Sicherheit (0.8.21)
 
 Unter **Einstellungen → Allgemein → Benutzer & Geräte** verwalten HA-Administratoren die Alltagshub-Rollen. Bestehende aktive Konten behalten ohne ausdrückliche Zuweisung ihre bisherigen Rechte. HA-Administratoren bleiben Administratoren. Die persönliche Zuordnung für eigene Aufgaben erfolgt über die bereits verknüpfte HA-Person.
 
@@ -92,9 +92,9 @@ Für verwaltete Konten zuerst ein persönliches Passwort setzen, anschließend d
 
 Alltagshub-Rollen schützen ausschließlich Alltagshub. Für Wandtablets ein separates, nicht administratives HA-Konto verwenden; Kiosk-Design oder ausgeblendete HA-Menüs ersetzen keine HA-Berechtigungen. Familien- und Finanzbücher bleiben zusätzlich einzeln freigegeben und sind in eingeschränkten Rollen nicht zugänglich. Rollen und Geräte sind separat gespeichert und werden weder durch Haushalts-ZIP-Importe noch durch einen Haushaltsreset zurückgesetzt. Sichere die HA-Installation einschließlich dieses Speichers mit den nativen HA-Backups.
 
-## Technischer Status und Verlauf (0.8.20)
+## Technischer Status und Verlauf (0.8.21)
 
-Unter Einstellungen → Allgemein → Home-Assistant-Integration steht die Systemdiagnose mit Live-Verbindungsstatus, Backend-/Frontend-Version und Änderungsverlauf zur Verfügung (HA-Administrator, bei Passwortschutz entsperrte Einstellungen). Der Verlauf enthält bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen, keine privaten Familien- oder Finanzdaten. Nur unveränderte Einkaufslistenstatus lassen sich rückgängig machen. Die Wiederholungs-ID schützt ausgewählte gemeinsame Aktionen; keine automatische Offline-Warteschlange. Native Kiosk-Erweiterung und Lovelace-Karten aus Phase 2 sind noch nicht Bestandteil dieses technischen Zwischenstands.
+Unter Einstellungen → Allgemein → Home-Assistant-Integration steht die Systemdiagnose mit Live-Verbindungsstatus, Backend-/Frontend-Version und Änderungsverlauf zur Verfügung (HA-Administrator, bei Passwortschutz entsperrte Einstellungen). Der Verlauf enthält bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen, keine privaten Familien- oder Finanzdaten. Nur unveränderte Einkaufslistenstatus lassen sich rückgängig machen. Die Wiederholungs-ID schützt ausgewählte gemeinsame Aktionen; keine automatische Offline-Warteschlange. Die Geräteansicht und erste Lovelace-Karte sind ab 0.8.21 verfügbar.
 
 ## Einkauf, Vorräte und Küche
 
@@ -104,4 +104,10 @@ Produktstammsätze speichern Name, Standardmenge, Kategorie, bevorzugte Liste, o
 
 Vorräte können separate Warn-, Einkaufs- und Zielbestände haben. Automatisches Ergänzen erfolgt beim Speichern oder Verbrauchsbuchen nur nach ausdrücklicher Aktivierung; bereits offene gleichnamige Artikel werden nicht dupliziert. Verbrauch und Bestandskorrektur werden unterschieden. Im Essensplan lassen sich Wochen speichern, ohne Überschreiben ergänzen und Personen zum Kochen zuordnen. Drei editierbare Rezeptideen ergänzen die bestehende Mela-Bibliothek.
 
-Neue Daten werden in passenden ZIP-Sicherungen mitgeführt. Alte Sicherungen bleiben lesbar. Fehlende Listenverknüpfungen werden der Standardliste zugeordnet; automatische Nachbestellung wird bei Wiederherstellung von Vorräten deaktiviert. Phase 2 (nativer Kiosk, Lovelace-Karten) ist noch nicht enthalten.
+Neue Daten werden in passenden ZIP-Sicherungen mitgeführt. Alte Sicherungen bleiben lesbar. Fehlende Listenverknüpfungen werden der Standardliste zugeordnet; automatische Nachbestellung wird bei Wiederherstellung von Vorräten deaktiviert. 
+
+## Geräteansicht und Lovelace
+
+Im Menü **Weitere Aktionen → Geräteeinstellungen** lassen sich Tablet-/Kiosk-Ansicht, optionale Browser-Vollbildanzeige, Startseite, Akzent, Schriftgröße und Schnellnavigation lokal pro HA-Konto einstellen. Die Kiosk-Ansicht ist kein Ersatz für die serverseitige Kiosk-Rolle. Die Schnellnavigation lässt sich per Ziehen oder Pfeiltasten sortieren.
+
+Als JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.8.21` hinzufügen. Karte: `type: custom:alltagshub-overview-card`, `view: tasks` (alternativ `shopping` oder `calendar`), optional `entity: sensor.<eigene_entitaet>` und `title`. Die Kalenderkarte zeigt das Datum der nächsten geplanten Mahlzeit, keine externen Kalendertermine. Die Karte nutzt ausschließlich die bestehenden HA-Sensorberechtigungen.
