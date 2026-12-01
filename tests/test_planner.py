@@ -19,6 +19,35 @@ class PlannerTests(unittest.TestCase):
             [{'id':'a','name':'A','days':list(range(7))},{'id':'b','name':'B','days':list(range(7))}],
             [{'id':'t','name':'Reinigung','minutes':20,'count':2,'days':list(range(7)),'fixed':''}],self.week)
 
+
+    def test_recipe_categories_across_all_pages(self):
+        from household_test.recipe_library import recipe_page
+        from household_test.recipes import clean_recipe
+        items=[{"id":str(i),**clean_recipe({"title":f"Soup {i:02}","ingredients":"Carrot","categories":["Lunch" if i<25 else "Dinner"],"favorite":i%2==0})} for i in range(50)]
+        first=recipe_page(items,None)
+        self.assertEqual(first["total"],50)
+        self.assertEqual(set(first["categories"]),{"Lunch","Dinner"})
+        result=recipe_page(items,None,category="Dinner")
+        self.assertEqual(result["total"],25)
+        self.assertTrue(all(x["categories"]==["Dinner"] for x in result["items"]))
+        self.assertEqual(len(recipe_page(items,None,category="Dinner",page=1)["items"]),1)
+        self.assertEqual(recipe_page(items,None,query="Carrot",favorites=True,category="Lunch")["total"],13)
+        with self.assertRaises(ValueError): recipe_page(items,None,category=["Lunch"])
+
+    def test_pre_ai_backup_does_not_enable_ai_or_lose_existing_rows(self):
+        from household_test.backup import export_data,validated
+        planner.ensure(self.data,self.week)
+        self.data['settings']={"family_enabled":True,"finance_enabled":True,"ai_enabled":False,"shopping_enabled":True}
+        legacy=export_data(self.data,'all')
+        legacy.get('settings',{}).pop('ai_enabled',None)
+        current=planner.initial()
+        current['settings']={"ai_enabled":False,"family_enabled":True,"finance_enabled":True}
+        restored=validated(legacy,'all',current,self.week)
+        self.assertEqual(restored['weeks'],self.data['weeks'])
+        self.assertFalse(planner.preferences(restored)['ai_enabled'])
+        self.assertTrue(planner.preferences(restored)['family_enabled'])
+        self.assertTrue(planner.preferences(restored)['finance_enabled'])
+
     def test_week_created_once(self):
         self.assertTrue(planner.ensure(self.data,self.week))
         self.assertFalse(planner.ensure(self.data,self.week))
