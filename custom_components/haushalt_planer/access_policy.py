@@ -53,6 +53,7 @@ def profile_for(policy,user):
 def can_endpoint(profile,endpoint,payload=None):
     role=profile["role"]; p=payload or {}
     if role=="blocked": return False
+    if endpoint=="change" and not isinstance(p.get("action"),str): return False
     if role=="admin": return endpoint in SHARED_ENDPOINTS|ADMIN_ENDPOINTS
     if role in RESTRICTED:
         return endpoint=="get" or (endpoint=="change" and p.get("action") in LIMITED_ACTIONS[role])
@@ -60,6 +61,7 @@ def can_endpoint(profile,endpoint,payload=None):
 
 def can_change(profile,action,person_id="",row=None):
     role=profile["role"]
+    if not isinstance(action,str): return False
     if role=="admin": return action in SHARED_ACTIONS|ADMIN_ACTIONS
     if role in RESTRICTED:
         if action not in LIMITED_ACTIONS[role]: return False
@@ -151,7 +153,7 @@ def restricted_snapshot(data,today,profile,person):
             for row in rows:
                 if row.get("date")!=stamp or row.get("skipped"): continue
                 if role=="child" and (not person or row.get("person")!=person): continue
-                tasks.append({k:row.get(k) for k in ("id","name","date","done","person")})
+                tasks.append({k:row.get(k) for k in ("id","name","date","done")})
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
