@@ -57,10 +57,10 @@ async function adopt(p,s,row,t){
   }else if(mode==='shopping'){
    p.shoppingDraft={...p.blankShopping(),name:row.name,quantity:row.quantity};
   }else if(mode==='todos'){
-   clear(p);p.privateOpenDraft('event',{kind:'todo',title:row.title,note:row.note,start:'',heading:t('KI-Aufgabenentwurf','AI task draft')});return;
+   p.notice=t('KI-Vorschlag als Entwurf übernommen. Bitte prüfen und selbst speichern.','AI suggestion copied as a draft. Review and save it yourself.');p.privateOpenDraft('event',{kind:'todo',title:row.title,note:row.note,start:'',heading:t('KI-Aufgabenentwurf','AI task draft')});return;
   }
  }
- clear(p);p.notice=t('KI-Vorschlag als Entwurf übernommen. Bitte prüfen und selbst speichern.','AI suggestion copied as a draft. Review and save it yourself.');p.render();
+ if(mode==='recipe')clear(p);p.notice=t('KI-Vorschlag als Entwurf übernommen. Bitte prüfen und selbst speichern.','AI suggestion copied as a draft. Review and save it yourself.');p.render();
 }
 function addDays(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 function render(p,s,t,locale){
@@ -97,9 +97,20 @@ function render(p,s,t,locale){
  section.append(details);
  const intro=main.querySelector('.pageintro');if(intro)intro.after(section);else main.prepend(section);
 }
+function renderDemo(p,t){
+ const mode=modes[p.demoPage];if(!mode||!p.demoState)return;
+ const main=p.shadowRoot.querySelector('main');if(!main)return;
+ const section=el(p,'section');section.className='alltagshub-ai-demo';
+ const details=el(p,'details'),summary=el(p,'summary',t('KI-Assistent · Demo','AI assistant · demo'));details.open=p.demoState.aiDemoOpen===p.demoPage;details.addEventListener('toggle',()=>{if(details.isConnected)p.demoState.aiDemoOpen=details.open?p.demoPage:''});details.append(summary,el(p,'p',t('Fiktiver Vorschlag. Es wird keine KI-Anfrage gestellt und kein echter Datensatz verändert.','Fictional suggestion. No AI request is sent and no real data is changed.')));
+ const source=({recipe:t('Pasta für zwei Personen mit Tomaten','Pasta for two with tomatoes'),meals:t('Ein schnelles vegetarisches Gericht','A quick vegetarian dish'),shopping:t('2 Tomaten und 200 g Reis','2 tomatoes and 200 g rice'),todos:t('Unterlagen für den nächsten Termin vorbereiten','Prepare documents for the next appointment')})[mode];
+ details.append(el(p,'small',source));
+ const results=({recipe:t('Tomatenpasta · 2 Portionen · 200 g Pasta · 2 Tomaten · Pasta kochen und mit Tomaten vermengen.','Tomato pasta · 2 servings · 200 g pasta · 2 tomatoes · Cook pasta and combine with tomatoes.'),meals:t('Gemüsereis · mit saisonalem Gemüse','Vegetable rice · with seasonal vegetables'),shopping:t('Tomaten · 2 Stück; Reis · 200 g','Tomatoes · 2; rice · 200 g'),todos:t('Unterlagen zusammenstellen · Fälligkeit selbst festlegen','Collect documents · set due date yourself')})[mode];
+ if(p.demoState.aiDemoResult===p.demoPage)details.append(el(p,'h3',t('Beispielergebnis','Sample result')),el(p,'p',results));
+ const run=button(p,t('Beispielvorschlag anzeigen','Show sample suggestion'),()=>{p.demoState.aiDemoOpen=p.demoPage;p.demoState.aiDemoResult=p.demoPage;p.render()},'active');run.dataset.aiDemo='true';details.append(run);section.append(details);main.append(section)
+}
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);disconnect.call(this)};
- Panel.prototype.render=function(){original.call(this);if(!permitted(this)){clear(this);return}if(this.activeDialog)return;render(this,record(this),t,locale)};
+ Panel.prototype.render=function(){original.call(this);if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);return}if(this.activeDialog)return;render(this,record(this),t,locale)};
 }
