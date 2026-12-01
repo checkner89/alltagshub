@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.11.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.11.11 (internal release candidate) · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -230,7 +230,7 @@ Optional settings protection is under Password & security; enter the new passwor
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.11` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -260,3 +260,6 @@ Settings → General → Backup & restore: choose scope and export ZIP. Full hou
 | Access denied | Verify HA account, role, device approval and session; contact administrator. |
 
 Report bugs and suggestions in [GitHub Issues](https://github.com/checkner89/haushalt-planer/issues) with version, device, browser and anonymized screenshots. Do not publish passwords, tokens, private data or complete backups.
+
+### Setup presets
+The setup wizard offers household, kitchen and family presets. Recommended modules are enabled in the draft; existing enabled modules stay enabled. AI, private finances and notifications are not activated automatically.
