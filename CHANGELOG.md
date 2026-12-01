@@ -2,6 +2,8 @@
 
 ## 0.11.0
 
+- Interaktive KI-Demo mit festen, fiktiven Antworten ohne Anbieteraufruf. / Interactive AI demo with fixed fictional responses and no provider calls.
+
 - Optionaler KI-Assistent (Beta) über bestehende HA-AI-Task-Entitäten; standardmäßig deaktiviert, ausdrückliche Bestätigung pro Anfrage. / Optional AI assistant (beta) via existing HA AI Task entities; disabled by default, explicit confirmation per request.
 - Rezeptaufbereitung, bis zu sieben Essensideen, bis zu 20 Einkaufsartikel oder Aufgabenentwürfe; Übernahme nur in vorhandene Editoren und manuelles Speichern. / Recipe preparation, up to seven meal ideas, up to 20 shopping items or task drafts; copy only into existing editors and save manually.
 - Strenge Antwortvalidierung, HA-Entitätsberechtigungen, Begrenzung und keine automatischen privaten Datenübertragungen oder Geräteaktionen. / Strict response validation, HA entity permissions, request limits and no automatic private data transfers or device actions.
