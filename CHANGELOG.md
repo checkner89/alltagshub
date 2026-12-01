@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.8.5
+
+- 0.8.0: Central server-side role policy across household endpoints; preserve existing rights for unconfigured active HA users.
+- 0.8.1: HA-linked account profiles, avatar colors, own-task permissions and explicit guest expiration.
+- 0.8.2: Optional personal password with double-entry confirmation, 15-minute inactivity and 12-hour maximum session lifetime; personal session lock and password rotation.
+- 0.8.3: Per-device approval, credential revocation and active-session visibility. Independent administrator settings unlocks.
+- 0.8.4: Minimal server-side data projections for child, guest, kiosk and display roles. Private family and finance ACLs remain required even for HA administrators.
+- 0.8.5: Direct endpoint denial tests, session replay and stale-identity tests, bilingual responsive access screens, and no policy reset via household ZIP.
+- Home Assistant remains the authentication authority. These policies restrict Alltagshub, not other HA pages, APIs or entities. No standalone HA bearer tokens and no cross-account impersonation.
+- Existing integrations and household data remain intact. Full tablet navigation, Lovelace cards and live sync are subsequent phases.
+
 ## 0.7.10
 
 - Double-entry confirmation for optional setup passwords and password changes; server rejects missing or mismatched confirmation.
