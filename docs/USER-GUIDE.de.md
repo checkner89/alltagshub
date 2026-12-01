@@ -138,9 +138,27 @@ Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken s
 
 Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen → Allgemein → Module. Anschließend eigene private Bereiche anlegen und bei Bedarf explizit an einzelne aktive HA-Benutzer freigeben. Gemeinsame Haushaltssichten erhalten keine privaten Inhalte; eingeschränkte Rollen haben keinen Zugriff.
 
-### Familie & Baby
+### Familie & Organisation
 
-Haushalt → Familie & Baby. Kinderprofil erstellen und Pflegeereignisse wie Windelwechsel, Fläschchen, Stillen und Schlaf erfassen. Entwicklung, Termine und Packlisten dokumentieren. Private Inhalte sind organisatorische Aufzeichnungen, keine medizinische Bewertung.
+Öffne Haushalt → Familie & Organisation und wähle **Profil anlegen**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
+
+| Profiltyp | Verwendung |
+| --- | --- |
+| Baby | Pflege, Windeln, Fläschchen, Stillen, Schlaf, Entwicklung und Packlisten. |
+| Kind / Schule | Noten mit Fach und optionalem Leistungsnachweis, Klassenarbeiten, Hausaufgaben, Schultermine und Elternabende. |
+| Erwachsene / Eltern / Angehörige | Betreuungstermine, Routinen, organisatorische Notizen und Aufgaben. |
+| Gemeinsame Familie | Gemeinsame Termine und Aufgaben mit ausdrücklich freigegebenen Personen. |
+| Nur ich (privat) | Eigene To-dos und Termine. Keine Freigabe und keine Umwandlung in einen gemeinsamen Bereich. |
+
+**Noten:** Im Schulprofil Note erfassen wählen, Fach, freie Notenangabe, optionalen Leistungsnachweis und Datum eingeben. Es werden keine Notendurchschnitte oder Bewertungen automatisch berechnet. Die letzten 20 Noten erscheinen in der Übersicht, ältere im filterbaren Verlauf.
+
+**To-dos:** Über Aufgabe oder Hausaufgabe einen Titel und eine Fälligkeit erfassen. Die Übersicht zeigt offene und überfällige Aufgaben. Mit Abhaken erledigen und bei Bedarf über den Verlauf wieder öffnen. Die ersten 20 offenen Aufgaben werden direkt angezeigt.
+
+**Termine:** Elternabend, Schultermin, Prüfung, Familien- oder Betreuungstermin anlegen und Datum/Uhrzeit erfassen. Die nächsten zwölf Termine erscheinen in der Übersicht. Routinen können täglich oder wöchentlich wiederholt werden. Ein automatischer Import externer Familienkalender ist noch nicht enthalten.
+
+**Zugriff:** Nur Eigentümer können berechtigte HA-Konten freigeben. Geteilte Profile erlauben Lesen und Schreiben; persönliche Profile sind nicht teilbar. Auch ein HA-Administrator erhält nicht allein aufgrund seiner Rolle Zugriff. Private Daten werden nicht in der gemeinsamen Haushaltsübersicht veröffentlicht. JSON-/CSV-Sicherungen sind unverschlüsselt; Wiederherstellung erzeugt einen neuen Bereich ohne alte Freigaben. Daten dienen der Organisation, nicht der medizinischen Bewertung.
+
+![Schulprofil auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family-school-mobile.png)
 
 ![Familie & Baby – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family.png)
 
