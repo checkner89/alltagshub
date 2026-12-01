@@ -24,7 +24,7 @@ export async function syncWake(p,r,request=false){
  try{const lock=await api.request('screen');if(generation!==r.generation||!wakeEligible(p,r)){await lock.release();return}r.sentinel=lock;r.status='active';lock.addEventListener('release',()=>{if(r.sentinel===lock){r.sentinel=null;r.status='released'}})}
  catch{r.status='denied'}finally{r.pending=false}
 }
-function action(p,r,key){if(!visible(p)||p.busy||!available(p).has(key))return;r.more=false;const target=p.shadowRoot.querySelector('nav [data-action="'+key+'"]');if(target)target.click()}
+function action(p,r,key){if(!visible(p)||p.busy||!available(p).has(key))return;r.more=false;if(p.tab===key){p.render();return}const target=p.shadowRoot.querySelector('nav [data-action="'+key+'"]');if(target)target.click()}
 function addIcon(p,b,key){const svg=p.ownerDocument.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const path=p.ownerDocument.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icons[key]);svg.append(path);b.prepend(svg)}
 function mobileSettings(p,r,t,section){
  const box=node(p,'div');box.className='mobile-options';box.append(node(p,'h3',t('Smartphone-Navigation','Phone navigation')));
@@ -32,9 +32,9 @@ function mobileSettings(p,r,t,section){
  const save=()=>{store(r);p.render()};
  box.append(checkbox(t('Untere Navigation auf Smartphones anzeigen','Show bottom navigation on phones'),r.pref.mobile,v=>{r.pref.mobile=v;save()}),node(p,'small',t('Bis zu vier Schnellzugriffe. Weitere Bereiche bleiben unter Mehr verfügbar.','Up to four shortcuts. Other areas remain available under More.')));
  const avail=available(p),active=r.pref.mobileTabs;
- for(const key of [...active,...MOBILE_KEYS.filter(x=>!active.includes(x))].filter(x=>avail.has(x))){
+ for(const key of [...active,...MOBILE_KEYS.filter(x=>!active.includes(x))].filter(x=>avail.has(x)||active.includes(x))){
  const line=node(p,'div');line.className='mobile-order';const selected=active.includes(key);
- const label=checkbox(t(...labels[key]),selected,v=>{r.pref.mobileTabs=v?[...active,key].slice(0,4):active.filter(x=>x!==key);save()});label.querySelector('input').disabled=!selected&&active.length>=4;line.append(label);
+ const label=checkbox(t(...labels[key])+(avail.has(key)?'':' · '+t('Nicht verfügbar','Unavailable')),selected,v=>{r.pref.mobileTabs=v?[...active,key].slice(0,4):active.filter(x=>x!==key);save()});label.querySelector('input').disabled=!selected&&active.length>=4;line.append(label);
  if(selected){const i=active.indexOf(key);for(const [offset,mark,desc] of [[-1,'↑',t('Nach oben','Move up')],[1,'↓',t('Nach unten','Move down')]]){const b=btn(p,mark,()=>{const next=[...active],j=i+offset;[next[i],next[j]]=[next[j],next[i]];r.pref.mobileTabs=next;save()});b.disabled=i+offset<0||i+offset>=active.length;b.setAttribute('aria-label',desc+' '+t(...labels[key]));line.append(b)}}box.append(line)}
  box.append(node(p,'h3',t('Wandtablet','Wall tablet')),checkbox(t('Bildschirm im Tablet-/Kiosk-Modus wach halten','Keep screen awake in tablet/kiosk mode'),r.pref.awake,async v=>{r.pref.awake=v;store(r);await syncWake(p,r,true);p.render()}));
  const status={active:t('Bildschirm bleibt aktiv.','Screen wake lock active.'),unsupported:t('Dieser Browser unterstützt die Funktion nicht.','This browser does not support screen wake lock.'),denied:t('Browser hat die Funktion abgelehnt.','Browser denied screen wake lock.'),released:t('Bildschirmfreigabe beendet.','Screen wake lock released.')};
