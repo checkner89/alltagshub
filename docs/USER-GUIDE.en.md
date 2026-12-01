@@ -110,6 +110,25 @@ Open Kitchen → Meal plan and add a meal for a day. Choose a recipe or free-tex
 
 ![Meal plan – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-meals.png)
 
+### AI assistant (beta)
+
+The assistant is disabled by default. Configure a Home Assistant integration with an `ai_task.*` data-generation entity (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, enable the AI assistant under Settings → General → Active modules in Alltagshub and save. Providers may operate locally or in the cloud and may charge fees. Credentials and models are configured in Home Assistant, not Alltagshub.
+
+Open **AI assistant (beta)** in the relevant view, select an available AI Task entity, enter up to 12,000 characters, and confirm the individual request. Your HA account must have read and control permission for that entity. If the entity is unavailable, the response invalid or the request times out, use manual entry.
+
+| View | AI suggestion | Adoption |
+| --- | --- | --- |
+| Recipes | Structure one recipe from entered text or create a recipe idea. Text from an open new recipe draft can be explicitly copied into the input. | Copy title, ingredients, instructions, notes and original servings into the recipe draft. Review and supply missing original servings. |
+| Meal plan | Up to seven dish ideas based on your requirements. | Copy one dish into a meal draft, then review date and portions. |
+| Shopping | Up to 20 items with quantities if known. | Copy an individual item into the local list editor. |
+| Family & organization | Up to 20 task ideas from explicitly entered text. | Copy one task into the selected profile and set the due date yourself. |
+
+AI output is not verified. Check ingredients, amounts, allergies, dates and task descriptions. Only saving in the normal editor changes data. The integration uses only `ai_task.generate_data`, not Assist conversations, and does not execute device actions or write commands from AI responses.
+
+**Privacy:** Alltagshub sends only confirmed text and fixed task instructions, never automatically includes private profiles, calendars, pantry stock, finances or health records, and does not attach files, cameras or media automatically. Inputs and results are transient in the browser and cleared when switching profiles, navigating or hiding the view. AI providers and Home Assistant may have their own logging or retention. Do not enter confidential or personal data. Restricted roles and demo mode cannot make AI calls. One concurrent request, at least ten seconds between requests, and a 45-second timeout. No background AI, automatic saving or guaranteed availability of individual AI providers.
+
+![AI recipe preview, fictional test result](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-ai-recipe-mobile.png)
+
 ## 7. Inventory and maintenance
 
 **Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads); authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
