@@ -1,0 +1,201 @@
+# Alltagshub – Bedienungsanleitung
+
+Stand: Version 0.9.2 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+
+Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
+
+## Inhalt
+
+- [1. Installation und Einrichtung](#1-installation-und-einrichtung)
+- [2. Navigation und Startseite](#2-navigation-und-startseite)
+- [3. Personen, Räume und Aufgaben](#3-personen-räume-und-aufgaben)
+- [4. Kalender und Abholtermine](#4-kalender-und-abholtermine)
+- [5. Einkauf und Vorräte](#5-einkauf-und-vorräte)
+- [6. Rezepte und Essensplan](#6-rezepte-und-essensplan)
+- [7. Inventar und Hauswartung](#7-inventar-und-hauswartung)
+- [8. Erinnerungen und Benachrichtigungen](#8-erinnerungen-und-benachrichtigungen)
+- [9. Projekte, Motivation und Statistiken](#9-projekte-motivation-und-statistiken)
+- [10. Familie und Finanzen](#10-familie-und-finanzen)
+- [11. Design, Smartphone und Wandtablet](#11-design-smartphone-und-wandtablet)
+- [12. Benutzer und Sicherheit](#12-benutzer-und-sicherheit)
+- [13. Home Assistant, Lovelace und Automatisierungen](#13-home-assistant-lovelace-und-automatisierungen)
+- [14. Datensicherung und Fehlerbehebung](#14-datensicherung-und-fehlerbehebung)
+
+## 1. Installation und Einrichtung
+
+1. Home Assistant ab 2026.11 öffnen. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `https://github.com/checkner89/haushalt-planer` als Integration hinzufügen.
+2. Alltagshub installieren und Home Assistant neu starten.
+3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen. Anschließend den Seitenleisteneintrag öffnen.
+4. Im Assistenten Haushaltsmitglieder, Räume und erste Aufgaben einrichten. Alternativ zunächst die Demo öffnen; sie verändert keine realen Haushaltsdaten.
+5. Unter **Verwaltung → Einstellungen → Allgemein → Module & Zeiterfassung** optionale Bereiche und Zeitangaben konfigurieren. Änderungen an Haushaltsdaten mit Speichern bestätigen.
+
+Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen.
+
+## 2. Navigation und Startseite
+
+Die gruppierte Navigation trennt **Haushalt**, **Einkauf**, **Küche** und **Verwaltung**. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
+
+Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisation. Passe die persönliche Dashboard-Konfiguration an und öffne die Detailbereiche aus der jeweiligen Kachel.
+
+![Startseite – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-dashboard.png)
+
+## 3. Personen, Räume und Aufgaben
+
+**Personen anlegen:** Unter Verwaltung → Personen bzw. den Einstellungstab für Personen wechseln. Namen, verfügbare Wochentage, Zeitbudget und Abwesenheiten pflegen. Bei Bedarf mit einer vorhandenen HA-Person verknüpfen.
+
+**Räume:** Einstellungen → Allgemein → Räume & HA-Bereiche. Räume anlegen und optional zu HA-Bereichen zuordnen. Damit lassen sich Aufgaben und Inventargegenstände strukturiert zuweisen.
+
+**Aufgaben:** Haushalt → Aufgaben. Neue Aufgabe anlegen, Titel, Beschreibung, Raum, Priorität und optionale Checkliste eintragen. Entscheide zwischen einmaliger Aufgabe und wiederkehrender Planung; Wochentage, Dauer und Zuständigkeit nach Bedarf einstellen. Die automatische Verteilung berücksichtigt die gepflegten Verfügbarkeiten und Zeitbudgets. In Kalender und Meine Aufgaben kannst du erledigen, umplanen oder die zuständige Person ändern, sofern deine Rolle dies erlaubt. Geplante und tatsächliche Zeit lassen sich getrennt erfassen.
+
+![Aufgaben – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-tasks.png)
+![Wochenplan – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar.png)
+
+## 4. Kalender und Abholtermine
+
+**Haushalt → Kalender** zeigt die Aufgaben der ausgewählten Woche. Mit den Pfeilen wechselst du die Woche; Heute führt zurück.
+
+- Für externe Termine im Bereich Kalendertermine bis zu fünf vorhandene HA-Kalender auswählen und **Termine laden** anklicken. Automatisches Laden ist optional. Die Ansicht ist rein lesend; HA-Leserechte sind erforderlich. Termintexte werden nur vorübergehend im Arbeitsspeicher gehalten. Nicht verfügbare Kalender bleiben in der Auswahl; bei langen Listen erscheinen zunächst 30 Termine.
+- Unter **Müllabfuhr & Abholtermine** kann ein Administrator einen vorhandenen Abholkalender hinterlegen. Vorschau für 14 Tage prüfen, Vorlauf von 0–2 Tagen und Dauer von 1–60 Minuten festlegen und die automatische Aufgabenerstellung ausdrücklich aktivieren. Termintitel werden gemeinsame Aufgabennamen. Doppelte Aufgaben werden vermieden; vorhandene Aufgaben werden nicht automatisch gelöscht. Die allgemeine Grenze von 100 Aufgaben bleibt bestehen.
+
+![Kalender mit fiktiven nativen Terminen](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar-live.png)
+
+## 5. Einkauf und Vorräte
+
+### Einkaufsliste
+
+1. Einkauf → Einkaufsliste öffnen.
+2. Artikel, Menge, Kategorie und gewünschte Liste erfassen. Listen können z. B. Supermarkt und Drogerie repräsentieren.
+3. Artikel beim Einkauf abhaken. Produktstammsätze und Favoriten beschleunigen wiederkehrende Einkäufe.
+4. Eigene Kategorien sowie die Reihenfolge der Standardkategorien je Liste verwalten. Beim Löschen einer Liste wechseln bestehende Artikel in die Standardliste.
+
+Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal erkennen. Optional Open Food Facts ausdrücklich abfragen: Nur der Barcode wird übertragen (IP technisch sichtbar); Ergebnisse prüfen, bevor sie gespeichert werden. Datenquelle: Open Food Facts (ODbL). Keine automatische externe Synchronisation.
+
+![Einkaufsliste – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping.png)
+
+### Vorratsverwaltung
+
+Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Bedarf Ablaufdatum erfassen. Warn-, Einkaufs- und Zielbestand getrennt konfigurieren. Beim Verbrauch die Menge explizit abbuchen oder den Bestand korrigieren. Optionales automatisches Ergänzen der Einkaufsliste muss aktiviert werden; bereits offene gleichnamige Artikel werden nicht dupliziert. Wiederhergestellte Vorräte aktivieren die Automatik nicht von selbst.
+
+![Vorratsverwaltung – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-pantry.png)
+
+## 6. Rezepte und Essensplan
+
+### Rezeptbibliothek
+
+Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel suchen oder nur Favoriten anzeigen. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.
+
+![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
+
+**Mela:** Im Bereich Mela importieren eine Datei `.melarecipe` oder `.melarecipes` auswählen. Optional Bilder übernehmen. Unterstützt werden bis zu 500 MiB pro Datei und 2.000 Rezepte; zu große oder nicht unterstützte Bilder werden übersprungen. Der Importbericht zeigt hinzugefügte, vorhandene und übersprungene Inhalte. Du kannst Rezepte wieder als Mela-Datei exportieren. Keine Live-Synchronisation. Ein pausierter Import lässt sich nur im vorhandenen Tab und solange die Sitzung verfügbar ist fortsetzen.
+
+**Portionen:** Bei einem neuen Rezept die Originalmenge eindeutig angeben. Im Rezeptdetail die Zielportionen über die Mengensteuerung anpassen – auch Brüche wie 2 ⅓. Die Originalmenge bleibt unverändert. Zutaten ohne eindeutig erkennbare Menge bitte selbst prüfen. Hake Zutaten ab, starte den Kochmodus oder plane das Rezept mit der ausgewählten Menge.
+
+![Rezeptdetail mit Portionssteuerung](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-mobile.png)
+
+### Essensplan
+
+Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhandenes Rezept oder eine freie Bezeichnung wählen, Portionen und optional die zuständige Kochperson hinterlegen. Fehlende Zutaten prüfen und gezielt zur gewünschten Einkaufsliste hinzufügen. Wochen als Vorlagen speichern und ergänzen, ohne bereits geplante Mahlzeiten zu überschreiben.
+
+![Essensplan – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meals.png)
+
+## 7. Inventar und Hauswartung
+
+**Haushalt → Inventar:** Gegenstand hinzufügen. Bezeichnung, Kategorie, Raum, Hersteller, Modell, Seriennummer, Kaufdatum und Garantie bis erfassen. Dokumentenverweise sind Name und Ablageort (kein Datei-Upload); berechtigte Haushaltsmitglieder können sie sehen. Die Suche findet Gegenstände nach Name, Hersteller, Modell oder Raum. Über Wartung anlegen eine Vorlage für z. B. Filterwechsel, Entkalkung oder Jahreswartung auswählen und erste Fälligkeit festlegen.
+
+![Inventar mit Beispieldaten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-inventory.png)
+
+**Haushalt → Hauswartung:** Wartungsaufgaben mit Intervall, Fälligkeit und Raum anlegen. Erledigung erfassen; Verlauf und nächste Fälligkeit prüfen. Die Wartungsfunktion muss aktiviert sein, damit Inventar verfügbar ist.
+
+![Hauswartung – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-maintenance.png)
+
+## 8. Erinnerungen und Benachrichtigungen
+
+Haushalt → Benachrichtigungen zeigt fällige Einträge und kommende Einträge bis zu 30 Tage, soweit die zugrunde liegenden Planungsdaten vorliegen. Neue Erinnerung mit Titel, Datum und optionaler Uhrzeit anlegen. Erledigte Erinnerungen lassen sich wieder öffnen. Optional Tablet-Hinweise einschalten; die genaue Uhrzeit orientiert sich an der HA-Zeitzone. Die Hinweise erscheinen nur bei geöffnetem Alltagshub, kein eigener Push-Dienst. Für HA-Erinnerungen an Aufgaben die gesonderte Benachrichtigungskonfiguration verwenden.
+
+![Benachrichtigungscenter mit Beispieldaten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-notifications.png)
+
+## 9. Projekte, Motivation und Statistiken
+
+Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken siehst du Verteilung, Zeiten und Fortschritt anhand der erfassten Aufgaben. Aktiviere Challenges und Belohnungen in den Moduleinstellungen, falls gewünscht. XP, Level, Erfolge und gemeinsame Ziele helfen beim spielerischen Verfolgen des Fortschritts. Persönliche Belohnungen können über den Belohnungsshop gegen verfügbare Punkte eingelöst werden. Die Module sind optional.
+
+![Projekte – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-projects.png)
+![Challenges – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-challenges.png)
+![Belohnungen – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-rewards.png)
+
+## 10. Familie und Finanzen
+
+Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen → Allgemein → Module. Anschließend eigene private Bereiche anlegen und bei Bedarf explizit an einzelne aktive HA-Benutzer freigeben. Gemeinsame Haushaltssichten erhalten keine privaten Inhalte; eingeschränkte Rollen haben keinen Zugriff.
+
+### Familie & Baby
+
+Haushalt → Familie & Baby. Kinderprofil erstellen und Pflegeereignisse wie Windelwechsel, Fläschchen, Stillen und Schlaf erfassen. Entwicklung, Termine und Packlisten dokumentieren. Private Inhalte sind organisatorische Aufzeichnungen, keine medizinische Bewertung.
+
+![Familie & Baby – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family.png)
+
+### Finanzen
+
+Verwaltung → Finanzen. Finanzbuch anlegen, Monat wählen und Einnahmen/Ausgaben mit Datum, Kategorie, Betrag und geplantem oder gebuchtem Status erfassen. Budgets, Sparziele und Verträge verwalten. Für Verträge Anbieter, Referenz, Intervall, nächste Fälligkeit und optionale Kündigungsfrist erfassen; Fälligkeit kann ohne Buchung weitergesetzt werden.
+
+Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise oder jährlich wiederholen. Nur der Eigentümer kann automatische geplante Wiederholungen aktivieren. Die App erzeugt lokale geplante Buchungen, keine Banktransaktionen. Jahresübersichten trennen geplant und gebucht. Private JSON-/CSV-Exporte und Sicherungen geschützt aufbewahren. Beim Import eines privaten Bereichs werden Freigaben nicht übernommen und die Automatik bleibt zunächst aus.
+
+![Finanzen – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-finance.png)
+
+## 11. Design, Smartphone und Wandtablet
+
+Unter Einstellungen → Allgemein → **Design & Farben** oder Weitere Aktionen → Geräteeinstellungen wählst du Salbei, Ozean, Lavendel, Sand, Terrakotta oder Graphit. Das Logo und die Oberfläche folgen dem Theme sofort. Hell, Dunkel und System sind separat wählbar.
+
+![Design- und Farbauswahl](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-themes.png)
+
+In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgröße (100–130 %), Startseite und Schnellnavigation konfigurieren. Die Reihenfolge über Ziehen oder Pfeile ändern. Auf Smartphones bis zu vier Schnellzugriffe in der unteren Leiste einstellen; weitere Bereiche erscheinen unter Mehr. Bei unterstützendem Browser ist optional Vollbild und im Tablet-/Kiosk-Modus Wachhalten des sichtbaren Bildschirms möglich. Einstellungen gelten lokal je HA-Konto und Browser. Kiosk-Darstellung ist keine Sicherheitsrolle; verwende zusätzlich ein separates nicht administratives HA-Konto.
+
+![Geräteeinstellungen – Beispielansicht](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-device.png)
+
+## 12. Benutzer und Sicherheit
+
+HA-Administratoren öffnen Einstellungen → Allgemein → Benutzer & Geräte. Bestehende aktive Konten ohne ausdrückliche Zuweisung behalten ihre bisherigen Rechte; HA-Administratoren bleiben Administratoren.
+
+| Rolle | Zugriff |
+| --- | --- |
+| Mitglied | Gemeinsame Module; eigene und optional fremde Aufgaben bearbeiten. |
+| Kind | Eigene heutige Aufgaben und gemeinsame Einkaufsliste. |
+| Gast | Befristeter Zugang zur gemeinsamen Einkaufsliste. |
+| Kiosk | Heutige Aufgaben lesen, gemeinsame Einkaufsliste bearbeiten. |
+| Anzeige | Heutige Aufgaben ausschließlich lesen. |
+| Gesperrt | Kein Haushaltszugriff. |
+
+Für verwaltete Konten persönliches Passwort setzen, Rolle mit Gerätepflicht speichern, auf dem Gerät mit eigenem HA-Konto anmelden und Freigabe beantragen. Nach Freigabe mit persönlichem Passwort entsperren. Sitzungen enden nach 15 Minuten Inaktivität oder spätestens 12 Stunden. Sperren, Passwortänderung oder Gerätewiderruf beenden entsprechende Sitzungen. Gerätekennungen sind keine HA-Zugangstoken. Beim Benutzerwechsel das HA-Konto wechseln.
+
+Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Sicherheit konfigurierbar; Passwort zweimal identisch eingeben. HA-Administratorrechte bleiben erforderlich. Alltagshub-Rollen schützen ausschließlich Alltagshub. Rollen und Geräte sind separat gespeichert und überstehen Haushalts-ZIP-Wiederherstellung und Haushaltsreset; sichere die HA-Installation zusätzlich nativ.
+
+## 13. Home Assistant, Lovelace und Automatisierungen
+
+Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
+
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.9.2` hinzufügen. Dann eine manuelle Karte konfigurieren:
+
+```yaml
+type: custom:alltagshub-overview-card
+view: tasks
+# Optional: entity: sensor.<deine_entitaet>
+# Optional: title: Aufgaben
+```
+
+Alternativen: `shopping` oder `calendar` (Datum der nächsten geplanten Mahlzeit, keine externen Termine). Prüfe die tatsächliche Sensor-ID in HA. Die Karte ist lesend und nutzt die vorhandenen HA-Sensorberechtigungen.
+
+Systemdiagnose & Verlauf unter Einstellungen → Allgemein → Home-Assistant-Integration: Verbindungsstatus, Backend-/Frontend-Version und bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen. Nur unveränderte Einkaufslistenstatus sind rückgängig machbar. Keine automatische Offline-Warteschlange.
+
+## 14. Datensicherung und Fehlerbehebung
+
+Einstellungen → Allgemein → Datensicherung: passenden Sicherungsumfang wählen und ZIP exportieren. Die vollständige Haushaltssicherung umfasst auch gemeinsame Inventar- und Erinnerungsdaten. Private Bereiche getrennt sichern. Sicherungen sind unverschlüsselt; nur sicher speichern und vor Importen prüfen. Wiederherstellung kann Daten verändern, deshalb vorher einen aktuellen Export und ein natives HA-Backup anlegen. Bestimmte Automatikfunktionen bleiben nach Wiederherstellung deaktiviert.
+
+| Problem | Lösung |
+| --- | --- |
+| Nach Update alte Oberfläche | HA neu starten, Ansicht neu laden, Backend-/Frontend-Version in Diagnose vergleichen. |
+| Modul fehlt | Aktivierung und Rollenfreigaben prüfen. |
+| Kalender leer | Leseberechtigung, Verfügbarkeit, ausgewählte Woche und Kalenderquelle kontrollieren; Termine laden. |
+| Tablet bleibt nicht wach | Tablet-/Kiosk-Modus aktivieren, Browserunterstützung und sichtbaren Tab prüfen. |
+| Mela-Import unvollständig | Importbericht ansehen; Dateigröße, Rezeptanzahl und Bildergrenzen beachten. |
+| Keine Erinnerung | Datum/Uhrzeit, HA-Zeitzone und optionale Tablet-Hinweise bzw. HA-Benachrichtigungen prüfen. |
+| Kein Zugriff | HA-Konto, Rolle, Gerätefreigabe und Sitzung prüfen; Administrator kontaktieren. |
+
+Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner89/haushalt-planer/issues) mit Version, Gerät, Browser und anonymisierten Screenshots melden. Keine Passwörter, Tokens, private Daten oder vollständigen Backups veröffentlichen.
