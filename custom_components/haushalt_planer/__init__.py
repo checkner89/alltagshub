@@ -3,6 +3,8 @@ import logging
 from copy import deepcopy
 from pathlib import Path
 from datetime import timedelta,date,datetime,time
+from uuid import uuid4
+from homeassistant.exceptions import HomeAssistantError
 import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.http import StaticPathConfig
@@ -29,9 +31,11 @@ from .search import search_household
 from .snapshot import snapshot
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward
+from . import private_hub
+from .private_records import require
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
+from .planner import quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR]
@@ -50,7 +54,10 @@ def publish_metrics(hass,rt):
         async_dispatcher_send(hass,SIGNAL)
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private)
+    async def log_care(call):
+        await async_log_care(hass,call)
+    hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
     return True
 async def async_setup_entry(hass,entry):
     store=Store(hass,1,DOMAIN); data=await store.async_load() or initial()
@@ -62,9 +69,11 @@ async def async_setup_entry(hass,entry):
     media=await hass.async_add_executor_job(Media,hass.config.path('alltagshub_media'))
     if await hass.async_add_executor_job(media.migrate,data.get('recipes',[])):
         await store.async_save(data)
+    private_store=Store(hass,1,DOMAIN+'_private')
+    private_data=await private_store.async_load() or {}
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -102,6 +111,39 @@ async def async_setup_entry(hass,entry):
                 await hass.services.async_call('notify',job['service'],{'title':job['title'],'message':job['message']},blocking=True)
             except Exception:
                 _LOGGER.exception('Household reminder delivery failed')
+    async def private_reminders(now):
+        if hass.data.get(DOMAIN) is not rt: return
+        local=dt_util.now(); deliveries=[]
+        async with rt['lock']:
+            enabled=[m for m in ('family','finance') if preferences(rt['data'])[m+'_enabled']]
+            due=private_hub.due_reminders(rt['private_data'],local,enabled)
+            if not due: return
+            candidate=deepcopy(rt['private_data']); delivered=set()
+            for module,rid,owner in due:
+                user=await hass.auth.async_get_user(owner)
+                if not user or not user.is_active or user.system_generated: continue
+                person_id=linked_person(hass,rt['data'],user)
+                person=next((p for p in rt['data']['people'] if p['id']==person_id),None)
+                if not person: continue
+                cfg=person.get('reminder',{})
+                service=cfg.get('service','')
+                if not cfg.get('enabled') or cfg.get('time')!=local.strftime('%H:%M') or quiet_at(cfg,local.strftime('%H:%M')) or not hass.services.has_service('notify',service): continue
+                candidate[private_hub.MODULES[module]][rid]['reminder_sent']=local.date().isoformat()
+                if owner not in delivered:
+                    deliveries.append((owner,service)); delivered.add(owner)
+            if not deliveries: return
+            await rt['private_store'].async_save(candidate); rt['private_data']=candidate
+        for owner,service in deliveries:
+            if hass.data.get(DOMAIN) is not rt: return
+            try:
+                user=await hass.auth.async_get_user(owner)
+                if not user or not user.is_active: continue
+                person_id=linked_person(hass,rt['data'],user)
+                person=next((p for p in rt['data']['people'] if p['id']==person_id),None)
+                if not person or not person.get('reminder',{}).get('enabled') or person['reminder'].get('service')!=service: continue
+                await hass.services.async_call('notify',service,{'title':'Alltagshub','message':'Alltagshub: '+('Bitte prüfe deine privaten Erinnerungen.' if hass.config.language=='de' else 'Please check your private reminders.')},blocking=True)
+            except Exception:
+                _LOGGER.warning('Private reminder delivery failed')
     async def calendar_sync(now):
         if rt['calendar_lock'].locked() or hass.data.get(DOMAIN) is not rt: return
         async with rt['calendar_lock']:
@@ -145,9 +187,10 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.6.12',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.7.9',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
+    entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
     entry.async_on_unload(async_track_time_change(hass,calendar_sync,minute=[0,30],second=15))
     rt['calendar_sync']=calendar_sync
@@ -513,3 +556,67 @@ async def ws_reward(hass,connection,msg):
             connection.send_result(msg['id'],result)
         except (ValueError,TypeError) as err:
             connection.send_error(msg['id'],'invalid_input',str(err))
+
+@websocket_api.websocket_command({'type':'haushalt_planer/private','payload':dict})
+@websocket_api.async_response
+async def ws_private(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+    p=msg['payload']; module=p.get('module'); action=p.get('action'); user=connection.user
+    if module not in ('family','finance') or not user.is_active:
+        connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+    async with rt['lock']:
+        current=rt['data']
+        if not preferences(current).get(module+'_enabled'):
+            connection.send_error(msg['id'],'unauthorized','Module disabled'); return
+        private=rt['private_data']
+        now=dt_util.now()
+        try:
+            if action=='list': result=private_hub.catalog(private,module,user.id)
+            elif action=='detail': result=private_hub.detail(private,module,user.id,p,now)
+            elif action=='members':
+                require(private_hub.collection(private,module),p.get('id'),user.id,True)
+                users=await hass.auth.async_get_users()
+                result=[{'id':u.id,'name':u.name or u.id} for u in users if u.is_active and not u.system_generated and u.id!=user.id]
+            elif action=='export': result=private_hub.export_record(private,module,user.id,p.get('id'))
+            else:
+                active={user.id}
+                if action=='share':
+                    active={u.id for u in await hass.auth.async_get_users() if u.is_active and not u.system_generated}
+                store=deepcopy(private)
+                if action=='restore':
+                    if p.get('confirmation')!='IMPORT': raise ValueError('Confirmation required')
+                    rid=private_hub.restore_record(store,module,user.id,active,p.get('document'),now)
+                    changed=True
+                else:
+                    changed=private_hub.mutate(store,module,p,user.id,active,now)
+                    rid=p.get('profile_id') or p.get('book_id') or p.get('id')
+                if changed:
+                    await rt['private_store'].async_save(store)
+                    rt['private_data']=store
+                result={'id':rid,'changed':changed}
+            connection.send_result(msg['id'],result)
+        except PermissionError:
+            connection.send_error(msg['id'],'unauthorized','Record not accessible')
+        except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
+            connection.send_error(msg['id'],'invalid_input','Invalid input or outdated revision; refresh and check values')
+
+async def async_log_care(hass,call):
+    """Authenticated, explicit opt-in only. Anonymous automations cannot write."""
+    rt=hass.data.get(DOMAIN)
+    user_id=call.context.user_id
+    if not rt or not user_id: raise HomeAssistantError("Authenticated user required")
+    user=await hass.auth.async_get_user(user_id)
+    if not user or not user.is_active or user.system_generated: raise HomeAssistantError("Not authorized")
+    async with rt['lock']:
+        if not preferences(rt['data'])['family_enabled']: raise HomeAssistantError("Module disabled")
+        store=deepcopy(rt['private_data'])
+        try:
+            profile=require(private_hub.collection(store,'family'),call.data['profile_id'],user_id)
+            if not profile.get('quick_actions',False): raise PermissionError()
+            payload={'area':'event','action':'add','profile_id':profile['id'],'revision':profile['revision'],'id':uuid4().hex,'kind':call.data['kind']}
+            if private_hub.mutate(store,'family',payload,user_id,{user_id},dt_util.now()):
+                await rt['private_store'].async_save(store)
+                rt['private_data']=store
+        except (ValueError,TypeError,KeyError,PermissionError):
+            raise HomeAssistantError("Private action not authorized or invalid") from None

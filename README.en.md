@@ -5,9 +5,9 @@
 **Your smart home. Your everyday life. All in one place.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.6.12-115e55)
+![Version](https://img.shields.io/badge/Version-0.7.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.6.12 · [Deutsch](README.md)
+Version 0.7.9 · [Deutsch](README.md)
 
 Alltagshub turns Home Assistant into a central hub for everyday life: share chores fairly, manage groceries and pantry stock, collect recipes, plan meals and keep track of home maintenance. Together, local-first and without another account.
 
@@ -22,7 +22,9 @@ Alltagshub turns Home Assistant into a central hub for everyday life: share chor
 | Shopping & pantry | Shared lists, minimum stock levels, storage locations and ingredient matching. |
 | Recipes & meal planning | Mela import/export, favourites, cooking mode, fractional portion sliders and weekly meal plans. |
 | Maintenance & projects | Maintenance intervals, due dates, history and project progress. |
-| Gamification (optional) | XP, levels, achievements, shared challenges and a personal reward shop. |
+| Gamification (optional) | Household points, levels, achievements, shared challenges and a personal reward shop. |
+| Family & baby (optional) | Child profiles, care, nursing, sleep, growth, appointments and packing lists. |
+| Finance (optional) | EUR ledger, monthly budgets, contracts, savings goals and reports. |
 | Home Assistant | Sensors, optional reminders, HA areas and explicitly configured automatic task completion. |
 | Setup & privacy | Setup guide, isolated demo, German/English, light/dark mode, optional password and ZIP backups. |
 
@@ -61,6 +63,10 @@ Alltagshub is currently available as a custom repository. Inclusion in the defau
 ## Local and transparent
 
 Household data and recipe images stay local. Configuration requires admin rights; personal assignments are tied to HA accounts. External meal calendars are read-only; Mela uses file exchange, not live sync. Backups are unencrypted and should be stored securely. The integration does not autonomously control devices.
+
+### Private modules
+
+Family and finance are disabled initially. Enable them in settings, create your own spaces and grant access individually to active HA users. Records stay local and are excluded from regular household ZIPs. Owners can export private JSON backups and CSV files. These files are unencrypted; importing creates a new private space without restoring old grants. No bank connection or medical interpretation. HA quick actions require an authenticated user and explicit opt-in; sensitive values do not appear in shared HA sensors.
 
 ## Feedback and support
 

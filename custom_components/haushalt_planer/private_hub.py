@@ -1,0 +1,194 @@
+"""Access-controlled facade. No private records in the shared household snapshot."""
+from copy import deepcopy
+from datetime import date, datetime, timedelta, timezone
+from uuid import uuid4
+import json
+from .private_records import identifier, integer, text, day, timestamp, user_id, require, can_access, expected_revision
+from .family import change_family
+from .baby import change_baby, TIMER_TYPES
+from .finance import change_finance, change_entry, change_plan, totals, budget_progress
+
+PAGE=40
+MODULES={"family":"profiles","finance":"books"}
+
+def collection(data,module):
+    if module not in MODULES: raise ValueError("Invalid module")
+    return data.get(MODULES[module],{})
+
+def catalog(data,module,user):
+    keys=("id","name","owner","revision","birth","currency","quick_actions")
+    return [{**{k:r[k] for k in keys if k in r},"can_manage":r["owner"]==user} for r in collection(data,module).values() if can_access(r,user)]
+
+def paginate(rows,payload):
+    page=integer(payload.get("page",0),0,10000)
+    page=min(page,max(0,(len(rows)-1)//PAGE))
+    return {"rows":deepcopy(rows[page*PAGE:(page+1)*PAGE]),"total":len(rows),"page":page,"page_size":PAGE}
+
+def family_detail(profile,payload,now):
+    events=list(profile["events"].values())
+    query=text(payload.get("query",""),200).casefold()
+    kind=text(payload.get("kind",""),40)
+    zone=now.tzinfo
+    today=now.date()
+    def local(value): return datetime.fromisoformat(value).astimezone(zone)
+    history=[]
+    # Split durations at local midnight, including DST and running timers.
+    buckets={}
+    for offset in range(6,-1,-1):
+        d=today-timedelta(days=offset)
+        buckets[d]={"date":d.isoformat(),"bottle_ml":0,"pump_ml":0,"diapers":0,"sleep_seconds":0,"breast_seconds":0,"count":0}
+    bounds=[(d,datetime.combine(d,datetime.min.time(),zone).astimezone(timezone.utc),datetime.combine(d+timedelta(days=1),datetime.min.time(),zone).astimezone(timezone.utc)) for d in buckets]
+    for e in events:
+        start=datetime.fromisoformat(e["start"])
+        stop=datetime.fromisoformat(e["end"]) if e["end"] else now.astimezone(timezone.utc)
+        kind_e=e["kind"]
+        d=local(e["start"]).date()
+        if d in buckets and start<=now:
+            b=buckets[d]; b["count"]+=1
+            if kind_e=="bottle": b["bottle_ml"]+=e["amount"] or 0
+            elif kind_e=="pump": b["pump_ml"]+=e["amount"] or 0
+            elif kind_e.startswith("diaper_"): b["diapers"]+=1
+        if kind_e in ("sleep","breast_left","breast_right"):
+            key="sleep_seconds" if kind_e=="sleep" else "breast_seconds"
+            for d,begin,end in bounds:
+                buckets[d][key]+=max(0,int((min(stop,end,now)-max(start,begin)).total_seconds()))
+    history=list(buckets.values())
+    daily=buckets[today]
+    measurements={}
+    for k in ("weight","height","head"):
+        measurements[k]=[{"start":e["start"],"amount":e["amount"]} for e in sorted((e for e in events if e["kind"]==k and datetime.fromisoformat(e["start"])<=now),key=lambda e:e["start"])[-20:]]
+    matching=[e for e in events if (not kind or e["kind"]==kind) and (not query or query in e["note"].casefold())]
+    matching.sort(key=lambda e:(e["start"],e["id"]),reverse=True)
+    running=[deepcopy(e) for e in events if e["kind"] in TIMER_TYPES and not e["end"]]
+    upcoming=[]
+    for event in events:
+        if event["kind"] not in ("appointment","routine","caregiver","handover"): continue
+        start=local(event["start"])
+        repeat=event.get("repeat","none")
+        if repeat in ("daily","weekly") and start.date()<today:
+            step=1 if repeat=="daily" else 7
+            elapsed=(today-start.date()).days
+            start+=timedelta(days=((elapsed+step-1)//step)*step)
+        if start.date()>=today: upcoming.append({**event,"occurrence":start.isoformat()})
+    upcoming=sorted(upcoming,key=lambda e:datetime.fromisoformat(e["occurrence"]))[:12]
+    return {"daily":daily,"history":history,"measurements":measurements,"running":running,"upcoming":deepcopy(upcoming),**paginate(matching,payload)}
+
+def finance_detail(book,payload,now):
+    month=text(payload.get("month",now.date().isoformat()[:7]),7,True)
+    day(month+"-01")
+    query=text(payload.get("query",""),200).casefold()
+    direction=payload.get("direction","")
+    status=payload.get("status","")
+    if direction not in ("","income","expense") or status not in ("","booked","planned"): raise ValueError("Invalid filter")
+    category=text(payload.get("category",""),80).casefold()
+    entries=[r for r in book["entries"].values() if r["date"][:7]==month and (not direction or r["direction"]==direction) and (not status or r["status"]==status) and (not category or r["category"].casefold()==category) and (not query or query in (r["category"]+" "+r["note"]).casefold())]
+    entries.sort(key=lambda x:(x["date"],x["id"]),reverse=True)
+    categories={}
+    history={}
+    anchor=date.fromisoformat(month+"-01")
+    for offset in range(5,-1,-1):
+        n=anchor.year*12+anchor.month-1-offset
+        y,m=divmod(n,12)
+        history[f"{y:04d}-{m+1:02d}"]={"month":f"{y:04d}-{m+1:02d}","income":0,"expense":0}
+    for row in book["entries"].values():
+        if row["status"]!="booked": continue
+        key=row["date"][:7]
+        if key in history: history[key][row["direction"]]+=row["amount"]
+        if key==month and row["direction"]=="expense":
+            name=row["category"]
+            categories[name]=categories.get(name,0)+row["amount"]
+    return {"month":month,"history":list(history.values()),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
+
+def detail(data,module,user,payload,now):
+    record=require(collection(data,module),payload.get("id"),user)
+    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","members","reminder_sent")}
+    base["can_manage"]=record["owner"]==user
+    if base["can_manage"]: base["members"]=deepcopy(record.get("members",[]))
+    return {**base,**(family_detail(record,payload,now) if module=="family" else finance_detail(record,payload,now))}
+
+def mutate(data,module,payload,user,active_users,now):
+    if user not in active_users: raise PermissionError("Inactive user")
+    area=payload.get("area","record")
+    if module=="family":
+        if area=="record":
+            if payload.get("action") in ("quick_actions","reminders"):
+                setting=payload["action"]
+                record=require(collection(data,module),payload.get("id"),user,True)
+                expected_revision(record,payload)
+                enabled=payload.get("enabled")
+                if type(enabled) is not bool: raise ValueError("Invalid preference")
+                if record.get(setting,False)==enabled: return False
+                record[setting]=enabled
+                record["revision"]+=1
+                return True
+            return change_family(data,payload,user,active_users)
+        if area=="event": return change_baby(data,payload,user,now)
+    elif module=="finance":
+        if area=="record":
+            if payload.get("action")=="reminders":
+                record=require(collection(data,module),payload.get("id"),user,True)
+                expected_revision(record,payload)
+                enabled=payload.get("enabled")
+                if type(enabled) is not bool: raise ValueError("Invalid preference")
+                if record.get("reminders",False)==enabled: return False
+                record["reminders"]=enabled
+                record["revision"]+=1
+                return True
+            return change_finance(data,payload,user,active_users)
+        if area=="entry": return change_entry(data,payload,user)
+        if area=="plan": return change_plan(data,payload,user)
+    raise ValueError("Invalid action")
+
+def export_record(data,module,user,rid):
+    record=deepcopy(require(collection(data,module),rid,user,True))
+    # Owner-only export; access grants and device opt-ins are never portable.
+    for key in ("owner","members","revision","quick_actions","reminders","reminder_sent"): record.pop(key,None)
+    for group in ("events","entries"):
+        for row in record.get(group,{}).values(): row.pop("author",None)
+    result={"format":"alltagshub-private","schema":1,"module":module,"record":record}
+    if len(json.dumps(result,ensure_ascii=False).encode())>8*1024*1024: raise ValueError("Export too large")
+    return result
+
+def restore_record(data,module,user,active_users,doc,now):
+    """Import as a NEW private record, never copy permissions or device opt-ins."""
+    if not isinstance(doc,dict) or doc.get("format")!="alltagshub-private" or type(doc.get("schema")) is not int or doc["schema"]!=1 or doc.get("module")!=module: raise ValueError("Invalid backup")
+    if len(json.dumps(doc,ensure_ascii=False,allow_nan=False).encode())>8*1024*1024: raise ValueError("Backup too large")
+    source=doc.get("record")
+    if not isinstance(source,dict): raise ValueError("Invalid backup")
+    rid=uuid4().hex
+    payload={"action":"create","id":rid,"name":source.get("name"),"birth":source.get("birth",""),"currency":source.get("currency","EUR")}
+    mutate(data,module,payload,user,active_users,now)
+    record=collection(data,module)[rid]
+    groups=("events",) if module=="family" else ("entries","budgets","contracts","goals")
+    for group in groups:
+        rows=source.get(group,{})
+        if not isinstance(rows,dict) or len(rows)>(10000 if group in ("events","entries") else 1000): raise ValueError("Invalid backup records")
+        for key,row in rows.items():
+            identifier(key)
+            if not isinstance(row,dict) or row.get("id")!=key: raise ValueError("Invalid backup row")
+            p={**row,"action":"add","revision":record["revision"]}
+            if module=="family":
+                running=row.get("end")==""
+                p.update(profile_id=rid,running=running,end=row.get("end",""))
+                mutate(data,module,{**p,"area":"event"},user,active_users,now)
+                if running:
+                    start=timestamp(row.get("start"))
+                    if datetime.fromisoformat(start)>now: raise ValueError("Invalid running timer")
+                    record["events"][key]["start"]=start
+            elif group=="entries": mutate(data,module,{**p,"area":"entry","book_id":rid},user,active_users,now)
+            else: mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
+    return rid
+
+def due_reminders(data,now,enabled_modules):
+    """Owner-only generic reminder hints; no private content in the message."""
+    day_key=now.date().isoformat()
+    result=[]
+    for module in enabled_modules:
+        for record in collection(data,module).values():
+            if not record.get("reminders",False) or record.get("reminder_sent")==day_key: continue
+            if module=="family":
+                due=any(datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() for row in family_detail(record,{},now)["upcoming"])
+            else:
+                due=any(row["next_date"]<=day_key for row in record["contracts"].values())
+            if due: result.append((module,record["id"],record["owner"]))
+    return result
