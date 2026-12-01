@@ -20,7 +20,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 | Startseite | Konfigurierbare Übersicht, persönliche Aufgaben, globale Suche und Schnellaktionen. |
 | Aufgaben & Kalender | Einmalige und wiederkehrende Aufgaben, Räume, Zuständigkeiten, Prioritäten, Checklisten, geplante und tatsächliche Zeiten, Wochenplanung. |
 | Einkauf & Vorrat | Mehrere Einkaufslisten, eigene Kategorien, Produktfavoriten, Barcode-Eingabe, optionale Open-Food-Facts-Abfrage, Mindest-/Zielbestand und Verbrauch. |
-| Rezepte & Küche | Mela-Dateiimport und -export, kompakte Rezeptbibliothek, Favoriten, Mengenanpassung einschließlich Brüchen, Kochmodus und Wochen-Essensplan. |
+| Rezepte & Küche | Mela-Dateiimport und -export, kompakte Rezeptbibliothek, Favoriten, Mengenanpassung einschließlich Brüchen, nummerierte Zubereitungsschritte, Kochmodus und Wochen-Essensplan. |
 | Wartung & Inventar | Geräte, Räume, Seriennummern, Garantie, Dokumentenverweise, Wartungsvorlagen und Verlauf. |
 | Kalender & Abholung | Bis zu fünf HA-Kalender lesen; optional Abholtermine aus einem bestehenden HA-Kalender in Aufgaben überführen. |
 | Benachrichtigungen | Fällige und bevorstehende Aufgaben, Wartungen, Vorratsabläufe, Garantien und gemeinsame Erinnerungen. |
