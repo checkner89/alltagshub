@@ -5,7 +5,7 @@ from uuid import uuid4
 import json
 from .private_records import identifier, integer, text, day, timestamp, user_id, require, can_access, expected_revision
 from .family import change_family
-from .baby import change_baby, TIMER_TYPES
+from .baby import change_baby, TIMER_TYPES, TASK_TYPES
 from .finance import change_finance, change_entry, change_plan, totals, budget_progress
 from .finance_templates import change_templates, annual_report, advance_contract
 
@@ -17,7 +17,7 @@ def collection(data,module):
     return data.get(MODULES[module],{})
 
 def catalog(data,module,user):
-    keys=("id","name","owner","revision","birth","currency","quick_actions")
+    keys=("id","name","owner","revision","birth","currency","quick_actions","profile_type")
     return [{**{k:r[k] for k in keys if k in r},"can_manage":r["owner"]==user} for r in collection(data,module).values() if can_access(r,user)]
 
 def paginate(rows,payload):
@@ -58,12 +58,12 @@ def family_detail(profile,payload,now):
     measurements={}
     for k in ("weight","height","head"):
         measurements[k]=[{"start":e["start"],"amount":e["amount"]} for e in sorted((e for e in events if e["kind"]==k and datetime.fromisoformat(e["start"])<=now),key=lambda e:e["start"])[-20:]]
-    matching=[e for e in events if (not kind or e["kind"]==kind) and (not query or query in e["note"].casefold())]
+    matching=[e for e in events if (not kind or e["kind"]==kind) and (not query or query in " ".join(str(e.get(k,"")) for k in ("note","title","subject","grade")).casefold())]
     matching.sort(key=lambda e:(e["start"],e["id"]),reverse=True)
     running=[deepcopy(e) for e in events if e["kind"] in TIMER_TYPES and not e["end"]]
     upcoming=[]
     for event in events:
-        if event["kind"] not in ("appointment","routine","caregiver","handover"): continue
+        if event["kind"] not in ("appointment","routine","caregiver","handover","exam","parent_meeting","school_event","care_appointment","family_event"): continue
         start=local(event["start"])
         repeat=event.get("repeat","none")
         if repeat in ("daily","weekly") and start.date()<today:
@@ -72,7 +72,10 @@ def family_detail(profile,payload,now):
             start+=timedelta(days=((elapsed+step-1)//step)*step)
         if start.date()>=today: upcoming.append({**event,"occurrence":start.isoformat()})
     upcoming=sorted(upcoming,key=lambda e:datetime.fromisoformat(e["occurrence"]))[:12]
-    return {"daily":daily,"history":history,"measurements":measurements,"running":running,"upcoming":deepcopy(upcoming),**paginate(matching,payload)}
+    todos=sorted((e for e in events if e["kind"] in TASK_TYPES and not e.get("done",False)),key=lambda e:(e["start"],e["id"]))
+    grades=sorted((e for e in events if e["kind"]=="grade"),key=lambda e:(e["start"],e["id"]),reverse=True)
+    organization={"open_count":len(todos),"overdue_count":sum(local(e["start"]).date()<today for e in todos),"open_todos":deepcopy(todos[:20]),"recent_grades":deepcopy(grades[:20]),"grade_count":len(grades)}
+    return {"daily":daily,"history":history,"measurements":measurements,"running":running,"upcoming":deepcopy(upcoming),"organization":organization,**paginate(matching,payload)}
 
 def finance_detail(book,payload,now):
     month=text(payload.get("month",now.date().isoformat()[:7]),7,True)
@@ -158,7 +161,7 @@ def restore_record(data,module,user,active_users,doc,now):
     source=doc.get("record")
     if not isinstance(source,dict): raise ValueError("Invalid backup")
     rid=uuid4().hex
-    payload={"action":"create","id":rid,"name":source.get("name"),"birth":source.get("birth",""),"currency":source.get("currency","EUR")}
+    payload={"action":"create","id":rid,"name":source.get("name"),"birth":source.get("birth",""),"profile_type":source.get("profile_type","baby"),"currency":source.get("currency","EUR")}
     mutate(data,module,payload,user,active_users,now)
     record=collection(data,module)[rid]
     groups=("events",) if module=="family" else ("entries","budgets","contracts","goals","templates")
@@ -190,7 +193,8 @@ def due_reminders(data,now,enabled_modules):
         for record in collection(data,module).values():
             if not record.get("reminders",False) or record.get("reminder_sent")==day_key: continue
             if module=="family":
-                due=any(datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() for row in family_detail(record,{},now)["upcoming"])
+                summary=family_detail(record,{},now)
+                due=any(datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() for row in summary["upcoming"]) or any(datetime.fromisoformat(row["start"]).astimezone(now.tzinfo).date()<=now.date() for row in summary["organization"]["open_todos"])
             else:
                 due=any(row["next_date"]<=day_key or bool(row.get("cancellation_date") and row["cancellation_date"]<=day_key) for row in record["contracts"].values())
             if due: result.append((module,record["id"],record["owner"]))
