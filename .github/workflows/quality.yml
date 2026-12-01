@@ -21,6 +21,15 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node --test tests/browser.test.mjs
+      - name: Capture current bilingual documentation screenshots
+        run: ALLTAGSHUB_CAPTURE=1 node --test --test-name-pattern='^marketplace screenshots$' tests/browser.test.mjs
+      - run: python tools/check-documentation.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-screenshots
+          path: assets/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 7
 
   release:
     name: Publish stable Marketplace release
@@ -34,6 +43,10 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-screenshots
+          path: generated-screenshots
       - name: Publish tested manifest version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,4 +82,17 @@ jobs:
               raise SystemExit("Empty release notes")
           pathlib.Path("release-notes.md").write_text(notes + "\n", encoding="utf-8")
           PY
+          # Publish screenshot updates on a dedicated branch, never change main or the release SHA.
+          git fetch origin documentation-assets
+          docsdir="$(mktemp -d)"
+          git worktree add --detach "$docsdir" FETCH_HEAD
+          mkdir -p "$docsdir/assets/screenshots"
+          cp generated-screenshots/*.png "$docsdir/assets/screenshots/"
+          printf '%s\n' "$version" > "$docsdir/assets/screenshots/VERSION"
+          git -C "$docsdir" add assets/screenshots/
+          if ! git -C "$docsdir" diff --cached --quiet; then
+            git -C "$docsdir" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Documentation screenshots for $version"
+            git -C "$docsdir" push origin HEAD:refs/heads/documentation-assets
+          fi
+          git worktree remove "$docsdir"
           gh release create "$version" --target "$GITHUB_SHA" --title "Alltagshub $version" --notes-file release-notes.md --latest

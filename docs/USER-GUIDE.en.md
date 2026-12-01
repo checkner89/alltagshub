@@ -1,0 +1,201 @@
+# Alltagshub – User guide
+
+Version 0.9.2 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+
+This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
+
+## Contents
+
+- [1. Installation and setup](#1-installation-and-setup)
+- [2. Navigation and dashboard](#2-navigation-and-dashboard)
+- [3. People, rooms and tasks](#3-people-rooms-and-tasks)
+- [4. Calendar and collection events](#4-calendar-and-collection-events)
+- [5. Shopping and pantry](#5-shopping-and-pantry)
+- [6. Recipes and meal plan](#6-recipes-and-meal-plan)
+- [7. Inventory and maintenance](#7-inventory-and-maintenance)
+- [8. Reminders and notifications](#8-reminders-and-notifications)
+- [9. Projects, motivation and statistics](#9-projects-motivation-and-statistics)
+- [10. Family and finance](#10-family-and-finance)
+- [11. Themes, phones and wall tablets](#11-themes-phones-and-wall-tablets)
+- [12. Users and security](#12-users-and-security)
+- [13. Home Assistant, Lovelace and automations](#13-home-assistant-lovelace-and-automations)
+- [14. Backup and troubleshooting](#14-backup-and-troubleshooting)
+
+## 1. Installation and setup
+
+1. Open Home Assistant 2026.11 or newer. Under **Settings → Marketplace → Add from link**, add `https://github.com/checkner89/haushalt-planer` as an integration.
+2. Install Alltagshub and restart Home Assistant.
+3. Open **Settings → Devices & services → Add integration**, select Alltagshub, then open its sidebar entry.
+4. Use the setup guide to create people, rooms and initial tasks. Alternatively explore the isolated demo first; it does not change real household data.
+5. Under **Manage → Settings → General → Modules & time tracking**, configure optional modules and time fields. Confirm household changes with Save.
+
+Setup requires HA administrator rights. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**.
+
+## 2. Navigation and dashboard
+
+The grouped navigation separates **Home**, **Shopping**, **Kitchen** and **Manage**. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules; private data is not projected into shared results.
+
+The dashboard shows selected tiles for the day and household organization. Adjust your personal dashboard configuration and open detailed views from the relevant tiles.
+
+![Dashboard – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-dashboard.png)
+
+## 3. People, rooms and tasks
+
+**People:** Open Manage → People or the people settings tab. Enter names, available weekdays, time budgets and absences. Optionally link a person to an existing HA person.
+
+**Rooms:** Settings → General → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms.
+
+**Tasks:** Home → Tasks. Create a task with title, description, room, priority and optional checklist. Choose a one-off or recurring task; set days, duration and assignment as needed. Automatic allocation considers configured availability and time budgets. In Calendar or My tasks, mark tasks complete, reschedule or reassign if your role permits. Planned and actual time can be tracked separately.
+
+![Tasks – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-tasks.png)
+![Weekly plan – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-calendar.png)
+
+## 4. Calendar and collection events
+
+**Home → Calendar** shows household tasks for the selected week. Use the arrows to change weeks or Today to return.
+
+- Under Calendar events, select up to five existing HA calendars and choose **Load events**. Automatic loading is optional. The view is read-only and requires HA read permission. Event text is held temporarily in memory. Unavailable calendars remain selected; long lists initially show 30 events.
+- Under **Waste collection & collection dates**, an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. The 100-task limit still applies.
+
+![Calendar with fictional native calendar events](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-calendar-live.png)
+
+## 5. Shopping and pantry
+
+### Shopping list
+
+1. Open Shopping → Shopping list.
+2. Enter the item, quantity, category and chosen list. Lists may represent stores or other purposes.
+3. Check off items while shopping. Product records and favourites speed up repeat purchases.
+4. Manage custom categories and standard category order per list. Deleting a list moves its items to the default list.
+
+Enter a barcode manually or use local photo detection where supported. Optional Open Food Facts lookup requires explicit confirmation: only the barcode is transmitted (the IP address is technically visible). Review suggestions before saving. Data source: Open Food Facts (ODbL). No automatic external synchronization.
+
+![Shopping list – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-shopping.png)
+
+### Pantry
+
+Under Shopping → Pantry, enter product, quantity, unit, storage location and optional expiry. Configure separate warning, reorder and target stock levels. Record consumption explicitly or correct the quantity. Automatic shopping list replenishment is opt-in and avoids duplicate open items with the same name. Restoring pantry data does not re-enable automation automatically.
+
+![Pantry – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-pantry.png)
+
+## 6. Recipes and meal plan
+
+### Recipe library
+
+Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action.
+
+![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
+
+**Mela:** Select a `.melarecipe` or `.melarecipes` file under Import Mela. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
+
+**Servings:** For a new recipe, specify its unambiguous original yield. In the detail view use serving controls to select the target yield, including fractions such as 2 ⅓. Original quantities stay unchanged. Review ingredients without recognizable quantities manually. Check off ingredients, start cooking mode or schedule the recipe using the selected yield.
+
+![Recipe detail with serving controls](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-mobile.png)
+
+### Meal plan
+
+Open Kitchen → Meal plan and add a meal for a day. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Save weeks as templates and append them without overwriting existing meals.
+
+![Meal plan – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-meals.png)
+
+## 7. Inventory and maintenance
+
+**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads); authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
+
+![Inventory with sample data](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-inventory.png)
+
+**Home → Maintenance:** Create maintenance tasks with interval, due date and room. Record completion and review history and next due dates. Maintenance must be enabled for inventory to be available.
+
+![Maintenance – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-maintenance.png)
+
+## 8. Reminders and notifications
+
+Home → Notifications shows due and upcoming items for up to 30 days where underlying schedule data is available. Create a reminder with title, date and optional time. Reopen completed reminders if necessary. Enable optional tablet hints; exact times use HA's timezone. Hints appear only while Alltagshub is open; no built-in push service. Configure HA task notifications separately.
+
+![Notification centre with sample data](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-notifications.png)
+
+## 9. Projects, motivation and statistics
+
+Projects group related tasks. Statistics show distribution, time and progress based on recorded tasks. Enable challenges and rewards in module settings if desired. XP, levels, achievements and shared goals help track progress. Personal rewards can be redeemed for available points. These modules are optional.
+
+![Projects – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-projects.png)
+![Challenges – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-challenges.png)
+![Rewards – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-rewards.png)
+
+## 10. Family and finance
+
+Both modules are disabled initially. Enable them under Settings → General → Modules. Create private areas and explicitly share them with individual active HA users if needed. Shared household views do not receive private content; restricted roles cannot access these modules.
+
+### Family & baby
+
+Home → Family & baby. Create a child profile and record care events such as diapers, bottles, nursing and sleep. Document growth, appointments and packing lists. Records support organization, not medical assessment.
+
+![Family & baby – simplified demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family.png)
+
+### Finance
+
+Manage → Finances. Create a ledger, select a month and record income/expenses with date, category, amount and planned/booked status. Manage budgets, savings goals and contracts. Enter provider, reference, interval, next due date and optional cancellation deadline. Advance a contract due date without creating an entry.
+
+Apply booking templates once or repeat monthly, quarterly or yearly. Only the owner can enable automatic planned recurrence. The app creates local planned entries, not bank transactions. Annual reports separate planned and booked totals. Store private JSON/CSV exports securely. Importing a private area does not restore sharing permissions and automation remains off initially.
+
+![Finance – simplified demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-finance.png)
+
+## 11. Themes, phones and wall tablets
+
+Under Settings → General → **Design & colours** or More actions → Device settings, choose Sage, Ocean, Lavender, Sand, Terracotta or Graphite. The logo and interface follow the theme immediately. Light, dark and system modes are independent.
+
+![Design and colour settings](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-themes.png)
+
+Under **Device settings**, choose standard, tablet or kiosk presentation, text size (100–130%), startup page and quick navigation. Reorder shortcuts with drag or arrows. On phones, customize up to four bottom shortcuts; More provides access to other areas. Supported browsers offer optional fullscreen and screen wake lock in visible tablet/kiosk mode. Preferences are local per HA account and browser. Kiosk presentation is not an authorization role; use a separate non-admin HA account.
+
+![Device settings – sample view](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-device.png)
+
+## 12. Users and security
+
+HA administrators open Settings → General → Users & devices. Existing active accounts without explicit assignments retain their previous access; HA administrators remain administrators.
+
+| Role | Access |
+| --- | --- |
+| Member | Shared modules; own tasks and optionally other people's tasks. |
+| Child | Own tasks for today and shared shopping list. |
+| Guest | Time-limited access to shared shopping list. |
+| Kiosk | Read today's tasks; edit shared shopping list. |
+| Display | Read today's tasks only. |
+| Blocked | No household access. |
+
+For managed accounts, set a personal password, save a role with device requirement, sign into HA on the device and request approval. Once approved, unlock with the personal password. Sessions expire after 15 minutes of inactivity or 12 hours at most. Blocking, password changes or device revocation terminate applicable sessions. Device identifiers are not HA access tokens. Switch HA accounts to switch users.
+
+Optional settings protection is under Password & security; enter the new password twice. HA administrator rights remain required. Alltagshub roles only protect Alltagshub. Roles and devices are stored separately and survive household ZIP restoration and household resets; use native HA backups as well.
+
+## 13. Home Assistant, Lovelace and automations
+
+Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
+
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.9.2` in HA. Configure a manual card:
+
+```yaml
+type: custom:alltagshub-overview-card
+view: tasks
+# Optional: entity: sensor.<your_entity>
+# Optional: title: Tasks
+```
+
+Alternatives: `shopping` or `calendar` (date of the next planned meal, not external appointments). Check the actual sensor entity ID in HA. The read-only card uses existing HA sensor permissions.
+
+System diagnostics & history under Settings → General → Home Assistant integration: connection status, backend/frontend version, and up to 300 shared writes over 30 days. Only unchanged shopping status actions can be undone. No automatic offline queue.
+
+## 14. Backup and troubleshooting
+
+Settings → General → Backup & restore: choose scope and export ZIP. Full household backup includes shared inventory and reminders. Back up private areas separately. Backups are unencrypted; store securely and inspect before importing. Restoration may change data; first export current data and create a native HA backup. Certain automation features remain disabled after restoration.
+
+| Problem | Solution |
+| --- | --- |
+| Old interface after update | Restart HA, reload the view, compare backend/frontend versions in diagnostics. |
+| Missing module | Check enabled modules and role permissions. |
+| Empty calendar | Check read permission, availability, selected week and calendar source; load events. |
+| Tablet does not stay awake | Enable tablet/kiosk mode; check browser support and tab visibility. |
+| Incomplete Mela import | Review import report, file size, recipe count and image limits. |
+| Missing reminder | Check date/time, HA timezone and tablet hints or HA notification settings. |
+| Access denied | Verify HA account, role, device approval and session; contact administrator. |
+
+Report bugs and suggestions in [GitHub Issues](https://github.com/checkner89/haushalt-planer/issues) with version, device, browser and anonymized screenshots. Do not publish passwords, tokens, private data or complete backups.
