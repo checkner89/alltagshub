@@ -17,7 +17,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
 from homeassistant.core import Context
-from homeassistant.auth.permissions.const import POLICY_READ
+from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
 from .calendar_read import clean_calendar_ids,calendar_events,CalendarReadSlots
 from .collection import clean_collection,collection_tasks
 from homeassistant.util import dt as dt_util
@@ -43,7 +43,7 @@ from .search import search_household
 from .snapshot import snapshot
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward
-from . import private_hub, access_policy as policy
+from . import private_hub, ai_assistant, access_policy as policy
 from .finance_templates import generate_due
 from .sessions import Sessions
 from . import platform_core as platform
@@ -70,7 +70,7 @@ def publish_metrics(hass,rt):
         async_dispatcher_send(hass,SIGNAL)
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read)
     async def log_care(call):
         await async_log_care(hass,call)
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
@@ -600,6 +600,46 @@ async def ws_recipe_document(hass,connection,msg):
         if not preferences(rt['data'])['recipes_enabled']:
             connection.send_error(msg['id'],'unauthorized','Module disabled'); return
         connection.send_result(msg['id'],{'text':result})
+
+@websocket_api.websocket_command({'type':'haushalt_planer/ai_draft',vol.Optional('session'):str,'payload':dict})
+@websocket_api.async_response
+async def ws_ai_draft(hass,connection,msg):
+    """AI Task only; no conversation tools, automatic data extraction or writes."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+    async with rt['lock']:
+        if await authorize(hass,rt,connection,msg,'ai_draft') is None: return
+        if not preferences(rt['data'])['ai_enabled']:
+            connection.send_error(msg['id'],'unauthorized','AI module disabled'); return
+        try: mode,entity,args=ai_assistant.request_data(msg['payload'])
+        except (ValueError,TypeError):
+            connection.send_error(msg['id'],'invalid_input','Invalid request or consent missing'); return
+        user=await hass.auth.async_get_user(connection.user.id)
+        if not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
+            connection.send_error(msg['id'],'unauthorized','AI Task entity access denied'); return
+        state=hass.states.get(entity)
+        if state is None or state.state in ('unavailable','unknown') or not hass.services.has_service('ai_task','generate_data'):
+            connection.send_error(msg['id'],'unavailable','Configure an AI Task data generator in Home Assistant'); return
+        now=monotonic()
+        if rt.get('ai_busy') or rt.get('ai_last',-100)+10>now:
+            connection.send_error(msg['id'],'rate_limit','Please retry later'); return
+        rt['ai_busy']=True; rt['ai_last']=now
+    try:
+        async with asyncio.timeout(45):
+            response=await hass.services.async_call('ai_task','generate_data',args,blocking=True,return_response=True,context=Context(user_id=connection.user.id))
+        result=ai_assistant.parse_result(mode,response)
+    except Exception:
+        connection.send_error(msg['id'],'unavailable','AI Task unavailable or invalid response; try again or use manual entry'); return
+    finally:
+        rt['ai_busy']=False
+    async with rt['lock']:
+        if hass.data.get(DOMAIN) is not rt:
+            connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+        if await authorize(hass,rt,connection,msg,'ai_draft') is None: return
+        user=await hass.auth.async_get_user(connection.user.id)
+        if not preferences(rt['data'])['ai_enabled'] or not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
+            connection.send_error(msg['id'],'unauthorized','AI access no longer available'); return
+        connection.send_result(msg['id'],{'mode':mode,'draft':result})
 
 @websocket_api.websocket_command({'type':'haushalt_planer/search',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
