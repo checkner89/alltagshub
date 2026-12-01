@@ -154,7 +154,11 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 **To-dos:** Add a task or homework item with a title and due date. The overview shows open and overdue tasks. Check off completed tasks and reopen them from history. The first 20 open tasks appear directly.
 
-**Appointments:** Add parent meetings, school events, exams, family or care appointments with date and time. The next twelve appear in the overview. Routines may repeat daily or weekly. Automatic import of external family calendars is not yet included.
+**Appointments:** Add parent meetings, school events, exams, family or care appointments with date and time. The next twelve appear in the overview. Routines may repeat daily or weekly. 
+
+**Linked HA calendars:** In the family profile, choose up to five calendars your HA account has permission to read. Optionally enable automatic loading when opening the profile. Events for this week and next are refreshed after five minutes while the view is open; expired events are hidden and overlaps deduplicated. Selection is stored locally per account and profile, but calendar contents are not. Other members see calendar contents only under their own calendar permissions. Use **Copy as draft** to adopt an individual event into the profile. Review the title and dates, especially for all-day events, and save deliberately: the new event is independent and is not synchronized with the original calendar. Shared profile members can then see it. No calendar entries are permanently stored without confirmation.
+
+![Linked calendars in a family profile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family-calendar-mobile.png)
 
 **Access:** Only owners may share with authorized HA accounts. Shared profiles grant read and write access; personal profiles cannot be shared. HA administrators do not automatically gain access through their role. Private records never appear in the shared household view. JSON/CSV exports are unencrypted; restore creates a new area without former access grants. Records support organization, not medical assessment.
 
