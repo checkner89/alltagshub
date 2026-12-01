@@ -47,7 +47,7 @@ def members(value, owner, active):
     return result
 
 def can_access(record,user):
-    return bool(user and (record["owner"]==user or user in record.get("members",[])))
+    return bool(user and (record["owner"]==user or (record.get("profile_type")!="personal" and user in record.get("members",[]))))
 
 def require(records, rid, user, owner_only=False):
     record=records.get(identifier(rid))
