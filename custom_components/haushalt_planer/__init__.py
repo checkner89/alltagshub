@@ -298,7 +298,7 @@ async def ws_change(hass,connection,msg):
         person=linked_person(hass,rt['data'],connection.user)
         row=next((r for rows in rt['data']['weeks'].values() for r in rows if r['id']==payload.get('id')),None) if action in ('toggle','actual','checklist_toggle') else None
         if not policy.can_change(profile,action,person,row): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
-        previous=rt['data']; today=dt_util.now().date(); rid=payload.get('request_id') if action not in ('password','configure','reset') else None
+        previous=rt['data']; today=dt_util.now().date(); rid=payload.get('request_id') if action in ('shopping_add','shopping_toggle','toggle') else None
         try:
             if platform.receipt(previous,connection.user.id,rid,payload):
                 unlocked=rt['access'].allowed(connection.user,payload.get('token'),bool(previous.get('settings',{}).get('password_hash')))
