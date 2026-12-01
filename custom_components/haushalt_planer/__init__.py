@@ -2,7 +2,7 @@ import asyncio
 import logging
 from copy import deepcopy
 from pathlib import Path
-from datetime import timedelta,date,datetime,time
+from datetime import timedelta,date,datetime,time,timezone
 from uuid import uuid4
 from homeassistant.exceptions import HomeAssistantError
 import voluptuous as vol
@@ -33,6 +33,7 @@ from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward
 from . import private_hub, access_policy as policy
 from .sessions import Sessions
+from . import platform_core as platform
 from .private_records import require
 from .entity import SIGNAL
 from .availability import blocked_days
@@ -44,6 +45,7 @@ PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR]
 def publish_metrics(hass,rt):
     if hass.data.get(DOMAIN) is not rt: return
     today=dt_util.now().date(); data=rt['data']; stamp=(data['revision'],today)
+    rt['live'].publish(stamp)
     if stamp==rt.get('metrics_stamp'): return
     try: values=metrics(data,today)
     except (ValueError,TypeError,KeyError):
@@ -55,7 +57,7 @@ def publish_metrics(hass,rt):
         async_dispatcher_send(hass,SIGNAL)
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform)
     async def log_care(call):
         await async_log_care(hass,call)
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
@@ -79,7 +81,7 @@ async def async_setup_entry(hass,entry):
         raise ValueError('Invalid Alltagshub access store; refusing unsafe fallback')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -207,6 +209,7 @@ async def async_unload_entry(hass,entry):
     rt=hass.data.get(DOMAIN)
     if rt:
         async with rt['lock']:
+            rt['live'].close()
             await hass.async_add_executor_job(rt['upload'].close)
             await hass.async_add_executor_job(rt['backup'].close)
     frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
@@ -295,7 +298,15 @@ async def ws_change(hass,connection,msg):
         person=linked_person(hass,rt['data'],connection.user)
         row=next((r for rows in rt['data']['weeks'].values() for r in rows if r['id']==payload.get('id')),None) if action in ('toggle','actual','checklist_toggle') else None
         if not policy.can_change(profile,action,person,row): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
-        data=deepcopy(rt['data']); today=dt_util.now().date(); ensure(data,today); week=monday(today); key=week.isoformat()
+        previous=rt['data']; today=dt_util.now().date(); rid=payload.get('request_id') if action not in ('password','configure','reset') else None
+        try:
+            if platform.receipt(previous,connection.user.id,rid,payload):
+                unlocked=rt['access'].allowed(connection.user,payload.get('token'),bool(previous.get('settings',{}).get('password_hash')))
+                connection.send_result(msg['id'],projected(rt,previous,today,profile,person,unlocked=unlocked)); return
+            if 'expected_revision' in payload and (type(payload['expected_revision']) is not int or payload['expected_revision']!=previous['revision']):
+                connection.send_error(msg['id'],'conflict','Data changed; refresh before retrying'); return
+        except (ValueError,TypeError): connection.send_error(msg['id'],'invalid_input','Invalid request ID'); return
+        data=deepcopy(previous); ensure(data,today); week=monday(today); key=week.isoformat()
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
@@ -374,7 +385,11 @@ async def ws_change(hass,connection,msg):
                 edit_occurrence(data,week,today,payload)
             else: raise ValueError('Unbekannte Aktion.')
         except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
-        data['revision']+=1; await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
+        data['revision']+=1
+        if action=='reset': platform.preserve_receipts(previous,data)
+        platform.record_receipt(data,connection.user.id,rid,payload)
+        platform.record_audit(previous,data,action,connection.user.id,payload.get('id'),dt_util.now().astimezone(timezone.utc))
+        await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
         if action in recipe_actions or action=='reset': await hass.async_add_executor_job(rt['media'].collect,data.get('recipes',[]))
         connection.send_result(msg['id'],projected(rt,data,today,profile,linked_person(hass,data,connection.user),unlocked=unlocked))
     if action=='configure': hass.async_create_task(rt['calendar_sync'](dt_util.now()))
@@ -528,6 +543,8 @@ async def ws_backup(hass,connection,msg):
                     await hass.async_add_executor_job(rt['upload'].expire)
                     if rt['upload'].current: raise ValueError('Ein Rezeptimport läuft bereits.')
                     candidate=c['candidate']
+                    platform.preserve_receipts(current,candidate)
+                    candidate.pop('_audit',None)
                     if c['scope']!='all':
                         for key in ('reminder_sent','calendar_cache'):
                             if key in current: candidate[key]=deepcopy(current[key])
@@ -757,3 +774,46 @@ async def ws_access(hass,connection,msg):
             connection.send_error(msg['id'],'unauthorized','Not authorized')
         except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
             connection.send_error(msg['id'],'invalid_input','Invalid input or outdated access revision; refresh and check values')
+
+@websocket_api.websocket_command({'type':'haushalt_planer/platform','payload':dict,vol.Optional('session'):str})
+@websocket_api.async_response
+async def ws_platform(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+    p=msg['payload']; action=p.get('action')
+    async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'platform')
+        if profile is None: return
+        if action=='subscribe':
+            def invalidate():
+                if hass.data.get(DOMAIN) is rt and rt['sessions'].allowed(rt['policy'],connection.user,msg.get('session')):
+                    connection.send_event(msg['id'],{'refresh':True})
+            try:
+                cancel=rt['live'].subscribe(invalidate)
+            except ValueError:
+                connection.send_error(msg['id'],'limit','Subscription limit'); return
+            connection.subscriptions[msg['id']]=cancel
+            connection.send_result(msg['id'])
+            return
+        if action=='status':
+            connection.send_result(msg['id'],{'version':'0.8.15','live':True,'storage_schema':1}); return
+        if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
+            connection.send_error(msg['id'],'unauthorized','Administrator required'); return
+        now=dt_util.now().astimezone(timezone.utc)
+        try:
+            if action=='diagnostics':
+                result={'version':'0.8.15','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+            elif action=='history':
+                result={'items':platform.audit_view(rt['data'],now)}
+            elif action=='undo':
+                if not preferences(rt['data'])['shopping_enabled']: raise ValueError('Module disabled')
+                current=rt['data']; data=deepcopy(current)
+                platform.undo_shopping(data,p.get('id'),now)
+                data['revision']+=1
+                platform.record_audit(current,data,'undo',connection.user.id,None,now)
+                await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
+                result={'items':platform.audit_view(data,now)}
+            else: raise ValueError('Unknown platform action')
+            connection.send_result(msg['id'],result)
+        except (ValueError,TypeError,KeyError):
+            connection.send_error(msg['id'],'invalid_input','Action unavailable or record changed')
