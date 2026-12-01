@@ -25,7 +25,7 @@ function current(p,s,epoch){return states.get(p)===s&&scope(p)===s.scope&&s.epoc
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function button(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
 function entities(p){return Object.entries(p.hass?.states||{}).filter(([id,s])=>entityPattern.test(id)&&s?.state!=='unavailable').sort(([a],[b])=>a.localeCompare(b))}
-export function recipeInput(d){return [d?.title,d?.yield?'Servings: '+d.yield:'',d?.ingredients,d?.instructions,d?.notes].filter(Boolean).join('\n\n').slice(0,12000)}
+export function recipeInput(d){return [d?.title,d?.yield?'Servings: '+d.yield:'',d?.ingredients,d?.instructions,d?.notes].filter(Boolean).join('\n\n')}
 async function generate(p,s,t,locale){
  if(!permitted(p)||p.busy||s.busy||p.activeDialog||!s.text.trim()||s.text.length>12000||!entities(p).some(([id])=>id===s.entity))return;
  const epoch=++s.epoch,mode=modes[p.tab],source=s.text,entity=s.entity;
@@ -85,7 +85,7 @@ function render(p,s,t,locale){
   const sync=()=>{run.disabled=s.busy||!s.entity||!s.text.trim()||p.busy};sync();
   select.addEventListener('change',()=>{s.entity=select.value;s.result=null;s.error='';s.open=true;p.render()});
   input.addEventListener('input',()=>{s.text=input.value;sync()});
-  if(recipe&&p.recipeEditing){const copy=button(p,t('Text aus Entwurf übernehmen','Copy text from draft'),()=>{if(s.busy)return;s.text=recipeInput(p.recipeDraft);s.open=true;s.result=null;p.render()});copy.dataset.aiCopyRecipe='true';copy.disabled=s.busy;controls.append(copy)}
+  if(recipe&&p.recipeEditing){const copy=button(p,t('Text aus Entwurf übernehmen','Copy text from draft'),()=>{if(s.busy)return;const source=recipeInput(p.recipeDraft);if(source.length>12000){s.error=t('Rezepttext überschreitet 12.000 Zeichen. Bitte einen kürzeren Ausschnitt manuell eingeben.','Recipe text exceeds 12,000 characters. Enter a shorter excerpt manually.');s.open=true;p.render();return}s.text=source;s.error='';s.open=true;s.result=null;p.render()});copy.dataset.aiCopyRecipe='true';copy.disabled=s.busy;controls.append(copy)}
   controls.append(run,button(p,t('Eingaben & Ergebnis löschen','Clear input & result'),()=>{clear(p);p.render()}));details.append(controls);
  }
  if(s.error){const err=el(p,'p',s.error);err.setAttribute('role','alert');details.append(err)}
@@ -99,7 +99,7 @@ function render(p,s,t,locale){
 }
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
- Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);if(!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
+ Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);disconnect.call(this)};
  Panel.prototype.render=function(){original.call(this);if(!permitted(this)){clear(this);return}if(this.activeDialog)return;render(this,record(this),t,locale)};
 }
