@@ -94,6 +94,8 @@ Under Kitchen → Recipes, create a recipe, search by title or filter favourites
 
 **Servings:** For a new recipe, specify its unambiguous original yield. In the detail view use serving controls to select the target yield, including fractions such as 2 ⅓. Original quantities stay unchanged. Review ingredients without recognizable quantities manually. Check off ingredients, start cooking mode or schedule the recipe using the selected yield.
 
+**Instructions:** Each non-empty line in the recipe editor is automatically displayed as a numbered step. Enter one step per line without manual numbering. Cooking mode follows the same order.
+
 ![Recipe detail with serving controls](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-mobile.png)
 
 ### Meal plan
