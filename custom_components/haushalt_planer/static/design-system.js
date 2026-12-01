@@ -219,4 +219,30 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 .shopping-source{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}.shopping-source>small{grid-column:1/-1;margin:0}
 .shopping-quick .shopping-add-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.shopping-quick .shopping-add-line label{min-width:0}.shopping-quick .shopping-add-line button.active{margin:0;min-height:44px;font-size:13px;padding:8px 10px}.shopping-quick .shopping-extra{margin-top:8px;border:0;padding:0}.shopping-extra summary,.shopping-management-details>summary,.kitchen-starters summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--muted);padding:4px 0}.shopping-extra summary::before,.shopping-management-details>summary::before,.kitchen-starters summary::before{content:'›';font-size:20px;color:var(--accent);line-height:1}.shopping-extra[open]>summary::before,.shopping-management-details[open]>summary::before,.kitchen-starters[open]>summary::before{transform:rotate(90deg)}.shopping-extra summary::-webkit-details-marker,.shopping-management-details>summary::-webkit-details-marker,.kitchen-starters summary::-webkit-details-marker{display:none}.shopping-quick .shopping-cancel{min-height:44px;font-size:12px;padding:6px 10px;color:var(--muted);border:0;background:transparent}.shopping-counts{gap:6px}.shopping-counts section{padding:8px 10px}.shopping-counts b{font-size:20px}.shopping-management.kitchen-tools>.shopping-management-details{margin:0;padding:0;border:0;border-radius:0}.shopping-management-details+.shopping-management-details{border-top:1px solid var(--line)!important}.shopping-management-details[open]{padding-bottom:10px!important}.shopping-management-details>.head{margin:8px 0}.kitchen-starters{padding:0 10px;margin:8px 0 0}.kitchen-starters summary{min-height:44px}.task-badges{display:flex!important;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0;min-width:0;max-width:100%}.task-badges:empty{display:none!important}.task-badges .task-priority,.task-badges .room-tag,.task-badges .project-tag{display:inline-block;flex:0 1 auto;width:auto;max-width:100%;margin:0;padding:3px 7px;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}.taskcheck>span>strong,.catalog-main:has(.task-badges)>strong{display:block;line-height:1.35}.group-nav .nav-dropdown{box-sizing:border-box}.group-nav .nav-dropdown button{width:100%;box-sizing:border-box}.group-nav:has(.nav-group[open]) .nav-group.active:not([open])>summary,.group-nav:has(.nav-group[open]) .nav-single.active{background:transparent;color:var(--muted)}
 @media(max-width:600px){.shopping-source{grid-template-columns:1fr;padding:10px;gap:6px}.shopping-source select{margin-top:3px}.shopping-quick{padding:10px}.shopping-quick .shopping-add-line input{font-size:16px}.shopping-counts section{padding:6px 8px}.shopping-counts b{font-size:18px}.shopping-counts small{font-size:11px}.group-nav .nav-group{position:static!important}.group-nav .nav-group .nav-dropdown,.group-nav .nav-group:last-child .nav-dropdown,.group-nav .nav-group:nth-last-child(2) .nav-dropdown,.group-nav .nav-group:nth-child(2):not(:last-child) .nav-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;width:100%;min-width:0;max-width:100%;z-index:10}.group-nav .nav-dropdown button{min-height:44px}.group-nav .nav-dropdown{max-height:min(350px,48vh)}}
+
+/* Shared experience foundation: hierarchy, readable controls and adaptive safe areas. */
+:host{--radius-control:12px;--radius-field:12px;--font-body:16px;--font-label:13px;--font-heading:19px}
+button,input,select,textarea,summary{-webkit-tap-highlight-color:transparent}
+button{font-weight:550;transition:background-color .12s ease,border-color .12s ease;max-width:100%;overflow-wrap:break-word}
+button:not(.active):not(.danger-button):not([aria-current=page]):not([aria-pressed=true]):hover{background-color:var(--soft)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.danger-button{border-color:var(--danger);color:var(--danger)}
+h2,h3{overflow-wrap:break-word;text-wrap:pretty}
+.pageintro{margin-bottom:20px}.pageintro h2{line-height:1.15;font-weight:720;letter-spacing:-.035em}
+.settings-group>summary{min-height:48px;line-height:1.35;padding-block:12px}
+.settings-group>summary>span:first-child{min-width:0;overflow-wrap:break-word}
+.module-settings-item small{line-height:1.5}
+input:not([type=checkbox]),select,textarea{font-size:max(16px,1em)}
+input[type=checkbox]{accent-color:var(--accent)}
+dialog.app-dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+@media(max-width:600px){
+ header{padding-top:max(9px,env(safe-area-inset-top,0px));padding-bottom:9px}
+ header button{min-width:44px;min-height:44px}
+ main{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+ .pageintro h2{font-size:clamp(24px,6.6vw,32px)}
+ .settings-group>summary{min-height:48px}
+ .task-badges .task-priority,.task-badges .room-tag,.task-badges .project-tag{font-size:11px;padding:3px 6px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
 `;
