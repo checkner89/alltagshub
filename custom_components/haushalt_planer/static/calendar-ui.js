@@ -45,7 +45,7 @@ async function load(p,s){
   if(epoch!==s.epoch||id!==key(p)||p.accessEpoch!==accessEpoch||!p.isConnected||!permitted(p)||currentWeek(p)!==week||JSON.stringify(calendarSources(s.ids,p.hass?.states))!==sourceKey)return;
   s.events=sortEvents(Array.isArray(result?.events)?result.events.filter(x=>ids.includes(x?.calendar)):[]).slice(0,1250);
   s.failed=cleanSelection(result?.failed).filter(x=>ids.includes(x));s.expires=Date.now()+CALENDAR_TTL;
- }catch{if(epoch===s.epoch&&id===key(p)&&permitted(p))s.error=true}
+ }catch{if(epoch===s.epoch&&id===key(p)&&permitted(p)){s.error=true;s.expires=Date.now()+CALENDAR_TTL}}
  finally{if(epoch===s.epoch){s.busy=false;if(p.isConnected&&permitted(p))p.render()}}
 }
 function renderCalendar(p,s,t){
@@ -60,9 +60,9 @@ function renderCalendar(p,s,t){
  const style=el(p,'style','.native-calendar-overlay label{margin:8px 0}.native-calendar-overlay label input{margin-inline-end:8px}.native-calendar-overlay .calendar-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.native-calendar-overlay .calendar-event{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.native-calendar-overlay details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.native-calendar-overlay .calendar-status{margin:8px 0}');
  section.append(style,el(p,'h2',t('Kalendertermine','Calendar events')),el(p,'p',t('Termine aus bis zu fünf Home-Assistant-Kalendern für die angezeigte Woche.','Events from up to five Home Assistant calendars for the visible week.')));
  const name=id=>p.hass?.states?.[id]?.attributes?.friendly_name||id;
- if(!entities.length){section.append(el(p,'small',t('Keine Kalender verfügbar.','No calendars available.')))}
+ if(!entities.length&&!s.ids.length){section.append(el(p,'small',t('Keine Kalender verfügbar.','No calendars available.')))}
  else{
-  const details=el(p,'details'),summary=el(p,'summary',t('Kalender auswählen','Choose calendars')+' ('+s.ids.length+'/5)');details.open=s.open??!s.ids.length;details.addEventListener('toggle',()=>{s.open=details.open});details.append(summary);
+  const details=el(p,'details'),summary=el(p,'summary',t('Kalender auswählen','Choose calendars')+' ('+s.ids.length+'/5)');details.open=s.open??!s.ids.length;details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});details.append(summary);
   for(const id of [...new Set([...entities,...s.ids])].sort()){const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.dataset.nativeCalendar=id;input.checked=s.ids.includes(id);input.disabled=!input.checked&&s.ids.length>=5;
    input.addEventListener('change',()=>{s.open=details.open;s.ids=cleanSelection(input.checked?[...s.ids,id]:s.ids.filter(x=>x!==id));clear(s);s.week=week;persist(s);p.render()});label.append(input,el(p,'span',name(id)+(valid.includes(id)||entities.includes(id)&&p.hass.states[id]?.state!=='unavailable'&&p.hass.states[id]?.state!=='unknown'?'':' · '+t('Nicht verfügbar','Unavailable'))));details.append(label)}
   const auto=el(p,'label'),check=el(p,'input');check.type='checkbox';check.checked=s.auto;check.dataset.calendarAuto='true';check.addEventListener('change',()=>{s.auto=check.checked;clear(s);s.week=week;persist(s);p.render()});auto.append(check,el(p,'span',t('Beim Öffnen der Woche automatisch laden','Automatically load when opening the week')));details.append(auto);section.append(details);

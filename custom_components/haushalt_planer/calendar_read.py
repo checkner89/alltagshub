@@ -43,3 +43,23 @@ def calendar_events(response,entity):
         summary=row.get("summary","")
         out.append({"calendar":entity,"start":start,"end":end,"summary":summary[:250] if isinstance(summary,str) else ""})
     return out
+
+
+class CalendarReadSlots:
+    """Fail fast instead of queueing unbounded native calendar requests.
+
+    Used only on the HA event loop; one in-flight request per account,
+    at most four concurrent requests across the integration.
+    """
+    def __init__(self, limit=4):
+        self.limit=limit
+        self.active=set()
+
+    def acquire(self, user_id):
+        if not user_id or user_id in self.active or len(self.active)>=self.limit:
+            return False
+        self.active.add(user_id)
+        return True
+
+    def release(self, user_id):
+        self.active.discard(user_id)
