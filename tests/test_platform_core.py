@@ -39,6 +39,15 @@ class PlatformTests(unittest.TestCase):
         self.data["shopping"][0]["name"]="changed"
         with self.assertRaises(ValueError): p.undo_shopping(self.data,row["id"],self.now)
         self.assertEqual(p.audit_view(self.data,self.now+timedelta(days=31)),[])
+    def test_older_toggle_cannot_be_undone_after_later_toggle(self):
+        for value in (True,False,True):
+            before=deepcopy(self.data); self.data["shopping"][0]["done"]=value
+            self.data["revision"]+=1
+            p.record_audit(before,self.data,"shopping_toggle","u","s",self.now)
+        out=p.audit_view(self.data,self.now)
+        self.assertTrue(out[0]["undoable"])
+        self.assertFalse(out[2]["undoable"])
+        with self.assertRaises(ValueError): p.undo_shopping(self.data,out[2]["id"],self.now)
     def test_live_hub_coalesces_and_unsubscribes(self):
         hub=p.LiveHub(); calls=[]
         cancel=hub.subscribe(lambda:calls.append(True))
