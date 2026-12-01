@@ -18,6 +18,7 @@ SHARED_ACTIONS=frozenset(("toggle","actual","checklist_toggle","self_assign",
     "pantry_add","pantry_edit","pantry_delete","pantry_restock",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield",
     "meal_add","meal_edit","meal_delete","meal_shop",
+    "list_add","list_edit","list_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive"))
 ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip"))
 SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform"))
