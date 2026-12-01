@@ -1,5 +1,11 @@
 # Änderungen
 
+## Unreleased
+
+- Familie: Zusätzliche geschützte Profiltypen für Schulkinder, Erwachsene, Angehörige, gemeinsame Familie und persönliche Bereiche; persönliche Profile sind nicht freigebbar. / Family: Additional protected profile types for schoolchildren, adults, relatives, shared family and personal spaces; personal profiles cannot be shared.
+- Organisation: Noten und Fächer, Prüfungen, Hausaufgaben, Elternabende, Schul-, Familien- und Betreuungstermine sowie To-dos mit Fälligkeit und Status. / Organization: Grades and subjects, exams, homework, parent meetings, school, family and care appointments, and to-dos with due dates and status.
+- Familien-Demo, DE/EN-Anleitung, Screenshot- und Regressionstests erweitert. / Expanded family demo, bilingual guides, screenshots and regression tests.
+
 ## 0.9.4
 
 - Rezepte: Kompakte gemeinsame Importauswahl, damit die Rezeptbibliothek auf kleinen Displays sichtbar bleibt; zweisprachige Screenshot-Abdeckung. / Recipes: Compact shared import panel keeps the library prominent on small screens; bilingual screenshot coverage.
