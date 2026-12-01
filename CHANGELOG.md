@@ -2,6 +2,7 @@
 
 ## 0.9.3
 
+- Recipe category filter across the full library, uncategorized view, quantities and units visually separated from ingredient names, numbered steps in detail and cooking mode.
 - Shopping: list and compact entry first; optional item details and store/product management collapsed. Existing list sources, categories, favourites and editing preserved.
 - Phone navigation: four explicit shortcut slots, direct replacement or swapping, live preview, theme-coloured checkboxes.
 - Task badges on a separate wrapping row; phone navigation dropdowns aligned to the full group bar, including demo mode.

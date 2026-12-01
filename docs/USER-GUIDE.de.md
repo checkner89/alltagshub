@@ -86,6 +86,8 @@ Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Be
 
 ### Rezeptbibliothek
 
+Wähle unter der Suche eine Kategorie oder **Ohne Kategorie**. Kategorien werden im Rezepteditor als kommagetrennte Namen gespeichert; ein Rezept kann mehrere Kategorien haben. Der Filter gilt für die gesamte Sammlung. Die Zutatenliste hebt erkannte Mengen und Einheiten hervor; die Schritte der Zubereitung sind nummeriert. Pro Zeile einen Zubereitungsschritt eintragen.
+
 Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel suchen oder nur Favoriten anzeigen. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.
 
 ![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)

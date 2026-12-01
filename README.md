@@ -82,3 +82,5 @@ Die [ausführliche deutsche Anleitung](docs/USER-GUIDE.de.md) erklärt alle Modu
 Alltagshub ist kostenlos. Ein GitHub-Star oder eine freiwillige Unterstützung hilft bei der Weiterentwicklung.
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
+
+Rezeptkategorien lassen sich kombinieren und bibliotheksweit filtern. Mengen und Einheiten werden in der Zutatenliste hervorgehoben; die Zubereitung zeigt nummerierte Schritte.

@@ -7,10 +7,18 @@ PAGE=24
 
 def key(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
 
-def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True):
+def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,category=''):
     if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0 or type(thumbnails) is not bool: raise ValueError('Ungültige Rezeptsuchanfrage.')
+    if not isinstance(category,str) or len(category)>104 or category and category!='none' and not category.startswith('cat:'): raise ValueError('Invalid category')
+    groups={}
+    for r in items:
+        names={key(name):name for name in r['categories']}
+        for k,name in names.items():
+            if k not in groups: groups[k]={'name':name,'count':0}
+            groups[k]['count']+=1
+    categories=sorted(groups.values(),key=lambda x:key(x['name']))[:1000]
     q=key(query)
-    matches=[r for r in items if (not favorites or r['favorite']) and (not q or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
+    matches=[r for r in items if (not category or category=='none' and not r['categories'] or category.startswith('cat:') and any(key(x)==key(category[4:]) for x in r['categories'])) and (not favorites or r['favorite']) and (not q or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
     matches.sort(key=lambda r:r['title'].casefold()); page=min(page,max(0,(len(matches)-1)//PAGE))
     result=[]
     for r in matches[page*PAGE:(page+1)*PAGE]:
@@ -21,7 +29,7 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True):
                 if REF.fullmatch(first): row['images']=[media.read(first,True)]
             except ValueError: pass
         result.append(row)
-    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE}
+    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE,'categories':categories,'uncategorized':sum(not r['categories'] for r in items)}
 
 def recipe_detail(items,rid):
     item=next((x for x in items if x['id']==rid),None)

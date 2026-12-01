@@ -86,6 +86,8 @@ Under Shopping → Pantry, enter product, quantity, unit, storage location and o
 
 ### Recipe library
 
+Choose a category or **Uncategorized** below search. Enter comma-separated category names in the recipe editor; each recipe can have multiple categories. The filter covers the entire collection. Ingredient amounts and units are highlighted, and instructions have numbered steps. Enter one instruction per line.
+
 Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action.
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
