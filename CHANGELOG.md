@@ -2,6 +2,7 @@
 
 ## 0.9.0
 
+- Theme-aware header logo and logo previews for all six palettes in light and dark mode; unchanged Marketplace icon.
 - Optional mobile bottom navigation with up to four account/browser-local customizable shortcuts, a More menu, active-page indicators and safe-area spacing.
 - Optional screen wake lock in tablet/kiosk mode, limited to supported browsers and visible authorized views; release on hiding or disconnecting. No system-level screen control.
 - Retain the existing main navigation and all six themes; additional browser and unit tests.

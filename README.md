@@ -139,3 +139,5 @@ Kalendertermine werden in Blöcken zu 30 angezeigt. Kalenderinhalte werden nach 
 ## Smartphone- und Wandtablet-Ansicht (0.9.0)
 
 Auf Smartphones steht eine optionale untere Navigation mit bis zu vier individuell sortierbaren Schnellzugriffen und **Mehr** zur Verfügung. Unter **Weitere Aktionen → Geräteeinstellungen** kann sie deaktiviert oder angepasst werden. Im Tablet-/Kiosk-Modus lässt sich optional eine Bildschirm-Wachhaltefunktion aktivieren, sofern der Browser dies unterstützt. Sie gilt nur bei sichtbarer, berechtigter Ansicht und wird beim Ausblenden oder Verlassen freigegeben. Keine Änderung der HA-Berechtigungen oder Betriebssystem-Einstellungen.
+
+Das Logo im Alltagshub-Header passt sich automatisch dem aktiven Farbtheme an. Die Designauswahl enthält passende Logovorschauen für Hell- und Dunkelmodus. Das Marketplace-Icon bleibt unverändert.

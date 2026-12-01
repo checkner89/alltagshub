@@ -139,3 +139,5 @@ Calendar events are displayed in batches of 30. In-memory calendar content expir
 ## Phone and wall tablet view (0.9.0)
 
 Phones offer optional bottom navigation with up to four configurable shortcuts and **More**. Use **More actions → Device settings** to customize or disable it. Tablet/kiosk mode can optionally request screen wake lock when supported by the browser. The lock is limited to visible authorized views and released on hide or disconnect. No changes to HA permissions or system settings.
+
+The Alltagshub header logo follows the selected theme. The appearance picker previews the logo in light and dark mode. The Marketplace icon remains unchanged.
