@@ -16,6 +16,7 @@ export class PlatformClient {
         const p=this.panel,conn=p.hass?.connection;
         if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate||!conn?.subscribeMessage)return;
         if(this.connection===conn&&(this.starting||this.unsubscribe))return;
+        if(globalThis.navigator?.onLine===false||conn.connected===false){this.setStatus('offline');return;}
         this.stop(false);this.connection=conn;this.starting=true;
         const gen=++this.generation,epoch=p.accessEpoch,user=p.hass?.user?.id;
         const valid=()=>gen===this.generation&&epoch===p.accessEpoch&&user===p.hass?.user?.id&&p.isConnected;
@@ -36,7 +37,7 @@ export class PlatformClient {
         this.connection=null;this.dirty=false;if(clear)this.pending.clear();this.setStatus('polling');
     }
     reconnect() {
-        this.setStatus('polling');this.dirty=true;this.schedule();this.start();
+        this.setStatus('polling');this.start();this.dirty=true;this.schedule();
     }
     schedule() {
         if(this.timer!==null)return;
@@ -44,7 +45,7 @@ export class PlatformClient {
     }
     flush() {
         const p=this.panel;
-        if(!this.dirty||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.ownerDocument?.hidden||p.busy||p.activeDialog||p.accessWorking)return;
+        if(!this.dirty||globalThis.navigator?.onLine===false||p.hass?.connection?.connected===false||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.ownerDocument?.hidden||p.busy||p.activeDialog||p.accessWorking)return;
         if(!p.data?.access?.restricted&&!p.canAutoRefresh())return;
         if(p.data?.access?.restricted&&p.shadowRoot.activeElement)return;
         if(['family','finance'].includes(p.tab))return;
