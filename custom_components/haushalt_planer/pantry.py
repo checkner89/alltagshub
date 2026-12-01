@@ -63,6 +63,14 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
             history.append({'id':uuid4().hex,'stock_id':item['id'],'date':(today or date.today()).isoformat(),'before':old,'after':item['quantity'],'unit':item['unit']})
             del history[:-1000]
         if shopping_enabled: auto_restock(data,item)
+    elif action=='pantry_consume':
+        consumed=amount(payload.get('amount'))
+        if consumed<=0 or consumed>item['quantity']: raise ValueError('Invalid consumption')
+        old=item['quantity']; item['quantity']=amount(str(Decimal(str(old))-Decimal(str(consumed))))
+        history=data.setdefault('pantry_history',[])
+        history.append({'id':uuid4().hex,'stock_id':item['id'],'date':(today or date.today()).isoformat(),'before':old,'after':item['quantity'],'unit':item['unit'],'kind':'consume'})
+        del history[:-1000]
+        if shopping_enabled: auto_restock(data,item)
     elif action=='pantry_delete': items.remove(item)
     elif action=='pantry_restock':
         if not shopping_enabled: raise ValueError('Einkaufsliste ist deaktiviert.')
