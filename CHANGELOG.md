@@ -1,5 +1,10 @@
 # Änderungen
 
+## Unreleased
+
+- Familie: Pro HA-Konto und Familienprofil bis zu fünf Kalender automatisch in einer privaten Vorschau laden und aktualisieren; keine persistente Speicherung der Kalenderinhalte. / Family: Automatically load and refresh up to five HA calendars in a private preview per account and family profile; calendar contents are not persisted.
+- Einzelne Kalendertermine lassen sich nach ausdrücklicher Bestätigung als bearbeitbarer Profilentwurf übernehmen. / Individual calendar events can be copied into an editable profile draft after explicit confirmation.
+
 ## 0.10.0
 
 - Familie: Zusätzliche geschützte Profiltypen für Schulkinder, Erwachsene, Angehörige, gemeinsame Familie und persönliche Bereiche; persönliche Profile sind nicht freigebbar. / Family: Additional protected profile types for schoolchildren, adults, relatives, shared family and personal spaces; personal profiles cannot be shared.
