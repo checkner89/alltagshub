@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.11.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 1.0.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -32,6 +32,10 @@ This guide describes available features and limitations. Screenshots are capture
 Setup requires HA administrator rights. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**.
 
 ## 2. Navigation and dashboard
+
+On phones, **More** opens a grouped, scrolling list with a fixed heading. Close it using ×, the dimmed backdrop or Escape. Disabled modules and unauthorized areas stay hidden. The four shortcut slots remain customizable.
+
+![New phone navigation](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-navigation-mobile.png)
 
 The grouped navigation separates **Home**, **Shopping**, **Kitchen** and **Manage**. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules; private data is not projected into shared results.
 
@@ -112,7 +116,7 @@ Open Kitchen → Meal plan and add a meal for a day. Choose a recipe or free-tex
 
 ### AI assistant (beta)
 
-The assistant is disabled by default. Configure a Home Assistant integration with an `ai_task.*` data-generation entity (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, enable the AI assistant under Settings → General → Active modules in Alltagshub and save. Providers may operate locally or in the cloud and may charge fees. Credentials and models are configured in Home Assistant, not Alltagshub.
+The assistant is disabled by default. Configure a Home Assistant integration with an `ai_task.*` data-generation entity (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, enable the AI assistant directly under **More → AI & integrations** (desktop: Manage → AI & integrations) and save. Choose a default entity per HA account and browser. The connection test sends only a fixed test message after confirmation and requires saved activation and administrator rights. Providers may operate locally or in the cloud and may charge fees. Credentials and models are configured in Home Assistant, not Alltagshub.
 
 Open **AI assistant (beta)** in the relevant view, select an available AI Task entity, enter up to 12,000 characters, and confirm the individual request. Your HA account must have read and control permission for that entity. If the entity is unavailable, the response invalid or the request times out, use manual entry.
 
@@ -226,7 +230,7 @@ Optional settings protection is under Password & security; enter the new passwor
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=1.0.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -241,6 +245,8 @@ System diagnostics & history under Settings → General → Home Assistant integ
 
 ## 14. Backup and troubleshooting
 
+The Today overview uses the linked HA person or the accessible household when no person is linked. Quick actions open existing editors without automatically saving. Recipe categories filter the entire library; the cooking timer uses an absolute deadline, survives step changes, and stops when leaving cooking mode. Background notifications are not guaranteed. Family profile cards only show accessible profiles. The wall-tablet overview respects HA roles. Offline mode warns about potentially stale data and does not queue writes.
+
 Settings → General → Backup & restore: choose scope and export ZIP. Full household backup includes shared inventory and reminders. Back up private areas separately. Backups are unencrypted; store securely and inspect before importing. Restoration may change data; first export current data and create a native HA backup. Certain automation features remain disabled after restoration.
 
 | Problem | Solution |
@@ -254,3 +260,6 @@ Settings → General → Backup & restore: choose scope and export ZIP. Full hou
 | Access denied | Verify HA account, role, device approval and session; contact administrator. |
 
 Report bugs and suggestions in [GitHub Issues](https://github.com/checkner89/haushalt-planer/issues) with version, device, browser and anonymized screenshots. Do not publish passwords, tokens, private data or complete backups.
+
+### Setup presets
+The setup wizard offers household, kitchen and family presets. Recommended modules are enabled in the draft; existing enabled modules stay enabled. AI, private finances and notifications are not activated automatically.

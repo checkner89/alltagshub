@@ -1,5 +1,16 @@
 # Änderungen
 
+## 1.0.0
+
+- Neue gruppierte Smartphone-Navigation mit Safe Areas, eigener Scrollfläche, Schließen per Hintergrund, Escape und Tastatur; DE/EN-Screenshot und Layouttests. / Grouped phone navigation with safe areas, separate scrolling, backdrop/Escape dismissal and keyboard support; bilingual screenshot and layout tests.
+- Direkter Einstieg KI & Integrationen, standardmäßig deaktivierter Assistent, konto-/browserbezogene Standardentität, bestätigter Verbindungstest ohne Haushaltsdaten. / Direct AI & integrations entry, opt-in assistant, account/browser-scoped default entity, confirmed connectivity test without household data.
+- Gemeinsame typografische Hierarchie, Fokusmarkierung, responsive Formulare und größere Touch-Flächen. / Shared typography hierarchy, focus indicators, adaptive forms and larger touch areas.
+- Persönliche Heute-Übersicht und direkte Schnellaktionen; Einkauf mit geprüfter Mehrfacheingabe. / Personal Today summary and direct quick actions; reviewed batch shopping entry.
+- Rezeptkategorien über die gesamte Bibliothek, lokaler Küchentimer; lesende Medienabfragen außerhalb der Haushaltsschreibsperre mit erneuter Berechtigungsprüfung. / Whole-library recipe categories, local cooking timer; media reads outside the household write lock with access recheck.
+- Familienprofil-Auswahl als Karten, größere Tablet-/Kioskansicht mit rollengerechten offenen Aufgaben und Einkaufsartikeln. / Family profile cards and larger tablet/kiosk overview with role-safe open tasks and shopping items.
+- Offline-Hinweise ohne persistente Schreibwarteschlange; zusätzliche Regressions-, Sicherheits-, Altbackup- und WebKit-Tests. / Offline notices without a persistent write queue; additional regression, security, legacy backup and WebKit tests.
+- Aktualisierte Anleitungen, Screenshot-Erstellung und Release-Prüfliste. / Updated guides, screenshot generation and release checklist.
+
 ## 0.11.0
 
 - Interaktive KI-Demo mit festen, fiktiven Antworten ohne Anbieteraufruf. / Interactive AI demo with fixed fictional responses and no provider calls.

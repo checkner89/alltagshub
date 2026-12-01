@@ -1,0 +1,88 @@
+// Shared experience helpers. No independent household writes or private-data persistence.
+const states=new WeakMap();
+function record(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let r=states.get(p);if(!r||r.scope!==scope){if(r)clearInterval(r.timer);r={scope,deadline:0,recipe:'',minutes:5,timer:null,finished:false,offline:false};states.set(p,r)}return r}
+function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
+function btn(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
+function permitted(p){return !!(p.isConnected&&p.hass?.user?.id&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard)}
+function go(p,key){const target=p.shadowRoot.querySelector('nav [data-action="'+key+'"]');if(target&&!p.busy&&!p.activeDialog)target.click()}
+export function todaySummary(data){const person=(data.people||[]).find(x=>x.id===data.self_person);const tasks=new Map();for(const r of [...(data.rows||[]),...(data.overdue||[])])if(r.id&&!r.skipped&&r.date<=data.today&&(!person||r.person===person.id))tasks.set(r.id,r);const all=[...tasks.values()],today=all.filter(x=>x.date===data.today),due=all.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));return {person:person?.name||'',open:today.filter(x=>!x.done).length,done:today.filter(x=>x.done).length,overdue:due.filter(x=>x.date<data.today).length,next:due.slice(0,3)}}
+function dashboard(p,t,main){
+ if(p.tab!=='dashboard'||p.dashboardDraft)return;
+ const data=p.data,summary=todaySummary(data),section=el(p,'section');section.className='experience-today';
+ const head=el(p,'div');head.className='head';const name=el(p,'div');name.append(el(p,'h2',summary.person?t('Heute für ','Today for ')+summary.person:t('Heute im Haushalt','Today at home')),el(p,'small',summary.person?t('Deine verknüpften Haushaltsaufgaben','Your linked household tasks'):t('Alle freigegebenen Haushaltsaufgaben','All accessible household tasks')));head.append(name,btn(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person?'my-tasks':'week')));section.append(head);
+ const stats=el(p,'div');stats.className='experience-today-counts';
+ for(const [number,label] of [[summary.open,t('Heute offen','Open today')],[summary.done,t('Erledigt','Completed')],[summary.overdue,t('Überfällig','Overdue')]]){const cell=el(p,'div');cell.append(el(p,'strong',String(number)),el(p,'small',label));stats.append(cell)}section.append(stats);
+ const rows=el(p,'div');rows.className='experience-next';for(const task of summary.next){const row=el(p,'div');row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<data.today?t('Überfällig','Overdue'):t('Heute','Today')));rows.append(row)}if(summary.next.length)section.append(rows);else section.append(el(p,'p',t('Keine offenen Aufgaben für heute.','No open tasks for today.')));
+ const actions=el(p,'div');actions.className='experience-quick';const choices=p.quickOptions?.()||[];
+ for(const [key,name] of choices){const b=btn(p,'+ '+name,()=>{if(permitted(p)&&!p.hasActiveEditor()&&!p.busy&&!p.activeDialog)p.quickCreate(key)});b.dataset.experienceQuick=key;b.disabled=p.busy;actions.append(b)}if(actions.children.length){section.append(el(p,'h3',t('Schnell erfassen','Quick add')),actions)}
+ const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section)
+}
+export function shoppingBatch(text,listId=''){
+ if(typeof text!=='string'||text.length>12000)throw Error('Invalid text');
+ const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!lines.length||lines.length>50)throw Error('Enter 1–50 items');
+ const seen=new Set(),rows=[];
+ for(const raw of lines){
+  const line=raw.replace(/^[•*-]\s+/,'').trim(),parts=line.split(/\s+\|\s+/);
+  if(parts.length>2||!parts[0]||parts[0].length>120||(parts[1]||'').length>60)throw Error('Invalid shopping item');
+  const name=parts[0],quantity=parts[1]||'',k=JSON.stringify([name.toLocaleLowerCase(),quantity]);
+  if(seen.has(k))continue;seen.add(k);rows.push({name,quantity,category:'other',list_id:listId})
+ }
+ return rows
+}
+const batchStates=new WeakMap();
+function shopping(p,t,main){
+ if(p.tab!=='shopping'||p.shoppingSource!=='local'||p.data.preferences?.shopping_enabled===false||p.hasActiveEditor()||!p.data.access.actions?.includes('shopping_add_many')&&p.data.access.role!=='admin')return;
+ const scope=JSON.stringify([p.hass.user.id,p.accessEpoch,p.kitchenListId()]);let state=batchStates.get(p);if(!state||state.scope!==scope){state={scope,text:'',open:false,error:''};batchStates.set(p,state)}
+ const editor=main.querySelector('.shopping-quick');if(!editor)return;
+ const details=el(p,'details');details.className='experience-shopping-batch';details.open=state.open;details.append(el(p,'summary',t('Mehrere Artikel hinzufügen','Add multiple items')),el(p,'small',t('Ein Artikel pro Zeile. Optional: Milch | 2 Liter. Maximal 50 Artikel.','One item per line. Optional: Milk | 2 litres. Up to 50 items.')));
+ details.addEventListener('toggle',()=>{if(details.isConnected)state.open=details.open});
+ const input=el(p,'textarea');input.rows=4;input.maxLength=12000;input.value=state.text;input.dataset.shoppingBatch='true';input.setAttribute('aria-label',t('Einkaufsartikel zeilenweise','Shopping items, one per line'));input.addEventListener('input',()=>{state.text=input.value;run.disabled=!state.text.trim()||p.busy});details.append(input);
+ const run=btn(p,t('Artikel prüfen und hinzufügen','Review and add items'),async()=>{
+  if(p.busy||p.activeDialog||p.hasActiveEditor()||!permitted(p))return;let rows;try{rows=shoppingBatch(state.text,p.kitchenListId())}catch{state.error=t('Bitte 1–50 gültige Artikel eingeben (Name max. 120, Menge max. 60 Zeichen).','Enter 1–50 valid items (name max. 120, quantity max. 60 characters).');p.render();return}
+  const text=state.text;if(!await p.confirmDialog(t('Diese Artikel zur ausgewählten internen Einkaufsliste hinzufügen?','Add these items to the selected local list?')+'\n\n'+rows.map(x=>x.name+(x.quantity?' · '+x.quantity:'')).join('\n')))return;
+  if(!permitted(p)||p.busy||p.tab!=='shopping'||p.shoppingSource!=='local'||p.hasActiveEditor()||batchStates.get(p)!==state||state.text!==text||scope!==JSON.stringify([p.hass.user.id,p.accessEpoch,p.kitchenListId()]))return;
+  p.busy=true;p.error='';state.error='';p.render();try{p.data=await p.request('change',{action:'shopping_add_many',items:rows});state.text='';state.open=false;p.notice=t('Einkaufsliste aktualisiert.','Shopping list updated.')}catch{state.error=t('Artikel konnten nicht gespeichert werden. Bitte erneut versuchen.','Items could not be saved. Please try again.')}finally{p.busy=false;p.render()}
+ },'active');run.dataset.shoppingBatchSubmit='true';run.disabled=p.busy||!state.text.trim();details.append(run);if(state.error){const message=el(p,'p',state.error);message.setAttribute('role','alert');details.append(message)}editor.append(details)
+}
+function switchProfile(p,id){const select=p.shadowRoot.querySelector('[data-private-select]');if(!select||p.privateDraft||p.privatePending||!p.privateItems?.some(x=>x.id===id))return;select.value=id;select.dispatchEvent(new Event('change',{bubbles:true,composed:true}))}
+function family(p,t,main){
+ if(p.tab!=='family'||p.privateDraft||p.privatePending||!p.privateEnabled?.()||!p.privateItems?.length||p.privateItems.length>8)return;
+ const section=el(p,'section');section.className='experience-family';section.append(el(p,'h2',t('Deine Familienbereiche','Your family spaces')),el(p,'small',t('Es werden nur Profile angezeigt, für die dein Konto Zugriff hat.','Only profiles your account can access are shown.')));
+ const grid=el(p,'div');grid.className='experience-profile-list';
+ for(const x of p.privateItems){const b=btn(p,'',()=>switchProfile(p,x.id));b.dataset.experienceProfile=x.id;b.setAttribute('aria-pressed',String(p.privateId===x.id));const initials=el(p,'span',String(x.name||'?').trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]||'').join('').toUpperCase());initials.className='experience-avatar';initials.setAttribute('aria-hidden','true');const copy=el(p,'span');copy.append(el(p,'strong',x.name),el(p,'small',p.privateProfileName(x.profile_type)));b.append(initials,copy,el(p,'span',p.privateId===x.id?'✓':'›'));grid.append(b)}section.append(grid);
+ const select=main.querySelector('[data-private-select]');if(select){const label=select.closest('label');if(label){label.hidden=true;label.after(grid);return}}const intro=main.querySelector('.pageintro');if(intro)intro.after(section)
+}
+export function timerRemaining(deadline,now=Date.now()){return Math.max(0,Math.ceil((deadline-now)/1000))}
+function stopTimer(r){clearInterval(r.timer);r.timer=null;r.deadline=0;r.finished=false;r.recipe=''}
+function kitchen(p,r,t,main){
+ const recipe=p.recipeCurrent?.();
+ if(p.tab!=='recipes'||!p.recipeCooking||!recipe){if(r.recipe)stopTimer(r);return}
+ if(r.recipe&&r.recipe!==recipe.id)stopTimer(r);r.recipe=recipe.id;
+ const box=el(p,'section');box.className='experience-cook-timer';box.append(el(p,'h3',t('Küchentimer','Cooking timer')));
+ const note=el(p,'small',t('Läuft im geöffneten Kochmodus. Keine garantierte Hintergrundbenachrichtigung.','Runs while cooking mode is open. Background notifications are not guaranteed.'));box.append(note);
+ const controls=el(p,'div');controls.className='experience-quick';
+ const select=el(p,'select');select.setAttribute('aria-label',t('Minuten','Minutes'));select.dataset.cookTimerMinutes='true';for(const n of [1,2,3,5,10,15,20,30,45,60]){const opt=el(p,'option',n+' min');opt.value=String(n);select.append(opt)}select.value=String(r.minutes);select.disabled=!!r.deadline;select.addEventListener('change',()=>{r.minutes=Number(select.value);r.finished=false;update()});controls.append(select);
+ const output=el(p,'strong');output.className='experience-timer-number';output.dataset.cookTimerDisplay='true';output.setAttribute('role','timer');controls.append(output);
+ const start=btn(p,t('Starten','Start'),()=>{if(!permitted(p)||!p.recipeCooking||r.deadline)return;r.finished=false;r.deadline=Date.now()+r.minutes*60000;p.render()},'active');start.dataset.cookTimerStart='true';start.disabled=!!r.deadline;controls.append(start);
+ const reset=btn(p,t('Zurücksetzen','Reset'),()=>{stopTimer(r);r.recipe=recipe.id;p.render()});reset.dataset.cookTimerReset='true';controls.append(reset);box.append(controls);
+ const update=()=>{if(!p.isConnected||!permitted(p)||p.tab!=='recipes'||!p.recipeCooking||p.recipeCurrent()?.id!==r.recipe){stopTimer(r);return}const secs=r.deadline?timerRemaining(r.deadline):r.finished?0:r.minutes*60;output.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');if(r.deadline&&secs===0){r.deadline=0;r.finished=true;clearInterval(r.timer);r.timer=null;p.notice=t('Küchentimer abgelaufen.','Cooking timer finished.');p.render()}};
+ clearInterval(r.timer);r.timer=null;update();if(r.deadline)r.timer=setInterval(update,250);
+ const target=main.querySelector('.cook-mode');if(target)target.prepend(box)
+}
+function tablet(p,t,main){
+ if(p.tab!=='dashboard'||!['tablet','kiosk'].includes(p.getAttribute('data-device-mode'))||p.dashboardDraft)return;
+ const bar=el(p,'section');bar.className='experience-tablet';const date=new Date(p.data.today+'T12:00:00');bar.append(el(p,'h2',date.toLocaleDateString(t('de-DE','en-GB'),{weekday:'long',day:'numeric',month:'long'})),el(p,'small',t('Familienübersicht · Zugriff gemäß HA-Konto','Family overview · access according to HA account')));
+ const actions=el(p,'div');actions.className='experience-quick';const available=new Map(p.navigationGroups().flatMap(g=>g[3]));for(const key of ['week','my-tasks','shopping','meals','family'])if(available.has(key))actions.append(btn(p,available.get(key),()=>go(p,key)));
+ bar.append(actions);main.prepend(bar)
+}
+const css=String.raw`
+.experience-shopping-batch{margin-top:8px}.experience-shopping-batch summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600}.experience-shopping-batch textarea{width:100%;margin:8px 0}.experience-today h3{margin:12px 0 8px;font-size:15px}.experience-today-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.experience-today-counts>div{background:var(--soft);border-radius:12px;padding:10px;min-width:0}.experience-today-counts strong{font-size:clamp(20px,5vw,28px);display:block;line-height:1.2;font-variant-numeric:tabular-nums}.experience-today-counts small{overflow-wrap:break-word}.experience-next>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.experience-next strong{min-width:0;overflow-wrap:break-word}.experience-next small{text-align:right;flex-shrink:0}.experience-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.experience-quick button{flex:1 1 130px;min-height:44px}.experience-profile-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:12px}.experience-profile-list button{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;align-items:center;gap:10px;text-align:left;min-height:62px;padding:10px;border-color:var(--line)}.experience-profile-list button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}.experience-profile-list button strong{overflow-wrap:break-word}.experience-avatar{width:40px;height:40px;background:var(--accent-soft);color:var(--accent);border-radius:50%;display:grid;place-items:center}.experience-cook-timer .experience-quick select{max-width:100px}.experience-timer-number{font-variant-numeric:tabular-nums;font-size:27px}.experience-tablet h2{font-size:clamp(22px,3vw,34px)}.experience-offline{border-left:3px solid var(--danger);padding:10px 12px;background:var(--surface);margin-bottom:12px;line-height:1.5}
+@media(min-width:700px){:host([data-device-mode=tablet]) .dashboard-grid,:host([data-device-mode=kiosk]) .dashboard-grid{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}}
+`;
+export function installExperienceUI(Panel,locale){
+ const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
+ Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);connect.call(this)};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);disconnect.call(this)};
+ Panel.prototype.render=function(){original.call(this);if(this.activeDialog)return;const r=record(this);if(!permitted(this)){stopTimer(r);batchStates.delete(this);return}if(this.tab!=='shopping'||this.shoppingSource!=='local')batchStates.delete(this);const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);shopping(this,t,main);family(this,t,main);kitchen(this,r,t,main);tablet(this,t,main)};
+}

@@ -1,5 +1,5 @@
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
-const states=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
+const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping',family:'todos'};
 function scope(p){
  const user=p.hass?.user?.id,mode=modes[p.tab],profile=p.tab==='family'?p.privateRecord?.id:'';
@@ -18,13 +18,42 @@ function record(p){
  const k=scope(p),old=states.get(p);
  if(old?.scope===k)return old;
  clear(p);
- const s={scope:k,epoch:0,text:'',entity:'',open:false,busy:false,error:'',result:null};
+ const s={scope:k,epoch:0,text:'',entity:defaultEntity(p),open:false,busy:false,error:'',result:null};
  states.set(p,s);return s;
 }
 function current(p,s,epoch){return states.get(p)===s&&scope(p)===s.scope&&s.epoch===epoch&&p.isConnected&&permitted(p)}
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function button(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
 function entities(p){return Object.entries(p.hass?.states||{}).filter(([id,s])=>entityPattern.test(id)&&s?.state!=='unavailable').sort(([a],[b])=>a.localeCompare(b))}
+function preferenceKey(p){return 'alltagshub:ai-default:v1:'+p.hass?.user?.id}
+function defaultEntity(p){if(!p.hass?.user?.id)return '';try{const id=localStorage.getItem(preferenceKey(p))||'';return entities(p).some(([e])=>e===id)?id:''}catch{return ''}}
+function storeDefault(p,value){if(!p.hass?.user?.id)return;try{if(value)localStorage.setItem(preferenceKey(p),value);else localStorage.removeItem(preferenceKey(p))}catch{}}
+function settingsAllowed(p){return p.isConnected&&p.hass?.user?.id&&p.hass.user.is_admin&&p.tab==='settings'&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.data?.access?.restricted&&!p.ownerDocument.hidden&&(!p.data.protected||p.data.settings_unlocked)}
+function renderSettings(p,t,locale){
+ const area=p.shadowRoot.querySelector('[data-ai-settings]');if(!area||!settingsAllowed(p))return;
+ const scope=JSON.stringify([p.hass.user.id,p.accessEpoch]);let st=settingsState.get(p);if(!st||st.scope!==scope){st={scope,status:'',busy:false};settingsState.set(p,st)}
+ const saved=p.data.preferences?.ai_enabled===true,draft=p.draft?.preferences?.ai_enabled===true,list=entities(p);
+ const info=el(p,'p',saved?t('KI-Assistent ist aktiviert.','AI assistant is enabled.'):t('KI-Assistent ist deaktiviert.','AI assistant is disabled.'));area.append(info);
+ area.append(el(p,'small',t('Modelle, API-Schlüssel und Anbieter verwaltest du in Home Assistant unter Geräte & Dienste. Hier wählst du nur die Standardentität für dieses HA-Konto auf diesem Browser.','Manage models, API keys and providers in Home Assistant under Devices & services. Choose only the default entity for this HA account on this browser here.')));
+ const label=el(p,'label',t('Standard-KI-Entität','Default AI entity')),select=el(p,'select');select.dataset.aiDefault='true';
+ const empty=el(p,'option',t('Keine Standardauswahl','No default'));empty.value='';select.append(empty);
+ for(const [id,state] of list){const opt=el(p,'option',String(state.attributes?.friendly_name||id));opt.value=id;select.append(opt)}
+ select.value=defaultEntity(p);select.disabled=st.busy;label.append(select);area.append(label);
+ select.addEventListener('change',()=>{storeDefault(p,select.value);st.status='';p.render()});
+ if(!list.length)area.append(el(p,'p',t('Keine verfügbare AI-Task-Entität gefunden.','No available AI Task entity found.')));
+ const check=button(p,st.busy?t('Verbindung wird geprüft …','Testing connection …'):t('Verbindung testen','Test connection'),async()=>{
+  if(!settingsAllowed(p)||st.busy||p.busy||p.activeDialog||!saved||!draft||!defaultEntity(p))return;
+  const entity=defaultEntity(p);
+  if(!await p.confirmDialog(t('Eine feste Testnachricht ohne Haushaltsdaten an die KI senden? Der Anbieter kann Kosten berechnen.','Send a fixed test message without household data to the AI? The provider may charge fees.')))return;
+  if(!settingsAllowed(p)||settingsState.get(p)!==st||defaultEntity(p)!==entity||p.data.preferences.ai_enabled!==true||p.draft?.preferences?.ai_enabled!==true)return;
+  st.busy=true;st.status='';p.render();
+  try{const response=await p.request('ai_draft',{mode:'test',entity,text:'Alltagshub connectivity check',language:locale,consent:true});if(settingsAllowed(p)&&settingsState.get(p)===st&&defaultEntity(p)===entity)st.status=response?.mode==='test'&&response.draft?.status==='ok'?'ok':'failed'}
+  catch{if(settingsState.get(p)===st)st.status='failed'}finally{st.busy=false;if(settingsAllowed(p)&&settingsState.get(p)===st)p.render()}
+ },'active');check.dataset.aiTest='true';check.disabled=st.busy||!saved||!draft||!defaultEntity(p)||p.busy;area.append(check);
+ if(!saved&&draft)area.append(el(p,'small',t('Speichere zuerst die Aktivierung, um den Verbindungstest auszuführen.','Save activation first to test the connection.')));
+ if(st.status){const msg=el(p,'p',st.status==='ok'?t('Verbindung erfolgreich: gültige KI-Testantwort erhalten.','Connection successful: valid AI test response received.'):t('Verbindung fehlgeschlagen: Anbieter, Berechtigung und Konfiguration prüfen.','Connection failed: check provider, permissions and configuration.'));msg.setAttribute('role','status');msg.dataset.aiTestStatus=st.status;area.append(msg)}
+ area.append(el(p,'small',t('Die Standardauswahl ist keine Berechtigungsfreigabe. Jede Anfrage benötigt weiterhin eine Bestätigung und HA-Entitätsberechtigungen.','The default selection does not grant permissions. Each request still requires confirmation and HA entity permissions.')));
+}
 export function recipeInput(d){return [d?.title,d?.yield?'Servings: '+d.yield:'',d?.ingredients,d?.instructions,d?.notes].filter(Boolean).join('\n\n')}
 async function generate(p,s,t,locale){
  if(!permitted(p)||p.busy||s.busy||p.activeDialog||!s.text.trim()||s.text.length>12000||!entities(p).some(([id])=>id===s.entity))return;
@@ -111,6 +140,6 @@ function renderDemo(p,t){
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);disconnect.call(this)};
- Panel.prototype.render=function(){original.call(this);if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);return}if(this.activeDialog)return;render(this,record(this),t,locale)};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);settingsState.delete(this);disconnect.call(this)};
+ Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);return}if(this.activeDialog)return;render(this,record(this),t,locale)};
 }

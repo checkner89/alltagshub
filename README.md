@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.11.0-115e55)
+![Version](https://img.shields.io/badge/Version-1.0.0-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -17,10 +17,10 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 | Bereich | Funktionen |
 | --- | --- |
-| Startseite | Konfigurierbare Übersicht, persönliche Aufgaben, globale Suche und Schnellaktionen. |
+| Startseite | Persönliche Heute-Übersicht, direkte Schnellaktionen, konfigurierbare Kacheln und globale Suche. |
 | Aufgaben & Kalender | Einmalige und wiederkehrende Aufgaben, Räume, Zuständigkeiten, Prioritäten, Checklisten, geplante und tatsächliche Zeiten, Wochenplanung. |
-| Einkauf & Vorrat | Mehrere Einkaufslisten, eigene Kategorien, Produktfavoriten, Barcode-Eingabe, optionale Open-Food-Facts-Abfrage, Mindest-/Zielbestand und Verbrauch. |
-| Rezepte & Küche | Mela-Dateiimport und -export, HTTPS-Website-, HTML-/JSON-LD- und PDF-Rezeptimport, optional lokale Foto-Texterkennung (Tesseract), kompakte Rezeptbibliothek, Favoriten, Mengenanpassung einschließlich Brüchen, nummerierte Zubereitungsschritte, Kochmodus und Wochen-Essensplan. |
+| Einkauf & Vorrat | Mehrfacheingabe mit Bestätigung, mehrere Einkaufslisten, eigene Kategorien, Produktfavoriten, Barcode-Eingabe, optionale Open-Food-Facts-Abfrage, Mindest-/Zielbestand und Verbrauch. |
+| Rezepte & Küche | Mela-Dateiimport und -export, HTTPS-Website-, HTML-/JSON-LD- und PDF-Rezeptimport, optional lokale Foto-Texterkennung (Tesseract), kompakte Rezeptbibliothek, Favoriten, Mengenanpassung einschließlich Brüchen, nummerierte Zubereitungsschritte, Kategorienfilter, Kochmodus mit lokalem Timer und Wochen-Essensplan. |
 | Wartung & Inventar | Geräte, Räume, Seriennummern, Garantie, Dokumentenverweise, Wartungsvorlagen und Verlauf. |
 | Kalender & Abholung | Bis zu fünf HA-Kalender lesen; optional Abholtermine aus einem bestehenden HA-Kalender in Aufgaben überführen. |
 | Benachrichtigungen | Fällige und bevorstehende Aufgaben, Wartungen, Vorratsabläufe, Garantien und gemeinsame Erinnerungen. |
@@ -56,6 +56,9 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 ### KI-Assistent (Beta)
 ![KI-Rezeptvorschau auf dem Smartphone, fiktives Testergebnis](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-ai-recipe-mobile.png)
+
+### Neue Smartphone-Navigation
+![Gruppiertes Mehr-Menü mit fiktiven Daten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-navigation-mobile.png)
 
 ## Installation und erste Schritte
 

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.11.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 1.0.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -33,9 +33,13 @@ Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern
 
 ## 2. Navigation und Startseite
 
+Auf Smartphones öffnet **Mehr** eine gruppierte, scrollbare Liste mit feststehender Kopfzeile. Tippe auf ×, den abgedunkelten Hintergrund oder verwende Escape, um das Menü zu schließen. Deaktivierte Module und nicht freigegebene Bereiche bleiben ausgeblendet. Die vier Schnellzugriffe lassen sich weiterhin individuell konfigurieren.
+
+![Neue Smartphone-Navigation](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-navigation-mobile.png)
+
 Die gruppierte Navigation trennt **Haushalt**, **Einkauf**, **Küche** und **Verwaltung**. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
 
-Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisation. Passe die persönliche Dashboard-Konfiguration an und öffne die Detailbereiche aus der jeweiligen Kachel.
+Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person oder, falls keine Person verknüpft ist, des freigegebenen Haushalts. Direkte Schnellaktionen öffnen die bestehenden Editoren ohne automatisches Speichern. Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisation. Passe die persönliche Dashboard-Konfiguration an und öffne die Detailbereiche aus der jeweiligen Kachel.
 
 ![Startseite – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-dashboard.png)
 
@@ -68,6 +72,8 @@ Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisati
 3. Artikel beim Einkauf abhaken. Produktstammsätze und Favoriten beschleunigen wiederkehrende Einkäufe.
 4. Eigene Kategorien sowie die Reihenfolge der Standardkategorien je Liste verwalten. Beim Löschen einer Liste wechseln bestehende Artikel in die Standardliste.
 
+Unter **Mehrere Artikel hinzufügen** kann man bis zu 50 Artikel zeilenweise erfassen (optional `Milch | 2 Liter`). Die Liste wird vor dem gemeinsamen Speichern angezeigt. Nur für die interne Einkaufsliste mit entsprechender Berechtigung, nicht für externe HA-Listen.
+
 Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal erkennen. Optional Open Food Facts ausdrücklich abfragen: Nur der Barcode wird übertragen (IP technisch sichtbar); Ergebnisse prüfen, bevor sie gespeichert werden. Datenquelle: Open Food Facts (ODbL). Keine automatische externe Synchronisation.
 
 ![Einkaufsliste – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping.png)
@@ -86,7 +92,7 @@ Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Be
 
 ### Rezeptbibliothek
 
-Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel suchen oder nur Favoriten anzeigen. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.
+Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel, Zutaten oder Kategorien suchen, nur Favoriten anzeigen oder die gesamte Bibliothek nach Kategorie filtern. Der Küchentimer im Kochmodus verwendet eine absolute Endzeit; er bleibt beim Schrittwechsel erhalten, endet aber beim Verlassen des Kochmodus. Es gibt keine garantierte Hintergrundbenachrichtigung. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.
 
 ![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
 
@@ -112,7 +118,7 @@ Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhanden
 
 ### KI-Assistent (Beta)
 
-Der Assistent ist standardmäßig deaktiviert. Richte in Home Assistant eine Integration mit einer `ai_task.*`-Entität für Datengenerierung ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Aktiviere in Alltagshub als Administrator unter Einstellungen → Allgemein → Aktive Module den KI-Assistenten und speichere. Ein Anbieter kann lokal oder cloudbasiert arbeiten; eventuell fallen Kosten an. Zugangsdaten und Modelle werden in Home Assistant konfiguriert, nicht in Alltagshub.
+Der Assistent ist standardmäßig deaktiviert. Richte in Home Assistant eine Integration mit einer `ai_task.*`-Entität für Datengenerierung ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Aktiviere in Alltagshub als Administrator direkt unter **Mehr → KI & Integrationen** (Desktop: Verwaltung → KI & Integrationen) den KI-Assistenten und speichere. Wähle eine Standard-KI-Entität je HA-Konto und Browser. Der Verbindungstest sendet ausschließlich eine feste Testnachricht nach Bestätigung. Er benötigt eine gespeicherte Aktivierung und HA-Administratorrechte. Ein Anbieter kann lokal oder cloudbasiert arbeiten; eventuell fallen Kosten an. Zugangsdaten und Modelle werden in Home Assistant konfiguriert, nicht in Alltagshub.
 
 Öffne in der jeweiligen Ansicht das aufklappbare Feld **KI-Assistent (Beta)**. Wähle eine verfügbare AI-Task-Entität, gib maximal 12.000 Zeichen Text ein und bestätige den einzelnen Aufruf. Das HA-Konto benötigt Lese- und Steuerungsberechtigung für die gewählte Entität. Ist die Entität nicht verfügbar, die Antwort ungültig oder dauert der Aufruf zu lange, nutze die manuelle Eingabe.
 
@@ -226,7 +232,7 @@ Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Siche
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.11.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=1.0.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -241,6 +247,8 @@ Systemdiagnose & Verlauf unter Einstellungen → Allgemein → Home-Assistant-In
 
 ## 14. Datensicherung und Fehlerbehebung
 
+Wenn die Verbindung fehlt, weist die Oberfläche auf möglicherweise veraltete Daten hin. Änderungen werden nicht zur späteren Übertragung gespeichert. Der Tablet-/Kiosk-Modus ist eine Darstellungs- bzw. Rollenoption; für einen Benutzerwechsel wechsle weiterhin das HA-Konto. Die eingeschränkte Kiosk-Ansicht zeigt nur zulässige Aufgaben und Einkaufsartikel.
+
 Einstellungen → Allgemein → Datensicherung: passenden Sicherungsumfang wählen und ZIP exportieren. Die vollständige Haushaltssicherung umfasst auch gemeinsame Inventar- und Erinnerungsdaten. Private Bereiche getrennt sichern. Sicherungen sind unverschlüsselt; nur sicher speichern und vor Importen prüfen. Wiederherstellung kann Daten verändern, deshalb vorher einen aktuellen Export und ein natives HA-Backup anlegen. Bestimmte Automatikfunktionen bleiben nach Wiederherstellung deaktiviert.
 
 | Problem | Lösung |
@@ -254,3 +262,6 @@ Einstellungen → Allgemein → Datensicherung: passenden Sicherungsumfang wähl
 | Kein Zugriff | HA-Konto, Rolle, Gerätefreigabe und Sitzung prüfen; Administrator kontaktieren. |
 
 Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner89/haushalt-planer/issues) mit Version, Gerät, Browser und anonymisierten Screenshots melden. Keine Passwörter, Tokens, private Daten oder vollständigen Backups veröffentlichen.
+
+### Einrichtungsschwerpunkte
+Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche oder Familie als Entwurf aktivieren. Vorhandene Module bleiben aktiv; KI, private Finanzen und Benachrichtigungen werden nicht automatisch freigeschaltet.

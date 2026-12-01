@@ -173,6 +173,44 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.errors[-1][1],"rate_limit")
         self.hass.services.async_call.assert_awaited_once()
 
+
+    async def test_recipe_executor_releases_lock_and_rechecks_revoked_access(self):
+        from household_test.planner import preferences
+        from household_test.recipe_library import recipe_page,recipe_detail,recipe_image
+        self.namespace.update(preferences=preferences,recipe_page=recipe_page,recipe_detail=recipe_detail,recipe_image=recipe_image)
+        self.runtime.update(data={"revision":1,"settings":{},"recipes":[]},media=None)
+        async def executor(*args):
+            self.assertFalse(self.runtime["lock"].locked())
+            p.set_profile(self.policy,self.user,{"revision":0,"role":"blocked"})
+            return {"items":[],"total":0}
+        self.hass.async_add_executor_job=executor
+        await self.namespace["ws_recipe_read"](self.hass,self.connection,{"id":1,"payload":{"action":"list","category":"Test"}})
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        self.assertEqual(self.results,[])
+        self.assertEqual(self.runtime["recipe_reads"],0)
+
+    async def test_ai_connection_test_admin_only_and_no_arbitrary_text(self):
+        from household_test import ai_assistant
+        from household_test.planner import preferences
+        self.namespace.update(ai_assistant=ai_assistant,preferences=preferences,asyncio=asyncio,monotonic=lambda:100,
+                              POLICY_READ="read",POLICY_CONTROL="control",Context=lambda **kwargs:kwargs)
+        self.runtime["data"]={"settings":{"ai_enabled":True}}
+        self.user.permissions=SimpleNamespace(check_entity=lambda entity,action:True)
+        self.hass.states=SimpleNamespace(get=lambda entity:SimpleNamespace(state="unknown"))
+        self.hass.services=SimpleNamespace(has_service=lambda domain,service:True,async_call=AsyncMock(return_value={"data":'{"status":"ok"}'}))
+        msg={"id":1,"payload":{"mode":"test","entity":"ai_task.example","text":ai_assistant.TEST_TEXT,"language":"en","consent":True}}
+        endpoint=self.namespace["ws_ai_draft"]
+        await endpoint(self.hass,self.connection,msg)
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        self.hass.services.async_call.assert_not_called()
+        self.user.is_admin=True
+        await endpoint(self.hass,self.connection,{**msg,"payload":{**msg["payload"],"text":"private data"}})
+        self.assertEqual(self.errors[-1][1],"invalid_input")
+        self.hass.services.async_call.assert_not_called()
+        await endpoint(self.hass,self.connection,msg)
+        self.assertEqual(self.results[-1][1],{"mode":"test","draft":{"status":"ok"}})
+        self.hass.services.async_call.assert_awaited_once()
+
     async def test_managed_session_and_stale_identity(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"member","managed":True})
         await self.namespace["ws_get"](self.hass,self.connection,{"id":1})
