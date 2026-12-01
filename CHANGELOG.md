@@ -1,5 +1,10 @@
 # Änderungen
 
+## Unreleased
+
+- Rezepte: Nummerierte Zubereitungsschritte in der Detailansicht; die Reihenfolge entspricht dem Kochmodus. / Recipes: Numbered instructions in the detail view, in the same order as cooking mode.
+- Deutsche und englische Beschreibung und Bedienungsanleitung ergänzt; Browser-Test für die nummerierte Liste erweitert. / Updated German and English descriptions and user guides; extended the browser test for numbered steps.
+
 ## 0.9.3
 
 - Shopping: list and compact entry first; optional item details and store/product management collapsed. Existing list sources, categories, favourites and editing preserved.
