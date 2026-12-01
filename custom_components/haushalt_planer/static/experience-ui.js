@@ -1,5 +1,11 @@
 // Shared experience helpers. No independent household writes or private-data persistence.
-const states=new WeakMap();
+const states=new WeakMap(),pictureReads=new WeakMap();
+export function coalescedRead(owner,key,read){
+ let pending=pictureReads.get(owner);if(!pending){pending=new Map();pictureReads.set(owner,pending)}
+ if(pending.has(key))return pending.get(key);
+ const promise=Promise.resolve().then(read).finally(()=>{if(pending.get(key)===promise)pending.delete(key)});
+ pending.set(key,promise);return promise;
+}
 function record(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let r=states.get(p);if(!r||r.scope!==scope){if(r)clearInterval(r.timer);r={scope,deadline:0,recipe:'',minutes:5,timer:null,finished:false,offline:false};states.set(p,r)}return r}
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function btn(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
@@ -140,7 +146,8 @@ const css=String.raw`
 `;
 export function installExperienceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
+ const originalPictures=Panel.prototype.loadRecipePictures;if(typeof originalPictures==='function')Panel.prototype.loadRecipePictures=function(id){const key=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.pictureEpoch,id,this.recipeCurrent()?.images||[]]);return coalescedRead(this,key,()=>originalPictures.call(this,id))};
  Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);connect.call(this)};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);disconnect.call(this)};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
  Panel.prototype.render=function(){original.call(this);if(this.activeDialog)return;const r=record(this);if(!permitted(this)){stopTimer(r);batchStates.delete(this);return}if(this.tab!=='shopping'||this.shoppingSource!=='local')batchStates.delete(this);const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);shopping(this,t,main);shoppingLayout(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);kitchen(this,r,t,main);tablet(this,t,main)};
 }
