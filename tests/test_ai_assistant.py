@@ -38,3 +38,14 @@ class AIAssistantTests(unittest.TestCase):
                 with self.assertRaises(ValueError): ai.parse_result(mode,{"data":json.dumps(value)})
         with self.assertRaises(ValueError): ai.parse_result("recipe",{"data":"not JSON"})
         with self.assertRaises(ValueError): ai.parse_result("recipe",{"data":{}})
+
+    def test_connection_check_accepts_only_fixed_text_and_exact_status(self):
+        p={**self.payload,"mode":"test","text":ai.TEST_TEXT}
+        mode,entity,data=ai.request_data(p)
+        self.assertEqual(mode,"test")
+        self.assertIn(ai.TEST_TEXT,data["instructions"])
+        self.assertEqual(ai.parse_result("test",{"data":'{"status":"ok"}'}),{"status":"ok"})
+        for value in ("private text","", "Alltagshub connectivity check extra"):
+            with self.assertRaises(ValueError): ai.request_data({**p,"text":value})
+        for result in ('{"status":"no"}','{"status":"ok","secret":"data"}','{}'):
+            with self.assertRaises(ValueError): ai.parse_result("test",{"data":result})
