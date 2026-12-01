@@ -20,7 +20,7 @@ Alltagshub combines everyday household organization and smart home features insi
 | Dashboard | Configurable overview, personal tasks, global search and quick actions. |
 | Chores & calendar | One-off and recurring tasks, rooms, assignments, priorities, checklists, planned and actual time, weekly planning. |
 | Shopping & pantry | Multiple lists, custom categories, product favourites, barcode input, optional Open Food Facts lookup, minimum/target stock and consumption. |
-| Recipes & kitchen | Mela file import/export, HTTPS website and local HTML/JSON-LD recipe import, compact recipe library, favourites, fractional serving adjustment, numbered preparation steps, cooking mode and weekly meal planning. |
+| Recipes & kitchen | Mela file import/export, HTTPS website, local HTML/JSON-LD and PDF recipe import, optional local photo OCR (Tesseract), compact recipe library, favourites, fractional serving adjustment, numbered preparation steps, cooking mode and weekly meal planning. |
 | Maintenance & inventory | Devices, rooms, serial numbers, warranty dates, document references, maintenance templates and history. |
 | Calendar & collection | Read up to five HA calendars; optionally turn collection events from an existing HA calendar into chores. |
 | Notifications | Due and upcoming tasks, maintenance, stock expiry, warranties and shared reminders. |
