@@ -176,7 +176,7 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 .access-user{padding:16px}.access-user .checkline{margin:10px 0}
 .access-person{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-width:0}
 .access-person>div{min-width:0;overflow-wrap:anywhere}.access-person h3{margin:0}
-.access-avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#115e55;color:#fff;font-weight:650}
+.access-avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--onaccent);font-weight:650}
 .access-avatar.blue{background:#1d4ed8}.access-avatar.purple{background:#6d28d9}.access-avatar.orange{background:#9a3412}.access-avatar.slate{background:#475569}.access-avatar.green{background:#047857}
 .access-device,.access-task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
 .access-device:last-child,.access-task:last-child{border-bottom:0}
