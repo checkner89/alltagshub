@@ -15,6 +15,7 @@ from homeassistant.const import Platform
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping
+from .kitchen_catalog import change_catalog, barcode
 from .pantry import change_pantry
 from .recipe_media import Media
 from .recipe_library import recipe_page,recipe_detail,recipe_image,save_recipe,import_archive
@@ -289,9 +290,10 @@ async def ws_change(hass,connection,msg):
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop')
+    catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
-    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -311,7 +313,11 @@ async def ws_change(hass,connection,msg):
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
             if action in ('configure','password','reset') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
-            if action in maintenance_actions:
+            if action in catalog_actions:
+                module='meals' if action.startswith('template_') else 'shopping'
+                if not preferences(data)[module+'_enabled']: raise ValueError('Module disabled')
+                change_catalog(data,payload,today)
+            elif action in maintenance_actions:
                 if not preferences(data)['maintenance_enabled']: raise ValueError('Hauswartung ist deaktiviert.')
                 change_maintenance(data,payload,today,connection.user.name or '')
             elif action in meal_actions:
@@ -328,7 +334,7 @@ async def ws_change(hass,connection,msg):
                     await hass.async_add_executor_job(rt['media'].collect,rt['data'].get('recipes',[])); raise ValueError('Rezept konnte nicht gespeichert werden. Bitte Felder und Speicher prüfen.')
             elif action in pantry_actions:
                 if not preferences(data)['pantry_enabled']: raise ValueError('Vorratsverwaltung ist deaktiviert.')
-                change_pantry(data,payload,preferences(data)['shopping_enabled'])
+                change_pantry(data,payload,preferences(data)['shopping_enabled'],today)
             elif action in shopping_actions:
                 if not preferences(data)['shopping_enabled']: raise ValueError('Einkaufsliste ist deaktiviert.')
                 change_shopping(data,payload)
@@ -362,7 +368,7 @@ async def ws_change(hass,connection,msg):
                 rt['access'].reset(); unlocked=not bool(data['settings']['password_hash'])
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
-                previous={p['id']:p.get('reminder',{}) for p in data['people']}
+                previous_reminders={p['id']:p.get('reminder',{}) for p in data['people']}
                 prefs=clean_preferences(payload.get('preferences',preferences(data)))
                 data.setdefault('settings',{}).update(prefs)
                 if 'meal_calendar' in payload:
@@ -375,7 +381,7 @@ async def ws_change(hass,connection,msg):
                 unlink_rooms(data,rooms)
                 configure(data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today)
                 for person in data['people']:
-                    cfg=person['reminder']; old=previous.get(person['id'],{})
+                    cfg=person['reminder']; old=previous_reminders.get(person['id'],{})
                     if cfg['enabled'] and (not old.get('enabled') or old.get('service')!=cfg['service']) and not hass.services.has_service('notify',cfg['service']): raise ValueError('Benachrichtigungsgerät nicht verfügbar.')
             elif action=='reassign':
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in effective_people(data) if p['id']==who),None)
