@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.8.23-115e55)
+![Version](https://img.shields.io/badge/Version-0.8.26-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md)
 
@@ -77,7 +77,7 @@ Alltagshub ist kostenlos. Wenn es deinen Alltag erleichtert, kannst du einen Git
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
-## Benutzer, Geräte und Sicherheit (0.8.23)
+## Benutzer, Geräte und Sicherheit (0.8.26)
 
 Unter **Einstellungen → Allgemein → Benutzer & Geräte** verwalten HA-Administratoren die Alltagshub-Rollen. Bestehende aktive Konten behalten ohne ausdrückliche Zuweisung ihre bisherigen Rechte. HA-Administratoren bleiben Administratoren. Die persönliche Zuordnung für eigene Aufgaben erfolgt über die bereits verknüpfte HA-Person.
 
@@ -92,9 +92,9 @@ Für verwaltete Konten zuerst ein persönliches Passwort setzen, anschließend d
 
 Alltagshub-Rollen schützen ausschließlich Alltagshub. Für Wandtablets ein separates, nicht administratives HA-Konto verwenden; Kiosk-Design oder ausgeblendete HA-Menüs ersetzen keine HA-Berechtigungen. Familien- und Finanzbücher bleiben zusätzlich einzeln freigegeben und sind in eingeschränkten Rollen nicht zugänglich. Rollen und Geräte sind separat gespeichert und werden weder durch Haushalts-ZIP-Importe noch durch einen Haushaltsreset zurückgesetzt. Sichere die HA-Installation einschließlich dieses Speichers mit den nativen HA-Backups.
 
-## Technischer Status und Verlauf (0.8.23)
+## Technischer Status und Verlauf (0.8.26)
 
-Unter Einstellungen → Allgemein → Home-Assistant-Integration steht die Systemdiagnose mit Live-Verbindungsstatus, Backend-/Frontend-Version und Änderungsverlauf zur Verfügung (HA-Administrator, bei Passwortschutz entsperrte Einstellungen). Der Verlauf enthält bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen, keine privaten Familien- oder Finanzdaten. Nur unveränderte Einkaufslistenstatus lassen sich rückgängig machen. Die Wiederholungs-ID schützt ausgewählte gemeinsame Aktionen; keine automatische Offline-Warteschlange. Die Geräteansicht und erste Lovelace-Karte sind ab 0.8.23 verfügbar.
+Unter Einstellungen → Allgemein → Home-Assistant-Integration steht die Systemdiagnose mit Live-Verbindungsstatus, Backend-/Frontend-Version und Änderungsverlauf zur Verfügung (HA-Administrator, bei Passwortschutz entsperrte Einstellungen). Der Verlauf enthält bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen, keine privaten Familien- oder Finanzdaten. Nur unveränderte Einkaufslistenstatus lassen sich rückgängig machen. Die Wiederholungs-ID schützt ausgewählte gemeinsame Aktionen; keine automatische Offline-Warteschlange. Die Geräteansicht und erste Lovelace-Karte sind ab 0.8.26 verfügbar.
 
 ## Einkauf, Vorräte und Küche
 
@@ -110,7 +110,7 @@ Neue Daten werden in passenden ZIP-Sicherungen mitgeführt. Alte Sicherungen ble
 
 Im Menü **Weitere Aktionen → Geräteeinstellungen** lassen sich Tablet-/Kiosk-Ansicht, optionale Browser-Vollbildanzeige, Startseite, Akzent, Schriftgröße und Schnellnavigation lokal pro HA-Konto einstellen. Die Kiosk-Ansicht ist kein Ersatz für die serverseitige Kiosk-Rolle. Die Schnellnavigation lässt sich per Ziehen oder Pfeiltasten sortieren.
 
-Als JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.8.23` hinzufügen. Karte: `type: custom:alltagshub-overview-card`, `view: tasks` (alternativ `shopping` oder `calendar`), optional `entity: sensor.<eigene_entitaet>` und `title`. Die Kalenderkarte zeigt das Datum der nächsten geplanten Mahlzeit, keine externen Kalendertermine. Die Karte nutzt ausschließlich die bestehenden HA-Sensorberechtigungen.
+Als JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.8.26` hinzufügen. Karte: `type: custom:alltagshub-overview-card`, `view: tasks` (alternativ `shopping` oder `calendar`), optional `entity: sensor.<eigene_entitaet>` und `title`. Die Kalenderkarte zeigt das Datum der nächsten geplanten Mahlzeit, keine externen Kalendertermine. Die Karte nutzt ausschließlich die bestehenden HA-Sensorberechtigungen.
 
 ## Gemeinsame Kalenderansicht
 
@@ -119,3 +119,15 @@ Unter **Haushalt → Kalender** können bis zu fünf native HA-Kalender ausgewä
 ## Müllabfuhr und Abholtermine
 
 Unter **Haushalt → Kalender → Müllabfuhr & Abholtermine** können Administratoren einen vorhandenen HA-Abholkalender auswählen und nach ausdrücklicher Bestätigung automatisch einmalige Aufgaben anlegen lassen. Vorlauf: 0–2 Tage, Dauer: 1–60 Minuten, Vorschau: 14 Tage. Termintitel werden dabei zu gemeinsamen Aufgabennamen. Doppelte Aufgaben werden vermieden; bestehende Aufgaben werden nicht automatisch gelöscht. Die allgemeine Aufgabenobergrenze von 100 gilt weiterhin. Die Automatik wird bei Wiederherstellung nicht automatisch aktiviert.
+
+## Design & Farben
+
+Unter **Einstellungen → Allgemein → Design & Farben** oder **Weitere Aktionen → Geräteeinstellungen** kann das Farbschema mit einem Klick geändert werden: Salbei, Ozean, Lavendel, Sand, Terrakotta oder Graphit. Hell, Dunkel und System sind separat wählbar. Die Einstellung ist lokal pro HA-Konto und Browser; Haushaltsdaten werden nicht verändert.
+
+## Inventar & Benachrichtigungen
+
+Unter **Haushalt → Inventar** werden Gegenstände, Kauf- und Garantiedaten, Räume, Seriennummern und Dokumentenverweise verwaltet. Dokumentenverweise sind Textangaben zum Ablageort, keine Datei-Uploads. Wartungen können ausdrücklich aus Vorlagen angelegt werden. Das Benachrichtigungscenter bündelt fällige und kommende Aufgaben, Vorratsabläufe, Wartungen, Garantien und gemeinsame Erinnerungen. Zeitgenaue Erinnerungen nutzen die HA-Zeitzone; optionale Tablet-Hinweise erscheinen nur bei geöffnetem Alltagshub, nicht als Push. Gemeinsame Inventar- und Erinnerungsdaten sind im vollständigen Haushalt-ZIP enthalten und für eingeschränkte Rollen nicht zugänglich.
+
+## Finanzen & Verträge
+
+Private Finanzbücher bieten Buchungsvorlagen, optional automatische geplante Wiederholungen, Jahresübersichten sowie Anbieter, Vertragsreferenzen und Kündigungsfristen. Automatik erfordert die Zustimmung des Eigentümers und erzeugt ausschließlich lokale geplante Einträge. Keine Bankverbindung oder Zahlungen. Wiederhergestellte Finanzvorlagen bleiben zunächst ohne Automatik.
