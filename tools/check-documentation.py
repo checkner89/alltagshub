@@ -17,6 +17,8 @@ for name in sorted(set.union(*sets)):
     with Image.open(path) as im:
         if im.format!='PNG' or im.width<300 or im.height<300:
             raise SystemExit(f'Invalid screenshot: {name}')
+        if name.endswith('-mobile.png') and im.size != (430, 1000):
+            raise SystemExit(f'Mobile screenshot is not the documented viewport: {name} {im.size}')
         im.verify()
 de={n[3:] for n in sets[2] if n.startswith('de-')}
 en={n[3:] for n in sets[3] if n.startswith('en-')}

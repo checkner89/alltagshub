@@ -5,13 +5,15 @@
 **Your everyday life. Your home. All in one place.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.11.11-115e55)
+![Version](https://img.shields.io/badge/Version-0.11.26-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.11.11 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.11.26 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
 ![Dashboard with fictional sample data](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-dashboard.png)
+
+**How to use Alltagshub:** Start with the Today view, capture shopping and tasks quickly, then connect recipes, meal planning and pantry checks. Enable optional family, finance and AI modules only when needed.
 
 ## Features at a glance
 
@@ -26,12 +28,12 @@ Alltagshub combines everyday household organization and smart home features insi
 | Notifications | Due and upcoming tasks, maintenance, stock expiry, warranties and shared reminders. |
 | Motivation (optional) | XP, levels, achievements, shared challenges and personal reward shop. |
 | Family & organization (optional) | Protected baby, schoolchild, adult, relative, shared family and personal profiles; care and growth, grades, exams, parent meetings, appointments, homework, to-dos and automatic per-profile HA calendar preview. |
-| AI assistant (beta, optional) | Structure recipe text, suggest dishes, draft shopping items and personal or shared tasks. Uses an existing HA AI Task entity; no automatic transfer of private data. |
+| AI assistant (beta, optional) | Structure recipe text, suggest dishes, draft shopping items and personal or shared tasks. Contextual entry actions; uses an existing HA AI Task entity; no automatic transfer of private data. |
 | Finance (optional) | Private EUR ledgers, income/expenses, budgets, savings goals, contracts, booking templates and annual reports. |
 | Users & devices | HA accounts, roles, personal passwords, device approval, guest and kiosk access. |
 | Personalization | Six colour themes with matching logos, light/dark/system mode, text size, quick navigation, phone dock and optional screen wake lock. |
 | Home Assistant | Sensors, configurable reminders, HA areas, Lovelace overview card and explicitly enabled automatic task completion. |
-| Privacy | Local storage, separate private modules, isolated demo and ZIP backups. |
+| Privacy | Local storage, separate private modules, isolated demo, ZIP backups and optional encrypted private JSON backups. |
 
 ## Explore Alltagshub
 
@@ -84,7 +86,7 @@ The [complete English guide](docs/USER-GUIDE.en.md) covers every module step by 
 - Family and finance books are optional, separately shared and excluded from normal household ZIP backups. No bank connections or payments; no medical assessment.
 - HA calendars are read-only; Mela uses file exchange, not live sync. Inventory documents are storage references, not uploaded files.
 - Open Food Facts lookup is optional and requires confirmation. Tablet hints only work while the panel is open; no built-in push service.
-- Backups are unencrypted. Store them securely and use native HA backups as well.
+- Household ZIP, ordinary JSON and CSV exports are unencrypted. Private family and finance profiles can optionally be encrypted in a secure browser context (HTTPS) with a separate password. Keep the password safely; it cannot be recovered. Use native HA backups as well.
 
 ## Feedback & support
 

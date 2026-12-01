@@ -250,4 +250,21 @@ dialog.app-dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - 
 .access-wall-summary{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.access-wall-summary>div{flex:1 1 130px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px}.access-wall-summary strong{display:block;font-size:30px;font-variant-numeric:tabular-nums}.access-wall-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}.access-wall-grid>section{min-width:0;margin:0}.access-wall-grid .access-task{gap:12px}.access-wall-grid .access-task>span,.access-wall-grid .access-task>div{min-width:0;overflow-wrap:break-word}.access-wall-grid .access-task button{min-height:44px}.recipe-category-filter{margin:8px 0 12px}.recipe-category-filter select{max-width:100%}.app-dialog #app-dialog-description{white-space:pre-wrap;overflow-wrap:break-word}
 @media(min-width:740px){.access-wall[data-access-wall-role=kiosk] .access-wall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.access-wall[data-access-wall-role=kiosk] .access-wall-grid button{min-height:52px}.access-wall[data-access-wall-role=display] .access-wall-grid{font-size:clamp(16px,2vw,24px)}}
 
+
+/* Product accessibility and dedicated wall-display density. */
+@media(min-width:740px){
+ .access-wall[data-access-wall-role=kiosk],.access-wall[data-access-wall-role=display]{max-width:1440px;padding:24px}
+ .access-wall[data-access-wall-role=kiosk] .access-wall-grid .access-task{padding-block:14px;font-size:clamp(16px,1.8vw,22px)}
+ .access-wall[data-access-wall-role=display] .access-wall-grid .access-task{padding-block:16px}
+ .access-wall[data-access-wall-role=kiosk] .access-wall-summary strong,.access-wall[data-access-wall-role=display] .access-wall-summary strong{font-size:clamp(30px,4vw,48px)}
+}
+@media(max-width:600px){
+ .shopping-row>button,.recipe-toolbar button,.recipe-row-favorite,.taskcheck{min-height:44px}
+ .shopping-row .taskcheck{min-width:0}
+ .pageintro{padding-block:14px;margin-bottom:12px}
+ .pageintro .eyebrow{display:none}
+}
+button:disabled,select:disabled,input:disabled{cursor:not-allowed}
+[role=alert]{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
 `;

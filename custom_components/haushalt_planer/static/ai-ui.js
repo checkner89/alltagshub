@@ -98,7 +98,7 @@ function render(p,s,t,locale){
  if(existing||!recipe&&p.hasActiveEditor?.())return;
  const options=entities(p);
  const section=el(p,'section');section.className='alltagshub-ai';
- section.append(el(p,'style','.alltagshub-ai{min-width:0;overflow-wrap:anywhere}.alltagshub-ai summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}.alltagshub-ai .ai-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.alltagshub-ai textarea{width:100%;min-height:120px;resize:vertical;box-sizing:border-box}.alltagshub-ai .ai-result{border-top:1px solid var(--line);padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.alltagshub-ai .ai-result button{white-space:normal}.alltagshub-ai small{display:block;line-height:1.5}'));
+ section.append(el(p,'style','.alltagshub-ai{min-width:0;overflow-wrap:anywhere;scroll-margin-top:80px}.ai-context-trigger{min-height:44px;white-space:normal;flex-shrink:0;color:var(--accent);border-color:var(--line)}@media(max-width:600px){.pageintro:has(.ai-context-trigger){flex-wrap:wrap}.ai-context-trigger{max-width:100%}}.alltagshub-ai summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}.alltagshub-ai .ai-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.alltagshub-ai textarea{width:100%;min-height:120px;resize:vertical;box-sizing:border-box}.alltagshub-ai .ai-result{border-top:1px solid var(--line);padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.alltagshub-ai .ai-result button{white-space:normal}.alltagshub-ai small{display:block;line-height:1.5}'));
  const details=el(p,'details'),summary=el(p,'summary',t('KI-Assistent (Beta)','AI assistant (beta)'));details.open=s.open;details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});details.append(summary);
  details.append(el(p,'p',({recipe:t('Rezepttext strukturieren oder eine Rezeptidee erstellen.','Structure recipe text or create a recipe idea.'),meals:t('Gerichte für deinen Essensplan vorschlagen.','Suggest dishes for your meal plan.'),shopping:t('Aus einem Text Einkaufsartikel ableiten.','Extract shopping items from text.'),todos:t('Aus einer Beschreibung konkrete Aufgaben ableiten.','Turn a description into concrete tasks.')})[mode]));
  details.append(el(p,'small',t('Nur der Text unten wird an deine ausgewählte KI-Entität gesendet. Keine automatische Übertragung von Vorräten, Kalendern, Kindernoten, Gesundheits- oder Finanzdaten. Anbieter können Cloud-Dienste nutzen.','Only the text below is sent to your selected AI entity. No automatic transfer of pantry data, calendars, children’s grades, health or financial data. Providers may use cloud services.')));
@@ -124,7 +124,12 @@ function render(p,s,t,locale){
   for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'strong',row.title||row.name||''));if(recipe){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')]])if(row[key])result.append(el(p,'p',name+':\n'+row[key]));}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy;result.append(use);details.append(result)}
  }
  section.append(details);
- const intro=main.querySelector('.pageintro');if(intro)intro.after(section);else main.prepend(section);
+ const contextLabel=({recipe:t('Rezept mit KI','Recipe with AI'),meals:t('Essensideen mit KI','Meal ideas with AI'),shopping:t('Einkauf aus Text','Shopping from text'),todos:t('Aufgaben aus Text','Tasks from text')})[mode];
+ const trigger=button(p,contextLabel,()=>{details.open=true;s.open=true;section.scrollIntoView({block:'start',behavior:'auto'});details.querySelector('[data-ai-text], [data-ai-entity]')?.focus({preventScroll:true})});
+ trigger.className='ai-context-trigger';trigger.setAttribute('aria-controls','alltagshub-ai-context');trigger.setAttribute('aria-expanded',String(details.open));details.id='alltagshub-ai-context';
+ details.addEventListener('toggle',()=>{if(details.isConnected)trigger.setAttribute('aria-expanded',String(details.open))});
+ const intro=main.querySelector('.pageintro, .recipe-toolbar');if(intro)intro.append(trigger);else main.prepend(trigger);
+ main.append(section);
 }
 function renderDemo(p,t){
  const mode=modes[p.demoPage];if(!mode||!p.demoState)return;
