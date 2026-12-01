@@ -614,6 +614,9 @@ async def ws_ai_draft(hass,connection,msg):
         try: mode,entity,args=ai_assistant.request_data(msg['payload'])
         except (ValueError,TypeError):
             connection.send_error(msg['id'],'invalid_input','Invalid request or consent missing'); return
+        module={'recipe':'recipes','meals':'meals','shopping':'shopping','todos':'family'}[mode]+'_enabled'
+        if not preferences(rt['data'])[module]:
+            connection.send_error(msg['id'],'unauthorized','Target module disabled'); return
         user=await hass.auth.async_get_user(connection.user.id)
         if not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
             connection.send_error(msg['id'],'unauthorized','AI Task entity access denied'); return
@@ -637,7 +640,7 @@ async def ws_ai_draft(hass,connection,msg):
             connection.send_error(msg['id'],'not_ready','Integration not configured'); return
         if await authorize(hass,rt,connection,msg,'ai_draft') is None: return
         user=await hass.auth.async_get_user(connection.user.id)
-        if not preferences(rt['data'])['ai_enabled'] or not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
+        if not preferences(rt['data'])['ai_enabled'] or not preferences(rt['data'])[module] or not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
             connection.send_error(msg['id'],'unauthorized','AI access no longer available'); return
         connection.send_result(msg['id'],{'mode':mode,'draft':result})
 
