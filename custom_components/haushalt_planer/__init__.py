@@ -529,14 +529,35 @@ async def ws_recipe_read(hass,connection,msg):
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'recipe_read')
         if profile is None: return
-        try:
-            if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
-            items=rt['data'].get('recipes',[])
-            if action=='list': result=await hass.async_add_executor_job(recipe_page,items,rt['media'],p.get('query',''),p.get('favorites',False),p.get('page',0),p.get('thumbnails',True))
-            elif action=='detail': result=recipe_detail(items,p.get('id'))
-            elif action=='image': result=await hass.async_add_executor_job(recipe_image,items,rt['media'],p.get('id'),p.get('ref'))
-            else: raise ValueError('Unbekannte Rezeptaktion.')
-        except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        if not preferences(rt['data'])['recipes_enabled']:
+            connection.send_error(msg['id'],'invalid_input','Recipe module disabled'); return
+        items=rt['data'].get('recipes',[])
+        if action=='detail':
+            try: result=recipe_detail(items,p.get('id'))
+            except (ValueError,TypeError): connection.send_error(msg['id'],'invalid_input','Recipe not found'); return
+            connection.send_result(msg['id'],result); return
+        if action not in ('list','image'):
+            connection.send_error(msg['id'],'invalid_input','Unknown recipe action'); return
+        # The published state is copy-on-write. Bound expensive media reads without
+        # blocking household mutations; verify the same snapshot and access again.
+        if rt.get('recipe_reads',0)>=3:
+            connection.send_error(msg['id'],'rate_limit','Too many recipe reads'); return
+        rt['recipe_reads']=rt.get('recipe_reads',0)+1
+        revision=rt['data']['revision']
+    try:
+        if action=='list': result=await hass.async_add_executor_job(recipe_page,items,rt['media'],p.get('query',''),p.get('favorites',False),p.get('page',0),p.get('thumbnails',True),p.get('category',''))
+        else: result=await hass.async_add_executor_job(recipe_image,items,rt['media'],p.get('id'),p.get('ref'))
+    except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+    finally:
+        rt['recipe_reads']-=1
+    async with rt['lock']:
+        if hass.data.get(DOMAIN) is not rt:
+            connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+        if await authorize(hass,rt,connection,msg,'recipe_read') is None: return
+        if not preferences(rt['data'])['recipes_enabled']:
+            connection.send_error(msg['id'],'unauthorized','Recipe module disabled'); return
+        if rt['data']['revision']!=revision and rt['data'].get('recipes',[])!=items:
+            connection.send_error(msg['id'],'conflict','Recipe library changed; refresh'); return
         connection.send_result(msg['id'],result)
 
 @websocket_api.websocket_command({'type':'haushalt_planer/recipe_source',vol.Optional('session'):str,'payload':dict})
