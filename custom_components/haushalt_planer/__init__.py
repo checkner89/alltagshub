@@ -9,6 +9,10 @@ import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from aiohttp import ClientError, ClientTimeout
+from time import monotonic
+import json
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
@@ -58,7 +62,7 @@ def publish_metrics(hass,rt):
         async_dispatcher_send(hass,SIGNAL)
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup)
     async def log_care(call):
         await async_log_care(hass,call)
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
@@ -82,7 +86,7 @@ async def async_setup_entry(hass,entry):
         raise ValueError('Invalid Alltagshub access store; refusing unsafe fallback')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -823,3 +827,55 @@ async def ws_platform(hass,connection,msg):
             connection.send_result(msg['id'],result)
         except (ValueError,TypeError,KeyError):
             connection.send_error(msg['id'],'invalid_input','Action unavailable or record changed')
+
+@websocket_api.websocket_command({'type':'haushalt_planer/product_lookup','payload':dict,vol.Optional('session'):str})
+@websocket_api.async_response
+async def ws_product_lookup(hass,connection,msg):
+    """Explicit, single-barcode read from a fixed external host; no cookies or redirects."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+    p=msg['payload']
+    async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'product_lookup')
+        if profile is None: return
+        if not preferences(rt['data'])['shopping_enabled'] or p.get('consent') is not True:
+            connection.send_error(msg['id'],'unauthorized','Explicit lookup consent required'); return
+        try:
+            code=barcode(p.get('barcode',''))
+            if not code: raise ValueError()
+        except (ValueError,TypeError):
+            connection.send_error(msg['id'],'invalid_input','Invalid barcode'); return
+        last=rt.get('product_lookup_at'); now=monotonic()
+        if last is not None and now-last<2:
+            connection.send_error(msg['id'],'rate_limit','Please retry later'); return
+        rt['product_lookup_at']=now
+    result=None
+    try:
+        # Use a separate cookie-free client context provided by HA; no HA credentials.
+        client=async_get_clientsession(hass)
+        url='https://world.openfoodfacts.org/api/v3/product/'+code
+        async with client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.8.20 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+            if response.status==404: result={'found':False}
+            elif response.status==200:
+                chunks=bytearray()
+                async for chunk in response.content.iter_chunked(8192):
+                    chunks.extend(chunk)
+                    if len(chunks)>131072: raise ValueError('Response limit')
+                doc=json.loads(chunks)
+                item=doc.get('product',{})
+                if not isinstance(item,dict): raise ValueError('Invalid response')
+                def field(key,limit):
+                    value=item.get(key)
+                    return value.strip()[:limit] if isinstance(value,str) else ''
+                name=field('product_name_de' if p.get('language')=='de' else 'product_name_en',120) or field('product_name',120)
+                result={'found':bool(name),'name':name,'quantity':field('quantity',60),'barcode':code,'source':'Open Food Facts'}
+            else: raise ValueError('Lookup unavailable')
+    except (ValueError,TypeError,AttributeError,ClientError,asyncio.TimeoutError):
+        connection.send_error(msg['id'],'unavailable','Product lookup unavailable; enter manually'); return
+    async with rt['lock']:
+        if hass.data.get(DOMAIN) is not rt:
+            connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+        if await authorize(hass,rt,connection,msg,'product_lookup') is None: return
+        if not preferences(rt['data'])['shopping_enabled']:
+            connection.send_error(msg['id'],'unauthorized','Module disabled'); return
+        connection.send_result(msg['id'],result)
