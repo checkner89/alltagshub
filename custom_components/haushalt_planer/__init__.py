@@ -530,7 +530,7 @@ async def ws_recipe_read(hass,connection,msg):
         try:
             if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
             items=rt['data'].get('recipes',[])
-            if action=='list': result=await hass.async_add_executor_job(recipe_page,items,rt['media'],p.get('query',''),p.get('favorites',False),p.get('page',0),p.get('thumbnails',True))
+            if action=='list': result=await hass.async_add_executor_job(recipe_page,items,rt['media'],p.get('query',''),p.get('favorites',False),p.get('page',0),p.get('thumbnails',True),p.get('category',''))
             elif action=='detail': result=recipe_detail(items,p.get('id'))
             elif action=='image': result=await hass.async_add_executor_job(recipe_image,items,rt['media'],p.get('id'),p.get('ref'))
             else: raise ValueError('Unbekannte Rezeptaktion.')

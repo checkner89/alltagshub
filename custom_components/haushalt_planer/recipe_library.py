@@ -7,10 +7,19 @@ PAGE=24
 
 def key(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
 
-def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True):
+def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,category=''):
     if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0 or type(thumbnails) is not bool: raise ValueError('Ungültige Rezeptsuchanfrage.')
-    q=key(query)
-    matches=[r for r in items if (not favorites or r['favorite']) and (not q or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
+    if not isinstance(category,str) or len(category)>100: raise ValueError('Ungültige Rezeptkategorie.')
+    q=key(query); selected=key(category)
+    categories={}
+    for r in items:
+        for name in r['categories']:
+            normalized=key(name)
+            if normalized not in categories: categories[normalized]=name
+    names=sorted(categories.values(),key=key)
+    visible=names[:500]
+    if selected in categories and categories[selected] not in visible: visible.append(categories[selected])
+    matches=[r for r in items if (not favorites or r['favorite']) and (not selected or any(key(c)==selected for c in r['categories'])) and (not q or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
     matches.sort(key=lambda r:r['title'].casefold()); page=min(page,max(0,(len(matches)-1)//PAGE))
     result=[]
     for r in matches[page*PAGE:(page+1)*PAGE]:
@@ -21,7 +30,7 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True):
                 if REF.fullmatch(first): row['images']=[media.read(first,True)]
             except ValueError: pass
         result.append(row)
-    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE}
+    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE,'categories':visible,'categories_truncated':len(names)>500}
 
 def recipe_detail(items,rid):
     item=next((x for x in items if x['id']==rid),None)
