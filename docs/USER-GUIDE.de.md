@@ -154,7 +154,11 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 **To-dos:** Über Aufgabe oder Hausaufgabe einen Titel und eine Fälligkeit erfassen. Die Übersicht zeigt offene und überfällige Aufgaben. Mit Abhaken erledigen und bei Bedarf über den Verlauf wieder öffnen. Die ersten 20 offenen Aufgaben werden direkt angezeigt.
 
-**Termine:** Elternabend, Schultermin, Prüfung, Familien- oder Betreuungstermin anlegen und Datum/Uhrzeit erfassen. Die nächsten zwölf Termine erscheinen in der Übersicht. Routinen können täglich oder wöchentlich wiederholt werden. Ein automatischer Import externer Familienkalender ist noch nicht enthalten.
+**Termine:** Elternabend, Schultermin, Prüfung, Familien- oder Betreuungstermin anlegen und Datum/Uhrzeit erfassen. Die nächsten zwölf Termine erscheinen in der Übersicht. Routinen können täglich oder wöchentlich wiederholt werden. 
+
+**Verknüpfte HA-Kalender:** Wähle im Familienprofil bis zu fünf Kalender, auf die dein HA-Konto Leseberechtigung hat. Aktiviere auf Wunsch das automatische Laden beim Öffnen. Termine der laufenden und nächsten Woche werden bei geöffneter Ansicht nach Ablauf von fünf Minuten erneut geladen; abgelaufene Termine werden ausgeblendet und Überschneidungen dedupliziert. Die Auswahl wird lokal je Konto und Profil gespeichert, die Kalenderinhalte nicht. Andere Profilmitglieder sehen die Kalenderinhalte nur mit ihren eigenen Kalenderberechtigungen. Über **Als Entwurf übernehmen** kannst du einen Termin gezielt in das Profil kopieren. Prüfe Titel und Zeiten, insbesondere bei ganztägigen Terminen, und speichere bewusst: Der neue Eintrag ist eigenständig und wird nicht automatisch mit dem Kalender synchronisiert. Gemeinsame Profilmitglieder können ihn danach sehen. Es werden keine Kalendertermine ohne Bestätigung dauerhaft gespeichert.
+
+![Verknüpfte Kalender im Familienprofil](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family-calendar-mobile.png)
 
 **Zugriff:** Nur Eigentümer können berechtigte HA-Konten freigeben. Geteilte Profile erlauben Lesen und Schreiben; persönliche Profile sind nicht teilbar. Auch ein HA-Administrator erhält nicht allein aufgrund seiner Rolle Zugriff. Private Daten werden nicht in der gemeinsamen Haushaltsübersicht veröffentlicht. JSON-/CSV-Sicherungen sind unverschlüsselt; Wiederherstellung erzeugt einen neuen Bereich ohne alte Freigaben. Daten dienen der Organisation, nicht der medizinischen Bewertung.
 
