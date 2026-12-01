@@ -6,6 +6,8 @@ import {readFileSync} from 'node:fs';
 import {PlatformClient} from '../custom_components/haushalt_planer/static/platform-client.js';
 import {upcomingFamilyEvents} from '../custom_components/haushalt_planer/static/family-calendar-ui.js';
 test('family calendar filters expired events and deduplicates overlapping weeks',()=>{const future={calendar:'calendar.school',start:'2026-12-03',end:'2026-12-04',summary:'Parent meeting'},timed={calendar:'calendar.care',start:'2026-12-02T10:00:00Z',end:'2026-12-02T11:00:00Z',summary:'Care'};assert.deepEqual(upcomingFamilyEvents([future,future,timed,{...future,end:'2026-12-01'},{...timed,end:'2026-11-30T10:00:00Z'}],'2026-12-01',Date.parse('2026-12-01T10:00:00Z')),[timed,future])});
+import {recipeInput} from '../custom_components/haushalt_planer/static/ai-ui.js';
+test('AI recipe input copies only explicit recipe text and never images, source URL or internal IDs',()=>{const result=recipeInput({title:'Pasta',yield:'2',ingredients:'200 g pasta',instructions:'Cook',notes:'Note',id:'SECRET_ID',link:'https://example.com/secret',images:['PRIVATE_IMAGE'],nutrition:'Unverified'});assert.match(result,/Pasta/);assert.match(result,/Servings: 2/);assert.doesNotMatch(result,/SECRET_ID|PRIVATE_IMAGE|https:|Unverified/);assert.equal(recipeInput({title:'a'.repeat(12001)}).length,12001)});
 const DESIGN_CSS=new Function(readFileSync(new URL('../custom_components/haushalt_planer/static/design-system.js',import.meta.url),'utf8').replace('export const DESIGN_CSS','const DESIGN_CSS')+'\nreturn DESIGN_CSS;')();
 class FakeElement {
   attachShadow(){this.shadowRoot={innerHTML:'',addEventListener(){},querySelector(){return null},querySelectorAll(){return []}}}
