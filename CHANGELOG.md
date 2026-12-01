@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.8.20
+
+- Named local shopping lists/stores, category ordering, custom item categories and safe reassignment to the default list when deleting a list.
+- Local product records and favourites with GTIN validation, integer-cent reference prices and explicit addition to the preferred list.
+- Optional Open Food Facts barcode lookup (explicit consent, fixed host, bounded responses, no automatic requests); local photo recognition where the browser supports BarcodeDetector, manual or keyboard scanner fallback.
+- Separate warning, reorder and target levels; opt-in automatic replenishment to the preferred list with duplicate avoidance, explicit consumption and quantity history.
+- Reusable meal-week templates, cook assignment, three editable original starter recipes, ingredient shortfalls routed to a selected shopping list.
+- Backward-compatible scoped ZIP backups, new validation and role checks. Imported pantry automation is disabled until explicitly re-enabled.
+- Native Kiosk UX and Lovelace cards from Phase 2 remain outstanding.
+
 ## 0.8.15
 
 - Shared household WebSocket invalidation, coalesced refresh and polling fallback. No private records in events.
