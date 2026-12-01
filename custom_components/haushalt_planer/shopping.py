@@ -15,21 +15,27 @@ def clean_item(payload):
     note=clean_text(payload.get('note',''),500)
     category=payload.get('category','other')
     if category not in CATEGORIES: raise ValueError('Ungültige Einkaufskategorie.')
-    return {'name':name,'quantity':quantity,'note':note,'category':category}
+    row={'name':name,'quantity':quantity,'note':note,'category':category}
+    if 'list_id' in payload: row['list_id']=clean_text(payload['list_id'],100)
+    return row
 
 def change_shopping(data,payload):
     """Apply one validated mutation; caller holds the storage lock."""
     items=data.setdefault('shopping',[])
     action=payload.get('action')
+    def checked(p):
+        value=clean_item(p)
+        if value.get('list_id') and not any(x['id']==value['list_id'] for x in data.get('shopping_lists',[])): raise ValueError('Unknown shopping list')
+        return value
     if action=='shopping_add':
-        value=clean_item(payload)
+        value=checked(payload)
         if len(items)>=500: raise ValueError('Maximal 500 Einkaufsartikel möglich.')
         items.append({'id':uuid4().hex,**value,'done':False})
     elif action=='shopping_add_many':
         rows=payload.get('items')
         if not isinstance(rows,list) or not 1<=len(rows)<=200 or any(not isinstance(x,dict) for x in rows): raise ValueError('Ungültige Zutatenliste.')
-        values=[clean_item(x) for x in rows]
-        def key(x): return (' '.join(x['name'].casefold().split()),' '.join(x['quantity'].casefold().split()))
+        values=[checked(x) for x in rows]
+        def key(x): return (' '.join(x['name'].casefold().split()),' '.join(x['quantity'].casefold().split()),x.get('list_id',''))
         existing={key(x) for x in items if not x['done']}
         additions=[]
         for value in values:
@@ -40,12 +46,14 @@ def change_shopping(data,payload):
         items.extend(additions)
     elif action=='shopping_clear':
         if payload.get('confirmation')!='CLEAR_COMPLETED': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
-        data['shopping']=[x for x in items if not x['done']]
+        target=payload.get('list_id')
+        if target is not None and (not isinstance(target,str) or target and not any(x['id']==target for x in data.get('shopping_lists',[]))): raise ValueError('Unknown shopping list')
+        data['shopping']=[x for x in items if not x['done'] or target is not None and x.get('list_id','')!=target]
     else:
         item=next((x for x in items if x['id']==payload.get('id')),None)
         if item is None: raise ValueError('Einkaufsartikel nicht gefunden.')
         if action=='shopping_edit':
-            item.update(clean_item(payload))
+            item.update(checked(payload))
         elif action=='shopping_toggle':
             if type(payload.get('done')) is not bool: raise ValueError('Ungültiger Status.')
             item['done']=payload['done']
