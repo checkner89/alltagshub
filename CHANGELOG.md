@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rezepte: Lokale PDF-Textextraktion (bis 10 Seiten) und optionale JPEG-/PNG-Texterkennung mit installiertem Tesseract; begrenzte isolierte Verarbeitung und bearbeitbarer Entwurf. / Recipes: Local PDF text extraction (up to 10 pages) and optional JPEG/PNG OCR with installed Tesseract; bounded isolated processing and editable draft.
+
 - Rezepte: Abruf strukturierter Rezeptdaten von öffentlichen HTTPS-Adressen nach ausdrücklicher Bestätigung, mit Größenlimit, öffentlichen DNS-Zielen und ohne Weiterleitungen. / Recipes: Explicitly confirmed retrieval of structured recipes from public HTTPS URLs, with bounded responses, public DNS targets and no redirects.
 
 - Rezepte: Lokaler Import von HTML- und JSON-LD-Dateien mit genau einem Schema.org-Rezept; überprüfbarer Entwurf statt automatischer Speicherung. / Recipes: Local HTML and JSON-LD import containing exactly one Schema.org recipe; reviewable draft instead of automatic saving.
