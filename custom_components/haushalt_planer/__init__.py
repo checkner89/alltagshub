@@ -167,11 +167,14 @@ async def async_setup_entry(hass,entry):
             if not preferences(rt['data'])['finance_enabled']: return
             candidate=deepcopy(rt['private_data']); changed=False
             today=dt_util.now().date().isoformat()
-            for book in candidate.get('books',{}).values():
+            for book_id,book in candidate.get('books',{}).items():
                 if not any(row.get('automatic') for row in book.get('templates',{}).values()): continue
                 owner=await hass.auth.async_get_user(book['owner'])
                 if not policy.valid_user(owner) or policy.profile_for(rt['policy'],owner)['role'] in policy.RESTRICTED: continue
-                try: changed=generate_due(book,today,owner.id,automatic_only=True) or changed
+                try:
+                    updated=deepcopy(book)
+                    if generate_due(updated,today,owner.id,automatic_only=True):
+                        candidate['books'][book_id]=updated; changed=True
                 except (ValueError,TypeError,KeyError,OverflowError):
                     _LOGGER.warning('Alltagshub recurring finance planning skipped invalid record')
             if changed:
