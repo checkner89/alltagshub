@@ -117,9 +117,12 @@ function tablet(p,t,main){
  if(p.tab!=='dashboard'||!['tablet','kiosk'].includes(p.getAttribute('data-device-mode'))||p.dashboardDraft)return;
  const bar=el(p,'section');bar.className='experience-tablet';const date=new Date(p.data.today+'T12:00:00');bar.append(el(p,'h2',date.toLocaleDateString(t('de-DE','en-GB'),{weekday:'long',day:'numeric',month:'long'})),el(p,'small',t('Familienübersicht · Zugriff gemäß HA-Konto','Family overview · access according to HA account')));
  const actions=el(p,'div');actions.className='experience-quick';const available=new Map(p.navigationGroups().flatMap(g=>g[3]));for(const key of ['week','my-tasks','shopping','meals','family'])if(available.has(key))actions.append(btn(p,available.get(key),()=>go(p,key)));
- bar.append(actions);main.prepend(bar)
+ bar.append(actions);if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));bar.append(section)}main.prepend(bar)
 }
 const css=String.raw`
+.experience-tablet-shopping{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.experience-tablet-shopping ul{padding-inline-start:24px;margin:6px 0}.experience-tablet-shopping li{padding:6px 0;overflow-wrap:anywhere}.experience-tablet .experience-quick button{min-height:52px}
+@media(min-width:740px){:host([data-device-mode=tablet]) .experience-tablet-shopping ul,:host([data-device-mode=kiosk]) .experience-tablet-shopping ul{columns:2;column-gap:24px}.experience-tablet-shopping li{break-inside:avoid}}
+
 .experience-journey{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.experience-journey button{min-height:44px;flex:1 1 180px}
 
 .experience-device-settings{max-width:760px;margin-inline:auto}.experience-device-settings>.experience-disclosure{margin:8px 0;padding:0 10px;border:1px solid var(--line);border-radius:12px}.experience-device-settings .device-order{min-height:44px}.experience-device-settings .mobile-options{padding-bottom:10px}.experience-device-settings>.device-tools{margin:12px 0 0}
