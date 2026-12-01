@@ -1,6 +1,6 @@
 # Änderungen
 
-## 0.11.11 (development checkpoint)
+## 1.0.0
 
 - Neue gruppierte Smartphone-Navigation mit Safe Areas, eigener Scrollfläche, Schließen per Hintergrund, Escape und Tastatur; DE/EN-Screenshot und Layouttests. / Grouped phone navigation with safe areas, separate scrolling, backdrop/Escape dismissal and keyboard support; bilingual screenshot and layout tests.
 - Direkter Einstieg KI & Integrationen, standardmäßig deaktivierter Assistent, konto-/browserbezogene Standardentität, bestätigter Verbindungstest ohne Haushaltsdaten. / Direct AI & integrations entry, opt-in assistant, account/browser-scoped default entity, confirmed connectivity test without household data.

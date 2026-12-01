@@ -1,6 +1,6 @@
 # Alltagshub 1.0 – Release-Abnahme
 
-0.11.11 ist ein interner Kandidat; Zwischenversionen werden nicht veröffentlicht. `main` bleibt bis zur Freigabe auf der letzten stabilen Version.
+1.0.0 ist das Sammelrelease; Zwischenversionen werden nicht veröffentlicht. Die Release-Pipeline veröffentlicht erst nach erfolgreichen automatisierten Prüfungen. Manuelle Abnahmepunkte werden separat dokumentiert.
 
 ## Automatische Abnahme
 - [ ] Python-Backend, Unit-Tests, Berechtigungsmatrix, Bestandsdatenmigration und Benchmark auf dem finalen Commit erfolgreich.
