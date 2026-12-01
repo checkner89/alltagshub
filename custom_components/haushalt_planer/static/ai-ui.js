@@ -24,7 +24,7 @@ function record(p){
 function current(p,s,epoch){return states.get(p)===s&&scope(p)===s.scope&&s.epoch===epoch&&p.isConnected&&permitted(p)}
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function button(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
-function entities(p){return Object.entries(p.hass?.states||{}).filter(([id,s])=>entityPattern.test(id)&&s?.state!=='unavailable'&&s?.state!=='unknown').sort(([a],[b])=>a.localeCompare(b))}
+function entities(p){return Object.entries(p.hass?.states||{}).filter(([id,s])=>entityPattern.test(id)&&s?.state!=='unavailable').sort(([a],[b])=>a.localeCompare(b))}
 export function recipeInput(d){return [d?.title,d?.yield?'Servings: '+d.yield:'',d?.ingredients,d?.instructions,d?.notes].filter(Boolean).join('\n\n').slice(0,12000)}
 async function generate(p,s,t,locale){
  if(!permitted(p)||p.busy||s.busy||p.activeDialog||!s.text.trim()||s.text.length>12000||!entities(p).some(([id])=>id===s.entity))return;
