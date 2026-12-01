@@ -20,7 +20,7 @@ SHARED_ACTIONS=frozenset(("toggle","actual","checklist_toggle","self_assign",
     "meal_add","meal_edit","meal_delete","meal_shop",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive"))
 ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip"))
-SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private"))
+SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup"))
 LIMITED_ACTIONS={
     "child":frozenset(("toggle","checklist_toggle","self_assign","shopping_add","shopping_toggle")),
@@ -63,7 +63,7 @@ def can_endpoint(profile,endpoint,payload=None):
     if endpoint=="change" and not isinstance(p.get("action"),str): return False
     if role=="admin": return endpoint in SHARED_ENDPOINTS|ADMIN_ENDPOINTS
     if role in RESTRICTED:
-        return endpoint=="get" or (endpoint=="change" and p.get("action") in LIMITED_ACTIONS[role])
+        return endpoint in ("get","platform") or (endpoint=="change" and p.get("action") in LIMITED_ACTIONS[role])
     return endpoint in SHARED_ENDPOINTS
 
 def can_change(profile,action,person_id="",row=None):
