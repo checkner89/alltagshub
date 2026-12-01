@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.9.3 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.11.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -90,9 +90,17 @@ Under Kitchen → Recipes, create a recipe, search by title or filter favourites
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
 
-**Mela:** Select a `.melarecipe` or `.melarecipes` file under Import Mela. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
+**Mela:** Select a `.melarecipe` or `.melarecipes` file under Import → Mela file. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
+
+**Import website file:** Save a recipe page as HTML (or export its Schema.org Recipe data as JSON-LD). Select the file under Kitchen → Recipes → Import → Website. The limit is 2 MiB and exactly one structured recipe per file. Title, ingredients, instructions, original yield, times, category and source link if available become an editable draft. Review all fields, especially servings, before saving. Images are not downloaded automatically. Alternatively select Import website URL under Website and confirm retrieval of a public HTTPS address. Home Assistant retrieves the page without cookies or sign-in. Redirects, private network addresses, non-standard ports and pages over 2 MiB are rejected; use the final URL or a local HTML file if needed. File import is processed locally in the browser. 
+
+**Import → PDF or photo:** Select a PDF, JPEG or PNG file up to 1.5 MiB and confirm local processing on the Home Assistant system. PDFs must contain a text layer, be unencrypted and have at most ten pages. Photo OCR requires Tesseract with the German and English language data to be available in the Home Assistant runtime; this is not guaranteed on Home Assistant OS. Scanned PDFs without a text layer are not supported. Recognized ingredient and instruction headings separate the fields; unstructured text is put into the instructions field for manual editing. Original servings stay blank if not unambiguously recognized. Review and correct all fields before saving. No external AI request is made.
+
+![Import options for Mela, website, PDF and photo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-import-mobile.png)
 
 **Servings:** For a new recipe, specify its unambiguous original yield. In the detail view use serving controls to select the target yield, including fractions such as 2 ⅓. Original quantities stay unchanged. Review ingredients without recognizable quantities manually. Check off ingredients, start cooking mode or schedule the recipe using the selected yield.
+
+**Instructions:** Each non-empty line in the recipe editor is automatically displayed as a numbered step. Enter one step per line without manual numbering. Cooking mode follows the same order.
 
 ![Recipe detail with serving controls](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-mobile.png)
 
@@ -101,6 +109,25 @@ Under Kitchen → Recipes, create a recipe, search by title or filter favourites
 Open Kitchen → Meal plan and add a meal for a day. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Save weeks as templates and append them without overwriting existing meals.
 
 ![Meal plan – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-meals.png)
+
+### AI assistant (beta)
+
+The assistant is disabled by default. Configure a Home Assistant integration with an `ai_task.*` data-generation entity (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, enable the AI assistant under Settings → General → Active modules in Alltagshub and save. Providers may operate locally or in the cloud and may charge fees. Credentials and models are configured in Home Assistant, not Alltagshub.
+
+Open **AI assistant (beta)** in the relevant view, select an available AI Task entity, enter up to 12,000 characters, and confirm the individual request. Your HA account must have read and control permission for that entity. If the entity is unavailable, the response invalid or the request times out, use manual entry.
+
+| View | AI suggestion | Adoption |
+| --- | --- | --- |
+| Recipes | Structure one recipe from entered text or create a recipe idea. Text from an open new recipe draft can be explicitly copied into the input. | Copy title, ingredients, instructions, notes and original servings into the recipe draft. Review and supply missing original servings. |
+| Meal plan | Up to seven dish ideas based on your requirements. | Copy one dish into a meal draft, then review date and portions. |
+| Shopping | Up to 20 items with quantities if known. | Copy an individual item into the local list editor. |
+| Family & organization | Up to 20 task ideas from explicitly entered text. | Copy one task into the selected profile and set the due date yourself. |
+
+AI output is not verified. Check ingredients, amounts, allergies, dates and task descriptions. Only saving in the normal editor changes data. The integration uses only `ai_task.generate_data`, not Assist conversations, and does not execute device actions or write commands from AI responses.
+
+**Privacy:** Alltagshub sends only confirmed text and fixed task instructions, never automatically includes private profiles, calendars, pantry stock, finances or health records, and does not attach files, cameras or media automatically. Inputs and results are transient in the browser and cleared when switching profiles, navigating or hiding the view. AI providers and Home Assistant may have their own logging or retention. Do not enter confidential or personal data. Restricted roles and demo mode cannot make AI calls. The demo offers fixed fictional suggestions for recipes, meal planning, shopping and family organization. Other suggestions remain temporarily available after adopting an individual dish, shopping item or task. One concurrent request, at least ten seconds between requests, and a 45-second timeout. No background AI, automatic saving or guaranteed availability of individual AI providers.
+
+![AI recipe preview, fictional test result](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-ai-recipe-mobile.png)
 
 ## 7. Inventory and maintenance
 
@@ -130,9 +157,31 @@ Projects group related tasks. Statistics show distribution, time and progress ba
 
 Both modules are disabled initially. Enable them under Settings → General → Modules. Create private areas and explicitly share them with individual active HA users if needed. Shared household views do not receive private content; restricted roles cannot access these modules.
 
-### Family & baby
+### Family & organization
 
-Home → Family & baby. Create a child profile and record care events such as diapers, bottles, nursing and sleep. Document growth, appointments and packing lists. Records support organization, not medical assessment.
+Open Home → Family & organization and choose **Add profile**. Set a name and a suitable profile type. Birth date is optional. Existing baby profiles remain available and can later change to another non-personal profile type.
+
+| Profile type | Purpose |
+| --- | --- |
+| Baby | Care, diapers, bottles, nursing, sleep, growth and packing lists. |
+| Child / school | Grades with subject and optional assessment, exams, homework, school events and parent meetings. |
+| Adult / parents / relatives | Care appointments, routines, organizational notes and tasks. |
+| Shared family | Appointments and tasks shared with explicitly authorized people. |
+| Only me (private) | Personal to-dos and appointments. Cannot be shared or converted to a shared space. |
+
+**Grades:** Choose Add grade in a school profile, enter the subject, free-form grade, optional assessment and date. No automatic average or assessment is calculated. The latest 20 grades appear in the overview; older grades remain in the filterable history.
+
+**To-dos:** Add a task or homework item with a title and due date. The overview shows open and overdue tasks. Check off completed tasks and reopen them from history. The first 20 open tasks appear directly.
+
+**Appointments:** Add parent meetings, school events, exams, family or care appointments with date and time. The next twelve appear in the overview. Routines may repeat daily or weekly. 
+
+**Linked HA calendars:** In the family profile, choose up to five calendars your HA account has permission to read. Optionally enable automatic loading when opening the profile. Events for this week and next are refreshed after five minutes while the view is open; expired events are hidden and overlaps deduplicated. Selection is stored locally per account and profile, but calendar contents are not. Other members see calendar contents only under their own calendar permissions. Use **Copy as draft** to adopt an individual event into the profile. Review the title and dates, especially for all-day events, and save deliberately: the new event is independent and is not synchronized with the original calendar. Shared profile members can then see it. No calendar entries are permanently stored without confirmation.
+
+![Linked calendars in a family profile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family-calendar-mobile.png)
+
+**Access:** Only owners may share with authorized HA accounts. Shared profiles grant read and write access; personal profiles cannot be shared. HA administrators do not automatically gain access through their role. Private records never appear in the shared household view. JSON/CSV exports are unencrypted; restore creates a new area without former access grants. Records support organization, not medical assessment.
+
+![School profile on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family-school-mobile.png)
 
 ![Family & baby – simplified demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family.png)
 
@@ -177,7 +226,7 @@ Optional settings protection is under Password & security; enter the new passwor
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.9.3` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

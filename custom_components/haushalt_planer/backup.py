@@ -52,7 +52,7 @@ def export_data(data,scope):
     if 'settings' in result:
         result['settings']=clean_preferences(result['settings'])
         # Private records have a separate, owner-scoped export/restore path.
-        for key in ('family_enabled','finance_enabled'): result['settings'].pop(key,None)
+        for key in ('family_enabled','finance_enabled','ai_enabled'): result['settings'].pop(key,None)
     return result
 def summary(data):
     return {k:sum(len(v) for v in x.values()) if k=='weeks' else len(x) for k,x in data.items() if k!='settings'}
@@ -181,7 +181,7 @@ def validated(data,scope,current,today):
         out['reward_shop']=deepcopy(current.get('reward_shop',{}))
         out['settings']['rewards_enabled']=current.get('settings',{}).get('rewards_enabled',False)
     if scope=='all':
-        for key in ('family_enabled','finance_enabled'): out['settings'][key]=current.get('settings',{}).get(key,False)
+        for key in ('family_enabled','finance_enabled','ai_enabled'): out['settings'][key]=current.get('settings',{}).get(key,False)
     out['revision']=current['revision']+1
     ensure(out,today)
     return out

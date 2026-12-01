@@ -1,5 +1,38 @@
 # Änderungen
 
+## 0.11.0
+
+- Interaktive KI-Demo mit festen, fiktiven Antworten ohne Anbieteraufruf. / Interactive AI demo with fixed fictional responses and no provider calls.
+
+- Optionaler KI-Assistent (Beta) über bestehende HA-AI-Task-Entitäten; standardmäßig deaktiviert, ausdrückliche Bestätigung pro Anfrage. / Optional AI assistant (beta) via existing HA AI Task entities; disabled by default, explicit confirmation per request.
+- Rezeptaufbereitung, bis zu sieben Essensideen, bis zu 20 Einkaufsartikel oder Aufgabenentwürfe; Übernahme nur in vorhandene Editoren und manuelles Speichern. / Recipe preparation, up to seven meal ideas, up to 20 shopping items or task drafts; copy only into existing editors and save manually.
+- Strenge Antwortvalidierung, HA-Entitätsberechtigungen, Begrenzung und keine automatischen privaten Datenübertragungen oder Geräteaktionen. / Strict response validation, HA entity permissions, request limits and no automatic private data transfers or device actions.
+- DE/EN-Beschreibungen, Anleitungen, Screenshot- und Regressionstests ergänzt. / Updated bilingual descriptions, guides, screenshot and regression tests.
+
+## 0.10.1
+
+- Familie: Pro HA-Konto und Familienprofil bis zu fünf Kalender automatisch in einer privaten Vorschau laden und aktualisieren; keine persistente Speicherung der Kalenderinhalte. / Family: Automatically load and refresh up to five HA calendars in a private preview per account and family profile; calendar contents are not persisted.
+- Einzelne Kalendertermine lassen sich nach ausdrücklicher Bestätigung als bearbeitbarer Profilentwurf übernehmen. / Individual calendar events can be copied into an editable profile draft after explicit confirmation.
+
+## 0.10.0
+
+- Familie: Zusätzliche geschützte Profiltypen für Schulkinder, Erwachsene, Angehörige, gemeinsame Familie und persönliche Bereiche; persönliche Profile sind nicht freigebbar. / Family: Additional protected profile types for schoolchildren, adults, relatives, shared family and personal spaces; personal profiles cannot be shared.
+- Organisation: Noten und Fächer, Prüfungen, Hausaufgaben, Elternabende, Schul-, Familien- und Betreuungstermine sowie To-dos mit Fälligkeit und Status. / Organization: Grades and subjects, exams, homework, parent meetings, school, family and care appointments, and to-dos with due dates and status.
+- Familien-Demo, DE/EN-Anleitung, Screenshot- und Regressionstests erweitert. / Expanded family demo, bilingual guides, screenshots and regression tests.
+
+## 0.9.4
+
+- Rezepte: Kompakte gemeinsame Importauswahl, damit die Rezeptbibliothek auf kleinen Displays sichtbar bleibt; zweisprachige Screenshot-Abdeckung. / Recipes: Compact shared import panel keeps the library prominent on small screens; bilingual screenshot coverage.
+
+- Rezepte: Lokale PDF-Textextraktion (bis 10 Seiten) und optionale JPEG-/PNG-Texterkennung mit installiertem Tesseract; begrenzte isolierte Verarbeitung und bearbeitbarer Entwurf. / Recipes: Local PDF text extraction (up to 10 pages) and optional JPEG/PNG OCR with installed Tesseract; bounded isolated processing and editable draft.
+
+- Rezepte: Abruf strukturierter Rezeptdaten von öffentlichen HTTPS-Adressen nach ausdrücklicher Bestätigung, mit Größenlimit, öffentlichen DNS-Zielen und ohne Weiterleitungen. / Recipes: Explicitly confirmed retrieval of structured recipes from public HTTPS URLs, with bounded responses, public DNS targets and no redirects.
+
+- Rezepte: Lokaler Import von HTML- und JSON-LD-Dateien mit genau einem Schema.org-Rezept; überprüfbarer Entwurf statt automatischer Speicherung. / Recipes: Local HTML and JSON-LD import containing exactly one Schema.org recipe; reviewable draft instead of automatic saving.
+
+- Rezepte: Nummerierte Zubereitungsschritte in der Detailansicht; die Reihenfolge entspricht dem Kochmodus. / Recipes: Numbered instructions in the detail view, in the same order as cooking mode.
+- Deutsche und englische Beschreibung und Bedienungsanleitung ergänzt; Browser-Test für die nummerierte Liste erweitert. / Updated German and English descriptions and user guides; extended the browser test for numbered steps.
+
 ## 0.9.3
 
 - Shopping: list and compact entry first; optional item details and store/product management collapsed. Existing list sources, categories, favourites and editing preserved.

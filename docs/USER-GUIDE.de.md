@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.9.3 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.11.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -90,9 +90,17 @@ Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel suchen o
 
 ![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
 
-**Mela:** Im Bereich Mela importieren eine Datei `.melarecipe` oder `.melarecipes` auswählen. Optional Bilder übernehmen. Unterstützt werden bis zu 500 MiB pro Datei und 2.000 Rezepte; zu große oder nicht unterstützte Bilder werden übersprungen. Der Importbericht zeigt hinzugefügte, vorhandene und übersprungene Inhalte. Du kannst Rezepte wieder als Mela-Datei exportieren. Keine Live-Synchronisation. Ein pausierter Import lässt sich nur im vorhandenen Tab und solange die Sitzung verfügbar ist fortsetzen.
+**Mela:** Unter Importieren → Mela-Datei eine Datei `.melarecipe` oder `.melarecipes` auswählen. Optional Bilder übernehmen. Unterstützt werden bis zu 500 MiB pro Datei und 2.000 Rezepte; zu große oder nicht unterstützte Bilder werden übersprungen. Der Importbericht zeigt hinzugefügte, vorhandene und übersprungene Inhalte. Du kannst Rezepte wieder als Mela-Datei exportieren. Keine Live-Synchronisation. Ein pausierter Import lässt sich nur im vorhandenen Tab und solange die Sitzung verfügbar ist fortsetzen.
+
+**Website-Datei importieren:** Speichere eine Rezeptseite als HTML-Datei (oder exportiere ihre Schema.org-Recipe-Daten als JSON-LD). Wähle die Datei unter Küche → Rezepte → Importieren → Website. Maximal 2 MiB und genau ein strukturiertes Rezept pro Datei. Titel, Zutaten, Zubereitung, Originalmenge, Zeiten, Kategorie und gegebenenfalls Quelllink werden als Entwurf übernommen. Prüfe alle Felder, insbesondere die Portionsangabe, und speichere erst danach. Bilder werden nicht automatisch geladen. Alternativ wähle unter Website die Aktion Website-Adresse importieren und bestätige den Abruf einer öffentlichen HTTPS-Adresse. Home Assistant ruft die Seite ohne Cookies oder Anmeldung ab. Weiterleitungen, private Netzwerkadressen, andere Ports und Seiten über 2 MiB werden abgelehnt; verwende bei Bedarf die finale Adresse oder eine lokal gespeicherte HTML-Datei. Der Dateiimport erfolgt lokal im Browser. 
+
+**Importieren → PDF oder Foto:** Wähle eine PDF-, JPEG- oder PNG-Datei bis 1,5 MiB und bestätige die lokale Verarbeitung auf dem Home-Assistant-System. PDF-Dateien benötigen eine Textschicht, dürfen nicht verschlüsselt sein und maximal zehn Seiten enthalten. Für Fotos muss Tesseract mit den Sprachdaten Deutsch und Englisch im Home-Assistant-Laufzeitsystem verfügbar sein; dies ist bei Home Assistant OS nicht vorausgesetzt. Gescannte PDFs ohne Textschicht sind nicht unterstützt. Erkannte Überschriften für Zutaten und Zubereitung werden getrennt übernommen; unstrukturierte Texte landen zur manuellen Bearbeitung im Zubereitungsfeld. Die Originalportionen bleiben leer, wenn keine eindeutige Angabe erkannt wird. Prüfe alle Felder und korrigiere mögliche Erkennungsfehler vor dem Speichern. Es erfolgt kein externer KI-Aufruf.
+
+![Importauswahl mit Mela, Website, PDF und Foto](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-import-mobile.png)
 
 **Portionen:** Bei einem neuen Rezept die Originalmenge eindeutig angeben. Im Rezeptdetail die Zielportionen über die Mengensteuerung anpassen – auch Brüche wie 2 ⅓. Die Originalmenge bleibt unverändert. Zutaten ohne eindeutig erkennbare Menge bitte selbst prüfen. Hake Zutaten ab, starte den Kochmodus oder plane das Rezept mit der ausgewählten Menge.
+
+**Zubereitung:** Jeder nicht leere Absatz, der als eigene Zeile im Rezepteditor erfasst wurde, wird automatisch als nummerierter Schritt dargestellt. Nutze eine Zeile pro Schritt und verzichte auf manuelle Nummern. Der Kochmodus verwendet dieselbe Reihenfolge.
 
 ![Rezeptdetail mit Portionssteuerung](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-mobile.png)
 
@@ -101,6 +109,25 @@ Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel suchen o
 Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhandenes Rezept oder eine freie Bezeichnung wählen, Portionen und optional die zuständige Kochperson hinterlegen. Fehlende Zutaten prüfen und gezielt zur gewünschten Einkaufsliste hinzufügen. Wochen als Vorlagen speichern und ergänzen, ohne bereits geplante Mahlzeiten zu überschreiben.
 
 ![Essensplan – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meals.png)
+
+### KI-Assistent (Beta)
+
+Der Assistent ist standardmäßig deaktiviert. Richte in Home Assistant eine Integration mit einer `ai_task.*`-Entität für Datengenerierung ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Aktiviere in Alltagshub als Administrator unter Einstellungen → Allgemein → Aktive Module den KI-Assistenten und speichere. Ein Anbieter kann lokal oder cloudbasiert arbeiten; eventuell fallen Kosten an. Zugangsdaten und Modelle werden in Home Assistant konfiguriert, nicht in Alltagshub.
+
+Öffne in der jeweiligen Ansicht das aufklappbare Feld **KI-Assistent (Beta)**. Wähle eine verfügbare AI-Task-Entität, gib maximal 12.000 Zeichen Text ein und bestätige den einzelnen Aufruf. Das HA-Konto benötigt Lese- und Steuerungsberechtigung für die gewählte Entität. Ist die Entität nicht verfügbar, die Antwort ungültig oder dauert der Aufruf zu lange, nutze die manuelle Eingabe.
+
+| Ansicht | KI-Vorschlag | Übernahme |
+| --- | --- | --- |
+| Rezepte | Ein Rezept aus eingegebenem Text strukturieren oder eine Rezeptidee erstellen. Bei einem neuen offenen Rezeptentwurf kann der Text ausdrücklich in das Eingabefeld kopiert werden. | Titel, Zutaten, Zubereitung, Notizen und Originalportionen in den Rezeptentwurf übernehmen. Fehlende Originalportionen prüfen und ergänzen. |
+| Essensplan | Bis zu sieben Gerichtsideen aus deinen Vorgaben. | Ein Gericht als Mahlzeitentwurf übernehmen, Datum und Portionen prüfen. |
+| Einkauf | Bis zu 20 Einkaufsartikel mit Mengen, soweit bekannt. | Einzelnen Artikel in den lokalen Listeneditor übernehmen. |
+| Familie & Organisation | Bis zu 20 Aufgabenideen aus ausdrücklich eingegebenem Text. | Eine Aufgabe in das ausgewählte Profil übernehmen und Fälligkeit selbst festlegen. |
+
+KI-Ausgaben sind keine verifizierten Angaben. Kontrolliere insbesondere Zutaten, Portionsmengen, Unverträglichkeiten, Termine und Aufgabentexte. Erst das Speichern im normalen Editor ändert Daten. Die Integration nutzt nur `ai_task.generate_data`, nicht Assist-Konversationen, und führt aus einer KI-Antwort keine Geräteaktionen oder Schreibbefehle aus.
+
+**Datenschutz:** Alltagshub sendet nur den bestätigten Text und fest vorgegebene Aufgabenanweisungen; keine automatischen Daten aus privaten Profilen, Kalendern, Vorräten, Finanzen oder Gesundheitsaufzeichnungen. Auch keine automatische Datei-, Kamera- oder Medienübermittlung. Eingaben und Ergebnisse bleiben flüchtig im Browser und werden bei Profilwechsel, Navigation oder Sichtbarkeitswechsel verworfen. Ein KI-Anbieter und Home Assistant können eigene Protokollierung oder Speicherung vorsehen. Keine vertraulichen oder personenbezogenen Daten eingeben. Eingeschränkte Rollen und der Demo-Modus führen keine KI-Aufrufe aus. In der Demo kannst du feste fiktive Vorschläge in Rezepten, Essensplan, Einkauf und Familienorganisation ausprobieren. Weitere Vorschläge bleiben bei der Übernahme eines einzelnen Gerichts, Einkaufsartikels oder To-dos vorübergehend verfügbar. Ein Aufruf gleichzeitig, mindestens zehn Sekunden Abstand, maximal 45 Sekunden Wartezeit. Es gibt keine Hintergrund-KI, keine automatische Speicherung und keine garantierte Verfügbarkeit einzelner KI-Anbieter.
+
+![KI-Rezeptvorschau, fiktives Testergebnis](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-ai-recipe-mobile.png)
 
 ## 7. Inventar und Hauswartung
 
@@ -130,9 +157,31 @@ Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken s
 
 Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen → Allgemein → Module. Anschließend eigene private Bereiche anlegen und bei Bedarf explizit an einzelne aktive HA-Benutzer freigeben. Gemeinsame Haushaltssichten erhalten keine privaten Inhalte; eingeschränkte Rollen haben keinen Zugriff.
 
-### Familie & Baby
+### Familie & Organisation
 
-Haushalt → Familie & Baby. Kinderprofil erstellen und Pflegeereignisse wie Windelwechsel, Fläschchen, Stillen und Schlaf erfassen. Entwicklung, Termine und Packlisten dokumentieren. Private Inhalte sind organisatorische Aufzeichnungen, keine medizinische Bewertung.
+Öffne Haushalt → Familie & Organisation und wähle **Profil anlegen**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
+
+| Profiltyp | Verwendung |
+| --- | --- |
+| Baby | Pflege, Windeln, Fläschchen, Stillen, Schlaf, Entwicklung und Packlisten. |
+| Kind / Schule | Noten mit Fach und optionalem Leistungsnachweis, Klassenarbeiten, Hausaufgaben, Schultermine und Elternabende. |
+| Erwachsene / Eltern / Angehörige | Betreuungstermine, Routinen, organisatorische Notizen und Aufgaben. |
+| Gemeinsame Familie | Gemeinsame Termine und Aufgaben mit ausdrücklich freigegebenen Personen. |
+| Nur ich (privat) | Eigene To-dos und Termine. Keine Freigabe und keine Umwandlung in einen gemeinsamen Bereich. |
+
+**Noten:** Im Schulprofil Note erfassen wählen, Fach, freie Notenangabe, optionalen Leistungsnachweis und Datum eingeben. Es werden keine Notendurchschnitte oder Bewertungen automatisch berechnet. Die letzten 20 Noten erscheinen in der Übersicht, ältere im filterbaren Verlauf.
+
+**To-dos:** Über Aufgabe oder Hausaufgabe einen Titel und eine Fälligkeit erfassen. Die Übersicht zeigt offene und überfällige Aufgaben. Mit Abhaken erledigen und bei Bedarf über den Verlauf wieder öffnen. Die ersten 20 offenen Aufgaben werden direkt angezeigt.
+
+**Termine:** Elternabend, Schultermin, Prüfung, Familien- oder Betreuungstermin anlegen und Datum/Uhrzeit erfassen. Die nächsten zwölf Termine erscheinen in der Übersicht. Routinen können täglich oder wöchentlich wiederholt werden. 
+
+**Verknüpfte HA-Kalender:** Wähle im Familienprofil bis zu fünf Kalender, auf die dein HA-Konto Leseberechtigung hat. Aktiviere auf Wunsch das automatische Laden beim Öffnen. Termine der laufenden und nächsten Woche werden bei geöffneter Ansicht nach Ablauf von fünf Minuten erneut geladen; abgelaufene Termine werden ausgeblendet und Überschneidungen dedupliziert. Die Auswahl wird lokal je Konto und Profil gespeichert, die Kalenderinhalte nicht. Andere Profilmitglieder sehen die Kalenderinhalte nur mit ihren eigenen Kalenderberechtigungen. Über **Als Entwurf übernehmen** kannst du einen Termin gezielt in das Profil kopieren. Prüfe Titel und Zeiten, insbesondere bei ganztägigen Terminen, und speichere bewusst: Der neue Eintrag ist eigenständig und wird nicht automatisch mit dem Kalender synchronisiert. Gemeinsame Profilmitglieder können ihn danach sehen. Es werden keine Kalendertermine ohne Bestätigung dauerhaft gespeichert.
+
+![Verknüpfte Kalender im Familienprofil](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family-calendar-mobile.png)
+
+**Zugriff:** Nur Eigentümer können berechtigte HA-Konten freigeben. Geteilte Profile erlauben Lesen und Schreiben; persönliche Profile sind nicht teilbar. Auch ein HA-Administrator erhält nicht allein aufgrund seiner Rolle Zugriff. Private Daten werden nicht in der gemeinsamen Haushaltsübersicht veröffentlicht. JSON-/CSV-Sicherungen sind unverschlüsselt; Wiederherstellung erzeugt einen neuen Bereich ohne alte Freigaben. Daten dienen der Organisation, nicht der medizinischen Bewertung.
+
+![Schulprofil auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family-school-mobile.png)
 
 ![Familie & Baby – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family.png)
 
@@ -177,7 +226,7 @@ Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Siche
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.9.3` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.11.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

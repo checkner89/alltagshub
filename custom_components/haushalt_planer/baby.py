@@ -4,7 +4,10 @@ from .private_records import identifier, text, integer, timestamp, require, expe
 
 TIMER_TYPES={"breast_left","breast_right","sleep","pump"}
 AMOUNT_TYPES={"bottle","pump"}
-EVENT_TYPES=TIMER_TYPES|AMOUNT_TYPES|{"supply","solid_food","diaper_wet","diaper_dirty","diaper_mixed","care","note","routine","weight","height","head","milestone","appointment","handover","caregiver","packing"}
+TASK_TYPES={"todo","homework"}
+TITLE_TYPES=TASK_TYPES|{"exam","parent_meeting","school_event","care_appointment","family_event"}
+SCHOOL_TYPES={"grade","exam","homework"}
+EVENT_TYPES=TIMER_TYPES|AMOUNT_TYPES|TITLE_TYPES|{"grade"}|{"supply","solid_food","diaper_wet","diaper_dirty","diaper_mixed","care","note","routine","weight","height","head","milestone","appointment","handover","caregiver","packing"}
 MEASUREMENTS={"weight":(1,100000),"height":(1,3000),"head":(1,1500)}
 def change_baby(data,payload,user,now):
     profile=require(data.get("profiles",{}),payload.get("profile_id"),user)
@@ -21,8 +24,8 @@ def change_baby(data,payload,user,now):
         if not current: raise ValueError("Unknown event")
         if payload.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         del events[rid]
-    elif action=="toggle_packing":
-        if not current or current["kind"]!="packing" or type(payload.get("done")) is not bool: raise ValueError("Invalid checklist item")
+    elif action in ("toggle_packing","toggle_todo"):
+        if not current or current["kind"] not in ({"packing"} if action=="toggle_packing" else TASK_TYPES) or type(payload.get("done")) is not bool: raise ValueError("Invalid checklist item")
         if current.get("done",False)==payload["done"]: return False
         current["done"]=payload["done"]
     elif action=="stop":
@@ -57,7 +60,14 @@ def change_baby(data,payload,user,now):
             amount=integer(amount,0,100000)
         elif amount is not None: raise ValueError("Unexpected amount")
         event={"id":rid,"kind":kind,"start":start,"end":end,"amount":amount,"note":text(payload.get("note",""),2000),"author":current["author"] if current else user}
-        if kind=="packing":
+        if kind in TITLE_TYPES:
+            event["title"]=text(payload.get("title"),120,True)
+        if kind in SCHOOL_TYPES:
+            event["subject"]=text(payload.get("subject"),80,kind=="grade")
+        if kind=="grade":
+            event["grade"]=text(payload.get("grade"),24,True)
+            event["title"]=text(payload.get("title",""),120)
+        if kind=="packing" or kind in TASK_TYPES:
             done=payload.get("done",False)
             if type(done) is not bool: raise ValueError("Invalid checklist state")
             event["done"]=done

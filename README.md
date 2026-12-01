@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.9.3-115e55)
+![Version](https://img.shields.io/badge/Version-0.11.0-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -20,12 +20,13 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 | Startseite | Konfigurierbare Übersicht, persönliche Aufgaben, globale Suche und Schnellaktionen. |
 | Aufgaben & Kalender | Einmalige und wiederkehrende Aufgaben, Räume, Zuständigkeiten, Prioritäten, Checklisten, geplante und tatsächliche Zeiten, Wochenplanung. |
 | Einkauf & Vorrat | Mehrere Einkaufslisten, eigene Kategorien, Produktfavoriten, Barcode-Eingabe, optionale Open-Food-Facts-Abfrage, Mindest-/Zielbestand und Verbrauch. |
-| Rezepte & Küche | Mela-Dateiimport und -export, kompakte Rezeptbibliothek, Favoriten, Mengenanpassung einschließlich Brüchen, Kochmodus und Wochen-Essensplan. |
+| Rezepte & Küche | Mela-Dateiimport und -export, HTTPS-Website-, HTML-/JSON-LD- und PDF-Rezeptimport, optional lokale Foto-Texterkennung (Tesseract), kompakte Rezeptbibliothek, Favoriten, Mengenanpassung einschließlich Brüchen, nummerierte Zubereitungsschritte, Kochmodus und Wochen-Essensplan. |
 | Wartung & Inventar | Geräte, Räume, Seriennummern, Garantie, Dokumentenverweise, Wartungsvorlagen und Verlauf. |
 | Kalender & Abholung | Bis zu fünf HA-Kalender lesen; optional Abholtermine aus einem bestehenden HA-Kalender in Aufgaben überführen. |
 | Benachrichtigungen | Fällige und bevorstehende Aufgaben, Wartungen, Vorratsabläufe, Garantien und gemeinsame Erinnerungen. |
 | Motivation (optional) | XP, Level, Erfolge, gemeinsame Challenges und persönlicher Belohnungsshop. |
-| Familie & Baby (optional) | Private Kinderprofile, Pflege, Stillen/Fläschchen, Schlaf, Entwicklung, Termine und Packlisten. |
+| Familie & Organisation (optional) | Geschützte Baby-, Schulkind-, Erwachsenen-, Angehörigen-, Familien- und persönliche Profile; Pflege und Entwicklung, Noten, Klassenarbeiten, Elternabende, Termine, Hausaufgaben, To-dos und automatische HA-Kalendervorschau je Profil. |
+| KI-Assistent (Beta, optional) | Rezepttexte aufbereiten, Gerichte vorschlagen, Einkaufsartikel und persönliche oder gemeinsame Aufgaben als Entwurf erstellen. Nutzung einer vorhandenen HA-AI-Task-Entität; keine automatische Übertragung privater Daten. |
 | Finanzen (optional) | Private Finanzbücher in EUR, Einnahmen/Ausgaben, Budgets, Sparziele, Verträge, Buchungsvorlagen und Jahresübersichten. |
 | Benutzer & Geräte | HA-Konten, Rollen, persönliche Passwörter, Gerätefreigaben, Gast- und Kiosk-Zugänge. |
 | Personalisierung | Sechs Farbthemes mit passenden Logos, Hell/Dunkel/System, Schriftgröße, Schnellnavigation, Smartphone-Leiste und optionaler Bildschirm-Wachhaltefunktion. |
@@ -43,11 +44,18 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 ### Rezepte auf dem Smartphone
 ![Kompakte Rezeptbibliothek mit Smartphone-Navigation](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
 ![Rezeptdetail mit Portionsanpassung](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-mobile.png)
+![Kompakte Importauswahl für Mela, Website, PDF und Foto](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-import-mobile.png)
+
+### Familie und Schule
+![Geschützte Schulkind-Organisation mit Terminen und Aufgaben](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family-school-mobile.png)
 
 ### Design und Wandtablet
 ![Farbthemes und Logovorschauen in den Einstellungen](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-themes.png)
 
 *Aufnahmen der echten App-Oberfläche mit fiktiven Beispieldaten. Demo-Ansichten sind vereinfacht; die ausführliche Anleitung zeigt weitere Bereiche. Die Bilder werden für Releases automatisch neu aufgenommen.*
+
+### KI-Assistent (Beta)
+![KI-Rezeptvorschau auf dem Smartphone, fiktives Testergebnis](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-ai-recipe-mobile.png)
 
 ## Installation und erste Schritte
 
