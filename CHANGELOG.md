@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rezepte: Abruf strukturierter Rezeptdaten von öffentlichen HTTPS-Adressen nach ausdrücklicher Bestätigung, mit Größenlimit, öffentlichen DNS-Zielen und ohne Weiterleitungen. / Recipes: Explicitly confirmed retrieval of structured recipes from public HTTPS URLs, with bounded responses, public DNS targets and no redirects.
+
 - Rezepte: Lokaler Import von HTML- und JSON-LD-Dateien mit genau einem Schema.org-Rezept; überprüfbarer Entwurf statt automatischer Speicherung. / Recipes: Local HTML and JSON-LD import containing exactly one Schema.org recipe; reviewable draft instead of automatic saving.
 
 - Rezepte: Nummerierte Zubereitungsschritte in der Detailansicht; die Reihenfolge entspricht dem Kochmodus. / Recipes: Numbered instructions in the detail view, in the same order as cooking mode.
