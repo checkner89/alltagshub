@@ -25,7 +25,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 | Kalender & Abholung | Bis zu fünf HA-Kalender lesen; optional Abholtermine aus einem bestehenden HA-Kalender in Aufgaben überführen. |
 | Benachrichtigungen | Fällige und bevorstehende Aufgaben, Wartungen, Vorratsabläufe, Garantien und gemeinsame Erinnerungen. |
 | Motivation (optional) | XP, Level, Erfolge, gemeinsame Challenges und persönlicher Belohnungsshop. |
-| Familie & Organisation (optional) | Geschützte Baby-, Schulkind-, Erwachsenen-, Angehörigen-, Familien- und persönliche Profile; Pflege und Entwicklung, Noten, Klassenarbeiten, Elternabende, Termine, Hausaufgaben und To-dos. |
+| Familie & Organisation (optional) | Geschützte Baby-, Schulkind-, Erwachsenen-, Angehörigen-, Familien- und persönliche Profile; Pflege und Entwicklung, Noten, Klassenarbeiten, Elternabende, Termine, Hausaufgaben, To-dos und automatische HA-Kalendervorschau je Profil. |
 | Finanzen (optional) | Private Finanzbücher in EUR, Einnahmen/Ausgaben, Budgets, Sparziele, Verträge, Buchungsvorlagen und Jahresübersichten. |
 | Benutzer & Geräte | HA-Konten, Rollen, persönliche Passwörter, Gerätefreigaben, Gast- und Kiosk-Zugänge. |
 | Personalisierung | Sechs Farbthemes mit passenden Logos, Hell/Dunkel/System, Schriftgröße, Schnellnavigation, Smartphone-Leiste und optionaler Bildschirm-Wachhaltefunktion. |
