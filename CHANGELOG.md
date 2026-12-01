@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.9.3
+
+- Shopping: list and compact entry first; optional item details and store/product management collapsed. Existing list sources, categories, favourites and editing preserved.
+- Phone navigation: four explicit shortcut slots, direct replacement or swapping, live preview, theme-coloured checkboxes.
+- Task badges on a separate wrapping row; phone navigation dropdowns aligned to the full group bar, including demo mode.
+- Recipe templates moved below primary actions and labelled optional. Updated DE/EN guides and screenshot coverage.
+
 ## 0.9.2
 
 - Reorganized bilingual Marketplace description, comprehensive German and English user guides with installation, module instructions, privacy and troubleshooting.
