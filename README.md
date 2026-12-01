@@ -43,6 +43,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 ### Rezepte auf dem Smartphone
 ![Kompakte Rezeptbibliothek mit Smartphone-Navigation](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
 ![Rezeptdetail mit Portionsanpassung](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-mobile.png)
+![Kompakte Importauswahl für Mela, Website, PDF und Foto](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-import-mobile.png)
 
 ### Design und Wandtablet
 ![Farbthemes und Logovorschauen in den Einstellungen](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-themes.png)
