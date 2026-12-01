@@ -125,7 +125,7 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_blocked_account_cannot_read_or_write_any_endpoint(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"blocked"})
         names=[n for n in self.functions if n.startswith("ws_") and n!="ws_access"]
-        self.assertEqual(len(names),14)
+        self.assertEqual(len(names),15)
         for name in names:
             self.errors.clear(); self.results.clear()
             await self.namespace[name](self.hass,self.connection,{"id":1,"payload":{"action":"status"}})

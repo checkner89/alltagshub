@@ -1,0 +1,77 @@
+// Shared transport for both localizations. No offline writes or persistent secrets.
+export class PlatformClient {
+    constructor(panel) {
+        this.panel=panel; this.pending=new Map(); this.generation=0; this.unsubscribe=null;
+        this.connection=null; this.starting=false; this.dirty=false; this.timer=null;
+        this.status='polling'; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
+    }
+    setStatus(value) {
+        if(this.status===value)return;
+        this.status=value;
+        // Update status without destroying a focused form.
+        const el=this.panel.shadowRoot?.querySelector('[data-platform-status]');
+        if(el){el.textContent=this.panel.platformStatusLabel();el.dataset.state=value;}
+    }
+    start() {
+        const p=this.panel,conn=p.hass?.connection;
+        if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate||!conn?.subscribeMessage)return;
+        if(this.connection===conn&&(this.starting||this.unsubscribe))return;
+        if(globalThis.navigator?.onLine===false||conn.connected===false){this.setStatus('offline');return;}
+        this.stop(false);this.connection=conn;this.starting=true;
+        const gen=++this.generation,epoch=p.accessEpoch,user=p.hass?.user?.id;
+        const valid=()=>gen===this.generation&&epoch===p.accessEpoch&&user===p.hass?.user?.id&&p.isConnected;
+        globalThis.addEventListener?.('online',this.online);globalThis.addEventListener?.('offline',this.offline);
+        conn.addEventListener?.('ready',this.online);conn.addEventListener?.('disconnected',this.offline);
+        const msg={type:'haushalt_planer/platform',payload:{action:'subscribe'},...(p.accessSession?{session:p.accessSession}:{})};
+        Promise.resolve().then(()=>conn.subscribeMessage(event=>{if(valid()&&event?.refresh){this.setStatus('live');this.dirty=true;this.schedule();}},msg)).then(cancel=>{
+            if(!valid()){cancel?.();return}this.unsubscribe=cancel;this.starting=false;this.setStatus('live');
+        }).catch(()=>{if(valid()){this.starting=false;this.setStatus(globalThis.navigator?.onLine===false?'offline':'polling')}});
+    }
+    stop(clear=true) {
+        ++this.generation;clearTimeout(this.timer);this.timer=null;
+        const cancel=this.unsubscribe;this.unsubscribe=null;this.starting=false;
+        if(cancel)Promise.resolve().then(()=>cancel()).catch(()=>{});
+        this.connection?.removeEventListener?.('ready',this.online);
+        this.connection?.removeEventListener?.('disconnected',this.offline);
+        globalThis.removeEventListener?.('online',this.online);globalThis.removeEventListener?.('offline',this.offline);
+        this.connection=null;this.dirty=false;if(clear)this.pending.clear();this.setStatus('polling');
+    }
+    reconnect() {
+        this.setStatus('polling');this.start();this.dirty=true;this.schedule();
+    }
+    schedule() {
+        if(this.timer!==null)return;
+        this.timer=setTimeout(()=>{this.timer=null;this.flush();},250);
+    }
+    flush() {
+        const p=this.panel;
+        if(!this.dirty||globalThis.navigator?.onLine===false||p.hass?.connection?.connected===false||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.ownerDocument?.hidden||p.busy||p.activeDialog||p.accessWorking)return;
+        if(!p.data?.access?.restricted&&!p.canAutoRefresh())return;
+        if(p.data?.access?.restricted&&p.shadowRoot.activeElement)return;
+        if(['family','finance'].includes(p.tab))return;
+        if(p.tab==='shopping'&&p.shoppingSource!=='local')return;
+        this.dirty=false;p.load(true);
+    }
+    mutation(payload) {
+        const p=this.panel;
+        // Explicit retry only, for a small allowlist. No credentials or private data.
+        if(!p.data?.access||!['shopping_add','shopping_toggle','toggle'].includes(payload.action)||!globalThis.crypto?.getRandomValues)return {payload,key:null};
+        const key=JSON.stringify(payload),now=Date.now();
+        for(const [k,v] of this.pending)if(now-v.at>300000)this.pending.delete(k);
+        let row=this.pending.get(key);
+        if(!row){
+            const request_id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+            row={at:now,request_id,...(payload.action!=='shopping_add'&&Number.isInteger(p.data.revision)?{expected_revision:p.data.revision}:{})};
+            this.pending.set(key,row);
+            while(this.pending.size>20)this.pending.delete(this.pending.keys().next().value);
+        }
+        const {at,...fields}=row;
+        return {key,payload:{...payload,...fields}};
+    }
+    settle(key,error=null) {
+        if(!key)return;
+        if(!error||['invalid_input','unauthorized','session_required','conflict','not_ready'].includes(error?.code))this.pending.delete(key);
+        if(error?.code==='conflict'){this.dirty=true;this.schedule();}
+        else if(error&&!error.code)this.setStatus(globalThis.navigator?.onLine===false?'offline':'polling');
+    }
+}

@@ -185,4 +185,6 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 .access-task button{flex:none}
 @media(max-width:680px){.access-grid{grid-template-columns:minmax(0,1fr)}.access-main{padding:10px}.access-login{padding:16px}.access-header{padding:12px}.access-main .head{align-items:flex-start;flex-wrap:wrap}.access-device{align-items:flex-start;flex-direction:column}.access-actions button{flex:1 1 auto}}
 :host([data-access-covered]) header,:host([data-access-covered]) main,:host([data-access-covered]) dialog{visibility:hidden!important}
+
+.platform-status{display:block;padding:9px 10px;color:var(--muted);font-size:12px;line-height:1.4;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.platform-status[data-state=live]{color:var(--success)}.platform-status[data-state=offline]{color:var(--danger)}
 `;
