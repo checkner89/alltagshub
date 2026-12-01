@@ -46,9 +46,12 @@ def change_catalog(data,p,today):
         lists.remove(row)
     elif action in ("product_add","product_edit"):
         row=clean_item(p)
-        validate_list(data,row["list_id"])
+        validate_list(data,row.get("list_id",""))
         row["barcode"]=barcode(p.get("barcode",""))
         row["favorite"]=p.get("favorite",True)
+        cents=p.get("price_cents",0)
+        if type(cents) is not int or not 0<=cents<=100000000: raise ValueError("Invalid price")
+        row["price_cents"]=cents
         if type(row["favorite"]) is not bool: raise ValueError("Invalid favourite")
         if row["barcode"] and any(x.get("barcode")==row["barcode"] and x["id"]!=p.get("id") for x in products): raise ValueError("Duplicate barcode")
         if action=="product_add":
