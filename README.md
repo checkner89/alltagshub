@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.7.10-115e55)
+![Version](https://img.shields.io/badge/Version-0.8.5-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md)
 
@@ -26,6 +26,7 @@ Alltagshub macht Home Assistant zur zentralen Organisation deines Haushalts: Auf
 | Familie & Baby (optional) | Kinderprofile, Pflege, Stillen, Schlaf, Entwicklung, Termine und Packlisten. |
 | Finanzen (optional) | Haushaltsbuch in EUR, Monatsbudgets, Verträge, Sparziele und Auswertungen. |
 | Home Assistant | Sensoren, optionale Erinnerungen, HA-Räume und explizit konfigurierte automatische Aufgabenerledigung. |
+| Benutzer & Geräte | Rollen, eigene Aufgabenrechte, persönliche Sitzungen, Gerätefreigaben und geschützter gemeinsamer Bildschirm. |
 | Einrichtung & Datenschutz | Assistent, isolierte Demo, Deutsch/Englisch, Hell/Dunkel, Passwortschutz und ZIP-Backups. |
 
 ## Einblicke in Alltagshub
@@ -75,3 +76,18 @@ Familie und Finanzen sind zunächst deaktiviert. Aktiviere sie in den Einstellun
 Alltagshub ist kostenlos. Wenn es deinen Alltag erleichtert, kannst du einen GitHub-Star hinterlassen oder die Weiterentwicklung freiwillig unterstützen.
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
+
+## Benutzer, Geräte und Sicherheit (0.8.5)
+
+Unter **Einstellungen → Allgemein → Benutzer & Geräte** verwalten HA-Administratoren die Alltagshub-Rollen. Bestehende aktive Konten behalten ohne ausdrückliche Zuweisung ihre bisherigen Rechte. HA-Administratoren bleiben Administratoren. Die persönliche Zuordnung für eigene Aufgaben erfolgt über die bereits verknüpfte HA-Person.
+
+- Mitglied: gemeinsame Module; eigene Aufgaben oder optional Aufgaben anderer Personen bearbeiten.
+- Kind: eigene heutige Aufgaben und gemeinsame Einkaufsliste.
+- Gast: befristeter Zugang zur gemeinsamen Einkaufsliste.
+- Kiosk: heutige Aufgaben lesen, gemeinsame Einkaufsliste bearbeiten.
+- Anzeige: heutige Aufgaben ausschließlich lesen.
+- Gesperrt: kein Zugriff auf Haushaltsdaten.
+
+Für verwaltete Konten zuerst ein persönliches Passwort setzen, anschließend die gewünschte Rolle mit Gerätepflicht speichern. Das Gerät meldet sich mit seinem eigenen HA-Konto an und beantragt die Freigabe. Nach der Freigabe öffnet das persönliche Passwort die Sitzung. Die Sitzung läuft nach 15 Minuten Inaktivität oder spätestens 12 Stunden ab. Sperren, Passwortänderung oder Gerätewiderruf beenden entsprechende Sitzungen. Gerätekennungen sind auf das HA-Konto beschränkt, keine HA-Zugangstoken. Das persönliche Sitzungstoken verbleibt im Arbeitsspeicher; die gerätespezifische Kennung liegt lokal im Browser. Bei einem Benutzerwechsel muss das HA-Konto gewechselt werden.
+
+Alltagshub-Rollen schützen ausschließlich Alltagshub. Für Wandtablets ein separates, nicht administratives HA-Konto verwenden; Kiosk-Design oder ausgeblendete HA-Menüs ersetzen keine HA-Berechtigungen. Familien- und Finanzbücher bleiben zusätzlich einzeln freigegeben und sind in eingeschränkten Rollen nicht zugänglich. Rollen und Geräte sind separat gespeichert und werden weder durch Haushalts-ZIP-Importe noch durch einen Haushaltsreset zurückgesetzt. Sichere die HA-Installation einschließlich dieses Speichers mit den nativen HA-Backups.
