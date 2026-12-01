@@ -26,6 +26,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 | Benachrichtigungen | Fällige und bevorstehende Aufgaben, Wartungen, Vorratsabläufe, Garantien und gemeinsame Erinnerungen. |
 | Motivation (optional) | XP, Level, Erfolge, gemeinsame Challenges und persönlicher Belohnungsshop. |
 | Familie & Organisation (optional) | Geschützte Baby-, Schulkind-, Erwachsenen-, Angehörigen-, Familien- und persönliche Profile; Pflege und Entwicklung, Noten, Klassenarbeiten, Elternabende, Termine, Hausaufgaben, To-dos und automatische HA-Kalendervorschau je Profil. |
+| KI-Assistent (Beta, optional) | Rezepttexte aufbereiten, Gerichte vorschlagen, Einkaufsartikel und persönliche oder gemeinsame Aufgaben als Entwurf erstellen. Nutzung einer vorhandenen HA-AI-Task-Entität; keine automatische Übertragung privater Daten. |
 | Finanzen (optional) | Private Finanzbücher in EUR, Einnahmen/Ausgaben, Budgets, Sparziele, Verträge, Buchungsvorlagen und Jahresübersichten. |
 | Benutzer & Geräte | HA-Konten, Rollen, persönliche Passwörter, Gerätefreigaben, Gast- und Kiosk-Zugänge. |
 | Personalisierung | Sechs Farbthemes mit passenden Logos, Hell/Dunkel/System, Schriftgröße, Schnellnavigation, Smartphone-Leiste und optionaler Bildschirm-Wachhaltefunktion. |
@@ -52,6 +53,9 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 ![Farbthemes und Logovorschauen in den Einstellungen](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-themes.png)
 
 *Aufnahmen der echten App-Oberfläche mit fiktiven Beispieldaten. Demo-Ansichten sind vereinfacht; die ausführliche Anleitung zeigt weitere Bereiche. Die Bilder werden für Releases automatisch neu aufgenommen.*
+
+### KI-Assistent (Beta)
+![KI-Rezeptvorschau auf dem Smartphone, fiktives Testergebnis](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-ai-recipe-mobile.png)
 
 ## Installation und erste Schritte
 
