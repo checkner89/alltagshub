@@ -5,8 +5,6 @@ active HA accounts retain legacy access; explicit restricted roles deny by
 default. The integration does not grant or revoke Home Assistant-wide rights.
 """
 from copy import deepcopy
-from types import MappingProxyType
-from .security import confirmed_password, verify_password
 from uuid import uuid4
 from datetime import datetime, timezone
 import hashlib
@@ -143,3 +141,20 @@ def device_status(policy,rid,status,revision):
     row["status"]=status; policy["revision"]+=1
     if status=="revoked": row["credential_hash"]=""
     return True
+
+def restricted_snapshot(data,today,profile,person):
+    """Minimal allowlisted projection for shared devices. Never copy raw rows."""
+    role=profile["role"]; stamp=today.isoformat()
+    tasks=[]
+    if role in ("child","kiosk","display"):
+        for rows in data.get("weeks",{}).values():
+            for row in rows:
+                if row.get("date")!=stamp or row.get("skipped"): continue
+                if role=="child" and (not person or row.get("person")!=person): continue
+                tasks.append({k:row.get(k) for k in ("id","name","date","done","person")})
+    shopping=[]
+    if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
+        shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
+    return {"version":"0.8.5","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+            "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True)},
+            "protected":False,"settings_unlocked":False}
