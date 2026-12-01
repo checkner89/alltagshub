@@ -48,7 +48,10 @@ def record_audit(before,after,action,actor,rid,now):
     # No names, descriptions, financial or family data, tokens, or arbitrary payloads.
     entries=list(after.get("_audit",[]))
     cutoff=(now-timedelta(days=30)).isoformat()
-    entries=[r for r in entries if r.get("at","")>=cutoff]
+    entries=[dict(r) for r in entries if r.get("at","")>=cutoff]
+    if action=="shopping_toggle":
+        for entry in entries:
+            if entry.get("target")==rid: entry["superseded"]=True
     event={"id":uuid4().hex,"at":now.isoformat(),"action":action,"actor":actor,"revision":after["revision"]}
     if action in SAFE_UNDO:
         old=state_of(before,action,rid); new=state_of(after,action,rid)
@@ -60,12 +63,12 @@ def record_audit(before,after,action,actor,rid,now):
 def audit_view(data,now):
     cutoff=(now-timedelta(days=30)).isoformat()
     return [{"id":x["id"],"at":x["at"],"action":x["action"],"actor":x["actor"],
-             "undoable":bool(x.get("after_digest") and not x.get("undone") and x["action"]=="shopping_toggle" and (state_of(data,x["action"],x.get("target")) or (None,))[0]==x["after_digest"])}
+             "undoable":bool(x.get("after_digest") and not x.get("undone") and not x.get("superseded") and x["action"]=="shopping_toggle" and (state_of(data,x["action"],x.get("target")) or (None,))[0]==x["after_digest"])}
             for x in reversed(data.get("_audit",[])) if x.get("at","")>=cutoff]
 
 def undo_shopping(data,event_id,now):
     row=next((x for x in data.get("_audit",[]) if x["id"]==event_id),None)
-    if not row or row.get("undone") or row["action"]!="shopping_toggle" or not row.get("after_digest") or row["at"]<(now-timedelta(days=30)).isoformat(): raise ValueError("Undo unavailable")
+    if not row or row.get("undone") or row.get("superseded") or row["action"]!="shopping_toggle" or not row.get("after_digest") or row["at"]<(now-timedelta(days=30)).isoformat(): raise ValueError("Undo unavailable")
     current=state_of(data,row["action"],row["target"])
     if not current or current[0]!=row["after_digest"]: raise ValueError("Record changed; undo unavailable")
     item=next(x for x in data["shopping"] if x["id"]==row["target"])
