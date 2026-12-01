@@ -614,7 +614,9 @@ async def ws_ai_draft(hass,connection,msg):
         try: mode,entity,args=ai_assistant.request_data(msg['payload'])
         except (ValueError,TypeError):
             connection.send_error(msg['id'],'invalid_input','Invalid request or consent missing'); return
-        module={'recipe':'recipes','meals':'meals','shopping':'shopping','todos':'family'}[mode]+'_enabled'
+        module={'recipe':'recipes_enabled','meals':'meals_enabled','shopping':'shopping_enabled','todos':'family_enabled','test':'ai_enabled'}[mode]
+        if mode=='test' and not connection.user.is_admin:
+            connection.send_error(msg['id'],'unauthorized','Administrator required'); return
         if not preferences(rt['data'])[module]:
             connection.send_error(msg['id'],'unauthorized','Target module disabled'); return
         user=await hass.auth.async_get_user(connection.user.id)
