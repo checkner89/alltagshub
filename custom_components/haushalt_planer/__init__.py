@@ -127,7 +127,7 @@ async def async_setup_entry(hass,entry):
             candidate=deepcopy(rt['private_data']); delivered=set()
             for module,rid,owner in due:
                 user=await hass.auth.async_get_user(owner)
-                if not user or not user.is_active or user.system_generated: continue
+                if not policy.valid_user(user) or policy.profile_for(rt['policy'],user)['role'] in policy.RESTRICTED: continue
                 person_id=linked_person(hass,rt['data'],user)
                 person=next((p for p in rt['data']['people'] if p['id']==person_id),None)
                 if not person: continue
@@ -143,7 +143,7 @@ async def async_setup_entry(hass,entry):
             if hass.data.get(DOMAIN) is not rt: return
             try:
                 user=await hass.auth.async_get_user(owner)
-                if not user or not user.is_active: continue
+                if not policy.valid_user(user) or policy.profile_for(rt['policy'],user)['role'] in policy.RESTRICTED: continue
                 person_id=linked_person(hass,rt['data'],user)
                 person=next((p for p in rt['data']['people'] if p['id']==person_id),None)
                 if not person or not person.get('reminder',{}).get('enabled') or person['reminder'].get('service')!=service: continue
@@ -265,7 +265,7 @@ async def ws_unlock(hass,connection,msg):
         if encoded and not await hass.async_add_executor_job(verify_password,msg['payload'].get('password'),encoded):
             connection.send_error(msg['id'],'invalid_password','Falsches Passwort.'); return
         connection.send_result(msg['id'],{'token':access.issue(connection.user)})
-@websocket_api.websocket_command({'type':'haushalt_planer/lock',vol.Optional('session'):str})
+@websocket_api.websocket_command({'type':'haushalt_planer/lock',vol.Optional('session'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_lock(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
@@ -273,7 +273,7 @@ async def ws_lock(hass,connection,msg):
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'lock')
         if profile is None: return
-        rt['access'].revoke(connection.user)
+        rt['access'].revoke(connection.user,msg.get('token'))
         connection.send_result(msg['id'],{})
 
 @websocket_api.websocket_command({'type':'haushalt_planer/change',vol.Optional('session'):str,'payload':dict})
