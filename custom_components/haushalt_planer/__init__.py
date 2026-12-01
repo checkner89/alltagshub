@@ -32,6 +32,7 @@ from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
 from .ingredients import ingredient_report,add_missing
 from .maintenance import change_maintenance,item_by_id,unlink_rooms
+from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms
 from .backup import Backup,create_archive,read_archive,install_media
 from .dashboard import clean_layout,user_layout
 from .metrics import metrics
@@ -300,7 +301,7 @@ async def ws_change(hass,connection,msg):
     catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
-    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -320,7 +321,10 @@ async def ws_change(hass,connection,msg):
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
             if action in ('configure','password','reset') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
-            if action in catalog_actions:
+            if action in organization_actions:
+                if action.startswith('inventory_') and not preferences(data)['maintenance_enabled']: raise ValueError('Maintenance disabled')
+                change_organization(data,payload,today,connection.user.name or '')
+            elif action in catalog_actions:
                 module='meals' if action.startswith('template_') else 'shopping'
                 if not preferences(data)[module+'_enabled']: raise ValueError('Module disabled')
                 change_catalog(data,payload,today)
@@ -385,7 +389,7 @@ async def ws_change(hass,connection,msg):
                 rooms=clean_rooms(payload.get('rooms',data.get('rooms',[])))
                 rooms=resolve_room_links(rooms,data.get('rooms',[]),area_catalog(hass))
                 data['rooms']=rooms
-                unlink_rooms(data,rooms)
+                unlink_rooms(data,rooms); unlink_inventory_rooms(data,rooms)
                 configure(data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today)
                 for person in data['people']:
                     cfg=person['reminder']; old=previous_reminders.get(person['id'],{})

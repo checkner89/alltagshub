@@ -1,0 +1,37 @@
+import sys,types,unittest
+from datetime import date
+from pathlib import Path
+name='organization_test_package'
+p=types.ModuleType(name);p.__path__=[str(Path(__file__).resolve().parents[1]/'custom_components'/'haushalt_planer')]
+sys.modules[name]=p
+from organization_test_package.organization import clean_inventory,clean_reminder,change_organization,inventory_view,unlink_inventory_rooms
+from organization_test_package.access_policy import can_change
+class OrganizationTests(unittest.TestCase):
+    def setUp(self):
+        self.data={'rooms':[{'id':'r','name':'Kitchen'}]}
+        self.today=date(2026,12,1)
+    def test_inventory_and_warranty(self):
+        p={'action':'inventory_add','name':'Coffee machine','category':'appliance','room_id':'r','purchase_date':'2026-01-01','warranty_until':'2028-01-01','documents':[{'name':'Invoice','reference':'Binder 1'}]}
+        change_organization(self.data,p,self.today)
+        row=self.data['inventory'][0]
+        self.assertEqual(inventory_view(self.data)[0]['room_name'],'Kitchen')
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'warranty_until':'2025-01-01'})
+        with self.assertRaises(ValueError): change_organization(self.data,{'action':'inventory_delete','id':row['id'],'version':row['version']},self.today)
+        change_organization(self.data,{'action':'inventory_maintenance','id':row['id'],'version':row['version'],'template':'descale','title':'Descale coffee machine','due':'2027-01-01'},self.today)
+        self.assertEqual(self.data['maintenance'][0]['unit'],'months')
+        self.assertEqual(self.data['maintenance'][0]['interval'],3)
+        unlink_inventory_rooms(self.data,[])
+        self.assertEqual(row['room_id'],'')
+    def test_exact_reminder_and_version(self):
+        change_organization(self.data,{'action':'reminder_add','title':'Pickup','date':'2026-12-01','time':'08:30'},self.today)
+        r=self.data['household_reminders'][0]
+        with self.assertRaises(ValueError): clean_reminder({'title':'Bad','date':'2026-12-01','time':'25:00'})
+        with self.assertRaises(ValueError): change_organization(self.data,{'action':'reminder_done','id':r['id'],'version':0,'done':True},self.today)
+        change_organization(self.data,{'action':'reminder_done','id':r['id'],'version':r['version'],'done':True},self.today)
+        self.assertTrue(r['done'])
+    def test_no_restricted_role_access(self):
+        for role in ('child','guest','kiosk','display','blocked'):
+            self.assertFalse(can_change({'role':role},'inventory_add'))
+            self.assertFalse(can_change({'role':role},'reminder_add'))
+        self.assertTrue(can_change({'role':'admin'},'inventory_add'))
+        self.assertTrue(can_change({'role':'member'},'reminder_add'))
