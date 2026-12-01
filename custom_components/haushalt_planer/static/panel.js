@@ -1,15 +1,16 @@
-import {installDeviceUI} from './device-ui.js?v=0.8.21';
+import {installCalendarUI} from './calendar-ui.js?v=0.8.22';
+import {installDeviceUI} from './device-ui.js?v=0.8.22';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.8.21'),
-    en:()=>import('./panel_en.js?v=0.8.21')
+    de:()=>import('./panel_de.js?v=0.8.22'),
+    en:()=>import('./panel_en.js?v=0.8.22')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
 function ensureLanguage(locale){
     if(!pendingModules.has(locale)){
         pendingModules.set(locale,loaders[locale]().then(({HaushaltPanel})=>{
-            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
+            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);installCalendarUI(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
         }).finally(()=>pendingModules.delete(locale)));
     }
     return pendingModules.get(locale);

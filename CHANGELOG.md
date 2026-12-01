@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.8.22
+
+- Consolidated weekly native HA calendar view with up to five selected calendars, optional automatic loading, per-calendar failures and date/time rendering in HA timezone.
+- Native read permission and Alltagshub role/session checks before and after bounded calendar I/O; no external calendar writes, no cached event content in local storage, no private descriptions or locations returned.
+- Phase 5 first increment. Waste collection, inventory, reminders, recurring finances and contract management are not included.
+
 ## 0.8.21
 
 - Device-local standard, tablet and kiosk presentation; optional browser fullscreen, startup page, theme, accent, text size and reorderable shortcuts with keyboard alternatives. No change to account permissions.
