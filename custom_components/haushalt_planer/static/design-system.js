@@ -184,4 +184,5 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 .access-device small,.access-task small{display:block;color:var(--muted);margin-top:4px}
 .access-task button{flex:none}
 @media(max-width:680px){.access-grid{grid-template-columns:minmax(0,1fr)}.access-main{padding:10px}.access-login{padding:16px}.access-header{padding:12px}.access-main .head{align-items:flex-start;flex-wrap:wrap}.access-device{align-items:flex-start;flex-direction:column}.access-actions button{flex:1 1 auto}}
+:host([data-access-covered]) header,:host([data-access-covered]) main,:host([data-access-covered]) dialog{visibility:hidden!important}
 `;
