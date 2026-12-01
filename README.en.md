@@ -25,7 +25,7 @@ Alltagshub combines everyday household organization and smart home features insi
 | Calendar & collection | Read up to five HA calendars; optionally turn collection events from an existing HA calendar into chores. |
 | Notifications | Due and upcoming tasks, maintenance, stock expiry, warranties and shared reminders. |
 | Motivation (optional) | XP, levels, achievements, shared challenges and personal reward shop. |
-| Family & baby (optional) | Private child profiles, care, nursing/bottles, sleep, growth, appointments and packing lists. |
+| Family & organization (optional) | Protected baby, schoolchild, adult, relative, shared family and personal profiles; care and growth, grades, exams, parent meetings, appointments, homework and to-dos. |
 | Finance (optional) | Private EUR ledgers, income/expenses, budgets, savings goals, contracts, booking templates and annual reports. |
 | Users & devices | HA accounts, roles, personal passwords, device approval, guest and kiosk access. |
 | Personalization | Six colour themes with matching logos, light/dark/system mode, text size, quick navigation, phone dock and optional screen wake lock. |
@@ -44,6 +44,9 @@ Alltagshub combines everyday household organization and smart home features insi
 ![Compact recipe library with phone navigation](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
 ![Recipe detail with serving adjustment](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-mobile.png)
 ![Compact import options for Mela, websites, PDFs and photos](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-import-mobile.png)
+
+### Family and school
+![Protected schoolchild organization with appointments and tasks](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family-school-mobile.png)
 
 ### Themes and wall tablet
 ![Colour themes and logo previews in settings](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-themes.png)
