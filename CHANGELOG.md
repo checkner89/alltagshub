@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.0
+
+- Optional mobile bottom navigation with up to four account/browser-local customizable shortcuts, a More menu, active-page indicators and safe-area spacing.
+- Optional screen wake lock in tablet/kiosk mode, limited to supported browsers and visible authorized views; release on hiding or disconnecting. No system-level screen control.
+- Retain the existing main navigation and all six themes; additional browser and unit tests.
+
 ## 0.8.29
 
 - Phase 6 stabilization: calendar results shown in batches of 30, reused date formatters and five-minute in-memory result lifetime; automatic refresh only when enabled, unavailable sources retained in local preferences, stale event content cleared.
