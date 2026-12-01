@@ -1,10 +1,10 @@
 import {installCollectionUI} from './collection-ui.js?v=0.8.23';
-import {installCalendarUI} from './calendar-ui.js?v=0.8.22';
-import {installDeviceUI} from './device-ui.js?v=0.8.22';
+import {installCalendarUI} from './calendar-ui.js?v=0.8.23';
+import {installDeviceUI} from './device-ui.js?v=0.8.23';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.8.22'),
-    en:()=>import('./panel_en.js?v=0.8.22')
+    de:()=>import('./panel_de.js?v=0.8.23'),
+    en:()=>import('./panel_en.js?v=0.8.23')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
