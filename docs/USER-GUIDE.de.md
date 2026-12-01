@@ -92,6 +92,8 @@ Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel suchen o
 
 ![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
 
+**Website / Text importieren:** Einen direkten öffentlichen HTTPS-Rezeptlink angeben. Alltagshub liest strukturierte schema.org-Rezeptdaten und öffnet einen Entwurf. Keine Anmeldung, keine Weiterleitungen, kein automatisches Laden fremder Bilder. Bei nicht unterstützten Seiten den Text kopieren. PDF- oder Fototext (z. B. iPhone Live Text) kann als Notiz übernommen und manuell auf Zutaten und Schritte verteilt werden. Fehlende Portionen müssen bestätigt werden. Automatische PDF-/Bild-Texterkennung ist noch nicht enthalten.
+
 **Mela:** Im Bereich Mela importieren eine Datei `.melarecipe` oder `.melarecipes` auswählen. Optional Bilder übernehmen. Unterstützt werden bis zu 500 MiB pro Datei und 2.000 Rezepte; zu große oder nicht unterstützte Bilder werden übersprungen. Der Importbericht zeigt hinzugefügte, vorhandene und übersprungene Inhalte. Du kannst Rezepte wieder als Mela-Datei exportieren. Keine Live-Synchronisation. Ein pausierter Import lässt sich nur im vorhandenen Tab und solange die Sitzung verfügbar ist fortsetzen.
 
 **Portionen:** Bei einem neuen Rezept die Originalmenge eindeutig angeben. Im Rezeptdetail die Zielportionen über die Mengensteuerung anpassen – auch Brüche wie 2 ⅓. Die Originalmenge bleibt unverändert. Zutaten ohne eindeutig erkennbare Menge bitte selbst prüfen. Hake Zutaten ab, starte den Kochmodus oder plane das Rezept mit der ausgewählten Menge.

@@ -28,6 +28,7 @@ from .pantry import change_pantry
 from .recipe_media import Media
 from .recipe_library import recipe_page,recipe_detail,recipe_image,save_recipe,import_archive
 from .recipe_upload import Upload
+from .recipe_source import fetch_recipe, clean_url
 from .meals import change_meals,meal_week,week_start,clean_calendar_entity
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
@@ -524,6 +525,33 @@ async def ws_recipe_read(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     p=msg['payload']; action=p.get('action')
+    if action=='source':
+        async with rt['lock']:
+            profile=await authorize(hass,rt,connection,msg,'recipe_read')
+            if profile is None: return
+            if not preferences(rt['data'])['recipes_enabled'] or not policy.can_change(profile,'recipe_add') or p.get('consent') is not True:
+                connection.send_error(msg['id'],'unauthorized','Explicit recipe import consent required'); return
+            try: url=clean_url(p.get('url'))
+            except (ValueError,TypeError):
+                connection.send_error(msg['id'],'invalid_input','Public HTTPS recipe URL required'); return
+            now=monotonic()
+            if rt.get('recipe_source_busy') or now-rt.get('recipe_source_at',-100)<3:
+                connection.send_error(msg['id'],'rate_limit','Recipe import busy'); return
+            rt['recipe_source_busy']=True; rt['recipe_source_at']=now
+        try:
+            result=await fetch_recipe(url)
+        except (ValueError,TypeError,ClientError,OSError,asyncio.TimeoutError,RecursionError):
+            connection.send_error(msg['id'],'unavailable','No readable structured recipe; use copied text'); return
+        finally: rt['recipe_source_busy']=False
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt:
+                connection.send_error(msg['id'],'not_ready','Integration not ready'); return
+            profile=await authorize(hass,rt,connection,msg,'recipe_read')
+            if profile is None: return
+            if not preferences(rt['data'])['recipes_enabled'] or not policy.can_change(profile,'recipe_add'):
+                connection.send_error(msg['id'],'unauthorized','Recipe import unavailable'); return
+            connection.send_result(msg['id'],result)
+        return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'recipe_read')
         if profile is None: return

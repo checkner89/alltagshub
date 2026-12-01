@@ -84,3 +84,5 @@ Alltagshub ist kostenlos. Ein GitHub-Star oder eine freiwillige Unterstützung h
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
 Rezeptkategorien lassen sich kombinieren und bibliotheksweit filtern. Mengen und Einheiten werden in der Zutatenliste hervorgehoben; die Zubereitung zeigt nummerierte Schritte.
+
+Website-Rezepte mit strukturierten Recipe-Daten können als Entwurf importiert werden. Aus PDFs und Fotos kopierten Text kannst du in Entwurfsnotizen übernehmen; automatische PDF-/Bild-Texterkennung ist noch nicht enthalten.

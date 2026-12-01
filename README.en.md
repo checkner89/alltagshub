@@ -84,3 +84,5 @@ Alltagshub is free. A GitHub star or voluntary contribution supports development
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
 Recipe categories can be combined and filtered across the entire library. Ingredient amounts and units are highlighted; instructions show numbered steps.
+
+Import structured recipe websites as editable drafts. Text copied from PDF or photo can be transferred into draft notes; automatic PDF/image OCR is not included.

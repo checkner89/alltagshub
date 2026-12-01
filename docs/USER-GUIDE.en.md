@@ -92,6 +92,8 @@ Under Kitchen → Recipes, create a recipe, search by title or filter favourites
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
 
+**Import website / text:** Enter a direct public HTTPS recipe URL. Alltagshub reads schema.org Recipe data into an editable draft. No sign-in, redirects or automatic remote images. For unsupported pages copy the text. Text copied from PDF or photos (e.g. iPhone Live Text) can be transferred into notes and assigned manually to ingredients and steps. Confirm missing serving counts. Automatic PDF/image OCR is not included.
+
 **Mela:** Select a `.melarecipe` or `.melarecipes` file under Import Mela. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
 
 **Servings:** For a new recipe, specify its unambiguous original yield. In the detail view use serving controls to select the target yield, including fractions such as 2 ⅓. Original quantities stay unchanged. Review ingredients without recognizable quantities manually. Check off ingredients, start cooking mode or schedule the recipe using the selected yield.
