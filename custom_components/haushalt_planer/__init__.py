@@ -28,6 +28,7 @@ from .pantry import change_pantry
 from .recipe_media import Media
 from .recipe_library import recipe_page,recipe_detail,recipe_image,save_recipe,import_archive
 from .recipe_upload import Upload
+from .recipe_source import fetch_recipe_source,validate_url as validate_recipe_url
 from .meals import change_meals,meal_week,week_start,clean_calendar_entity
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
@@ -68,7 +69,7 @@ def publish_metrics(hass,rt):
         async_dispatcher_send(hass,SIGNAL)
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read)
     async def log_care(call):
         await async_log_care(hass,call)
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
@@ -535,6 +536,37 @@ async def ws_recipe_read(hass,connection,msg):
             elif action=='image': result=await hass.async_add_executor_job(recipe_image,items,rt['media'],p.get('id'),p.get('ref'))
             else: raise ValueError('Unbekannte Rezeptaktion.')
         except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        connection.send_result(msg['id'],result)
+
+@websocket_api.websocket_command({'type':'haushalt_planer/recipe_source',vol.Optional('session'):str,'payload':dict})
+@websocket_api.async_response
+async def ws_recipe_source(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+    p=msg['payload']
+    async with rt['lock']:
+        if await authorize(hass,rt,connection,msg,'recipe_source') is None: return
+        if not preferences(rt['data'])['recipes_enabled'] or p.get('consent') is not True:
+            connection.send_error(msg['id'],'unauthorized','Explicit lookup consent required'); return
+        try: url=validate_recipe_url(p.get('url'))
+        except (ValueError,TypeError,UnicodeError):
+            connection.send_error(msg['id'],'invalid_input','Public HTTPS URL required'); return
+        now=monotonic()
+        if rt.get('recipe_source_at',-100)+10>now or rt.get('recipe_source_busy'):
+            connection.send_error(msg['id'],'rate_limit','Please retry later'); return
+        rt['recipe_source_at']=now; rt['recipe_source_busy']=True
+    try:
+        result=await fetch_recipe_source(url)
+    except (ValueError,TypeError,ClientError,OSError,asyncio.TimeoutError):
+        connection.send_error(msg['id'],'unavailable','Recipe lookup unavailable; use local HTML or enter manually'); return
+    finally:
+        rt['recipe_source_busy']=False
+    async with rt['lock']:
+        if hass.data.get(DOMAIN) is not rt:
+            connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+        if await authorize(hass,rt,connection,msg,'recipe_source') is None: return
+        if not preferences(rt['data'])['recipes_enabled']:
+            connection.send_error(msg['id'],'unauthorized','Module disabled'); return
         connection.send_result(msg['id'],result)
 
 @websocket_api.websocket_command({'type':'haushalt_planer/search',vol.Optional('session'):str,'payload':dict})
