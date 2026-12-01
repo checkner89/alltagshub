@@ -41,17 +41,17 @@ function shopping(p,t,main){
  const run=btn(p,t('Artikel prüfen und hinzufügen','Review and add items'),async()=>{
   if(p.busy||p.activeDialog||p.hasActiveEditor()||!permitted(p))return;let rows;try{rows=shoppingBatch(state.text,p.kitchenListId())}catch{state.error=t('Bitte 1–50 gültige Artikel eingeben (Name max. 120, Menge max. 60 Zeichen).','Enter 1–50 valid items (name max. 120, quantity max. 60 characters).');p.render();return}
   const text=state.text;if(!await p.confirmDialog(t('Diese Artikel zur ausgewählten internen Einkaufsliste hinzufügen?','Add these items to the selected local list?')+'\n\n'+rows.map(x=>x.name+(x.quantity?' · '+x.quantity:'')).join('\n')))return;
-  if(!permitted(p)||p.tab!=='shopping'||p.shoppingSource!=='local'||p.hasActiveEditor()||batchStates.get(p)!==state||state.text!==text||scope!==JSON.stringify([p.hass.user.id,p.accessEpoch,p.kitchenListId()]))return;
+  if(!permitted(p)||p.busy||p.tab!=='shopping'||p.shoppingSource!=='local'||p.hasActiveEditor()||batchStates.get(p)!==state||state.text!==text||scope!==JSON.stringify([p.hass.user.id,p.accessEpoch,p.kitchenListId()]))return;
   p.busy=true;p.error='';state.error='';p.render();try{p.data=await p.request('change',{action:'shopping_add_many',items:rows});state.text='';state.open=false;p.notice=t('Einkaufsliste aktualisiert.','Shopping list updated.')}catch{state.error=t('Artikel konnten nicht gespeichert werden. Bitte erneut versuchen.','Items could not be saved. Please try again.')}finally{p.busy=false;p.render()}
  },'active');run.dataset.shoppingBatchSubmit='true';run.disabled=p.busy||!state.text.trim();details.append(run);if(state.error){const message=el(p,'p',state.error);message.setAttribute('role','alert');details.append(message)}editor.append(details)
 }
 function switchProfile(p,id){const select=p.shadowRoot.querySelector('[data-private-select]');if(!select||p.privateDraft||p.privatePending||!p.privateItems?.some(x=>x.id===id))return;select.value=id;select.dispatchEvent(new Event('change',{bubbles:true,composed:true}))}
 function family(p,t,main){
- if(p.tab!=='family'||p.privateDraft||p.privatePending||!p.privateEnabled?.()||!p.privateItems?.length)return;
+ if(p.tab!=='family'||p.privateDraft||p.privatePending||!p.privateEnabled?.()||!p.privateItems?.length||p.privateItems.length>8)return;
  const section=el(p,'section');section.className='experience-family';section.append(el(p,'h2',t('Deine Familienbereiche','Your family spaces')),el(p,'small',t('Es werden nur Profile angezeigt, für die dein Konto Zugriff hat.','Only profiles your account can access are shown.')));
  const grid=el(p,'div');grid.className='experience-profile-list';
  for(const x of p.privateItems){const b=btn(p,'',()=>switchProfile(p,x.id));b.dataset.experienceProfile=x.id;b.setAttribute('aria-pressed',String(p.privateId===x.id));const initials=el(p,'span',String(x.name||'?').trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]||'').join('').toUpperCase());initials.className='experience-avatar';initials.setAttribute('aria-hidden','true');const copy=el(p,'span');copy.append(el(p,'strong',x.name),el(p,'small',p.privateProfileName(x.profile_type)));b.append(initials,copy,el(p,'span',p.privateId===x.id?'✓':'›'));grid.append(b)}section.append(grid);
- const intro=main.querySelector('.pageintro');if(intro)intro.after(section)
+ const select=main.querySelector('[data-private-select]');if(select){const label=select.closest('label');if(label){label.hidden=true;label.after(grid);return}}const intro=main.querySelector('.pageintro');if(intro)intro.after(section)
 }
 export function timerRemaining(deadline,now=Date.now()){return Math.max(0,Math.ceil((deadline-now)/1000))}
 function stopTimer(r){clearInterval(r.timer);r.timer=null;r.deadline=0;r.finished=false;r.recipe=''}
