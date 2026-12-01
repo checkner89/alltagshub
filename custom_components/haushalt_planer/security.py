@@ -27,18 +27,22 @@ def verify_password(password,encoded):
     except (ValueError,TypeError,AttributeError): return False
 
 class Access:
+    """Independent, bounded admin unlock tokens; global changes revoke all."""
     def __init__(self):
         self.tokens={}
         self.attempts={}
+    def _active(self,user):
+        now=monotonic()
+        records=[r for r in self.tokens.get(user.id,[]) if r[1]>now]
+        if records: self.tokens[user.id]=records
+        else: self.tokens.pop(user.id,None)
+        return records
     def allowed(self,user,token,protected):
         if not user.is_admin: return False
         if not protected: return True
-        record=self.tokens.get(user.id)
-        if not record: return False
-        if monotonic()>=record[1]:
-            self.tokens.pop(user.id,None)
-            return False
-        return bool(isinstance(token,str) and token.isascii() and len(token)==len(record[0]) and hmac.compare_digest(token,record[0]))
+        records=self._active(user)
+        if not isinstance(token,str) or not token.isascii() or len(token)!=43: return False
+        return any(hmac.compare_digest(token,r[0]) for r in records)
     def permit_attempt(self,user):
         now=monotonic()
         values=[x for x in self.attempts.get(user.id,[]) if now-x<300]
@@ -47,10 +51,15 @@ class Access:
         return True
     def issue(self,user):
         token=secrets.token_urlsafe(32)
-        self.tokens[user.id]=(token,monotonic()+900)
+        self.tokens[user.id]=(self._active(user)+[(token,monotonic()+900)])[-12:]
         self.attempts.pop(user.id,None)
         return token
-    def revoke(self,user):
-        self.tokens.pop(user.id,None)
+    def revoke(self,user,token=None):
+        if token is None:
+            self.tokens.pop(user.id,None)
+            return
+        records=[r for r in self._active(user) if not isinstance(token,str) or not token.isascii() or not hmac.compare_digest(token,r[0])]
+        if records: self.tokens[user.id]=records
+        else: self.tokens.pop(user.id,None)
     def reset(self):
         self.tokens.clear()

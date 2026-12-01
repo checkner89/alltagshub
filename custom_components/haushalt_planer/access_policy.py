@@ -1,0 +1,178 @@
+"""Central Alltagshub policy. HA authentication remains mandatory.
+
+Policies are stored separately from household backups and resets. Unconfigured
+active HA accounts retain legacy access; explicit restricted roles deny by
+default. The integration does not grant or revoke Home Assistant-wide rights.
+"""
+from copy import deepcopy
+from uuid import uuid4
+from datetime import datetime, timezone
+import hashlib
+import hmac
+import secrets
+
+ROLES=("legacy","member","child","guest","kiosk","display","blocked")
+RESTRICTED=frozenset(("child","guest","kiosk","display","blocked"))
+SHARED_ACTIONS=frozenset(("toggle","actual","checklist_toggle","self_assign",
+    "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
+    "pantry_add","pantry_edit","pantry_delete","pantry_restock",
+    "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield",
+    "meal_add","meal_edit","meal_delete","meal_shop",
+    "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive"))
+ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip"))
+SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private"))
+ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup"))
+LIMITED_ACTIONS={
+    "child":frozenset(("toggle","checklist_toggle","self_assign","shopping_add","shopping_toggle")),
+    "guest":frozenset(("shopping_add","shopping_toggle")),
+    "kiosk":frozenset(("shopping_add","shopping_toggle")),
+    "display":frozenset(),
+    "blocked":frozenset(),
+}
+MAX_PROFILES=1000
+MAX_DEVICES=2000
+
+def initial_policy():
+    return {"schema":1,"revision":0,"profiles":{},"devices":{}}
+
+def valid_user(user):
+    return bool(user and getattr(user,"id",None) and getattr(user,"is_active",False) and not getattr(user,"system_generated",False))
+
+def guest_expired(row):
+    if row.get("role")!="guest": return False
+    try:
+        until=datetime.fromisoformat(row.get("guest_until",""))
+        return until.tzinfo is None or until<=datetime.now(timezone.utc)
+    except (ValueError,TypeError): return True
+
+def profile_for(policy,user):
+    if not valid_user(user):
+        return {"role":"blocked","managed":False,"others":False,"avatar":"default"}
+    if user.is_admin:
+        return {"role":"admin","managed":False,"others":True,"avatar":"default"}
+    row=policy.get("profiles",{}).get(user.id,{})
+    role=row.get("role","legacy")
+    if role not in ROLES or guest_expired(row): role="blocked"
+    return {"role":role,"managed":role not in ("legacy","blocked") and bool(row.get("managed",False)),
+            "others":role=="legacy" or (role=="member" and row.get("others") is True),
+            "avatar":row.get("avatar","default"),"display_name":row.get("display_name","")}
+
+def can_endpoint(profile,endpoint,payload=None):
+    role=profile["role"]; p=payload or {}
+    if role=="blocked": return False
+    if endpoint=="change" and not isinstance(p.get("action"),str): return False
+    if role=="admin": return endpoint in SHARED_ENDPOINTS|ADMIN_ENDPOINTS
+    if role in RESTRICTED:
+        return endpoint=="get" or (endpoint=="change" and p.get("action") in LIMITED_ACTIONS[role])
+    return endpoint in SHARED_ENDPOINTS
+
+def can_change(profile,action,person_id="",row=None):
+    role=profile["role"]
+    if not isinstance(action,str): return False
+    if role=="admin": return action in SHARED_ACTIONS|ADMIN_ACTIONS
+    if role in RESTRICTED:
+        if action not in LIMITED_ACTIONS[role]: return False
+    elif action not in SHARED_ACTIONS: return False
+    if action in ("toggle","actual","checklist_toggle") and not profile["others"]:
+        return bool(person_id and row and row.get("person")==person_id)
+    if action=="self_assign" and role!="admin": return bool(person_id)
+    return True
+
+def access_view(profile,person_id=""):
+    role=profile["role"]
+    return {"role":role,"managed":profile["managed"],"restricted":role in RESTRICTED,
+            "others":profile["others"],"avatar":profile.get("avatar","default"),
+            "display_name":profile.get("display_name",""),"person_id":person_id,
+            "actions":sorted(a for a in SHARED_ACTIONS|ADMIN_ACTIONS if can_change(profile,a,person_id,{"person":person_id}))}
+
+def public_profile(policy,user):
+    row=profile_for(policy,user)
+    stored=policy.get("profiles",{}).get(user.id,{})
+    return {"id":user.id,"name":user.name or user.id,"is_admin":bool(user.is_admin),**row,
+            "role":row["role"] if user.is_admin else stored.get("role","legacy"),"effective_role":row["role"],
+            "guest_until":stored.get("guest_until",""),"managed":bool(stored.get("managed",False)) if not user.is_admin else False,
+            "has_password":bool(stored.get("password_hash"))}
+
+def _text(v,limit,required=False):
+    if not isinstance(v,str) or len(v)>limit or (required and not v.strip()): raise ValueError("Invalid text")
+    return v.strip()
+
+def set_profile(policy,user,payload):
+    if not valid_user(user) or user.is_admin: raise ValueError("HA administrator roles cannot be changed here")
+    if type(payload.get("revision")) is not int or payload["revision"]!=policy["revision"]: raise ValueError("Access policy changed; reload")
+    role=payload.get("role"); managed=payload.get("managed",False); others=payload.get("others",False)
+    if role not in ROLES or type(managed) is not bool or type(others) is not bool: raise ValueError("Invalid access policy")
+    avatar=payload.get("avatar","default")
+    if avatar not in ("default","green","blue","purple","orange","slate"): raise ValueError("Invalid avatar")
+    profiles=policy["profiles"]; old=profiles.get(user.id,{})
+    if user.id not in profiles and len(profiles)>=MAX_PROFILES: raise ValueError("Profile limit")
+    guest_until=""
+    if role=="guest":
+        guest_until=_text(payload.get("guest_until",""),64,True)
+        until=datetime.fromisoformat(guest_until)
+        if until.tzinfo is None or until<=datetime.now(timezone.utc): raise ValueError("Guest expiry must be in the future")
+        guest_until=until.astimezone(timezone.utc).isoformat()
+    row={**old,"guest_until":guest_until,"role":role,"managed":managed and role not in ("legacy","blocked"),
+         "others":others and role=="member","avatar":avatar,"display_name":_text(payload.get("display_name",""),80)}
+    if row==old: return False
+    profiles[user.id]=row; policy["revision"]+=1
+    return True
+
+def set_personal_hash(policy,user,encoded):
+    if not valid_user(user) or user.is_admin: raise PermissionError("Not authorized")
+    row=policy["profiles"].setdefault(user.id,{})
+    if len(policy["profiles"])>MAX_PROFILES: raise ValueError("Profile limit")
+    row["password_hash"]=encoded
+    policy["revision"]+=1
+
+def digest(token):
+    if not isinstance(token,str) or not token.isascii() or not 30<=len(token)<=128:
+        return ""
+    return hashlib.sha256(token.encode()).hexdigest()
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat()
+
+def new_device(policy,user,label):
+    if not valid_user(user) or not profile_for(policy,user)["managed"]: raise PermissionError("Device management not enabled")
+    devices=policy["devices"]
+    if len(devices)>=MAX_DEVICES or sum(d["user_id"]==user.id and d["status"]!="revoked" for d in devices.values())>=12: raise ValueError("Device limit")
+    token=secrets.token_urlsafe(32); rid=uuid4().hex
+    devices[rid]={"id":rid,"user_id":user.id,"name":_text(label,80,True),"status":"pending","credential_hash":digest(token),"created":now_iso()}
+    policy["revision"]+=1
+    return {"id":rid,"credential":token,"status":"pending"}
+
+def verify_device(policy,user,rid,token):
+    row=policy.get("devices",{}).get(rid) if isinstance(rid,str) else None
+    hashed=digest(token)
+    if not row or row["user_id"]!=user.id or not hashed or not hmac.compare_digest(row.get("credential_hash",""),hashed): raise PermissionError("Device not authorized")
+    return row
+
+def list_devices(policy,user_id=None):
+    return [{k:v for k,v in row.items() if k!="credential_hash"} for row in policy["devices"].values() if user_id is None or row["user_id"]==user_id]
+
+def device_status(policy,rid,status,revision):
+    if type(revision) is not int or revision!=policy["revision"]: raise ValueError("Access policy changed; reload")
+    row=policy["devices"].get(rid)
+    if not row or status not in ("approved","revoked") or row["status"]=="revoked": raise ValueError("Invalid device")
+    if status=="approved" and row["status"]!="pending": raise ValueError("Device already approved")
+    row["status"]=status; policy["revision"]+=1
+    if status=="revoked": row["credential_hash"]=""
+    return True
+
+def restricted_snapshot(data,today,profile,person):
+    """Minimal allowlisted projection for shared devices. Never copy raw rows."""
+    role=profile["role"]; stamp=today.isoformat()
+    tasks=[]
+    if role in ("child","kiosk","display"):
+        for rows in data.get("weeks",{}).values():
+            for row in rows:
+                if row.get("date")!=stamp or row.get("skipped"): continue
+                if role=="child" and (not person or row.get("person")!=person): continue
+                tasks.append({k:row.get(k) for k in ("id","name","date","done")})
+    shopping=[]
+    if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
+        shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
+    return {"version":"0.8.5","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+            "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True)},
+            "protected":False,"settings_unlocked":False}

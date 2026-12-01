@@ -280,6 +280,12 @@ class PlannerTests(unittest.TestCase):
         token=a.issue(user)
         self.assertTrue(a.allowed(user,token,True))
         self.assertFalse(a.allowed(other,token,True))
+        second=a.issue(user)
+        self.assertTrue(a.allowed(user,token,True))
+        self.assertTrue(a.allowed(user,second,True))
+        a.revoke(user,second)
+        self.assertFalse(a.allowed(user,second,True))
+        self.assertTrue(a.allowed(user,token,True))
         a.reset()
         self.assertFalse(a.allowed(user,token,True))
 

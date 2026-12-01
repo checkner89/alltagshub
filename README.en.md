@@ -5,9 +5,9 @@
 **Your smart home. Your everyday life. All in one place.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.7.10-115e55)
+![Version](https://img.shields.io/badge/Version-0.8.5-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.7.10 · [Deutsch](README.md)
+Version 0.8.5 · [Deutsch](README.md)
 
 Alltagshub turns Home Assistant into a central hub for everyday life: share chores fairly, manage groceries and pantry stock, collect recipes, plan meals and keep track of home maintenance. Together, local-first and without another account.
 
@@ -26,6 +26,7 @@ Alltagshub turns Home Assistant into a central hub for everyday life: share chor
 | Family & baby (optional) | Child profiles, care, nursing, sleep, growth, appointments and packing lists. |
 | Finance (optional) | EUR ledger, monthly budgets, contracts, savings goals and reports. |
 | Home Assistant | Sensors, optional reminders, HA areas and explicitly configured automatic task completion. |
+| Users & devices | Roles, own-task permissions, personal sessions, device approval and restricted shared screen. |
 | Setup & privacy | Setup guide, isolated demo, German/English, light/dark mode, optional password and ZIP backups. |
 
 ## Explore Alltagshub
@@ -75,3 +76,18 @@ Family and finance are disabled initially. Enable them in settings, create your 
 Alltagshub is free. If it helps your household, leave a GitHub star or support development voluntarily.
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
+
+## Users, devices and security (0.8.5)
+
+HA administrators manage Alltagshub roles in **Settings → General → Users & devices**. Unconfigured active accounts retain their existing rights. HA administrators remain administrators. Own-task permissions use the existing HA person link.
+
+- Member: shared modules; own tasks or optionally others' tasks.
+- Child: own tasks due today and shared shopping list.
+- Guest: time-limited access to shared shopping.
+- Kiosk: read today's tasks and edit shared shopping.
+- Display: read today's tasks only.
+- Blocked: no household data access.
+
+For managed accounts, set a personal password first and then save the chosen role with device approval required. The device signs in using its own HA account and requests approval. Once approved, the personal password opens a session. Sessions expire after 15 minutes of inactivity or a maximum of 12 hours. Locking, changing the password or revoking a device ends the applicable sessions. Device credentials are tied to the HA account and are not HA access tokens. The personal session token is in memory; the device credential is stored locally in the browser. Switching users requires switching the HA account.
+
+Alltagshub roles restrict Alltagshub only. Use a separate non-admin HA account for wall tablets; hiding menus is not an HA permission boundary. Private family and finance records retain their individual access grants and are unavailable to restricted roles. Policies and device approvals live in a separate store unaffected by household ZIP imports or resets. Include this store in native HA backups.

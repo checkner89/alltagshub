@@ -31,7 +31,8 @@ from .search import search_household
 from .snapshot import snapshot
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward
-from . import private_hub
+from . import private_hub, access_policy as policy
+from .sessions import Sessions
 from .private_records import require
 from .entity import SIGNAL
 from .availability import blocked_days
@@ -54,7 +55,7 @@ def publish_metrics(hass,rt):
         async_dispatcher_send(hass,SIGNAL)
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access)
     async def log_care(call):
         await async_log_care(hass,call)
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
@@ -71,9 +72,14 @@ async def async_setup_entry(hass,entry):
         await store.async_save(data)
     private_store=Store(hass,1,DOMAIN+'_private')
     private_data=await private_store.async_load() or {}
+    policy_store=Store(hass,1,DOMAIN+'_access')
+    access_data=await policy_store.async_load()
+    if access_data is None: access_data=policy.initial_policy()
+    if not isinstance(access_data,dict) or access_data.get('schema')!=1 or not isinstance(access_data.get('profiles'),dict) or not isinstance(access_data.get('devices'),dict) or type(access_data.get('revision')) is not int:
+        raise ValueError('Invalid Alltagshub access store; refusing unsafe fallback')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -121,7 +127,7 @@ async def async_setup_entry(hass,entry):
             candidate=deepcopy(rt['private_data']); delivered=set()
             for module,rid,owner in due:
                 user=await hass.auth.async_get_user(owner)
-                if not user or not user.is_active or user.system_generated: continue
+                if not policy.valid_user(user) or policy.profile_for(rt['policy'],user)['role'] in policy.RESTRICTED: continue
                 person_id=linked_person(hass,rt['data'],user)
                 person=next((p for p in rt['data']['people'] if p['id']==person_id),None)
                 if not person: continue
@@ -137,7 +143,7 @@ async def async_setup_entry(hass,entry):
             if hass.data.get(DOMAIN) is not rt: return
             try:
                 user=await hass.auth.async_get_user(owner)
-                if not user or not user.is_active: continue
+                if not policy.valid_user(user) or policy.profile_for(rt['policy'],user)['role'] in policy.RESTRICTED: continue
                 person_id=linked_person(hass,rt['data'],user)
                 person=next((p for p in rt['data']['people'] if p['id']==person_id),None)
                 if not person or not person.get('reminder',{}).get('enabled') or person['reminder'].get('service')!=service: continue
@@ -187,7 +193,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.7.10',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.8.5',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
@@ -210,43 +216,67 @@ def linked_person(hass,data,user):
         return state.attributes.get('user_id') if state is not None else None
     return claim_person(data['people'],user.id,owner)
 
-@websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('week'):str,vol.Optional('token'):str})
+
+async def authorize(hass,rt,connection,msg,endpoint):
+    # Re-resolve the HA identity on every call, including after revocation.
+    user=await hass.auth.async_get_user(connection.user.id)
+    if not policy.valid_user(user) or bool(user.is_admin)!=bool(connection.user.is_admin):
+        connection.send_error(msg['id'],'unauthorized','Not authorized'); return None
+    profile=policy.profile_for(rt['policy'],user)
+    if not policy.can_endpoint(profile,endpoint,msg.get('payload')):
+        connection.send_error(msg['id'],'unauthorized','Not authorized'); return None
+    if not rt['sessions'].allowed(rt['policy'],user,msg.get('session'),touch=endpoint=='change' or endpoint=='private' and msg.get('payload',{}).get('action') not in ('list','detail') or endpoint=='recipe_upload'):
+        connection.send_error(msg['id'],'session_required','Personal session required'); return None
+    return profile
+
+def projected(rt,data,today,profile,person,requested=None,unlocked=False,cache=None,user=None):
+    if profile['role'] in policy.RESTRICTED: return policy.restricted_snapshot(data,today,profile,person)
+    base=cache.view(data,today,requested,user.id,user.is_admin,unlocked,person) if cache else snapshot(data,today,requested,unlocked,person)
+    return {**base,'access':policy.access_view(profile,person)}
+
+@websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('session'):str,vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_get(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'get')
+        if profile is None: return
         today=dt_util.now().date(); cache=rt['read_cache']
         data,changed=cache.prepare(rt['data'],today)
         if changed: data['revision']+=1; await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
         try:
             unlocked=rt['access'].allowed(connection.user,msg.get('token'),bool(data.get('settings',{}).get('password_hash')))
             person=linked_person(hass,data,connection.user)
-            result=cache.view(data,today,msg.get('week'),connection.user.id,connection.user.is_admin,unlocked,person)
+            result=projected(rt,data,today,profile,person,msg.get('week'),unlocked,cache,connection.user)
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
-@websocket_api.websocket_command({'type':'haushalt_planer/unlock','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/unlock',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_unlock(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt or not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'unlock')
+        if profile is None: return
         encoded=rt['data'].get('settings',{}).get('password_hash','')
         access=rt['access']
         if not access.permit_attempt(connection.user): connection.send_error(msg['id'],'rate_limit','Zu viele Versuche. Bitte später erneut versuchen.'); return
         if encoded and not await hass.async_add_executor_job(verify_password,msg['payload'].get('password'),encoded):
             connection.send_error(msg['id'],'invalid_password','Falsches Passwort.'); return
         connection.send_result(msg['id'],{'token':access.issue(connection.user)})
-@websocket_api.websocket_command({'type':'haushalt_planer/lock'})
+@websocket_api.websocket_command({'type':'haushalt_planer/lock',vol.Optional('session'):str,vol.Optional('token'):str})
 @websocket_api.async_response
 async def ws_lock(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt or not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
-        rt['access'].revoke(connection.user)
+        profile=await authorize(hass,rt,connection,msg,'lock')
+        if profile is None: return
+        rt['access'].revoke(connection.user,msg.get('token'))
         connection.send_result(msg['id'],{})
 
-@websocket_api.websocket_command({'type':'haushalt_planer/change','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/change',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_change(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
@@ -257,8 +287,14 @@ async def ws_change(hass,connection,msg):
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
+    if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
     if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'change')
+        if profile is None: return
+        person=linked_person(hass,rt['data'],connection.user)
+        row=next((r for rows in rt['data']['weeks'].values() for r in rows if r['id']==payload.get('id')),None) if action in ('toggle','actual','checklist_toggle') else None
+        if not policy.can_change(profile,action,person,row): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
         data=deepcopy(rt['data']); today=dt_util.now().date(); ensure(data,today); week=monday(today); key=week.isoformat()
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
@@ -340,20 +376,22 @@ async def ws_change(hass,connection,msg):
         except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         data['revision']+=1; await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
         if action in recipe_actions or action=='reset': await hass.async_add_executor_job(rt['media'].collect,data.get('recipes',[]))
-        connection.send_result(msg['id'],snapshot(data,today,unlocked=unlocked,person_id=linked_person(hass,data,connection.user)))
+        connection.send_result(msg['id'],projected(rt,data,today,profile,linked_person(hass,data,connection.user),unlocked=unlocked))
     if action=='configure': hass.async_create_task(rt['calendar_sync'](dt_util.now()))
 
-@websocket_api.websocket_command({'type':'haushalt_planer/recipe_upload','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/recipe_upload',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_recipe_upload(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     p=msg['payload']; action=p.get('action'); user=connection.user.id; upload=rt['upload']
-    if action=='status':
-        c=upload.current
-        if not c or c['user']!=user or c['session']!=p.get('session'): connection.send_error(msg['id'],'invalid_input','Import-Sitzung nicht verfügbar.'); return
-        connection.send_result(msg['id'],upload.progress or {'processed':0,'total':0}); return
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'recipe_upload')
+        if profile is None: return
+        if action=='status':
+            c=upload.current
+            if not c or c['user']!=user or c['session']!=p.get('session'): connection.send_error(msg['id'],'invalid_input','Import-Sitzung nicht verfügbar.'); return
+            connection.send_result(msg['id'],upload.progress or {'processed':0,'total':0}); return
         try:
             if action!='cancel' and not preferences(rt['data'])['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
             if action=='start':
@@ -387,13 +425,15 @@ async def ws_recipe_upload(hass,connection,msg):
         except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
 
-@websocket_api.websocket_command({'type':'haushalt_planer/recipe_read','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/recipe_read',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_recipe_read(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     p=msg['payload']; action=p.get('action')
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'recipe_read')
+        if profile is None: return
         try:
             if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
             items=rt['data'].get('recipes',[])
@@ -404,24 +444,28 @@ async def ws_recipe_read(hass,connection,msg):
         except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
 
-@websocket_api.websocket_command({'type':'haushalt_planer/search','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/search',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_search(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     p=msg['payload']
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'search')
+        if profile is None: return
         try: result=await hass.async_add_executor_job(search_household,rt['data'],p.get('query',''),dt_util.now().date(),p.get('kind','all'))
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
 
-@websocket_api.websocket_command({'type':'haushalt_planer/meal_read','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/meal_read',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_meal_read(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     p=msg['payload']
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'meal_read')
+        if profile is None: return
         try:
             if not preferences(rt['data'])['meals_enabled']: raise ValueError('Essensplanung ist deaktiviert.')
             start=week_start(p.get('week'),dt_util.now().date())
@@ -434,24 +478,28 @@ async def ws_meal_read(hass,connection,msg):
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],{'week':start.isoformat(),'items':rows})
 
-@websocket_api.websocket_command({'type':'haushalt_planer/maintenance_history','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/maintenance_history',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_maintenance_history(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'maintenance_history')
+        if profile is None: return
         try:
             if not preferences(rt['data'])['maintenance_enabled']: raise ValueError('Hauswartung ist deaktiviert.')
             item=item_by_id(rt['data'],msg['payload'].get('id'))
             connection.send_result(msg['id'],{'items':list(reversed(item['history'])),'total':item['history_count']})
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err))
 
-@websocket_api.websocket_command({'type':'haushalt_planer/backup','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/backup',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_backup(hass,connection,msg):
     rt=hass.data.get(DOMAIN); p=msg['payload']; action=p.get('action')
     if not rt or not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Sicherungen verwalten.'); return
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'backup')
+        if profile is None: return
         current=rt['data']; b=rt['backup']; media=rt['media']; user=connection.user.id
         if not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))):
             connection.send_error(msg['id'],'unauthorized','Einstellungen sind gesperrt.'); return
@@ -499,13 +547,15 @@ async def ws_backup(hass,connection,msg):
             connection.send_error(msg['id'],'invalid_input','Sicherung konnte nicht verarbeitet werden. Datei, Speicher, Freigabe und Datenstand prüfen.'); return
         connection.send_result(msg['id'],result)
 
-@websocket_api.websocket_command({'type':'haushalt_planer/dashboard','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/dashboard',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_dashboard(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     p=msg['payload']; user=connection.user.id
-    async with rt['dashboard_lock']:
+    async with rt['lock'],rt['dashboard_lock']:
+        profile=await authorize(hass,rt,connection,msg,'dashboard')
+        if profile is None: return
         try:
             people=rt['data']['people']
             if p.get('action')=='get': result=user_layout(rt['layouts'],user,people)
@@ -518,12 +568,14 @@ async def ws_dashboard(hass,connection,msg):
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
 
-@websocket_api.websocket_command({'type':'haushalt_planer/room_catalog','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/room_catalog',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_room_catalog(hass,connection,msg):
     rt=hass.data.get(DOMAIN); p=msg['payload']; user=connection.user
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'room_catalog')
+        if profile is None: return
         action=p.get('action')
         if action=='catalog':
             if not user.is_admin or not rt['access'].allowed(user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -536,12 +588,14 @@ async def ws_room_catalog(hass,connection,msg):
         else: connection.send_error(msg['id'],'invalid_input','Ungültige Raumaktion.'); return
         connection.send_result(msg['id'],result)
 
-@websocket_api.websocket_command({'type':'haushalt_planer/reward','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/reward',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_reward(hass,connection,msg):
     rt=hass.data.get(DOMAIN); p=msg['payload']
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'reward')
+        if profile is None: return
         current=rt['data']; today=dt_util.now().date()
         person=linked_person(hass,current,connection.user)
         try:
@@ -557,7 +611,7 @@ async def ws_reward(hass,connection,msg):
         except (ValueError,TypeError) as err:
             connection.send_error(msg['id'],'invalid_input',str(err))
 
-@websocket_api.websocket_command({'type':'haushalt_planer/private','payload':dict})
+@websocket_api.websocket_command({'type':'haushalt_planer/private',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_private(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
@@ -566,6 +620,8 @@ async def ws_private(hass,connection,msg):
     if module not in ('family','finance') or not user.is_active:
         connection.send_error(msg['id'],'unauthorized','Not authorized'); return
     async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'private')
+        if profile is None: return
         current=rt['data']
         if not preferences(current).get(module+'_enabled'):
             connection.send_error(msg['id'],'unauthorized','Module disabled'); return
@@ -577,12 +633,12 @@ async def ws_private(hass,connection,msg):
             elif action=='members':
                 require(private_hub.collection(private,module),p.get('id'),user.id,True)
                 users=await hass.auth.async_get_users()
-                result=[{'id':u.id,'name':u.name or u.id} for u in users if u.is_active and not u.system_generated and u.id!=user.id]
+                result=[{'id':u.id,'name':u.name or u.id} for u in users if policy.valid_user(u) and policy.profile_for(rt['policy'],u)['role'] not in policy.RESTRICTED and u.id!=user.id]
             elif action=='export': result=private_hub.export_record(private,module,user.id,p.get('id'))
             else:
                 active={user.id}
                 if action=='share':
-                    active={u.id for u in await hass.auth.async_get_users() if u.is_active and not u.system_generated}
+                    active={u.id for u in await hass.auth.async_get_users() if policy.valid_user(u) and policy.profile_for(rt['policy'],u)['role'] not in policy.RESTRICTED}
                 store=deepcopy(private)
                 if action=='restore':
                     if p.get('confirmation')!='IMPORT': raise ValueError('Confirmation required')
@@ -609,6 +665,8 @@ async def async_log_care(hass,call):
     user=await hass.auth.async_get_user(user_id)
     if not user or not user.is_active or user.system_generated: raise HomeAssistantError("Not authorized")
     async with rt['lock']:
+        role=policy.profile_for(rt['policy'],user)
+        if role['role'] in policy.RESTRICTED or role['managed']: raise HomeAssistantError('Not authorized for service; use personal session')
         if not preferences(rt['data'])['family_enabled']: raise HomeAssistantError("Module disabled")
         store=deepcopy(rt['private_data'])
         try:
@@ -620,3 +678,82 @@ async def async_log_care(hass,call):
                 rt['private_data']=store
         except (ValueError,TypeError,KeyError,PermissionError):
             raise HomeAssistantError("Private action not authorized or invalid") from None
+
+@websocket_api.websocket_command({'type':'haushalt_planer/access','payload':dict,vol.Optional('session'):str})
+@websocket_api.async_response
+async def ws_access(hass,connection,msg):
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+    p=msg['payload']; action=p.get('action')
+    async with rt['lock']:
+        user=await hass.auth.async_get_user(connection.user.id)
+        if not policy.valid_user(user) or bool(user.is_admin)!=bool(connection.user.is_admin):
+            connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+        current=rt['policy']; profile=policy.profile_for(current,user); sessions=rt['sessions']
+        try:
+            if action=='status':
+                result={**policy.access_view(profile,linked_person(hass,rt['data'],user)),'has_password':bool(current['profiles'].get(user.id,{}).get('password_hash')),'session_valid':sessions.allowed(current,user,msg.get('session'))}
+            elif action=='touch':
+                if not sessions.allowed(current,user,msg.get('session'),touch=True): raise PermissionError()
+                result={'session_valid':True}
+            elif action=='lock':
+                sessions.revoke_token(user,msg.get('session'))
+                result={'locked':True}
+            elif action=='self_password':
+                if not profile['managed'] or not sessions.allowed(current,user,msg.get('session')) or not sessions.permit(user): raise PermissionError()
+                old=current['profiles'].get(user.id,{}).get('password_hash','')
+                if not await hass.async_add_executor_job(verify_password,p.get('current_password'),old): raise PermissionError()
+                encoded=await hass.async_add_executor_job(confirmed_password,p.get('password'),p.get('password_confirmation'))
+                candidate=deepcopy(current); policy.set_personal_hash(candidate,user,encoded)
+                await rt['policy_store'].async_save(candidate); rt['policy']=candidate; sessions.revoke_user(user.id)
+                result={'locked':True}
+            elif action in ('register','device_status','open'):
+                if not profile['managed']: raise PermissionError()
+                if action=='device_status':
+                    row=policy.verify_device(current,user,p.get('device'),p.get('credential'))
+                    result={'status':row['status'],'name':row['name']}
+                elif action=='register':
+                    candidate=deepcopy(current)
+                    result=policy.new_device(candidate,user,p.get('name'))
+                    await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+                else:
+                    if not sessions.permit(user): connection.send_error(msg['id'],'rate_limit','Too many attempts'); return
+                    row=policy.verify_device(current,user,p.get('device'),p.get('credential'))
+                    if row['status']!='approved': raise PermissionError()
+                    encoded=current['profiles'].get(user.id,{}).get('password_hash','')
+                    if not encoded or not await hass.async_add_executor_job(verify_password,p.get('password'),encoded): raise PermissionError()
+                    result={'session':sessions.issue(current,user,p.get('device'),p.get('credential')),'idle_seconds':900}
+            elif action in ('admin_list','set_profile','set_password','approve','revoke'):
+                if not rt['access'].allowed(user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError()
+                if action=='admin_list':
+                    users=[u for u in await hass.auth.async_get_users() if policy.valid_user(u)]
+                    active=sessions.active_devices()
+                    result={'revision':current['revision'],'profiles':[policy.public_profile(current,u) for u in users],
+                            'devices':[{**d,'active':d['id'] in active} for d in policy.list_devices(current)]}
+                else:
+                    candidate=deepcopy(current)
+                    if action in ('set_profile','set_password'):
+                        target=await hass.auth.async_get_user(p.get('user_id')) if isinstance(p.get('user_id'),str) else None
+                        if not policy.valid_user(target) or target.is_admin: raise PermissionError()
+                        if action=='set_profile':
+                            policy.set_profile(candidate,target,p)
+                            # Enabling managed mode without a personal password would lock the account.
+                            row=candidate['profiles'][target.id]
+                            if row.get('managed') and not row.get('password_hash'): raise ValueError('Set a personal password first')
+                        else:
+                            if type(p.get('revision')) is not int or p['revision']!=current['revision']: raise ValueError('Access policy changed; reload')
+                            encoded=await hass.async_add_executor_job(confirmed_password,p.get('password'),p.get('password_confirmation'))
+                            policy.set_personal_hash(candidate,target,encoded)
+                        await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+                        sessions.revoke_user(target.id)
+                    else:
+                        policy.device_status(candidate,p.get('device'),'approved' if action=='approve' else 'revoked',p.get('revision'))
+                        await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+                        sessions.revoke_device(p['device'])
+                    result={'revision':candidate['revision']}
+            else: raise ValueError('Unknown access action')
+            connection.send_result(msg['id'],result)
+        except PermissionError:
+            connection.send_error(msg['id'],'unauthorized','Not authorized')
+        except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
+            connection.send_error(msg['id'],'invalid_input','Invalid input or outdated access revision; refresh and check values')
