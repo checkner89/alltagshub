@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.8.29
+
+- Phase 6 stabilization: calendar results shown in batches of 30, reused date formatters and five-minute in-memory result lifetime; automatic refresh only when enabled, unavailable sources retained in local preferences, stale event content cleared.
+- Native calendar requests limited to one concurrent request per account and four across the integration; permissions still checked before and after I/O.
+- Notification list cached per immutable snapshot and minute, next-week tasks included, empty pantry items excluded, completed/edited reminder popups invalidated. Organization navigation respects the locked settings view.
+- Inventory, maintenance and notifications available as optional tablet/kiosk shortcuts. Extended regression tests and consistent release versions.
+
 ## 0.8.26
 
 - Phase 5 consolidated: native calendars, explicit waste calendar task generation and deduplication, inventory and warranty dates, document-reference metadata, reusable maintenance templates, central due and upcoming notifications and exact local reminder times.

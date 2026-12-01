@@ -1,13 +1,13 @@
-import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.8.26';
+import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.8.29';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
-export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes'];
+export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'green',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping']});
 export function cleanDevice(value){
  const v=value&&typeof value==='object'?value:{},d=defaults();
  return {mode:['standard','tablet','kiosk'].includes(v.mode)?v.mode:d.mode,theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,accent:PALETTE_KEYS.includes(v.accent)?v.accent:d.accent,size:[100,110,120,130].includes(v.size)?v.size:d.size,start:SHORTCUTS.includes(v.start)?v.start:d.start,shortcuts:Array.isArray(v.shortcuts)?[...new Set(v.shortcuts.filter(x=>SHORTCUTS.includes(x)))]:d.shortcuts};
 }
 export function moveShortcut(items,from,to){if(!items.includes(from)||!items.includes(to)||from===to)return [...items];const copy=[...items];copy.splice(copy.indexOf(from),1);copy.splice(items.indexOf(to),0,from);return copy}
-const records=new WeakMap(),names={dashboard:['Startseite','Dashboard'],week:['Kalender','Calendar'],'my-tasks':['Meine Aufgaben','My tasks'],shopping:['Einkauf','Shopping'],pantry:['Vorräte','Pantry'],meals:['Essensplan','Meal plan'],recipes:['Rezepte','Recipes']};
+const records=new WeakMap(),names={dashboard:['Startseite','Dashboard'],week:['Kalender','Calendar'],'my-tasks':['Meine Aufgaben','My tasks'],shopping:['Einkauf','Shopping'],pantry:['Vorräte','Pantry'],meals:['Essensplan','Meal plan'],recipes:['Rezepte','Recipes'],maintenance:['Wartungen','Maintenance'],inventory:['Inventar','Inventory'],notifications:['Benachrichtigungen','Notifications']};
 function scope(p){return p.hass?.user?.id||null}
 function record(p){const id=scope(p),old=records.get(p);if(old&&old.id===id)return old;let pref=defaults();if(id)try{pref=cleanDevice(JSON.parse(globalThis.localStorage.getItem('alltagshub:device:v1:'+id)))}catch{}const r={id,pref,open:false,started:false};records.set(p,r);return r}
 function store(r){if(r.id)try{globalThis.localStorage.setItem('alltagshub:device:v1:'+r.id,JSON.stringify(r.pref))}catch{}}

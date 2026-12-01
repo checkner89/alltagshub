@@ -1,12 +1,12 @@
-import {installFinanceUI} from './finance-phase5-ui.js?v=0.8.26';
-import {installOrganizationUI} from './organization-ui.js?v=0.8.26';
-import {installCollectionUI} from './collection-ui.js?v=0.8.26';
-import {installCalendarUI} from './calendar-ui.js?v=0.8.26';
-import {installDeviceUI} from './device-ui.js?v=0.8.26';
+import {installFinanceUI} from './finance-phase5-ui.js?v=0.8.29';
+import {installOrganizationUI} from './organization-ui.js?v=0.8.29';
+import {installCollectionUI} from './collection-ui.js?v=0.8.29';
+import {installCalendarUI} from './calendar-ui.js?v=0.8.29';
+import {installDeviceUI} from './device-ui.js?v=0.8.29';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.8.26'),
-    en:()=>import('./panel_en.js?v=0.8.26')
+    de:()=>import('./panel_de.js?v=0.8.29'),
+    en:()=>import('./panel_en.js?v=0.8.29')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';

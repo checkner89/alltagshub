@@ -18,7 +18,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
 from homeassistant.core import Context
 from homeassistant.auth.permissions.const import POLICY_READ
-from .calendar_read import clean_calendar_ids,calendar_events
+from .calendar_read import clean_calendar_ids,calendar_events,CalendarReadSlots
 from .collection import clean_collection,collection_tasks
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
@@ -92,7 +92,7 @@ async def async_setup_entry(hass,entry):
         raise ValueError('Invalid Alltagshub access store; refusing unsafe fallback')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def refresh_week(now):
         async with rt['lock']:
@@ -253,7 +253,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.8.26',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.8.29',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
@@ -874,13 +874,13 @@ async def ws_platform(hass,connection,msg):
             connection.send_result(msg['id'])
             return
         if action=='status':
-            connection.send_result(msg['id'],{'version':'0.8.26','live':True,'storage_schema':1}); return
+            connection.send_result(msg['id'],{'version':'0.8.29','live':True,'storage_schema':1}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
             connection.send_error(msg['id'],'unauthorized','Administrator required'); return
         now=dt_util.now().astimezone(timezone.utc)
         try:
             if action=='diagnostics':
-                result={'version':'0.8.26','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.8.29','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -921,7 +921,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.8.26 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.8.29 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()
@@ -964,16 +964,23 @@ async def ws_calendar_read(hass,connection,msg):
         user=await hass.auth.async_get_user(connection.user.id)
         if not policy.valid_user(user) or any(not user.permissions.check_entity(entity,POLICY_READ) for entity in ids):
             connection.send_error(msg['id'],'unauthorized','Calendar access denied'); return
-    tz=dt_util.get_default_time_zone()
-    args={'start_date_time':datetime.combine(start,time.min,tz).isoformat(),'end_date_time':datetime.combine(start+timedelta(days=7),time.min,tz).isoformat()}
-    async def read(entity):
-        try:
-            async with asyncio.timeout(12):
-                response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':entity},blocking=True,return_response=True,context=Context(user_id=connection.user.id))
-            return calendar_events(response,entity),None
-        except (HomeAssistantError,TimeoutError,ValueError,TypeError):
-            return [],entity
-    results=await asyncio.gather(*(read(entity) for entity in ids))
+        slots=rt['calendar_reads']
+        uid=connection.user.id
+        if not slots.acquire(uid):
+            connection.send_error(msg['id'],'busy','Calendar request already running; retry shortly'); return
+    try:
+        tz=dt_util.get_default_time_zone()
+        args={'start_date_time':datetime.combine(start,time.min,tz).isoformat(),'end_date_time':datetime.combine(start+timedelta(days=7),time.min,tz).isoformat()}
+        async def read(entity):
+            try:
+                async with asyncio.timeout(12):
+                    response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':entity},blocking=True,return_response=True,context=Context(user_id=connection.user.id))
+                return calendar_events(response,entity),None
+            except (HomeAssistantError,TimeoutError,ValueError,TypeError):
+                return [],entity
+        results=await asyncio.gather(*(read(entity) for entity in ids))
+    finally:
+        slots.release(uid)
     async with rt['lock']:
         if hass.data.get(DOMAIN) is not rt:
             connection.send_error(msg['id'],'not_ready','Integration not ready'); return
