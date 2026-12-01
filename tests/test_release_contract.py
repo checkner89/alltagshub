@@ -25,3 +25,12 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('Version-'+version+'-',(ROOT/'README.md').read_text(encoding='utf-8'))
         self.assertIn('Version '+version,(ROOT/'README.en.md').read_text(encoding='utf-8'))
         self.assertIn('## '+version,(ROOT/'CHANGELOG.md').read_text(encoding='utf-8').splitlines())
+
+    def test_user_guides_agree_with_manifest(self):
+        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
+        for lang in ('de','en'):
+            path=ROOT/'docs'/f'USER-GUIDE.{lang}.md'
+            content=path.read_text(encoding='utf-8')
+            self.assertIn('Version '+version,content)
+            self.assertGreaterEqual(len(re.findall(r'^## \d+\.',content,re.M)),14)
+            self.assertIn('documentation-assets/assets/screenshots/',content)

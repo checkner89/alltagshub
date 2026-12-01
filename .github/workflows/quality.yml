@@ -21,6 +21,82 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node --test tests/browser.test.mjs
+      - name: Capture current bilingual documentation screenshots
+        run: ALLTAGSHUB_CAPTURE=1 node --test --test-name-pattern='^marketplace screenshots
+
+  release:
+    name: Publish stable Marketplace release
+    needs: checks
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: stable-marketplace-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-screenshots
+          path: generated-screenshots
+      - name: Publish tested manifest version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python -c 'import json; print(json.load(open("custom_components/haushalt_planer/manifest.json"))["version"])')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "$version" --json tagName >/dev/null 2>&1; then
+            echo "Release $version already exists; leaving it unchanged."
+            exit 0
+          fi
+          latest="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "A newer main commit exists; skip this run."
+            exit 0
+          fi
+          tag_ref="$(git ls-remote origin "refs/tags/$version" "refs/tags/$version^{}")"
+          if [[ -n "$tag_ref" ]]; then
+            tag_sha="$(printf '%s\n' "$tag_ref" | tail -n 1 | cut -f1)"
+            [[ "$tag_sha" == "$GITHUB_SHA" ]] || { echo "Existing tag points to another commit"; exit 1; }
+          fi
+          python - "$version" <<'PY'
+          import pathlib, re, sys
+          version = sys.argv[1]
+          lines = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+          start = next((i for i, line in enumerate(lines) if line.strip() == f"## {version}"), None)
+          if start is None:
+              raise SystemExit("Missing changelog entry")
+          end = next((i for i in range(start + 1, len(lines)) if re.match(r"^## ", lines[i])), len(lines))
+          notes = "\n".join(lines[start + 1:end]).strip()
+          if not notes:
+              raise SystemExit("Empty release notes")
+          pathlib.Path("release-notes.md").write_text(notes + "\n", encoding="utf-8")
+          PY
+          # Publish screenshot updates on a dedicated branch, never change main or the release SHA.
+          git fetch origin documentation-assets
+          docsdir="$(mktemp -d)"
+          git worktree add --detach "$docsdir" FETCH_HEAD
+          mkdir -p "$docsdir/assets/screenshots"
+          cp generated-screenshots/*.png "$docsdir/assets/screenshots/"
+          printf '%s\n' "$version" > "$docsdir/assets/screenshots/VERSION"
+          git -C "$docsdir" add assets/screenshots/
+          if ! git -C "$docsdir" diff --cached --quiet; then
+            git -C "$docsdir" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Documentation screenshots for $version"
+            git -C "$docsdir" push origin HEAD:refs/heads/documentation-assets
+          fi
+          git worktree remove "$docsdir"
+          gh release create "$version" --target "$GITHUB_SHA" --title "Alltagshub $version" --notes-file release-notes.md --latest
+ tests/browser.test.mjs
+      - run: python tools/check-documentation.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-screenshots
+          path: assets/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 7
 
   release:
     name: Publish stable Marketplace release

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.9.2
+
+- Reorganized bilingual Marketplace description, comprehensive German and English user guides with installation, module instructions, privacy and troubleshooting.
+- Fresh fictional-data screenshots automatically captured and published for stable releases; documentation and screenshot references validated in CI. No application behavior changes.
+
 ## 0.9.1
 
 - Compact recipe library: horizontally aligned search icon, input and favourites filter; icon-only filter on phones with an accessible label.
