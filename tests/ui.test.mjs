@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {PlatformClient} from '../custom_components/haushalt_planer/static/platform-client.js';
 const DESIGN_CSS=new Function(readFileSync(new URL('../custom_components/haushalt_planer/static/design-system.js',import.meta.url),'utf8').replace('export const DESIGN_CSS','const DESIGN_CSS')+'\nreturn DESIGN_CSS;')();
 class FakeElement {
   attachShadow(){this.shadowRoot={innerHTML:'',addEventListener(){},querySelector(){return null},querySelectorAll(){return []}}}
@@ -9,7 +10,7 @@ class FakeElement {
 const data={today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[],tasks:[{id:'t',name:'Staubsaugen <test>',description:'Beschreibung',planned:false}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true};
 for(const lang of ['de','en']){
   const src=readFileSync(new URL('../custom_components/haushalt_planer/static/panel_'+lang+'.js',import.meta.url),'utf8');
-  const Panel=new Function('HTMLElement','DESIGN_CSS',src.replace(/^import .*design-system\.js.*;\n/m,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(FakeElement,DESIGN_CSS);
+  const Panel=new Function('HTMLElement','DESIGN_CSS','PlatformClient',src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(FakeElement,DESIGN_CSS,PlatformClient);
   const make=()=>{const p=new Panel();p._hass={user:{is_admin:true},states:{},services:{notify:{}}};p.data=structuredClone(data);return p};
   test(lang+' member task permissions and restricted projection',()=>{const p=make();p.data.access={role:'member',managed:false,others:false,person_id:'p',actions:['toggle','actual','checklist_toggle']};assert.ok(p.accessAllowed('toggle',{person:'p'}));assert.equal(p.accessAllowed('toggle',{person:'other'}),false);assert.equal(p.accessAllowed('recipe_delete'),false);p.data={today:'2026-12-01',access:{role:'kiosk',restricted:true,managed:false,actions:['shopping_add','shopping_toggle']},preferences:{shopping_enabled:true},tasks:[{id:'a',name:'Shared task',done:false}],shopping:[{id:'s',name:'Milk',done:false,quantity:'1'}]};p.render();assert.match(p.shadowRoot.innerHTML,/Shared task/);assert.match(p.shadowRoot.innerHTML,/access-shop-add/);assert.doesNotMatch(p.shadowRoot.innerHTML,/data-action="access-task-toggle"|data-action="finance"|data-action="private-/);});
   test(lang+' snapshot downgrade removes previous private caches',async()=>{const p=make();p._hass.user.id='u';p.data.access={role:'member',managed:false,others:false,person_id:'p',actions:[]};p.privateRecord={name:'Secret'};p.recipeDetail={title:'Secret'};const next={access:{role:'kiosk',restricted:true,managed:false,others:false,person_id:'p',actions:[]},tasks:[],shopping:[],preferences:{shopping_enabled:true},today:'2026-12-01'};p._hass.callWS=async()=>next;p.data=await p.request('get');assert.equal(p.data.access.role,'kiosk');assert.equal(p.privateRecord,null);assert.equal(p.recipeDetail,null);assert.equal(p.accessGate,null);p.render();assert.doesNotMatch(p.shadowRoot.innerHTML,/Secret/);});
