@@ -38,6 +38,13 @@ def initial_policy():
 def valid_user(user):
     return bool(user and getattr(user,"id",None) and getattr(user,"is_active",False) and not getattr(user,"system_generated",False))
 
+def guest_expired(row):
+    if row.get("role")!="guest": return False
+    try:
+        until=datetime.fromisoformat(row.get("guest_until",""))
+        return until.tzinfo is None or until<=datetime.now(timezone.utc)
+    except (ValueError,TypeError): return True
+
 def profile_for(policy,user):
     if not valid_user(user):
         return {"role":"blocked","managed":False,"others":False,"avatar":"default"}
@@ -45,7 +52,7 @@ def profile_for(policy,user):
         return {"role":"admin","managed":False,"others":True,"avatar":"default"}
     row=policy.get("profiles",{}).get(user.id,{})
     role=row.get("role","legacy")
-    if role not in ROLES: role="blocked"
+    if role not in ROLES or guest_expired(row): role="blocked"
     return {"role":role,"managed":role not in ("legacy","blocked") and bool(row.get("managed",False)),
             "others":role=="legacy" or (role=="member" and row.get("others") is True),
             "avatar":row.get("avatar","default"),"display_name":row.get("display_name","")}
@@ -80,8 +87,11 @@ def access_view(profile,person_id=""):
 
 def public_profile(policy,user):
     row=profile_for(policy,user)
+    stored=policy.get("profiles",{}).get(user.id,{})
     return {"id":user.id,"name":user.name or user.id,"is_admin":bool(user.is_admin),**row,
-            "has_password":bool(policy.get("profiles",{}).get(user.id,{}).get("password_hash"))}
+            "role":row["role"] if user.is_admin else stored.get("role","legacy"),"effective_role":row["role"],
+            "guest_until":stored.get("guest_until",""),"managed":bool(stored.get("managed",False)) if not user.is_admin else False,
+            "has_password":bool(stored.get("password_hash"))}
 
 def _text(v,limit,required=False):
     if not isinstance(v,str) or len(v)>limit or (required and not v.strip()): raise ValueError("Invalid text")
@@ -96,7 +106,13 @@ def set_profile(policy,user,payload):
     if avatar not in ("default","green","blue","purple","orange","slate"): raise ValueError("Invalid avatar")
     profiles=policy["profiles"]; old=profiles.get(user.id,{})
     if user.id not in profiles and len(profiles)>=MAX_PROFILES: raise ValueError("Profile limit")
-    row={**old,"role":role,"managed":managed and role not in ("legacy","blocked"),
+    guest_until=""
+    if role=="guest":
+        guest_until=_text(payload.get("guest_until",""),64,True)
+        until=datetime.fromisoformat(guest_until)
+        if until.tzinfo is None or until<=datetime.now(timezone.utc): raise ValueError("Guest expiry must be in the future")
+        guest_until=until.astimezone(timezone.utc).isoformat()
+    row={**old,"guest_until":guest_until,"role":role,"managed":managed and role not in ("legacy","blocked"),
          "others":others and role=="member","avatar":avatar,"display_name":_text(payload.get("display_name",""),80)}
     if row==old: return False
     profiles[user.id]=row; policy["revision"]+=1
