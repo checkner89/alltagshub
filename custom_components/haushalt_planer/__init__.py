@@ -40,6 +40,7 @@ from .snapshot import snapshot
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward
 from . import private_hub, access_policy as policy
+from .finance_templates import generate_due
 from .sessions import Sessions
 from . import platform_core as platform
 from .private_records import require
@@ -160,6 +161,21 @@ async def async_setup_entry(hass,entry):
                 await hass.services.async_call('notify',service,{'title':'Alltagshub','message':'Alltagshub: '+('Bitte prüfe deine privaten Erinnerungen.' if hass.config.language=='de' else 'Please check your private reminders.')},blocking=True)
             except Exception:
                 _LOGGER.warning('Private reminder delivery failed')
+    async def recurring_finance(now):
+        if hass.data.get(DOMAIN) is not rt: return
+        async with rt['lock']:
+            if not preferences(rt['data'])['finance_enabled']: return
+            candidate=deepcopy(rt['private_data']); changed=False
+            today=dt_util.now().date().isoformat()
+            for book in candidate.get('books',{}).values():
+                if not any(row.get('automatic') for row in book.get('templates',{}).values()): continue
+                owner=await hass.auth.async_get_user(book['owner'])
+                if not policy.valid_user(owner) or policy.profile_for(rt['policy'],owner)['role'] in policy.RESTRICTED: continue
+                try: changed=generate_due(book,today,owner.id,automatic_only=True) or changed
+                except (ValueError,TypeError,KeyError,OverflowError):
+                    _LOGGER.warning('Alltagshub recurring finance planning skipped invalid record')
+            if changed:
+                await rt['private_store'].async_save(candidate); rt['private_data']=candidate
     async def calendar_sync(now):
         if rt['calendar_lock'].locked() or hass.data.get(DOMAIN) is not rt: return
         async with rt['calendar_lock']:
@@ -207,6 +223,8 @@ async def async_setup_entry(hass,entry):
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
+    entry.async_on_unload(async_track_time_change(hass,recurring_finance,hour=0,minute=15,second=0))
+    hass.async_create_task(recurring_finance(dt_util.now()))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
     entry.async_on_unload(async_track_time_change(hass,calendar_sync,minute=[0,30],second=15))
     rt['calendar_sync']=calendar_sync
