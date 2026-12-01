@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.11.11 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.11.26 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -37,7 +37,7 @@ Auf Smartphones öffnet **Mehr** eine gruppierte, scrollbare Liste mit feststehe
 
 ![Neue Smartphone-Navigation](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-navigation-mobile.png)
 
-Die gruppierte Navigation trennt **Haushalt**, **Einkauf**, **Küche** und **Verwaltung**. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
+Auf Smartphones mit aktivierter unterer Leiste ist diese die primäre Navigation; alle übrigen freigegebenen Bereiche stehen unter **Mehr**. Wird die Leiste deaktiviert oder auf größeren Bildschirmen gearbeitet, bleibt die gruppierte Navigation sichtbar. Die gruppierte Navigation trennt **Haushalt**, **Einkauf**, **Küche** und **Verwaltung**. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
 
 Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person oder, falls keine Person verknüpft ist, des freigegebenen Haushalts. Direkte Schnellaktionen öffnen die bestehenden Editoren ohne automatisches Speichern. Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisation. Passe die persönliche Dashboard-Konfiguration an und öffne die Detailbereiche aus der jeweiligen Kachel.
 
@@ -67,7 +67,7 @@ Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person ode
 
 ### Einkaufsliste
 
-1. Einkauf → Einkaufsliste öffnen. Oben die gewünschte HA- oder Alltagshub-Liste und das Einkaufsziel auswählen. Die Schnelleingabe benötigt nur einen Artikelnamen; die offenen Artikel folgen direkt darunter.
+1. Einkauf → Einkaufsliste öffnen. Unter **Liste: …** die gewünschte HA- oder Alltagshub-Liste und das Einkaufsziel auswählen. Die Auswahl ist standardmäßig eingeklappt; die Kennzahlen stehen hinter der Liste. Die Schnelleingabe benötigt nur einen Artikelnamen; die offenen Artikel folgen direkt darunter.
 2. Bei Bedarf **Menge, Kategorie & Notiz** aufklappen. Menge, Kategorie und gewünschte Liste erfassen. Listen können z. B. Supermarkt und Drogerie repräsentieren.
 3. Artikel beim Einkauf abhaken. Produktstammsätze und Favoriten beschleunigen wiederkehrende Einkäufe.
 4. Eigene Kategorien sowie die Reihenfolge der Standardkategorien je Liste verwalten. Beim Löschen einer Liste wechseln bestehende Artikel in die Standardliste.
@@ -96,6 +96,8 @@ Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel, Zutaten
 
 ![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
 
+Der Button **Importieren** öffnet einen begrenzten Dialog; schließen über Schließen oder Escape. Bei laufendem oder pausiertem Import werden Fortschritt und Fortsetzen im bisherigen Bereich angezeigt.
+
 **Mela:** Unter Importieren → Mela-Datei eine Datei `.melarecipe` oder `.melarecipes` auswählen. Optional Bilder übernehmen. Unterstützt werden bis zu 500 MiB pro Datei und 2.000 Rezepte; zu große oder nicht unterstützte Bilder werden übersprungen. Der Importbericht zeigt hinzugefügte, vorhandene und übersprungene Inhalte. Du kannst Rezepte wieder als Mela-Datei exportieren. Keine Live-Synchronisation. Ein pausierter Import lässt sich nur im vorhandenen Tab und solange die Sitzung verfügbar ist fortsetzen.
 
 **Website-Datei importieren:** Speichere eine Rezeptseite als HTML-Datei (oder exportiere ihre Schema.org-Recipe-Daten als JSON-LD). Wähle die Datei unter Küche → Rezepte → Importieren → Website. Maximal 2 MiB und genau ein strukturiertes Rezept pro Datei. Titel, Zutaten, Zubereitung, Originalmenge, Zeiten, Kategorie und gegebenenfalls Quelllink werden als Entwurf übernommen. Prüfe alle Felder, insbesondere die Portionsangabe, und speichere erst danach. Bilder werden nicht automatisch geladen. Alternativ wähle unter Website die Aktion Website-Adresse importieren und bestätige den Abruf einer öffentlichen HTTPS-Adresse. Home Assistant ruft die Seite ohne Cookies oder Anmeldung ab. Weiterleitungen, private Netzwerkadressen, andere Ports und Seiten über 2 MiB werden abgelehnt; verwende bei Bedarf die finale Adresse oder eine lokal gespeicherte HTML-Datei. Der Dateiimport erfolgt lokal im Browser. 
@@ -104,15 +106,17 @@ Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel, Zutaten
 
 ![Importauswahl mit Mela, Website, PDF und Foto](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-import-mobile.png)
 
-**Portionen:** Bei einem neuen Rezept die Originalmenge eindeutig angeben. Im Rezeptdetail die Zielportionen über die Mengensteuerung anpassen – auch Brüche wie 2 ⅓. Die Originalmenge bleibt unverändert. Zutaten ohne eindeutig erkennbare Menge bitte selbst prüfen. Hake Zutaten ab, starte den Kochmodus oder plane das Rezept mit der ausgewählten Menge.
+**Portionen:** Bei einem neuen Rezept die Originalmenge eindeutig angeben. Im Rezeptdetail die Zielportionen über die Mengensteuerung anpassen – auch Brüche wie 2 ⅓. Die Originalmenge bleibt unverändert. Exakt darstellbare Brüche erscheinen in der Zutatenliste als Küchenbrüche (z. B. 2 ⅓ statt 2,333); andere Mengen bleiben Dezimalzahlen. Zutaten ohne eindeutig erkennbare Menge bitte selbst prüfen. Hake Zutaten ab, starte den Kochmodus oder plane das Rezept mit der ausgewählten Menge.
 
 **Zubereitung:** Jeder nicht leere Absatz, der als eigene Zeile im Rezepteditor erfasst wurde, wird automatisch als nummerierter Schritt dargestellt. Nutze eine Zeile pro Schritt und verzichte auf manuelle Nummern. Der Kochmodus verwendet dieselbe Reihenfolge.
 
 ![Rezeptdetail mit Portionssteuerung](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-mobile.png)
 
+![Nummerierte Zubereitungsschritte](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-steps-mobile.png)
+
 ### Essensplan
 
-Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhandenes Rezept oder eine freie Bezeichnung wählen, Portionen und optional die zuständige Kochperson hinterlegen. Fehlende Zutaten prüfen und gezielt zur gewünschten Einkaufsliste hinzufügen. Wochen als Vorlagen speichern und ergänzen, ohne bereits geplante Mahlzeiten zu überschreiben.
+Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhandenes Rezept oder eine freie Bezeichnung wählen, Portionen und optional die zuständige Kochperson hinterlegen. Fehlende Zutaten prüfen und gezielt zur gewünschten Einkaufsliste hinzufügen. Anschließend **Gewählte Einkaufsliste öffnen** wählen und beim Einkauf über **Vorräte nach dem Einkauf aktualisieren** weiterarbeiten. Es werden keine Bestände automatisch aufgrund eines Einkaufs verändert. Wochen als Vorlagen speichern und ergänzen, ohne bereits geplante Mahlzeiten zu überschreiben.
 
 ![Essensplan – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meals.png)
 
@@ -120,7 +124,7 @@ Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhanden
 
 Der Assistent ist standardmäßig deaktiviert. Richte in Home Assistant eine Integration mit einer `ai_task.*`-Entität für Datengenerierung ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Aktiviere in Alltagshub als Administrator direkt unter **Mehr → KI & Integrationen** (Desktop: Verwaltung → KI & Integrationen) den KI-Assistenten und speichere. Wähle eine Standard-KI-Entität je HA-Konto und Browser. Der Verbindungstest sendet ausschließlich eine feste Testnachricht nach Bestätigung. Er benötigt eine gespeicherte Aktivierung und HA-Administratorrechte. Ein Anbieter kann lokal oder cloudbasiert arbeiten; eventuell fallen Kosten an. Zugangsdaten und Modelle werden in Home Assistant konfiguriert, nicht in Alltagshub.
 
-Öffne in der jeweiligen Ansicht das aufklappbare Feld **KI-Assistent (Beta)**. Wähle eine verfügbare AI-Task-Entität, gib maximal 12.000 Zeichen Text ein und bestätige den einzelnen Aufruf. Das HA-Konto benötigt Lese- und Steuerungsberechtigung für die gewählte Entität. Ist die Entität nicht verfügbar, die Antwort ungültig oder dauert der Aufruf zu lange, nutze die manuelle Eingabe.
+Öffne in der jeweiligen Ansicht die kontextbezogene Aktion **Rezept mit KI**, **Essensideen mit KI**, **Einkauf aus Text** oder **Aufgaben aus Text**. Das Feld **KI-Assistent (Beta)** befindet sich hinter den eigentlichen Inhalten und lässt sich auch direkt aufklappen. Wähle eine verfügbare AI-Task-Entität, gib maximal 12.000 Zeichen Text ein und bestätige den einzelnen Aufruf. Das HA-Konto benötigt Lese- und Steuerungsberechtigung für die gewählte Entität. Ist die Entität nicht verfügbar, die Antwort ungültig oder dauert der Aufruf zu lange, nutze die manuelle Eingabe.
 
 | Ansicht | KI-Vorschlag | Übernahme |
 | --- | --- | --- |
@@ -185,7 +189,7 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 ![Verknüpfte Kalender im Familienprofil](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family-calendar-mobile.png)
 
-**Zugriff:** Nur Eigentümer können berechtigte HA-Konten freigeben. Geteilte Profile erlauben Lesen und Schreiben; persönliche Profile sind nicht teilbar. Auch ein HA-Administrator erhält nicht allein aufgrund seiner Rolle Zugriff. Private Daten werden nicht in der gemeinsamen Haushaltsübersicht veröffentlicht. JSON-/CSV-Sicherungen sind unverschlüsselt; Wiederherstellung erzeugt einen neuen Bereich ohne alte Freigaben. Daten dienen der Organisation, nicht der medizinischen Bewertung.
+**Zugriff:** Nur Eigentümer können berechtigte HA-Konten freigeben. Geteilte Profile erlauben Lesen und Schreiben; persönliche Profile sind nicht teilbar. Auch ein HA-Administrator erhält nicht allein aufgrund seiner Rolle Zugriff. Private Daten werden nicht in der gemeinsamen Haushaltsübersicht veröffentlicht. Im Familienprofil stehen Verwaltung, Zugriffsrechte, Export und Erinnerungen unter **Profil & Datenschutz**. Normale JSON-/CSV-Exporte sind unverschlüsselt; optional ist **Verschlüsselte Sicherung** verfügbar. Wiederherstellung erzeugt einen neuen Bereich ohne alte Freigaben. Daten dienen der Organisation, nicht der medizinischen Bewertung.
 
 ![Schulprofil auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family-school-mobile.png)
 
@@ -205,7 +209,7 @@ Unter Einstellungen → Allgemein → **Design & Farben** oder Weitere Aktionen 
 
 ![Design- und Farbauswahl](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-themes.png)
 
-In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgröße (100–130 %), Startseite und Schnellnavigation konfigurieren. Die Reihenfolge über Ziehen oder Pfeile ändern. Auf Smartphones vier Plätze der unteren Leiste direkt belegen. Wähle beispielsweise Rezepte anstelle von Kalender. Bei Auswahl eines bereits belegten Bereichs werden die Plätze getauscht. Die Vorschau zeigt die Reihenfolge; weitere Bereiche erscheinen unter Mehr. Bei unterstützendem Browser ist optional Vollbild und im Tablet-/Kiosk-Modus Wachhalten des sichtbaren Bildschirms möglich. Einstellungen gelten lokal je HA-Konto und Browser. Kiosk-Darstellung ist keine Sicherheitsrolle; verwende zusätzlich ein separates nicht administratives HA-Konto.
+In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgröße (100–130 %), Startseite und Schnellnavigation konfigurieren. Die Reihenfolge über Ziehen oder Pfeile ändern. Unter **Smartphone & Wandtablet** vier Plätze der unteren Leiste direkt belegen. Die allgemeine Schnellnavigation wird separat unter **Schnellnavigation anpassen** konfiguriert. Wähle beispielsweise Rezepte anstelle von Kalender. Bei Auswahl eines bereits belegten Bereichs werden die Plätze getauscht. Die Vorschau zeigt die Reihenfolge; weitere Bereiche erscheinen unter Mehr. Bei unterstützendem Browser ist optional Vollbild und im Tablet-/Kiosk-Modus Wachhalten des sichtbaren Bildschirms möglich. Einstellungen gelten lokal je HA-Konto und Browser. Kiosk-Darstellung ist keine Sicherheitsrolle; verwende zusätzlich ein separates nicht administratives HA-Konto.
 
 ![Geräteeinstellungen – Beispielansicht](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-device.png)
 
@@ -232,7 +236,7 @@ Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Siche
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.11.11` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.11.26` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -249,7 +253,7 @@ Systemdiagnose & Verlauf unter Einstellungen → Allgemein → Home-Assistant-In
 
 Wenn die Verbindung fehlt, weist die Oberfläche auf möglicherweise veraltete Daten hin. Änderungen werden nicht zur späteren Übertragung gespeichert. Der Tablet-/Kiosk-Modus ist eine Darstellungs- bzw. Rollenoption; für einen Benutzerwechsel wechsle weiterhin das HA-Konto. Die eingeschränkte Kiosk-Ansicht zeigt nur zulässige Aufgaben und Einkaufsartikel.
 
-Einstellungen → Allgemein → Datensicherung: passenden Sicherungsumfang wählen und ZIP exportieren. Die vollständige Haushaltssicherung umfasst auch gemeinsame Inventar- und Erinnerungsdaten. Private Bereiche getrennt sichern. Sicherungen sind unverschlüsselt; nur sicher speichern und vor Importen prüfen. Wiederherstellung kann Daten verändern, deshalb vorher einen aktuellen Export und ein natives HA-Backup anlegen. Bestimmte Automatikfunktionen bleiben nach Wiederherstellung deaktiviert.
+Einstellungen → Allgemein → Datensicherung: passenden Sicherungsumfang wählen und ZIP exportieren. Die vollständige Haushaltssicherung umfasst auch gemeinsame Inventar- und Erinnerungsdaten. Private Bereiche getrennt sichern. Haushalt-ZIP, normales JSON und CSV sind unverschlüsselt. Wähle im eigenen Familien- oder Finanzprofil **Verschlüsselte Sicherung**, gib ein separates Passwort mit mindestens 12 Zeichen zweimal ein und speichere die Datei. Die Verschlüsselung erfolgt lokal im sicheren Browserkontext (HTTPS), mit AES-256-GCM und PBKDF2-SHA-256 (600.000 Iterationen); das Passwort wird nicht gespeichert und kann nicht wiederhergestellt werden. Beim Import dieselbe verschlüsselte JSON-Datei unter **Private Sicherung importieren** wählen, Passwort eingeben und anschließend den Import ausdrücklich bestätigen. Alte unverschlüsselte JSON-Dateien funktionieren weiterhin. Das Verfahren schützt die exportierte Datei, nicht die Home-Assistant-Datenbank oder den CSV-Export. Maximal 8 MiB entschlüsseltes JSON. Nutze zusätzlich native HA-Backups. Wiederherstellung kann Daten verändern, deshalb vorher einen aktuellen Export und ein natives HA-Backup anlegen. Bestimmte Automatikfunktionen bleiben nach Wiederherstellung deaktiviert.
 
 | Problem | Lösung |
 | --- | --- |

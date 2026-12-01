@@ -1,22 +1,29 @@
-# Alltagshub 0.11.11 – Release-Abnahme
+# Alltagshub 0.11.26 – Abnahme vor 1.0.0
 
-0.11.11 ist das Sammelrelease; Zwischenversionen werden nicht veröffentlicht. Die Release-Pipeline veröffentlicht erst nach erfolgreichen automatisierten Prüfungen. Manuelle Abnahmepunkte werden separat dokumentiert.
+Entwicklungsstand 0.11.12–0.11.26. Version 0.11.11 bleibt das stabile Release, solange die Freigabe nicht erfolgt ist. Automatische Tests und manuelle Prüfungen sind getrennt zu dokumentieren; ein grüner CI-Lauf ersetzt keine Live-Abnahme.
 
-## Automatische Abnahme
-- [ ] Python-Backend, Unit-Tests, Berechtigungsmatrix, Bestandsdatenmigration und Benchmark auf dem finalen Commit erfolgreich.
-- [ ] Chromium: kurze/schmale Viewports, DE/EN, hell/dunkel, Navigation, KI-Einrichtung, Einkaufsentwurf, Rezeptfilter und Familienprofile.
-- [ ] WebKit: dieselben gezielten Experience-Regressionen. WebKit unter Linux ist kein vollständiger Ersatz für die Home-Assistant-iOS-App.
-- [ ] HACS-/Marketplace-Validierung; Screenshot-Artefakte und Dokumentation geprüft.
+## Automatische Abnahme auf finalem Commit
 
-## Manuelle Freigabe vor 0.11.11
-- [ ] Auf echtem iPhone in HA-App: Mehr-Menü hoch/quer, Safe Areas, Scrollen, alle Einträge lesbar, schließen und navigieren; bei geöffnetem Menü keine unbeabsichtigte Bedienung des Hintergrunds.
-- [ ] Auf Tablet und Desktop: Skalierung, heller/dunkler Modus und Kiosk mit beschränktem Nutzer.
-- [ ] HA-Testinstallation mit gesichertem Datenbestand der letzten stabilen Version: Migration, Neustart durch Betreiber, Aufgaben/Rezepte/Einkauf/Familie unverändert; Rückkehr aus Sicherung erprobt.
-- [ ] KI-Entität mit Zustimmung und Testanfrage; keine Haushaltsdaten im Verbindungscheck. Rollen und private Profile prüfen.
-- [ ] Screenshots beider Sprachen visuell abnehmen und Versionsangaben/Changelog auf 0.11.11 synchronisieren.
+- [ ] Python-Backend, Unit-Tests, Berechtigungsmatrix, Altbackup-/Migrationstests und Benchmark.
+- [ ] JavaScript-Tests einschließlich exakter Mengenanzeige, paralleler Medienabfragen, verschlüsseltem Export/Import, falschem Passwort, manipuliertem Ciphertext und Altformat.
+- [ ] Chromium: DE/EN, hell/dunkel, 320–1440 px, Menü, Einkauf, Importdialog, KI, Familienprofile, verschlüsselte Sicherung, Entwürfe und Rollen.
+- [ ] WebKit: gezielte Experience- und Produktablauf-Regressionen; kein Ersatz für die native HA-iOS-App.
+- [ ] HACS-/Marketplace-Validierung; Screenshot-Artefakte, gleiche DE/EN-Screenshot-Sets und Dokumentation.
+
+## P0 – manuelle Freigabe
+
+- [ ] Echtes iPhone in HA-App: Safe Areas, Tastatur, Mehr-Menü, Rücknavigation, Scrollen, Ein- und Ausblenden der unteren Leiste, Importdialog, keine unbeabsichtigte Bedienung des Hintergrunds.
+- [ ] Tablet und Desktop: Schriftgrößen, Themes, Kiosk mit nicht administrativem HA-Konto, keine privaten Daten im eingeschränkten Modus.
+- [ ] Gesicherte HA-Testinstallation: Upgrade 0.11.11 → 0.11.26, Aufgaben, Kalender, Rezepte und Bilder, Einkauf, Vorräte, Familien-/Finanzprofile unverändert. Neustart nur durch Betreiber.
+- [ ] Test-Backup mit fiktiven privaten Familien- und Finanzdaten: verschlüsseltes JSON exportieren, falsches Passwort ablehnen, korrektes Passwort importieren, neuer privater Bereich ohne alte Freigaben; normales JSON und gemeinsame ZIP weiterhin importieren. Wiederherstellung aus nativem HA-Backup erproben.
+- [ ] Reale Mehrbenutzer-/Kiosk-Berechtigungen, Sessionwechsel, Datentrennung und KI-Testanfrage mit Zustimmung.
+- [ ] Reale Ladezeit mit großer Rezeptbibliothek und wiederholtem Öffnen messen. Keine behaupteten Laufzeitverbesserungen ohne Messung.
+- [ ] Screenshot-Auswahl visuell abnehmen und Versionen/Release-Beschreibung prüfen.
 
 ## Grenzen
-Küchentimer im geöffneten Kochmodus, keine garantierte Hintergrundbenachrichtigung. Offline-Hinweise statt persistenter Schreibwarteschlange. KI-Standard pro HA-Konto/Browser; keine automatische Übertragung privater Daten. Kein automatischer Neustart der Produktivinstallation.
+
+Optionale verschlüsselte private JSON-Sicherung benötigt einen sicheren Browserkontext und ein separates Passwort; keine Wiederherstellung verlorener Passwörter. Haushalts-ZIP, normale JSON/CSV-Exporte und HA-Datenbank sind nicht durch diese Funktion verschlüsselt. Keine neue Server-Speichermigration. Offline-Hinweise statt persistenter Schreibwarteschlange. KI bleibt opt-in und erhält nur ausdrücklich bestätigte Eingaben. Kein automatischer HA-Neustart.
 
 ## Release
-Erst nach erfolgreicher Abnahme Pull Request in `main` übernehmen und das einzige Sammelrelease 0.11.11 über die bestehende Release-Pipeline veröffentlichen. Veröffentlichung und Marketplace-Eintrag verifizieren; Installation/Neustart gesondert koordinieren.
+
+Ein Sammelrelease 0.11.26 erst nach erfolgreichen Prüfungen und Freigabe über die bestehende Release-Pipeline veröffentlichen. 1.0.0 bleibt separate finale Produktabnahme. Marketplace-Eintrag, Download und ggf. Installation getrennt verifizieren.

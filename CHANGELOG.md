@@ -1,5 +1,25 @@
 # Änderungen
 
+## 0.11.26
+
+Sammelstand 0.11.12–0.11.26 / Consolidated product experience release.
+
+- 0.11.12: Smartphone-Leiste als primäre Navigation bei aktivierter Leiste; Mehr-Menü für übrige Bereiche. / Single primary phone dock when enabled; More for other areas.
+- 0.11.13: Aufgaben und Mahlzeiten in der Heute-Ansicht vor Kennzahlen. / Tasks and meals prioritized in Today view.
+- 0.11.14: Einkauflistenauswahl einklappbar, Kennzahlen hinter der Liste; bestehende Entwürfe und Listen bleiben erhalten. / Collapsible list selector and counters after the list.
+- 0.11.15: Exakte Küchenbrüche nur für die Zutatenanzeige; separater, begrenzter Importdialog mit Tastaturbedienung. / Exact kitchen fractions for display and a bounded keyboard-accessible import dialog.
+- 0.11.16: Profilverwaltung und Datenschutz getrennt von Familieninhalten. / Family profile administration and privacy separated from everyday content.
+- 0.11.17: Geräteeinstellungen, Schnellnavigation und Smartphone-/Wandtablet-Optionen getrennt. / Grouped device, shortcut and phone/tablet settings.
+- 0.11.18: Kontextbezogene KI-Aktionen; Assistent hinter den Hauptinhalten, unveränderte Zustimmung und Entwurfsprüfung. / Contextual AI entry actions with existing consent and draft review.
+- 0.11.19: Direkter Wechsel vom Zutatenabgleich zur ausgewählten Liste und von Einkauf zu Vorräten, ohne automatische Bestandsbuchung. / Guided kitchen workflow without automatic stock writes.
+- 0.11.20: Größere Tablet-Übersicht und rollengerechte Darstellung offener Einkäufe. / Wall-tablet shopping glance and larger restricted-role presentation.
+- 0.11.21: Größere Touch-Flächen und reduzierte Bewegung. / Larger touch targets and reduced motion.
+- 0.11.22: Parallele identische Medienlesezugriffe pro Panel und Sitzung zusammenführen. / Coalesce identical concurrent recipe media reads per panel and session.
+- 0.11.23: Optionale verschlüsselte private JSON-Sicherungen im sicheren Browserkontext (AES-256-GCM, PBKDF2-SHA-256, 600.000 Iterationen), doppelte Passworteingabe und Altformat weiterhin unterstützt. Haushalts-ZIP, normale JSON- und CSV-Exporte bleiben unverschlüsselt. / Optional encrypted private JSON backups in secure contexts; legacy imports retained. Household ZIP and ordinary exports remain unencrypted.
+- 0.11.24: Handlungsorientierte isolierte Demo mit Aufgaben, Essen und Einkauf; klarere Einrichtungsschwerpunkte. / Action-oriented isolated demo and clearer onboarding presets.
+- 0.11.25: DE/EN-Anleitung und viewportbasierte Screenshot-Aufnahmen einschließlich Zubereitungsschritte. / Bilingual guides and viewport-focused screenshots including recipe steps.
+- 0.11.26: Zusätzliche Unit- und Browserregressionen für neue Bedienabläufe, Medienlesezugriffe und verschlüsselte Sicherungen. / Additional unit and browser regression coverage.
+
 ## 0.11.11
 
 - Neue gruppierte Smartphone-Navigation mit Safe Areas, eigener Scrollfläche, Schließen per Hintergrund, Escape und Tastatur; DE/EN-Screenshot und Layouttests. / Grouped phone navigation with safe areas, separate scrolling, backdrop/Escape dismissal and keyboard support; bilingual screenshot and layout tests.

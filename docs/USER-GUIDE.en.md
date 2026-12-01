@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.11.11 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.11.26 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -37,7 +37,7 @@ On phones, **More** opens a grouped, scrolling list with a fixed heading. Close 
 
 ![New phone navigation](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-navigation-mobile.png)
 
-The grouped navigation separates **Home**, **Shopping**, **Kitchen** and **Manage**. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules; private data is not projected into shared results.
+On phones with bottom navigation enabled, the dock is the primary navigation; all other authorized areas are available under **More**. With the dock disabled or on larger screens, the grouped navigation remains available. The grouped navigation separates **Home**, **Shopping**, **Kitchen** and **Manage**. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules; private data is not projected into shared results.
 
 The dashboard shows selected tiles for the day and household organization. Adjust your personal dashboard configuration and open detailed views from the relevant tiles.
 
@@ -67,7 +67,7 @@ The dashboard shows selected tiles for the day and household organization. Adjus
 
 ### Shopping list
 
-1. Open Shopping → Shopping list. Select the HA or Alltagshub list and destination at the top. Quick entry only needs an item name; open items follow immediately below.
+1. Open Shopping → Shopping list. Expand **List: …** to select the HA or Alltagshub list and destination. The chooser is collapsed by default; counters appear after the list. Quick entry only needs an item name; open items follow immediately below.
 2. Expand **Quantity, category & note** for optional details and a destination. Lists may represent stores or other purposes.
 3. Check off items while shopping. Product records and favourites speed up repeat purchases.
 4. Manage custom categories and standard category order per list. Deleting a list moves its items to the default list.
@@ -94,6 +94,8 @@ Under Kitchen → Recipes, create a recipe, search by title or filter favourites
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
 
+The **Import** button opens a bounded dialog; close with Close or Escape. An active or paused import continues to show progress and resume actions in the existing area.
+
 **Mela:** Select a `.melarecipe` or `.melarecipes` file under Import → Mela file. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
 
 **Import website file:** Save a recipe page as HTML (or export its Schema.org Recipe data as JSON-LD). Select the file under Kitchen → Recipes → Import → Website. The limit is 2 MiB and exactly one structured recipe per file. Title, ingredients, instructions, original yield, times, category and source link if available become an editable draft. Review all fields, especially servings, before saving. Images are not downloaded automatically. Alternatively select Import website URL under Website and confirm retrieval of a public HTTPS address. Home Assistant retrieves the page without cookies or sign-in. Redirects, private network addresses, non-standard ports and pages over 2 MiB are rejected; use the final URL or a local HTML file if needed. File import is processed locally in the browser. 
@@ -108,9 +110,11 @@ Under Kitchen → Recipes, create a recipe, search by title or filter favourites
 
 ![Recipe detail with serving controls](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-mobile.png)
 
+![Numbered preparation steps](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-steps-mobile.png)
+
 ### Meal plan
 
-Open Kitchen → Meal plan and add a meal for a day. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Save weeks as templates and append them without overwriting existing meals.
+Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appear in the ingredient checklist as kitchen fractions; other quantities remain decimals. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Then use **Open selected shopping list** and **Update pantry after shopping** to continue. Shopping does not automatically alter stock. Save weeks as templates and append them without overwriting existing meals.
 
 ![Meal plan – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-meals.png)
 
@@ -118,7 +122,7 @@ Open Kitchen → Meal plan and add a meal for a day. Choose a recipe or free-tex
 
 The assistant is disabled by default. Configure a Home Assistant integration with an `ai_task.*` data-generation entity (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, enable the AI assistant directly under **More → AI & integrations** (desktop: Manage → AI & integrations) and save. Choose a default entity per HA account and browser. The connection test sends only a fixed test message after confirmation and requires saved activation and administrator rights. Providers may operate locally or in the cloud and may charge fees. Credentials and models are configured in Home Assistant, not Alltagshub.
 
-Open **AI assistant (beta)** in the relevant view, select an available AI Task entity, enter up to 12,000 characters, and confirm the individual request. Your HA account must have read and control permission for that entity. If the entity is unavailable, the response invalid or the request times out, use manual entry.
+Open the contextual action **Recipe with AI**, **Meal ideas with AI**, **Shopping from text**, or **Tasks from text**. The expandable **AI assistant (beta)** is placed after the primary content; select an available AI Task entity, enter up to 12,000 characters, and confirm the individual request. Your HA account must have read and control permission for that entity. If the entity is unavailable, the response invalid or the request times out, use manual entry.
 
 | View | AI suggestion | Adoption |
 | --- | --- | --- |
@@ -183,7 +187,7 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 ![Linked calendars in a family profile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family-calendar-mobile.png)
 
-**Access:** Only owners may share with authorized HA accounts. Shared profiles grant read and write access; personal profiles cannot be shared. HA administrators do not automatically gain access through their role. Private records never appear in the shared household view. JSON/CSV exports are unencrypted; restore creates a new area without former access grants. Records support organization, not medical assessment.
+**Access:** Only owners may share with authorized HA accounts. Shared profiles grant read and write access; personal profiles cannot be shared. HA administrators do not automatically gain access through their role. Private records never appear in the shared household view. In family profiles, administration, permissions, exports and reminders are grouped under **Profile & privacy**. Ordinary JSON/CSV exports are unencrypted; an optional **Encrypted backup** is available. Restore creates a new area without former access grants. Records support organization, not medical assessment.
 
 ![School profile on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-family-school-mobile.png)
 
@@ -203,7 +207,7 @@ Under Settings → General → **Design & colours** or More actions → Device s
 
 ![Design and colour settings](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-themes.png)
 
-Under **Device settings**, choose standard, tablet or kiosk presentation, text size (100–130%), startup page and quick navigation. Reorder shortcuts with drag or arrows. On phones, directly assign four bottom navigation slots. Choose Recipes instead of Calendar, for example. Selecting an already assigned area swaps the slots. The preview shows the order; More provides access to other areas. Supported browsers offer optional fullscreen and screen wake lock in visible tablet/kiosk mode. Preferences are local per HA account and browser. Kiosk presentation is not an authorization role; use a separate non-admin HA account.
+Under **Device settings**, choose standard, tablet or kiosk presentation, text size (100–130%), startup page and quick navigation. Reorder shortcuts with drag or arrows. Under **Phone & wall tablet**, assign four bottom navigation slots. General shortcuts are configured separately under **Customize shortcuts**. Choose Recipes instead of Calendar, for example. Selecting an already assigned area swaps the slots. The preview shows the order; More provides access to other areas. Supported browsers offer optional fullscreen and screen wake lock in visible tablet/kiosk mode. Preferences are local per HA account and browser. Kiosk presentation is not an authorization role; use a separate non-admin HA account.
 
 ![Device settings – sample view](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-device.png)
 
@@ -230,7 +234,7 @@ Optional settings protection is under Password & security; enter the new passwor
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.11` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.26` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -247,7 +251,7 @@ System diagnostics & history under Settings → General → Home Assistant integ
 
 The Today overview uses the linked HA person or the accessible household when no person is linked. Quick actions open existing editors without automatically saving. Recipe categories filter the entire library; the cooking timer uses an absolute deadline, survives step changes, and stops when leaving cooking mode. Background notifications are not guaranteed. Family profile cards only show accessible profiles. The wall-tablet overview respects HA roles. Offline mode warns about potentially stale data and does not queue writes.
 
-Settings → General → Backup & restore: choose scope and export ZIP. Full household backup includes shared inventory and reminders. Back up private areas separately. Backups are unencrypted; store securely and inspect before importing. Restoration may change data; first export current data and create a native HA backup. Certain automation features remain disabled after restoration.
+Settings → General → Backup & restore: choose scope and export ZIP. Full household backup includes shared inventory and reminders. Back up private areas separately. Household ZIP, ordinary JSON and CSV are unencrypted. Choose **Encrypted backup** in an owned family or finance profile, enter a separate password of at least 12 characters twice and save the file. Encryption is local in a secure browser context (HTTPS), using AES-256-GCM and PBKDF2-SHA-256 (600,000 iterations); the password is not stored and cannot be recovered. To restore, choose the encrypted JSON file under **Import private backup**, enter the password and explicitly confirm import. Legacy unencrypted JSON files remain supported. This protects the exported file, not the Home Assistant database or CSV exports. Maximum 8 MiB decrypted JSON. Use native HA backups as well. Restoration may change data; first export current data and create a native HA backup. Certain automation features remain disabled after restoration.
 
 | Problem | Solution |
 | --- | --- |

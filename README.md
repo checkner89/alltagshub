@@ -5,7 +5,7 @@
 **Dein Alltag. Dein Zuhause. Alles an einem Ort.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.11.11-115e55)
+![Version](https://img.shields.io/badge/Version-0.11.26-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -13,25 +13,27 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 ![Startseite mit fiktiven Beispieldaten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-dashboard.png)
 
+**So nutzt du Alltagshub:** Öffne morgens die Heute-Übersicht, erfasse Einkauf und Aufgaben direkt und verbinde Rezepte, Essensplan und Vorratsabgleich. Optionale Bereiche wie Familie, Finanzen und KI schaltest du nur bei Bedarf frei.
+
 ## Funktionen auf einen Blick
 
 | Bereich | Funktionen |
 | --- | --- |
 | Startseite | Persönliche Heute-Übersicht, direkte Schnellaktionen, konfigurierbare Kacheln und globale Suche. |
 | Aufgaben & Kalender | Einmalige und wiederkehrende Aufgaben, Räume, Zuständigkeiten, Prioritäten, Checklisten, geplante und tatsächliche Zeiten, Wochenplanung. |
-| Einkauf & Vorrat | Mehrfacheingabe mit Bestätigung, mehrere Einkaufslisten, eigene Kategorien, Produktfavoriten, Barcode-Eingabe, optionale Open-Food-Facts-Abfrage, Mindest-/Zielbestand und Verbrauch. |
-| Rezepte & Küche | Mela-Dateiimport und -export, HTTPS-Website-, HTML-/JSON-LD- und PDF-Rezeptimport, optional lokale Foto-Texterkennung (Tesseract), kompakte Rezeptbibliothek, Favoriten, Mengenanpassung einschließlich Brüchen, nummerierte Zubereitungsschritte, Kategorienfilter, Kochmodus mit lokalem Timer und Wochen-Essensplan. |
+| Einkauf & Vorrat | Listenorientierte Schnelleingabe, Mehrfacheingabe mit Bestätigung, mehrere Einkaufslisten, eigene Kategorien, Produktfavoriten, Barcode-Eingabe, optionale Open-Food-Facts-Abfrage, Mindest-/Zielbestand und Verbrauch. |
+| Rezepte & Küche | Mela-Dateiimport und -export, HTTPS-Website-, HTML-/JSON-LD- und PDF-Rezeptimport, optional lokale Foto-Texterkennung (Tesseract), kompakte Rezeptbibliothek, Favoriten, Mengenanpassung einschließlich Brüchen, küchenübliche Brüche, nummerierte Zubereitungsschritte, separater Importdialog, Kategorienfilter, Kochmodus mit lokalem Timer und Wochen-Essensplan. |
 | Wartung & Inventar | Geräte, Räume, Seriennummern, Garantie, Dokumentenverweise, Wartungsvorlagen und Verlauf. |
 | Kalender & Abholung | Bis zu fünf HA-Kalender lesen; optional Abholtermine aus einem bestehenden HA-Kalender in Aufgaben überführen. |
 | Benachrichtigungen | Fällige und bevorstehende Aufgaben, Wartungen, Vorratsabläufe, Garantien und gemeinsame Erinnerungen. |
 | Motivation (optional) | XP, Level, Erfolge, gemeinsame Challenges und persönlicher Belohnungsshop. |
 | Familie & Organisation (optional) | Geschützte Baby-, Schulkind-, Erwachsenen-, Angehörigen-, Familien- und persönliche Profile; Pflege und Entwicklung, Noten, Klassenarbeiten, Elternabende, Termine, Hausaufgaben, To-dos und automatische HA-Kalendervorschau je Profil. |
-| KI-Assistent (Beta, optional) | Rezepttexte aufbereiten, Gerichte vorschlagen, Einkaufsartikel und persönliche oder gemeinsame Aufgaben als Entwurf erstellen. Nutzung einer vorhandenen HA-AI-Task-Entität; keine automatische Übertragung privater Daten. |
+| KI-Assistent (Beta, optional) | Rezepttexte aufbereiten, Gerichte vorschlagen, Einkaufsartikel und persönliche oder gemeinsame Aufgaben als Entwurf erstellen. Kontextbezogene Aktionen; Nutzung einer vorhandenen HA-AI-Task-Entität; keine automatische Übertragung privater Daten. |
 | Finanzen (optional) | Private Finanzbücher in EUR, Einnahmen/Ausgaben, Budgets, Sparziele, Verträge, Buchungsvorlagen und Jahresübersichten. |
 | Benutzer & Geräte | HA-Konten, Rollen, persönliche Passwörter, Gerätefreigaben, Gast- und Kiosk-Zugänge. |
 | Personalisierung | Sechs Farbthemes mit passenden Logos, Hell/Dunkel/System, Schriftgröße, Schnellnavigation, Smartphone-Leiste und optionaler Bildschirm-Wachhaltefunktion. |
 | Home Assistant | Sensoren, konfigurierbare Erinnerungen, HA-Räume, Lovelace-Übersichtskarte und ausdrücklich aktivierte automatische Aufgabenerledigung. |
-| Datenschutz | Lokale Speicherung, getrennte private Module, isolierte Demo und ZIP-Sicherungen. |
+| Datenschutz | Lokale Speicherung, getrennte private Module, isolierte Demo, ZIP-Sicherungen und optional verschlüsselte private JSON-Sicherungen. |
 
 ## Einblicke
 
@@ -84,7 +86,7 @@ Die [ausführliche deutsche Anleitung](docs/USER-GUIDE.de.md) erklärt alle Modu
 - Familien- und Finanzbücher sind optional, zusätzlich freigabegeschützt und nicht Teil des normalen Haushalts-ZIP. Keine Bankverbindung oder Zahlungen, keine medizinische Bewertung.
 - HA-Kalender sind lesend; Mela ist ein Dateiaustausch, keine Live-Synchronisation. Dokumente im Inventar sind Ablageverweise, keine Datei-Uploads.
 - Open Food Facts ist optional und wird erst nach Bestätigung angefragt. Tablet-Hinweise funktionieren nur in der geöffneten App; ein Push-Dienst ist nicht enthalten.
-- Sicherungen sind nicht verschlüsselt. Bewahre sie geschützt auf und verwende zusätzlich die nativen HA-Backups.
+- Haushalts-ZIP, normale JSON- und CSV-Exporte sind unverschlüsselt. Private Familien- und Finanzprofile können optional im sicheren Browserkontext (HTTPS) mit einem separaten Passwort verschlüsselt exportiert werden. Sichere das Passwort separat; es ist nicht wiederherstellbar. Verwende zusätzlich native HA-Backups.
 
 ## Feedback & Unterstützung
 
