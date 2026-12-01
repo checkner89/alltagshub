@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.8.15
+
+- Shared household WebSocket invalidation, coalesced refresh and polling fallback. No private records in events.
+- Explicit retry IDs for selected household actions, bounded persistent receipts, revision conflicts for task and shopping status changes. No offline write queue.
+- Administrator-only bounded shared mutation history and conflict-checked undo for shopping status changes. No private payloads or credentials in history.
+- Shared transport module for DE/EN, system status and cache/subscription diagnostics.
+- Phase 3 technical increment based on 0.8.5. Phase 2 native kiosk, Lovelace cards, device appearance and expanded touch navigation are not included.
+
 ## 0.8.5
 
 - 0.8.0: Central server-side role policy across household endpoints; preserve existing rights for unconfigured active HA users.
