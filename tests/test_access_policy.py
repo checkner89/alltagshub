@@ -1,0 +1,147 @@
+"""Security regression tests, including actual endpoint guards without HA dependencies."""
+import ast
+import asyncio
+import unittest
+from copy import deepcopy
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+from test_planner import package
+from household_test import access_policy as p
+from household_test.sessions import Sessions
+
+ROOT=Path(__file__).resolve().parents[1]/"custom_components"/"haushalt_planer"
+def user(uid,admin=False,active=True,system=False):
+    return SimpleNamespace(id=uid,name=uid,is_admin=admin,is_active=active,system_generated=system)
+
+class PolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.policy=p.initial_policy()
+        self.user=user("member")
+        self.admin=user("admin",True)
+    def role(self,role,**kw):
+        if role=="guest": kw.setdefault("guest_until",(datetime.now(timezone.utc)+timedelta(days=1)).isoformat())
+        p.set_profile(self.policy,self.user,{"revision":self.policy["revision"],"role":role,**kw})
+        return p.profile_for(self.policy,self.user)
+    def test_existing_rights_and_explicit_denial(self):
+        legacy=p.profile_for(self.policy,self.user)
+        self.assertEqual(legacy["role"],"legacy")
+        self.assertTrue(p.can_change(legacy,"recipe_delete"))
+        self.assertTrue(p.can_change(legacy,"toggle","",None))
+        self.assertFalse(p.can_change(legacy,"configure"))
+        self.assertFalse(p.can_change(legacy,["toggle"]))
+        self.assertFalse(p.can_endpoint(legacy,"change",{"action":[]}))
+        self.assertTrue(p.can_change(p.profile_for(self.policy,self.admin),"configure"))
+        self.assertFalse(p.can_endpoint(p.profile_for(self.policy,user("inactive",active=False)),"get"))
+        self.assertFalse(p.can_endpoint(p.profile_for(self.policy,user("system",system=True)),"get"))
+        with self.assertRaises(ValueError): p.set_profile(self.policy,self.admin,{"revision":0,"role":"blocked"})
+    def test_own_task_policy(self):
+        member=self.role("member")
+        self.assertTrue(p.can_change(member,"toggle","p",{"person":"p"}))
+        for action in ("toggle","actual","checklist_toggle"):
+            self.assertFalse(p.can_change(member,action,"p",{"person":"other"}))
+            self.assertFalse(p.can_change(member,action,"",{"person":""}))
+        member=self.role("member",others=True)
+        self.assertTrue(p.can_change(member,"toggle","p",{"person":"other"}))
+        self.assertTrue(p.can_endpoint(member,"private"))
+    def test_all_restricted_roles_deny_private_and_unknown_endpoints(self):
+        for role in p.RESTRICTED:
+            profile=self.role(role)
+            for endpoint in ("private","reward","recipe_read","recipe_upload","meal_read","maintenance_history","search","room_catalog","dashboard","backup","unlock","lock","unknown"):
+                self.assertFalse(p.can_endpoint(profile,endpoint),(role,endpoint))
+            self.assertFalse(p.can_change(profile,"recipe_delete"))
+            self.assertFalse(p.can_change(profile,"configure"))
+            self.assertFalse(p.can_change(profile,"shopping_clear"))
+        guest=self.role("guest")
+        self.assertTrue(p.can_change(guest,"shopping_add"))
+        self.policy["profiles"][self.user.id]["guest_until"]="2000-01-01T00:00:00+00:00"
+        self.assertEqual(p.profile_for(self.policy,self.user)["role"],"blocked")
+        self.assertEqual(p.public_profile(self.policy,self.user)["role"],"guest")
+    def test_restricted_projection_allowlist(self):
+        data={"revision":1,"weeks":{"w":[{"id":"a","person":"p","name":"own","date":"2026-12-01","done":False,"description":"secret"},
+                                       {"id":"b","person":"other","name":"other","date":"2026-12-01","done":False}]},
+              "shopping":[{"id":"s","name":"Milk","quantity":"1","done":False,"note":"secret"}],
+              "people":[{"name":"secret"}],"settings":{"password_hash":"secret","shopping_enabled":True},"private_modules":{"secret":True}}
+        for role in ("child","guest","kiosk","display"):
+            out=p.restricted_snapshot(data,date(2026,12,1),self.role(role),"p")
+            self.assertNotIn("secret",repr(out))
+            self.assertNotIn("people",out)
+            if role=="child": self.assertEqual([x["id"] for x in out["tasks"]],["a"])
+            if role=="display": self.assertEqual(out["shopping"],[])
+        self.assertEqual(data["shopping"][0]["note"],"secret")
+    def test_device_approval_and_revoke(self):
+        self.role("member",managed=True)
+        d=p.new_device(self.policy,self.user,"Kitchen tablet")
+        self.assertNotIn(d["credential"],repr(self.policy))
+        self.assertNotIn("credential_hash",repr(p.list_devices(self.policy)))
+        clock=[0]
+        sessions=Sessions(clock=lambda:clock[0])
+        with self.assertRaises(PermissionError): sessions.issue(self.policy,self.user,d["id"],d["credential"])
+        self.assertFalse(sessions.allowed(self.policy,self.user,None))
+        p.device_status(self.policy,d["id"],"approved",self.policy["revision"])
+        token=sessions.issue(self.policy,self.user,d["id"],d["credential"])
+        self.assertTrue(sessions.allowed(self.policy,self.user,token))
+        self.assertFalse(sessions.allowed(self.policy,user("other"),token) if p.profile_for(self.policy,user("other"))["managed"] else bool(sessions.records.get(p.digest(token),{}).get("user")=="other"))
+        # A second managed account cannot reuse the first one's session or device.
+        other=user("other")
+        p.set_profile(self.policy,other,{"revision":self.policy["revision"],"role":"member","managed":True})
+        self.assertFalse(sessions.allowed(self.policy,other,token))
+        with self.assertRaises(PermissionError): p.verify_device(self.policy,other,d["id"],d["credential"])
+        clock[0]=899; self.assertTrue(sessions.allowed(self.policy,self.user,token,touch=True))
+        clock[0]=1798; self.assertTrue(sessions.allowed(self.policy,self.user,token))
+        clock[0]=1800; self.assertFalse(sessions.allowed(self.policy,self.user,token))
+        token=sessions.issue(self.policy,self.user,d["id"],d["credential"])
+        p.device_status(self.policy,d["id"],"revoked",self.policy["revision"])
+        self.assertFalse(sessions.allowed(self.policy,self.user,token))
+        with self.assertRaises(PermissionError): sessions.issue(self.policy,self.user,d["id"],d["credential"])
+    def test_rate_limit_and_session_lock(self):
+        self.role("kiosk",managed=True)
+        d=p.new_device(self.policy,self.user,"Tablet")
+        p.device_status(self.policy,d["id"],"approved",self.policy["revision"])
+        clock=[0]; s=Sessions(clock=lambda:clock[0])
+        self.assertTrue(all(s.permit(self.user) for _ in range(5)))
+        self.assertFalse(s.permit(self.user))
+        clock[0]=301; self.assertTrue(s.permit(self.user))
+        token=s.issue(self.policy,self.user,d["id"],d["credential"])
+        s.revoke_token(self.user,token)
+        self.assertFalse(s.allowed(self.policy,self.user,token))
+
+class EndpointTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        tree=ast.parse((ROOT/"__init__.py").read_text())
+        self.functions={n.name:n for n in tree.body if isinstance(n,ast.AsyncFunctionDef)}
+        self.namespace={"policy":p,"DOMAIN":"haushalt_planer"}
+        for name,node in self.functions.items():
+            if name=="authorize" or name.startswith("ws_"):
+                node=deepcopy(node); node.decorator_list=[]
+                exec(compile(ast.Module(body=[node],type_ignores=[]),"<actual endpoints>","exec"),self.namespace)
+        self.user=user("member")
+        self.policy=p.initial_policy()
+        self.runtime={"policy":self.policy,"sessions":Sessions(),"lock":asyncio.Lock(),"dashboard_lock":asyncio.Lock(),"upload":SimpleNamespace(current=None)}
+        self.hass=SimpleNamespace(data={"haushalt_planer":self.runtime},auth=SimpleNamespace(async_get_user=AsyncMock(return_value=self.user)))
+        self.errors=[]; self.results=[]
+        self.connection=SimpleNamespace(user=self.user,send_error=lambda *args:self.errors.append(args),send_result=lambda *args:self.results.append(args))
+    async def test_blocked_account_cannot_read_or_write_any_endpoint(self):
+        p.set_profile(self.policy,self.user,{"revision":0,"role":"blocked"})
+        names=[n for n in self.functions if n.startswith("ws_") and n!="ws_access"]
+        self.assertEqual(len(names),14)
+        for name in names:
+            self.errors.clear(); self.results.clear()
+            await self.namespace[name](self.hass,self.connection,{"id":1,"payload":{"action":"status"}})
+            self.assertTrue(self.errors,name)
+            self.assertEqual(self.errors[0][1],"unauthorized",name)
+            self.assertEqual(self.results,[],name)
+    async def test_managed_session_and_stale_identity(self):
+        p.set_profile(self.policy,self.user,{"revision":0,"role":"member","managed":True})
+        await self.namespace["ws_get"](self.hass,self.connection,{"id":1})
+        self.assertEqual(self.errors[-1][1],"session_required")
+        self.hass.auth.async_get_user.return_value=user("member",active=False)
+        await self.namespace["ws_recipe_upload"](self.hass,self.connection,{"id":2,"payload":{"action":"status"}})
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+    async def test_restricted_role_direct_private_and_import_calls(self):
+        p.set_profile(self.policy,self.user,{"revision":0,"role":"kiosk"})
+        for name,payload in (("ws_private",{"module":"finance","action":"list"}),("ws_recipe_upload",{"action":"status"}),("ws_change",{"action":"recipe_delete"}),("ws_search",{"query":"secret"})):
+            await self.namespace[name](self.hass,self.connection,{"id":1,"payload":payload})
+            self.assertEqual(self.errors[-1][1],"unauthorized")
+            self.assertEqual(self.results,[])
