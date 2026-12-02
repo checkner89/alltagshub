@@ -1,6 +1,6 @@
-# Alltagshub 0.11.26 – Abnahme vor 1.0.0
+# Alltagshub 0.11.27 – Abnahme vor 1.0.0
 
-Entwicklungsstand 0.11.12–0.11.26. Version 0.11.11 bleibt das stabile Release, solange die Freigabe nicht erfolgt ist. Automatische Tests und manuelle Prüfungen sind getrennt zu dokumentieren; ein grüner CI-Lauf ersetzt keine Live-Abnahme.
+Entwicklungsstand 0.11.27 auf Basis von 0.11.26; bis zur Freigabe bleibt 0.11.26 stabil. Automatische Tests und manuelle Prüfungen sind getrennt zu dokumentieren; ein grüner CI-Lauf ersetzt keine Live-Abnahme.
 
 ## Automatische Abnahme auf finalem Commit
 
@@ -9,6 +9,8 @@ Entwicklungsstand 0.11.12–0.11.26. Version 0.11.11 bleibt das stabile Release,
 - [ ] Chromium: DE/EN, hell/dunkel, 320–1440 px, Menü, Einkauf, Importdialog, KI, Familienprofile, verschlüsselte Sicherung, Entwürfe und Rollen.
 - [ ] WebKit: gezielte Experience- und Produktablauf-Regressionen; kein Ersatz für die native HA-iOS-App.
 - [ ] HACS-/Marketplace-Validierung; Screenshot-Artefakte, gleiche DE/EN-Screenshot-Sets und Dokumentation.
+
+- [ ] Spacing-Regression: reale Checkbox-/Text-Geometrie, Hilfetextabstände und Überlauf in Geräteeinstellungen bei 320/390/430/768/1280 px, DE/EN, hell/dunkel; repräsentative Live- und Demo-Ansichten. WebKit gezielt mitprüfen.
 
 ## P0 – manuelle Freigabe
 
@@ -26,4 +28,4 @@ Optionale verschlüsselte private JSON-Sicherung benötigt einen sicheren Browse
 
 ## Release
 
-Ein Sammelrelease 0.11.26 erst nach erfolgreichen Prüfungen und Freigabe über die bestehende Release-Pipeline veröffentlichen. 1.0.0 bleibt separate finale Produktabnahme. Marketplace-Eintrag, Download und ggf. Installation getrennt verifizieren.
+Patchrelease 0.11.27 erst nach erfolgreichen Prüfungen und Freigabe über die bestehende Release-Pipeline veröffentlichen. 1.0.0 bleibt separate finale Produktabnahme. Marketplace-Eintrag, Download und ggf. Installation getrennt verifizieren.

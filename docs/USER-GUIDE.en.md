@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.11.26 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.11.27 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -213,6 +213,8 @@ Under **Device settings**, choose standard, tablet or kiosk presentation, text s
 
 ![Phone shortcut slots](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-shortcuts-mobile.png)
 
+Checkboxes, labels and supporting text share a consistent spacing scale; phone and wall tablet settings are separated. Long labels can wrap.
+
 ## 12. Users and security
 
 HA administrators open Settings → General → Users & devices. Existing active accounts without explicit assignments retain their previous access; HA administrators remain administrators.
@@ -234,7 +236,7 @@ Optional settings protection is under Password & security; enter the new passwor
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.26` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.27` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

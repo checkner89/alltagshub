@@ -1,5 +1,5 @@
 // Shared, trusted stylesheet for both localizations. Keep theme tokens here.
-export const DESIGN_CSS = `:host{--radius-control:12px;--radius-field:12px;--radius-card:20px;--radius-card-mobile:16px;--touch-target:44px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--font-label:13px;--font-body:15px;--font-heading:18px;display:block;min-height:100%;font:400 var(--font-body)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--bg:#f3f5ef;--surface:#ffffff;--soft:#e7eee8;--ink:#172e29;--muted:#4d625b;--line:#cedbd2;--control:#71877e;--accent:#115e55;--onaccent:#ffffff;--accent-soft:#e1f2e9;--danger:#a42e38;--success:#176b46;--gold:#785414;--gold-soft:#f8f0db;--hero:#e8f4eb;--shadow:rgba(22,59,46,.055);color:var(--ink);background:var(--bg);color-scheme:light}
+export const DESIGN_CSS = `:host{--radius-control:12px;--radius-field:12px;--radius-card:20px;--radius-card-mobile:16px;--touch-target:44px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-20:20px;--checkbox-size:20px;--font-label:13px;--font-body:15px;--font-heading:18px;display:block;min-height:100%;font:400 var(--font-body)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--bg:#f3f5ef;--surface:#ffffff;--soft:#e7eee8;--ink:#172e29;--muted:#4d625b;--line:#cedbd2;--control:#71877e;--accent:#115e55;--onaccent:#ffffff;--accent-soft:#e1f2e9;--danger:#a42e38;--success:#176b46;--gold:#785414;--gold-soft:#f8f0db;--hero:#e8f4eb;--shadow:rgba(22,59,46,.055);color:var(--ink);background:var(--bg);color-scheme:light}
 :host([data-theme=dark]){--bg:#111d1b;--surface:#1c2b28;--soft:#253933;--ink:#edf6f1;--muted:#b9cbc2;--line:#3c5149;--control:#82988f;--accent:#91d8bc;--onaccent:#102d25;--accent-soft:#294b40;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#243d34;--shadow:rgba(0,0,0,.16);color-scheme:dark}
 @media(prefers-color-scheme:dark){:host(:not([data-theme])){--bg:#111d1b;--surface:#1c2b28;--soft:#253933;--ink:#edf6f1;--muted:#b9cbc2;--line:#3c5149;--control:#82988f;--accent:#91d8bc;--onaccent:#102d25;--accent-soft:#294b40;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#243d34;--shadow:rgba(0,0,0,.16);color-scheme:dark}}
 *{box-sizing:border-box}[hidden]{display:none!important}header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:12px clamp(14px,3vw,30px);background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink)}header h1{font-size:20px;letter-spacing:-.03em;flex:1;margin:0}header button{border:0;background:var(--soft);min-width:42px}
@@ -267,4 +267,28 @@ dialog.app-dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - 
 button:disabled,select:disabled,input:disabled{cursor:not-allowed}
 [role=alert]{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+
+/* Shared spacing contract: real checkboxes, form fields and settings sections.
+   Day chips and favourite-icon toggles use visually hidden native inputs. */
+label:not(.day):not(.recipe-favorite-filter):not(.taskcheck):has(>input[type=checkbox]){
+ display:flex;align-items:center;gap:var(--space-3);min-width:0;min-height:var(--touch-target);
+ line-height:1.45;overflow-wrap:anywhere;cursor:pointer;box-sizing:border-box
+}
+label:not(.day):not(.recipe-favorite-filter):has(>input[type=checkbox])>input[type=checkbox]{
+ inline-size:var(--checkbox-size);block-size:var(--checkbox-size);flex:0 0 var(--checkbox-size);
+ margin:0;padding:0;accent-color:var(--accent);box-sizing:border-box
+}
+label:not(.day):not(.recipe-favorite-filter):has(>input[type=checkbox])>span{min-width:0;overflow-wrap:anywhere}
+label.taskcheck,label.ingredient-checkline{gap:var(--space-3);align-items:flex-start}
+label.taskcheck>input[type=checkbox],label.ingredient-checkline>input[type=checkbox]{margin-block-start:2px}
+label:has(>input[type=checkbox]:disabled){cursor:default}
+label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea{margin-top:var(--space-2)}
+.fields{gap:var(--space-4)}.fields>label{margin-bottom:0;min-width:0}
+.head{gap:var(--space-3);margin-bottom:var(--space-3)}
+section>h2:not(:last-child){margin-bottom:var(--space-3)}
+.settings-group>summary{padding-block:var(--space-3)}
+.settings-category{margin-block:var(--space-5) var(--space-2)}
+.dialog-actions{gap:var(--space-3)}
+.task-badges{gap:var(--space-1)}
+@media(max-width:600px){.fields{gap:var(--space-3)}.head{gap:var(--space-2)}}
 `;

@@ -148,5 +148,58 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
   }finally{await page.close()}
  });
 
+
+ // Geometry, not just computed styles: catch label-specificity and mobile spacing regressions.
+ async function auditCheckboxSpacing(page,context){
+  const result=await page.evaluate(()=>{
+   const root=window.panel.shadowRoot,issues=[];let checked=0;
+   for(const input of root.querySelectorAll('label>input[type=checkbox]')){
+    const label=input.parentElement;if(label.matches('.day,.recipe-favorite-filter'))continue;
+    const rect=input.getBoundingClientRect(),style=getComputedStyle(input);if(!rect.width||!rect.height||style.visibility==='hidden'||style.opacity==='0'||!input.getClientRects().length)continue;
+    const next=[...label.childNodes].find(n=>n!==input&&(n.nodeType===1||n.textContent.trim()));if(!next)continue;
+    const range=document.createRange();range.selectNodeContents(next);const text=range.getBoundingClientRect();if(!text.width||!text.height)continue;
+    const gap=text.left-rect.right;checked++;if(gap<7.5||rect.width<18||rect.height<18||Math.abs(rect.width-rect.height)>2||rect.right>label.getBoundingClientRect().right+1)issues.push({text:label.textContent.trim().slice(0,100),gap,width:rect.width,height:rect.height});
+   }return {checked,issues};
+  });assert.deepEqual(result.issues,[],context+' '+JSON.stringify(result));return result.checked;
+ }
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' spacing quality '+(dark?'dark':'light')+' device settings and application views',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:dark?'dark':'light'});
+  try{
+   await page.goto(url);await page.evaluate(async({fixture,lang,dark})=>{
+    await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049'),user='spacing-'+lang;
+    localStorage.setItem('alltagshub:mobile:v1:'+user,JSON.stringify({mobile:true,mobileTabs:['dashboard','my-tasks','shopping','week'],awake:false}));
+    const data={...structuredClone(fixture),access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle','actual','move','reassign','swap','skip']},preferences:{...fixture.preferences,shopping_enabled:true,recipes_enabled:true,pantry_enabled:true,meals_enabled:true,family_enabled:true,finance_enabled:true,ai_enabled:true}};
+    h.hass={user:{id:user,is_admin:true},locale:{language:lang},themes:{darkMode:dark},states:{'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Family calendar'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/calendar_read'))return {events:[],failed:[]};throw Error('Unexpected mocked request '+v.type)}};
+    document.getElementById('mount').append(h);window.host=h;
+   },{fixture,lang,dark});
+   await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
+   await page.evaluate(()=>window.panel=window.host.innerPanel);
+   await page.locator('.header-more summary').click();await page.locator('[data-device-settings]').click();
+   await page.locator('[data-experience-settings="phone"]>summary').click();
+   for(const width of [320,390,430,768,1280]){
+    await page.setViewportSize({width,height:844});
+    const result=await page.locator('.mobile-options').evaluate(box=>{
+     const labels=[...box.querySelectorAll('label.mobile-toggle')],headings=[...box.querySelectorAll('h3')];
+     return {labels:labels.map(l=>{const a=l.querySelector('input').getBoundingClientRect(),b=l.querySelector('span').getBoundingClientRect(),help=l.nextElementSibling.getBoundingClientRect(),lr=l.getBoundingClientRect();return {gap:b.left-a.right,height:lr.height,helpGap:help.top-lr.bottom,helpAlignment:help.left-a.left}}),headingGap:headings[1].getBoundingClientRect().top-headings[1].previousElementSibling.getBoundingClientRect().bottom};
+    });
+    assert.equal(result.labels.length,2);
+    for(const l of result.labels){assert.ok(l.gap>=11.5&&l.height>=43.5&&l.helpGap>=3.5&&l.helpGap<=16.5,JSON.stringify({width,l}));}
+    assert.ok(result.headingGap>=11.5,JSON.stringify(result));
+    assert.ok(await auditCheckboxSpacing(page,'device '+width)>=2);await noOverflow(page);
+   }
+   await page.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();
+   await page.setViewportSize({width:390,height:844});
+   for(const key of ['dashboard','shopping','pantry','recipes','meals','week','edit-general']){
+    await route(page,key);await auditCheckboxSpacing(page,'live '+key);await noOverflow(page);
+   }
+   await page.evaluate(()=>{const p=window.panel;p.draft=null;p.startDemo()});
+   let checked=0;
+   for(const key of ['dashboard','calendar','tasks','my-tasks','shopping','pantry','recipes','meals','maintenance','projects','challenges','rewards','family','finance','settings']){
+    await demoRoute(page,key);checked+=await auditCheckboxSpacing(page,'demo '+key);
+   }
+   assert.ok(checked>0,'Expected visible demo checkboxes');
+  }finally{await page.close()}
+ });
+
 await browser.close();await new Promise(r=>server.close(r))}
 

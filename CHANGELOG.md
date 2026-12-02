@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.11.27
+
+- Einheitliches Abstandsraster für Formulare, Checkboxen, Einstellungen, Überschriften und Dialogaktionen. / Consistent spacing scale for forms, checkboxes, settings, headings and dialog actions.
+- Smartphone- und Wandtablet-Einstellungen: 12 px Abstand zwischen Checkbox und Beschriftung, lesbare Umbrüche, einheitliche Hilfetexte und klare Gruppierung. / Phone and wall tablet settings: 12 px checkbox-label gap, wrapping, aligned help text and clear grouping.
+- Geometrische Browser-Prüfung der Checkbox-Abstände in DE/EN, hell/dunkel, 320–1280 px in Geräteeinstellungen und repräsentativen Live-/Demo-Ansichten. / Browser geometry checks for checkbox spacing across both languages, themes and representative views.
+- Automatische Neugenerierung der zweisprachigen Screenshots. / Regenerate bilingual screenshots.
+
 ## 0.11.26
 
 Sammelstand 0.11.12–0.11.26 / Consolidated product experience release.

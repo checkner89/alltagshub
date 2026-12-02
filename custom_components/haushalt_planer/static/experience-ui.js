@@ -131,7 +131,7 @@ const css=String.raw`
 
 .experience-journey{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.experience-journey button{min-height:44px;flex:1 1 180px}
 
-.experience-device-settings{max-width:760px;margin-inline:auto}.experience-device-settings>.experience-disclosure{margin:8px 0;padding:0 10px;border:1px solid var(--line);border-radius:12px}.experience-device-settings .device-order{min-height:44px}.experience-device-settings .mobile-options{padding-bottom:10px}.experience-device-settings>.device-tools{margin:12px 0 0}
+.experience-device-settings{max-width:760px;margin-inline:auto}.experience-device-settings>.experience-disclosure{margin:var(--space-3) 0;padding:0 var(--space-3);border:1px solid var(--line);border-radius:12px}.experience-device-settings .device-order{min-height:var(--touch-target)}.experience-device-settings .mobile-options{padding-block:var(--space-4)}.experience-device-settings>.device-tools{margin:var(--space-4) 0 0}
 
 .experience-family-admin{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}.experience-family-admin .private-actions{margin-top:8px}.experience-family-admin label.checkline{min-height:44px}.experience-profile-list button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
 
