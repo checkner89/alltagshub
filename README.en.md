@@ -2,12 +2,12 @@
 
 ![Alltagshub](assets/alltagshub.svg)
 
-**Your everyday life. Your home. All in one place.**
+**One home, one shared plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.11.27-115e55)
+![Version](https://img.shields.io/badge/Version-0.11.40-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.11.27 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.11.40 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
@@ -27,8 +27,8 @@ Alltagshub combines everyday household organization and smart home features insi
 | Calendar & collection | Read up to five HA calendars; optionally turn collection events from an existing HA calendar into chores. |
 | Notifications | Due and upcoming tasks, maintenance, stock expiry, warranties and shared reminders. |
 | Motivation (optional) | XP, levels, achievements, shared challenges and personal reward shop. |
-| Family & organization (optional) | Protected baby, schoolchild, adult, relative, shared family and personal profiles; care and growth, grades, exams, parent meetings, appointments, homework, to-dos and automatic per-profile HA calendar preview. |
-| AI assistant (beta, optional) | Structure recipe text, suggest dishes, draft shopping items and personal or shared tasks. Contextual entry actions; uses an existing HA AI Task entity; no automatic transfer of private data. |
+| Family & organization (optional) | Protected baby, schoolchild, adult, relative, shared family and personal profiles; care and growth, grades, exams, parent meetings, appointments, homework, to-dos and automatic per-profile HA calendar preview, family week, on-demand authorized multi-profile appointment preview, note, packing and handover drafts. |
+| AI assistant (beta, optional) | Structure recipe text, suggest dishes, draft shopping items and personal or shared tasks. Contextual entry actions; guided setup, connection test and text-capable HA AI Task filtering; no automatic transfer of private data. |
 | Finance (optional) | Private EUR ledgers, income/expenses, budgets, savings goals, contracts, booking templates and annual reports. |
 | Users & devices | HA accounts, roles, personal passwords, device approval, guest and kiosk access. |
 | Personalization | Six colour themes with matching logos, light/dark/system mode, text size, quick navigation, phone dock and optional screen wake lock. |
@@ -87,6 +87,10 @@ The [complete English guide](docs/USER-GUIDE.en.md) covers every module step by 
 - HA calendars are read-only; Mela uses file exchange, not live sync. Inventory documents are storage references, not uploaded files.
 - Open Food Facts lookup is optional and requires confirmation. Tablet hints only work while the panel is open; no built-in push service.
 - Household ZIP, ordinary JSON and CSV exports are unencrypted. Private family and finance profiles can optionally be encrypted in a secure browser context (HTTPS) with a separate password. Keep the password safely; it cannot be recovered. Use native HA backups as well.
+
+## Product development
+
+[Product strategy and USP](docs/PRODUCT-STRATEGY.md) · [Android architecture (planned)](docs/ANDROID-ARCHITECTURE.md) · [Beta acceptance](docs/BETA-TEST.md) · [Marketplace release process](docs/MARKETPLACE-RELEASE.md)
 
 ## Feedback & support
 

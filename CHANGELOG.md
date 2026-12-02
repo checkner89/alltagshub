@@ -1,5 +1,25 @@
 # Änderungen
 
+## 0.11.40
+
+Sammelstand 0.11.28–0.11.40 / Consolidated product experience candidate.
+
+- 0.11.28: Semantische Ein-/Aus-Schalter für sofort wirksame Geräteeinstellungen; gewöhnliche Checkboxen für Erledigung und Auswahl. / Semantic switches for immediate device preferences; checkboxes retained for completion and selection.
+- 0.11.29: Lokalisierte Dateiauswahl im Rezeptimport, native Dateiinteraktion bleibt erhalten. / Localized recipe file picker with native file interaction retained.
+- 0.11.30: Adaptives Heute-Dashboard und Demo mit Aufgaben, Mahlzeiten und Einkauf. / Adaptive Today dashboard and demo.
+- 0.11.31: Kompaktere Einkaufs-Erfassung und kontextabhängige Leeren-Aktion. / Compact grocery capture and contextual clear action.
+- 0.11.32: Kompakter Profilwechsel, Zeitzonen-korrekte Familienwoche, Notiz/Packliste/Übergabe als Entwürfe; auf Abruf berechtigungsgeprüfte Vorschau über bis zu acht nichtpersönliche Familienprofile und 40 Termine, ohne Notizen oder Gesundheitsprotokolle. / Compact profile switching, timezone-aware week, quick drafts and bounded opt-in authorized multi-profile appointment preview.
+- 0.11.33: Separate Wandtablet-Kacheln für Aufgaben, Mahlzeiten und Einkauf. / Separate wall-tablet tiles for tasks, meals and shopping.
+- 0.11.34: KI-Einrichtungsassistent mit Aktivierung speichern und Rückkehr zur Einrichtung, Filterung der AI-Task-Fähigkeiten, verständliche Fehlerkategorien und strukturierte Vorschlagskarten; weiterhin explizite Zustimmung. / Guided AI setup, capability filtering, actionable errors and structured suggestions with explicit consent.
+- 0.11.35: Gemeinsame WebSocket-Anfrage-, Berechtigungs- und Mutationslogik für DE/EN als erste Android-Architekturvorbereitung. / Shared request, permission and mutation transport; first step toward Android architecture.
+- 0.11.36: Geometrische Browser-Regressionsprüfungen für Schalter, Import, Profilwechsel, KI und adaptives Dashboard. / Geometry and interaction regression checks.
+- 0.11.37: Private Sicherungsimporte vor asynchronem Lesen serialisieren; Profil nach Verschlüsselung erneut prüfen. / Serialize private backup imports before asynchronous reads; recheck selected profile after encryption.
+- 0.11.38: Verständlichere Einrichtungsschwerpunkte und freiwilliges Beta-Abnahmeprotokoll. / Clearer onboarding presets and voluntary beta acceptance protocol.
+- 0.11.39: DE/EN-Produktpositionierung, FamilyHub-Benchmark, USP, Android-Architektur und Marketplace-Katalogprozess dokumentiert. / Product strategy, benchmark, USP, planned Android architecture and catalog process.
+- 0.11.40: Unit- und Browserregressionen für neue Abläufe, Versionskonsistenz, Dokumentation und Abnahmekriterien. / Unit and browser regressions, synchronized version, documentation and acceptance criteria.
+
+Manuelle Geräteabnahme, echte Migration/Wiederherstellung und Beta-Nutzerfeedback bleiben offen; 1.0.0 und eine native Android-App werden nicht mit diesem Sammelstand veröffentlicht. / Manual device, data migration, restore and beta acceptance remain open; no native Android app or 1.0.0 release yet.
+
 ## 0.11.27
 
 - Einheitliches Abstandsraster für Formulare, Checkboxen, Einstellungen, Überschriften und Dialogaktionen. / Consistent spacing scale for forms, checkboxes, settings, headings and dialog actions.

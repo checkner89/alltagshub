@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.11.27 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.11.40 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -120,7 +120,7 @@ Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appe
 
 ### AI assistant (beta)
 
-The assistant is disabled by default. Configure a Home Assistant integration with an `ai_task.*` data-generation entity (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, enable the AI assistant directly under **More → AI & integrations** (desktop: Manage → AI & integrations) and save. Choose a default entity per HA account and browser. The connection test sends only a fixed test message after confirmation and requires saved activation and administrator rights. Providers may operate locally or in the cloud and may charge fees. Credentials and models are configured in Home Assistant, not Alltagshub.
+The assistant is disabled by default. Configure a Home Assistant integration with an `ai_task.*` data-generation entity (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, enable the AI assistant directly under **More → AI & integrations** (desktop: Manage → AI & integrations), choose **Save activation & stay here**, confirm saving all pending general settings, then choose a default entity per HA account and browser. Evaluation-only or image-only entities are excluded; the connection test distinguishes permissions, rate limits, timeouts and invalid responses. The connection test sends only a fixed test message after confirmation and requires saved activation and administrator rights. Providers may operate locally or in the cloud and may charge fees. Credentials and models are configured in Home Assistant, not Alltagshub.
 
 Open the contextual action **Recipe with AI**, **Meal ideas with AI**, **Shopping from text**, or **Tasks from text**. The expandable **AI assistant (beta)** is placed after the primary content; select an available AI Task entity, enter up to 12,000 characters, and confirm the individual request. Your HA account must have read and control permission for that entity. If the entity is unavailable, the response invalid or the request times out, use manual entry.
 
@@ -167,7 +167,7 @@ Both modules are disabled initially. Enable them under Settings → General → 
 
 ### Family & organization
 
-Open Home → Family & organization and choose **Add profile**. Set a name and a suitable profile type. Birth date is optional. Existing baby profiles remain available and can later change to another non-personal profile type.
+Open Home → Family & organization and choose **Add profile**. Set a name and a suitable profile type. Birth date is optional. Use **Switch profile** to choose a space; Family week shows loaded appointments over the next seven days. Note, packing list and handover open drafts. On a standard device, **Show authorized profiles** loads a bounded preview from up to eight accessible non-personal profiles (40 appointments maximum). Personal spaces, notes and health logs are not aggregated; only appointment title, profile and time are displayed, with no AI transfer. The preview is discarded when leaving or hiding the app. Existing baby profiles remain available and can later change to another non-personal profile type.
 
 | Profile type | Purpose |
 | --- | --- |
@@ -236,7 +236,7 @@ Optional settings protection is under Password & security; enter the new passwor
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.27` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.40` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

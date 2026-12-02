@@ -2,10 +2,10 @@
 
 ![Alltagshub](assets/alltagshub.svg)
 
-**Dein Alltag. Dein Zuhause. Alles an einem Ort.**
+**Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.11.27-115e55)
+![Version](https://img.shields.io/badge/Version-0.11.40-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -27,8 +27,8 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 | Kalender & Abholung | Bis zu fünf HA-Kalender lesen; optional Abholtermine aus einem bestehenden HA-Kalender in Aufgaben überführen. |
 | Benachrichtigungen | Fällige und bevorstehende Aufgaben, Wartungen, Vorratsabläufe, Garantien und gemeinsame Erinnerungen. |
 | Motivation (optional) | XP, Level, Erfolge, gemeinsame Challenges und persönlicher Belohnungsshop. |
-| Familie & Organisation (optional) | Geschützte Baby-, Schulkind-, Erwachsenen-, Angehörigen-, Familien- und persönliche Profile; Pflege und Entwicklung, Noten, Klassenarbeiten, Elternabende, Termine, Hausaufgaben, To-dos und automatische HA-Kalendervorschau je Profil. |
-| KI-Assistent (Beta, optional) | Rezepttexte aufbereiten, Gerichte vorschlagen, Einkaufsartikel und persönliche oder gemeinsame Aufgaben als Entwurf erstellen. Kontextbezogene Aktionen; Nutzung einer vorhandenen HA-AI-Task-Entität; keine automatische Übertragung privater Daten. |
+| Familie & Organisation (optional) | Geschützte Baby-, Schulkind-, Erwachsenen-, Angehörigen-, Familien- und persönliche Profile; Pflege und Entwicklung, Noten, Klassenarbeiten, Elternabende, Termine, Hausaufgaben, To-dos und automatische HA-Kalendervorschau je Profil, Familienwoche, berechtigungsgeprüfter Familienüberblick auf Abruf, Notiz-, Packlisten- und Übergabeentwürfe. |
+| KI-Assistent (Beta, optional) | Rezepttexte aufbereiten, Gerichte vorschlagen, Einkaufsartikel und persönliche oder gemeinsame Aufgaben als Entwurf erstellen. Kontextbezogene Aktionen; geführte Einrichtung mit Verbindungstest und Filterung textfähiger HA-AI-Task-Entitäten; keine automatische Übertragung privater Daten. |
 | Finanzen (optional) | Private Finanzbücher in EUR, Einnahmen/Ausgaben, Budgets, Sparziele, Verträge, Buchungsvorlagen und Jahresübersichten. |
 | Benutzer & Geräte | HA-Konten, Rollen, persönliche Passwörter, Gerätefreigaben, Gast- und Kiosk-Zugänge. |
 | Personalisierung | Sechs Farbthemes mit passenden Logos, Hell/Dunkel/System, Schriftgröße, Schnellnavigation, Smartphone-Leiste und optionaler Bildschirm-Wachhaltefunktion. |
@@ -66,7 +66,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=haushalt-planer&category=integration)
 
-**Voraussetzung:** Home Assistant 2026.11 oder neuer. Alltagshub ist als Custom Repository verfügbar; eine Aufnahme in den Standardkatalog ist nicht bestätigt.
+**Voraussetzung:** Home Assistant 2026.11 oder neuer. Alltagshub ist als Custom Repository verfügbar; die [Aufnahme in den Standardkatalog ist beantragt](https://github.com/hacs/default/pull/15330), aber noch nicht bestätigt.
 
 1. Öffne **Einstellungen → Marketplace → Über Link hinzufügen**.
 2. Füge `https://github.com/checkner89/haushalt-planer` als Integration hinzu und installiere Alltagshub.
@@ -87,6 +87,10 @@ Die [ausführliche deutsche Anleitung](docs/USER-GUIDE.de.md) erklärt alle Modu
 - HA-Kalender sind lesend; Mela ist ein Dateiaustausch, keine Live-Synchronisation. Dokumente im Inventar sind Ablageverweise, keine Datei-Uploads.
 - Open Food Facts ist optional und wird erst nach Bestätigung angefragt. Tablet-Hinweise funktionieren nur in der geöffneten App; ein Push-Dienst ist nicht enthalten.
 - Haushalts-ZIP, normale JSON- und CSV-Exporte sind unverschlüsselt. Private Familien- und Finanzprofile können optional im sicheren Browserkontext (HTTPS) mit einem separaten Passwort verschlüsselt exportiert werden. Sichere das Passwort separat; es ist nicht wiederherstellbar. Verwende zusätzlich native HA-Backups.
+
+## Produktentwicklung
+
+[Produktstrategie und USP](docs/PRODUCT-STRATEGY.md) · [Android-Architektur (geplant)](docs/ANDROID-ARCHITECTURE.md) · [Beta-Abnahme](docs/BETA-TEST.md) · [Marketplace-Releaseprozess](docs/MARKETPLACE-RELEASE.md)
 
 ## Feedback & Unterstützung
 

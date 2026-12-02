@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.11.27 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.11.40 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -122,7 +122,7 @@ Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhanden
 
 ### KI-Assistent (Beta)
 
-Der Assistent ist standardmäßig deaktiviert. Richte in Home Assistant eine Integration mit einer `ai_task.*`-Entität für Datengenerierung ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Aktiviere in Alltagshub als Administrator direkt unter **Mehr → KI & Integrationen** (Desktop: Verwaltung → KI & Integrationen) den KI-Assistenten und speichere. Wähle eine Standard-KI-Entität je HA-Konto und Browser. Der Verbindungstest sendet ausschließlich eine feste Testnachricht nach Bestätigung. Er benötigt eine gespeicherte Aktivierung und HA-Administratorrechte. Ein Anbieter kann lokal oder cloudbasiert arbeiten; eventuell fallen Kosten an. Zugangsdaten und Modelle werden in Home Assistant konfiguriert, nicht in Alltagshub.
+Der Assistent ist standardmäßig deaktiviert. Richte in Home Assistant eine Integration mit einer `ai_task.*`-Entität für Datengenerierung ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Aktiviere in Alltagshub als Administrator direkt unter **Mehr → KI & Integrationen** (Desktop: Verwaltung → KI & Integrationen) den KI-Assistenten. Wähle **Aktivierung speichern & hier bleiben**, bestätige das Speichern aller offenen allgemeinen Einstellungen und wähle anschließend eine Standard-KI-Entität je HA-Konto und Browser. Entitäten, die nur Evaluation oder Bildgenerierung unterstützen, werden ausgeschlossen. Der Verbindungstest unterscheidet Berechtigung, Rate Limit, Zeitüberschreitung und ungültige Antworten. Der Verbindungstest sendet ausschließlich eine feste Testnachricht nach Bestätigung. Er benötigt eine gespeicherte Aktivierung und HA-Administratorrechte. Ein Anbieter kann lokal oder cloudbasiert arbeiten; eventuell fallen Kosten an. Zugangsdaten und Modelle werden in Home Assistant konfiguriert, nicht in Alltagshub.
 
 Öffne in der jeweiligen Ansicht die kontextbezogene Aktion **Rezept mit KI**, **Essensideen mit KI**, **Einkauf aus Text** oder **Aufgaben aus Text**. Das Feld **KI-Assistent (Beta)** befindet sich hinter den eigentlichen Inhalten und lässt sich auch direkt aufklappen. Wähle eine verfügbare AI-Task-Entität, gib maximal 12.000 Zeichen Text ein und bestätige den einzelnen Aufruf. Das HA-Konto benötigt Lese- und Steuerungsberechtigung für die gewählte Entität. Ist die Entität nicht verfügbar, die Antwort ungültig oder dauert der Aufruf zu lange, nutze die manuelle Eingabe.
 
@@ -169,7 +169,7 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 ### Familie & Organisation
 
-Öffne Haushalt → Familie & Organisation und wähle **Profil anlegen**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
+Öffne Haushalt → Familie & Organisation und wähle **Profil anlegen**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Über **Profil wechseln** wählst du den Bereich aus; die Familienwoche zeigt die geladenen Termine der nächsten sieben Tage. Notiz, Packliste und Übergabe öffnen jeweils einen Entwurf. Auf einem Standardgerät lädt **Freigegebene Profile anzeigen** auf Wunsch eine begrenzte Übersicht über bis zu acht zugängliche nichtpersönliche Profile (maximal 40 Termine). Persönliche Bereiche, Notizen und Gesundheitsprotokolle werden nicht zusammengeführt; nur Termintitel, Profilname und Zeitpunkt erscheinen, keine KI-Übertragung. Die Vorschau wird beim Verlassen bzw. Ausblenden der App verworfen. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
 
 | Profiltyp | Verwendung |
 | --- | --- |
@@ -238,7 +238,7 @@ Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Siche
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.11.27` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.11.40` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
