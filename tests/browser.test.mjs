@@ -213,5 +213,25 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
   }finally{await page.close()}
  });
 
+
+ for(const lang of ['de','en'])await test(lang+' product flow: family overview is opt-in, authorized and excludes personal records',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{await openAI(page,lang,'family');await page.evaluate(async lang=>{
+   const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+   const list=[{id:'one',name:'Family One',profile_type:'family'},{id:'two',name:'Family Two',profile_type:'child'},{id:'personal',name:'Private Space',profile_type:'personal'}],event=(id,kind,title)=>({id,kind,title,occurrence:p.data.today+'T12:00:00+01:00',note:'SECRET_NOTE'}),details={one:{...list[0],upcoming:[event('a','family_event','Shared Appointment')],rows:[],organization:{},can_manage:true,revision:0},two:{...list[1],upcoming:[event('b','school_event','School Appointment'),event('n','note','SECRET_NOTE'),event('h','bottle','SECRET_HEALTH')],rows:[],organization:{},can_manage:true,revision:0}};
+   p.privateItems=list;p.privateId='one';p.privateRecord=details.one;window.overviewCalls=[];const request=p.request.bind(p);p.request=(type,payload)=>{if(type==='private'&&payload?.module==='family'){window.overviewCalls.push(payload);if(payload.action==='list')return Promise.resolve(list);if(payload.action==='detail'&&details[payload.id])return Promise.resolve(details[payload.id]);throw Error('Unexpected private read')}return request(type,payload)};p.render()
+  },lang);
+  const overview=page.locator('.experience-family-overview');await overview.waitFor();assert.equal(await page.evaluate(()=>window.overviewCalls.length),0);
+  await page.locator('[data-family-overview-load]').click();await overview.getByText('School Appointment',{exact:true}).waitFor();assert.equal(await overview.getByText('Shared Appointment',{exact:true}).count(),1);assert.doesNotMatch(await overview.textContent(),/SECRET_NOTE|SECRET_HEALTH|Private Space/);assert.deepEqual(await page.evaluate(()=>window.overviewCalls.map(x=>[x.action,x.id||''])),[['list',''],['detail','one'],['detail','two'],['list','']]);await noOverflow(page);
+  await page.evaluate(()=>{window.panel.data.access.restricted=true;window.panel.render()});assert.equal(await overview.count(),0)
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' product flow: guided AI activation saves only after confirmation and returns to setup',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{await openAI(page,lang);await page.evaluate(()=>{const p=window.panel;p.data.preferences.ai_enabled=false;window.aiSaved=null;p.validateSettings=()=>true;p.mutate=async payload=>{window.aiSaved=payload;p.data.preferences.ai_enabled=payload.preferences.ai_enabled;p.draft=null;p.tab='week';p.render();return true};p.render()});
+   await route(page,'edit-ai');const save=page.locator('[data-ai-save-activation]');assert.equal(await save.isEnabled(),false);await page.locator('[data-pref="ai_enabled"]').check();assert.equal(await save.isEnabled(),true);await save.click();await page.locator('[data-dialog-cancel]').click();assert.equal(await page.evaluate(()=>window.aiSaved),null);await save.click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-default]').waitFor();assert.equal(await page.evaluate(()=>window.aiSaved.preferences.ai_enabled),true);assert.equal(await page.evaluate(()=>window.panel.tab),'settings');assert.equal(await save.count(),0);await noOverflow(page)
+  }finally{await page.close()}
+ });
+
 await browser.close();await new Promise(r=>server.close(r))}
 
