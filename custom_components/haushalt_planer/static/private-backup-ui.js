@@ -44,8 +44,8 @@ async function exportEncrypted(p,t){
  if(!allowed(p)||p.busy||working.has(p)||!p.privateRecord?.can_manage||!cryptoFor(p)?.subtle)return;
  const key=scope(p),id=p.privateRecord.id,module=p.tab;working.add(p);
  try{const password=await askPassword(p,t,true);if(!password||!current(p,key)||p.busy||!p.privateRecord?.can_manage||p.privateRecord.id!==id)return;
-  const doc=await p.request('private',{module,action:'export',id});if(!current(p,key)||!p.privateRecord?.can_manage)return;
-  const encrypted=await encryptPrivateBackup(doc,password,cryptoFor(p));if(!current(p,key)||!p.privateRecord?.can_manage)return;
+  const doc=await p.request('private',{module,action:'export',id});if(!current(p,key)||!p.privateRecord?.can_manage||p.privateRecord?.id!==id)return;
+  const encrypted=await encryptPrivateBackup(doc,password,cryptoFor(p));if(!current(p,key)||!p.privateRecord?.can_manage||p.privateRecord?.id!==id)return;
   p.privateDownload(JSON.stringify(encrypted),'application/json','Alltagshub-'+module+'-encrypted.json');p.notice=t('Verschlüsselte Sicherung erstellt.','Encrypted backup created.');p.render()
  }catch{if(current(p,key)){p.privateError=t('Verschlüsselte Sicherung konnte nicht erstellt werden.','Could not create encrypted backup.');p.render()}}finally{working.delete(p)}
 }
@@ -54,12 +54,13 @@ export function installPrivateBackupUI(Panel,locale){
  Panel.prototype.privateImport=async function(file){
   if(!file||!allowed(this)||this.busy||working.has(this))return;
   const key=scope(this);if(file.size>MAX_FILE){this.privateError=t('Sicherung ist zu groß.','Backup is too large.');this.render();return}
-  let doc;try{doc=JSON.parse(await file.text())}catch{if(current(this,key))return importPlain.call(this,file);return}
-  if(!current(this,key))return;
-  if(doc?.format!==BACKUP_FORMAT)return importPlain.call(this,file);
-  if(!cryptoFor(this)?.subtle){this.privateError=t('Entschlüsselung benötigt einen sicheren Browserkontext (HTTPS).','Decryption requires a secure browser context (HTTPS).');this.render();return}
   working.add(this);
-  try{const password=await askPassword(this,t,false);if(!password||!current(this,key))return;const plain=await decryptPrivateBackup(doc,password,cryptoFor(this));if(!current(this,key)||this.busy)return;const decoded=new File([JSON.stringify(plain)],'alltagshub-restored.json',{type:'application/json'});await importPlain.call(this,decoded)}
+  try{
+   let doc;try{doc=JSON.parse(await file.text())}catch{if(current(this,key))return await importPlain.call(this,file);return}
+   if(!current(this,key)||this.busy)return;
+   if(doc?.format!==BACKUP_FORMAT)return await importPlain.call(this,file);
+   if(!cryptoFor(this)?.subtle){this.privateError=t('Entschlüsselung benötigt einen sicheren Browserkontext (HTTPS).','Decryption requires a secure browser context (HTTPS).');this.render();return}
+   const password=await askPassword(this,t,false);if(!password||!current(this,key))return;const plain=await decryptPrivateBackup(doc,password,cryptoFor(this));if(!current(this,key)||this.busy)return;const decoded=new File([JSON.stringify(plain)],'alltagshub-restored.json',{type:'application/json'});await importPlain.call(this,decoded)}
   catch{if(current(this,key)){this.privateError=t('Sicherung konnte nicht entschlüsselt werden. Passwort oder Datei prüfen.','Could not decrypt backup. Check password or file.');this.render()}}finally{working.delete(this)}
  };
  Panel.prototype.render=function(){original.call(this);if(this.activeDialog||!allowed(this)||!this.privateRecord?.can_manage)return;
