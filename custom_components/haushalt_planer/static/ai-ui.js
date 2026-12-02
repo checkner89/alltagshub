@@ -24,7 +24,26 @@ function record(p){
 function current(p,s,epoch){return states.get(p)===s&&scope(p)===s.scope&&s.epoch===epoch&&p.isConnected&&permitted(p)}
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function button(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
-function entities(p){return Object.entries(p.hass?.states||{}).filter(([id,s])=>entityPattern.test(id)&&s?.state!=='unavailable').sort(([a],[b])=>a.localeCompare(b))}
+export function aiEntityStatus(id,state){
+ if(!entityPattern.test(id))return 'other';
+ if(!state||state.state==='unavailable')return 'unavailable';
+ const features=state.attributes?.supported_features;
+ return Number.isInteger(features)&&!(features&1)?'unsupported':'available';
+}
+function entities(p){return Object.entries(p.hass?.states||{}).filter(([id,s])=>aiEntityStatus(id,s)==='available').sort(([a],[b])=>a.localeCompare(b))}
+export function aiErrorKey(error){return ['unauthorized','session_required','rate_limit','invalid_input','not_ready','unsupported','invalid_response','timeout'].includes(error?.code)?error.code:'unavailable'}
+function errorText(t,key){return ({
+ unauthorized:t('Zugriff verweigert. Prüfe Modulaktivierung und die HA-Entitätsberechtigung.','Access denied. Check module activation and HA entity permissions.'),
+ session_required:t('Bitte erneut anmelden und die Sitzung entsperren.','Sign in again and unlock the session.'),
+ rate_limit:t('Eine KI-Anfrage läuft bereits oder wurde gerade gesendet. Versuche es nach mindestens 10 Sekunden erneut.','An AI request is active or was just sent. Retry after at least 10 seconds.'),
+ invalid_input:t('Anfrage ungültig. Prüfe Text und Auswahl.','Invalid request. Check text and selection.'),
+ unsupported:t('Diese Entität unterstützt keine Datengenerierung. Wähle eine AI Task mit generate_data.','This entity does not support data generation. Select an AI Task supporting generate_data.'),
+ invalid_response:t('Der Anbieter hat geantwortet, aber das Antwortformat war ungültig. Wähle ein anderes Textmodell oder versuche es erneut.','The provider replied with an invalid format. Select another text model or retry.'),
+ timeout:t('Der Anbieter hat nicht innerhalb von 45 Sekunden geantwortet.','The provider did not respond within 45 seconds.'),
+ not_ready:t('Alltagshub ist noch nicht bereit.','Alltagshub is not ready.'),
+ unavailable:t('KI-Anbieter nicht erreichbar. Prüfe die AI Task unter Geräte & Dienste.','AI provider unavailable. Check the AI Task under Devices & services.')
+ })[key]||t('KI-Anfrage fehlgeschlagen.','AI request failed.')}
+
 function preferenceKey(p){return 'alltagshub:ai-default:v1:'+p.hass?.user?.id}
 function defaultEntity(p){if(!p.hass?.user?.id)return '';try{const id=localStorage.getItem(preferenceKey(p))||'';return entities(p).some(([e])=>e===id)?id:''}catch{return ''}}
 function storeDefault(p,value){if(!p.hass?.user?.id)return;try{if(value)localStorage.setItem(preferenceKey(p),value);else localStorage.removeItem(preferenceKey(p))}catch{}}
@@ -33,6 +52,7 @@ function renderSettings(p,t,locale){
  const area=p.shadowRoot.querySelector('[data-ai-settings]');if(!area||!settingsAllowed(p))return;
  const scope=JSON.stringify([p.hass.user.id,p.accessEpoch]);let st=settingsState.get(p);if(!st||st.scope!==scope){st={scope,status:'',busy:false};settingsState.set(p,st)}
  const saved=p.data.preferences?.ai_enabled===true,draft=p.draft?.preferences?.ai_enabled===true,list=entities(p);
+ const steps=el(p,'ol');steps.className='ai-setup-steps';for(const label of [t('Textfähige AI Task in Home Assistant bereitstellen.','Set up a text-capable AI Task in Home Assistant.'),t('KI aktivieren und allgemeine Einstellungen speichern.','Enable AI and save general settings.'),t('Standardentität wählen und Verbindung mit Zustimmung testen.','Choose a default entity and test with consent.')])steps.append(el(p,'li',label));area.append(steps);
  const info=el(p,'p',saved?t('KI-Assistent ist aktiviert.','AI assistant is enabled.'):t('KI-Assistent ist deaktiviert.','AI assistant is disabled.'));area.append(info);
  area.append(el(p,'small',t('Modelle, API-Schlüssel und Anbieter verwaltest du in Home Assistant unter Geräte & Dienste. Hier wählst du nur die Standardentität für dieses HA-Konto auf diesem Browser.','Manage models, API keys and providers in Home Assistant under Devices & services. Choose only the default entity for this HA account on this browser here.')));
  const label=el(p,'label',t('Standard-KI-Entität','Default AI entity')),select=el(p,'select');select.dataset.aiDefault='true';
@@ -40,18 +60,21 @@ function renderSettings(p,t,locale){
  for(const [id,state] of list){const opt=el(p,'option',String(state.attributes?.friendly_name||id));opt.value=id;select.append(opt)}
  select.value=defaultEntity(p);select.disabled=st.busy;label.append(select);area.append(label);
  select.addEventListener('change',()=>{storeDefault(p,select.value);st.status='';p.render()});
- if(!list.length)area.append(el(p,'p',t('Keine verfügbare AI-Task-Entität gefunden.','No available AI Task entity found.')));
+ if(!list.length)area.append(el(p,'p',t('Keine verfügbare textfähige AI-Task-Entität gefunden.','No available text-capable AI Task entity found.')));
+ const unavailable=Object.entries(p.hass?.states||{}).filter(([id,state])=>['unavailable','unsupported'].includes(aiEntityStatus(id,state)));
+ if(unavailable.length){const detail=el(p,'details');detail.append(el(p,'summary',t('Nicht geeignete / verfügbare Entitäten','Unsupported / unavailable entities')+' ('+unavailable.length+')'));for(const [id,state] of unavailable)detail.append(el(p,'p',String(state.attributes?.friendly_name||id)+' · '+(aiEntityStatus(id,state)==='unsupported'?t('Keine Datengenerierung','No data generation'):t('Nicht verfügbar','Unavailable'))));area.append(detail)}
+ const link=el(p,'a',t('KI-Integrationen in Home Assistant öffnen','Open AI integrations in Home Assistant'));link.href='/config/integrations';link.target='_blank';link.rel='noopener noreferrer';area.append(link);
  const check=button(p,st.busy?t('Verbindung wird geprüft …','Testing connection …'):t('Verbindung testen','Test connection'),async()=>{
   if(!settingsAllowed(p)||st.busy||p.busy||p.activeDialog||!saved||!draft||!defaultEntity(p))return;
   const entity=defaultEntity(p);
   if(!await p.confirmDialog(t('Eine feste Testnachricht ohne Haushaltsdaten an die KI senden? Der Anbieter kann Kosten berechnen.','Send a fixed test message without household data to the AI? The provider may charge fees.')))return;
   if(!settingsAllowed(p)||settingsState.get(p)!==st||defaultEntity(p)!==entity||p.data.preferences.ai_enabled!==true||p.draft?.preferences?.ai_enabled!==true)return;
   st.busy=true;st.status='';p.render();
-  try{const response=await p.request('ai_draft',{mode:'test',entity,text:'Alltagshub connectivity check',language:locale,consent:true});if(settingsAllowed(p)&&settingsState.get(p)===st&&defaultEntity(p)===entity)st.status=response?.mode==='test'&&response.draft?.status==='ok'?'ok':'failed'}
-  catch{if(settingsState.get(p)===st)st.status='failed'}finally{st.busy=false;if(settingsAllowed(p)&&settingsState.get(p)===st)p.render()}
+  try{const response=await p.request('ai_draft',{mode:'test',entity,text:'Alltagshub connectivity check',language:locale,consent:true});if(settingsAllowed(p)&&settingsState.get(p)===st&&defaultEntity(p)===entity)st.status=response?.mode==='test'&&response.draft?.status==='ok'?'ok':'invalid_response'}
+  catch(e){if(settingsState.get(p)===st)st.status=aiErrorKey(e)}finally{st.busy=false;if(settingsAllowed(p)&&settingsState.get(p)===st)p.render()}
  },'active');check.dataset.aiTest='true';check.disabled=st.busy||!saved||!draft||!defaultEntity(p)||p.busy;area.append(check);
  if(!saved&&draft)area.append(el(p,'small',t('Speichere zuerst die Aktivierung, um den Verbindungstest auszuführen.','Save activation first to test the connection.')));
- if(st.status){const msg=el(p,'p',st.status==='ok'?t('Verbindung erfolgreich: gültige KI-Testantwort erhalten.','Connection successful: valid AI test response received.'):t('Verbindung fehlgeschlagen: Anbieter, Berechtigung und Konfiguration prüfen.','Connection failed: check provider, permissions and configuration.'));msg.setAttribute('role','status');msg.dataset.aiTestStatus=st.status;area.append(msg)}
+ if(st.status){const msg=el(p,'p',st.status==='ok'?t('Verbindung erfolgreich: gültige KI-Testantwort erhalten.','Connection successful: valid AI test response received.'):errorText(t,st.status));msg.setAttribute('role','status');msg.dataset.aiTestStatus=st.status;area.append(msg)}
  area.append(el(p,'small',t('Die Standardauswahl ist keine Berechtigungsfreigabe. Jede Anfrage benötigt weiterhin eine Bestätigung und HA-Entitätsberechtigungen.','The default selection does not grant permissions. Each request still requires confirmation and HA entity permissions.')));
 }
 export function recipeInput(d){return [d?.title,d?.yield?'Servings: '+d.yield:'',d?.ingredients,d?.instructions,d?.notes].filter(Boolean).join('\n\n')}
@@ -64,7 +87,7 @@ async function generate(p,s,t,locale){
   const result=await p.request('ai_draft',{mode,entity,text:source,language:locale,consent:true});
   if(!current(p,s,epoch)||result?.mode!==mode||!result.draft)return;
   s.result=result.draft;
- }catch{if(current(p,s,epoch))s.error=t('KI-Anfrage fehlgeschlagen. Prüfe KI-Entität, Berechtigung und Anbieter oder nutze die manuelle Eingabe.','AI request failed. Check the AI entity, permissions and provider, or enter manually.')}
+ }catch(e){if(current(p,s,epoch))s.error=errorText(t,aiErrorKey(e))}
  finally{if(current(p,s,epoch)){s.busy=false;p.render()}}
 }
 async function adopt(p,s,row,t){
