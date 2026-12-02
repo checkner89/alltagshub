@@ -56,9 +56,21 @@ function shopping(p,t,main){
   p.busy=true;p.error='';state.error='';p.render();try{p.data=await p.request('change',{action:'shopping_add_many',items:rows});state.text='';state.open=false;p.notice=t('Einkaufsliste aktualisiert.','Shopping list updated.')}catch{state.error=t('Artikel konnten nicht gespeichert werden. Bitte erneut versuchen.','Items could not be saved. Please try again.')}finally{p.busy=false;p.render()}
  },'active');run.dataset.shoppingBatchSubmit='true';run.disabled=p.busy||!state.text.trim();details.append(run);if(state.error){const message=el(p,'p',state.error);message.setAttribute('role','alert');details.append(message)}editor.append(details)
 }
+function localizedFileControls(p,t,root){
+ for(const input of root.querySelectorAll('input[type=file]')){
+  if(input.closest('.localized-file-control')||!input.parentElement?.matches('label.recipe-import'))continue;
+  const label=input.parentElement,caption=label.querySelector('span')?.textContent||t('Datei auswählen','Choose file');
+  const wrap=el(p,'span');wrap.className='localized-file-control';
+  const trigger=el(p,'span',caption);trigger.className='localized-file-trigger';
+  const selected=el(p,'span',input.files?.[0]?.name||t('Keine Datei ausgewählt','No file selected'));selected.className='localized-file-name';selected.setAttribute('aria-live','polite');
+  const existing=label.querySelector(':scope > span');if(existing)existing.hidden=true;
+  input.setAttribute('aria-label',caption);input.before(wrap);wrap.append(input,trigger,selected);
+  input.addEventListener('change',()=>{selected.textContent=input.files?.[0]?.name||t('Keine Datei ausgewählt','No file selected')});
+ }
+}
 function recipeImportDialog(p,t,main){
  if(p.tab!=='recipes'||p.recipeEditing||p.importResume||p.importProgress!==null)return;
- const card=main.querySelector('.recipe-import-card'),trigger=card?.querySelector('summary');if(!trigger)return;
+ const card=main.querySelector('.recipe-import-card'),trigger=card?.querySelector('summary');if(!trigger)return;localizedFileControls(p,t,card);
  const dialog=el(p,'dialog');if(typeof dialog.showModal!=='function')return;
  dialog.className='experience-import-dialog';dialog.setAttribute('aria-label',t('Rezept importieren','Import recipe'));
  const close=()=>dialog.close();const head=el(p,'div');head.className='head';head.append(el(p,'h2',t('Rezept importieren','Import recipe')),btn(p,t('Schließen','Close'),close));dialog.append(head);
@@ -126,6 +138,13 @@ function tablet(p,t,main){
  bar.append(actions);if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));bar.append(section)}main.prepend(bar)
 }
 const css=String.raw`
+.localized-file-control{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-width:0;width:100%;margin-block:var(--space-2)}
+.localized-file-control>input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.localized-file-trigger{border:1px solid var(--control);border-radius:var(--radius-control);padding:10px 12px;min-height:44px;display:flex;align-items:center;font-size:var(--font-body);color:var(--ink)}
+.localized-file-name{min-width:0;flex:1 1 100px;overflow-wrap:anywhere;color:var(--muted);font-weight:400}
+.localized-file-control:focus-within .localized-file-trigger{outline:3px solid var(--accent);outline-offset:2px}
+.localized-file-control:has(input:disabled){opacity:.55}
+
 .experience-tablet-shopping{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.experience-tablet-shopping ul{padding-inline-start:24px;margin:6px 0}.experience-tablet-shopping li{padding:6px 0;overflow-wrap:anywhere}.experience-tablet .experience-quick button{min-height:52px}
 @media(min-width:740px){:host([data-device-mode=tablet]) .experience-tablet-shopping ul,:host([data-device-mode=kiosk]) .experience-tablet-shopping ul{columns:2;column-gap:24px}.experience-tablet-shopping li{break-inside:avoid}}
 
