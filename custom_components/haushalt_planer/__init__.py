@@ -646,6 +646,9 @@ async def ws_ai_draft(hass,connection,msg):
         state=hass.states.get(entity)
         if state is None or state.state=='unavailable' or not hass.services.has_service('ai_task','generate_data'):
             connection.send_error(msg['id'],'unavailable','Configure an AI Task data generator in Home Assistant'); return
+        features=state.attributes.get('supported_features')
+        if isinstance(features,int) and not features & 1:
+            connection.send_error(msg['id'],'unsupported','AI Task does not support data generation'); return
         now=monotonic()
         if rt.get('ai_busy') or rt.get('ai_last',-100)+10>now:
             connection.send_error(msg['id'],'rate_limit','Please retry later'); return
@@ -654,8 +657,12 @@ async def ws_ai_draft(hass,connection,msg):
         async with asyncio.timeout(45):
             response=await hass.services.async_call('ai_task','generate_data',args,blocking=True,return_response=True,context=Context(user_id=connection.user.id))
         result=ai_assistant.parse_result(mode,response)
+    except TimeoutError:
+        connection.send_error(msg['id'],'timeout','AI Task timed out'); return
+    except (ValueError,TypeError):
+        connection.send_error(msg['id'],'invalid_response','AI Task returned invalid structured content'); return
     except Exception:
-        connection.send_error(msg['id'],'unavailable','AI Task unavailable or invalid response; try again or use manual entry'); return
+        connection.send_error(msg['id'],'unavailable','AI Task unavailable; try again or use manual entry'); return
     finally:
         rt['ai_busy']=False
     async with rt['lock']:
