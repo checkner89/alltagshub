@@ -31,7 +31,7 @@ function action(p,r,key){if(!visible(p)||p.busy||!available(p).has(key))return;r
 function addIcon(p,b,key){const svg=p.ownerDocument.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const path=p.ownerDocument.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icons[key]||'M4 4h16v16H4z M8 8h8m-8 4h8m-8 4h5');svg.append(path);b.prepend(svg)}
 function mobileSettings(p,r,t,section){
  const box=node(p,'div');box.className='mobile-options';box.append(node(p,'h3',t('Smartphone-Navigation','Phone navigation')));
- const checkbox=(txt,checked,change)=>{const l=node(p,'label'),i=node(p,'input');l.className='checkline mobile-toggle';i.type='checkbox';i.checked=checked;i.addEventListener('change',()=>change(i.checked));l.append(i,node(p,'span',txt));return l};
+ const checkbox=(txt,checked,change)=>{const l=node(p,'label'),i=node(p,'input');l.className='checkline mobile-toggle setting-switch';i.type='checkbox';i.setAttribute('role','switch');i.checked=checked;i.addEventListener('change',()=>change(i.checked));l.append(i,node(p,'span',txt));return l};
  const save=()=>{store(r);p.render()};
  box.append(checkbox(t('Untere Navigation auf Smartphones anzeigen','Show bottom navigation on phones'),r.pref.mobile,v=>{r.pref.mobile=v;save()}),node(p,'small',t('Bis zu vier Schnellzugriffe. Weitere Bereiche bleiben unter Mehr verfügbar.','Up to four shortcuts. Other areas remain available under More.')));
  const avail=available(p),active=r.pref.mobileTabs;

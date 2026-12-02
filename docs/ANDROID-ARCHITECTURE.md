@@ -1,0 +1,35 @@
+# Android product architecture – proposed ADR for 1.0
+
+Status: design proposal, no APK or native app published. The shared web-component UI and the centralized PlatformClient are usable foundations. Current storage, scheduling, permissions, recipes and sensors depend on the Python Home Assistant integration; a web wrapper alone is NOT an independent application.
+
+## Two product modes
+
+1. **Alltagshub Connect** (first Android deliverable): install the existing HA integration, connect the app to a user-provided HA URL using HA OAuth, use the same authorized websocket protocol and data store. Build a Capacitor Android shell around bundled, version-matched web assets. Do not copy long-lived HA access tokens into web/local storage. Use a reviewed native Keystore-backed credential plugin; TLS, explicit local-network handling, no untrusted mixed content. Keep HA server as source of truth; handle remote connectivity separately (HA Cloud, VPN or configured secure endpoint).
+2. **Alltagshub Standalone** (independent app, separate acceptance): portable application services and local SQLite data store with versioned schema and transactions, local account/profile model and optional self-hosted household synchronization. Port and test Python domain logic or implement a shared backend; do not pretend HA websocket commands work without HA. Local device storage is not multi-device synchronization. No automatic cloud requirement. Privacy-sensitive records need an equivalent access model and encrypted backups; local authentication and secure key management are mandatory.
+
+## Capability mapping
+
+| Capability | HA Connect | Standalone target |
+|---|---|---|
+| Tasks, recurring plans, recipes, grocery, pantry, family, finance | Existing HA backend | Port data schema/domain logic; transactional SQLite |
+| Sensor-driven completion, HA areas, device links, entity-based triggers, Home Assistant sensors | Real HA entities with scoped permissions | Hide HA-only controls; manual completion and manual rooms; optional bridge if HA is later connected |
+| Calendar | Read authorized HA entities | Explicit Android calendar permission or local calendar; manual fallback |
+| Notifications | Existing HA services with user-selected targets | Native notifications with Android permission and scheduling limitations; reschedule after restart |
+| AI | Existing text-capable AI Task with consent | Optional separately configured provider or local model; no embedded API key, no implicit data upload |
+| Mela, PDF, images | Existing import/backend processing | Android document picker/share target; port parser or service, explicit OCR capabilities |
+| Barcode, camera, photos | Web/browser or existing optional external lookup | Android camera/file picker, permission and manual entry |
+| Multiuser and live refresh | HA accounts and websocket subscriptions | Explicit household membership, authenticated sync and conflict rules; unavailable until implemented |
+| Backups | HA + private exports | Versioned portable encrypted export/import, tested migrations and Android secure storage |
+
+## Layer contract
+
+UI: localized shared web components, device-responsive layout. Application: platform-neutral commands, query results, permission checks, feature capabilities. Domain: tasks, kitchen, family, finance; no references to HA sensor ids in mandatory data models. Adapters: HA transport/store, Android local store, optional sync server and device integrations. Device capability adapter exposes available functions; absent/denied/unsupported capabilities must have a manual fallback or be hidden. A single user-facing data model should be versioned and tested with shared fixtures across runtimes. Current PlatformClient extraction is the first step, not the finished separation.
+
+## Android delivery gates
+
+A. Inventory direct hass references and server endpoints. Extract platform-neutral facade and capability manifest, contract tests with synthetic data. Bundle assets and implement secure OAuth flow with trusted origin and logout.
+B. Connect alpha: build debug APK, use physical Android devices and test HA connection, deep links, network change, safe areas, account switch, file selection and permissions. No production credentials in logs, screenshots or app bundle.
+C. Connect beta: version negotiation, backup/recovery, notification handling, offline read/write decisions, accessibility, Play target SDK / release signing / current Play policies. Use internal testing first; no public claim until approved.
+D. Standalone: schema and domain migration, manual workflows, offline durability, sync strategy and role parity, explicit HA integration optional. Independent tests and release approval.
+
+Sources: [Capacitor Android](https://capacitorjs.com/docs/android), [Capacitor storage](https://capacitorjs.com/docs/v8/guides/storage), [HA authentication](https://contributors.home-assistant.io/core/internals/auth-api/), [HA websocket](https://contributors.home-assistant.io/core/internals/websocket-api/), [HA mobile app API](https://contributors.home-assistant.io/companion/mobile-app-api/), [Capacitor local notifications](https://capacitorjs.com/docs/v8/apis/local-notifications).

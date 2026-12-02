@@ -1,31 +1,27 @@
-# Alltagshub 0.11.27 – Abnahme vor 1.0.0
+# Alltagshub 0.11.40 – Release candidate / Abnahme vor 1.0
 
-Entwicklungsstand 0.11.27 auf Basis von 0.11.26; bis zur Freigabe bleibt 0.11.26 stabil. Automatische Tests und manuelle Prüfungen sind getrennt zu dokumentieren; ein grüner CI-Lauf ersetzt keine Live-Abnahme.
+Base: 0.11.27. Sequential milestones 0.11.28–0.11.40. A green CI run does not replace manual acceptance. Stable release remains 0.11.27 until publication.
 
-## Automatische Abnahme auf finalem Commit
+## CI gates
+- [ ] Python compile, unit, access/backup/migration contract and benchmark.
+- [ ] JS unit tests: transport and session purge, AI capability/error classification, household agenda date bounds and privacy exclusions, encrypted backups and legacy imports.
+- [ ] Chromium: existing product regression and new semantic switches, localized file controls, adaptive Today, family profile/agenda, explicit family preview, guided AI activation and errors; DE/EN light/dark, 320–1440 px coverage across suites.
+- [ ] Targeted WebKit: product flows, spacing, navigation, AI, permissions and backup consent. Not a native iPhone test.
+- [ ] HACS and Hassfest without skipped checks; bilingual documentation and screenshot generation on final commit.
+- [ ] Verify manifest, snapshot, host, localization versions, release notes and screenshot version.
 
-- [ ] Python-Backend, Unit-Tests, Berechtigungsmatrix, Altbackup-/Migrationstests und Benchmark.
-- [ ] JavaScript-Tests einschließlich exakter Mengenanzeige, paralleler Medienabfragen, verschlüsseltem Export/Import, falschem Passwort, manipuliertem Ciphertext und Altformat.
-- [ ] Chromium: DE/EN, hell/dunkel, 320–1440 px, Menü, Einkauf, Importdialog, KI, Familienprofile, verschlüsselte Sicherung, Entwürfe und Rollen.
-- [ ] WebKit: gezielte Experience- und Produktablauf-Regressionen; kein Ersatz für die native HA-iOS-App.
-- [ ] HACS-/Marketplace-Validierung; Screenshot-Artefakte, gleiche DE/EN-Screenshot-Sets und Dokumentation.
+## Manual P0 gates before 1.0
+- [ ] Native iPhone and Android HA companion app, tablet/kiosk, desktop: focus, keyboard, safe areas, font scaling, screen reader, long labels, import, profile switching and recovery.
+- [ ] Real backed-up test upgrade 0.11.27 → 0.11.40; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
+- [ ] Real separate HA accounts, role downgrade, private visibility and restricted wall/kiosk; family aggregation only explicit and non-personal, preview discarded on leave/hide.
+- [ ] Explicit consent to fixed AI provider check; no household data; confirm error messages and correct text-capable entity.
+- [ ] Actual device performance with representative large libraries; do not infer device load time from backend benchmark.
+- [ ] Volunteer beta households and documented feedback using [BETA-TEST](BETA-TEST.md).
+- [ ] Visual inspection of generated screenshots, contrast and focus visibility, German and English.
+- [ ] Verify release and Marketplace update independently. General catalog PR #15330 is pending; no duplicate submission.
 
-- [ ] Spacing-Regression: reale Checkbox-/Text-Geometrie, Hilfetextabstände und Überlauf in Geräteeinstellungen bei 320/390/430/768/1280 px, DE/EN, hell/dunkel; repräsentative Live- und Demo-Ansichten. WebKit gezielt mitprüfen.
+## Explicit non-goals / boundaries
+No native Android app yet; see [ANDROID-ARCHITECTURE](ANDROID-ARCHITECTURE.md). No persistent offline write queue, no new data schema for this candidate, no automatic transfer of private data to AI, no family location tracking or chat. Private encrypted JSON requires HTTPS; household ZIP, normal JSON/CSV and the HA database are not encrypted by that feature. Full frontend consolidation remains gradual. Product strategy and KPI targets are hypotheses: see [PRODUCT-STRATEGY](PRODUCT-STRATEGY.md).
 
-## P0 – manuelle Freigabe
-
-- [ ] Echtes iPhone in HA-App: Safe Areas, Tastatur, Mehr-Menü, Rücknavigation, Scrollen, Ein- und Ausblenden der unteren Leiste, Importdialog, keine unbeabsichtigte Bedienung des Hintergrunds.
-- [ ] Tablet und Desktop: Schriftgrößen, Themes, Kiosk mit nicht administrativem HA-Konto, keine privaten Daten im eingeschränkten Modus.
-- [ ] Gesicherte HA-Testinstallation: Upgrade 0.11.11 → 0.11.26, Aufgaben, Kalender, Rezepte und Bilder, Einkauf, Vorräte, Familien-/Finanzprofile unverändert. Neustart nur durch Betreiber.
-- [ ] Test-Backup mit fiktiven privaten Familien- und Finanzdaten: verschlüsseltes JSON exportieren, falsches Passwort ablehnen, korrektes Passwort importieren, neuer privater Bereich ohne alte Freigaben; normales JSON und gemeinsame ZIP weiterhin importieren. Wiederherstellung aus nativem HA-Backup erproben.
-- [ ] Reale Mehrbenutzer-/Kiosk-Berechtigungen, Sessionwechsel, Datentrennung und KI-Testanfrage mit Zustimmung.
-- [ ] Reale Ladezeit mit großer Rezeptbibliothek und wiederholtem Öffnen messen. Keine behaupteten Laufzeitverbesserungen ohne Messung.
-- [ ] Screenshot-Auswahl visuell abnehmen und Versionen/Release-Beschreibung prüfen.
-
-## Grenzen
-
-Optionale verschlüsselte private JSON-Sicherung benötigt einen sicheren Browserkontext und ein separates Passwort; keine Wiederherstellung verlorener Passwörter. Haushalts-ZIP, normale JSON/CSV-Exporte und HA-Datenbank sind nicht durch diese Funktion verschlüsselt. Keine neue Server-Speichermigration. Offline-Hinweise statt persistenter Schreibwarteschlange. KI bleibt opt-in und erhält nur ausdrücklich bestätigte Eingaben. Kein automatischer HA-Neustart.
-
-## Release
-
-Patchrelease 0.11.27 erst nach erfolgreichen Prüfungen und Freigabe über die bestehende Release-Pipeline veröffentlichen. 1.0.0 bleibt separate finale Produktabnahme. Marketplace-Eintrag, Download und ggf. Installation getrennt verifizieren.
+## Publication
+Development branch and PR first, confirm checks. When released, main pipeline publishes tested version only. The final 1.0 release requires separate acceptance. Home Assistant is not restarted by release tooling.

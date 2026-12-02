@@ -146,7 +146,7 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         self.runtime["data"]={"settings":{}}
         self.user.permissions=SimpleNamespace(check_entity=lambda entity,action:True)
         result={"title":"Pasta","servings":"","ingredients":"Rice","instructions":"Cook","notes":""}
-        self.hass.states=SimpleNamespace(get=lambda entity:SimpleNamespace(state="unknown"))
+        self.hass.states=SimpleNamespace(get=lambda entity:SimpleNamespace(state="unknown",attributes={"supported_features":7}))
         self.hass.services=SimpleNamespace(has_service=lambda domain,service:True,async_call=AsyncMock(return_value={"data":json.dumps(result)}))
         msg={"id":1,"payload":{"mode":"recipe","entity":"ai_task.example","text":"Recipe text","language":"en","consent":True}}
         endpoint=self.namespace["ws_ai_draft"]
@@ -160,6 +160,11 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         await endpoint(self.hass,self.connection,{**msg,"payload":{**msg["payload"],"consent":False}})
         self.assertEqual(self.errors[-1][1],"invalid_input")
         self.hass.services.async_call.assert_not_called()
+        self.hass.states.get=lambda entity:SimpleNamespace(state="unknown",attributes={"supported_features":10})
+        await endpoint(self.hass,self.connection,msg)
+        self.assertEqual(self.errors[-1][1],"unsupported")
+        self.hass.services.async_call.assert_not_called()
+        self.hass.states.get=lambda entity:SimpleNamespace(state="unknown",attributes={"supported_features":7})
         before=deepcopy(self.runtime["data"])
         await endpoint(self.hass,self.connection,msg)
         self.assertEqual(self.results[-1][1],{"mode":"recipe","draft":result})
@@ -196,7 +201,7 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
                               POLICY_READ="read",POLICY_CONTROL="control",Context=lambda **kwargs:kwargs)
         self.runtime["data"]={"settings":{"ai_enabled":True}}
         self.user.permissions=SimpleNamespace(check_entity=lambda entity,action:True)
-        self.hass.states=SimpleNamespace(get=lambda entity:SimpleNamespace(state="unknown"))
+        self.hass.states=SimpleNamespace(get=lambda entity:SimpleNamespace(state="unknown",attributes={"supported_features":7}))
         self.hass.services=SimpleNamespace(has_service=lambda domain,service:True,async_call=AsyncMock(return_value={"data":'{"status":"ok"}'}))
         msg={"id":1,"payload":{"mode":"test","entity":"ai_task.example","text":ai_assistant.TEST_TEXT,"language":"en","consent":True}}
         endpoint=self.namespace["ws_ai_draft"]

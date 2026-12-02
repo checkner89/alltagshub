@@ -5,6 +5,25 @@ export class PlatformClient {
         this.connection=null; this.starting=false; this.dirty=false; this.timer=null;
         this.status='polling'; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
     }
+    async request(type,payload,offlineMessage) {
+        const p=this.panel;
+        if(p.demoActive)throw Error('Demo is isolated');
+        if(type==='change'&&globalThis.navigator?.onLine===false)throw Error(offlineMessage);
+        const epoch=p.accessEpoch,user=p.hass?.user?.id;
+        const mutation=type==='change'&&payload?this.mutation(payload):{key:null,payload};
+        payload=mutation.payload;
+        try {
+            const result=await p.hass.callWS({type:'haushalt_planer/'+type,...(type==='get'&&p.weekStart?{week:p.weekStart}:{}),...(['get','lock'].includes(type)&&p.token?{token:p.token}:{}),...(p.accessSession?{session:p.accessSession}:{}),...(payload?{payload:{...payload,...(type==='change'&&p.token?{token:p.token}:{})}}:{})});
+            if(epoch!==p.accessEpoch||user!==p.hass?.user?.id)throw Error('Stale session');
+            if(result?.access&&p.data?.access&&p.accessChanged(p.data.access,result.access)){const session=p.accessSession;p.accessPurge(result.access);p.accessSession=session;p.accessGate=null;}
+            this.settle(mutation.key);
+            return result;
+        }catch(e){
+            this.settle(mutation.key,e);
+            if(epoch===p.accessEpoch&&(e?.code==='session_required'||type==='get'&&e?.code==='unauthorized')){p.accessPurge({role:'member',managed:true});await p.accessGateRefresh()}
+            throw e;
+        }
+    }
     setStatus(value) {
         if(this.status===value)return;
         this.status=value;
