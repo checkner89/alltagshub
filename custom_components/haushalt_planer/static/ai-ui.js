@@ -73,7 +73,16 @@ function renderSettings(p,t,locale){
   try{const response=await p.request('ai_draft',{mode:'test',entity,text:'Alltagshub connectivity check',language:locale,consent:true});if(settingsAllowed(p)&&settingsState.get(p)===st&&defaultEntity(p)===entity)st.status=response?.mode==='test'&&response.draft?.status==='ok'?'ok':'invalid_response'}
   catch(e){if(settingsState.get(p)===st)st.status=aiErrorKey(e)}finally{st.busy=false;if(settingsAllowed(p)&&settingsState.get(p)===st)p.render()}
  },'active');check.dataset.aiTest='true';check.disabled=st.busy||!saved||!draft||!defaultEntity(p)||p.busy;area.append(check);
- if(!saved&&draft)area.append(el(p,'small',t('Speichere zuerst die Aktivierung, um den Verbindungstest auszuführen.','Save activation first to test the connection.')));
+ if(!saved){
+ const checkbox=p.shadowRoot.querySelector('[data-pref="ai_enabled"]');
+ const save=button(p,t('Aktivierung speichern & hier bleiben','Save activation & stay here'),async()=>{
+  if(!settingsAllowed(p)||p.busy||p.activeDialog||p.wizard||p.conflict||p.draft?.preferences?.ai_enabled!==true||!p.settingsDirty()||!p.validateSettings())return;
+  const user=p.hass.user.id,epoch=p.accessEpoch;
+  if(!await p.confirmDialog(t('Alle offenen allgemeinen Einstellungen jetzt speichern? Danach kehrst du zur KI-Einrichtung zurück.','Save all pending general settings now? You will then return to AI setup.')))return;
+  if(!settingsAllowed(p)||p.hass.user.id!==user||p.accessEpoch!==epoch||p.busy||p.conflict||p.draft?.preferences?.ai_enabled!==true||!p.validateSettings())return;
+  if(await p.mutate({action:'configure',...p.draft})&&p.hass?.user?.id===user&&p.accessEpoch===epoch&&p.data?.preferences?.ai_enabled===true)p.openSettings('edit-ai');
+ },'active');save.dataset.aiSaveActivation='true';const sync=()=>{save.disabled=!checkbox?.checked||p.busy||p.conflict||p.wizard};sync();checkbox?.addEventListener('change',sync);area.append(save,el(p,'small',t('Aktiviere zuerst die KI, speichere und teste anschließend die Verbindung.','Enable AI, save, then test the connection.')));
+ }
  if(st.status){const msg=el(p,'p',st.status==='ok'?t('Verbindung erfolgreich: gültige KI-Testantwort erhalten.','Connection successful: valid AI test response received.'):errorText(t,st.status));msg.setAttribute('role','status');msg.dataset.aiTestStatus=st.status;area.append(msg)}
  area.append(el(p,'small',t('Die Standardauswahl ist keine Berechtigungsfreigabe. Jede Anfrage benötigt weiterhin eine Bestätigung und HA-Entitätsberechtigungen.','The default selection does not grant permissions. Each request still requires confirmation and HA entity permissions.')));
 }
