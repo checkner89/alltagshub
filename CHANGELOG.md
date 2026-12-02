@@ -2,6 +2,9 @@
 
 ## 0.11.40
 
+- Mobiler Header: doppelten oberen iOS-Sicherheitsabstand im eingebetteten HA-Panel entfernen; 44 px Touch-Ziele erhalten. / Remove duplicate top safe-area padding inside the HA panel.
+- Beta-Feedback direkt aus dem Drei-Punkte-Menü über ein strukturiertes öffentliches GitHub-Formular; nur die Frontend-Version wird vorausgefüllt. / Structured public GitHub feedback from the three-dot menu; only the frontend version is prefilled.
+
 Sammelstand 0.11.28–0.11.40 / Consolidated product experience candidate.
 
 - 0.11.28: Semantische Ein-/Aus-Schalter für sofort wirksame Geräteeinstellungen; gewöhnliche Checkboxen für Erledigung und Auswahl. / Semantic switches for immediate device preferences; checkboxes retained for completion and selection.

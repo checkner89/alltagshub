@@ -1,0 +1,63 @@
+name: Beta feedback / Beta-Feedback
+description: Report a bug, usability problem or improvement idea / Fehler oder Verbesserung melden
+title: "[Feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not include passwords, tokens, private URLs, family names, school, health or financial information. Redact screenshots.
+        Dieses Issue ist öffentlich. Keine Zugangsdaten, privaten URLs, Familiennamen, Schul-, Gesundheits- oder Finanzdaten veröffentlichen. Screenshots anonymisieren.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feedback type / Art des Feedbacks
+      options:
+        - Bug / Fehler
+        - Design and usability / Design und Bedienung
+        - Feature idea / Verbesserungsidee
+        - General feedback / Allgemeines Feedback
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Alltagshub version / Version
+      placeholder: "0.11.40"
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: Affected area / Betroffener Bereich
+      placeholder: "Dashboard, shopping, recipes, FamilyHub, AI ..."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: HA version, device and browser / HA-Version, Gerät und Browser
+      placeholder: "HA 2026.11, iPhone, HA Companion App, DE"
+  - type: textarea
+    id: description
+    attributes:
+      label: Description and expected result / Beschreibung und erwartetes Ergebnis
+      description: Explain what happened and what you expected. / Was ist passiert und was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Schritte zur Reproduktion
+      placeholder: "1. ...\n2. ..."
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Redacted screenshots / Anonymisierte Screenshots
+      description: Optional. Check all visible information before attaching. / Optional. Vor dem Hochladen alle sichtbaren Daten prüfen.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Datenschutz
+      options:
+        - label: I checked that this public report contains no confidential information. / Ich habe geprüft, dass dieser öffentliche Bericht keine vertraulichen Informationen enthält.
+          required: true

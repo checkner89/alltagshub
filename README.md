@@ -94,7 +94,9 @@ Die [ausführliche deutsche Anleitung](docs/USER-GUIDE.de.md) erklärt alle Modu
 
 ## Feedback & Unterstützung
 
-[Fehler melden und Ideen teilen](https://github.com/checkner89/haushalt-planer/issues) · [Versionshistorie](https://github.com/checkner89/haushalt-planer/releases) · [Changelog](CHANGELOG.md)
+In Alltagshub: **Drei-Punkte-Menü → Feedback geben (GitHub)**. Das öffentliche Formular übernimmt nur die Frontend-Version. GitHub-Anmeldung und ausdrückliches Absenden erforderlich; bitte Screenshots anonymisieren.
+
+[Fehler melden und Ideen teilen](https://github.com/checkner89/haushalt-planer/issues/new?template=beta-feedback.yml) · [Versionshistorie](https://github.com/checkner89/haushalt-planer/releases) · [Changelog](CHANGELOG.md)
 
 Alltagshub ist kostenlos. Ein GitHub-Star oder eine freiwillige Unterstützung hilft bei der Weiterentwicklung.
 

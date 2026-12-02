@@ -237,7 +237,8 @@ input:not([type=checkbox]),select,textarea{font-size:max(16px,1em)}
 input[type=checkbox]{accent-color:var(--accent)}
 dialog.app-dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
 @media(max-width:600px){
- header{padding-top:max(9px,env(safe-area-inset-top,0px));padding-bottom:9px}
+ /* Home Assistant owns the top safe area; do not apply it a second time inside the panel. */
+ header{padding-block:9px}
  header button{min-width:44px;min-height:44px}
  main{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
  .pageintro h2{font-size:clamp(24px,6.6vw,32px)}
