@@ -1,0 +1,23 @@
+# Beta-Abnahme / beta acceptance (0.11.40 → 1.0)
+
+This checklist is for voluntary households on a backed-up test installation. Do not share real school, care, health, financial or access data in issues. The demo uses fictional records only. Use GitHub issue reports with a redacted screenshot and exact version; no telemetry is required.
+
+## Installation & first use (DE/EN)
+
+- [ ] Install the candidate via the test repository; note HA version, device/browser and installation time. Back up first; restart only by the operator.
+- [ ] Select one or more onboarding focus areas, create two household members, one recurring task and one one-time task, then enable only desired modules. Verify demo leaves real data unchanged.
+- [ ] Complete a real task and add an item to a shared shopping list; verify that both appear on a second authorized account.
+- [ ] Import a fictional Mela/PDF/website recipe, change servings to 2 1/3, plan a meal and transfer missing ingredients. Manually confirm the selected list and stock update.
+- [ ] Create two shared family profiles and a personal profile; verify the opt-in family week includes only authorized non-personal appointments, hides notes and is unavailable to restricted wall users. Revoke a profile grant and refresh; verify no stale unauthorized preview.
+- [ ] Enable the optional AI module, save, select a text-capable AI Task and explicitly consent to the fixed connectivity check. Verify excluded evaluation-only entities and actionable errors. Do not send sensitive records.
+- [ ] Export/restore fictional private family and finance records in a secure context; incorrect password and modified ciphertext fail, correct password works with explicit confirmation; grants are not restored. Verify ordinary legacy exports and household ZIP with test data.
+- [ ] Run native iPhone/Android HA app, mobile browser, tablet, wall/kiosk and desktop tests in both themes. Check keyboard, long labels, focus, safe areas, font scaling and screen reader behavior.
+- [ ] Record real cold/warm dashboard and recipe library load times with sample datasets; record test sizes.
+
+## Feedback / Rückmeldung
+
+Use [GitHub issues](https://github.com/checkner89/haushalt-planer/issues/new) with the following fields: version, HA version, device, theme/language, area, expected result, actual result, exact steps, reproducibility, severity, redacted screenshot. Describe whether setup succeeded without help, which modules were actually useful, and what you stopped using. No passwords, provider keys, tokens, private names, grades, appointments or finance data.
+
+## Acceptance targets, not measurements
+
+20 voluntary test households; 90% unaided setup; at least three useful modules; 60% still active after 30 days; zero critical defects. Test results are separate from CI. Record measured denominators, not only percentages. No automatic 1.0 release from a green patch CI alone.
