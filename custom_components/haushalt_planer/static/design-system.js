@@ -291,4 +291,16 @@ section>h2:not(:last-child){margin-bottom:var(--space-3)}
 .dialog-actions{gap:var(--space-3)}
 .task-badges{gap:var(--space-1)}
 @media(max-width:600px){.fields{gap:var(--space-3)}.head{gap:var(--space-2)}}
+
+/* Native input retains keyboard, focus, form and change behaviour. */
+label.setting-switch:not(.day):not(.recipe-favorite-filter)>input[type=checkbox][role=switch]{
+ appearance:none;-webkit-appearance:none;position:relative;inline-size:46px;block-size:28px;flex:0 0 46px;order:2;margin-inline-start:auto;border:1px solid var(--control);border-radius:999px;background:var(--soft);cursor:pointer
+}
+label.setting-switch>input[role=switch]::after{content:'';position:absolute;inset-block-start:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);border:1px solid var(--control);box-sizing:border-box}
+label.setting-switch>input[role=switch]:checked{background:var(--accent);border-color:var(--accent)}
+label.setting-switch>input[role=switch]:checked::after{transform:translateX(18px);background:var(--onaccent);border-color:transparent}
+label.setting-switch>input[role=switch]:disabled{opacity:.55;cursor:not-allowed}
+label.setting-switch>span{flex:1;min-width:0}
+.mobile-options>label.mobile-toggle.setting-switch+small{padding-inline-start:0}
+@media(forced-colors:active){label.setting-switch>input[role=switch]{appearance:auto;-webkit-appearance:auto}}
 `;
