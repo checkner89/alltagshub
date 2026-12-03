@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.13.10-115e55)
+![Version](https://img.shields.io/badge/Version-0.14.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -16,6 +16,8 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 **So nutzt du Alltagshub:** Öffne morgens die Heute-Übersicht, erfasse Einkauf und Aufgaben direkt und verbinde Rezepte, Essensplan und Vorratsabgleich. Optionale Bereiche wie Familie, Finanzen und KI schaltest du nur bei Bedarf frei.
 
 ## Funktionen auf einen Blick
+
+**Platform & Product Experience:** Die Tagesagenda führt berechtigte HA-Termine, Haushaltsaufgaben und Mahlzeiten aus dem lokalen Essensplan zusammen. Die Startseite zeigt bis zu drei priorisierte Hinweise ohne doppelte Einkaufs-/Aufgabenkennzahlen; Kalender-Vorschau nur nach Aktivierung. Einkaufsmodus mit erreichbarer Schnelleingabe und Artikelmenü, kompaktere Familienprofile, freiwillige KI-Rezeptalternative und geführte Geräte-Zustandsübernahme. Ein neuer Transportadapter ist die Grundlage für weitere Plattformen. Der getrennte [Android-Verbindungsprototyp](android-connect/README.md) öffnet HA extern; eine native App mit eigener Anmeldung ist noch nicht verfügbar.
 
 **Intelligent Household:** Die Startseite zeigt lokale, regelbasierte Hinweise zu überfälligen Aufgaben und Wartung, niedrigen Vorräten, Datumsangaben, Essensplanung und offenen Einkäufen. Direkte Wege zu den passenden Modulen, optionale KI-Textvorlagen und Smart-Home-Einstiegshilfen erleichtern die Organisation. Es werden keine privaten Profile ausgewertet oder automatisch KI-Anfragen, Geräteverknüpfungen oder Automatisierungen erstellt.
 

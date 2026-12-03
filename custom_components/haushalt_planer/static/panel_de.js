@@ -54,14 +54,14 @@ class HaushaltPanel extends HTMLElement{
  if(a==='reset-data'){this.resetData();return;}
  if(a==='password-set'||a==='password-remove'){this.changePassword(a==='password-set'?'set':'remove');return;}
  if(a==='device-capture-from'||a==='device-capture-to'){
-  if(this.tab!=='settings'||this.editTab!=='tasks'||!this.draft||!this.hass?.user?.is_admin||this.data?.protected&&!this.data?.settings_unlocked)return;
+  if(this.tab!=='settings'||this.editTab!=='planning'||!this.draft||!this.hass?.user?.is_admin||this.data?.protected&&!this.data?.settings_unlocked)return;
   const task=this.draft.tasks.find(x=>x.id===k),entity=task?.device?.entity,domain=String(entity||'').split('.')[0];
   if(!task||!/^(vacuum|sensor|binary_sensor|switch|input_boolean|input_select|select)$/.test(domain))return;
   const value=this.platformClient.entityStates(domain)[entity]?.state,field=a.endsWith('-from')?'from':'to';
   if(typeof value!=='string'||!value.trim()||value.length>100||['unknown','unavailable'].includes(value)){this.error=tr('Der aktuelle Zustand ist nicht verfügbar.','The current state is unavailable.');this.render();return}
   const draft=this.draft,epoch=this.accessEpoch,user=this.hass?.user?.id;
   if(task.device[field]&&task.device[field]!==value&&!await this.confirmDialog(tr('Bisherigen Entwurfszustand ersetzen?','Replace the existing draft state?')))return;
-  if(this.draft!==draft||this.accessEpoch!==epoch||this.hass?.user?.id!==user||this.tab!=='settings'||this.editTab!=='tasks'||!this.hass?.user?.is_admin||this.data?.protected&&!this.data?.settings_unlocked||task.device?.entity!==entity)return;
+  if(this.draft!==draft||this.accessEpoch!==epoch||this.hass?.user?.id!==user||this.tab!=='settings'||this.editTab!=='planning'||!this.hass?.user?.is_admin||this.data?.protected&&!this.data?.settings_unlocked||task.device?.entity!==entity)return;
   if(task.device[field==='from'?'to':'from']===value){this.error=tr('Vorheriger und neuer Zustand müssen unterschiedlich sein.','Previous and new states must differ.');this.render();return}
   task.device[field]=value;this.error='';this.notice=tr('Beobachteter Zustand im Entwurf übernommen. Noch nicht gespeichert oder als erfolgreich geprüft.','Observed state copied to the draft. Not saved or verified as successful.');this.render();return;
  }

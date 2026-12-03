@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.13.10 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.14.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -35,6 +35,8 @@ Setup requires HA administrator rights. Before updates, back up data; install vi
 
 ## 2. Navigation and dashboard
 
+**Today:** Tasks, appointments, scheduled meals and shopping first, then up to three actionable suggestions, such as checking stock or planning a meal. Quick add is expandable and remains available through the plus button. The calendar preview with count and next appointment appears only if you enable **Show appointments on my dashboard** and automatic refresh in calendar settings; it is hidden in kiosk mode. Event text is not stored persistently. Individual dashboard configuration is retained.
+
 **What needs attention:** Today displays up to six local suggestions from authorized household data: overdue tasks, overdue maintenance, low stock, date labels within seven days or earlier, no meals planned and open shopping items. **Open** goes to the relevant area; pantry suggestions select the corresponding filter and the meal suggestion opens the current week. No records are changed, no private profiles are queried, and no AI call is made. Suggestions only cover enabled, accessible modules; food dates are reminders, not judgments about food safety.
 
 ![Local suggestions on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-intelligent-mobile.png)
@@ -64,6 +66,10 @@ The dashboard shows selected tiles for the day and household organization. Adjus
 
 ## 4. Calendar and collection events
 
+**Shared daily agenda:** Appointments appear directly in their day cards together with local meal plans and existing household tasks. All-day and multi-day events appear on their applicable dates; clock times use the HA time zone. Colors distinguish calendar sources and source names remain readable. Untimed tasks and meal slots are separate groups rather than invented times. Selecting a day filters external appointments as well. Collection settings are collapsed; generated pickup tasks remain ordinary tasks. The calendar card displays the last successful retrieval. With dashboard preview and auto refresh enabled, the current week is also read on the dashboard.
+
+![Shared daily agenda on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-calendar-agenda-mobile.png)
+
 **Home → Calendar** shows household tasks for the selected week. Use the arrows to change weeks or Today to return.
 
 - Under **Calendar events → Manage calendars**, select up to five HA calendars. Settings are collapsed by default. Automatic loading is enabled by default (including existing selections) and can be turned off. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it if automatic refresh is enabled. Only selection and the automatic refresh preference are saved per HA account and browser, not event contents. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
@@ -72,6 +78,8 @@ The dashboard shows selected tiles for the day and household organization. Adjus
 ![Calendar with fictional native calendar events](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-calendar-live.png)
 
 ## 5. Shopping and pantry
+
+In shopping mode on small screens quick entry is arranged at the bottom. **…** beside an item reveals edit/delete; exiting restores the normal view. Unfinished input is retained and switching mode does not save anything.
 
 In the pantry view, **Open shopping list** returns to the local list. This shortcut is available when no editor is open and does not update stock automatically.
 
@@ -101,6 +109,8 @@ Under Shopping → Pantry, enter product, quantity, unit, storage location and o
 ![Pantry – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-pantry.png)
 
 ## 6. Recipes and meal plan
+
+In recipe details the optional AI can be opened through **Recipe idea or alternative**. Choosing **Vegetarian alternative** copies only the displayed recipe title into an empty prompt. Ingredients, notes or other household data are not automatically transferred. Review the text and explicitly confirm the request.
 
 In recipe details, **Open meal plan** returns to meal planning when no editor or cooking mode is active. It never creates a meal automatically.
 
@@ -181,6 +191,8 @@ Projects group related tasks. Statistics show distribution, time and progress ba
 
 ## 10. Family and finance
 
+The compact profile selector shows the selected profile initials. The family week follows below. Shared preview explanations are expandable; existing access boundaries and explicit family overview retrieval remain unchanged.
+
 The family week uses more compact appointment rows and quick actions. The shared overview remains explicitly on demand and limited to authorized profiles. Personal spaces and sensitive contents are not aggregated.
 
 Both modules are disabled initially. Enable them under Settings → General → Modules. Create private areas and explicitly share them with individual active HA users if needed. Shared household views do not receive private content; restricted roles cannot access these modules.
@@ -254,11 +266,13 @@ Optional settings protection is under Password & security; enter the new passwor
 
 ## 13. Home Assistant, Lovelace and automations
 
+After selecting a HA entity in task planning, **Capture previous state** and **Capture new state** copy the currently observed state into the draft. Observe a successful device operation yourself, use two distinct valid states and explicitly save. Replacing an existing value requires confirmation. No device is controlled and state capture is not proof of successful execution.
+
 Under Tasks → Edit → **Automatic completion**, expandable examples explain safe device links. A robot vacuum must reliably confirm successful cleaning and a washing machine must confirm program completion; docking or a drop in power alone is insufficient. Choose actual entities and states manually and test before saving. No devices are controlled.
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.13.10` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.14.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

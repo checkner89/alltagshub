@@ -1,0 +1,10 @@
+<resources>
+<string name="app_name">Alltagshub Connect · Prototype</string>
+<string name="description">Connection test only. Enter your own HTTPS Home Assistant address. Sign in through the trusted system browser or installed Home Assistant app. No account data is stored or processed by this prototype.</string>
+<string name="endpoint_label">Home Assistant HTTPS address</string>
+<string name="open_panel">Open Alltagshub</string>
+<string name="invalid_endpoint">Enter an HTTPS origin without a path, password, query or fragment.</string>
+<string name="confirm_title">Open external connection?</string>
+<string name="confirm_message">Check that you trust this Home Assistant address before continuing:\n%1$s</string>
+<string name="no_browser">No app is available to open the link.</string>
+</resources>

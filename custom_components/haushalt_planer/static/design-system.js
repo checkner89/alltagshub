@@ -356,6 +356,7 @@ main>section+section,main>div.week-grid+section{margin-block-start:var(--space-4
 .recipe-hero .recipe-photo{object-fit:cover;aspect-ratio:16/10;max-height:360px}
 .recipe-ingredients .recipe-scale{padding:var(--space-2)}
 .collection-disclosure>summary{min-height:44px;display:flex;align-items:center;font-size:var(--font-heading);font-weight:650;cursor:pointer;color:var(--ink)}.collection-disclosure>div{padding-block-start:var(--space-2)}
+.device-capture-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-2) 0}.device-capture-actions button{flex:1 1 170px;min-height:44px;white-space:normal}.setup-choices button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
 .recipe-quick-actions{gap:var(--space-2);flex-wrap:wrap}
 .recipe-quick-actions button{white-space:normal;min-height:44px}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

@@ -1,6 +1,6 @@
 # Android product architecture – proposed ADR for 1.0
 
-Status: design proposal, no APK or native app published. The shared web-component UI and the centralized PlatformClient are usable foundations. Current storage, scheduling, permissions, recipes and sensors depend on the Python Home Assistant integration; a web wrapper alone is NOT an independent application.
+Status: architecture proposal plus 0.14 transport seam and separate Android connection prototype; no production native app published. The shared web-component UI and the centralized PlatformClient are usable foundations. Current storage, scheduling, permissions, recipes and sensors depend on the Python Home Assistant integration; a web wrapper alone is NOT an independent application.
 
 ## Two product modes
 
@@ -33,3 +33,7 @@ C. Connect beta: version negotiation, backup/recovery, notification handling, of
 D. Standalone: schema and domain migration, manual workflows, offline durability, sync strategy and role parity, explicit HA integration optional. Independent tests and release approval.
 
 Sources: [Capacitor Android](https://capacitorjs.com/docs/android), [Capacitor storage](https://capacitorjs.com/docs/v8/guides/storage), [HA authentication](https://contributors.home-assistant.io/core/internals/auth-api/), [HA websocket](https://contributors.home-assistant.io/core/internals/websocket-api/), [HA mobile app API](https://contributors.home-assistant.io/companion/mobile-app-api/), [Capacitor local notifications](https://capacitorjs.com/docs/v8/apis/local-notifications).
+
+## 0.14 implementation status
+
+`PlatformClient` accepts an injected adapter and exposes entity-domain state and capability access; the default `HAPlatformAdapter` preserves HA websocket, session and stale-response checks. AI and calendar use the domain adapter. This is not a complete platform-independent data/service layer: the panel still uses the HA user, settings and server data model. See [Android Connect connection prototype](../android-connect/README.md) for a separate JDK 17/SDK 35 debug project. It validates an HTTPS origin and opens the existing panel in the external system browser/HA app. It stores no credential and has no native OAuth/session, native websocket client, offline database, standalone mode, native notifications, or Play release. The security and device gates above remain mandatory for the real Connect alpha; do not mistake an APK of the launcher for a native Alltagshub app.

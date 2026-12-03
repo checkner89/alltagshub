@@ -65,3 +65,18 @@ class ReadCacheTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.cache.view(self.data,self.today,'invalid','a',True,True,'a')
         self.assertFalse(self.cache.views)
+
+    def test_calendar_meals_projection_week_and_disabled(self):
+        from household_test.meals import change_meals
+        change_meals(self.data,{'action':'meal_add','date':self.today.isoformat(),'slot':'dinner','title':'Tonight','servings':2,'note':'Private sample note'},self.today)
+        next_week=self.today+timedelta(days=7)
+        change_meals(self.data,{'action':'meal_add','date':next_week.isoformat(),'slot':'lunch','title':'Next week','servings':1},self.today)
+        original=deepcopy(self.data)
+        current=snapshot(self.data,self.today)
+        self.assertEqual([x['title'] for x in current['calendar_meals']],['Tonight'])
+        self.assertEqual(set(current['calendar_meals'][0]),{'id','date','title','slot'})
+        future=snapshot(self.data,self.today,next_week.isoformat())
+        self.assertEqual([x['title'] for x in future['calendar_meals']],['Next week'])
+        self.assertEqual(original,self.data)
+        self.data['settings']['meals_enabled']=False
+        self.assertEqual(snapshot(self.data,self.today)['calendar_meals'],[])

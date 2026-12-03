@@ -1,4 +1,4 @@
-# Alltagshub – Produktstrategie / Product strategy (0.13.9 RC)
+# Alltagshub – Produktstrategie / Product strategy (0.14.9 RC)
 
 ## Positionierung / Positioning
 
@@ -38,7 +38,7 @@ The market potential is a hypothesis. The standard Marketplace listing is not co
 
 ## Release positioning
 
-0.13.9 is a candidate with automated tests and open manual device/data gates; 1.0.0 is a separate acceptance decision. Public distribution: GitHub stable release, HA Marketplace custom repository, standard catalog admission preparation, community examples. Android roadmap has its own architecture, security and distribution gates.
+0.14.9 is a candidate with automated tests and open manual device/data gates; 1.0.0 is a separate acceptance decision. Public distribution: GitHub stable release, HA Marketplace custom repository, standard catalog admission preparation, community examples. Android roadmap has its own architecture, security and distribution gates.
 
 EN: Prioritize integrated daily workflows, private-by-design family organization and optional smart-home automation over a feature-count race. The HA version stays free; native Android and standalone synchronization remain planned.
 
@@ -49,3 +49,7 @@ The 0.12 series deliberately limits new data features: calmer hierarchy, clearer
 ## 0.13 intelligent household / Intelligenter Haushalt
 
 The candidate introduces deterministic suggestions from authorized shared data, explicit navigation across kitchen modules and fixed localized AI prompt templates. It does not infer household needs from private data, create automations, or send records to providers. Smart-home completion examples are guidance for individually verified device links. End-to-end real-device workflows and market validation remain open.
+
+## 0.14 platform & connected experience
+
+The candidate introduces an injectable transport seam, capability detection, selected-day agenda and minimized meal projection, opt-in calendar dashboard preview, three actionable suggestions, focused shopping interactions, compact profiles, title-only AI recipe templates and manual device-state capture. These support the local-first differentiated workflow hypothesis. Native Android API authentication, full HA-domain separation, real-device validation, user adoption and monetization remain unproven. The Android launcher prototype is a connection experiment, not a native product launch.

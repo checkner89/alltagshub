@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.14.9
+
+**Platform Architecture & Connected Product Experience**
+
+- 0.14.0–0.14.3: Transportadapter mit injizierbarer Schnittstelle und Capability-Erkennung, KI- und Kalender-Entitätszugriff über Adapter / Injected transport adapter, capability detection, AI/calendar entity access via adapter.
+- 0.14.4–0.14.5: Konsistentere Navigation, Abstände und Fokusmarkierung, priorisierte Startseite ohne doppelte Handlungshinweise, kompaktere Profile, Rezept- und Einkaufsdesign / Navigation, spacing and focus refinement; prioritized dashboard, compact profiles, recipe and shopping design.
+- 0.14.6–0.14.7: Gemeinsame Tagesagenda mit ganztägigen und mehrtägigen HA-Terminen, lokalen Mahlzeiten und Haushaltsaufgaben; Quellenfarben, letzte Abfrage und freiwillige Kalender-Vorschau auf der Startseite; explizite KI-Rezeptalternative und Geräte-Zustandsübernahme im Entwurf / Unified agenda, opt-in dashboard preview, explicit AI alternative and draft-only device capture.
+- 0.14.8: Separates natives Android-Verbindungsprototyp-Projekt mit HTTPS-Validierung, externem Browser-/HA-App-Login und eigener Debug-Build-Pipeline; keine eigene native API-Sitzung / Separate Android connection prototype with HTTPS validation, external sign-in and independent debug build; no native API session.
+- 0.14.9: Erweiterte Unit-/Browserregression, DE/EN-Anleitung, Screenshots und Versionskonsistenz / Expanded regression coverage, bilingual guides, screenshots and version consistency.
+
+Keine Datenmigration, keine automatisch erstellten Geräteverknüpfungen, keine implizite KI-Übertragung, kein HA-Neustart. Die native Connect Alpha, Standalone, vollständige Barrierefreiheits-, Sicherheits- und physische Geräteabnahme bleiben offen. / No schema migration, automatically created links, implicit AI transmission or HA restart. Native Connect alpha, Standalone, full accessibility, security and physical-device acceptance remain open.
+
+
 ## 0.13.10
 
 **Calendar UX & refresh hotfix / Kalenderkorrektur**
