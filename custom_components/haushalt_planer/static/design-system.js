@@ -315,4 +315,36 @@ label.setting-switch>span{flex:1;min-width:0}
 .ai-setup-steps{padding-inline-start:24px;line-height:1.55}.ai-setup-steps li+li{margin-top:var(--space-2)}
 [data-ai-settings] a{display:block;color:var(--accent);padding-block:var(--space-2);overflow-wrap:anywhere}
 [data-ai-settings]>*+*{margin-top:var(--space-2)}
+
+/* 0.12 product experience: quieter surfaces and accessible, responsive controls. */
+.pageintro:not(.dashboard-hero){background:transparent;border-color:transparent;box-shadow:none;padding-inline:0;margin-block-end:var(--space-4)}
+.pageintro h2{line-height:1.16;font-weight:720}
+section{box-shadow:none}
+.dashboard-hero{box-shadow:none}
+.demo-today-grid>div{border:0;border-radius:0;padding:var(--space-3) 0}
+.demo-today-grid>div+div{border-block-start:1px solid var(--line)}
+@media(min-width:740px){.demo-today-grid>div+div{border-block-start:0;border-inline-start:1px solid var(--line);padding-inline-start:var(--space-4)}}
+.demo-dashboard-grid .demo-tile{background:var(--surface);text-align:start}
+.recipe-hero .recipe-images{gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.recipe-hero .recipe-images:has(> :only-child){grid-template-columns:minmax(0,1fr)}
+.recipe-hero .recipe-photo{width:100%;height:auto;max-height:340px;aspect-ratio:16/10;object-fit:cover;border-radius:var(--radius-card-mobile)}
+.recipe-hero-body h2{font-size:clamp(23px,4vw,32px);line-height:1.2}
+.recipe-quick-actions button:not(.active){border-color:var(--line)}
+.recipe-step-list{line-height:1.65}
+.shopping-row .taskcheck{min-height:44px;align-items:center}
+.shopping-row .taskcheck strong{font-size:var(--font-body)}
+.shopping-row button{min-width:44px;min-height:44px}
+.shopping-row .taskcheck:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.task-options summary,.day span,.support-link{min-height:44px}
+.support-link{min-width:44px}
+@media(max-width:600px){
+ .pageintro:not(.dashboard-hero){padding-block:var(--space-2);margin-block-end:var(--space-3)}
+ .pageintro h2{font-size:clamp(23px,7vw,29px)}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,var(--font-body))}
+ .recipe-hero .recipe-photo{max-height:260px}
+ .shopping-row{gap:var(--space-2)}
+ .shopping-row .taskcheck{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){button[aria-current=page],button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
 `;
