@@ -350,12 +350,12 @@ section{box-shadow:none}
 @media(forced-colors:active){button[aria-current=page],button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
 
 /* 0.14 consistent surfaces and resilient text sizing */
-:host{min-height:100dvh}
 main{box-sizing:border-box;min-width:0}
 main>section+section,main>div.week-grid+section{margin-block-start:var(--space-4)}
 .recipe-hero .recipe-images{border-radius:var(--radius-card-mobile);overflow:hidden}
 .recipe-hero .recipe-photo{object-fit:cover;aspect-ratio:16/10;max-height:360px}
 .recipe-ingredients .recipe-scale{padding:var(--space-2)}
+.collection-disclosure>summary{min-height:44px;display:flex;align-items:center;font-size:var(--font-heading);font-weight:650;cursor:pointer;color:var(--ink)}.collection-disclosure>div{padding-block-start:var(--space-2)}
 .recipe-quick-actions{gap:var(--space-2);flex-wrap:wrap}
 .recipe-quick-actions button{white-space:normal;min-height:44px}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

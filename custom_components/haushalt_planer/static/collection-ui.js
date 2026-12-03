@@ -5,11 +5,11 @@ function visible(p){return !!(p.hass?.user?.is_admin&&p.data?.access&&!p.data.ac
 function render(p,t){
  if(!visible(p)){drafts.delete(p);return}
  const main=p.shadowRoot.querySelector('main');if(!main)return;
- const box=el(p,'section');box.className='collection-settings';box.style.marginBlockStart='var(--space-4)';box.append(el(p,'h2',t('Müllabfuhr & Abholtermine','Waste collection & pickup dates')));
- if(!p.data.settings_unlocked||!p.data.collection){box.append(el(p,'p',t('Zum Bearbeiten zuerst die Administration entsperren.','Unlock administrator settings to edit.')));main.append(box);return}
+ const outer=el(p,'section');outer.className='collection-settings';outer.style.marginBlockStart='var(--space-4)';const details=el(p,'details');details.className='collection-disclosure';const title=el(p,'summary',t('Müllabfuhr & Abholtermine','Waste collection & pickup dates'));details.append(title);outer.append(details);const box=el(p,'div');details.append(box);details.open=!!drafts.get(p)?.open;details.addEventListener('toggle',()=>{if(details.isConnected&&drafts.get(p))drafts.get(p).open=details.open});
+ if(!p.data.settings_unlocked||!p.data.collection){box.append(el(p,'p',t('Zum Bearbeiten zuerst die Administration entsperren.','Unlock administrator settings to edit.')));main.append(outer);return}
  const user=p.hass.user.id;
- let state=drafts.get(p);if(!state||state.user!==user||(!state.dirty&&!state.saving&&state.revision!==p.data.revision)){state={user,revision:p.data.revision,config:{...p.data.collection},dirty:false,saving:false,message:''};drafts.set(p,state)}
- const cfg=state.config;
+ let state=drafts.get(p);if(!state||state.user!==user||(!state.dirty&&!state.saving&&state.revision!==p.data.revision)){state={user,revision:p.data.revision,config:{...p.data.collection},dirty:false,saving:false,message:'',open:state?.open===true};drafts.set(p,state)}
+ details.open=state.open===true;const cfg=state.config;
  box.append(el(p,'p',t('Nur nach ausdrücklicher Aktivierung: Einträge eines ausgewählten Abholkalenders werden als gemeinsame einmalige Aufgaben angelegt. Bestehende Aufgaben werden nicht automatisch gelöscht.','Only after explicit activation: events from the selected collection calendar become shared one-time tasks. Existing tasks are never removed automatically.')));
  const label=el(p,'label'),enable=el(p,'input');enable.type='checkbox';enable.checked=cfg.enabled===true;enable.addEventListener('change',()=>{cfg.enabled=enable.checked;state.dirty=true;save.disabled=false});label.append(enable,el(p,'span',' '+t('Automatische Aufgaben aktivieren','Enable automatic tasks')));box.append(label);
  const add=(name,key,options)=>{const label=el(p,'label',name),select=el(p,'select');for(const [v,caption] of options){const option=el(p,'option',caption);option.value=String(v);select.append(option)}select.value=String(cfg[key]);select.addEventListener('change',()=>{cfg[key]=['lead_days','minutes'].includes(key)?Number(select.value):select.value;state.dirty=true;save.disabled=false});label.append(select);box.append(label)};
@@ -33,6 +33,6 @@ function render(p,t){
  });box.append(save);
  if(state.message){const msg=el(p,'p',state.message);msg.setAttribute('role','status');box.append(msg)}
  if(cfg.enabled)box.append(el(p,'small',t('Termine der nächsten 14 Tage werden geprüft. Die Aufgabenobergrenze von 100 gilt weiterhin.','Events over the next 14 days are checked. The existing limit of 100 tasks still applies.')));
- main.append(box);
+ main.append(outer);
 }
 export function installCollectionUI(Panel,locale){const original=Panel.prototype.render,t=(de,en)=>locale==='de'?de:en;Panel.prototype.render=function(){original.call(this);if(!this.activeDialog)render(this,t)}}
