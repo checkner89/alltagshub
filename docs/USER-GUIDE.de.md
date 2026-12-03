@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.13.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.13.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -66,7 +66,7 @@ Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person ode
 
 **Haushalt → Kalender** zeigt die Aufgaben der ausgewählten Woche. Mit den Pfeilen wechselst du die Woche; Heute führt zurück.
 
-- Für externe Termine im Bereich Kalendertermine bis zu fünf vorhandene HA-Kalender auswählen und **Termine laden** anklicken. Automatisches Laden ist optional. Die Ansicht ist rein lesend; HA-Leserechte sind erforderlich. Termintexte werden nur vorübergehend im Arbeitsspeicher gehalten. Nicht verfügbare Kalender bleiben in der Auswahl; bei langen Listen erscheinen zunächst 30 Termine.
+- Unter **Kalendertermine → Kalender verwalten** bis zu fünf vorhandene HA-Kalender auswählen. Die Auswahl ist standardmäßig eingeklappt. Automatisches Laden ist standardmäßig aktiv (auch für alte Auswahlen) und kann ausgeschaltet werden. Beim Öffnen der Woche werden fehlende bzw. veraltete Termine geladen; bei geöffneter Ansicht werden sie nach fünf Minuten beim nächsten Aktualisierungszyklus neu abgefragt. **Aktualisieren** lädt sofort. Bereits geladene Termine bleiben bei normalen Ansichtswechseln und während der Aktualisierung sichtbar; bei Fehlern werden sie als veraltet gekennzeichnet, bei Berechtigungsverlust entfernt. Beim Verlassen des sichtbaren Browserfensters wird der Cache aus Datenschutzgründen geleert und beim Wiederöffnen mit aktiver Automatik neu geladen. Nur Kalender-Auswahl und Automatik werden je HA-Konto und Browser gespeichert, nicht die Termintexte. Die Ansicht ist lesend und benötigt HA-Leserechte. Nicht verfügbare Kalender bleiben ausgewählt; zunächst werden bis zu 30 Termine gezeigt.
 - Unter **Müllabfuhr & Abholtermine** kann ein Administrator einen vorhandenen Abholkalender hinterlegen. Vorschau für 14 Tage prüfen, Vorlauf von 0–2 Tagen und Dauer von 1–60 Minuten festlegen und die automatische Aufgabenerstellung ausdrücklich aktivieren. Termintitel werden gemeinsame Aufgabennamen. Doppelte Aufgaben werden vermieden; vorhandene Aufgaben werden nicht automatisch gelöscht. Die allgemeine Grenze von 100 Aufgaben bleibt bestehen.
 
 ![Kalender mit fiktiven nativen Terminen](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar-live.png)
@@ -260,7 +260,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.13.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.13.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
