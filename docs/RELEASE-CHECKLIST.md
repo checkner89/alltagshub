@@ -1,6 +1,6 @@
-# Alltagshub 0.11.40 – Release candidate / Abnahme vor 1.0
+# Alltagshub 0.12.9 – Release candidate / Abnahme vor 1.0
 
-Base: 0.11.27. Sequential milestones 0.11.28–0.11.40. A green CI run does not replace manual acceptance. Stable release remains 0.11.27 until publication.
+Base: 0.11.40. Consolidated product experience milestones 0.12.0–0.12.9. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
 
 ## CI gates
 - [ ] Python compile, unit, access/backup/migration contract and benchmark.
@@ -10,9 +10,11 @@ Base: 0.11.27. Sequential milestones 0.11.28–0.11.40. A green CI run does not 
 - [ ] HACS and Hassfest without skipped checks; bilingual documentation and screenshot generation on final commit.
 - [ ] Verify manifest, snapshot, host, localization versions, release notes and screenshot version.
 
+- [ ] Focused shopping scope, unsent input retention, absence of writes, accessible row sizes, localized AI prompt hints and regenerated shopping-mode screenshots.
+
 ## Manual P0 gates before 1.0
 - [ ] Native iPhone and Android HA companion app, tablet/kiosk, desktop: focus, keyboard, safe areas, font scaling, screen reader, long labels, import, profile switching and recovery.
-- [ ] Real backed-up test upgrade 0.11.27 → 0.11.40; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
+- [ ] Real backed-up test upgrade 0.11.40 → 0.12.9; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
 - [ ] Real separate HA accounts, role downgrade, private visibility and restricted wall/kiosk; family aggregation only explicit and non-personal, preview discarded on leave/hide.
 - [ ] Explicit consent to fixed AI provider check; no household data; confirm error messages and correct text-capable entity.
 - [ ] Actual device performance with representative large libraries; do not infer device load time from backend benchmark.

@@ -47,7 +47,7 @@ try{
        await route(live,'edit-general');await live.locator('[data-appearance]').waitFor();await shot('themes');
        await route(live,'dashboard');await live.locator('.header-more summary').click();await live.locator('[data-device-settings]').click();await live.locator('.device-settings').waitFor();await live.locator('[data-device="mode"]').selectOption('tablet');await shot('device');
        await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();
-       await live.setViewportSize({width:430,height:1000});await route(live,'shopping');await live.locator('.shopping-row').first().waitFor();await shot('shopping-mobile');await live.locator('.header-more summary').click();await live.locator('[data-device-settings]').click();await live.locator('[data-experience-settings="phone"]>summary').click();await live.locator('[data-mobile-slot="0"]').waitFor();await shot('shortcuts-mobile','[data-experience-settings="phone"]');await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();await route(live,'recipes');await live.locator('.recipe-open-row').first().waitFor();await live.locator('.mobile-dock').waitFor();await shot('recipe-list-mobile');await live.locator('[data-mobile-more]').click();await shot('navigation-mobile');await live.locator('[data-mobile-close]').click();await live.locator('.recipe-import-card summary').click();await shot('recipe-import-mobile');
+       await live.setViewportSize({width:430,height:1000});await route(live,'shopping');await live.locator('.shopping-row').first().waitFor();await shot('shopping-mobile');await live.locator('[data-shopping-focus]').click();await shot('shopping-focus-mobile');await live.locator('[data-shopping-focus]').click();await live.locator('.header-more summary').click();await live.locator('[data-device-settings]').click();await live.locator('[data-experience-settings="phone"]>summary').click();await live.locator('[data-mobile-slot="0"]').waitFor();await shot('shortcuts-mobile','[data-experience-settings="phone"]');await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();await route(live,'recipes');await live.locator('.recipe-open-row').first().waitFor();await live.locator('.mobile-dock').waitFor();await shot('recipe-list-mobile');await live.locator('[data-mobile-more]').click();await shot('navigation-mobile');await live.locator('[data-mobile-close]').click();await live.locator('.recipe-import-card summary').click();await shot('recipe-import-mobile');
        await openFamilyCalendar(live,lang);await live.locator('[data-family-calendar="calendar.school"]').check();await live.locator('[data-family-calendar-auto]').check();await live.locator('.family-calendar-row').first().waitFor();await shot('family-calendar-mobile','.family-calendar-row');
        await openAI(live,lang);await generateAI(live,lang==='de'?'Pasta für 2 Personen, 200 g Pasta, 2 Tomaten. Pasta kochen und Tomaten hinzufügen.':'Pasta for 2, 200 g pasta, 2 tomatoes. Cook pasta and add tomatoes.');await shot('ai-recipe-mobile','.ai-result');
      }finally{await live.close()}
@@ -243,6 +243,32 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
     assert.ok(Math.abs(result.top)<=1&&result.padding<=10&&result.buttonGap<=12&&result.buttonHeight>=44,JSON.stringify(result));await noOverflow(page);
    }
    await page.locator('.header-more summary').click();const link=page.locator('[data-beta-feedback]');await link.waitFor({state:'visible'});const u=new URL(await link.getAttribute('href'));assert.equal(u.origin,'https://github.com');assert.equal(u.pathname,'/checkner89/haushalt-planer/issues/new');assert.equal(u.searchParams.get('template'),'beta-feedback.yml');assert.match(u.searchParams.get('version'),/^\d+\.\d+\.\d+$/);assert.deepEqual([...u.searchParams.keys()].sort(),['template','version']);assert.equal(await link.getAttribute('target'),'_blank');
+  }finally{await page.close()}
+ });
+
+
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' product flow: focused shopping is local, accessible and preserves input '+(dark?'dark':'light'),async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:760},hasTouch:true,colorScheme:dark?'dark':'light'});
+  try{
+   await openAI(page,lang,'shopping');await page.evaluate(async lang=>{const p=window.panel;const {installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.render()},lang);
+   const mode=page.locator('[data-shopping-focus]'),name=page.locator('[data-shopping-field="name"]'),counts=page.locator('.experience-shopping-counts');
+   await mode.waitFor({state:'visible'});assert.equal(await mode.getAttribute('aria-pressed'),'false');assert.ok(await counts.isVisible());
+   await name.fill('Unsent sample');await mode.click();assert.equal(await mode.getAttribute('aria-pressed'),'true');assert.equal(await name.inputValue(),'Unsent sample');assert.equal(await counts.isVisible(),false);assert.equal(await page.locator('.shopping-management').isVisible(),false);
+   assert.ok(await page.locator('.shopping-row .taskcheck').first().evaluate(e=>e.getBoundingClientRect().height>=44));
+   await noOverflow(page);await page.setViewportSize({width:430,height:844});await noOverflow(page);
+   await page.evaluate(()=>window.panel.render());assert.equal(await mode.getAttribute('aria-pressed'),'true');assert.equal(await name.inputValue(),'Unsent sample');
+   await mode.click();assert.equal(await counts.isVisible(),true);assert.equal(await page.locator('.shopping-management').isVisible(),true);
+   await mode.click();await page.evaluate(()=>{window.panel.accessEpoch++;window.panel.render()});assert.equal(await mode.getAttribute('aria-pressed'),'false');
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   await noOverflow(page);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' product flow: AI prompt hints are localized and never submitted automatically',async()=>{
+  const page=await browser.newPage({viewport:{width:375,height:720},hasTouch:true});
+  try{await openAI(page,lang,'recipes');await page.locator('.alltagshub-ai summary').click();
+   const field=page.locator('[data-ai-text]');assert.match(await field.getAttribute('placeholder'),lang==='de'?/z\. B\./:/e\.g\./);
+   assert.equal(await field.inputValue(),'');assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/ai_draft')).length),0);
+   await noOverflow(page);
   }finally{await page.close()}
  });
 

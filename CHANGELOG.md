@@ -1,5 +1,23 @@
 # Änderungen
 
+## 0.12.9
+
+**Product Experience (0.12.0–0.12.9)**
+
+- 0.12.0: Visuell reduzierte Seitenköpfe und Karten, konsistente Abstände / Calmer headings and surfaces.
+- 0.12.1: Schnellaktionen vor der persönlichen Heute-Übersicht, reduzierte Kennzahlen / Quick actions and quieter dashboard metrics.
+- 0.12.2: Konsistente aktive Smartphone-Navigation, verbesserte Aktionsrückmeldung / Consistent active mobile navigation.
+- 0.12.3: Optionaler lokaler Einkaufsmodus mit größeren Artikelzeilen, ohne Datenänderung / Focused local shopping mode with larger rows and no data mutation.
+- 0.12.4: Großflächigere Rezeptbilder und klarere Rezeptaktionen / More prominent recipe images and actions.
+- 0.12.5: Kompaktere Familienwoche und verständlicher Hinweis auf freigegebene Profile / Compact family agenda with clear privacy boundaries.
+- 0.12.6: Verständlicher KI-Anbieter und kontextbezogene, rein visuelle Eingabehinweise / AI provider wording and non-submitting input hints.
+- 0.12.7: Größere Touch-Flächen, Fokusmarkierung, mobile Eingabegrößen, reduzierte Bewegung / Touch, keyboard focus, mobile field sizing and reduced motion.
+- 0.12.8: DE/EN Browser-Regression für Einkaufsmodus, Scope, ungespeicherte Eingabe und KI-Hinweise / Regression coverage.
+- 0.12.9: Konsolidierter Release, DE/EN-Anleitungen und automatisch generierte Screenshots / Consolidated release and documentation.
+
+Keine neue Datenmigration, keine automatischen KI-Anfragen, kein HA-Neustart durch das Release. Physische Geräteabnahme bleibt offen. / No schema migration, automatic AI requests or HA restart; physical-device acceptance remains open.
+
+
 ## 0.11.40
 
 - Mobiler Header: doppelten oberen iOS-Sicherheitsabstand im eingebetteten HA-Panel entfernen; 44 px Touch-Ziele erhalten. / Remove duplicate top safe-area padding inside the HA panel.

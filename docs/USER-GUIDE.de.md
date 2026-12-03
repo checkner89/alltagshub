@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.11.40 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.12.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -32,6 +32,8 @@ Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screens
 Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen.
 
 ## 2. Navigation und Startseite
+
+Die visuell reduzierte Startseite bündelt Schnellaktionen vor der persönlichen Heute-Übersicht. Sekundäre Informationen sind zurückhaltender gestaltet; die untere Smartphone-Navigation zeigt den aktiven Bereich auch bei geöffnetem Mehr-Menü an.
 
 Auf Smartphones öffnet **Mehr** eine gruppierte, scrollbare Liste mit feststehender Kopfzeile. Tippe auf ×, den abgedunkelten Hintergrund oder verwende Escape, um das Menü zu schließen. Deaktivierte Module und nicht freigegebene Bereiche bleiben ausgeblendet. Die vier Schnellzugriffe lassen sich weiterhin individuell konfigurieren.
 
@@ -65,6 +67,10 @@ Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person ode
 
 ## 5. Einkauf und Vorräte
 
+**Einkaufsmodus:** In der lokalen Einkaufsliste auf **Einkaufsmodus** tippen. Artikel und Schnelleingabe bleiben sichtbar; größere Zeilen erleichtern das Abhaken. Kennzahlen, Listenverwaltung und Vorratsübergang werden nur vorübergehend ausgeblendet. Mit **Einkaufsmodus beenden** erscheint die vollständige Ansicht wieder. Beim Wechsel der Liste, des Kontos oder des Bereichs endet der Modus. Er ändert keine Haushaltsdaten und speichert keine Eingabe automatisch.
+
+![Einkaufsmodus auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping-focus-mobile.png)
+
 ### Einkaufsliste
 
 1. Einkauf → Einkaufsliste öffnen. Unter **Liste: …** die gewünschte HA- oder Alltagshub-Liste und das Einkaufsziel auswählen. Die Auswahl ist standardmäßig eingeklappt; die Kennzahlen stehen hinter der Liste. Die Schnelleingabe benötigt nur einen Artikelnamen; die offenen Artikel folgen direkt darunter.
@@ -89,6 +95,8 @@ Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Be
 ![Vorratsverwaltung – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-pantry.png)
 
 ## 6. Rezepte und Essensplan
+
+Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt Kochmodus, Zutaten und Mengenanpassung visuell klarer hervor. Rezepte ohne Bilder bleiben ohne Platzhalter vollständig nutzbar.
 
 ### Rezeptbibliothek
 
@@ -165,6 +173,8 @@ Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken s
 
 ## 10. Familie und Finanzen
 
+Die Familienwoche zeigt Termine mit kompakteren Zeilen und Schnellaktionen. Der gemeinsame Überblick bleibt ausschließlich auf ausdrücklichen Abruf und freigegebene Profile begrenzt. Persönliche Bereiche und sensible Inhalte werden nicht zusammengeführt.
+
 Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen → Allgemein → Module. Anschließend eigene private Bereiche anlegen und bei Bedarf explizit an einzelne aktive HA-Benutzer freigeben. Gemeinsame Haushaltssichten erhalten keine privaten Inhalte; eingeschränkte Rollen haben keinen Zugriff.
 
 ### Familie & Organisation
@@ -238,7 +248,7 @@ Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Siche
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.11.40` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.12.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -271,3 +281,5 @@ Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner8
 
 ### Einrichtungsschwerpunkte
 Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche oder Familie als Entwurf aktivieren. Vorhandene Module bleiben aktiv; KI, private Finanzen und Benachrichtigungen werden nicht automatisch freigeschaltet.
+
+**KI-Bedienung (0.12):** Im Assistenten wird die ausgewählte AI-Task-Entität als KI-Anbieter bezeichnet. Kontextbezogene Eingabehinweise sind nur Beispiele, werden nicht in die Eingabe übernommen und nie automatisch an einen Anbieter übermittelt.
