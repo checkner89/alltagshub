@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.12.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.13.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -23,6 +23,8 @@ Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screens
 
 ## 1. Installation und Einrichtung
 
+Der zusätzliche Schwerpunkt **Smart Home als Unterstützung** aktiviert Einkauf und Wartung nur im Einrichtungsentwurf. Geräteverknüpfungen werden später einzeln eingerichtet und geprüft. KI und Automatisierungen werden nicht aktiviert.
+
 1. Home Assistant ab 2026.11 öffnen. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `https://github.com/checkner89/haushalt-planer` als Integration hinzufügen.
 2. Alltagshub installieren und Home Assistant neu starten.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen. Anschließend den Seitenleisteneintrag öffnen.
@@ -32,6 +34,10 @@ Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screens
 Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen.
 
 ## 2. Navigation und Startseite
+
+**Was heute wichtig ist:** Die Heute-Übersicht zeigt bis zu sechs lokale Hinweise aus den freigegebenen Haushaltsdaten: überfällige Aufgaben, überfällige Wartung, niedrige Vorräte, Datumsangaben innerhalb von sieben Tagen oder früher, noch nicht geplante Mahlzeiten und offene Einkaufsartikel. Mit **Öffnen** gelangst du zum passenden Bereich; die Vorratshinweise öffnen den jeweiligen Filter, der Mahlzeitenhinweis die aktuelle Woche. Es werden keine Daten geändert, keine privaten Profile abgefragt und keine KI-Anfragen ausgelöst. Die Hinweise gelten nur für aktivierte, zugängliche Module; sie sind keine Aussage zur Genießbarkeit von Lebensmitteln.
+
+![Lokale Hinweise auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-intelligent-mobile.png)
 
 Die visuell reduzierte Startseite bündelt Schnellaktionen vor der persönlichen Heute-Übersicht. Sekundäre Informationen sind zurückhaltender gestaltet; die untere Smartphone-Navigation zeigt den aktiven Bereich auch bei geöffnetem Mehr-Menü an.
 
@@ -67,6 +73,8 @@ Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person ode
 
 ## 5. Einkauf und Vorräte
 
+In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der Wechsel ist nur ohne offenen Editor verfügbar; der Bestand wird nicht automatisch angepasst.
+
 **Einkaufsmodus:** In der lokalen Einkaufsliste auf **Einkaufsmodus** tippen. Artikel und Schnelleingabe bleiben sichtbar; größere Zeilen erleichtern das Abhaken. Kennzahlen, Listenverwaltung und Vorratsübergang werden nur vorübergehend ausgeblendet. Mit **Einkaufsmodus beenden** erscheint die vollständige Ansicht wieder. Beim Wechsel der Liste, des Kontos oder des Bereichs endet der Modus. Er ändert keine Haushaltsdaten und speichert keine Eingabe automatisch.
 
 ![Einkaufsmodus auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping-focus-mobile.png)
@@ -95,6 +103,8 @@ Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Be
 ![Vorratsverwaltung – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-pantry.png)
 
 ## 6. Rezepte und Essensplan
+
+In der Rezeptdetailansicht führt **Zum Essensplan** zurück zur Mahlzeitenplanung, wenn kein Editor oder Kochmodus aktiv ist. Es wird keine Mahlzeit automatisch angelegt.
 
 Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt Kochmodus, Zutaten und Mengenanpassung visuell klarer hervor. Rezepte ohne Bilder bleiben ohne Platzhalter vollständig nutzbar.
 
@@ -246,9 +256,11 @@ Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Siche
 
 ## 13. Home Assistant, Lovelace und Automatisierungen
 
+Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare Beispiele für sichere Geräteverknüpfungen. Ein Saugroboter sollte nur über eine eindeutig erfolgreiche Reinigung und eine Waschmaschine nur über ein bestätigtes Programmende verknüpft werden. Ein Docking-Zustand oder Stromabfall allein genügt nicht. Wähle die tatsächlich vorhandene Entität und Zustände manuell, teste die Zuordnung vor dem Speichern. Es werden keine Geräte gesteuert.
+
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.12.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.13.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -283,3 +295,5 @@ Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner8
 Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche oder Familie als Entwurf aktivieren. Vorhandene Module bleiben aktiv; KI, private Finanzen und Benachrichtigungen werden nicht automatisch freigeschaltet.
 
 **KI-Bedienung (0.12):** Im Assistenten wird die ausgewählte AI-Task-Entität als KI-Anbieter bezeichnet. Kontextbezogene Eingabehinweise sind nur Beispiele, werden nicht in die Eingabe übernommen und nie automatisch an einen Anbieter übermittelt.
+
+**KI-Textvorlagen (0.13):** Zwei allgemeine Textvorlagen je unterstütztem KI-Bereich füllen ausschließlich ein leeres Eingabefeld. Sie enthalten keine Daten aus deinem Haushalt. Eigene Eingaben bleiben erhalten; jede Anfrage benötigt weiterhin deine ausdrückliche Bestätigung.

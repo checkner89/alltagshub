@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.12.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.13.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -23,6 +23,8 @@ This guide describes available features and limitations. Screenshots are capture
 
 ## 1. Installation and setup
 
+The additional **Smart home assistance** focus enables shopping and maintenance only in the setup draft. Configure and verify individual device links later. AI and automations are not enabled.
+
 1. Open Home Assistant 2026.11 or newer. Under **Settings → Marketplace → Add from link**, add `https://github.com/checkner89/haushalt-planer` as an integration.
 2. Install Alltagshub and restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration**, select Alltagshub, then open its sidebar entry.
@@ -32,6 +34,10 @@ This guide describes available features and limitations. Screenshots are capture
 Setup requires HA administrator rights. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**.
 
 ## 2. Navigation and dashboard
+
+**What needs attention:** Today displays up to six local suggestions from authorized household data: overdue tasks, overdue maintenance, low stock, date labels within seven days or earlier, no meals planned and open shopping items. **Open** goes to the relevant area; pantry suggestions select the corresponding filter and the meal suggestion opens the current week. No records are changed, no private profiles are queried, and no AI call is made. Suggestions only cover enabled, accessible modules; food dates are reminders, not judgments about food safety.
+
+![Local suggestions on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-intelligent-mobile.png)
 
 The calmer dashboard groups quick actions before the personal Today overview. Secondary information is visually quieter, and the phone navigation keeps the current area highlighted while More is open.
 
@@ -67,6 +73,8 @@ The dashboard shows selected tiles for the day and household organization. Adjus
 
 ## 5. Shopping and pantry
 
+In the pantry view, **Open shopping list** returns to the local list. This shortcut is available when no editor is open and does not update stock automatically.
+
 **Shopping mode:** Tap **Shopping mode** in a local shopping list. Items and quick entry stay visible; larger rows make checking off items easier. Counters, list management and the pantry shortcut are temporarily hidden. **Exit shopping mode** restores the full view. Changing list, account or area ends the mode. It never changes household data or saves an input automatically.
 
 ![Shopping mode on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-shopping-focus-mobile.png)
@@ -93,6 +101,8 @@ Under Shopping → Pantry, enter product, quantity, unit, storage location and o
 ![Pantry – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-pantry.png)
 
 ## 6. Recipes and meal plan
+
+In recipe details, **Open meal plan** returns to meal planning when no editor or cooking mode is active. It never creates a meal automatically.
 
 Recipe details make better use of existing recipe images and emphasize cooking mode, ingredients and scaling. Recipes without pictures remain fully usable without an empty placeholder.
 
@@ -244,9 +254,11 @@ Optional settings protection is under Password & security; enter the new passwor
 
 ## 13. Home Assistant, Lovelace and automations
 
+Under Tasks → Edit → **Automatic completion**, expandable examples explain safe device links. A robot vacuum must reliably confirm successful cleaning and a washing machine must confirm program completion; docking or a drop in power alone is insufficient. Choose actual entities and states manually and test before saving. No devices are controlled.
+
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.12.9` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.13.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -281,3 +293,5 @@ Report bugs and suggestions in [GitHub Issues](https://github.com/checkner89/hau
 The setup wizard offers household, kitchen and family presets. Recommended modules are enabled in the draft; existing enabled modules stay enabled. AI, private finances and notifications are not activated automatically.
 
 **AI interface (0.12):** The assistant refers to the selected AI Task entity as the AI provider. Contextual input hints are examples only, are not inserted into the input, and are never sent to a provider automatically.
+
+**AI prompt templates (0.13):** Two generic prompts per supported AI mode populate only an empty text field. They contain no household data. Your own text remains intact; each request still requires explicit confirmation.

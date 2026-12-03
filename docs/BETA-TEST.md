@@ -1,4 +1,4 @@
-# Beta-Abnahme / beta acceptance (0.12.9 → 1.0)
+# Beta-Abnahme / beta acceptance (0.13.9 → 1.0)
 
 This checklist is for voluntary households on a backed-up test installation. Do not share real school, care, health, financial or access data in issues. The demo uses fictional records only. Use GitHub issue reports with a redacted screenshot and exact version; no telemetry is required.
 
@@ -25,3 +25,9 @@ Use **More (three dots) → Give feedback (GitHub)** in Alltagshub, or the [stru
 ## Additional 0.12 product experience checks
 - [ ] Phone: activate and exit shopping mode; verify unsent text remains, counters and management return, and changing accounts/lists clears the mode. No writes from toggling.
 - [ ] Dashboard, recipe images, family week, navigation and AI hints: compare light/dark, DE/EN, long labels, touch and keyboard use. Confirm AI hints do not enter or submit data.
+
+## Additional 0.13 intelligent household checks
+- [ ] Verify personal overdue task counts, maintenance, stock warnings and date labels, meal suggestions and shopping counts against actual authorized records. Disabled modules and restricted roles must not expose suggestions.
+- [ ] Open a suggestion and verify its navigation and filters; no household mutation or AI request should occur. Check mobile layout and screen-reader labels.
+- [ ] Select an AI prompt template; ensure existing text is never replaced and no request is sent until confirmation. Try cancellation.
+- [ ] Select Smart home assistance in setup; verify only the draft changes and no links or automations are created. Verify actual device transitions independently before enabling completion.
