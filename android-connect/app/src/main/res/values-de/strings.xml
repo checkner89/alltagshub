@@ -1,0 +1,10 @@
+<resources>
+<string name="app_name">Alltagshub Connect · Prototyp</string>
+<string name="description">Nur Verbindungstest. Gib deine eigene HTTPS-Adresse von Home Assistant ein. Die Anmeldung erfolgt über den Systembrowser oder die installierte Home-Assistant-App. Der Prototyp speichert und verarbeitet keine Kontodaten.</string>
+<string name="endpoint_label">Home-Assistant-HTTPS-Adresse</string>
+<string name="open_panel">Alltagshub öffnen</string>
+<string name="invalid_endpoint">Gib eine HTTPS-Basisadresse ohne Pfad, Passwort, Abfrage oder Fragment ein.</string>
+<string name="confirm_title">Externe Verbindung öffnen?</string>
+<string name="confirm_message">Prüfe, ob du dieser Home-Assistant-Adresse vertraust:\n%1$s</string>
+<string name="no_browser">Keine App zum Öffnen des Links verfügbar.</string>
+</resources>

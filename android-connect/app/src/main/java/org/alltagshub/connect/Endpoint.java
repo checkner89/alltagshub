@@ -1,0 +1,25 @@
+package org.alltagshub.connect;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+
+/** Only an explicit HTTPS HA origin; never accepts credentials, query, fragment or redirect. */
+public final class Endpoint {
+    private Endpoint() {}
+    public static URI panel(String input) {
+        if (input == null || input.length() > 2048) throw new IllegalArgumentException("Invalid endpoint");
+        try {
+            URI value = new URI(input.trim());
+            String path = value.getRawPath();
+            int port = value.getPort();
+            if (!"https".equalsIgnoreCase(value.getScheme()) || value.getHost() == null
+                || value.getRawUserInfo() != null || value.getRawQuery() != null
+                || value.getRawFragment() != null || (path != null && !path.isEmpty() && !"/".equals(path))
+                || (port != -1 && (port < 1 || port > 65535))
+                || (value.getRawAuthority() != null && value.getRawAuthority().endsWith(":"))) {
+                throw new IllegalArgumentException("An HTTPS origin is required");
+            }
+            return new URI("https", null, value.getHost(), port, "/haushalt_planer", null, null);
+        } catch (URISyntaxException ex) { throw new IllegalArgumentException("Invalid endpoint", ex); }
+    }
+}

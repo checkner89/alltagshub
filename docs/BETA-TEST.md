@@ -1,4 +1,4 @@
-# Beta-Abnahme / beta acceptance (0.13.9 → 1.0)
+# Beta-Abnahme / beta acceptance (0.14.9 → 1.0)
 
 This checklist is for voluntary households on a backed-up test installation. Do not share real school, care, health, financial or access data in issues. The demo uses fictional records only. Use GitHub issue reports with a redacted screenshot and exact version; no telemetry is required.
 
@@ -31,3 +31,9 @@ Use **More (three dots) → Give feedback (GitHub)** in Alltagshub, or the [stru
 - [ ] Open a suggestion and verify its navigation and filters; no household mutation or AI request should occur. Check mobile layout and screen-reader labels.
 - [ ] Select an AI prompt template; ensure existing text is never replaced and no request is sent until confirmation. Try cancellation.
 - [ ] Select Smart home assistance in setup; verify only the draft changes and no links or automations are created. Verify actual device transitions independently before enabling completion.
+
+## Additional 0.14 acceptance
+- [ ] Verify week/day agenda with timed, all-day and multi-day events, local meal slots, pickup tasks, calendar source access, and opt-in dashboard preview. Test date/time zones and revoked access. Confirm no event text persisted.
+- [ ] Confirm focused shopping entry and row actions on real iPhone/Android keyboards; family profile switch, dashboard suggestions, recipe title-only AI draft, compact navigation, and text scaling with VoiceOver/TalkBack.
+- [ ] Capture two actual device states without saving; reject identical/unavailable values. Confirm no device control or automatic completion before explicitly saving and verifying the mapping.
+- [ ] Test Android HTTPS connection prototype separately, including invalid addresses and external login. It does not establish a native API session or provide a standalone app.

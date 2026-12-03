@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.13.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.14.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -35,6 +35,8 @@ Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern
 
 ## 2. Navigation und Startseite
 
+**Heute:** Zuerst Aufgaben, Termine, geplante Mahlzeiten und Einkauf, danach bis zu drei relevante Hinweise mit konkreten Aktionen (z. B. Vorräte prüfen oder Essen planen). Schnellerfassung ist unter **Schnell erfassen** aufklappbar und weiterhin über das Plus erreichbar. Die Kalender-Vorschau mit Anzahl und nächstem Termin erscheint nur, wenn du in der Kalenderverwaltung **Termine auf meiner Startseite anzeigen** und die automatische Aktualisierung aktivierst; sie bleibt im Kioskmodus verborgen. Termintexte werden nicht dauerhaft gespeichert. Die individuelle Dashboard-Konfiguration bleibt erhalten.
+
 **Was heute wichtig ist:** Die Heute-Übersicht zeigt bis zu sechs lokale Hinweise aus den freigegebenen Haushaltsdaten: überfällige Aufgaben, überfällige Wartung, niedrige Vorräte, Datumsangaben innerhalb von sieben Tagen oder früher, noch nicht geplante Mahlzeiten und offene Einkaufsartikel. Mit **Öffnen** gelangst du zum passenden Bereich; die Vorratshinweise öffnen den jeweiligen Filter, der Mahlzeitenhinweis die aktuelle Woche. Es werden keine Daten geändert, keine privaten Profile abgefragt und keine KI-Anfragen ausgelöst. Die Hinweise gelten nur für aktivierte, zugängliche Module; sie sind keine Aussage zur Genießbarkeit von Lebensmitteln.
 
 ![Lokale Hinweise auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-intelligent-mobile.png)
@@ -64,6 +66,10 @@ Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person ode
 
 ## 4. Kalender und Abholtermine
 
+**Gemeinsame Tagesagenda:** Termine stehen direkt in den jeweiligen Tageskarten, zusammen mit Mahlzeiten aus dem lokalen Essensplan und den vorhandenen Haushaltsaufgaben. Ganztägige und mehrtägige Termine werden für die zutreffenden Tage angezeigt; Uhrzeiten werden in der HA-Zeitzone formatiert. Farben unterscheiden Kalenderquellen, Quellnamen bleiben lesbar. Nicht zeitgebundene Aufgaben und Mahlzeiten werden als eigene Gruppen angezeigt, ohne Uhrzeiten zu erfinden. Die Tagesauswahl filtert auch externe Termine. Abholkonfiguration ist eingeklappt; automatisch angelegte Abholaufgaben bleiben normale Aufgaben. Die Kalenderkarte zeigt den letzten erfolgreichen Abruf. Bei aktivierter Startseiten-Vorschau und Automatik wird zusätzlich die aktuelle Woche auf der Startseite lesend aktualisiert.
+
+![Gemeinsame Tagesagenda auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar-agenda-mobile.png)
+
 **Haushalt → Kalender** zeigt die Aufgaben der ausgewählten Woche. Mit den Pfeilen wechselst du die Woche; Heute führt zurück.
 
 - Unter **Kalendertermine → Kalender verwalten** bis zu fünf vorhandene HA-Kalender auswählen. Die Auswahl ist standardmäßig eingeklappt. Automatisches Laden ist standardmäßig aktiv (auch für alte Auswahlen) und kann ausgeschaltet werden. Beim Öffnen der Woche werden fehlende bzw. veraltete Termine geladen; bei geöffneter Ansicht werden sie nach fünf Minuten beim nächsten Aktualisierungszyklus neu abgefragt. **Aktualisieren** lädt sofort. Bereits geladene Termine bleiben bei normalen Ansichtswechseln und während der Aktualisierung sichtbar; bei Fehlern werden sie als veraltet gekennzeichnet, bei Berechtigungsverlust entfernt. Beim Verlassen des sichtbaren Browserfensters wird der Cache aus Datenschutzgründen geleert und beim Wiederöffnen mit aktiver Automatik neu geladen. Nur Kalender-Auswahl und Automatik werden je HA-Konto und Browser gespeichert, nicht die Termintexte. Die Ansicht ist lesend und benötigt HA-Leserechte. Nicht verfügbare Kalender bleiben ausgewählt; zunächst werden bis zu 30 Termine gezeigt.
@@ -72,6 +78,8 @@ Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person ode
 ![Kalender mit fiktiven nativen Terminen](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar-live.png)
 
 ## 5. Einkauf und Vorräte
+
+Im Einkaufsmodus ist die Schnelleingabe auf kleinen Bildschirmen unten angeordnet. **…** am Artikel blendet Bearbeiten/Löschen ein; beim Beenden des Modus erscheint die normale Ansicht wieder. Unfertige Eingaben bleiben erhalten; keine Daten werden durch den Moduswechsel gespeichert.
 
 In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der Wechsel ist nur ohne offenen Editor verfügbar; der Bestand wird nicht automatisch angepasst.
 
@@ -103,6 +111,8 @@ Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Be
 ![Vorratsverwaltung – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-pantry.png)
 
 ## 6. Rezepte und Essensplan
+
+In der Rezeptansicht kann die optionale KI über **Rezeptidee oder Alternative** geöffnet werden. Die Textvorlage **Vegetarische Alternative** übernimmt erst nach Auswahl den Titel des angezeigten Rezepts in ein leeres Textfeld. Es werden keine Zutaten, Notizen oder anderen Haushaltsdaten automatisch übertragen. Prüfe den Text und bestätige erst dann die Anfrage.
 
 In der Rezeptdetailansicht führt **Zum Essensplan** zurück zur Mahlzeitenplanung, wenn kein Editor oder Kochmodus aktiv ist. Es wird keine Mahlzeit automatisch angelegt.
 
@@ -183,6 +193,8 @@ Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken s
 
 ## 10. Familie und Finanzen
 
+Die kompakte Profilauswahl zeigt die Initialen des ausgewählten Profils. Die Familienwoche folgt unmittelbar darunter. Hinweise zur gemeinsamen Vorschau sind aufklappbar; die bestehenden Zugriffsgrenzen und die ausdrücklich ausgelöste Familienübersicht bleiben unverändert.
+
 Die Familienwoche zeigt Termine mit kompakteren Zeilen und Schnellaktionen. Der gemeinsame Überblick bleibt ausschließlich auf ausdrücklichen Abruf und freigegebene Profile begrenzt. Persönliche Bereiche und sensible Inhalte werden nicht zusammengeführt.
 
 Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen → Allgemein → Module. Anschließend eigene private Bereiche anlegen und bei Bedarf explizit an einzelne aktive HA-Benutzer freigeben. Gemeinsame Haushaltssichten erhalten keine privaten Inhalte; eingeschränkte Rollen haben keinen Zugriff.
@@ -256,11 +268,13 @@ Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Siche
 
 ## 13. Home Assistant, Lovelace und Automatisierungen
 
+In der Aufgabenplanung kann nach Auswahl einer HA-Entität der aktuelle Zustand mit **Vorherigen Zustand übernehmen** bzw. **Neuen Zustand übernehmen** in den Entwurf kopiert werden. Beobachte einen erfolgreichen Geräteablauf selbst, verwende zwei unterschiedliche gültige Zustände und speichere bewusst. Bestehende Werte werden nur nach Bestätigung ersetzt. Kein Gerät wird gesteuert und die Erfassung beweist keinen erfolgreichen Ablauf.
+
 Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare Beispiele für sichere Geräteverknüpfungen. Ein Saugroboter sollte nur über eine eindeutig erfolgreiche Reinigung und eine Waschmaschine nur über ein bestätigtes Programmende verknüpft werden. Ein Docking-Zustand oder Stromabfall allein genügt nicht. Wähle die tatsächlich vorhandene Entität und Zustände manuell, teste die Zuordnung vor dem Speichern. Es werden keine Geräte gesteuert.
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.13.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.14.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

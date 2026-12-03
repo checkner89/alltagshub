@@ -168,3 +168,31 @@ test('fixed AI templates are localized, bounded and do not depend on household r
  for(const mode of ['recipe','meals','shopping','todos']){const de=aiPromptTemplates(mode,'de'),en=aiPromptTemplates(mode,'en');assert.equal(de.length,2);assert.deepEqual(de.map(x=>x[0]),en.map(x=>x[0]));assert.notEqual(de[0][2],en[0][2]);for(const x of [...de,...en])assert.ok(x[2].length>0&&x[2].length<12000)}
  assert.deepEqual(aiPromptTemplates('finance','de'),[]);
 });
+
+import {HAPlatformAdapter,platformCapabilities} from '../custom_components/haushalt_planer/static/platform-client.js';
+import {eventAgendaDays,calendarLocalDate} from '../custom_components/haushalt_planer/static/calendar-ui.js';
+import {prioritizedSuggestions} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('platform adapter capability detection and injected transport never imply authorization',async()=>{
+ const panel={hass:{user:{id:'u'},states:{'calendar.a':{state:'off'},'calendar.b':{state:'unavailable'},'ai_task.a':{state:'unknown'},'sensor.x':{state:'on'}},config:{time_zone:'Europe/Berlin'}},accessEpoch:1,accessSession:'test-session',weekStart:'2026-11-30'};
+ const ha=new HAPlatformAdapter(panel);
+ assert.deepEqual(Object.keys(ha.entityStates('calendar')),['calendar.a','calendar.b']);assert.deepEqual(ha.entityStates('x.*'),{});
+ const cap=platformCapabilities(ha);assert.equal(cap.calendar,true);assert.equal(cap.ai,true);assert.equal(cap.nativeShopping,false);assert.equal(cap.live,false);
+ assert.deepEqual(platformCapabilities({send(){}}),{transport:true,live:false,calendar:false,ai:false,nativeShopping:false,areas:false,deviceLinks:false});
+ assert.ok(Object.isFrozen(cap));const sent=[];const adapter={send:async msg=>{sent.push(msg);return {value:'test'}}};const client=new PlatformClient(panel,adapter);
+ assert.deepEqual(await client.request('get'),{value:'test'});assert.deepEqual(sent[0],{type:'haushalt_planer/get',week:'2026-11-30',session:'test-session'});
+ panel.demoActive=true;await assert.rejects(client.request('get'),/Demo is isolated/);assert.equal(sent.length,1);
+ panel.demoActive=false;const pending=new PlatformClient(panel,{send:async()=>{panel.accessEpoch++;return {value:'old'}}});await assert.rejects(pending.request('get'),/Stale session/);
+});
+test('calendar agenda respects local day, exclusive all-day ends, continuation and midnight',()=>{
+ const days=['2026-12-01','2026-12-02','2026-12-03','2026-12-04'];
+ assert.equal(calendarLocalDate('2026-12-01T23:15:00Z','Europe/Berlin'),'2026-12-02');
+ assert.deepEqual(eventAgendaDays({start:'2026-12-01',end:'2026-12-03'},days),days.slice(0,2));
+ assert.deepEqual(eventAgendaDays({start:'2026-11-30',end:'2026-12-03'},['2026-12-02']),['2026-12-02']);
+ assert.deepEqual(eventAgendaDays({start:'2026-12-01T22:30:00Z',end:'2026-12-01T23:00:00Z'},days,'Europe/Berlin'),['2026-12-01']);
+ assert.deepEqual(eventAgendaDays({start:'invalid'},days),[]);
+});
+test('prioritized dashboard avoids duplicate shopping and overdue metrics and limits suggestions',()=>{
+ const data={today:'2026-12-03',access:{restricted:false},people:[],rows:[],overdue:[{id:'a',date:'2026-12-01'}],preferences:{},maintenance:[{status:'overdue'}],pantry:[{quantity:1,minimum:2,expiry:'2026-12-04'}],today_meals:{items:[]},shopping:[{done:false}]};
+ const items=prioritizedSuggestions(data,new Set(['week','maintenance','pantry','meals','shopping']));
+ assert.equal(items.length,3);assert.deepEqual(items.map(x=>x.key),['maintenance','low','expiry']);assert.deepEqual(prioritizedSuggestions({...data,access:{restricted:true}},new Set(['pantry'])),[]);
+});
