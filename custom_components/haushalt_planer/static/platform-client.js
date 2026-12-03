@@ -1,7 +1,23 @@
 // Shared transport for both localizations. No offline writes or persistent secrets.
+// An injected adapter is a transport seam, not an authorization boundary.
+export class HAPlatformAdapter {
+    constructor(panel){this.panel=panel;}
+    send(message){return this.panel.hass.callWS(message);}
+    connection(){return this.panel.hass?.connection;}
+    entityStates(domain){
+        if(!/^[a-z][a-z0-9_]*$/.test(domain))return {};
+        return Object.fromEntries(Object.entries(this.panel.hass?.states||{}).filter(([id])=>id.startsWith(domain+'.')));
+    }
+    timeZone(){return this.panel.hass?.config?.time_zone||'UTC';}
+}
+export function platformCapabilities(adapter){
+    const read=typeof adapter?.entityStates==='function';
+    const available=domain=>read&&Object.values(adapter.entityStates(domain)||{}).some(s=>s&&s.state!=='unavailable');
+    return Object.freeze({transport:typeof adapter?.send==='function',live:typeof adapter?.connection==='function'&&!!adapter.connection()?.subscribeMessage,calendar:available('calendar'),ai:available('ai_task'),nativeShopping:available('todo'),areas:read,deviceLinks:read});
+}
 export class PlatformClient {
-    constructor(panel) {
-        this.panel=panel; this.pending=new Map(); this.generation=0; this.unsubscribe=null;
+    constructor(panel,adapter=new HAPlatformAdapter(panel)) {
+        this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.generation=0; this.unsubscribe=null;
         this.connection=null; this.starting=false; this.dirty=false; this.timer=null;
         this.status='polling'; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
     }
@@ -13,7 +29,7 @@ export class PlatformClient {
         const mutation=type==='change'&&payload?this.mutation(payload):{key:null,payload};
         payload=mutation.payload;
         try {
-            const result=await p.hass.callWS({type:'haushalt_planer/'+type,...(type==='get'&&p.weekStart?{week:p.weekStart}:{}),...(['get','lock'].includes(type)&&p.token?{token:p.token}:{}),...(p.accessSession?{session:p.accessSession}:{}),...(payload?{payload:{...payload,...(type==='change'&&p.token?{token:p.token}:{})}}:{})});
+            const result=await this.adapter.send({type:'haushalt_planer/'+type,...(type==='get'&&p.weekStart?{week:p.weekStart}:{}),...(['get','lock'].includes(type)&&p.token?{token:p.token}:{}),...(p.accessSession?{session:p.accessSession}:{}),...(payload?{payload:{...payload,...(type==='change'&&p.token?{token:p.token}:{})}}:{})});
             if(epoch!==p.accessEpoch||user!==p.hass?.user?.id)throw Error('Stale session');
             if(result?.access&&p.data?.access&&p.accessChanged(p.data.access,result.access)){const session=p.accessSession;p.accessPurge(result.access);p.accessSession=session;p.accessGate=null;}
             this.settle(mutation.key);
@@ -24,6 +40,9 @@ export class PlatformClient {
             throw e;
         }
     }
+    capabilities(){return platformCapabilities(this.adapter);}
+    entityStates(domain){return this.adapter.entityStates?.(domain)||{};}
+    timeZone(){return this.adapter.timeZone?.()||'UTC';}
     setStatus(value) {
         if(this.status===value)return;
         this.status=value;
@@ -32,7 +51,7 @@ export class PlatformClient {
         if(el){el.textContent=this.panel.platformStatusLabel();el.dataset.state=value;}
     }
     start() {
-        const p=this.panel,conn=p.hass?.connection;
+        const p=this.panel,conn=this.adapter.connection?.();
         if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate||!conn?.subscribeMessage)return;
         if(this.connection===conn&&(this.starting||this.unsubscribe))return;
         if(globalThis.navigator?.onLine===false||conn.connected===false){this.setStatus('offline');return;}
@@ -64,7 +83,7 @@ export class PlatformClient {
     }
     flush() {
         const p=this.panel;
-        if(!this.dirty||globalThis.navigator?.onLine===false||p.hass?.connection?.connected===false||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.ownerDocument?.hidden||p.busy||p.activeDialog||p.accessWorking)return;
+        if(!this.dirty||globalThis.navigator?.onLine===false||this.adapter.connection?.()?.connected===false||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.ownerDocument?.hidden||p.busy||p.activeDialog||p.accessWorking)return;
         if(!p.data?.access?.restricted&&!p.canAutoRefresh())return;
         if(p.data?.access?.restricted&&p.shadowRoot.activeElement)return;
         if(['family','finance'].includes(p.tab))return;

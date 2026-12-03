@@ -348,4 +348,17 @@ section{box-shadow:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){button[aria-current=page],button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
+
+/* 0.14 consistent surfaces and resilient text sizing */
+:host{min-height:100dvh}
+main{box-sizing:border-box;min-width:0}
+main>section+section,main>div.week-grid+section{margin-block-start:var(--space-4)}
+.recipe-hero .recipe-images{border-radius:var(--radius-card-mobile);overflow:hidden}
+.recipe-hero .recipe-photo{object-fit:cover;aspect-ratio:16/10;max-height:360px}
+.recipe-ingredients .recipe-scale{padding:var(--space-2)}
+.recipe-quick-actions{gap:var(--space-2);flex-wrap:wrap}
+.recipe-quick-actions button{white-space:normal;min-height:44px}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){.pageintro h2,.head h2,.head h3{overflow-wrap:anywhere}.head{min-width:0}.recipe-hero .recipe-photo{max-height:280px}.recipe-quick-actions button{flex:1 1 auto}.recipe-detail section{margin-block-end:var(--space-3)}}
+@media(forced-colors:active){button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid Highlight}button[aria-pressed=true],button[aria-current=page]{border:2px solid Highlight}}
 `;
