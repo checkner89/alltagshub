@@ -324,6 +324,7 @@ section{box-shadow:none}
 .demo-today-grid>div{border:0;border-radius:0;padding:var(--space-3) 0}
 .demo-today-grid>div+div{border-block-start:1px solid var(--line)}
 @media(min-width:740px){.demo-today-grid>div+div{border-block-start:0;border-inline-start:1px solid var(--line);padding-inline-start:var(--space-4)}}
+@media(min-width:740px) and (max-width:1099px){.demo-today-grid>div:nth-child(odd){border-inline-start:0;padding-inline-start:0}}
 .demo-dashboard-grid .demo-tile{background:var(--surface);text-align:start}
 .recipe-hero .recipe-images{gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
 .recipe-hero .recipe-images:has(> :only-child){grid-template-columns:minmax(0,1fr)}

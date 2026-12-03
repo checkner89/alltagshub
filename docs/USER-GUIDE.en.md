@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.11.40 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.12.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -32,6 +32,8 @@ This guide describes available features and limitations. Screenshots are capture
 Setup requires HA administrator rights. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**.
 
 ## 2. Navigation and dashboard
+
+The calmer dashboard groups quick actions before the personal Today overview. Secondary information is visually quieter, and the phone navigation keeps the current area highlighted while More is open.
 
 On phones, **More** opens a grouped, scrolling list with a fixed heading. Close it using ×, the dimmed backdrop or Escape. Disabled modules and unauthorized areas stay hidden. The four shortcut slots remain customizable.
 
@@ -65,6 +67,10 @@ The dashboard shows selected tiles for the day and household organization. Adjus
 
 ## 5. Shopping and pantry
 
+**Shopping mode:** Tap **Shopping mode** in a local shopping list. Items and quick entry stay visible; larger rows make checking off items easier. Counters, list management and the pantry shortcut are temporarily hidden. **Exit shopping mode** restores the full view. Changing list, account or area ends the mode. It never changes household data or saves an input automatically.
+
+![Shopping mode on a phone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-shopping-focus-mobile.png)
+
 ### Shopping list
 
 1. Open Shopping → Shopping list. Expand **List: …** to select the HA or Alltagshub list and destination. The chooser is collapsed by default; counters appear after the list. Quick entry only needs an item name; open items follow immediately below.
@@ -87,6 +93,8 @@ Under Shopping → Pantry, enter product, quantity, unit, storage location and o
 ![Pantry – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-pantry.png)
 
 ## 6. Recipes and meal plan
+
+Recipe details make better use of existing recipe images and emphasize cooking mode, ingredients and scaling. Recipes without pictures remain fully usable without an empty placeholder.
 
 ### Recipe library
 
@@ -163,6 +171,8 @@ Projects group related tasks. Statistics show distribution, time and progress ba
 
 ## 10. Family and finance
 
+The family week uses more compact appointment rows and quick actions. The shared overview remains explicitly on demand and limited to authorized profiles. Personal spaces and sensitive contents are not aggregated.
+
 Both modules are disabled initially. Enable them under Settings → General → Modules. Create private areas and explicitly share them with individual active HA users if needed. Shared household views do not receive private content; restricted roles cannot access these modules.
 
 ### Family & organization
@@ -236,7 +246,7 @@ Optional settings protection is under Password & security; enter the new passwor
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.11.40` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.12.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -269,3 +279,5 @@ Report bugs and suggestions in [GitHub Issues](https://github.com/checkner89/hau
 
 ### Setup presets
 The setup wizard offers household, kitchen and family presets. Recommended modules are enabled in the draft; existing enabled modules stay enabled. AI, private finances and notifications are not activated automatically.
+
+**AI interface (0.12):** The assistant refers to the selected AI Task entity as the AI provider. Contextual input hints are examples only, are not inserted into the input, and are never sent to a provider automatically.

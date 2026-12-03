@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.11.40-115e55)
+![Version](https://img.shields.io/badge/Version-0.12.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -16,6 +16,8 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 **So nutzt du Alltagshub:** Öffne morgens die Heute-Übersicht, erfasse Einkauf und Aufgaben direkt und verbinde Rezepte, Essensplan und Vorratsabgleich. Optionale Bereiche wie Familie, Finanzen und KI schaltest du nur bei Bedarf frei.
 
 ## Funktionen auf einen Blick
+
+**Product Experience:** Die ruhigere Oberfläche priorisiert die täglichen Aufgaben, Mahlzeiten und Einkaufsartikel. Der optionale Einkaufsmodus blendet Kennzahlen, Listenverwaltung und den Vorratsübergang aus, ohne Daten oder Eingaben zu verändern. Die Rezeptansicht, Familienwoche und KI-Eingabe sind kompakter bzw. verständlicher. Alle vorhandenen Berechtigungs- und Bestätigungsregeln bleiben bestehen.
 
 | Bereich | Funktionen |
 | --- | --- |

@@ -68,13 +68,14 @@ function shoppingFocus(p,t,main){
  const scope=JSON.stringify([p.hass.user.id,p.accessEpoch,p.kitchenListId()]);
  if(r.shoppingFocus?.scope!==scope)r.shoppingFocus={scope,on:false};
  const state=r.shoppingFocus;
+ if(p.kitchenProductDraft)state.on=false;
  const toggle=btn(p,t('Einkaufsmodus','Shopping mode'),()=>{
-  if(!permitted(p)||p.busy||p.activeDialog||record(p).shoppingFocus!==state||p.tab!=='shopping'||p.shoppingSource!=='local'||scope!==JSON.stringify([p.hass.user.id,p.accessEpoch,p.kitchenListId()]))return;
+  if(!permitted(p)||p.busy||p.activeDialog||p.kitchenProductDraft||record(p).shoppingFocus!==state||p.tab!=='shopping'||p.shoppingSource!=='local'||scope!==JSON.stringify([p.hass.user.id,p.accessEpoch,p.kitchenListId()]))return;
   state.on=!state.on;sync();
  });
  toggle.className='experience-shopping-mode';toggle.dataset.shoppingFocus='true';
  const sync=()=>{main.classList.toggle('experience-shopping-focus',state.on);toggle.setAttribute('aria-pressed',String(state.on));toggle.textContent=state.on?t('Einkaufsmodus beenden','Exit shopping mode'):t('Einkaufsmodus','Shopping mode')};
- toggle.disabled=p.busy;intro.append(toggle);sync();
+ toggle.disabled=p.busy||!!p.kitchenProductDraft;intro.append(toggle);sync();
 }
 
 function localizedFileControls(p,t,root){
@@ -220,6 +221,7 @@ const css=String.raw`
 .experience-today-counts>div{background:transparent!important;padding:var(--space-2) var(--space-1)}
 .experience-today-counts>div+div{border-inline-start:1px solid var(--line);border-radius:0;padding-inline-start:var(--space-2)}
 @media(min-width:740px){.experience-today-grid>div+div{border-block-start:0!important;border-inline-start:1px solid var(--line)!important;padding-inline-start:var(--space-3)!important}}
+@media(min-width:740px) and (max-width:1099px){.experience-today-grid>div:nth-child(odd){border-inline-start:0!important;padding-inline-start:0!important}}
 .experience-shopping-mode{border-color:var(--line);color:var(--accent)}
 .experience-shopping-mode[aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
 .experience-shopping-focus .experience-shopping-counts,.experience-shopping-focus .shopping-management,.experience-shopping-focus .experience-journey{display:none!important}

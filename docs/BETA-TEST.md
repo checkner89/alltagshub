@@ -1,4 +1,4 @@
-# Beta-Abnahme / beta acceptance (0.11.40 → 1.0)
+# Beta-Abnahme / beta acceptance (0.12.9 → 1.0)
 
 This checklist is for voluntary households on a backed-up test installation. Do not share real school, care, health, financial or access data in issues. The demo uses fictional records only. Use GitHub issue reports with a redacted screenshot and exact version; no telemetry is required.
 
@@ -21,3 +21,7 @@ Use **More (three dots) → Give feedback (GitHub)** in Alltagshub, or the [stru
 ## Acceptance targets, not measurements
 
 20 voluntary test households; 90% unaided setup; at least three useful modules; 60% still active after 30 days; zero critical defects. Test results are separate from CI. Record measured denominators, not only percentages. No automatic 1.0 release from a green patch CI alone.
+
+## Additional 0.12 product experience checks
+- [ ] Phone: activate and exit shopping mode; verify unsent text remains, counters and management return, and changing accounts/lists clears the mode. No writes from toggling.
+- [ ] Dashboard, recipe images, family week, navigation and AI hints: compare light/dark, DE/EN, long labels, touch and keyboard use. Confirm AI hints do not enter or submit data.
