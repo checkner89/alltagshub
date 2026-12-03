@@ -115,7 +115,7 @@ function shoppingFocus(p,t,main){
   state.on=!state.on;sync();
  });
  toggle.className='experience-shopping-mode';toggle.dataset.shoppingFocus='true';
- const sync=()=>{main.classList.toggle('experience-shopping-focus',state.on);if(state.on){if(!tools.size)decorate();main.append(editor)}else{if(tools.size)restore();marker.after(editor)}toggle.setAttribute('aria-pressed',String(state.on));toggle.textContent=state.on?t('Einkaufsmodus beenden','Exit shopping mode'):t('Einkaufsmodus','Shopping mode')};
+ const sync=()=>{main.classList.toggle('experience-shopping-focus',state.on);const focused=p.shadowRoot.activeElement,focus=focused&&editor.contains(focused)?p.captureFocus?.():null;if(state.on){if(!tools.size)decorate();if(editor!==main.lastElementChild)main.append(editor)}else{if(tools.size)restore();if(marker.nextSibling!==editor)marker.after(editor)}if(focus)p.restoreFocus?.(focus);toggle.setAttribute('aria-pressed',String(state.on));toggle.textContent=state.on?t('Einkaufsmodus beenden','Exit shopping mode'):t('Einkaufsmodus','Shopping mode')};
  toggle.disabled=p.busy||!!p.kitchenProductDraft;intro.append(toggle);sync();
 }
 

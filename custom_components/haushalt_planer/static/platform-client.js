@@ -9,11 +9,12 @@ export class HAPlatformAdapter {
         return Object.fromEntries(Object.entries(this.panel.hass?.states||{}).filter(([id])=>id.startsWith(domain+'.')));
     }
     timeZone(){return this.panel.hass?.config?.time_zone||'UTC';}
+    supports(capability){return capability==='areas'||capability==='deviceLinks';}
 }
 export function platformCapabilities(adapter){
     const read=typeof adapter?.entityStates==='function';
     const available=domain=>read&&Object.values(adapter.entityStates(domain)||{}).some(s=>s&&s.state!=='unavailable');
-    return Object.freeze({transport:typeof adapter?.send==='function',live:typeof adapter?.connection==='function'&&!!adapter.connection()?.subscribeMessage,calendar:available('calendar'),ai:available('ai_task'),nativeShopping:available('todo'),areas:read,deviceLinks:read});
+    return Object.freeze({transport:typeof adapter?.send==='function',live:typeof adapter?.connection==='function'&&!!adapter.connection()?.subscribeMessage,calendar:available('calendar'),ai:available('ai_task'),nativeShopping:available('todo'),areas:adapter?.supports?.('areas')===true,deviceLinks:adapter?.supports?.('deviceLinks')===true});
 }
 export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {

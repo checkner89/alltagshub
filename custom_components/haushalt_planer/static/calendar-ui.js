@@ -29,8 +29,8 @@ export function calendarLocalDate(value,zone='UTC'){
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(dt);
  return ['year','month','day'].map(k=>parts.find(x=>x.type===k)?.value).join('-')}catch{return ''}
 }
-export function eventAgendaDay(event,days,zone='UTC'){
- const start=calendarLocalDate(event?.start,zone);if(!start)return '';
+export function eventAgendaDays(event,days,zone='UTC'){
+ const start=calendarLocalDate(event?.start,zone);if(!start)return [];
  let last=start;
  if(typeof event?.end==='string'){
   if(/^\d{4}-\d{2}-\d{2}$/.test(event.end)){
@@ -38,8 +38,9 @@ export function eventAgendaDay(event,days,zone='UTC'){
   }else if(Number.isFinite(Date.parse(event.end)))last=calendarLocalDate(new Date(Date.parse(event.end)-1).toISOString(),zone)||start;
  }
  if(last<start)last=start;
- return days.find(d=>d>=start&&d<=last)||'';
+ return days.filter(d=>d>=start&&d<=last);
 }
+export function eventAgendaDay(event,days,zone='UTC'){return eventAgendaDays(event,days,zone)[0]||'';}
 function timeLabel(row,day,zone,locale,t){
  if(row.start.length===10)return t('Ganztägig','All day');
  if(calendarLocalDate(row.start,zone)<day)return t('Fortsetzung','Continues');
@@ -85,7 +86,7 @@ function renderCalendar(p,s,t){
  if(s.sourceKey!==sourceKey){clear(s);s.week=week;s.sourceKey=sourceKey}
  if(s.expires&&Date.now()>=s.expires)s.stale=true;
  const section=el(p,'section');section.className='native-calendar-overlay';
- const style=el(p,'style',`.native-calendar-overlay{margin-block:0 var(--space-4)}.native-calendar-overlay .calendar-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}.native-calendar-overlay .calendar-header h2{margin:0}.native-calendar-overlay .calendar-settings{border-top:1px solid var(--line);margin-top:8px}.native-calendar-overlay .calendar-settings summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--accent);font-weight:600}.native-calendar-overlay label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:2px 0;overflow-wrap:anywhere}.native-calendar-overlay label input{flex:none;margin:0;width:20px;height:20px}.native-calendar-overlay .calendar-options{max-height:280px;overflow:auto;overscroll-behavior:contain}.native-calendar-overlay .calendar-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.native-calendar-overlay .calendar-event{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.native-calendar-overlay .calendar-status{margin:8px 0}.native-calendar-overlay .calendar-header button{min-height:44px} .native-calendar-overlay .calendar-settings>small{margin:0 0 6px}.calendar-last-sync{display:block;color:var(--muted);font-size:var(--font-label);margin-top:4px}.day-card .daily-appointments,.day-card .daily-meals{margin:8px 0 12px}.daily-appointments h3,.daily-meals h3{font-size:var(--font-label);color:var(--muted);margin:8px 0}.day-card .calendar-event,.agenda-meal{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 10px;margin:6px 0;border-radius:8px;background:var(--soft);border-inline-start:3px solid var(--calendar-source,var(--accent));overflow-wrap:anywhere}.day-card .calendar-event small,.agenda-meal small{font-size:var(--font-label)}`);
+ const style=el(p,'style',`.native-calendar-overlay{margin-block:0 var(--space-4)}.native-calendar-overlay .calendar-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}.native-calendar-overlay .calendar-header h2{margin:0}.native-calendar-overlay .calendar-settings{border-top:1px solid var(--line);margin-top:8px}.native-calendar-overlay .calendar-settings summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--accent);font-weight:600}.native-calendar-overlay label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:2px 0;overflow-wrap:anywhere}.native-calendar-overlay label input{flex:none;margin:0;width:20px;height:20px}.native-calendar-overlay .calendar-options{max-height:280px;overflow:auto;overscroll-behavior:contain}.native-calendar-overlay .calendar-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.native-calendar-overlay .calendar-event{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.native-calendar-overlay .calendar-status{margin:8px 0}.native-calendar-overlay .calendar-header button{min-height:44px} .native-calendar-overlay .calendar-settings>small{margin:0 0 6px}.calendar-last-sync{display:block;color:var(--muted);font-size:var(--font-label);margin-top:4px}.day-card .daily-appointments,.day-card .daily-meals{margin:8px 0 12px}.daily-appointments h3,.daily-meals h3{font-size:var(--font-label);color:var(--muted);margin:8px 0}.day-card .calendar-event,.agenda-meal{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 10px;margin:6px 0;border-radius:8px;background:var(--soft);border-inline-start:3px solid var(--calendar-source,var(--accent));overflow-wrap:anywhere}.day-card .calendar-event small,.agenda-meal small{font-size:var(--font-label)}.calendar-date .calendar-event-count{font-size:10px;font-weight:650;line-height:1.2;color:var(--accent)}.calendar-date.chosen .calendar-event-count{color:var(--onaccent)}`);
  const head=el(p,'div');head.className='calendar-header';head.append(el(p,'h2',t('Kalendertermine','Calendar events')));section.append(style,head);
  const sourceStates=p.platformClient.entityStates('calendar'),name=id=>sourceStates[id]?.attributes?.friendly_name||id;
  if(!entities.length&&!s.ids.length){section.append(el(p,'small',t('Keine Kalender verfügbar.','No calendars available.')))}
@@ -106,7 +107,8 @@ function renderCalendar(p,s,t){
  const main=p.shadowRoot.querySelector('main'),grid=main.querySelector('.week-grid');
  const cards=[...main.querySelectorAll('.week-grid [data-agenda-date]')],days=cards.map(x=>x.dataset.agendaDate),zone=p.platformClient.timeZone(),locale=t('de-DE','en-GB');
  const byDay=new Map(cards.map(x=>[x.dataset.agendaDate,x]));
- const mapped=(s.events||[]).map(row=>({row,day:eventAgendaDay(row,days,zone)})).filter(x=>x.day);
+ const allDays=[...main.querySelectorAll('.calendar-date[data-id]')].map(x=>x.dataset.id),counts=new Map();for(const row of s.events||[])for(const day of eventAgendaDays(row,allDays,zone))counts.set(day,(counts.get(day)||0)+1);for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'span','• '+count);mark.className='calendar-event-count';mark.setAttribute('aria-hidden','true');dateButton.append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+t('Termine','events'));}
+ const mapped=(s.events||[]).flatMap(row=>eventAgendaDays(row,days,zone).map(day=>({row,day})));
  // Date-only items precede clock times. Existing task controls remain in the same day cards.
  mapped.sort((a,b)=>a.day.localeCompare(b.day)||Number(b.row.start.length===10)-Number(a.row.start.length===10)||(Date.parse(a.row.start)-Date.parse(b.row.start)));
  for(const {row,day} of calendarPage(mapped,s.visible)){
