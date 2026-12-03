@@ -124,6 +124,18 @@ async function adopt(p,s,row,t){
  if(mode==='recipe')clear(p);p.notice=t('KI-Vorschlag als Entwurf übernommen. Bitte prüfen und selbst speichern.','AI suggestion copied as a draft. Review and save it yourself.');p.render();
 }
 function addDays(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+
+// Fixed, localized prompts only. No household data is copied or transmitted.
+export function aiPromptTemplates(mode,locale){
+ const de=locale==='de',pick=(a,b)=>de?a:b;
+ return ({
+ recipe:[['quick',pick('Schnelles Rezept','Quick recipe'),pick('Erstelle ein einfaches Rezept für 2 Personen mit maximal 30 Minuten Zubereitungszeit. Frage nicht nach privaten Daten.','Create a simple recipe for 2 people taking at most 30 minutes. Do not request private data.')],['vegetarian',pick('Vegetarisch','Vegetarian'),pick('Schlage ein vegetarisches Abendessen für 2 Personen vor. Gib genaue Zutatenmengen und Zubereitungsschritte an.','Suggest a vegetarian dinner for 2 people. Include exact quantities and cooking steps.')]],
+ meals:[['week',pick('Wochenideen','Weekly ideas'),pick('Schlage fünf abwechslungsreiche, alltagstaugliche Abendessen vor.','Suggest five varied, practical weeknight dinners.')],['quick',pick('Schnelle Gerichte','Quick dinners'),pick('Schlage drei Gerichte mit maximal 30 Minuten Zubereitung vor.','Suggest three dinners taking at most 30 minutes.')]],
+ shopping:[['basics',pick('Grundvorrat','Pantry basics'),pick('Erstelle eine allgemeine Einkaufsliste für einen kleinen Haushaltsgrundvorrat.','Create a generic shopping list for a small household pantry.')],['breakfast',pick('Frühstück','Breakfast'),pick('Schlage Einkaufsartikel für ein einfaches Frühstück für zwei Personen vor.','Suggest shopping items for a simple breakfast for two people.')]],
+ todos:[['weekend',pick('Wochenende vorbereiten','Prepare the weekend'),pick('Erstelle eine kurze allgemeine Checkliste zur Vorbereitung eines Wochenendes.','Create a short generic checklist for preparing a weekend.')],['party',pick('Feier planen','Plan a party'),pick('Erstelle eine allgemeine Checkliste für eine kleine Feier zu Hause.','Create a generic checklist for a small celebration at home.')]]
+ })[mode]||[];
+}
+
 function render(p,s,t,locale){
  const main=p.shadowRoot.querySelector('main');if(!main)return;
  const mode=modes[p.tab],recipe=mode==='recipe',existing=recipe&&p.recipeEditing&&!!p.recipeDraft?.id;
@@ -142,8 +154,9 @@ function render(p,s,t,locale){
   if(!options.some(([id])=>id===s.entity))s.entity='';
   select.value=s.entity;select.disabled=s.busy;label.append(select);details.append(label);
   const inputLabel=el(p,'label',t('Text / Wünsche (max. 12.000 Zeichen)','Text / requirements (max. 12,000 characters)')),input=el(p,'textarea');input.dataset.aiText='true';input.maxLength=12000;input.value=s.text;input.disabled=s.busy;input.placeholder=({recipe:t('z. B. Pasta für zwei Personen …','e.g. Pasta for two people …'),meals:t('z. B. Drei schnelle Abendessen …','e.g. Three quick dinners …'),shopping:t('z. B. Milch, Äpfel und Brot …','e.g. Milk, apples and bread …'),todos:t('z. B. Eine Geburtstagsfeier vorbereiten …','e.g. Prepare a birthday party …')})[mode];inputLabel.append(input);details.append(inputLabel);
+  const presets=el(p,'div');presets.className='ai-controls ai-prompt-presets';presets.setAttribute('role','group');presets.setAttribute('aria-label',t('Optionale Textvorlagen','Optional prompt templates'));for(const [id,title,prompt] of aiPromptTemplates(mode,locale)){const preset=button(p,title,()=>{if(!permitted(p)||states.get(p)!==s||s.busy||p.busy||p.activeDialog||s.text.trim())return;s.text=prompt;s.result=null;s.error='';input.value=prompt;sync();input.focus()});preset.dataset.aiPreset=id;preset.disabled=s.busy||p.busy||!!s.text.trim();presets.append(preset)}details.append(presets,el(p,'small',t('Vorlagen füllen nur ein leeres Textfeld. Prüfe und bearbeite den Text vor dem Senden.','Templates fill only an empty text field. Review and edit the text before sending.')));
   const controls=el(p,'div');controls.className='ai-controls';const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Vorschlag erstellen','Generate suggestion'),()=>generate(p,s,t,locale),'active');run.dataset.aiGenerate='true';
-  const sync=()=>{run.disabled=s.busy||!s.entity||!s.text.trim()||p.busy};sync();
+  const sync=()=>{run.disabled=s.busy||!s.entity||!s.text.trim()||p.busy;for(const preset of presets.querySelectorAll('button'))preset.disabled=s.busy||p.busy||!!s.text.trim()};sync();
   select.addEventListener('change',()=>{s.entity=select.value;s.result=null;s.error='';s.open=true;p.render()});
   input.addEventListener('input',()=>{s.text=input.value;sync()});
   if(recipe&&p.recipeEditing){const copy=button(p,t('Text aus Entwurf übernehmen','Copy text from draft'),()=>{if(s.busy)return;const source=recipeInput(p.recipeDraft);if(source.length>12000){s.error=t('Rezepttext überschreitet 12.000 Zeichen. Bitte einen kürzeren Ausschnitt manuell eingeben.','Recipe text exceeds 12,000 characters. Enter a shorter excerpt manually.');s.open=true;p.render();return}s.text=source;s.error='';s.open=true;s.result=null;p.render()});copy.dataset.aiCopyRecipe='true';copy.disabled=s.busy;controls.append(copy)}

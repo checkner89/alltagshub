@@ -12,6 +12,41 @@ function btn(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.class
 function permitted(p){return !!(p.isConnected&&p.hass?.user?.id&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard)}
 function go(p,key){const target=p.shadowRoot.querySelector('nav [data-action="'+key+'"]');if(target&&!p.busy&&!p.activeDialog)target.click()}
 export function todaySummary(data){const person=(data.people||[]).find(x=>x.id===data.self_person);const tasks=new Map();for(const r of [...(data.rows||[]),...(data.overdue||[])])if(r.id&&!r.skipped&&r.date<=data.today&&(!person||r.person===person.id))tasks.set(r.id,r);const all=[...tasks.values()],today=all.filter(x=>x.date===data.today),due=all.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));return {person:person?.name||'',open:today.filter(x=>!x.done).length,done:today.filter(x=>x.done).length,overdue:due.filter(x=>x.date<data.today).length,next:due.slice(0,3)}}
+
+// Deterministic, read-only household suggestions. Never query private profiles or AI.
+export function householdSuggestions(data,available){
+ if(!data||data.access?.restricted)return [];
+ const prefs=data.preferences||{},can=k=>available.has(k),items=[],summary=todaySummary(data);
+ const add=(key,target,count)=>{if(count>0&&can(target))items.push({key,target,count})};
+ add('overdue',summary.person?'my-tasks':'week',summary.overdue);
+ if(prefs.maintenance_enabled!==false)add('maintenance','maintenance',(data.maintenance||[]).filter(x=>x.status==='overdue').length);
+ if(prefs.pantry_enabled!==false){
+  const pantry=data.pantry||[],today=String(data.today||'');
+  add('low','pantry',pantry.filter(x=>typeof x.quantity==='number'&&Number.isFinite(x.quantity)&&x.quantity<(x.warning??x.minimum)).length);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(today)){
+   const end=new Date(today+'T12:00:00Z');if(Number.isFinite(end.getTime())){end.setUTCDate(end.getUTCDate()+7);const cutoff=end.toISOString().slice(0,10);add('expiry','pantry',pantry.filter(x=>typeof x.expiry==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.expiry)&&x.expiry<=cutoff).length)}
+  }
+ }
+ if(prefs.meals_enabled!==false&&data.today_meals&&Array.isArray(data.today_meals.items)&&data.today_meals.items.length===0&&can('meals'))items.push({key:'meal',target:'meals',count:0});
+ if(prefs.shopping_enabled!==false)add('shopping','shopping',(data.shopping||[]).filter(x=>!x.done).length);
+ return items.slice(0,6);
+}
+function intelligentToday(p,t,section,available){
+ const suggestions=householdSuggestions(p.data,new Set(available.keys()));if(!suggestions.length)return;
+ const box=el(p,'div');box.className='intelligent-today';box.append(el(p,'h3',t('Was heute wichtig ist','What needs attention')),el(p,'small',t('Lokale Hinweise aus deinen freigegebenen Haushaltsdaten. Keine KI-Abfrage.','Local suggestions from your accessible household data. No AI request.')));
+ const titles={overdue:t('Überfällige Aufgaben','Overdue tasks'),maintenance:t('Überfällige Wartung','Overdue maintenance'),low:t('Niedrige Vorräte','Low stock'),expiry:t('Datumsangaben prüfen','Check date labels'),meal:t('Heute ist noch keine Mahlzeit geplant','No meal planned today'),shopping:t('Offene Einkaufsartikel','Open shopping items')};
+ for(const item of suggestions){
+  const row=el(p,'div');row.className='intelligent-row';const title=el(p,'strong',titles[item.key]+(item.count?' · '+item.count:''));row.append(title);
+  const action=btn(p,t('Öffnen','Open'),()=>{
+   if(!permitted(p)||p.tab!=='dashboard'||p.busy||p.activeDialog||p.hasActiveEditor?.()||!p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key===item.target))return;
+   if(item.key==='low'||item.key==='expiry'){p.pantryFilter=item.key;p.pantryQuery=''}
+   if(item.key==='meal'){p.mealWeek=p.data.week;p.ingredientReport=null}
+   go(p,item.target)
+  });action.dataset.intelligentAction=item.key;action.setAttribute('aria-label',titles[item.key]+' – '+t('öffnen','open'));action.disabled=p.busy;row.append(action);box.append(row)
+ }
+ section.append(box);
+}
+
 function dashboard(p,t,main){
  if(p.tab!=='dashboard'||p.dashboardDraft)return;
  const data=p.data,summary=todaySummary(data),section=el(p,'section');section.className='experience-today';
@@ -25,7 +60,7 @@ function dashboard(p,t,main){
  if(available.has('shopping')){const shop=el(p,'div');shop.className='experience-agenda experience-today-shopping';const list=(data.shopping||[]).filter(x=>!x.done),h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Einkauf','Shopping')+' · '+list.length),btn(p,t('Liste öffnen','Open list'),()=>go(p,'shopping')));shop.append(h);for(const item of list.slice(0,3)){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(item.name||'')),el(p,'small',String(item.quantity||'')));shop.append(row)}if(!list.length)shop.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));grid.append(shop)}
  const actions=el(p,'div');actions.className='experience-quick';const choices=p.quickOptions?.()||[];
  for(const [key,name] of choices){const b=btn(p,'+ '+name,()=>{if(permitted(p)&&!p.hasActiveEditor()&&!p.busy&&!p.activeDialog)p.quickCreate(key)});b.dataset.experienceQuick=key;b.disabled=p.busy;actions.append(b)}if(actions.children.length){const quick=el(p,'div');quick.className='experience-today-quick';quick.append(el(p,'h3',t('Schnell erfassen','Quick add')),actions);section.insertBefore(quick,grid)}
- const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section)
+ intelligentToday(p,t,section,available);const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section)
 }
 export function shoppingBatch(text,listId=''){
  if(typeof text!=='string'||text.length>12000)throw Error('Invalid text');
@@ -110,6 +145,10 @@ function kitchenJourney(p,t,main){
   if(available.has('pantry'))actions.append(btn(p,t('Vorräte prüfen','Check pantry'),()=>go(p,'pantry')));
   if(available.has('shopping')&&p.ingredientReport){const open=btn(p,t('Gewählte Einkaufsliste öffnen','Open selected shopping list'),()=>{if(!permitted(p)||p.busy||p.hasActiveEditor?.()||p.tab!=='meals')return;const id=p.kitchenIngredientList??p.kitchenListId();p.kitchenList=(p.data.shopping_lists||[]).some(x=>x.id===id)?id:'';p.shoppingDraft=p.blankShopping();go(p,'shopping')});open.dataset.experienceJourney='shopping';actions.append(open)}
   if(actions.children.length)panel.append(actions);
+ }else if(p.tab==='recipes'&&p.recipeCurrent?.()&&available.has('meals')){
+  const actions=el(p,'div');actions.className='experience-journey';const open=btn(p,t('Zum Essensplan','Open meal plan'),()=>{if(!permitted(p)||p.busy||p.hasActiveEditor?.()||p.tab!=='recipes'||p.recipeCooking)return;go(p,'meals')});open.dataset.intelligentJourney='meals';actions.append(open);main.append(actions);
+ }else if(p.tab==='pantry'&&available.has('shopping')){
+  const actions=el(p,'div');actions.className='experience-journey';const open=btn(p,t('Zur Einkaufsliste','Open shopping list'),()=>{if(!permitted(p)||p.busy||p.hasActiveEditor?.()||p.tab!=='pantry')return;go(p,'shopping')});open.dataset.intelligentJourney='shopping';actions.append(open);main.append(actions);
  }else if(p.tab==='shopping'&&available.has('pantry')){
   const actions=el(p,'div');actions.className='experience-journey';actions.append(btn(p,t('Vorräte nach dem Einkauf aktualisieren','Update pantry after shopping'),()=>go(p,'pantry')));main.append(actions);
  }
@@ -211,6 +250,8 @@ function tablet(p,t,main){
  bar.append(actions);const overview=el(p,'div');overview.className='experience-wall-grid';const summary=todaySummary(p.data);if(available.has('my-tasks')||available.has('week')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Aufgaben heute','Tasks today')+' · '+summary.open));for(const task of summary.next){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<p.data.today?t('Überfällig','Overdue'):t('Heute','Today')));tile.append(row)}if(!summary.next.length)tile.append(el(p,'small',t('Keine offenen Aufgaben.','No open tasks.')));overview.append(tile)}if(available.has('meals')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Heute essen wir','Today’s meals')));for(const item of (p.data.today_meals?.items||[]).slice(0,4))tile.append(el(p,'p',String(item.title||'')));if(!p.data.today_meals?.items?.length)tile.append(el(p,'small',t('Noch nicht geplant.','Not planned yet.')));overview.append(tile)}if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping experience-wall-tile';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));overview.append(section)}bar.append(overview);main.prepend(bar)
 }
 const css=String.raw`
+.intelligent-today{border-top:1px solid var(--line);margin-top:var(--space-4);padding-top:var(--space-3)}.intelligent-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:48px;padding-block:var(--space-1);border-bottom:1px solid var(--line)}.intelligent-row:last-child{border-bottom:0}.intelligent-row strong{min-width:0;overflow-wrap:anywhere;font-weight:600}.intelligent-row button{flex:none;color:var(--accent);border-color:var(--line)}
+
 
 /* 0.12: visual hierarchy, compact family agenda and focused shopping. */
 .experience-today-grid>div{border:0!important;border-radius:0!important;padding:var(--space-3) 0!important}

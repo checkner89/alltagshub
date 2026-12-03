@@ -152,3 +152,19 @@ test('new household modules are valid local device shortcuts, without private fi
 import {cleanMobile,mobileTabs,syncWake} from '../custom_components/haushalt_planer/static/mobile-ui.js';
 test('phone shortcuts are deduplicated and limited, invalid keys and hidden modules excluded',()=>{assert.deepEqual(cleanMobile({mobile:'no',mobileTabs:['week','week','finance','shopping','inventory','search','pantry'],awake:1}),{mobile:true,mobileTabs:['week','shopping','inventory','search'],awake:false});assert.deepEqual(mobileTabs({mobileTabs:['week','shopping']},new Set(['week'])),['week']);assert.equal(cleanMobile({mobile:false}).mobile,false)});
 test('wake lock releases immediately on hidden document and ignores obsolete acquisition',async()=>{let releases=0,resolve;const sentinel={released:false,release:async()=>{releases++},addEventListener(){}};const p={isConnected:true,hass:{user:{id:'x'}},data:{access:{restricted:false}},tab:'dashboard',getAttribute:()=> 'tablet',ownerDocument:{hidden:false,defaultView:{navigator:{wakeLock:{request:()=>new Promise(r=>resolve=r)}}}}};const r={pref:{awake:true},generation:0,pending:false,sentinel:null};const pending=syncWake(p,r,true);p.ownerDocument.hidden=true;await syncWake(p,r,true);resolve(sentinel);await pending;assert.equal(releases,1);assert.equal(r.sentinel,null)});
+
+import {householdSuggestions} from '../custom_components/haushalt_planer/static/experience-ui.js';
+import {aiPromptTemplates} from '../custom_components/haushalt_planer/static/ai-ui.js';
+test('intelligent household suggestions are bounded, local, role and module aware',()=>{
+ const data={today:'2026-12-03',access:{restricted:false},preferences:{},self_person:'p',people:[{id:'p',name:'Alex'}],overdue:[{id:'a',person:'p',date:'2026-12-01'},{id:'a',person:'p',date:'2026-12-01'},{id:'b',person:'other',date:'2026-12-01'}],maintenance:[{status:'overdue'},{status:'archived'}],pantry:[{quantity:1,minimum:2,expiry:'2026-12-10',name:'PRIVATE_SAMPLE'},{quantity:3,warning:4,minimum:2,expiry:'2026-12-11'},{quantity:4,minimum:2,expiry:'2026-11-30'}],today_meals:{items:[]},shopping:[{done:false},{done:true}],private:{name:'PRIVATE_PROFILE'}};
+ const allowed=new Set(['my-tasks','maintenance','pantry','meals','shopping']);const before=JSON.stringify(data);
+ assert.deepEqual(householdSuggestions(data,allowed),[{key:'overdue',target:'my-tasks',count:1},{key:'maintenance',target:'maintenance',count:1},{key:'low',target:'pantry',count:2},{key:'expiry',target:'pantry',count:2},{key:'meal',target:'meals',count:0},{key:'shopping',target:'shopping',count:1}]);
+ assert.equal(JSON.stringify(data),before);assert.doesNotMatch(JSON.stringify(householdSuggestions(data,allowed)),/PRIVATE/);
+ assert.deepEqual(householdSuggestions({...data,access:{restricted:true}},allowed),[]);
+ assert.deepEqual(householdSuggestions({...data,preferences:{pantry_enabled:false,meals_enabled:false}},new Set(['pantry','meals'])),[]);
+ assert.deepEqual(householdSuggestions({...data,today_meals:undefined},new Set(['meals'])),[]);
+});
+test('fixed AI templates are localized, bounded and do not depend on household records',()=>{
+ for(const mode of ['recipe','meals','shopping','todos']){const de=aiPromptTemplates(mode,'de'),en=aiPromptTemplates(mode,'en');assert.equal(de.length,2);assert.deepEqual(de.map(x=>x[0]),en.map(x=>x[0]));assert.notEqual(de[0][2],en[0][2]);for(const x of [...de,...en])assert.ok(x[2].length>0&&x[2].length<12000)}
+ assert.deepEqual(aiPromptTemplates('finance','de'),[]);
+});

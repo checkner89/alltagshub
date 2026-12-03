@@ -1,5 +1,19 @@
 # Änderungen
 
+## 0.13.9
+
+**Intelligent Household – konsolidierter Entwicklungsstand**
+
+- 0.13.0–0.13.1: Lokale regelbasierte Hinweise zu Aufgaben, Wartung, Vorräten, Datumsangaben, Essensplanung und Einkauf; rollen- und modulabhängig / Local rule-based suggestions, scoped by role and module.
+- 0.13.2–0.13.3: Direkte Navigation und Vorratsfilter; Rückwege zwischen Rezepten, Essensplan, Vorräten und Einkauf / Direct navigation, filtered pantry and cross-module shortcuts.
+- 0.13.4–0.13.5: Acht zweisprachige allgemeine KI-Textvorlagen; keine Übertragung ohne ausdrückliche Bestätigung, kein Überschreiben eigener Eingaben / Eight bilingual generic prompt templates; no automatic sending or overwriting input.
+- 0.13.6–0.13.7: Smart-Home-Einrichtungsschwerpunkt im Entwurf und konkrete Hinweise zu sicheren Geräteverknüpfungen / Draft-only smart-home onboarding focus and safe device-link guidance.
+- 0.13.8: Zusätzliche Unit- und Browserregressionen für lokale Regeln, KI-Einwilligung und Setup / Additional unit and browser regression coverage.
+- 0.13.9: Release-Dokumentation DE/EN, neue Screenshots und Versionskonsistenz / Bilingual documentation, new screenshots and version consistency.
+
+Keine neue Datenmigration, keine automatisch erzeugten HA-Automatisierungen, keine private Profilaggregation und keine automatische KI-Übermittlung. Vollständige gerätespezifische Automatisierungs-Assistenten bleiben ein späterer Entwicklungsschritt. / No schema migration, automatically created HA automations, private profile aggregation or automatic AI transmission. Full device-specific automation wizards remain future work.
+
+
 ## 0.12.9
 
 **Product Experience (0.12.0–0.12.9)**

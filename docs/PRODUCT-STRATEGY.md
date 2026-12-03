@@ -1,4 +1,4 @@
-# Alltagshub – Produktstrategie / Product strategy (0.12.9 RC)
+# Alltagshub – Produktstrategie / Product strategy (0.13.9 RC)
 
 ## Positionierung / Positioning
 
@@ -38,10 +38,14 @@ The market potential is a hypothesis. The standard Marketplace listing is not co
 
 ## Release positioning
 
-0.12.9 is a candidate with automated tests and open manual device/data gates; 1.0.0 is a separate acceptance decision. Public distribution: GitHub stable release, HA Marketplace custom repository, standard catalog admission preparation, community examples. Android roadmap has its own architecture, security and distribution gates.
+0.13.9 is a candidate with automated tests and open manual device/data gates; 1.0.0 is a separate acceptance decision. Public distribution: GitHub stable release, HA Marketplace custom repository, standard catalog admission preparation, community examples. Android roadmap has its own architecture, security and distribution gates.
 
 EN: Prioritize integrated daily workflows, private-by-design family organization and optional smart-home automation over a feature-count race. The HA version stays free; native Android and standalone synchronization remain planned.
 
 ## 0.12 product experience / Produktqualität
 
 The 0.12 series deliberately limits new data features: calmer hierarchy, clearer dashboard actions, focused shopping, recipe presentation, compact family agenda, contextual AI hints and accessible controls. Manual device usability and market validation remain open.
+
+## 0.13 intelligent household / Intelligenter Haushalt
+
+The candidate introduces deterministic suggestions from authorized shared data, explicit navigation across kitchen modules and fixed localized AI prompt templates. It does not infer household needs from private data, create automations, or send records to providers. Smart-home completion examples are guidance for individually verified device links. End-to-end real-device workflows and market validation remain open.
