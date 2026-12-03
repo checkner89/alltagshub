@@ -362,4 +362,8 @@ main>section+section,main>div.week-grid+section{margin-block-start:var(--space-4
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:600px){.pageintro h2,.head h2,.head h3{overflow-wrap:anywhere}.head{min-width:0}.recipe-hero .recipe-photo{max-height:280px}.recipe-quick-actions button{flex:1 1 auto}.recipe-detail section{margin-block-end:var(--space-3)}}
 @media(forced-colors:active){button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid Highlight}button[aria-pressed=true],button[aria-current=page]{border:2px solid Highlight}}
+
+.platform-capabilities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--space-2);margin-block:var(--space-3)}
+.platform-capabilities>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control)}
+.platform-capabilities span{font-size:var(--font-label);color:var(--muted)}
 `;

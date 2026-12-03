@@ -1011,13 +1011,13 @@ async def ws_platform(hass,connection,msg):
             connection.send_result(msg['id'])
             return
         if action=='status':
-            connection.send_result(msg['id'],{'version':'0.14.9','live':True,'storage_schema':1}); return
+            connection.send_result(msg['id'],platform.protocol_status('0.14.9')); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
             connection.send_error(msg['id'],'unauthorized','Administrator required'); return
         now=dt_util.now().astimezone(timezone.utc)
         try:
             if action=='diagnostics':
-                result={'version':'0.14.9','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={**platform.protocol_status('0.14.9'),'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':

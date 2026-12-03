@@ -11,6 +11,13 @@ REQUEST_ID=re.compile(r"^[0-9a-f]{32}$")
 RECEIPT_LIMIT=512
 AUDIT_LIMIT=300
 SAFE_UNDO={"shopping_toggle"}
+PROTOCOL_VERSION=1
+
+
+def protocol_status(version):
+    """Versioned read-only handshake. No identity, entity names, or household records."""
+    return {"version":version,"protocol":{"minimum":1,"maximum":PROTOCOL_VERSION},"storage_schema":1,"live":True}
+
 
 def fingerprint(payload):
     raw=json.dumps({k:v for k,v in payload.items() if k not in ("token","request_id")},sort_keys=True,separators=(",",":"),allow_nan=False)

@@ -21,6 +21,15 @@ export function platformCapabilities(adapter){
     const available=domain=>read&&Object.values(adapter.entityStates(domain)||{}).some(s=>s&&s.state!=='unavailable');
     return Object.freeze({transport:typeof adapter?.send==='function',live:typeof adapter?.connection==='function'&&!!adapter.connection()?.subscribeMessage,calendar:available('calendar'),ai:available('ai_task'),nativeShopping:available('todo'),areas:adapter?.supports?.('areas')===true,deviceLinks:adapter?.supports?.('deviceLinks')===true});
 }
+export const CLIENT_PROTOCOL=1;
+// Protocol and storage versions are different contracts. Legacy servers can
+// still be used by the HA frontend, but are not advertised as Connect-ready.
+export function protocolCompatibility(status,client=CLIENT_PROTOCOL){
+    const p=status?.protocol;
+    if(!p)return 'legacy';
+    if(!Number.isSafeInteger(client)||client<1||!Number.isSafeInteger(p.minimum)||!Number.isSafeInteger(p.maximum)||p.minimum<1||p.minimum>p.maximum)return 'invalid';
+    return client>=p.minimum&&client<=p.maximum?'compatible':'incompatible';
+}
 export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
         this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.generation=0; this.unsubscribe=null;
@@ -47,14 +56,16 @@ export class PlatformClient {
         }
     }
     capabilities(){return platformCapabilities(this.adapter);}
+    compatibility(status){return protocolCompatibility(status);}
     entityStates(domain){return normalizeEntityStates(this.adapter.entityStates?.(domain),domain);}
     entityState(id){if(typeof id!=='string'||!id.includes('.'))return undefined;return this.entityStates(id.split('.')[0])[id];}
     entities(domains){return [...new Set(domains)].flatMap(domain=>Object.values(this.entityStates(domain)));}
     serviceNames(domain){return /^[a-z][a-z0-9_]*$/.test(domain)?(this.adapter.serviceNames?.(domain)||[]).filter(x=>typeof x==='string'&&/^[a-z0-9_]+$/.test(x)):[];}
     timeZone(){return this.adapter.timeZone?.()||'UTC';}
+    async handshake(){const report=await this.request('platform',{action:'status'});return {compatibility:protocolCompatibility(report),version:typeof report?.version==='string'?report.version:'',protocol:report?.protocol,storage_schema:report?.storage_schema};}
     async nativeService(domain,service,entity,data={},response=false){
         const p=this.panel,allowed={calendar:['get_events'],todo:['get_items','add_item','update_item','remove_item']};
-        if(p.demoActive||p.data?.access?.restricted||p.accessGate||!allowed[domain]?.includes(service)||typeof entity!=='string'||!entity.startsWith(domain+'.')||!this.entityState(entity))throw Error('Native service unavailable');
+        if(p.demoActive||p.data?.access?.restricted||p.accessGate||!Object.hasOwn(allowed,domain)||!allowed[domain].includes(service)||typeof entity!=='string'||!entity.startsWith(domain+'.')||!this.entityState(entity))throw Error('Native service unavailable');
         if(globalThis.navigator?.onLine===false)throw Error('Offline');
         const epoch=p.accessEpoch,user=p.hass?.user?.id;
         const result=await this.adapter.send({type:'call_service',domain,service,service_data:data,target:{entity_id:entity},...(response?{return_response:true}:{})});
