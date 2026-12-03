@@ -1,13 +1,18 @@
 // Shared transport for both localizations. No offline writes or persistent secrets.
 // An injected adapter is a transport seam, not an authorization boundary.
+export function normalizeEntityStates(value,domain){
+    if(!/^[a-z][a-z0-9_]*$/.test(domain)||!value||typeof value!=='object')return {};
+    return Object.fromEntries(Object.entries(value).filter(([id,state])=>id.startsWith(domain+'.')&&/^[a-z][a-z0-9_]*\.[a-z0-9_]+$/.test(id)&&state&&typeof state==='object'&&typeof state.state==='string').map(([id,state])=>[id,{...state,entity_id:id,attributes:state.attributes&&typeof state.attributes==='object'?{...state.attributes}:{}}]));
+}
 export class HAPlatformAdapter {
     constructor(panel){this.panel=panel;}
     send(message){return this.panel.hass.callWS(message);}
     connection(){return this.panel.hass?.connection;}
     entityStates(domain){
         if(!/^[a-z][a-z0-9_]*$/.test(domain))return {};
-        return Object.fromEntries(Object.entries(this.panel.hass?.states||{}).filter(([id])=>id.startsWith(domain+'.')));
+        return normalizeEntityStates(this.panel.hass?.states,domain);
     }
+    serviceNames(domain){return Object.keys(this.panel.hass?.services?.[domain]||{});}
     timeZone(){return this.panel.hass?.config?.time_zone||'UTC';}
     supports(capability){return capability==='areas'||capability==='deviceLinks';}
 }
@@ -42,8 +47,20 @@ export class PlatformClient {
         }
     }
     capabilities(){return platformCapabilities(this.adapter);}
-    entityStates(domain){return this.adapter.entityStates?.(domain)||{};}
+    entityStates(domain){return normalizeEntityStates(this.adapter.entityStates?.(domain),domain);}
+    entityState(id){if(typeof id!=='string'||!id.includes('.'))return undefined;return this.entityStates(id.split('.')[0])[id];}
+    entities(domains){return [...new Set(domains)].flatMap(domain=>Object.values(this.entityStates(domain)));}
+    serviceNames(domain){return /^[a-z][a-z0-9_]*$/.test(domain)?(this.adapter.serviceNames?.(domain)||[]).filter(x=>typeof x==='string'&&/^[a-z0-9_]+$/.test(x)):[];}
     timeZone(){return this.adapter.timeZone?.()||'UTC';}
+    async nativeService(domain,service,entity,data={},response=false){
+        const p=this.panel,allowed={calendar:['get_events'],todo:['get_items','add_item','update_item','remove_item']};
+        if(p.demoActive||p.data?.access?.restricted||p.accessGate||!allowed[domain]?.includes(service)||typeof entity!=='string'||!entity.startsWith(domain+'.')||!this.entityState(entity))throw Error('Native service unavailable');
+        if(globalThis.navigator?.onLine===false)throw Error('Offline');
+        const epoch=p.accessEpoch,user=p.hass?.user?.id;
+        const result=await this.adapter.send({type:'call_service',domain,service,service_data:data,target:{entity_id:entity},...(response?{return_response:true}:{})});
+        if(epoch!==p.accessEpoch||user!==p.hass?.user?.id||p.data?.access?.restricted||p.accessGate)throw Error('Stale session');
+        return result;
+    }
     setStatus(value) {
         if(this.status===value)return;
         this.status=value;

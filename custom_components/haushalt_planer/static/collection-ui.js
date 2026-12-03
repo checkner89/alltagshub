@@ -13,8 +13,8 @@ function render(p,t){
  box.append(el(p,'p',t('Nur nach ausdrücklicher Aktivierung: Einträge eines ausgewählten Abholkalenders werden als gemeinsame einmalige Aufgaben angelegt. Bestehende Aufgaben werden nicht automatisch gelöscht.','Only after explicit activation: events from the selected collection calendar become shared one-time tasks. Existing tasks are never removed automatically.')));
  const label=el(p,'label'),enable=el(p,'input');enable.type='checkbox';enable.checked=cfg.enabled===true;enable.addEventListener('change',()=>{cfg.enabled=enable.checked;state.dirty=true;save.disabled=false});label.append(enable,el(p,'span',' '+t('Automatische Aufgaben aktivieren','Enable automatic tasks')));box.append(label);
  const add=(name,key,options)=>{const label=el(p,'label',name),select=el(p,'select');for(const [v,caption] of options){const option=el(p,'option',caption);option.value=String(v);select.append(option)}select.value=String(cfg[key]);select.addEventListener('change',()=>{cfg[key]=['lead_days','minutes'].includes(key)?Number(select.value):select.value;state.dirty=true;save.disabled=false});label.append(select);box.append(label)};
- const ids=Object.keys(p.hass.states||{}).filter(x=>/^calendar\.[a-z0-9_]+$/.test(x)).sort();
- add(t('Abholkalender','Collection calendar'),'calendar',[['',t('Bitte auswählen','Please select')],...ids.map(id=>[id,p.hass.states[id]?.attributes?.friendly_name||id])]);
+ const ids=Object.keys(p.platformClient.entityStates('calendar')||{}).filter(x=>/^calendar\.[a-z0-9_]+$/.test(x)).sort();
+ add(t('Abholkalender','Collection calendar'),'calendar',[['',t('Bitte auswählen','Please select')],...ids.map(id=>[id,p.platformClient.entityStates('calendar')[id]?.attributes?.friendly_name||id])]);
  add(t('Aufgabe vorher anlegen (Tage)','Days before pickup'),'lead_days',[0,1,2].map(n=>[n,String(n)]));
  add(t('Geplante Dauer (Minuten)','Planned duration (minutes)'),'minutes',[...new Set([5,10,15,20,30,45,60,cfg.minutes])].sort((a,b)=>a-b).map(n=>[n,String(n)]));
  add(t('Sprache der Aufgaben','Task language'),'language',[['de','Deutsch'],['en','English']]);

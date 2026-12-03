@@ -61,7 +61,7 @@ function renderSettings(p,t,locale){
  select.value=defaultEntity(p);select.disabled=st.busy;label.append(select);area.append(label);
  select.addEventListener('change',()=>{storeDefault(p,select.value);st.status='';p.render()});
  if(!list.length)area.append(el(p,'p',t('Keine verfügbare textfähige AI-Task-Entität gefunden.','No available text-capable AI Task entity found.')));
- const unavailable=Object.entries(p.hass?.states||{}).filter(([id,state])=>['unavailable','unsupported'].includes(aiEntityStatus(id,state)));
+ const unavailable=Object.entries(p.platformClient.entityStates('ai_task')).filter(([id,state])=>['unavailable','unsupported'].includes(aiEntityStatus(id,state)));
  if(unavailable.length){const detail=el(p,'details');detail.append(el(p,'summary',t('Nicht geeignete / verfügbare Entitäten','Unsupported / unavailable entities')+' ('+unavailable.length+')'));for(const [id,state] of unavailable)detail.append(el(p,'p',String(state.attributes?.friendly_name||id)+' · '+(aiEntityStatus(id,state)==='unsupported'?t('Keine Datengenerierung','No data generation'):t('Nicht verfügbar','Unavailable'))));area.append(detail)}
  const link=el(p,'a',t('KI-Integrationen in Home Assistant öffnen','Open AI integrations in Home Assistant'));link.href='/config/integrations';link.target='_blank';link.rel='noopener noreferrer';area.append(link);
  const check=button(p,st.busy?t('Verbindung wird geprüft …','Testing connection …'):t('Verbindung testen','Test connection'),async()=>{
