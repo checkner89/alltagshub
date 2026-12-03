@@ -5,7 +5,7 @@ function visible(p){return !!(p.hass?.user?.is_admin&&p.data?.access&&!p.data.ac
 function render(p,t){
  if(!visible(p)){drafts.delete(p);return}
  const main=p.shadowRoot.querySelector('main');if(!main)return;
- const box=el(p,'section');box.className='collection-settings';box.append(el(p,'h2',t('Müllabfuhr & Abholtermine','Waste collection & pickup dates')));
+ const box=el(p,'section');box.className='collection-settings';box.style.marginBlockStart='var(--space-4)';box.append(el(p,'h2',t('Müllabfuhr & Abholtermine','Waste collection & pickup dates')));
  if(!p.data.settings_unlocked||!p.data.collection){box.append(el(p,'p',t('Zum Bearbeiten zuerst die Administration entsperren.','Unlock administrator settings to edit.')));main.append(box);return}
  const user=p.hass.user.id;
  let state=drafts.get(p);if(!state||state.user!==user||(!state.dirty&&!state.saving&&state.revision!==p.data.revision)){state={user,revision:p.data.revision,config:{...p.data.collection},dirty:false,saving:false,message:''};drafts.set(p,state)}

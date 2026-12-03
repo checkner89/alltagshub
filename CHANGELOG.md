@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.13.10
+
+**Calendar UX & refresh hotfix / Kalenderkorrektur**
+
+- Kalenderverwaltung standardmäßig eingeklappt; Wochenübersicht zuerst, kompakte Terminkarte darunter / Calendar management collapsed by default; week header first, compact event card below.
+- Konsistente Abstände zur Müllabfuhr und zwischen Wochenkarten / Consistent spacing around weekly cards and collection settings.
+- Automatisches Laden standardmäßig aktiv, einschließlich vorhandener Kalender-Auswahlen; weiterhin abschaltbar. Aktualisierung alle fünf Minuten bei geöffneter Kalenderansicht / Automatic loading enabled by default, including existing selections; opt-out retained. Refresh after five minutes while the calendar is visible.
+- Termine bleiben bei normaler Navigation und während laufender Aktualisierung sichtbar; Datenschutz-Caches werden bei Sichtbarkeits-/Berechtigungswechsel verworfen. Keine dauerhafte Speicherung von Termintexten / Keep events visible during normal navigation and refresh; clear cache on visibility or permission changes. No persistent event text.
+- Zusätzliche DE/EN-Browserregressionen und aktualisierte Screenshots / Bilingual browser regressions and refreshed screenshots.
+
+
 ## 0.13.9
 
 **Intelligent Household – konsolidierter Entwicklungsstand**

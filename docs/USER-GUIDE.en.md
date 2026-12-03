@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.13.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.13.10 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -66,7 +66,7 @@ The dashboard shows selected tiles for the day and household organization. Adjus
 
 **Home → Calendar** shows household tasks for the selected week. Use the arrows to change weeks or Today to return.
 
-- Under Calendar events, select up to five existing HA calendars and choose **Load events**. Automatic loading is optional. The view is read-only and requires HA read permission. Event text is held temporarily in memory. Unavailable calendars remain selected; long lists initially show 30 events.
+- Under **Calendar events → Manage calendars**, select up to five HA calendars. Settings are collapsed by default. Automatic loading is enabled by default (including existing selections) and can be turned off. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it if automatic refresh is enabled. Only selection and the automatic refresh preference are saved per HA account and browser, not event contents. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
 - Under **Waste collection & collection dates**, an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. The 100-task limit still applies.
 
 ![Calendar with fictional native calendar events](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-calendar-live.png)
@@ -258,7 +258,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.13.9` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.13.10` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
