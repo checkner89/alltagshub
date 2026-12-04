@@ -5,9 +5,9 @@
 **One home, one shared plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.14.9-115e55)
+![Version](https://img.shields.io/badge/Version-0.15.0-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.14.9 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.15.0 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
@@ -16,6 +16,8 @@ Alltagshub combines everyday household organization and smart home features insi
 **How to use Alltagshub:** Start with the Today view, capture shopping and tasks quickly, then connect recipes, meal planning and pantry checks. Enable optional family, finance and AI modules only when needed.
 
 ## Features at a glance
+
+**Connection reliability (0.15.0):** After connectivity returns, shared data refreshes when no active draft blocks the update. Changes are never automatically queued offline.
 
 **Platform & product experience:** The daily agenda combines authorized HA appointments, household tasks and local meal plans. Today shows up to three prioritized suggestions without duplicate shopping/task counters; calendar preview is opt-in. Focused shopping has reachable entry and item menus, family profiles are more compact, AI recipe alternatives are explicitly reviewed, and observed device states can be captured in a draft. The transport adapter is a foundation for further platforms. The separate [Android connection prototype](android-connect/README.md) opens HA externally; a native app with its own sign-in is not available yet.
 

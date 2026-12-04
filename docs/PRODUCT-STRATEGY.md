@@ -1,4 +1,4 @@
-# Alltagshub – Produktstrategie / Product strategy (0.14.9 RC)
+# Alltagshub – Produktstrategie / Product strategy (0.15.0 RC)
 
 ## Positionierung / Positioning
 
@@ -53,3 +53,7 @@ The candidate introduces deterministic suggestions from authorized shared data, 
 ## 0.14 platform & connected experience
 
 The candidate introduces an injectable transport seam, capability detection, selected-day agenda and minimized meal projection, opt-in calendar dashboard preview, three actionable suggestions, focused shopping interactions, compact profiles, title-only AI recipe templates and manual device-state capture. These support the local-first differentiated workflow hypothesis. Native Android API authentication, full HA-domain separation, real-device validation, user adoption and monetization remain unproven. The Android launcher prototype is a connection experiment, not a native product launch.
+
+## 0.15 reliability / Verbindungsstabilität
+
+The first candidate improves the HA live-connection lifecycle and isolates late failed requests from new authorization epochs. No offline writes, native API authentication or standalone app are introduced. Physical devices and household beta validation remain open.

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.14.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.15.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -274,7 +274,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.14.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.15.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -289,7 +289,7 @@ Systemdiagnose & Verlauf unter Einstellungen → Allgemein → Home-Assistant-In
 
 ## 14. Datensicherung und Fehlerbehebung
 
-Wenn die Verbindung fehlt, weist die Oberfläche auf möglicherweise veraltete Daten hin. Änderungen werden nicht zur späteren Übertragung gespeichert. Der Tablet-/Kiosk-Modus ist eine Darstellungs- bzw. Rollenoption; für einen Benutzerwechsel wechsle weiterhin das HA-Konto. Die eingeschränkte Kiosk-Ansicht zeigt nur zulässige Aufgaben und Einkaufsartikel.
+Wenn die Verbindung fehlt, weist die Oberfläche auf möglicherweise veraltete Daten hin. Änderungen werden nicht zur späteren Übertragung gespeichert. Nach Wiederverbindung wechselt die Statusanzeige zurück auf Live, wenn das bestehende Live-Abonnement wieder verbunden ist. Der gemeinsame Datenstand wird im Hintergrund aktualisiert, sobald kein offener Entwurf, Dialog oder geschützter Bereich die Aktualisierung blockiert. Der Tablet-/Kiosk-Modus ist eine Darstellungs- bzw. Rollenoption; für einen Benutzerwechsel wechsle weiterhin das HA-Konto. Die eingeschränkte Kiosk-Ansicht zeigt nur zulässige Aufgaben und Einkaufsartikel.
 
 Einstellungen → Allgemein → Datensicherung: passenden Sicherungsumfang wählen und ZIP exportieren. Die vollständige Haushaltssicherung umfasst auch gemeinsame Inventar- und Erinnerungsdaten. Private Bereiche getrennt sichern. Haushalt-ZIP, normales JSON und CSV sind unverschlüsselt. Wähle im eigenen Familien- oder Finanzprofil **Verschlüsselte Sicherung**, gib ein separates Passwort mit mindestens 12 Zeichen zweimal ein und speichere die Datei. Die Verschlüsselung erfolgt lokal im sicheren Browserkontext (HTTPS), mit AES-256-GCM und PBKDF2-SHA-256 (600.000 Iterationen); das Passwort wird nicht gespeichert und kann nicht wiederhergestellt werden. Beim Import dieselbe verschlüsselte JSON-Datei unter **Private Sicherung importieren** wählen, Passwort eingeben und anschließend den Import ausdrücklich bestätigen. Alte unverschlüsselte JSON-Dateien funktionieren weiterhin. Das Verfahren schützt die exportierte Datei, nicht die Home-Assistant-Datenbank oder den CSV-Export. Maximal 8 MiB entschlüsseltes JSON. Nutze zusätzlich native HA-Backups. Wiederherstellung kann Daten verändern, deshalb vorher einen aktuellen Export und ein natives HA-Backup anlegen. Bestimmte Automatikfunktionen bleiben nach Wiederherstellung deaktiviert.
 
