@@ -90,7 +90,7 @@ export function recipeInput(d){return [d?.title,d?.yield?'Servings: '+d.yield:''
 async function generate(p,s,t,locale){
  if(!permitted(p)||p.busy||s.busy||p.activeDialog||!s.text.trim()||s.text.length>12000||!entities(p).some(([id])=>id===s.entity))return;
  const epoch=++s.epoch,mode=modes[p.tab],source=s.text,entity=s.entity;
- if(!await p.confirmDialog(t('Nur den oben eingegebenen Text an die ausgewählte KI senden? Der Anbieter kann Daten extern verarbeiten und Kosten verursachen. Keine sensiblen Daten eingeben.','Send only the entered text to the selected AI? The provider may process data externally and charge fees. Do not enter sensitive data.'))||!current(p,s,epoch)||s.text!==source||s.entity!==entity)return;
+ if(!await p.confirmDialog(t('Nur den oben eingegebenen Text an die ausgewählte KI senden? Der Anbieter kann Daten extern verarbeiten und Kosten verursachen. Keine Namen oder Diagnosen eingeben. Auch Zutaten-Ausschlüsse können Rückschlüsse auf Gesundheit erlauben.','Send only the entered text to the selected AI? The provider may process data externally and charge fees. Do not enter names or diagnoses. Ingredient exclusions may also reveal health information.'))||!current(p,s,epoch)||s.text!==source||s.entity!==entity)return;
  s.busy=true;s.error='';s.result=null;p.render();
  try{
   const wireMode=mode==='meals'&&p.data.preferences?.recipes_enabled!==false?'meal_recipes':mode;
@@ -115,7 +115,7 @@ async function adopt(p,s,row,t){
   if(p.hasActiveEditor?.())return;
   if(mode==='meals'){
    const week=p.mealWeek||p.data.week,day=p.data.today>=week&&p.data.today<=addDays(week,6)?p.data.today:week;
-   p.mealDraft={...p.mealBlank(day),title:row.title,note:row.note,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(row),revision:p.data.revision}: {})};p.mealPickerOpen=false;p.mealQuery='';p.mealRecipes=[];
+   p.mealDraft={...p.mealBlank(day),title:row.title,note:row.note,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(row),revision:p.data.revision}: {})};p.mealPickerOpen=false;p.mealQuery=row.title.slice(0,200);p.mealRecipes=[];p.mealRecipeSearch?.();
   }else if(mode==='shopping'){
    p.shoppingDraft={...p.blankShopping(),name:row.name,quantity:row.quantity};
   }else if(mode==='todos'){
@@ -147,6 +147,28 @@ function render(p,s,t,locale){
  const details=el(p,'details'),summary=el(p,'summary',t('KI-Assistent (Beta)','AI assistant (beta)'));details.open=s.open;details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});details.append(summary);
  details.append(el(p,'p',({recipe:t('Rezepttext strukturieren oder eine Rezeptidee erstellen.','Structure recipe text or create a recipe idea.'),meals:t('Gerichte für deinen Essensplan vorschlagen.','Suggest dishes for your meal plan.'),shopping:t('Aus einem Text Einkaufsartikel ableiten.','Extract shopping items from text.'),todos:t('Aus einer Beschreibung konkrete Aufgaben ableiten.','Turn a description into concrete tasks.')})[mode]));
  details.append(el(p,'small',t('Nur der Text unten wird an deine ausgewählte KI-Entität gesendet. Keine automatische Übertragung von Vorräten, Kalendern, Kindernoten, Gesundheits- oder Finanzdaten. Anbieter können Cloud-Dienste nutzen.','Only the text below is sent to your selected AI entity. No automatic transfer of pantry data, calendars, children’s grades, health or financial data. Providers may use cloud services.')));
+ if(mode==='meals'&&p.data.preferences?.recipes_enabled!==false){
+  const local=el(p,'div');local.className='ai-local-recipes';local.append(el(p,'h3',t('Zuerst in deiner Rezeptbibliothek suchen','Search your recipe library first')),el(p,'small',t('Die Suche bleibt lokal. Wähle ein vorhandenes Rezept oder erstelle darunter neue Vorschläge. Prüfe Zutaten selbst auf Eignung.','Search stays local. Choose an existing recipe or generate new suggestions below. Review ingredients yourself.')));
+  const label=el(p,'label',t('Rezept suchen','Search recipe')),query=el(p,'input');query.type='search';query.maxLength=200;query.placeholder=t('Name oder Zutat','Name or ingredient');label.append(query);
+  const list=el(p,'div');list.className='ai-local-results';
+  const search=button(p,t('Bibliothek durchsuchen','Search library'),async()=>{
+   if(!permitted(p)||p.busy||s.busy||p.activeDialog)return;
+   const epoch=s.epoch;search.disabled=true;list.textContent=t('Suche …','Searching …');
+   try{
+    const result=await p.request('recipe_read',{action:'list',query:query.value.trim(),favorites:false,page:0,thumbnails:false});
+    if(!current(p,s,epoch)||!list.isConnected)return;list.replaceChildren();
+    const rows=(result.items||[]).slice().sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)).slice(0,12);
+    if(!rows.length)list.append(el(p,'small',t('Keine passenden Rezepte. Unten kannst du ein neues Rezept vorschlagen lassen.','No matching recipes. Generate a new suggestion below.')));
+    for(const row of rows){const use=button(p,row.title,()=>{
+     if(!current(p,s,epoch)||p.hasActiveEditor?.()||p.busy||p.activeDialog)return;
+     const week=p.mealWeek||p.data.week,day=p.data.today>=week&&p.data.today<=addDays(week,6)?p.data.today:week;
+     p.mealDraft={...p.mealBlank(day),title:row.title,recipe_id:row.id,servings:p.recipeBase(row)||2};p.mealPickerOpen=false;p.mealQuery='';p.mealRecipes=[];p.render();
+    });list.append(use)}
+    if(result.total>rows.length)list.append(el(p,'small',t('Weitere Treffer: Suche verfeinern.','More matches: refine your search.')));
+   }catch(e){if(current(p,s,epoch)&&list.isConnected)list.textContent=errorText(t,aiErrorKey(e))}
+   finally{if(list.isConnected)search.disabled=false}
+  });local.append(label,search,list);details.append(local);
+ }
  if(!options.length){details.append(el(p,'p',t('Keine verfügbare AI Task-Entität. Richte in Home Assistant eine KI-Integration mit Datengenerierung ein.','No available AI Task entity. Configure a Home Assistant AI integration with data generation.')))}
  else{
   const label=el(p,'label',t('KI-Anbieter','AI provider')),select=el(p,'select');select.dataset.aiEntity='true';

@@ -684,6 +684,19 @@ const css=String.raw`
 .meal-editor-actions{display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .meal-editor-actions button{min-height:44px;min-width:120px}
 @container meal-editor (max-width:430px){.meal-editor .meal-editor-fields{grid-template-columns:minmax(0,1fr);gap:12px}.meal-editor-actions button{width:100%}}
+
+.food-profile,.meal-generated-recipe,.ai-food-profiles,.ai-local-recipes,.meal-diners{border:1px solid var(--line);border-radius:var(--radius-control);padding:12px;margin:12px 0;min-width:0}
+.food-profile h3,.meal-generated-recipe h3,.ai-local-recipes h3{margin:0 0 8px}
+.food-profile small,.meal-generated-recipe small,.ai-local-recipes small{display:block;line-height:1.5;margin:0 0 8px}
+.food-profile-fields{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))!important;gap:12px!important}
+.food-profile textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:64px}
+.meal-generated-recipe details p{white-space:pre-wrap;overflow-wrap:anywhere}
+.meal-generated-recipe summary{min-height:44px;cursor:pointer}
+.meal-diners{grid-column:1/-1}
+.meal-diners .checkline,.ai-food-profiles .checkline{min-height:44px;margin:0;gap:8px}
+.meal-diner-list,.ai-local-results{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ai-local-recipes input{width:100%;min-width:0}
+.ai-local-results button,.ai-local-recipes button,.ai-food-profiles button{min-height:44px;white-space:normal;max-width:100%}
 `;
 export function installExperienceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;

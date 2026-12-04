@@ -26,6 +26,11 @@ def clean_servings(value):
     ticks=round(value*6)
     return ticks//6 if ticks%6==0 else ticks/6
 
+def clean_diners(value):
+    if not isinstance(value,list) or len(value)>30 or any(not isinstance(x,str) or not x or len(x)>100 for x in value):
+        raise ValueError("Invalid diners")
+    return list(dict.fromkeys(value))
+
 def change_meals(data,payload,today):
     items=data.setdefault('meals',[])
     action=payload.get('action')
@@ -54,6 +59,9 @@ def change_meals(data,payload,today):
         cook=clean_text(payload['cook_id'],100)
         if cook and not any(p['id']==cook for p in data.get('people',[])): raise ValueError('Unknown cook')
         row['cook_id']=cook
+    if 'diners' in payload:
+        row['diners']=clean_diners(payload['diners'])
+        if not set(row['diners'])<={p['id'] for p in data.get('people',[])}: raise ValueError('Unknown diner')
     if action=='meal_add':
         if len(items)>=3000: raise ValueError('Maximal 3000 Essensplaneinträge möglich.')
         items.append({'id':uuid4().hex,**row})

@@ -11,7 +11,7 @@ from .shopping import clean_item
 from .pantry import clean_stock, amount, UNITS
 from .kitchen_catalog import clean_list, barcode
 from .recipes import clean_recipe
-from .meals import clean_servings, SLOTS
+from .meals import clean_diners,clean_servings, SLOTS
 from .maintenance import clean_entry
 from .organization import clean_inventory,clean_reminder
 from .rewards import clean_reward_shop
@@ -125,7 +125,7 @@ def validated(data,scope,current,today):
         out['meals']=[]
         for rid,x in identified(data['meals'],3000):
             day(x['date']); check(x['slot'] in SLOTS)
-            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':clean_servings(x['servings']),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500),**({'cook_id':txt(x['cook_id'],100)} if 'cook_id' in x else {})})
+            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':clean_servings(x['servings']),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500),**({'cook_id':txt(x['cook_id'],100)} if 'cook_id' in x else {}),**({'diners':clean_diners(x['diners'])} if 'diners' in x else {})})
     if 'shopping_lists' in data: out['shopping_lists']=[{'id':rid,**clean_list(x)} for rid,x in identified(data['shopping_lists'],30)]
     if 'shopping_products' in data:
         out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':'Open Food Facts' if x.get('source')=='Open Food Facts' else ''} for rid,x in identified(data['shopping_products'],500)]
