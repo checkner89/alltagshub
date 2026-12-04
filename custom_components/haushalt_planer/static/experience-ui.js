@@ -235,6 +235,34 @@ function kitchenJourney(p,t,main){
   if(actions.children.length){const follow=el(p,'section');follow.className='kitchen-followup';follow.append(el(p,'h2',p.tab==='shopping'?t('Nach dem Einkauf','After shopping'):t('Weiter in der Küche','Continue in the kitchen')),el(p,'p',p.tab==='shopping'?t('Aktualisiere deine Bestände bei Bedarf manuell. Es wird nichts automatisch übernommen.','Update your stock manually when needed. Nothing is transferred automatically.'):t('Plane Mahlzeiten oder ergänze deine Einkaufsliste.','Plan meals or add to your shopping list.')),actions);main.append(follow)}
  }
 }
+function kitchenWideLayout(p,t,main){
+ const ai=main.querySelector('.alltagshub-ai'),trigger=main.querySelector('.ai-context-trigger');
+ const prepareAI=(title,description)=>{
+  if(!ai||!trigger)return;
+  const details=ai.querySelector('details');if(!details)return;
+  const h=el(p,'h2',title),desc=el(p,'p',description);desc.className='kitchen-ai-description';
+  details.before(h,desc,trigger);trigger.textContent=t('KI-Assistent öffnen','Open AI assistant');ai.classList.add('kitchen-ai-card');
+ };
+ if(p.tab==='recipes'&&!p.recipeCooking&&!p.recipeEditing&&p.recipeCurrent?.()){
+  const article=main.querySelector('.recipe-detail:not(.cook-mode)'),toolbar=main.querySelector('.recipe-toolbar');if(!article||!toolbar)return;
+  main.classList.add('kitchen-recipe-detail-page');
+  const menu=toolbar.querySelector('.recipe-tools');if(menu){const actions=el(p,'div');actions.className='recipe-toolbar-actions';menu.before(actions);actions.append(menu)}
+  prepareAI(t('Rezeptideen mit KI','Recipe ideas with AI'),t('Lass dir eine Alternative vorschlagen oder strukturiere einen eigenen Rezepttext. Du entscheidest, was du übernimmst.','Ask for an alternative or structure your own recipe text. You decide what to adopt.'));
+  const follow=main.querySelector('.experience-journey');
+  if(ai||follow){const extras=el(p,'div');extras.className='recipe-detail-extras';article.after(extras);if(ai)extras.append(ai);if(follow)extras.append(follow)}
+ }
+ if(p.tab==='meals'){
+  const grid=main.querySelector('.meal-grid'),week=main.querySelector('.calendar'),ingredients=main.querySelector('.ingredient-panel'),templates=main.querySelector('.meal-templates');if(!grid||!week)return;
+  main.classList.add('kitchen-meal-page');
+  const editor=main.querySelector('.meal-editor');if(editor){week.after(editor)}
+  const layout=el(p,'div'),primary=el(p,'div'),side=el(p,'aside');layout.className='meal-workspace';primary.className='meal-workspace-main';side.className='meal-workspace-side';side.setAttribute('aria-label',t('Planungshilfen','Planning tools'));
+  grid.before(layout);layout.append(primary,side);
+  const title=el(p,'h2',t('Deine Woche','Your week'));title.className='meal-workspace-title';primary.append(title,grid);
+  if(ingredients)side.append(ingredients);if(templates)side.append(templates);
+  prepareAI(t('Essensideen mit KI','Meal ideas with AI'),t('Hole dir Vorschläge für Mahlzeiten. Prüfe die Ergebnisse, bevor du sie einplanst.','Get meal suggestions. Review the results before planning them.'));
+  if(ai)side.append(ai);if(!side.children.length)side.hidden=true;
+ }
+}
 function deviceLayout(p,t,main){
  const section=main.querySelector('.device-settings');if(!section)return;
  const rows=[...section.querySelectorAll(':scope > .device-order')];const title=section.querySelector(':scope > h3');const mobile=section.querySelector(':scope > .mobile-options');
@@ -567,11 +595,79 @@ const css=String.raw`
 @container kitchen-page (max-width:340px){
  .pantry-workspace .pantry-core-fields,.pantry-workspace .pantry-advanced-fields{grid-template-columns:minmax(0,1fr)}
 }
+
+/* 0.19.7: recipe and meal planning use the available workspace, not the viewport. */
+.kitchen-recipe-detail-page,.kitchen-meal-page{container:kitchen-wide / inline-size}
+.kitchen-recipe-detail-page .recipe-toolbar,.kitchen-recipe-detail-page .recipe-detail-extras{max-width:860px;margin-inline:auto}
+.kitchen-recipe-detail-page .recipe-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.recipe-toolbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.recipe-toolbar-actions .recipe-tools summary{width:44px;height:44px;box-sizing:border-box}
+.kitchen-recipe-detail-page .recipe-detail-extras{display:grid;gap:12px}
+.kitchen-recipe-detail-page .recipe-detail-extras>.experience-journey{margin:0}
+.kitchen-ai-card{display:grid;gap:10px;min-width:0;align-content:start;margin:0}
+.kitchen-ai-card h2,.kitchen-ai-card p,.kitchen-ai-card small{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.kitchen-ai-card .ai-context-trigger{justify-self:start;max-width:100%;margin:0}
+.kitchen-ai-card details>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}
+.kitchen-ai-card details>summary::before{content:'›';font-size:20px;color:var(--accent)}
+.kitchen-ai-card details[open]>summary::before{transform:rotate(90deg)}
+.kitchen-ai-card details>summary::-webkit-details-marker{display:none}
+.meal-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.meal-workspace-main,.meal-workspace-side{display:grid;gap:12px;min-width:0;align-content:start}
+.meal-workspace-side[hidden]{display:none}
+.meal-workspace-title{margin:0;font-size:var(--font-heading)}
+.meal-workspace-side>section{margin:0;min-width:0;padding:14px}
+.meal-workspace-side .head{margin:0 0 8px;gap:8px;align-items:center;flex-wrap:wrap}
+.meal-workspace-side .head>div{flex:1 1 150px;min-width:0}
+.meal-workspace-side .head h2{margin:0 0 5px}
+.meal-workspace-side .head p{margin:0;line-height:1.5}
+.meal-workspace-side .head button,.meal-workspace-side .experience-journey button{min-height:44px;max-width:100%;white-space:normal}
+.meal-workspace-side .experience-journey{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.meal-workspace-side .experience-journey button{flex:1 1 120px}
+.meal-workspace-side .private-row{flex-wrap:wrap;min-width:0}
+.meal-workspace-side .private-row-actions{flex-wrap:wrap;max-width:100%}
+.kitchen-meal-page .meal-grid{grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+.kitchen-meal-page .meal-day{padding:14px;min-width:0}
+.kitchen-meal-page .meal-day .head{gap:8px;align-items:center;margin-bottom:8px}
+.kitchen-meal-page .meal-day .head h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.kitchen-meal-page .meal-day>p{margin:0;color:var(--muted)}
+.kitchen-meal-page .meal-day [data-action=meal-add]{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}
+.kitchen-meal-page .meal-entry{flex-wrap:wrap}
+.kitchen-meal-page .meal-actions{flex-wrap:wrap}
+@container kitchen-wide (min-width:700px){
+ .kitchen-recipe-detail-page .recipe-toolbar,.kitchen-recipe-detail-page .recipe-detail,.kitchen-recipe-detail-page .recipe-detail-extras{max-width:1160px;width:100%;box-sizing:border-box}
+ .kitchen-recipe-detail-page .recipe-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+ .kitchen-recipe-detail-page .recipe-detail>section{margin:0;min-width:0;grid-column:1/-1}
+ .kitchen-recipe-detail-page .recipe-detail>.recipe-ingredients{grid-column:1}
+ .kitchen-recipe-detail-page .recipe-detail>.recipe-preparation{grid-column:2}
+ .kitchen-recipe-detail-page .recipe-hero:has(.recipe-images){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch}
+ .kitchen-recipe-detail-page .recipe-hero>.recipe-images{display:grid;gap:4px;align-content:start;min-width:0;padding:0}
+ .kitchen-recipe-detail-page .recipe-hero .recipe-photo{width:100%;height:auto;max-height:300px;aspect-ratio:4/3;object-fit:cover}
+ .kitchen-recipe-detail-page .recipe-hero-body{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:20px;gap:12px}
+ .kitchen-recipe-detail-page .recipe-hero h2{font-size:clamp(22px,2.4vw,30px);margin:0;line-height:1.25}
+ .kitchen-recipe-detail-page .recipe-hero .recipe-description{margin:0}
+ .kitchen-recipe-detail-page .recipe-quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+ .kitchen-recipe-detail-page .recipe-quick-actions button{flex:1 1 112px;min-width:0;white-space:normal}
+ .kitchen-recipe-detail-page .recipe-detail-extras{margin-top:14px;grid-template-columns:minmax(0,1fr)}
+ .kitchen-meal-page .meal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kitchen-meal-page .meal-day:last-child:nth-child(odd){grid-column:1/-1}
+}
+@container kitchen-wide (min-width:940px){
+ .meal-workspace{grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr)}
+ .meal-workspace:has(.meal-workspace-side[hidden]){grid-template-columns:minmax(0,1fr)}
+ .kitchen-meal-page .meal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container kitchen-wide (min-width:1400px){
+ .kitchen-meal-page .meal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kitchen-meal-page .meal-day:last-child:nth-child(odd){grid-column:1/-1}
+}
+@container kitchen-wide (max-width:699px){
+ .kitchen-recipe-detail-page .recipe-toolbar,.kitchen-recipe-detail-page .recipe-detail-extras{max-width:860px}
+}
 `;
 export function installExperienceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  const originalPictures=Panel.prototype.loadRecipePictures;if(typeof originalPictures==='function')Panel.prototype.loadRecipePictures=function(id){const key=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.pictureEpoch,id,this.recipeCurrent()?.images||[]]);return coalescedRead(this,key,()=>originalPictures.call(this,id))};
  Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r)delete r.familyOverview;if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);shopping(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main)};
+ Panel.prototype.render=function(){const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);shopping(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);kitchenWideLayout(this,t,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main)};
 }
