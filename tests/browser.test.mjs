@@ -249,10 +249,9 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   try{
    await openAI(page,lang,'meals');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.people[0].food={avoid:'fixture exclusion',dislike:'fixture dislike'};p.render()},lang);
    await page.locator('.alltagshub-ai .ai-main>summary').click();await page.locator('[data-ai-text]').fill('Dinner');
-   await page.locator('.ai-food-profiles>summary').click();await page.locator('.ai-food-profiles input[type=checkbox]').first().check();await page.locator('.ai-food-profiles button').click();
-   const text=await page.locator('[data-ai-text]').inputValue();assert.ok(text.includes('fixture exclusion'));assert.ok(!text.includes('Alex'));
+   await page.locator('.ai-food-profiles>summary').click();await page.locator('.ai-food-profiles input[type=checkbox]').first().check();assert.equal(await page.locator('[data-ai-text]').inputValue(),'Dinner');
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/ai_draft')).length),0);
-   await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().click();
+   await page.locator('[data-ai-generate]').click();const preview=await page.locator('#app-dialog-description').innerText();assert.ok(preview.includes('fixture exclusion'));assert.ok(!preview.includes('Alex'));await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().click();
    assert.equal(await page.locator('.meal-editor-fields').count(),1);assert.equal(await page.locator('.meal-generated-recipe').count(),1);await page.locator('[data-meal-diner]').first().check();
    assert.equal(await page.evaluate(()=>window.panel.mealDraft.diners[0]),'p');
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:950});await noOverflow(page)}

@@ -34,6 +34,24 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(recipe_page(items,None,query="Carrot",favorites=True,category="Lunch")["total"],13)
         with self.assertRaises(ValueError): recipe_page(items,None,category=["Lunch"])
 
+    def test_ai_provider_preferences_are_validated_and_not_imported_from_backups(self):
+        from household_test.backup import export_data,validated
+        prefs=planner.clean_preferences({'ai_enabled':True,'ai_text_entity':'ai_task.text','ai_image_entity':'ai_task.image'})
+        self.assertEqual(prefs['ai_text_entity'],'ai_task.text')
+        self.assertEqual(prefs['ai_image_entity'],'ai_task.image')
+        for bad in (True,123,'calendar.other','ai_task.x/y'):
+            with self.assertRaises(ValueError): planner.clean_preferences({'ai_text_entity':bad})
+        planner.ensure(self.data,self.week)
+        self.data['settings']=prefs
+        data=export_data(self.data,'all')
+        self.assertNotIn('ai_text_entity',data['settings'])
+        self.assertNotIn('ai_image_entity',data['settings'])
+        current=planner.initial()
+        current['settings']={'ai_enabled':True,'ai_text_entity':'ai_task.current'}
+        restored=validated(data,'all',current,self.week)
+        self.assertEqual(planner.preferences(restored)['ai_text_entity'],'ai_task.current')
+        self.assertEqual(planner.preferences(restored)['ai_image_entity'],'')
+
     def test_pre_ai_backup_does_not_enable_ai_or_lose_existing_rows(self):
         from household_test.backup import export_data,validated
         planner.ensure(self.data,self.week)
