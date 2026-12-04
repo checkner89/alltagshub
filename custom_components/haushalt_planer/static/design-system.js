@@ -458,4 +458,79 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
  .pageintro>div:first-child{flex-basis:100%}
  .pageintro>button{max-width:100%}
 }
+
+/* Distinct household-member editors; no data or save-semantics changes. */
+.people-settings{display:grid;gap:var(--space-4)}
+.people-settings>.head,.people-settings>p{margin:0}
+.person-editor-card{container-type:inline-size;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-4);display:grid;gap:var(--space-4)}
+.person-card-heading{display:flex;align-items:center;gap:12px;padding:0 0 12px;border-bottom:1px solid var(--line);min-width:0}
+.person-card-heading h3,.person-availability h3{margin:0;font-size:var(--font-heading)}
+.person-card-heading>div:last-child{min-width:0;overflow-wrap:anywhere}
+.person-name-row{align-items:flex-end;margin:0}
+.person-name-row label{flex:1;min-width:0;margin:0}
+.person-name-row button{min-width:44px}
+.person-card-body{display:grid;gap:var(--space-4);min-width:0}
+.person-card-body>div{min-width:0}
+.person-card-body .food-profile{margin:0 0 var(--space-4);padding:var(--space-3);background:var(--bg)}
+.person-card-body .food-profile-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end}
+.person-card-body .food-profile-fields label{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;margin:0;overflow-wrap:anywhere}
+.person-card-body .food-profile-fields textarea{display:block;width:100%;min-height:80px;margin-top:8px;resize:vertical}
+.person-card-body .reminders{margin:0}
+.person-card-body .days{margin-bottom:0}
+@container (max-width:560px){
+ .person-card-body .food-profile-fields{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:600px){
+ .person-editor-card{padding:var(--space-3);border-radius:var(--radius-card-mobile)}
+ .person-card-body .food-profile-fields{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* Mobile Safari: explicit field bounds and equal family action targets. */
+.private-form{min-width:0}
+.private-form label{display:block;min-width:0;max-width:100%;margin-bottom:var(--space-3)}
+.private-form input:not([type=checkbox]):not([type=radio]),.private-form select,.private-form textarea{display:block;box-sizing:border-box;width:100%;inline-size:100%;max-inline-size:100%;min-inline-size:0;min-width:0;margin-inline:0}
+.private-form input[type=date],.private-form input[type=datetime-local],.private-form input[type=time]{-webkit-appearance:none;appearance:none;text-align:start}
+.private-form input::-webkit-date-and-time-value{text-align:start;min-width:0}
+.family-quick-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch!important;gap:var(--space-2)}
+.family-quick-actions button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:0;min-height:58px;white-space:normal;overflow-wrap:anywhere;padding:8px 4px;line-height:1.2}
+.family-quick-actions button>span{font-size:20px;line-height:1}
+@media(max-width:600px){
+ nav.group-nav .nav-group,nav.group-nav .nav-single{flex:1 1 0;min-width:0;max-width:100%}
+ .group-nav summary,.group-nav .nav-single{min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere}
+ .group-nav .nav-label{display:block;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+}
+
+@media(max-width:600px){
+ nav.group-nav{flex-wrap:wrap}
+ nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 40%;min-width:0}
+ nav.group-nav .nav-group>summary,nav.group-nav>.nav-single{box-sizing:border-box;min-width:0;width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+
+nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
+/* On narrow screens keep the open header menu in flow, not over the navigation. */
+@media(max-width:600px){
+ header:has(>.header-more[open]){position:relative;top:auto;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;grid-template-rows:auto auto}
+ header:has(>.header-more[open]):not(:has(>.quick-create)){grid-template-columns:44px minmax(0,1fr) 44px}
+ header>.header-more[open]{grid-column:1/-1;grid-row:2;position:static;min-width:0}
+ header>.header-more[open]>summary{position:absolute;inset-block-start:8px;inset-inline-end:max(6px,env(safe-area-inset-right,0px))}
+ header>.header-more[open]>.header-more-menu{position:static;width:100%;max-width:100%;margin:0}
+ nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
+}
+/* WebKit: fixed grid tracks avoid flex min-content overflow at 320px. */
+@media(max-width:600px){
+ nav.group-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;max-width:100%;gap:4px}
+ nav.group-nav>.nav-group,nav.group-nav>.nav-single{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+ nav.group-nav>.nav-group>summary,nav.group-nav>.nav-single{min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
+ nav.group-nav .nav-label{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+}
+
+
+/* Bound navigation at the actual content width, not just viewport width. */
+nav.group-nav{min-width:0;max-width:100%;flex-wrap:wrap}
+nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 110px;min-width:0;max-width:100%;margin:0}
+nav.group-nav>.nav-group>summary,nav.group-nav>.nav-single{width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+nav.group-nav .nav-label{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
+@media(max-width:600px){nav.group-nav .nav-chevron{display:none}}
+
 `;

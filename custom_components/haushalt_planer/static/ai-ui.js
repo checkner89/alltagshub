@@ -1,6 +1,6 @@
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
-const modes={recipes:'recipe',meals:'meals',shopping:'shopping',family:'todos'};
+const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
 function scope(p){
  const user=p.hass?.user?.id,mode=modes[p.tab],profile=p.tab==='family'?p.privateRecord?.id:'';
  return user&&mode&&(p.tab!=='family'||profile&&profile===p.privateId)?JSON.stringify([user,p.accessEpoch,mode,profile]):'';

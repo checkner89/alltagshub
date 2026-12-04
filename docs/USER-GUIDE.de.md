@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.20.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.20.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -274,7 +274,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.20.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.20.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -396,3 +396,8 @@ Unter Einstellungen → Personen → Ernährung & Vorlieben kannst du mit Zustim
 ### Visuelle Essensplanung (0.20.9)
 
 Heute zeigt lokale Rezeptbilder, Zeiten (falls im Rezept vorhanden) und geplante Portionen. Ein Gericht erhält eine große Vorschau, mehrere Gerichte kompakte Karten. Rezept und Kochmodus lassen sich direkt öffnen. Im Wochenplan erscheinen kleine lokale Vorschaubilder. Der Tagesabgleich meldet nur eindeutig berechenbare Zutaten; manuelle Mengen und Einheiten müssen geprüft werden. Der Wochenabgleich bleibt separat. Für ein optionales KI-Rezeptbild im Rezepteditor muss ein Administrator eine bildfähige AI Task in HA bereitstellen, den Anbieter wählen und den Versand des Gerichtstitels bestätigen. Anbietergebühren möglich; das Ergebnis ist eine Illustration, kein echtes Gerichtsfoto. Erst Übernahme und Speichern ändern das Rezept. HA kann zusätzlich eine Kopie im Medienverzeichnis ablegen. Keine automatischen externen Bildabrufe.
+
+
+### Haushaltsmitglieder und Familienorganisation (0.20.10)
+
+**Haushaltsmitglieder** sind Personen für die gemeinsame Aufgabenplanung, Verfügbarkeit, Wochenbudgets, Abwesenheiten und Ernährungswünsche. Die Einstellungen zeigen jedes Mitglied in einer eigenen Karte. **Familienorganisation** enthält separate private oder ausdrücklich freigegebene Profile für Babys, Kinder und Schule, Erwachsene, Angehörige, gemeinsame Familienaufgaben oder persönliche Aufgaben. Ein Familienprofil wird nicht automatisch zu einem Haushaltsmitglied. **Inventar** verwaltet Geräte, Möbel, Garantien und Wartungen; die Suche kann bei fehlenden Treffern zurückgesetzt werden. Bestehende Daten und Berechtigungen bleiben unverändert.

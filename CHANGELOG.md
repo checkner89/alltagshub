@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.20.10
+
+**Haushaltsmitglieder und Inventar / Household members and inventory**
+
+- Eigene gerahmte Karte pro Haushaltsmitglied mit eindeutigem Kopf, aktualisiertem Namen, Verfügbarkeit und Ernährungsprofil. / Separate framed editor for each household member with a clear heading, live name, availability and food profile.
+- Ernährungsfelder auf kleinen Ansichten einspaltig und auf großen Ansichten bündig ausgerichtet. / Single-column food fields in narrow layouts, aligned on wide layouts.
+- Klare Unterscheidung zwischen Haushaltsmitgliedern für Aufgaben und Familienorganisation für private/freigegebene Profile. / Explicit distinction between chore scheduling members and private/shared family profiles.
+- Inventar: vollbreite Suche im eigenen Bereich, konsistente Abstände und Leerzustände mit passenden Aktionen. / Full-width inventory search, consistent spacing and actionable empty states.
+
+- Familienkalender automatisch aktualisieren, kompakte Kalenderwahl, gleich hohe Schnellaktionen, iOS-Datumsfelder und generische Familien-KI aus der Ansicht entfernt. / Automatic family calendar refresh, compact calendar selection, equal quick actions, bounded iOS date fields and removal of generic family AI from the view.
+
+Keine Datenmigration oder Berechtigungsänderung. Kein automatischer HA-Neustart. / No data migration or permission changes. No automatic HA restart.
+
 ## 0.20.9
 
 **Visuelle Essensplanung / Visual meal planning**
