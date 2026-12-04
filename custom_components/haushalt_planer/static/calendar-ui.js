@@ -13,6 +13,15 @@ export function observeCalendarConnection(s,client){
 }
 export function calendarRefreshDue(s,now=Date.now()){return !s.offline&&!s.busy&&(!s.loaded||s.expires>0&&now>=s.expires);}
 const formatters=new Map();
+const dateFormatters=new Map();
+function localDateFormatter(zone){
+ if(!dateFormatters.has(zone)){
+  const value=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
+  if(dateFormatters.size>=16)dateFormatters.delete(dateFormatters.keys().next().value);
+  dateFormatters.set(zone,value);
+ }
+ return dateFormatters.get(zone);
+}
 function formatter(locale,zone){const key=JSON.stringify([locale,zone]);if(!formatters.has(key)){if(formatters.size>=16)formatters.delete(formatters.keys().next().value);formatters.set(key,new Intl.DateTimeFormat(locale,{timeZone:zone,weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}return formatters.get(key)}
 export function calendarPage(rows,visible=CALENDAR_PAGE_SIZE){return rows.slice(0,Math.max(CALENDAR_PAGE_SIZE,Number.isSafeInteger(visible)?visible:CALENDAR_PAGE_SIZE))}
 export function calendarSources(ids,states){return cleanSelection(ids).filter(id=>Object.hasOwn(states||{},id)&&states[id]?.state!=='unavailable'&&states[id]?.state!=='unknown')}
@@ -35,7 +44,7 @@ export function calendarLocalDate(value,zone='UTC'){
  if(typeof value!=='string')return '';
  if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value;
  const dt=new Date(value);if(!Number.isFinite(dt.getTime()))return '';
- try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(dt);
+ try{const parts=localDateFormatter(zone).formatToParts(dt);
  return ['year','month','day'].map(k=>parts.find(x=>x.type===k)?.value).join('-')}catch{return ''}
 }
 export function eventAgendaDays(event,days,zone='UTC'){
@@ -119,8 +128,9 @@ function renderCalendar(p,s,t){
  const main=p.shadowRoot.querySelector('main'),grid=main.querySelector('.week-grid');
  const cards=[...main.querySelectorAll('.week-grid [data-agenda-date]')],days=cards.map(x=>x.dataset.agendaDate),zone=p.platformClient.timeZone(),locale=t('de-DE','en-GB');
  const byDay=new Map(cards.map(x=>[x.dataset.agendaDate,x]));
- const allDays=[...main.querySelectorAll('.calendar-date[data-id]')].map(x=>x.dataset.id),counts=new Map();for(const row of s.events||[])for(const day of eventAgendaDays(row,allDays,zone))counts.set(day,(counts.get(day)||0)+1);for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'span','• '+count);mark.className='calendar-event-count';mark.setAttribute('aria-hidden','true');dateButton.append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+t('Termine','events'));}
- const mapped=(s.events||[]).flatMap(row=>eventAgendaDays(row,days,zone).map(day=>({row,day})));
+ const allDays=[...main.querySelectorAll('.calendar-date[data-id]')].map(x=>x.dataset.id),counts=new Map(),visibleDays=new Set(days),mapped=[],projectionDays=[...new Set([...allDays,...days])];
+ for(const row of s.events||[])for(const day of eventAgendaDays(row,projectionDays,zone)){counts.set(day,(counts.get(day)||0)+1);if(visibleDays.has(day))mapped.push({row,day});}for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'span','• '+count);mark.className='calendar-event-count';mark.setAttribute('aria-hidden','true');dateButton.append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+t('Termine','events'));}
+ // Reuse the day projection for both count badges and visible agenda rows.
  // Date-only items precede clock times. Existing task controls remain in the same day cards.
  mapped.sort((a,b)=>a.day.localeCompare(b.day)||Number(b.row.start.length===10)-Number(a.row.start.length===10)||(Date.parse(a.row.start)-Date.parse(b.row.start)));
  for(const {row,day} of calendarPage(mapped,s.visible)){
