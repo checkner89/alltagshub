@@ -499,4 +499,10 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
  .group-nav summary,.group-nav .nav-single{min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere}
  .group-nav .nav-label{display:block;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 }
+
+@media(max-width:600px){
+ nav.group-nav{flex-wrap:wrap}
+ nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 40%;min-width:0}
+ nav.group-nav .nav-group>summary,nav.group-nav>.nav-single{box-sizing:border-box;min-width:0;width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
 `;
