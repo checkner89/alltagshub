@@ -28,4 +28,5 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Bind live subscriptions and asynchronous responses to the exact active session, including renewal on the same connection; suppress detached-panel refresh.
 - [x] Set 0.21.0 candidate metadata and enforce cache-version alignment across all imported frontend modules.
 - [ ] Verify new invalidation/session tests and complete final-candidate evidence.
+- [x] Stage keyboard focus recovery for navigation rerenders (0.21.1 accessibility work; verify browser tests before merging).
 - [ ] Complete remaining 0.21 gates before starting subsequent functional milestones.

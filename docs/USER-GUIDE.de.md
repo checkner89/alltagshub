@@ -53,6 +53,8 @@ Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person ode
 
 ![Startseite – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-dashboard.png)
 
+Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach einer erneuten Darstellung erhalten. Schließt die Aktualisierung ein geöffnetes Menü, wechselt der Fokus zurück zum Menükopf. Pfeiltasten öffnen und navigieren das Menü, Escape schließt es.
+
 ## 3. Personen, Räume und Aufgaben
 
 **Personen anlegen:** Unter Verwaltung → Personen bzw. den Einstellungstab für Personen wechseln. Namen, verfügbare Wochentage, Zeitbudget und Abwesenheiten pflegen. Bei Bedarf mit einer vorhandenen HA-Person verknüpfen.
