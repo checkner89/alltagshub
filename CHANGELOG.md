@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.20.26
+
+**Mobiler Hotfix / Mobile hotfix**
+
+- Smartphone-Navigation bleibt in regulären Einstellungen erhalten; ungespeicherte Änderungen werden vor dem Verlassen abgefragt. Kompakte Fertig-/Abbrechen-Aktion. / Retain phone navigation in regular settings, confirm unsaved changes, compact Done/Cancel control.
+- Lokalisierte schließbare Fehlermeldungen; veraltete Modulfehler werden beim Wechsel in Essensplan oder Einstellungen zurückgesetzt. Zugriffsprüfungen bleiben unverändert. / Localized dismissible errors; clear stale module errors on entering meals or settings without weakening access checks.
+- Home Assistant AI Task erhält ein Ausgabeschema; validierte strukturierte Antworten und begrenzte alternative Rezeptformate werden unterstützt. / Request structured AI Task output and validate bounded alternate recipe formats.
+
+Kein automatischer HA-Neustart. / No automatic HA restart.
+
 ## 0.20.25
 
 **Konsolidierter UX- und KI-Release-Kandidat / Consolidated UX and AI release candidate**

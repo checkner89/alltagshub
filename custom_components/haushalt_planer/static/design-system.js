@@ -564,4 +564,15 @@ nav.group-nav .nav-label{display:block;min-width:0;max-width:100%;white-space:no
 nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
 @media(max-width:600px){nav.group-nav .nav-chevron{display:none}}
 
+.pageintro.settings-pageintro .head{gap:6px;flex-wrap:wrap}
+.pageintro.settings-pageintro .head button{flex:0 0 auto;width:auto;min-width:44px;min-height:44px;padding:8px 14px}
+@media(max-width:600px){
+ .pageintro.settings-pageintro{display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}
+ .pageintro.settings-pageintro>div:first-child{flex:1 1 180px;min-width:0}
+ .pageintro.settings-pageintro .head{flex:0 1 auto;width:auto;max-width:100%;margin-inline-start:auto}
+}
+.error.error-actionable{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.error.error-actionable span{min-width:0;overflow-wrap:anywhere}
+.error.error-actionable button{flex:none;min-width:44px;min-height:44px;width:44px;padding:4px;border:0;background:transparent;color:inherit}
+
 `;

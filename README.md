@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.20.25-115e55)
+![Version](https://img.shields.io/badge/Version-0.20.26-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -85,6 +85,8 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 5. Lege Haushaltsmitglieder, Räume, Aufgaben und gewünschte Module fest. Private Bereiche aktivierst du bei Bedarf gesondert.
 
 Bei Updates installiere die neue Version über den Marketplace, starte Home Assistant neu und lade gegebenenfalls die Browser-/App-Ansicht neu. Sichere wichtige Daten vorher.
+
+Die Smartphone-Navigation bleibt auch in den regulären Einstellungen verfügbar. KI-Vorschläge verwenden strukturierte, vor der Übernahme geprüfte Antworten; Berechtigungen bleiben unverändert.
 
 ## Bedienungsanleitung
 
