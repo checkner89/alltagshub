@@ -33,4 +33,4 @@ def today_meals(data,today):
     from .meals import meal_week
     from .planner import monday
     items=[r for r in meal_week(data,monday(today)) if r['date']==today.isoformat()]
-    return {'items':[{k:r[k] for k in ('id','title','slot','servings','recipe_id','recipe_available')} for r in items[:5]],'total':len(items)}
+    return {'items':[{k:r[k] for k in ('id','title','slot','servings','recipe_id','recipe_available','base_servings')} for r in items[:5]],'total':len(items)}

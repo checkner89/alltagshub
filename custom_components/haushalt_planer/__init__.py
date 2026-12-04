@@ -26,7 +26,7 @@ from .shopping import change_shopping
 from .kitchen_catalog import change_catalog, barcode
 from .pantry import change_pantry
 from .recipe_media import Media
-from .recipe_library import recipe_page,recipe_detail,recipe_image,save_recipe,import_archive
+from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_previews,save_recipe,import_archive
 from .recipe_upload import Upload
 from .recipe_source import fetch_recipe_source,validate_url as validate_recipe_url
 from .recipe_document import document_payload,extract_document
@@ -540,7 +540,7 @@ async def ws_recipe_read(hass,connection,msg):
             try: result=recipe_detail(items,p.get('id'))
             except (ValueError,TypeError): connection.send_error(msg['id'],'invalid_input','Recipe not found'); return
             connection.send_result(msg['id'],result); return
-        if action not in ('list','image'):
+        if action not in ('list','image','meal_cards'):
             connection.send_error(msg['id'],'invalid_input','Unknown recipe action'); return
         # The published state is copy-on-write. Bound expensive media reads without
         # blocking household mutations; verify the same snapshot and access again.
@@ -550,6 +550,7 @@ async def ws_recipe_read(hass,connection,msg):
         revision=rt['data']['revision']
     try:
         if action=='list': result=await hass.async_add_executor_job(recipe_page,items,rt['media'],p.get('query',''),p.get('favorites',False),p.get('page',0),p.get('thumbnails',True),p.get('category',''))
+        elif action=='meal_cards': result=await hass.async_add_executor_job(recipe_card_previews,items,rt['media'],p.get('ids'))
         else: result=await hass.async_add_executor_job(recipe_image,items,rt['media'],p.get('id'),p.get('ref'))
     except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
     finally:
@@ -704,9 +705,12 @@ async def ws_meal_read(hass,connection,msg):
             if not preferences(rt['data'])['meals_enabled']: raise ValueError('Essensplanung ist deaktiviert.')
             start=week_start(p.get('week'),dt_util.now().date())
             rows=meal_week(rt['data'],start)
-            if p.get('action')=='ingredients':
+            if p.get('action') in ('ingredients','today_ingredients'):
                 if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
-                result=await hass.async_add_executor_job(ingredient_report,rt['data'],start)
+                day=dt_util.now().date() if p.get('action')=='today_ingredients' else None
+                result=await hass.async_add_executor_job(ingredient_report,rt['data'],start,day)
+                if day is not None:
+                    result={'missing':sum(1 for x in result['items'] if x['missing']>0 and not x['unit_conflict']), 'manual':result['manual_count']+len(result['missing_recipes']), 'matched':len(result['items'])}
                 result['revision']=rt['data']['revision']
                 connection.send_result(msg['id'],result); return
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
