@@ -56,18 +56,19 @@ function dashboard(p,t,main){
  if(p.tab!=='dashboard'||p.dashboardDraft)return;
  const data=p.data,summary=todaySummary(data),section=el(p,'section');section.className='experience-today';
  const head=el(p,'div');head.className='head';const name=el(p,'div');name.append(el(p,'h2',summary.person?t('Heute für ','Today for ')+summary.person:t('Heute im Haushalt','Today at home')),el(p,'small',summary.person?t('Deine verknüpften Haushaltsaufgaben','Your linked household tasks'):t('Alle freigegebenen Haushaltsaufgaben','All accessible household tasks')));head.append(name,btn(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person?'my-tasks':'week')));head.classList.add('experience-today-heading');section.append(head);
- const grid=el(p,'div');grid.className='experience-today-grid';const tasks=el(p,'div');tasks.className='experience-today-tasks';tasks.append(el(p,'h3',t('Als Nächstes','Up next')));grid.append(tasks);section.append(grid);
+ const grid=el(p,'div');grid.className='experience-today-grid';const tasks=el(p,'div');tasks.className='experience-today-tasks';tasks.append(el(p,'h3',t('Aufgaben heute','Today’s tasks')));grid.append(tasks);section.append(grid);
  const stats=el(p,'div');stats.className='experience-today-counts';
  for(const [number,label] of [[summary.open,t('Heute offen','Open today')],[summary.done,t('Erledigt','Completed')],[summary.overdue,t('Überfällig','Overdue')]]){const cell=el(p,'div');cell.append(el(p,'strong',String(number)),el(p,'small',label));stats.append(cell)}tasks.append(stats);
  const rows=el(p,'div');rows.className='experience-next';for(const task of summary.next){const row=el(p,'div');row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<data.today?t('Überfällig','Overdue'):t('Heute','Today')));rows.append(row)}if(summary.next.length)tasks.append(rows);else tasks.append(el(p,'p',t('Keine offenen Aufgaben für heute.','No open tasks for today.')));
  const available=new Map(p.navigationGroups().flatMap(g=>g[3]));
- if(available.has('week')){const agenda=el(p,'div');agenda.className='experience-agenda experience-today-calendar';const h=el(p,'div');h.className='head';const preview=p.calendarTodayPreview?.();h.append(el(p,'h3',t('Termine','Appointments')+(preview?' · '+preview.count:'')),btn(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week')));agenda.append(h);if(preview?.next){const row=el(p,'div');row.className='experience-agenda-row';let time=t('Ganztägig','All day');if(!preview.next.allDay)try{time=new Intl.DateTimeFormat(t('de-DE','en-GB'),{hour:'2-digit',minute:'2-digit',timeZone:p.platformClient.timeZone()}).format(new Date(preview.next.start))}catch{time=''}row.append(el(p,'strong',preview.next.title),el(p,'small',time));agenda.append(row)}else if(preview)agenda.append(el(p,'small',preview.count?t('Heutige Termine im Kalender ansehen.','View today’s appointments in the calendar.'):t('Heute keine Termine.','No appointments today.')));if(!preview){const note=el(p,'small',t('Kalendervorschau im Wochenkalender aktivieren.','Enable calendar preview in the weekly calendar.'));note.className='experience-calendar-disabled';agenda.append(note)}if(preview?.stale)agenda.append(el(p,'small',t('Zuletzt geladene Termine','Previously loaded appointments')));grid.append(agenda)}
+ if(available.has('week')){const agenda=el(p,'div');agenda.className='experience-agenda experience-today-calendar';const h=el(p,'div');h.className='head';const preview=p.calendarTodayPreview?.();h.append(el(p,'h3',t('Termine','Appointments')+(preview?' · '+preview.count:'')),btn(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week')));agenda.append(h);if(preview?.next){const row=el(p,'div');row.className='experience-agenda-row';let time=t('Ganztägig','All day');if(!preview.next.allDay)try{time=new Intl.DateTimeFormat(t('de-DE','en-GB'),{hour:'2-digit',minute:'2-digit',timeZone:p.platformClient.timeZone()}).format(new Date(preview.next.start))}catch{time=''}row.append(el(p,'strong',preview.next.title),el(p,'small',time));agenda.append(row)}else if(preview)agenda.append(el(p,'small',preview.count?t('Heutige Termine im Kalender ansehen.','View today’s appointments in the calendar.'):t('Heute keine Termine.','No appointments today.')));if(!preview){const note=el(p,'small',t('Vorschau nicht aktiviert. Im Kalender einrichten.','Preview disabled. Set it up in the calendar.'));note.className='experience-calendar-disabled';agenda.append(note)}if(preview?.stale)agenda.append(el(p,'small',t('Zuletzt geladene Termine','Previously loaded appointments')));grid.append(agenda)}
  if(available.has('meals')&&(data.today_meals?.items||[]).length){const meals=el(p,'div');meals.className='experience-agenda experience-today-meals';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Heute auf dem Speiseplan','On today’s menu')),btn(p,t('Essensplan','Meal plan'),()=>go(p,'meals')));meals.append(h);const items=data.today_meals?.items||[];for(const item of items.slice(0,4)){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(item.title||'')),el(p,'small',p.mealSlots?.().find(x=>x[0]===item.slot)?.[1]||''));meals.append(row)}if(!items.length)meals.append(el(p,'small',t('Heute noch nichts geplant.','No meals planned today.')));grid.append(meals)}
- if(available.has('shopping')){const shop=el(p,'div');shop.className='experience-agenda experience-today-shopping';const list=(data.shopping||[]).filter(x=>!x.done),h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Einkauf','Shopping')+' · '+list.length),btn(p,t('Liste öffnen','Open list'),()=>go(p,'shopping')));shop.append(h);for(const item of list.slice(0,3)){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(item.name||'')),el(p,'small',String(item.quantity||'')));shop.append(row)}if(!list.length)shop.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));grid.append(shop)}
+ if(available.has('shopping')){const shop=el(p,'div');shop.className='experience-agenda experience-today-shopping';const list=(data.shopping||[]).filter(x=>!x.done),h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Einkauf','Shopping')),btn(p,t('Liste öffnen','Open list'),()=>go(p,'shopping')));shop.append(h);for(const item of list.slice(0,3)){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(item.name||'')),el(p,'small',String(item.quantity||'')));shop.append(row)}shop.append(el(p,'small',list.length?String(list.length)+' '+t('offene Artikel','open items'):t('Keine offenen Artikel.','No open items.')));grid.append(shop)}
  grid.dataset.cardCount=String(grid.children.length);
+ const primary=el(p,'div'),secondary=el(p,'div');primary.className='today-primary';secondary.className='today-secondary';for(const child of [...grid.children])if(child!==tasks)secondary.append(child);primary.append(tasks);grid.append(primary,secondary);
  const actions=el(p,'div');actions.className='experience-quick';const choices=p.quickOptions?.()||[];
- for(const [key,name] of choices){const b=btn(p,'+ '+name,()=>{if(permitted(p)&&!p.hasActiveEditor()&&!p.busy&&!p.activeDialog)p.quickCreate(key)});b.dataset.experienceQuick=key;b.disabled=p.busy;actions.append(b)}if(actions.children.length){const quick=el(p,'div');quick.className='experience-today-quick';const toggle=el(p,'details');toggle.append(el(p,'summary',t('Schnell erfassen','Quick add')),actions);quick.append(toggle);section.append(quick);toggle.open=record(p).quickOpen??false;toggle.addEventListener('toggle',()=>{if(toggle.isConnected)record(p).quickOpen=toggle.open});}
- intelligentToday(p,t,section,available);const dashboardGrid=main.querySelector('.dashboard-grid');if(dashboardGrid&&!dashboardGrid.querySelector('.dashboard-card'))dashboardGrid.hidden=true;const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section)
+ for(const [key,name] of choices){const b=btn(p,'+ '+name,()=>{if(permitted(p)&&!p.hasActiveEditor()&&!p.busy&&!p.activeDialog)p.quickCreate(key)});b.dataset.experienceQuick=key;b.disabled=p.busy;actions.append(b)}if(actions.children.length){const quick=el(p,'div');quick.className='experience-today-quick';const toggle=el(p,'details');toggle.append(el(p,'summary',t('Schnell erfassen','Quick add')));const quickTitle=el(p,'h3',t('Schnell erfassen','Quick add'));quickTitle.className='today-quick-title';quick.append(quickTitle,toggle,actions);primary.append(quick);toggle.open=record(p).quickOpen??false;toggle.addEventListener('toggle',()=>{if(toggle.isConnected)record(p).quickOpen=toggle.open});}
+ intelligentToday(p,t,secondary,available);secondary.hidden=!secondary.children.length;grid.dataset.hasSecondary=String(!secondary.hidden);const dashboardGrid=main.querySelector('.dashboard-grid');if(dashboardGrid&&!dashboardGrid.querySelector('.dashboard-card'))dashboardGrid.hidden=true;const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section)
 }
 export function shoppingBatch(text,listId=''){
  if(typeof text!=='string'||text.length>12000)throw Error('Invalid text');
@@ -86,6 +87,73 @@ const batchStates=new WeakMap();
 function disclosure(p,key,title,nodes,open=false){const items=nodes.filter(Boolean);if(!items.length)return null;const state=record(p);state.disclosures??=Object.create(null);const d=el(p,'details');d.className='experience-disclosure';d.dataset.experienceDisclosure=key;d.open=state.disclosures[key]??open;d.append(el(p,'summary',title));items[0].before(d);for(const item of items)d.append(item);d.addEventListener('toggle',()=>{if(d.isConnected)state.disclosures[key]=d.open});return d}
 function shoppingLayout(p,t,main){if(p.tab!=='shopping')return;const source=main.querySelector('.shopping-source'),editor=main.querySelector('.shopping-quick'),counts=main.querySelector('.shopping-counts');if(!source||!editor)return;const select=source.querySelector('[data-kitchen-list]')||source.querySelector('[data-shopping-source]');const name=select?.selectedOptions?.[0]?.textContent?.trim()||t('Einkaufsliste','Shopping list');const list=disclosure(p,'shopping-source',t('Liste: ','List: ')+name,[source]);if(list)list.classList.add('experience-shopping-source');if(counts){const management=main.querySelector('.shopping-management');if(management)management.before(counts);else main.append(counts);counts.classList.add('experience-shopping-counts')}editor.classList.add('experience-shopping-editor');const addLine=editor.querySelector('.shopping-add-line'),extras=editor.querySelector('.shopping-extra'),cancel=editor.querySelector('.shopping-cancel'),batch=editor.querySelector('.experience-shopping-batch');if(addLine&&extras&&cancel&&!p.shoppingDraft?.id){const tools=el(p,'div');tools.className='experience-shopping-tools';extras.before(tools);tools.append(extras,cancel);if(batch)tools.append(batch);const name=addLine.querySelector('input');const sync=()=>{cancel.hidden=!name?.value?.trim()&&!p.shoppingDraft?.quantity&&!p.shoppingDraft?.note&&!p.shoppingDraft?.custom_category&&(!p.shoppingDraft?.category||p.shoppingDraft.category==='other')&&(p.shoppingDraft?.list_id??p.kitchenListId())===p.kitchenListId()};sync();name?.addEventListener('input',sync);for(const field of extras.querySelectorAll('input,select'))field.addEventListener('input',()=>{cancel.hidden=false})}}
 
+// Group existing controls rather than cloning inputs or changing write semantics.
+function shoppingWorkspace(p,t,main){
+ if(p.tab!=='shopping')return;
+ const source=main.querySelector('.experience-shopping-source'),editor=main.querySelector('.shopping-quick'),counts=main.querySelector('.experience-shopping-counts');
+ if(!source||!editor||!counts)return;
+ main.classList.add('kitchen-shopping-page');
+ const toolbar=el(p,'div');toolbar.className='shopping-workflow-toolbar';source.before(toolbar);toolbar.append(source);
+ const hint=el(p,'small',t('Liste wählen und Artikel sammeln. Mit „Einkaufen“ startest du den kompakten Abhakmodus.','Choose a list and add items. Select “Shop” to start the compact check-off mode.'));hint.className='shopping-workflow-hint';toolbar.after(hint);
+ const layout=el(p,'div'),primary=el(p,'div'),side=el(p,'aside');layout.className='shopping-workspace';primary.className='shopping-workspace-main';side.className='shopping-workspace-side';side.setAttribute('aria-label',t('Weitere Einkaufsfunktionen','Additional shopping tools'));
+ editor.before(layout);layout.append(primary,side);
+ const list=el(p,'div');list.className='shopping-list-content';list.append(el(p,'h2',t('Deine Liste','Your list')),counts);
+ const sections=[...main.children].filter(x=>x.tagName==='SECTION'&&(x.querySelector('.shopping-row,.module-empty')||(!p.shoppingNativeLoaded&&p.shoppingSource!=='local'&&!x.classList.length)));
+ for(const node of sections)list.append(node);
+ primary.append(editor,list);
+ const extras=editor.querySelector('.shopping-extra>summary');if(extras)extras.textContent=t('Details hinzufügen (Menge, Kategorie, Notiz)','Add details (quantity, category, note)');
+ const batch=editor.querySelector('.experience-shopping-batch>summary');if(batch)batch.textContent=t('Mehrere Artikel · ohne KI','Multiple items · no AI');
+ const empty=list.querySelector('.module-empty');if(empty&&!list.querySelector('.shopping-row')){
+  const actions=el(p,'div');actions.className='shopping-empty-actions';
+  const focus=btn(p,t('Artikel erfassen','Add an item'),()=>{if(!p.busy&&!p.activeDialog)editor.querySelector('[data-shopping-field="name"]')?.focus()});
+  actions.append(focus);const multiple=editor.querySelector('.experience-shopping-batch');
+  if(multiple)actions.append(btn(p,t('Liste einfügen','Paste a list'),()=>{if(!p.busy&&!p.activeDialog){multiple.open=true;multiple.querySelector('textarea')?.focus()}}));
+  empty.append(actions);
+ }
+ const ai=main.querySelector('.alltagshub-ai'),trigger=main.querySelector('.ai-context-trigger');
+ if(ai&&trigger){
+  const title=el(p,'h2',t('Einkauf mit KI','Shopping with AI'));title.className='shopping-ai-heading';
+  const description=el(p,'p',t('Aus einer Nachricht, Rezeptidee oder einem freien Text Einkaufsartikel vorschlagen lassen. Du prüfst die Vorschläge vor der Übernahme.','Turn a message, meal idea or free text into suggested shopping items. Review suggestions before adding them.'));
+  description.className='shopping-ai-description';
+  const example=el(p,'small',t('Beispiel: Frühstück für vier Personen.','Example: Breakfast for four people.'));example.className='shopping-ai-example';
+  trigger.textContent=t('KI-Assistent öffnen','Open AI assistant');const details=ai.querySelector('details');details?.before(title,description,example,trigger);
+  side.append(ai);
+  if(empty&&!list.querySelector('.shopping-row'))empty.querySelector('.shopping-empty-actions')?.append(btn(p,t('KI nutzen','Use AI'),()=>trigger.click()));
+ }
+ const management=main.querySelector('.shopping-management');if(management){const h=el(p,'h2',t('Listen & Produkte','Lists & products'));management.prepend(h);side.append(management)}
+ if(!side.children.length)side.hidden=true;
+}
+function pantryWorkspace(p,t,main){
+ if(p.tab!=='pantry')return;
+ const editor=main.querySelector('.shopping-editor'),fields=editor?.querySelector('.fields'),results=main.querySelector('[data-pantry-results]'),metrics=main.querySelector('.metrics');
+ if(!editor||!fields||!results||!metrics)return;
+ main.classList.add('kitchen-pantry-page');
+ const lookup=key=>fields.querySelector('[data-pantry-field="'+key+'"]')?.closest('label');
+ const core=['name','quantity','unit','category'].map(lookup).filter(Boolean);
+ const stock=['minimum','warning','target','list_id'].map(lookup).filter(Boolean),extra=['location','expiry','note'].map(lookup).filter(Boolean),auto=lookup('auto_restock');
+ fields.classList.add('pantry-core-fields');
+ const advanced=disclosure(p,'pantry-advanced',t('Erweiterte Optionen · Bestandsregeln & Details','Advanced options · stock rules & details'),[...stock,...extra,auto],!!p.pantryDraft?.id||!!p.pantryDraft?.auto_restock);
+ if(advanced){
+  advanced.classList.add('pantry-advanced');
+  const group=(title,nodes,help)=>{const box=el(p,'div');box.className='pantry-field-group';box.append(el(p,'h3',title));if(help)box.append(el(p,'small',help));const grid=el(p,'div');grid.className='fields pantry-advanced-fields';grid.append(...nodes.filter(Boolean));box.append(grid);return box};
+  const rules=group(t('Bestandsregeln','Stock rules'),stock,t('Einkaufsgrenze: ab wann nachkaufen? Warngrenze: ab wann erinnern? Zielbestand: gewünschte Menge.','Reorder threshold: when to buy more. Warning threshold: when to warn. Target stock: desired quantity.'));
+  if(auto)rules.append(auto);
+  advanced.append(rules,group(t('Lagerung & Notizen','Storage & notes'),extra));
+  fields.after(advanced);
+  if(p.pantryDraft?.id&&record(p).disclosures['pantry-advanced']===undefined)advanced.open=true;
+ }
+ fields.append(...core);
+ const overview=results.closest('section');overview.classList.add('pantry-inventory');
+ const search=overview.querySelector('.fields');search?.classList.add('pantry-search-toolbar');
+ overview.prepend(el(p,'h2',t('Bestände ansehen','Browse inventory')));
+ const empty=results.querySelector('.module-empty');if(empty&&!(p.data.pantry||[]).length){const b=btn(p,t('Ersten Vorrat anlegen','Add first stock item'),()=>editor.querySelector('[data-pantry-field="name"]')?.focus());empty.append(b)}
+ const history=overview.nextElementSibling;
+ if(history?.matches('section')&&history.querySelector('h2')){
+  const h=history.querySelector('h2'),nodes=[...history.children].filter(n=>n!==h);
+  const d=disclosure(p,'pantry-history',h.textContent,nodes);if(d){h.remove();history.classList.add('pantry-history')}
+ }
+ const layout=el(p,'div');layout.className='pantry-workspace';editor.before(layout);layout.append(editor,overview);
+}
 function shopping(p,t,main){
  if(p.tab!=='shopping'||p.shoppingSource!=='local'||p.data.preferences?.shopping_enabled===false||p.hasActiveEditor()||!p.data.access.actions?.includes('shopping_add_many')&&p.data.access.role!=='admin')return;
  const scope=JSON.stringify([p.hass.user.id,p.accessEpoch,p.kitchenListId()]);let state=batchStates.get(p);if(!state||state.scope!==scope){state={scope,text:'',open:false,error:''};batchStates.set(p,state)}
@@ -117,8 +185,8 @@ function shoppingFocus(p,t,main){
   state.on=!state.on;sync();
  });
  toggle.className='experience-shopping-mode';toggle.dataset.shoppingFocus='true';
- const sync=()=>{main.classList.toggle('experience-shopping-focus',state.on);const focused=p.shadowRoot.activeElement,focus=focused&&editor.contains(focused)?p.captureFocus?.():null;if(state.on){if(!tools.size)decorate();if(editor!==main.lastElementChild)main.append(editor)}else{if(tools.size)restore();if(marker.nextSibling!==editor)marker.after(editor)}if(focus)p.restoreFocus?.(focus);toggle.setAttribute('aria-pressed',String(state.on));toggle.textContent=state.on?t('Einkaufsmodus beenden','Exit shopping mode'):t('Einkaufsmodus','Shopping mode')};
- toggle.disabled=p.busy||!!p.kitchenProductDraft;intro.append(toggle);sync();
+ const sync=()=>{main.classList.toggle('experience-shopping-focus',state.on);const focused=p.shadowRoot.activeElement,focus=focused&&editor.contains(focused)?p.captureFocus?.():null;if(state.on){if(!tools.size)decorate();if(editor!==main.lastElementChild)main.append(editor)}else{if(tools.size)restore();if(marker.nextSibling!==editor)marker.after(editor)}if(focus)p.restoreFocus?.(focus);toggle.setAttribute('aria-pressed',String(state.on));toggle.textContent=state.on?t('Planen','Plan'):t('Einkaufen','Shop');toggle.setAttribute('aria-label',state.on?t('Einkaufsmodus beenden','Exit shopping mode'):t('Einkaufsmodus starten','Start shopping mode'))};
+ toggle.disabled=p.busy||!!p.kitchenProductDraft;(main.querySelector('.shopping-workflow-toolbar')||intro).append(toggle);sync();
 }
 
 function localizedFileControls(p,t,root){
@@ -164,7 +232,7 @@ function kitchenJourney(p,t,main){
   if(p.tab==='shopping'&&available.has('pantry'))actions.append(link('pantry',t('Vorräte nach dem Einkauf aktualisieren','Update pantry after shopping')));
   if(available.has('meals'))actions.append(link('meals',t('Essensplan öffnen','Open meal plan')));
   if(p.tab==='pantry'&&available.has('recipes'))actions.append(link('recipes',t('Rezepte öffnen','Open recipes')));
-  if(actions.children.length)main.append(actions);
+  if(actions.children.length){const follow=el(p,'section');follow.className='kitchen-followup';follow.append(el(p,'h2',p.tab==='shopping'?t('Nach dem Einkauf','After shopping'):t('Weiter in der Küche','Continue in the kitchen')),el(p,'p',p.tab==='shopping'?t('Aktualisiere deine Bestände bei Bedarf manuell. Es wird nichts automatisch übernommen.','Update your stock manually when needed. Nothing is transferred automatically.'):t('Plane Mahlzeiten oder ergänze deine Einkaufsliste.','Plan meals or add to your shopping list.')),actions);main.append(follow)}
  }
 }
 function deviceLayout(p,t,main){
@@ -377,58 +445,127 @@ const css=String.raw`
 .experience-shopping-batch{margin-top:8px}.experience-shopping-batch summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600}.experience-shopping-batch textarea{width:100%;margin:8px 0}.experience-today h3{margin:12px 0 8px;font-size:15px}.experience-today-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.experience-today-counts>div{background:var(--soft);border-radius:12px;padding:10px;min-width:0}.experience-today-counts strong{font-size:clamp(20px,5vw,28px);display:block;line-height:1.2;font-variant-numeric:tabular-nums}.experience-today-counts small{overflow-wrap:break-word}.experience-next>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.experience-next strong{min-width:0;overflow-wrap:break-word}.experience-next small{text-align:right;flex-shrink:0}.experience-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.experience-quick button{flex:1 1 130px;min-height:44px}.experience-profile-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:12px}.experience-profile-list button{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;align-items:center;gap:10px;text-align:left;min-height:62px;padding:10px;border-color:var(--line)}.experience-profile-list button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}.experience-profile-list button strong{overflow-wrap:break-word}.experience-avatar{width:40px;height:40px;background:var(--accent-soft);color:var(--accent);border-radius:50%;display:grid;place-items:center}.experience-cook-timer .experience-quick select{max-width:100px}.experience-timer-number{font-variant-numeric:tabular-nums;font-size:27px}.experience-tablet h2{font-size:clamp(22px,3vw,34px)}.experience-offline{border-left:3px solid var(--danger);padding:10px 12px;background:var(--surface);margin-bottom:12px;line-height:1.5}
 @media(min-width:700px){:host([data-device-mode=tablet]) .dashboard-grid,:host([data-device-mode=kiosk]) .dashboard-grid{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}}
 
-/* 0.18: dashboard-specific wide layout. Container width, not browser width,
-   determines the layout (HA sidebar and split-screen reduce available space). */
+
+/* 0.19.6: two independent columns. No empty grid tracks or stretched cards. */
 .experience-today{container:today-overview / inline-size;min-width:0}
-.experience-calendar-disabled{display:none}
-@container today-overview (max-width:679px){
- .experience-today-grid{grid-template-columns:minmax(0,1fr)}
- .experience-today-grid>div+div{border-inline-start:0!important;border-block-start:1px solid var(--line)!important;padding-inline-start:0!important}
-}
+.experience-calendar-disabled,.today-quick-title{display:none}
+.experience-today-grid,.experience-today-grid[data-card-count]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.experience-today-grid>.today-primary,.experience-today-grid>.today-secondary{display:contents;border:0!important;padding:0!important;background:none}
+.today-secondary[hidden]{display:none!important}
+.today-primary>.experience-today-tasks,.today-secondary>.experience-agenda{min-width:0;margin:0;padding:12px 0;border:0}
+.today-secondary>.experience-agenda{border-top:1px solid var(--line)}
+.today-primary .experience-today-quick{margin:0}
+.today-primary .experience-today-quick details:not([open])+.experience-quick{display:none}
+.today-primary .experience-quick button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.today-secondary .intelligent-today{margin:0}
+.today-secondary .intelligent-row strong{min-width:0;overflow-wrap:anywhere}
 @container today-overview (min-width:680px){
- .experience-today-heading{align-items:center;gap:16px;margin-block-end:20px;flex-wrap:wrap}
+ .experience-today-heading{align-items:center;gap:12px;margin-block-end:16px;flex-wrap:wrap}
  .experience-today-heading>div{min-width:0;flex:1 1 260px}
- .experience-today-heading h2{margin:0 0 5px;font-size:clamp(22px,2.1vw,28px);line-height:1.2;overflow-wrap:anywhere}
+ .experience-today-heading h2{margin:0 0 4px;font-size:clamp(22px,2.1vw,28px);line-height:1.2;overflow-wrap:anywhere}
  .experience-today-heading>button{flex:none;min-height:44px}
- .experience-today-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
- .experience-today-grid[data-card-count="1"]{grid-template-columns:minmax(0,1fr)}
- .experience-today-grid[data-card-count="3"]>.experience-today-tasks{grid-column:1/-1}
- .experience-today-grid>div,.experience-today-grid>div+div{
-  display:flex;flex-direction:column;gap:12px;min-width:0;margin:0;
-  border:1px solid var(--line)!important;border-radius:var(--radius-card-mobile)!important;
-  padding:16px!important;background:var(--surface);
+ .experience-today-grid[data-card-count]{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:16px;align-items:start}
+ .experience-today-grid[data-has-secondary="false"]{grid-template-columns:minmax(0,1fr)}
+ .experience-today-grid>.today-primary,.experience-today-grid>.today-secondary{display:grid;gap:12px;align-content:start;min-width:0;margin:0}
+ .today-primary>.experience-today-tasks,.today-primary>.experience-today-quick,.today-secondary>.experience-agenda,.today-secondary>.intelligent-today{
+  display:grid;gap:10px;min-width:0;margin:0;padding:14px;border:1px solid var(--line);border-radius:var(--radius-card-mobile);background:var(--surface);
  }
- .experience-today-grid>.experience-today-tasks{background:color-mix(in srgb,var(--accent-soft) 22%,var(--surface))}
+ .today-primary>.experience-today-tasks{background:color-mix(in srgb,var(--accent-soft) 22%,var(--surface))}
  .experience-today-grid h3{margin:0!important;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
- .experience-today-grid .head{margin:0;gap:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
- .experience-today-grid .head h3{flex:1 1 115px;min-width:0}
- .experience-today-grid .head button{flex:none;min-height:44px;max-width:100%;white-space:normal;color:var(--accent);border-color:var(--line)}
- .experience-today-counts{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
- .experience-today-counts>div,.experience-today-counts>div+div{background:var(--surface)!important;border:1px solid var(--line);border-radius:10px;padding:10px!important;display:grid;align-content:start;gap:4px;min-width:0}
- .experience-today-counts strong{font-size:clamp(22px,2.5vw,30px);line-height:1.15}
+ .experience-today-grid .head{margin:0;gap:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+ .experience-today-grid .head h3{flex:1 1 90px;min-width:0}
+ .experience-today-grid .head button,.intelligent-today .intelligent-row button{flex:none;min-height:44px;max-width:100%;white-space:normal;color:var(--accent);border-color:var(--line)}
+ .experience-today-counts{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .experience-today-counts>div,.experience-today-counts>div+div{background:var(--surface)!important;border:1px solid var(--line);border-radius:10px;padding:8px!important;display:grid;align-content:start;gap:3px;min-width:0}
+ .experience-today-counts strong{font-size:clamp(20px,2vw,26px);line-height:1.15}
  .experience-today-counts small{overflow-wrap:anywhere;line-height:1.35}
  .experience-next{margin:0;display:grid;gap:0}
- .experience-next>div,.experience-agenda-row{padding:10px 0;gap:10px;border-bottom:1px solid var(--line);align-items:flex-start}
+ .experience-next>div,.experience-agenda-row{padding:8px 0;gap:8px;border-bottom:1px solid var(--line);align-items:flex-start}
  .experience-next>div:last-child,.experience-agenda-row:last-child{border-bottom:0}
  .experience-next strong,.experience-agenda-row strong{min-width:0;overflow-wrap:anywhere;font-weight:600;line-height:1.4}
  .experience-next small,.experience-agenda-row small{flex:0 1 auto;max-width:42%;overflow-wrap:anywhere;text-align:end;line-height:1.4}
- .experience-today-grid p,.experience-today-grid>div>small{margin:0;line-height:1.5;color:var(--muted)}
- .experience-calendar-disabled{display:block}
- .experience-today-quick{margin:16px 0 0;border:1px solid var(--line);border-radius:var(--radius-card-mobile);padding:0 14px}
- .experience-today-quick details[open]{padding-bottom:12px}
- .experience-today-quick .experience-quick button{flex:0 1 auto;min-width:130px}
- .intelligent-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;border-top:0;margin-top:20px;padding-top:0}
- .intelligent-today h3{grid-column:1/-1;margin:0!important;font-size:16px}
- .intelligent-today .intelligent-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px;min-width:0;min-height:94px;border:1px solid var(--line);border-radius:var(--radius-card-mobile);background:var(--surface)}
- .intelligent-today .intelligent-row button{max-width:100%;min-height:44px;text-align:start;white-space:normal}
+ .experience-today-grid p,.today-secondary>.experience-agenda>small{margin:0;line-height:1.5;color:var(--muted)}
+ .experience-calendar-disabled,.today-quick-title{display:block}
+ .today-primary .experience-today-quick details>summary{display:none}
+ /* One action group; wide layouts expose it without opening a disclosure. */
+ .today-primary .experience-today-quick details{display:none}
+ .today-primary .experience-today-quick details+.experience-quick,.today-primary .experience-today-quick details:not([open])+.experience-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .today-primary .experience-today-quick details[open]{padding:0}
+ .today-primary .experience-quick button{min-height:44px;margin:0;justify-content:flex-start;text-align:start;padding:8px 10px}
+ .today-secondary .intelligent-today{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ .today-secondary .intelligent-today h3{margin-bottom:6px!important}
+ .today-secondary .intelligent-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;min-height:0;padding:10px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+ .today-secondary .intelligent-row:last-child{border-bottom:0;padding-bottom:0}
+ .today-secondary .intelligent-row strong{flex:1 1 130px;line-height:1.4;font-size:14px}
 }
-@container today-overview (min-width:1050px){
- .experience-today-grid[data-card-count="3"]{grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr))}
- .experience-today-grid[data-card-count="3"]>.experience-today-tasks{grid-column:auto}
- .experience-today-grid[data-card-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 0.19: kitchen workflows are grouped by intent and available content width. */
+.kitchen-shopping-page,.kitchen-pantry-page{container:kitchen-page / inline-size}
+.shopping-workflow-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin-bottom:8px}
+.shopping-workflow-toolbar>.experience-shopping-source{margin:0;min-width:0}
+.shopping-workflow-toolbar .experience-shopping-source>summary{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.shopping-workflow-toolbar>.experience-shopping-mode{min-height:44px;margin:0;white-space:nowrap;background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.shopping-workflow-hint{display:block;margin:0 0 16px;line-height:1.5}
+.shopping-workspace,.pantry-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+.shopping-workspace-main,.shopping-workspace-side,.shopping-list-content{display:grid;gap:12px;min-width:0;align-content:start}
+.shopping-workspace-side[hidden]{display:none}
+.shopping-workspace-main>section,.shopping-workspace-side>section,.shopping-list-content>section,.pantry-workspace>section{margin:0;min-width:0}
+.shopping-list-content>h2,.shopping-workspace-side h2{margin:0;font-size:var(--font-heading)}
+.shopping-list-content>.experience-shopping-counts{margin:0;gap:8px}
+.shopping-list-content .shopping-counts section{padding:10px;min-width:0}
+.shopping-list-content .shopping-counts small{overflow-wrap:anywhere}
+.shopping-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.shopping-empty-actions button{min-height:44px;white-space:normal}
+.shopping-workspace .experience-shopping-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.shopping-workspace .experience-shopping-tools>details{min-width:0}
+.shopping-workspace .experience-shopping-tools>details>summary{overflow-wrap:anywhere;color:var(--accent)}
+.shopping-workspace .shopping-extra>summary,.shopping-workspace .experience-shopping-batch>summary,.shopping-workspace .alltagshub-ai summary,.pantry-advanced>summary,.pantry-history summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.shopping-workspace .shopping-extra>summary::before,.shopping-workspace .experience-shopping-batch>summary::before,.shopping-workspace .alltagshub-ai summary::before{content:'›';font-size:20px;color:var(--accent)}
+.shopping-workspace details[open]>summary::before{transform:rotate(90deg)}
+.shopping-workspace summary::-webkit-details-marker{display:none}
+.shopping-workspace .alltagshub-ai{display:grid;gap:10px;align-content:start}
+.shopping-ai-description,.shopping-ai-example{margin:0;line-height:1.5}
+.shopping-workspace .ai-context-trigger{justify-self:start;max-width:100%;margin:0}
+.shopping-workspace .shopping-management h2{margin-bottom:8px}
+.kitchen-followup{margin-top:16px;padding:16px}
+.kitchen-followup h2,.kitchen-followup p{margin:0 0 8px;line-height:1.45}
+.kitchen-followup .experience-journey{margin:8px 0 0}
+.kitchen-followup .experience-journey button{flex:0 1 auto}
+.experience-shopping-focus .shopping-workspace{grid-template-columns:minmax(0,1fr)!important}
+.experience-shopping-focus .shopping-workspace-side,.experience-shopping-focus .shopping-list-content>h2,.experience-shopping-focus .shopping-workflow-hint,.experience-shopping-focus .kitchen-followup,.experience-shopping-focus .shopping-empty-actions{display:none!important}
+.pantry-workspace .shopping-editor{padding:16px}
+.pantry-workspace .shopping-editor>.head{margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.pantry-workspace .pantry-core-fields,.pantry-workspace .pantry-advanced-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:0}
+.pantry-workspace .pantry-core-fields>label:first-child{grid-column:1/-1}
+.pantry-workspace label{min-width:0;overflow-wrap:anywhere;margin:0}
+.pantry-workspace input:not([type=checkbox]),.pantry-workspace select{min-width:0;width:100%}
+.pantry-advanced{margin:16px 0;border:1px solid var(--line);border-radius:var(--radius-control);padding:0 12px}
+.pantry-advanced>summary{overflow-wrap:anywhere}
+.pantry-field-group{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:10px}
+.pantry-field-group h3,.pantry-field-group small{margin:0;line-height:1.5}
+.pantry-field-group>.checkline{min-height:44px;gap:8px}
+.pantry-workspace [data-action=pantry-save]{min-height:44px}
+.pantry-inventory{display:grid;gap:12px}
+.pantry-inventory>h2{margin:0}
+.pantry-inventory .pantry-search-toolbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;margin:0}
+.pantry-inventory .catalog-row{min-width:0;flex-wrap:wrap;gap:12px}
+.pantry-inventory .pantry-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pantry-inventory .pantry-actions button{min-height:44px;white-space:normal}
+.pantry-history{margin-top:16px;padding:12px 16px}
+.pantry-history .experience-disclosure{margin:0}
+@container kitchen-page (min-width:800px){
+ .shopping-workspace{grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr)}
+ .shopping-workspace:has(.shopping-workspace-side[hidden]){grid-template-columns:minmax(0,1fr)}
+ .pantry-workspace{grid-template-columns:minmax(300px,1fr) minmax(0,1.35fr)}
+ .shopping-workflow-toolbar{grid-template-columns:minmax(0,1fr) auto}
 }
-@container today-overview (min-width:1440px){
- .experience-today-grid[data-card-count="4"]{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr))}
+@container kitchen-page (max-width:450px){
+ .pantry-inventory .pantry-search-toolbar{grid-template-columns:minmax(0,1fr)}
+ .pantry-workspace .shopping-editor,.pantry-inventory{padding:12px}
+ .shopping-workflow-toolbar>.experience-shopping-mode{padding-inline:10px}
+ .shopping-workspace .shopping-add-line{gap:8px}
+}
+@container kitchen-page (max-width:340px){
+ .pantry-workspace .pantry-core-fields,.pantry-workspace .pantry-advanced-fields{grid-template-columns:minmax(0,1fr)}
 }
 `;
 export function installExperienceUI(Panel,locale){
@@ -436,5 +573,5 @@ export function installExperienceUI(Panel,locale){
  const originalPictures=Panel.prototype.loadRecipePictures;if(typeof originalPictures==='function')Panel.prototype.loadRecipePictures=function(id){const key=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.pictureEpoch,id,this.recipeCurrent()?.images||[]]);return coalescedRead(this,key,()=>originalPictures.call(this,id))};
  Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r)delete r.familyOverview;if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);shopping(this,t,main);shoppingLayout(this,t,main);shoppingFocus(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main)};
+ Panel.prototype.render=function(){const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);shopping(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main)};
 }

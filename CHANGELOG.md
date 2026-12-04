@@ -1,5 +1,27 @@
 # Änderungen
 
+## 0.19.6
+
+**Heute-Übersicht und abschließende Küchen-Regression / Compact Today overview and kitchen regression**
+
+- Aufgaben und sichtbare Schnellaktionen in der Hauptspalte, Termine, Essen, Einkauf und Hinweise in unabhängiger Nebenspalte / Independent task and quick-action column alongside appointments, meals, shopping and suggestions.
+- Einzelne Hinweise nutzen die Kartenbreite; kompakte Kennzahlen und einheitliche Aktionen / Full-width single suggestion, compact metrics and consistent actions.
+- Schmale Ansicht bleibt einspaltig mit aufklappbarer Schnellerfassung; diese folgt direkt auf Aufgaben / Narrow view remains single-column, with disclosure directly after tasks.
+- Küchen-Browsertest bestätigt das beabsichtigte Verwerfen des Entwurfs vor Navigation; Schutzdialog bleibt unverändert / Kitchen browser test explicitly confirms draft discard before navigation; protection unchanged.
+- Enthält das noch nicht separat veröffentlichte Redesign 0.19.5 / Includes the previously unreleased 0.19.5 redesign.
+
+
+## 0.19.5
+
+**Einkauf & Vorräte – UX Redesign / Shopping & pantry UX redesign**
+
+- 0.19.0–0.19.1: Listenwahl und Einkaufsmodus in einer Toolbar, Kennzahlen vor Artikeln, klare Mehrfacherfassung ohne KI, erklärter KI-Assistent, Leerzustandsaktionen und sekundäre Verwaltung / List and mode toolbar, metrics above list, explicit non-AI batch input, explained AI assistant, empty-state actions and secondary management.
+- 0.19.2–0.19.3: Vorratsformular mit Kernfeldern und einklappbaren Bestandsregeln; Bestandsübersicht und aufklappbarer Verlauf / Compact pantry editor, grouped advanced rules, inventory toolbar and expandable history.
+- 0.19.4–0.19.5: responsive Inhaltsraster, Entwurfserhalt, DE/EN-Regressionen, Dokumentation und Screenshot-Aufnahmen / Responsive content grids, draft preservation, bilingual regression tests, guides and screenshot capture.
+
+Keine Änderung am Datenmodell, an Schreibvorgängen, KI-Freigaben oder Bestandsautomatik. Kein automatischer HA-Neustart. / No schema, write, AI consent or stock automation changes. No automatic HA restart.
+
+
 ## 0.18.0
 
 **Heute-Übersicht für große Ansichten / Today overview wide layout**
