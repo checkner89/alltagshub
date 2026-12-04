@@ -37,4 +37,5 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] 0.21.4 passed (47435442811), merged into program.
 - [x] Implement 0.21.5 request-local recipe thumbnail reuse, missing preview tolerance and normalized category selection beyond the first 100 categories.
 - [x] Stage 0.21.6 strict backup envelope, duplicate-key and non-finite JSON rejection before import; regression tests verify original state remains untouched.
-- [ ] Verify 0.21.5/0.21.6 and complete remaining 0.21 gates before starting subsequent functional milestones.
+- [x] Stage 0.21.7 guard access polling, device gate and lock responses by the exact account/session; ignore superseded gate requests. Reject exponent-overflow numbers in backup parser as well.
+- [ ] Verify 0.21.5–0.21.7 and complete remaining 0.21 gates before starting subsequent functional milestones.

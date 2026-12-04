@@ -22,7 +22,8 @@ class BackupQualityTests(unittest.TestCase):
              json.dumps({**valid,"unknown":"ignored"}),json.dumps({k:v for k,v in valid.items() if k!="data"}),
              '{"format":"alltagshub","schema":1,"schema":2,"scope":"shopping","data":{"shopping":[]}}',
              '{"format":"alltagshub","schema":1,"scope":"shopping","data":{"shopping":[],"shopping":[]}}',
-             '{"format":"alltagshub","schema":1,"scope":"shopping","data":{"shopping":NaN}}']
+             '{"format":"alltagshub","schema":1,"scope":"shopping","data":{"shopping":NaN}}',
+             '{"format":"alltagshub","schema":1,"scope":"shopping","data":{"shopping":1e309}}']
         for raw in bad:
             with self.subTest(raw=raw),self.assertRaises(ValueError):
                 read_archive(archive(raw),current,today)

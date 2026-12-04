@@ -1,5 +1,5 @@
 """Portable, versioned Alltagshub ZIP backups. Never extracts arbitrary paths."""
-import base64, hashlib, io, json, shutil, tempfile, zipfile
+import base64, hashlib, io, json, math, shutil, tempfile, zipfile
 from copy import deepcopy
 from datetime import date, datetime, timedelta
 from time import monotonic
@@ -196,9 +196,14 @@ def _unique_json_object(pairs):
 def _reject_json_constant(value):
     raise ValueError('Ungültiger numerischer Wert in Sicherung.')
 
+def _finite_json_float(value):
+    number=float(value)
+    check(math.isfinite(number))
+    return number
+
 def _archive_document(raw):
     try:
-        doc=json.loads(raw,object_pairs_hook=_unique_json_object,parse_constant=_reject_json_constant)
+        doc=json.loads(raw,object_pairs_hook=_unique_json_object,parse_constant=_reject_json_constant,parse_float=_finite_json_float)
     except (UnicodeError,RecursionError) as err:
         raise ValueError('Ungültige JSON-Sicherung.') from err
     check(isinstance(doc,dict) and set(doc)=={'format','schema','scope','data'})
