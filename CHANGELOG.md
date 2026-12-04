@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.22.0
+
+**Intelligenter Haushalt – Entwicklungskandidat / Intelligent household – development candidate**
+
+- Rezeptvorschläge im Mahlzeiteneditor anhand lokaler Vorräte und gewählter Portionen; nachvollziehbare Abdeckung, Fehlmengen und unklare Zutaten.
+- Pantry-based recipe suggestions in the meal editor, scaled to selected servings, with separate covered, missing and unknown ingredient counts.
+- Keine automatische Speicherung, keine externe KI-Anfrage und keine Allergen-Garantie. / No automatic writes, external AI request or allergy guarantee.
+- Unit regression tests added; full candidate and physical-device acceptance pending.
+
 ## 0.21.9
 
 **Konsolidierter Qualitätskandidat / Consolidated quality candidate**
