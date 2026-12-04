@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.18.0
+
+**Heute-Übersicht für große Ansichten / Today overview wide layout**
+
+- Desktop/Tablet: eigenständige Karten für Aufgaben, Termine, Einkauf und geplante Mahlzeiten; priorisierte Aufgabenbreite und kompakte Hinweis-Karten / Separate cards with priority for tasks and compact suggestions.
+- Inhaltsbreitenabhängige Raster statt reinem Viewport-Breakpoint; schmale Ansichten behalten einspaltige Darstellung / Content-width breakpoints account for sidebar and narrow hosts.
+- Verständlicher Hinweis auf freiwillige Kalendervorschau in breiten Ansichten; keine neue Kalenderabfrage / Opt-in calendar preview explanation; no new calendar reads.
+- DE/EN-Regressionstests und Desktop-/Tablet-/Mobil-Screenshot-Aufnahmen / Bilingual regressions and screenshot capture.
+
+Keine Änderung am Datenmodell, an Berechtigungen oder am Speichern; kein automatischer HA-Neustart. / No schema, permission or saving changes; no automatic HA restart.
+
+
 ## 0.17.9
 
 **Einstellungen und Designqualität / Settings and visual consistency**

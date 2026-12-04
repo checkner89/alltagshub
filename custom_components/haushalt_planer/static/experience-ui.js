@@ -41,7 +41,7 @@ function intelligentToday(p,t,section,available){
  const box=el(p,'div');box.className='intelligent-today';box.append(el(p,'h3',t('Gut zu wissen','Good to know')));
  const titles={overdue:t('Überfällige Aufgaben','Overdue tasks'),maintenance:t('Überfällige Wartung','Overdue maintenance'),low:t('Niedrige Vorräte','Low stock'),expiry:t('Datumsangaben prüfen','Check date labels'),meal:t('Heute ist noch keine Mahlzeit geplant','No meal planned today'),shopping:t('Offene Einkaufsartikel','Open shopping items')};
  for(const item of suggestions){
-  const row=el(p,'div');row.className='intelligent-row';const title=el(p,'strong',titles[item.key]+(item.count?' · '+item.count:''));row.append(title);
+  const row=el(p,'div');row.className='intelligent-row';row.dataset.suggestion=item.key;const title=el(p,'strong',titles[item.key]+(item.count?' · '+item.count:''));row.append(title);
   const captions={overdue:t('Aufgaben prüfen','Review tasks'),maintenance:t('Wartung prüfen','Review maintenance'),low:t('Vorräte prüfen','Check stock'),expiry:t('Daten prüfen','Check dates'),meal:t('Essen planen','Plan a meal'),shopping:t('Liste öffnen','Open list')};const action=btn(p,captions[item.key],()=>{
    if(!permitted(p)||p.tab!=='dashboard'||p.busy||p.activeDialog||p.hasActiveEditor?.()||!p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key===item.target))return;
    if(item.key==='low'||item.key==='expiry'){p.pantryFilter=item.key;p.pantryQuery=''}
@@ -55,15 +55,16 @@ function intelligentToday(p,t,section,available){
 function dashboard(p,t,main){
  if(p.tab!=='dashboard'||p.dashboardDraft)return;
  const data=p.data,summary=todaySummary(data),section=el(p,'section');section.className='experience-today';
- const head=el(p,'div');head.className='head';const name=el(p,'div');name.append(el(p,'h2',summary.person?t('Heute für ','Today for ')+summary.person:t('Heute im Haushalt','Today at home')),el(p,'small',summary.person?t('Deine verknüpften Haushaltsaufgaben','Your linked household tasks'):t('Alle freigegebenen Haushaltsaufgaben','All accessible household tasks')));head.append(name,btn(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person?'my-tasks':'week')));section.append(head);
+ const head=el(p,'div');head.className='head';const name=el(p,'div');name.append(el(p,'h2',summary.person?t('Heute für ','Today for ')+summary.person:t('Heute im Haushalt','Today at home')),el(p,'small',summary.person?t('Deine verknüpften Haushaltsaufgaben','Your linked household tasks'):t('Alle freigegebenen Haushaltsaufgaben','All accessible household tasks')));head.append(name,btn(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person?'my-tasks':'week')));head.classList.add('experience-today-heading');section.append(head);
  const grid=el(p,'div');grid.className='experience-today-grid';const tasks=el(p,'div');tasks.className='experience-today-tasks';tasks.append(el(p,'h3',t('Als Nächstes','Up next')));grid.append(tasks);section.append(grid);
  const stats=el(p,'div');stats.className='experience-today-counts';
  for(const [number,label] of [[summary.open,t('Heute offen','Open today')],[summary.done,t('Erledigt','Completed')],[summary.overdue,t('Überfällig','Overdue')]]){const cell=el(p,'div');cell.append(el(p,'strong',String(number)),el(p,'small',label));stats.append(cell)}tasks.append(stats);
  const rows=el(p,'div');rows.className='experience-next';for(const task of summary.next){const row=el(p,'div');row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<data.today?t('Überfällig','Overdue'):t('Heute','Today')));rows.append(row)}if(summary.next.length)tasks.append(rows);else tasks.append(el(p,'p',t('Keine offenen Aufgaben für heute.','No open tasks for today.')));
  const available=new Map(p.navigationGroups().flatMap(g=>g[3]));
- if(available.has('week')){const agenda=el(p,'div');agenda.className='experience-agenda experience-today-calendar';const h=el(p,'div');h.className='head';const preview=p.calendarTodayPreview?.();h.append(el(p,'h3',t('Termine','Appointments')+(preview?' · '+preview.count:'')),btn(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week')));agenda.append(h);if(preview?.next){const row=el(p,'div');row.className='experience-agenda-row';let time=t('Ganztägig','All day');if(!preview.next.allDay)try{time=new Intl.DateTimeFormat(t('de-DE','en-GB'),{hour:'2-digit',minute:'2-digit',timeZone:p.platformClient.timeZone()}).format(new Date(preview.next.start))}catch{time=''}row.append(el(p,'strong',preview.next.title),el(p,'small',time));agenda.append(row)}else if(preview)agenda.append(el(p,'small',preview.count?t('Heutige Termine im Kalender ansehen.','View today’s appointments in the calendar.'):t('Heute keine Termine.','No appointments today.')));if(preview?.stale)agenda.append(el(p,'small',t('Zuletzt geladene Termine','Previously loaded appointments')));grid.append(agenda)}
- if(available.has('meals')&&(data.today_meals?.items||[]).length){const meals=el(p,'div');meals.className='experience-agenda';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Heute auf dem Speiseplan','On today’s menu')),btn(p,t('Essensplan','Meal plan'),()=>go(p,'meals')));meals.append(h);const items=data.today_meals?.items||[];for(const item of items.slice(0,4)){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(item.title||'')),el(p,'small',p.mealSlots?.().find(x=>x[0]===item.slot)?.[1]||''));meals.append(row)}if(!items.length)meals.append(el(p,'small',t('Heute noch nichts geplant.','No meals planned today.')));grid.append(meals)}
+ if(available.has('week')){const agenda=el(p,'div');agenda.className='experience-agenda experience-today-calendar';const h=el(p,'div');h.className='head';const preview=p.calendarTodayPreview?.();h.append(el(p,'h3',t('Termine','Appointments')+(preview?' · '+preview.count:'')),btn(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week')));agenda.append(h);if(preview?.next){const row=el(p,'div');row.className='experience-agenda-row';let time=t('Ganztägig','All day');if(!preview.next.allDay)try{time=new Intl.DateTimeFormat(t('de-DE','en-GB'),{hour:'2-digit',minute:'2-digit',timeZone:p.platformClient.timeZone()}).format(new Date(preview.next.start))}catch{time=''}row.append(el(p,'strong',preview.next.title),el(p,'small',time));agenda.append(row)}else if(preview)agenda.append(el(p,'small',preview.count?t('Heutige Termine im Kalender ansehen.','View today’s appointments in the calendar.'):t('Heute keine Termine.','No appointments today.')));if(!preview){const note=el(p,'small',t('Kalendervorschau im Wochenkalender aktivieren.','Enable calendar preview in the weekly calendar.'));note.className='experience-calendar-disabled';agenda.append(note)}if(preview?.stale)agenda.append(el(p,'small',t('Zuletzt geladene Termine','Previously loaded appointments')));grid.append(agenda)}
+ if(available.has('meals')&&(data.today_meals?.items||[]).length){const meals=el(p,'div');meals.className='experience-agenda experience-today-meals';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Heute auf dem Speiseplan','On today’s menu')),btn(p,t('Essensplan','Meal plan'),()=>go(p,'meals')));meals.append(h);const items=data.today_meals?.items||[];for(const item of items.slice(0,4)){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(item.title||'')),el(p,'small',p.mealSlots?.().find(x=>x[0]===item.slot)?.[1]||''));meals.append(row)}if(!items.length)meals.append(el(p,'small',t('Heute noch nichts geplant.','No meals planned today.')));grid.append(meals)}
  if(available.has('shopping')){const shop=el(p,'div');shop.className='experience-agenda experience-today-shopping';const list=(data.shopping||[]).filter(x=>!x.done),h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Einkauf','Shopping')+' · '+list.length),btn(p,t('Liste öffnen','Open list'),()=>go(p,'shopping')));shop.append(h);for(const item of list.slice(0,3)){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(item.name||'')),el(p,'small',String(item.quantity||'')));shop.append(row)}if(!list.length)shop.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));grid.append(shop)}
+ grid.dataset.cardCount=String(grid.children.length);
  const actions=el(p,'div');actions.className='experience-quick';const choices=p.quickOptions?.()||[];
  for(const [key,name] of choices){const b=btn(p,'+ '+name,()=>{if(permitted(p)&&!p.hasActiveEditor()&&!p.busy&&!p.activeDialog)p.quickCreate(key)});b.dataset.experienceQuick=key;b.disabled=p.busy;actions.append(b)}if(actions.children.length){const quick=el(p,'div');quick.className='experience-today-quick';const toggle=el(p,'details');toggle.append(el(p,'summary',t('Schnell erfassen','Quick add')),actions);quick.append(toggle);section.append(quick);toggle.open=record(p).quickOpen??false;toggle.addEventListener('toggle',()=>{if(toggle.isConnected)record(p).quickOpen=toggle.open});}
  intelligentToday(p,t,section,available);const dashboardGrid=main.querySelector('.dashboard-grid');if(dashboardGrid&&!dashboardGrid.querySelector('.dashboard-card'))dashboardGrid.hidden=true;const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section)
@@ -375,6 +376,60 @@ const css=String.raw`
 
 .experience-shopping-batch{margin-top:8px}.experience-shopping-batch summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600}.experience-shopping-batch textarea{width:100%;margin:8px 0}.experience-today h3{margin:12px 0 8px;font-size:15px}.experience-today-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.experience-today-counts>div{background:var(--soft);border-radius:12px;padding:10px;min-width:0}.experience-today-counts strong{font-size:clamp(20px,5vw,28px);display:block;line-height:1.2;font-variant-numeric:tabular-nums}.experience-today-counts small{overflow-wrap:break-word}.experience-next>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.experience-next strong{min-width:0;overflow-wrap:break-word}.experience-next small{text-align:right;flex-shrink:0}.experience-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.experience-quick button{flex:1 1 130px;min-height:44px}.experience-profile-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:12px}.experience-profile-list button{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;align-items:center;gap:10px;text-align:left;min-height:62px;padding:10px;border-color:var(--line)}.experience-profile-list button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}.experience-profile-list button strong{overflow-wrap:break-word}.experience-avatar{width:40px;height:40px;background:var(--accent-soft);color:var(--accent);border-radius:50%;display:grid;place-items:center}.experience-cook-timer .experience-quick select{max-width:100px}.experience-timer-number{font-variant-numeric:tabular-nums;font-size:27px}.experience-tablet h2{font-size:clamp(22px,3vw,34px)}.experience-offline{border-left:3px solid var(--danger);padding:10px 12px;background:var(--surface);margin-bottom:12px;line-height:1.5}
 @media(min-width:700px){:host([data-device-mode=tablet]) .dashboard-grid,:host([data-device-mode=kiosk]) .dashboard-grid{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}}
+
+/* 0.18: dashboard-specific wide layout. Container width, not browser width,
+   determines the layout (HA sidebar and split-screen reduce available space). */
+.experience-today{container:today-overview / inline-size;min-width:0}
+.experience-calendar-disabled{display:none}
+@container today-overview (max-width:679px){
+ .experience-today-grid{grid-template-columns:minmax(0,1fr)}
+ .experience-today-grid>div+div{border-inline-start:0!important;border-block-start:1px solid var(--line)!important;padding-inline-start:0!important}
+}
+@container today-overview (min-width:680px){
+ .experience-today-heading{align-items:center;gap:16px;margin-block-end:20px;flex-wrap:wrap}
+ .experience-today-heading>div{min-width:0;flex:1 1 260px}
+ .experience-today-heading h2{margin:0 0 5px;font-size:clamp(22px,2.1vw,28px);line-height:1.2;overflow-wrap:anywhere}
+ .experience-today-heading>button{flex:none;min-height:44px}
+ .experience-today-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+ .experience-today-grid[data-card-count="1"]{grid-template-columns:minmax(0,1fr)}
+ .experience-today-grid[data-card-count="3"]>.experience-today-tasks{grid-column:1/-1}
+ .experience-today-grid>div,.experience-today-grid>div+div{
+  display:flex;flex-direction:column;gap:12px;min-width:0;margin:0;
+  border:1px solid var(--line)!important;border-radius:var(--radius-card-mobile)!important;
+  padding:16px!important;background:var(--surface);
+ }
+ .experience-today-grid>.experience-today-tasks{background:color-mix(in srgb,var(--accent-soft) 22%,var(--surface))}
+ .experience-today-grid h3{margin:0!important;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+ .experience-today-grid .head{margin:0;gap:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+ .experience-today-grid .head h3{flex:1 1 115px;min-width:0}
+ .experience-today-grid .head button{flex:none;min-height:44px;max-width:100%;white-space:normal;color:var(--accent);border-color:var(--line)}
+ .experience-today-counts{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .experience-today-counts>div,.experience-today-counts>div+div{background:var(--surface)!important;border:1px solid var(--line);border-radius:10px;padding:10px!important;display:grid;align-content:start;gap:4px;min-width:0}
+ .experience-today-counts strong{font-size:clamp(22px,2.5vw,30px);line-height:1.15}
+ .experience-today-counts small{overflow-wrap:anywhere;line-height:1.35}
+ .experience-next{margin:0;display:grid;gap:0}
+ .experience-next>div,.experience-agenda-row{padding:10px 0;gap:10px;border-bottom:1px solid var(--line);align-items:flex-start}
+ .experience-next>div:last-child,.experience-agenda-row:last-child{border-bottom:0}
+ .experience-next strong,.experience-agenda-row strong{min-width:0;overflow-wrap:anywhere;font-weight:600;line-height:1.4}
+ .experience-next small,.experience-agenda-row small{flex:0 1 auto;max-width:42%;overflow-wrap:anywhere;text-align:end;line-height:1.4}
+ .experience-today-grid p,.experience-today-grid>div>small{margin:0;line-height:1.5;color:var(--muted)}
+ .experience-calendar-disabled{display:block}
+ .experience-today-quick{margin:16px 0 0;border:1px solid var(--line);border-radius:var(--radius-card-mobile);padding:0 14px}
+ .experience-today-quick details[open]{padding-bottom:12px}
+ .experience-today-quick .experience-quick button{flex:0 1 auto;min-width:130px}
+ .intelligent-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;border-top:0;margin-top:20px;padding-top:0}
+ .intelligent-today h3{grid-column:1/-1;margin:0!important;font-size:16px}
+ .intelligent-today .intelligent-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px;min-width:0;min-height:94px;border:1px solid var(--line);border-radius:var(--radius-card-mobile);background:var(--surface)}
+ .intelligent-today .intelligent-row button{max-width:100%;min-height:44px;text-align:start;white-space:normal}
+}
+@container today-overview (min-width:1050px){
+ .experience-today-grid[data-card-count="3"]{grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr))}
+ .experience-today-grid[data-card-count="3"]>.experience-today-tasks{grid-column:auto}
+ .experience-today-grid[data-card-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container today-overview (min-width:1440px){
+ .experience-today-grid[data-card-count="4"]{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr))}
+}
 `;
 export function installExperienceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;

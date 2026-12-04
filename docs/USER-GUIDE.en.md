@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.17.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.18.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -272,7 +272,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.17.9` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.18.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -310,7 +310,7 @@ The setup wizard offers household, kitchen and family presets. Recommended modul
 
 **AI prompt templates (0.13):** Two generic prompts per supported AI mode populate only an empty text field. They contain no household data. Your own text remains intact; each request still requires explicit confirmation.
 
-**Calendars and connectivity interruptions (0.17.9):** Weekly and family calendars suppress requests when offline connectivity is detected. Previously loaded, still authorized events remain visible while refreshing. When automatic refresh is enabled, reconnection triggers a read on the next eligible refresh cycle; manual mode remains manual. Profile, account, week, source or permission changes discard the affected cache. Event content is not persisted.
+**Calendars and connectivity interruptions (0.18.0):** Weekly and family calendars suppress requests when offline connectivity is detected. Previously loaded, still authorized events remain visible while refreshing. When automatic refresh is enabled, reconnection triggers a read on the next eligible refresh cycle; manual mode remains manual. Profile, account, week, source or permission changes discard the affected cache. Event content is not persisted.
 
 **Cross-device interaction:** The More sheet retains focus on an available item when rerendered. Screen wake lock is retried after an interrupted request if the view is visible and the feature is enabled; browser support remains required. Kitchen shortcuts link shopping, pantry, meal plan and recipes when enabled, without automatic stock or list writes and without bypassing active drafts. Known offline connections refuse new requests; review and retry unsent changes after reconnection.
 
@@ -319,7 +319,7 @@ The setup wizard offers household, kitchen and family presets. Recommended modul
 **Android Connect:** This series prepares contracts and security components without requiring new HA panel setup. The separate Android debug prototype is for connectivity tests only: enter an HTTPS origin, verify the destination and open the external app. OAuth sign-in, Keystore and device components are not wired into the launcher. No native household experience or offline database is available. Do not use real credentials in development tests.
 
 
-### Settings (0.17.9)
+### Settings (0.18.0)
 
 In Settings → General, modules appear as equal-sized switch tiles. Select the external meal calendar in the separate row below. Rooms and notifications are displayed side by side and stacked on narrow devices. Edit room names, HA links and notification settings directly; changes are saved with settings. Backup uses a styled native file picker. Password status shows On (green) or Off (red); password changes are still saved separately and require matching entries. Find system diagnostics in the reorganized integration section.
 
@@ -336,3 +336,14 @@ In Settings → General, modules appear as equal-sized switch tiles. Select the 
 ![Integration](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-settings-integration.png)
 
 ![Modules on mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-settings-modules-mobile.png)
+
+
+### Today overview on desktop and tablet (0.18.0)
+
+The personal Today overview uses separate content cards from 680 CSS pixels of available card width. Tasks receive more space on wide views; appointments, shopping and planned meals appear in separate cards. Suggestions are compact below. The grid follows content width, not viewport width, accounting for the HA sidebar. Narrow views retain the single-column layout. Calendar preview stays opt-in and access permissions are unchanged.
+
+![Today overview · desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-today-overview-desktop.png)
+
+![Today overview · tablet](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-today-overview-tablet.png)
+
+![Today overview · mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-today-overview-mobile.png)
