@@ -1282,4 +1282,64 @@ class ChallengeAnalyticsTests(unittest.TestCase):
         data['weeks']['2026-11-02']=[]
         self.assertEqual(challenge_analytics(data,today,'a')['months'][-1]['personal_xp'],4)
 
+
+class GeneratedMealTests(unittest.TestCase):
+    def setUp(self):
+        self.today=date(2026,11,30)
+        self.data=planner.initial()
+        self.data["people"],self.data["tasks"]=planner.clean([{"id":"a","name":"Fixture","days":[0],"food":{"avoid":"peanuts","dislike":"olives"}}],[],self.today)
+        self.recipe={"title":"Rice bowl","note":"","servings":"2","ingredients":"200 g Rice","instructions":"Cook rice","description":"Quick dinner","prep_time":"5 min","cook_time":"10 min","categories":["Dinner"]}
+        self.payload={"action":"meal_recipe_add","date":self.today.isoformat(),"slot":"dinner","title":"Rice bowl","servings":4,"recipe_id":"","note":"","cook_id":"a","diners":["a"],"generated_recipe":self.recipe}
+
+    def test_atomic_recipe_meal_reuse_and_ingredient_report(self):
+        from household_test.meals import save_generated_meal
+        from household_test.ingredients import ingredient_report,add_missing
+        from household_test.recipes import clean_recipe
+        self.data["recipes"]=[{"id":"different","mela_id":"different",**clean_recipe({"title":"Rice bowl","yield":"2","ingredients":"300 g Rice","instructions":"Cook rice"})}]
+        save_generated_meal(self.data,self.payload,self.today)
+        linked=self.data["meals"][0]["recipe_id"]
+        self.assertNotEqual(linked,"different")
+        self.assertEqual(len(self.data["recipes"]),2)
+        self.assertEqual(self.data["meals"][0]["diners"],["a"])
+        self.assertEqual(ingredient_report(self.data,self.today)["items"][0]["needed"],400)
+        self.assertEqual(add_missing(self.data,self.today),1)
+        self.assertEqual(add_missing(self.data,self.today),0)
+        save_generated_meal(self.data,{**self.payload,"date":"2026-12-01"},self.today)
+        self.assertEqual(len(self.data["recipes"]),2)
+        self.assertEqual(self.data["meals"][1]["recipe_id"],linked)
+
+    def test_failed_write_leaves_both_collections_unchanged(self):
+        from household_test.meals import save_generated_meal
+        from copy import deepcopy
+        before=deepcopy(self.data)
+        for changes in ({"slot":"invalid"},{"diners":["unknown"]},{"generated_recipe":{**self.recipe,"ingredients":""}},{"servings":0}):
+            with self.assertRaises(ValueError): save_generated_meal(self.data,{**self.payload,**changes},self.today)
+            self.assertEqual(self.data,before)
+
+    def test_food_profile_only_in_unlocked_projection(self):
+        from household_test.snapshot import snapshot
+        from household_test.access_policy import restricted_snapshot
+        planner.ensure(self.data,self.today)
+        self.assertEqual(snapshot(self.data,self.today,unlocked=True)["people"][0]["food"]["avoid"],"peanuts")
+        self.assertNotIn("food",snapshot(self.data,self.today,unlocked=False)["people"][0])
+        self.assertNotIn("people",restricted_snapshot(self.data,self.today,{"role":"kiosk","managed":True,"others":False},""))
+        for bad in ({"avoid":"x"*501},{"unknown":"x"},{"avoid":123}):
+            with self.assertRaises(ValueError): planner.clean_food(bad)
+
 if __name__=='__main__': unittest.main()
+
+
+class MealVisualTests(unittest.TestCase):
+    def test_bounded_recipe_previews_and_daily_ingredients(self):
+        from household_test.recipe_library import recipe_card_previews
+        from household_test.ingredients import ingredient_report
+        from household_test.recipes import clean_recipe
+        from household_test.meals import change_meals
+        today=date(2026,11,30); data=planner.initial()
+        data['recipes']=[{'id':'r',**clean_recipe({'title':'Soup','yield':'2','ingredients':'200 g carrot','totalTime':'20 min'})}]
+        self.assertEqual(recipe_card_previews(data['recipes'],None,['r','missing']),{'items':[{'id':'r','time':'20 min','image':''}]})
+        with self.assertRaises(ValueError): recipe_card_previews(data['recipes'],None,['r']*17)
+        for day in (today,today+timedelta(days=1)):
+            change_meals(data,{'action':'meal_add','date':day.isoformat(),'slot':'dinner','servings':2,'recipe_id':'r','title':'Soup'},today)
+        self.assertEqual(ingredient_report(data,today,today)['items'][0]['needed'],200)
+        self.assertEqual(ingredient_report(data,today)['items'][0]['needed'],400)

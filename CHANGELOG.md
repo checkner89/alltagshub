@@ -1,5 +1,44 @@
 # Änderungen
 
+## 0.20.9
+
+**Visuelle Essensplanung / Visual meal planning**
+
+- 0.20.5: Lokale Rezeptvorschaubilder, kompakte Mehrfachkarten und Platzhalter / Local recipe thumbnails, compact multi-meal cards and placeholders.
+- 0.20.6: Rezept und Kochmodus direkt von Heute öffnen, geplante Portionen übernehmen / Open recipe and cooking mode from Today with planned servings.
+- 0.20.7: Tagesbezogener konservativer Zutatenabgleich und Zugang zum Wochenabgleich / Conservative daily ingredient summary and weekly check entry point.
+- 0.20.8: Optionale KI-Illustration mit bildfähiger HA AI Task, expliziter Zustimmung und manueller Übernahme in den Rezeptentwurf / Optional AI illustration with image-capable HA AI Task, explicit consent and manual adoption into recipe draft.
+- 0.20.9: Wochenplan-Vorschaubilder, DE/EN-Dokumentation und Regressionstests / Weekly meal thumbnails, bilingual documentation and regression coverage.
+- Einheitliche gerahmte Seitenköpfe in allen Modulen, Einstellungen, Inventar und Benachrichtigungen; responsive Theme-Tokens / Unified framed module headings including settings, inventory and notifications, with responsive theme tokens.
+
+Enthält alle bisher nicht separat veröffentlichten Änderungen seit 0.19.6. Kein automatischer HA-Neustart. / Includes all previously unreleased changes since 0.19.6. No automatic HA restart.
+
+## 0.20.4
+
+**Personalisierte Essensplanung / Personalized meal planning**
+
+- 0.19.8: übersichtliches Mahlzeitenformular, separate Portionsanzeige und verständliche Rezeptsuche / Structured meal editor and empty recipe search.
+- 0.19.9: lokale Ernährungsprofile in entsperrten Admin-Einstellungen / Local food profiles in unlocked admin settings.
+- 0.20.0: vollständige KI-Rezeptvorschläge, explizite Übernahme ausgewählter Zutatenregeln in den sendbaren Text / Complete AI recipes and explicit copying of selected food rules to editable text.
+- 0.20.1–0.20.2: lokale Rezeptbibliothek zuerst, identische Rezepte wiederverwenden, atomare Rezept- und Mahlzeitenspeicherung / Local recipe search, exact duplicate reuse and atomic recipe/meal save.
+- 0.20.3: optionale Mitessende, bestehender Vorrats- und Einkaufsabgleich für verknüpfte Rezepte / Optional diners and existing stock/shopping comparison for linked recipes.
+- 0.20.4: Regressionen, Datenschutzgrenzen, DE/EN-Anleitung und Screenshot-Aufnahmen / Regression coverage, privacy boundaries, bilingual guides and screenshots.
+
+Enthält die bisher nicht separat veröffentlichte Version 0.19.7. Kein automatischer KI-Datentransfer, keine automatische Wochenübernahme und kein automatischer HA-Neustart. / Includes previously unreleased 0.19.7. No automatic AI data transfer, full-week adoption or HA restart.
+
+
+## 0.19.7
+
+**Rezepte, Essensplan und Einstellungsnavigation / Recipes, meal plan and settings navigation**
+
+- Rezeptdetail: ausgerichtete Werkzeugleiste, Bild und Beschreibung sowie Zutaten und Zubereitung nebeneinander auf großen Ansichten / Aligned recipe toolbar and side-by-side recipe content on wide views.
+- Essensplan: Woche als Hauptbereich, Zutatenabgleich, Vorlagen und verständliche KI-Hilfe als Nebenbereich / Week-first planning workspace with ingredient, template and AI tools.
+- KI & Integrationen mit eigener Einstellungsansicht, aktiver Navigation und gemeinsamem Entwurf / Dedicated AI and integrations settings view and active navigation, with a shared draft.
+- Responsive DE/EN-Regressionstests und neue Dokumentationsaufnahmen / Responsive bilingual regressions and documentation captures.
+
+Keine Änderung am Datenmodell, KI-Freigaben, Passwort- oder Speicherlogik. Kein automatischer HA-Neustart. / No schema, consent, password or save changes. No automatic HA restart.
+
+
 ## 0.19.6
 
 **Heute-Übersicht und abschließende Küchen-Regression / Compact Today overview and kitchen regression**

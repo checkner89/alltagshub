@@ -90,11 +90,12 @@ export function recipeInput(d){return [d?.title,d?.yield?'Servings: '+d.yield:''
 async function generate(p,s,t,locale){
  if(!permitted(p)||p.busy||s.busy||p.activeDialog||!s.text.trim()||s.text.length>12000||!entities(p).some(([id])=>id===s.entity))return;
  const epoch=++s.epoch,mode=modes[p.tab],source=s.text,entity=s.entity;
- if(!await p.confirmDialog(t('Nur den oben eingegebenen Text an die ausgewählte KI senden? Der Anbieter kann Daten extern verarbeiten und Kosten verursachen. Keine sensiblen Daten eingeben.','Send only the entered text to the selected AI? The provider may process data externally and charge fees. Do not enter sensitive data.'))||!current(p,s,epoch)||s.text!==source||s.entity!==entity)return;
+ if(!await p.confirmDialog(t('Nur den oben eingegebenen Text an die ausgewählte KI senden? Der Anbieter kann Daten extern verarbeiten und Kosten verursachen. Keine Namen oder Diagnosen eingeben. Auch Zutaten-Ausschlüsse können Rückschlüsse auf Gesundheit erlauben.','Send only the entered text to the selected AI? The provider may process data externally and charge fees. Do not enter names or diagnoses. Ingredient exclusions may also reveal health information.'))||!current(p,s,epoch)||s.text!==source||s.entity!==entity)return;
  s.busy=true;s.error='';s.result=null;p.render();
  try{
-  const result=await p.request('ai_draft',{mode,entity,text:source,language:locale,consent:true});
-  if(!current(p,s,epoch)||result?.mode!==mode||!result.draft)return;
+  const wireMode=mode==='meals'&&p.data.preferences?.recipes_enabled!==false?'meal_recipes':mode;
+  const result=await p.request('ai_draft',{mode:wireMode,entity,text:source,language:locale,consent:true});
+  if(!current(p,s,epoch)||result?.mode!==wireMode||!result.draft)return;
   s.result=result.draft;
  }catch(e){if(current(p,s,epoch))s.error=errorText(t,aiErrorKey(e))}
  finally{if(current(p,s,epoch)){s.busy=false;p.render()}}
@@ -114,7 +115,7 @@ async function adopt(p,s,row,t){
   if(p.hasActiveEditor?.())return;
   if(mode==='meals'){
    const week=p.mealWeek||p.data.week,day=p.data.today>=week&&p.data.today<=addDays(week,6)?p.data.today:week;
-   p.mealDraft={...p.mealBlank(day),title:row.title,note:row.note};p.mealPickerOpen=false;p.mealQuery='';p.mealRecipes=[];
+   p.mealDraft={...p.mealBlank(day),title:row.title,note:row.note,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(row),revision:p.data.revision}: {})};p.mealPickerOpen=false;p.mealQuery=row.title.slice(0,200);p.mealRecipes=[];void p.mealRecipeSearch?.();
   }else if(mode==='shopping'){
    p.shoppingDraft={...p.blankShopping(),name:row.name,quantity:row.quantity};
   }else if(mode==='todos'){
@@ -142,10 +143,32 @@ function render(p,s,t,locale){
  if(existing||!recipe&&p.hasActiveEditor?.())return;
  const options=entities(p);
  const section=el(p,'section');section.className='alltagshub-ai';
- section.append(el(p,'style','.alltagshub-ai{min-width:0;overflow-wrap:anywhere;scroll-margin-top:80px}.ai-context-trigger{min-height:44px;white-space:normal;flex-shrink:0;color:var(--accent);border-color:var(--line)}@media(max-width:600px){.pageintro:has(.ai-context-trigger){flex-wrap:wrap}.ai-context-trigger{max-width:100%}}.alltagshub-ai summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}.alltagshub-ai .ai-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.alltagshub-ai textarea{width:100%;min-height:120px;resize:vertical;box-sizing:border-box}.alltagshub-ai .ai-result{border:1px solid var(--line);border-radius:var(--radius-card-mobile);padding:var(--space-3);margin:var(--space-2) 0;white-space:pre-wrap;overflow-wrap:anywhere}.ai-result h4{margin:0 0 var(--space-3);font-size:var(--font-heading)}.ai-result-field h5{font-size:var(--font-label);margin:0 0 var(--space-1);color:var(--muted)}.ai-result-field p{margin:0 0 var(--space-3)}.ai-collapse{margin-top:var(--space-2);min-height:44px}.ai-setup-steps{padding-inline-start:24px;line-height:1.55}.ai-setup-steps li+li{margin-top:var(--space-2)}[data-ai-settings] a{display:block;color:var(--accent);padding-block:var(--space-2);overflow-wrap:anywhere}.alltagshub-ai .ai-result button{white-space:normal}.alltagshub-ai .ai-reset{border-color:transparent;color:var(--muted);background:transparent}.alltagshub-ai label{margin-block-start:var(--space-3)}.alltagshub-ai .ai-result{box-shadow:none}.alltagshub-ai .ai-result [data-ai-adopt]{background:var(--accent-soft);border-color:transparent;color:var(--ink)}.alltagshub-ai small{display:block;line-height:1.5}'));
+ section.append(el(p,'style','.alltagshub-ai{min-width:0;overflow-wrap:anywhere;scroll-margin-top:80px}.ai-context-trigger{min-height:44px;white-space:normal;flex-shrink:0;color:var(--accent);border-color:var(--line)}@media(max-width:600px){.pageintro:has(.ai-context-trigger){flex-wrap:wrap}.ai-context-trigger{max-width:100%}}.alltagshub-ai summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}.alltagshub-ai .ai-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.alltagshub-ai textarea{width:100%;min-height:120px;resize:vertical;box-sizing:border-box}.alltagshub-ai .ai-result{border:1px solid var(--line);border-radius:var(--radius-card-mobile);padding:var(--space-3);margin:var(--space-2) 0;white-space:pre-wrap;overflow-wrap:anywhere}.ai-result h4{margin:0 0 var(--space-3);font-size:var(--font-heading)}.ai-result-field h5{font-size:var(--font-label);margin:0 0 var(--space-1);color:var(--muted)}.ai-result-field p{margin:0 0 var(--space-3)}.ai-collapse{margin-top:var(--space-2);min-height:44px}.ai-setup-steps{padding-inline-start:24px;line-height:1.55}.ai-setup-steps li+li{margin-top:var(--space-2)}[data-ai-settings] a{display:block;color:var(--accent);padding-block:var(--space-2);overflow-wrap:anywhere}.alltagshub-ai .ai-result button{white-space:normal}.alltagshub-ai .ai-reset{border-color:transparent;color:var(--muted);background:transparent}.alltagshub-ai label{margin-block-start:var(--space-3)}.alltagshub-ai .ai-result{box-shadow:none}.alltagshub-ai .ai-result [data-ai-adopt]{background:var(--accent-soft);border-color:transparent;color:var(--ink)}.alltagshub-ai small{display:block;line-height:1.5}.alltagshub-ai fieldset{min-width:0;min-inline-size:0;box-sizing:border-box}.alltagshub-ai .ai-local-recipes,.alltagshub-ai .ai-food-profiles{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:var(--radius-control);padding:12px;margin:12px 0}.alltagshub-ai .ai-local-recipes input{width:100%;min-width:0}.alltagshub-ai .ai-food-profiles button,.alltagshub-ai .ai-local-recipes button{max-width:100%;white-space:normal;min-height:44px}'));
  const details=el(p,'details'),summary=el(p,'summary',t('KI-Assistent (Beta)','AI assistant (beta)'));details.open=s.open;details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});details.append(summary);
  details.append(el(p,'p',({recipe:t('Rezepttext strukturieren oder eine Rezeptidee erstellen.','Structure recipe text or create a recipe idea.'),meals:t('Gerichte für deinen Essensplan vorschlagen.','Suggest dishes for your meal plan.'),shopping:t('Aus einem Text Einkaufsartikel ableiten.','Extract shopping items from text.'),todos:t('Aus einer Beschreibung konkrete Aufgaben ableiten.','Turn a description into concrete tasks.')})[mode]));
  details.append(el(p,'small',t('Nur der Text unten wird an deine ausgewählte KI-Entität gesendet. Keine automatische Übertragung von Vorräten, Kalendern, Kindernoten, Gesundheits- oder Finanzdaten. Anbieter können Cloud-Dienste nutzen.','Only the text below is sent to your selected AI entity. No automatic transfer of pantry data, calendars, children’s grades, health or financial data. Providers may use cloud services.')));
+ if(mode==='meals'&&p.data.preferences?.recipes_enabled!==false){
+  const local=el(p,'div');local.className='ai-local-recipes';local.append(el(p,'h3',t('Zuerst in deiner Rezeptbibliothek suchen','Search your recipe library first')),el(p,'small',t('Die Suche bleibt lokal. Wähle ein vorhandenes Rezept oder erstelle darunter neue Vorschläge. Prüfe Zutaten selbst auf Eignung.','Search stays local. Choose an existing recipe or generate new suggestions below. Review ingredients yourself.')));
+  const label=el(p,'label',t('Rezept suchen','Search recipe')),query=el(p,'input');query.type='search';query.maxLength=200;query.placeholder=t('Name oder Zutat','Name or ingredient');label.append(query);
+  const list=el(p,'div');list.className='ai-local-results';
+  const search=button(p,t('Bibliothek durchsuchen','Search library'),async()=>{
+   if(!permitted(p)||p.busy||s.busy||p.activeDialog)return;
+   const epoch=s.epoch;search.disabled=true;list.textContent=t('Suche …','Searching …');
+   try{
+    const result=await p.request('recipe_read',{action:'list',query:query.value.trim(),favorites:false,page:0,thumbnails:false});
+    if(!current(p,s,epoch)||!list.isConnected)return;list.replaceChildren();
+    const rows=(result.items||[]).slice().sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)).slice(0,12);
+    if(!rows.length)list.append(el(p,'small',t('Keine passenden Rezepte. Unten kannst du ein neues Rezept vorschlagen lassen.','No matching recipes. Generate a new suggestion below.')));
+    for(const row of rows){const use=button(p,row.title,()=>{
+     if(!current(p,s,epoch)||p.hasActiveEditor?.()||p.busy||p.activeDialog)return;
+     const week=p.mealWeek||p.data.week,day=p.data.today>=week&&p.data.today<=addDays(week,6)?p.data.today:week;
+     p.mealDraft={...p.mealBlank(day),title:row.title,recipe_id:row.id,servings:p.recipeBase(row)||2};p.mealPickerOpen=false;p.mealQuery='';p.mealRecipes=[];p.render();
+    });list.append(use)}
+    if(result.total>rows.length)list.append(el(p,'small',t('Weitere Treffer: Suche verfeinern.','More matches: refine your search.')));
+   }catch(e){if(current(p,s,epoch)&&list.isConnected)list.textContent=errorText(t,aiErrorKey(e))}
+   finally{if(list.isConnected)search.disabled=false}
+  });local.append(label,search,list);details.append(local);
+ }
  if(!options.length){details.append(el(p,'p',t('Keine verfügbare AI Task-Entität. Richte in Home Assistant eine KI-Integration mit Datengenerierung ein.','No available AI Task entity. Configure a Home Assistant AI integration with data generation.')))}
  else{
   const label=el(p,'label',t('KI-Anbieter','AI provider')),select=el(p,'select');select.dataset.aiEntity='true';
@@ -154,6 +177,29 @@ function render(p,s,t,locale){
   if(!options.some(([id])=>id===s.entity))s.entity='';
   select.value=s.entity;select.disabled=s.busy;label.append(select);details.append(label);
   const inputLabel=el(p,'label',t('Text / Wünsche (max. 12.000 Zeichen)','Text / requirements (max. 12,000 characters)')),input=el(p,'textarea');input.dataset.aiText='true';input.maxLength=12000;input.value=s.text;input.disabled=s.busy;input.placeholder=({recipe:t('z. B. Pasta für zwei Personen …','e.g. Pasta for two people …'),meals:t('z. B. Drei schnelle Abendessen …','e.g. Three quick dinners …'),shopping:t('z. B. Milch, Äpfel und Brot …','e.g. Milk, apples and bread …'),todos:t('z. B. Eine Geburtstagsfeier vorbereiten …','e.g. Prepare a birthday party …')})[mode];inputLabel.append(input);details.append(inputLabel);
+  if(mode==='meals'||recipe){
+   const profiles=(p.hass?.user?.is_admin&&p.data.settings_unlocked?(p.data.people||[]):[]).filter(person=>person.food&&Object.values(person.food).some(Boolean));
+   const group=el(p,'fieldset');group.className='ai-food-profiles';group.append(el(p,'legend',t('Ernährungsvorgaben (optional)','Food requirements (optional)')));
+   group.append(el(p,'small',t('Wähle Personen aus und kopiere nur die Zutatenregeln in den editierbaren Text. Prüfe ihn vor dem Senden. KI ist keine Allergensicherheitsprüfung.','Select people and copy only food rules into editable text. Review before sending. AI cannot verify allergen safety.')));
+   if(!profiles.length)group.append(el(p,'small',t('Essensprofile findest du unter Einstellungen → Personen. Für gespeicherte Vorgaben müssen die Admin-Einstellungen entsperrt sein.','Find food profiles in Settings → People. Unlock admin settings to use saved requirements.')));
+   const selected=new Set();
+   for(const person of profiles){const label=el(p,'label');label.className='checkline';const check=el(p,'input');check.type='checkbox';check.disabled=s.busy;check.addEventListener('change',()=>{if(check.checked)selected.add(person.id);else selected.delete(person.id);copy.disabled=s.busy||!selected.size});label.append(check,el(p,'span',person.name));group.append(label)}
+   const copy=button(p,t('Ausgewählte Vorgaben in Text übernehmen','Copy selected rules into text'),()=>{
+    if(!permitted(p)||s.busy||p.busy||!p.hass?.user?.is_admin||!p.data.settings_unlocked)return;
+    const people=(p.data.people||[]).filter(x=>selected.has(x.id)&&x.food);
+    const rules=[['avoid',t('Zwingend ausschließen','Strictly exclude')],['dislike',t('Nicht bevorzugt','Disliked')],['prefer',t('Bevorzugt','Preferred')],['style',t('Ernährungsweise','Dietary style')]].map(([key,title])=>{const values=[...new Set(people.map(x=>String(x.food[key]||'').trim()).filter(Boolean))];return values.length?title+': '+values.join('; '):''}).filter(Boolean).join('\n');
+    if(!rules)return;const value=[s.text.trim(),rules].filter(Boolean).join('\n\n');if(value.length>12000){s.error=t('Text zu lang. Bitte kürzen.','Text too long. Please shorten.');p.render();return}
+    s.text=value;s.result=null;input.value=value;sync();input.focus();
+   });copy.disabled=true;group.append(copy);details.append(group);
+  }
+  if(mode==='meals'){
+   const fields=el(p,'fieldset');fields.className='ai-plan-constraints';fields.append(el(p,'legend',t('Planungsrahmen (optional)','Planning constraints (optional)')));
+   const values=[];
+   for(const [key,title,placeholder] of [['count',t('Anzahl Mahlzeiten (1–7)','Number of meals (1–7)'),'3'],['minutes',t('Maximale Kochzeit in Minuten','Maximum cooking time in minutes'),'30'],['budget',t('Budget (Währung angeben)','Budget (include currency)'),'30 EUR'],['stock',t('Vorhandene Zutaten (manuell)','Available ingredients (manual)'),'Reis / rice']]){
+    const label=el(p,'label',title),field=el(p,'input');field.type='text';field.maxLength=key==='stock'?500:100;field.placeholder=placeholder;field.disabled=s.busy;label.append(field);fields.append(label);values.push([title,field]);
+   }
+   const apply=button(p,t('Planungsrahmen in Text übernehmen','Copy constraints into text'),()=>{if(!permitted(p)||s.busy||p.busy)return;const extra=values.map(([title,f])=>f.value.trim()?title+': '+f.value.trim():'').filter(Boolean).join('\n');if(!extra)return;const value=[s.text.trim(),extra].filter(Boolean).join('\n\n');if(value.length>12000)return;s.text=value;s.result=null;input.value=value;sync();input.focus()});apply.disabled=s.busy;fields.append(apply);details.append(fields);
+  }
   const presets=el(p,'div');presets.className='ai-controls ai-prompt-presets';presets.setAttribute('role','group');presets.setAttribute('aria-label',t('Optionale Textvorlagen','Optional prompt templates'));const templates=aiPromptTemplates(mode,locale);if(recipe&&p.recipeCurrent?.()&&!p.recipeEditing)templates.push(['alternative',t('Vegetarische Alternative','Vegetarian alternative'),t('Schlage eine vegetarische Alternative zu folgendem Gericht vor: ','Suggest a vegetarian alternative to this dish: ')+String(p.recipeCurrent()?.title||'').slice(0,200)+t('. Gib Zutatenmengen und Zubereitungsschritte an.','. Include ingredient quantities and cooking steps.')]);for(const [id,title,prompt] of templates){const preset=button(p,title,()=>{if(!permitted(p)||states.get(p)!==s||s.busy||p.busy||p.activeDialog||s.text.trim())return;s.text=prompt;s.result=null;s.error='';input.value=prompt;sync();input.focus()});preset.dataset.aiPreset=id;preset.disabled=s.busy||p.busy||!!s.text.trim();presets.append(preset)}details.append(presets,el(p,'small',t('Vorlagen füllen nur ein leeres Textfeld. Prüfe und bearbeite den Text vor dem Senden.','Templates fill only an empty text field. Review and edit the text before sending.')));
   const controls=el(p,'div');controls.className='ai-controls';const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Vorschlag erstellen','Generate suggestion'),()=>generate(p,s,t,locale),'active');run.dataset.aiGenerate='true';
   const sync=()=>{run.disabled=s.busy||!s.entity||!s.text.trim()||p.busy;for(const preset of presets.querySelectorAll('button'))preset.disabled=s.busy||p.busy||!!s.text.trim()};sync();
@@ -166,7 +212,7 @@ function render(p,s,t,locale){
  if(s.result){
   details.append(el(p,'h3',t('KI-Vorschläge · bitte prüfen','AI suggestions · review required')),el(p,'small',t('KI kann Fehler machen. Prüfe Mengen, Inhalte, Termine und Eignung. Es wird nichts automatisch gespeichert.','AI may make mistakes. Check amounts, content, dates and suitability. Nothing is saved automatically.')));
   const rows=recipe?[s.result]:mode==='meals'?s.result.suggestions:s.result.items;
-  for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));if(recipe){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy;result.append(use);details.append(result)}
+  for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));if(recipe||mode==='meals'&&row.ingredients){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')],['description',t('Beschreibung','Description')],['prep_time',t('Vorbereitung (geschätzt)','Prep (estimated)')],['cook_time',t('Kochzeit (geschätzt)','Cook time (estimated)')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy;result.append(use);details.append(result)}
  }
  section.append(details);
  const contextLabel=({recipe:p.recipeCurrent?.()?t('Rezeptidee oder Alternative','Recipe idea or alternative'):t('Rezept mit KI','Recipe with AI'),meals:t('Essensideen mit KI','Meal ideas with AI'),shopping:t('Einkauf aus Text','Shopping from text'),todos:t('Aufgaben aus Text','Tasks from text')})[mode];
@@ -188,9 +234,49 @@ function renderDemo(p,t){
  if(p.demoState.aiDemoResult===p.demoPage)details.append(el(p,'h3',t('Beispielergebnis','Sample result')),el(p,'p',results));
  const run=button(p,t('Beispielvorschlag anzeigen','Show sample suggestion'),()=>{p.demoState.aiDemoOpen=p.demoPage;p.demoState.aiDemoResult=p.demoPage;p.render()},'active');run.dataset.aiDemo='true';details.append(run);section.append(details);main.append(section)
 }
+export function imageEntityStatus(id,state){return entityPattern.test(id)&&state?.state!=='unavailable'&&Number.isInteger(state?.attributes?.supported_features)&&!!(state.attributes.supported_features&4)}
+const imageDrafts=new WeakMap();
+function imageDraftAllowed(p){return permitted(p)&&p.hass?.user?.is_admin===true&&p.tab==='recipes'&&p.recipeEditing&&Array.isArray(p.recipeDraft?.images)&&p.recipeDraft.images.length<10}
+async function downloadGeneratedImage(p,raw){
+ const win=p.ownerDocument.defaultView,origin=win.location.origin;
+ if(typeof raw!=='string'||!/^\/(api|media)\//.test(raw)||raw.includes('\\'))throw Error('Invalid image URL');
+ const url=new URL(raw,origin);if(url.origin!==origin)throw Error('Invalid image origin');
+ const response=await win.fetch(url.href,{redirect:'error',credentials:'same-origin',cache:'no-store',signal:win.AbortSignal.timeout(30000)});
+ const mime=response.headers.get('content-type')?.split(';')[0];if(!response.ok||!['image/jpeg','image/png','image/webp'].includes(mime))throw Error('Invalid image');
+ const max=20*1024*1024,reader=response.body?.getReader();if(!reader)throw Error('Image stream unavailable');
+ const chunks=[];let total=0;try{for(;;){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>max){await reader.cancel();throw Error('Image too large')}chunks.push(value)}}finally{reader.releaseLock()}
+ const bitmap=await win.createImageBitmap(new win.Blob(chunks,{type:mime}));try{
+  if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>40000000)throw Error('Invalid image dimensions');
+  const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height)),canvas=p.ownerDocument.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const data=canvas.toDataURL('image/jpeg',.78).split(',')[1];if(!data||data.length>2*1024*1024)throw Error('Image too large');return data
+ }finally{bitmap.close()}
+}
+function renderImageDraft(p,t,locale){
+ if(!imageDraftAllowed(p)){imageDrafts.delete(p);return}
+ const main=p.shadowRoot.querySelector('main'),draft=p.recipeDraft;if(!main)return;
+ const entities=Object.entries(p.platformClient.entityStates('ai_task')).filter(([id,state])=>imageEntityStatus(id,state));
+ let state=imageDrafts.get(p);const scope=JSON.stringify([p.hass.user.id,p.accessEpoch]);if(state?.draft!==draft||state.scope!==scope){state={draft,scope,entity:'',busy:false,error:'',preview:''};imageDrafts.set(p,state)}
+ const valid=()=>imageDraftAllowed(p)&&p.isConnected&&p.recipeDraft===draft&&imageDrafts.get(p)===state&&JSON.stringify([p.hass.user.id,p.accessEpoch])===scope;
+ const section=el(p,'section');section.className='ai-image-draft';section.append(el(p,'h3',t('Optionales KI-Rezeptbild','Optional AI recipe image')),el(p,'small',t('Illustration, kein Foto des tatsächlich gekochten Gerichts. Nur der Gerichtstitel wird nach Bestätigung gesendet. Anbietergebühren möglich.','Illustration, not a photograph of the actual cooked meal. Only the dish title is sent after confirmation. Provider fees may apply.')));
+ if(!entities.length){section.append(el(p,'p',t('Keine bildfähige AI Task verfügbar. Eigene Fotos oder importierte Bilder bleiben nutzbar.','No image-capable AI Task available. You can still use uploaded or imported photos.')));main.append(section);return}
+ const select=el(p,'select'),label=el(p,'label',t('Bildanbieter','Image provider'));const empty=el(p,'option',t('Bitte wählen','Choose'));empty.value='';select.append(empty);for(const [id,s] of entities){const opt=el(p,'option',s.attributes?.friendly_name||id);opt.value=id;select.append(opt)}select.value=state.entity;select.disabled=state.busy;label.append(select);section.append(label);
+ const generate=button(p,state.busy?t('Bild wird erstellt …','Generating image …'):t('Bild generieren','Generate image'),async()=>{
+  const title=String(draft.title||'').trim(),entity=select.value;if(!valid()||p.busy||state.busy||p.activeDialog||!title||title.length>160||!entities.some(([id])=>id===entity))return;
+  if(!await p.confirmDialog(t('Nur diesen Gerichtstitel an den gewählten Bildanbieter senden? Es können Kosten entstehen: ','Send only this dish title to the selected image provider? Charges may apply: ')+title)||!valid()||draft.title.trim()!==title)return;
+  state.busy=true;state.preview='';state.error='';p.render();
+  try{const response=await p.request('ai_draft',{mode:'recipe_image',entity,text:title,language:locale,consent:true});if(!valid()||response?.mode!=='recipe_image')return;const data=await downloadGeneratedImage(p,response.draft?.url);if(valid()&&draft.title.trim()===title)state.preview=data}
+  catch{if(valid())state.error=t('Bild konnte nicht erstellt oder geladen werden. Prüfe den Anbieter in Home Assistant.','Unable to generate or load image. Check the provider in Home Assistant.')}
+  finally{state.busy=false;if(valid())p.render()}
+ },'active');generate.dataset.aiImageGenerate='true';
+ const sync=()=>{generate.disabled=state.busy||p.busy||!select.value||!String(draft.title||'').trim()};select.addEventListener('change',()=>{state.entity=select.value;sync()});main.querySelector('[data-recipe-field="title"]')?.addEventListener('input',()=>{queueMicrotask(sync);state.preview='';section.querySelector('.ai-image-preview')?.remove()});sync();section.append(generate);
+ if(state.error){const note=el(p,'p',state.error);note.setAttribute('role','alert');section.append(note)}
+ if(state.preview){const preview=el(p,'div');preview.className='ai-image-preview';const img=el(p,'img');img.src='data:image/jpeg;base64,'+state.preview;img.alt=t('KI-Illustration des Gerichts','AI illustration of the dish');preview.append(img,button(p,t('Bild zum Entwurf hinzufügen','Add image to draft'),()=>{if(!valid()||state.busy||!state.preview||draft.images.length>=10)return;draft.images.push(state.preview);state.preview='';p.notice=t('KI-Bild zum Entwurf hinzugefügt. Erst Speichern übernimmt das Rezeptbild.','AI image added to draft. Save the recipe to keep the image.');p.render()}),button(p,t('Verwerfen','Discard'),()=>{state.preview='';p.render()}));section.append(preview)}
+ main.append(section)
+}
+
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);settingsState.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);return}if(this.activeDialog)return;render(this,record(this),t,locale)};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
+ Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
 }

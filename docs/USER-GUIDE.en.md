@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.19.6 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.20.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -272,7 +272,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.19.6` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.20.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -310,7 +310,7 @@ The setup wizard offers household, kitchen and family presets. Recommended modul
 
 **AI prompt templates (0.13):** Two generic prompts per supported AI mode populate only an empty text field. They contain no household data. Your own text remains intact; each request still requires explicit confirmation.
 
-**Calendars and connectivity interruptions (0.19.6):** Weekly and family calendars suppress requests when offline connectivity is detected. Previously loaded, still authorized events remain visible while refreshing. When automatic refresh is enabled, reconnection triggers a read on the next eligible refresh cycle; manual mode remains manual. Profile, account, week, source or permission changes discard the affected cache. Event content is not persisted.
+**Calendars and connectivity interruptions (0.20.9):** Weekly and family calendars suppress requests when offline connectivity is detected. Previously loaded, still authorized events remain visible while refreshing. When automatic refresh is enabled, reconnection triggers a read on the next eligible refresh cycle; manual mode remains manual. Profile, account, week, source or permission changes discard the affected cache. Event content is not persisted.
 
 **Cross-device interaction:** The More sheet retains focus on an available item when rerendered. Screen wake lock is retried after an interrupted request if the view is visible and the feature is enabled; browser support remains required. Kitchen shortcuts link shopping, pantry, meal plan and recipes when enabled, without automatic stock or list writes and without bypassing active drafts. Known offline connections refuse new requests; review and retry unsent changes after reconnection.
 
@@ -319,7 +319,7 @@ The setup wizard offers household, kitchen and family presets. Recommended modul
 **Android Connect:** This series prepares contracts and security components without requiring new HA panel setup. The separate Android debug prototype is for connectivity tests only: enter an HTTPS origin, verify the destination and open the external app. OAuth sign-in, Keystore and device components are not wired into the launcher. No native household experience or offline database is available. Do not use real credentials in development tests.
 
 
-### Settings (0.19.6)
+### Settings (0.20.9)
 
 In Settings → General, modules appear as equal-sized switch tiles. Select the external meal calendar in the separate row below. Rooms and notifications are displayed side by side and stacked on narrow devices. Edit room names, HA links and notification settings directly; changes are saved with settings. Backup uses a styled native file picker. Password status shows On (green) or Off (red); password changes are still saved separately and require matching entries. Find system diagnostics in the reorganized integration section.
 
@@ -338,7 +338,7 @@ In Settings → General, modules appear as equal-sized switch tiles. Select the 
 ![Modules on mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-settings-modules-mobile.png)
 
 
-### Today overview on desktop and tablet (0.19.6)
+### Today overview on desktop and tablet (0.20.9)
 
 The personal Today overview uses separate content cards from 680 CSS pixels of available card width. Tasks receive more space on wide views; appointments, shopping and planned meals appear in separate cards. Suggestions are compact below. The grid follows content width, not viewport width, accounting for the HA sidebar. Narrow views retain the single-column layout. Calendar preview stays opt-in and access permissions are unchanged.
 
@@ -349,7 +349,7 @@ The personal Today overview uses separate content cards from 680 CSS pixels of a
 ![Today overview · mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-today-overview-mobile.png)
 
 
-### Shopping and pantry (0.19.6)
+### Shopping and pantry (0.20.9)
 
 Choose a list and select **Shop** for the focused check-off mode; **Plan** returns to the normal view. Add individual items or paste multiple lines without AI. The separate AI assistant explains its purpose and proposes reviewable items from your text after explicit consent. Management and AI tools are hidden in focused mode. Pantry shows item, quantity, unit and category directly; **Advanced options** groups stock rules, shopping destination, automatic list replenishment, storage and notes. Reorder threshold determines when to buy more, warning threshold when to warn, target stock the desired quantity. Stock history is expandable. Wide views use side-by-side areas; narrow views stack them. Update stock manually after shopping if needed; completed items are not transferred automatically.
 
@@ -362,6 +362,35 @@ Choose a list and select **Shop** for the focused check-off mode; **Plan** retur
 ![pantry-mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-pantry-mobile.png)
 
 
-### Today – compact overview (0.19.6)
+### Today – compact overview (0.20.9)
 
 From 680 CSS pixels of content width, tasks and directly visible quick actions sit on the left; appointments, planned meals, shopping and relevant suggestions sit on the right. Columns have independent heights; a single suggestion fills its card. Narrow devices retain a single column and expandable quick actions, now directly after tasks. Calendar preview stays opt-in; no additional automatic data reads.
+
+
+### Recipes, meal plan and AI settings (0.20.9)
+
+Recipe details align the back button and action menu with the content width. On wide content areas, image and title, as well as ingredients and instructions, appear side by side. Cooking mode and serving calculations remain unchanged. The meal plan prioritizes the week, with ingredient check, weekly templates and AI help alongside it on wide views and below it on narrow views. AI help explains its purpose and stays optional. Manage → AI & integrations opens a distinct view with AI configuration and HA integration; Manage → Settings opens household and system settings. Both use the same settings draft and permission and password checks.
+
+![recipe-detail-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-detail-desktop.png)
+
+![meal-plan-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-meal-plan-desktop.png)
+
+![meal-plan-mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-meal-plan-mobile.png)
+
+![settings-ai-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-settings-ai-desktop.png)
+
+
+### Personalized meal planning (0.20.9)
+
+In Settings → People → Food preferences, record ingredient exclusions, dislikes, favourites and dietary style with each person's consent. Data stays in household storage (and full administrator backups); only unlocked admin views receive it. The AI assistant lets you select people and copy consolidated ingredient rules into editable text. Only after explicit send confirmation does the chosen provider receive that text; exclusions can still reveal health information. Search the local recipe library first and choose an existing recipe. New generated suggestions include original servings, ingredients, instructions, description, estimated times and categories. Adopt a suggestion as a meal draft, review ingredients, set date, servings and optional diners. Save recipe & meal and confirm: both records are committed together, an identical recipe is reused, and the meal is linked. AI-generated recipes are not researched sources and do not guarantee allergen safety. The existing weekly ingredient report compares linked recipe quantities against stock. Unclear ingredients require manual review; add missing items to shopping only on command. Suggestions are adopted individually; there is no automatic full-week adoption yet.
+
+![meal-editor-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-meal-editor-desktop.png)
+
+![meal-editor-mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-meal-editor-mobile.png)
+
+![food-profiles](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-food-profiles.png)
+
+
+### Visual meal planning (0.20.9)
+
+Today displays local recipe thumbnails, times (if available) and planned servings. A single dish has a large preview; multiple dishes use compact cards. Open the recipe or cooking mode directly. The weekly plan shows small local previews. The daily ingredient check only reports unambiguous amounts; verify manual quantities and units. Weekly comparison remains separate. For an optional AI recipe illustration in the recipe editor, an administrator configures an image-capable AI Task in HA, selects the provider and consents to sending the dish title. Provider fees may apply; this is an illustration, not a photo of the actual dish. Adopt and save explicitly to change the recipe. HA may also keep a copy in its media directory. No automatic external image requests.

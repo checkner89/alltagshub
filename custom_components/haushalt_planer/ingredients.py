@@ -18,10 +18,11 @@ def parse_line(line):
     if not 0<qty<=1000000 or not name or len(name)>120 or re.search(r'[/;()\[\]]|\b(?:oder|or|optional)\b',name,re.I): return None
     return name,unit,qty*factor
 
-def ingredient_report(data,start):
+def ingredient_report(data,start,day=None):
     recipes={r['id']:r for r in data.get('recipes',[])}
     totals={}; manual=[]; missing_recipes=[]; line_count=0
     for meal in meal_week(data,start):
+        if day is not None and meal['date']!=day.isoformat(): continue
         r=recipes.get(meal['recipe_id'])
         if not r:
             missing_recipes.append(meal['title']); continue

@@ -27,6 +27,21 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
         result.append(row)
     return {'items':result,'total':len(matches),'page':page,'page_size':PAGE,'categories':categories}
 
+def recipe_card_previews(items,media,ids):
+    """Bounded, authenticated local thumbnails; never load external images."""
+    if not isinstance(ids,list) or len(ids)>16 or any(not isinstance(x,str) or not x or len(x)>100 for x in ids):
+        raise ValueError('Invalid recipe preview request')
+    wanted=set(ids)
+    result=[]
+    for r in items:
+        if r['id'] not in wanted: continue
+        row={'id':r['id'],'time':r.get('totalTime','') or r.get('cookTime','') or r.get('prepTime',''),'image':''}
+        if r.get('images') and REF.fullmatch(r['images'][0]):
+            try: row['image']=media.read(r['images'][0],True)
+            except (ValueError,OSError): pass
+        result.append(row)
+    return {'items':result}
+
 def recipe_detail(items,rid):
     item=next((x for x in items if x['id']==rid),None)
     if item is None: raise ValueError('Rezept nicht gefunden.')

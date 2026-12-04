@@ -210,6 +210,18 @@ def toggle_checklist(row,item,done):
     else: checked.discard(item)
     row['checklist_done']=[x for x in row['checklist'] if x in checked]
 
+def clean_food(value):
+    """Optional admin-managed dietary instructions, stored locally; no diagnosis fields."""
+    if not isinstance(value,dict) or set(value)-{"avoid","dislike","prefer","style"}:
+        raise ValueError("Invalid food profile")
+    result={}
+    for key in ("avoid","dislike","prefer","style"):
+        text=value.get(key,"")
+        if not isinstance(text,str) or len(text)>500:
+            raise ValueError("Invalid food profile field")
+        if text.strip(): result[key]=text.strip()
+    return result
+
 def clean(people,tasks,today=None):
     today=today or date.today()
     if not isinstance(people,list) or not isinstance(tasks,list) or len(people)>30 or len(tasks)>100: raise ValueError('Maximal 30 Personen und 100 Aufgaben.')
@@ -236,7 +248,7 @@ def clean(people,tasks,today=None):
             periods.append({'start':start,'end':end})
         entity=x.get('entity','')
         if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
-        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[]))}
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'food':clean_food(x['food'])} if 'food' in x else {})}
     p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
@@ -437,7 +449,7 @@ def configure(data,people,tasks,today):
     new_people,new_tasks=clean(people,tasks,today)
     def planning(items):
         return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','priority','checklist','project')} for t in items if is_planned(t)}
-    def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity')} for x in items]
+    def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity','food')} for x in items]
     replan=availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     old_once={t['id']:t for t in old_tasks if t.get('mode')=='once'}
     new_lookup={t['id']:t for t in new_tasks}

@@ -26,11 +26,11 @@ from .shopping import change_shopping
 from .kitchen_catalog import change_catalog, barcode
 from .pantry import change_pantry
 from .recipe_media import Media
-from .recipe_library import recipe_page,recipe_detail,recipe_image,save_recipe,import_archive
+from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_previews,save_recipe,import_archive
 from .recipe_upload import Upload
 from .recipe_source import fetch_recipe_source,validate_url as validate_recipe_url
 from .recipe_document import document_payload,extract_document
-from .meals import change_meals,meal_week,week_start,clean_calendar_entity
+from .meals import save_generated_meal,change_meals,meal_week,week_start,clean_calendar_entity
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
 from .ingredients import ingredient_report,add_missing
@@ -255,7 +255,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.19.6',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.20.9',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
@@ -353,7 +353,7 @@ async def ws_change(hass,connection,msg):
     shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield')
-    meal_actions=('meal_add','meal_edit','meal_delete','meal_shop')
+    meal_actions=('meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add')
     catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
@@ -393,6 +393,10 @@ async def ws_change(hass,connection,msg):
                     if not preferences(data)['shopping_enabled'] or not preferences(data)['pantry_enabled'] or not preferences(data)['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
                     if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                     add_missing(data,week_start(payload.get('week'),today),payload.get('list_id',''))
+                elif action=='meal_recipe_add':
+                    if not preferences(data)['recipes_enabled']: raise ValueError('Recipe library disabled')
+                    if type(payload.get('revision')) is not int or payload['revision']!=previous['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
+                    save_generated_meal(data,payload,today)
                 else: change_meals(data,payload,today)
             elif action in recipe_actions:
                 if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
@@ -536,7 +540,7 @@ async def ws_recipe_read(hass,connection,msg):
             try: result=recipe_detail(items,p.get('id'))
             except (ValueError,TypeError): connection.send_error(msg['id'],'invalid_input','Recipe not found'); return
             connection.send_result(msg['id'],result); return
-        if action not in ('list','image'):
+        if action not in ('list','image','meal_cards'):
             connection.send_error(msg['id'],'invalid_input','Unknown recipe action'); return
         # The published state is copy-on-write. Bound expensive media reads without
         # blocking household mutations; verify the same snapshot and access again.
@@ -546,6 +550,7 @@ async def ws_recipe_read(hass,connection,msg):
         revision=rt['data']['revision']
     try:
         if action=='list': result=await hass.async_add_executor_job(recipe_page,items,rt['media'],p.get('query',''),p.get('favorites',False),p.get('page',0),p.get('thumbnails',True),p.get('category',''))
+        elif action=='meal_cards': result=await hass.async_add_executor_job(recipe_card_previews,items,rt['media'],p.get('ids'))
         else: result=await hass.async_add_executor_job(recipe_image,items,rt['media'],p.get('id'),p.get('ref'))
     except (ValueError,TypeError,OSError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
     finally:
@@ -635,27 +640,30 @@ async def ws_ai_draft(hass,connection,msg):
         try: mode,entity,args=ai_assistant.request_data(msg['payload'])
         except (ValueError,TypeError):
             connection.send_error(msg['id'],'invalid_input','Invalid request or consent missing'); return
-        module={'recipe':'recipes_enabled','meals':'meals_enabled','shopping':'shopping_enabled','todos':'family_enabled','test':'ai_enabled'}[mode]
+        module={'recipe_image':'recipes_enabled','recipe':'recipes_enabled','meals':'meals_enabled','meal_recipes':'meals_enabled','shopping':'shopping_enabled','todos':'family_enabled','test':'ai_enabled'}[mode]
         if mode=='test' and not connection.user.is_admin:
             connection.send_error(msg['id'],'unauthorized','Administrator required'); return
-        if not preferences(rt['data'])[module]:
+        if not preferences(rt['data'])[module] or mode=='meal_recipes' and not preferences(rt['data'])['recipes_enabled']:
             connection.send_error(msg['id'],'unauthorized','Target module disabled'); return
         user=await hass.auth.async_get_user(connection.user.id)
         if not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
             connection.send_error(msg['id'],'unauthorized','AI Task entity access denied'); return
+        if mode=='recipe_image' and not connection.user.is_admin:
+            connection.send_error(msg['id'],'unauthorized','Administrator required'); return
+        service='generate_image' if mode=='recipe_image' else 'generate_data'
         state=hass.states.get(entity)
-        if state is None or state.state=='unavailable' or not hass.services.has_service('ai_task','generate_data'):
+        if state is None or state.state=='unavailable' or not hass.services.has_service('ai_task',service):
             connection.send_error(msg['id'],'unavailable','Configure an AI Task data generator in Home Assistant'); return
         features=state.attributes.get('supported_features')
-        if isinstance(features,int) and not features & 1:
+        if (mode=='recipe_image' and (not isinstance(features,int) or not features & 4)) or (mode!='recipe_image' and isinstance(features,int) and not features & 1):
             connection.send_error(msg['id'],'unsupported','AI Task does not support data generation'); return
         now=monotonic()
         if rt.get('ai_busy') or rt.get('ai_last',-100)+10>now:
             connection.send_error(msg['id'],'rate_limit','Please retry later'); return
         rt['ai_busy']=True; rt['ai_last']=now
     try:
-        async with asyncio.timeout(45):
-            response=await hass.services.async_call('ai_task','generate_data',args,blocking=True,return_response=True,context=Context(user_id=connection.user.id))
+        async with asyncio.timeout(90 if mode=='recipe_image' else 45):
+            response=await hass.services.async_call('ai_task',service,args,blocking=True,return_response=True,context=Context(user_id=connection.user.id))
         result=ai_assistant.parse_result(mode,response)
     except TimeoutError:
         connection.send_error(msg['id'],'timeout','AI Task timed out'); return
@@ -672,6 +680,8 @@ async def ws_ai_draft(hass,connection,msg):
         user=await hass.auth.async_get_user(connection.user.id)
         if not preferences(rt['data'])['ai_enabled'] or not preferences(rt['data'])[module] or not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
             connection.send_error(msg['id'],'unauthorized','AI access no longer available'); return
+        if mode=='recipe_image' and not user.is_admin:
+            connection.send_error(msg['id'],'unauthorized','Administrator required'); return
         connection.send_result(msg['id'],{'mode':mode,'draft':result})
 
 @websocket_api.websocket_command({'type':'haushalt_planer/search',vol.Optional('session'):str,'payload':dict})
@@ -700,9 +710,12 @@ async def ws_meal_read(hass,connection,msg):
             if not preferences(rt['data'])['meals_enabled']: raise ValueError('Essensplanung ist deaktiviert.')
             start=week_start(p.get('week'),dt_util.now().date())
             rows=meal_week(rt['data'],start)
-            if p.get('action')=='ingredients':
+            if p.get('action') in ('ingredients','today_ingredients'):
                 if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
-                result=await hass.async_add_executor_job(ingredient_report,rt['data'],start)
+                day=dt_util.now().date() if p.get('action')=='today_ingredients' else None
+                result=await hass.async_add_executor_job(ingredient_report,rt['data'],start,day)
+                if day is not None:
+                    result={'missing':sum(1 for x in result['items'] if x['missing']>0 and not x['unit_conflict']), 'manual':result['manual_count']+len(result['missing_recipes']), 'matched':len(result['items'])}
                 result['revision']=rt['data']['revision']
                 connection.send_result(msg['id'],result); return
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
@@ -1011,7 +1024,7 @@ async def ws_platform(hass,connection,msg):
             connection.send_result(msg['id'])
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.19.6')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.20.9')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1019,7 +1032,7 @@ async def ws_platform(hass,connection,msg):
         now=dt_util.now().astimezone(timezone.utc)
         try:
             if action=='diagnostics':
-                result={'version':'0.19.6','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.20.9','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1060,7 +1073,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.19.6 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.20.9 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()

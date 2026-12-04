@@ -49,3 +49,23 @@ class AIAssistantTests(unittest.TestCase):
             with self.assertRaises(ValueError): ai.request_data({**p,"text":value})
         for result in ('{"status":"no"}','{"status":"ok","secret":"data"}','{}'):
             with self.assertRaises(ValueError): ai.parse_result("test",{"data":result})
+
+    def test_complete_generated_meals_and_legacy_compatibility(self):
+        row={"title":"Pasta","note":"","servings":"2","ingredients":"200 g pasta","instructions":"Cook pasta","description":"Quick dinner","prep_time":"5 min","cook_time":"10 min","categories":["Pasta"]}
+        self.assertEqual(ai.parse_result("meal_recipes",{"data":json.dumps({"suggestions":[row]})}),{"suggestions":[row]})
+        for bad in ({**row,"servings":"0"},{**row,"ingredients":""},{**row,"instructions":""},{**row,"categories":["a"]*11},{**row,"link":"https://example.org"}):
+            with self.assertRaises(ValueError): ai.parse_result("meal_recipes",{"data":json.dumps({"suggestions":[bad]})})
+        self.assertEqual(ai.parse_result("meals",{"data":'{"suggestions":[{"title":"Soup","note":""}]}'}),{"suggestions":[{"title":"Soup","note":""}]})
+
+
+class AIImageTests(unittest.TestCase):
+    def test_explicit_image_request_and_local_url(self):
+        p={"mode":"recipe_image","entity":"ai_task.example","text":"Pasta","language":"de","consent":True}
+        mode,entity,data=ai.request_data(p)
+        self.assertEqual(mode,"recipe_image")
+        self.assertIn('"Pasta"',data["instructions"])
+        self.assertEqual(ai.parse_result(mode,{"url":"/api/media_source_proxy/local/food.png?authSig=abc","mime_type":"image/png"})["mime_type"],"image/png")
+        for url in ("https://example.com/image.png","//example.com/image.png","/api/\\evil","/api/image#fragment"):
+            with self.assertRaises(ValueError): ai.parse_result(mode,{"url":url,"mime_type":"image/png"})
+        for bad in ({"consent":False},{"text":"a"*161}):
+            with self.assertRaises(ValueError): ai.request_data({**p,**bad})

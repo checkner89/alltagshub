@@ -26,6 +26,11 @@ def clean_servings(value):
     ticks=round(value*6)
     return ticks//6 if ticks%6==0 else ticks/6
 
+def clean_diners(value):
+    if not isinstance(value,list) or len(value)>30 or any(not isinstance(x,str) or not x or len(x)>100 for x in value):
+        raise ValueError("Invalid diners")
+    return list(dict.fromkeys(value))
+
 def change_meals(data,payload,today):
     items=data.setdefault('meals',[])
     action=payload.get('action')
@@ -54,6 +59,9 @@ def change_meals(data,payload,today):
         cook=clean_text(payload['cook_id'],100)
         if cook and not any(p['id']==cook for p in data.get('people',[])): raise ValueError('Unknown cook')
         row['cook_id']=cook
+    if 'diners' in payload:
+        row['diners']=clean_diners(payload['diners'])
+        if not set(row['diners'])<={p['id'] for p in data.get('people',[])}: raise ValueError('Unknown diner')
     if action=='meal_add':
         if len(items)>=3000: raise ValueError('Maximal 3000 Essensplaneinträge möglich.')
         items.append({'id':uuid4().hex,**row})
@@ -73,3 +81,27 @@ def meal_week(data,start):
             row['recipe_available']=bool(row['recipe_id'] in recipes)
             rows.append(row)
     return sorted(rows,key=lambda x:(x['date'],SLOTS.index(x['slot']),x['id']))
+
+def save_generated_meal(data,payload,today):
+    """Validate both records before publishing either. Caller holds the revision lock."""
+    from .ai_assistant import meal_recipe_fields
+    from .recipes import clean_recipe, MAX_LIBRARY
+    row=meal_recipe_fields(payload.get("generated_recipe"))
+    if payload.get("recipe_id") or payload.get("id"):
+        raise ValueError("A generated recipe can only create a new meal")
+    value=clean_recipe({"title":row["title"],"yield":row["servings"],"text":row["description"],
+                        "ingredients":row["ingredients"],"instructions":row["instructions"],
+                        "prepTime":row["prep_time"],"cookTime":row["cook_time"],
+                        "categories":row["categories"],"notes":"KI-generierter Vorschlag / AI-generated suggestion. Zutaten und Eignung prüfen / Review ingredients and suitability."})
+    recipes=data.get("recipes",[])
+    # Only reuse an exact recipe, never a title-only match (different allergens/quantities).
+    def signature(r):
+        return tuple(" ".join(str(r.get(k,"")).split()) for k in ("title","yield","ingredients","instructions"))
+    existing=next((r for r in recipes if signature(r)==signature(value)),None)
+    if existing is None and len(recipes)>=MAX_LIBRARY:
+        raise ValueError("Recipe library full")
+    uid=uuid4().hex
+    recipe=existing or {"id":uid,"mela_id":uid,**value}
+    proposed={"recipes":[*recipes] if existing else [*recipes,recipe],"meals":[*data.get("meals",[])],"people":data.get("people",[])}
+    change_meals(proposed,{**payload,"action":"meal_add","recipe_id":recipe["id"],"base_servings":0},today)
+    data["recipes"],data["meals"]=proposed["recipes"],proposed["meals"]
