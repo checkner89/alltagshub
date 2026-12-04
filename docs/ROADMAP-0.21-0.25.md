@@ -41,3 +41,22 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Stage 0.21.8 mobile shortcut focus recovery on rerender or disabled module; revalidate navigation after discard confirmation before clearing settings draft.
 - [x] Prepare consolidated 0.21.9 metadata, complete local frontend import contract and manual acceptance checklist in QUALITY-0.21.9.md.
 - [ ] Verify 0.21.5–0.21.9; record final candidate CI evidence and physical-device/security acceptance before advancing to subsequent functional milestones. before starting subsequent functional milestones.
+
+## 0.22 intelligent household – staged program
+
+0.21.9 candidate automated checks passed: quality 47437722138, Marketplace 47437722111 and Android prototype 47437722172. Physical-device acceptance and stacked merges remain open.
+
+| Version | Scope | Status |
+| --- | --- | --- |
+| 0.22.0 | Pantry-based local recipe recommendations for selected portions, manual selection | Candidate code and tests staged; CI pending |
+| 0.22.1 | Weekly suggestions that preserve existing meals and account for stock allocation | Planned |
+| 0.22.2 | Explicit dietary preference selection and conservative ingredient review | Planned |
+| 0.22.3 | AI meal plan draft with clear consent and full recipe review | Planned |
+| 0.22.4 | Suggested shopping requirements with explicit confirmation | Planned |
+| 0.22.5 | Explainable task distribution based on workload and availability | Planned |
+| 0.22.6 | Household task priorities and opt-in suggested changes | Planned |
+| 0.22.7 | Permission-checked opt-in smart-home signals | Planned |
+| 0.22.8 | Integrated UX, accessibility and performance verification | Planned |
+| 0.22.9 | Consolidated candidate, regressions and bilingual documentation | Planned |
+
+No release until the cumulative 0.25.x acceptance gate. Never infer allergy safety from a recipe name or partial ingredient match.
