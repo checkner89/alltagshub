@@ -16,7 +16,7 @@ class AIAssistantTests(unittest.TestCase):
         mode,entity,data=ai.request_data(self.payload)
         self.assertEqual(mode,"recipe")
         self.assertEqual(entity,"ai_task.example")
-        self.assertEqual(set(data),{"task_name","entity_id","instructions"})
+        self.assertEqual(set(data),{"task_name","entity_id","instructions","structure"})
         self.assertIn(json.dumps(self.payload["text"]),data["instructions"])
         self.assertNotIn("conversation_id",data)
         self.assertNotIn("attachments",data)
@@ -49,6 +49,18 @@ class AIAssistantTests(unittest.TestCase):
             with self.assertRaises(ValueError): ai.request_data({**p,"text":value})
         for result in ('{"status":"no"}','{"status":"ok","secret":"data"}','{}'):
             with self.assertRaises(ValueError): ai.parse_result("test",{"data":result})
+
+    def test_structured_meal_response_with_optional_metadata_and_normalization(self):
+        mode,entity,data=ai.request_data({**self.payload,"mode":"meal_recipes"})
+        self.assertIn("suggestions",data["structure"])
+        row={"title":"Pasta","servings":2,"ingredients":["200 g pasta","100 g tomatoes"],"instructions":["Cook pasta","Add tomatoes"]}
+        result=ai.parse_result(mode,{"data":{"suggestions":[row]}})["suggestions"][0]
+        self.assertEqual(result["servings"],"2")
+        self.assertEqual(result["ingredients"],"200 g pasta\n100 g tomatoes")
+        self.assertEqual(result["categories"],[])
+        self.assertEqual(ai.parse_result("test",{"data":{"status":"ok"}}),{"status":"ok"})
+        for bad in ({**row,"instructions":[]},{**row,"servings":True},{**row,"action":"write"},{**row,"ingredients":[{"unsafe":"object"}]}):
+            with self.assertRaises(ValueError): ai.parse_result(mode,{"data":{"suggestions":[bad]}})
 
     def test_complete_generated_meals_and_legacy_compatibility(self):
         row={"title":"Pasta","note":"","servings":"2","ingredients":"200 g pasta","instructions":"Cook pasta","description":"Quick dinner","prep_time":"5 min","cook_time":"10 min","categories":["Pasta"]}
