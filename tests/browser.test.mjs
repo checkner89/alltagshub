@@ -45,7 +45,7 @@ try{
        await route(live,'notifications');await live.locator('.organization-view').waitFor();await shot('notifications');
        await route(live,'week');await live.locator('.native-calendar-overlay').waitFor();await live.locator('.calendar-settings summary').click();await live.locator('[data-native-calendar="calendar.home"]').check();await live.locator('[data-native-calendar="calendar.work"]').check();await live.locator('[data-calendar-load]').click();await live.locator('.calendar-event').first().waitFor();await live.locator('.calendar-settings summary').click();await shot('calendar-live');await live.setViewportSize({width:430,height:1000});await live.locator('[data-action="select-day"][data-id="2026-11-25"]').click();await shot('calendar-agenda-mobile','.week-grid');await live.locator('[data-action="all-days"]').click();await live.setViewportSize({width:1280,height:920});
        await route(live,'edit-general');await live.locator('[data-appearance]').waitFor();await shot('themes');
-       await live.evaluate(()=>{const p=window.panel;p.draft.rooms=[{id:'r',name:'Kitchen',ha_area_id:'kitchen',ha_floor_name:'Ground floor'},{id:'r2',name:'Living room'},{id:'r3',name:'Utility room'},{id:'r4',name:'Garden'}];if(p.draft.people.length<2)p.draft.people.push({id:'sample-person',name:'Sam',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}});p.settingOpen=['modules','rooms','notifications','security','backup','integration'];p.render()});
+       await live.evaluate(()=>{const p=window.panel;p.draft.rooms=[{id:'r',name:'Kitchen',ha_area_id:'kitchen',ha_floor_name:'Ground floor'},{id:'r2',name:'Living room'},{id:'r3',name:'Utility room'},{id:'r4',name:'Garden'}];if(p.draft.people.length<2)p.draft.people.push({id:'sample-person',name:'Sam',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}});p.render();for(const d of p.shadowRoot.querySelectorAll('[data-settings-group]'))d.open=['modules','rooms','notifications','security','backup','integration'].includes(d.dataset.settingsGroup)});
        await shot('settings-modules','[data-settings-group="modules"]');
        await shot('settings-rooms','[data-settings-group="rooms"]');
        await shot('settings-notifications','[data-settings-group="notifications"]');
@@ -72,7 +72,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await open(page,lang,dark);await route(page,'edit-general');
-   await page.evaluate(()=>{const p=window.panel;p.draft.rooms=[{id:'r',name:'Kitchen',ha_area_id:'kitchen',ha_floor_name:'Ground floor'},{id:'r2',name:'Living room'},{id:'r3',name:'Utility room'}];p.draft.people.push({id:'p2',name:'Sam',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}});p.settingOpen=['modules','rooms','notifications','backup','security','integration'];p.render()});
+   await page.evaluate(()=>{const p=window.panel;p.draft.rooms=[{id:'r',name:'Kitchen',ha_area_id:'kitchen',ha_floor_name:'Ground floor'},{id:'r2',name:'Living room'},{id:'r3',name:'Utility room'}];p.draft.people.push({id:'p2',name:'Sam',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}});p.render();for(const d of p.shadowRoot.querySelectorAll('[data-settings-group]'))d.open=['modules','rooms','notifications','backup','security','integration'].includes(d.dataset.settingsGroup)});
    const tiles=page.locator('.module-settings-item');assert.equal(await tiles.count(),10);
    assert.equal(await tiles.locator('input[role=switch]').count(),10);
    assert.equal(await tiles.locator('[data-meal-calendar]').count(),0);assert.equal(await page.locator('.module-calendar-settings [data-meal-calendar]').count(),1);
@@ -85,7 +85,7 @@ try{
    assert.equal(await page.locator('.settings-security .settings-status.is-off').count(),1);
    await page.evaluate(()=>{window.panel.data.protected=true;window.panel.render()});
    assert.equal(await page.locator('.settings-security .settings-status.is-on').count(),1);
-   const file=page.locator('[data-backup-file]');assert.ok(await file.evaluate(e=>{const style=getComputedStyle(e,'::file-selector-button');return parseFloat(style.borderRadius)>=7&&parseFloat(style.minHeight)>=40}));
+   const file=page.locator('[data-backup-file]');assert.ok(await file.evaluate(e=>{const b=e.getBoundingClientRect();return b.height>=44&&parseFloat(getComputedStyle(e).borderRadius)>=8}));if(process.env.ALLTAGSHUB_BROWSER!=='webkit')assert.ok(await file.evaluate(e=>{const style=getComputedStyle(e,'::file-selector-button');return parseFloat(style.borderRadius)>=7&&parseFloat(style.minHeight)>=40}));
    const push=page.locator('[data-reminder="enabled"]').first();await push.check();assert.equal(await page.locator('.notification-person .settings-status.is-on').count(),1);assert.equal(await page.locator('[data-reminder="service"]').count(),1);
    await push.uncheck();
    const room=page.locator('[data-room-name]').first();await room.fill('Kitchen updated');
