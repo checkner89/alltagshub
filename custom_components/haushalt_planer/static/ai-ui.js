@@ -93,8 +93,9 @@ async function generate(p,s,t,locale){
  if(!await p.confirmDialog(t('Nur den oben eingegebenen Text an die ausgewählte KI senden? Der Anbieter kann Daten extern verarbeiten und Kosten verursachen. Keine sensiblen Daten eingeben.','Send only the entered text to the selected AI? The provider may process data externally and charge fees. Do not enter sensitive data.'))||!current(p,s,epoch)||s.text!==source||s.entity!==entity)return;
  s.busy=true;s.error='';s.result=null;p.render();
  try{
-  const result=await p.request('ai_draft',{mode,entity,text:source,language:locale,consent:true});
-  if(!current(p,s,epoch)||result?.mode!==mode||!result.draft)return;
+  const wireMode=mode==='meals'&&p.data.preferences?.recipes_enabled!==false?'meal_recipes':mode;
+  const result=await p.request('ai_draft',{mode:wireMode,entity,text:source,language:locale,consent:true});
+  if(!current(p,s,epoch)||result?.mode!==wireMode||!result.draft)return;
   s.result=result.draft;
  }catch(e){if(current(p,s,epoch))s.error=errorText(t,aiErrorKey(e))}
  finally{if(current(p,s,epoch)){s.busy=false;p.render()}}
@@ -114,7 +115,7 @@ async function adopt(p,s,row,t){
   if(p.hasActiveEditor?.())return;
   if(mode==='meals'){
    const week=p.mealWeek||p.data.week,day=p.data.today>=week&&p.data.today<=addDays(week,6)?p.data.today:week;
-   p.mealDraft={...p.mealBlank(day),title:row.title,note:row.note};p.mealPickerOpen=false;p.mealQuery='';p.mealRecipes=[];
+   p.mealDraft={...p.mealBlank(day),title:row.title,note:row.note,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(row),revision:p.data.revision}: {})};p.mealPickerOpen=false;p.mealQuery='';p.mealRecipes=[];
   }else if(mode==='shopping'){
    p.shoppingDraft={...p.blankShopping(),name:row.name,quantity:row.quantity};
   }else if(mode==='todos'){
@@ -154,6 +155,21 @@ function render(p,s,t,locale){
   if(!options.some(([id])=>id===s.entity))s.entity='';
   select.value=s.entity;select.disabled=s.busy;label.append(select);details.append(label);
   const inputLabel=el(p,'label',t('Text / Wünsche (max. 12.000 Zeichen)','Text / requirements (max. 12,000 characters)')),input=el(p,'textarea');input.dataset.aiText='true';input.maxLength=12000;input.value=s.text;input.disabled=s.busy;input.placeholder=({recipe:t('z. B. Pasta für zwei Personen …','e.g. Pasta for two people …'),meals:t('z. B. Drei schnelle Abendessen …','e.g. Three quick dinners …'),shopping:t('z. B. Milch, Äpfel und Brot …','e.g. Milk, apples and bread …'),todos:t('z. B. Eine Geburtstagsfeier vorbereiten …','e.g. Prepare a birthday party …')})[mode];inputLabel.append(input);details.append(inputLabel);
+  if(mode==='meals'||recipe){
+   const profiles=(p.hass?.user?.is_admin&&p.data.settings_unlocked?(p.data.people||[]):[]).filter(person=>person.food&&Object.values(person.food).some(Boolean));
+   const group=el(p,'fieldset');group.className='ai-food-profiles';group.append(el(p,'legend',t('Ernährungsvorgaben (optional)','Food requirements (optional)')));
+   group.append(el(p,'small',t('Wähle Personen aus und kopiere nur die Zutatenregeln in den editierbaren Text. Prüfe ihn vor dem Senden. KI ist keine Allergensicherheitsprüfung.','Select people and copy only food rules into editable text. Review before sending. AI cannot verify allergen safety.')));
+   if(!profiles.length)group.append(el(p,'small',t('Essensprofile findest du unter Einstellungen → Personen. Für gespeicherte Vorgaben müssen die Admin-Einstellungen entsperrt sein.','Find food profiles in Settings → People. Unlock admin settings to use saved requirements.')));
+   const selected=new Set();
+   for(const person of profiles){const label=el(p,'label');label.className='checkline';const check=el(p,'input');check.type='checkbox';check.disabled=s.busy;check.addEventListener('change',()=>{if(check.checked)selected.add(person.id);else selected.delete(person.id);copy.disabled=s.busy||!selected.size});label.append(check,el(p,'span',person.name));group.append(label)}
+   const copy=button(p,t('Ausgewählte Vorgaben in Text übernehmen','Copy selected rules into text'),()=>{
+    if(!permitted(p)||s.busy||p.busy||!p.hass?.user?.is_admin||!p.data.settings_unlocked)return;
+    const people=(p.data.people||[]).filter(x=>selected.has(x.id)&&x.food);
+    const rules=[['avoid',t('Zwingend ausschließen','Strictly exclude')],['dislike',t('Nicht bevorzugt','Disliked')],['prefer',t('Bevorzugt','Preferred')],['style',t('Ernährungsweise','Dietary style')]].map(([key,title])=>{const values=[...new Set(people.map(x=>String(x.food[key]||'').trim()).filter(Boolean))];return values.length?title+': '+values.join('; '):''}).filter(Boolean).join('\n');
+    if(!rules)return;const value=[s.text.trim(),rules].filter(Boolean).join('\n\n');if(value.length>12000){s.error=t('Text zu lang. Bitte kürzen.','Text too long. Please shorten.');p.render();return}
+    s.text=value;s.result=null;input.value=value;sync();input.focus();
+   });copy.disabled=true;group.append(copy);details.append(group);
+  }
   const presets=el(p,'div');presets.className='ai-controls ai-prompt-presets';presets.setAttribute('role','group');presets.setAttribute('aria-label',t('Optionale Textvorlagen','Optional prompt templates'));const templates=aiPromptTemplates(mode,locale);if(recipe&&p.recipeCurrent?.()&&!p.recipeEditing)templates.push(['alternative',t('Vegetarische Alternative','Vegetarian alternative'),t('Schlage eine vegetarische Alternative zu folgendem Gericht vor: ','Suggest a vegetarian alternative to this dish: ')+String(p.recipeCurrent()?.title||'').slice(0,200)+t('. Gib Zutatenmengen und Zubereitungsschritte an.','. Include ingredient quantities and cooking steps.')]);for(const [id,title,prompt] of templates){const preset=button(p,title,()=>{if(!permitted(p)||states.get(p)!==s||s.busy||p.busy||p.activeDialog||s.text.trim())return;s.text=prompt;s.result=null;s.error='';input.value=prompt;sync();input.focus()});preset.dataset.aiPreset=id;preset.disabled=s.busy||p.busy||!!s.text.trim();presets.append(preset)}details.append(presets,el(p,'small',t('Vorlagen füllen nur ein leeres Textfeld. Prüfe und bearbeite den Text vor dem Senden.','Templates fill only an empty text field. Review and edit the text before sending.')));
   const controls=el(p,'div');controls.className='ai-controls';const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Vorschlag erstellen','Generate suggestion'),()=>generate(p,s,t,locale),'active');run.dataset.aiGenerate='true';
   const sync=()=>{run.disabled=s.busy||!s.entity||!s.text.trim()||p.busy;for(const preset of presets.querySelectorAll('button'))preset.disabled=s.busy||p.busy||!!s.text.trim()};sync();
@@ -166,7 +182,7 @@ function render(p,s,t,locale){
  if(s.result){
   details.append(el(p,'h3',t('KI-Vorschläge · bitte prüfen','AI suggestions · review required')),el(p,'small',t('KI kann Fehler machen. Prüfe Mengen, Inhalte, Termine und Eignung. Es wird nichts automatisch gespeichert.','AI may make mistakes. Check amounts, content, dates and suitability. Nothing is saved automatically.')));
   const rows=recipe?[s.result]:mode==='meals'?s.result.suggestions:s.result.items;
-  for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));if(recipe){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy;result.append(use);details.append(result)}
+  for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));if(recipe||mode==='meals'&&row.ingredients){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')],['description',t('Beschreibung','Description')],['prep_time',t('Vorbereitung (geschätzt)','Prep (estimated)')],['cook_time',t('Kochzeit (geschätzt)','Cook time (estimated)')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy;result.append(use);details.append(result)}
  }
  section.append(details);
  const contextLabel=({recipe:p.recipeCurrent?.()?t('Rezeptidee oder Alternative','Recipe idea or alternative'):t('Rezept mit KI','Recipe with AI'),meals:t('Essensideen mit KI','Meal ideas with AI'),shopping:t('Einkauf aus Text','Shopping from text'),todos:t('Aufgaben aus Text','Tasks from text')})[mode];

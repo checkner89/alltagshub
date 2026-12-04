@@ -49,3 +49,10 @@ class AIAssistantTests(unittest.TestCase):
             with self.assertRaises(ValueError): ai.request_data({**p,"text":value})
         for result in ('{"status":"no"}','{"status":"ok","secret":"data"}','{}'):
             with self.assertRaises(ValueError): ai.parse_result("test",{"data":result})
+
+    def test_complete_generated_meals_and_legacy_compatibility(self):
+        row={"title":"Pasta","note":"","servings":"2","ingredients":"200 g pasta","instructions":"Cook pasta","description":"Quick dinner","prep_time":"5 min","cook_time":"10 min","categories":["Pasta"]}
+        self.assertEqual(ai.parse_result("meal_recipes",{"data":json.dumps({"suggestions":[row]})}),{"suggestions":[row]})
+        for bad in ({**row,"servings":"0"},{**row,"ingredients":""},{**row,"instructions":""},{**row,"categories":["a"]*11},{**row,"link":"https://example.org"}):
+            with self.assertRaises(ValueError): ai.parse_result("meal_recipes",{"data":json.dumps({"suggestions":[bad]})})
+        self.assertEqual(ai.parse_result("meals",{"data":'{"suggestions":[{"title":"Soup","note":""}]}'}),{"suggestions":[{"title":"Soup","note":""}]})
