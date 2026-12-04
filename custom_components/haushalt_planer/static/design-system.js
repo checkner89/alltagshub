@@ -516,4 +516,12 @@ nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
  header>.header-more[open]>.header-more-menu{position:static;width:100%;max-width:100%;margin:0}
  nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
 }
+/* WebKit: fixed grid tracks avoid flex min-content overflow at 320px. */
+@media(max-width:600px){
+ nav.group-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;max-width:100%;gap:4px}
+ nav.group-nav>.nav-group,nav.group-nav>.nav-single{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+ nav.group-nav>.nav-group>summary,nav.group-nav>.nav-single{min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
+ nav.group-nav .nav-label{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+}
+
 `;
