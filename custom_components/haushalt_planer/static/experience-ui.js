@@ -154,7 +154,7 @@ function shoppingWorkspace(p,t,main){
  for(const node of sections)list.append(node);
  primary.append(editor,list);
  const extras=editor.querySelector('.shopping-extra>summary');if(extras)extras.textContent=t('Details hinzufügen (Menge, Kategorie, Notiz)','Add details (quantity, category, note)');
- const batch=editor.querySelector('.experience-shopping-batch>summary');if(batch)batch.textContent=t('Mehrere Artikel · ohne KI','Multiple items · no AI');
+ const batch=editor.querySelector('.experience-shopping-batch>summary');if(batch)batch.textContent=t('Liste einfügen','Paste a list');
  const empty=list.querySelector('.module-empty');if(empty&&!list.querySelector('.shopping-row')){
   const actions=el(p,'div');actions.className='shopping-empty-actions';
   const focus=btn(p,t('Artikel erfassen','Add an item'),()=>{if(!p.busy&&!p.activeDialog)editor.querySelector('[data-shopping-field="name"]')?.focus()});
@@ -168,9 +168,9 @@ function shoppingWorkspace(p,t,main){
   const description=el(p,'p',t('Aus einer Nachricht, Rezeptidee oder einem freien Text Einkaufsartikel vorschlagen lassen. Du prüfst die Vorschläge vor der Übernahme.','Turn a message, meal idea or free text into suggested shopping items. Review suggestions before adding them.'));
   description.className='shopping-ai-description';
   const example=el(p,'small',t('Beispiel: Frühstück für vier Personen.','Example: Breakfast for four people.'));example.className='shopping-ai-example';
-  trigger.textContent=t('KI-Assistent öffnen','Open AI assistant');const details=ai.querySelector('details');details?.before(title,description,example,trigger);
+  trigger.textContent=t('Einkaufsartikel aus Text erstellen','Create shopping items from text');const details=ai.querySelector('details');details?.before(title,description,example,trigger);const summary=details?.querySelector(':scope > summary');if(summary)summary.hidden=true;
   side.append(ai);
-  if(empty&&!list.querySelector('.shopping-row'))empty.querySelector('.shopping-empty-actions')?.append(btn(p,t('KI nutzen','Use AI'),()=>trigger.click()));
+
  }
  const management=main.querySelector('.shopping-management');if(management){const h=el(p,'h2',t('Listen & Produkte','Lists & products'));management.prepend(h);side.append(management)}
  if(!side.children.length)side.hidden=true;
@@ -184,7 +184,7 @@ function pantryWorkspace(p,t,main){
  const core=['name','quantity','unit','category'].map(lookup).filter(Boolean);
  const stock=['minimum','warning','target','list_id'].map(lookup).filter(Boolean),extra=['location','expiry','note'].map(lookup).filter(Boolean),auto=lookup('auto_restock');
  fields.classList.add('pantry-core-fields');
- const advanced=disclosure(p,'pantry-advanced',t('Erweiterte Optionen · Bestandsregeln & Details','Advanced options · stock rules & details'),[...stock,...extra,auto],!!p.pantryDraft?.id||!!p.pantryDraft?.auto_restock);
+ const advanced=disclosure(p,'pantry-advanced',t('Bestandsregeln & weitere Details','Stock rules & more details'),[...stock,...extra,auto],!!p.pantryDraft?.id||!!p.pantryDraft?.auto_restock);
  if(advanced){
   advanced.classList.add('pantry-advanced');
   const group=(title,nodes,help)=>{const box=el(p,'div');box.className='pantry-field-group';box.append(el(p,'h3',title));if(help)box.append(el(p,'small',help));const grid=el(p,'div');grid.className='fields pantry-advanced-fields';grid.append(...nodes.filter(Boolean));box.append(grid);return box};
@@ -293,7 +293,7 @@ function kitchenWideLayout(p,t,main){
   if(!ai||!trigger)return;
   const details=ai.querySelector('details');if(!details)return;
   const h=el(p,'h2',title),desc=el(p,'p',description);desc.className='kitchen-ai-description';
-  details.before(h,desc,trigger);trigger.textContent=t('KI-Assistent öffnen','Open AI assistant');ai.classList.add('kitchen-ai-card');
+  details.before(h,desc,trigger);trigger.textContent=p.tab==='meals'?t('Mahlzeiten vorschlagen','Suggest meals'):t('Rezeptvarianten vorschlagen','Suggest recipe variations');const summary=details.querySelector(':scope > summary');if(summary)summary.hidden=true;ai.classList.add('kitchen-ai-card');
  };
  if(p.tab==='recipes'&&!p.recipeCooking&&!p.recipeEditing&&p.recipeCurrent?.()){
   const article=main.querySelector('.recipe-detail:not(.cook-mode)'),toolbar=main.querySelector('.recipe-toolbar');if(!article||!toolbar)return;
@@ -324,10 +324,10 @@ function deviceLayout(p,t,main){
  section.classList.add('experience-device-settings');
 }
 function familyLayout(p,t,main){
- if(p.tab!=='family'||p.privateDraft||p.privatePending||!p.privateRecord)return;
+ if(!['family','finance'].includes(p.tab)||p.privateDraft||p.privatePending||!p.privateRecord)return;
  const selector=main.querySelector('[data-private-select]'),actions=main.querySelector('.private-actions'),profile=selector?.closest('section')||actions?.closest('section');if(!profile)return;
  const nodes=[...profile.children].filter(x=>x===actions||x.matches('details.points-help, label.checkline, small'));
- const admin=disclosure(p,'family-admin',t('Profil & Datenschutz','Profile & privacy'),nodes);if(admin){admin.classList.add('experience-family-admin');profile.append(admin)}
+ const family=p.tab==='family',admin=disclosure(p,family?'family-admin':'finance-admin',family?t('Profil & Datenschutz','Profile & privacy'):t('Finanzbuch verwalten & sichern','Manage and back up ledger'),nodes);if(admin){admin.classList.add(family?'experience-family-admin':'private-management');profile.append(admin)}
 }
 function switchProfile(p,id){const select=p.shadowRoot.querySelector('[data-private-select]');if(!select||p.privateDraft||p.privatePending||!p.privateItems?.some(x=>x.id===id))return;select.value=id;select.dispatchEvent(new Event('change',{bubbles:true,composed:true}))}
 function family(p,t,main){

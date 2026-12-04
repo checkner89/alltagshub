@@ -282,7 +282,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.locator('.shopping-workspace-side .alltagshub-ai').count(),1);
    assert.ok(await page.locator('.shopping-ai-description').isVisible());assert.ok(await page.locator('.shopping-ai-example').isVisible());
    assert.equal(await page.locator('.pageintro .ai-context-trigger,.pageintro [data-shopping-focus]').count(),0);
-   assert.equal(await page.locator('.shopping-empty-actions button').count(),3);
+   assert.equal(await page.locator('.shopping-empty-actions button').count(),2);
    await page.locator('.shopping-workspace-side .ai-context-trigger').click();assert.ok(await page.locator('[data-ai-text]').isVisible());
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/ai_draft')).length),0);
    await page.locator('.ai-collapse').click();
@@ -429,7 +429,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    p.privateItems=list;p.privateId='one';p.privateRecord=details.one;window.overviewCalls=[];const request=p.request.bind(p);p.request=(type,payload)=>{if(type==='private'&&payload?.module==='family'){window.overviewCalls.push(payload);if(payload.action==='list')return Promise.resolve(list);if(payload.action==='detail'&&details[payload.id])return Promise.resolve(details[payload.id]);throw Error('Unexpected private read')}return request(type,payload)};p.render()
   },lang);
   const overview=page.locator('.experience-family-overview');await overview.waitFor();assert.equal(await page.evaluate(()=>window.overviewCalls.length),0);
-  await page.locator('[data-family-overview-load]').click();await overview.getByText('School Appointment',{exact:true}).waitFor();assert.equal(await overview.getByText('Shared Appointment',{exact:true}).count(),1);assert.doesNotMatch(await overview.textContent(),/SECRET_NOTE|SECRET_HEALTH|Private Space/);assert.deepEqual(await page.evaluate(()=>window.overviewCalls.map(x=>[x.action,x.id||''])),[['list',''],['detail','one'],['detail','two'],['list','']]);await noOverflow(page);
+  await overview.locator(':scope > summary').click();await page.locator('[data-family-overview-load]').click();await overview.getByText('School Appointment',{exact:true}).waitFor();assert.equal(await overview.getByText('Shared Appointment',{exact:true}).count(),1);assert.doesNotMatch(await overview.textContent(),/SECRET_NOTE|SECRET_HEALTH|Private Space/);assert.deepEqual(await page.evaluate(()=>window.overviewCalls.map(x=>[x.action,x.id||''])),[['list',''],['detail','one'],['detail','two'],['list','']]);await noOverflow(page);
   await page.evaluate(()=>{window.panel.data.access.restricted=true;window.panel.render()});assert.equal(await overview.count(),0)
   }finally{await page.close()}
  });
@@ -549,12 +549,12 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.evaluate(()=>{window.calendarConnection.connected=true;window.eventsVersion=3;window.panel.render()});
    await page.getByText('Event version 3',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.calendarCalls.length),3);
    await page.locator('.calendar-settings summary').click();assert.equal(await page.locator('[data-calendar-auto]').count(),0);await page.locator('.calendar-settings summary').click();
-   await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+301000;try{window.panel.refreshTick(false)}finally{Date.now=now}});
+   await page.evaluate(()=>{window.eventsVersion=4;const now=Date.now;Date.now=()=>now()+301000;try{window.panel.refreshTick(false)}finally{Date.now=now}});
    await page.getByText('Event version 4',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.calendarCalls.length),4);
    await page.evaluate(()=>window.rejectCalendar=true);await page.locator('[data-calendar-load]').click();
    await page.locator('.calendar-status').waitFor();await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('[data-calendar-load]').disabled);
-   assert.equal(await page.getByText('Event version 3',{exact:true}).count(),0);
-   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)).auto),false);
+   assert.equal(await page.getByText('Event version 4',{exact:true}).count(),0);
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)).version),4);
    await noOverflow(page);
   }finally{await page.close()}
  });

@@ -528,4 +528,14 @@ main .private-management .private-actions{margin-block:0 12px}
  nav.group-nav{flex-wrap:wrap}
  nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 28%;min-width:0}
 }
+
+main .alltagshub-ai details>summary[hidden]{display:none!important}
+main .org-related{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+main .org-related small{flex:1 1 180px}
+main .org-notification-settings summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:650}
+main .org-notification-settings label{display:flex;align-items:center;gap:10px;min-height:44px}
+main .experience-family-overview>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:650}
+main .experience-family-overview>summary::before{content:"›";margin-right:8px}
+main .experience-family-overview[open]>summary::before{transform:rotate(90deg)}
+@media(max-width:600px){main .org-related button{width:100%}}
 `;
