@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.19.5-115e55)
+![Version](https://img.shields.io/badge/Version-0.19.6-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -17,7 +17,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 ## Funktionen auf einen Blick
 
-**Verbindungsstabilität und Kalender (0.19.5):** Wochen- und Familienkalender aktualisieren nach erkannter Wiederverbindung automatisch, wenn die automatische Aktualisierung aktiviert ist. Bereits geladene Termine bleiben während der Abfrage sichtbar; bei Berechtigungs- oder Quellenwechsel werden sie verworfen.
+**Verbindungsstabilität und Kalender (0.19.6):** Wochen- und Familienkalender aktualisieren nach erkannter Wiederverbindung automatisch, wenn die automatische Aktualisierung aktiviert ist. Bereits geladene Termine bleiben während der Abfrage sichtbar; bei Berechtigungs- oder Quellenwechsel werden sie verworfen.
 
  Nach einer Unterbrechung wird der gemeinsame Datenstand bei wiederhergestellter Verbindung aktualisiert, sofern kein aktiver Entwurf dies verhindert. Keine automatische Offline-Übertragung von Änderungen.
 
@@ -112,35 +112,40 @@ Alltagshub ist kostenlos. Ein GitHub-Star oder eine freiwillige Unterstützung h
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
-### 0.19.5 – Stabilität und Produktqualität
+### 0.19.6 – Stabilität und Produktqualität
 
 Kalenderberechnungen wurden optimiert, die mobile Navigation erhält den Tastaturfokus bei Aktualisierung und wichtige mobile Bedienelemente sind mindestens 44 CSS-Pixel groß. Die Küchenbereiche sind stärker miteinander verknüpft; die Schnellzugriffe führen nur zu vorhandenen, freigegebenen Bereichen und speichern nichts automatisch. Erkannte Offline-Verbindungen verhindern neue Transportanfragen. Der Android-Verbindungsprototyp erhält einen gemeinsamen HTTPS/WSS-Endpunktvertrag, bleibt aber ein Prototyp ohne native HA-Anmeldung. Details in der [Release-Checkliste](docs/RELEASE-CHECKLIST.md) und im [Produktreview](docs/PRODUCT-STRATEGY.md).
 
 **Plattformvertrag:** Der berechtigte Plattformstatus meldet einen unabhängigen Protokollbereich. Künftige Connect-Clients können die Kompatibilität vor Schreibvorgängen prüfen; die bestehende HA-Oberfläche bleibt unverändert. Noch keine native Android-Anmeldung.
 
-### 0.19.5 – Android Connect & Plattformvorbereitung
+### 0.19.6 – Android Connect & Plattformvorbereitung
 
 Der versionierte, autorisierte Schnittstellenvertrag enthält Modulhinweise; ein separater Connect-Sitzungsbaustein prüft Kompatibilität und Sitzungswechsel. Android-Entwicklung: OAuth-Vertragsprototyp, Keystore-Experiment, gebündelte Web-Assets, Hardware-Erkennung und Dokumentauswahl-Vertrag. Der Debug-Launcher öffnet weiterhin lediglich die vorhandene HA-Oberfläche extern. **Keine native Anmeldung, kein Standalone-Modus, keine öffentliche Android-App.** [Architektur](docs/ANDROID-ARCHITECTURE.md) · [Sicherheitsgrenzen](docs/CONNECT-SECURITY.md) · [Gerätefunktionen](docs/CONNECT-DEVICE-CAPABILITIES.md).
 
 
-### Einstellungen (0.19.5)
+### Einstellungen (0.19.6)
 
 Unter Einstellungen → Allgemein sind die Module als gleich große Schalter-Kacheln angeordnet. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
 
 ![Aktive Module](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-modules.png)
 
 
-### Heute-Übersicht auf Desktop und Tablet (0.19.5)
+### Heute-Übersicht auf Desktop und Tablet (0.19.6)
 
 Die persönliche Heute-Übersicht nutzt ab 680 CSS-Pixel verfügbarer Kartenbreite klar getrennte Inhaltskarten. Auf breiten Ansichten erhalten Aufgaben mehr Platz, während Termine, Einkäufe und bei vorhandenen Mahlzeiten der Speiseplan eigene Karten bilden. Hinweise stehen kompakt unterhalb. Die Breite des Inhalts statt der Fensterbreite entscheidet über das Raster; die HA-Seitenleiste wird dadurch berücksichtigt. Auf schmalen Ansichten bleibt die bisherige einspaltige Anordnung erhalten. Die Kalendervorschau bleibt freiwillig und Zugriffsrechte ändern sich nicht.
 
 ![Heute-Übersicht · desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-today-overview-desktop.png)
 
 
-### Einkauf und Vorräte (0.19.5)
+### Einkauf und Vorräte (0.19.6)
 
 Wähle die Einkaufsliste und starte den Abhakmodus mit **Einkaufen**; **Planen** kehrt zur normalen Ansicht zurück. Erfasse einzelne Artikel direkt oder mehrere zeilenweise ohne KI. Der getrennte KI-Assistent erklärt seine Funktion und erzeugt nach ausdrücklicher Freigabe prüfbare Vorschläge aus deinem Text. Beim Einkauf werden Verwaltungs- und KI-Hilfen ausgeblendet. In Vorräte sind Artikel, Bestand, Einheit und Kategorie direkt sichtbar; unter **Erweiterte Optionen** findest du Bestandsregeln, Einkaufsliste, automatische Nachbestellung auf die Liste, Lagerung und Notizen. Einkaufsgrenze bestimmt das Nachkaufen, Warngrenze die Warnung und Zielbestand die gewünschte Menge. Bestandsverlauf ist aufklappbar. Auf breiten Ansichten stehen die Kernbereiche nebeneinander, auf schmalen untereinander. Nach dem Einkauf aktualisierst du Vorräte bei Bedarf manuell; nichts wird automatisch aus erledigten Artikeln übernommen.
 
 ![shopping-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping-desktop.png)
 
 ![pantry-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-pantry-desktop.png)
+
+
+### Heute – kompakte Übersicht (0.19.6)
+
+Ab 680 CSS-Pixel Inhaltsbreite stehen Aufgaben und direkt sichtbare Schnellaktionen links, Termine, geplante Mahlzeiten, Einkauf und relevante Hinweise rechts. Die Spalten haben unabhängige Höhen; ein einzelner Hinweis nutzt die gesamte Breite seiner Karte. Auf schmalen Geräten bleibt die einspaltige Ansicht mit aufklappbarer Schnellerfassung erhalten; die Schnellerfassung folgt nun direkt auf die Aufgaben. Termine bleiben freiwillig, es werden keine neuen Daten automatisch abgefragt.

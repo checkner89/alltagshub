@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.19.6
+
+**Heute-Übersicht und abschließende Küchen-Regression / Compact Today overview and kitchen regression**
+
+- Aufgaben und sichtbare Schnellaktionen in der Hauptspalte, Termine, Essen, Einkauf und Hinweise in unabhängiger Nebenspalte / Independent task and quick-action column alongside appointments, meals, shopping and suggestions.
+- Einzelne Hinweise nutzen die Kartenbreite; kompakte Kennzahlen und einheitliche Aktionen / Full-width single suggestion, compact metrics and consistent actions.
+- Schmale Ansicht bleibt einspaltig mit aufklappbarer Schnellerfassung; diese folgt direkt auf Aufgaben / Narrow view remains single-column, with disclosure directly after tasks.
+- Küchen-Browsertest bestätigt das beabsichtigte Verwerfen des Entwurfs vor Navigation; Schutzdialog bleibt unverändert / Kitchen browser test explicitly confirms draft discard before navigation; protection unchanged.
+- Enthält das noch nicht separat veröffentlichte Redesign 0.19.5 / Includes the previously unreleased 0.19.5 redesign.
+
+
 ## 0.19.5
 
 **Einkauf & Vorräte – UX Redesign / Shopping & pantry UX redesign**
