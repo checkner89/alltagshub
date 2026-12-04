@@ -261,6 +261,15 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' pantry meal suggestions preserve portions and require explicit save',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:900}});
+  try{
+   await openAI(page,lang,'meals');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.preferences.pantry_enabled=true;p.data.preferences.recipes_enabled=true;p.mealDraft=p.mealBlank(p.data.today);p.mealDraft.servings=4;p.mealPickerOpen=true;const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='meal_read'&&v.action==='suggest_recipes'){window.calls.push({type:'haushalt_planer/meal_read',payload:v});return {revision:p.data.revision,items:[{id:'sample',title:'Rice with vegetables',yield:'2',covered:2,missing:1,unknown:1}]}}return original(t,v)};p.render()},lang);
+   await page.locator('[data-action="meal-pantry-suggest"]').click();const suggestion=page.locator('[data-action="meal-suggest-pick"]');await suggestion.waitFor();assert.match(await suggestion.innerText(),/Rice with vegetables/);await noOverflow(page);
+   assert.equal(await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='suggest_recipes').payload.servings),4);
+   await suggestion.click();assert.equal(await page.evaluate(()=>window.panel.mealDraft.recipe_id),'sample');assert.equal(await page.evaluate(()=>window.panel.mealDraft.servings),4);assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' meal profiles, generated recipe preview and explicit save',async()=>{
   const page=await browser.newPage({viewport:{width:1280,height:950}});
   try{
