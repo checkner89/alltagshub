@@ -374,4 +374,65 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var
  button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid Highlight;outline-offset:2px}
  .calendar-date.chosen,[aria-current=page]{border:2px solid Highlight}
 }
+
+/* 0.17: calm, compact settings; native inputs and existing draft actions remain intact. */
+.settings-group>summary{min-height:44px;padding:12px 16px}
+.settings-content{padding:16px;min-width:0}
+.settings-content> .reminders:first-child{margin:0;padding:0;border-top:0}
+.settings-content> .reminders>h3{margin:0 0 8px}
+.settings-content> .reminders>p{margin:0 0 16px;line-height:1.55}
+.settings-content .module-settings-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));grid-auto-rows:1fr;gap:12px;margin:12px 0 0}
+.module-settings-item{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:var(--radius-card-mobile);background:var(--surface)}
+.module-settings-item:has(input:checked){border-color:var(--control);background:color-mix(in srgb,var(--accent-soft) 26%,var(--surface))}
+.module-settings-item .reminders{display:flex;flex-direction:column;gap:8px}
+.module-settings-item label.checkline{min-height:44px;margin:0;font-size:14px;font-weight:650;line-height:1.35;gap:10px}
+.module-settings-item label.checkline>span{overflow-wrap:anywhere}
+.module-settings-item small{margin:0;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.module-calendar-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:var(--radius-card-mobile);background:var(--soft)}
+.module-calendar-settings label,.module-calendar-settings small{margin:0;min-width:0;overflow-wrap:anywhere}
+.settings-room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px;align-items:start}
+.settings-room-grid .room-linked{display:grid;gap:8px;min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-card-mobile);background:var(--surface)}
+.settings-room-grid .room-edit{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;margin:0;min-width:0}
+.settings-room-grid .room-edit input{width:100%;min-width:0;margin:0;min-height:44px}
+.settings-room-grid .room-edit button{min-width:44px;min-height:44px;padding:0;display:grid;place-items:center}
+.settings-room-grid .room-source{margin:0;line-height:1.45;overflow-wrap:anywhere;color:var(--muted)}
+.settings-room-grid .area-link-label{margin:0;min-width:0}
+.settings-content .area-catalog{justify-items:start;gap:8px;margin:12px 0}
+.settings-content .area-catalog>.area-list{width:100%;box-sizing:border-box}
+.settings-content [data-action=room-add]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.settings-notification-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+.settings-notification-grid .notification-person{display:grid;gap:10px;min-width:0;margin:0;padding:14px;border-radius:var(--radius-card-mobile);background:var(--surface)}
+.settings-notification-grid .notification-person>.head{margin:0;flex-wrap:wrap}
+.settings-notification-grid .notification-person>.head strong{min-width:0;overflow-wrap:anywhere}
+.settings-notification-grid .notification-person label{margin:0;min-width:0}
+.settings-notification-grid .notification-person .checkline{min-height:44px;gap:10px}
+.settings-notification-grid .notification-person h4{margin:8px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.settings-notification-grid .notification-person small{margin:0;line-height:1.5}
+.settings-status{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;padding:4px 10px;min-height:26px;font-size:12px;font-weight:650;white-space:nowrap;line-height:1.3;border:1px solid currentColor}
+.settings-status::before{content:'';display:block;width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+.settings-status.is-on{color:var(--success);background:color-mix(in srgb,var(--success) 10%,var(--surface))}
+.settings-status.is-off{color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+.settings-status.is-neutral{color:var(--muted);background:var(--soft);border-color:var(--line)}
+.settings-content .settings-security,.settings-content .settings-integration{display:grid;gap:16px;min-width:0}
+.settings-security-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.settings-security-heading h3{margin:0}
+.settings-security .fields{margin:0;gap:16px}
+.settings-security small{margin:0;line-height:1.5}
+.settings-password-actions,.settings-integration-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.settings-password-actions button,.settings-integration-actions button{min-height:44px;white-space:normal;max-width:100%}
+.settings-integration-info{padding:16px;border:1px solid var(--line);border-radius:var(--radius-card-mobile);background:var(--soft);display:grid;gap:10px;min-width:0}
+.settings-integration-info h3,.settings-integration-info p,.settings-integration-info small{margin:0;line-height:1.55;overflow-wrap:anywhere}
+input[type=file]{font:inherit;line-height:1.4;color:var(--muted);width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;padding:5px;border:1px solid var(--control);border-radius:var(--radius-control);background:var(--surface)}
+input[type=file]::file-selector-button{appearance:none;min-height:40px;padding:8px 12px;border:0;border-radius:8px;background:var(--accent-soft);color:var(--accent);font:inherit;font-weight:650;margin-inline-end:10px;cursor:pointer}
+input[type=file]:disabled::file-selector-button{cursor:not-allowed;opacity:.65}
+input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){
+ .settings-content{padding:12px}
+ .settings-content .module-settings-grid,.settings-room-grid,.settings-notification-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:10px}
+ .module-calendar-settings{grid-template-columns:minmax(0,1fr)}
+ .settings-security .fields{grid-template-columns:minmax(0,1fr);gap:12px}
+ .settings-password-actions button,.settings-integration-actions button{flex:1 1 auto}
+ .settings-integration-info{padding:12px}
+}
+@media(forced-colors:active){.settings-status{border:1px solid currentColor}.settings-status::before{forced-color-adjust:none;background:currentColor}}
 `;
