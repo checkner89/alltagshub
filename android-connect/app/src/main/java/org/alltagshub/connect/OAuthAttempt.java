@@ -35,7 +35,8 @@ public final class OAuthAttempt {
     private static boolean sameOrigin(URI a,URI b){
         return a.getScheme().equalsIgnoreCase(b.getScheme()) && a.getHost().equalsIgnoreCase(b.getHost()) && port(a)==port(b);
     }
-    private static String enc(String x){return URLEncoder.encode(x,StandardCharsets.UTF_8);}
+    private static String enc(String x){try{return URLEncoder.encode(x,"UTF-8");}catch(java.io.UnsupportedEncodingException e){throw new AssertionError(e);}}
+    private static String dec(String x){try{return URLDecoder.decode(x,"UTF-8");}catch(java.io.UnsupportedEncodingException e){throw new AssertionError(e);}}
     public URI authorizeUrl(){
         return URI.create(server.resolve("/auth/authorize")+"?response_type=code&client_id="+enc(client.toASCIIString())
             +"&redirect_uri="+enc(callback.toASCIIString())+"&state="+enc(state));
@@ -51,12 +52,12 @@ public final class OAuthAttempt {
         for(String part:result.getRawQuery().split("&")){
             String[] pair=part.split("=",2);
             if(pair.length!=2)throw new IllegalArgumentException("Invalid query");
-            String key=URLDecoder.decode(pair[0],StandardCharsets.UTF_8),value=URLDecoder.decode(pair[1],StandardCharsets.UTF_8);
+            String key=dec(pair[0]),value=dec(pair[1]);
             if(values.putIfAbsent(key,value)!=null)throw new IllegalArgumentException("Duplicate callback field");
         }
         String supplied=values.get("state"),code=values.get("code");
         if(supplied==null||!MessageDigest.isEqual(state.getBytes(StandardCharsets.UTF_8),supplied.getBytes(StandardCharsets.UTF_8))
-            || values.containsKey("error")||code==null||code.isBlank()||code.length()>4096)
+            || values.containsKey("error")||code==null||code.trim().isEmpty()||code.length()>4096)
             throw new IllegalArgumentException("Invalid authorization response");
         return code;
     }

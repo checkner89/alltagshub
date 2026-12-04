@@ -6,6 +6,7 @@ android {
         applicationId 'org.alltagshub.connect.prototype'
         minSdk 26
         targetSdk 35
+        testInstrumentationRunner 'android.test.InstrumentationTestRunner'
         versionCode 1609
         versionName '0.16.9-connect-prototype'
     }

@@ -34,3 +34,14 @@ class ReleaseContractTests(unittest.TestCase):
             self.assertIn('Version '+version,content)
             self.assertGreaterEqual(len(re.findall(r'^## \d+\.',content,re.M)),14)
             self.assertIn('documentation-assets/assets/screenshots/',content)
+
+    def test_android_prototype_is_not_an_enabled_native_login(self):
+        manifest=(ROOT/'android-connect/app/src/main/AndroidManifest.xml').read_text(encoding='utf-8')
+        self.assertNotIn('android.permission.INTERNET',manifest)
+        self.assertNotIn('android.intent.action.VIEW',manifest)
+        self.assertIn('android:allowBackup="false"',manifest)
+        self.assertIn('android:usesCleartextTraffic="false"',manifest)
+        activity=(ROOT/'android-connect/app/src/main/java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
+        self.assertNotIn('new WebView',activity)
+        self.assertNotIn('new OAuthAttempt',activity)
+        self.assertNotIn('new CredentialVault',activity)

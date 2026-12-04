@@ -295,3 +295,39 @@ test('compatibility probe sends only an authorized platform status read',async()
  assert.deepEqual(requests,[{type:'haushalt_planer/platform',session:'synthetic-session',payload:{action:'status'}}]);
  client.stop();
 });
+
+import {effectiveModules} from '../custom_components/haushalt_planer/static/platform-client.js';
+import {ConnectSession} from '../custom_components/haushalt_planer/static/connect-session.js';
+test('capability contract is conservative, explicit and allowlisted',()=>{
+ const modules=effectiveModules({modules:{shopping:true,family:true,ai:true,calendar:'true',unknown:true}},{family:false});
+ assert.equal(modules.shopping,true);assert.equal(modules.family,false);assert.equal(modules.ai,true);
+ assert.equal(modules.calendar,false);assert.equal(modules.finance,false);assert.equal(modules.unknown,undefined);
+ assert.ok(Object.isFrozen(modules));assert.throws(()=>effectiveModules({modules:[]}),e=>e.code==='invalid_capabilities');
+});
+test('Connect session requires authenticated handshake, never replays requests, and invalidates on auth loss',async()=>{
+ let user='fixture-instance/user',online=true,deny=false;
+ const calls=[];
+ const session=new ConnectSession({identity:()=>user,online:()=>online,send:async(type,payload)=>{
+  calls.push([type,payload]);
+  if(type==='platform')return payload.action==='status'?{version:'0.16.0',storage_schema:1,live:true,protocol:{min:1,max:1}}:{modules:{shopping:true}};
+  if(deny)throw Object.assign(Error('denied'),{code:'session_required'});return {ok:true};
+ }});
+ await assert.rejects(session.request('change',{}),e=>e.code==='session_unavailable');assert.equal(calls.length,0);
+ await session.connect();assert.deepEqual(calls.map(x=>x[1].action),['status','capabilities']);
+ await session.request('change',{action:'shopping_toggle'});online=false;
+ await assert.rejects(session.request('change',{}),e=>e.code==='session_unavailable');
+ online=true;await assert.rejects(session.request('change',{}),e=>e.code==='session_unavailable');
+ await session.connect();deny=true;await assert.rejects(session.request('change',{}),e=>e.code==='session_required');
+ assert.equal(session.ready,null);assert.equal(calls.filter(x=>x[0]==='change').length,2);
+});
+test('Connect discards late results after account change or disconnect',async()=>{
+ let identity='a';let resolve;
+ const session=new ConnectSession({identity:()=>identity,online:()=>true,send:async(type,payload)=>{
+  if(type==='platform')return payload.action==='status'?{version:'0.16.0',storage_schema:1,protocol:{min:1,max:1}}:{modules:{tasks:true}};
+  return new Promise(r=>resolve=r);
+ }});
+ await session.connect();const pending=session.request('get');identity='b';resolve({private:'fixture'});
+ await assert.rejects(pending,e=>e.code==='stale_session');assert.equal(session.ready,null);
+ await session.connect();const second=session.request('get');session.disconnect();resolve({private:'fixture'});
+ await assert.rejects(second,e=>e.code==='stale_session');assert.equal(session.ready,null);
+});
