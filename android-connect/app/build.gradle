@@ -6,9 +6,28 @@ android {
         applicationId 'org.alltagshub.connect.prototype'
         minSdk 26
         targetSdk 35
-        versionCode 1409
-        versionName '0.14.9-connect-prototype'
+        versionCode 1609
+        versionName '0.16.9-connect-prototype'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { testImplementation 'junit:junit:4.13.2' }
+
+// Bundle the version-matched production assets for feasibility/build checks only.
+// The debug launcher still does not execute them or expose a WebView bridge.
+def sharedAssets = rootProject.file('../custom_components/haushalt_planer/static')
+def bundledAssets = layout.buildDirectory.dir('generated/connectAssets')
+tasks.register('bundleSharedPanel', Sync) {
+    from(sharedAssets) { include '*.js'; into 'alltagshub' }
+    into bundledAssets
+    doLast {
+        ['panel.js','panel_de.js','panel_en.js','design-system.js','platform-client.js','connect-session.js'].each { name ->
+            def copy = new File(destinationDir, "alltagshub/" + name)
+            if (!copy.isFile() || !java.util.Arrays.equals(copy.bytes, new File(sharedAssets, name).bytes)) {
+                throw new GradleException("Missing or divergent shared asset: " + name)
+            }
+        }
+    }
+}
+android.sourceSets.main.assets.srcDir(bundledAssets)
+tasks.named('preBuild').configure { dependsOn tasks.named('bundleSharedPanel') }
