@@ -37,3 +37,7 @@ Sources: [Capacitor Android](https://capacitorjs.com/docs/android), [Capacitor s
 ## 0.14 implementation status
 
 `PlatformClient` accepts an injected adapter and exposes entity-domain state and capability access; the default `HAPlatformAdapter` preserves HA websocket, session and stale-response checks. AI and calendar use the domain adapter. This is not a complete platform-independent data/service layer: the panel still uses the HA user, settings and server data model. See [Android Connect connection prototype](../android-connect/README.md) for a separate JDK 17/SDK 35 debug project. It validates an HTTPS origin and opens the existing panel in the external system browser/HA app. It stores no credential and has no native OAuth/session, native websocket client, offline database, standalone mode, native notifications, or Play release. The security and device gates above remain mandatory for the real Connect alpha; do not mistake an APK of the launcher for a native Alltagshub app.
+
+## 0.15.5 endpoint contract
+
+The Android prototype has a pure Java `Endpoint.origin`, `Endpoint.panel` and `Endpoint.webSocket` contract. HTTPS origins are validated before canonicalization; WSS is derived from the same origin. This is groundwork only: an authenticated API transport, secure token lifecycle, protocol negotiation, network security review and real-device acceptance are required before the native Connect alpha.

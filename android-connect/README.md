@@ -9,3 +9,5 @@ gradle -p android-connect testDebugUnitTest assembleDebug
 The debug APK is **not** a production app or a Play Store release. The native OAuth session, secure token lifecycle, adapter-backed HA requests, native notifications/file handling and native UI are still separate acceptance gates. Existing HA integration remains required. Never embed credentials or an insecure TLS exception. No token, endpoint or private record is written to app storage. Test with synthetic accounts first. System-browser/HA app session and remote connectivity are handled by that external application, not this prototype.
 
 DE: Der Prototyp prüft ausschließlich den Verbindungsweg zur vorhandenen HA-Integration. Die eigentliche native Android Connect Alpha und die Standalone-Version bleiben offen.
+
+0.15.5: The shared pure-Java endpoint contract canonicalizes HTTPS origins (including default port 443), derives the panel and future WSS API paths, and has JVM regression tests. No WebSocket connection, credential storage, OAuth or native data session is enabled by this change.
