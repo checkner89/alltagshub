@@ -34,6 +34,7 @@ from .meals import save_generated_meal,change_meals,meal_week,week_start,clean_c
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
 from .ingredients import ingredient_report,add_missing
+from .meal_suggestions import suggest_recipes
 from .maintenance import change_maintenance,item_by_id,unlink_rooms
 from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms
 from .backup import Backup,create_archive,read_archive,install_media
@@ -711,6 +712,10 @@ async def ws_meal_read(hass,connection,msg):
             if not preferences(rt['data'])['meals_enabled']: raise ValueError('Essensplanung ist deaktiviert.')
             start=week_start(p.get('week'),dt_util.now().date())
             rows=meal_week(rt['data'],start)
+            if p.get('action')=='suggest_recipes':
+                if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
+                result=await hass.async_add_executor_job(suggest_recipes,rt['data'],p.get('servings'),p.get('limit',8))
+                connection.send_result(msg['id'],{'items':result,'revision':rt['data']['revision']}); return
             if p.get('action') in ('ingredients','today_ingredients'):
                 if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
                 day=dt_util.now().date() if p.get('action')=='today_ingredients' else None
