@@ -33,4 +33,5 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Stage keyboard focus recovery for navigation rerenders (0.21.1 accessibility work; verify browser tests before merging).
 - [x] Stage 0.21.3 search optimization for large recipe collections with ranking-equivalence tests and synthetic p50/p95 benchmark. No live performance claim until measured.
 - [x] Integrate 0.20.26 mobile/AI hotfix after its independent checks passed (47434039968). Combined regression checks required.
+- [x] Stage 0.21.4 meal calendar reads through the existing permission-checked calendar endpoint instead of direct service calls. Keep access denial local and preserve timezone/selection guards.
 - [ ] Complete remaining 0.21 gates before starting subsequent functional milestones.
