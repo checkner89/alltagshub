@@ -1,4 +1,4 @@
-# Alltagshub – Produktstrategie / Product strategy (0.15.1 RC)
+# Alltagshub – Produktstrategie / Product strategy (0.15.9 RC)
 
 ## Positionierung / Positioning
 
@@ -74,3 +74,5 @@ The first candidate improves the HA live-connection lifecycle and isolates late 
 | Commercial readiness | Free MIT integration remains the entry point; no new revenue or demand evidence. | P1: establish acquisition and support cost before pricing; do not claim willingness to pay or market size. |
 
 **Decision:** stabilize core recurring journeys before introducing additional modules. Preserve manual alternatives to HA and AI, never transfer private content without explicit consent, and keep Android Connect distinct from standalone. The 0.15 series is a reliability and product-quality increment, not a 1.0 launch or native app release. The product hypotheses and manual acceptance gates above remain open.
+
+0.15.9 consolidates the reliability, performance, mobile, Android endpoint, security and kitchen navigation increments. Automated and manual acceptance remain distinct; neither the product review nor browser automation proves native accessibility or market demand.

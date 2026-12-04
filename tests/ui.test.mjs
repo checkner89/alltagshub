@@ -244,3 +244,33 @@ test('transport recovery epoch advances once after observed disconnection',()=>{
  conn.connected=false;c.setStatus('offline');assert.equal(c.isOnline(),false);assert.equal(c.recoveryEpoch,0);
  conn.connected=true;c.setStatus('polling');c.setStatus('live');assert.equal(c.isOnline(),true);assert.equal(c.recoveryEpoch,1);
 });
+
+test('known disconnected adapter sends neither reads nor mutations and creates no retry entry',async()=>{
+ const p={hass:{user:{id:'u'}},accessEpoch:1,data:{access:{},revision:1}};
+ let sent=0;const conn={connected:false};
+ const c=new PlatformClient(p,{connection:()=>conn,send:async()=>{sent++;return {ok:true}}});
+ for(const type of ['get','change','private','ai_draft','calendar_read']){
+  await assert.rejects(c.request(type,{action:'shopping_toggle',id:'s'},'Offline'),e=>e.code==='offline');
+ }
+ assert.equal(sent,0);assert.equal(c.pending.size,0);assert.equal(c.status,'offline');
+ conn.connected=true;assert.deepEqual(await c.request('get'),{ok:true});assert.equal(sent,1);c.stop();
+});
+test('wake lock reacquires after visibility returns during obsolete request',async()=>{
+ const resolvers=[];let releases=0;
+ const obsolete={released:false,release:async()=>{releases++},addEventListener(){}};
+ const current={released:false,release:async()=>{},addEventListener(){}};
+ const p={isConnected:true,hass:{user:{id:'u'}},data:{access:{restricted:false}},tab:'dashboard',getAttribute:()=> 'tablet',ownerDocument:{hidden:false,defaultView:{navigator:{wakeLock:{request:()=>new Promise(r=>resolvers.push(r))}}}}};
+ const r={pref:{awake:true},generation:0,pending:false,sentinel:null};
+ const pending=syncWake(p,r,true);p.ownerDocument.hidden=true;await syncWake(p,r,true);
+ p.ownerDocument.hidden=false;await syncWake(p,r,true);resolvers[0](obsolete);await pending;
+ assert.equal(releases,1);assert.equal(resolvers.length,2);resolvers[1](current);await new Promise(r=>setImmediate(r));
+ assert.equal(r.sentinel,current);assert.equal(r.status,'active');
+ p.ownerDocument.hidden=true;await syncWake(p,r,true);
+});
+test('calendar day projection handles DST and repeated timezone lookup',()=>{
+ for(let i=0;i<20;i++){
+  assert.equal(calendarLocalDate('2026-03-29T22:30:00Z','Europe/Berlin'),'2026-03-30');
+  assert.equal(calendarLocalDate('2026-03-29T22:30:00Z','America/New_York'),'2026-03-29');
+ }
+ assert.equal(calendarLocalDate('2026-03-29T22:30:00Z','Invalid/Zone'),'');
+});
