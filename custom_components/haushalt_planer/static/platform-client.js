@@ -25,7 +25,9 @@ export class PlatformClient {
     async request(type,payload,offlineMessage) {
         const p=this.panel;
         if(p.demoActive)throw Error('Demo is isolated');
-        if(type==='change'&&globalThis.navigator?.onLine===false)throw Error(offlineMessage);
+        // Never submit a new request to a known-disconnected transport. In particular,
+        // do not let an HA websocket library queue a private mutation until reconnect.
+        if(!this.isOnline()){this.setStatus('offline');throw Object.assign(Error(offlineMessage||'Offline. Request not sent.'),{code:'offline'});}
         const epoch=p.accessEpoch,user=p.hass?.user?.id;
         const mutation=type==='change'&&payload?this.mutation(payload):{key:null,payload};
         payload=mutation.payload;
@@ -125,6 +127,6 @@ export class PlatformClient {
         if(!key)return;
         if(!error||['invalid_input','unauthorized','session_required','conflict','not_ready'].includes(error?.code))this.pending.delete(key);
         if(error?.code==='conflict'){this.dirty=true;this.schedule();}
-        else if(error&&!error.code)this.setStatus(globalThis.navigator?.onLine===false?'offline':'polling');
+        else if(error&&!error.code)this.setStatus(this.isOnline()?'polling':'offline');
     }
 }
