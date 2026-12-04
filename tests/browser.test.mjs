@@ -339,7 +339,9 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.ok(await exit.evaluate(e=>e.getBoundingClientRect().width<e.closest('.pageintro').clientWidth*.75));
    await page.evaluate(()=>{window.panel.error='Not authorized';window.panel.render()});
    assert.ok(await page.locator('.error-actionable').isVisible());await page.locator('[data-action="dismiss-error"]').click();assert.equal(await page.locator('.error-actionable').count(),0);
-   await page.locator('[data-mobile-nav="dashboard"]').click();await page.waitForFunction(()=>window.panel.tab==='dashboard');
+   await page.evaluate(()=>{const p=window.panel;p.draft.preferences.ai_enabled=!p.draft.preferences.ai_enabled;p.updateSettingsSavebar();window.confirmCount=0;p.confirmDialog=async()=>{window.confirmCount++;return window.confirmCount>1}});
+   assert.equal(await exit.textContent(),lang==='de'?'Abbrechen':'Cancel');await page.locator('[data-mobile-nav="dashboard"]').click();await page.waitForFunction(()=>window.confirmCount===1);assert.equal(await page.evaluate(()=>window.panel.tab),'settings');assert.ok(await page.evaluate(()=>window.panel.settingsDirty()));
+   await page.locator('[data-mobile-nav="dashboard"]').click();await page.waitForFunction(()=>window.panel.tab==='dashboard');assert.equal(await page.evaluate(()=>window.confirmCount),2);
    assert.ok(await dock.isVisible());await noOverflow(page)
   }finally{await page.close()}
  });
