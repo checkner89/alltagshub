@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.20.10 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.20.25 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -72,7 +72,7 @@ The dashboard shows selected tiles for the day and household organization. Adjus
 
 **Home → Calendar** shows household tasks for the selected week. Use the arrows to change weeks or Today to return.
 
-- Under **Calendar events → Manage calendars**, select up to five HA calendars. Settings are collapsed by default. Automatic loading is enabled by default (including existing selections) and can be turned off. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it if automatic refresh is enabled. Only selection and the automatic refresh preference are saved per HA account and browser, not event contents. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
+- Under **Calendar events → Manage calendars**, select up to five HA calendars. Settings are collapsed by default. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. Only selection and the dashboard preview preference are saved per HA account and browser, not event contents. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
 - Under **Waste collection & collection dates**, an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. The 100-task limit still applies.
 
 ![Calendar with fictional native calendar events](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-calendar-live.png)
@@ -148,16 +148,16 @@ Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appe
 
 ### AI assistant (beta)
 
-The assistant is disabled by default. Configure a Home Assistant integration with an `ai_task.*` data-generation entity (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, enable the AI assistant directly under **More → AI & integrations** (desktop: Manage → AI & integrations), choose **Save activation & stay here**, confirm saving all pending general settings, then choose a default entity per HA account and browser. Evaluation-only or image-only entities are excluded; the connection test distinguishes permissions, rate limits, timeouts and invalid responses. The connection test sends only a fixed test message after confirmation and requires saved activation and administrator rights. Providers may operate locally or in the cloud and may charge fees. Credentials and models are configured in Home Assistant, not Alltagshub.
+The assistant is disabled by default. Configure an `ai_task.*` entity in Home Assistant (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, open **More → AI & integrations** (desktop: Manage → AI & integrations). Enable the assistant, choose the default text provider and optionally an image-capable provider. Select **Save AI settings** and confirm saving pending general settings. Provider selection is household-wide across devices. Then test the connection: only a fixed message without household data is sent after confirmation. Manage API keys and models in HA. Providers may charge fees.
 
-Open the contextual action **Recipe with AI**, **Meal ideas with AI**, **Shopping from text**, or **Tasks from text**. The expandable **AI assistant (beta)** is placed after the primary content; select an available AI Task entity, enter up to 12,000 characters, and confirm the individual request. Your HA account must have read and control permission for that entity. If the entity is unavailable, the response invalid or the request times out, use manual entry.
+Use the contextual AI action in recipes, meal planning or shopping. The saved provider is used directly, with no provider selection per request. Meal planning can include meal count, cooking time, budget, available ingredients and explicitly selected dietary profiles. Review the exact request before sending (maximum 12,000 characters). Manual entry remains available without a suitable provider. HA entity permissions still apply.
 
 | View | AI suggestion | Adoption |
 | --- | --- | --- |
 | Recipes | Structure one recipe from entered text or create a recipe idea. Text from an open new recipe draft can be explicitly copied into the input. | Copy title, ingredients, instructions, notes and original servings into the recipe draft. Review and supply missing original servings. |
 | Meal plan | Up to seven dish ideas based on your requirements. | Copy one dish into a meal draft, then review date and portions. |
 | Shopping | Up to 20 items with quantities if known. | Copy an individual item into the local list editor. |
-| Family & organization | Up to 20 task ideas from explicitly entered text. | Copy one task into the selected profile and set the due date yourself. |
+| Family organization | No generic AI assistant in the family view. | Manage tasks and appointments directly in the profile. |
 
 AI output is not verified. Check ingredients, amounts, allergies, dates and task descriptions. Only saving in the normal editor changes data. The integration uses only `ai_task.generate_data`, not Assist conversations, and does not execute device actions or write commands from AI responses.
 
@@ -272,7 +272,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.20.10` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.20.25` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -396,6 +396,6 @@ In Settings → People → Food preferences, record ingredient exclusions, disli
 Today displays local recipe thumbnails, times (if available) and planned servings. A single dish has a large preview; multiple dishes use compact cards. Open the recipe or cooking mode directly. The weekly plan shows small local previews. The daily ingredient check only reports unambiguous amounts; verify manual quantities and units. Weekly comparison remains separate. For an optional AI recipe illustration in the recipe editor, an administrator configures an image-capable AI Task in HA, selects the provider and consents to sending the dish title. Provider fees may apply; this is an illustration, not a photo of the actual dish. Adopt and save explicitly to change the recipe. HA may also keep a copy in its media directory. No automatic external image requests.
 
 
-### Household members and family organization (0.20.10)
+### Household members and family organization (0.20.25)
 
 **Household members** are people used for shared chore scheduling, availability, weekly budgets, absences and food preferences. Settings show each member in a separate card. **Family organization** contains separate private or explicitly shared profiles for babies, children and school, adults, relatives, shared family tasks or personal tasks. A family profile does not automatically create a household member. **Inventory** tracks devices, furniture, warranties and maintenance; reset the search when nothing matches. Existing data and permissions remain unchanged.

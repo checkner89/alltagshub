@@ -1,4 +1,4 @@
-# Alltagshub 0.20.9 – Release candidate / Abnahme vor 1.0
+# Alltagshub 0.20.25 – Release candidate / Abnahme vor 1.0
 
 Base: 0.18.0. Shopping and pantry UX candidate 0.20.9. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
 
@@ -61,7 +61,7 @@ Development branch and PR first, confirm checks. When released, main pipeline pu
 
 - [ ] 0.20.10: Verify member cards, live name heading, single-column food fields in narrow layouts, consistent spacing, separate family profile terminology and full-width inventory search/empty states. No changes to permissions or existing data.
 
-## 0.21 UX acceptance gate
+## 0.20.11–0.20.25 UX acceptance gate
 
 - Test each enabled module at 320, 390, 430, 768 and 1280 CSS px, light/dark, Chromium/WebKit. Check actual controls and parent card bounds, equal related button heights, date/time containment, keyboard and touch navigation, empty states and long labels.
 - Check every route is reachable once, disabled modules hidden, admin-only controls inaccessible to non-admin accounts, profile switch and access revocation clear private data.
@@ -70,3 +70,9 @@ Development branch and PR first, confirm checks. When released, main pipeline pu
 - Record per-module screenshots and real iOS/Android smoke tests separately; do not mark as passed when not performed.
 
 - [ ] Central AI setup: saved household text/image provider, unavailable/empty provider fallback, no provider selector or duplicate trigger in daily views, automatic structured request assembly and exact consent preview, no AI provider import from backups. Verify both languages, narrow screens and real HA provider separately.
+
+
+## Release ordering
+
+- Publish 0.20.10 separately after all checks pass. Retarget this candidate to main only after that release is merged; incorporate all fixes and retest the final head.
+- Intermediate 0.20.11–0.20.24 milestones are grouped in one cumulative 0.20.25 candidate, not claimed as individually published releases. Do not publish until all acceptance gates pass.

@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.20.10-115e55)
+![Version](https://img.shields.io/badge/Version-0.20.25-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -17,7 +17,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 ## Funktionen auf einen Blick
 
-**Verbindungsstabilität und Kalender (0.20.9):** Wochen- und Familienkalender aktualisieren nach erkannter Wiederverbindung automatisch, wenn die automatische Aktualisierung aktiviert ist. Bereits geladene Termine bleiben während der Abfrage sichtbar; bei Berechtigungs- oder Quellenwechsel werden sie verworfen.
+**Verbindungsstabilität und Kalender (0.20.9):** Wochen- und Familienkalender aktualisieren nach erkannter Wiederverbindung automatisch, bei ausgewählten Kalendern. Bereits geladene Termine bleiben während der Abfrage sichtbar; bei Berechtigungs- oder Quellenwechsel werden sie verworfen.
 
  Nach einer Unterbrechung wird der gemeinsame Datenstand bei wiederhergestellter Verbindung aktualisiert, sofern kein aktiver Entwurf dies verhindert. Keine automatische Offline-Übertragung von Änderungen.
 
@@ -38,7 +38,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 | Benachrichtigungen | Fällige und bevorstehende Aufgaben, Wartungen, Vorratsabläufe, Garantien und gemeinsame Erinnerungen. |
 | Motivation (optional) | XP, Level, Erfolge, gemeinsame Challenges und persönlicher Belohnungsshop. |
 | Familie & Organisation (optional) | Geschützte Baby-, Schulkind-, Erwachsenen-, Angehörigen-, Familien- und persönliche Profile; Pflege und Entwicklung, Noten, Klassenarbeiten, Elternabende, Termine, Hausaufgaben, To-dos und automatische HA-Kalendervorschau je Profil, Familienwoche, berechtigungsgeprüfter Familienüberblick auf Abruf, Notiz-, Packlisten- und Übergabeentwürfe. |
-| KI-Assistent (Beta, optional) | Rezepttexte aufbereiten, Gerichte vorschlagen, Einkaufsartikel und persönliche oder gemeinsame Aufgaben als Entwurf erstellen. Kontextbezogene Aktionen; geführte Einrichtung mit Verbindungstest und Filterung textfähiger HA-AI-Task-Entitäten; keine automatische Übertragung privater Daten. |
+| KI-Assistent (Beta, optional) | Rezepttexte aufbereiten, Gerichte vorschlagen, Einkaufsartikel und persönliche oder gemeinsame Aufgaben als Entwurf erstellen. Zentrale haushaltsweite Text- und optionale Bildanbieter-Auswahl, kontextbezogene Aktionen, Verbindungstest und bestätigte Anfragevorschau; keine automatische Übertragung privater Daten. |
 | Finanzen (optional) | Private Finanzbücher in EUR, Einnahmen/Ausgaben, Budgets, Sparziele, Verträge, Buchungsvorlagen und Jahresübersichten. |
 | Benutzer & Geräte | HA-Konten, Rollen, persönliche Passwörter, Gerätefreigaben, Gast- und Kiosk-Zugänge. |
 | Personalisierung | Sechs Farbthemes mit passenden Logos, Hell/Dunkel/System, Schriftgröße, Schnellnavigation, Smartphone-Leiste und optionaler Bildschirm-Wachhaltefunktion. |
@@ -170,6 +170,6 @@ Unter Einstellungen → Personen → Ernährung & Vorlieben kannst du mit Zustim
 Heute zeigt lokale Rezeptbilder, Zeiten (falls im Rezept vorhanden) und geplante Portionen. Ein Gericht erhält eine große Vorschau, mehrere Gerichte kompakte Karten. Rezept und Kochmodus lassen sich direkt öffnen. Im Wochenplan erscheinen kleine lokale Vorschaubilder. Der Tagesabgleich meldet nur eindeutig berechenbare Zutaten; manuelle Mengen und Einheiten müssen geprüft werden. Der Wochenabgleich bleibt separat. Für ein optionales KI-Rezeptbild im Rezepteditor muss ein Administrator eine bildfähige AI Task in HA bereitstellen, den Anbieter wählen und den Versand des Gerichtstitels bestätigen. Anbietergebühren möglich; das Ergebnis ist eine Illustration, kein echtes Gerichtsfoto. Erst Übernahme und Speichern ändern das Rezept. HA kann zusätzlich eine Kopie im Medienverzeichnis ablegen. Keine automatischen externen Bildabrufe.
 
 
-### Haushaltsmitglieder und Familienorganisation (0.20.10)
+### Haushaltsmitglieder und Familienorganisation (0.20.25)
 
 **Haushaltsmitglieder** sind Personen für die gemeinsame Aufgabenplanung, Verfügbarkeit, Wochenbudgets, Abwesenheiten und Ernährungswünsche. Die Einstellungen zeigen jedes Mitglied in einer eigenen Karte. **Familienorganisation** enthält separate private oder ausdrücklich freigegebene Profile für Babys, Kinder und Schule, Erwachsene, Angehörige, gemeinsame Familienaufgaben oder persönliche Aufgaben. Ein Familienprofil wird nicht automatisch zu einem Haushaltsmitglied. **Inventar** verwaltet Geräte, Möbel, Garantien und Wartungen; die Suche kann bei fehlenden Treffern zurückgesetzt werden. Bestehende Daten und Berechtigungen bleiben unverändert.
