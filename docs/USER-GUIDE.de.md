@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.21.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.22.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -280,7 +280,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.21.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.22.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -411,3 +411,7 @@ Heute zeigt lokale Rezeptbilder, Zeiten (falls im Rezept vorhanden) und geplante
 Sicherungen mit ungültiger Versionskennung, doppelten JSON-Schlüsseln oder nicht unterstützten Zahlenwerten werden vor der Wiederherstellung abgewiesen. Verwende eine unveränderte Alltagshub-Sicherungsdatei; deine bestehenden Daten bleiben bei einer fehlgeschlagenen Vorschau unverändert.
 
 Bei Nutzung einer Tastatur bleibt der Fokus der Smartphone-Schnellnavigation nach Aktualisierungen erhalten. Wenn ein Bereich deaktiviert wurde, wechselt er auf „Mehr“.
+
+### Vorratsbasierte Rezeptvorschläge
+
+Im Essensplan eine Mahlzeit öffnen, Portionen wählen und unter der Rezeptbibliothek **Rezepte aus Vorräten vorschlagen** auswählen. Die Zahlen beziehen sich auf abgeglichene Zutatenpositionen, nicht auf garantierte Verfügbarkeit. Unklare Zutaten und Allergene selbst prüfen. Die Auswahl übernimmt das Rezept in den Entwurf; gespeichert wird erst über Speichern.
