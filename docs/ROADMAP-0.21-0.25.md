@@ -31,4 +31,5 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Implement 0.21.2 retry identity/session scoping, late-completion isolation and settings-token revocation protection.
 - [ ] Verify 0.21.2 and complete final-candidate evidence.
 - [x] Stage keyboard focus recovery for navigation rerenders (0.21.1 accessibility work; verify browser tests before merging).
+- [x] Stage 0.21.3 search optimization for large recipe collections with ranking-equivalence tests and synthetic p50/p95 benchmark. No live performance claim until measured.
 - [ ] Complete remaining 0.21 gates before starting subsequent functional milestones.
