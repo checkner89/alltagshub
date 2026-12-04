@@ -39,4 +39,5 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Stage 0.21.6 strict backup envelope, duplicate-key and non-finite JSON rejection before import; regression tests verify original state remains untouched.
 - [x] Stage 0.21.7 guard access polling, device gate and lock responses by the exact account/session; ignore superseded gate requests. Reject exponent-overflow numbers in backup parser as well.
 - [x] Stage 0.21.8 mobile shortcut focus recovery on rerender or disabled module; revalidate navigation after discard confirmation before clearing settings draft.
-- [ ] Verify 0.21.5–0.21.8 and complete remaining 0.21 gates before starting subsequent functional milestones.
+- [x] Prepare consolidated 0.21.9 metadata, complete local frontend import contract and manual acceptance checklist in QUALITY-0.21.9.md.
+- [ ] Verify 0.21.5–0.21.9; record final candidate CI evidence and physical-device/security acceptance before advancing to subsequent functional milestones. before starting subsequent functional milestones.

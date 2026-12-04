@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.21.3-115e55)
+![Version](https://img.shields.io/badge/Version-0.21.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -103,6 +103,8 @@ Die [ausführliche deutsche Anleitung](docs/USER-GUIDE.de.md) erklärt alle Modu
 - HA-Kalender sind lesend; Mela ist ein Dateiaustausch, keine Live-Synchronisation. Dokumente im Inventar sind Ablageverweise, keine Datei-Uploads.
 - Open Food Facts ist optional und wird erst nach Bestätigung angefragt. Tablet-Hinweise funktionieren nur in der geöffneten App; ein Push-Dienst ist nicht enthalten.
 - Haushalts-ZIP, normale JSON- und CSV-Exporte sind unverschlüsselt. Private Familien- und Finanzprofile können optional im sicheren Browserkontext (HTTPS) mit einem separaten Passwort verschlüsselt exportiert werden. Sichere das Passwort separat; es ist nicht wiederherstellbar. Verwende zusätzlich native HA-Backups.
+
+Die Qualitätsabnahme umfasst auch Sitzungswechsel, mobile Tastaturnavigation, Datensicherung und reale Endgeräte. Siehe [Qualitätscheckliste](docs/QUALITY-0.21.9.md).
 
 ## Produktentwicklung
 

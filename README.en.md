@@ -5,9 +5,9 @@
 **One home, one shared plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.21.3-115e55)
+![Version](https://img.shields.io/badge/Version-0.21.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.21.3 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.21.9 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
@@ -103,6 +103,8 @@ The [complete English guide](docs/USER-GUIDE.en.md) covers every module step by 
 - HA calendars are read-only; Mela uses file exchange, not live sync. Inventory documents are storage references, not uploaded files.
 - Open Food Facts lookup is optional and requires confirmation. Tablet hints only work while the panel is open; no built-in push service.
 - Household ZIP, ordinary JSON and CSV exports are unencrypted. Private family and finance profiles can optionally be encrypted in a secure browser context (HTTPS) with a separate password. Keep the password safely; it cannot be recovered. Use native HA backups as well.
+
+Quality acceptance includes session changes, mobile keyboard navigation, backup and real devices. See the [quality checklist](docs/QUALITY-0.21.9.md).
 
 ## Product development
 

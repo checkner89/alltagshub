@@ -1,4 +1,4 @@
-import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.21.3';
+import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.21.9';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'green',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping']});

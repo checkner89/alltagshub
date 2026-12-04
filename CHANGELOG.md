@@ -1,5 +1,20 @@
 # Änderungen
 
+## 0.21.9
+
+**Konsolidierter Qualitätskandidat / Consolidated quality candidate**
+
+- Vollständige Versionsprüfung aller lokalen Frontend-Importe einschließlich dynamischer Importe; Abnahmecheckliste für echte Endgeräte. / Validate all local frontend imports including dynamic imports; physical-device acceptance checklist.
+- 0.21.x bleibt interner Entwicklungskandidat, keine separate stabile Veröffentlichung. / Internal milestone only, not a separate stable release.
+
+## 0.21.8
+
+- Smartphone-Navigation behält den Tastaturfokus bei Aktualisierungen; Entwurfswechsel werden nach Bestätigung erneut geprüft. / Preserve mobile shortcut focus on refresh; revalidate draft navigation after confirmation.
+
+## 0.21.7
+
+- Alte Sitzungs-, Status- und Sperrantworten können keine neuere Sitzung überschreiben. / Old session status and lock responses cannot overwrite a newer session.
+
 ## 0.21.6
 
 - Mehrdeutige JSON-Sicherungen und ungültige Versionskennungen werden vor der Wiederherstellung abgewiesen. / Reject ambiguous JSON backups and invalid schema identifiers before restore.

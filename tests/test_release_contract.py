@@ -32,6 +32,19 @@ class ReleaseContractTests(unittest.TestCase):
             for found in re.findall(r"['\"]\./[^'\"]+\.js\?v=(\d+\.\d+\.\d+)['\"]",path.read_text(encoding='utf-8')):
                 self.assertEqual(found,version,path.name)
 
+    def test_all_runtime_local_imports_exist_and_are_cache_versioned(self):
+        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
+        static=PACKAGE/'static'
+        pattern=re.compile(r"""(?:\bfrom\s*|\bimport\(\s*|\bimport\s*)['"](\./[^'"]+?\.js)(?:\?v=([^'"]+))?['"]""")
+        found=0
+        for path in static.glob('*.js'):
+            for target,cache_version in pattern.findall(path.read_text(encoding='utf-8')):
+                with self.subTest(source=path.name,target=target):
+                    self.assertTrue((path.parent/target).is_file())
+                    self.assertEqual(cache_version,version)
+                found+=1
+        self.assertGreaterEqual(found,15)
+
     def test_user_guides_agree_with_manifest(self):
         version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
         for lang in ('de','en'):
