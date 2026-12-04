@@ -234,9 +234,49 @@ function renderDemo(p,t){
  if(p.demoState.aiDemoResult===p.demoPage)details.append(el(p,'h3',t('Beispielergebnis','Sample result')),el(p,'p',results));
  const run=button(p,t('Beispielvorschlag anzeigen','Show sample suggestion'),()=>{p.demoState.aiDemoOpen=p.demoPage;p.demoState.aiDemoResult=p.demoPage;p.render()},'active');run.dataset.aiDemo='true';details.append(run);section.append(details);main.append(section)
 }
+export function imageEntityStatus(id,state){return entityPattern.test(id)&&state?.state!=='unavailable'&&Number.isInteger(state?.attributes?.supported_features)&&!!(state.attributes.supported_features&4)}
+const imageDrafts=new WeakMap();
+function imageDraftAllowed(p){return permitted(p)&&p.hass?.user?.is_admin===true&&p.tab==='recipes'&&p.recipeEditing&&Array.isArray(p.recipeDraft?.images)&&p.recipeDraft.images.length<10}
+async function downloadGeneratedImage(p,raw){
+ const win=p.ownerDocument.defaultView,origin=win.location.origin;
+ if(typeof raw!=='string'||!/^\/(api|media)\//.test(raw)||raw.includes('\\'))throw Error('Invalid image URL');
+ const url=new URL(raw,origin);if(url.origin!==origin)throw Error('Invalid image origin');
+ const response=await win.fetch(url.href,{redirect:'error',credentials:'same-origin',cache:'no-store',signal:win.AbortSignal.timeout(30000)});
+ const mime=response.headers.get('content-type')?.split(';')[0];if(!response.ok||!['image/jpeg','image/png','image/webp'].includes(mime))throw Error('Invalid image');
+ const max=20*1024*1024,reader=response.body?.getReader();if(!reader)throw Error('Image stream unavailable');
+ const chunks=[];let total=0;try{for(;;){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>max){await reader.cancel();throw Error('Image too large')}chunks.push(value)}}finally{reader.releaseLock()}
+ const bitmap=await win.createImageBitmap(new win.Blob(chunks,{type:mime}));try{
+  if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>40000000)throw Error('Invalid image dimensions');
+  const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height)),canvas=p.ownerDocument.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const data=canvas.toDataURL('image/jpeg',.78).split(',')[1];if(!data||data.length>2*1024*1024)throw Error('Image too large');return data
+ }finally{bitmap.close()}
+}
+function renderImageDraft(p,t,locale){
+ if(!imageDraftAllowed(p)){imageDrafts.delete(p);return}
+ const main=p.shadowRoot.querySelector('main'),draft=p.recipeDraft;if(!main)return;
+ const entities=Object.entries(p.platformClient.entityStates('ai_task')).filter(([id,state])=>imageEntityStatus(id,state));
+ let state=imageDrafts.get(p);const scope=JSON.stringify([p.hass.user.id,p.accessEpoch]);if(state?.draft!==draft||state.scope!==scope){state={draft,scope,entity:'',busy:false,error:'',preview:''};imageDrafts.set(p,state)}
+ const valid=()=>imageDraftAllowed(p)&&p.isConnected&&p.recipeDraft===draft&&imageDrafts.get(p)===state&&JSON.stringify([p.hass.user.id,p.accessEpoch])===scope;
+ const section=el(p,'section');section.className='ai-image-draft';section.append(el(p,'h3',t('Optionales KI-Rezeptbild','Optional AI recipe image')),el(p,'small',t('Illustration, kein Foto des tatsächlich gekochten Gerichts. Nur der Gerichtstitel wird nach Bestätigung gesendet. Anbietergebühren möglich.','Illustration, not a photograph of the actual cooked meal. Only the dish title is sent after confirmation. Provider fees may apply.')));
+ if(!entities.length){section.append(el(p,'p',t('Keine bildfähige AI Task verfügbar. Eigene Fotos oder importierte Bilder bleiben nutzbar.','No image-capable AI Task available. You can still use uploaded or imported photos.')));main.append(section);return}
+ const select=el(p,'select'),label=el(p,'label',t('Bildanbieter','Image provider'));const empty=el(p,'option',t('Bitte wählen','Choose'));empty.value='';select.append(empty);for(const [id,s] of entities){const opt=el(p,'option',s.attributes?.friendly_name||id);opt.value=id;select.append(opt)}select.value=state.entity;select.disabled=state.busy;label.append(select);section.append(label);
+ const generate=button(p,state.busy?t('Bild wird erstellt …','Generating image …'):t('Bild generieren','Generate image'),async()=>{
+  const title=String(draft.title||'').trim(),entity=select.value;if(!valid()||p.busy||state.busy||p.activeDialog||!title||title.length>160||!entities.some(([id])=>id===entity))return;
+  if(!await p.confirmDialog(t('Nur diesen Gerichtstitel an den gewählten Bildanbieter senden? Es können Kosten entstehen: ','Send only this dish title to the selected image provider? Charges may apply: ')+title)||!valid()||draft.title.trim()!==title)return;
+  state.busy=true;state.preview='';state.error='';p.render();
+  try{const response=await p.request('ai_draft',{mode:'recipe_image',entity,text:title,language:locale,consent:true});if(!valid()||response?.mode!=='recipe_image')return;const data=await downloadGeneratedImage(p,response.draft?.url);if(valid()&&draft.title.trim()===title)state.preview=data}
+  catch{if(valid())state.error=t('Bild konnte nicht erstellt oder geladen werden. Prüfe den Anbieter in Home Assistant.','Unable to generate or load image. Check the provider in Home Assistant.')}
+  finally{state.busy=false;if(valid())p.render()}
+ },'active');generate.dataset.aiImageGenerate='true';
+ const sync=()=>{generate.disabled=state.busy||p.busy||!select.value||!String(draft.title||'').trim()};select.addEventListener('change',()=>{state.entity=select.value;sync()});main.querySelector('[data-recipe-field="title"]')?.addEventListener('input',()=>{queueMicrotask(sync);state.preview='';section.querySelector('.ai-image-preview')?.remove()});sync();section.append(generate);
+ if(state.error){const note=el(p,'p',state.error);note.setAttribute('role','alert');section.append(note)}
+ if(state.preview){const preview=el(p,'div');preview.className='ai-image-preview';const img=el(p,'img');img.src='data:image/jpeg;base64,'+state.preview;img.alt=t('KI-Illustration des Gerichts','AI illustration of the dish');preview.append(img,button(p,t('Bild zum Entwurf hinzufügen','Add image to draft'),()=>{if(!valid()||state.busy||!state.preview||draft.images.length>=10)return;draft.images.push(state.preview);state.preview='';p.notice=t('KI-Bild zum Entwurf hinzugefügt. Erst Speichern übernimmt das Rezeptbild.','AI image added to draft. Save the recipe to keep the image.');p.render()}),button(p,t('Verwerfen','Discard'),()=>{state.preview='';p.render()}));section.append(preview)}
+ main.append(section)
+}
+
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);settingsState.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);return}if(this.activeDialog)return;render(this,record(this),t,locale)};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
+ Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
 }

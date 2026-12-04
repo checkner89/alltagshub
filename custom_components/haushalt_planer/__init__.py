@@ -640,7 +640,7 @@ async def ws_ai_draft(hass,connection,msg):
         try: mode,entity,args=ai_assistant.request_data(msg['payload'])
         except (ValueError,TypeError):
             connection.send_error(msg['id'],'invalid_input','Invalid request or consent missing'); return
-        module={'recipe':'recipes_enabled','meals':'meals_enabled','meal_recipes':'meals_enabled','shopping':'shopping_enabled','todos':'family_enabled','test':'ai_enabled'}[mode]
+        module={'recipe_image':'recipes_enabled','recipe':'recipes_enabled','meals':'meals_enabled','meal_recipes':'meals_enabled','shopping':'shopping_enabled','todos':'family_enabled','test':'ai_enabled'}[mode]
         if mode=='test' and not connection.user.is_admin:
             connection.send_error(msg['id'],'unauthorized','Administrator required'); return
         if not preferences(rt['data'])[module] or mode=='meal_recipes' and not preferences(rt['data'])['recipes_enabled']:
@@ -648,19 +648,22 @@ async def ws_ai_draft(hass,connection,msg):
         user=await hass.auth.async_get_user(connection.user.id)
         if not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
             connection.send_error(msg['id'],'unauthorized','AI Task entity access denied'); return
+        if mode=='recipe_image' and not connection.user.is_admin:
+            connection.send_error(msg['id'],'unauthorized','Administrator required'); return
+        service='generate_image' if mode=='recipe_image' else 'generate_data'
         state=hass.states.get(entity)
-        if state is None or state.state=='unavailable' or not hass.services.has_service('ai_task','generate_data'):
+        if state is None or state.state=='unavailable' or not hass.services.has_service('ai_task',service):
             connection.send_error(msg['id'],'unavailable','Configure an AI Task data generator in Home Assistant'); return
         features=state.attributes.get('supported_features')
-        if isinstance(features,int) and not features & 1:
+        if (mode=='recipe_image' and (not isinstance(features,int) or not features & 4)) or (mode!='recipe_image' and isinstance(features,int) and not features & 1):
             connection.send_error(msg['id'],'unsupported','AI Task does not support data generation'); return
         now=monotonic()
         if rt.get('ai_busy') or rt.get('ai_last',-100)+10>now:
             connection.send_error(msg['id'],'rate_limit','Please retry later'); return
         rt['ai_busy']=True; rt['ai_last']=now
     try:
-        async with asyncio.timeout(45):
-            response=await hass.services.async_call('ai_task','generate_data',args,blocking=True,return_response=True,context=Context(user_id=connection.user.id))
+        async with asyncio.timeout(90 if mode=='recipe_image' else 45):
+            response=await hass.services.async_call('ai_task',service,args,blocking=True,return_response=True,context=Context(user_id=connection.user.id))
         result=ai_assistant.parse_result(mode,response)
     except TimeoutError:
         connection.send_error(msg['id'],'timeout','AI Task timed out'); return
@@ -677,6 +680,8 @@ async def ws_ai_draft(hass,connection,msg):
         user=await hass.auth.async_get_user(connection.user.id)
         if not preferences(rt['data'])['ai_enabled'] or not preferences(rt['data'])[module] or not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL):
             connection.send_error(msg['id'],'unauthorized','AI access no longer available'); return
+        if mode=='recipe_image' and not user.is_admin:
+            connection.send_error(msg['id'],'unauthorized','Administrator required'); return
         connection.send_result(msg['id'],{'mode':mode,'draft':result})
 
 @websocket_api.websocket_command({'type':'haushalt_planer/search',vol.Optional('session'):str,'payload':dict})
