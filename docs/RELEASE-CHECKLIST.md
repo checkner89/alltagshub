@@ -58,3 +58,5 @@ Development branch and PR first, confirm checks. When released, main pipeline pu
 - [ ] Food fields: admin unlocked projection only, no kiosk or locked access, backup preservation, no task replanning. Explicit editable prompt copying without person names, consent before send, schema validation. Generated recipe + meal atomicity, revision conflict, exact duplicate reuse (not name-only), ingredient scaling and shopping add only after explicit request. Meal form DE/EN, mobile and desktop. No claim of allergen safety; physical-device and real-provider tests remain manual.
 
 - [ ] Verify single/multiple meals, missing thumbnails, planned fractions, day/weekly ingredient distinction, no recipe preview after session changes, image-only AI provider, explicit confirmation, draft discard and save on desktop/mobile and in dark mode.
+
+- [ ] 0.20.10: Verify member cards, live name heading, single-column food fields in narrow layouts, consistent spacing, separate family profile terminology and full-width inventory search/empty states. No changes to permissions or existing data.
