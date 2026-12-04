@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.19.5
+
+**Einkauf & Vorräte – UX Redesign / Shopping & pantry UX redesign**
+
+- 0.19.0–0.19.1: Listenwahl und Einkaufsmodus in einer Toolbar, Kennzahlen vor Artikeln, klare Mehrfacherfassung ohne KI, erklärter KI-Assistent, Leerzustandsaktionen und sekundäre Verwaltung / List and mode toolbar, metrics above list, explicit non-AI batch input, explained AI assistant, empty-state actions and secondary management.
+- 0.19.2–0.19.3: Vorratsformular mit Kernfeldern und einklappbaren Bestandsregeln; Bestandsübersicht und aufklappbarer Verlauf / Compact pantry editor, grouped advanced rules, inventory toolbar and expandable history.
+- 0.19.4–0.19.5: responsive Inhaltsraster, Entwurfserhalt, DE/EN-Regressionen, Dokumentation und Screenshot-Aufnahmen / Responsive content grids, draft preservation, bilingual regression tests, guides and screenshot capture.
+
+Keine Änderung am Datenmodell, an Schreibvorgängen, KI-Freigaben oder Bestandsautomatik. Kein automatischer HA-Neustart. / No schema, write, AI consent or stock automation changes. No automatic HA restart.
+
+
 ## 0.18.0
 
 **Heute-Übersicht für große Ansichten / Today overview wide layout**

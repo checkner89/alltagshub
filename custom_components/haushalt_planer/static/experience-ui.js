@@ -93,16 +93,16 @@ function shoppingWorkspace(p,t,main){
  if(!source||!editor||!counts)return;
  main.classList.add('kitchen-shopping-page');
  const toolbar=el(p,'div');toolbar.className='shopping-workflow-toolbar';source.before(toolbar);toolbar.append(source);
- const hint=el(p,'small',t('Liste wählen, Artikel sammeln und beim Einkauf abhaken.','Choose a list, add items, then check them off while shopping.'));hint.className='shopping-workflow-hint';toolbar.after(hint);
+ const hint=el(p,'small',t('Liste wählen und Artikel sammeln. Mit „Einkaufen“ startest du den kompakten Abhakmodus.','Choose a list and add items. Select “Shop” to start the compact check-off mode.'));hint.className='shopping-workflow-hint';toolbar.after(hint);
  const layout=el(p,'div'),primary=el(p,'div'),side=el(p,'aside');layout.className='shopping-workspace';primary.className='shopping-workspace-main';side.className='shopping-workspace-side';side.setAttribute('aria-label',t('Weitere Einkaufsfunktionen','Additional shopping tools'));
  editor.before(layout);layout.append(primary,side);
  const list=el(p,'div');list.className='shopping-list-content';list.append(el(p,'h2',t('Deine Liste','Your list')),counts);
- const sections=[...main.children].filter(x=>x.tagName==='SECTION'&&(x.querySelector('.shopping-row,.empty-state')||(!p.shoppingNativeLoaded&&p.shoppingSource!=='local'&&!x.classList.length)));
+ const sections=[...main.children].filter(x=>x.tagName==='SECTION'&&(x.querySelector('.shopping-row,.module-empty')||(!p.shoppingNativeLoaded&&p.shoppingSource!=='local'&&!x.classList.length)));
  for(const node of sections)list.append(node);
  primary.append(editor,list);
  const extras=editor.querySelector('.shopping-extra>summary');if(extras)extras.textContent=t('Details hinzufügen (Menge, Kategorie, Notiz)','Add details (quantity, category, note)');
  const batch=editor.querySelector('.experience-shopping-batch>summary');if(batch)batch.textContent=t('Mehrere Artikel · ohne KI','Multiple items · no AI');
- const empty=list.querySelector('.empty-state');if(empty&&!list.querySelector('.shopping-row')){
+ const empty=list.querySelector('.module-empty');if(empty&&!list.querySelector('.shopping-row')){
   const actions=el(p,'div');actions.className='shopping-empty-actions';
   const focus=btn(p,t('Artikel erfassen','Add an item'),()=>{if(!p.busy&&!p.activeDialog)editor.querySelector('[data-shopping-field="name"]')?.focus()});
   actions.append(focus);const multiple=editor.querySelector('.experience-shopping-batch');
@@ -139,13 +139,13 @@ function pantryWorkspace(p,t,main){
   if(auto)rules.append(auto);
   advanced.append(rules,group(t('Lagerung & Notizen','Storage & notes'),extra));
   fields.after(advanced);
-  if(p.pantryDraft?.id)advanced.open=true;
+  if(p.pantryDraft?.id&&record(p).disclosures['pantry-advanced']===undefined)advanced.open=true;
  }
  fields.append(...core);
  const overview=results.closest('section');overview.classList.add('pantry-inventory');
  const search=overview.querySelector('.fields');search?.classList.add('pantry-search-toolbar');
  overview.prepend(el(p,'h2',t('Bestände ansehen','Browse inventory')));
- const empty=results.querySelector('.empty-state');if(empty&&!(p.data.pantry||[]).length){const b=btn(p,t('Ersten Vorrat anlegen','Add first stock item'),()=>editor.querySelector('[data-pantry-field="name"]')?.focus());empty.append(b)}
+ const empty=results.querySelector('.module-empty');if(empty&&!(p.data.pantry||[]).length){const b=btn(p,t('Ersten Vorrat anlegen','Add first stock item'),()=>editor.querySelector('[data-pantry-field="name"]')?.focus());empty.append(b)}
  const history=overview.nextElementSibling;
  if(history?.matches('section')&&history.querySelector('h2')){
   const h=history.querySelector('h2'),nodes=[...history.children].filter(n=>n!==h);
