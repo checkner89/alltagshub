@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.21.6
+
+- Mehrdeutige JSON-Sicherungen und ungültige Versionskennungen werden vor der Wiederherstellung abgewiesen. / Reject ambiguous JSON backups and invalid schema identifiers before restore.
+
+## 0.21.5
+
+- Rezeptvorschauen pro Anfrage wiederverwenden; fehlende Bilder und seltene Kategorien robust behandeln. / Reuse thumbnails within a request; handle missing previews and rare categories reliably.
+
+## 0.21.4
+
+- Einheitlicher berechtigungsgeprüfter Kalender-Lesezugriff für den Essensplan. / Consistent permission-checked calendar reads for meal planning.
+
 ## 0.21.3
 
 **Suchperformance / Search performance**

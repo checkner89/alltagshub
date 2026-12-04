@@ -90,6 +90,8 @@ Bei Updates installiere die neue Version über den Marketplace, starte Home Assi
 
 Die Smartphone-Navigation bleibt auch in den regulären Einstellungen verfügbar. KI-Vorschläge verwenden strukturierte, vor der Übernahme geprüfte Antworten; Berechtigungen bleiben unverändert.
 
+Rezeptlisten tolerieren fehlende Vorschaubilder und lesen identische Vorschauen pro Anfrage nur einmal. Fehlerhafte oder mehrdeutige Sicherungsdateien werden vor der Importfreigabe abgewiesen.
+
 ## Bedienungsanleitung
 
 Die [ausführliche deutsche Anleitung](docs/USER-GUIDE.de.md) erklärt alle Module, Schritt für Schritt, mit Bildschirmaufnahmen, Rollenübersicht, Einrichtung von HA-Kalendern und Lovelace-Karten, Datenschutz, Sicherung und Fehlerbehebung. Die [englische Fassung](docs/USER-GUIDE.en.md) enthält dieselben Themen.

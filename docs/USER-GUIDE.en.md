@@ -167,6 +167,8 @@ AI output is not verified. Check ingredients, amounts, allergies, dates and task
 
 ![AI recipe preview, fictional test result](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-ai-recipe-mobile.png)
 
+If a recipe thumbnail is missing, its card remains usable. A selected rare category remains available in the filter even in large collections.
+
 ## 7. Inventory and maintenance
 
 **Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads); authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
@@ -403,3 +405,5 @@ Today displays local recipe thumbnails, times (if available) and planned serving
 ### Household members and family organization (0.20.10)
 
 **Household members** are people used for shared chore scheduling, availability, weekly budgets, absences and food preferences. Settings show each member in a separate card. **Family organization** contains separate private or explicitly shared profiles for babies, children and school, adults, relatives, shared family tasks or personal tasks. A family profile does not automatically create a household member. **Inventory** tracks devices, furniture, warranties and maintenance; reset the search when nothing matches. Existing data and permissions remain unchanged.
+
+Backups with invalid schema versions, duplicate JSON keys or unsupported numeric values are rejected before restore. Use an unmodified Alltagshub backup; existing data is not changed by a failed preview.
