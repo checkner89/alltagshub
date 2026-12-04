@@ -1,6 +1,6 @@
-# Alltagshub 0.16.9 – Release candidate / Abnahme vor 1.0
+# Alltagshub 0.17.9 – Release candidate / Abnahme vor 1.0
 
-Base: 0.15.9. Consolidated platform readiness candidate 0.16.9. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
+Base: 0.16.9. Settings and visual consistency candidate 0.17.9. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
 
 ## CI gates
 - [ ] Python compile, unit, access/backup/migration contract and benchmark.
@@ -28,10 +28,12 @@ Base: 0.15.9. Consolidated platform readiness candidate 0.16.9. A green CI run d
 
 - [ ] Final-head capability policy, Connect session, OAuth callback JVM tests, asset parity, debug APK and instrumentation APK build. Do not mark the device test as executed when only the APK compiled.
 
+- [ ] Settings polish DE/EN light/dark: equal module tile widths/heights, separate meal calendar, room and notification grids, keyboard-accessible native file picker, red/off and green/on password status, mobile single column, no horizontal overflow, existing draft and save behavior. Capture all settings screens with synthetic data.
+
 ## Manual P0 gates before 1.0
 - [ ] Run Keystore instrumented test on Android API 26+ devices; confirm scope rejection, ciphertext tamper rejection and key deletion. Verify App Link ownership, actual HA OAuth, token revocation, secure network, native device permission and lifecycle before enabling native Connect. No credential tests on production accounts.
 - [ ] Native iPhone and Android HA companion app, tablet/kiosk, desktop: focus, keyboard, safe areas, font scaling, screen reader, long labels, import, profile switching and recovery.
-- [ ] Real backed-up test upgrade 0.15.9 → 0.16.9; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
+- [ ] Real backed-up test upgrade 0.16.9 → 0.17.9; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
 - [ ] Real separate HA accounts, role downgrade, private visibility and restricted wall/kiosk; family aggregation only explicit and non-personal, preview discarded on leave/hide.
 - [ ] Explicit consent to fixed AI provider check; no household data; confirm error messages and correct text-capable entity.
 - [ ] Actual device performance with representative large libraries; do not infer device load time from backend benchmark.

@@ -1,5 +1,21 @@
 # Änderungen
 
+## 0.17.9
+
+**Einstellungen und Designqualität / Settings and visual consistency**
+
+- 0.17.0: Gleich große Modul-Kacheln mit Schaltern; Essenskalender in separater Zeile / Equal module tiles with switches; meal calendar in separate row.
+- 0.17.1: Kompakte responsive Raumkarten mit Herkunft und bestehenden Bearbeitungsaktionen / Responsive room cards with source and existing actions.
+- 0.17.2: Benachrichtigungskarten pro Person, Status und Schalter / Notification cards per person, status and switch.
+- 0.17.3: Modern gestaltete native Dateiauswahl / Styled native file picker.
+- 0.17.4: Passwortstatus rot/grün, Abstände und Felder / Red/green password status, spacing and fields.
+- 0.17.5: Entzerrter Integrationsbereich / Reorganized integration section.
+- 0.17.6–0.17.7: Einstellungen-Abstände, mobile Layouts, Entfernen redundanter Planungsinformation und Regressionstests / Settings spacing, mobile layouts, redundant planning text removed and regression tests.
+- 0.17.8–0.17.9: Zweisprachige Anleitung, neue Screenshot-Aufnahmen und konsistenter Sammelrelease / Bilingual guides, new screenshot captures and consolidated release.
+
+Keine Änderung an Speicherlogik, Datenmodell oder Zugriffsrechten. Kein automatischer HA-Neustart. / No change to storage logic, data model or access policy. No automatic HA restart.
+
+
 ## 0.16.9
 
 **Android Connect und Plattformvorbereitung / Android Connect and platform readiness**

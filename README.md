@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.16.9-115e55)
+![Version](https://img.shields.io/badge/Version-0.17.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -17,7 +17,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 ## Funktionen auf einen Blick
 
-**Verbindungsstabilität und Kalender (0.16.9):** Wochen- und Familienkalender aktualisieren nach erkannter Wiederverbindung automatisch, wenn die automatische Aktualisierung aktiviert ist. Bereits geladene Termine bleiben während der Abfrage sichtbar; bei Berechtigungs- oder Quellenwechsel werden sie verworfen.
+**Verbindungsstabilität und Kalender (0.17.9):** Wochen- und Familienkalender aktualisieren nach erkannter Wiederverbindung automatisch, wenn die automatische Aktualisierung aktiviert ist. Bereits geladene Termine bleiben während der Abfrage sichtbar; bei Berechtigungs- oder Quellenwechsel werden sie verworfen.
 
  Nach einer Unterbrechung wird der gemeinsame Datenstand bei wiederhergestellter Verbindung aktualisiert, sofern kein aktiver Entwurf dies verhindert. Keine automatische Offline-Übertragung von Änderungen.
 
@@ -112,12 +112,19 @@ Alltagshub ist kostenlos. Ein GitHub-Star oder eine freiwillige Unterstützung h
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
-### 0.16.9 – Stabilität und Produktqualität
+### 0.17.9 – Stabilität und Produktqualität
 
 Kalenderberechnungen wurden optimiert, die mobile Navigation erhält den Tastaturfokus bei Aktualisierung und wichtige mobile Bedienelemente sind mindestens 44 CSS-Pixel groß. Die Küchenbereiche sind stärker miteinander verknüpft; die Schnellzugriffe führen nur zu vorhandenen, freigegebenen Bereichen und speichern nichts automatisch. Erkannte Offline-Verbindungen verhindern neue Transportanfragen. Der Android-Verbindungsprototyp erhält einen gemeinsamen HTTPS/WSS-Endpunktvertrag, bleibt aber ein Prototyp ohne native HA-Anmeldung. Details in der [Release-Checkliste](docs/RELEASE-CHECKLIST.md) und im [Produktreview](docs/PRODUCT-STRATEGY.md).
 
 **Plattformvertrag:** Der berechtigte Plattformstatus meldet einen unabhängigen Protokollbereich. Künftige Connect-Clients können die Kompatibilität vor Schreibvorgängen prüfen; die bestehende HA-Oberfläche bleibt unverändert. Noch keine native Android-Anmeldung.
 
-### 0.16.9 – Android Connect & Plattformvorbereitung
+### 0.17.9 – Android Connect & Plattformvorbereitung
 
 Der versionierte, autorisierte Schnittstellenvertrag enthält Modulhinweise; ein separater Connect-Sitzungsbaustein prüft Kompatibilität und Sitzungswechsel. Android-Entwicklung: OAuth-Vertragsprototyp, Keystore-Experiment, gebündelte Web-Assets, Hardware-Erkennung und Dokumentauswahl-Vertrag. Der Debug-Launcher öffnet weiterhin lediglich die vorhandene HA-Oberfläche extern. **Keine native Anmeldung, kein Standalone-Modus, keine öffentliche Android-App.** [Architektur](docs/ANDROID-ARCHITECTURE.md) · [Sicherheitsgrenzen](docs/CONNECT-SECURITY.md) · [Gerätefunktionen](docs/CONNECT-DEVICE-CAPABILITIES.md).
+
+
+### Einstellungen (0.17.9)
+
+Unter Einstellungen → Allgemein sind die Module als gleich große Schalter-Kacheln angeordnet. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
+
+![Aktive Module](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-modules.png)
