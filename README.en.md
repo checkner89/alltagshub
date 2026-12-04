@@ -5,9 +5,9 @@
 **One home, one shared plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.19.7-115e55)
+![Version](https://img.shields.io/badge/Version-0.20.4-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.19.7 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.20.4 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
@@ -17,7 +17,7 @@ Alltagshub combines everyday household organization and smart home features insi
 
 ## Features at a glance
 
-**Connection reliability and calendars (0.19.7):** Weekly and family calendars refresh on detected reconnection when automatic refresh is enabled. Previously loaded events remain visible during refresh; permission or source changes clear cached events.
+**Connection reliability and calendars (0.20.4):** Weekly and family calendars refresh on detected reconnection when automatic refresh is enabled. Previously loaded events remain visible during refresh; permission or source changes clear cached events.
 
  After connectivity returns, shared data refreshes when no active draft blocks the update. Changes are never automatically queued offline.
 
@@ -112,32 +112,32 @@ Alltagshub is free. A GitHub star or voluntary contribution supports development
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
-### 0.19.7 – Reliability and product quality
+### 0.20.4 – Reliability and product quality
 
 Calendar calculations reuse timezone formatters; mobile navigation retains keyboard focus during rerender and key mobile controls have 44 CSS-pixel minimum targets. Kitchen shortcuts link available authorized areas without automatic writes. Known offline connections refuse new transport requests. The Android connection prototype gains a shared HTTPS/WSS endpoint contract, but still has no native HA sign-in. See the [release checklist](docs/RELEASE-CHECKLIST.md) and [product review](docs/PRODUCT-STRATEGY.md).
 
 **Platform contract:** Authorized platform status reports an independent protocol range. Future Connect clients can check compatibility before writes; the existing HA panel is unchanged. No native Android sign-in yet.
 
-### 0.19.7 – Android Connect & platform readiness
+### 0.20.4 – Android Connect & platform readiness
 
 The versioned authorized API contract advertises module hints; a separate Connect session component checks compatibility and invalidates stale sessions. Android groundwork includes an OAuth protocol experiment, Keystore envelope, bundled web assets, hardware detection and document-picker contract. The debug launcher still opens the existing HA panel externally. **No native login, standalone mode or public Android app.** [Architecture](docs/ANDROID-ARCHITECTURE.md) · [Security boundaries](docs/CONNECT-SECURITY.md) · [Device capabilities](docs/CONNECT-DEVICE-CAPABILITIES.md).
 
 
-### Settings (0.19.7)
+### Settings (0.20.4)
 
 In Settings → General, modules appear as equal-sized switch tiles. Select the external meal calendar in the separate row below. Rooms and notifications are displayed side by side and stacked on narrow devices. Edit room names, HA links and notification settings directly; changes are saved with settings. Backup uses a styled native file picker. Password status shows On (green) or Off (red); password changes are still saved separately and require matching entries. Find system diagnostics in the reorganized integration section.
 
 ![Active modules](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-settings-modules.png)
 
 
-### Today overview on desktop and tablet (0.19.7)
+### Today overview on desktop and tablet (0.20.4)
 
 The personal Today overview uses separate content cards from 680 CSS pixels of available card width. Tasks receive more space on wide views; appointments, shopping and planned meals appear in separate cards. Suggestions are compact below. The grid follows content width, not viewport width, accounting for the HA sidebar. Narrow views retain the single-column layout. Calendar preview stays opt-in and access permissions are unchanged.
 
 ![Today overview · desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-today-overview-desktop.png)
 
 
-### Shopping and pantry (0.19.7)
+### Shopping and pantry (0.20.4)
 
 Choose a list and select **Shop** for the focused check-off mode; **Plan** returns to the normal view. Add individual items or paste multiple lines without AI. The separate AI assistant explains its purpose and proposes reviewable items from your text after explicit consent. Management and AI tools are hidden in focused mode. Pantry shows item, quantity, unit and category directly; **Advanced options** groups stock rules, shopping destination, automatic list replenishment, storage and notes. Reorder threshold determines when to buy more, warning threshold when to warn, target stock the desired quantity. Stock history is expandable. Wide views use side-by-side areas; narrow views stack them. Update stock manually after shopping if needed; completed items are not transferred automatically.
 
@@ -146,15 +146,20 @@ Choose a list and select **Shop** for the focused check-off mode; **Plan** retur
 ![pantry-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-pantry-desktop.png)
 
 
-### Today – compact overview (0.19.7)
+### Today – compact overview (0.20.4)
 
 From 680 CSS pixels of content width, tasks and directly visible quick actions sit on the left; appointments, planned meals, shopping and relevant suggestions sit on the right. Columns have independent heights; a single suggestion fills its card. Narrow devices retain a single column and expandable quick actions, now directly after tasks. Calendar preview stays opt-in; no additional automatic data reads.
 
 
-### Recipes, meal plan and AI settings (0.19.7)
+### Recipes, meal plan and AI settings (0.20.4)
 
 Recipe details align the back button and action menu with the content width. On wide content areas, image and title, as well as ingredients and instructions, appear side by side. Cooking mode and serving calculations remain unchanged. The meal plan prioritizes the week, with ingredient check, weekly templates and AI help alongside it on wide views and below it on narrow views. AI help explains its purpose and stays optional. Manage → AI & integrations opens a distinct view with AI configuration and HA integration; Manage → Settings opens household and system settings. Both use the same settings draft and permission and password checks.
 
 ![recipe-detail-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-detail-desktop.png)
 
 ![meal-plan-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-meal-plan-desktop.png)
+
+
+### Personalized meal planning (0.20.4)
+
+In Settings → People → Food preferences, record ingredient exclusions, dislikes, favourites and dietary style with each person's consent. Data stays in household storage (and full administrator backups); only unlocked admin views receive it. The AI assistant lets you select people and copy consolidated ingredient rules into editable text. Only after explicit send confirmation does the chosen provider receive that text; exclusions can still reveal health information. Search the local recipe library first and choose an existing recipe. New generated suggestions include original servings, ingredients, instructions, description, estimated times and categories. Adopt a suggestion as a meal draft, review ingredients, set date, servings and optional diners. Save recipe & meal and confirm: both records are committed together, an identical recipe is reused, and the meal is linked. AI-generated recipes are not researched sources and do not guarantee allergen safety. The existing weekly ingredient report compares linked recipe quantities against stock. Unclear ingredients require manual review; add missing items to shopping only on command. Suggestions are adopted individually; there is no automatic full-week adoption yet.

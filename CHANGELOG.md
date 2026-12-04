@@ -1,5 +1,19 @@
 # Änderungen
 
+## 0.20.4
+
+**Personalisierte Essensplanung / Personalized meal planning**
+
+- 0.19.8: übersichtliches Mahlzeitenformular, separate Portionsanzeige und verständliche Rezeptsuche / Structured meal editor and empty recipe search.
+- 0.19.9: lokale Ernährungsprofile in entsperrten Admin-Einstellungen / Local food profiles in unlocked admin settings.
+- 0.20.0: vollständige KI-Rezeptvorschläge, explizite Übernahme ausgewählter Zutatenregeln in den sendbaren Text / Complete AI recipes and explicit copying of selected food rules to editable text.
+- 0.20.1–0.20.2: lokale Rezeptbibliothek zuerst, identische Rezepte wiederverwenden, atomare Rezept- und Mahlzeitenspeicherung / Local recipe search, exact duplicate reuse and atomic recipe/meal save.
+- 0.20.3: optionale Mitessende, bestehender Vorrats- und Einkaufsabgleich für verknüpfte Rezepte / Optional diners and existing stock/shopping comparison for linked recipes.
+- 0.20.4: Regressionen, Datenschutzgrenzen, DE/EN-Anleitung und Screenshot-Aufnahmen / Regression coverage, privacy boundaries, bilingual guides and screenshots.
+
+Enthält die bisher nicht separat veröffentlichte Version 0.19.7. Kein automatischer KI-Datentransfer, keine automatische Wochenübernahme und kein automatischer HA-Neustart. / Includes previously unreleased 0.19.7. No automatic AI data transfer, full-week adoption or HA restart.
+
+
 ## 0.19.7
 
 **Rezepte, Essensplan und Einstellungsnavigation / Recipes, meal plan and settings navigation**
