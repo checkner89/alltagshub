@@ -529,7 +529,9 @@ main .private-management .private-actions{margin-block:0 12px}
  nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 28%;min-width:0}
 }
 
+nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
 main .alltagshub-ai details>summary[hidden]{display:none!important}
+#app-dialog-description{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42dvh;overflow-y:auto}
 main .org-related{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 main .org-related small{flex:1 1 180px}
 main .org-notification-settings summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:650}

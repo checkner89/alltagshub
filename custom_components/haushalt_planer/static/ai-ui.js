@@ -216,9 +216,9 @@ function render(p,s,t,locale){
   const controls=el(p,'div');controls.className='ai-controls';const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Vorschläge prüfen','Review suggestions'),()=>generate(p,s,t,locale),'active');run.dataset.aiGenerate='true';
   const sync=()=>{const source=effectiveRequest(p,s,t,locale);run.disabled=s.busy||!s.entity||!source.trim()||source.length>12000||p.busy||[...details.querySelectorAll('.ai-plan-constraints input')].some(x=>!x.checkValidity());for(const preset of presets.querySelectorAll('button'))preset.disabled=s.busy||p.busy||!!s.text.trim()};sync();
  
-  input.addEventListener('input',()=>{s.text=input.value;sync()});
+  input.addEventListener('input',()=>{s.text=input.value;s.result=null;sync()});
   if(recipe&&p.recipeEditing){const copy=button(p,t('Text aus Entwurf übernehmen','Copy text from draft'),()=>{if(s.busy)return;const source=recipeInput(p.recipeDraft);if(source.length>12000){s.error=t('Rezepttext überschreitet 12.000 Zeichen. Bitte einen kürzeren Ausschnitt manuell eingeben.','Recipe text exceeds 12,000 characters. Enter a shorter excerpt manually.');s.open=true;p.render();return}s.text=source;s.error='';s.open=true;s.result=null;p.render()});copy.dataset.aiCopyRecipe='true';copy.disabled=s.busy;controls.append(copy)}
-  const reset=button(p,t('Zurücksetzen','Reset'),()=>{clear(p);p.render()});reset.className='ai-reset';reset.disabled=s.busy;controls.append(run,reset);details.append(controls);
+  const reset=button(p,t('Zurücksetzen','Reset'),()=>{clear(p);record(p).open=true;p.render()});reset.className='ai-reset';reset.disabled=s.busy;controls.append(run,reset);details.append(controls);
  }
  if(s.error){const err=el(p,'p',s.error);err.setAttribute('role','alert');details.append(err)}
  if(s.result){

@@ -68,3 +68,5 @@ Development branch and PR first, confirm checks. When released, main pipeline pu
 - Verify automatically refreshed calendars preserve selected sources, no duplicate events, offline/stale status, and explicit confirmation before copying external events into shared records.
 - Verify task planning and project assignment remain drafts until explicit save; no automatic financial bookings without opt-in or external AI transfer without consent.
 - Record per-module screenshots and real iOS/Android smoke tests separately; do not mark as passed when not performed.
+
+- [ ] Central AI setup: saved household text/image provider, unavailable/empty provider fallback, no provider selector or duplicate trigger in daily views, automatic structured request assembly and exact consent preview, no AI provider import from backups. Verify both languages, narrow screens and real HA provider separately.
