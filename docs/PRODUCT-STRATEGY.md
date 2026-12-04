@@ -80,3 +80,16 @@ The first candidate improves the HA live-connection lifecycle and isolates late 
 ## 0.16 platform readiness (proposed development sequence)
 
 0.16.0 independent protocol range and explicit read-only compatibility probe; 0.16.1 authorized capability contract; 0.16.2 scoped transport and session lifecycle; 0.16.3 OAuth design and threat model; 0.16.4 secure credential adapter prototype; 0.16.5 bundled UI feasibility; 0.16.6 native device adapters; 0.16.7 Connect integration testing; 0.16.8 product and accessibility review; 0.16.9 consolidated release and acceptance. These are development targets, not promises of a native release; no feature should bypass the security or physical-device gates.
+
+## 0.16.8 design and business review / Produkt- und Designbewertung
+**Scope:** code/document review; no physical Android/iOS device, no live native OAuth, no measured household adoption. Apple's accessibility and clarity guidance and Android's own system UI conventions are directional design criteria, not certification. The launcher retains one primary action, labels the HTTPS field, uses theme-native text, at least 48dp primary action height, scrolling and safe-area handling. It explicitly distinguishes the prototype from an app login. The HA panel remains the product UI; shared assets are bundled, not rendered natively.
+
+| Area | Finding | Priority / acceptance |
+| --- | --- | --- |
+| HA product stability | New protocol and capability reads are additive; existing HA panel continues without handshake changes. | P0: all existing HA regression, permissions, backup and browser tests pass. |
+| Connect experience | Common protocol, capability and session contracts exist; debug launcher and pure OAuth/Keystore experiments remain disconnected. | P0: verified HTTPS callback ownership, live OAuth, secure lifecycle, real-device tests. |
+| Accessibility | Clear single task, labeled endpoint field, native text contrast, 48dp primary action and scroll. | P1: TalkBack, font scaling, rotation, dark theme and screen reader test on physical devices. |
+| Standalone differentiation | Local-first household workflows remain the product hypothesis; device capability discovery does not imply native sensors or database. | P0 before standalone: durable local data, permissions, migration and sync contract. |
+| Business case | Preserve existing free HA entry point; prioritize first-session task completion and repeated weekly use. | P1: collect voluntary household activation/retention and support cost before pricing; no revenue estimate yet. |
+
+No separate new module, paid feature, telemetry or cloud dependency was added. The remaining Connect security and device gates must be completed before public native distribution.

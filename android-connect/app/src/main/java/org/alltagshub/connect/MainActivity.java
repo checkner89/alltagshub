@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
@@ -39,7 +38,7 @@ public final class MainActivity extends Activity {
             return insets;
         });
         TextView title = new TextView(this);
-        title.setText(R.string.app_name); title.setTextSize(26); title.setTextColor(Color.rgb(17,94,85));
+        title.setText(R.string.app_name); title.setTextSize(26); title.setTextColor(new TextView(this).getCurrentTextColor());
         if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true); form.addView(title);
         TextView description = new TextView(this);
         description.setText(R.string.description); description.setTextSize(16);
@@ -48,10 +47,13 @@ public final class MainActivity extends Activity {
         form.addView(label);
         EditText input = new EditText(this);
         input.setId(View.generateViewId()); input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        input.setSingleLine(true); input.setSaveEnabled(false); input.setHint("https://home.example.org");
+        input.setSingleLine(true); input.setSaveEnabled(false); input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO); input.setHint("https://home.example.org");
         label.setLabelFor(input.getId()); form.addView(input);
         Button connect = new Button(this); connect.setText(R.string.open_panel);
-        connect.setMinHeight(dp(48)); form.addView(connect);
+        connect.setMinHeight(dp(48)); connect.setAllCaps(false); form.addView(connect);
+        TextView privacy = new TextView(this);
+        privacy.setText(R.string.prototype_boundary); privacy.setTextSize(14);
+        privacy.setPadding(0,dp(16),0,0); form.addView(privacy);
         connect.setOnClickListener(v -> {
             final URI endpoint;
             try { endpoint=Endpoint.panel(input.getText().toString()); }

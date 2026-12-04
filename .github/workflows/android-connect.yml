@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - 'android-connect/**'
+      - 'custom_components/haushalt_planer/static/**'
       - '.github/workflows/android-connect.yml'
   push:
     branches: [main]
     paths:
       - 'android-connect/**'
+      - 'custom_components/haushalt_planer/static/**'
       - '.github/workflows/android-connect.yml'
   workflow_dispatch:
 permissions:
@@ -28,10 +30,12 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - run: gradle -p android-connect testDebugUnitTest assembleDebug
+      - run: gradle -p android-connect testDebugUnitTest assembleDebug assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:
           name: android-connect-debug-prototype
-          path: android-connect/app/build/outputs/apk/debug/*.apk
+          path: |
+            android-connect/app/build/outputs/apk/debug/*.apk
+            android-connect/app/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
           retention-days: 7

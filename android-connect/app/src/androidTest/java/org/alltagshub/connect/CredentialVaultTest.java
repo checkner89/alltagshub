@@ -1,9 +1,13 @@
 package org.alltagshub.connect;
-import android.test.AndroidTestCase;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import static org.junit.Assert.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-public class CredentialVaultTest extends AndroidTestCase {
-    public void testEnvelopeScopeTamperAndLogout() throws Exception {
+@RunWith(AndroidJUnit4.class)
+public class CredentialVaultTest {
+    @Test public void testEnvelopeScopeTamperAndLogout() throws Exception {
         CredentialVault vault=new CredentialVault();vault.clear();
         byte[] fixture="synthetic-only".getBytes(StandardCharsets.UTF_8);
         try {
