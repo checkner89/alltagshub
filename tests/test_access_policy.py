@@ -171,7 +171,9 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.runtime["data"],before)
         call=self.hass.services.async_call.await_args
         self.assertEqual(call.args[:2],("ai_task","generate_data"))
-        self.assertEqual(set(call.args[2]),{"task_name","entity_id","instructions"})
+        self.assertEqual(set(call.args[2]),{"task_name","entity_id","instructions","structure"})
+        self.assertEqual(set(call.args[2]["structure"]),set(result))
+        self.assertTrue(all(x["required"] for x in call.args[2]["structure"].values()))
         self.assertEqual(call.kwargs["context"],{"user_id":"member"})
         self.assertNotIn("conversation_id",call.args[2])
         await endpoint(self.hass,self.connection,msg)
