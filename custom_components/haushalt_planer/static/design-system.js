@@ -530,6 +530,11 @@ main .private-management .private-actions{margin-block:0 12px}
 }
 
 nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
+/* On narrow screens the wrapped header must not cover the navigation after focus scrolling. */
+@media(max-width:600px){
+ header{position:relative;top:auto}
+ nav.group-nav summary,nav.group-nav button{scroll-margin-block:16px}
+}
 main .alltagshub-ai details>summary[hidden]{display:none!important}
 #app-dialog-description{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42dvh;overflow-y:auto}
 main .org-related{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
