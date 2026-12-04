@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.20.4 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.20.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -274,7 +274,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.20.4` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.20.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -312,7 +312,7 @@ Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche o
 
 **KI-Textvorlagen (0.13):** Zwei allgemeine Textvorlagen je unterstütztem KI-Bereich füllen ausschließlich ein leeres Eingabefeld. Sie enthalten keine Daten aus deinem Haushalt. Eigene Eingaben bleiben erhalten; jede Anfrage benötigt weiterhin deine ausdrückliche Bestätigung.
 
-**Kalender und Verbindungsunterbrechungen (0.20.4):** Wochen- und Familienkalender unterdrücken Abfragen bei erkannter Offline-Verbindung. Bereits geladene, weiterhin freigegebene Termine werden während der Aktualisierung als bisheriger Stand angezeigt. Ist die automatische Aktualisierung aktiv, wird nach Wiederverbindung beim nächsten geeigneten Aktualisierungszyklus erneut geladen; bei manueller Aktualisierung bleibt die Entscheidung bei dir. Bei Profil-, Konten-, Wochen-, Quellen- oder Berechtigungswechsel wird der betroffene Cache verworfen. Termine werden nicht dauerhaft gespeichert.
+**Kalender und Verbindungsunterbrechungen (0.20.9):** Wochen- und Familienkalender unterdrücken Abfragen bei erkannter Offline-Verbindung. Bereits geladene, weiterhin freigegebene Termine werden während der Aktualisierung als bisheriger Stand angezeigt. Ist die automatische Aktualisierung aktiv, wird nach Wiederverbindung beim nächsten geeigneten Aktualisierungszyklus erneut geladen; bei manueller Aktualisierung bleibt die Entscheidung bei dir. Bei Profil-, Konten-, Wochen-, Quellen- oder Berechtigungswechsel wird der betroffene Cache verworfen. Termine werden nicht dauerhaft gespeichert.
 
 **Geräteübergreifende Bedienung:** Das Mehr-Menü behält den Fokus auf einem weiterhin verfügbaren Eintrag, wenn die Ansicht neu aufgebaut wird. Die Bildschirm-Wachhaltung wird nach einer unterbrochenen Anforderung erneut versucht, wenn die Ansicht sichtbar und die Funktion aktiv ist. Browserunterstützung bleibt erforderlich. Die Küchen-Schnellzugriffe verbinden Einkauf, Vorräte, Essensplan und Rezepte, sofern die Bereiche aktiviert sind; bei offenem Entwurf erfolgt kein direkter Wechsel. Es werden keine Vorräte oder Listen automatisch verändert. Erkannte Offline-Verbindungen verhindern neue Anfragen; bestätige Änderungen nach Wiederverbindung erneut, wenn sie nicht gesendet wurden.
 
@@ -321,7 +321,7 @@ Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche o
 **Android Connect:** Die neue Versionsreihe bereitet Schnittstellen und Sicherheitsbausteine vor. Für die HA-Oberfläche ist keine neue Einrichtung notwendig. Der separate Android-Debug-Prototyp ist nur für Verbindungstests: HTTPS-Basisadresse eingeben, Ziel prüfen und die externe App öffnen. OAuth-Anmeldung, Keystore- und Gerätebausteine sind nicht mit der Oberfläche verbunden. Es gibt noch keine native Nutzung oder Offline-Datenbank. Keine echten Zugangsdaten in Entwicklungstests verwenden.
 
 
-### Einstellungen (0.20.4)
+### Einstellungen (0.20.9)
 
 Unter Einstellungen → Allgemein sind die Module als gleich große Schalter-Kacheln angeordnet. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
 
@@ -340,7 +340,7 @@ Unter Einstellungen → Allgemein sind die Module als gleich große Schalter-Kac
 ![Module mobil](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-modules-mobile.png)
 
 
-### Heute-Übersicht auf Desktop und Tablet (0.20.4)
+### Heute-Übersicht auf Desktop und Tablet (0.20.9)
 
 Die persönliche Heute-Übersicht nutzt ab 680 CSS-Pixel verfügbarer Kartenbreite klar getrennte Inhaltskarten. Auf breiten Ansichten erhalten Aufgaben mehr Platz, während Termine, Einkäufe und bei vorhandenen Mahlzeiten der Speiseplan eigene Karten bilden. Hinweise stehen kompakt unterhalb. Die Breite des Inhalts statt der Fensterbreite entscheidet über das Raster; die HA-Seitenleiste wird dadurch berücksichtigt. Auf schmalen Ansichten bleibt die bisherige einspaltige Anordnung erhalten. Die Kalendervorschau bleibt freiwillig und Zugriffsrechte ändern sich nicht.
 
@@ -351,7 +351,7 @@ Die persönliche Heute-Übersicht nutzt ab 680 CSS-Pixel verfügbarer Kartenbrei
 ![Heute-Übersicht · mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-today-overview-mobile.png)
 
 
-### Einkauf und Vorräte (0.20.4)
+### Einkauf und Vorräte (0.20.9)
 
 Wähle die Einkaufsliste und starte den Abhakmodus mit **Einkaufen**; **Planen** kehrt zur normalen Ansicht zurück. Erfasse einzelne Artikel direkt oder mehrere zeilenweise ohne KI. Der getrennte KI-Assistent erklärt seine Funktion und erzeugt nach ausdrücklicher Freigabe prüfbare Vorschläge aus deinem Text. Beim Einkauf werden Verwaltungs- und KI-Hilfen ausgeblendet. In Vorräte sind Artikel, Bestand, Einheit und Kategorie direkt sichtbar; unter **Erweiterte Optionen** findest du Bestandsregeln, Einkaufsliste, automatische Nachbestellung auf die Liste, Lagerung und Notizen. Einkaufsgrenze bestimmt das Nachkaufen, Warngrenze die Warnung und Zielbestand die gewünschte Menge. Bestandsverlauf ist aufklappbar. Auf breiten Ansichten stehen die Kernbereiche nebeneinander, auf schmalen untereinander. Nach dem Einkauf aktualisierst du Vorräte bei Bedarf manuell; nichts wird automatisch aus erledigten Artikeln übernommen.
 
@@ -364,12 +364,12 @@ Wähle die Einkaufsliste und starte den Abhakmodus mit **Einkaufen**; **Planen**
 ![pantry-mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-pantry-mobile.png)
 
 
-### Heute – kompakte Übersicht (0.20.4)
+### Heute – kompakte Übersicht (0.20.9)
 
 Ab 680 CSS-Pixel Inhaltsbreite stehen Aufgaben und direkt sichtbare Schnellaktionen links, Termine, geplante Mahlzeiten, Einkauf und relevante Hinweise rechts. Die Spalten haben unabhängige Höhen; ein einzelner Hinweis nutzt die gesamte Breite seiner Karte. Auf schmalen Geräten bleibt die einspaltige Ansicht mit aufklappbarer Schnellerfassung erhalten; die Schnellerfassung folgt nun direkt auf die Aufgaben. Termine bleiben freiwillig, es werden keine neuen Daten automatisch abgefragt.
 
 
-### Rezepte, Essensplan und KI-Einstellungen (0.20.4)
+### Rezepte, Essensplan und KI-Einstellungen (0.20.9)
 
 Die Rezeptdetailseite richtet Zurück und das Aktionsmenü an der Rezeptbreite aus. Auf größeren Inhaltsflächen stehen Bild und Titel sowie Zutaten und Zubereitung nebeneinander. Der Kochmodus und die Portionsberechnung bleiben erhalten. Im Essensplan steht die Woche im Mittelpunkt; Zutatenabgleich, Wochenvorlagen und KI-Hilfe folgen auf schmalen Geräten darunter und stehen auf breiten Geräten daneben. KI-Hilfe erklärt ihren Zweck und bleibt freiwillig. Verwaltung → KI & Integrationen öffnet eine eigene Ansicht mit KI-Konfiguration und HA-Integration. Verwaltung → Einstellungen öffnet die Haushalts- und Systemeinstellungen. Beide verwenden weiterhin den gemeinsamen Einstellungsentwurf und dieselben Zugriffs- und Passwortprüfungen.
 
@@ -382,7 +382,7 @@ Die Rezeptdetailseite richtet Zurück und das Aktionsmenü an der Rezeptbreite a
 ![settings-ai-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-ai-desktop.png)
 
 
-### Personalisierte Essensplanung (0.20.4)
+### Personalisierte Essensplanung (0.20.9)
 
 Unter Einstellungen → Personen → Ernährung & Vorlieben kannst du mit Zustimmung der jeweiligen Person Zutaten-Ausschlüsse, Abneigungen, Lieblingszutaten und Ernährungsweise erfassen. Diese Angaben liegen lokal im Haushaltsspeicher (und in vollständigen Administratorsicherungen); nur entsperrte Admin-Ansichten erhalten sie. Der KI-Assistent lässt dich Personen auswählen und ausschließlich die zusammengefassten Zutatenregeln in einen bearbeitbaren Text kopieren. Erst nach ausdrücklicher Sendebestätigung erhält der gewählte KI-Anbieter den Text; auch solche Regeln können Gesundheitsinformationen offenbaren. Vor der KI-Generierung kannst du die lokale Bibliothek durchsuchen und ein vorhandenes Rezept auswählen. Neue KI-Vorschläge enthalten Originalportionen, Zutaten, Zubereitung, Beschreibung, geschätzte Zeiten und Kategorien. Übernimm einen Vorschlag als Mahlzeitenentwurf, prüfe die Zutaten und wähle Datum, Portionen und optional Mitessende. Mit „Rezept & Mahlzeit speichern“ und Bestätigung speichert Alltagshub beide Datensätze gemeinsam, nutzt ein identisches Rezept wieder und verlinkt es. KI-Rezepte sind generiert, keine recherchierten Quellen; sie garantieren keine Allergensicherheit. Die bestehende Wochenberechnung gleicht die verknüpften Rezeptmengen mit den Vorräten ab. Nicht eindeutig interpretierbare Zutaten werden zur manuellen Prüfung angezeigt. Fehlmengen kommen erst auf deinen Befehl auf die Einkaufsliste. Vorschläge werden einzeln übernommen; es gibt noch keine automatische vollständige Wochenübernahme.
 
@@ -391,3 +391,8 @@ Unter Einstellungen → Personen → Ernährung & Vorlieben kannst du mit Zustim
 ![meal-editor-mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meal-editor-mobile.png)
 
 ![food-profiles](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-food-profiles.png)
+
+
+### Visuelle Essensplanung (0.20.9)
+
+Heute zeigt lokale Rezeptbilder, Zeiten (falls im Rezept vorhanden) und geplante Portionen. Ein Gericht erhält eine große Vorschau, mehrere Gerichte kompakte Karten. Rezept und Kochmodus lassen sich direkt öffnen. Im Wochenplan erscheinen kleine lokale Vorschaubilder. Der Tagesabgleich meldet nur eindeutig berechenbare Zutaten; manuelle Mengen und Einheiten müssen geprüft werden. Der Wochenabgleich bleibt separat. Für ein optionales KI-Rezeptbild im Rezepteditor muss ein Administrator eine bildfähige AI Task in HA bereitstellen, den Anbieter wählen und den Versand des Gerichtstitels bestätigen. Anbietergebühren möglich; das Ergebnis ist eine Illustration, kein echtes Gerichtsfoto. Erst Übernahme und Speichern ändern das Rezept. HA kann zusätzlich eine Kopie im Medienverzeichnis ablegen. Keine automatischen externen Bildabrufe.

@@ -1327,3 +1327,19 @@ class GeneratedMealTests(unittest.TestCase):
             with self.assertRaises(ValueError): planner.clean_food(bad)
 
 if __name__=='__main__': unittest.main()
+
+
+class MealVisualTests(unittest.TestCase):
+    def test_bounded_recipe_previews_and_daily_ingredients(self):
+        from household_test.recipe_library import recipe_card_previews
+        from household_test.ingredients import ingredient_report
+        from household_test.recipes import clean_recipe
+        from household_test.meals import change_meals
+        today=date(2026,11,30); data=planner.initial()
+        data['recipes']=[{'id':'r',**clean_recipe({'title':'Soup','yield':'2','ingredients':'200 g carrot','totalTime':'20 min'})}]
+        self.assertEqual(recipe_card_previews(data['recipes'],None,['r','missing']),{'items':[{'id':'r','time':'20 min','image':''}]})
+        with self.assertRaises(ValueError): recipe_card_previews(data['recipes'],None,['r']*17)
+        for day in (today,today+timedelta(days=1)):
+            change_meals(data,{'action':'meal_add','date':day.isoformat(),'slot':'dinner','servings':2,'recipe_id':'r','title':'Soup'},today)
+        self.assertEqual(ingredient_report(data,today,today)['items'][0]['needed'],200)
+        self.assertEqual(ingredient_report(data,today)['items'][0]['needed'],400)

@@ -331,3 +331,8 @@ test('Connect discards late results after account change or disconnect',async()=
  await session.connect();const second=session.request('get');session.disconnect();resolve({private:'fixture'});
  await assert.rejects(second,e=>e.code==='stale_session');assert.equal(session.ready,null);
 });
+
+import {mealPreviewIds,ingredientSummary} from '../custom_components/haushalt_planer/static/experience-ui.js';
+import {imageEntityStatus} from '../custom_components/haushalt_planer/static/ai-ui.js';
+test('meal previews bounded and ingredients only accept known counts',()=>{assert.deepEqual(mealPreviewIds([{recipe_available:true,recipe_id:'r'},{recipe_available:true,recipe_id:'r'},{recipe_available:false,recipe_id:'hidden'}]),['r']);assert.equal(mealPreviewIds(Array.from({length:20},(_,i)=>({recipe_available:true,recipe_id:String(i)}))).length,16);assert.equal(ingredientSummary({missing:-1,manual:0,matched:1}),null);assert.deepEqual(ingredientSummary({missing:1,manual:2,matched:3}),{missing:1,manual:2,matched:3})});
+test('image provider must advertise image feature',()=>{assert.equal(imageEntityStatus('ai_task.image',{state:'unknown',attributes:{supported_features:4}}),true);assert.equal(imageEntityStatus('ai_task.text',{state:'unknown',attributes:{supported_features:1}}),false);assert.equal(imageEntityStatus('ai_task.image',{state:'unavailable',attributes:{supported_features:4}}),false)});
