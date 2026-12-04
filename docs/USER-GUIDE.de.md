@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.16.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.16.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -274,7 +274,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.16.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.16.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -312,8 +312,10 @@ Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche o
 
 **KI-Textvorlagen (0.13):** Zwei allgemeine Textvorlagen je unterstütztem KI-Bereich füllen ausschließlich ein leeres Eingabefeld. Sie enthalten keine Daten aus deinem Haushalt. Eigene Eingaben bleiben erhalten; jede Anfrage benötigt weiterhin deine ausdrückliche Bestätigung.
 
-**Kalender und Verbindungsunterbrechungen (0.16.0):** Wochen- und Familienkalender unterdrücken Abfragen bei erkannter Offline-Verbindung. Bereits geladene, weiterhin freigegebene Termine werden während der Aktualisierung als bisheriger Stand angezeigt. Ist die automatische Aktualisierung aktiv, wird nach Wiederverbindung beim nächsten geeigneten Aktualisierungszyklus erneut geladen; bei manueller Aktualisierung bleibt die Entscheidung bei dir. Bei Profil-, Konten-, Wochen-, Quellen- oder Berechtigungswechsel wird der betroffene Cache verworfen. Termine werden nicht dauerhaft gespeichert.
+**Kalender und Verbindungsunterbrechungen (0.16.9):** Wochen- und Familienkalender unterdrücken Abfragen bei erkannter Offline-Verbindung. Bereits geladene, weiterhin freigegebene Termine werden während der Aktualisierung als bisheriger Stand angezeigt. Ist die automatische Aktualisierung aktiv, wird nach Wiederverbindung beim nächsten geeigneten Aktualisierungszyklus erneut geladen; bei manueller Aktualisierung bleibt die Entscheidung bei dir. Bei Profil-, Konten-, Wochen-, Quellen- oder Berechtigungswechsel wird der betroffene Cache verworfen. Termine werden nicht dauerhaft gespeichert.
 
 **Geräteübergreifende Bedienung:** Das Mehr-Menü behält den Fokus auf einem weiterhin verfügbaren Eintrag, wenn die Ansicht neu aufgebaut wird. Die Bildschirm-Wachhaltung wird nach einer unterbrochenen Anforderung erneut versucht, wenn die Ansicht sichtbar und die Funktion aktiv ist. Browserunterstützung bleibt erforderlich. Die Küchen-Schnellzugriffe verbinden Einkauf, Vorräte, Essensplan und Rezepte, sofern die Bereiche aktiviert sind; bei offenem Entwurf erfolgt kein direkter Wechsel. Es werden keine Vorräte oder Listen automatisch verändert. Erkannte Offline-Verbindungen verhindern neue Anfragen; bestätige Änderungen nach Wiederverbindung erneut, wenn sie nicht gesendet wurden.
 
 **Kompatibilität:** Der neue Schnittstellenvertrag dient der Vorbereitung von Android Connect. Die bestehende HA-Oberfläche benötigt keine zusätzliche Einrichtung. Ein nativer Client muss die Kompatibilität ausdrücklich prüfen; Berechtigungen bleiben serverseitig.
+
+**Android Connect:** Die neue Versionsreihe bereitet Schnittstellen und Sicherheitsbausteine vor. Für die HA-Oberfläche ist keine neue Einrichtung notwendig. Der separate Android-Debug-Prototyp ist nur für Verbindungstests: HTTPS-Basisadresse eingeben, Ziel prüfen und die externe App öffnen. OAuth-Anmeldung, Keystore- und Gerätebausteine sind nicht mit der Oberfläche verbunden. Es gibt noch keine native Nutzung oder Offline-Datenbank. Keine echten Zugangsdaten in Entwicklungstests verwenden.

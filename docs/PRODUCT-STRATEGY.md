@@ -93,3 +93,5 @@ The first candidate improves the HA live-connection lifecycle and isolates late 
 | Business case | Preserve existing free HA entry point; prioritize first-session task completion and repeated weekly use. | P1: collect voluntary household activation/retention and support cost before pricing; no revenue estimate yet. |
 
 No separate new module, paid feature, telemetry or cloud dependency was added. The remaining Connect security and device gates must be completed before public native distribution.
+
+0.16.9 consolidates the implemented contracts and experimental Android building blocks. The actual native OAuth session, UI execution, permission-bearing adapters and native data transport remain pending; a successful debug build does not prove a usable native Connect alpha.

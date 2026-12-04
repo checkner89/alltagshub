@@ -1,5 +1,22 @@
 # Änderungen
 
+## 0.16.9
+
+**Android Connect und Plattformvorbereitung / Android Connect and platform readiness**
+
+- 0.16.0: unabhängiger Protokollvertrag und explizite Kompatibilitätsprüfung / Independent protocol range and compatibility probe.
+- 0.16.1: rollen- und einstellungsabhängige Modulhinweise / Scoped module capability hints.
+- 0.16.2: separater Connect-Sitzungsbaustein, kein automatisches Wiederholen von Schreibvorgängen / Scoped session facade with no write replay.
+- 0.16.3: OAuth-Vertragsprototyp und Sicherheitsmodell, keine aktive Anmeldung / OAuth attempt prototype and threat model, no enabled login.
+- 0.16.4: Keystore-Experiment mit konten- und instanzgebundener Verschlüsselung / Scoped Keystore encryption experiment.
+- 0.16.5: versionierte gemeinsame Web-Assets im Debug-Build, keine native Ausführung / Bundled shared assets, no native rendering.
+- 0.16.6: Hardware-Erkennung und Dokumentauswahl-Vertrag ohne Berechtigungsabfrage / Device discovery and picker contract without permission requests.
+- 0.16.7–0.16.8: zusätzliche JVM-/JS-/Python-Regressionen, Android-Gerätetest-APK, Launcher-UX und Produktreview / Extra regression tests, instrumentation APK, launcher accessibility and product review.
+- 0.16.9: DE/EN-Dokumentation und konsistente Release-Version / Bilingual documentation and consistent release version.
+
+Keine native App-Freigabe, keine Datenmigration, keine Offline-Schreibwarteschlange, kein automatischer HA-Neustart. / No native app launch, migration, offline write queue or automatic HA restart.
+
+
 ## 0.16.0
 
 **Plattformvertrag / Platform contract**

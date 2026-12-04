@@ -4,10 +4,14 @@ A separate native Android launcher for testing the route into an existing Alltag
 
 Build with JDK 17, Android SDK 35, Gradle 8.11.1:
 ```sh
-gradle -p android-connect testDebugUnitTest assembleDebug
+gradle -p android-connect testDebugUnitTest assembleDebug assembleDebugAndroidTest
 ```
 The debug APK is **not** a production app or a Play Store release. The native OAuth session, secure token lifecycle, adapter-backed HA requests, native notifications/file handling and native UI are still separate acceptance gates. Existing HA integration remains required. Never embed credentials or an insecure TLS exception. No token, endpoint or private record is written to app storage. Test with synthetic accounts first. System-browser/HA app session and remote connectivity are handled by that external application, not this prototype.
 
 DE: Der Prototyp prüft ausschließlich den Verbindungsweg zur vorhandenen HA-Integration. Die eigentliche native Android Connect Alpha und die Standalone-Version bleiben offen.
 
 0.15.5: The shared pure-Java endpoint contract canonicalizes HTTPS origins (including default port 443), derives the panel and future WSS API paths, and has JVM regression tests. No WebSocket connection, credential storage, OAuth or native data session is enabled by this change.
+
+## 0.16.9 platform-readiness prototype
+
+The launcher retains its external-browser-only flow. The source now includes pure OAuth attempt validation, an isolated Android Keystore AES-GCM envelope, shared web assets verified by the build and device discovery/picker contracts. None of these experiments is wired to native authentication or the household UI. Android CI builds debug and instrumentation APKs and executes JVM tests; it does not execute the instrumented Keystore test. On a synthetic test device run `gradle -p android-connect connectedDebugAndroidTest` after installing the SDK and configuring the device. Never use real credentials. See [security gates](../docs/CONNECT-SECURITY.md) and [device capability boundaries](../docs/CONNECT-DEVICE-CAPABILITIES.md).
