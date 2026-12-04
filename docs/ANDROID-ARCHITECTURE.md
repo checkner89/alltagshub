@@ -41,3 +41,6 @@ Sources: [Capacitor Android](https://capacitorjs.com/docs/android), [Capacitor s
 ## 0.15.5 endpoint contract
 
 The Android prototype has a pure Java `Endpoint.origin`, `Endpoint.panel` and `Endpoint.webSocket` contract. HTTPS origins are validated before canonicalization; WSS is derived from the same origin. This is groundwork only: an authenticated API transport, secure token lifecycle, protocol negotiation, network security review and real-device acceptance are required before the native Connect alpha.
+
+## 0.16.0 wire protocol
+The existing authorized `haushalt_planer/platform` status action adds `protocol: {min: 1, max: 1}`. Existing version, live and storage_schema fields remain intact. Protocol range describes transport compatibility, never user permissions. A future Connect client explicitly probes status after authentication, selects the highest intersecting integer protocol, and refuses writes when metadata is missing, malformed or incompatible. The HA panel does not add a mandatory probe; the JS helper is a foundation, not a fully enforced native session or a native Android implementation.

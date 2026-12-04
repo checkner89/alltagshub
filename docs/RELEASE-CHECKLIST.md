@@ -1,6 +1,6 @@
-# Alltagshub 0.15.9 – Release candidate / Abnahme vor 1.0
+# Alltagshub 0.16.0 – Release candidate / Abnahme vor 1.0
 
-Base: 0.15.0. Consolidated reliability and product quality candidate 0.15.9. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
+Base: 0.15.9. Platform contract candidate 0.16.0. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
 
 ## CI gates
 - [ ] Python compile, unit, access/backup/migration contract and benchmark.
@@ -24,9 +24,11 @@ Base: 0.15.0. Consolidated reliability and product quality candidate 0.15.9. A g
 
 - [ ] Verify 0.15.2–0.15.7 regressions: timezone/DST, wake-lock race, mobile focus and 44px quick-create, known-offline transport refusal and kitchen navigation without mutations. Android prototype JVM tests and debug build in separate workflow.
 
+- [ ] Verify explicit authorized protocol status, overlapping ranges, malformed/legacy/incompatible response rejection, and no mutation during compatibility probing.
+
 ## Manual P0 gates before 1.0
 - [ ] Native iPhone and Android HA companion app, tablet/kiosk, desktop: focus, keyboard, safe areas, font scaling, screen reader, long labels, import, profile switching and recovery.
-- [ ] Real backed-up test upgrade 0.15.0 → 0.15.9; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
+- [ ] Real backed-up test upgrade 0.15.9 → 0.16.0; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
 - [ ] Real separate HA accounts, role downgrade, private visibility and restricted wall/kiosk; family aggregation only explicit and non-personal, preview discarded on leave/hide.
 - [ ] Explicit consent to fixed AI provider check; no household data; confirm error messages and correct text-capable entity.
 - [ ] Actual device performance with representative large libraries; do not infer device load time from backend benchmark.

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.16.0
+
+**Plattformvertrag / Platform contract**
+
+- Berechtigter Plattformstatus meldet unabhängigen Protokollbereich; bisherige Felder bleiben erhalten / Authorized status reports independent protocol range and preserves existing fields.
+- Explizite schreibfreie Kompatibilitätsprüfung für künftige Connect-Clients; alte oder inkompatible Antworten werden abgelehnt / Explicit read-only compatibility probe for future Connect clients; reject legacy or incompatible responses.
+- Keine Änderung am HA-Login, keine Datenmigration oder native Anmeldung / No changes to HA login, migration or native sign-in.
+
+
 ## 0.15.9
 
 **Stabilität, Produktqualität und Android-Vorbereitung / Reliability, product quality and Android groundwork**

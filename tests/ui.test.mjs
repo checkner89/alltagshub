@@ -274,3 +274,24 @@ test('calendar day projection handles DST and repeated timezone lookup',()=>{
  }
  assert.equal(calendarLocalDate('2026-03-29T22:30:00Z','Invalid/Zone'),'');
 });
+
+import {negotiatePlatformProtocol} from '../custom_components/haushalt_planer/static/platform-client.js';
+test('explicit protocol negotiation selects the highest common version and rejects unknown or malformed ranges',()=>{
+ const status={version:'0.16.0',storage_schema:1,live:true,protocol:{min:1,max:2}};
+ assert.deepEqual(negotiatePlatformProtocol(status),{protocol:1,serverVersion:'0.16.0',storageSchema:1,live:true});
+ assert.equal(negotiatePlatformProtocol(status,{min:1,max:3}).protocol,2);
+ assert.throws(()=>negotiatePlatformProtocol(status,{min:3,max:4}),e=>e.code==='protocol_incompatible');
+ assert.throws(()=>negotiatePlatformProtocol({version:'0.15.9',storage_schema:1}),e=>e.code==='protocol_unknown');
+ for(const protocol of [null,{min:2,max:1},{min:0,max:1},{min:1,max:'2'},{min:1,max:Infinity}]){
+  assert.throws(()=>negotiatePlatformProtocol({...status,protocol}),e=>e.code==='invalid_server_status');
+ }
+ assert.ok(Object.isFrozen(negotiatePlatformProtocol(status)));
+});
+test('compatibility probe sends only an authorized platform status read',async()=>{
+ const p={hass:{user:{id:'u'}},accessEpoch:1,accessSession:'synthetic-session'};
+ const requests=[];
+ const client=new PlatformClient(p,{send:async m=>{requests.push(m);return {version:'0.16.0',storage_schema:1,live:true,protocol:{min:1,max:1}}}});
+ assert.equal((await client.negotiateProtocol()).protocol,1);
+ assert.deepEqual(requests,[{type:'haushalt_planer/platform',session:'synthetic-session',payload:{action:'status'}}]);
+ client.stop();
+});

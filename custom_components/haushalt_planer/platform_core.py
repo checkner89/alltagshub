@@ -12,6 +12,16 @@ RECEIPT_LIMIT=512
 AUDIT_LIMIT=300
 SAFE_UNDO={"shopping_toggle"}
 
+# Public wire-contract version is independent of the stored data schema.
+PROTOCOL_MIN=1
+PROTOCOL_MAX=1
+STORAGE_SCHEMA=1
+
+def protocol_status(version):
+    """Read-only compatibility metadata; never describes account permissions."""
+    return {"version":version,"live":True,"storage_schema":STORAGE_SCHEMA,
+            "protocol":{"min":PROTOCOL_MIN,"max":PROTOCOL_MAX}}
+
 def fingerprint(payload):
     raw=json.dumps({k:v for k,v in payload.items() if k not in ("token","request_id")},sort_keys=True,separators=(",",":"),allow_nan=False)
     return hashlib.sha256(raw.encode()).hexdigest()

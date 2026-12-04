@@ -1,4 +1,4 @@
-# Alltagshub – Produktstrategie / Product strategy (0.15.9 RC)
+# Alltagshub – Produktstrategie / Product strategy (0.16.0 RC)
 
 ## Positionierung / Positioning
 
@@ -76,3 +76,7 @@ The first candidate improves the HA live-connection lifecycle and isolates late 
 **Decision:** stabilize core recurring journeys before introducing additional modules. Preserve manual alternatives to HA and AI, never transfer private content without explicit consent, and keep Android Connect distinct from standalone. The 0.15 series is a reliability and product-quality increment, not a 1.0 launch or native app release. The product hypotheses and manual acceptance gates above remain open.
 
 0.15.9 consolidates the reliability, performance, mobile, Android endpoint, security and kitchen navigation increments. Automated and manual acceptance remain distinct; neither the product review nor browser automation proves native accessibility or market demand.
+
+## 0.16 platform readiness (proposed development sequence)
+
+0.16.0 independent protocol range and explicit read-only compatibility probe; 0.16.1 authorized capability contract; 0.16.2 scoped transport and session lifecycle; 0.16.3 OAuth design and threat model; 0.16.4 secure credential adapter prototype; 0.16.5 bundled UI feasibility; 0.16.6 native device adapters; 0.16.7 Connect integration testing; 0.16.8 product and accessibility review; 0.16.9 consolidated release and acceptance. These are development targets, not promises of a native release; no feature should bypass the security or physical-device gates.

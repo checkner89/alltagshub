@@ -16,6 +16,19 @@ export function platformCapabilities(adapter){
     const available=domain=>read&&Object.values(adapter.entityStates(domain)||{}).some(s=>s&&s.state!=='unavailable');
     return Object.freeze({transport:typeof adapter?.send==='function',live:typeof adapter?.connection==='function'&&!!adapter.connection()?.subscribeMessage,calendar:available('calendar'),ai:available('ai_task'),nativeShopping:available('todo'),areas:adapter?.supports?.('areas')===true,deviceLinks:adapter?.supports?.('deviceLinks')===true});
 }
+export const PLATFORM_PROTOCOL=Object.freeze({min:1,max:1});
+// Explicit compatibility probe; never treats API availability as authorization.
+export function negotiatePlatformProtocol(status,supported=PLATFORM_PROTOCOL){
+    const valid=range=>range&&Number.isSafeInteger(range.min)&&Number.isSafeInteger(range.max)&&range.min>=1&&range.max>=range.min;
+    const failure=code=>Object.assign(Error(code),{code});
+    if(!valid(supported))throw failure('invalid_client_protocol');
+    if(!status||typeof status!=='object'||Array.isArray(status))throw failure('invalid_server_status');
+    if(!Object.hasOwn(status,'protocol'))throw failure('protocol_unknown');
+    if(!valid(status.protocol)||!Number.isSafeInteger(status.storage_schema)||status.storage_schema<1||typeof status.version!=='string'||!/^\d+\.\d+\.\d+$/.test(status.version))throw failure('invalid_server_status');
+    const min=Math.max(supported.min,status.protocol.min),max=Math.min(supported.max,status.protocol.max);
+    if(min>max)throw failure('protocol_incompatible');
+    return Object.freeze({protocol:max,serverVersion:status.version,storageSchema:status.storage_schema,live:status.live===true});
+}
 export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
         this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.generation=0; this.unsubscribe=null;
@@ -46,6 +59,7 @@ export class PlatformClient {
             throw e;
         }
     }
+    async negotiateProtocol(supported=PLATFORM_PROTOCOL){return negotiatePlatformProtocol(await this.request('platform',{action:'status'}),supported);}
     capabilities(){return platformCapabilities(this.adapter);}
     entityStates(domain){return this.adapter.entityStates?.(domain)||{};}
     timeZone(){return this.adapter.timeZone?.()||'UTC';}
