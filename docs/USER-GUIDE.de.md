@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.17.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.18.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -274,7 +274,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.17.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.18.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -312,7 +312,7 @@ Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche o
 
 **KI-Textvorlagen (0.13):** Zwei allgemeine Textvorlagen je unterstütztem KI-Bereich füllen ausschließlich ein leeres Eingabefeld. Sie enthalten keine Daten aus deinem Haushalt. Eigene Eingaben bleiben erhalten; jede Anfrage benötigt weiterhin deine ausdrückliche Bestätigung.
 
-**Kalender und Verbindungsunterbrechungen (0.17.9):** Wochen- und Familienkalender unterdrücken Abfragen bei erkannter Offline-Verbindung. Bereits geladene, weiterhin freigegebene Termine werden während der Aktualisierung als bisheriger Stand angezeigt. Ist die automatische Aktualisierung aktiv, wird nach Wiederverbindung beim nächsten geeigneten Aktualisierungszyklus erneut geladen; bei manueller Aktualisierung bleibt die Entscheidung bei dir. Bei Profil-, Konten-, Wochen-, Quellen- oder Berechtigungswechsel wird der betroffene Cache verworfen. Termine werden nicht dauerhaft gespeichert.
+**Kalender und Verbindungsunterbrechungen (0.18.0):** Wochen- und Familienkalender unterdrücken Abfragen bei erkannter Offline-Verbindung. Bereits geladene, weiterhin freigegebene Termine werden während der Aktualisierung als bisheriger Stand angezeigt. Ist die automatische Aktualisierung aktiv, wird nach Wiederverbindung beim nächsten geeigneten Aktualisierungszyklus erneut geladen; bei manueller Aktualisierung bleibt die Entscheidung bei dir. Bei Profil-, Konten-, Wochen-, Quellen- oder Berechtigungswechsel wird der betroffene Cache verworfen. Termine werden nicht dauerhaft gespeichert.
 
 **Geräteübergreifende Bedienung:** Das Mehr-Menü behält den Fokus auf einem weiterhin verfügbaren Eintrag, wenn die Ansicht neu aufgebaut wird. Die Bildschirm-Wachhaltung wird nach einer unterbrochenen Anforderung erneut versucht, wenn die Ansicht sichtbar und die Funktion aktiv ist. Browserunterstützung bleibt erforderlich. Die Küchen-Schnellzugriffe verbinden Einkauf, Vorräte, Essensplan und Rezepte, sofern die Bereiche aktiviert sind; bei offenem Entwurf erfolgt kein direkter Wechsel. Es werden keine Vorräte oder Listen automatisch verändert. Erkannte Offline-Verbindungen verhindern neue Anfragen; bestätige Änderungen nach Wiederverbindung erneut, wenn sie nicht gesendet wurden.
 
@@ -321,7 +321,7 @@ Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche o
 **Android Connect:** Die neue Versionsreihe bereitet Schnittstellen und Sicherheitsbausteine vor. Für die HA-Oberfläche ist keine neue Einrichtung notwendig. Der separate Android-Debug-Prototyp ist nur für Verbindungstests: HTTPS-Basisadresse eingeben, Ziel prüfen und die externe App öffnen. OAuth-Anmeldung, Keystore- und Gerätebausteine sind nicht mit der Oberfläche verbunden. Es gibt noch keine native Nutzung oder Offline-Datenbank. Keine echten Zugangsdaten in Entwicklungstests verwenden.
 
 
-### Einstellungen (0.17.9)
+### Einstellungen (0.18.0)
 
 Unter Einstellungen → Allgemein sind die Module als gleich große Schalter-Kacheln angeordnet. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
 
@@ -338,3 +338,14 @@ Unter Einstellungen → Allgemein sind die Module als gleich große Schalter-Kac
 ![Integration](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-integration.png)
 
 ![Module mobil](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-modules-mobile.png)
+
+
+### Heute-Übersicht auf Desktop und Tablet (0.18.0)
+
+Die persönliche Heute-Übersicht nutzt ab 680 CSS-Pixel verfügbarer Kartenbreite klar getrennte Inhaltskarten. Auf breiten Ansichten erhalten Aufgaben mehr Platz, während Termine, Einkäufe und bei vorhandenen Mahlzeiten der Speiseplan eigene Karten bilden. Hinweise stehen kompakt unterhalb. Die Breite des Inhalts statt der Fensterbreite entscheidet über das Raster; die HA-Seitenleiste wird dadurch berücksichtigt. Auf schmalen Ansichten bleibt die bisherige einspaltige Anordnung erhalten. Die Kalendervorschau bleibt freiwillig und Zugriffsrechte ändern sich nicht.
+
+![Heute-Übersicht · desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-today-overview-desktop.png)
+
+![Heute-Übersicht · tablet](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-today-overview-tablet.png)
+
+![Heute-Übersicht · mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-today-overview-mobile.png)
