@@ -72,6 +72,8 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 ### Neue Smartphone-Navigation
 ![Gruppiertes Mehr-Menü mit fiktiven Daten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-navigation-mobile.png)
 
+Die Tastaturnavigation behält bei einer Aktualisierung der Ansicht ihren Fokus. Wird ein Menü durch die Aktualisierung geschlossen, bleibt die zugehörige Menüsteuerung fokussiert.
+
 ## Installation und erste Schritte
 
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=haushalt-planer&category=integration)

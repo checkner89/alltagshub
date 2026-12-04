@@ -53,6 +53,8 @@ The dashboard shows selected tiles for the day and household organization. Adjus
 
 ![Dashboard – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-dashboard.png)
 
+When using a keyboard, main navigation retains focus after rerendering. If refresh closes an open menu, focus returns to its summary control. Arrow keys open and navigate menus; Escape closes them.
+
 ## 3. People, rooms and tasks
 
 **People:** Open Manage → People or the people settings tab. Enter names, available weekdays, time budgets and absences. Optionally link a person to an existing HA person.
