@@ -3,7 +3,25 @@ const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
 export const CALENDAR_PAGE_SIZE=30;
 export const CALENDAR_TTL=5*60*1000;
+// Recovery is a read invalidation, not a queued write. Keep only the current authorized cache.
+export function observeCalendarConnection(s,client){
+ const online=client.isOnline(),recovery=client.recoveryEpoch;
+ const recovered=online&&(s.offline===true||s.recovery!==undefined&&s.recovery!==recovery);
+ if(recovered&&s.loaded){s.expires=1;s.stale=true;}
+ s.offline=!online;s.recovery=recovery;
+ return online;
+}
+export function calendarRefreshDue(s,now=Date.now()){return !s.offline&&!s.busy&&(!s.loaded||s.expires>0&&now>=s.expires);}
 const formatters=new Map();
+const dateFormatters=new Map();
+function localDateFormatter(zone){
+ if(!dateFormatters.has(zone)){
+  const value=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
+  if(dateFormatters.size>=16)dateFormatters.delete(dateFormatters.keys().next().value);
+  dateFormatters.set(zone,value);
+ }
+ return dateFormatters.get(zone);
+}
 function formatter(locale,zone){const key=JSON.stringify([locale,zone]);if(!formatters.has(key)){if(formatters.size>=16)formatters.delete(formatters.keys().next().value);formatters.set(key,new Intl.DateTimeFormat(locale,{timeZone:zone,weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}return formatters.get(key)}
 export function calendarPage(rows,visible=CALENDAR_PAGE_SIZE){return rows.slice(0,Math.max(CALENDAR_PAGE_SIZE,Number.isSafeInteger(visible)?visible:CALENDAR_PAGE_SIZE))}
 export function calendarSources(ids,states){return cleanSelection(ids).filter(id=>Object.hasOwn(states||{},id)&&states[id]?.state!=='unavailable'&&states[id]?.state!=='unknown')}
@@ -26,7 +44,7 @@ export function calendarLocalDate(value,zone='UTC'){
  if(typeof value!=='string')return '';
  if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value;
  const dt=new Date(value);if(!Number.isFinite(dt.getTime()))return '';
- try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(dt);
+ try{const parts=localDateFormatter(zone).formatToParts(dt);
  return ['year','month','day'].map(k=>parts.find(x=>x.type===k)?.value).join('-')}catch{return ''}
 }
 export function eventAgendaDays(event,days,zone='UTC'){
@@ -66,16 +84,16 @@ function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undef
 function currentWeek(p){return p.tab==='dashboard'?p.data?.week:(p.data?.calendar_week||p.data?.week)}
 async function load(p,s){
  const ids=calendarSources(s.ids,p.platformClient.entityStates('calendar'));
- if(!permitted(p)||s.busy||p.busy||p.activeDialog||!ids.length)return;
+ if(!permitted(p)||!observeCalendarConnection(s,p.platformClient)||s.busy||p.busy||p.activeDialog||!ids.length)return;
  const epoch=++s.epoch,id=key(p),week=currentWeek(p),accessEpoch=p.accessEpoch;
  const sourceKey=JSON.stringify(ids);
  const keep=s.week===week&&s.sourceKey===sourceKey&&Array.isArray(s.events);s.week=week;s.sourceKey=sourceKey;s.busy=true;s.loaded=true;if(!keep){s.events=null;s.visible=CALENDAR_PAGE_SIZE}s.failed=[];s.error=false;s.stale=keep;p.render();
  try{
   const result=await p.request('calendar_read',{calendars:ids,week});
-  if(epoch!==s.epoch||id!==key(p)||p.accessEpoch!==accessEpoch||!p.isConnected||!permitted(p)||currentWeek(p)!==week||JSON.stringify(calendarSources(s.ids,p.platformClient.entityStates('calendar')))!==sourceKey)return;
+  if(epoch!==s.epoch||id!==key(p)||p.accessEpoch!==accessEpoch||!p.isConnected||!p.platformClient.isOnline()||!permitted(p)||currentWeek(p)!==week||JSON.stringify(calendarSources(s.ids,p.platformClient.entityStates('calendar')))!==sourceKey)return;
   s.events=sortEvents(Array.isArray(result?.events)?result.events.filter(x=>ids.includes(x?.calendar)):[]).slice(0,1250);
   s.failed=cleanSelection(result?.failed).filter(x=>ids.includes(x));s.lastSync=Date.now();s.expires=s.lastSync+CALENDAR_TTL;s.stale=false;
- }catch(error){if(epoch===s.epoch&&id===key(p)&&permitted(p)){if(['unauthorized','session_required','forbidden','invalid_auth','not_ready'].includes(error?.code)){s.events=null;s.visible=CALENDAR_PAGE_SIZE}s.error=true;s.stale=Array.isArray(s.events);s.expires=Date.now()+CALENDAR_TTL}}
+ }catch(error){if(epoch===s.epoch&&id===key(p)&&p.accessEpoch===accessEpoch&&permitted(p)){if(['unauthorized','session_required','forbidden','invalid_auth','not_ready'].includes(error?.code)){s.events=null;s.visible=CALENDAR_PAGE_SIZE}s.error=true;s.stale=Array.isArray(s.events);s.expires=Date.now()+CALENDAR_TTL}}
  finally{if(epoch===s.epoch){s.busy=false;if(p.isConnected&&permitted(p))p.render()}}
 }
 function renderCalendar(p,s,t){
@@ -85,6 +103,7 @@ function renderCalendar(p,s,t){
  const entities=Object.keys(p.platformClient.entityStates('calendar')||{}).filter(x=>pattern.test(x)).sort();
  const valid=calendarSources(s.ids,p.platformClient.entityStates('calendar')),sourceKey=JSON.stringify(valid);
  if(s.sourceKey!==sourceKey){clear(s);s.week=week;s.sourceKey=sourceKey}
+ observeCalendarConnection(s,p.platformClient);
  if(s.expires&&Date.now()>=s.expires)s.stale=true;
  const section=el(p,'section');section.className='native-calendar-overlay';
  const style=el(p,'style',`.native-calendar-overlay{margin-block:0 var(--space-4)}.native-calendar-overlay .calendar-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}.native-calendar-overlay .calendar-header h2{margin:0}.native-calendar-overlay .calendar-settings{border-top:1px solid var(--line);margin-top:8px}.native-calendar-overlay .calendar-settings summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--accent);font-weight:600}.native-calendar-overlay label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:2px 0;overflow-wrap:anywhere}.native-calendar-overlay label input{flex:none;margin:0;width:20px;height:20px}.native-calendar-overlay .calendar-options{max-height:280px;overflow:auto;overscroll-behavior:contain}.native-calendar-overlay .calendar-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.native-calendar-overlay .calendar-event{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.native-calendar-overlay .calendar-status{margin:8px 0}.native-calendar-overlay .calendar-header button{min-height:44px} .native-calendar-overlay .calendar-settings>small{margin:0 0 6px}.calendar-last-sync{display:block;color:var(--muted);font-size:var(--font-label);margin-top:4px}.day-card .daily-appointments,.day-card .daily-meals{margin:8px 0 12px}.daily-appointments h3,.daily-meals h3{font-size:var(--font-label);color:var(--muted);margin:8px 0}.day-card .calendar-event,.agenda-meal{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 10px;margin:6px 0;border-radius:8px;background:var(--soft);border-inline-start:3px solid var(--calendar-source,var(--accent));overflow-wrap:anywhere}.day-card .calendar-event small,.agenda-meal small{font-size:var(--font-label)}.calendar-date .calendar-event-count{font-size:10px;font-weight:650;line-height:1.2;color:var(--accent)}.calendar-date.chosen .calendar-event-count{color:var(--onaccent)}`);
@@ -96,10 +115,11 @@ function renderCalendar(p,s,t){
   for(const id of [...new Set([...entities,...s.ids])].sort()){const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.dataset.nativeCalendar=id;input.checked=s.ids.includes(id);input.disabled=!input.checked&&s.ids.length>=5;
    input.addEventListener('change',()=>{s.open=details.open;s.ids=cleanSelection(input.checked?[...s.ids,id]:s.ids.filter(x=>x!==id));clear(s);s.week=week;persist(s);p.render()});label.append(input,el(p,'span',name(id)+(valid.includes(id)||entities.includes(id)&&sourceStates[id]?.state!=='unavailable'&&sourceStates[id]?.state!=='unknown'?'':' · '+t('Nicht verfügbar','Unavailable'))));options.append(label)}
   const auto=el(p,'label'),check=el(p,'input');check.type='checkbox';check.checked=s.auto;check.dataset.calendarAuto='true';check.addEventListener('change',()=>{s.auto=check.checked;persist(s);p.render()});auto.append(check,el(p,'span',t('Automatisch laden und alle 5 Minuten aktualisieren','Load automatically and refresh every 5 minutes')));details.append(auto);const dash=el(p,'label'),show=el(p,'input');show.type='checkbox';show.dataset.calendarDashboard='true';show.checked=s.dashboard;show.addEventListener('change',()=>{s.dashboard=show.checked;persist(s);p.render()});dash.append(show,el(p,'span',t('Termine auf meiner Startseite anzeigen','Show appointments on my dashboard')));details.append(dash);
-  const reload=el(p,'button',s.busy?t('Wird geladen …','Loading …'):t('Aktualisieren','Refresh'));reload.type='button';reload.dataset.calendarLoad='true';reload.disabled=s.busy||!valid.length;reload.addEventListener('click',e=>{e.stopPropagation();load(p,s)});head.append(reload);section.append(el(p,'small',s.ids.length?(s.auto?t('Automatische Aktualisierung aktiv','Automatic refresh enabled'):t('Manuelle Aktualisierung','Manual refresh')):t('Noch keine Kalender ausgewählt.','No calendars selected yet.')));section.append(details);
+  const reload=el(p,'button',s.busy?t('Wird geladen …','Loading …'):t('Aktualisieren','Refresh'));reload.type='button';reload.dataset.calendarLoad='true';reload.disabled=s.offline||s.busy||!valid.length;reload.addEventListener('click',e=>{e.stopPropagation();load(p,s)});head.append(reload);section.append(el(p,'small',s.ids.length?(s.auto?t('Automatische Aktualisierung aktiv','Automatic refresh enabled'):t('Manuelle Aktualisierung','Manual refresh')):t('Noch keine Kalender ausgewählt.','No calendars selected yet.')));section.append(details);
  }
  const status=el(p,'p');status.className='calendar-status';status.setAttribute('role','status');
- if(s.error)status.textContent=s.events?t('Aktualisierung fehlgeschlagen. Zuletzt geladene Termine werden angezeigt.','Refresh failed. Showing previously loaded events.'):t('Kalendertermine konnten nicht geladen werden.','Unable to load calendar events.');
+ if(s.offline)status.textContent=s.events?t('Keine Verbindung. Zuletzt geladene Termine werden angezeigt.','Offline. Showing previously loaded events.'):t('Keine Verbindung. Kalender können gerade nicht geladen werden.','Offline. Calendars cannot be loaded right now.');
+ else if(s.error)status.textContent=s.events?t('Aktualisierung fehlgeschlagen. Zuletzt geladene Termine werden angezeigt.','Refresh failed. Showing previously loaded events.'):t('Kalendertermine konnten nicht geladen werden.','Unable to load calendar events.');
  else if(s.failed.length)status.textContent=t('Nicht verfügbar: ','Unavailable: ')+s.failed.map(name).join(', ');
  else if(s.stale)status.textContent=s.busy?t('Termine werden aktualisiert …','Refreshing events …'):t('Zuletzt geladene Termine · Aktualisierung ausstehend','Previously loaded events · refresh pending');
  else if(s.events?.length===0)status.textContent=t('Keine Termine in dieser Woche.','No events this week.');
@@ -108,8 +128,9 @@ function renderCalendar(p,s,t){
  const main=p.shadowRoot.querySelector('main'),grid=main.querySelector('.week-grid');
  const cards=[...main.querySelectorAll('.week-grid [data-agenda-date]')],days=cards.map(x=>x.dataset.agendaDate),zone=p.platformClient.timeZone(),locale=t('de-DE','en-GB');
  const byDay=new Map(cards.map(x=>[x.dataset.agendaDate,x]));
- const allDays=[...main.querySelectorAll('.calendar-date[data-id]')].map(x=>x.dataset.id),counts=new Map();for(const row of s.events||[])for(const day of eventAgendaDays(row,allDays,zone))counts.set(day,(counts.get(day)||0)+1);for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'span','• '+count);mark.className='calendar-event-count';mark.setAttribute('aria-hidden','true');dateButton.append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+t('Termine','events'));}
- const mapped=(s.events||[]).flatMap(row=>eventAgendaDays(row,days,zone).map(day=>({row,day})));
+ const allDays=[...main.querySelectorAll('.calendar-date[data-id]')].map(x=>x.dataset.id),counts=new Map(),visibleDays=new Set(days),mapped=[],projectionDays=[...new Set([...allDays,...days])];
+ for(const row of s.events||[])for(const day of eventAgendaDays(row,projectionDays,zone)){counts.set(day,(counts.get(day)||0)+1);if(visibleDays.has(day))mapped.push({row,day});}for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'span','• '+count);mark.className='calendar-event-count';mark.setAttribute('aria-hidden','true');dateButton.append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+t('Termine','events'));}
+ // Reuse the day projection for both count badges and visible agenda rows.
  // Date-only items precede clock times. Existing task controls remain in the same day cards.
  mapped.sort((a,b)=>a.day.localeCompare(b.day)||Number(b.row.start.length===10)-Number(a.row.start.length===10)||(Date.parse(a.row.start)-Date.parse(b.row.start)));
  for(const {row,day} of calendarPage(mapped,s.visible)){
@@ -131,15 +152,16 @@ function renderCalendar(p,s,t){
  if(!cards.length&&s.events?.length){const list=el(p,'div');for(const row of calendarPage(s.events,s.visible)){const item=el(p,'div');item.className='calendar-event';item.append(el(p,'strong',String(row.summary||t('Termin','Event'))),el(p,'small',eventTime(row,locale,zone)+' · '+name(row.calendar)));list.append(item)}section.append(list)}
 
  const target=main.querySelector('.calendar');if(target)target.after(section);else main.append(section);if(grid&&grid!==section.nextElementSibling)section.after(grid);
- if(s.auto&&!s.open&&!s.busy&&!p.busy&&valid.length&&(!s.loaded||s.expires&&Date.now()>=s.expires))queueMicrotask(()=>{if(p.isConnected&&permitted(p)&&states.get(p)===s&&s.week===currentWeek(p)&&!s.open&&!s.busy&&!p.busy&&!p.activeDialog&&(!s.loaded||s.expires&&Date.now()>=s.expires))load(p,s)});
+ if(s.auto&&!s.open&&!p.busy&&!p.hasActiveEditor()&&valid.length&&calendarRefreshDue(s))queueMicrotask(()=>{if(p.isConnected&&permitted(p)&&states.get(p)===s&&s.week===currentWeek(p)&&s.auto&&!s.open&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor()&&calendarRefreshDue(s))load(p,s)});
 }
 
 function prepareDashboard(p,s){
  s.open=false;const week=currentWeek(p),valid=calendarSources(s.ids,p.platformClient.entityStates('calendar')),sourceKey=JSON.stringify(valid);
  if(s.week!==week||s.sourceKey!==sourceKey){clear(s);s.week=week;s.sourceKey=sourceKey}
+ observeCalendarConnection(s,p.platformClient);
  if(s.expires&&Date.now()>=s.expires)s.stale=true;
- if(week&&valid.length&&!s.busy&&!p.busy&&(!s.loaded||s.expires&&Date.now()>=s.expires))queueMicrotask(()=>{
-  if(p.isConnected&&permitted(p)&&dashboardAllowed(p,s)&&states.get(p)===s&&!s.busy&&!p.busy&&!p.activeDialog&&(!s.loaded||s.expires&&Date.now()>=s.expires))load(p,s)
+ if(week&&valid.length&&!p.busy&&!p.hasActiveEditor()&&calendarRefreshDue(s))queueMicrotask(()=>{
+  if(p.isConnected&&permitted(p)&&dashboardAllowed(p,s)&&states.get(p)===s&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor()&&calendarRefreshDue(s))load(p,s)
  });
 }
 function dashboardPreview(p){
@@ -147,7 +169,7 @@ function dashboardPreview(p){
  if(!safeScope(p)||!dashboardAllowed(p,s)||s.accessEpoch!==p.accessEpoch||s.week!==p.data?.week||s.sourceKey!==JSON.stringify(valid)||!Array.isArray(s.events)||!day)return null;
  const rows=s.events.filter(row=>eventAgendaDays(row,[day],zone).length);
  const next=rows.find(row=>row.start.length===10||Date.parse(row.end||row.start)>=Date.now());
- return {count:rows.length,next:next?{title:String(next.summary||''),start:next.start,allDay:next.start.length===10}:null,stale:s.stale||s.busy||s.error||!!s.failed.length};
+ return {count:rows.length,next:next?{title:String(next.summary||''),start:next.start,allDay:next.start.length===10}:null,stale:s.stale||s.busy||s.error||!p.platformClient.isOnline()||!!s.failed.length};
 }
 
 export function installCalendarUI(Panel,locale){
@@ -155,6 +177,6 @@ export function installCalendarUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback,tick=Panel.prototype.refreshTick;
  Panel.prototype.connectedCallback=function(){this._calendarVisibility=()=>{if(this.ownerDocument.hidden){clear(record(this));if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._calendarVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._calendarVisibility);clear(record(this));disconnect.call(this)};
- Panel.prototype.refreshTick=function(hidden){const s=record(this);if(permitted(this)&&!this.activeDialog&&!this.busy&&!this.hasActiveEditor()&&!s.open){const valid=calendarSources(s.ids,this.platformClient.entityStates('calendar'));if(s.sourceKey!==JSON.stringify(valid)){this.render();return}if(s.auto&&valid.length&&!s.busy&&(!s.loaded||s.expires&&Date.now()>=s.expires)){load(this,s);return}}return tick.call(this,hidden)};
+ Panel.prototype.refreshTick=function(hidden){const s=record(this);if(!hidden&&permitted(this)&&!this.activeDialog&&!this.busy&&!this.hasActiveEditor()&&!s.open){const valid=calendarSources(s.ids,this.platformClient.entityStates('calendar')),online=observeCalendarConnection(s,this.platformClient);if(s.sourceKey!==JSON.stringify(valid)){this.render();return}if(online&&s.auto&&valid.length&&calendarRefreshDue(s)){load(this,s);return}}return tick.call(this,hidden)};
  Panel.prototype.render=function(){original.call(this);const s=record(this);if(s.accessEpoch!==this.accessEpoch){clear(s);s.accessEpoch=this.accessEpoch;s.open=false}if(!safeScope(this)){clear(s);s.open=false;return}if(!permitted(this)){if(s.busy)clear(s);s.open=false;return}if(this.activeDialog)return;if(this.tab==='dashboard'){prepareDashboard(this,s);return}renderCalendar(this,s,t)};
 }

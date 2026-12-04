@@ -5,9 +5,9 @@
 **One home, one shared plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.15.0-115e55)
+![Version](https://img.shields.io/badge/Version-0.15.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.15.0 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.15.9 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
@@ -17,7 +17,9 @@ Alltagshub combines everyday household organization and smart home features insi
 
 ## Features at a glance
 
-**Connection reliability (0.15.0):** After connectivity returns, shared data refreshes when no active draft blocks the update. Changes are never automatically queued offline.
+**Connection reliability and calendars (0.15.9):** Weekly and family calendars refresh on detected reconnection when automatic refresh is enabled. Previously loaded events remain visible during refresh; permission or source changes clear cached events.
+
+ After connectivity returns, shared data refreshes when no active draft blocks the update. Changes are never automatically queued offline.
 
 **Platform & product experience:** The daily agenda combines authorized HA appointments, household tasks and local meal plans. Today shows up to three prioritized suggestions without duplicate shopping/task counters; calendar preview is opt-in. Focused shopping has reachable entry and item menus, family profiles are more compact, AI recipe alternatives are explicitly reviewed, and observed device states can be captured in a draft. The transport adapter is a foundation for further platforms. The separate [Android connection prototype](android-connect/README.md) opens HA externally; a native app with its own sign-in is not available yet.
 
@@ -109,3 +111,7 @@ In Alltagshub: **Three-dot menu → Give feedback (GitHub)**. The public form pr
 Alltagshub is free. A GitHub star or voluntary contribution supports development.
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
+
+### 0.15.9 – Reliability and product quality
+
+Calendar calculations reuse timezone formatters; mobile navigation retains keyboard focus during rerender and key mobile controls have 44 CSS-pixel minimum targets. Kitchen shortcuts link available authorized areas without automatic writes. Known offline connections refuse new transport requests. The Android connection prototype gains a shared HTTPS/WSS endpoint contract, but still has no native HA sign-in. See the [release checklist](docs/RELEASE-CHECKLIST.md) and [product review](docs/PRODUCT-STRATEGY.md).

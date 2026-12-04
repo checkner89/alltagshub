@@ -145,19 +145,25 @@ function recipeImportDialog(p,t,main){
 }
 function kitchenJourney(p,t,main){
  const available=new Map(p.navigationGroups().flatMap(g=>g[3]));if(p.busy||p.hasActiveEditor?.()||p.recipeCooking)return;
+ const from=p.tab;
+ const navigate=key=>{if(permitted(p)&&p.tab===from&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.()&&!p.recipeCooking&&new Map(p.navigationGroups().flatMap(g=>g[3])).has(key))go(p,key)};
+ const link=(key,label)=>{const b=btn(p,label,()=>navigate(key));b.dataset.kitchenNext=key;return b};
  if(p.tab==='meals'){
   const panel=main.querySelector('.ingredient-panel');if(!panel)return;
   const actions=el(p,'div');actions.className='experience-journey';
-  if(available.has('recipes'))actions.append(btn(p,t('Rezepte öffnen','Open recipes'),()=>go(p,'recipes')));
-  if(available.has('pantry'))actions.append(btn(p,t('Vorräte prüfen','Check pantry'),()=>go(p,'pantry')));
+  if(available.has('recipes'))actions.append(link('recipes',t('Rezepte öffnen','Open recipes')));
+  if(available.has('pantry'))actions.append(link('pantry',t('Vorräte prüfen','Check pantry')));
   if(available.has('shopping')&&p.ingredientReport){const open=btn(p,t('Gewählte Einkaufsliste öffnen','Open selected shopping list'),()=>{if(!permitted(p)||p.busy||p.hasActiveEditor?.()||p.tab!=='meals')return;const id=p.kitchenIngredientList??p.kitchenListId();p.kitchenList=(p.data.shopping_lists||[]).some(x=>x.id===id)?id:'';p.shoppingDraft=p.blankShopping();go(p,'shopping')});open.dataset.experienceJourney='shopping';actions.append(open)}
   if(actions.children.length)panel.append(actions);
  }else if(p.tab==='recipes'&&p.recipeCurrent?.()&&available.has('meals')){
   const actions=el(p,'div');actions.className='experience-journey';const open=btn(p,t('Zum Essensplan','Open meal plan'),()=>{if(!permitted(p)||p.busy||p.hasActiveEditor?.()||p.tab!=='recipes'||p.recipeCooking)return;go(p,'meals')});open.dataset.intelligentJourney='meals';actions.append(open);main.append(actions);
- }else if(p.tab==='pantry'&&available.has('shopping')){
-  const actions=el(p,'div');actions.className='experience-journey';const open=btn(p,t('Zur Einkaufsliste','Open shopping list'),()=>{if(!permitted(p)||p.busy||p.hasActiveEditor?.()||p.tab!=='pantry')return;go(p,'shopping')});open.dataset.intelligentJourney='shopping';actions.append(open);main.append(actions);
- }else if(p.tab==='shopping'&&available.has('pantry')){
-  const actions=el(p,'div');actions.className='experience-journey';actions.append(btn(p,t('Vorräte nach dem Einkauf aktualisieren','Update pantry after shopping'),()=>go(p,'pantry')));main.append(actions);
+ }else if(p.tab==='pantry'||p.tab==='shopping'){
+  const actions=el(p,'div');actions.className='experience-journey';actions.setAttribute('role','group');actions.setAttribute('aria-label',t('Nächste Schritte in der Küche','Next steps in the kitchen'));
+  if(p.tab==='pantry'&&available.has('shopping')){const open=link('shopping',t('Zur Einkaufsliste','Open shopping list'));open.dataset.intelligentJourney='shopping';actions.append(open)}
+  if(p.tab==='shopping'&&available.has('pantry'))actions.append(link('pantry',t('Vorräte nach dem Einkauf aktualisieren','Update pantry after shopping')));
+  if(available.has('meals'))actions.append(link('meals',t('Essensplan öffnen','Open meal plan')));
+  if(p.tab==='pantry'&&available.has('recipes'))actions.append(link('recipes',t('Rezepte öffnen','Open recipes')));
+  if(actions.children.length)main.append(actions);
  }
 }
 function deviceLayout(p,t,main){

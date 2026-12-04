@@ -1,5 +1,31 @@
 # Änderungen
 
+## 0.15.9
+
+**Stabilität, Produktqualität und Android-Vorbereitung / Reliability, product quality and Android groundwork**
+
+- 0.15.1: Kalender nach Wiederverbindung aktualisieren, freigegebene Termine während der Abfrage erhalten, manuelle Aktualisierung respektieren / Calendar recovery and retained authorized events, respect manual mode.
+- 0.15.2: Kalender-Zeitzonenformatierung und Tagesprojektionen wiederverwenden / Reuse calendar timezone formatters and day projections.
+- 0.15.3: Bildschirm-Wachhaltung nach unterbrochener Anfrage und Fokus im mobilen Mehr-Menü verbessern / Wake-lock recovery and mobile More focus restoration.
+- 0.15.4: Größere mobile Bedienelemente, Textumbruch und Fokusmarkierung bei erzwungenen Farben / Larger mobile controls, wrapping and forced-color focus.
+- 0.15.5: Gemeinsamer HTTPS/WSS-Endpunktvertrag für den Android-Prototyp; keine native Anmeldung / Android prototype HTTPS/WSS endpoint contract; no native sign-in.
+- 0.15.6: Neue Transportanfragen bei erkannter Offline-Verbindung vor dem Senden ablehnen / Refuse new known-offline transport requests before submission.
+- 0.15.7: Sichere Schnellzugriffe zwischen Einkauf, Vorräten, Essensplan und Rezepten / Guarded kitchen navigation across shopping, pantry, meal plan and recipes.
+- 0.15.8: HIG-basierter Code- und Produktreview; offene Nutzungs- und Geräteabnahmen dokumentiert / HIG-based code and product review; outstanding device and market acceptance documented.
+- 0.15.9: Erweiterte Regressionstests, zweisprachige Dokumentation und konsistente Release-Version / Extended regressions, bilingual documentation and consistent release version.
+
+Keine Datenmigration, keine Offline-Schreibwarteschlange, keine native App-Freigabe, kein automatischer HA-Neustart. / No migration, offline write queue, native app release or automatic HA restart.
+
+
+## 0.15.1
+
+**Kalenderaktualisierung und Wiederverbindung / Calendar refresh and reconnection**
+
+- Wochen- und Familienkalender erneuern bei aktivierter Automatik nach erkannter Wiederverbindung ihre Abfrage; erkannte Offline-Verbindungen unterdrücken Kalenderanfragen / Weekly and family calendars refresh after detected reconnection when auto-refresh is enabled; suppress calendar reads while offline.
+- Bereits geladene Termine bleiben während einer Abfrage im gleichen autorisierten Kontext sichtbar; Profil-, Quellen-, Wochen- und Berechtigungswechsel verwerfen betroffene Daten / Retain events during refresh in the same authorized scope; invalidate on profile, source, week or permission changes.
+- Manuelle Aktualisierung bleibt manuell. DE/EN-Regressionstests und Anleitungen erweitert; keine Datenmigration oder Offline-Schreibwarteschlange / Manual mode stays manual; bilingual regression tests and guides updated; no migration or offline write queue.
+
+
 ## 0.15.0
 
 **Verbindungsstabilität / Connection reliability**

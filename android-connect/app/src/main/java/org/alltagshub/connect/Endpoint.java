@@ -2,11 +2,13 @@ package org.alltagshub.connect;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Locale;
 
 /** Only an explicit HTTPS HA origin; never accepts credentials, query, fragment or redirect. */
 public final class Endpoint {
     private Endpoint() {}
-    public static URI panel(String input) {
+    /** Canonical trusted-origin candidate. This is validation, not authentication. */
+    public static URI origin(String input) {
         if (input == null || input.length() > 2048) throw new IllegalArgumentException("Invalid endpoint");
         try {
             URI value = new URI(input.trim());
@@ -19,7 +21,17 @@ public final class Endpoint {
                 || (value.getRawAuthority() != null && value.getRawAuthority().endsWith(":"))) {
                 throw new IllegalArgumentException("An HTTPS origin is required");
             }
-            return new URI("https", null, value.getHost(), port, "/haushalt_planer", null, null);
+            return new URI("https", null, value.getHost().toLowerCase(Locale.ROOT), port == 443 ? -1 : port, null, null, null);
+        } catch (URISyntaxException ex) { throw new IllegalArgumentException("Invalid endpoint", ex); }
+    }
+    public static URI panel(String input) {
+        return origin(input).resolve("/haushalt_planer");
+    }
+    /** Future HA API adapter endpoint. The launcher does not open this socket. */
+    public static URI webSocket(String input) {
+        URI base = origin(input);
+        try {
+            return new URI("wss", null, base.getHost(), base.getPort(), "/api/websocket", null, null);
         } catch (URISyntaxException ex) { throw new IllegalArgumentException("Invalid endpoint", ex); }
     }
 }

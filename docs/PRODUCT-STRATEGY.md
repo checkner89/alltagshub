@@ -1,4 +1,4 @@
-# Alltagshub – Produktstrategie / Product strategy (0.15.0 RC)
+# Alltagshub – Produktstrategie / Product strategy (0.15.9 RC)
 
 ## Positionierung / Positioning
 
@@ -57,3 +57,22 @@ The candidate introduces an injectable transport seam, capability detection, sel
 ## 0.15 reliability / Verbindungsstabilität
 
 The first candidate improves the HA live-connection lifecycle and isolates late failed requests from new authorization epochs. No offline writes, native API authentication or standalone app are introduced. Physical devices and household beta validation remain open.
+
+0.15.1 extends recovery behavior to weekly and family calendars while preserving the explicit auto-refresh preference, in-memory cache boundaries and draft protections.
+
+## 0.15.8 design and business-case review / Design- und Produktprüfung
+
+**Method:** code and documentation review of 0.15.1–0.15.7, using Apple's published [design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles), [buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) and [accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) as directional guidance, not Apple certification. The 44 CSS-pixel target is a web approximation of Apple's recommended 44-point target; device verification is required. No independent market research or real-device usability test was performed for this increment.
+
+| Area | Assessment (code review) | Priority before 1.0 / evidence required |
+| --- | --- | --- |
+| Navigation and clarity | Four configurable shortcuts plus More; context-sensitive kitchen links. Sheet focus restored on rerender. | P1: verify shortcut discovery and stable navigation at short heights and enlarged text. |
+| Layout and accessibility | Larger critical mobile controls, wrapping, keyboard focus in forced colors. | P0: iOS VoiceOver, Android TalkBack, 200% zoom, contrast, native safe areas, no clipping. |
+| Reliability and privacy | Calendar reconnection reads, draft preservation, cached event isolation and known-offline request refusal. | P0: real reconnect/background, separate accounts, downgrade, no stale private records. |
+| Android | Canonical HTTPS/WSS endpoint contract only. | P0 before native alpha: OAuth, secure storage, protocol/session negotiation, transport and physical devices. |
+| Product value | Local-first HA household coordination across tasks, recipes, calendar and shopping. | P1: validate first-week activation, time to complete a household journey and 30-day usage with consenting households. |
+| Commercial readiness | Free MIT integration remains the entry point; no new revenue or demand evidence. | P1: establish acquisition and support cost before pricing; do not claim willingness to pay or market size. |
+
+**Decision:** stabilize core recurring journeys before introducing additional modules. Preserve manual alternatives to HA and AI, never transfer private content without explicit consent, and keep Android Connect distinct from standalone. The 0.15 series is a reliability and product-quality increment, not a 1.0 launch or native app release. The product hypotheses and manual acceptance gates above remain open.
+
+0.15.9 consolidates the reliability, performance, mobile, Android endpoint, security and kitchen navigation increments. Automated and manual acceptance remain distinct; neither the product review nor browser automation proves native accessibility or market demand.

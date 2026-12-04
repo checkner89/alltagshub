@@ -20,12 +20,14 @@ export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
         this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.generation=0; this.unsubscribe=null;
         this.connection=null; this.starting=false; this.dirty=false; this.timer=null;
-        this.status='polling'; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
+        this.status='polling'; this.recoveryEpoch=0; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
     }
     async request(type,payload,offlineMessage) {
         const p=this.panel;
         if(p.demoActive)throw Error('Demo is isolated');
-        if(type==='change'&&globalThis.navigator?.onLine===false)throw Error(offlineMessage);
+        // Never submit a new request to a known-disconnected transport. In particular,
+        // do not let an HA websocket library queue a private mutation until reconnect.
+        if(!this.isOnline()){this.setStatus('offline');throw Object.assign(Error(offlineMessage||'Offline. Request not sent.'),{code:'offline'});}
         const epoch=p.accessEpoch,user=p.hass?.user?.id;
         const mutation=type==='change'&&payload?this.mutation(payload):{key:null,payload};
         payload=mutation.payload;
@@ -47,8 +49,10 @@ export class PlatformClient {
     capabilities(){return platformCapabilities(this.adapter);}
     entityStates(domain){return this.adapter.entityStates?.(domain)||{};}
     timeZone(){return this.adapter.timeZone?.()||'UTC';}
+    isOnline(){return globalThis.navigator?.onLine!==false&&this.adapter.connection?.()?.connected!==false;}
     setStatus(value) {
         if(this.status===value)return;
+        if(this.status==='offline'&&value!=='offline'&&this.isOnline())this.recoveryEpoch++;
         this.status=value;
         // Update status without destroying a focused form.
         const el=this.panel.shadowRoot?.querySelector('[data-platform-status]');
@@ -58,7 +62,10 @@ export class PlatformClient {
         const p=this.panel,conn=this.adapter.connection?.();
         if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate||!conn?.subscribeMessage)return;
         if(globalThis.navigator?.onLine===false||conn.connected===false){this.setStatus('offline');return;}
-        if(this.connection===conn&&(this.starting||this.unsubscribe))return;
+        if(this.connection===conn&&(this.starting||this.unsubscribe)){
+            if(this.status==='offline'&&this.unsubscribe){this.setStatus('live');this.dirty=true;this.schedule();}
+            return;
+        }
         this.stop(false);this.connection=conn;this.starting=true;
         const gen=++this.generation,epoch=p.accessEpoch,user=p.hass?.user?.id;
         const valid=()=>gen===this.generation&&epoch===p.accessEpoch&&user===p.hass?.user?.id&&p.isConnected&&!p.demoActive&&!p.accessGate;
@@ -120,6 +127,6 @@ export class PlatformClient {
         if(!key)return;
         if(!error||['invalid_input','unauthorized','session_required','conflict','not_ready'].includes(error?.code))this.pending.delete(key);
         if(error?.code==='conflict'){this.dirty=true;this.schedule();}
-        else if(error&&!error.code)this.setStatus(globalThis.navigator?.onLine===false?'offline':'polling');
+        else if(error&&!error.code)this.setStatus(this.isOnline()?'polling':'offline');
     }
 }
