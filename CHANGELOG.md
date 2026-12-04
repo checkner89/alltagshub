@@ -1,5 +1,20 @@
 # Änderungen
 
+## 0.21.2
+
+**Zuverlässige Wiederholungen / Reliable retries**
+
+- Schreibwiederholungen bleiben auf Konto, Berechtigung und Sitzung begrenzt. Verspätete Antworten können keine neueren Wiederholungen löschen. / Mutation retries are scoped to account, privilege and session; late responses cannot delete newer retry entries.
+- Antworten nach einer Einstellungssperre werden verworfen. / Responses after settings lock are rejected.
+- Interner Entwicklungskandidat, keine separate Veröffentlichung. / Internal development candidate, no separate release.
+
+## 0.21.1
+
+**Tastaturnavigation / Keyboard navigation**
+
+- Fokus bleibt bei einer erneuten Darstellung erhalten; beim Schließen eines Menüs kehrt er zum Menükopf zurück. / Preserve focus across rerenders; return focus to the menu summary when closed.
+- DE/EN-Browsertests und Anleitungen aktualisiert. / Updated bilingual browser tests and guides.
+
 ## 0.21.0
 
 **Sitzungs- und Cache-Isolation / Session and cache isolation**

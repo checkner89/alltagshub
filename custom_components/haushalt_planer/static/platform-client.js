@@ -84,14 +84,14 @@ export class PlatformClient {
         const p=this.panel,conn=this.adapter.connection?.();
         if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate||!conn?.subscribeMessage)return;
         if(globalThis.navigator?.onLine===false||conn.connected===false){this.setStatus('offline');return;}
-        const scope=JSON.stringify([p.accessEpoch,p.hass?.user?.id,p.accessSession||'']);
+        const scope=this.requestScope();
         if(this.connection===conn&&this.subscriptionScope===scope&&(this.starting||this.unsubscribe)){
             if(this.status==='offline'&&this.unsubscribe){this.setStatus('live');this.dirty=true;this.schedule();}
             return;
         }
         this.stop(this.subscriptionScope!==null&&this.subscriptionScope!==scope);this.connection=conn;this.subscriptionScope=scope;this.starting=true;
         const gen=++this.generation,epoch=p.accessEpoch,user=p.hass?.user?.id;
-        const valid=()=>gen===this.generation&&epoch===p.accessEpoch&&user===p.hass?.user?.id&&scope===JSON.stringify([p.accessEpoch,p.hass?.user?.id,p.accessSession||''])&&p.isConnected&&!p.demoActive&&!p.accessGate;
+        const valid=()=>gen===this.generation&&epoch===p.accessEpoch&&user===p.hass?.user?.id&&scope===this.requestScope()&&p.isConnected&&!p.demoActive&&!p.accessGate;
         const connected=()=>globalThis.navigator?.onLine!==false&&conn.connected!==false;
         globalThis.addEventListener?.('online',this.online);globalThis.addEventListener?.('offline',this.offline);
         conn.addEventListener?.('ready',this.online);conn.addEventListener?.('disconnected',this.offline);
