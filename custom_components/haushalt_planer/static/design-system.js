@@ -484,4 +484,19 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
  .person-editor-card{padding:var(--space-3);border-radius:var(--radius-card-mobile)}
  .person-card-body .food-profile-fields{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Mobile Safari: explicit field bounds and equal family action targets. */
+.private-form{min-width:0}
+.private-form label{display:block;min-width:0;max-width:100%;margin-bottom:var(--space-3)}
+.private-form input:not([type=checkbox]):not([type=radio]),.private-form select,.private-form textarea{display:block;box-sizing:border-box;width:100%;inline-size:100%;max-inline-size:100%;min-inline-size:0;min-width:0;margin-inline:0}
+.private-form input[type=date],.private-form input[type=datetime-local],.private-form input[type=time]{-webkit-appearance:none;appearance:none;text-align:start}
+.private-form input::-webkit-date-and-time-value{text-align:start;min-width:0}
+.family-quick-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch!important;gap:var(--space-2)}
+.family-quick-actions button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:0;min-height:58px;white-space:normal;overflow-wrap:anywhere;padding:8px 4px;line-height:1.2}
+.family-quick-actions button>span{font-size:20px;line-height:1}
+@media(max-width:600px){
+ nav.group-nav .nav-group,nav.group-nav .nav-single{flex:1 1 0;min-width:0;max-width:100%}
+ .group-nav summary,.group-nav .nav-single{min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere}
+ .group-nav .nav-label{display:block;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+}
 `;

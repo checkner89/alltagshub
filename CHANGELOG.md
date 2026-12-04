@@ -9,6 +9,8 @@
 - Klare Unterscheidung zwischen Haushaltsmitgliedern für Aufgaben und Familienorganisation für private/freigegebene Profile. / Explicit distinction between chore scheduling members and private/shared family profiles.
 - Inventar: vollbreite Suche im eigenen Bereich, konsistente Abstände und Leerzustände mit passenden Aktionen. / Full-width inventory search, consistent spacing and actionable empty states.
 
+- Familienkalender automatisch aktualisieren, kompakte Kalenderwahl, gleich hohe Schnellaktionen, iOS-Datumsfelder und generische Familien-KI aus der Ansicht entfernt. / Automatic family calendar refresh, compact calendar selection, equal quick actions, bounded iOS date fields and removal of generic family AI from the view.
+
 Keine Datenmigration oder Berechtigungsänderung. Kein automatischer HA-Neustart. / No data migration or permission changes. No automatic HA restart.
 
 ## 0.20.9
