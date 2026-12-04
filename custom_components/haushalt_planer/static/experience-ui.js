@@ -162,16 +162,7 @@ function shoppingWorkspace(p,t,main){
   if(multiple)actions.append(btn(p,t('Liste einfügen','Paste a list'),()=>{if(!p.busy&&!p.activeDialog){multiple.open=true;multiple.querySelector('textarea')?.focus()}}));
   empty.append(actions);
  }
- const ai=main.querySelector('.alltagshub-ai'),trigger=main.querySelector('.ai-context-trigger');
- if(ai&&trigger){
-  const title=el(p,'h2',t('Einkauf mit KI','Shopping with AI'));title.className='shopping-ai-heading';
-  const description=el(p,'p',t('Aus einer Nachricht, Rezeptidee oder einem freien Text Einkaufsartikel vorschlagen lassen. Du prüfst die Vorschläge vor der Übernahme.','Turn a message, meal idea or free text into suggested shopping items. Review suggestions before adding them.'));
-  description.className='shopping-ai-description';
-  const example=el(p,'small',t('Beispiel: Frühstück für vier Personen.','Example: Breakfast for four people.'));example.className='shopping-ai-example';
-  trigger.textContent=t('Einkaufsartikel aus Text erstellen','Create shopping items from text');const details=ai.querySelector('details');details?.before(title,description,example,trigger);const summary=details?.querySelector(':scope > summary');if(summary)summary.hidden=true;
-  side.append(ai);
-
- }
+ const ai=main.querySelector('.alltagshub-ai');if(ai)side.append(ai);
  const management=main.querySelector('.shopping-management');if(management){const h=el(p,'h2',t('Listen & Produkte','Lists & products'));management.prepend(h);side.append(management)}
  if(!side.children.length)side.hidden=true;
 }
@@ -288,13 +279,7 @@ function kitchenJourney(p,t,main){
  }
 }
 function kitchenWideLayout(p,t,main){
- const ai=main.querySelector('.alltagshub-ai'),trigger=main.querySelector('.ai-context-trigger');
- const prepareAI=(title,description)=>{
-  if(!ai||!trigger)return;
-  const details=ai.querySelector('details');if(!details)return;
-  const h=el(p,'h2',title),desc=el(p,'p',description);desc.className='kitchen-ai-description';
-  details.before(h,desc,trigger);trigger.textContent=p.tab==='meals'?t('Mahlzeiten vorschlagen','Suggest meals'):t('Rezeptvarianten vorschlagen','Suggest recipe variations');const summary=details.querySelector(':scope > summary');if(summary)summary.hidden=true;ai.classList.add('kitchen-ai-card');
- };
+ const ai=main.querySelector('.alltagshub-ai');const prepareAI=()=>{if(ai)ai.classList.add('kitchen-ai-card')};
  if(p.tab==='recipes'&&!p.recipeCooking&&!p.recipeEditing&&p.recipeCurrent?.()){
   const article=main.querySelector('.recipe-detail:not(.cook-mode)'),toolbar=main.querySelector('.recipe-toolbar');if(!article||!toolbar)return;
   main.classList.add('kitchen-recipe-detail-page');
