@@ -29,7 +29,8 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Set 0.21.0 candidate metadata and enforce cache-version alignment across all imported frontend modules.
 - [x] 0.21.0 checks passed (47428692898); 0.21.1 keyboard regression checks passed (47429196320), merged into program.
 - [x] Implement 0.21.2 retry identity/session scoping, late-completion isolation and settings-token revocation protection.
-- [ ] Verify 0.21.2 and complete final-candidate evidence.
+- [x] 0.21.2 checks passed (47431404691); 0.21.3 checks passed (47431564489), merged into program; merged-head checks passed (47433799247).
 - [x] Stage keyboard focus recovery for navigation rerenders (0.21.1 accessibility work; verify browser tests before merging).
 - [x] Stage 0.21.3 search optimization for large recipe collections with ranking-equivalence tests and synthetic p50/p95 benchmark. No live performance claim until measured.
+- [x] Integrate 0.20.26 mobile/AI hotfix after its independent checks passed (47434039968). Combined regression checks required.
 - [ ] Complete remaining 0.21 gates before starting subsequent functional milestones.

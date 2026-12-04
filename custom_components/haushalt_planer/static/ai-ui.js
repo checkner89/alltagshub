@@ -38,7 +38,7 @@ function errorText(t,key){return ({
  rate_limit:t('Eine KI-Anfrage läuft bereits oder wurde gerade gesendet. Versuche es nach mindestens 10 Sekunden erneut.','An AI request is active or was just sent. Retry after at least 10 seconds.'),
  invalid_input:t('Anfrage ungültig. Prüfe Text und Auswahl.','Invalid request. Check text and selection.'),
  unsupported:t('Diese Entität unterstützt keine Datengenerierung. Wähle eine AI Task mit generate_data.','This entity does not support data generation. Select an AI Task supporting generate_data.'),
- invalid_response:t('Der Anbieter hat geantwortet, aber das Antwortformat war ungültig. Wähle ein anderes Textmodell oder versuche es erneut.','The provider replied with an invalid format. Select another text model or retry.'),
+ invalid_response:t('Die KI-Antwort konnte nicht als vollständiger Entwurf geprüft werden. Deine Eingaben bleiben erhalten. Versuche es erneut, gegebenenfalls mit weniger Vorschlägen.','The AI response could not be validated as a complete draft. Your input is retained. Retry, if necessary with fewer suggestions.'),
  timeout:t('Der Anbieter hat nicht innerhalb von 45 Sekunden geantwortet.','The provider did not respond within 45 seconds.'),
  not_ready:t('Alltagshub ist noch nicht bereit.','Alltagshub is not ready.'),
  unavailable:t('KI-Anbieter nicht erreichbar. Prüfe die AI Task unter Geräte & Dienste.','AI provider unavailable. Check the AI Task under Devices & services.')

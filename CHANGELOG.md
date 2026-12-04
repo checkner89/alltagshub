@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.21.3
+
+**Suchperformance / Search performance**
+
+- Titel-Treffer überspringen unnötige Normalisierung langer Rezepttexte; Rangfolge und Gesamtzahl bleiben erhalten. / Title matches skip unnecessary long-text normalization while preserving rankings and totals.
+- Hotfix 0.20.26 vollständig übernommen; beide Sprachvarianten und Testabdeckung bleiben erhalten. / Integrate hotfix 0.20.26, retaining both languages and test coverage.
+
 ## 0.21.2
 
 **Zuverlässige Wiederholungen / Reliable retries**
@@ -24,6 +31,16 @@
 - Einheitliche Cache-Versionierung auch für verschachtelte Frontend-Module; zusätzliche Regressionsprüfungen. / Consistent cache-busting for nested frontend modules; added regression checks.
 
 Interner Entwicklungsschritt, kein separater stabiler Release. / Internal development milestone, not a separate stable release.
+
+## 0.20.26
+
+**Mobiler Hotfix / Mobile hotfix**
+
+- Smartphone-Navigation bleibt in regulären Einstellungen erhalten; ungespeicherte Änderungen werden vor dem Verlassen abgefragt. Kompakte Fertig-/Abbrechen-Aktion. / Retain phone navigation in regular settings, confirm unsaved changes, compact Done/Cancel control.
+- Lokalisierte schließbare Fehlermeldungen; veraltete Modulfehler werden beim Wechsel in Essensplan oder Einstellungen zurückgesetzt. Zugriffsprüfungen bleiben unverändert. / Localized dismissible errors; clear stale module errors on entering meals or settings without weakening access checks.
+- Home Assistant AI Task erhält ein Ausgabeschema; validierte strukturierte Antworten und begrenzte alternative Rezeptformate werden unterstützt. / Request structured AI Task output and validate bounded alternate recipe formats.
+
+Kein automatischer HA-Neustart. / No automatic HA restart.
 
 ## 0.20.25
 
