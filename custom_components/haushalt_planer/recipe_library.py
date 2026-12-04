@@ -8,22 +8,32 @@ PAGE=24
 
 def key(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
 
+def _thumbnail(recipe,media,cache):
+    """Request-local thumbnail reuse, with a safe empty preview for missing media."""
+    images=recipe.get('images') or []
+    if not images or not isinstance(images[0],str) or not REF.fullmatch(images[0]): return ''
+    ref=images[0]
+    if ref not in cache:
+        try: cache[ref]=media.read(ref,True) if media is not None else ''
+        except (ValueError,OSError): cache[ref]=''
+    return cache[ref]
+
 def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,category=''):
     if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0 or type(thumbnails) is not bool or not isinstance(category,str) or len(category)>100: raise ValueError('Ungültige Rezeptsuchanfrage.')
     q=key(query.strip()); cat=key(category.strip())
     counts=Counter(c for r in items for c in r['categories'])
     categories=sorted(counts,key=lambda c:(-counts[c],key(c),c))[:100]
-    if category in counts and category not in categories: categories[-1:]=[category]
-    matches=[r for r in items if (not favorites or r['favorite']) and (not cat or any(key(c)==cat for c in r['categories'])) and (not q or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
+    selected=next((c for c in counts if c==category),None)
+    if cat and selected is None: selected=next((c for c in sorted(counts) if key(c)==cat),None)
+    if selected and selected not in categories: categories[-1:]=[selected]
+    matches=[r for r in items if (not favorites or r['favorite']) and (not cat or any(key(c)==cat for c in r['categories'])) and (not q or q in key(r['title']) or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
     matches.sort(key=lambda r:r['title'].casefold()); page=min(page,max(0,(len(matches)-1)//PAGE))
-    result=[]
+    result=[]; previews={}
     for r in matches[page*PAGE:(page+1)*PAGE]:
         row={k:r[k] for k in ('id','title','categories','yield','totalTime','favorite')}; row['images']=[]
-        if thumbnails and r['images']:
-            try:
-                first=r['images'][0]
-                if REF.fullmatch(first): row['images']=[media.read(first,True)]
-            except ValueError: pass
+        if thumbnails:
+            image=_thumbnail(r,media,previews)
+            if image: row['images']=[image]
         result.append(row)
     return {'items':result,'total':len(matches),'page':page,'page_size':PAGE,'categories':categories}
 
@@ -32,13 +42,11 @@ def recipe_card_previews(items,media,ids):
     if not isinstance(ids,list) or len(ids)>16 or any(not isinstance(x,str) or not x or len(x)>100 for x in ids):
         raise ValueError('Invalid recipe preview request')
     wanted=set(ids)
-    result=[]
+    result=[]; previews={}
     for r in items:
         if r['id'] not in wanted: continue
         row={'id':r['id'],'time':r.get('totalTime','') or r.get('cookTime','') or r.get('prepTime',''),'image':''}
-        if r.get('images') and REF.fullmatch(r['images'][0]):
-            try: row['image']=media.read(r['images'][0],True)
-            except (ValueError,OSError): pass
+        row['image']=_thumbnail(r,media,previews)
         result.append(row)
     return {'items':result}
 

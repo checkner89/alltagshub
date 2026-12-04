@@ -34,4 +34,6 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Stage 0.21.3 search optimization for large recipe collections with ranking-equivalence tests and synthetic p50/p95 benchmark. No live performance claim until measured.
 - [x] Integrate 0.20.26 mobile/AI hotfix after its independent checks passed (47434039968). Combined regression checks required.
 - [x] Stage 0.21.4 meal calendar reads through the existing permission-checked calendar endpoint instead of direct service calls. Keep access denial local and preserve timezone/selection guards.
-- [ ] Complete remaining 0.21 gates before starting subsequent functional milestones.
+- [x] 0.21.4 passed (47435442811), merged into program.
+- [x] Implement 0.21.5 request-local recipe thumbnail reuse, missing preview tolerance and normalized category selection beyond the first 100 categories.
+- [ ] Verify 0.21.5 and complete remaining 0.21 gates before starting subsequent functional milestones.
