@@ -1,17 +1,17 @@
-import {installPrivateBackupUI} from './private-backup-ui.js?v=0.20.25';
-import {installExperienceUI} from './experience-ui.js?v=0.20.25';
-import {installAIUI} from './ai-ui.js?v=0.20.25';
-import {installMobileUI} from './mobile-ui.js?v=0.20.25';
-import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.20.25';
-import {installFinanceUI} from './finance-phase5-ui.js?v=0.20.25';
-import {installOrganizationUI} from './organization-ui.js?v=0.20.25';
-import {installCollectionUI} from './collection-ui.js?v=0.20.25';
-import {installCalendarUI} from './calendar-ui.js?v=0.20.25';
-import {installDeviceUI} from './device-ui.js?v=0.20.25';
+import {installPrivateBackupUI} from './private-backup-ui.js?v=0.20.26';
+import {installExperienceUI} from './experience-ui.js?v=0.20.26';
+import {installAIUI} from './ai-ui.js?v=0.20.26';
+import {installMobileUI} from './mobile-ui.js?v=0.20.26';
+import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.20.26';
+import {installFinanceUI} from './finance-phase5-ui.js?v=0.20.26';
+import {installOrganizationUI} from './organization-ui.js?v=0.20.26';
+import {installCollectionUI} from './collection-ui.js?v=0.20.26';
+import {installCalendarUI} from './calendar-ui.js?v=0.20.26';
+import {installDeviceUI} from './device-ui.js?v=0.20.26';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.20.25'),
-    en:()=>import('./panel_en.js?v=0.20.25')
+    de:()=>import('./panel_de.js?v=0.20.26'),
+    en:()=>import('./panel_en.js?v=0.20.26')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';

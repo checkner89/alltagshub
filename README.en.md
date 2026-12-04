@@ -5,9 +5,9 @@
 **One home, one shared plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.20.25-115e55)
+![Version](https://img.shields.io/badge/Version-0.20.26-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.20.25 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.20.26 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
@@ -85,6 +85,8 @@ Alltagshub combines everyday household organization and smart home features insi
 5. Set up household members, rooms, tasks and the modules you need. Enable private modules separately as needed.
 
 For updates, install the new version via Marketplace, restart Home Assistant and reload the browser/app view if necessary. Back up important data first.
+
+Phone navigation remains available in regular settings. AI suggestions use structured responses validated before acceptance; access controls remain unchanged.
 
 ## User guide
 
