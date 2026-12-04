@@ -458,4 +458,30 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
  .pageintro>div:first-child{flex-basis:100%}
  .pageintro>button{max-width:100%}
 }
+
+/* Distinct household-member editors; no data or save-semantics changes. */
+.people-settings{display:grid;gap:var(--space-4)}
+.people-settings>.head,.people-settings>p{margin:0}
+.person-editor-card{container-type:inline-size;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-4);display:grid;gap:var(--space-4)}
+.person-card-heading{display:flex;align-items:center;gap:12px;padding:0 0 12px;border-bottom:1px solid var(--line);min-width:0}
+.person-card-heading h3,.person-availability h3{margin:0;font-size:var(--font-heading)}
+.person-card-heading>div:last-child{min-width:0;overflow-wrap:anywhere}
+.person-name-row{align-items:flex-end;margin:0}
+.person-name-row label{flex:1;min-width:0;margin:0}
+.person-name-row button{min-width:44px}
+.person-card-body{display:grid;gap:var(--space-4);min-width:0}
+.person-card-body>div{min-width:0}
+.person-card-body .food-profile{margin:0 0 var(--space-4);padding:var(--space-3);background:var(--bg)}
+.person-card-body .food-profile-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end}
+.person-card-body .food-profile-fields label{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;margin:0;overflow-wrap:anywhere}
+.person-card-body .food-profile-fields textarea{display:block;width:100%;min-height:80px;margin-top:8px;resize:vertical}
+.person-card-body .reminders{margin:0}
+.person-card-body .days{margin-bottom:0}
+@container (max-width:560px){
+ .person-card-body .food-profile-fields{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:600px){
+ .person-editor-card{padding:var(--space-3);border-radius:var(--radius-card-mobile)}
+ .person-card-body .food-profile-fields{grid-template-columns:minmax(0,1fr)!important}
+}
 `;
