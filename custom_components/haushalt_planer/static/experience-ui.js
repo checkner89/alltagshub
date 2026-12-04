@@ -720,6 +720,10 @@ const css=String.raw`
 .meal-editor .meal-picker summary{min-height:32px;cursor:pointer;font-weight:650}
 .meal-editor .meal-picker input{width:100%;box-sizing:border-box;margin:8px 0}
 .meal-picker-empty{margin:8px 0;line-height:1.5;color:var(--muted)}
+.meal-suggestions{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);min-width:0}
+.meal-suggestions button{white-space:normal;overflow-wrap:anywhere;min-height:44px;text-align:start}
+.meal-suggestions .meal-choice{display:grid;gap:4px;justify-items:start;width:100%;min-width:0}
+.meal-suggestions small{display:block;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
 .meal-editor-actions{display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .meal-editor-actions button{min-height:44px;min-width:120px}
 @container meal-editor (max-width:430px){.meal-editor .meal-editor-fields{grid-template-columns:minmax(0,1fr);gap:12px}.meal-editor-actions button{width:100%}}
