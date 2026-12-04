@@ -449,7 +449,7 @@ const css=String.raw`
 @media(min-width:1100px){.experience-today-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .experience-import-body label.recipe-import,label.recipe-import:has(>.localized-file-control){max-width:100%;width:100%;overflow:visible}.recipe-import>span[hidden]{display:none!important}.localized-file-control{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-width:0;width:100%;margin-block:var(--space-2)}
-.localized-file-control>input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.localized-file-control>input[type=file]{position:absolute!important;inset:0 auto auto 0!important;opacity:0;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;clip-path:inset(50%);pointer-events:none;z-index:auto!important}.localized-file-control .localized-file-trigger{cursor:pointer}
 .localized-file-trigger{border:1px solid var(--control);border-radius:var(--radius-control);padding:10px 12px;min-height:44px;display:flex;align-items:center;font-size:var(--font-body);color:var(--ink)}
 .localized-file-name{min-width:0;flex:1 1 100px;overflow-wrap:anywhere;color:var(--muted);font-weight:400}
 .localized-file-control:focus-within .localized-file-trigger{outline:3px solid var(--accent);outline-offset:2px}
