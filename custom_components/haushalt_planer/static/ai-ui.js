@@ -115,7 +115,7 @@ async function adopt(p,s,row,t){
   if(p.hasActiveEditor?.())return;
   if(mode==='meals'){
    const week=p.mealWeek||p.data.week,day=p.data.today>=week&&p.data.today<=addDays(week,6)?p.data.today:week;
-   p.mealDraft={...p.mealBlank(day),title:row.title,note:row.note,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(row),revision:p.data.revision}: {})};p.mealPickerOpen=false;p.mealQuery=row.title.slice(0,200);p.mealRecipes=[];p.mealRecipeSearch?.();
+   p.mealDraft={...p.mealBlank(day),title:row.title,note:row.note,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(row),revision:p.data.revision}: {})};p.mealPickerOpen=false;p.mealQuery=row.title.slice(0,200);p.mealRecipes=[];void p.mealRecipeSearch?.();
   }else if(mode==='shopping'){
    p.shoppingDraft={...p.blankShopping(),name:row.name,quantity:row.quantity};
   }else if(mode==='todos'){
