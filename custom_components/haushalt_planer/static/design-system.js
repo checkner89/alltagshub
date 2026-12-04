@@ -505,4 +505,6 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
  nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 40%;min-width:0}
  nav.group-nav .nav-group>summary,nav.group-nav>.nav-single{box-sizing:border-box;min-width:0;width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 }
+
+nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
 `;
