@@ -663,6 +663,27 @@ const css=String.raw`
 @container kitchen-wide (max-width:699px){
  .kitchen-recipe-detail-page .recipe-toolbar,.kitchen-recipe-detail-page .recipe-detail-extras{max-width:860px}
 }
+
+/* 0.19.8: meal form with intentional field hierarchy and readable controls. */
+.meal-editor{container:meal-editor / inline-size;min-width:0;padding:16px}
+.meal-editor>.head{margin:0 0 16px;align-items:center;gap:12px}
+.meal-editor>.head h2{margin:0}
+.meal-editor .meal-editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin:0}
+.meal-editor-fields label{min-width:0;margin:0}
+.meal-editor-fields input:not([type=range]),.meal-editor-fields select,.meal-editor-fields textarea{width:100%;min-width:0;box-sizing:border-box}
+.meal-editor-fields .meal-title-field,.meal-editor-fields .meal-note-field{grid-column:1/-1}
+.meal-editor-fields .meal-note-field textarea{resize:vertical;min-height:64px}
+.meal-portions-field{display:grid;gap:8px;align-content:center;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--soft)}
+.meal-portions-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meal-portions-heading strong{font-size:22px;color:var(--accent)}
+.meal-portions-field input[type=range]{width:100%;min-width:0;margin:0;height:32px}
+.meal-editor .meal-picker{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control)}
+.meal-editor .meal-picker summary{min-height:32px;cursor:pointer;font-weight:650}
+.meal-editor .meal-picker input{width:100%;box-sizing:border-box;margin:8px 0}
+.meal-picker-empty{margin:8px 0;line-height:1.5;color:var(--muted)}
+.meal-editor-actions{display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.meal-editor-actions button{min-height:44px;min-width:120px}
+@container meal-editor (max-width:430px){.meal-editor .meal-editor-fields{grid-template-columns:minmax(0,1fr);gap:12px}.meal-editor-actions button{width:100%}}
 `;
 export function installExperienceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
