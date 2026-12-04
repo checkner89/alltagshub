@@ -507,4 +507,9 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
 }
 
 nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
+/* On narrow screens the wrapped header must not cover the navigation after focus scrolling. */
+@media(max-width:600px){
+ header{position:relative;top:auto}
+ nav.group-nav summary,nav.group-nav button{scroll-margin-block:16px}
+}
 `;
