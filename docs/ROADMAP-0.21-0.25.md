@@ -1,7 +1,7 @@
 # Alltagshub – pre-1.0 development program / Entwicklungsprogramm
 
 Target: a tested cumulative 0.25.x release, no 1.0 tag, no production Android launch.
-Base: 0.20.25 candidate. Finish and publish the base only after its independent checks pass.
+Base: 0.20.25 published after independent checks (main CI 47429059861).
 The milestones below are acceptance targets, not claims of implemented features.
 
 | Milestone | Scope | Acceptance gate |
@@ -27,6 +27,8 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Proactively evict stale household snapshots at state/date changes and evict account projections at explicit lock, password or access-policy changes; device revocation clears projections.
 - [x] Bind live subscriptions and asynchronous responses to the exact active session, including renewal on the same connection; suppress detached-panel refresh.
 - [x] Set 0.21.0 candidate metadata and enforce cache-version alignment across all imported frontend modules.
-- [ ] Verify new invalidation/session tests and complete final-candidate evidence.
+- [x] 0.21.0 checks passed (47428692898); 0.21.1 keyboard regression checks passed (47429196320), merged into program.
+- [x] Implement 0.21.2 retry identity/session scoping, late-completion isolation and settings-token revocation protection.
+- [ ] Verify 0.21.2 and complete final-candidate evidence.
 - [x] Stage keyboard focus recovery for navigation rerenders (0.21.1 accessibility work; verify browser tests before merging).
 - [ ] Complete remaining 0.21 gates before starting subsequent functional milestones.

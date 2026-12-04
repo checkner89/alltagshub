@@ -37,7 +37,7 @@ export function effectiveModules(status,local={}){
 }
 export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
-        this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.generation=0; this.unsubscribe=null;
+        this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.pendingScope=null; this.generation=0; this.unsubscribe=null;
         this.connection=null; this.subscriptionScope=null; this.starting=false; this.dirty=false; this.timer=null;
         this.status='polling'; this.recoveryEpoch=0; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
     }
@@ -47,20 +47,20 @@ export class PlatformClient {
         // Never submit a new request to a known-disconnected transport. In particular,
         // do not let an HA websocket library queue a private mutation until reconnect.
         if(!this.isOnline()){this.setStatus('offline');throw Object.assign(Error(offlineMessage||'Offline. Request not sent.'),{code:'offline'});}
-        const epoch=p.accessEpoch,user=p.hass?.user?.id,session=p.accessSession||'';
-        const current=()=>epoch===p.accessEpoch&&user===p.hass?.user?.id&&session===(p.accessSession||'');
+        const scope=this.requestScope(),token=p.token||'';
+        const current=()=>scope===this.requestScope()&&token===(p.token||'');
         const mutation=type==='change'&&payload?this.mutation(payload):{key:null,payload};
         payload=mutation.payload;
         try {
             const result=await this.adapter.send({type:'haushalt_planer/'+type,...(type==='get'&&p.weekStart?{week:p.weekStart}:{}),...(['get','lock'].includes(type)&&p.token?{token:p.token}:{}),...(p.accessSession?{session:p.accessSession}:{}),...(payload?{payload:{...payload,...(type==='change'&&p.token?{token:p.token}:{})}}:{})});
             if(!current())throw Error('Stale session');
             if(result?.access&&p.data?.access&&p.accessChanged(p.data.access,result.access)){const session=p.accessSession;p.accessPurge(result.access);p.accessSession=session;p.accessGate=null;}
-            this.settle(mutation.key);
+            this.settle(mutation.key,null,mutation.payload?.request_id);
             return result;
         }catch(e){
             // A response from a previous user/permission epoch must not settle a new session's retry or purge its data.
             if(current()){
-                this.settle(mutation.key,e);
+                this.settle(mutation.key,e,mutation.payload?.request_id);
                 if(e?.code==='session_required'||type==='get'&&e?.code==='unauthorized'){p.accessPurge({role:'member',managed:true});await p.accessGateRefresh()}
             }
             throw e;
@@ -107,7 +107,7 @@ export class PlatformClient {
         this.connection?.removeEventListener?.('ready',this.online);
         this.connection?.removeEventListener?.('disconnected',this.offline);
         globalThis.removeEventListener?.('online',this.online);globalThis.removeEventListener?.('offline',this.offline);
-        this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear)this.pending.clear();this.setStatus('polling');
+        this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear){this.pending.clear();this.pendingScope=null;}this.setStatus('polling');
     }
     reconnect() {
         const p=this.panel,conn=this.adapter.connection?.();
@@ -130,8 +130,10 @@ export class PlatformClient {
         if(p.tab==='shopping'&&p.shoppingSource!=='local')return;
         this.dirty=false;p.load(true);
     }
+    requestScope(){const p=this.panel;return JSON.stringify([p.accessEpoch,p.hass?.user?.id,p.hass?.user?.is_admin===true,p.accessSession||'']);}
     mutation(payload) {
-        const p=this.panel;
+        const p=this.panel,scope=this.requestScope();
+        if(this.pendingScope!==scope){this.pending.clear();this.pendingScope=scope;}
         // Explicit retry only, for a small allowlist. No credentials or private data.
         if(!p.data?.access||!['shopping_add','shopping_toggle','toggle'].includes(payload.action)||!globalThis.crypto?.getRandomValues)return {payload,key:null};
         const key=JSON.stringify(payload),now=Date.now();
@@ -146,8 +148,8 @@ export class PlatformClient {
         const {at,...fields}=row;
         return {key,payload:{...payload,...fields}};
     }
-    settle(key,error=null) {
-        if(!key)return;
+    settle(key,error=null,requestId=null) {
+        if(!key||requestId&&this.pending.get(key)?.request_id!==requestId)return;
         if(!error||['invalid_input','unauthorized','session_required','conflict','not_ready'].includes(error?.code))this.pending.delete(key);
         if(error?.code==='conflict'){this.dirty=true;this.schedule();}
         else if(error&&!error.code)this.setStatus(this.isOnline()?'polling':'offline');

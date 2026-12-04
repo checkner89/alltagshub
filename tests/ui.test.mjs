@@ -363,3 +363,27 @@ test('renewed session rejects late read and ignores old authorization failure',a
  const second=client.request('get');p.accessSession='newer';reject(Object.assign(Error('Expired'),{code:'session_required'}));
  await assert.rejects(second,/Expired/);assert.equal(purges,0);
 });
+
+test('mutation retry identifiers are isolated across session renewal and user changes',()=>{
+ const p={hass:{user:{id:'u',is_admin:false}},accessEpoch:1,accessSession:'old',data:{access:{},revision:1}};
+ const c=new PlatformClient(p);const payload={action:'shopping_toggle',id:'s',done:true};
+ const a=c.mutation(payload);assert.match(a.payload.request_id,/^[0-9a-f]{32}$/);
+ assert.equal(c.mutation(payload).payload.request_id,a.payload.request_id);
+ p.accessSession='new';const b=c.mutation(payload);assert.notEqual(b.payload.request_id,a.payload.request_id);
+ p.hass.user.id='other';const d=c.mutation(payload);assert.notEqual(d.payload.request_id,b.payload.request_id);
+ p.hass.user.is_admin=true;const e=c.mutation(payload);assert.notEqual(e.payload.request_id,d.payload.request_id);
+ c.stop();
+});
+test('late completion of a prior retry cannot delete a replacement retry',()=>{
+ const p={hass:{user:{id:'u'}},accessEpoch:1,data:{access:{},revision:1}};
+ const c=new PlatformClient(p);const payload={action:'shopping_toggle',id:'s',done:true};
+ const a=c.mutation(payload);c.settle(a.key);const b=c.mutation(payload);
+ c.settle(a.key,null,a.payload.request_id);assert.equal(c.pending.get(b.key).request_id,b.payload.request_id);
+ c.settle(b.key,null,b.payload.request_id);assert.equal(c.pending.size,0);
+});
+test('late privileged response after settings lock is rejected',async()=>{
+ let resolve;const p={hass:{user:{id:'u',is_admin:true}},accessEpoch:1,token:'unlocked'};
+ const c=new PlatformClient(p,{send:()=>new Promise(r=>resolve=r)});
+ const pending=c.request('get');p.token='';resolve({settings_unlocked:true,people:[{food:'private'}]});
+ await assert.rejects(pending,/Stale session/);
+});
