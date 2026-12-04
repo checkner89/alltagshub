@@ -38,7 +38,7 @@ export function effectiveModules(status,local={}){
 export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
         this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.generation=0; this.unsubscribe=null;
-        this.connection=null; this.starting=false; this.dirty=false; this.timer=null;
+        this.connection=null; this.subscriptionScope=null; this.starting=false; this.dirty=false; this.timer=null;
         this.status='polling'; this.recoveryEpoch=0; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
     }
     async request(type,payload,offlineMessage) {
@@ -47,18 +47,19 @@ export class PlatformClient {
         // Never submit a new request to a known-disconnected transport. In particular,
         // do not let an HA websocket library queue a private mutation until reconnect.
         if(!this.isOnline()){this.setStatus('offline');throw Object.assign(Error(offlineMessage||'Offline. Request not sent.'),{code:'offline'});}
-        const epoch=p.accessEpoch,user=p.hass?.user?.id;
+        const epoch=p.accessEpoch,user=p.hass?.user?.id,session=p.accessSession||'';
+        const current=()=>epoch===p.accessEpoch&&user===p.hass?.user?.id&&session===(p.accessSession||'');
         const mutation=type==='change'&&payload?this.mutation(payload):{key:null,payload};
         payload=mutation.payload;
         try {
             const result=await this.adapter.send({type:'haushalt_planer/'+type,...(type==='get'&&p.weekStart?{week:p.weekStart}:{}),...(['get','lock'].includes(type)&&p.token?{token:p.token}:{}),...(p.accessSession?{session:p.accessSession}:{}),...(payload?{payload:{...payload,...(type==='change'&&p.token?{token:p.token}:{})}}:{})});
-            if(epoch!==p.accessEpoch||user!==p.hass?.user?.id)throw Error('Stale session');
+            if(!current())throw Error('Stale session');
             if(result?.access&&p.data?.access&&p.accessChanged(p.data.access,result.access)){const session=p.accessSession;p.accessPurge(result.access);p.accessSession=session;p.accessGate=null;}
             this.settle(mutation.key);
             return result;
         }catch(e){
             // A response from a previous user/permission epoch must not settle a new session's retry or purge its data.
-            if(epoch===p.accessEpoch&&user===p.hass?.user?.id){
+            if(current()){
                 this.settle(mutation.key,e);
                 if(e?.code==='session_required'||type==='get'&&e?.code==='unauthorized'){p.accessPurge({role:'member',managed:true});await p.accessGateRefresh()}
             }
@@ -83,13 +84,14 @@ export class PlatformClient {
         const p=this.panel,conn=this.adapter.connection?.();
         if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate||!conn?.subscribeMessage)return;
         if(globalThis.navigator?.onLine===false||conn.connected===false){this.setStatus('offline');return;}
-        if(this.connection===conn&&(this.starting||this.unsubscribe)){
+        const scope=JSON.stringify([p.accessEpoch,p.hass?.user?.id,p.accessSession||'']);
+        if(this.connection===conn&&this.subscriptionScope===scope&&(this.starting||this.unsubscribe)){
             if(this.status==='offline'&&this.unsubscribe){this.setStatus('live');this.dirty=true;this.schedule();}
             return;
         }
-        this.stop(false);this.connection=conn;this.starting=true;
+        this.stop(this.subscriptionScope!==null&&this.subscriptionScope!==scope);this.connection=conn;this.subscriptionScope=scope;this.starting=true;
         const gen=++this.generation,epoch=p.accessEpoch,user=p.hass?.user?.id;
-        const valid=()=>gen===this.generation&&epoch===p.accessEpoch&&user===p.hass?.user?.id&&p.isConnected&&!p.demoActive&&!p.accessGate;
+        const valid=()=>gen===this.generation&&epoch===p.accessEpoch&&user===p.hass?.user?.id&&scope===JSON.stringify([p.accessEpoch,p.hass?.user?.id,p.accessSession||''])&&p.isConnected&&!p.demoActive&&!p.accessGate;
         const connected=()=>globalThis.navigator?.onLine!==false&&conn.connected!==false;
         globalThis.addEventListener?.('online',this.online);globalThis.addEventListener?.('offline',this.offline);
         conn.addEventListener?.('ready',this.online);conn.addEventListener?.('disconnected',this.offline);
@@ -105,7 +107,7 @@ export class PlatformClient {
         this.connection?.removeEventListener?.('ready',this.online);
         this.connection?.removeEventListener?.('disconnected',this.offline);
         globalThis.removeEventListener?.('online',this.online);globalThis.removeEventListener?.('offline',this.offline);
-        this.connection=null;this.dirty=false;if(clear)this.pending.clear();this.setStatus('polling');
+        this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear)this.pending.clear();this.setStatus('polling');
     }
     reconnect() {
         const p=this.panel,conn=this.adapter.connection?.();
@@ -121,7 +123,7 @@ export class PlatformClient {
     }
     flush() {
         const p=this.panel;
-        if(!this.dirty||globalThis.navigator?.onLine===false||this.adapter.connection?.()?.connected===false||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.ownerDocument?.hidden||p.busy||p.activeDialog||p.accessWorking)return;
+        if(!this.dirty||p.isConnected===false||globalThis.navigator?.onLine===false||this.adapter.connection?.()?.connected===false||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.ownerDocument?.hidden||p.busy||p.activeDialog||p.accessWorking)return;
         if(!p.data?.access?.restricted&&!p.canAutoRefresh())return;
         if(p.data?.access?.restricted&&p.shadowRoot.activeElement)return;
         if(['family','finance'].includes(p.tab))return;

@@ -339,3 +339,27 @@ test('image provider must advertise image feature',()=>{assert.equal(imageEntity
 
 import {composeMealRequest} from '../custom_components/haushalt_planer/static/ai-ui.js';
 test('AI structured planning builds exact consent preview without optional blanks',()=>{assert.equal(composeMealRequest('  Pasta  ',{},'','de'),'Pasta');assert.equal(composeMealRequest('',{},'','en'),'');const s=composeMealRequest('',{count:3,minutes:25,budget:'30 EUR',stock:''},'Strictly exclude: peanuts','en');assert.match(s,/Meals: 3/);assert.match(s,/Maximum cooking time \(min\): 25/);assert.match(s,/Budget: 30 EUR/);assert.match(s,/Strictly exclude: peanuts/);assert.ok(!s.includes('Available ingredients'))});
+
+test('same connection renewed session replaces subscription and ignores old events',async()=>{
+ const events=[],cancellations=[];let loads=0;
+ const conn={connected:true,subscribeMessage:async(cb,msg)=>{const i=events.length;events.push({cb,msg});return ()=>cancellations.push(i)}};
+ const p={hass:{user:{id:'u'}},accessEpoch:1,accessSession:'old',isConnected:true,data:{access:{restricted:false}},canAutoRefresh:()=>true,load:()=>{loads++}};
+ const client=new PlatformClient(p,{connection:()=>conn});
+ try{
+  client.start();await new Promise(r=>setImmediate(r));assert.equal(events.length,1);
+  p.accessSession='renewed';events[0].cb({refresh:true});assert.equal(client.dirty,false);
+  client.start();await new Promise(r=>setImmediate(r));assert.equal(events.length,2);
+  assert.deepEqual(cancellations,[0]);assert.equal(events[1].msg.session,'renewed');
+  events[0].cb({refresh:true});assert.equal(client.dirty,false);
+  events[1].cb({refresh:true});assert.equal(client.dirty,true);client.flush();assert.equal(loads,1);
+ }finally{client.stop()}
+});
+test('renewed session rejects late read and ignores old authorization failure',async()=>{
+ let resolve,reject,purges=0;
+ const p={hass:{user:{id:'u'}},accessEpoch:1,accessSession:'old',accessPurge:()=>{purges++},accessGateRefresh:async()=>{}};
+ const client=new PlatformClient(p,{send:()=>new Promise((r,j)=>{resolve=r;reject=j})});
+ const old=client.request('private',{action:'detail'});p.accessSession='renewed';resolve({name:'Old private view'});
+ await assert.rejects(old,/Stale session/);
+ const second=client.request('get');p.accessSession='newer';reject(Object.assign(Error('Expired'),{code:'session_required'}));
+ await assert.rejects(second,/Expired/);assert.equal(purges,0);
+});
