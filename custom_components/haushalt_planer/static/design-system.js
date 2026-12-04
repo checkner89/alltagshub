@@ -507,9 +507,13 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
 }
 
 nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
-/* On narrow screens the wrapped header must not cover the navigation after focus scrolling. */
+/* On narrow screens keep the open header menu in flow, not over the navigation. */
 @media(max-width:600px){
- header{position:relative;top:auto}
- nav.group-nav summary,nav.group-nav button{scroll-margin-block:16px}
+ header:has(>.header-more[open]){position:relative;top:auto;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;grid-template-rows:auto auto}
+ header:has(>.header-more[open]):not(:has(>.quick-create)){grid-template-columns:44px minmax(0,1fr) 44px}
+ header>.header-more[open]{grid-column:1/-1;grid-row:2;position:static;min-width:0}
+ header>.header-more[open]>summary{position:absolute;inset-block-start:8px;inset-inline-end:max(6px,env(safe-area-inset-right,0px))}
+ header>.header-more[open]>.header-more-menu{position:static;width:100%;max-width:100%;margin:0}
+ nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
 }
 `;
