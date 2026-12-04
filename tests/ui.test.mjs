@@ -225,3 +225,22 @@ test('late request failure cannot settle retry or purge data in a new permission
  await assert.rejects(pending,/Expired old session/);
  assert.equal(purges,0);assert.equal(client.pending.get(key),retry);client.stop();
 });
+
+import {observeCalendarConnection,calendarRefreshDue} from '../custom_components/haushalt_planer/static/calendar-ui.js';
+test('calendar refresh is deferred offline, then due on reconnect without dropping cache',()=>{
+ let online=true;const c={isOnline:()=>online,recoveryEpoch:0};
+ const s={loaded:true,busy:false,expires:1000,events:[{summary:'Fixture'}]};
+ assert.equal(observeCalendarConnection(s,c),true);assert.equal(calendarRefreshDue(s,100),false);
+ online=false;assert.equal(observeCalendarConnection(s,c),false);assert.equal(calendarRefreshDue(s,2000),false);
+ online=true;c.recoveryEpoch++;assert.equal(observeCalendarConnection(s,c),true);assert.equal(calendarRefreshDue(s,100),true);
+ assert.equal(s.stale,true);assert.equal(s.events.length,1);
+ s.busy=true;assert.equal(calendarRefreshDue(s,100),false);
+ s.busy=false;s.expires=1000;observeCalendarConnection(s,c);assert.equal(calendarRefreshDue(s,100),false);
+ c.recoveryEpoch++;observeCalendarConnection(s,c);assert.equal(calendarRefreshDue(s,100),true);
+});
+test('transport recovery epoch advances once after observed disconnection',()=>{
+ const conn={connected:true};const p={hass:{user:{id:'u'}}};
+ const c=new PlatformClient(p,{connection:()=>conn});
+ conn.connected=false;c.setStatus('offline');assert.equal(c.isOnline(),false);assert.equal(c.recoveryEpoch,0);
+ conn.connected=true;c.setStatus('polling');c.setStatus('live');assert.equal(c.isOnline(),true);assert.equal(c.recoveryEpoch,1);
+});

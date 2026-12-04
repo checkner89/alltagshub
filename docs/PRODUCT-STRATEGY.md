@@ -1,4 +1,4 @@
-# Alltagshub – Produktstrategie / Product strategy (0.15.0 RC)
+# Alltagshub – Produktstrategie / Product strategy (0.15.1 RC)
 
 ## Positionierung / Positioning
 
@@ -57,3 +57,5 @@ The candidate introduces an injectable transport seam, capability detection, sel
 ## 0.15 reliability / Verbindungsstabilität
 
 The first candidate improves the HA live-connection lifecycle and isolates late failed requests from new authorization epochs. No offline writes, native API authentication or standalone app are introduced. Physical devices and household beta validation remain open.
+
+0.15.1 extends recovery behavior to weekly and family calendars while preserving the explicit auto-refresh preference, in-memory cache boundaries and draft protections.

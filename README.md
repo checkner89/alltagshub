@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.15.0-115e55)
+![Version](https://img.shields.io/badge/Version-0.15.1-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -17,7 +17,9 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 ## Funktionen auf einen Blick
 
-**Verbindungsstabilität (0.15.0):** Nach einer Unterbrechung wird der gemeinsame Datenstand bei wiederhergestellter Verbindung aktualisiert, sofern kein aktiver Entwurf dies verhindert. Keine automatische Offline-Übertragung von Änderungen.
+**Verbindungsstabilität und Kalender (0.15.1):** Wochen- und Familienkalender aktualisieren nach erkannter Wiederverbindung automatisch, wenn die automatische Aktualisierung aktiviert ist. Bereits geladene Termine bleiben während der Abfrage sichtbar; bei Berechtigungs- oder Quellenwechsel werden sie verworfen.
+
+ Nach einer Unterbrechung wird der gemeinsame Datenstand bei wiederhergestellter Verbindung aktualisiert, sofern kein aktiver Entwurf dies verhindert. Keine automatische Offline-Übertragung von Änderungen.
 
 **Platform & Product Experience:** Die Tagesagenda führt berechtigte HA-Termine, Haushaltsaufgaben und Mahlzeiten aus dem lokalen Essensplan zusammen. Die Startseite zeigt bis zu drei priorisierte Hinweise ohne doppelte Einkaufs-/Aufgabenkennzahlen; Kalender-Vorschau nur nach Aktivierung. Einkaufsmodus mit erreichbarer Schnelleingabe und Artikelmenü, kompaktere Familienprofile, freiwillige KI-Rezeptalternative und geführte Geräte-Zustandsübernahme. Ein neuer Transportadapter ist die Grundlage für weitere Plattformen. Der getrennte [Android-Verbindungsprototyp](android-connect/README.md) öffnet HA extern; eine native App mit eigener Anmeldung ist noch nicht verfügbar.
 

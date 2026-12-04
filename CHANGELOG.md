@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.15.1
+
+**Kalenderaktualisierung und Wiederverbindung / Calendar refresh and reconnection**
+
+- Wochen- und Familienkalender erneuern bei aktivierter Automatik nach erkannter Wiederverbindung ihre Abfrage; erkannte Offline-Verbindungen unterdrücken Kalenderanfragen / Weekly and family calendars refresh after detected reconnection when auto-refresh is enabled; suppress calendar reads while offline.
+- Bereits geladene Termine bleiben während einer Abfrage im gleichen autorisierten Kontext sichtbar; Profil-, Quellen-, Wochen- und Berechtigungswechsel verwerfen betroffene Daten / Retain events during refresh in the same authorized scope; invalidate on profile, source, week or permission changes.
+- Manuelle Aktualisierung bleibt manuell. DE/EN-Regressionstests und Anleitungen erweitert; keine Datenmigration oder Offline-Schreibwarteschlange / Manual mode stays manual; bilingual regression tests and guides updated; no migration or offline write queue.
+
+
 ## 0.15.0
 
 **Verbindungsstabilität / Connection reliability**
