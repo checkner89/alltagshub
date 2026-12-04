@@ -30,7 +30,7 @@ from .recipe_library import recipe_page,recipe_detail,recipe_image,save_recipe,i
 from .recipe_upload import Upload
 from .recipe_source import fetch_recipe_source,validate_url as validate_recipe_url
 from .recipe_document import document_payload,extract_document
-from .meals import change_meals,meal_week,week_start,clean_calendar_entity
+from .meals import save_generated_meal,change_meals,meal_week,week_start,clean_calendar_entity
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
 from .ingredients import ingredient_report,add_missing
@@ -353,7 +353,7 @@ async def ws_change(hass,connection,msg):
     shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield')
-    meal_actions=('meal_add','meal_edit','meal_delete','meal_shop')
+    meal_actions=('meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add')
     catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
@@ -393,6 +393,10 @@ async def ws_change(hass,connection,msg):
                     if not preferences(data)['shopping_enabled'] or not preferences(data)['pantry_enabled'] or not preferences(data)['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
                     if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                     add_missing(data,week_start(payload.get('week'),today),payload.get('list_id',''))
+                elif action=='meal_recipe_add':
+                    if not preferences(data)['recipes_enabled']: raise ValueError('Recipe library disabled')
+                    if type(payload.get('revision')) is not int or payload['revision']!=previous['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
+                    save_generated_meal(data,payload,today)
                 else: change_meals(data,payload,today)
             elif action in recipe_actions:
                 if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')

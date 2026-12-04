@@ -73,3 +73,27 @@ def meal_week(data,start):
             row['recipe_available']=bool(row['recipe_id'] in recipes)
             rows.append(row)
     return sorted(rows,key=lambda x:(x['date'],SLOTS.index(x['slot']),x['id']))
+
+def save_generated_meal(data,payload,today):
+    """Validate both records before publishing either. Caller holds the revision lock."""
+    from .ai_assistant import meal_recipe_fields
+    from .recipes import clean_recipe, MAX_LIBRARY
+    row=meal_recipe_fields(payload.get("generated_recipe"))
+    if payload.get("recipe_id") or payload.get("id"):
+        raise ValueError("A generated recipe can only create a new meal")
+    value=clean_recipe({"title":row["title"],"yield":row["servings"],"text":row["description"],
+                        "ingredients":row["ingredients"],"instructions":row["instructions"],
+                        "prepTime":row["prep_time"],"cookTime":row["cook_time"],
+                        "categories":row["categories"],"notes":"KI-generierter Vorschlag / AI-generated suggestion. Zutaten und Eignung prüfen / Review ingredients and suitability."})
+    recipes=data.get("recipes",[])
+    # Only reuse an exact recipe, never a title-only match (different allergens/quantities).
+    def signature(r):
+        return tuple(" ".join(str(r.get(k,"")).split()) for k in ("title","yield","ingredients","instructions"))
+    existing=next((r for r in recipes if signature(r)==signature(value)),None)
+    if existing is None and len(recipes)>=MAX_LIBRARY:
+        raise ValueError("Recipe library full")
+    uid=uuid4().hex
+    recipe=existing or {"id":uid,"mela_id":uid,**value}
+    proposed={"recipes":[*recipes] if existing else [*recipes,recipe],"meals":[*data.get("meals",[])],"people":data.get("people",[])}
+    change_meals(proposed,{**payload,"action":"meal_add","recipe_id":recipe["id"],"base_servings":0},today)
+    data["recipes"],data["meals"]=proposed["recipes"],proposed["meals"]
