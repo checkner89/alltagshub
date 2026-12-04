@@ -524,4 +524,13 @@ nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
  nav.group-nav .nav-label{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 }
 
+
+/* Bound navigation at the actual content width, not just viewport width. */
+nav.group-nav{min-width:0;max-width:100%;flex-wrap:wrap}
+nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 110px;min-width:0;max-width:100%;margin:0}
+nav.group-nav>.nav-group>summary,nav.group-nav>.nav-single{width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+nav.group-nav .nav-label{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
+@media(max-width:600px){nav.group-nav .nav-chevron{display:none}}
+
 `;
