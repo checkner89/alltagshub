@@ -342,6 +342,7 @@ async def ws_lock(hass,connection,msg):
         profile=await authorize(hass,rt,connection,msg,'lock')
         if profile is None: return
         rt['access'].revoke(connection.user,msg.get('token'))
+        rt['read_cache'].invalidate_user(connection.user.id)
         connection.send_result(msg['id'],{})
 
 @websocket_api.websocket_command({'type':'haushalt_planer/change',vol.Optional('session'):str,'payload':dict})
@@ -943,6 +944,7 @@ async def ws_access(hass,connection,msg):
                 result={'session_valid':True}
             elif action=='lock':
                 sessions.revoke_token(user,msg.get('session'))
+                rt['read_cache'].invalidate_user(user.id)
                 result={'locked':True}
             elif action=='self_password':
                 if not profile['managed'] or not sessions.allowed(current,user,msg.get('session')) or not sessions.permit(user): raise PermissionError()
@@ -951,6 +953,7 @@ async def ws_access(hass,connection,msg):
                 encoded=await hass.async_add_executor_job(confirmed_password,p.get('password'),p.get('password_confirmation'))
                 candidate=deepcopy(current); policy.set_personal_hash(candidate,user,encoded)
                 await rt['policy_store'].async_save(candidate); rt['policy']=candidate; sessions.revoke_user(user.id)
+                rt['read_cache'].invalidate_user(user.id)
                 result={'locked':True}
             elif action in ('register','device_status','open'):
                 if not profile['managed']: raise PermissionError()
@@ -991,10 +994,12 @@ async def ws_access(hass,connection,msg):
                             policy.set_personal_hash(candidate,target,encoded)
                         await rt['policy_store'].async_save(candidate); rt['policy']=candidate
                         sessions.revoke_user(target.id)
+                        rt['read_cache'].invalidate_user(target.id)
                     else:
                         policy.device_status(candidate,p.get('device'),'approved' if action=='approve' else 'revoked',p.get('revision'))
                         await rt['policy_store'].async_save(candidate); rt['policy']=candidate
                         sessions.revoke_device(p['device'])
+                        rt['read_cache'].invalidate_views()
                     result={'revision':candidate['revision']}
             else: raise ValueError('Unknown access action')
             connection.send_result(msg['id'],result)

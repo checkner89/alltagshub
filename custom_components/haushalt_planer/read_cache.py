@@ -18,12 +18,27 @@ class ReadCache:
         self.day=None
         self.views=OrderedDict()
 
+    def invalidate_user(self,user_id):
+        """Drop all cached projections for an account after an access change."""
+        for key in list(self.views):
+            if key[1]==user_id:
+                del self.views[key]
+
+    def invalidate_views(self):
+        self.views.clear()
+        self.source=None
+        self.day=None
+
     def prepare(self,data,today):
+        if self.source is not None and (self.source is not data or self.day!=today):
+            self.invalidate_views()
         if self.checked is data and self.checked_day==today:
             return data,False
         candidate=deepcopy(data)
         changed=ensure(candidate,today)
         result=candidate if changed else data
+        if changed:
+            self.invalidate_views()
         self.checked=result
         self.checked_day=today
         return result,changed

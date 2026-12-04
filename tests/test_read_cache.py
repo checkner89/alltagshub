@@ -100,3 +100,28 @@ class ReadCacheTests(unittest.TestCase):
         self.assertIsNot(next_view,b)
         self.assertEqual(next_view,snapshot(self.data,self.today,week,True,'b'))
         self.assertLessEqual(len(self.cache.views),2)
+
+    def test_account_revocation_discards_only_affected_cached_views(self):
+        a=self.cache.view(self.data,self.today,None,'a',True,True,'a')
+        b=self.cache.view(self.data,self.today,None,'b',False,False,'b')
+        self.cache.invalidate_user('a')
+        self.assertEqual(len(self.cache.views),1)
+        self.assertIs(self.cache.view(self.data,self.today,None,'b',False,False,'b'),b)
+        self.assertIsNot(self.cache.view(self.data,self.today,None,'a',True,True,'a'),a)
+        self.cache.invalidate_views()
+        self.assertFalse(self.cache.views)
+        self.assertIsNone(self.cache.source)
+        self.assertIsNone(self.cache.day)
+
+    def test_prepare_drops_obsolete_cached_state_before_next_view(self):
+        self.cache.view(self.data,self.today,None,'a',True,True,'a')
+        replacement=deepcopy(self.data)
+        replacement['people'][0]['name']='Updated'
+        self.cache.prepare(replacement,self.today)
+        self.assertFalse(self.cache.views)
+        self.assertIsNone(self.cache.source)
+        v=self.cache.view(replacement,self.today,None,'a',True,True,'a')
+        self.assertEqual(v['people'][0]['name'],'Updated')
+        self.cache.prepare(replacement,self.today+timedelta(days=7))
+        self.assertFalse(self.cache.views)
+        self.assertIsNone(self.cache.source)

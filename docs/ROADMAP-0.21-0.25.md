@@ -23,5 +23,7 @@ The milestones below are acceptance targets, not claims of implemented features.
 ## Initial 0.21 quality work
 
 - [x] Add cache regression coverage for LRU ordering and person/permission/week separation.
-- [ ] Execute tests on the final candidate and record evidence.
+- [x] Initial LRU and isolation regressions passed on base program head (CI run 47425725695).
+- [x] Proactively evict stale household snapshots at state/date changes and evict account projections at explicit lock, password or access-policy changes; device revocation clears projections.
+- [ ] Verify new invalidation tests and complete final-candidate evidence.
 - [ ] Complete remaining 0.21 gates before starting subsequent functional milestones.
