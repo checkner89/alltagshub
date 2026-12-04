@@ -98,7 +98,7 @@ function checkPopup(p,r,t){
 }
 export function installOrganizationUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,groups=Panel.prototype.navigationGroups,click=Panel.prototype.click,editor=Panel.prototype.hasActiveEditor,target=Panel.prototype.editorNavigationTarget,connected=Panel.prototype.connectedCallback,disconnected=Panel.prototype.disconnectedCallback;
- Panel.prototype.navigationGroups=function(){const g=groups.call(this);if(permitted(this)){const home=g.find(x=>x[0]==='home');if(home){if(this.data.preferences?.maintenance_enabled!==false)home[3].push(['inventory',t('Inventar','Inventory')]);home[3].push(['notifications',t('Benachrichtigungen','Notifications')])}}return g};
+ Panel.prototype.navigationGroups=function(){const g=groups.call(this);if(permitted(this)){const home=g.find(x=>x[0]==='home');if(home){const household=g.find(x=>x[0]==='household')||home;if(this.data.preferences?.maintenance_enabled!==false)household[3].push(['inventory',t('Inventar','Inventory')]);home[3].push(['notifications',t('Benachrichtigungen','Notifications')])}}return g};
  Panel.prototype.editorNavigationTarget=function(a){return ['inventory','notifications'].includes(a)?a:target.call(this,a)};
  Panel.prototype.organizationDraftActive=function(){return !!record(this).draft};
  Panel.prototype.hasActiveEditor=function(){return this.organizationDraftActive()||editor.call(this)};

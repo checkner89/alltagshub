@@ -499,4 +499,33 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
  .group-nav summary,.group-nav .nav-single{min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere}
  .group-nav .nav-label{display:block;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* 0.21 shared interaction and layout primitives */
+main :is(section,article,.head,.fields,.private-actions,.private-row-actions){min-width:0}
+main :is(input[type=date],input[type=datetime-local],input[type=time]){box-sizing:border-box;min-inline-size:0;max-inline-size:100%;-webkit-appearance:none;appearance:none;text-align:start}
+main :is(input[type=date],input[type=datetime-local],input[type=time])::-webkit-date-and-time-value{min-width:0;text-align:start}
+main label> :is(input:not([type=checkbox]):not([type=radio]),select,textarea){box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
+main .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:end}
+main .fields label{min-width:0;overflow-wrap:anywhere}
+main :is(.private-actions,.private-row-actions,.org-actions,.experience-quick,.meal-actions){align-items:stretch}
+main :is(.private-actions,.private-row-actions,.org-actions,.experience-quick,.meal-actions) button{min-height:44px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+main :is(input,textarea,select,button,summary){scroll-margin-block:96px 90px}
+main .task-editor-card{display:grid;gap:12px;border:1px solid var(--line);border-radius:var(--radius-card);padding:16px;margin-block:16px;background:var(--surface)}
+main .task-editor-card>.head{margin:0;align-items:flex-end}
+main .task-editor-card>.head label{margin:0}
+main .task-editor-card>.head button{flex:none}
+main .task-editor-card details{border-top:1px solid var(--line);padding-top:8px}
+main .task-editor-card summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--accent);cursor:pointer}
+main .task-editor-card summary::before{content:"›";margin-inline-end:8px}
+main .task-editor-card details[open]>summary::before{transform:rotate(90deg)}
+main .private-management{border:1px solid var(--line);border-radius:var(--radius-control);padding:0 12px;margin:12px 0}
+main .private-management>summary{min-height:44px;cursor:pointer;display:flex;align-items:center;font-weight:650;color:var(--accent)}
+main .private-management .private-actions{margin-block:0 12px}
+@media(max-width:600px){
+ main .fields{grid-template-columns:minmax(0,1fr)}
+ main .task-editor-card{padding:12px;border-radius:var(--radius-card-mobile)}
+ main :is(.private-actions,.private-row-actions,.org-actions) button{flex:1 1 120px}
+ nav.group-nav{flex-wrap:wrap}
+ nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 28%;min-width:0}
+}
 `;
