@@ -29,6 +29,12 @@ export function negotiatePlatformProtocol(status,supported=PLATFORM_PROTOCOL){
     if(min>max)throw failure('protocol_incompatible');
     return Object.freeze({protocol:max,serverVersion:status.version,storageSchema:status.storage_schema,live:status.live===true});
 }
+export const MODULE_KEYS=Object.freeze(['tasks','shopping','recipes','pantry','meals','maintenance','family','finance','rewards','challenges','projects','ai','calendar','areas']);
+export function effectiveModules(status,local={}){
+    const modules=status?.modules;
+    if(!modules||typeof modules!=='object'||Array.isArray(modules))throw Object.assign(Error('Invalid capability response'),{code:'invalid_capabilities'});
+    return Object.freeze(Object.fromEntries(MODULE_KEYS.map(key=>[key,Object.hasOwn(modules,key)&&modules[key]===true&&local[key]!==false])));
+}
 export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
         this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.generation=0; this.unsubscribe=null;
@@ -60,6 +66,7 @@ export class PlatformClient {
         }
     }
     async negotiateProtocol(supported=PLATFORM_PROTOCOL){return negotiatePlatformProtocol(await this.request('platform',{action:'status'}),supported);}
+    async moduleCapabilities(){const local=this.capabilities();return effectiveModules(await this.request('platform',{action:'capabilities'}),{ai:local.ai,calendar:local.calendar,areas:local.areas});}
     capabilities(){return platformCapabilities(this.adapter);}
     entityStates(domain){return this.adapter.entityStates?.(domain)||{};}
     timeZone(){return this.adapter.timeZone?.()||'UTC';}

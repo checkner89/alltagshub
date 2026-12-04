@@ -1012,6 +1012,8 @@ async def ws_platform(hass,connection,msg):
             return
         if action=='status':
             connection.send_result(msg['id'],platform.protocol_status('0.16.0')); return
+        if action=='capabilities':
+            connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
             connection.send_error(msg['id'],'unauthorized','Administrator required'); return
         now=dt_util.now().astimezone(timezone.utc)
