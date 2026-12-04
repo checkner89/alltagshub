@@ -154,7 +154,7 @@ function shoppingWorkspace(p,t,main){
  for(const node of sections)list.append(node);
  primary.append(editor,list);
  const extras=editor.querySelector('.shopping-extra>summary');if(extras)extras.textContent=t('Details hinzufügen (Menge, Kategorie, Notiz)','Add details (quantity, category, note)');
- const batch=editor.querySelector('.experience-shopping-batch>summary');if(batch)batch.textContent=t('Mehrere Artikel · ohne KI','Multiple items · no AI');
+ const batch=editor.querySelector('.experience-shopping-batch>summary');if(batch)batch.textContent=t('Liste einfügen','Paste a list');
  const empty=list.querySelector('.module-empty');if(empty&&!list.querySelector('.shopping-row')){
   const actions=el(p,'div');actions.className='shopping-empty-actions';
   const focus=btn(p,t('Artikel erfassen','Add an item'),()=>{if(!p.busy&&!p.activeDialog)editor.querySelector('[data-shopping-field="name"]')?.focus()});
@@ -162,16 +162,7 @@ function shoppingWorkspace(p,t,main){
   if(multiple)actions.append(btn(p,t('Liste einfügen','Paste a list'),()=>{if(!p.busy&&!p.activeDialog){multiple.open=true;multiple.querySelector('textarea')?.focus()}}));
   empty.append(actions);
  }
- const ai=main.querySelector('.alltagshub-ai'),trigger=main.querySelector('.ai-context-trigger');
- if(ai&&trigger){
-  const title=el(p,'h2',t('Einkauf mit KI','Shopping with AI'));title.className='shopping-ai-heading';
-  const description=el(p,'p',t('Aus einer Nachricht, Rezeptidee oder einem freien Text Einkaufsartikel vorschlagen lassen. Du prüfst die Vorschläge vor der Übernahme.','Turn a message, meal idea or free text into suggested shopping items. Review suggestions before adding them.'));
-  description.className='shopping-ai-description';
-  const example=el(p,'small',t('Beispiel: Frühstück für vier Personen.','Example: Breakfast for four people.'));example.className='shopping-ai-example';
-  trigger.textContent=t('KI-Assistent öffnen','Open AI assistant');const details=ai.querySelector('details');details?.before(title,description,example,trigger);
-  side.append(ai);
-  if(empty&&!list.querySelector('.shopping-row'))empty.querySelector('.shopping-empty-actions')?.append(btn(p,t('KI nutzen','Use AI'),()=>trigger.click()));
- }
+ const ai=main.querySelector('.alltagshub-ai');if(ai)side.append(ai);
  const management=main.querySelector('.shopping-management');if(management){const h=el(p,'h2',t('Listen & Produkte','Lists & products'));management.prepend(h);side.append(management)}
  if(!side.children.length)side.hidden=true;
 }
@@ -184,7 +175,7 @@ function pantryWorkspace(p,t,main){
  const core=['name','quantity','unit','category'].map(lookup).filter(Boolean);
  const stock=['minimum','warning','target','list_id'].map(lookup).filter(Boolean),extra=['location','expiry','note'].map(lookup).filter(Boolean),auto=lookup('auto_restock');
  fields.classList.add('pantry-core-fields');
- const advanced=disclosure(p,'pantry-advanced',t('Erweiterte Optionen · Bestandsregeln & Details','Advanced options · stock rules & details'),[...stock,...extra,auto],!!p.pantryDraft?.id||!!p.pantryDraft?.auto_restock);
+ const advanced=disclosure(p,'pantry-advanced',t('Bestandsregeln & weitere Details','Stock rules & more details'),[...stock,...extra,auto],!!p.pantryDraft?.id||!!p.pantryDraft?.auto_restock);
  if(advanced){
   advanced.classList.add('pantry-advanced');
   const group=(title,nodes,help)=>{const box=el(p,'div');box.className='pantry-field-group';box.append(el(p,'h3',title));if(help)box.append(el(p,'small',help));const grid=el(p,'div');grid.className='fields pantry-advanced-fields';grid.append(...nodes.filter(Boolean));box.append(grid);return box};
@@ -288,13 +279,7 @@ function kitchenJourney(p,t,main){
  }
 }
 function kitchenWideLayout(p,t,main){
- const ai=main.querySelector('.alltagshub-ai'),trigger=main.querySelector('.ai-context-trigger');
- const prepareAI=(title,description)=>{
-  if(!ai||!trigger)return;
-  const details=ai.querySelector('details');if(!details)return;
-  const h=el(p,'h2',title),desc=el(p,'p',description);desc.className='kitchen-ai-description';
-  details.before(h,desc,trigger);trigger.textContent=t('KI-Assistent öffnen','Open AI assistant');ai.classList.add('kitchen-ai-card');
- };
+ const ai=main.querySelector('.alltagshub-ai');const prepareAI=()=>{if(ai)ai.classList.add('kitchen-ai-card')};
  if(p.tab==='recipes'&&!p.recipeCooking&&!p.recipeEditing&&p.recipeCurrent?.()){
   const article=main.querySelector('.recipe-detail:not(.cook-mode)'),toolbar=main.querySelector('.recipe-toolbar');if(!article||!toolbar)return;
   main.classList.add('kitchen-recipe-detail-page');
@@ -324,10 +309,10 @@ function deviceLayout(p,t,main){
  section.classList.add('experience-device-settings');
 }
 function familyLayout(p,t,main){
- if(p.tab!=='family'||p.privateDraft||p.privatePending||!p.privateRecord)return;
+ if(!['family','finance'].includes(p.tab)||p.privateDraft||p.privatePending||!p.privateRecord)return;
  const selector=main.querySelector('[data-private-select]'),actions=main.querySelector('.private-actions'),profile=selector?.closest('section')||actions?.closest('section');if(!profile)return;
  const nodes=[...profile.children].filter(x=>x===actions||x.matches('details.points-help, label.checkline, small'));
- const admin=disclosure(p,'family-admin',t('Profil & Datenschutz','Profile & privacy'),nodes);if(admin){admin.classList.add('experience-family-admin');profile.append(admin)}
+ const family=p.tab==='family',admin=disclosure(p,family?'family-admin':'finance-admin',family?t('Profil & Datenschutz','Profile & privacy'):t('Finanzbuch verwalten & sichern','Manage and back up ledger'),nodes);if(admin){admin.classList.add(family?'experience-family-admin':'private-management');profile.append(admin)}
 }
 function switchProfile(p,id){const select=p.shadowRoot.querySelector('[data-private-select]');if(!select||p.privateDraft||p.privatePending||!p.privateItems?.some(x=>x.id===id))return;select.value=id;select.dispatchEvent(new Event('change',{bubbles:true,composed:true}))}
 function family(p,t,main){
@@ -372,8 +357,8 @@ async function loadFamilyOverview(p,t,state){
 function familyOverviewUI(p,t,section){
  const key=sharedFamilyScope(p);if(!key)return;
  const r=record(p);let state=r.familyOverview;if(!state||state.scope!==key){state={scope:key,busy:false,error:'',rows:null,loaded:0};r.familyOverview=state}
- const box=el(p,'div');box.className='experience-family-overview';
- const head=el(p,'div');head.className='head';head.append(el(p,'h3',t('Familienüberblick','Family overview')));const load=btn(p,state.busy?t('Laden …','Loading …'):t('Freigegebene Profile anzeigen','Show authorized profiles'),()=>loadFamilyOverview(p,t,state));load.dataset.familyOverviewLoad='true';load.disabled=state.busy||p.busy;head.append(load);box.append(head);
+ const box=el(p,'details');box.className='experience-family-overview';box.open=!!(state.rows||state.busy||state.error);box.append(el(p,'summary',t('Weitere freigegebene Familienprofile','Other shared family profiles')));
+ const head=el(p,'div');head.className='head';head.append(el(p,'h3',t('Gemeinsame Termine','Shared appointments')));const load=btn(p,state.busy?t('Laden …','Loading …'):t('Freigegebene Profile anzeigen','Show authorized profiles'),()=>loadFamilyOverview(p,t,state));load.dataset.familyOverviewLoad='true';load.disabled=state.busy||p.busy;head.append(load);box.append(head);
  const privacy=el(p,'details');privacy.className='family-scope-info';privacy.append(el(p,'summary',t('Welche Termine werden gezeigt?','Which appointments are shown?')),el(p,'small',t('Nur auf Abruf: Termine aus bis zu acht freigegebenen Profilen. Keine persönlichen Profile, Notizen, Gesundheitsdaten oder KI-Übertragung.','On demand: appointments from up to eight authorized profiles. No personal spaces, notes, health data or AI transfer.')));box.append(privacy);
  if(state.error){const err=el(p,'p',state.error);err.setAttribute('role','alert');box.append(err)}
  if(state.rows){box.append(el(p,'small',state.loaded+' '+t('Profile geladen · Vorschau, nicht vollständig','profiles loaded · preview, not exhaustive')));for(const row of state.rows){const item=el(p,'div');item.className='experience-family-event';item.append(el(p,'strong',row.title||p.privateKindName(row.kind)),el(p,'small',row.profileName+' · '+p.privateTime(row.occurrence)));box.append(item)}if(!state.rows.length)box.append(el(p,'p',t('Keine Termine in der Vorschau.','No appointments in this preview.')));box.append(btn(p,t('Übersicht schließen','Close overview'),()=>{state.rows=null;state.error='';p.render()}))}
@@ -386,7 +371,7 @@ function familyAgendaUI(p,t,main){
  if(!days.length)section.append(el(p,'small',t('Keine gespeicherten Profiltermine für die nächsten sieben Tage.','No saved profile appointments in the next seven days.')));
  const help=el(p,'details');help.className='family-scope-info';help.append(el(p,'summary',t('Zur Vorschau','About the preview')),el(p,'small',t('Bis zu 12 geladene Termine dieses Profils. Verknüpfte HA-Kalender stehen separat darunter.','Up to 12 loaded appointments from this profile. Linked HA calendars appear separately below.')));section.append(help);
  const actions=el(p,'div');actions.className='experience-quick family-quick-actions';for(const [kind,label] of [['note',t('Notiz','Note')],['packing',t('Packliste','Packing list')],['handover',t('Übergabe','Handover')]]){const b=btn(p,label,()=>{if(!permitted(p)||p.busy||p.privateDraft||p.privateRecord?.id!==r.id||p.privateId!==r.id)return;const now=p.privateLocalTime(new Date().toISOString());p.privateOpenDraft('event',{kind,start:now,heading:label})});b.dataset.familyQuick=kind;const plus=el(p,'span','+');plus.setAttribute('aria-hidden','true');b.prepend(plus);actions.append(b)}section.append(actions);familyOverviewUI(p,t,section);
- const profile=main.querySelector('[data-private-select]')?.closest('section');if(profile)profile.after(section);
+ const profile=main.querySelector('[data-private-select]')?.closest('section');if(profile)profile.after(section);section.dataset.familyAgenda='true';
 }
 export function timerRemaining(deadline,now=Date.now()){return Math.max(0,Math.ceil((deadline-now)/1000))}
 function stopTimer(r){clearInterval(r.timer);r.timer=null;r.deadline=0;r.finished=false;r.recipe=''}

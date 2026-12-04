@@ -1,5 +1,19 @@
 # Änderungen
 
+## 0.20.25
+
+**Konsolidierter UX- und KI-Release-Kandidat / Consolidated UX and AI release candidate**
+
+- 0.20.11–0.20.13: gemeinsame Layoutregeln, fokussierbare Navigation, eindeutige Modulrouten / shared layout rules, focus-safe navigation and unique module routes.
+- 0.20.14–0.20.15: automatische Kalenderaktualisierung, kompakter Familienüberblick / automatic calendar refresh and compact family overview.
+- 0.20.16–0.20.17: getrennte Aufgabenkarten, direkte Planung und Projektzuordnung im Entwurf / distinct task cards, inline scheduling and draft project assignment.
+- 0.20.18–0.20.19: fokussierte Küchenaktionen, verständlichere Finanz- und Organisationsansichten / focused kitchen actions, clearer finance and organization views.
+- 0.20.20–0.20.22: haushaltsweit gespeicherte Text-/Bildanbieter, eindeutige KI-Aktionen, Verbindungstest / household-wide text/image provider defaults, contextual AI actions and connectivity test.
+- 0.20.23–0.20.24: strukturierte Essenspräferenzen, exakte Anfragevorschau, Backup-Isolation und Regressionstests / structured meal preferences, exact request preview, backup isolation and regression tests.
+- 0.20.25: konsistente Versionsangaben, aktualisierte DE/EN-Anleitungen und Abnahme vor Veröffentlichung / consistent versions, updated bilingual guides and acceptance before publication.
+
+Kein automatischer HA-Neustart. / No automatic HA restart.
+
 ## 0.20.10
 
 **Haushaltsmitglieder und Inventar / Household members and inventory**

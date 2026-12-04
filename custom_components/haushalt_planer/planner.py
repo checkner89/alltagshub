@@ -16,12 +16,16 @@ def reset_household(data,confirmation):
     return result
 
 def preferences(data):
-    return {'planned_time':True,'actual_time':True,'guide_done':False,'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled')}}
+    return {'planned_time':True,'actual_time':True,'guide_done':False,'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'',**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity')}}
 
 def clean_preferences(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Einstellungen.')
     result=preferences({'settings':value})
-    if any(type(v) is not bool for v in result.values()): raise ValueError('Ungültige Einstellungen.')
+    for k,v in result.items():
+        if k in ('ai_text_entity','ai_image_entity'):
+            if not isinstance(v,str) or (v and not re.fullmatch(r'ai_task\.[a-z0-9_]{1,200}',v)):
+                raise ValueError('Ungültiger KI-Anbieter.')
+        elif type(v) is not bool: raise ValueError('Ungültige Einstellungen.')
     return result
 
 def clean_device(value):

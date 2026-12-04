@@ -500,10 +500,33 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
  .group-nav .nav-label{display:block;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 }
 
+/* 0.21 shared interaction and layout primitives */
+main :is(section,article,.head,.fields,.private-actions,.private-row-actions){min-width:0}
+main :is(input[type=date],input[type=datetime-local],input[type=time]){box-sizing:border-box;min-inline-size:0;max-inline-size:100%;-webkit-appearance:none;appearance:none;text-align:start}
+main :is(input[type=date],input[type=datetime-local],input[type=time])::-webkit-date-and-time-value{min-width:0;text-align:start}
+main label> :is(input:not([type=checkbox]):not([type=radio]),select,textarea){box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
+main .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:end}
+main .fields label{min-width:0;overflow-wrap:anywhere}
+main :is(.private-actions,.private-row-actions,.org-actions,.experience-quick,.meal-actions){align-items:stretch}
+main :is(.private-actions,.private-row-actions,.org-actions,.experience-quick,.meal-actions) button{min-height:44px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+main :is(input,textarea,select,button,summary){scroll-margin-block:96px 90px}
+main .task-editor-card{display:grid;gap:12px;border:1px solid var(--line);border-radius:var(--radius-card);padding:16px;margin-block:16px;background:var(--surface)}
+main .task-editor-card>.head{margin:0;align-items:flex-end}
+main .task-editor-card>.head label{margin:0}
+main .task-editor-card>.head button{flex:none}
+main .task-editor-card details{border-top:1px solid var(--line);padding-top:8px}
+main .task-editor-card summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--accent);cursor:pointer}
+main .task-editor-card summary::before{content:"›";margin-inline-end:8px}
+main .task-editor-card details[open]>summary::before{transform:rotate(90deg)}
+main .private-management{border:1px solid var(--line);border-radius:var(--radius-control);padding:0 12px;margin:12px 0}
+main .private-management>summary{min-height:44px;cursor:pointer;display:flex;align-items:center;font-weight:650;color:var(--accent)}
+main .private-management .private-actions{margin-block:0 12px}
 @media(max-width:600px){
+ main .fields{grid-template-columns:minmax(0,1fr)}
+ main .task-editor-card{padding:12px;border-radius:var(--radius-card-mobile)}
+ main :is(.private-actions,.private-row-actions,.org-actions) button{flex:1 1 120px}
  nav.group-nav{flex-wrap:wrap}
- nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 40%;min-width:0}
- nav.group-nav .nav-group>summary,nav.group-nav>.nav-single{box-sizing:border-box;min-width:0;width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 28%;min-width:0}
 }
 
 nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
@@ -516,6 +539,16 @@ nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
  header>.header-more[open]>.header-more-menu{position:static;width:100%;max-width:100%;margin:0}
  nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
 }
+main .alltagshub-ai details>summary[hidden]{display:none!important}
+#app-dialog-description{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42dvh;overflow-y:auto}
+main .org-related{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+main .org-related small{flex:1 1 180px}
+main .org-notification-settings summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:650}
+main .org-notification-settings label{display:flex;align-items:center;gap:10px;min-height:44px}
+main .experience-family-overview>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:650}
+main .experience-family-overview>summary::before{content:"›";margin-right:8px}
+main .experience-family-overview[open]>summary::before{transform:rotate(90deg)}
+@media(max-width:600px){main .org-related button{width:100%}}
 /* WebKit: fixed grid tracks avoid flex min-content overflow at 320px. */
 @media(max-width:600px){
  nav.group-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;max-width:100%;gap:4px}
@@ -523,8 +556,6 @@ nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
  nav.group-nav>.nav-group>summary,nav.group-nav>.nav-single{min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
  nav.group-nav .nav-label{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 }
-
-
 /* Bound navigation at the actual content width, not just viewport width. */
 nav.group-nav{min-width:0;max-width:100%;flex-wrap:wrap}
 nav.group-nav>.nav-group,nav.group-nav>.nav-single{flex:1 1 110px;min-width:0;max-width:100%;margin:0}

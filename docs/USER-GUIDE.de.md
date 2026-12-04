@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.20.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.20.25 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -72,7 +72,7 @@ Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person ode
 
 **Haushalt → Kalender** zeigt die Aufgaben der ausgewählten Woche. Mit den Pfeilen wechselst du die Woche; Heute führt zurück.
 
-- Unter **Kalendertermine → Kalender verwalten** bis zu fünf vorhandene HA-Kalender auswählen. Die Auswahl ist standardmäßig eingeklappt. Automatisches Laden ist standardmäßig aktiv (auch für alte Auswahlen) und kann ausgeschaltet werden. Beim Öffnen der Woche werden fehlende bzw. veraltete Termine geladen; bei geöffneter Ansicht werden sie nach fünf Minuten beim nächsten Aktualisierungszyklus neu abgefragt. **Aktualisieren** lädt sofort. Bereits geladene Termine bleiben bei normalen Ansichtswechseln und während der Aktualisierung sichtbar; bei Fehlern werden sie als veraltet gekennzeichnet, bei Berechtigungsverlust entfernt. Beim Verlassen des sichtbaren Browserfensters wird der Cache aus Datenschutzgründen geleert und beim Wiederöffnen mit aktiver Automatik neu geladen. Nur Kalender-Auswahl und Automatik werden je HA-Konto und Browser gespeichert, nicht die Termintexte. Die Ansicht ist lesend und benötigt HA-Leserechte. Nicht verfügbare Kalender bleiben ausgewählt; zunächst werden bis zu 30 Termine gezeigt.
+- Unter **Kalendertermine → Kalender verwalten** bis zu fünf vorhandene HA-Kalender auswählen. Die Auswahl ist standardmäßig eingeklappt. Ausgewählte Kalender werden automatisch aktualisiert; es gibt keinen zusätzlichen Automatik-Schalter. Beim Öffnen der Woche werden fehlende bzw. veraltete Termine geladen; bei geöffneter Ansicht werden sie nach fünf Minuten beim nächsten Aktualisierungszyklus neu abgefragt. **Aktualisieren** lädt sofort. Bereits geladene Termine bleiben bei normalen Ansichtswechseln und während der Aktualisierung sichtbar; bei Fehlern werden sie als veraltet gekennzeichnet, bei Berechtigungsverlust entfernt. Beim Verlassen des sichtbaren Browserfensters wird der Cache aus Datenschutzgründen geleert und beim Wiederöffnen automatisch neu geladen. Nur Kalender-Auswahl und Startseiten-Vorschau werden je HA-Konto und Browser gespeichert, nicht die Termintexte. Die Ansicht ist lesend und benötigt HA-Leserechte. Nicht verfügbare Kalender bleiben ausgewählt; zunächst werden bis zu 30 Termine gezeigt.
 - Unter **Müllabfuhr & Abholtermine** kann ein Administrator einen vorhandenen Abholkalender hinterlegen. Vorschau für 14 Tage prüfen, Vorlauf von 0–2 Tagen und Dauer von 1–60 Minuten festlegen und die automatische Aufgabenerstellung ausdrücklich aktivieren. Termintitel werden gemeinsame Aufgabennamen. Doppelte Aufgaben werden vermieden; vorhandene Aufgaben werden nicht automatisch gelöscht. Die allgemeine Grenze von 100 Aufgaben bleibt bestehen.
 
 ![Kalender mit fiktiven nativen Terminen](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar-live.png)
@@ -150,16 +150,16 @@ Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhanden
 
 ### KI-Assistent (Beta)
 
-Der Assistent ist standardmäßig deaktiviert. Richte in Home Assistant eine Integration mit einer `ai_task.*`-Entität für Datengenerierung ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Aktiviere in Alltagshub als Administrator direkt unter **Mehr → KI & Integrationen** (Desktop: Verwaltung → KI & Integrationen) den KI-Assistenten. Wähle **Aktivierung speichern & hier bleiben**, bestätige das Speichern aller offenen allgemeinen Einstellungen und wähle anschließend eine Standard-KI-Entität je HA-Konto und Browser. Entitäten, die nur Evaluation oder Bildgenerierung unterstützen, werden ausgeschlossen. Der Verbindungstest unterscheidet Berechtigung, Rate Limit, Zeitüberschreitung und ungültige Antworten. Der Verbindungstest sendet ausschließlich eine feste Testnachricht nach Bestätigung. Er benötigt eine gespeicherte Aktivierung und HA-Administratorrechte. Ein Anbieter kann lokal oder cloudbasiert arbeiten; eventuell fallen Kosten an. Zugangsdaten und Modelle werden in Home Assistant konfiguriert, nicht in Alltagshub.
+Der Assistent ist standardmäßig deaktiviert. Richte eine `ai_task.*`-Entität in Home Assistant ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Öffne als Administrator **Mehr → KI & Integrationen** (Desktop: Verwaltung → KI & Integrationen). Aktiviere den Assistenten, wähle den Standard-Textanbieter und optional einen bildfähigen Anbieter. Wähle **KI-Einstellungen speichern** und bestätige das Speichern der offenen allgemeinen Einstellungen. Die Anbieter gelten haushaltsweit auf allen Geräten. Teste anschließend die Verbindung; der Test sendet erst nach Bestätigung eine feste Nachricht ohne Haushaltsdaten. API-Schlüssel und Modelle werden in HA verwaltet. Anbieter können Kosten berechnen.
 
-Öffne in der jeweiligen Ansicht die kontextbezogene Aktion **Rezept mit KI**, **Essensideen mit KI**, **Einkauf aus Text** oder **Aufgaben aus Text**. Das Feld **KI-Assistent (Beta)** befindet sich hinter den eigentlichen Inhalten und lässt sich auch direkt aufklappen. Wähle eine verfügbare AI-Task-Entität, gib maximal 12.000 Zeichen Text ein und bestätige den einzelnen Aufruf. Das HA-Konto benötigt Lese- und Steuerungsberechtigung für die gewählte Entität. Ist die Entität nicht verfügbar, die Antwort ungültig oder dauert der Aufruf zu lange, nutze die manuelle Eingabe.
+Nutze die jeweilige kontextbezogene KI-Aktion in Rezepten, Essensplan oder Einkauf. Der Anbieter wird aus den gespeicherten Einstellungen übernommen; es gibt keine erneute Auswahl pro Anfrage. Im Essensplan können Mahlzeitenanzahl, Kochzeit, Budget, vorhandene Zutaten und ausdrücklich ausgewählte Ernährungsprofile in die Anfrage übernommen werden. Prüfe den vollständigen Text vor dem Senden (maximal 12.000 Zeichen). Ohne geeigneten Anbieter bleibt die manuelle Eingabe möglich. Die HA-Entitätsberechtigungen gelten unverändert.
 
 | Ansicht | KI-Vorschlag | Übernahme |
 | --- | --- | --- |
 | Rezepte | Ein Rezept aus eingegebenem Text strukturieren oder eine Rezeptidee erstellen. Bei einem neuen offenen Rezeptentwurf kann der Text ausdrücklich in das Eingabefeld kopiert werden. | Titel, Zutaten, Zubereitung, Notizen und Originalportionen in den Rezeptentwurf übernehmen. Fehlende Originalportionen prüfen und ergänzen. |
 | Essensplan | Bis zu sieben Gerichtsideen aus deinen Vorgaben. | Ein Gericht als Mahlzeitentwurf übernehmen, Datum und Portionen prüfen. |
 | Einkauf | Bis zu 20 Einkaufsartikel mit Mengen, soweit bekannt. | Einzelnen Artikel in den lokalen Listeneditor übernehmen. |
-| Familie & Organisation | Bis zu 20 Aufgabenideen aus ausdrücklich eingegebenem Text. | Eine Aufgabe in das ausgewählte Profil übernehmen und Fälligkeit selbst festlegen. |
+| Familienorganisation | Kein generischer KI-Assistent im Familienbereich. | Aufgaben und Termine direkt im Profil verwalten. |
 
 KI-Ausgaben sind keine verifizierten Angaben. Kontrolliere insbesondere Zutaten, Portionsmengen, Unverträglichkeiten, Termine und Aufgabentexte. Erst das Speichern im normalen Editor ändert Daten. Die Integration nutzt nur `ai_task.generate_data`, nicht Assist-Konversationen, und führt aus einer KI-Antwort keine Geräteaktionen oder Schreibbefehle aus.
 
@@ -274,7 +274,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.20.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.20.25` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
