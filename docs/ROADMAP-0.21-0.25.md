@@ -26,5 +26,6 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Initial LRU and isolation regressions passed on base program head (CI run 47425725695).
 - [x] Proactively evict stale household snapshots at state/date changes and evict account projections at explicit lock, password or access-policy changes; device revocation clears projections.
 - [x] Bind live subscriptions and asynchronous responses to the exact active session, including renewal on the same connection; suppress detached-panel refresh.
+- [x] Set 0.21.0 candidate metadata and enforce cache-version alignment across all imported frontend modules.
 - [ ] Verify new invalidation/session tests and complete final-candidate evidence.
 - [ ] Complete remaining 0.21 gates before starting subsequent functional milestones.

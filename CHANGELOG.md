@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.21.0
+
+**Sitzungs- und Cache-Isolation / Session and cache isolation**
+
+- Veraltete Ansichten werden bei Daten- und Datumswechsel frühzeitig verworfen; explizite Sperren und Berechtigungsänderungen leeren die betroffenen Projektionen. / Evict stale projections on data/date changes and explicit account or device access changes.
+- Erneuerte Sitzungen erhalten ein neues Live-Abonnement; verspätete Antworten älterer Sitzungen werden ignoriert. / Renewed sessions use a fresh live subscription and ignore stale responses.
+- Einheitliche Cache-Versionierung auch für verschachtelte Frontend-Module; zusätzliche Regressionsprüfungen. / Consistent cache-busting for nested frontend modules; added regression checks.
+
+Interner Entwicklungsschritt, kein separater stabiler Release. / Internal development milestone, not a separate stable release.
+
 ## 0.20.25
 
 **Konsolidierter UX- und KI-Release-Kandidat / Consolidated UX and AI release candidate**

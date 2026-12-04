@@ -26,6 +26,12 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('Version '+version,(ROOT/'README.en.md').read_text(encoding='utf-8'))
         self.assertIn('## '+version,(ROOT/'CHANGELOG.md').read_text(encoding='utf-8').splitlines())
 
+    def test_all_versioned_frontend_imports_match_manifest(self):
+        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
+        for path in (PACKAGE/'static').glob('*.js'):
+            for found in re.findall(r"['\"]\./[^'\"]+\.js\?v=(\d+\.\d+\.\d+)['\"]",path.read_text(encoding='utf-8')):
+                self.assertEqual(found,version,path.name)
+
     def test_user_guides_agree_with_manifest(self):
         version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
         for lang in ('de','en'):
