@@ -193,6 +193,19 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    const names=await page.evaluate(()=>window.panel.navigationGroups().flatMap(g=>g[3]).filter(x=>['people-view','family'].includes(x[0])).map(x=>x[1]));assert.equal(names.length,2);assert.notEqual(names[0],names[1]);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' UX system: unique routes, task card separation and inline planning',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});
+  try{
+   await openAI(page,lang,'dashboard');
+   const groups=await page.evaluate(()=>{const p=window.panel;p.data.preferences.family_enabled=true;p.data.preferences.finance_enabled=true;return p.navigationGroups().map(g=>[g[0],g[3].map(x=>x[0])])});
+   const keys=groups.flatMap(g=>g[1]);assert.equal(keys.length,new Set(keys).size);assert.ok(groups.find(g=>g[0]==='family')[1].includes('family'));assert.ok(groups.find(g=>g[0]==='kitchen')[1].includes('shopping'));
+   await page.evaluate(()=>{const p=window.panel;p.openSettings('edit-tasks');const template=p.draft.tasks[0];p.draft.tasks=[{...template,id:'a',name:'First',planned:false},{...template,id:'b',name:'Second',planned:false}];p.render()});
+   const cards=page.locator('.task-editor-card');assert.equal(await cards.count(),2);assert.ok(await cards.evaluateAll(nodes=>{const a=nodes[0].getBoundingClientRect(),b=nodes[1].getBoundingClientRect();return b.top-a.bottom>=12&&nodes.every(x=>parseFloat(getComputedStyle(x).borderTopWidth)>=1)}));
+   await cards.first().locator('details>summary').click();await cards.first().locator('[data-action="enable-plan"]').click();assert.ok(await cards.first().locator('[data-action="disable-plan"]').isVisible());
+   assert.equal(await page.evaluate(()=>window.panel.draft.tasks[1].planned),false);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   await noOverflow(page);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' unified framed module headings across screen sizes and themes',async()=>{
   for(const dark of [false,true]){
    const page=await browser.newPage({viewport:{width:1280,height:950},colorScheme:dark?'dark':'light'});

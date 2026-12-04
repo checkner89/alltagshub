@@ -60,3 +60,11 @@ Development branch and PR first, confirm checks. When released, main pipeline pu
 - [ ] Verify single/multiple meals, missing thumbnails, planned fractions, day/weekly ingredient distinction, no recipe preview after session changes, image-only AI provider, explicit confirmation, draft discard and save on desktop/mobile and in dark mode.
 
 - [ ] 0.20.10: Verify member cards, live name heading, single-column food fields in narrow layouts, consistent spacing, separate family profile terminology and full-width inventory search/empty states. No changes to permissions or existing data.
+
+## 0.21 UX acceptance gate
+
+- Test each enabled module at 320, 390, 430, 768 and 1280 CSS px, light/dark, Chromium/WebKit. Check actual controls and parent card bounds, equal related button heights, date/time containment, keyboard and touch navigation, empty states and long labels.
+- Check every route is reachable once, disabled modules hidden, admin-only controls inaccessible to non-admin accounts, profile switch and access revocation clear private data.
+- Verify automatically refreshed calendars preserve selected sources, no duplicate events, offline/stale status, and explicit confirmation before copying external events into shared records.
+- Verify task planning and project assignment remain drafts until explicit save; no automatic financial bookings without opt-in or external AI transfer without consent.
+- Record per-module screenshots and real iOS/Android smoke tests separately; do not mark as passed when not performed.

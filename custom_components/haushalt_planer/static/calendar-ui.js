@@ -70,10 +70,10 @@ function key(p){return p.hass?.user?.id||null}
 function record(p){
  const id=key(p),old=states.get(p);
  if(old?.id===id)return old;
- let ids=[],dashboard=false;
- if(id)try{const data=JSON.parse(globalThis.localStorage.getItem('alltagshub:calendars:v1:'+id));ids=cleanSelection(data?.ids);dashboard=data?.dashboard===true}catch{}
+ let ids=[],dashboard=false,migrate=false;
+ if(id)try{const data=JSON.parse(globalThis.localStorage.getItem('alltagshub:calendars:v1:'+id));ids=cleanSelection(data?.ids);dashboard=data?.dashboard===true;migrate=!!data&&data.version!==4}catch{}
  const s={id,ids,dashboard,accessEpoch:p.accessEpoch,epoch:0,week:null,events:null,failed:[],busy:false,error:false,loaded:false,visible:CALENDAR_PAGE_SIZE,open:null,expires:0,sourceKey:'',stale:false};
- states.set(p,s);return s;
+ states.set(p,s);if(migrate)persist(s);return s;
 }
 function persist(s){if(s.id)try{globalThis.localStorage.setItem('alltagshub:calendars:v1:'+s.id,JSON.stringify({version:4,ids:s.ids,dashboard:s.dashboard}))}catch{}}
 function clear(s){s.epoch++;s.week=null;s.events=null;s.failed=[];s.busy=false;s.error=false;s.loaded=false;s.visible=CALENDAR_PAGE_SIZE;s.expires=0;s.lastSync=0;s.stale=false}
