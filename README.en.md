@@ -90,6 +90,8 @@ For updates, install the new version via Marketplace, restart Home Assistant and
 
 Phone navigation remains available in regular settings. AI suggestions use structured responses validated before acceptance; access controls remain unchanged.
 
+Recipe lists tolerate missing thumbnails and read shared previews only once per request. Malformed or ambiguous backup documents are rejected before restore confirmation.
+
 ## User guide
 
 The [complete English guide](docs/USER-GUIDE.en.md) covers every module step by step, with screenshots, role definitions, HA calendars and Lovelace setup, privacy, backups and troubleshooting. A [German version](docs/USER-GUIDE.de.md) covers the same topics.

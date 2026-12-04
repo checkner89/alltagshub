@@ -169,6 +169,8 @@ KI-Ausgaben sind keine verifizierten Angaben. Kontrolliere insbesondere Zutaten,
 
 ![KI-Rezeptvorschau, fiktives Testergebnis](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-ai-recipe-mobile.png)
 
+Fehlt ein Rezeptbild, bleibt die Rezeptkarte benutzbar. Auch eine ausgewählte seltene Kategorie bleibt bei großen Sammlungen im Filter verfügbar.
+
 ## 7. Inventar und Hauswartung
 
 **Haushalt → Inventar:** Gegenstand hinzufügen. Bezeichnung, Kategorie, Raum, Hersteller, Modell, Seriennummer, Kaufdatum und Garantie bis erfassen. Dokumentenverweise sind Name und Ablageort (kein Datei-Upload); berechtigte Haushaltsmitglieder können sie sehen. Die Suche findet Gegenstände nach Name, Hersteller, Modell oder Raum. Über Wartung anlegen eine Vorlage für z. B. Filterwechsel, Entkalkung oder Jahreswartung auswählen und erste Fälligkeit festlegen.
@@ -405,3 +407,5 @@ Heute zeigt lokale Rezeptbilder, Zeiten (falls im Rezept vorhanden) und geplante
 ### Haushaltsmitglieder und Familienorganisation (0.20.10)
 
 **Haushaltsmitglieder** sind Personen für die gemeinsame Aufgabenplanung, Verfügbarkeit, Wochenbudgets, Abwesenheiten und Ernährungswünsche. Die Einstellungen zeigen jedes Mitglied in einer eigenen Karte. **Familienorganisation** enthält separate private oder ausdrücklich freigegebene Profile für Babys, Kinder und Schule, Erwachsene, Angehörige, gemeinsame Familienaufgaben oder persönliche Aufgaben. Ein Familienprofil wird nicht automatisch zu einem Haushaltsmitglied. **Inventar** verwaltet Geräte, Möbel, Garantien und Wartungen; die Suche kann bei fehlenden Treffern zurückgesetzt werden. Bestehende Daten und Berechtigungen bleiben unverändert.
+
+Sicherungen mit ungültiger Versionskennung, doppelten JSON-Schlüsseln oder nicht unterstützten Zahlenwerten werden vor der Wiederherstellung abgewiesen. Verwende eine unveränderte Alltagshub-Sicherungsdatei; deine bestehenden Daten bleiben bei einer fehlgeschlagenen Vorschau unverändert.
