@@ -1,0 +1,27 @@
+# Alltagshub – pre-1.0 development program / Entwicklungsprogramm
+
+Target: a tested cumulative 0.25.x release, no 1.0 tag, no production Android launch.
+Base: 0.20.25 candidate. Finish and publish the base only after its independent checks pass.
+The milestones below are acceptance targets, not claims of implemented features.
+
+| Milestone | Scope | Acceptance gate |
+| --- | --- | --- |
+| 0.21.0–0.21.9 | Quality, accessibility, responsive UX, performance, data safety and multi-user | All existing modules pass Chromium/WebKit DE/EN, light/dark, 320–1440 px; permission revocation, stale sessions, backup roundtrip, large data and cache isolation; synthetic benchmarks and documented actual device checks |
+| 0.22.0–0.22.9 | Intelligent household: weekly meal/ingredient recommendations, dietary preferences, recipe drafts, explainable task allocation and device signals | Deterministic recommendations with reason and manual fallback; AI requires exact input review and consent; no unsupported allergy guarantee; opt-in device triggers and no implicit data disclosure |
+| 0.23.0–0.23.9 | Family experience: personal dashboards, age-appropriate views, shared goals and rewards, authorized family planning | HA account/profile separation, no personal-data leakage, child permissions on server, explicit sharing, revoke access across devices; no real-world payments or location tracking |
+| 0.24.0–0.24.9 | Platform core: transport, persistence, authentication and capability boundaries; standalone feasibility and offline policy | Contract tests for HA and synthetic standalone adapters; threat model, conflict policy, no secrets in logs; no silent offline mutations, account-scoped storage, no HA feature emulation |
+| 0.25.0–0.25.9 | Android closed beta: installable test build, onboarding, diagnostics, opt-in feedback and security validation | Signed/testable APK, device and emulator evidence, secure token lifecycle if native authentication is implemented, restricted capabilities clearly labelled, reproducible build; no Play Store production release |
+
+## Release gates
+
+- Every phase: implement actual code, bilingual documentation, tests, and version-specific changelog. Re-run prior regression suites before proceeding. No placeholder functionality or fabricated acceptance results.
+- HA remains supported; no automatic HA restart, no automatic live data import, no new cloud account requirement for the HA integration.
+- Keep Android HA-connected beta and standalone beta distinct. A standalone product requires a real storage, identity and synchronization architecture; document unresolved dependencies rather than silently simulating them.
+- No stable tag until the final 0.25.x candidate passes Quality checks, Marketplace validation, Android build, documentation capture and applicable manual device/security gates. Publish HA via the existing GitHub/Marketplace workflow. Android beta distribution is separate.
+- Leave 1.0 entirely out of scope. Product validation, business case, user testing and release readiness remain subsequent work.
+
+## Initial 0.21 quality work
+
+- [x] Add cache regression coverage for LRU ordering and person/permission/week separation.
+- [ ] Execute tests on the final candidate and record evidence.
+- [ ] Complete remaining 0.21 gates before starting subsequent functional milestones.
