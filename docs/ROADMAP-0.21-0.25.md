@@ -38,4 +38,5 @@ The milestones below are acceptance targets, not claims of implemented features.
 - [x] Implement 0.21.5 request-local recipe thumbnail reuse, missing preview tolerance and normalized category selection beyond the first 100 categories.
 - [x] Stage 0.21.6 strict backup envelope, duplicate-key and non-finite JSON rejection before import; regression tests verify original state remains untouched.
 - [x] Stage 0.21.7 guard access polling, device gate and lock responses by the exact account/session; ignore superseded gate requests. Reject exponent-overflow numbers in backup parser as well.
-- [ ] Verify 0.21.5–0.21.7 and complete remaining 0.21 gates before starting subsequent functional milestones.
+- [x] Stage 0.21.8 mobile shortcut focus recovery on rerender or disabled module; revalidate navigation after discard confirmation before clearing settings draft.
+- [ ] Verify 0.21.5–0.21.8 and complete remaining 0.21 gates before starting subsequent functional milestones.

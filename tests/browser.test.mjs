@@ -348,6 +348,17 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().waitFor();const call=await page.evaluate(()=>window.calls.find(v=>v.type.endsWith('/ai_draft')));assert.equal(call.payload.entity,'ai_task.example');assert.match(call.payload.text,/25/);assert.match(call.payload.text,/3/);await noOverflow(page)
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' mobile dock keyboard focus survives refresh',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{await openAI(page,lang);await page.evaluate(async lang=>{const p=window.panel;const {installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.render()},lang);
+   const more=page.locator('[data-mobile-more]'),shopping=page.locator('[data-mobile-nav="shopping"]');
+   await shopping.focus();await page.evaluate(()=>window.panel.render());assert.ok(await shopping.evaluate(e=>e.getRootNode().activeElement===e));
+   await page.evaluate(()=>{window.panel.data.preferences.shopping_enabled=false;window.panel.render()});assert.equal(await shopping.count(),0);assert.ok(await more.evaluate(e=>e.getRootNode().activeElement===e));
+   await more.focus();await page.evaluate(()=>window.panel.render());assert.ok(await more.evaluate(e=>e.getRootNode().activeElement===e));
+   await page.keyboard.press('Enter');assert.ok(await page.locator('.mobile-more-panel').isVisible());await page.keyboard.press('Escape');assert.equal(await page.locator('.mobile-more-panel').count(),0);assert.ok(await more.evaluate(e=>e.getRootNode().activeElement===e));
+   await noOverflow(page)
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' mobile settings keep dock and compact exit',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{await openAI(page,lang);await page.evaluate(async lang=>{const p=window.panel;const {installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.render()},lang);

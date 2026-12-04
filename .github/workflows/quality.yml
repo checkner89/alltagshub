@@ -33,7 +33,7 @@ jobs:
       - run: node --test tests/browser.test.mjs
       - name: WebKit mobile experience regression
         run: >-
-          ALLTAGSHUB_BROWSER=webkit node --test --test-name-pattern='grouped phone sheet|mobile navigation keyboard|navigation focus survives rerender|mobile settings keep dock|AI settings default|experience overview|experience shopping batch|product flow|spacing quality|settings polish|Today wide layout|kitchen redesign|recipe meal workspace|meal profiles|member cards and food fields|inventory and notification centre|unified framed module headings|UX system: unique routes|family calendar automatically loads|family view has no generic AI' tests/browser.test.mjs
+          ALLTAGSHUB_BROWSER=webkit node --test --test-name-pattern='grouped phone sheet|mobile navigation keyboard|navigation focus survives rerender|mobile settings keep dock|mobile dock keyboard focus|AI settings default|experience overview|experience shopping batch|product flow|spacing quality|settings polish|Today wide layout|kitchen redesign|recipe meal workspace|meal profiles|member cards and food fields|inventory and notification centre|unified framed module headings|UX system: unique routes|family calendar automatically loads|family view has no generic AI' tests/browser.test.mjs
       - name: Capture current bilingual documentation screenshots
         run: ALLTAGSHUB_CAPTURE=1 node --test --test-name-pattern='^marketplace screenshots$' tests/browser.test.mjs
       - run: python tools/check-documentation.py
