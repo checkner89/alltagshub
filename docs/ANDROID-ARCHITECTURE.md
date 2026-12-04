@@ -41,3 +41,11 @@ Sources: [Capacitor Android](https://capacitorjs.com/docs/android), [Capacitor s
 ## 0.15.5 endpoint contract
 
 The Android prototype has a pure Java `Endpoint.origin`, `Endpoint.panel` and `Endpoint.webSocket` contract. HTTPS origins are validated before canonicalization; WSS is derived from the same origin. This is groundwork only: an authenticated API transport, secure token lifecycle, protocol negotiation, network security review and real-device acceptance are required before the native Connect alpha.
+
+## 0.16.0 wire protocol
+The existing authorized `haushalt_planer/platform` status action adds `protocol: {min: 1, max: 1}`. Existing version, live and storage_schema fields remain intact. Protocol range describes transport compatibility, never user permissions. A future Connect client explicitly probes status after authentication, selects the highest intersecting integer protocol, and refuses writes when metadata is missing, malformed or incompatible. The HA panel does not add a mandatory probe; the JS helper is a foundation, not a fully enforced native session or a native Android implementation.
+
+## 0.16.9 implementation boundary
+Authorized `platform/capabilities` (action in the existing platform command) returns conservative module availability hints. It does not reveal individual records, entity permissions or private profile membership. The separate ConnectSession facade requires status and capabilities reads before requests and binds readiness to an injected, non-secret instance/account/session identity. The future transport must invalidate on every disconnect, logout, instance switch or auth rotation; no native transport is implemented yet. All request authorization remains server-side.
+
+The Android project contains OAuthAttempt, CredentialVault, DeviceCapabilities, shared asset packaging and JVM/instrumentation test sources. None is wired to native authentication or a WebView. The Keystore experiment uses authenticated encryption scoped to canonical HA origin and account; key deletion invalidates the prototype envelopes. Before production: audited OAuth exchange, verified App Links, credential lifecycle and durable encrypted storage, actual HA websocket transport, native UI bridge review, real-device tests, separate account permission and migration testing. Standalone storage and synchronization remain separate projects.

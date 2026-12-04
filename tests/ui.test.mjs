@@ -274,3 +274,60 @@ test('calendar day projection handles DST and repeated timezone lookup',()=>{
  }
  assert.equal(calendarLocalDate('2026-03-29T22:30:00Z','Invalid/Zone'),'');
 });
+
+import {negotiatePlatformProtocol} from '../custom_components/haushalt_planer/static/platform-client.js';
+test('explicit protocol negotiation selects the highest common version and rejects unknown or malformed ranges',()=>{
+ const status={version:'0.16.0',storage_schema:1,live:true,protocol:{min:1,max:2}};
+ assert.deepEqual(negotiatePlatformProtocol(status),{protocol:1,serverVersion:'0.16.0',storageSchema:1,live:true});
+ assert.equal(negotiatePlatformProtocol(status,{min:1,max:3}).protocol,2);
+ assert.throws(()=>negotiatePlatformProtocol(status,{min:3,max:4}),e=>e.code==='protocol_incompatible');
+ assert.throws(()=>negotiatePlatformProtocol({version:'0.15.9',storage_schema:1}),e=>e.code==='protocol_unknown');
+ for(const protocol of [null,{min:2,max:1},{min:0,max:1},{min:1,max:'2'},{min:1,max:Infinity}]){
+  assert.throws(()=>negotiatePlatformProtocol({...status,protocol}),e=>e.code==='invalid_server_status');
+ }
+ assert.ok(Object.isFrozen(negotiatePlatformProtocol(status)));
+});
+test('compatibility probe sends only an authorized platform status read',async()=>{
+ const p={hass:{user:{id:'u'}},accessEpoch:1,accessSession:'synthetic-session'};
+ const requests=[];
+ const client=new PlatformClient(p,{send:async m=>{requests.push(m);return {version:'0.16.0',storage_schema:1,live:true,protocol:{min:1,max:1}}}});
+ assert.equal((await client.negotiateProtocol()).protocol,1);
+ assert.deepEqual(requests,[{type:'haushalt_planer/platform',session:'synthetic-session',payload:{action:'status'}}]);
+ client.stop();
+});
+
+import {effectiveModules} from '../custom_components/haushalt_planer/static/platform-client.js';
+import {ConnectSession} from '../custom_components/haushalt_planer/static/connect-session.js';
+test('capability contract is conservative, explicit and allowlisted',()=>{
+ const modules=effectiveModules({modules:{shopping:true,family:true,ai:true,calendar:'true',unknown:true}},{family:false});
+ assert.equal(modules.shopping,true);assert.equal(modules.family,false);assert.equal(modules.ai,true);
+ assert.equal(modules.calendar,false);assert.equal(modules.finance,false);assert.equal(modules.unknown,undefined);
+ assert.ok(Object.isFrozen(modules));assert.throws(()=>effectiveModules({modules:[]}),e=>e.code==='invalid_capabilities');
+});
+test('Connect session requires authenticated handshake, never replays requests, and invalidates on auth loss',async()=>{
+ let user='fixture-instance/user',online=true,deny=false;
+ const calls=[];
+ const session=new ConnectSession({identity:()=>user,online:()=>online,send:async(type,payload)=>{
+  calls.push([type,payload]);
+  if(type==='platform')return payload.action==='status'?{version:'0.16.0',storage_schema:1,live:true,protocol:{min:1,max:1}}:{modules:{shopping:true}};
+  if(deny)throw Object.assign(Error('denied'),{code:'session_required'});return {ok:true};
+ }});
+ await assert.rejects(session.request('change',{}),e=>e.code==='session_unavailable');assert.equal(calls.length,0);
+ await session.connect();assert.deepEqual(calls.map(x=>x[1].action),['status','capabilities']);
+ await session.request('change',{action:'shopping_toggle'});online=false;
+ await assert.rejects(session.request('change',{}),e=>e.code==='session_unavailable');
+ online=true;await assert.rejects(session.request('change',{}),e=>e.code==='session_unavailable');
+ await session.connect();deny=true;await assert.rejects(session.request('change',{}),e=>e.code==='session_required');
+ assert.equal(session.ready,null);assert.equal(calls.filter(x=>x[0]==='change').length,2);
+});
+test('Connect discards late results after account change or disconnect',async()=>{
+ let identity='a';let resolve;
+ const session=new ConnectSession({identity:()=>identity,online:()=>true,send:async(type,payload)=>{
+  if(type==='platform')return payload.action==='status'?{version:'0.16.0',storage_schema:1,protocol:{min:1,max:1}}:{modules:{tasks:true}};
+  return new Promise(r=>resolve=r);
+ }});
+ await session.connect();const pending=session.request('get');identity='b';resolve({private:'fixture'});
+ await assert.rejects(pending,e=>e.code==='stale_session');assert.equal(session.ready,null);
+ await session.connect();const second=session.request('get');session.disconnect();resolve({private:'fixture'});
+ await assert.rejects(second,e=>e.code==='stale_session');assert.equal(session.ready,null);
+});

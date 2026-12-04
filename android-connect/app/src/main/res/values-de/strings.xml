@@ -7,4 +7,5 @@
 <string name="confirm_title">Externe Verbindung öffnen?</string>
 <string name="confirm_message">Prüfe, ob du dieser Home-Assistant-Adresse vertraust:\n%1$s</string>
 <string name="no_browser">Keine App zum Öffnen des Links verfügbar.</string>
+<string name="prototype_boundary">Entwicklungsprototyp: keine native Anmeldung, kein Offline-Haushalt und keine automatische Speicherung. Home Assistant bleibt erforderlich.</string>
 </resources>

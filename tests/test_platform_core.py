@@ -56,3 +56,11 @@ class PlatformTests(unittest.TestCase):
         cancel(); hub.publish((3,"today"))
         self.assertEqual(len(calls),2)
         self.assertEqual(hub.diagnostics()["subscriptions"],0)
+
+    def test_protocol_status_is_additive_read_only_and_independent_of_storage(self):
+        result=p.protocol_status("0.16.0")
+        self.assertEqual(result,{"version":"0.16.0","live":True,"storage_schema":1,
+                                 "protocol":{"min":1,"max":1}})
+        result["protocol"]["max"]=999
+        self.assertEqual(p.protocol_status("0.16.0")["protocol"]["max"],1)
+        self.assertNotIn("permissions",result)

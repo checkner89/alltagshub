@@ -5,9 +5,9 @@
 **One home, one shared plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.15.9-115e55)
+![Version](https://img.shields.io/badge/Version-0.16.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.15.9 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.16.9 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
@@ -17,7 +17,7 @@ Alltagshub combines everyday household organization and smart home features insi
 
 ## Features at a glance
 
-**Connection reliability and calendars (0.15.9):** Weekly and family calendars refresh on detected reconnection when automatic refresh is enabled. Previously loaded events remain visible during refresh; permission or source changes clear cached events.
+**Connection reliability and calendars (0.16.9):** Weekly and family calendars refresh on detected reconnection when automatic refresh is enabled. Previously loaded events remain visible during refresh; permission or source changes clear cached events.
 
  After connectivity returns, shared data refreshes when no active draft blocks the update. Changes are never automatically queued offline.
 
@@ -112,6 +112,12 @@ Alltagshub is free. A GitHub star or voluntary contribution supports development
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/christophht)
 
-### 0.15.9 – Reliability and product quality
+### 0.16.9 – Reliability and product quality
 
 Calendar calculations reuse timezone formatters; mobile navigation retains keyboard focus during rerender and key mobile controls have 44 CSS-pixel minimum targets. Kitchen shortcuts link available authorized areas without automatic writes. Known offline connections refuse new transport requests. The Android connection prototype gains a shared HTTPS/WSS endpoint contract, but still has no native HA sign-in. See the [release checklist](docs/RELEASE-CHECKLIST.md) and [product review](docs/PRODUCT-STRATEGY.md).
+
+**Platform contract:** Authorized platform status reports an independent protocol range. Future Connect clients can check compatibility before writes; the existing HA panel is unchanged. No native Android sign-in yet.
+
+### 0.16.9 – Android Connect & platform readiness
+
+The versioned authorized API contract advertises module hints; a separate Connect session component checks compatibility and invalidates stale sessions. Android groundwork includes an OAuth protocol experiment, Keystore envelope, bundled web assets, hardware detection and document-picker contract. The debug launcher still opens the existing HA panel externally. **No native login, standalone mode or public Android app.** [Architecture](docs/ANDROID-ARCHITECTURE.md) · [Security boundaries](docs/CONNECT-SECURITY.md) · [Device capabilities](docs/CONNECT-DEVICE-CAPABILITIES.md).

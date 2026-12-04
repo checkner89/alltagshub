@@ -178,3 +178,19 @@ def restricted_snapshot(data,today,profile,person):
     return {"version":"0.11.11","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True)},
             "protected":False,"settings_unlocked":False}
+
+# Advertised module availability is a conservative presentation hint, not an authorization grant.
+# Private profile membership, entity permissions and row-level access must still be checked on every call.
+def capability_view(profile,prefs):
+    role=profile["role"]
+    shared=role not in RESTRICTED and role!="blocked"
+    return {
+        "tasks":role in ("admin","legacy","member","child","kiosk","display"),
+        "shopping":role!="blocked" and role!="display" and prefs.get("shopping_enabled",True) is True,
+        **{name:shared and prefs.get(name+"_enabled",default) is True
+           for name,default in (("recipes",True),("pantry",True),("meals",True),("maintenance",True),
+                                ("family",False),("finance",False),("rewards",False),("challenges",False),
+                                ("projects",True),("ai",False))},
+        "calendar":can_endpoint(profile,"calendar_read"),
+        "areas":can_endpoint(profile,"room_catalog"),
+    }
