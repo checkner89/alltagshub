@@ -362,4 +362,16 @@ main>section+section,main>div.week-grid+section{margin-block-start:var(--space-4
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:600px){.pageintro h2,.head h2,.head h3{overflow-wrap:anywhere}.head{min-width:0}.recipe-hero .recipe-photo{max-height:280px}.recipe-quick-actions button{flex:1 1 auto}.recipe-detail section{margin-block-end:var(--space-3)}}
 @media(forced-colors:active){button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid Highlight}button[aria-pressed=true],button[aria-current=page]{border:2px solid Highlight}}
+
+/* 0.15.4: keep small-screen controls usable without clipping large text. */
+@media(max-width:600px){
+ button.quick-create{width:44px;height:44px;min-width:44px;min-height:44px}
+ .calendar-header>button,.family-calendar-controls>button,.family-calendar-row>button{min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ .private-row-actions button,.reward-actions button,.experience-journey button{min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ .calendar-date{min-width:0;overflow-wrap:anywhere}
+}
+@media(forced-colors:active){
+ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+ .calendar-date.chosen,[aria-current=page]{border:2px solid Highlight}
+}
 `;
