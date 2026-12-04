@@ -9,6 +9,7 @@
 - 0.20.7: Tagesbezogener konservativer Zutatenabgleich und Zugang zum Wochenabgleich / Conservative daily ingredient summary and weekly check entry point.
 - 0.20.8: Optionale KI-Illustration mit bildfähiger HA AI Task, expliziter Zustimmung und manueller Übernahme in den Rezeptentwurf / Optional AI illustration with image-capable HA AI Task, explicit consent and manual adoption into recipe draft.
 - 0.20.9: Wochenplan-Vorschaubilder, DE/EN-Dokumentation und Regressionstests / Weekly meal thumbnails, bilingual documentation and regression coverage.
+- Einheitliche gerahmte Seitenköpfe in allen Modulen, Einstellungen, Inventar und Benachrichtigungen; responsive Theme-Tokens / Unified framed module headings including settings, inventory and notifications, with responsive theme tokens.
 
 Enthält alle bisher nicht separat veröffentlichten Änderungen seit 0.19.6. Kein automatischer HA-Neustart. / Includes all previously unreleased changes since 0.19.6. No automatic HA restart.
 
