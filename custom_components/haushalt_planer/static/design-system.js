@@ -549,4 +549,11 @@ main .experience-family-overview>summary{min-height:44px;display:flex;align-item
 main .experience-family-overview>summary::before{content:"›";margin-right:8px}
 main .experience-family-overview[open]>summary::before{transform:rotate(90deg)}
 @media(max-width:600px){main .org-related button{width:100%}}
+/* WebKit: fixed grid tracks avoid flex min-content overflow at 320px. */
+@media(max-width:600px){
+ nav.group-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;max-width:100%;gap:4px}
+ nav.group-nav>.nav-group,nav.group-nav>.nav-single{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+ nav.group-nav>.nav-group>summary,nav.group-nav>.nav-single{min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
+ nav.group-nav .nav-label{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+}
 `;
