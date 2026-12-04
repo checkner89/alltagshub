@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.19.7
+
+**Rezepte, Essensplan und Einstellungsnavigation / Recipes, meal plan and settings navigation**
+
+- Rezeptdetail: ausgerichtete Werkzeugleiste, Bild und Beschreibung sowie Zutaten und Zubereitung nebeneinander auf großen Ansichten / Aligned recipe toolbar and side-by-side recipe content on wide views.
+- Essensplan: Woche als Hauptbereich, Zutatenabgleich, Vorlagen und verständliche KI-Hilfe als Nebenbereich / Week-first planning workspace with ingredient, template and AI tools.
+- KI & Integrationen mit eigener Einstellungsansicht, aktiver Navigation und gemeinsamem Entwurf / Dedicated AI and integrations settings view and active navigation, with a shared draft.
+- Responsive DE/EN-Regressionstests und neue Dokumentationsaufnahmen / Responsive bilingual regressions and documentation captures.
+
+Keine Änderung am Datenmodell, KI-Freigaben, Passwort- oder Speicherlogik. Kein automatischer HA-Neustart. / No schema, consent, password or save changes. No automatic HA restart.
+
+
 ## 0.19.6
 
 **Heute-Übersicht und abschließende Küchen-Regression / Compact Today overview and kitchen regression**

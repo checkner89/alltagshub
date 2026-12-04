@@ -1,6 +1,6 @@
-# Alltagshub 0.19.6 – Release candidate / Abnahme vor 1.0
+# Alltagshub 0.19.7 – Release candidate / Abnahme vor 1.0
 
-Base: 0.18.0. Shopping and pantry UX candidate 0.19.6. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
+Base: 0.18.0. Shopping and pantry UX candidate 0.19.7. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
 
 ## CI gates
 - [ ] Python compile, unit, access/backup/migration contract and benchmark.
@@ -37,7 +37,7 @@ Base: 0.18.0. Shopping and pantry UX candidate 0.19.6. A green CI run does not r
 ## Manual P0 gates before 1.0
 - [ ] Run Keystore instrumented test on Android API 26+ devices; confirm scope rejection, ciphertext tamper rejection and key deletion. Verify App Link ownership, actual HA OAuth, token revocation, secure network, native device permission and lifecycle before enabling native Connect. No credential tests on production accounts.
 - [ ] Native iPhone and Android HA companion app, tablet/kiosk, desktop: focus, keyboard, safe areas, font scaling, screen reader, long labels, import, profile switching and recovery.
-- [ ] Real backed-up test upgrade 0.18.0 → 0.19.6; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
+- [ ] Real backed-up test upgrade 0.18.0 → 0.19.7; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
 - [ ] Real separate HA accounts, role downgrade, private visibility and restricted wall/kiosk; family aggregation only explicit and non-personal, preview discarded on leave/hide.
 - [ ] Explicit consent to fixed AI provider check; no household data; confirm error messages and correct text-capable entity.
 - [ ] Actual device performance with representative large libraries; do not infer device load time from backend benchmark.
@@ -52,3 +52,5 @@ No native Android app yet; see [ANDROID-ARCHITECTURE](ANDROID-ARCHITECTURE.md). 
 Development branch and PR first, confirm checks. When released, main pipeline publishes tested version only. The final 1.0 release requires separate acceptance. Home Assistant is not restarted by release tooling.
 
 - [ ] Verify independent Today columns, full-width single suggestion, wide quick actions, narrow disclosure, personalized task filtering, no overflow and unchanged read/write permissions. Kitchen regression must explicitly confirm draft discard before routing; retain confirmation protection.
+
+- [ ] Recipe/meal workspace: aligned toolbar, no overflow, serving adjustment, cooking mode unchanged, seven day cards and planning tools, AI disclosure and no automatic submission; distinct settings routes and active navigation, preserve shared draft, admin/password gates. Capture DE/EN production screenshots using synthetic data.
