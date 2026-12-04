@@ -1,6 +1,6 @@
-# Alltagshub 0.14.9 – Release candidate / Abnahme vor 1.0
+# Alltagshub 0.15.0 – Release candidate / Abnahme vor 1.0
 
-Base: 0.13.10. Platform and product experience candidate 0.14.9. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
+Base: 0.14.9. Connection reliability candidate 0.15.0. A green CI run does not replace manual acceptance; publication requires a successful release workflow.
 
 ## CI gates
 - [ ] Python compile, unit, access/backup/migration contract and benchmark.
@@ -18,9 +18,11 @@ Base: 0.13.10. Platform and product experience candidate 0.14.9. A green CI run 
 
 - [ ] Adapter seam and capability tests, day agenda projection and time zones, opt-in dashboard preview, focused shopping row actions, device-state draft capture, updated bilingual guides/screenshots. Android debug prototype build is a separate CI workflow; it does not gate the stable HA product.
 
+- [ ] Reconnect status, offline event suppression, single live subscription, stale request isolation and draft-preserving refresh regressions.
+
 ## Manual P0 gates before 1.0
 - [ ] Native iPhone and Android HA companion app, tablet/kiosk, desktop: focus, keyboard, safe areas, font scaling, screen reader, long labels, import, profile switching and recovery.
-- [ ] Real backed-up test upgrade 0.13.10 → 0.14.9; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
+- [ ] Real backed-up test upgrade 0.14.9 → 0.15.0; confirm existing tasks, recipes/media, kitchen, household and private family/finance records. Restore fictional encrypted/legacy private backups and common ZIP. Never restart HA automatically.
 - [ ] Real separate HA accounts, role downgrade, private visibility and restricted wall/kiosk; family aggregation only explicit and non-personal, preview discarded on leave/hide.
 - [ ] Explicit consent to fixed AI provider check; no household data; confirm error messages and correct text-capable entity.
 - [ ] Actual device performance with representative large libraries; do not infer device load time from backend benchmark.

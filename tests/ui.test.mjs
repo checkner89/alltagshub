@@ -196,3 +196,32 @@ test('prioritized dashboard avoids duplicate shopping and overdue metrics and li
  const items=prioritizedSuggestions(data,new Set(['week','maintenance','pantry','meals','shopping']));
  assert.equal(items.length,3);assert.deepEqual(items.map(x=>x.key),['maintenance','low','expiry']);assert.deepEqual(prioritizedSuggestions({...data,access:{restricted:true}},new Set(['pantry'])),[]);
 });
+
+test('live reconnect restores status without duplicate subscription and ignores offline events',async()=>{
+ const listeners=new Map();let emit,subscriptions=0,loads=0;
+ const conn={connected:true,addEventListener:(name,cb)=>listeners.set(name,cb),removeEventListener:(name)=>listeners.delete(name),subscribeMessage:async cb=>{emit=cb;subscriptions++;return ()=>{}}};
+ const panel={hass:{user:{id:'u'}},accessEpoch:1,isConnected:true,data:{access:{restricted:false}},canAutoRefresh:()=>true,load:()=>{loads++}};
+ const client=new PlatformClient(panel,{connection:()=>conn});
+ try {
+  client.start();await new Promise(r=>setImmediate(r));assert.equal(client.status,'live');
+  conn.connected=false;listeners.get('disconnected')();assert.equal(client.status,'offline');
+  emit({refresh:true});assert.equal(client.dirty,false);
+  client.start();assert.equal(client.status,'offline');
+  client.reconnect();assert.equal(client.status,'offline');
+  conn.connected=true;listeners.get('ready')();assert.equal(client.status,'live');assert.equal(subscriptions,1);
+  panel.activeDialog=true;client.flush();assert.equal(loads,0);assert.equal(client.dirty,true);
+  panel.activeDialog=false;client.flush();assert.equal(loads,1);
+ }finally{client.stop();}
+});
+test('late request failure cannot settle retry or purge data in a new permission epoch',async()=>{
+ let reject,purges=0;
+ const panel={hass:{user:{id:'old'}},accessEpoch:1,data:{access:{},revision:1},accessPurge:()=>{purges++},accessGateRefresh:async()=>{}};
+ const client=new PlatformClient(panel,{send:()=>new Promise((_,r)=>reject=r)});
+ const payload={action:'shopping_toggle',id:'s',done:true};
+ const pending=client.request('change',payload);
+ panel.accessEpoch++;panel.hass.user.id='new';client.pending.clear();
+ const key=JSON.stringify(payload);const retry={at:Date.now(),request_id:'new',expected_revision:2};client.pending.set(key,retry);
+ reject(Object.assign(Error('Expired old session'),{code:'session_required'}));
+ await assert.rejects(pending,/Expired old session/);
+ assert.equal(purges,0);assert.equal(client.pending.get(key),retry);client.stop();
+});

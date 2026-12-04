@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.15.0
+
+**Verbindungsstabilität / Connection reliability**
+
+- Live-Status nach Wiederverbindung eines bestehenden Abonnements korrigiert; während einer Unterbrechung keine Refresh-Events übernehmen / Restore live status on reconnect; ignore refresh events while disconnected.
+- Verspätete Fehler alter Berechtigungssitzungen beeinflussen keine neuen Wiederholungsversuche oder Zugriffsdaten / Isolate stale failures from new permission sessions and retries.
+- Gemeinsame Hintergrundaktualisierung respektiert weiterhin Entwürfe und geschützte Bereiche; keine Offline-Warteschlange / Preserve active drafts and protected views; no offline write queue.
+- Regressionstests und aktualisierte DE/EN-Dokumentation. Keine Datenmigration, keine native Android-App, kein HA-Neustart / Regression tests and bilingual documentation; no migration, native app or HA restart.
+
+
 ## 0.14.9
 
 **Platform Architecture & Connected Product Experience**

@@ -36,8 +36,11 @@ export class PlatformClient {
             this.settle(mutation.key);
             return result;
         }catch(e){
-            this.settle(mutation.key,e);
-            if(epoch===p.accessEpoch&&(e?.code==='session_required'||type==='get'&&e?.code==='unauthorized')){p.accessPurge({role:'member',managed:true});await p.accessGateRefresh()}
+            // A response from a previous user/permission epoch must not settle a new session's retry or purge its data.
+            if(epoch===p.accessEpoch&&user===p.hass?.user?.id){
+                this.settle(mutation.key,e);
+                if(e?.code==='session_required'||type==='get'&&e?.code==='unauthorized'){p.accessPurge({role:'member',managed:true});await p.accessGateRefresh()}
+            }
             throw e;
         }
     }
@@ -54,17 +57,18 @@ export class PlatformClient {
     start() {
         const p=this.panel,conn=this.adapter.connection?.();
         if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate||!conn?.subscribeMessage)return;
-        if(this.connection===conn&&(this.starting||this.unsubscribe))return;
         if(globalThis.navigator?.onLine===false||conn.connected===false){this.setStatus('offline');return;}
+        if(this.connection===conn&&(this.starting||this.unsubscribe))return;
         this.stop(false);this.connection=conn;this.starting=true;
         const gen=++this.generation,epoch=p.accessEpoch,user=p.hass?.user?.id;
-        const valid=()=>gen===this.generation&&epoch===p.accessEpoch&&user===p.hass?.user?.id&&p.isConnected;
+        const valid=()=>gen===this.generation&&epoch===p.accessEpoch&&user===p.hass?.user?.id&&p.isConnected&&!p.demoActive&&!p.accessGate;
+        const connected=()=>globalThis.navigator?.onLine!==false&&conn.connected!==false;
         globalThis.addEventListener?.('online',this.online);globalThis.addEventListener?.('offline',this.offline);
         conn.addEventListener?.('ready',this.online);conn.addEventListener?.('disconnected',this.offline);
         const msg={type:'haushalt_planer/platform',payload:{action:'subscribe'},...(p.accessSession?{session:p.accessSession}:{})};
-        Promise.resolve().then(()=>conn.subscribeMessage(event=>{if(valid()&&event?.refresh){this.setStatus('live');this.dirty=true;this.schedule();}},msg)).then(cancel=>{
-            if(!valid()){cancel?.();return}this.unsubscribe=cancel;this.starting=false;this.setStatus('live');
-        }).catch(()=>{if(valid()){this.starting=false;this.setStatus(globalThis.navigator?.onLine===false?'offline':'polling')}});
+        Promise.resolve().then(()=>conn.subscribeMessage(event=>{if(valid()&&connected()&&event?.refresh){this.setStatus('live');this.dirty=true;this.schedule();}},msg)).then(cancel=>{
+            if(!valid()){cancel?.();return}this.unsubscribe=cancel;this.starting=false;this.setStatus(connected()?'live':'offline');
+        }).catch(()=>{if(valid()){this.starting=false;this.setStatus(connected()?'polling':'offline')}});
     }
     stop(clear=true) {
         ++this.generation;clearTimeout(this.timer);this.timer=null;
@@ -76,7 +80,12 @@ export class PlatformClient {
         this.connection=null;this.dirty=false;if(clear)this.pending.clear();this.setStatus('polling');
     }
     reconnect() {
-        this.setStatus('polling');this.start();this.dirty=true;this.schedule();
+        const p=this.panel,conn=this.adapter.connection?.();
+        if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate)return;
+        if(globalThis.navigator?.onLine===false||conn?.connected===false){this.setStatus('offline');return;}
+        // HA's websocket client restores its existing subscription after reconnect.
+        this.setStatus(this.connection===conn&&this.unsubscribe?'live':'polling');
+        this.start();this.dirty=true;this.schedule();
     }
     schedule() {
         if(this.timer!==null)return;
