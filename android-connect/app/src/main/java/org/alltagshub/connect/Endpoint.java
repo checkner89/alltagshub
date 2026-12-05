@@ -27,6 +27,14 @@ public final class Endpoint {
     public static URI panel(String input) {
         return origin(input).resolve("/haushalt_planer");
     }
+    // Only public navigation identifiers; no arbitrary URLs or sensitive identifiers.
+    public static final java.util.List<String> VIEWS = java.util.Collections.unmodifiableList(java.util.Arrays.asList(
+        "dashboard","week","my-tasks","search","family","shopping","pantry","recipes","meals",
+        "catalog","projects","maintenance","finance","challenges","rewards","stats","people-view","edit-ai","edit-general"));
+    public static URI panel(String input,String view) {
+        if (!VIEWS.contains(view)) throw new IllegalArgumentException("Invalid module");
+        return origin(input).resolve("/haushalt_planer?alltagshub_view="+view);
+    }
     /** Future HA API adapter endpoint. The launcher does not open this socket. */
     public static URI webSocket(String input) {
         URI base = origin(input);
