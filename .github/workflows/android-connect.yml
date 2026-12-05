@@ -30,7 +30,8 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - run: gradle -p android-connect testDebugUnitTest assembleDebug assembleDebugAndroidTest
+      - run: bash android-connect/ci/gradle-build-retry.sh -p android-connect assembleDebug assembleDebugAndroidTest
+      - run: gradle -p android-connect testDebugUnitTest
       - name: Verify debug APK signature and checksum
         run: |
           set -euo pipefail
@@ -74,6 +75,8 @@ jobs:
           echo no | avdmanager create avd --force --name alltagshub-ci --package "system-images;android-35;google_apis;x86_64"
           test -f "$ANDROID_AVD_HOME/alltagshub-ci.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx alltagshub-ci
+      - name: Build instrumentation APKs before starting emulator
+        run: bash android-connect/ci/gradle-build-retry.sh -p android-connect assembleDebug assembleDebugAndroidTest
       - name: Boot emulator and execute synthetic instrumentation
         run: |
           set -euo pipefail
