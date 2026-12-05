@@ -124,4 +124,53 @@
     <string name="native_remind_replace">Aktive lokale Erinnerung ersetzen? Die Benachrichtigung enthält keinen Entwurfstext.</string>
     <string name="native_remind_confirm">Lokale Erinnerung in etwa 15 Minuten einrichten? Der Entwurf wird dadurch nicht gespeichert.</string>
     <string name="native_remind_scheduled">Lokale Erinnerung eingerichtet. Android kann die Zustellung verzögern.</string>
+    <string name="module_directory">Alle Bereiche ansehen</string>
+    <string-array name="module_groups">
+        <item>Heute &amp; Planung</item>
+        <item>Küche</item>
+        <item>Familie &amp; Projekte</item>
+        <item>Haushalt &amp; Finanzen</item>
+        <item>Motivation &amp; Auswertung</item>
+        <item>Einstellungen</item>
+    </string-array>
+    <string name="shopping_local_title">Lokale Einkaufsentwürfe</string>
+    <string name="shopping_local_help">Unabhängig von Home Assistant. Kein Konto und kein automatischer Abgleich. Speichern ausdrücklich mit Gerätesperre.</string>
+    <string name="shopping_local_open">Lokale Einkaufsliste öffnen</string>
+    <string name="shopping_local_name">Artikel</string>
+    <string name="shopping_local_quantity">Menge (optional)</string>
+    <string name="shopping_local_add">Artikel hinzufügen</string>
+    <string name="shopping_local_remove">Entfernen</string>
+    <string name="shopping_local_invalid">Ungültiger Artikel oder Liste voll (max. 100 Artikel).</string>
+    <string name="shopping_local_unsaved">Ungespeicherte Änderungen</string>
+    <string name="shopping_local_ready">Lokaler Entwurf bereit</string>
+    <string name="shopping_local_save_confirm">Verschlüsselten lokalen Einkaufsentwurf ersetzen?</string>
+    <string name="shopping_local_load_confirm">Aktuelle Liste durch gespeicherten lokalen Entwurf ersetzen?</string>
+    <string name="shopping_local_delete_confirm">Gespeicherten Einkaufsentwurf und Schlüssel löschen? Die aktuelle ungespeicherte Liste bleibt erhalten.</string>
+    <string name="calendar_draft_title">Kalendertermin vorbereiten</string>
+    <string name="calendar_draft_help">Termin vorbereiten und in deiner Kalender-App prüfen. Alltagshub liest und schreibt keine Kalenderdaten.</string>
+    <string name="calendar_event_title">Titel des Termins</string>
+    <string name="calendar_event_time">Datum und Uhrzeit</string>
+    <string name="calendar_pick_date">Datum wählen</string>
+    <string name="calendar_pick_time">Uhrzeit wählen</string>
+    <string name="calendar_open_editor">Kalender-Editor öffnen</string>
+    <string name="calendar_event_invalid">Gültigen Termintitel eingeben.</string>
+    <string name="calendar_handoff_confirm">Titel und ausgewählte Zeit an eine Kalender-App übergeben? Speichere den Termin dort bei Bedarf.</string>
+    <string name="live_scan_open">Live-Barcodescanner</string>
+    <string name="live_scan_help">Richte die Kamera auf einen Barcode oder QR-Code. Bilder werden ausschließlich auf diesem Gerät verarbeitet.</string>
+    <string name="live_scan_permission">Kamerazugriff abgelehnt. Scanner schließen und alternativ ein Bild auswählen.</string>
+    <string name="shortcut_pin">Bereich an Startbildschirm anheften</string>
+    <string name="shortcut_pin_confirm">Öffentlichen Schnellzugriff zu diesem Bereich erstellen? Er enthält weder Konto, Serveradresse noch Haushaltsdaten. Die Verbindung muss beim Öffnen weiterhin bestätigt werden.</string>
+    <string name="notification_settings">Benachrichtigungseinstellungen</string>
+    <string name="local_reset">Lokal gespeicherte Daten löschen</string>
+    <string name="local_reset_confirm">Gespeicherte lokale Text- und Einkaufsentwürfe, deren Schlüssel und die aktive lokale Erinnerung löschen? Home Assistant, Browsersitzungen und extern exportierte Dateien bleiben unverändert.</string>
+    <string name="local_reset_done">Lokale gespeicherte Entwürfe gelöscht.</string>
+    <string name="local_reset_partial">Einige lokale Daten konnten nicht gelöscht werden. Erneut versuchen oder Android-App-Speichereinstellungen nutzen.</string>
+    <string name="shopping_backup_export">Verschlüsselte Sicherung exportieren</string>
+    <string name="shopping_backup_import">Verschlüsselte Sicherung importieren</string>
+    <string name="shopping_backup_password">Sicherungspasswort</string>
+    <string name="shopping_backup_repeat">Passwort wiederholen</string>
+    <string name="shopping_backup_help">Eigenes Passwort mit mindestens 12 Zeichen verwenden. Es kann nicht wiederhergestellt werden. Enthält nur den lokalen Einkaufsentwurf.</string>
+    <string name="shopping_backup_restore_help">Sicherungspasswort eingeben. Vor dem Ersetzen der aktuellen Liste bestätigen.</string>
+    <string name="shopping_backup_invalid">Mindestens 12 übereinstimmende Zeichen eingeben.</string>
+    <string name="shopping_backup_saved">Verschlüsselte Einkaufssicherung exportiert.</string>
 </resources>

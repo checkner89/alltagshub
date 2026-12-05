@@ -1,37 +1,39 @@
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/main/custom_components/haushalt_planer/brand/icon@2x.png" width="96" height="96" alt="Alltagshub"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/custom_components/haushalt_planer/brand/icon@2x.png" width="96" height="96" alt="Alltagshub"></p>
 
 <h1 align="center">Alltagshub</h1>
 
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.27.10-115e55" alt="Version 0.27.10">
+<img src="https://img.shields.io/badge/Version-0.36.13-115e55" alt="Version 0.36.13">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
 
-<p align="center"><a href="https://github.com/checkner89/haushalt-planer/blob/main/docs/USER-GUIDE.en.md">User guide</a> · <a href="https://github.com/checkner89/haushalt-planer/releases">Releases</a> · <a href="https://github.com/checkner89/haushalt-planer/blob/main/README.md">Deutsch</a></p>
+<p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md">User guide</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.md">Deutsch</a></p>
+
+Consistent cards, calm accent colors, six palettes and adaptive views. The visual system follows the selected light/dark appearance.
 
 ## What’s on today?
 
 See which chores are due, what’s next on your calendar and what you still need to buy. Expand weekly goals and the household overview when you need more detail.
 
-<img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-today-overview-desktop.png" width="900" alt="Today with sample data">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-overview-desktop.png" width="900" alt="Today with sample data">
 
 ## From recipe to shopping list
 
 Import a recipe, adjust the servings and choose a day to cook it. Alltagshub scales the ingredients. Add what you need to your shopping list and check items off in the store.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-recipe-mobile.png" width="250" alt="Adjust servings">
-<img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-shopping-mobile.png" width="250" alt="Shopping list">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-mobile.png" width="250" alt="Adjust servings">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-mobile.png" width="250" alt="Shopping list">
 </p>
 
 ## A shared plan for the week
 
 Assign recurring chores to people and rooms. Use the calendar to see the week as a whole. Create private or shared profiles for school and care.
 
-<img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-calendar.png" width="900" alt="Weekly plan in demo mode">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar.png" width="900" alt="Weekly plan in demo mode">
 
 ## Choose modules for your home
 
@@ -44,16 +46,16 @@ Household data is stored locally in Home Assistant. Optional AI services and ext
 
 ## Installation and first steps
 
-[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=haushalt-planer&category=integration)
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=alltagshub&category=integration)
 
 **Requirement:** Home Assistant 2026.11 or newer. Alltagshub is available as a custom repository; listing in the default catalogue has not been confirmed.
 
 1. Open **Settings → Marketplace → Add from link**.
-2. Add `https://github.com/checkner89/haushalt-planer` as an integration and install Alltagshub.
+2. Add `https://github.com/checkner89/alltagshub` as an integration and install Alltagshub.
 3. Restart Home Assistant. Open **Settings → Devices & services → Add integration** and choose Alltagshub.
 4. Open Alltagshub in the sidebar. Follow the setup guide or explore the isolated demo first.
 5. Set up household members, rooms, tasks and the modules you need. Enable private modules separately as needed.
 
 ## Help and support
 
-[Illustrated guide](https://github.com/checkner89/haushalt-planer/blob/main/docs/USER-GUIDE.en.md) · [Report a bug or suggest an idea](https://github.com/checkner89/haushalt-planer/issues/new/choose) · [Buy Me a Coffee](https://buymeacoffee.com/christophht)
+[Illustrated guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md) · [Report a bug or suggest an idea](https://github.com/checkner89/alltagshub/issues/new/choose) · [Buy Me a Coffee](https://buymeacoffee.com/christophht)

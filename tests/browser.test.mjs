@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|private-backup-ui|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|private-backup-ui|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
@@ -645,7 +645,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
     const result=await page.evaluate(()=>{const p=window.panel,h=p.shadowRoot.querySelector('header'),button=h.querySelector('button'),mount=document.getElementById('mount');mount.style.paddingTop='59px';const rect=h.getBoundingClientRect(),host=p.getBoundingClientRect(),control=button.getBoundingClientRect();return {top:rect.top-host.top,padding:parseFloat(getComputedStyle(h).paddingTop),buttonGap:control.top-rect.top,buttonHeight:control.height}});
     assert.ok(Math.abs(result.top)<=1&&result.padding<=10&&result.buttonGap<=12&&result.buttonHeight>=44,JSON.stringify(result));await noOverflow(page);
    }
-   await page.locator('.header-more summary').click();const link=page.locator('[data-beta-feedback]');await link.waitFor({state:'visible'});const u=new URL(await link.getAttribute('href'));assert.equal(u.origin,'https://github.com');assert.equal(u.pathname,'/checkner89/haushalt-planer/issues/new');assert.equal(u.searchParams.get('template'),'beta-feedback.yml');assert.match(u.searchParams.get('version'),/^\d+\.\d+\.\d+$/);assert.deepEqual([...u.searchParams.keys()].sort(),['template','version']);assert.equal(await link.getAttribute('target'),'_blank');
+   await page.locator('.header-more summary').click();const link=page.locator('[data-beta-feedback]');await link.waitFor({state:'visible'});const u=new URL(await link.getAttribute('href'));assert.equal(u.origin,'https://github.com');assert.equal(u.pathname,'/checkner89/alltagshub/issues/new');assert.equal(u.searchParams.get('template'),'beta-feedback.yml');assert.match(u.searchParams.get('version'),/^\d+\.\d+\.\d+$/);assert.deepEqual([...u.searchParams.keys()].sort(),['template','version']);assert.equal(await link.getAttribute('target'),'_blank');
   }finally{await page.close()}
  });
 
@@ -805,6 +805,21 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.evaluate(async()=>{history.replaceState(null,'','/haushalt_planer?alltagshub_view=shopping');await window.panel.load()});
    await page.waitForFunction(()=>window.panel.tab==='shopping'&&!window.panel.busy);await noOverflow(page);
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' premium design viewport and theme regression '+(dark?'dark':'light'),async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,colorScheme:dark?'dark':'light',reducedMotion:'reduce'});
+  try{
+   await open(page,lang,dark);
+   await page.evaluate(()=>window.panel.startDemo());
+   for(const width of [320,844,390,1440]){
+    await page.setViewportSize({width,height:width===844?390:900});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await noOverflow(page);
+    const result=await page.evaluate(()=>{const p=window.panel,s=getComputedStyle(p);return {border:s.getPropertyValue('--premium-border').trim(),radius:s.getPropertyValue('--premium-radius').trim(),focus:s.getPropertyValue('--premium-focus').trim(),bg:s.getPropertyValue('--bg').trim()}});
+    assert.ok(result.border&&result.focus&&result.bg,JSON.stringify(result));assert.equal(result.radius,'20px');
+   }
   }finally{await page.close()}
  });
 

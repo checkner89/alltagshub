@@ -7,3 +7,20 @@ const luminance=hex=>rgb(hex).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).re
 const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 test('six muted palettes are validated; unsupported stored values fall back',()=>{assert.equal(PALETTE_KEYS.length,6);for(const key of PALETTE_KEYS)assert.equal(cleanDevice({accent:key}).accent,key);assert.equal(cleanDevice({accent:'<script>'}).accent,'green');assert.match(PALETTE_CSS,/prefers-color-scheme:dark/);});
 test('theme contrast for normal and accented text in light and dark mode',()=>{for(const [key,p] of Object.entries(PALETTES))for(const variant of ['light','dark']){const c=p[variant];if(!c)continue;for(const [a,b] of [[3,0],[3,1],[4,0],[4,1],[7,8]])assert.ok(ratio(c[a],c[b])>=4.5,key+' '+variant+' '+a+'/'+b+' = '+ratio(c[a],c[b]))}});
+
+import {DESIGN_CSS} from '../custom_components/haushalt_planer/static/design-system.js';
+import {PREMIUM_CSS} from '../custom_components/haushalt_planer/static/premium-design.js';
+test('default sage palette keeps WCAG normal text and accent contrast',()=>{
+ for(const colors of [['#172e29','#4d625b','#f3f5ef','#ffffff','#115e55','#ffffff'],['#edf6f1','#b9cbc2','#111d1b','#1c2b28','#91d8bc','#102d25']]){
+  const [ink,muted,bg,surface,accent,onaccent]=colors;
+  for(const [a,b] of [[ink,bg],[ink,surface],[muted,bg],[muted,surface],[accent,onaccent]])assert.ok(ratio(a,b)>=4.5,a+' on '+b);
+ }
+});
+test('premium layer uses active theme tokens, visible focus, and reduced motion',()=>{
+ assert.ok(DESIGN_CSS.includes(PREMIUM_CSS));
+ assert.match(PREMIUM_CSS,/--premium-focus:var\(--accent\)/);
+ assert.match(PREMIUM_CSS,/outline:3px solid var\(--premium-focus\)/);
+ assert.match(PREMIUM_CSS,/prefers-reduced-motion:reduce/);
+ assert.match(PREMIUM_CSS,/forced-colors:active/);
+ assert.match(PREMIUM_CSS,/transition:none!important/);
+});

@@ -124,4 +124,53 @@
     <string name="native_remind_replace">Replace the active local reminder? The notification contains no draft text.</string>
     <string name="native_remind_confirm">Set a local reminder in about 15 minutes? This does not save the draft.</string>
     <string name="native_remind_scheduled">Local reminder scheduled. Android may delay delivery.</string>
+    <string name="module_directory">Browse all areas</string>
+    <string-array name="module_groups">
+        <item>Today &amp; planning</item>
+        <item>Kitchen</item>
+        <item>Family &amp; projects</item>
+        <item>Household &amp; finances</item>
+        <item>Motivation &amp; insights</item>
+        <item>Settings</item>
+    </string-array>
+    <string name="shopping_local_title">Local shopping drafts</string>
+    <string name="shopping_local_help">Independent of Home Assistant. No account or automatic sync. Save explicitly with device lock.</string>
+    <string name="shopping_local_open">Open local shopping list</string>
+    <string name="shopping_local_name">Item</string>
+    <string name="shopping_local_quantity">Quantity (optional)</string>
+    <string name="shopping_local_add">Add item</string>
+    <string name="shopping_local_remove">Remove</string>
+    <string name="shopping_local_invalid">Invalid item or list full (100 items maximum).</string>
+    <string name="shopping_local_unsaved">Unsaved changes</string>
+    <string name="shopping_local_ready">Local draft ready</string>
+    <string name="shopping_local_save_confirm">Replace the encrypted local shopping draft?</string>
+    <string name="shopping_local_load_confirm">Replace the current list with the saved local draft?</string>
+    <string name="shopping_local_delete_confirm">Delete the encrypted saved shopping draft and its key? Current unsaved list remains.</string>
+    <string name="calendar_draft_title">Create calendar draft</string>
+    <string name="calendar_draft_help">Create an event and review it in your chosen calendar app. No calendar data is read or written by Alltagshub.</string>
+    <string name="calendar_event_title">Event title</string>
+    <string name="calendar_event_time">Date and time</string>
+    <string name="calendar_pick_date">Choose date</string>
+    <string name="calendar_pick_time">Choose time</string>
+    <string name="calendar_open_editor">Open calendar editor</string>
+    <string name="calendar_event_invalid">Enter a valid event title.</string>
+    <string name="calendar_handoff_confirm">Send the title and selected time to a calendar app? Save the event there if desired.</string>
+    <string name="live_scan_open">Live barcode scanner</string>
+    <string name="live_scan_help">Point the camera at a barcode or QR code. Frames are processed on this device only.</string>
+    <string name="live_scan_permission">Camera permission denied. Close the scanner and use the image picker instead.</string>
+    <string name="shortcut_pin">Pin area to home screen</string>
+    <string name="shortcut_pin_confirm">Create a public shortcut to this area? It contains no account, server address or household data. You still confirm the connection when opening it.</string>
+    <string name="notification_settings">Notification settings</string>
+    <string name="local_reset">Delete local saved data</string>
+    <string name="local_reset_confirm">Delete saved local text and shopping drafts, their encryption keys and the active local reminder? Home Assistant, browser sessions and externally exported files are not changed.</string>
+    <string name="local_reset_done">Local saved drafts deleted.</string>
+    <string name="local_reset_partial">Some local data could not be deleted. Retry or use Android app storage settings.</string>
+    <string name="shopping_backup_export">Export encrypted backup</string>
+    <string name="shopping_backup_import">Import encrypted backup</string>
+    <string name="shopping_backup_password">Backup password</string>
+    <string name="shopping_backup_repeat">Repeat password</string>
+    <string name="shopping_backup_help">Use a unique password of at least 12 characters. It cannot be recovered. Only the local shopping draft is included.</string>
+    <string name="shopping_backup_restore_help">Enter the backup password. Review replacement before applying the restored list.</string>
+    <string name="shopping_backup_invalid">Use at least 12 matching characters.</string>
+    <string name="shopping_backup_saved">Encrypted shopping backup exported.</string>
 </resources>

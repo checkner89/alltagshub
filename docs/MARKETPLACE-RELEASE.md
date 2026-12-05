@@ -4,6 +4,10 @@ The repository is already submitted to the general catalog: [hacs/default PR #15
 
 Sources: [Marketplace catalog guide](https://contributors.home-assistant.io/marketplace/guides/catalog/), [HACS requirements](https://www.hacs.dev/docs/publish/include/), [custom integration publishing](https://contributors.home-assistant.io/marketplace/guides/integrations/).
 
+## Repository rename
+
+The canonical repository is now `checkner89/alltagshub` (same repository ID). Keep the Home Assistant domain and integration directory `haushalt_planer` unchanged. Verify the existing catalog submission and installed custom repository resolve to the renamed repository before publishing; do not create a duplicate catalog submission or remove an installed integration to test migration.
+
 ## Each release
 - One integration under custom_components/haushalt_planer, correct manifest and hacs.json, version consistency and MIT license.
 - Keep the bilingual README, explicit supported HA version, privacy limits, setup guide, My Home Assistant install link and genuine current screenshots.

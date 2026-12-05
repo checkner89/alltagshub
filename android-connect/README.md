@@ -1,3 +1,13 @@
+# Android 0.36.13 – design evolution candidate / Design-Entwicklungskandidat
+
+Not released. The Android and bundled HA integration candidate share version 0.36.13. This branch incorporates the 0.35.0 Android development snapshot and aligns the Material 3 light/dark palette with Alltagshub Sage. The development branch contains PKCE S256 request contracts, refresh-generation isolation, a native module directory opening existing HA Custom Tabs, an independent local encrypted shopping scratchpad and password-protected portable shopping backup, a foreground CameraX scanner, explicit calendar-editor handoff, home-screen route shortcuts, notification settings, a local deletion control and adaptive Material 3 forms. Native HA OAuth transport, account-scoped durable sync, HA-native module screens and remote notifications are not enabled. Physical device and security acceptance remain required.
+
+Nicht veröffentlicht. Keine produktive native Anmeldung, kein automatischer HA-Abgleich, kein Remote-Push, keine vollständige Standalone-App. Die lokale Einkaufsliste ist ausdrücklich vom HA-Konto getrennt. Nur lokale Entwürfe werden gesichert und gelöscht; exportierte Dateien und HA-Daten bleiben unverändert.
+
+Build: JDK 17, AGP 8.9.2, Gradle 8.11.1, SDK 36 (minSdk 26). CI builds debug APK, tests and an unsigned AAB without uploading it to any store. The prototype package ID is retained until owner approval of the final identity and signing setup.
+
+See [0.28–0.35 development and acceptance](../docs/ANDROID-0.28-0.35.md).
+
 # Android Connect – connection safety candidate 0.27.9
 
 The existing HA panel continues in a browser-owned Custom Tab. New native device tools provide barcode/QR still-image decoding, local draft text import/export, Android text sharing, optional device-credential-gated encrypted draft storage, local reminders and public widget shortcuts. No native HA OAuth or authenticated background sync/remote push; no automatic HA writes from local drafts. See [bilingual native tool guide and acceptance](../docs/ANDROID-NATIVE-0.26.md).
