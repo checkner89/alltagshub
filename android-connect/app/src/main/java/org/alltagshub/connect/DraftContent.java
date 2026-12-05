@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 
@@ -14,9 +15,13 @@ final class DraftContent {
     static byte[] encode(String text) {
         if(text==null||text.length()>MAX_BYTES||text.indexOf('\u0000')>=0)
             throw new IllegalArgumentException("Invalid draft");
-        byte[] bytes=text.getBytes(StandardCharsets.UTF_8);
-        if(bytes.length>MAX_BYTES)throw new IllegalArgumentException("Draft too large");
-        return bytes;
+        try {
+            ByteBuffer encoded=StandardCharsets.UTF_8.newEncoder()
+                .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+                .encode(CharBuffer.wrap(text));
+            if(encoded.remaining()>MAX_BYTES)throw new IllegalArgumentException("Draft too large");
+            byte[] bytes=new byte[encoded.remaining()];encoded.get(bytes);return bytes;
+        }catch(java.nio.charset.CharacterCodingException invalid){throw new IllegalArgumentException("Invalid draft",invalid);}
     }
     static String decode(byte[] bytes) throws IOException {
         if(bytes==null||bytes.length>MAX_BYTES)throw new IOException("Draft too large");
