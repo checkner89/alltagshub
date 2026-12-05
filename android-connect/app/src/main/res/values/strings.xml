@@ -120,4 +120,8 @@
     <string name="native_share_receive">Open in Alltagshub</string>
     <string name="native_share_receive_help">Shared text opens only as a local draft. Links are not opened automatically. Review the preview.</string>
     <string name="native_exit_confirm">Leave device tools? Text not explicitly saved will be discarded.</string>
+    <string name="native_remind">Remind in 15 minutes</string>
+    <string name="native_remind_replace">Replace the active local reminder? The notification contains no draft text.</string>
+    <string name="native_remind_confirm">Set a local reminder in about 15 minutes? This does not save the draft.</string>
+    <string name="native_remind_scheduled">Local reminder scheduled. Android may delay delivery.</string>
 </resources>
