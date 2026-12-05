@@ -439,3 +439,7 @@ Die separate Android-Testversion ist ein Verbindungsassistent für die vorhanden
 ### Android: vollständige HA-Oberfläche
 
 Android Connect bietet 19 Startbereiche und öffnet die vorhandene, freigeschaltete Alltagshub-Oberfläche in einem browserverwalteten Custom Tab. Deaktivierte Module und nicht berechtigte Einstellungen bleiben gesperrt. Kein nativer Offline-Modus. Siehe [Android-Funktionsumfang](ANDROID-FULL-PANEL-0.25.10.md).
+
+### Native Android-Gerätefunktionen (0.26.9)
+
+Im Android-Verbindungsassistenten **Gerätefunktionen öffnen** wählen. Codes aus Fotos oder Bildern lokal lesen; geteilte Texte und Dateien als Entwurf prüfen; Text optional exportieren, teilen oder manuell kopieren. Speichern und Laden eines verschlüsselten lokalen Entwurfs erfordern eine sichere Android-Gerätesperre. Lokale Erinnerungen sind ungefähr und enthalten keinen Entwurfstext. Keine automatische Übernahme in HA, keine native HA-Anmeldung, kein HA-Hintergrundabgleich. Details: [Android-Gerätefunktionen](ANDROID-NATIVE-0.26.md).
