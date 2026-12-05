@@ -4,6 +4,7 @@
 
 **Verbindungs- und Release-Stabilität / Connection and release reliability – candidate**
 
+- iPhone recipe list: replace nested grids and percentage-height thumbnails with intrinsic flex rows and explicitly bounded image frames; regression coverage includes 24 entries, long titles, missing/loading images and repeated rotation.
 - iPhone/HA panel: recompute navigation from measured container and visual viewport on rotation, resize and resume; retain the current view and unsaved input, keep one bottom dock, restore portrait recipe controls, and add production-host rotation regression tests. Physical iPhone verification is still required.
 
 - Harden cancellable single-use OAuth attempts and isolate stale responses across reconnects; native HA OAuth remains disabled.
