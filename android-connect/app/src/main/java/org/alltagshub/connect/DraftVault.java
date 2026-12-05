@@ -22,6 +22,7 @@ import javax.crypto.spec.GCMParameterSpec;
 final class DraftVault {
     private static final String ALIAS="alltagshub.native.draft.v1";
     private static final byte[] AAD="alltagshub:local-draft:v1".getBytes(StandardCharsets.UTF_8);
+    private static final Object LOCK=new Object();
     private final AtomicFile file;
     DraftVault(Context context){
         file=new AtomicFile(new File(context.getNoBackupFilesDir(),"local-draft-v1.bin"));
@@ -42,7 +43,7 @@ final class DraftVault {
         KeyGenerator kg=KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore");
         kg.init(spec.build());return kg.generateKey();
     }
-    synchronized void save(String text)throws Exception{
+    void save(String text)throws Exception{synchronized(LOCK){
         byte[] plain=DraftContent.encode(text);
         try{
             Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
@@ -54,8 +55,8 @@ final class DraftVault {
                 out.write(1);out.write(iv);out.write(encrypted);file.finishWrite(out);
             }catch(Exception e){file.failWrite(out);throw e;}
         }finally{Arrays.fill(plain,(byte)0);}
-    }
-    synchronized String load()throws Exception{
+    }}
+    String load()throws Exception{synchronized(LOCK){
         byte[] envelope;
         try(FileInputStream in=file.openRead()){envelope=DraftContent.read(in,DraftContent.MAX_BYTES+29);}
         catch(FileNotFoundException e){return null;}
@@ -65,9 +66,9 @@ final class DraftVault {
         cipher.updateAAD(AAD);
         byte[] plain=cipher.doFinal(envelope,13,envelope.length-13);
         try{return DraftContent.decode(plain);}finally{Arrays.fill(plain,(byte)0);}
-    }
-    synchronized void clear()throws Exception{
+    }}
+    void clear()throws Exception{synchronized(LOCK){
         keyStore().deleteEntry(ALIAS);file.delete();
         if(file.getBaseFile().exists())throw new IOException("Unable to delete draft");
-    }
+    }}
 }
