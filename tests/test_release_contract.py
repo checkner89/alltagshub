@@ -76,12 +76,13 @@ class ReleaseContractTests(unittest.TestCase):
         gradle=(root/'build.gradle').read_text(encoding='utf-8')
         android_version=re.search(r"versionName '(\d+\.\d+\.\d+)-connect-beta'",gradle)
         self.assertIsNotNone(android_version)
-        # Android client version is now independent from the bundled HA protocol/assets.
-        self.assertGreaterEqual(tuple(map(int,android_version.group(1).split('.'))),tuple(map(int,version.split('.'))))
+        # Runtime and Android client release identifiers are aligned; protocol compatibility stays separate.
+        self.assertEqual(android_version.group(1),version)
         self.assertIn('Android '+android_version.group(1),(ROOT/'android-connect/README.md').read_text(encoding='utf-8'))
         self.assertIn('compileSdk 36',gradle)
         self.assertIn('targetSdk 36',gradle)
-        self.assertIn('versionCode 3500',gradle)
+        major,minor,patch=map(int,version.split('.'))
+        self.assertIn(f'versionCode {major*10000+minor*100+patch}',gradle)
         res=root/'src/main/res'
         en={e.attrib['name'] for e in ET.parse(res/'values/strings.xml').getroot()}
         de={e.attrib['name'] for e in ET.parse(res/'values-de/strings.xml').getroot()}

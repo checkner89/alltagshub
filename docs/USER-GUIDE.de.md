@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.27.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.36.13 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -241,6 +241,8 @@ Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise ode
 
 ## 11. Design, Smartphone und Wandtablet
 
+Die Design-Evolution vereinheitlicht Karten, Eingabefelder, Dialoge und Fokusmarkierungen. Die bestehenden Farbpaletten und der Hell-/Dunkel-/Systemmodus bleiben verfügbar. Die Darstellung verändert keine Freigaben, Aufgaben oder gespeicherten Daten.
+
 Unter Einstellungen → Allgemein → **Design & Farben** oder Weitere Aktionen → Geräteeinstellungen wählst du Salbei, Ozean, Lavendel, Sand, Terrakotta oder Graphit. Das Logo und die Oberfläche folgen dem Theme sofort. Hell, Dunkel und System sind separat wählbar.
 
 ![Design- und Farbauswahl](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-themes.png)
@@ -280,7 +282,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.27.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.36.13` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

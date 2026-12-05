@@ -5,12 +5,14 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.27.10-115e55" alt="Version 0.27.10">
+<img src="https://img.shields.io/badge/Version-0.36.13-115e55" alt="Version 0.36.13">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
 
 <p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md">User guide</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.md">Deutsch</a></p>
+
+Consistent cards, calm accent colors, six palettes and adaptive views. The visual system follows the selected light/dark appearance.
 
 ## What’s on today?
 

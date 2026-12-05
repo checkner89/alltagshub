@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.27.10 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.36.13 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -239,6 +239,8 @@ Apply booking templates once or repeat monthly, quarterly or yearly. Only the ow
 
 ## 11. Themes, phones and wall tablets
 
+The design evolution aligns cards, fields, dialogs and focus indicators. Existing palettes and light/dark/system appearance remain available. Visual settings do not change sharing, tasks or stored records.
+
 Under Settings → General → **Design & colours** or More actions → Device settings, choose Sage, Ocean, Lavender, Sand, Terracotta or Graphite. The logo and interface follow the theme immediately. Light, dark and system modes are independent.
 
 ![Design and colour settings](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-themes.png)
@@ -278,7 +280,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.27.10` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.36.13` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

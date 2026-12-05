@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.36.13
+
+- Design-Evolution 0.36.0–0.36.12: eigenständige zentrale Design-Tokens, einheitliche Karten und Bedienelemente, ruhigere Darstellung für Heute, Aufgaben, Kalender, Küche, Familie, Finanzen und Einstellungen; bestehende Funktionen und Berechtigungen bleiben erhalten. / Original shared premium tokens, consistent cards and controls, calmer visual treatments across all household areas; existing functionality and permissions remain intact.
+- Android: Entwicklungsstand 0.35 integriert, Material-3-Farben mit der Salbei-Palette abgestimmt, SDK 36 und native lokale Werkzeuge beibehalten; gemeinsame Versionsnummer 0.36.13. Keine produktive native HA-Anmeldung, kein Remote-Push, keine Play-Veröffentlichung. / Android 0.35 development integrated, Material 3 sage colors, SDK 36 and local tools retained; no production native login, remote push or store distribution.
+- Zusätzliche automatisierte Viewport-, Design- und Kontrastprüfungen. Physische Geräte, VoiceOver/TalkBack und vollständige visuelle Abnahme bleiben erforderlich. / Additional viewport, visual-contract and contrast tests; physical-device, screen reader and full visual acceptance remain required.
+
 ## 0.27.10
 
 Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst. Tippe auf „Meine Woche & gemeinsame Ziele“ oder „Haushalt im Überblick“, um Details einzublenden. Bei Warnungen ist die Haushaltsübersicht anfangs geöffnet. Im Essensplan liest der Screenreader beim Plus den Tag vor.
