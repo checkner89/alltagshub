@@ -57,7 +57,11 @@ class ReleaseContractTests(unittest.TestCase):
     def test_android_prototype_is_not_an_enabled_native_login(self):
         manifest=(ROOT/'android-connect/app/src/main/AndroidManifest.xml').read_text(encoding='utf-8')
         self.assertNotIn('android.permission.INTERNET',manifest)
-        self.assertNotIn('android.intent.action.VIEW',manifest)
+        from xml.etree import ElementTree as ET
+        tree=ET.fromstring(manifest)
+        ns='{http://schemas.android.com/apk/res/android}'
+        self.assertFalse(any(x.get(ns+'name')=='android.intent.action.VIEW'
+                            for x in tree.findall('./application/activity/intent-filter/action')))
         self.assertIn('android:allowBackup="false"',manifest)
         self.assertIn('android:usesCleartextTraffic="false"',manifest)
         activity=(ROOT/'android-connect/app/src/main/java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
@@ -82,3 +86,27 @@ class ReleaseContractTests(unittest.TestCase):
         workflow=(ROOT/'.github/workflows/android-connect.yml').read_text(encoding='utf-8')
         self.assertIn('apksigner" verify',workflow)
         self.assertIn('connectedDebugAndroidTest',workflow)
+
+    def test_android_module_routes_match_both_localizations(self):
+        from xml.etree import ElementTree as ET
+        root=ROOT/'android-connect'/'app'/'src'/'main'
+        java=(root/'java/org/alltagshub/connect/Endpoint.java').read_text(encoding='utf-8')
+        routes=re.findall(r'"([a-z-]+)"',java.split('VIEWS =',1)[1].split('));',1)[0])
+        js=(PACKAGE/'static/android-route.js').read_text(encoding='utf-8')
+        js_routes=re.findall(r"'([a-z-]+)'",js.split('ANDROID_VIEWS=',1)[1].split(']);',1)[0])
+        self.assertEqual(routes,js_routes)
+        self.assertEqual(len(routes),19)
+        self.assertEqual(len(set(routes)),len(routes))
+        for lang in ('values','values-de'):
+            strings=ET.parse(root/'res'/lang/'strings.xml').getroot()
+            self.assertEqual(len(strings.find("string-array[@name='module_names']").findall('item')),len(routes))
+        for lang in ('de','en'):
+            panel=(PACKAGE/f'static/panel_{lang}.js').read_text(encoding='utf-8')
+            groups=panel.split(' navigationGroups(){',1)[1].split(' navigation(demo=',1)[0]
+            self.assertEqual(set(re.findall(r"\['([a-z-]+)',(?:tr\(|'Challenges')",groups))-
+                             {'home','family','kitchen','household','motivation','admin'},
+                             set(routes)-{'family'})
+        activity=(root/'java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
+        self.assertIn('new CustomTabsIntent.Builder()',activity)
+        self.assertIn('tab.intent.setPackage(browser)',activity)
+        self.assertIn('.setUrlBarHidingEnabled(false)',activity)
