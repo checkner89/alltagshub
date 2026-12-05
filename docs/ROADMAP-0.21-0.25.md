@@ -50,15 +50,32 @@ The milestones below are acceptance targets, not claims of implemented features.
 | --- | --- | --- |
 | 0.22.0 | Pantry-based local recipe recommendations for selected portions, manual selection | Candidate CI passed: quality 47438941017, Marketplace 47438940606, Android prototype 47438940628 |
 | 0.22.1 | Weekly suggestions that preserve existing meals and account for stock allocation | Candidate CI passed: quality 47492991053, Marketplace 47492991046, Android prototype 47492991068 |
-| 0.22.2 | Explicit dietary preference selection and conservative ingredient review | Implemented in consolidated candidate; final CI pending |
-| 0.22.3 | AI meal plan draft with clear consent and full recipe review | Implemented in consolidated candidate; final CI pending |
-| 0.22.4 | Suggested shopping requirements with explicit confirmation | Implemented in consolidated candidate; final CI pending |
-| 0.22.5 | Explainable task distribution based on workload and availability | Implemented in consolidated candidate; final CI pending |
-| 0.22.6 | Household task priorities and opt-in suggested changes | Implemented in consolidated candidate; final CI pending |
-| 0.22.7 | Permission-checked opt-in smart-home signals | Implemented in consolidated candidate; final CI pending |
-| 0.22.8 | Integrated UX, accessibility and performance verification | Implemented in consolidated candidate; final CI pending |
-| 0.22.9 | Consolidated candidate, regressions and bilingual documentation | Implemented in consolidated candidate; final CI pending |
+| 0.22.2 | Explicit dietary preference selection and conservative ingredient review | Implemented; 0.22.9 consolidated CI passed (47493918531, 47493918545, 47493918536) |
+| 0.22.3 | AI meal plan draft with clear consent and full recipe review | Implemented; 0.22.9 consolidated CI passed (47493918531, 47493918545, 47493918536) |
+| 0.22.4 | Suggested shopping requirements with explicit confirmation | Implemented; 0.22.9 consolidated CI passed (47493918531, 47493918545, 47493918536) |
+| 0.22.5 | Explainable task distribution based on workload and availability | Implemented; 0.22.9 consolidated CI passed (47493918531, 47493918545, 47493918536) |
+| 0.22.6 | Household task priorities and opt-in suggested changes | Implemented; 0.22.9 consolidated CI passed (47493918531, 47493918545, 47493918536) |
+| 0.22.7 | Permission-checked opt-in smart-home signals | Implemented; 0.22.9 consolidated CI passed (47493918531, 47493918545, 47493918536) |
+| 0.22.8 | Integrated UX, accessibility and performance verification | Implemented; 0.22.9 consolidated CI passed (47493918531, 47493918545, 47493918536) |
+| 0.22.9 | Consolidated candidate, regressions and bilingual documentation | Implemented; 0.22.9 consolidated CI passed (47493918531, 47493918545, 47493918536) |
 
 No release until the cumulative 0.25.x acceptance gate. Never infer allergy safety from a recipe name or partial ingredient match.
 
 0.22.9: consolidated candidate, not a release. Scope details and remaining acceptance checks: [QUALITY-0.22.9.md](QUALITY-0.22.9.md).
+
+## 0.23 family experience – consolidated candidate
+
+| Version | Scope | Status |
+| --- | --- | --- |
+| 0.23.0 | iPhone orientation navigation hotfix | Implemented, CI pending |
+| 0.23.1 | Recipe layout, filter and rotation stability | Implemented, CI pending |
+| 0.23.2 | Account-linked personal weekly dashboard | Implemented, CI pending |
+| 0.23.3 | Restricted child weekly progress | Implemented, CI pending |
+| 0.23.4 | Aggregated shared goals and own reward shortcut | Implemented, CI pending |
+| 0.23.5 | Server-side minimal shared family agenda | Implemented, CI pending |
+| 0.23.6 | Exact-session scope and membership revalidation | Implemented, CI pending |
+| 0.23.7 | Profile-revocation and privacy regression checks | Tests added, CI pending |
+| 0.23.8 | Bilingual touch/rotation and family projection tests | Tests added, CI pending |
+| 0.23.9 | Consolidation, documentation and release gates | Candidate staged; acceptance pending |
+
+Existing explicit sharing and role policies are retained; no new child access to private profile data or reward redemption. No physical-device result or instantaneous cross-device revocation claim. See [QUALITY-0.23.9.md](QUALITY-0.23.9.md).
