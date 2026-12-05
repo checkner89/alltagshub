@@ -93,4 +93,14 @@ main :is(.private-amount,.reward-balance){font-variant-numeric:tabular-nums}
 main .reward-summary{border-color:var(--premium-border)}
 main .reward-actions{gap:var(--space-2)}
 main .stat-person{border-top-color:var(--premium-border)}
+
+/* 0.36.8 — settings and existing instant palette preview */
+main .settings-group{border-color:var(--premium-border);border-radius:var(--radius-card)}
+main .settings-group summary{min-height:44px}
+main .settings-content{min-width:0}
+main .appearance-panel{border-color:var(--premium-border);border-radius:var(--radius-card)}
+main .appearance-choice{border-radius:var(--radius-control)}
+main .appearance-choice[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+main .settings-category{border-color:var(--premium-border)}
+main :is(.settings-security,.settings-integration){border-color:var(--premium-border)}
 `;
