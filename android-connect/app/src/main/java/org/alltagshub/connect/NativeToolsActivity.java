@@ -35,7 +35,7 @@ import java.util.concurrent.Executors;
 public final class NativeToolsActivity extends Activity {
     static final String DRAFT_EXTRA="local_draft";
     private static final int PICK_TEXT=261,EXPORT_TEXT=262,PICK_IMAGE=263,CAPTURE=264,
-        AUTH_SAVE=265,AUTH_LOAD=266,REMIND_PERMISSION=267;
+        AUTH_SAVE=265,AUTH_LOAD=266,REMIND_PERMISSION=267,LIVE_SCAN=268,CAMERA_PERMISSION=269;
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private LinearLayout form;
     private EditText draft;
@@ -79,6 +79,7 @@ public final class NativeToolsActivity extends Activity {
         label.setLabelFor(draft.getId());form.addView(draft);
         status=text(R.string.native_ready,14,false);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         text(R.string.native_scan_heading,18,true);text(R.string.native_scan_help,14,false);
+        button(R.string.live_scan_open,()->startExternal(new Intent(this,LiveScanActivity.class),LIVE_SCAN));
         button(R.string.native_capture,()->capture());
         button(R.string.native_pick_image,()->pick(PICK_IMAGE,"image/*"));
         text(R.string.native_file_heading,18,true);
@@ -104,7 +105,7 @@ public final class NativeToolsActivity extends Activity {
         }
         // Retain the component for lifecycle recreation; never retain the inbound draft extra.
         setIntent(new Intent(this,NativeToolsActivity.class));
-        scroll.addView(form);setContentView(scroll);form.requestFocus();scroll.requestApplyInsets();
+        AdaptiveForm.attach(scroll,form);setContentView(scroll);form.requestFocus();scroll.requestApplyInsets();
         File dir=new File(getCacheDir(),"barcode_capture");
         File[] old=dir.listFiles();
         if(old!=null)for(File file:old)if(!file.equals(cameraFile)&&System.currentTimeMillis()-file.lastModified()>86_400_000L)file.delete();
@@ -116,7 +117,7 @@ public final class NativeToolsActivity extends Activity {
         form.addView(v);return v;
     }
     private void button(int resource,Runnable action){
-        Button b=new Button(this);b.setText(resource);b.setAllCaps(false);b.setMinHeight(dp(48));
+        Button b=new com.google.android.material.button.MaterialButton(this);b.setText(resource);b.setAllCaps(false);b.setMinHeight(dp(48));
         b.setOnClickListener(v->{if(!busy&&pending==0)action.run();});form.addView(b);
     }
     private void setControls(boolean enabled){
@@ -151,6 +152,7 @@ public final class NativeToolsActivity extends Activity {
         startExternal(intent,code);
     }
     private void capture(){
+        if(checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{Manifest.permission.CAMERA},CAMERA_PERMISSION);return;}
         try{
             File dir=new File(getCacheDir(),"barcode_capture");
             if(!dir.isDirectory()&&!dir.mkdirs())throw new java.io.IOException();
@@ -223,6 +225,7 @@ public final class NativeToolsActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
         if(code==REMIND_PERMISSION)status.setText(LocalReminder.canNotify(this)?R.string.reminder_permission_granted:R.string.reminder_blocked);
+        if(code==CAMERA_PERMISSION){if(results.length==1&&results[0]==PackageManager.PERMISSION_GRANTED&&!busy&&pending==0)capture();else status.setText(R.string.live_scan_permission);}
     }
     private void runIO(Job job,Result result){
         busy=true;setControls(false);status.setText(R.string.native_processing);
@@ -252,6 +255,7 @@ public final class NativeToolsActivity extends Activity {
         if(request!=pending||pending==0)return;
         pending=0;setControls(true);String value=pendingText;pendingText=null;
         if(result!=RESULT_OK){removeCamera();return;}
+        if(request==LIVE_SCAN){try{String code=data==null?null:data.getStringExtra(LiveScanActivity.RESULT);DraftContent.encode(code);preview(code,true);}catch(RuntimeException e){status.setText(R.string.native_failed);}return;}
         if(request==AUTH_SAVE&&value!=null){
             runIO(()->{new DraftVault(this).save(value);return "";},v->status.setText(R.string.native_saved));return;
         }

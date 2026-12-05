@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <queries>
         <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
@@ -14,6 +17,9 @@
         <provider android:name=".CaptureFileProvider" android:authorities="${applicationId}.capture" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/native_capture_paths"/>
         </provider>
+        <activity android:name=".LiveScanActivity" android:exported="false"/>
+        <activity android:name=".CalendarDraftActivity" android:exported="false"/>
+        <activity android:name=".ShoppingDraftActivity" android:exported="false"/>
         <activity android:name=".NativeToolsActivity" android:exported="false" android:enableOnBackInvokedCallback="false"/>
         <activity android:name=".ShareDraftActivity" android:exported="true" android:label="@string/native_share_receive">
             <intent-filter>
