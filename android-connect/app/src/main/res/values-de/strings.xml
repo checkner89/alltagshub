@@ -120,4 +120,8 @@
     <string name="native_share_receive">In Alltagshub übernehmen</string>
     <string name="native_share_receive_help">Geteilter Text wird nur als lokaler Entwurf geöffnet. Links werden nicht automatisch aufgerufen. Prüfe die Vorschau.</string>
     <string name="native_exit_confirm">Gerätefunktionen verlassen? Nicht ausdrücklich gespeicherter Text wird verworfen.</string>
+    <string name="native_remind">In 15 Minuten erinnern</string>
+    <string name="native_remind_replace">Aktive lokale Erinnerung ersetzen? Die Benachrichtigung enthält keinen Entwurfstext.</string>
+    <string name="native_remind_confirm">Lokale Erinnerung in etwa 15 Minuten einrichten? Der Entwurf wird dadurch nicht gespeichert.</string>
+    <string name="native_remind_scheduled">Lokale Erinnerung eingerichtet. Android kann die Zustellung verzögern.</string>
 </resources>
