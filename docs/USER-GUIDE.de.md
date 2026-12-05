@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.22.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.22.1 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -280,7 +280,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.22.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.22.1` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -415,3 +415,7 @@ Bei Nutzung einer Tastatur bleibt der Fokus der Smartphone-Schnellnavigation nac
 ### Vorratsbasierte Rezeptvorschläge
 
 Im Essensplan eine Mahlzeit öffnen, Portionen wählen und unter der Rezeptbibliothek **Rezepte aus Vorräten vorschlagen** auswählen. Die Zahlen beziehen sich auf abgeglichene Zutatenpositionen, nicht auf garantierte Verfügbarkeit. Unklare Zutaten und Allergene selbst prüfen. Die Auswahl übernimmt das Rezept in den Entwurf; gespeichert wird erst über Speichern.
+
+### Intelligente Wochenvorschläge
+
+Im Essensplan unter **Wochenvorschläge** Mittag- oder Abendessen und die Portionszahl wählen. Die Vorschau lässt bereits belegte Plätze, vergangene Tage und geladene externe Kalendertage aus. Bekannter Bedarf zukünftiger Mahlzeiten wird vom Vorrat rechnerisch abgezogen. Vorschläge nutzen unterschiedliche Rezepte; bei unzureichender Abdeckung bleiben Tage frei. Einen Vorschlag öffnen, prüfen und einzeln speichern; nach jeder Speicherung neu berechnen. Es findet keine echte Vorratsreservierung statt. Bei nicht eindeutig erfassten Zutaten oder externen Mahlzeiten ist der Bedarf unvollständig; Allergene selbst prüfen.
