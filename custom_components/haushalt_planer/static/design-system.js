@@ -575,4 +575,15 @@ nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
 .error.error-actionable span{min-width:0;overflow-wrap:anywhere}
 .error.error-actionable button{flex:none;min-width:44px;min-height:44px;width:44px;padding:4px;border:0;background:transparent;color:inherit}
 
+
+/* Explicit disclosure geometry avoids hidden content reserving space on WebKit rotation. */
+.recipe-library-actions{height:auto;min-height:0;grid-auto-rows:max-content;align-content:start}
+.recipe-library-actions>.recipe-import-card:not([open])>:not(summary),.kitchen-starters:not([open])>:not(summary){display:none!important}
+.recipe-library-actions>.recipe-import-card:not([open]),.kitchen-starters:not([open]){height:auto;min-height:0;max-height:none;align-content:start}
+.recipe-filterbar,.recipe-category-filter,[data-recipe-list]{min-width:0;height:auto}
+@media (max-width:1100px) and (max-height:500px) and (pointer:coarse){
+ header{padding-block:5px;min-height:0}
+ .brand small{display:none}
+ .recipe-library-actions>button,.recipe-import-card summary{min-height:44px}
+}
 `;
