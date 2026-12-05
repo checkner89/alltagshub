@@ -261,6 +261,31 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' iPhone orientation roundtrip preserves recipe layout '+(dark?'dark':'light'),async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true,colorScheme:dark?'dark':'light'});
+  try{
+   await openAI(page,lang,'recipes');await page.evaluate(async({lang,dark})=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js'),{installExperienceUI}=await import('/experience-ui.js');installMobileUI(p.constructor,lang);installExperienceUI(p.constructor,lang);p._hass.themes={darkMode:dark};p.recipeQuery='Pasta';p.recipeCategory='Dinner';p.recipeCategoryList=['Dinner'];p.recipeFavorites=true;p.recipeItems=[{id:'pasta',title:'Pasta',yield:'2',categories:['Dinner'],images:[],favorite:true,totalTime:'20 min'}];p.recipeTotal=1;p.render()},{lang,dark});
+   const dock=page.locator('.mobile-dock'),nav=page.locator('nav.group-nav'),actions=page.locator('.recipe-library-actions');
+   const geometry=()=>actions.evaluate(el=>({height:el.getBoundingClientRect().height,card:el.parentElement.getBoundingClientRect().height}));
+   const initial=await geometry();
+   for(const size of [{width:852,height:393},{width:393,height:852},{width:852,height:393},{width:393,height:852}]){
+    await page.setViewportSize(size);await dock.waitFor();assert.equal(await nav.isVisible(),false);await noOverflow(page);
+    const dimensions=await geometry();assert.ok(dimensions.height<=100,JSON.stringify(dimensions));assert.ok(dimensions.card<=230,JSON.stringify(dimensions));
+    assert.equal(await page.locator('[data-recipe-query]').inputValue(),'Pasta');assert.equal(await page.locator('[data-recipe-category]').inputValue(),'Dinner');assert.ok(await page.locator('[data-recipe-favorites]').isChecked());assert.equal(await page.locator('.recipe-row').count(),1);
+   }
+   const final=await geometry();assert.ok(Math.abs(final.card-initial.card)<3,JSON.stringify({initial,final}));
+   await page.setViewportSize({width:852,height:393});await page.locator('[data-mobile-more]').click();await page.locator('.mobile-more-panel').waitFor();await page.setViewportSize({width:393,height:852});assert.ok(await page.locator('.mobile-more-panel').isVisible());await page.locator('[data-mobile-close]').click();
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' family progress uses only account projection',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.family_focus={personal:{done:2,total:5,upcoming:2,reward_points:11},goals:[{id:'tasks',current:4,target:8}]};p.render()},lang);
+   assert.match(await page.locator('.family-progress').innerText(),/2 \/ 5/);assert.match(await page.locator('.family-progress').innerText(),/4 \/ 8/);assert.match(await page.locator('.family-progress').innerText(),/11/);await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p.data={today:p.data.today,revision:1,access:{role:'child',restricted:true,actions:[]},preferences:{shopping_enabled:false},tasks:[],shopping:[],personal_week:{done:1,total:3}};p.render()});
+   assert.equal(await page.locator('.family-progress').count(),0);assert.match(await page.locator('.child-week-progress').innerText(),/1 \/ 3/);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' intelligent household preview and protected task advice',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:900}});
   try{
