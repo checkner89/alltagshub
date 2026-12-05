@@ -49,8 +49,6 @@ jobs:
 
   emulator-acceptance:
     runs-on: ubuntu-24.04
-    env:
-      ANDROID_AVD_HOME: ${{ runner.temp }}/alltagshub-avd
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -70,6 +68,8 @@ jobs:
           test -e /dev/kvm
           sudo chmod 666 /dev/kvm
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/alltagshub-avd"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --force --name alltagshub-ci --package "system-images;android-35;google_apis;x86_64"
           test -f "$ANDROID_AVD_HOME/alltagshub-ci.ini"
