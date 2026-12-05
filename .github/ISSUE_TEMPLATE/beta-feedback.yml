@@ -22,14 +22,14 @@ body:
     id: version
     attributes:
       label: Alltagshub version / Version
-      placeholder: "0.11.40"
+      placeholder: "0.25.9 / 0.25.9-connect-beta"
     validations:
       required: true
   - type: input
     id: area
     attributes:
       label: Affected area / Betroffener Bereich
-      placeholder: "Dashboard, shopping, recipes, FamilyHub, AI ..."
+      placeholder: "Dashboard, shopping, recipes, FamilyHub, AI, Android Connect ..."
     validations:
       required: true
   - type: input
@@ -49,6 +49,11 @@ body:
     attributes:
       label: Steps to reproduce / Schritte zur Reproduktion
       placeholder: "1. ...\n2. ..."
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostic report / Anonymisierter Diagnosebericht
+      description: Optional. Review the copied Android Connect diagnostics. Never include a private server address or credentials. / Optional. Kopierten Diagnosebericht prüfen. Keine private Serveradresse oder Zugangsdaten angeben.
   - type: textarea
     id: screenshots
     attributes:
