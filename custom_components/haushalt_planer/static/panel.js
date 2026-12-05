@@ -69,6 +69,6 @@ class HouseholdHost extends HTMLElement {
         }else this.innerPanel.hass=h;
     }
     get hass(){return this._hass;}
-    connectedCallback(){this.style.display='block';if(this._hass)this.hass=this._hass;}
+    connectedCallback(){this.style.display='block';this.style.inlineSize='100%';this.style.maxInlineSize='100%';this.style.minInlineSize='0';if(this._hass)this.hass=this._hass;}
 }
 if(!customElements.get('haushalt-planer-panel-v049'))customElements.define('haushalt-planer-panel-v049',HouseholdHost);
