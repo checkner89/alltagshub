@@ -104,6 +104,42 @@ function visualWeekMeals(p,main){
  previewMeals(p,cards.map(x=>x.meal),'meals',items=>{for(const {meal,picture} of cards){const v=items.get(meal.recipe_id);if(v?.image&&picture.isConnected)showMealPicture(p,picture,v.image)}});
 }
 
+function refineOverview(p,t,main){
+ const style=el(p,'style');
+ style.textContent=`
+ @media(min-width:1400px){:host header:not(.access-header){padding-inline:max(24px,calc((100% - 1256px)/2));}}
+ main .dashboard-hero .eyebrow{display:none}
+ main .experience-today :is(small,p,button){font-size:max(.94rem,14px);line-height:1.45}
+ main details.experience-disclosure>summary{min-height:44px;overflow-wrap:anywhere}
+ main :is(button,summary,a,input,select,textarea):focus-visible{outline:3px solid Highlight;outline-offset:-3px;scroll-margin-block:100px}
+ @media(pointer:coarse){main :is(button,summary){min-height:44px} main :is(input,select,textarea){font-size:max(16px,1rem)}}
+ @media(prefers-reduced-motion:reduce){main *,main *::before,main *::after{animation-duration:.01ms!important;transition:none!important;scroll-behavior:auto!important}}
+ `;
+ main.append(style);
+ for(const button of main.querySelectorAll('button[data-action="meal-add"][data-id]')){
+  const day=button.parentElement.querySelector('h2')?.textContent;
+  if(day)button.setAttribute('aria-label',t('Mahlzeit hinzufügen','Add meal')+' · '+day);
+ }
+ const progress=main.querySelector('.family-progress');
+ const today=main.querySelector('.experience-today');
+ if(progress && (today||p.tab==='family')){
+  if(today)today.after(progress);
+  else main.append(progress);
+  const heading=progress.querySelector('h2');
+  disclosure(p,'progress-'+p.tab,heading.textContent,[progress]);
+  heading.hidden=true;
+ }
+ const cards=main.querySelector('.dashboard-grid');
+ if(!cards||cards.hidden)return;
+ for(const card of cards.querySelectorAll('.dashboard-card')){
+  const title=card.querySelector('h3')?.textContent;
+  for(const button of card.querySelectorAll('button')){
+   if(title&&button.textContent.trim().startsWith(t('Öffnen','Open')))
+    button.setAttribute('aria-label',t('Öffnen','Open')+' · '+title);
+  }
+ }
+ if(today&&!p.dashboardDraft)disclosure(p,'dashboard-overview',t('Haushalt im Überblick','Household overview'),[cards],!!cards.querySelector('.dashboard-warning'));
+}
 function familyProgressUI(p,t,main){
  const focus=p.data?.family_focus;if(!focus||p.dashboardDraft||!['dashboard','family'].includes(p.tab)||p.privateDraft||p.privatePending||!permitted(p))return;
  const personal=focus.personal,goals=Array.isArray(focus.goals)?focus.goals:[];if(!personal&&!goals.length)return;
@@ -764,5 +800,5 @@ export function installExperienceUI(Panel,locale){
  const originalPictures=Panel.prototype.loadRecipePictures;if(typeof originalPictures==='function')Panel.prototype.loadRecipePictures=function(id){const key=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.pictureEpoch,id,this.recipeCurrent()?.images||[]]);return coalescedRead(this,key,()=>originalPictures.call(this,id))};
  Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r)delete r.familyOverview;if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);familyProgressUI(this,t,main);shopping(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main)};
+ Panel.prototype.render=function(){const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);familyProgressUI(this,t,main);shopping(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main)};
 }
