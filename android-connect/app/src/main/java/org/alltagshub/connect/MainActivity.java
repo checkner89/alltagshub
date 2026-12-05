@@ -3,28 +3,63 @@ package org.alltagshub.connect;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.net.URI;
 
-/** Debug-only connection launcher. No embedded WebView, credential storage, or HA API access. */
+/** HA-connected beta launcher. Authentication and household UI stay in the external application. */
 public final class MainActivity extends Activity {
+    private EditText input;
+    private Button open;
+    private TextView status;
+    private URI checkedOrigin;
+
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+    private TextView text(LinearLayout parent, int resource, int size, boolean heading) {
+        TextView view = new TextView(this);
+        view.setText(resource);
+        view.setTextSize(size);
+        view.setPadding(0, dp(heading ? 20 : 6), 0, dp(heading ? 6 : 8));
+        if (heading) {
+            view.setTypeface(null, android.graphics.Typeface.BOLD);
+            if (android.os.Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
+        }
+        parent.addView(view);
+        return view;
+    }
+    private Button button(LinearLayout parent, int resource, int id) {
+        Button view = new Button(this);
+        view.setId(id);
+        view.setText(resource);
+        view.setMinHeight(dp(48));
+        view.setAllCaps(false);
+        parent.addView(view);
+        return view;
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         ScrollView scroll = new ScrollView(this);
         LinearLayout form = new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(dp(24), dp(24), dp(24), dp(24));
+        form.setPadding(dp(24), dp(12), dp(24), dp(24));
+        form.setFocusableInTouchMode(true);
+        scroll.setFillViewport(true);
         scroll.setOnApplyWindowInsetsListener((view, insets) -> {
             int left, top, right, bottom;
             if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -37,35 +72,110 @@ public final class MainActivity extends Activity {
             view.setPadding(left,top,right,bottom);
             return insets;
         });
-        TextView title = new TextView(this);
-        title.setText(R.string.app_name); title.setTextSize(26); title.setTextColor(new TextView(this).getCurrentTextColor());
-        if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true); form.addView(title);
-        TextView description = new TextView(this);
-        description.setText(R.string.description); description.setTextSize(16);
-        description.setPadding(0,dp(16),0,dp(16)); form.addView(description);
-        TextView label = new TextView(this); label.setText(R.string.endpoint_label); label.setTextSize(16);
-        form.addView(label);
-        EditText input = new EditText(this);
-        input.setId(View.generateViewId()); input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        input.setSingleLine(true); input.setSaveEnabled(false); input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO); input.setHint("https://home.example.org");
-        label.setLabelFor(input.getId()); form.addView(input);
-        Button connect = new Button(this); connect.setText(R.string.open_panel);
-        connect.setMinHeight(dp(48)); connect.setAllCaps(false); form.addView(connect);
-        TextView privacy = new TextView(this);
-        privacy.setText(R.string.prototype_boundary); privacy.setTextSize(14);
-        privacy.setPadding(0,dp(16),0,0); form.addView(privacy);
-        connect.setOnClickListener(v -> {
-            final URI endpoint;
-            try { endpoint=Endpoint.panel(input.getText().toString()); }
-            catch (IllegalArgumentException ex) { input.setError(getString(R.string.invalid_endpoint)); return; }
-            new AlertDialog.Builder(this).setTitle(R.string.confirm_title)
-                .setMessage(getString(R.string.confirm_message,endpoint.toASCIIString()))
-                .setNegativeButton(android.R.string.cancel,null)
-                .setPositiveButton(R.string.open_panel,(d,w)->{
-                    try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW,Uri.parse(endpoint.toASCIIString())),getString(R.string.open_panel))); }
-                    catch (ActivityNotFoundException ex) { input.setError(getString(R.string.no_browser)); }
-                }).show();
+        text(form,R.string.app_name,26,true);
+        text(form,R.string.description,16,false);
+
+        text(form,R.string.step_address,18,true);
+        TextView label=text(form,R.string.endpoint_label,14,false);
+        input = new EditText(this);
+        input.setId(R.id.endpoint_input);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setSingleLine(true);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2048)});
+        input.setSaveEnabled(false);
+        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        input.setHint("https://home.example.org");
+        label.setLabelFor(input.getId());
+        form.addView(input);
+        Button check=button(form,R.string.check_address,R.id.check_address);
+        status=text(form,R.string.address_unchecked,14,false);
+        status.setId(R.id.connection_status);
+        if (android.os.Build.VERSION.SDK_INT >= 19) status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+
+        text(form,R.string.step_open,18,true);
+        text(form,R.string.browser_login,15,false);
+        open=button(form,R.string.open_panel,R.id.open_panel);
+        open.setEnabled(false);
+        Button clear=button(form,R.string.clear_address,R.id.clear_address);
+
+        text(form,R.string.step_help,18,true);
+        text(form,R.string.help_text,15,false);
+        button(form,R.string.diagnostics,R.id.diagnostics).setOnClickListener(v -> showDiagnostics());
+        button(form,R.string.feedback,R.id.feedback).setOnClickListener(v -> showFeedback());
+        text(form,R.string.prototype_boundary,14,false);
+        TextView version=text(form,R.string.version_label,12,false);
+        version.setText(getString(R.string.version_label,BuildConfig.VERSION_NAME));
+
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
+            @Override public void onTextChanged(CharSequence s,int start,int before,int count) { invalidateAddress(); }
+            @Override public void afterTextChanged(Editable s) {}
         });
-        scroll.addView(form); setContentView(scroll); scroll.requestApplyInsets();
+        check.setOnClickListener(v -> checkAddress());
+        open.setOnClickListener(v -> confirmOpen());
+        clear.setOnClickListener(v -> { input.setText(""); invalidateAddress(); input.clearFocus(); });
+        input.setOnEditorActionListener((v,action,event)->{
+            if(action==EditorInfo.IME_ACTION_DONE){checkAddress();return true;} return false;
+        });
+        Object retained=getLastNonConfigurationInstance();
+        if (retained instanceof URI) {
+            input.setText(((URI)retained).toASCIIString());
+            checkAddress();
+        }
+        scroll.addView(form); setContentView(scroll); form.requestFocus(); scroll.requestApplyInsets();
+    }
+
+    private void invalidateAddress() {
+        checkedOrigin=null;
+        if(open!=null)open.setEnabled(false);
+        if(status!=null)status.setText(R.string.address_unchecked);
+        if(input!=null)input.setError(null);
+    }
+    private void checkAddress() {
+        try {
+            checkedOrigin=Endpoint.origin(input.getText().toString());
+            status.setText(R.string.address_valid);
+            input.setError(null);
+            open.setEnabled(true);
+        } catch (IllegalArgumentException ex) {
+            invalidateAddress();
+            status.setText(R.string.address_invalid);
+            input.setError(getString(R.string.invalid_endpoint));
+        }
+    }
+    /** Retain only a validated origin in memory for a configuration change; never save instance state. */
+    @Override public Object onRetainNonConfigurationInstance() { return checkedOrigin; }
+    private void confirmOpen() {
+        if(checkedOrigin==null)return;
+        final URI endpoint=Endpoint.panel(checkedOrigin.toASCIIString());
+        new AlertDialog.Builder(this).setTitle(R.string.confirm_title)
+            .setMessage(getString(R.string.confirm_message,endpoint.toASCIIString()))
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.open_panel,(d,w)->launchExternal(endpoint,R.string.open_panel)).show();
+    }
+    private void launchExternal(URI endpoint,int title) {
+        try {
+            startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW,Uri.parse(endpoint.toASCIIString())),getString(title)));
+        } catch (ActivityNotFoundException | SecurityException ex) {
+            new AlertDialog.Builder(this).setMessage(R.string.no_browser).setPositiveButton(android.R.string.ok,null).show();
+        }
+    }
+    private void showDiagnostics() {
+        String report=BetaInfo.report(BuildConfig.VERSION_NAME,android.os.Build.VERSION.SDK_INT,checkedOrigin!=null);
+        new AlertDialog.Builder(this).setTitle(R.string.diagnostics)
+            .setMessage(getString(R.string.diagnostic_privacy)+"\n\n"+report)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.copy_diagnostics,(d,w)->{
+                ClipboardManager clipboard=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                if(clipboard!=null){clipboard.setPrimaryClip(ClipData.newPlainText("Alltagshub diagnostics",report));
+                    Toast.makeText(this,R.string.diagnostics_copied,Toast.LENGTH_SHORT).show();}
+            }).show();
+    }
+    private void showFeedback() {
+        new AlertDialog.Builder(this).setTitle(R.string.feedback)
+            .setMessage(R.string.feedback_privacy)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.open_feedback,(d,w)->launchExternal(BetaInfo.feedback(),R.string.feedback)).show();
     }
 }
