@@ -175,7 +175,7 @@ public final class MainActivity extends Activity {
             Retained saved=(Retained)retained;
             module.setSelection(saved.moduleIndex);
             reminderDuration.setSelection(saved.reminderIndex);
-            if(saved.origin!=null){input.setText(saved.origin.toASCIIString());checkAddress();}
+            if(saved.origin!=null){input.setText(saved.origin.toASCIIString());if(saved.checked)checkAddress();}
         }else applyQuickRoute(getIntent());
         scroll.addView(form); setContentView(scroll); form.requestFocus(); scroll.requestApplyInsets();
     }
@@ -246,13 +246,16 @@ public final class MainActivity extends Activity {
     /** No private data is persisted across process death. */
     private static final class Retained {
         final URI origin;
+        final boolean checked;
         final int moduleIndex,reminderIndex;
-        Retained(URI origin,int moduleIndex,int reminderIndex){
-            this.origin=origin;this.moduleIndex=moduleIndex;this.reminderIndex=reminderIndex;
+        Retained(URI origin,boolean checked,int moduleIndex,int reminderIndex){
+            this.origin=origin;this.checked=checked;this.moduleIndex=moduleIndex;this.reminderIndex=reminderIndex;
         }
     }
     @Override public Object onRetainNonConfigurationInstance() {
-        return new Retained(checkedOrigin,module.getSelectedItemPosition(),reminderDuration.getSelectedItemPosition());
+        URI safe=checkedOrigin;
+        if(safe==null){try{safe=Endpoint.origin(input.getText().toString());}catch(IllegalArgumentException ignored){}}
+        return new Retained(safe,checkedOrigin!=null,module.getSelectedItemPosition(),reminderDuration.getSelectedItemPosition());
     }
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent);
@@ -266,11 +269,13 @@ public final class MainActivity extends Activity {
     }
     private void confirmOpen() {
         if(checkedOrigin==null)return;
-        final URI endpoint=Endpoint.panel(checkedOrigin.toASCIIString(),Endpoint.VIEWS.get(module.getSelectedItemPosition()));
+        final URI origin=checkedOrigin;
+        final int selection=module.getSelectedItemPosition();
+        final URI endpoint=Endpoint.panel(origin.toASCIIString(),Endpoint.VIEWS.get(selection));
         new AlertDialog.Builder(this).setTitle(R.string.confirm_title)
             .setMessage(getString(R.string.confirm_message,endpoint.toASCIIString()))
             .setNegativeButton(android.R.string.cancel,null)
-            .setPositiveButton(R.string.open_panel,(d,w)->launchHousehold(endpoint)).show();
+            .setPositiveButton(R.string.open_panel,(d,w)->{if(origin.equals(checkedOrigin)&&selection==module.getSelectedItemPosition())launchHousehold(endpoint);}).show();
     }
     private void launchHousehold(URI endpoint) {
         try {

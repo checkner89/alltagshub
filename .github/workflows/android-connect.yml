@@ -30,7 +30,8 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - run: gradle -p android-connect testDebugUnitTest assembleDebug assembleDebugAndroidTest
+      - run: bash android-connect/ci/gradle-build-retry.sh -p android-connect assembleDebug assembleDebugAndroidTest
+      - run: gradle -p android-connect testDebugUnitTest
       - name: Verify debug APK signature and checksum
         run: |
           set -euo pipefail
@@ -39,7 +40,7 @@ jobs:
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: android-connect-beta-0.26.9-debug
+          name: android-connect-beta-0.27.9-debug
           path: |
             android-connect/app/build/outputs/apk/debug/*.apk
             android-connect/app/build/outputs/apk/debug/SHA256SUMS.txt
@@ -67,13 +68,20 @@ jobs:
           set -euo pipefail
           test -e /dev/kvm
           sudo chmod 666 /dev/kvm
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+          for attempt in 1 2 3; do
+            if sdkmanager "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;x86_64" > "$RUNNER_TEMP/sdk-install.log" 2>&1; then cat "$RUNNER_TEMP/sdk-install.log"; break; fi
+            cat "$RUNNER_TEMP/sdk-install.log"
+            if [ "$attempt" -eq 3 ] || ! grep -Eq "Error on ZipFile|HTTP.*429|Read timed out|Connection reset" "$RUNNER_TEMP/sdk-install.log"; then exit 1; fi
+            sleep $((attempt * 15))
+          done
           export ANDROID_AVD_HOME="$RUNNER_TEMP/alltagshub-avd"
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --force --name alltagshub-ci --package "system-images;android-35;google_apis;x86_64"
           test -f "$ANDROID_AVD_HOME/alltagshub-ci.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx alltagshub-ci
+      - name: Build instrumentation APKs before starting emulator
+        run: bash android-connect/ci/gradle-build-retry.sh -p android-connect assembleDebug assembleDebugAndroidTest
       - name: Boot emulator and execute synthetic instrumentation
         run: |
           set -euo pipefail
@@ -99,6 +107,7 @@ jobs:
           name: android-emulator-test-evidence
           path: |
             ${{ runner.temp }}/emulator.log
+            ${{ runner.temp }}/sdk-install.log
             android-connect/app/build/reports/androidTests/connected/
             android-connect/app/build/outputs/androidTest-results/connected/
           if-no-files-found: warn

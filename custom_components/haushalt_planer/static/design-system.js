@@ -586,4 +586,19 @@ nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
  .brand small{display:none}
  .recipe-library-actions>button,.recipe-import-card summary{min-height:44px}
 }
+
+/* Recipe rows: intrinsic block height only. Avoid nested grid/replaced-element
+   percentage-height sizing in iOS WKWebView after device rotation. */
+[data-recipe-list]{display:block;min-block-size:0;block-size:auto;max-block-size:none;min-inline-size:0}
+[data-recipe-list]>.catalog-row.recipe-row{display:flex;flex-flow:row nowrap;align-items:center;justify-content:flex-start;gap:6px;min-block-size:0;block-size:auto;max-block-size:none;min-inline-size:0;padding:8px 0}
+[data-recipe-list] .recipe-open-row{display:flex;flex-flow:row nowrap;align-items:center;justify-content:flex-start;flex:1 1 0;inline-size:0;min-inline-size:0;max-inline-size:100%;block-size:auto;min-block-size:0;max-block-size:none;gap:10px;padding:4px 2px}
+[data-recipe-list] .recipe-thumb{--recipe-thumb-size:64px;display:flex;align-items:center;justify-content:center;position:relative;flex:0 0 var(--recipe-thumb-size);align-self:flex-start;inline-size:var(--recipe-thumb-size);block-size:var(--recipe-thumb-size);min-inline-size:var(--recipe-thumb-size);min-block-size:var(--recipe-thumb-size);max-inline-size:var(--recipe-thumb-size);max-block-size:var(--recipe-thumb-size);overflow:hidden}
+[data-recipe-list] .recipe-thumb .recipe-photo{position:absolute;inset:0;display:block;inline-size:var(--recipe-thumb-size);block-size:var(--recipe-thumb-size);min-block-size:0;max-block-size:var(--recipe-thumb-size);max-inline-size:var(--recipe-thumb-size);aspect-ratio:auto;object-fit:cover}
+[data-recipe-list] .recipe-row-copy{display:flex;flex-direction:column;justify-content:center;align-items:stretch;flex:1 1 0;min-inline-size:0;min-block-size:0;block-size:auto;max-block-size:none;gap:3px}
+[data-recipe-list] .recipe-row-copy strong{display:block;white-space:normal;overflow-wrap:anywhere}
+[data-recipe-list] .recipe-row-copy small{display:block}
+[data-recipe-list] .recipe-row-favorite{flex:0 0 44px;align-self:center}
+@media(min-width:900px){[data-recipe-list] .recipe-thumb{--recipe-thumb-size:76px}}
+@media(max-width:600px){[data-recipe-list] .recipe-thumb{--recipe-thumb-size:56px}}
+:host([data-mobile-layout=portrait]) [data-recipe-list] .recipe-thumb{--recipe-thumb-size:56px}
 `;

@@ -1,17 +1,17 @@
-import {installPrivateBackupUI} from './private-backup-ui.js?v=0.26.9';
-import {installExperienceUI} from './experience-ui.js?v=0.26.9';
-import {installAIUI} from './ai-ui.js?v=0.26.9';
-import {installMobileUI} from './mobile-ui.js?v=0.26.9';
-import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.26.9';
-import {installFinanceUI} from './finance-phase5-ui.js?v=0.26.9';
-import {installOrganizationUI} from './organization-ui.js?v=0.26.9';
-import {installCollectionUI} from './collection-ui.js?v=0.26.9';
-import {installCalendarUI} from './calendar-ui.js?v=0.26.9';
-import {installDeviceUI} from './device-ui.js?v=0.26.9';
+import {installPrivateBackupUI} from './private-backup-ui.js?v=0.27.9';
+import {installExperienceUI} from './experience-ui.js?v=0.27.9';
+import {installAIUI} from './ai-ui.js?v=0.27.9';
+import {installMobileUI} from './mobile-ui.js?v=0.27.9';
+import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.27.9';
+import {installFinanceUI} from './finance-phase5-ui.js?v=0.27.9';
+import {installOrganizationUI} from './organization-ui.js?v=0.27.9';
+import {installCollectionUI} from './collection-ui.js?v=0.27.9';
+import {installCalendarUI} from './calendar-ui.js?v=0.27.9';
+import {installDeviceUI} from './device-ui.js?v=0.27.9';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.26.9'),
-    en:()=>import('./panel_en.js?v=0.26.9')
+    de:()=>import('./panel_de.js?v=0.27.9'),
+    en:()=>import('./panel_en.js?v=0.27.9')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
@@ -69,6 +69,6 @@ class HouseholdHost extends HTMLElement {
         }else this.innerPanel.hass=h;
     }
     get hass(){return this._hass;}
-    connectedCallback(){this.style.display='block';if(this._hass)this.hass=this._hass;}
+    connectedCallback(){this.style.display='block';this.style.inlineSize='100%';this.style.maxInlineSize='100%';this.style.minInlineSize='0';if(this._hass)this.hass=this._hass;}
 }
 if(!customElements.get('haushalt-planer-panel-v049'))customElements.define('haushalt-planer-panel-v049',HouseholdHost);

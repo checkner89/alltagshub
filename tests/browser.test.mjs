@@ -11,7 +11,18 @@ const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
 async function demoRoute(page,key){const button=page.locator('.demo-nav [data-action="demo-page"][data-id="'+key+'"]');if(!await button.isVisible())await page.locator('.demo-nav details').filter({has:page.locator('[data-action="demo-page"][data-id="'+key+'"]')}).locator('summary').click();await button.click()}
 async function open(page,lang,dark){await page.goto(url);await page.evaluate(async({fixture,lang,dark})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];p.data=structuredClone(fixture);p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:{is_admin:true},states:{},services:{notify:{}},themes:{darkMode:dark},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(fixture);if(v.type.endsWith('/dashboard'))return p.dashboardDefault();if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/change'))return structuredClone(fixture);throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p)}, {fixture,lang,dark})}
-async function route(page,a){const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const direct=dock.locator('[data-mobile-nav="'+a+'"]');if(await direct.isVisible())await direct.click();else {await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+a+'"]').click()}}else{const selector='nav [data-action="'+a+'"]';const target=page.locator(selector);if(!await target.isVisible()){await target.evaluate(el=>el.closest('details').querySelector('summary').click())}await target.click()}await page.waitForFunction(()=>!window.panel.busy)}
+// Browser resize delivery and ResizeObserver callbacks may arrive after setViewportSize.
+async function settledNavigation(page){
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await page.waitForFunction(async()=>{
+  const p=window.panel,root=p?.shadowRoot,dock=root?.querySelector('.mobile-dock');
+  if(!dock)return true;
+  const {phoneViewport}=await import('/mobile-ui.js');
+  const mobile=phoneViewport(p),layout=p.hasAttribute('data-mobile-layout');
+  return mobile===layout&&(getComputedStyle(dock).display!=='none')===mobile;
+ });
+}
+async function route(page,a){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const direct=dock.locator('[data-mobile-nav="'+a+'"]');if(await direct.isVisible())await direct.click();else {await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+a+'"]').click()}}else{const selector='nav [data-action="'+a+'"]';const target=page.locator(selector);if(!await target.isVisible()){await target.evaluate(el=>el.closest('details').querySelector('summary').click())}await target.click()}await page.waitForFunction(()=>!window.panel.busy)}
 async function openFamilyCalendar(page,lang){await page.goto(url);await page.evaluate(async({fixture,lang})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');const {installFamilyCalendarUI}=await import('/family-calendar-ui.js');installFamilyCalendarUI(HaushaltPanel,lang);customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];const today=new Date().toISOString().slice(0,10),future=new Date(Date.now()+86400000).toISOString(),end=new Date(Date.now()+90000000).toISOString();const data={...structuredClone(fixture),today,week:today,access:{role:'admin',managed:false,restricted:false,actions:[]},preferences:{...fixture.preferences,family_enabled:true}};p.data=data;p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:{id:'family-fixture',is_admin:true},locale:{language:lang},states:{'calendar.school':{state:'off',attributes:{friendly_name:lang==='de'?'Schule':'School'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/calendar_read'))return {events:[{calendar:'calendar.school',start:future,end,summary:lang==='de'?'Elternabend · Beispiel':'Parent meeting · sample'}],failed:[]};if(v.type.endsWith('/private')){if(v.payload.action==='list')return [{id:'school',name:'Leo',profile_type:'child'},{id:'other',name:'Other',profile_type:'personal'}];if(v.payload.action==='detail')return {id:v.payload.id,name:v.payload.id==='school'?'Leo':'Other',profile_type:v.payload.id==='school'?'child':'personal',can_manage:true,revision:0,rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0};throw Error('Unexpected private mutation')}if(v.type.endsWith('/dashboard'))return p.dashboardDefault();throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p);p.tab='family';p.privateId='school';p.privateItems=[{id:'school',name:'Leo',profile_type:'child'}];p.privateRecord={id:'school',name:'Leo',profile_type:'child',can_manage:true,revision:0,rows:[],upcoming:[],organization:{open_count:0,overdue_count:0,grade_count:0},page:0,page_size:40,total:0};p.render()},{fixture,lang})}
 async function openAI(page,lang,tab='recipes'){await page.goto(url);await page.evaluate(async({fixture,lang,tab})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');const {installAIUI}=await import('/ai-ui.js');installAIUI(HaushaltPanel,lang);customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];const data={...structuredClone(fixture),access:{role:'admin',managed:false,restricted:false,actions:[]},preferences:{...fixture.preferences,ai_enabled:true,ai_text_entity:'ai_task.example',family_enabled:true}};p.data=data;p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:{id:'ai-fixture',is_admin:true},locale:{language:lang},states:{'ai_task.example':{entity_id:'ai_task.example',state:'unknown',attributes:{friendly_name:lang==='de'?'Beispiel-KI (Test)':'Sample AI (test)'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/dashboard'))return p.dashboardDefault();if(v.type.endsWith('/private')){if(v.payload.action==='list')return [{id:'personal',name:'Personal',profile_type:'personal'}];if(v.payload.action==='detail')return {id:'personal',name:'Personal',profile_type:'personal',revision:0,can_manage:true,rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0}}if(v.type.endsWith('/ai_draft')){const mode=v.payload.mode,tr=(a,b)=>lang==='de'?a:b;return {mode,draft:({recipe:{title:tr('Tomatenpasta','Tomato pasta'),servings:'2',ingredients:tr('200 g Pasta\n2 Tomaten','200 g pasta\n2 tomatoes'),instructions:tr('Pasta kochen.\nTomaten hinzufügen.','Cook pasta.\nAdd tomatoes.'),notes:''},meals:{suggestions:[{title:tr('Gemüsereis','Vegetable rice'),note:tr('Mit Gemüse','With vegetables')}]},meal_recipes:{suggestions:[{title:tr('Gemüsereis','Vegetable rice'),note:'',servings:'2',ingredients:'200 g Rice',instructions:'Cook rice',description:'Quick dinner',prep_time:'5 min',cook_time:'10 min',categories:['Dinner']}]},shopping:{items:[{name:tr('Tomaten','Tomatoes'),quantity:'2'}]},todos:{items:[{title:tr('Unterlagen vorbereiten','Prepare documents'),note:''}]}})[mode]}}throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p);p.tab=tab;if(tab==='family'){p.privateId='personal';p.privateItems=[{id:'personal',name:'Personal',profile_type:'personal'}];p.privateRecord={id:'personal',name:'Personal',profile_type:'personal',can_manage:true,revision:0,rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0}}p.render()},{fixture,lang,tab})}
 async function generateAI(page,source){await page.locator('.alltagshub-ai .ai-main>summary').click();await page.locator('[data-ai-text]').fill(source);await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().waitFor()}
@@ -41,7 +52,7 @@ try{
        },{fixture,lang});
        await live.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
        await live.evaluate(()=>window.panel=window.host.innerPanel);
-       const shot=async (key,anchor)=>{await live.evaluate(anchor=>{if(anchor)window.panel.shadowRoot.querySelector(anchor)?.scrollIntoView({block:'start',behavior:'instant'});else window.scrollTo(0,0)},anchor||null);await live.screenshot({path:new URL(lang+'-'+key+'.png',folder).pathname,animations:'disabled',fullPage:false})};
+       const shot=async (key,anchor)=>{await settledNavigation(live);await live.evaluate(anchor=>{if(anchor)window.panel.shadowRoot.querySelector(anchor)?.scrollIntoView({block:'start',behavior:'instant'});else window.scrollTo(0,0)},anchor||null);await live.screenshot({path:new URL(lang+'-'+key+'.png',folder).pathname,animations:'disabled',fullPage:false})};
        await route(live,'inventory');await live.locator('.organization-view').waitFor();await shot('inventory');
        await route(live,'notifications');await live.locator('.organization-view').waitFor();await shot('notifications');
        await route(live,'week');await live.locator('.native-calendar-overlay').waitFor();await live.locator('.calendar-settings summary').click();await live.locator('[data-native-calendar="calendar.home"]').check();await live.locator('[data-native-calendar="calendar.work"]').check();await live.locator('[data-calendar-load]').click();await live.locator('.calendar-event').first().waitFor();await live.locator('.calendar-settings summary').click();await shot('calendar-live');await live.setViewportSize({width:430,height:1000});await live.locator('[data-action="select-day"][data-id="2026-11-25"]').click();await shot('calendar-agenda-mobile','.week-grid');await live.locator('[data-action="all-days"]').click();await live.setViewportSize({width:1280,height:920});
@@ -275,6 +286,59 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    }
    const final=await geometry();assert.ok(Math.abs(final.card-initial.card)<3,JSON.stringify({initial,final}));
    await page.setViewportSize({width:852,height:393});await page.locator('[data-mobile-more]').click();await page.locator('.mobile-more-panel').waitFor();await page.setViewportSize({width:393,height:852});assert.ok(await page.locator('.mobile-more-panel').isVisible());await page.locator('[data-mobile-close]').click();
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' iPhone orientation roundtrip real HA host and container resizing',async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852},screen:{width:393,height:852},isMobile:true,hasTouch:true,colorScheme:'light'});
+  try{
+   await page.goto(url);
+   await page.evaluate(async({fixture,lang})=>{
+    await import('/panel.js');
+    const h=document.createElement('haushalt-planer-panel-v049');
+    const data={...structuredClone(fixture),preferences:{...fixture.preferences,recipes_enabled:true,family_enabled:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]}};
+    window.calls=[];h.hass={user:{id:'rotation-host-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};throw Error('Unexpected mocked request '+v.type)}};
+    document.getElementById('mount').append(h);window.host=h;
+   },{fixture,lang});
+   await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
+   await page.evaluate(()=>{const p=window.panel=window.host.innerPanel;p.tab='recipes';p.recipeQuery='Pasta';p.recipeCategoryList=['Dinner'];p.recipeCategory='Dinner';p.recipeFavorites=true;p.recipeItems=Array.from({length:24},(_,i)=>({id:'recipe-'+i,title:i%2?'Allgäuer Käsespätzle':'15-Minuten Spinat-Pilz-Pasta, so schnell & so lecker',yield:i%3?'2':'6',categories:i%3?['Dinner','Vegetarisch']:[],images:i%3===0?['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0AAAAABJRU5ErkJggg==']:i%3===1?['media:'+'a'.repeat(64)]:[],favorite:!!(i%2),totalTime:'20 min'}));p.recipeTotal=24;p.render();window.originalInput=p.shadowRoot.querySelector('[data-recipe-query]');window.originalInput.value='Unsaved text'});
+   const dock=page.locator('.mobile-dock'),nav=page.locator('nav.group-nav'),more=page.locator('[data-mobile-more]');
+   async function layout(expected){
+    await page.waitForFunction(mode=>window.panel.getAttribute('data-mobile-layout')===mode,expected==='wide'?null:expected);
+    assert.equal(await dock.count(),1);
+    assert.equal(await dock.isVisible(),expected!=='wide');
+    assert.equal(await nav.isVisible(),expected==='wide');
+    if(expected==='wide')return;
+    const g=await dock.evaluate(e=>{const b=e.getBoundingClientRect(),p=e.getRootNode().host,r=p.getBoundingClientRect(),buttons=[...e.children];return {left:b.left,right:b.right,width:b.width,height:b.height,bottom:b.bottom,hostLeft:r.left,hostRight:r.right,viewport:Math.min(innerWidth,document.documentElement.clientWidth),display:getComputedStyle(buttons[0]).display,buttonOverflow:buttons.some(x=>x.scrollWidth>x.clientWidth+1),count:buttons.length}});
+    assert.ok(g.left>=g.hostLeft-2&&g.right<=Math.min(g.hostRight,g.viewport)+2&&g.width>0&&g.count>=2&&!g.buttonOverflow,JSON.stringify(g));
+    assert.equal(g.display,expected==='portrait'?'grid':'flex');
+    assert.ok(g.height<=(expected==='portrait'?100:75),JSON.stringify(g));
+    await noOverflow(page);
+    const rows=await page.locator('[data-recipe-list]>.recipe-row').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect(),thumb=el.querySelector('.recipe-thumb').getBoundingClientRect(),copy=el.querySelector('.recipe-row-copy').getBoundingClientRect(),star=el.querySelector('.recipe-row-favorite').getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,thumbHeight:thumb.height,copyHeight:copy.height,starHeight:star.height}}));
+    assert.equal(rows.length,24);
+    for(let i=0;i<rows.length;i++){const r=rows[i];assert.ok(r.height>=56&&r.height<=Math.max(r.thumbHeight,r.copyHeight,r.starHeight)+26,JSON.stringify({expected,i,r}));assert.ok(r.thumbHeight<=76&&r.height<180,JSON.stringify({expected,i,r}));if(i)assert.ok(Math.abs(r.top-rows[i-1].bottom)<=2,JSON.stringify({expected,i,r,previous:rows[i-1]}));}
+   }
+   await layout('portrait');
+   const original=await dock.boundingBox();
+   for(let i=0;i<2;i++){
+    await page.setViewportSize({width:852,height:393});await layout('landscape');
+    await page.setViewportSize({width:393,height:852});await layout('portrait');
+   }
+   const final=await dock.boundingBox();assert.ok(Math.abs(final.width-original.width)<=2&&Math.abs(final.height-original.height)<=2,JSON.stringify({original,final}));
+   assert.ok(await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-recipe-query]')===window.originalInput&&window.originalInput.value==='Unsaved text'));
+   assert.equal(await page.locator('[data-recipe-category]').inputValue(),'Dinner');assert.ok(await page.locator('[data-recipe-favorites]').isChecked());
+   await page.setViewportSize({width:852,height:393});await layout('landscape');
+   // Simulate an HA container resize without any browser resize event.
+   await page.evaluate(()=>document.getElementById('mount').style.width='393px');await layout('portrait');
+   await page.evaluate(()=>document.getElementById('mount').style.width='100%');await layout('landscape');
+   await more.click();await page.locator('.mobile-more-panel').waitFor();
+   await page.setViewportSize({width:393,height:852});await layout('portrait');
+   assert.ok(await page.locator('.mobile-more-panel').isVisible());
+   await page.locator('[data-mobile-close]').click();
+   assert.equal(await page.locator('main#mount main').evaluate(e=>e.inert),false);
+   await page.setViewportSize({width:1280,height:850});await layout('wide');
+   await page.setViewportSize({width:393,height:852});await layout('portrait');
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
   }finally{await page.close()}
  });
@@ -524,6 +588,9 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    }
    await page.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();
    await page.setViewportSize({width:390,height:844});
+   // Resize delivery may occur on a later browser frame. Assert the real dock is back before using it.
+   await page.waitForFunction(()=>window.panel.getAttribute('data-mobile-layout')==='portrait');
+   await page.locator('.mobile-dock').waitFor({state:'visible'});
    for(const key of ['dashboard','shopping','pantry','recipes','meals','week','edit-general']){
     await route(page,key);await auditCheckboxSpacing(page,'live '+key);await noOverflow(page);
    }

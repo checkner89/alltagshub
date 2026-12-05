@@ -1,4 +1,4 @@
-# Android Connect – native tools candidate 0.26.9
+# Android Connect – connection safety candidate 0.27.9
 
 The existing HA panel continues in a browser-owned Custom Tab. New native device tools provide barcode/QR still-image decoding, local draft text import/export, Android text sharing, optional device-credential-gated encrypted draft storage, local reminders and public widget shortcuts. No native HA OAuth or authenticated background sync/remote push; no automatic HA writes from local drafts. See [bilingual native tool guide and acceptance](../docs/ANDROID-NATIVE-0.26.md).
 
@@ -43,3 +43,6 @@ DE: Der Prototyp prüft ausschließlich den Verbindungsweg zur vorhandenen HA-In
 ## 0.16.9 platform-readiness prototype
 
 The launcher retains its external-browser-only flow. The source now includes pure OAuth attempt validation, an isolated Android Keystore AES-GCM envelope, shared web assets verified by the build and device discovery/picker contracts. None of these experiments is wired to native authentication or the household UI. Android CI builds debug and instrumentation APKs and executes JVM tests; it does not execute the instrumented Keystore test. On a synthetic test device run `gradle -p android-connect connectedDebugAndroidTest` after installing the SDK and configuring the device. Never use real credentials. See [security gates](../docs/CONNECT-SECURITY.md) and [device capability boundaries](../docs/CONNECT-DEVICE-CAPABILITIES.md).
+
+
+**0.27.9 – Connection and release reliability (development candidate):** Improved session isolation and reconnection, explicit conflict review for one in-memory shopping draft in the standalone prototype, more robust local Android reminders and rotation handling. Native HA sign-in, persistent offline sync and remote push are not enabled. Physical device acceptance remains open. [Development scope](../docs/ROADMAP-0.27.md).

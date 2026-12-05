@@ -5,15 +5,17 @@
 **One home, one shared plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.26.9-115e55)
+![Version](https://img.shields.io/badge/Version-0.27.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.26.9 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.27.9 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
 ![Dashboard with fictional sample data](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-dashboard.png)
 
 **How to use Alltagshub:** Start with the Today view, capture shopping and tasks quickly, then connect recipes, meal planning and pantry checks. Enable optional family, finance and AI modules only when needed.
+
+**0.27.9 – Connection and release reliability (development candidate):** Improved session isolation and reconnection, explicit conflict review for one in-memory shopping draft in the standalone prototype, more robust local Android reminders and rotation handling. Native HA sign-in, persistent offline sync and remote push are not enabled. Physical device acceptance remains open. [Development scope](docs/ROADMAP-0.27.md).
 
 ## Features at a glance
 
