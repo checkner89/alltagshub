@@ -27,7 +27,7 @@ export class StandaloneClient {
  }
  status(){return this.#request('platform',{action:'status'})}
  capabilities(){return this.#request('platform',{action:'capabilities'})}
- async read(){const data=await this.#request('get');if(!Number.isSafeInteger(data?.revision)||data.revision<0)throw failure('invalid_snapshot');this.#revision=data.revision;return data}
+ async read(){const generation=this.#generation;const data=await this.#request('get');if(generation!==this.#generation)throw failure('stale_session');if(!Number.isSafeInteger(data?.revision)||data.revision<0)throw failure('invalid_snapshot');this.#revision=data.revision;return data}
  // In-memory offline draft, scoped to this client. Only an addition is supported.
  // No device persistence, automatic replay or cross-account transfer.
  stageShoppingAdd(name,quantity=''){
@@ -50,6 +50,7 @@ export class StandaloneClient {
   try{
    const data=await this.read();
    if(this.#draft!==draft)throw failure('stale_session');
+   draft.reviewedRevision=data.revision;
    if(draft.state!=='uncertain')draft.state=data.revision===draft.revision?'ready':'conflict';
    return this.shoppingDraft();
   }finally{this.#draftBusy=false}
@@ -57,12 +58,12 @@ export class StandaloneClient {
  // Call only after displaying the conflict and receiving explicit user approval.
  rebaseShoppingDraft(reviewedRevision){
   const draft=this.#draft;
-  if(this.#draftBusy||!draft||draft.state!=='conflict'||reviewedRevision!==this.#revision)throw failure('review_required');
-  draft.revision=reviewedRevision;draft.state='pending';return this.shoppingDraft();
+  if(this.#draftBusy||!draft||draft.state!=='conflict'||reviewedRevision!==draft.reviewedRevision||reviewedRevision!==this.#revision)throw failure('review_required');
+  draft.revision=reviewedRevision;draft.state='pending';delete draft.reviewedRevision;return this.shoppingDraft();
  }
  async commitShoppingDraft(reviewedRevision){
   const draft=this.#draft;
-  if(this.#draftBusy||!draft||draft.state!=='ready'||reviewedRevision!==draft.revision||
+  if(this.#draftBusy||!draft||draft.state!=='ready'||reviewedRevision!==draft.reviewedRevision||reviewedRevision!==draft.revision||
      reviewedRevision!==this.#revision)throw failure('review_required');
   if(this.#bridge.online()!==true)throw failure('offline');
   const requestId=newRequestId();
