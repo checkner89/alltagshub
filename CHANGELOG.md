@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.25.9
+
+**Android Connect – HA-verbundener Testkandidat / HA-connected beta candidate**
+
+- Deutsch/Englisch: geführte HTTPS-Adressprüfung, ausdrückliche Bestätigung und Öffnen des bestehenden HA-Panels in einer externen App. / Guided HTTPS address validation, explicit confirmation and opening the existing HA panel in an external application.
+- Native helle/dunkle Darstellung, App-Icon, zugängliche Bedienelemente; geprüfte Adresse ausschließlich im Arbeitsspeicher bei Konfigurationswechsel. / Native light/dark theme, app icon, accessible controls; validated origin retained only in memory across configuration changes.
+- Datensparsame Diagnose und freiwilliges GitHub-Feedback. Keine Serveradresse, Zugangsdaten oder privaten Inhalte im Diagnosebericht. / Redacted diagnostics and opt-in GitHub feedback; no server address, credentials or private content in the report.
+- Versionierter Debug-APK-Build, Signaturprüfung und SHA-256-Prüfsumme, neue Emulator-Instrumentation und JVM-Tests. / Versioned debug APK build, signature verification, SHA-256 checksum, emulator instrumentation and JVM tests.
+- Keine native Anmeldung, keine direkte Netzwerkerreichbarkeitsprüfung, keine Standalone-Haushaltsoberfläche. Browser/HA-App verwaltet die Anmeldung. / No native sign-in, direct network reachability probe or standalone household UI. Browser/HA app handles sign-in.
+- 0.24.9 CI vollständig bestanden (47495989544, 47495989432, 47495989491). Finale 0.25.9 CI, Emulator- und reale Endgeräteabnahme offen. Keine Veröffentlichung vor vollständiger Freigabe. / Prior candidate CI passed. Final CI, emulator and physical-device acceptance pending; no publication before acceptance.
+
 ## 0.24.9
 
 **Plattformkern und Standalone-Machbarkeit / Platform core and standalone feasibility**
