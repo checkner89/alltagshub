@@ -121,3 +121,20 @@ See [ANDROID-BETA-0.25.md](ANDROID-BETA-0.25.md). Native OAuth, durable signed b
 ## 0.25.10 – Android full HA panel follow-up
 
 0.25.9 quality 47497777515 and Marketplace 47497777477 passed. Android 47497777530 produced a signature-verified debug APK (job 145604683532), but emulator boot failed (job 145604683355). The follow-up provides all 19 HA navigation shortcuts and the shared browser-owned UI, preserves authorization and adds route contracts, bilingual browser regressions and emulator startup diagnostics. Pending full CI, real-device tests and authenticated HA session parity, including file import/export, AI, calendars, child/account permissions and native capability limitations. No stable release or 1.0. See [ANDROID-FULL-PANEL-0.25.10.md](ANDROID-FULL-PANEL-0.25.10.md).
+
+## 0.26 native Android development — 0.26.9 candidate
+
+| Version | Scope | Status |
+| --- | --- | --- |
+| 0.26.0 | Approximate local reminders and widget | Automated quality, Marketplace, APK and emulator passed |
+| 0.26.1 | Six public widget shortcuts | Source implemented; CI/device checks pending |
+| 0.26.2 | Delegated still-image capture and local QR/barcode decoding | Source implemented; no live scanner or product database |
+| 0.26.3 | Native document picker and plaintext draft export | Source implemented; no direct HA writes |
+| 0.26.4 | Android share input/output and explicit clipboard transfer | Source implemented; text only |
+| 0.26.5 | Native authentication | Device-lock gate for local draft implemented; native HA OAuth blocked by verified callback/signing prerequisites |
+| 0.26.6 | Device-local encrypted draft storage | Source implemented; real credential/Keystore acceptance pending |
+| 0.26.7 | Background functions | Local reminder implemented; authenticated HA background sync and remote push open |
+| 0.26.8 | DE/EN UX and regression coverage | Source/tests implemented; new CI pending |
+| 0.26.9 | Consolidation and acceptance | Candidate only; not all original scopes complete |
+
+See [ANDROID-NATIVE-0.26.md](ANDROID-NATIVE-0.26.md). Real-device gates from earlier versions remain open. No stable publication, HA restart or 1.0.
