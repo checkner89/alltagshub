@@ -5,7 +5,7 @@ const fail=code=>Object.assign(Error(code),{code});
 const readOnly=new Set(['get','recipe_read','meal_read','search','maintenance_history','calendar_read']);
 const guarded=new Set([...readOnly,'change','private','reward','dashboard','ai_draft','product_lookup']);
 const terminal=new Set(['unauthorized','session_required','invalid_auth','stale_session','offline']);
-const publicErrors=new Set([...terminal,'session_unavailable','unsupported_endpoint','invalid_capabilities','protocol_incompatible','invalid_protocol','invalid_input','conflict','unsupported','transport_error']);
+const publicErrors=new Set([...terminal,'session_unavailable','unsupported_endpoint','invalid_capabilities','protocol_incompatible','invalid_client_protocol','invalid_server_status','protocol_unknown','invalid_input','conflict','unsupported','transport_error']);
 const safeError=error=>fail(publicErrors.has(error?.code)?error.code:'transport_error');
 export class ConnectSession {
  constructor(transport){this.transport=transport;this.epoch=0;this.ready=null;this.pending=false;this.generation=null;}
