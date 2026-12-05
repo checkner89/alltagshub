@@ -1,5 +1,20 @@
 # Änderungen
 
+## 0.26.9
+
+**Native Android-Gerätefunktionen / Native Android device tools — consolidated candidate**
+
+- 0.26.1: Six public widget shortcuts (tasks, shopping, recipes, calendar, meals, family); no household records.
+- 0.26.2: Still-image QR and barcode scanning via delegated camera and image picker; local ZXing decoding and bounded temporary captures.
+- 0.26.3: Native document picker for UTF-8 text, Markdown and JSON drafts, explicit plaintext text export, no automatic HA import.
+- 0.26.4: Android text sharing in/out, preview before acceptance, manual clipboard transfer only.
+- 0.26.5–0.26.6: Device screen-lock confirmation for encrypted local draft save/load; Android Keystore AES-GCM, atomic no-backup file, explicit deletion. Native HA OAuth still disabled: verified callback and production signing are unresolved.
+- 0.26.7: Explicit local draft reminder, approximately 15 minutes, with no draft content in notification. Authenticated HA background sync and remote push are not implemented.
+- 0.26.8–0.26.9: DE/EN native workspace, bounded I/O, preview and exit confirmation, stale-operation UI guard, JVM/Android/contract tests, synchronized build version and acceptance guide. Full new CI and real-device validation pending.
+
+- Deutsch: Sechs Widget-Schnellzugriffe, lokale Barcode-/QR-Erfassung aus Bild oder Kamera, nativer Text-/Markdown-/JSON-Import als Entwurf, unverschlüsselter Textexport nach Bestätigung, Android-Teilen und Kopieren, per Gerätesperre geschützter AES-GCM-Entwurf sowie lokale Erinnerung. Keine direkte HA-Übernahme, native HA-Anmeldung, Hintergrundsynchronisation oder Remote-Push. Neue Abnahme steht aus.
+- Prior 0.26.0 passed Quality (47502638732), Marketplace (47502638755), Android build and emulator (47502638704).
+
 ## 0.26.0
 
 - Native local reminder with opt-in Android notifications, cancellation and approximate delivery; public home screen shortcuts for tasks, shopping and recipes.
