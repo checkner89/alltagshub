@@ -25,4 +25,12 @@ main .eyebrow{letter-spacing:.065em;font-weight:650}
 main :is(.metrics b,.private-metric strong,.reward-balance){font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 main :is(.dashboard-icon,.tile-icon){background:var(--premium-icon-bg);color:var(--premium-icon-fg);border-radius:12px}
 main :is(small,.recipe-row-copy small){line-height:1.45}
+
+/* 0.36.2 — cards, control surfaces and fields */
+main section,main .person-editor-card,main .task-editor-card{border-color:var(--premium-border);box-shadow:var(--premium-elevation)}
+main :is(.dashboard-card,.meal-day,.settings-group,.person-editor-card,.task-editor-card){border-radius:var(--radius-card)}
+main button:not(.active):not(:disabled):not(.recipe-open-row){border-radius:var(--radius-control)}
+main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:var(--radius-field);background-color:var(--surface);color:var(--ink)}
+main :is(button,input,select,textarea):focus-visible{outline:2px solid var(--premium-focus);outline-offset:3px}
+main button.active{box-shadow:0 1px 3px var(--shadow)}
 `;
