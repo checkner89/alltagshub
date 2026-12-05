@@ -29,18 +29,22 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - run: bash android-connect/ci/gradle-build-retry.sh -p android-connect assembleDebug assembleDebugAndroidTest
       - run: gradle -p android-connect testDebugUnitTest
+      - name: Validate unsigned release bundle (no distribution or signing secrets)
+        run: |
+          bash android-connect/ci/gradle-build-retry.sh -p android-connect bundleRelease
+          unzip -t android-connect/app/build/outputs/bundle/release/app-release.aab
       - name: Verify debug APK signature and checksum
         run: |
           set -euo pipefail
           cd android-connect/app/build/outputs/apk/debug
-          for apk in *.apk; do "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"; done
+          for apk in *.apk; do "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"; done
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: android-connect-beta-0.27.9-debug
+          name: android-connect-development-0.35.0-debug
           path: |
             android-connect/app/build/outputs/apk/debug/*.apk
             android-connect/app/build/outputs/apk/debug/SHA256SUMS.txt
@@ -63,13 +67,13 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Prepare Android 35 emulator
+      - name: Prepare Android 36 emulator
         run: |
           set -euo pipefail
           test -e /dev/kvm
           sudo chmod 666 /dev/kvm
           for attempt in 1 2 3; do
-            if sdkmanager "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;x86_64" > "$RUNNER_TEMP/sdk-install.log" 2>&1; then cat "$RUNNER_TEMP/sdk-install.log"; break; fi
+            if sdkmanager "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-36;google_apis;x86_64" > "$RUNNER_TEMP/sdk-install.log" 2>&1; then cat "$RUNNER_TEMP/sdk-install.log"; break; fi
             cat "$RUNNER_TEMP/sdk-install.log"
             if [ "$attempt" -eq 3 ] || ! grep -Eq "Error on ZipFile|HTTP.*429|Read timed out|Connection reset" "$RUNNER_TEMP/sdk-install.log"; then exit 1; fi
             sleep $((attempt * 15))
@@ -77,7 +81,7 @@ jobs:
           export ANDROID_AVD_HOME="$RUNNER_TEMP/alltagshub-avd"
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           mkdir -p "$ANDROID_AVD_HOME"
-          echo no | avdmanager create avd --force --name alltagshub-ci --package "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd --force --name alltagshub-ci --package "system-images;android-36;google_apis;x86_64"
           test -f "$ANDROID_AVD_HOME/alltagshub-ci.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx alltagshub-ci
       - name: Build instrumentation APKs before starting emulator

@@ -1,14 +1,14 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'org.alltagshub.connect'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'org.alltagshub.connect.prototype'
         minSdk 26
-        targetSdk 35
+        targetSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        versionCode 2709
-        versionName '0.27.9-connect-beta'
+        versionCode 3500
+        versionName '0.35.0-connect-beta'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
