@@ -49,14 +49,16 @@ The milestones below are acceptance targets, not claims of implemented features.
 | Version | Scope | Status |
 | --- | --- | --- |
 | 0.22.0 | Pantry-based local recipe recommendations for selected portions, manual selection | Candidate CI passed: quality 47438941017, Marketplace 47438940606, Android prototype 47438940628 |
-| 0.22.1 | Weekly suggestions that preserve existing meals and account for stock allocation | Candidate staged; CI pending |
-| 0.22.2 | Explicit dietary preference selection and conservative ingredient review | Planned |
-| 0.22.3 | AI meal plan draft with clear consent and full recipe review | Planned |
-| 0.22.4 | Suggested shopping requirements with explicit confirmation | Planned |
-| 0.22.5 | Explainable task distribution based on workload and availability | Planned |
-| 0.22.6 | Household task priorities and opt-in suggested changes | Planned |
-| 0.22.7 | Permission-checked opt-in smart-home signals | Planned |
-| 0.22.8 | Integrated UX, accessibility and performance verification | Planned |
-| 0.22.9 | Consolidated candidate, regressions and bilingual documentation | Planned |
+| 0.22.1 | Weekly suggestions that preserve existing meals and account for stock allocation | Candidate CI passed: quality 47492991053, Marketplace 47492991046, Android prototype 47492991068 |
+| 0.22.2 | Explicit dietary preference selection and conservative ingredient review | Implemented in consolidated candidate; final CI pending |
+| 0.22.3 | AI meal plan draft with clear consent and full recipe review | Implemented in consolidated candidate; final CI pending |
+| 0.22.4 | Suggested shopping requirements with explicit confirmation | Implemented in consolidated candidate; final CI pending |
+| 0.22.5 | Explainable task distribution based on workload and availability | Implemented in consolidated candidate; final CI pending |
+| 0.22.6 | Household task priorities and opt-in suggested changes | Implemented in consolidated candidate; final CI pending |
+| 0.22.7 | Permission-checked opt-in smart-home signals | Implemented in consolidated candidate; final CI pending |
+| 0.22.8 | Integrated UX, accessibility and performance verification | Implemented in consolidated candidate; final CI pending |
+| 0.22.9 | Consolidated candidate, regressions and bilingual documentation | Implemented in consolidated candidate; final CI pending |
 
 No release until the cumulative 0.25.x acceptance gate. Never infer allergy safety from a recipe name or partial ingredient match.
+
+0.22.9: consolidated candidate, not a release. Scope details and remaining acceptance checks: [QUALITY-0.22.9.md](QUALITY-0.22.9.md).
