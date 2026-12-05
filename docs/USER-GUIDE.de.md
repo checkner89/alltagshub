@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.24.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.25.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -280,7 +280,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.24.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.25.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -431,3 +431,7 @@ Die Smartphone-Navigation bleibt im Hoch- und Querformat verfügbar. Beim Drehen
 ### Plattformkern (Entwicklungsvorschau)
 
 Home Assistant bleibt für die bestehende Anwendung erforderlich. Der getrennte Standalone-Prototyp verwendet nur synthetische Daten für eine lokale Einkaufsliste und besitzt keine produktive Anmeldung, Synchronisation oder eigenständige Oberfläche. Er wird nicht automatisch aktiviert. Die bestehenden HA-Daten werden nicht migriert.
+
+### Android Connect – Testversion
+
+Die separate Android-Testversion ist ein Verbindungsassistent für die vorhandene HA-Installation. Anmeldung und Haushaltsoberfläche verbleiben im vertrauenswürdigen Browser bzw. in einer externen App. Der Assistent prüft das HTTPS-Adressformat, nicht die Erreichbarkeit. Kein nativer Login und kein Offline-Haushalt. Testinstallation, Datenschutz und Abnahmekriterien: [Android-Beta-Anleitung](ANDROID-BETA-0.25.md). Die Veröffentlichung setzt erfolgreiche Tests voraus.
