@@ -53,4 +53,19 @@ public class BetaOnboardingTest {
             });
         }
     }
+
+    @Test public void uncheckedValidAddressSurvivesRotationWithoutEnablingLaunch(){
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+            scenario.onActivity(activity->{
+                ((EditText)activity.findViewById(R.id.endpoint_input)).setText("https://SYNTHETIC.example:443/");
+                assertFalse(activity.findViewById(R.id.open_panel).isEnabled());
+            });
+            scenario.recreate();
+            scenario.onActivity(activity->{
+                assertEquals("https://synthetic.example",((EditText)activity.findViewById(R.id.endpoint_input)).getText().toString());
+                assertFalse(activity.findViewById(R.id.open_panel).isEnabled());
+                assertEquals(activity.getString(R.string.address_unchecked),((TextView)activity.findViewById(R.id.connection_status)).getText().toString());
+            });
+        }
+    }
 }
