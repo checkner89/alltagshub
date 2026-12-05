@@ -98,3 +98,22 @@ Existing explicit sharing and role policies are retained; no new child access to
 | 0.24.9 | Candidate consolidation and version alignment | CI and production architecture decisions pending |
 
 See [STANDALONE-0.24.md](STANDALONE-0.24.md). This is a feasibility kernel for shopping only, not a standalone app or HA replacement. No HA data migration, production credentials, network server or cross-device sync.
+
+## 0.25 Android HA-connected closed-beta candidate
+
+0.24.9 passed Quality checks 47495989544, Marketplace validation 47495989432 and Android prototype build 47495989491. Earlier physical-device gates remain open.
+
+| Version | Scope | Status |
+| --- | --- | --- |
+| 0.25.0 | Versioned connected beta launcher | Source committed |
+| 0.25.1 | Guided DE/EN HTTPS setup and explicit destination confirmation | Source committed |
+| 0.25.2 | External browser authentication boundary, no native credentials | Existing boundary retained; native OAuth deferred |
+| 0.25.3 | Local address validation and sanitized diagnostics | Source committed; reachability not tested |
+| 0.25.4 | Explicit GitHub feedback, public-data warning | Source committed |
+| 0.25.5 | Native light/dark theme, app icon, configuration retention | Source committed |
+| 0.25.6 | JVM and Android instrumentation; actual emulator workflow | Tests and workflow added; results pending |
+| 0.25.7 | Debug APK signature verification and checksum artifact | Workflow added; build evidence pending |
+| 0.25.8 | Bilingual tester instructions and security acceptance | Documentation added; physical tests pending |
+| 0.25.9 | Consolidated candidate and cumulative HA release gate | Staged; not released |
+
+See [ANDROID-BETA-0.25.md](ANDROID-BETA-0.25.md). Native OAuth, durable signed beta distribution, full standalone UI and production Play Store submission are excluded until their prerequisites are verified. No stable HA release before all applicable gates, no 1.0.
