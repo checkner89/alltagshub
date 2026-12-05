@@ -1,0 +1,9 @@
+<resources>
+    <item type="id" name="endpoint_input"/>
+    <item type="id" name="check_address"/>
+    <item type="id" name="connection_status"/>
+    <item type="id" name="open_panel"/>
+    <item type="id" name="clear_address"/>
+    <item type="id" name="diagnostics"/>
+    <item type="id" name="feedback"/>
+</resources>
