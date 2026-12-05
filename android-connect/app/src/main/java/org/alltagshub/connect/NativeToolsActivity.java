@@ -89,7 +89,7 @@ public final class NativeToolsActivity extends Activity {
         button(R.string.native_load,()->authenticate(AUTH_LOAD));
         button(R.string.native_delete,()->confirm(R.string.native_delete_confirm,()->runIO(()->{new DraftVault(this).clear();return "";},v->status.setText(R.string.native_deleted))));
         button(R.string.native_clear,()->confirm(R.string.native_clear_confirm,()->draft.setText("")));
-        button(R.string.native_back,()->finish());
+        button(R.string.native_back,this::leaveDraft);
         Object saved=getLastNonConfigurationInstance();
         if(saved instanceof Retained){
             Retained r=(Retained)saved;draft.setText(r.text);pending=r.pending;pendingText=r.pendingText;cameraFile=r.camera;
@@ -123,6 +123,14 @@ public final class NativeToolsActivity extends Activity {
         new AlertDialog.Builder(this).setMessage(message).setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(android.R.string.ok,(d,w)->{if(!busy&&pending==0)action.run();}).show();
     }
+    private void leaveDraft(){
+        if(busy||pending!=0)return;
+        if(draft.getText().length()==0){finish();return;}
+        new AlertDialog.Builder(this).setMessage(R.string.native_exit_confirm)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(android.R.string.ok,(d,w)->finish()).show();
+    }
+    @Override public void onBackPressed(){leaveDraft();}
     private String checkedText(){
         String value=draft.getText().toString();
         try{DraftContent.encode(value);if(value.trim().isEmpty())throw new IllegalArgumentException();return value;}
