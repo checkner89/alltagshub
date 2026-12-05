@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.22.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.22.1 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -278,7 +278,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.22.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.22.1` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -413,3 +413,7 @@ When using a keyboard, phone shortcut focus survives refresh. If a module is dis
 ### Pantry-based recipe suggestions
 
 Open a meal, choose servings, then select **Suggest recipes from pantry** in the recipe library picker. Counts refer to matched ingredient entries, not guaranteed availability. Review uncertain ingredients and allergens yourself. Selecting a recipe only updates the draft; use Save to persist it.
+
+### Intelligent weekly suggestions
+
+In Meal plan, choose lunch or dinner and servings under **Weekly suggestions**. The preview skips occupied slots, past dates and loaded external calendar dates. Known upcoming meal requirements are deducted from pantry stock in the calculation. Suggestions use distinct recipes and may leave days empty. Open, review and save each proposal individually; recalculate after saving. No actual stock reservation occurs. Unknown ingredients or external meals may make requirements incomplete; review allergens yourself.
