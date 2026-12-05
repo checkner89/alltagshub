@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.25.10 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.26.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -278,7 +278,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.25.10` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.26.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -436,4 +436,4 @@ The separate Android test build is a connection guide for the existing HA instal
 
 ### Android: full HA panel
 
-Android Connect offers 19 launch areas and opens the existing authorized Alltagshub UI in a browser-owned Custom Tab. Disabled modules and unauthorized settings remain blocked. No native offline mode. See [Android scope](ANDROID-FULL-PANEL-0.25.10.md).
+Android Connect offers 19 launch areas and opens the existing authorized Alltagshub UI in a browser-owned Custom Tab. Disabled modules and unauthorized settings remain blocked. No native offline mode. See [Android scope](ANDROID-FULL-PANEL-0.26.0.md).
