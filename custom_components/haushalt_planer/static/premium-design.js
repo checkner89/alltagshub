@@ -72,4 +72,15 @@ main .shopping-row{border-top-color:var(--premium-border)}
 main .shopping-add-line{gap:var(--space-2)}
 main .recipe-import-card,main .kitchen-starters{border-color:var(--premium-border)}
 /* Never apply aspect-ratio or percentage heights to recipe list rows. */
+
+/* 0.36.6 — family, people and calendar */
+main .person-editor-card{border-color:var(--premium-border)}
+main .person-card-heading{border-bottom-color:var(--premium-border)}
+main .person-card-body .food-profile{border-radius:var(--radius-control)}
+main .family-quick-actions button{border-color:var(--control);border-radius:var(--radius-control)}
+main .family-calendar-row{border-color:var(--premium-border)}
+main .private-row{border-bottom-color:var(--premium-border)}
+main .private-row-main{min-width:0;overflow-wrap:anywhere}
+main .calendar-strip{gap:var(--space-2)}
+@media(max-width:600px){main .calendar-strip{gap:var(--space-1)}}
 `;
