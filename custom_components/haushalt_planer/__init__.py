@@ -400,6 +400,9 @@ async def ws_change(hass,connection,msg):
                 elif action=='meal_recipe_add':
                     if not preferences(data)['recipes_enabled']: raise ValueError('Recipe library disabled')
                     if type(payload.get('revision')) is not int or payload['revision']!=previous['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
+                    if 'weekly_revision' in payload:
+                        if type(payload['weekly_revision']) is not int or payload['weekly_revision']!=previous['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
+                        if any(r['date']==payload.get('date') and r['slot']==payload.get('slot') for r in data.get('meals',[])): raise ValueError('Mahlzeit bereits geplant. Bitte neu laden.')
                     save_generated_meal(data,payload,today)
                 else:
                     if action=='meal_add' and 'weekly_revision' in payload:
