@@ -58,7 +58,7 @@ public final class MainActivity extends Activity {
         return view;
     }
     private Button button(LinearLayout parent, int resource, int id) {
-        Button view = new Button(this);
+        Button view = new com.google.android.material.button.MaterialButton(this);
         view.setId(id);
         view.setText(resource);
         view.setMinHeight(dp(48));
@@ -122,10 +122,10 @@ public final class MainActivity extends Activity {
         module.setAdapter(adapter);
         moduleLabel.setLabelFor(module.getId());
         form.addView(module);
-        Button directory=new Button(this);directory.setText(R.string.module_directory);directory.setAllCaps(false);directory.setMinHeight(dp(48));form.addView(directory);
+        Button directory=new com.google.android.material.button.MaterialButton(this);directory.setText(R.string.module_directory);directory.setAllCaps(false);directory.setMinHeight(dp(48));form.addView(directory);
         directory.setOnClickListener(v->chooseModule(labels));
         text(form,R.string.module_availability,14,false);
-        Button shortcut=new Button(this);shortcut.setText(R.string.shortcut_pin);shortcut.setMinHeight(dp(48));shortcut.setAllCaps(false);form.addView(shortcut);shortcut.setOnClickListener(v->pinShortcut(labels));
+        Button shortcut=new com.google.android.material.button.MaterialButton(this);shortcut.setText(R.string.shortcut_pin);shortcut.setMinHeight(dp(48));shortcut.setAllCaps(false);form.addView(shortcut);shortcut.setOnClickListener(v->pinShortcut(labels));
         open=button(form,R.string.open_panel,R.id.open_panel);
         open.setEnabled(false);
         Button clear=button(form,R.string.clear_address,R.id.clear_address);
@@ -149,12 +149,12 @@ public final class MainActivity extends Activity {
         reminderStatus.setId(R.id.reminder_status);
         reminderStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         refreshReminder();
-        Button notificationSettings=new Button(this);notificationSettings.setText(R.string.notification_settings);notificationSettings.setMinHeight(dp(48));notificationSettings.setAllCaps(false);form.addView(notificationSettings);notificationSettings.setOnClickListener(v->notificationSettings());
+        Button notificationSettings=new com.google.android.material.button.MaterialButton(this);notificationSettings.setText(R.string.notification_settings);notificationSettings.setMinHeight(dp(48));notificationSettings.setAllCaps(false);form.addView(notificationSettings);notificationSettings.setOnClickListener(v->notificationSettings());
 
         text(form,R.string.shopping_local_title,18,true);
         text(form,R.string.shopping_local_help,14,false);
-        Button local=new Button(this);local.setText(R.string.shopping_local_open);local.setMinHeight(dp(48));local.setAllCaps(false);form.addView(local);local.setOnClickListener(v->startActivity(new Intent(this,ShoppingDraftActivity.class)));
-        Button event=new Button(this);event.setText(R.string.calendar_draft_title);event.setMinHeight(dp(48));event.setAllCaps(false);form.addView(event);event.setOnClickListener(v->startActivity(new Intent(this,CalendarDraftActivity.class)));
+        Button local=new com.google.android.material.button.MaterialButton(this);local.setText(R.string.shopping_local_open);local.setMinHeight(dp(48));local.setAllCaps(false);form.addView(local);local.setOnClickListener(v->startActivity(new Intent(this,ShoppingDraftActivity.class)));
+        Button event=new com.google.android.material.button.MaterialButton(this);event.setText(R.string.calendar_draft_title);event.setMinHeight(dp(48));event.setAllCaps(false);form.addView(event);event.setOnClickListener(v->startActivity(new Intent(this,CalendarDraftActivity.class)));
         text(form,R.string.native_heading,18,true);
         text(form,R.string.native_launcher_help,15,false);
         button(form,R.string.native_open,R.id.native_open).setOnClickListener(v->startActivity(new Intent(this,NativeToolsActivity.class)));
@@ -163,7 +163,7 @@ public final class MainActivity extends Activity {
         text(form,R.string.help_text,15,false);
         button(form,R.string.diagnostics,R.id.diagnostics).setOnClickListener(v -> showDiagnostics());
         button(form,R.string.feedback,R.id.feedback).setOnClickListener(v -> showFeedback());
-        Button reset=new Button(this);reset.setText(R.string.local_reset);reset.setAllCaps(false);reset.setMinHeight(dp(48));form.addView(reset);reset.setOnClickListener(v->resetLocal(reset));
+        Button reset=new com.google.android.material.button.MaterialButton(this);reset.setText(R.string.local_reset);reset.setAllCaps(false);reset.setMinHeight(dp(48));form.addView(reset);reset.setOnClickListener(v->resetLocal(reset));
         text(form,R.string.prototype_boundary,14,false);
         TextView version=text(form,R.string.version_label,12,false);
         version.setText(getString(R.string.version_label,BuildConfig.VERSION_NAME));
@@ -186,7 +186,7 @@ public final class MainActivity extends Activity {
             reminderDuration.setSelection(saved.reminderIndex);
             if(saved.origin!=null){input.setText(saved.origin.toASCIIString());if(saved.checked)checkAddress();}
         }else applyQuickRoute(getIntent());
-        scroll.addView(form); setContentView(scroll); form.requestFocus(); scroll.requestApplyInsets();
+        AdaptiveForm.attach(scroll,form); setContentView(scroll); form.requestFocus(); scroll.requestApplyInsets();
     }
 
     @Override protected void onResume(){

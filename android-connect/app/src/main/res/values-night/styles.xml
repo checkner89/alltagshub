@@ -1,6 +1,10 @@
 <resources>
-    <style name="AlltagshubTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">#3973C5</item>
+    <style name="AlltagshubTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#A9C8FF</item>
+        <item name="colorOnPrimary">#062B63</item>
+        <item name="android:colorAccent">#A9C8FF</item>
+        <item name="android:windowBackground">#121821</item>
         <item name="android:windowActionModeOverlay">true</item>
+        <item name="materialButtonStyle">@style/Widget.Material3.Button.OutlinedButton</item>
     </style>
 </resources>

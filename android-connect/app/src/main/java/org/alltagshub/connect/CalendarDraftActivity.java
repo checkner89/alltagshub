@@ -42,10 +42,10 @@ public final class CalendarDraftActivity extends Activity {
         text(R.string.reminder_duration,14);Spinner spinner=new Spinner(this);int[] choices={15,30,60,90,120};String[] labels=new String[choices.length];int selected=2;for(int i=0;i<choices.length;i++){labels[i]=getString(R.string.reminder_minutes,choices[i]);if(choices[i]==duration)selected=i;}
         ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);spinner.setAdapter(adapter);spinner.setSelection(selected);spinner.setSaveEnabled(false);spinner.setMinimumHeight(dp(48));spinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> p,View v,int pos,long id){duration=choices[pos];}public void onNothingSelected(AdapterView<?> p){}});form.addView(spinner);
         button(R.string.calendar_open_editor,this::openEditor);button(R.string.native_back,this::leave);
-        scroll.addView(form);setContentView(scroll);scroll.requestApplyInsets();
+        AdaptiveForm.attach(scroll,form);setContentView(scroll);scroll.requestApplyInsets();
     }
     private TextView text(int r,int size){TextView v=new TextView(this);v.setText(r);v.setTextSize(size);v.setPadding(0,dp(8),0,dp(8));form.addView(v);return v;}
-    private void button(int label,Runnable action){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setMinHeight(dp(48));b.setOnClickListener(v->action.run());form.addView(b);}
+    private void button(int label,Runnable action){Button b=new com.google.android.material.button.MaterialButton(this);b.setText(label);b.setAllCaps(false);b.setMinHeight(dp(48));b.setOnClickListener(v->action.run());form.addView(b);}
     private void updateDate(){date.setText(DateFormat.getDateTimeInstance(DateFormat.MEDIUM,DateFormat.SHORT).format(start.getTime()));}
     static long end(long begin,int minutes){if(begin<0||minutes<15||minutes>120)throw new IllegalArgumentException("Invalid event");return Math.addExact(begin,minutes*60_000L);}
     private void openEditor(){

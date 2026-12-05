@@ -33,9 +33,9 @@ public final class ShoppingDraftActivity extends Activity {
         scroll.setOnApplyWindowInsetsListener((v,insets)->{if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets a=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());v.setPadding(a.left,a.top,a.right,a.bottom);}else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
         TextView heading=text(R.string.shopping_local_title,24);heading.setTypeface(null,android.graphics.Typeface.BOLD);
         text(R.string.shopping_local_help,15);
-        name=field(R.string.shopping_local_name,120);quantity=field(R.string.shopping_local_quantity,60);
+        name=field(R.string.shopping_local_name,120);name.setId(R.id.local_shopping_name);quantity=field(R.string.shopping_local_quantity,60);quantity.setId(R.id.local_shopping_quantity);
         button(R.string.shopping_local_add,()->{try{drafts.add(name.getText().toString(),quantity.getText().toString());name.setText("");quantity.setText("");dirty=true;renderRows();}catch(RuntimeException e){status.setText(R.string.shopping_local_invalid);}});
-        rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);form.addView(rows);
+        rows=new LinearLayout(this);rows.setId(R.id.local_shopping_rows);rows.setOrientation(LinearLayout.VERTICAL);form.addView(rows);
         status=text(R.string.shopping_local_unsaved,14);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         button(R.string.native_save,()->confirm(R.string.shopping_local_save_confirm,()->authenticate(SAVE)));
         button(R.string.native_load,()->confirm(R.string.shopping_local_load_confirm,()->authenticate(LOAD)));
@@ -46,11 +46,11 @@ public final class ShoppingDraftActivity extends Activity {
         button(R.string.native_back,this::leave);
         Object retained=getLastNonConfigurationInstance();
         if(retained instanceof State){State r=(State)retained;drafts=ShoppingDrafts.decode(r.data);name.setText(r.name);quantity.setText(r.quantity);pending=r.pending;dirty=r.dirty;}
-        renderRows();scroll.addView(form);setContentView(scroll);scroll.requestApplyInsets();if(pending!=0)setControls(false);
+        renderRows();AdaptiveForm.attach(scroll,form);setContentView(scroll);scroll.requestApplyInsets();if(pending!=0)setControls(false);
     }
     private TextView text(int resource,int size){TextView v=new TextView(this);v.setText(resource);v.setTextSize(size);v.setPadding(0,dp(8),0,dp(8));form.addView(v);return v;}
     private EditText field(int label,int max){EditText e=new EditText(this);e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);e.setSingleLine();e.setHint(label);e.setContentDescription(getString(label));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});form.addView(e);return e;}
-    private void button(int label,Runnable action){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setMinHeight(dp(48));b.setOnClickListener(v->{if(!busy&&pending==0)action.run();});form.addView(b);}
+    private void button(int label,Runnable action){Button b=new com.google.android.material.button.MaterialButton(this);b.setText(label);if(label==R.string.shopping_local_add)b.setId(R.id.local_shopping_add);b.setAllCaps(false);b.setMinHeight(dp(48));b.setOnClickListener(v->{if(!busy&&pending==0)action.run();});form.addView(b);}
     private void renderRows(){
         rows.removeAllViews();int i=0;
         for(ShoppingDrafts.Item item:drafts.items()){
@@ -59,7 +59,7 @@ public final class ShoppingDraftActivity extends Activity {
             CheckBox check=new CheckBox(this);check.setText(item.name+(item.quantity.isEmpty()?"":" · "+item.quantity));check.setMinHeight(dp(48));check.setChecked(item.done);
             check.setOnCheckedChangeListener((b,v)->{if(!busy&&pending==0){drafts.toggle(index);dirty=true;status.setText(R.string.shopping_local_unsaved);}});
             row.addView(check,new LinearLayout.LayoutParams(0,-2,1));
-            Button remove=new Button(this);remove.setText(R.string.shopping_local_remove);remove.setAllCaps(false);remove.setMinHeight(dp(48));remove.setContentDescription(getString(R.string.shopping_local_remove)+" "+item.name);remove.setOnClickListener(v->{if(!busy&&pending==0){drafts.remove(index);dirty=true;renderRows();}});row.addView(remove);rows.addView(row);
+            Button remove=new com.google.android.material.button.MaterialButton(this);remove.setText(R.string.shopping_local_remove);remove.setAllCaps(false);remove.setMinHeight(dp(48));remove.setContentDescription(getString(R.string.shopping_local_remove)+" "+item.name);remove.setOnClickListener(v->{if(!busy&&pending==0){drafts.remove(index);dirty=true;renderRows();}});row.addView(remove);rows.addView(row);
         }
         status.setText(dirty?R.string.shopping_local_unsaved:R.string.shopping_local_ready);
     }

@@ -34,7 +34,7 @@ public final class LiveScanActivity extends ComponentActivity {
         layout.setOnApplyWindowInsetsListener((v,i)->{if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(a.left,a.top,a.right,a.bottom);}else v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
         status=new TextView(this);status.setText(R.string.live_scan_help);status.setTextSize(17);status.setPadding(16,16,16,16);layout.addView(status);
         view=new PreviewView(this);view.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);layout.addView(view,new LinearLayout.LayoutParams(-1,0,1));
-        Button close=new Button(this);close.setText(android.R.string.cancel);close.setAllCaps(false);close.setMinHeight(Math.round(48*getResources().getDisplayMetrics().density));close.setOnClickListener(v->finish());layout.addView(close);
+        Button close=new com.google.android.material.button.MaterialButton(this);close.setText(android.R.string.cancel);close.setAllCaps(false);close.setMinHeight(Math.round(48*getResources().getDisplayMetrics().density));close.setOnClickListener(v->finish());layout.addView(close);
         setContentView(layout);layout.requestApplyInsets();
         if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)startCamera();else requestPermissions(new String[]{Manifest.permission.CAMERA},1);
     }

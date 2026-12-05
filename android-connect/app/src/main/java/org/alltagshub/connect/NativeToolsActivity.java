@@ -105,7 +105,7 @@ public final class NativeToolsActivity extends Activity {
         }
         // Retain the component for lifecycle recreation; never retain the inbound draft extra.
         setIntent(new Intent(this,NativeToolsActivity.class));
-        scroll.addView(form);setContentView(scroll);form.requestFocus();scroll.requestApplyInsets();
+        AdaptiveForm.attach(scroll,form);setContentView(scroll);form.requestFocus();scroll.requestApplyInsets();
         File dir=new File(getCacheDir(),"barcode_capture");
         File[] old=dir.listFiles();
         if(old!=null)for(File file:old)if(!file.equals(cameraFile)&&System.currentTimeMillis()-file.lastModified()>86_400_000L)file.delete();
@@ -117,7 +117,7 @@ public final class NativeToolsActivity extends Activity {
         form.addView(v);return v;
     }
     private void button(int resource,Runnable action){
-        Button b=new Button(this);b.setText(resource);b.setAllCaps(false);b.setMinHeight(dp(48));
+        Button b=new com.google.android.material.button.MaterialButton(this);b.setText(resource);b.setAllCaps(false);b.setMinHeight(dp(48));
         b.setOnClickListener(v->{if(!busy&&pending==0)action.run();});form.addView(b);
     }
     private void setControls(boolean enabled){
