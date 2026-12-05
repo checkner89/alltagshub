@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.24.9
+
+**Plattformkern und Standalone-Machbarkeit / Platform core and standalone feasibility**
+
+- Entwicklungsprototyp ohne HA-Laufzeit: lokal persistente SQLite-Einkaufsliste, pro Konto isoliert, gemeinsame validierte Einkaufslogik. / Development prototype independent of HA runtime: persistent SQLite shopping list, account-isolated, shared validated shopping logic.
+- Explizite Sitzungsvergabe durch vertrauenswürdigen Host, Ablauf und Widerruf, keine dauerhafte Tokenablage. / Trusted-host session issuance, expiry and revocation, no persistent token storage.
+- Transaktionale Revisionskontrolle, begrenzte idempotente Wiederholungen und keine automatische Offline-Synchronisation. / Transactional revision checks, bounded idempotent retry and no automatic offline synchronization.
+- Separater Bridge-Client mit expliziter Capability-Grenze; kein HA-Emulator. / Separate bridge client with explicit capability boundary; no HA emulator.
+- Korrektur der beiden 0.23.9-Familienagenda-Test-Fixtures für den neuen serverseitigen Endpunkt; Endgerätetests und erneute CI-Abnahme offen. / Updated two 0.23.9 family agenda test fixtures for the new server endpoint; physical device and renewed CI acceptance pending.
+- Automatisierte Vertrags-, Persistenz- und Smoke-Tests ergänzt. Standalone-Produktionslogin, verschlüsselte Speicherung, Netzwerktransport, geräteübergreifende Synchronisation und vollständige App-Oberfläche sind nicht implementiert. / Contract, persistence and smoke tests added. Production standalone login, encrypted storage, network transport, cross-device synchronization and full app UI are not implemented.
+
 ## 0.23.9
 
 **Familienerlebnis und iPhone-Layout – konsolidierter Entwicklungskandidat / Family experience and iPhone layout – consolidated development candidate**
