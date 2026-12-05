@@ -15,6 +15,10 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
+import androidx.browser.customtabs.CustomTabsClient;
+import androidx.browser.customtabs.CustomTabsIntent;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -22,12 +26,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.net.URI;
 
-/** HA-connected beta launcher. Authentication and household UI stay in the external application. */
+/** HA-connected beta launcher. Authentication and full household UI run in a browser-owned Custom Tab. */
 public final class MainActivity extends Activity {
     private EditText input;
     private Button open;
     private TextView status;
     private URI checkedOrigin;
+    private Spinner module;
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     private TextView text(LinearLayout parent, int resource, int size, boolean heading) {
@@ -95,6 +100,19 @@ public final class MainActivity extends Activity {
 
         text(form,R.string.step_open,18,true);
         text(form,R.string.browser_login,15,false);
+        TextView moduleLabel=text(form,R.string.module_label,14,false);
+        module=new Spinner(this);
+        module.setId(R.id.module_selection);
+        module.setSaveEnabled(false);
+        module.setMinimumHeight(dp(48));
+        String[] labels=getResources().getStringArray(R.array.module_names);
+        if(labels.length!=Endpoint.VIEWS.size())throw new IllegalStateException("Module labels mismatch");
+        ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        module.setAdapter(adapter);
+        moduleLabel.setLabelFor(module.getId());
+        form.addView(module);
+        text(form,R.string.module_availability,14,false);
         open=button(form,R.string.open_panel,R.id.open_panel);
         open.setEnabled(false);
         Button clear=button(form,R.string.clear_address,R.id.clear_address);
@@ -148,9 +166,30 @@ public final class MainActivity extends Activity {
     @Override public Object onRetainNonConfigurationInstance() { return checkedOrigin; }
     private void confirmOpen() {
         if(checkedOrigin==null)return;
-        final URI endpoint=Endpoint.panel(checkedOrigin.toASCIIString());
+        final URI endpoint=Endpoint.panel(checkedOrigin.toASCIIString(),Endpoint.VIEWS.get(module.getSelectedItemPosition()));
         new AlertDialog.Builder(this).setTitle(R.string.confirm_title)
             .setMessage(getString(R.string.confirm_message,endpoint.toASCIIString()))
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.open_panel,(d,w)->launchHousehold(endpoint)).show();
+    }
+    private void launchHousehold(URI endpoint) {
+        try {
+            String browser=CustomTabsClient.getPackageName(this,null);
+            if(browser!=null) {
+                CustomTabsIntent tab=new CustomTabsIntent.Builder()
+                    .setShowTitle(true)
+                    .setUrlBarHidingEnabled(false)
+                    .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+                    .build();
+                tab.intent.setPackage(browser);
+                tab.launchUrl(this,Uri.parse(endpoint.toASCIIString()));
+                return;
+            }
+        } catch (ActivityNotFoundException | SecurityException ex) {
+            // Fall back only to a separately confirmed system chooser.
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.browser_fallback_title)
+            .setMessage(R.string.browser_fallback_message)
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.open_panel,(d,w)->launchExternal(endpoint,R.string.open_panel)).show();
     }
