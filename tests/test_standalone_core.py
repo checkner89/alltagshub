@@ -60,3 +60,17 @@ class StandaloneContractTests(unittest.TestCase):
             self.change(self.a)
             self.assertCode("conflict",lambda:other.mutate("alice",{"action":"shopping_add","name":"Bread","expected_revision":0,"request_id":"b"*32}))
         finally: other.close()
+
+    def test_domain_parity_and_schema_rejection(self):
+        import sqlite3
+        from standalone.shopping import change_shopping
+        expected={"shopping":[]}
+        change_shopping(expected,{"action":"shopping_add","name":"Milk"})
+        actual=self.change(self.a)["shopping"]
+        self.assertEqual([{k:v for k,v in r.items() if k!="id"} for r in actual],
+                         [{k:v for k,v in r.items() if k!="id"} for r in expected["shopping"]])
+        self.assertCode("unsupported",lambda:self.platform.request(self.a,"change",{"action":[]}))
+        path=Path(self.tmp.name)/"future.sqlite"
+        with sqlite3.connect(path) as db:
+            db.execute("PRAGMA user_version=999")
+        self.assertCode("storage_incompatible",lambda:LocalStore(path))
