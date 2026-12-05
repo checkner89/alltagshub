@@ -6,6 +6,10 @@
     </queries>
     <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="@string/app_name" android:theme="@style/AlltagshubTheme" android:icon="@drawable/ic_alltagshub">
         <receiver android:name=".ReminderReceiver" android:exported="false"/>
+        <receiver android:name=".QuickAccessWidget" android:label="@string/widget_label" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/quick_access_widget_info"/>
+        </receiver>
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
