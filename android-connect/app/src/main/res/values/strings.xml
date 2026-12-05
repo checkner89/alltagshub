@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Alltagshub Connect · Beta</string>
-    <string name="description">Connect to your existing Alltagshub Home Assistant installation. This test build opens the household interface in an external trusted application.</string>
+    <string name="description">Use every enabled Alltagshub feature of your existing Home Assistant installation in a browser-owned view.</string>
     <string name="step_address">1. Enter and check the address</string>
     <string name="endpoint_label">Home Assistant HTTPS address</string>
     <string name="check_address">Check address</string>
@@ -8,7 +8,7 @@
     <string name="address_valid">Address format valid. Server reachability has not been tested.</string>
     <string name="address_invalid">Address format invalid.</string>
     <string name="step_open">2. Open and sign in</string>
-    <string name="browser_login">Your trusted browser or Home Assistant app handles sign-in. Alltagshub Connect never receives your password or token.</string>
+    <string name="browser_login">Your browser handles sign-in in an integrated browser view. Alltagshub Connect never receives your password or token.</string>
     <string name="open_panel">Open Alltagshub</string>
     <string name="clear_address">Clear address</string>
     <string name="step_help">3. Help and feedback</string>
@@ -24,6 +24,31 @@
     <string name="confirm_title">Open external connection?</string>
     <string name="confirm_message">Check that you trust this Home Assistant address before continuing:\n%1$s</string>
     <string name="no_browser">No trusted external app is available to open the link.</string>
-    <string name="prototype_boundary">Test build: Home Assistant required. No native sign-in, offline household or persistent connection address.</string>
+    <string name="prototype_boundary">Test build: Home Assistant required. Browser-based household UI; no independent offline app or persistent address storage.</string>
     <string name="version_label">Version %1$s</string>
+    <string name="module_label">Choose start area</string>
+    <string name="module_availability">Home Assistant determines enabled features and permissions after sign-in.</string>
+    <string name="browser_fallback_title">Browser view unavailable</string>
+    <string name="browser_fallback_message">Open Alltagshub in a trusted external application instead?</string>
+    <string-array name="module_names">
+        <item>Dashboard</item>
+        <item>Calendar</item>
+        <item>My tasks</item>
+        <item>Search</item>
+        <item>Family organization</item>
+        <item>Shopping list</item>
+        <item>Pantry</item>
+        <item>Recipes</item>
+        <item>Meal plan</item>
+        <item>Household chores</item>
+        <item>Projects</item>
+        <item>Maintenance</item>
+        <item>Finances</item>
+        <item>Challenges</item>
+        <item>Rewards</item>
+        <item>Statistics</item>
+        <item>Household members</item>
+        <item>AI &amp; integrations</item>
+        <item>Settings</item>
+    </string-array>
 </resources>
