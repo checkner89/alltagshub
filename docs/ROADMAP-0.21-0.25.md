@@ -48,8 +48,8 @@ The milestones below are acceptance targets, not claims of implemented features.
 
 | Version | Scope | Status |
 | --- | --- | --- |
-| 0.22.0 | Pantry-based local recipe recommendations for selected portions, manual selection | Candidate code and tests staged; CI pending |
-| 0.22.1 | Weekly suggestions that preserve existing meals and account for stock allocation | Planned |
+| 0.22.0 | Pantry-based local recipe recommendations for selected portions, manual selection | Candidate CI passed: quality 47438941017, Marketplace 47438940606, Android prototype 47438940628 |
+| 0.22.1 | Weekly suggestions that preserve existing meals and account for stock allocation | Candidate staged; CI pending |
 | 0.22.2 | Explicit dietary preference selection and conservative ingredient review | Planned |
 | 0.22.3 | AI meal plan draft with clear consent and full recipe review | Planned |
 | 0.22.4 | Suggested shopping requirements with explicit confirmation | Planned |
