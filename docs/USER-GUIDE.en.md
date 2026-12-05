@@ -436,4 +436,4 @@ The separate Android test build is a connection guide for the existing HA instal
 
 ### Android: full HA panel
 
-Android Connect offers 19 launch areas and opens the existing authorized Alltagshub UI in a browser-owned Custom Tab. Disabled modules and unauthorized settings remain blocked. No native offline mode. See [Android scope](ANDROID-FULL-PANEL-0.26.0.md).
+Android Connect offers 19 launch areas and opens the existing authorized Alltagshub UI in a browser-owned Custom Tab. Disabled modules and unauthorized settings remain blocked. No native offline mode. See [Android scope](ANDROID-FULL-PANEL-0.25.10.md).
