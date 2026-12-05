@@ -64,3 +64,21 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertNotIn('new WebView',activity)
         self.assertNotIn('new OAuthAttempt',activity)
         self.assertNotIn('new CredentialVault',activity)
+
+    def test_android_beta_version_and_localization(self):
+        from xml.etree import ElementTree as ET
+        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
+        root=ROOT/'android-connect'/'app'
+        self.assertIn("versionName '"+version+"-connect-beta'",(root/'build.gradle').read_text(encoding='utf-8'))
+        res=root/'src/main/res'
+        en={e.attrib['name'] for e in ET.parse(res/'values/strings.xml').getroot()}
+        de={e.attrib['name'] for e in ET.parse(res/'values-de/strings.xml').getroot()}
+        self.assertEqual(en,de)
+        activity=(root/'src/main/java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
+        self.assertTrue(set(re.findall(r'(?<!android\.)R\.string\.([a-z_]+)',activity))<=en)
+        self.assertNotIn('getSharedPreferences',activity)
+        self.assertNotIn('putString(',activity)
+        self.assertIn('input.setSaveEnabled(false)',activity)
+        workflow=(ROOT/'.github/workflows/android-connect.yml').read_text(encoding='utf-8')
+        self.assertIn('apksigner" verify',workflow)
+        self.assertIn('connectedDebugAndroidTest',workflow)
