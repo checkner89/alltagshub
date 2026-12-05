@@ -11,10 +11,10 @@
     "panel_custom",
     "websocket_api"
   ],
-  "documentation": "https://github.com/checkner89/haushalt-planer",
+  "documentation": "https://github.com/checkner89/alltagshub",
   "integration_type": "service",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/checkner89/haushalt-planer/issues",
+  "issue_tracker": "https://github.com/checkner89/alltagshub/issues",
   "requirements": ["pypdf==7.2.0"],
   "version": "0.27.10"
 }

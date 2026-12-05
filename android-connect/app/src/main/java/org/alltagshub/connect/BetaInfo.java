@@ -13,6 +13,6 @@ public final class BetaInfo {
             + "\nServer reachability: not tested\nNative authentication: disabled";
     }
     public static URI feedback() {
-        return URI.create("https://github.com/checkner89/haushalt-planer/issues/new?template=beta-feedback.yml");
+        return URI.create("https://github.com/checkner89/alltagshub/issues/new?template=beta-feedback.yml");
     }
 }

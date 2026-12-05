@@ -16,7 +16,7 @@ This checklist is for voluntary households on a backed-up test installation. Do 
 
 ## Feedback / Rückmeldung
 
-Use **More (three dots) → Give feedback (GitHub)** in Alltagshub, or the [structured beta feedback form](https://github.com/checkner89/haushalt-planer/issues/new?template=beta-feedback.yml). Sign in to GitHub and review before submitting. Only the frontend version is prefilled by the app; nothing else is sent automatically. Use public issues with the following fields: version, HA version, device, theme/language, area, expected result, actual result, exact steps, reproducibility, severity, redacted screenshot. Describe whether setup succeeded without help, which modules were actually useful, and what you stopped using. No passwords, provider keys, tokens, private names, grades, appointments or finance data.
+Use **More (three dots) → Give feedback (GitHub)** in Alltagshub, or the [structured beta feedback form](https://github.com/checkner89/alltagshub/issues/new?template=beta-feedback.yml). Sign in to GitHub and review before submitting. Only the frontend version is prefilled by the app; nothing else is sent automatically. Use public issues with the following fields: version, HA version, device, theme/language, area, expected result, actual result, exact steps, reproducibility, severity, redacted screenshot. Describe whether setup succeeded without help, which modules were actually useful, and what you stopped using. No passwords, provider keys, tokens, private names, grades, appointments or finance data.
 
 ## Acceptance targets, not measurements
 

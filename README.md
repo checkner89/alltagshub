@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/main/custom_components/haushalt_planer/brand/icon@2x.png" width="96" height="96" alt="Alltagshub"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/custom_components/haushalt_planer/brand/icon@2x.png" width="96" height="96" alt="Alltagshub"></p>
 
 <h1 align="center">Alltagshub</h1>
 
@@ -10,28 +10,28 @@
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
 
-<p align="center"><a href="https://github.com/checkner89/haushalt-planer/blob/main/docs/USER-GUIDE.de.md">Bedienungsanleitung</a> · <a href="https://github.com/checkner89/haushalt-planer/releases">Releases</a> · <a href="https://github.com/checkner89/haushalt-planer/blob/main/README.en.md">English</a></p>
+<p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md">Bedienungsanleitung</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.en.md">English</a></p>
 
 ## Was steht heute an?
 
 Sieh auf einen Blick, welche Aufgaben anstehen, wann der nächste Termin ist und was auf der Einkaufsliste fehlt. Wochenziele und die Übersicht für den ganzen Haushalt klappst du bei Bedarf auf.
 
-<img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-today-overview-desktop.png" width="900" alt="Tagesübersicht mit Beispieldaten">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-desktop.png" width="900" alt="Tagesübersicht mit Beispieldaten">
 
 ## Vom Rezept zur Einkaufsliste
 
 Importiere ein Rezept, stelle die Portionen ein und plane das Gericht für einen Wochentag. Alltagshub rechnet die Zutatenmengen um. Übernimm die fehlenden Zutaten auf die Einkaufsliste und hake sie im Laden ab.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-mobile.png" width="250" alt="Portionen anpassen">
-<img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping-mobile.png" width="250" alt="Einkaufsliste">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-mobile.png" width="250" alt="Portionen anpassen">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-mobile.png" width="250" alt="Einkaufsliste">
 </p>
 
 ## Ein gemeinsamer Plan für die Woche
 
 Verteile wiederkehrende Aufgaben auf Personen und Räume. Im Kalender siehst du die Woche im Zusammenhang. Für Schule und Betreuung kannst du private oder geteilte Profile anlegen.
 
-<img src="https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar.png" width="900" alt="Wochenplanung im Demo-Modus">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar.png" width="900" alt="Wochenplanung im Demo-Modus">
 
 ## Wähle die Module für dein Zuhause
 
@@ -44,16 +44,16 @@ Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste 
 
 ## Installation und erste Schritte
 
-[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=haushalt-planer&category=integration)
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=alltagshub&category=integration)
 
 **Voraussetzung:** Home Assistant 2026.11 oder neuer. Alltagshub ist als Custom Repository verfügbar. Die [Aufnahme in den Standardkatalog ist beantragt](https://github.com/hacs/default/pull/15330), aber noch nicht bestätigt.
 
 1. Öffne **Einstellungen → Marketplace → Über Link hinzufügen**.
-2. Füge `https://github.com/checkner89/haushalt-planer` als Integration hinzu und installiere Alltagshub.
+2. Füge `https://github.com/checkner89/alltagshub` als Integration hinzu und installiere Alltagshub.
 3. Starte Home Assistant neu. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle Alltagshub.
 4. Öffne Alltagshub in der Seitenleiste. Nutze den Einrichtungsassistenten oder probiere zuerst die isolierte Demo.
 5. Lege Haushaltsmitglieder, Räume, Aufgaben und gewünschte Module fest. Private Bereiche aktivierst du bei Bedarf gesondert.
 
 ## Hilfe und Unterstützung
 
-[Anleitung mit Screenshots](https://github.com/checkner89/haushalt-planer/blob/main/docs/USER-GUIDE.de.md) · [Fehler melden oder Idee vorschlagen](https://github.com/checkner89/haushalt-planer/issues/new/choose) · [Buy Me a Coffee](https://buymeacoffee.com/christophht)
+[Anleitung mit Screenshots](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md) · [Fehler melden oder Idee vorschlagen](https://github.com/checkner89/alltagshub/issues/new/choose) · [Buy Me a Coffee](https://buymeacoffee.com/christophht)

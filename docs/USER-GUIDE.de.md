@@ -25,7 +25,7 @@ Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screens
 
 Der zusätzliche Schwerpunkt **Smart Home als Unterstützung** aktiviert Einkauf und Wartung nur im Einrichtungsentwurf. Geräteverknüpfungen werden später einzeln eingerichtet und geprüft. KI und Automatisierungen werden nicht aktiviert.
 
-1. Home Assistant ab 2026.11 öffnen. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `https://github.com/checkner89/haushalt-planer` als Integration hinzufügen.
+1. Home Assistant ab 2026.11 öffnen. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `https://github.com/checkner89/alltagshub` als Integration hinzufügen.
 2. Alltagshub installieren und Home Assistant neu starten.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen. Anschließend den Seitenleisteneintrag öffnen.
 4. Im Assistenten Haushaltsmitglieder, Räume und erste Aufgaben einrichten. Alternativ zunächst die Demo öffnen; sie verändert keine realen Haushaltsdaten.
@@ -39,19 +39,19 @@ Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern
 
 **Was heute wichtig ist:** Die Heute-Übersicht zeigt bis zu sechs lokale Hinweise aus den freigegebenen Haushaltsdaten: überfällige Aufgaben, überfällige Wartung, niedrige Vorräte, Datumsangaben innerhalb von sieben Tagen oder früher, noch nicht geplante Mahlzeiten und offene Einkaufsartikel. Mit **Öffnen** gelangst du zum passenden Bereich; die Vorratshinweise öffnen den jeweiligen Filter, der Mahlzeitenhinweis die aktuelle Woche. Es werden keine Daten geändert, keine privaten Profile abgefragt und keine KI-Anfragen ausgelöst. Die Hinweise gelten nur für aktivierte, zugängliche Module; sie sind keine Aussage zur Genießbarkeit von Lebensmitteln.
 
-![Lokale Hinweise auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-intelligent-mobile.png)
+![Lokale Hinweise auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-intelligent-mobile.png)
 
 Die visuell reduzierte Startseite bündelt Schnellaktionen vor der persönlichen Heute-Übersicht. Sekundäre Informationen sind zurückhaltender gestaltet; die untere Smartphone-Navigation zeigt den aktiven Bereich auch bei geöffnetem Mehr-Menü an.
 
 Auf Smartphones öffnet **Mehr** eine gruppierte, scrollbare Liste mit feststehender Kopfzeile. Tippe auf ×, den abgedunkelten Hintergrund oder verwende Escape, um das Menü zu schließen. Deaktivierte Module und nicht freigegebene Bereiche bleiben ausgeblendet. Die vier Schnellzugriffe lassen sich weiterhin individuell konfigurieren.
 
-![Neue Smartphone-Navigation](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-navigation-mobile.png)
+![Neue Smartphone-Navigation](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-navigation-mobile.png)
 
 Auf Smartphones mit aktivierter unterer Leiste ist diese die primäre Navigation; alle übrigen freigegebenen Bereiche stehen unter **Mehr**. Wird die Leiste deaktiviert oder auf größeren Bildschirmen gearbeitet, bleibt die gruppierte Navigation sichtbar. Die gruppierte Navigation trennt **Haushalt**, **Einkauf**, **Küche** und **Verwaltung**. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
 
 Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person oder, falls keine Person verknüpft ist, des freigegebenen Haushalts. Direkte Schnellaktionen öffnen die bestehenden Editoren ohne automatisches Speichern. Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisation. Passe die persönliche Dashboard-Konfiguration an und öffne die Detailbereiche aus der jeweiligen Kachel.
 
-![Startseite – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-dashboard.png)
+![Startseite – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-dashboard.png)
 
 Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach einer erneuten Darstellung erhalten. Schließt die Aktualisierung ein geöffnetes Menü, wechselt der Fokus zurück zum Menükopf. Pfeiltasten öffnen und navigieren das Menü, Escape schließt es.
 
@@ -63,21 +63,21 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 **Aufgaben:** Haushalt → Aufgaben. Neue Aufgabe anlegen, Titel, Beschreibung, Raum, Priorität und optionale Checkliste eintragen. Entscheide zwischen einmaliger Aufgabe und wiederkehrender Planung; Wochentage, Dauer und Zuständigkeit nach Bedarf einstellen. Die automatische Verteilung berücksichtigt die gepflegten Verfügbarkeiten und Zeitbudgets. In Kalender und Meine Aufgaben kannst du erledigen, umplanen oder die zuständige Person ändern, sofern deine Rolle dies erlaubt. Geplante und tatsächliche Zeit lassen sich getrennt erfassen.
 
-![Aufgaben – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-tasks.png)
-![Wochenplan – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar.png)
+![Aufgaben – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks.png)
+![Wochenplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar.png)
 
 ## 4. Kalender und Abholtermine
 
 **Gemeinsame Tagesagenda:** Termine stehen direkt in den jeweiligen Tageskarten, zusammen mit Mahlzeiten aus dem lokalen Essensplan und den vorhandenen Haushaltsaufgaben. Ganztägige und mehrtägige Termine werden für die zutreffenden Tage angezeigt; Uhrzeiten werden in der HA-Zeitzone formatiert. Farben unterscheiden Kalenderquellen, Quellnamen bleiben lesbar. Nicht zeitgebundene Aufgaben und Mahlzeiten werden als eigene Gruppen angezeigt, ohne Uhrzeiten zu erfinden. Die Tagesauswahl filtert auch externe Termine. Abholkonfiguration ist eingeklappt; automatisch angelegte Abholaufgaben bleiben normale Aufgaben. Die Kalenderkarte zeigt den letzten erfolgreichen Abruf. Bei aktivierter Startseiten-Vorschau und Automatik wird zusätzlich die aktuelle Woche auf der Startseite lesend aktualisiert.
 
-![Gemeinsame Tagesagenda auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar-agenda-mobile.png)
+![Gemeinsame Tagesagenda auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar-agenda-mobile.png)
 
 **Haushalt → Kalender** zeigt die Aufgaben der ausgewählten Woche. Mit den Pfeilen wechselst du die Woche; Heute führt zurück.
 
 - Unter **Kalendertermine → Kalender verwalten** bis zu fünf vorhandene HA-Kalender auswählen. Die Auswahl ist standardmäßig eingeklappt. Ausgewählte Kalender werden automatisch aktualisiert; es gibt keinen zusätzlichen Automatik-Schalter. Beim Öffnen der Woche werden fehlende bzw. veraltete Termine geladen; bei geöffneter Ansicht werden sie nach fünf Minuten beim nächsten Aktualisierungszyklus neu abgefragt. **Aktualisieren** lädt sofort. Bereits geladene Termine bleiben bei normalen Ansichtswechseln und während der Aktualisierung sichtbar; bei Fehlern werden sie als veraltet gekennzeichnet, bei Berechtigungsverlust entfernt. Beim Verlassen des sichtbaren Browserfensters wird der Cache aus Datenschutzgründen geleert und beim Wiederöffnen automatisch neu geladen. Nur Kalender-Auswahl und Startseiten-Vorschau werden je HA-Konto und Browser gespeichert, nicht die Termintexte. Die Ansicht ist lesend und benötigt HA-Leserechte. Nicht verfügbare Kalender bleiben ausgewählt; zunächst werden bis zu 30 Termine gezeigt.
 - Unter **Müllabfuhr & Abholtermine** kann ein Administrator einen vorhandenen Abholkalender hinterlegen. Vorschau für 14 Tage prüfen, Vorlauf von 0–2 Tagen und Dauer von 1–60 Minuten festlegen und die automatische Aufgabenerstellung ausdrücklich aktivieren. Termintitel werden gemeinsame Aufgabennamen. Doppelte Aufgaben werden vermieden; vorhandene Aufgaben werden nicht automatisch gelöscht. Die allgemeine Grenze von 100 Aufgaben bleibt bestehen.
 
-![Kalender mit fiktiven nativen Terminen](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-calendar-live.png)
+![Kalender mit fiktiven nativen Terminen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar-live.png)
 
 ## 5. Einkauf und Vorräte
 
@@ -87,7 +87,7 @@ In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der
 
 **Einkaufsmodus:** In der lokalen Einkaufsliste auf **Einkaufsmodus** tippen. Artikel und Schnelleingabe bleiben sichtbar; größere Zeilen erleichtern das Abhaken. Kennzahlen, Listenverwaltung und Vorratsübergang werden nur vorübergehend ausgeblendet. Mit **Einkaufsmodus beenden** erscheint die vollständige Ansicht wieder. Beim Wechsel der Liste, des Kontos oder des Bereichs endet der Modus. Er ändert keine Haushaltsdaten und speichert keine Eingabe automatisch.
 
-![Einkaufsmodus auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping-focus-mobile.png)
+![Einkaufsmodus auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-focus-mobile.png)
 
 ### Einkaufsliste
 
@@ -100,9 +100,9 @@ Unter **Mehrere Artikel hinzufügen** kann man bis zu 50 Artikel zeilenweise erf
 
 Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal erkennen. Optional Open Food Facts ausdrücklich abfragen: Nur der Barcode wird übertragen (IP technisch sichtbar); Ergebnisse prüfen, bevor sie gespeichert werden. Datenquelle: Open Food Facts (ODbL). Keine automatische externe Synchronisation.
 
-![Einkaufsliste – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping.png)
+![Einkaufsliste – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping.png)
 
-![Einkaufsliste auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping-mobile.png)
+![Einkaufsliste auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-mobile.png)
 
 Geschäfte & Listen verwalten sowie Produkte & Favoriten findest du unterhalb der Einkaufsliste als aufklappbare Bereiche.
 
@@ -110,7 +110,7 @@ Geschäfte & Listen verwalten sowie Produkte & Favoriten findest du unterhalb de
 
 Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Bedarf Ablaufdatum erfassen. Warn-, Einkaufs- und Zielbestand getrennt konfigurieren. Beim Verbrauch die Menge explizit abbuchen oder den Bestand korrigieren. Optionales automatisches Ergänzen der Einkaufsliste muss aktiviert werden; bereits offene gleichnamige Artikel werden nicht dupliziert. Wiederhergestellte Vorräte aktivieren die Automatik nicht von selbst.
 
-![Vorratsverwaltung – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-pantry.png)
+![Vorratsverwaltung – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pantry.png)
 
 ## 6. Rezepte und Essensplan
 
@@ -124,7 +124,7 @@ Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt K
 
 Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel, Zutaten oder Kategorien suchen, nur Favoriten anzeigen oder die gesamte Bibliothek nach Kategorie filtern. Der Küchentimer im Kochmodus verwendet eine absolute Endzeit; er bleibt beim Schrittwechsel erhalten, endet aber beim Verlassen des Kochmodus. Es gibt keine garantierte Hintergrundbenachrichtigung. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.
 
-![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
+![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
 
 Der Button **Importieren** öffnet einen begrenzten Dialog; schließen über Schließen oder Escape. Bei laufendem oder pausiertem Import werden Fortschritt und Fortsetzen im bisherigen Bereich angezeigt.
 
@@ -134,21 +134,21 @@ Der Button **Importieren** öffnet einen begrenzten Dialog; schließen über Sch
 
 **Importieren → PDF oder Foto:** Wähle eine PDF-, JPEG- oder PNG-Datei bis 1,5 MiB und bestätige die lokale Verarbeitung auf dem Home-Assistant-System. PDF-Dateien benötigen eine Textschicht, dürfen nicht verschlüsselt sein und maximal zehn Seiten enthalten. Für Fotos muss Tesseract mit den Sprachdaten Deutsch und Englisch im Home-Assistant-Laufzeitsystem verfügbar sein; dies ist bei Home Assistant OS nicht vorausgesetzt. Gescannte PDFs ohne Textschicht sind nicht unterstützt. Erkannte Überschriften für Zutaten und Zubereitung werden getrennt übernommen; unstrukturierte Texte landen zur manuellen Bearbeitung im Zubereitungsfeld. Die Originalportionen bleiben leer, wenn keine eindeutige Angabe erkannt wird. Prüfe alle Felder und korrigiere mögliche Erkennungsfehler vor dem Speichern. Es erfolgt kein externer KI-Aufruf.
 
-![Importauswahl mit Mela, Website, PDF und Foto](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-import-mobile.png)
+![Importauswahl mit Mela, Website, PDF und Foto](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-import-mobile.png)
 
 **Portionen:** Bei einem neuen Rezept die Originalmenge eindeutig angeben. Im Rezeptdetail die Zielportionen über die Mengensteuerung anpassen – auch Brüche wie 2 ⅓. Die Originalmenge bleibt unverändert. Exakt darstellbare Brüche erscheinen in der Zutatenliste als Küchenbrüche (z. B. 2 ⅓ statt 2,333); andere Mengen bleiben Dezimalzahlen. Zutaten ohne eindeutig erkennbare Menge bitte selbst prüfen. Hake Zutaten ab, starte den Kochmodus oder plane das Rezept mit der ausgewählten Menge.
 
 **Zubereitung:** Jeder nicht leere Absatz, der als eigene Zeile im Rezepteditor erfasst wurde, wird automatisch als nummerierter Schritt dargestellt. Nutze eine Zeile pro Schritt und verzichte auf manuelle Nummern. Der Kochmodus verwendet dieselbe Reihenfolge.
 
-![Rezeptdetail mit Portionssteuerung](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-mobile.png)
+![Rezeptdetail mit Portionssteuerung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-mobile.png)
 
-![Nummerierte Zubereitungsschritte](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-steps-mobile.png)
+![Nummerierte Zubereitungsschritte](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-steps-mobile.png)
 
 ### Essensplan
 
 Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhandenes Rezept oder eine freie Bezeichnung wählen, Portionen und optional die zuständige Kochperson hinterlegen. Fehlende Zutaten prüfen und gezielt zur gewünschten Einkaufsliste hinzufügen. Anschließend **Gewählte Einkaufsliste öffnen** wählen und beim Einkauf über **Vorräte nach dem Einkauf aktualisieren** weiterarbeiten. Es werden keine Bestände automatisch aufgrund eines Einkaufs verändert. Wochen als Vorlagen speichern und ergänzen, ohne bereits geplante Mahlzeiten zu überschreiben.
 
-![Essensplan – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meals.png)
+![Essensplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meals.png)
 
 ### KI-Assistent (Beta)
 
@@ -167,7 +167,7 @@ KI-Ausgaben sind keine verifizierten Angaben. Kontrolliere insbesondere Zutaten,
 
 **Datenschutz:** Alltagshub sendet nur den bestätigten Text und fest vorgegebene Aufgabenanweisungen; keine automatischen Daten aus privaten Profilen, Kalendern, Vorräten, Finanzen oder Gesundheitsaufzeichnungen. Auch keine automatische Datei-, Kamera- oder Medienübermittlung. Eingaben und Ergebnisse bleiben flüchtig im Browser und werden bei Profilwechsel, Navigation oder Sichtbarkeitswechsel verworfen. Ein KI-Anbieter und Home Assistant können eigene Protokollierung oder Speicherung vorsehen. Keine vertraulichen oder personenbezogenen Daten eingeben. Eingeschränkte Rollen und der Demo-Modus führen keine KI-Aufrufe aus. In der Demo kannst du feste fiktive Vorschläge in Rezepten, Essensplan, Einkauf und Familienorganisation ausprobieren. Weitere Vorschläge bleiben bei der Übernahme eines einzelnen Gerichts, Einkaufsartikels oder To-dos vorübergehend verfügbar. Ein Aufruf gleichzeitig, mindestens zehn Sekunden Abstand, maximal 45 Sekunden Wartezeit. Es gibt keine Hintergrund-KI, keine automatische Speicherung und keine garantierte Verfügbarkeit einzelner KI-Anbieter.
 
-![KI-Rezeptvorschau, fiktives Testergebnis](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-ai-recipe-mobile.png)
+![KI-Rezeptvorschau, fiktives Testergebnis](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-ai-recipe-mobile.png)
 
 Fehlt ein Rezeptbild, bleibt die Rezeptkarte benutzbar. Auch eine ausgewählte seltene Kategorie bleibt bei großen Sammlungen im Filter verfügbar.
 
@@ -175,25 +175,25 @@ Fehlt ein Rezeptbild, bleibt die Rezeptkarte benutzbar. Auch eine ausgewählte s
 
 **Haushalt → Inventar:** Gegenstand hinzufügen. Bezeichnung, Kategorie, Raum, Hersteller, Modell, Seriennummer, Kaufdatum und Garantie bis erfassen. Dokumentenverweise sind Name und Ablageort (kein Datei-Upload); berechtigte Haushaltsmitglieder können sie sehen. Die Suche findet Gegenstände nach Name, Hersteller, Modell oder Raum. Über Wartung anlegen eine Vorlage für z. B. Filterwechsel, Entkalkung oder Jahreswartung auswählen und erste Fälligkeit festlegen.
 
-![Inventar mit Beispieldaten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-inventory.png)
+![Inventar mit Beispieldaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-inventory.png)
 
 **Haushalt → Hauswartung:** Wartungsaufgaben mit Intervall, Fälligkeit und Raum anlegen. Erledigung erfassen; Verlauf und nächste Fälligkeit prüfen. Die Wartungsfunktion muss aktiviert sein, damit Inventar verfügbar ist.
 
-![Hauswartung – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-maintenance.png)
+![Hauswartung – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-maintenance.png)
 
 ## 8. Erinnerungen und Benachrichtigungen
 
 Haushalt → Benachrichtigungen zeigt fällige Einträge und kommende Einträge bis zu 30 Tage, soweit die zugrunde liegenden Planungsdaten vorliegen. Neue Erinnerung mit Titel, Datum und optionaler Uhrzeit anlegen. Erledigte Erinnerungen lassen sich wieder öffnen. Optional Tablet-Hinweise einschalten; die genaue Uhrzeit orientiert sich an der HA-Zeitzone. Die Hinweise erscheinen nur bei geöffnetem Alltagshub, kein eigener Push-Dienst. Für HA-Erinnerungen an Aufgaben die gesonderte Benachrichtigungskonfiguration verwenden.
 
-![Benachrichtigungscenter mit Beispieldaten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-notifications.png)
+![Benachrichtigungscenter mit Beispieldaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-notifications.png)
 
 ## 9. Projekte, Motivation und Statistiken
 
 Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken siehst du Verteilung, Zeiten und Fortschritt anhand der erfassten Aufgaben. Aktiviere Challenges und Belohnungen in den Moduleinstellungen, falls gewünscht. XP, Level, Erfolge und gemeinsame Ziele helfen beim spielerischen Verfolgen des Fortschritts. Persönliche Belohnungen können über den Belohnungsshop gegen verfügbare Punkte eingelöst werden. Die Module sind optional.
 
-![Projekte – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-projects.png)
-![Challenges – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-challenges.png)
-![Belohnungen – Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-rewards.png)
+![Projekte – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-projects.png)
+![Challenges – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-challenges.png)
+![Belohnungen – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-rewards.png)
 
 ## 10. Familie und Finanzen
 
@@ -223,13 +223,13 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 **Verknüpfte HA-Kalender:** Wähle im Familienprofil bis zu fünf Kalender, auf die dein HA-Konto Leseberechtigung hat. Aktiviere auf Wunsch das automatische Laden beim Öffnen. Termine der laufenden und nächsten Woche werden bei geöffneter Ansicht nach Ablauf von fünf Minuten erneut geladen; abgelaufene Termine werden ausgeblendet und Überschneidungen dedupliziert. Die Auswahl wird lokal je Konto und Profil gespeichert, die Kalenderinhalte nicht. Andere Profilmitglieder sehen die Kalenderinhalte nur mit ihren eigenen Kalenderberechtigungen. Über **Als Entwurf übernehmen** kannst du einen Termin gezielt in das Profil kopieren. Prüfe Titel und Zeiten, insbesondere bei ganztägigen Terminen, und speichere bewusst: Der neue Eintrag ist eigenständig und wird nicht automatisch mit dem Kalender synchronisiert. Gemeinsame Profilmitglieder können ihn danach sehen. Es werden keine Kalendertermine ohne Bestätigung dauerhaft gespeichert.
 
-![Verknüpfte Kalender im Familienprofil](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family-calendar-mobile.png)
+![Verknüpfte Kalender im Familienprofil](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-family-calendar-mobile.png)
 
 **Zugriff:** Nur Eigentümer können berechtigte HA-Konten freigeben. Geteilte Profile erlauben Lesen und Schreiben; persönliche Profile sind nicht teilbar. Auch ein HA-Administrator erhält nicht allein aufgrund seiner Rolle Zugriff. Private Daten werden nicht in der gemeinsamen Haushaltsübersicht veröffentlicht. Im Familienprofil stehen Verwaltung, Zugriffsrechte, Export und Erinnerungen unter **Profil & Datenschutz**. Normale JSON-/CSV-Exporte sind unverschlüsselt; optional ist **Verschlüsselte Sicherung** verfügbar. Wiederherstellung erzeugt einen neuen Bereich ohne alte Freigaben. Daten dienen der Organisation, nicht der medizinischen Bewertung.
 
-![Schulprofil auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family-school-mobile.png)
+![Schulprofil auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-family-school-mobile.png)
 
-![Familie & Baby – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-family.png)
+![Familie & Baby – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-family.png)
 
 ### Finanzen
 
@@ -237,19 +237,19 @@ Verwaltung → Finanzen. Finanzbuch anlegen, Monat wählen und Einnahmen/Ausgabe
 
 Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise oder jährlich wiederholen. Nur der Eigentümer kann automatische geplante Wiederholungen aktivieren. Die App erzeugt lokale geplante Buchungen, keine Banktransaktionen. Jahresübersichten trennen geplant und gebucht. Private JSON-/CSV-Exporte und Sicherungen geschützt aufbewahren. Beim Import eines privaten Bereichs werden Freigaben nicht übernommen und die Automatik bleibt zunächst aus.
 
-![Finanzen – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-finance.png)
+![Finanzen – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-finance.png)
 
 ## 11. Design, Smartphone und Wandtablet
 
 Unter Einstellungen → Allgemein → **Design & Farben** oder Weitere Aktionen → Geräteeinstellungen wählst du Salbei, Ozean, Lavendel, Sand, Terrakotta oder Graphit. Das Logo und die Oberfläche folgen dem Theme sofort. Hell, Dunkel und System sind separat wählbar.
 
-![Design- und Farbauswahl](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-themes.png)
+![Design- und Farbauswahl](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-themes.png)
 
 In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgröße (100–130 %), Startseite und Schnellnavigation konfigurieren. Die Reihenfolge über Ziehen oder Pfeile ändern. Unter **Smartphone & Wandtablet** vier Plätze der unteren Leiste direkt belegen. Die allgemeine Schnellnavigation wird separat unter **Schnellnavigation anpassen** konfiguriert. Wähle beispielsweise Rezepte anstelle von Kalender. Bei Auswahl eines bereits belegten Bereichs werden die Plätze getauscht. Die Vorschau zeigt die Reihenfolge; weitere Bereiche erscheinen unter Mehr. Bei unterstützendem Browser ist optional Vollbild und im Tablet-/Kiosk-Modus Wachhalten des sichtbaren Bildschirms möglich. Einstellungen gelten lokal je HA-Konto und Browser. Kiosk-Darstellung ist keine Sicherheitsrolle; verwende zusätzlich ein separates nicht administratives HA-Konto.
 
-![Geräteeinstellungen – Beispielansicht](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-device.png)
+![Geräteeinstellungen – Beispielansicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-device.png)
 
-![Schnellzugriffe auf dem Smartphone](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shortcuts-mobile.png)
+![Schnellzugriffe auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shortcuts-mobile.png)
 
 Checkboxen, Beschriftungen und Hilfetexte folgen einem gemeinsamen Abstands­raster; die Smartphone- und Wandtablet-Optionen sind klar getrennt. Lange Beschriftungen dürfen umbrechen.
 
@@ -309,7 +309,7 @@ Einstellungen → Allgemein → Datensicherung: passenden Sicherungsumfang wähl
 | Keine Erinnerung | Datum/Uhrzeit, HA-Zeitzone und optionale Tablet-Hinweise bzw. HA-Benachrichtigungen prüfen. |
 | Kein Zugriff | HA-Konto, Rolle, Gerätefreigabe und Sitzung prüfen; Administrator kontaktieren. |
 
-Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner89/haushalt-planer/issues) mit Version, Gerät, Browser und anonymisierten Screenshots melden. Keine Passwörter, Tokens, private Daten oder vollständigen Backups veröffentlichen.
+Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner89/alltagshub/issues) mit Version, Gerät, Browser und anonymisierten Screenshots melden. Keine Passwörter, Tokens, private Daten oder vollständigen Backups veröffentlichen.
 
 ### Einrichtungsschwerpunkte
 Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche oder Familie als Entwurf aktivieren. Vorhandene Module bleiben aktiv; KI, private Finanzen und Benachrichtigungen werden nicht automatisch freigeschaltet.
@@ -331,43 +331,43 @@ Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche o
 
 Unter Einstellungen → Allgemein sind die Module als gleich große Schalter-Kacheln angeordnet. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
 
-![Aktive Module](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-modules.png)
+![Aktive Module](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-modules.png)
 
-![Raumkarten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-rooms.png)
+![Raumkarten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-rooms.png)
 
-![Benachrichtigungskarten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-notifications.png)
+![Benachrichtigungskarten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-notifications.png)
 
-![Passwortschutz](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-security.png)
+![Passwortschutz](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-security.png)
 
-![Dateiauswahl](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-backup.png)
+![Dateiauswahl](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-backup.png)
 
-![Integration](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-integration.png)
+![Integration](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-integration.png)
 
-![Module mobil](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-modules-mobile.png)
+![Module mobil](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-modules-mobile.png)
 
 
 ### Heute-Übersicht auf Desktop und Tablet (0.20.9)
 
 Die persönliche Heute-Übersicht nutzt ab 680 CSS-Pixel verfügbarer Kartenbreite klar getrennte Inhaltskarten. Auf breiten Ansichten erhalten Aufgaben mehr Platz, während Termine, Einkäufe und bei vorhandenen Mahlzeiten der Speiseplan eigene Karten bilden. Hinweise stehen kompakt unterhalb. Die Breite des Inhalts statt der Fensterbreite entscheidet über das Raster; die HA-Seitenleiste wird dadurch berücksichtigt. Auf schmalen Ansichten bleibt die bisherige einspaltige Anordnung erhalten. Die Kalendervorschau bleibt freiwillig und Zugriffsrechte ändern sich nicht.
 
-![Heute-Übersicht · desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-today-overview-desktop.png)
+![Heute-Übersicht · desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-desktop.png)
 
-![Heute-Übersicht · tablet](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-today-overview-tablet.png)
+![Heute-Übersicht · tablet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-tablet.png)
 
-![Heute-Übersicht · mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-today-overview-mobile.png)
+![Heute-Übersicht · mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-mobile.png)
 
 
 ### Einkauf und Vorräte (0.20.9)
 
 Wähle die Einkaufsliste und starte den Abhakmodus mit **Einkaufen**; **Planen** kehrt zur normalen Ansicht zurück. Erfasse einzelne Artikel direkt oder mehrere zeilenweise ohne KI. Der getrennte KI-Assistent erklärt seine Funktion und erzeugt nach ausdrücklicher Freigabe prüfbare Vorschläge aus deinem Text. Beim Einkauf werden Verwaltungs- und KI-Hilfen ausgeblendet. In Vorräte sind Artikel, Bestand, Einheit und Kategorie direkt sichtbar; unter **Erweiterte Optionen** findest du Bestandsregeln, Einkaufsliste, automatische Nachbestellung auf die Liste, Lagerung und Notizen. Einkaufsgrenze bestimmt das Nachkaufen, Warngrenze die Warnung und Zielbestand die gewünschte Menge. Bestandsverlauf ist aufklappbar. Auf breiten Ansichten stehen die Kernbereiche nebeneinander, auf schmalen untereinander. Nach dem Einkauf aktualisierst du Vorräte bei Bedarf manuell; nichts wird automatisch aus erledigten Artikeln übernommen.
 
-![shopping-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping-desktop.png)
+![shopping-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-desktop.png)
 
-![shopping-mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-shopping-mobile.png)
+![shopping-mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-mobile.png)
 
-![pantry-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-pantry-desktop.png)
+![pantry-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pantry-desktop.png)
 
-![pantry-mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-pantry-mobile.png)
+![pantry-mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pantry-mobile.png)
 
 
 ### Heute – kompakte Übersicht (0.20.9)
@@ -379,24 +379,24 @@ Ab 680 CSS-Pixel Inhaltsbreite stehen Aufgaben und direkt sichtbare Schnellaktio
 
 Die Rezeptdetailseite richtet Zurück und das Aktionsmenü an der Rezeptbreite aus. Auf größeren Inhaltsflächen stehen Bild und Titel sowie Zutaten und Zubereitung nebeneinander. Der Kochmodus und die Portionsberechnung bleiben erhalten. Im Essensplan steht die Woche im Mittelpunkt; Zutatenabgleich, Wochenvorlagen und KI-Hilfe folgen auf schmalen Geräten darunter und stehen auf breiten Geräten daneben. KI-Hilfe erklärt ihren Zweck und bleibt freiwillig. Verwaltung → KI & Integrationen öffnet eine eigene Ansicht mit KI-Konfiguration und HA-Integration. Verwaltung → Einstellungen öffnet die Haushalts- und Systemeinstellungen. Beide verwenden weiterhin den gemeinsamen Einstellungsentwurf und dieselben Zugriffs- und Passwortprüfungen.
 
-![recipe-detail-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-recipe-detail-desktop.png)
+![recipe-detail-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-detail-desktop.png)
 
-![meal-plan-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meal-plan-desktop.png)
+![meal-plan-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meal-plan-desktop.png)
 
-![meal-plan-mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meal-plan-mobile.png)
+![meal-plan-mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meal-plan-mobile.png)
 
-![settings-ai-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-settings-ai-desktop.png)
+![settings-ai-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-ai-desktop.png)
 
 
 ### Personalisierte Essensplanung (0.20.9)
 
 Unter Einstellungen → Personen → Ernährung & Vorlieben kannst du mit Zustimmung der jeweiligen Person Zutaten-Ausschlüsse, Abneigungen, Lieblingszutaten und Ernährungsweise erfassen. Diese Angaben liegen lokal im Haushaltsspeicher (und in vollständigen Administratorsicherungen); nur entsperrte Admin-Ansichten erhalten sie. Der KI-Assistent lässt dich Personen auswählen und ausschließlich die zusammengefassten Zutatenregeln in einen bearbeitbaren Text kopieren. Erst nach ausdrücklicher Sendebestätigung erhält der gewählte KI-Anbieter den Text; auch solche Regeln können Gesundheitsinformationen offenbaren. Vor der KI-Generierung kannst du die lokale Bibliothek durchsuchen und ein vorhandenes Rezept auswählen. Neue KI-Vorschläge enthalten Originalportionen, Zutaten, Zubereitung, Beschreibung, geschätzte Zeiten und Kategorien. Übernimm einen Vorschlag als Mahlzeitenentwurf, prüfe die Zutaten und wähle Datum, Portionen und optional Mitessende. Mit „Rezept & Mahlzeit speichern“ und Bestätigung speichert Alltagshub beide Datensätze gemeinsam, nutzt ein identisches Rezept wieder und verlinkt es. KI-Rezepte sind generiert, keine recherchierten Quellen; sie garantieren keine Allergensicherheit. Die bestehende Wochenberechnung gleicht die verknüpften Rezeptmengen mit den Vorräten ab. Nicht eindeutig interpretierbare Zutaten werden zur manuellen Prüfung angezeigt. Fehlmengen kommen erst auf deinen Befehl auf die Einkaufsliste. Vorschläge werden einzeln übernommen; es gibt noch keine automatische vollständige Wochenübernahme.
 
-![meal-editor-desktop](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meal-editor-desktop.png)
+![meal-editor-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meal-editor-desktop.png)
 
-![meal-editor-mobile](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-meal-editor-mobile.png)
+![meal-editor-mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meal-editor-mobile.png)
 
-![food-profiles](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-food-profiles.png)
+![food-profiles](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-food-profiles.png)
 
 
 ### Visuelle Essensplanung (0.20.9)

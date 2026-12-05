@@ -14,6 +14,6 @@ public class BetaInfoTest {
         catch (IllegalArgumentException expected) {}
     }
     @Test public void feedbackHasFixedPublicDestination() {
-        assertEquals("https://github.com/checkner89/haushalt-planer/issues/new?template=beta-feedback.yml",BetaInfo.feedback().toASCIIString());
+        assertEquals("https://github.com/checkner89/alltagshub/issues/new?template=beta-feedback.yml",BetaInfo.feedback().toASCIIString());
     }
 }
