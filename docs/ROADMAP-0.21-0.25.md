@@ -79,3 +79,22 @@ No release until the cumulative 0.25.x acceptance gate. Never infer allergy safe
 | 0.23.9 | Consolidation, documentation and release gates | Candidate staged; acceptance pending |
 
 Existing explicit sharing and role policies are retained; no new child access to private profile data or reward redemption. No physical-device result or instantaneous cross-device revocation claim. See [QUALITY-0.23.9.md](QUALITY-0.23.9.md).
+
+## 0.24 platform architecture – consolidated feasibility candidate
+
+0.23.9 Marketplace and Android prototype checks passed; Quality checks 47495213309 failed on two family overview browser fixtures expecting the old endpoint. Fixtures updated in 0.24 candidate; full rerun pending.
+
+| Version | Scope | Status |
+| --- | --- | --- |
+| 0.24.0 | Correct inherited family agenda regression fixture | Code committed; CI pending |
+| 0.24.1 | Shared shopping domain callable without HA | Prototype implemented |
+| 0.24.2 | SQLite storage and schema compatibility | Prototype implemented |
+| 0.24.3 | Account-isolated storage | Prototype implemented |
+| 0.24.4 | Trusted-host, memory-only sessions and expiry/revocation | Prototype implemented, no production identity provider |
+| 0.24.5 | Revision conflicts and bounded idempotent retries | Prototype implemented |
+| 0.24.6 | Independent bridge client and explicit module capabilities | Prototype implemented; synthetic bridge only |
+| 0.24.7 | Offline policy and stale-session/error isolation | Prototype implemented |
+| 0.24.8 | Contract tests, local smoke command, threat model | Tests and docs added; CI pending |
+| 0.24.9 | Candidate consolidation and version alignment | CI and production architecture decisions pending |
+
+See [STANDALONE-0.24.md](STANDALONE-0.24.md). This is a feasibility kernel for shopping only, not a standalone app or HA replacement. No HA data migration, production credentials, network server or cross-device sync.
