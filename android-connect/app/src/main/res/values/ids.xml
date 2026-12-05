@@ -7,4 +7,8 @@
     <item type="id" name="diagnostics"/>
     <item type="id" name="feedback"/>
     <item type="id" name="module_selection"/>
+    <item type="id" name="reminder_duration"/>
+    <item type="id" name="reminder_start"/>
+    <item type="id" name="reminder_cancel"/>
+    <item type="id" name="reminder_status"/>
 </resources>
