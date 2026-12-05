@@ -103,4 +103,17 @@ main .appearance-choice{border-radius:var(--radius-control)}
 main .appearance-choice[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 main .settings-category{border-color:var(--premium-border)}
 main :is(.settings-security,.settings-integration){border-color:var(--premium-border)}
+
+/* 0.36.9 — dialogs and restrained interactions */
+dialog.app-dialog{border-color:var(--premium-border);border-radius:var(--radius-card);box-shadow:0 16px 48px rgba(0,0,0,.18)}
+dialog.app-dialog::backdrop{background:rgba(13,25,22,.48)}
+dialog.app-dialog .dialog-actions{gap:var(--space-2)}
+dialog.app-dialog .dialog-actions button{min-height:44px}
+@media (hover:hover) and (pointer:fine){
+ main button:not(:disabled),main .appearance-choice{transition:background-color var(--premium-duration),border-color var(--premium-duration),box-shadow var(--premium-duration)}
+ main button:not(.active):not(:disabled):hover{box-shadow:0 1px 5px var(--shadow)}
+}
+@media(prefers-reduced-motion:reduce){
+ main button,main .appearance-choice,dialog.app-dialog{animation:none!important;transition:none!important}
+}
 `;
