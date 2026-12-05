@@ -51,4 +51,25 @@
         <item>AI &amp; integrations</item>
         <item>Settings</item>
     </string-array>
+    <string name="reminder_heading">Local reminder</string>
+    <string name="reminder_help">Set a reminder on this device, for example when cooking. Independent of Home Assistant. Android may delay delivery; set it again after a reboot or force stop.</string>
+    <string name="reminder_duration">Duration</string>
+    <string name="reminder_minutes">%1$d min</string>
+    <string name="reminder_start">Start reminder</string>
+    <string name="reminder_cancel">Cancel reminder</string>
+    <string name="reminder_inactive">No local reminder active.</string>
+    <string name="reminder_active">Reminder active · about %1$d min</string>
+    <string name="reminder_due">Time elapsed. Android may delay delivery.</string>
+    <string name="reminder_blocked">Notifications are blocked. Allow them in Android app settings.</string>
+    <string name="reminder_replace">Replace active reminder?</string>
+    <string name="reminder_failed">Unable to schedule the reminder.</string>
+    <string name="reminder_permission_granted">Notifications allowed. Start the reminder again.</string>
+    <string name="reminder_channel">Local reminders</string>
+    <string name="reminder_notice_title">Alltagshub reminder</string>
+    <string name="reminder_notice_body">Your selected time has elapsed.</string>
+    <string name="widget_label">Alltagshub quick access</string>
+    <string name="widget_hint">Opens the connection guide</string>
+    <string name="widget_tasks">Tasks</string>
+    <string name="widget_shopping">Shopping</string>
+    <string name="widget_recipes">Recipes</string>
 </resources>
