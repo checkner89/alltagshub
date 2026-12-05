@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.23.9
+
+**Familienerlebnis und iPhone-Layout – konsolidierter Entwicklungskandidat / Family experience and iPhone layout – consolidated development candidate**
+
+- Smartphone-Navigation bleibt auch auf kurzen Touch-Viewports im Querformat erhalten. Kompakte Leiste, Safe-Area-Abstände, keine Umstellung auf Desktop-Navigation. / Phone dock remains available in short touch viewports, with compact controls and safe-area spacing.
+- Geschlossene Rezeptimporte und Vorlagen reservieren keinen unsichtbaren Platz. Wiederholte Drehungswechsel mit Suchtext, Kategorie, Favoriten und Ergebnisliste als Browser-Regression abgedeckt. / Closed recipe disclosures do not reserve hidden space; repeated rotation with active filters and list is covered by browser regression tests.
+- Persönlicher Wochenfortschritt anhand der authentifizierten Kontoverknüpfung, eigene Belohnungspunkte, gemeinsame aggregierte Ziele. / Account-linked weekly progress, own reward points and aggregated shared goals.
+- Kinderansicht erhält ausschließlich eigenen Aufgabenfortschritt; keine neuen privaten Profil- oder Belohnungsrechte. / Child view receives own task progress only; no new private-profile or reward permissions.
+- Gemeinsame Familienagenda wird serverseitig auf freigegebene Profile und minimale Terminfelder begrenzt; private Notizen, Noten und persönliche Profile werden nicht übertragen. / Shared agenda is authorized and minimized server-side, excluding private notes, grades and personal profiles.
+- Familienabfragen an exakte Sitzung gebunden; Mitgliedschaft nach Agendaabfrage erneut geprüft. / Family requests scoped to the exact session with membership rechecked after agenda fetch.
+- Python-, Chromium- und WebKit-Regressionen ergänzt; CI und physische iPhone-/Android-Abnahme noch offen. / Regression tests added; final CI and physical-device acceptance pending.
+
 ## 0.22.9
 
 **Konsolidierter Entwicklungskandidat / Consolidated development candidate**
