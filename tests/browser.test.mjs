@@ -577,6 +577,9 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    }
    await page.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();
    await page.setViewportSize({width:390,height:844});
+   // Resize delivery may occur on a later browser frame. Assert the real dock is back before using it.
+   await page.waitForFunction(()=>window.panel.getAttribute('data-mobile-layout')==='portrait');
+   await page.locator('.mobile-dock').waitFor({state:'visible'});
    for(const key of ['dashboard','shopping','pantry','recipes','meals','week','edit-general']){
     await route(page,key);await auditCheckboxSpacing(page,'live '+key);await noOverflow(page);
    }
