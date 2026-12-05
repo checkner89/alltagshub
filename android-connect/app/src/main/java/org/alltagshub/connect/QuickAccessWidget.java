@@ -29,6 +29,9 @@ public final class QuickAccessWidget extends AppWidgetProvider {
             view.setOnClickPendingIntent(R.id.widget_tasks,launch(context,"my-tasks",2601));
             view.setOnClickPendingIntent(R.id.widget_shopping,launch(context,"shopping",2602));
             view.setOnClickPendingIntent(R.id.widget_recipes,launch(context,"recipes",2603));
+            view.setOnClickPendingIntent(R.id.widget_calendar,launch(context,"week",2604));
+            view.setOnClickPendingIntent(R.id.widget_meals,launch(context,"meals",2605));
+            view.setOnClickPendingIntent(R.id.widget_family,launch(context,"family",2606));
             manager.updateAppWidget(id,view);
         }
     }
