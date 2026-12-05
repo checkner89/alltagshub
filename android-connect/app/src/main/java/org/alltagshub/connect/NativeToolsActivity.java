@@ -146,6 +146,7 @@ public final class NativeToolsActivity extends Activity {
     }
     private void pick(int code,String mime){
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(mime).addCategory(Intent.CATEGORY_OPENABLE);
+        if(code==PICK_TEXT)intent.setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"text/plain","text/markdown","application/json"});
         startExternal(intent,code);
     }
     private void capture(){
