@@ -26,22 +26,25 @@ function viewportGeometry(p){
  const width=unzoomed&&vv.width>0?Math.min(layout||vv.width,vv.width):layout;
  const height=unzoomed&&vv.height>0?Math.min(w.innerHeight||vv.height,vv.height):w.innerHeight;
  const rect=p.getBoundingClientRect?.(),panelWidth=p.clientWidth||rect?.width||width;
- const available=Math.min(width||panelWidth,panelWidth);
+ const parent=p.parentElement, parentWidth=parent?.clientWidth||panelWidth;
+ const available=Math.min(width||parentWidth,parentWidth);
+ // The previous portrait max-size can still constrain the panel in this frame;
+ // ResizeObserver measures the final geometry after the viewport variables update.
  const touch=!!(w.matchMedia?.('(pointer:coarse)').matches||w.navigator?.maxTouchPoints>0);
  const short=Math.min(w.screen?.width||0,w.screen?.height||0);
  const left=Math.max(0,Math.min(width||0,rect?.left||0));
- const right=Math.max(0,(layout||width)-Math.min(width||layout,Math.max(left,rect?.right||width)));
+ const right=Math.max(0,(layout||width)-Math.min(width||layout,Math.max(left,left+available)));
  return {mode:classifyMobileLayout(available,height,touch,short),left,right,height,width};
 }
 export function phoneViewport(p){return viewportGeometry(p).mode!=='wide'}
 const observers=new WeakMap();
 function syncViewport(p){
  const v=viewportGeometry(p),previous=p.getAttribute('data-mobile-layout'),next=v.mode==='wide'?null:v.mode;
- if(previous!==next){if(next)p.setAttribute('data-mobile-layout',next);else p.removeAttribute('data-mobile-layout');}
  for(const [name,value] of [['--mobile-left',v.left],['--mobile-right',v.right],['--mobile-visible-height',v.height],['--mobile-window-width',v.width]]){
   if(!Number.isFinite(value)||(name==='--mobile-window-width'||name==='--mobile-visible-height')&&value<=0)continue;
   const px=Math.max(0,Math.round(value))+'px';if(p.style.getPropertyValue(name)!==px)p.style.setProperty(name,px);
  }
+ if(previous!==next){if(next)p.setAttribute('data-mobile-layout',next);else p.removeAttribute('data-mobile-layout');}
  const r=records.get(p);
  if(previous!==next&&!p.activeDialog){
   // Close only navigation popovers on a layout change; preserve forms and recipe state.
