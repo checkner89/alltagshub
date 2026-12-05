@@ -1,0 +1,16 @@
+<resources>
+    <item type="id" name="endpoint_input"/>
+    <item type="id" name="check_address"/>
+    <item type="id" name="connection_status"/>
+    <item type="id" name="open_panel"/>
+    <item type="id" name="clear_address"/>
+    <item type="id" name="diagnostics"/>
+    <item type="id" name="feedback"/>
+    <item type="id" name="module_selection"/>
+    <item type="id" name="reminder_duration"/>
+    <item type="id" name="reminder_start"/>
+    <item type="id" name="reminder_cancel"/>
+    <item type="id" name="reminder_status"/>
+    <item type="id" name="native_open"/>
+    <item type="id" name="native_draft"/>
+</resources>

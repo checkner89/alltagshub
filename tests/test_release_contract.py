@@ -26,6 +26,25 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('Version '+version,(ROOT/'README.en.md').read_text(encoding='utf-8'))
         self.assertIn('## '+version,(ROOT/'CHANGELOG.md').read_text(encoding='utf-8').splitlines())
 
+    def test_all_versioned_frontend_imports_match_manifest(self):
+        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
+        for path in (PACKAGE/'static').glob('*.js'):
+            for found in re.findall(r"['\"]\./[^'\"]+\.js\?v=(\d+\.\d+\.\d+)['\"]",path.read_text(encoding='utf-8')):
+                self.assertEqual(found,version,path.name)
+
+    def test_all_runtime_local_imports_exist_and_are_cache_versioned(self):
+        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
+        static=PACKAGE/'static'
+        pattern=re.compile(r"""(?:\bfrom\s*|\bimport\(\s*|\bimport\s*)['"](\./[^'"]+?\.js)(?:\?v=([^'"]+))?['"]""")
+        found=0
+        for path in static.glob('*.js'):
+            for target,cache_version in pattern.findall(path.read_text(encoding='utf-8')):
+                with self.subTest(source=path.name,target=target):
+                    self.assertTrue((path.parent/target).is_file())
+                    self.assertEqual(cache_version,version)
+                found+=1
+        self.assertGreaterEqual(found,15)
+
     def test_user_guides_agree_with_manifest(self):
         version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
         for lang in ('de','en'):
@@ -38,10 +57,104 @@ class ReleaseContractTests(unittest.TestCase):
     def test_android_prototype_is_not_an_enabled_native_login(self):
         manifest=(ROOT/'android-connect/app/src/main/AndroidManifest.xml').read_text(encoding='utf-8')
         self.assertNotIn('android.permission.INTERNET',manifest)
-        self.assertNotIn('android.intent.action.VIEW',manifest)
+        from xml.etree import ElementTree as ET
+        tree=ET.fromstring(manifest)
+        ns='{http://schemas.android.com/apk/res/android}'
+        self.assertFalse(any(x.get(ns+'name')=='android.intent.action.VIEW'
+                            for x in tree.findall('./application/activity/intent-filter/action')))
         self.assertIn('android:allowBackup="false"',manifest)
         self.assertIn('android:usesCleartextTraffic="false"',manifest)
         activity=(ROOT/'android-connect/app/src/main/java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
         self.assertNotIn('new WebView',activity)
         self.assertNotIn('new OAuthAttempt',activity)
         self.assertNotIn('new CredentialVault',activity)
+
+    def test_android_beta_version_and_localization(self):
+        from xml.etree import ElementTree as ET
+        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
+        root=ROOT/'android-connect'/'app'
+        self.assertIn("versionName '"+version+"-connect-beta'",(root/'build.gradle').read_text(encoding='utf-8'))
+        res=root/'src/main/res'
+        en={e.attrib['name'] for e in ET.parse(res/'values/strings.xml').getroot()}
+        de={e.attrib['name'] for e in ET.parse(res/'values-de/strings.xml').getroot()}
+        self.assertEqual(en,de)
+        activity=(root/'src/main/java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
+        self.assertTrue(set(re.findall(r'(?<!android\.)R\.string\.([a-z_]+)',activity))<=en)
+        self.assertNotIn('getSharedPreferences',activity)
+        self.assertNotIn('putString(',activity)
+        self.assertIn('input.setSaveEnabled(false)',activity)
+        workflow=(ROOT/'.github/workflows/android-connect.yml').read_text(encoding='utf-8')
+        self.assertIn('apksigner" verify',workflow)
+        self.assertIn('connectedDebugAndroidTest',workflow)
+
+    def test_android_module_routes_match_both_localizations(self):
+        from xml.etree import ElementTree as ET
+        root=ROOT/'android-connect'/'app'/'src'/'main'
+        java=(root/'java/org/alltagshub/connect/Endpoint.java').read_text(encoding='utf-8')
+        routes=re.findall(r'"([a-z-]+)"',java.split('VIEWS =',1)[1].split('));',1)[0])
+        js=(PACKAGE/'static/android-route.js').read_text(encoding='utf-8')
+        js_routes=re.findall(r"'([a-z-]+)'",js.split('ANDROID_VIEWS=',1)[1].split(']);',1)[0])
+        self.assertEqual(routes,js_routes)
+        self.assertEqual(len(routes),19)
+        self.assertEqual(len(set(routes)),len(routes))
+        for lang in ('values','values-de'):
+            strings=ET.parse(root/'res'/lang/'strings.xml').getroot()
+            self.assertEqual(len(strings.find("string-array[@name='module_names']").findall('item')),len(routes))
+        for lang in ('de','en'):
+            panel=(PACKAGE/f'static/panel_{lang}.js').read_text(encoding='utf-8')
+            groups=panel.split(' navigationGroups(){',1)[1].split(' navigation(demo=',1)[0]
+            self.assertEqual(set(re.findall(r"\['([a-z-]+)',(?:tr\(|'Challenges')",groups))-
+                             {'home','family','kitchen','household','motivation','admin'},
+                             set(routes)-{'family'})
+        activity=(root/'java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
+        self.assertIn('new CustomTabsIntent.Builder()',activity)
+        self.assertIn('tab.intent.setPackage(browser)',activity)
+        self.assertIn('.setUrlBarHidingEnabled(false)',activity)
+
+    def test_native_tools_keep_public_and_local_boundaries(self):
+        from xml.etree import ElementTree as ET
+        root=ROOT/'android-connect'/'app'/'src'/'main'
+        tree=ET.parse(root/'AndroidManifest.xml').getroot()
+        ns='{http://schemas.android.com/apk/res/android}'
+        self.assertEqual({x.get(ns+'name') for x in tree.findall('uses-permission')},
+                         {'android.permission.POST_NOTIFICATIONS'})
+        for name in ('.ReminderReceiver','.QuickAccessWidget'):
+            receiver=next(x for x in tree.findall('./application/receiver') if x.get(ns+'name')==name)
+            self.assertEqual(receiver.get(ns+'exported'),'false')
+        reminder=(root/'java/org/alltagshub/connect/LocalReminder.java').read_text(encoding='utf-8')
+        self.assertIn('setAndAllowWhileIdle',reminder)
+        self.assertNotIn('setExact',reminder)
+        self.assertIn('FLAG_IMMUTABLE',reminder)
+        widget=(root/'java/org/alltagshub/connect/QuickAccessWidget.java').read_text(encoding='utf-8')
+        self.assertIn('Endpoint.VIEWS.contains(route)',widget)
+        self.assertNotIn('getSharedPreferences',widget)
+        metadata=ET.parse(root/'res/xml/quick_access_widget_info.xml').getroot()
+        self.assertEqual(metadata.get(ns+'updatePeriodMillis'),'0')
+
+    def test_native_workspace_security_and_localized_resources(self):
+        from xml.etree import ElementTree as ET
+        root=ROOT/'android-connect'/'app'/'src'/'main'
+        tree=ET.parse(root/'AndroidManifest.xml').getroot()
+        ns='{http://schemas.android.com/apk/res/android}'
+        activities={x.get(ns+'name'):x for x in tree.findall('./application/activity')}
+        self.assertEqual(activities['.NativeToolsActivity'].get(ns+'exported'),'false')
+        self.assertEqual(activities['.ShareDraftActivity'].get(ns+'exported'),'true')
+        self.assertEqual({x.get(ns+'mimeType') for x in activities['.ShareDraftActivity'].findall('./intent-filter/data')},{'text/plain'})
+        provider=next(x for x in tree.findall('./application/provider') if x.get(ns+'name')=='.CaptureFileProvider')
+        self.assertEqual(provider.get(ns+'exported'),'false')
+        self.assertEqual(provider.get(ns+'grantUriPermissions'),'true')
+        paths=ET.parse(root/'res/xml/native_capture_paths.xml').getroot()
+        self.assertEqual([(x.tag,x.get('path')) for x in paths],[('cache-path','barcode_capture/')])
+        src=root/'java/org/alltagshub/connect'
+        vault=(src/'DraftVault.java').read_text(encoding='utf-8')
+        for token in ('AES/GCM/NoPadding','setUserAuthenticationRequired(true)','getNoBackupFilesDir()','AtomicFile','deleteEntry(ALIAS)'):
+            self.assertIn(token,vault)
+        native=(src/'NativeToolsActivity.java').read_text(encoding='utf-8')
+        for token in ('FLAG_SECURE','draft.setSaveEnabled(false)','ACTION_OPEN_DOCUMENT','ACTION_CREATE_DOCUMENT','ACTION_IMAGE_CAPTURE','createConfirmDeviceCredentialIntent','revokeUriPermission'):
+            self.assertIn(token,native)
+        for token in ('new WebView','new OAuthAttempt','new CredentialVault','HttpURLConnection','getSharedPreferences'):
+            self.assertNotIn(token,native)
+        resources={x.attrib['name'] for x in ET.parse(root/'res/values/strings.xml').getroot()}
+        for name in ('NativeToolsActivity.java','ShareDraftActivity.java','LocalReminder.java'):
+            found=set(re.findall(r'(?<!android\.)R\.string\.([a-z_]+)',(src/name).read_text(encoding='utf-8')))
+            self.assertTrue(found<=resources,found-resources)

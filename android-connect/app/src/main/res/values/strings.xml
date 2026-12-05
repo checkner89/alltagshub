@@ -1,11 +1,127 @@
 <resources>
-<string name="app_name">Alltagshub Connect · Prototype</string>
-<string name="description">Connection test only. Enter your own HTTPS Home Assistant address. Sign in through the trusted system browser or installed Home Assistant app. No account data is stored or processed by this prototype.</string>
-<string name="endpoint_label">Home Assistant HTTPS address</string>
-<string name="open_panel">Open Alltagshub</string>
-<string name="invalid_endpoint">Enter an HTTPS origin without a path, password, query or fragment.</string>
-<string name="confirm_title">Open external connection?</string>
-<string name="confirm_message">Check that you trust this Home Assistant address before continuing:\n%1$s</string>
-<string name="no_browser">No app is available to open the link.</string>
-<string name="prototype_boundary">Development prototype: no native sign-in, offline household or automatic storage. Home Assistant is still required.</string>
+    <string name="app_name">Alltagshub Connect · Beta</string>
+    <string name="description">Use every enabled Alltagshub feature of your existing Home Assistant installation in a browser-owned view.</string>
+    <string name="step_address">1. Enter and check the address</string>
+    <string name="endpoint_label">Home Assistant HTTPS address</string>
+    <string name="check_address">Check address</string>
+    <string name="address_unchecked">Address not checked.</string>
+    <string name="address_valid">Address format valid. Server reachability has not been tested.</string>
+    <string name="address_invalid">Address format invalid.</string>
+    <string name="step_open">2. Open and sign in</string>
+    <string name="browser_login">Your browser handles sign-in in an integrated browser view. Alltagshub Connect never receives your password or token.</string>
+    <string name="open_panel">Open Alltagshub</string>
+    <string name="clear_address">Clear address</string>
+    <string name="step_help">3. Help and feedback</string>
+    <string name="help_text">If the panel cannot be reached, check HTTPS, the server and the installed integration in your trusted browser.</string>
+    <string name="diagnostics">Test diagnostics</string>
+    <string name="diagnostic_privacy">Only build version, Android API level and local validation status are included. No server address, tokens, account or household data.</string>
+    <string name="copy_diagnostics">Copy diagnostics</string>
+    <string name="diagnostics_copied">Diagnostics copied</string>
+    <string name="feedback">Give beta feedback</string>
+    <string name="feedback_privacy">GitHub opens in an external app. Issues are public; do not include server addresses, passwords, tokens or private household data. Nothing is submitted automatically.</string>
+    <string name="open_feedback">Open GitHub feedback</string>
+    <string name="invalid_endpoint">Enter an HTTPS origin without a path, password, query or fragment.</string>
+    <string name="confirm_title">Open external connection?</string>
+    <string name="confirm_message">Check that you trust this Home Assistant address before continuing:\n%1$s</string>
+    <string name="no_browser">No trusted external app is available to open the link.</string>
+    <string name="prototype_boundary">Test build: Home Assistant required. Browser-based household UI; no independent offline app or persistent address storage.</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="module_label">Choose start area</string>
+    <string name="module_availability">Home Assistant determines enabled features and permissions after sign-in.</string>
+    <string name="browser_fallback_title">Browser view unavailable</string>
+    <string name="browser_fallback_message">Open Alltagshub in a trusted external application instead?</string>
+    <string-array name="module_names">
+        <item>Dashboard</item>
+        <item>Calendar</item>
+        <item>My tasks</item>
+        <item>Search</item>
+        <item>Family organization</item>
+        <item>Shopping list</item>
+        <item>Pantry</item>
+        <item>Recipes</item>
+        <item>Meal plan</item>
+        <item>Household chores</item>
+        <item>Projects</item>
+        <item>Maintenance</item>
+        <item>Finances</item>
+        <item>Challenges</item>
+        <item>Rewards</item>
+        <item>Statistics</item>
+        <item>Household members</item>
+        <item>AI &amp; integrations</item>
+        <item>Settings</item>
+    </string-array>
+    <string name="reminder_heading">Local reminder</string>
+    <string name="reminder_help">Set a reminder on this device, for example when cooking. Independent of Home Assistant. Android may delay delivery; set it again after a reboot or force stop.</string>
+    <string name="reminder_duration">Duration</string>
+    <string name="reminder_minutes">%1$d min</string>
+    <string name="reminder_start">Start reminder</string>
+    <string name="reminder_cancel">Cancel reminder</string>
+    <string name="reminder_inactive">No local reminder active.</string>
+    <string name="reminder_active">Reminder active · about %1$d min</string>
+    <string name="reminder_due">Time elapsed. Android may delay delivery.</string>
+    <string name="reminder_blocked">Notifications are blocked. Allow them in Android app settings.</string>
+    <string name="reminder_replace">Replace active reminder?</string>
+    <string name="reminder_failed">Unable to schedule the reminder.</string>
+    <string name="reminder_permission_granted">Notifications allowed. Start the reminder again.</string>
+    <string name="reminder_channel">Local reminders</string>
+    <string name="reminder_notice_title">Alltagshub reminder</string>
+    <string name="reminder_notice_body">Your selected time has elapsed.</string>
+    <string name="widget_label">Alltagshub quick access</string>
+    <string name="widget_hint">Opens the connection guide</string>
+    <string name="widget_tasks">Tasks</string>
+    <string name="widget_shopping">Shopping</string>
+    <string name="widget_recipes">Recipes</string>
+    <string name="widget_calendar">Calendar</string>
+    <string name="widget_meals">Meals</string>
+    <string name="widget_family">Family</string>
+    <string name="native_heading">Device tools</string>
+    <string name="native_launcher_help">Edit barcodes, shared text, local drafts and files. No automatic import into Home Assistant.</string>
+    <string name="native_open">Open device tools</string>
+    <string name="native_help">Local draft on this device. Transfer it manually into Alltagshub when needed. Content is not automatically sent to HA or the internet.</string>
+    <string name="native_draft">Text draft</string>
+    <string name="native_ready">Ready. Not automatically saved.</string>
+    <string name="native_scan_heading">Camera &amp; barcode</string>
+    <string name="native_scan_help">Capture or select an image containing a QR or product code. Codes are decoded locally and added as text only. No automatic product lookup.</string>
+    <string name="native_capture">Photograph code</string>
+    <string name="native_pick_image">Read code from image</string>
+    <string name="native_file_heading">File &amp; sharing</string>
+    <string name="native_import">Import text file</string>
+    <string name="native_export">Export text file</string>
+    <string name="native_share">Share draft</string>
+    <string name="native_copy">Copy draft</string>
+    <string name="native_security_heading">Protected local draft</string>
+    <string name="native_security_help">Saving and loading require your device screen lock. The draft is encrypted locally and is not linked to an HA account.</string>
+    <string name="native_save">Save encrypted</string>
+    <string name="native_load">Load saved draft</string>
+    <string name="native_delete">Delete saved draft</string>
+    <string name="native_delete_confirm">Delete the locally saved draft and its key?</string>
+    <string name="native_clear">Clear current draft</string>
+    <string name="native_clear_confirm">Clear the current unsaved draft?</string>
+    <string name="native_back">Back</string>
+    <string name="native_invalid_text">Invalid or oversized text (maximum 64 KiB UTF-8).</string>
+    <string name="native_unavailable">The required Android feature is unavailable.</string>
+    <string name="native_export_warning">The export is an unencrypted text file. Review its contents and choose a trusted storage location.</string>
+    <string name="native_share_warning">The selected draft will be shared as text with your chosen app. Remove confidential information first.</string>
+    <string name="native_copy_warning">Other apps may access the clipboard depending on Android version. Copy only content you intend to transfer.</string>
+    <string name="native_copied">Draft copied.</string>
+    <string name="native_lock_required">Set up a secure Android screen lock first.</string>
+    <string name="native_save_confirm">Replace the saved local draft and save encrypted?</string>
+    <string name="native_replace_confirm">Load the saved draft after device confirmation and review before replacing?</string>
+    <string name="native_processing">Processing …</string>
+    <string name="native_failed">Operation failed. Check file format, barcode, permissions or device lock.</string>
+    <string name="native_no_saved">No saved draft available.</string>
+    <string name="native_scan_result">Decoded code · append to draft?</string>
+    <string name="native_import_result">Review text · replace current draft?</string>
+    <string name="native_accept">Accept</string>
+    <string name="native_saved">Draft saved with local encryption.</string>
+    <string name="native_deleted">Saved draft deleted.</string>
+    <string name="native_exported">Text file exported.</string>
+    <string name="native_share_receive">Open in Alltagshub</string>
+    <string name="native_share_receive_help">Shared text opens only as a local draft. Links are not opened automatically. Review the preview.</string>
+    <string name="native_exit_confirm">Leave device tools? Text not explicitly saved will be discarded.</string>
+    <string name="native_remind">Remind in 15 minutes</string>
+    <string name="native_remind_replace">Replace the active local reminder? The notification contains no draft text.</string>
+    <string name="native_remind_confirm">Set a local reminder in about 15 minutes? This does not save the draft.</string>
+    <string name="native_remind_scheduled">Local reminder scheduled. Android may delay delivery.</string>
 </resources>

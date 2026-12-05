@@ -1,11 +1,127 @@
 <resources>
-<string name="app_name">Alltagshub Connect · Prototyp</string>
-<string name="description">Nur Verbindungstest. Gib deine eigene HTTPS-Adresse von Home Assistant ein. Die Anmeldung erfolgt über den Systembrowser oder die installierte Home-Assistant-App. Der Prototyp speichert und verarbeitet keine Kontodaten.</string>
-<string name="endpoint_label">Home-Assistant-HTTPS-Adresse</string>
-<string name="open_panel">Alltagshub öffnen</string>
-<string name="invalid_endpoint">Gib eine HTTPS-Basisadresse ohne Pfad, Passwort, Abfrage oder Fragment ein.</string>
-<string name="confirm_title">Externe Verbindung öffnen?</string>
-<string name="confirm_message">Prüfe, ob du dieser Home-Assistant-Adresse vertraust:\n%1$s</string>
-<string name="no_browser">Keine App zum Öffnen des Links verfügbar.</string>
-<string name="prototype_boundary">Entwicklungsprototyp: keine native Anmeldung, kein Offline-Haushalt und keine automatische Speicherung. Home Assistant bleibt erforderlich.</string>
+    <string name="app_name">Alltagshub Connect · Beta</string>
+    <string name="description">Nutze alle freigeschalteten Alltagshub-Funktionen deiner vorhandenen Home-Assistant-Installation in einer sicheren Browseransicht.</string>
+    <string name="step_address">1. Adresse eingeben und prüfen</string>
+    <string name="endpoint_label">Home-Assistant-HTTPS-Adresse</string>
+    <string name="check_address">Adresse prüfen</string>
+    <string name="address_unchecked">Adresse noch nicht geprüft.</string>
+    <string name="address_valid">Adressformat gültig. Die Erreichbarkeit des Servers wurde nicht geprüft.</string>
+    <string name="address_invalid">Adressformat ungültig.</string>
+    <string name="step_open">2. Öffnen und anmelden</string>
+    <string name="browser_login">Dein Browser verwaltet die Anmeldung in einer integrierten Browseransicht. Alltagshub Connect erhält weder Passwort noch Token.</string>
+    <string name="open_panel">Alltagshub öffnen</string>
+    <string name="clear_address">Adresse löschen</string>
+    <string name="step_help">3. Hilfe und Feedback</string>
+    <string name="help_text">Falls das Panel nicht erreichbar ist, prüfe HTTPS, Server und installierte Integration in deinem vertrauenswürdigen Browser.</string>
+    <string name="diagnostics">Testdiagnose</string>
+    <string name="diagnostic_privacy">Enthält nur Build-Version, Android-API-Level und lokalen Prüfstatus. Keine Serveradresse, Tokens, Konto- oder Haushaltsdaten.</string>
+    <string name="copy_diagnostics">Diagnose kopieren</string>
+    <string name="diagnostics_copied">Diagnose kopiert</string>
+    <string name="feedback">Beta-Feedback geben</string>
+    <string name="feedback_privacy">GitHub wird extern geöffnet. Issues sind öffentlich. Keine Serveradressen, Passwörter, Tokens oder privaten Haushaltsdaten angeben. Es wird nichts automatisch übermittelt.</string>
+    <string name="open_feedback">GitHub-Feedback öffnen</string>
+    <string name="invalid_endpoint">Gib eine HTTPS-Basisadresse ohne Pfad, Passwort, Abfrage oder Fragment ein.</string>
+    <string name="confirm_title">Externe Verbindung öffnen?</string>
+    <string name="confirm_message">Prüfe, ob du dieser Home-Assistant-Adresse vertraust:\n%1$s</string>
+    <string name="no_browser">Keine vertrauenswürdige externe App zum Öffnen des Links verfügbar.</string>
+    <string name="prototype_boundary">Testversion: Home Assistant erforderlich. Browserbasierte Haushaltsoberfläche; keine eigenständige Offline-App oder dauerhafte Adressspeicherung.</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="module_label">Startbereich wählen</string>
+    <string name="module_availability">Die verfügbaren Funktionen und Berechtigungen werden nach der Anmeldung von Home Assistant bestimmt.</string>
+    <string name="browser_fallback_title">Browseransicht nicht verfügbar</string>
+    <string name="browser_fallback_message">Möchtest du Alltagshub stattdessen in einer externen vertrauenswürdigen App öffnen?</string>
+    <string-array name="module_names">
+        <item>Startseite</item>
+        <item>Kalender</item>
+        <item>Meine Aufgaben</item>
+        <item>Suche</item>
+        <item>Familienorganisation</item>
+        <item>Einkaufsliste</item>
+        <item>Vorräte</item>
+        <item>Rezepte</item>
+        <item>Essensplan</item>
+        <item>Haushaltsaufgaben</item>
+        <item>Projekte</item>
+        <item>Hauswartung</item>
+        <item>Finanzen</item>
+        <item>Challenges</item>
+        <item>Belohnungen</item>
+        <item>Statistiken</item>
+        <item>Haushaltsmitglieder</item>
+        <item>KI &amp; Integrationen</item>
+        <item>Einstellungen</item>
+    </string-array>
+    <string name="reminder_heading">Lokale Erinnerung</string>
+    <string name="reminder_help">Erinnere dich auf diesem Gerät, etwa beim Kochen. Unabhängig von Home Assistant. Android kann die Benachrichtigung verzögern; nach Neustart oder erzwungenem Stopp neu einstellen.</string>
+    <string name="reminder_duration">Dauer</string>
+    <string name="reminder_minutes">%1$d Min.</string>
+    <string name="reminder_start">Erinnerung starten</string>
+    <string name="reminder_cancel">Erinnerung abbrechen</string>
+    <string name="reminder_inactive">Keine lokale Erinnerung aktiv.</string>
+    <string name="reminder_active">Erinnerung aktiv · ca. %1$d Min.</string>
+    <string name="reminder_due">Zeit abgelaufen. Android kann die Zustellung verzögern.</string>
+    <string name="reminder_blocked">Benachrichtigungen sind gesperrt. Bitte in den Android-App-Einstellungen erlauben.</string>
+    <string name="reminder_replace">Aktive Erinnerung ersetzen?</string>
+    <string name="reminder_failed">Erinnerung konnte nicht eingerichtet werden.</string>
+    <string name="reminder_permission_granted">Benachrichtigungen erlaubt. Bitte Erinnerung erneut starten.</string>
+    <string name="reminder_channel">Lokale Erinnerungen</string>
+    <string name="reminder_notice_title">Alltagshub-Erinnerung</string>
+    <string name="reminder_notice_body">Deine eingestellte Zeit ist abgelaufen.</string>
+    <string name="widget_label">Alltagshub Schnellzugriff</string>
+    <string name="widget_hint">Öffnet die Verbindungsauswahl</string>
+    <string name="widget_tasks">Aufgaben</string>
+    <string name="widget_shopping">Einkauf</string>
+    <string name="widget_recipes">Rezepte</string>
+    <string name="widget_calendar">Kalender</string>
+    <string name="widget_meals">Essensplan</string>
+    <string name="widget_family">Familie</string>
+    <string name="native_heading">Gerätefunktionen</string>
+    <string name="native_launcher_help">Barcodes, geteilte Texte, lokale Entwürfe und Dateien bearbeiten. Kein automatischer Import in Home Assistant.</string>
+    <string name="native_open">Gerätefunktionen öffnen</string>
+    <string name="native_help">Lokaler Entwurf auf diesem Gerät. Übertrage ihn bei Bedarf manuell nach Alltagshub. Inhalte werden nicht automatisch an HA oder das Internet gesendet.</string>
+    <string name="native_draft">Textentwurf</string>
+    <string name="native_ready">Bereit. Noch nicht automatisch gespeichert.</string>
+    <string name="native_scan_heading">Kamera &amp; Barcode</string>
+    <string name="native_scan_help">Fotografiere oder wähle ein Bild mit QR- oder Produktcode. Codes werden lokal gelesen und nur als Text übernommen. Keine automatische Produktabfrage.</string>
+    <string name="native_capture">Code fotografieren</string>
+    <string name="native_pick_image">Code aus Bild lesen</string>
+    <string name="native_file_heading">Datei &amp; Teilen</string>
+    <string name="native_import">Textdatei importieren</string>
+    <string name="native_export">Textdatei exportieren</string>
+    <string name="native_share">Entwurf teilen</string>
+    <string name="native_copy">Entwurf kopieren</string>
+    <string name="native_security_heading">Geschützter lokaler Entwurf</string>
+    <string name="native_security_help">Speichern und Laden benötigen deine Gerätesperre. Der Entwurf ist lokal verschlüsselt, nicht mit einem HA-Konto verbunden.</string>
+    <string name="native_save">Verschlüsselt speichern</string>
+    <string name="native_load">Gespeicherten Entwurf laden</string>
+    <string name="native_delete">Gespeicherten Entwurf löschen</string>
+    <string name="native_delete_confirm">Den lokal gespeicherten Entwurf und seinen Schlüssel löschen?</string>
+    <string name="native_clear">Aktuellen Entwurf leeren</string>
+    <string name="native_clear_confirm">Den aktuellen, ungespeicherten Entwurf leeren?</string>
+    <string name="native_back">Zurück</string>
+    <string name="native_invalid_text">Ungültiger oder zu großer Text (maximal 64 KiB UTF-8).</string>
+    <string name="native_unavailable">Die benötigte Android-Funktion ist nicht verfügbar.</string>
+    <string name="native_export_warning">Der Export ist eine unverschlüsselte Textdatei. Prüfe den Inhalt und wähle einen vertrauenswürdigen Speicherort.</string>
+    <string name="native_share_warning">Der ausgewählte Entwurf wird als Text an die von dir gewählte App weitergegeben. Vertrauliche Inhalte vorher entfernen.</string>
+    <string name="native_copy_warning">Andere Apps können je nach Android-Version auf die Zwischenablage zugreifen. Kopiere nur Inhalte, die du bewusst übertragen möchtest.</string>
+    <string name="native_copied">Entwurf kopiert.</string>
+    <string name="native_lock_required">Richte zunächst eine sichere Android-Gerätesperre ein.</string>
+    <string name="native_save_confirm">Den aktuell gespeicherten lokalen Entwurf ersetzen und verschlüsselt speichern?</string>
+    <string name="native_replace_confirm">Gespeicherten Entwurf nach Gerätebestätigung laden und vor der Übernahme prüfen?</string>
+    <string name="native_processing">Wird verarbeitet …</string>
+    <string name="native_failed">Vorgang fehlgeschlagen. Prüfe Dateiformat, Barcode, Berechtigungen oder Gerätesperre.</string>
+    <string name="native_no_saved">Kein gespeicherter Entwurf vorhanden.</string>
+    <string name="native_scan_result">Gelesener Code · an Entwurf anhängen?</string>
+    <string name="native_import_result">Text prüfen · aktuellen Entwurf ersetzen?</string>
+    <string name="native_accept">Übernehmen</string>
+    <string name="native_saved">Entwurf lokal verschlüsselt gespeichert.</string>
+    <string name="native_deleted">Gespeicherter Entwurf gelöscht.</string>
+    <string name="native_exported">Textdatei exportiert.</string>
+    <string name="native_share_receive">In Alltagshub übernehmen</string>
+    <string name="native_share_receive_help">Geteilter Text wird nur als lokaler Entwurf geöffnet. Links werden nicht automatisch aufgerufen. Prüfe die Vorschau.</string>
+    <string name="native_exit_confirm">Gerätefunktionen verlassen? Nicht ausdrücklich gespeicherter Text wird verworfen.</string>
+    <string name="native_remind">In 15 Minuten erinnern</string>
+    <string name="native_remind_replace">Aktive lokale Erinnerung ersetzen? Die Benachrichtigung enthält keinen Entwurfstext.</string>
+    <string name="native_remind_confirm">Lokale Erinnerung in etwa 15 Minuten einrichten? Der Entwurf wird dadurch nicht gespeichert.</string>
+    <string name="native_remind_scheduled">Lokale Erinnerung eingerichtet. Android kann die Zustellung verzögern.</string>
 </resources>

@@ -80,3 +80,48 @@ class ReadCacheTests(unittest.TestCase):
         self.assertEqual(original,self.data)
         self.data['settings']['meals_enabled']=False
         self.assertEqual(snapshot(self.data,self.today)['calendar_meals'],[])
+
+    def test_lru_hits_refresh_recency_and_bound_size(self):
+        a=self.cache.view(self.data,self.today,None,'a',True,True,'a')
+        b=self.cache.view(self.data,self.today,None,'b',False,False,'b')
+        self.assertIs(self.cache.view(self.data,self.today,None,'a',True,True,'a'),a)
+        self.cache.view(self.data,self.today,None,'c',False,False,'a')
+        self.assertEqual(len(self.cache.views),2)
+        self.assertIs(self.cache.view(self.data,self.today,None,'a',True,True,'a'),a)
+        self.assertIsNot(self.cache.view(self.data,self.today,None,'b',False,False,'b'),b)
+
+    def test_same_account_person_and_week_changes_isolate_projections(self):
+        a=self.cache.view(self.data,self.today,None,'account',True,True,'a')
+        b=self.cache.view(self.data,self.today,None,'account',True,True,'b')
+        self.assertIsNot(a,b)
+        self.assertEqual((a['self_person'],b['self_person']),('a','b'))
+        week=(self.today+timedelta(days=7)).isoformat()
+        next_view=self.cache.view(self.data,self.today,week,'account',True,True,'b')
+        self.assertIsNot(next_view,b)
+        self.assertEqual(next_view,snapshot(self.data,self.today,week,True,'b'))
+        self.assertLessEqual(len(self.cache.views),2)
+
+    def test_account_revocation_discards_only_affected_cached_views(self):
+        a=self.cache.view(self.data,self.today,None,'a',True,True,'a')
+        b=self.cache.view(self.data,self.today,None,'b',False,False,'b')
+        self.cache.invalidate_user('a')
+        self.assertEqual(len(self.cache.views),1)
+        self.assertIs(self.cache.view(self.data,self.today,None,'b',False,False,'b'),b)
+        self.assertIsNot(self.cache.view(self.data,self.today,None,'a',True,True,'a'),a)
+        self.cache.invalidate_views()
+        self.assertFalse(self.cache.views)
+        self.assertIsNone(self.cache.source)
+        self.assertIsNone(self.cache.day)
+
+    def test_prepare_drops_obsolete_cached_state_before_next_view(self):
+        self.cache.view(self.data,self.today,None,'a',True,True,'a')
+        replacement=deepcopy(self.data)
+        replacement['people'][0]['name']='Updated'
+        self.cache.prepare(replacement,self.today)
+        self.assertFalse(self.cache.views)
+        self.assertIsNone(self.cache.source)
+        v=self.cache.view(replacement,self.today,None,'a',True,True,'a')
+        self.assertEqual(v['people'][0]['name'],'Updated')
+        self.cache.prepare(replacement,self.today+timedelta(days=7))
+        self.assertFalse(self.cache.views)
+        self.assertIsNone(self.cache.source)

@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.20.26-115e55)
+![Version](https://img.shields.io/badge/Version-0.26.9-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -72,6 +72,8 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 ### Neue Smartphone-Navigation
 ![Gruppiertes Mehr-Menü mit fiktiven Daten](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/de-navigation-mobile.png)
 
+Die Tastaturnavigation behält bei einer Aktualisierung der Ansicht ihren Fokus. Wird ein Menü durch die Aktualisierung geschlossen, bleibt die zugehörige Menüsteuerung fokussiert.
+
 ## Installation und erste Schritte
 
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=haushalt-planer&category=integration)
@@ -88,6 +90,8 @@ Bei Updates installiere die neue Version über den Marketplace, starte Home Assi
 
 Die Smartphone-Navigation bleibt auch in den regulären Einstellungen verfügbar. KI-Vorschläge verwenden strukturierte, vor der Übernahme geprüfte Antworten; Berechtigungen bleiben unverändert.
 
+Rezeptlisten tolerieren fehlende Vorschaubilder und lesen identische Vorschauen pro Anfrage nur einmal. Fehlerhafte oder mehrdeutige Sicherungsdateien werden vor der Importfreigabe abgewiesen.
+
 ## Bedienungsanleitung
 
 Die [ausführliche deutsche Anleitung](docs/USER-GUIDE.de.md) erklärt alle Module, Schritt für Schritt, mit Bildschirmaufnahmen, Rollenübersicht, Einrichtung von HA-Kalendern und Lovelace-Karten, Datenschutz, Sicherung und Fehlerbehebung. Die [englische Fassung](docs/USER-GUIDE.en.md) enthält dieselben Themen.
@@ -99,6 +103,8 @@ Die [ausführliche deutsche Anleitung](docs/USER-GUIDE.de.md) erklärt alle Modu
 - HA-Kalender sind lesend; Mela ist ein Dateiaustausch, keine Live-Synchronisation. Dokumente im Inventar sind Ablageverweise, keine Datei-Uploads.
 - Open Food Facts ist optional und wird erst nach Bestätigung angefragt. Tablet-Hinweise funktionieren nur in der geöffneten App; ein Push-Dienst ist nicht enthalten.
 - Haushalts-ZIP, normale JSON- und CSV-Exporte sind unverschlüsselt. Private Familien- und Finanzprofile können optional im sicheren Browserkontext (HTTPS) mit einem separaten Passwort verschlüsselt exportiert werden. Sichere das Passwort separat; es ist nicht wiederherstellbar. Verwende zusätzlich native HA-Backups.
+
+Die Qualitätsabnahme umfasst auch Sitzungswechsel, mobile Tastaturnavigation, Datensicherung und reale Endgeräte. Siehe [Qualitätscheckliste](docs/QUALITY-0.21.9.md).
 
 ## Produktentwicklung
 

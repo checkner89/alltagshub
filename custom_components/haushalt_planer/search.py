@@ -24,10 +24,18 @@ def search_household(data,query,today,kind='all'):
         total=0; best=[]
         for item in source:
             ident,title,detail,extra,date=fields(item)
-            hay=norm(' '.join(str(v or '') for v in (title,detail,extra)))
-            if not all(t in hay for t in terms): continue
+            title_key=norm(title)
+            title_match=all(t in title_key for t in terms)
+            # If every term is already in the title, normalizing a potentially
+            # long recipe body or description cannot change matching or ranking.
+            if not title_match:
+                hay=norm(' '.join(str(v or '') for v in (title,detail,extra)))
+                if not all(t in hay for t in terms): continue
             total+=1
-            rank=(0 if norm(title)==query else 1 if norm(title).startswith(query) else 2 if all(t in norm(title) for t in terms) else 3,norm(title),ident)
+            rank=(0 if title_key==query else 1 if title_key.startswith(query) else 2 if title_match else 3,title_key,ident)
+            # Preserve stable ties and the full match count without constructing
+            # a result or sorting the shortlist for rows outside the top LIMIT.
+            if len(best)==LIMIT and rank>=best[-1][0]: continue
             result={'id':ident,'title':title,'detail':str(detail or '')[:180],'date':date}
             best.append((rank,result)); best.sort(key=lambda x:x[0]); del best[LIMIT:]
         if total: groups.append({'kind':key,'total':total,'items':[r for _,r in best]})

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.20.26 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.26.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -52,6 +52,8 @@ On phones with bottom navigation enabled, the dock is the primary navigation; al
 The dashboard shows selected tiles for the day and household organization. Adjust your personal dashboard configuration and open detailed views from the relevant tiles.
 
 ![Dashboard – demo](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-dashboard.png)
+
+When using a keyboard, main navigation retains focus after rerendering. If refresh closes an open menu, focus returns to its summary control. Arrow keys open and navigate menus; Escape closes them.
 
 ## 3. People, rooms and tasks
 
@@ -165,6 +167,8 @@ AI output is not verified. Check ingredients, amounts, allergies, dates and task
 
 ![AI recipe preview, fictional test result](https://raw.githubusercontent.com/checkner89/haushalt-planer/documentation-assets/assets/screenshots/en-ai-recipe-mobile.png)
 
+If a recipe thumbnail is missing, its card remains usable. A selected rare category remains available in the filter even in large collections.
+
 ## 7. Inventory and maintenance
 
 **Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads); authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
@@ -247,7 +251,7 @@ Under **Device settings**, choose standard, tablet or kiosk presentation, text s
 
 Checkboxes, labels and supporting text share a consistent spacing scale; phone and wall tablet settings are separated. Long labels can wrap.
 
-The phone dock remains visible in regular settings. Leaving with unsaved edits requires confirmation; Done closes an unchanged view. Navigation stays hidden in the setup wizard and locked access views. AI suggestions are validated against a structured response format. If access remains denied, check the signed-in HA account, session and relevant entity permissions; dismissing an error does not grant access.
+The phone dock remains visible in regular settings. Leaving with unsaved edits requires confirmation; Done closes an unchanged view. Navigation stays hidden in the setup wizard and locked access views. AI suggestions are validated against a structured response format. If access remains denied, check the signed-in HA account, session and relevant entity permissions.
 
 ## 12. Users and security
 
@@ -274,7 +278,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.20.26` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.26.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -401,3 +405,39 @@ Today displays local recipe thumbnails, times (if available) and planned serving
 ### Household members and family organization (0.20.10)
 
 **Household members** are people used for shared chore scheduling, availability, weekly budgets, absences and food preferences. Settings show each member in a separate card. **Family organization** contains separate private or explicitly shared profiles for babies, children and school, adults, relatives, shared family tasks or personal tasks. A family profile does not automatically create a household member. **Inventory** tracks devices, furniture, warranties and maintenance; reset the search when nothing matches. Existing data and permissions remain unchanged.
+
+Backups with invalid schema versions, duplicate JSON keys or unsupported numeric values are rejected before restore. Use an unmodified Alltagshub backup; existing data is not changed by a failed preview.
+
+When using a keyboard, phone shortcut focus survives refresh. If a module is disabled, focus falls back to More.
+
+### Pantry-based recipe suggestions
+
+Open a meal, choose servings, then select **Suggest recipes from pantry** in the recipe library picker. Counts refer to matched ingredient entries, not guaranteed availability. Review uncertain ingredients and allergens yourself. Selecting a recipe only updates the draft; use Save to persist it.
+
+### Intelligent weekly suggestions
+
+In Meal plan, choose lunch or dinner and servings under **Weekly suggestions**. The preview skips occupied slots, past dates and loaded external calendar dates. Known upcoming meal requirements are deducted from pantry stock in the calculation. Suggestions use distinct recipes and may leave days empty. Open, review and save each proposal individually; recalculate after saving. No actual stock reservation occurs. Unknown ingredients or external meals may make requirements incomplete; review allergens yourself.
+
+### Intelligent household (0.24.9)
+
+Optionally select existing food profiles in the meal plan (unlocked administrator session). Local matching filters detected exclusion terms and considers preferences; no allergy or dietary-style guarantee. The weekly draft displays estimated shortfalls. Save individual meals and then confirm shopping in the ingredient check. AI recipes can be assigned to free slots after explicit consent. In the calendar, **Task focus** offers administrators prioritized tasks, workload and proposed reassignments. Confirm every change individually. Optional device review reads only permitted states of already linked entities; it neither controls devices nor marks tasks complete.
+
+### Family progress and phone rotation
+
+The phone navigation remains available in portrait and landscape. Recipe filters, search text and drafts are intended to survive rotation. **My week & shared goals** on Home and Family shows progress for your linked household tasks, your own reward points if enabled, and aggregated shared goals. Child view displays only its own task progress. Shared appointments are loaded on demand through a minimal server-side agenda; personal profiles, notes and grades are excluded. Existing sharing permissions remain authoritative. Physical-device acceptance remains open.
+
+### Platform core (development preview)
+
+Home Assistant remains required for the existing application. The separate standalone prototype uses synthetic data for local shopping feasibility and has no production login, sync or independent UI. It is not automatically activated and does not migrate existing HA data.
+
+### Android Connect – test build
+
+The separate Android test build is a connection guide for the existing HA installation. Sign-in and household UI stay in the trusted browser or external app. Address validation checks HTTPS syntax, not reachability. No native login or offline household. Installation, privacy and acceptance: [Android beta guide](ANDROID-BETA-0.25.md). Distribution requires successful acceptance.
+
+### Android: full HA panel
+
+Android Connect offers 19 launch areas and opens the existing authorized Alltagshub UI in a browser-owned Custom Tab. Disabled modules and unauthorized settings remain blocked. No native offline mode. See [Android scope](ANDROID-FULL-PANEL-0.25.10.md).
+
+### Native Android device tools (0.26.9)
+
+Select **Open device tools** from the Android connection guide. Decode codes locally from still images; review shared text and files as drafts; optionally export, share or copy text manually. Saving and loading an encrypted local draft requires a secure device screen lock. Local reminders are approximate and contain no draft text. No automatic HA import, native HA login or HA background sync. Details: [Android device tools](ANDROID-NATIVE-0.26.md).

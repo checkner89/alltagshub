@@ -1,5 +1,5 @@
 """Portable, versioned Alltagshub ZIP backups. Never extracts arbitrary paths."""
-import base64, hashlib, io, json, shutil, tempfile, zipfile
+import base64, hashlib, io, json, math, shutil, tempfile, zipfile
 from copy import deepcopy
 from datetime import date, datetime, timedelta
 from time import monotonic
@@ -186,6 +186,31 @@ def validated(data,scope,current,today):
     out['revision']=current['revision']+1
     ensure(out,today)
     return out
+def _unique_json_object(pairs):
+    out={}
+    for key,value in pairs:
+        check(key not in out)
+        out[key]=value
+    return out
+
+def _reject_json_constant(value):
+    raise ValueError('Ungültiger numerischer Wert in Sicherung.')
+
+def _finite_json_float(value):
+    number=float(value)
+    check(math.isfinite(number))
+    return number
+
+def _archive_document(raw):
+    try:
+        doc=json.loads(raw,object_pairs_hook=_unique_json_object,parse_constant=_reject_json_constant,parse_float=_finite_json_float)
+    except (UnicodeError,RecursionError) as err:
+        raise ValueError('Ungültige JSON-Sicherung.') from err
+    check(isinstance(doc,dict) and set(doc)=={'format','schema','scope','data'})
+    check(doc['format']=='alltagshub' and type(doc['schema']) is int and doc['schema']==1)
+    check(isinstance(doc['scope'],str) and doc['scope'] in SCOPES and isinstance(doc['data'],dict))
+    return doc
+
 def read_archive(file,current,today):
     file.seek(0)
     with zipfile.ZipFile(file) as z:
@@ -193,8 +218,8 @@ def read_archive(file,current,today):
         check(len(names)==len(set(names)) and len(names)<=20001 and 'alltagshub.json' in names)
         check(sum(e.file_size for e in entries)<=LIMIT)
         info=z.getinfo('alltagshub.json'); check(info.file_size<=JSON_LIMIT)
-        doc=json.loads(z.read(info)); check(isinstance(doc,dict) and doc.get('format')=='alltagshub' and doc.get('schema')==1)
-        scope=doc.get('scope'); check(scope in SCOPES)
+        doc=_archive_document(z.read(info))
+        scope=doc['scope']
         candidate=validated(doc['data'],scope,current,today)
         expected={'media/'+r[6:]+'.jpg' for r in refs(doc['data'])}
         check(set(names)==expected|{'alltagshub.json'})

@@ -51,3 +51,16 @@ for label,n,weeks in [('small',8,4),('large',100,12)]:
     actual=after()
     assert expected==actual
     print(json.dumps({'scenario':label,'tasks':n,'weeks':weeks,'rows':sum(map(len,data['weeks'].values())),'snapshot_bytes':len(json.dumps(actual,ensure_ascii=False).encode()),'legacy':measure(before),'warm_cache':measure(after)},ensure_ascii=False))
+
+# Exercise the supported maximum recipe-library size with synthetic text.
+# These are measurements, not fixed timing assertions on shared CI runners.
+from household_benchmark.search import search_household
+data,today=fixture(8,4)
+data['recipes']=[{'id':str(i),'title':f'Küchenrezept {i:04d}','categories':['Abendessen'],'ingredients':'Pasta, Tomaten','text':'Zubereitung für die Familie. '*150} for i in range(2000)]
+for query in ('Küchenrezept','Tomaten','nicht-vorhanden'):
+    def search():
+        return search_household(data,query,today,'recipes')
+    result=search()
+    total=sum(group['total'] for group in result['groups'])
+    assert total==(0 if query=='nicht-vorhanden' else 2000)
+    print(json.dumps({'scenario':'recipe_search_2000','query':query,'matches':total,**measure(search,10)},ensure_ascii=False))

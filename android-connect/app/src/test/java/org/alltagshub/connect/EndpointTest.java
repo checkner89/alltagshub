@@ -21,4 +21,16 @@ public class EndpointTest {
             catch (IllegalArgumentException expected) {}
         }
     }
+
+    @Test public void allModuleLinksAreBoundToTheValidatedOrigin() {
+        assertEquals(19,Endpoint.VIEWS.size());
+        for(String route:Endpoint.VIEWS) {
+            assertEquals("https://example.org:8123/haushalt_planer?alltagshub_view="+route,
+                Endpoint.panel("https://EXAMPLE.org:8123",route).toASCIIString());
+        }
+        for(String route:new String[]{null,"change","../settings","recipes&token=secret","https://evil.example","recipes#other"}) {
+            try { Endpoint.panel("https://example.org",route);fail("Unexpected route"); }
+            catch(IllegalArgumentException expected) {}
+        }
+    }
 }

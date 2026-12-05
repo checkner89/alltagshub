@@ -1,5 +1,192 @@
 # Änderungen
 
+## 0.26.9
+
+**Native Android-Gerätefunktionen / Native Android device tools — consolidated candidate**
+
+- 0.26.1: Six public widget shortcuts (tasks, shopping, recipes, calendar, meals, family); no household records.
+- 0.26.2: Still-image QR and barcode scanning via delegated camera and image picker; local ZXing decoding and bounded temporary captures.
+- 0.26.3: Native document picker for UTF-8 text, Markdown and JSON drafts, explicit plaintext text export, no automatic HA import.
+- 0.26.4: Android text sharing in/out, preview before acceptance, manual clipboard transfer only.
+- 0.26.5–0.26.6: Device screen-lock confirmation for encrypted local draft save/load; Android Keystore AES-GCM, atomic no-backup file, explicit deletion. Native HA OAuth still disabled: verified callback and production signing are unresolved.
+- 0.26.7: Explicit local draft reminder, approximately 15 minutes, with no draft content in notification. Authenticated HA background sync and remote push are not implemented.
+- 0.26.8–0.26.9: DE/EN native workspace, bounded I/O, preview and exit confirmation, stale-operation UI guard, JVM/Android/contract tests, synchronized build version and acceptance guide. Full new CI and real-device validation pending.
+
+- Deutsch: Sechs Widget-Schnellzugriffe, lokale Barcode-/QR-Erfassung aus Bild oder Kamera, nativer Text-/Markdown-/JSON-Import als Entwurf, unverschlüsselter Textexport nach Bestätigung, Android-Teilen und Kopieren, per Gerätesperre geschützter AES-GCM-Entwurf sowie lokale Erinnerung. Keine direkte HA-Übernahme, native HA-Anmeldung, Hintergrundsynchronisation oder Remote-Push. Neue Abnahme steht aus.
+- Prior 0.26.0 passed Quality (47502638732), Marketplace (47502638755), Android build and emulator (47502638704).
+
+## 0.26.0
+
+- Native local reminder with opt-in Android notifications, cancellation and approximate delivery; public home screen shortcuts for tasks, shopping and recipes.
+- Native lokale Erinnerung mit optionaler Android-Benachrichtigung, Abbrechen und ungenauer Zustellzeit; öffentliche Startbildschirm-Schnellzugriffe auf Aufgaben, Einkauf und Rezepte.
+- Fix inherited JavaScript test injection and explicit emulator AVD directory. CI and real device acceptance pending.
+
+## 0.25.10
+
+**Android – vollständige HA-Oberfläche / Full HA panel**
+
+- Browsergestützte Android-App-Ansicht (Custom Tabs) mit 19 Startbereichen aus der bestehenden Alltagshub-Navigation. / Browser-owned Android app view (Custom Tabs) with 19 launch areas matching the existing Alltagshub navigation.
+- Dieselbe serverseitige Fachlogik, dieselben Daten und Berechtigungen wie in HA; keine zweite Haushaltsdatenbank oder nachgebauten Module. / Same HA-backed domain logic, data and permissions; no second household store or simulated modules.
+- Einmalige, erlaubnisgeprüfte Modulnavigation nach erfolgreichem Snapshot-Laden; deaktivierte Module, eingeschränkte Konten und unberechtigte Einstellungen bleiben gesperrt. / One-shot authorized navigation after snapshot loading; disabled modules, restricted accounts and unauthorized settings remain blocked.
+- HTTPS-Adressprüfung, Zielbestätigung, sichtbare Browseradresse, keine nativen Zugangsdaten, kein eingebetteter WebView. Externe Browseralternative nur nach Bestätigung. / HTTPS validation, destination confirmation, visible browser address, no native credentials or embedded WebView; separately confirmed fallback.
+- Java-/Python-Vertragstests für die 19 Routen, zweisprachige Browsertests und verbesserte Emulator-Startdiagnose. / Java/Python route contracts, bilingual browser tests and improved emulator boot diagnostics.
+- 0.25.9 HA-Qualität, Marketplace und signierter Debug-Build erfolgreich; Emulator startete nicht. Neue vollständige CI und reale Android-Endgeräteprüfung offen. / Prior HA quality, Marketplace and signed debug build passed; emulator did not boot. New CI and real-device acceptance pending.
+- Keine native Standalone-Oberfläche, keine native OAuth-Sitzung, keine garantierte Android-spezifische Geräteintegration oder Offline-Synchronisation. / No native standalone UI, native OAuth session, guaranteed Android-specific device integration or offline sync.
+
+## 0.25.9
+
+**Android Connect – HA-verbundener Testkandidat / HA-connected beta candidate**
+
+- Deutsch/Englisch: geführte HTTPS-Adressprüfung, ausdrückliche Bestätigung und Öffnen des bestehenden HA-Panels in einer externen App. / Guided HTTPS address validation, explicit confirmation and opening the existing HA panel in an external application.
+- Native helle/dunkle Darstellung, App-Icon, zugängliche Bedienelemente; geprüfte Adresse ausschließlich im Arbeitsspeicher bei Konfigurationswechsel. / Native light/dark theme, app icon, accessible controls; validated origin retained only in memory across configuration changes.
+- Datensparsame Diagnose und freiwilliges GitHub-Feedback. Keine Serveradresse, Zugangsdaten oder privaten Inhalte im Diagnosebericht. / Redacted diagnostics and opt-in GitHub feedback; no server address, credentials or private content in the report.
+- Versionierter Debug-APK-Build, Signaturprüfung und SHA-256-Prüfsumme, neue Emulator-Instrumentation und JVM-Tests. / Versioned debug APK build, signature verification, SHA-256 checksum, emulator instrumentation and JVM tests.
+- Keine native Anmeldung, keine direkte Netzwerkerreichbarkeitsprüfung, keine Standalone-Haushaltsoberfläche. Browser/HA-App verwaltet die Anmeldung. / No native sign-in, direct network reachability probe or standalone household UI. Browser/HA app handles sign-in.
+- 0.24.9 CI vollständig bestanden (47495989544, 47495989432, 47495989491). Finale 0.25.9 CI, Emulator- und reale Endgeräteabnahme offen. Keine Veröffentlichung vor vollständiger Freigabe. / Prior candidate CI passed. Final CI, emulator and physical-device acceptance pending; no publication before acceptance.
+
+## 0.24.9
+
+**Plattformkern und Standalone-Machbarkeit / Platform core and standalone feasibility**
+
+- Entwicklungsprototyp ohne HA-Laufzeit: lokal persistente SQLite-Einkaufsliste, pro Konto isoliert, gemeinsame validierte Einkaufslogik. / Development prototype independent of HA runtime: persistent SQLite shopping list, account-isolated, shared validated shopping logic.
+- Explizite Sitzungsvergabe durch vertrauenswürdigen Host, Ablauf und Widerruf, keine dauerhafte Tokenablage. / Trusted-host session issuance, expiry and revocation, no persistent token storage.
+- Transaktionale Revisionskontrolle, begrenzte idempotente Wiederholungen und keine automatische Offline-Synchronisation. / Transactional revision checks, bounded idempotent retry and no automatic offline synchronization.
+- Separater Bridge-Client mit expliziter Capability-Grenze; kein HA-Emulator. / Separate bridge client with explicit capability boundary; no HA emulator.
+- Korrektur der beiden 0.23.9-Familienagenda-Test-Fixtures für den neuen serverseitigen Endpunkt; Endgerätetests und erneute CI-Abnahme offen. / Updated two 0.23.9 family agenda test fixtures for the new server endpoint; physical device and renewed CI acceptance pending.
+- Automatisierte Vertrags-, Persistenz- und Smoke-Tests ergänzt. Standalone-Produktionslogin, verschlüsselte Speicherung, Netzwerktransport, geräteübergreifende Synchronisation und vollständige App-Oberfläche sind nicht implementiert. / Contract, persistence and smoke tests added. Production standalone login, encrypted storage, network transport, cross-device synchronization and full app UI are not implemented.
+
+## 0.23.9
+
+**Familienerlebnis und iPhone-Layout – konsolidierter Entwicklungskandidat / Family experience and iPhone layout – consolidated development candidate**
+
+- Smartphone-Navigation bleibt auch auf kurzen Touch-Viewports im Querformat erhalten. Kompakte Leiste, Safe-Area-Abstände, keine Umstellung auf Desktop-Navigation. / Phone dock remains available in short touch viewports, with compact controls and safe-area spacing.
+- Geschlossene Rezeptimporte und Vorlagen reservieren keinen unsichtbaren Platz. Wiederholte Drehungswechsel mit Suchtext, Kategorie, Favoriten und Ergebnisliste als Browser-Regression abgedeckt. / Closed recipe disclosures do not reserve hidden space; repeated rotation with active filters and list is covered by browser regression tests.
+- Persönlicher Wochenfortschritt anhand der authentifizierten Kontoverknüpfung, eigene Belohnungspunkte, gemeinsame aggregierte Ziele. / Account-linked weekly progress, own reward points and aggregated shared goals.
+- Kinderansicht erhält ausschließlich eigenen Aufgabenfortschritt; keine neuen privaten Profil- oder Belohnungsrechte. / Child view receives own task progress only; no new private-profile or reward permissions.
+- Gemeinsame Familienagenda wird serverseitig auf freigegebene Profile und minimale Terminfelder begrenzt; private Notizen, Noten und persönliche Profile werden nicht übertragen. / Shared agenda is authorized and minimized server-side, excluding private notes, grades and personal profiles.
+- Familienabfragen an exakte Sitzung gebunden; Mitgliedschaft nach Agendaabfrage erneut geprüft. / Family requests scoped to the exact session with membership rechecked after agenda fetch.
+- Python-, Chromium- und WebKit-Regressionen ergänzt; CI und physische iPhone-/Android-Abnahme noch offen. / Regression tests added; final CI and physical-device acceptance pending.
+
+## 0.22.9
+
+**Konsolidierter Entwicklungskandidat / Consolidated development candidate**
+
+- Zusammenführung der Meilensteine 0.22.2–0.22.8 mit Versionsabgleich, Regressionstests und DE/EN-Dokumentation. / Consolidated milestones 0.22.2–0.22.8, version alignment, regression tests and bilingual documentation.
+- CI, reale Endgeräte, HA-Entitätsberechtigungen und realer AI Task Anbieter müssen abschließend verifiziert werden. / Final CI, physical devices, real HA permissions and live AI Task provider acceptance remain open.
+
+## 0.22.8
+
+- Responsive Vorschau- und Empfehlungsbereiche, Sitzungs-/Entsperrungsgrenzen, automatisierte Python- und Browser-Regressionen für DE/EN und WebKit.
+- Responsive review panels, session/unlock scoping and Python and bilingual browser regressions including WebKit.
+
+## 0.22.7
+
+- Optionaler, einmaliger Statuscheck vorhandener Geräteverknüpfungen mit HA-Leseberechtigung. Keine neuen automatischen Auslöser, keine Gerätesteuerung oder automatische Erledigung durch diesen Check.
+- Opt-in snapshot of existing linked devices with HA read permission. No new automatic trigger, device control or automatic completion from this check.
+
+## 0.22.6
+
+- Aufgabenfokus: überfällige, heutige und kommende Aufgaben nach konfigurierter Priorität. / Task focus: overdue, today and upcoming tasks ordered by configured priority.
+
+## 0.22.5
+
+- Erklärbare Zuweisungsvorschläge nach Verfügbarkeit, Wochenbudget und Arbeitslast; feste und manuelle Zuweisungen bleiben unverändert. Einzelbestätigung mit Revisionsprüfung.
+- Explainable assignment suggestions based on availability, capacity and workload, preserving fixed and manual assignments. Individual confirmation with revision check.
+
+## 0.22.4
+
+- Voraussichtliche Fehlmengen aus vorhandenen und vorgeschlagenen Mahlzeiten; bestehende Einkaufsartikel markiert. Erst Mahlzeiten speichern, dann im Zutatenabgleich Einkauf bestätigen.
+- Estimated shortfalls from current and proposed meals, marking existing shopping items. Save meals first, then confirm shopping in the ingredient check.
+
+## 0.22.3
+
+- KI-Rezeptentwürfe gezielt auf freie Mittag- oder Abendessensplätze übernehmen, vollständige Rezepte prüfen und einzeln speichern. Explizite Anfragevorschau und Einwilligung bleiben erforderlich.
+- Copy full AI recipe drafts into selected free lunch or dinner slots; review and save individually. Explicit request preview and consent remain required.
+
+## 0.22.2
+
+- Vorhandene individuelle Ernährungsprofile optional für lokale Wochenvorschläge auswählen. Erkannte Ausschlussbegriffe filtern, Abneigungen und Vorlieben beeinflussen die Reihenfolge. Ernährungsweise und Allergene manuell prüfen.
+- Explicit selection of existing food profiles for local weekly suggestions. Detected exclusions are filtered, dislikes/preferences influence ranking. Dietary style and allergens require manual review.
+
+## 0.22.1
+
+**Intelligente Wochenplanung / Intelligent weekly planning**
+
+- Lokale Wochenvorschläge für freie Mittags- oder Abendessensplätze. Zutatenbedarf bestehender zukünftiger Mahlzeiten wird rechnerisch abgezogen und Vorräte nur einmal zugeteilt.
+- Local weekly suggestions for open lunch or dinner slots, with known stock allocated once after accounting for existing upcoming meals.
+- Bestehende Mahlzeiten und geladene externe Kalendertage bleiben unberührt. Jeder Vorschlag wird einzeln geprüft und gespeichert; veraltete Entwürfe werden beim Speichern abgewiesen.
+- Existing meals and loaded external calendar dates are preserved; individual review and save are required. Stale drafts are rejected on save.
+- Keine Allergen-Garantie, keine tatsächliche Vorratsreservierung, keine KI-Anfrage. / No allergy guarantee, actual stock reservation or AI request.
+- Backend and bilingual browser regression tests added; candidate CI and physical-device acceptance pending.
+
+## 0.22.0
+
+**Intelligenter Haushalt – Entwicklungskandidat / Intelligent household – development candidate**
+
+- Rezeptvorschläge im Mahlzeiteneditor anhand lokaler Vorräte und gewählter Portionen; nachvollziehbare Abdeckung, Fehlmengen und unklare Zutaten.
+- Pantry-based recipe suggestions in the meal editor, scaled to selected servings, with separate covered, missing and unknown ingredient counts.
+- Keine automatische Speicherung, keine externe KI-Anfrage und keine Allergen-Garantie. / No automatic writes, external AI request or allergy guarantee.
+- Unit regression tests added; full candidate and physical-device acceptance pending.
+
+## 0.21.9
+
+**Konsolidierter Qualitätskandidat / Consolidated quality candidate**
+
+- Vollständige Versionsprüfung aller lokalen Frontend-Importe einschließlich dynamischer Importe; Abnahmecheckliste für echte Endgeräte. / Validate all local frontend imports including dynamic imports; physical-device acceptance checklist.
+- 0.21.x bleibt interner Entwicklungskandidat, keine separate stabile Veröffentlichung. / Internal milestone only, not a separate stable release.
+
+## 0.21.8
+
+- Smartphone-Navigation behält den Tastaturfokus bei Aktualisierungen; Entwurfswechsel werden nach Bestätigung erneut geprüft. / Preserve mobile shortcut focus on refresh; revalidate draft navigation after confirmation.
+
+## 0.21.7
+
+- Alte Sitzungs-, Status- und Sperrantworten können keine neuere Sitzung überschreiben. / Old session status and lock responses cannot overwrite a newer session.
+
+## 0.21.6
+
+- Mehrdeutige JSON-Sicherungen und ungültige Versionskennungen werden vor der Wiederherstellung abgewiesen. / Reject ambiguous JSON backups and invalid schema identifiers before restore.
+
+## 0.21.5
+
+- Rezeptvorschauen pro Anfrage wiederverwenden; fehlende Bilder und seltene Kategorien robust behandeln. / Reuse thumbnails within a request; handle missing previews and rare categories reliably.
+
+## 0.21.4
+
+- Einheitlicher berechtigungsgeprüfter Kalender-Lesezugriff für den Essensplan. / Consistent permission-checked calendar reads for meal planning.
+
+## 0.21.3
+
+**Suchperformance / Search performance**
+
+- Titel-Treffer überspringen unnötige Normalisierung langer Rezepttexte; Rangfolge und Gesamtzahl bleiben erhalten. / Title matches skip unnecessary long-text normalization while preserving rankings and totals.
+- Hotfix 0.20.26 vollständig übernommen; beide Sprachvarianten und Testabdeckung bleiben erhalten. / Integrate hotfix 0.20.26, retaining both languages and test coverage.
+
+## 0.21.2
+
+**Zuverlässige Wiederholungen / Reliable retries**
+
+- Schreibwiederholungen bleiben auf Konto, Berechtigung und Sitzung begrenzt. Verspätete Antworten können keine neueren Wiederholungen löschen. / Mutation retries are scoped to account, privilege and session; late responses cannot delete newer retry entries.
+- Antworten nach einer Einstellungssperre werden verworfen. / Responses after settings lock are rejected.
+- Interner Entwicklungskandidat, keine separate Veröffentlichung. / Internal development candidate, no separate release.
+
+## 0.21.1
+
+**Tastaturnavigation / Keyboard navigation**
+
+- Fokus bleibt bei einer erneuten Darstellung erhalten; beim Schließen eines Menüs kehrt er zum Menükopf zurück. / Preserve focus across rerenders; return focus to the menu summary when closed.
+- DE/EN-Browsertests und Anleitungen aktualisiert. / Updated bilingual browser tests and guides.
+
+## 0.21.0
+
+**Sitzungs- und Cache-Isolation / Session and cache isolation**
+
+- Veraltete Ansichten werden bei Daten- und Datumswechsel frühzeitig verworfen; explizite Sperren und Berechtigungsänderungen leeren die betroffenen Projektionen. / Evict stale projections on data/date changes and explicit account or device access changes.
+- Erneuerte Sitzungen erhalten ein neues Live-Abonnement; verspätete Antworten älterer Sitzungen werden ignoriert. / Renewed sessions use a fresh live subscription and ignore stale responses.
+- Einheitliche Cache-Versionierung auch für verschachtelte Frontend-Module; zusätzliche Regressionsprüfungen. / Consistent cache-busting for nested frontend modules; added regression checks.
+
+Interner Entwicklungsschritt, kein separater stabiler Release. / Internal development milestone, not a separate stable release.
+
 ## 0.20.26
 
 **Mobiler Hotfix / Mobile hotfix**

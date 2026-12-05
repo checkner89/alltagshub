@@ -1,0 +1,42 @@
+from datetime import date
+from copy import deepcopy
+import unittest
+from test_planner import planner
+from household_test.weekly_suggestions import suggest_week
+
+START = date(2026, 12, 7)
+def recipe(rid, ingredients="100 g Rice", original="2"):
+    return {"id": rid, "title": rid, "ingredients": ingredients, "yield": original}
+def stock(name, quantity, unit="g"):
+    return {"name": name, "quantity": quantity, "unit": unit}
+def meal(rid, day="2026-12-07", slot="lunch", servings=2):
+    return {"id": day+slot, "date": day, "slot": slot, "servings": servings,
+            "recipe_id": rid, "title": rid or "Manual"}
+class WeeklySuggestionsTests(unittest.TestCase):
+    def test_existing_meals_and_stock_allocation(self):
+        data = {"recipes":[recipe("A"),recipe("B"),recipe("C"),recipe("D")],
+                "pantry":[stock("Rice", 0.3, "kg")],
+                "meals":[meal("A"),meal("", "2026-12-08", "dinner")]}
+        before = deepcopy(data)
+        result = suggest_week(data, START, START, 2, excluded_dates=["2026-12-09"])
+        self.assertEqual([(r["date"],r["recipe_id"]) for r in result["items"]],
+                         [("2026-12-07","B"),("2026-12-10","C")])
+        self.assertEqual(result["unfilled"], ["2026-12-11","2026-12-12","2026-12-13"])
+        self.assertEqual(result["unresolved_meals"],1)
+        self.assertEqual(data,before)
+    def test_no_past_slots_or_double_allocation(self):
+        data={"recipes":[recipe("A"),recipe("B"),recipe("C")],
+              "pantry":[stock("Rice",200)],"meals":[meal("A",slot="dinner")]}
+        result=suggest_week(data,START,date(2026,12,8),4)
+        self.assertEqual([(r["date"],r["recipe_id"]) for r in result["items"]],[("2026-12-08","B")])
+    def test_units_and_uncertain_ingredients(self):
+        data={"recipes":[recipe("A","100 g Rice"),recipe("B","100 ml Rice\\n1 piece Egg".replace("\\n","\n"))],
+              "pantry":[stock("Rice",200),stock("Rice",100,"ml"),stock("Egg",1,"piece")]}
+        result=suggest_week(data,START,START,2)
+        self.assertEqual(len(result["items"]),1)
+        self.assertEqual(result["items"][0]["recipe_id"],"B")
+        self.assertEqual(result["items"][0]["unknown"],1)
+    def test_invalid_inputs(self):
+        for kwargs in ({"slot":"snack"},{"excluded_dates":["2026-01-01"]},{"excluded_dates":"2026-12-07"}):
+            with self.assertRaises(ValueError):
+                suggest_week({},START,START,2,**kwargs)

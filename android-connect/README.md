@@ -1,4 +1,32 @@
-# Android Connect – connection prototype (not the native alpha)
+# Android Connect – native tools candidate 0.26.9
+
+The existing HA panel continues in a browser-owned Custom Tab. New native device tools provide barcode/QR still-image decoding, local draft text import/export, Android text sharing, optional device-credential-gated encrypted draft storage, local reminders and public widget shortcuts. No native HA OAuth or authenticated background sync/remote push; no automatic HA writes from local drafts. See [bilingual native tool guide and acceptance](../docs/ANDROID-NATIVE-0.26.md).
+
+0.26.0 Android emulator and APK build passed. The new candidate must pass its own CI and physical device checks.
+
+## Historical full-panel guide
+
+
+Android Connect opens the complete existing Home Assistant Alltagshub panel in a browser-owned Custom Tab. Its 19 shortcuts are optional navigation requests; enabled modules and authorization are decided by the existing authenticated server and panel. No native credential handling, WebView or independent household data store. See [full Android scope and acceptance guide](../docs/ANDROID-FULL-PANEL-0.25.10.md).
+
+The previous signed debug APK build passed, but the emulator did not boot. The new candidate must pass both CI and physical device checks before distribution.
+
+## Historical 0.25.9 guide
+
+
+The current candidate is a native connection guide, not a native household app. It validates HTTPS origin syntax and opens the existing panel in a trusted external app only after confirmation. It has no INTERNET permission, native login, WebView, persistent address or token storage. See [bilingual beta installation and acceptance guide](../docs/ANDROID-BETA-0.25.md).
+
+Build using JDK 17, Android SDK 35 and Gradle 8.11.1:
+
+```sh
+gradle -p android-connect testDebugUnitTest assembleDebug assembleDebugAndroidTest
+gradle -p android-connect connectedDebugAndroidTest # configured test device/emulator
+```
+
+The Android CI is configured to verify the debug APK signature, publish a checksum artifact, and run emulator instrumentation on API 35. This does not constitute a real-device acceptance result or production signing. No automatic release.
+
+## Historical feasibility work
+
 
 A separate native Android launcher for testing the route into an existing Alltagshub HA panel. It asks for an HTTPS origin, validates it, displays the destination, and opens it with the Android system chooser. It does not collect credentials, persist the endpoint, request INTERNET permission, embed a WebView, or create a new Home Assistant API session. Local HTTP-only deployments are deliberately not supported in this prototype.
 

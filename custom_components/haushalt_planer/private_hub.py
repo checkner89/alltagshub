@@ -20,6 +20,29 @@ def catalog(data,module,user):
     keys=("id","name","owner","revision","birth","currency","quick_actions","profile_type")
     return [{**{k:r[k] for k in keys if k in r},"can_manage":r["owner"]==user} for r in collection(data,module).values() if can_access(r,user)]
 
+def shared_agenda(data,user,now):
+    """Minimal seven-day overview, authorized at the source, without private detail records."""
+    kinds={"family_event","appointment","school_event","parent_meeting","exam","caregiver","handover","care_appointment"}
+    today=now.date()
+    profiles=[r for r in collection(data,"family").values() if r.get("profile_type")!="personal" and can_access(r,user)]
+    profiles=sorted(profiles,key=lambda r:r["id"])[:8]
+    rows=[]
+    for record in profiles:
+        for event in record.get("events",{}).values():
+            if event.get("kind") not in kinds: continue
+            start=datetime.fromisoformat(event["start"]).astimezone(now.tzinfo)
+            repeat=event.get("repeat","none")
+            if repeat in ("daily","weekly") and start.date()<today:
+                step=1 if repeat=="daily" else 7
+                elapsed=(today-start.date()).days
+                start+=timedelta(days=((elapsed+step-1)//step)*step)
+            if not today<=start.date()<today+timedelta(days=7): continue
+            rows.append({"day":start.date().isoformat(),"id":event["id"],"profileId":record["id"],
+                         "profileName":record["name"],"title":event.get("title",""),
+                         "kind":event["kind"],"occurrence":start.isoformat()})
+    rows.sort(key=lambda r:(r["day"],r["occurrence"],r["profileId"],r["id"]))
+    return {"items":rows[:40],"loaded":len(profiles)}
+    
 def paginate(rows,payload):
     page=integer(payload.get("page",0),0,10000)
     page=min(page,max(0,(len(rows)-1)//PAGE))

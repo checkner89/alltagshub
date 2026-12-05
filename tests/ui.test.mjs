@@ -3,6 +3,7 @@ import './organization-ui.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {consumeAndroidRoute} from '../custom_components/haushalt_planer/static/android-route.js';
 import {PlatformClient} from '../custom_components/haushalt_planer/static/platform-client.js';
 import {upcomingFamilyEvents} from '../custom_components/haushalt_planer/static/family-calendar-ui.js';
 test('family calendar filters expired events and deduplicates overlapping weeks',()=>{const future={calendar:'calendar.school',start:'2026-12-03',end:'2026-12-04',summary:'Parent meeting'},timed={calendar:'calendar.care',start:'2026-12-02T10:00:00Z',end:'2026-12-02T11:00:00Z',summary:'Care'};assert.deepEqual(upcomingFamilyEvents([future,future,timed,{...future,end:'2026-12-01'},{...timed,end:'2026-11-30T10:00:00Z'}],'2026-12-01',Date.parse('2026-12-01T10:00:00Z')),[timed,future])});
@@ -27,7 +28,7 @@ class FakeElement {
 const data={today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[],tasks:[{id:'t',name:'Staubsaugen <test>',description:'Beschreibung',planned:false}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true};
 for(const lang of ['de','en']){
   const src=readFileSync(new URL('../custom_components/haushalt_planer/static/panel_'+lang+'.js',import.meta.url),'utf8');
-  const Panel=new Function('HTMLElement','DESIGN_CSS','PlatformClient',src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(FakeElement,DESIGN_CSS,PlatformClient);
+  const Panel=new Function('HTMLElement','DESIGN_CSS','PlatformClient','consumeAndroidRoute',src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(FakeElement,DESIGN_CSS,PlatformClient,consumeAndroidRoute);
   const make=()=>{const p=new Panel();p._hass={user:{is_admin:true},states:{},services:{notify:{}}};p.data=structuredClone(data);return p};
   test(lang+' setup preset is opt-in and changes only the draft',()=>{const p=make();p.wizard=true;p.editTab='general';p.draft={preferences:{family_enabled:false,ai_enabled:false,finance_enabled:false}};p.render=()=>{};p.applySetupPreset('family');assert.equal(p.draft.preferences.family_enabled,true);assert.equal(p.draft.preferences.shopping_enabled,true);assert.equal(p.draft.preferences.ai_enabled,false);assert.equal(p.draft.preferences.finance_enabled,false);assert.equal(p.data.preferences.family_enabled,undefined);p.applySetupPreset('constructor');p._hass.user.is_admin=false;p.applySetupPreset('kitchen');assert.equal(p.draft.preferences.recipes_enabled,undefined)});
   test(lang+' local shopping destinations, custom categories and product editor',async()=>{const p=make();p.tab='shopping';p.data.shopping_lists=[{id:'store',name:'Local store',order:p.shoppingCategories().map(x=>x[0]).reverse()}];p.data.shopping=[{id:'a',name:'Default milk',category:'other',done:false},{id:'b',name:'Store bread',category:'bakery',custom_category:'Breakfast section',list_id:'store',done:false}];p.data.shopping_products=[];assert.match(p.shoppingView(),/Default milk/);assert.doesNotMatch(p.shoppingView(),/Store bread/);p.kitchenList='store';p.shoppingDraft=p.blankShopping();assert.match(p.shoppingView(),/Store bread/);assert.match(p.shoppingView(),/Breakfast section/);assert.doesNotMatch(p.shoppingView(),/Default milk/);assert.equal(p.shoppingDraft.list_id,'store');await p.kitchenAct('kitchen-product-new');assert.ok(p.hasActiveEditor());assert.match(p.shoppingView(),/data-kitchen-product="barcode"/);await p.kitchenAct('kitchen-product-cancel');assert.equal(p.kitchenProductDraft,null);});
@@ -35,6 +36,23 @@ for(const lang of ['de','en']){
   test(lang+' platform retry retains request ID and original revision',()=>{const p=make();p.data.access={role:'member',actions:['shopping_toggle']};const payload={action:'shopping_toggle',id:'s',done:true};const a=p.platformClient.mutation(payload);assert.match(a.payload.request_id,/^[0-9a-f]{32}$/);assert.equal(a.payload.expected_revision,1);p.platformClient.settle(a.key,Error('disconnected'));p.data.revision=2;const b=p.platformClient.mutation(payload);assert.deepEqual(a.payload,b.payload);p.platformClient.settle(b.key);const c=p.platformClient.mutation(payload);assert.notEqual(c.payload.request_id,a.payload.request_id);assert.equal(c.payload.expected_revision,2);p.platformClient.stop();});
   test(lang+' shared live subscription invalidation and cleanup',async()=>{const p=make();p.isConnected=true;p.data.access={role:'member',restricted:false};let emit,unsub=0,loads=0;p.load=()=>{loads++};p._hass.connection={connected:true,subscribeMessage:async(cb,msg)=>{emit=cb;assert.equal(msg.type,'haushalt_planer/platform');return ()=>{unsub++}}};p.platformClient.start();await new Promise(r=>setImmediate(r));assert.equal(p.platformClient.status,'live');emit({refresh:true});emit({refresh:true});assert.equal(p.platformClient.dirty,true);p.platformClient.flush();assert.equal(loads,1);p.platformClient.stop();await new Promise(r=>setImmediate(r));assert.equal(unsub,1);emit({refresh:true});assert.equal(p.platformClient.dirty,false);});
   test(lang+' live invalidation preserves active drafts',()=>{const p=make();p.tab='shopping';p.shoppingDraft.name='Unsaved';let loads=0;p.load=()=>{loads++};p.platformClient.dirty=true;p.platformClient.flush();assert.equal(loads,0);assert.equal(p.platformClient.dirty,true);p.shoppingDraft=p.blankShopping();p.platformClient.flush();assert.equal(loads,1);assert.equal(p.platformClient.dirty,false);});
+  test(lang+' old session status and lock responses cannot purge a renewed session',async()=>{
+    const p=make();p._hass.user.id='account';p.data.access={role:'member',managed:true,restricted:false};p.accessSession='old';p.render=()=>{};
+    let resolve,reject,purges=0;p.accessPurge=()=>{purges++};p.accessGateRefresh=async()=>{};
+    p._hass.callWS=()=>new Promise((yes,no)=>{resolve=yes;reject=no});
+    const old=p.accessPoll();p.accessSession='renewed';resolve({session_valid:false,role:'blocked'});await old;
+    assert.equal(purges,0);assert.equal(p.accessSession,'renewed');
+    const lock=p.accessAct('access-lock');p.accessSession='newest';reject(Object.assign(Error('Denied'),{code:'unauthorized'}));await lock;
+    assert.equal(purges,0);assert.equal(p.accessError,'');assert.equal(p.accessSession,'newest');
+  });
+  test(lang+' access gate ignores an older concurrent status response',async()=>{
+    const p=make();p._hass.user.id='account';p.render=()=>{};p.accessDevice=()=>null;
+    const pending=[];p._hass.callWS=()=>new Promise(resolve=>pending.push(resolve));
+    const first=p.accessGateRefresh(),second=p.accessGateRefresh();
+    pending[1]({managed:true,role:'member',session_valid:false});await second;
+    pending[0]({managed:true,role:'blocked',session_valid:false});await first;
+    assert.equal(p.accessGate.role,'member');
+  });
   test(lang+' member task permissions and restricted projection',()=>{const p=make();p.data.access={role:'member',managed:false,others:false,person_id:'p',actions:['toggle','actual','checklist_toggle']};assert.ok(p.accessAllowed('toggle',{person:'p'}));assert.equal(p.accessAllowed('toggle',{person:'other'}),false);assert.equal(p.accessAllowed('recipe_delete'),false);p.data={today:'2026-12-01',access:{role:'kiosk',restricted:true,managed:false,actions:['shopping_add','shopping_toggle']},preferences:{shopping_enabled:true},tasks:[{id:'a',name:'Shared task',done:false}],shopping:[{id:'s',name:'Milk',done:false,quantity:'1'}]};p.render();assert.match(p.shadowRoot.innerHTML,/Shared task/);assert.match(p.shadowRoot.innerHTML,/access-shop-add/);assert.doesNotMatch(p.shadowRoot.innerHTML,/data-action="access-task-toggle"|data-action="finance"|data-action="private-/);});
   test(lang+' snapshot downgrade removes previous private caches',async()=>{const p=make();p._hass.user.id='u';p.data.access={role:'member',managed:false,others:false,person_id:'p',actions:[]};p.privateRecord={name:'Secret'};p.recipeDetail={title:'Secret'};const next={access:{role:'kiosk',restricted:true,managed:false,others:false,person_id:'p',actions:[]},tasks:[],shopping:[],preferences:{shopping_enabled:true},today:'2026-12-01'};p._hass.callWS=async()=>next;p.data=await p.request('get');assert.equal(p.data.access.role,'kiosk');assert.equal(p.privateRecord,null);assert.equal(p.recipeDetail,null);assert.equal(p.accessGate,null);p.render();assert.doesNotMatch(p.shadowRoot.innerHTML,/Secret/);});
   test(lang+' session purge invalidates pending requests and private views',async()=>{const p=make();p._hass.user.id='u';p.accessSession='session';p.privateRecord={name:'Private record'};p.recipeDetail={title:'Secret recipe'};let resolve;p._hass.callWS=()=>new Promise(r=>resolve=r);const pending=p.request('private',{action:'detail'});p.accessPurge({role:'member',managed:true});resolve({name:'Secret response'});await assert.rejects(pending,/Stale session/);assert.equal(p.privateRecord,null);assert.equal(p.recipeDetail,null);assert.equal(p.accessSession,'');assert.equal(p.data,null);assert.doesNotMatch(p.shadowRoot.innerHTML,/Private record|Secret recipe|Secret response/);});
@@ -81,7 +99,7 @@ for(const lang of ['de','en']){
   test(lang+' grouped navigation and permissions',()=>{const p=make();p.tab='week';assert.equal(new Set(p.navigationGroups().flatMap(g=>g[3]).map(x=>x[0])).size,p.navigationGroups().flatMap(g=>g[3]).length);assert.ok(p.navigation().includes('data-action="catalog"'));assert.ok(p.navigation().includes('data-action="edit-general"'));p._hass.user.is_admin=false;assert.ok(!p.navigation().includes('data-action="edit-general"'));p.data.preferences.shopping_enabled=false;p.data.preferences.pantry_enabled=false;assert.ok(!p.navigationGroups().flatMap(g=>g[3]).some(x=>['shopping','pantry'].includes(x[0])));assert.ok(p.navigationGroups().flatMap(g=>g[3]).some(x=>x[0]==='recipes'));});
   test(lang+' recipe paging and authenticated reads',async()=>{const p=make();p.tab='recipes';p.request=async(t,v)=>{assert.equal(t,'recipe_read');assert.equal(v.action,'list');assert.equal(v.page,1);return {items:[{...p.recipeBlank(),id:'x',title:'Pasta'}],total:49,page:1,page_size:24}};await p.recipeSearch(1);assert.equal(p.recipePage,1);assert.ok(p.recipePageMarkup().includes('25–48 / 49'));assert.ok(p.recipePageMarkup().includes('Pasta'));});
   test(lang+' meal plan view, settings and module toggle',()=>{const p=make();p.tab='meals';p.mealRows=[{id:'m',date:p.data.today,slot:'dinner',title:'<Pasta>',servings:2,recipe_available:true,recipe_id:'r'}];p.render();assert.ok(p.shadowRoot.innerHTML.includes('&lt;Pasta&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('data-action="meal-open-recipe"'));p.mealDraft=p.mealBlank(p.data.today);p.render();assert.ok(p.shadowRoot.innerHTML.includes('data-meal-servings'));p.openSettings('edit-general');assert.ok(p.shadowRoot.innerHTML.includes('data-meal-calendar'));p.data.preferences.meals_enabled=false;assert.ok(!p.navigation().includes('data-action="meals"'));});
-  test(lang+' meal calendar read only and timezone',async()=>{const p=make();p.data.meal_calendar='calendar.meals';p._hass.config={time_zone:'Europe/Berlin'};p._hass.states={'calendar.meals':{entity_id:'calendar.meals',state:'off'}};p.request=async(t,v)=>{assert.equal(t,'meal_read');assert.equal(v.week,p.data.week);return {items:[]}};let called;p._hass.callWS=async v=>{called=v;return {response:{'calendar.meals':{events:[{start:'2026-11-28T23:30:00Z',summary:'<Dinner>'},{start:'2026-11-29',summary:'Lunch'}]}}}};await p.mealLoad();assert.equal(called.service,'get_events');assert.equal(called.domain,'calendar');assert.equal(p.mealEvents[0].date,'2026-11-29');assert.equal(p.mealEvents.length,2);assert.ok(p.mealView().includes('&lt;Dinner&gt;'));p._hass.callWS=async()=>{throw Error('denied')};await p.mealLoad();assert.ok(p.mealExternalError.includes('denied'));});
+   test(lang+' meal calendar read only and timezone',async()=>{const p=make();p.data.meal_calendar='calendar.meals';p._hass.config={time_zone:'Europe/Berlin'};p._hass.states={'calendar.meals':{entity_id:'calendar.meals',state:'off'}};const calls=[];let denied=false;p._hass.callWS=async()=>{throw Error('Direct calendar service must not be used')};p.request=async(t,v)=>{calls.push([t,v]);assert.equal(v.week,p.data.week);if(t==='meal_read')return {items:[]};assert.equal(t,'calendar_read');assert.deepEqual(v.calendars,['calendar.meals']);if(denied)throw Object.assign(Error('Not authorized'),{code:'unauthorized'});return {events:[{calendar:'calendar.meals',start:'2026-11-28T23:30:00Z',summary:'<Dinner>'},{calendar:'calendar.meals',start:'2026-11-29',summary:'Lunch'},{calendar:'calendar.other',start:'2026-11-29',summary:'Private other calendar'}],failed:[]}};await p.mealLoad();assert.deepEqual(calls.map(x=>x[0]),['meal_read','calendar_read']);assert.equal(p.mealEvents[0].date,'2026-11-29');assert.equal(p.mealEvents.length,2);assert.ok(p.mealView().includes('&lt;Dinner&gt;'));denied=true;await p.mealLoad();assert.equal(p.mealEvents.length,0);assert.match(p.mealExternalError,/Lesezugriff|read access/);});
   test(lang+' meal recipe selection and write',async()=>{const p=make();p.mealDraft=p.mealBlank(p.data.today);p.mealRecipes=[{id:'r',title:'Pasta',yield:'4'}];p.mealClick('meal-pick','r');assert.equal(p.mealDraft.recipe_id,'r');assert.equal(p.mealDraft.servings,4);let payload;p.request=async(t,v)=>{if(t==='change'){payload=v;return p.data}return {items:[]}};assert.ok(await p.mealWrite('meal_add',p.mealDraft));assert.equal(payload.recipe_id,'r');assert.equal(p.mealDraft,null);});
   test(lang+' room templates and room filtering',()=>{const p=make();p.data.rooms=[{id:'a',name:'Küche'},{id:'b',name:'Bad'}];p.openSettings('edit-tasks');p.templateRoom='a';p.templateSelected='0-0';assert.ok(p.addTemplate());p.templateRoom='b';p.templateSelected='0-0';assert.ok(p.addTemplate());assert.equal(p.draft.tasks.at(-1).room_id,'b');p.templateSelected='0-0';assert.equal(p.addTemplate(),false);p.roomFilter='a';assert.ok(p.roomVisible({room_id:'a'}));assert.ok(!p.roomVisible({room_id:'b'}));assert.ok(p.roomFilterOptions().includes('Küche'));});
   test(lang+' ingredient report escaped and preview',async()=>{const p=make();p.tab='meals';p.request=async(t,v)=>{assert.equal(t,'meal_read');assert.equal(v.action,'ingredients');return {items:[{name:'<Reis>',needed:250,stock:100,missing:150,unit:'g',on_list:false}],manual:[{recipe:'Test',line:'<Salz>'}],manual_count:1,missing_recipes:[]}};await p.ingredientCheck();assert.ok(p.shadowRoot.innerHTML.includes('&lt;Reis&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('&lt;Salz&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('data-action="ingredient-shop"'));});
@@ -339,3 +357,51 @@ test('image provider must advertise image feature',()=>{assert.equal(imageEntity
 
 import {composeMealRequest} from '../custom_components/haushalt_planer/static/ai-ui.js';
 test('AI structured planning builds exact consent preview without optional blanks',()=>{assert.equal(composeMealRequest('  Pasta  ',{},'','de'),'Pasta');assert.equal(composeMealRequest('',{},'','en'),'');const s=composeMealRequest('',{count:3,minutes:25,budget:'30 EUR',stock:''},'Strictly exclude: peanuts','en');assert.match(s,/Meals: 3/);assert.match(s,/Maximum cooking time \(min\): 25/);assert.match(s,/Budget: 30 EUR/);assert.match(s,/Strictly exclude: peanuts/);assert.ok(!s.includes('Available ingredients'))});
+
+test('same connection renewed session replaces subscription and ignores old events',async()=>{
+ const events=[],cancellations=[];let loads=0;
+ const conn={connected:true,subscribeMessage:async(cb,msg)=>{const i=events.length;events.push({cb,msg});return ()=>cancellations.push(i)}};
+ const p={hass:{user:{id:'u'}},accessEpoch:1,accessSession:'old',isConnected:true,data:{access:{restricted:false}},canAutoRefresh:()=>true,load:()=>{loads++}};
+ const client=new PlatformClient(p,{connection:()=>conn});
+ try{
+  client.start();await new Promise(r=>setImmediate(r));assert.equal(events.length,1);
+  p.accessSession='renewed';events[0].cb({refresh:true});assert.equal(client.dirty,false);
+  client.start();await new Promise(r=>setImmediate(r));assert.equal(events.length,2);
+  assert.deepEqual(cancellations,[0]);assert.equal(events[1].msg.session,'renewed');
+  events[0].cb({refresh:true});assert.equal(client.dirty,false);
+  events[1].cb({refresh:true});assert.equal(client.dirty,true);client.flush();assert.equal(loads,1);
+ }finally{client.stop()}
+});
+test('renewed session rejects late read and ignores old authorization failure',async()=>{
+ let resolve,reject,purges=0;
+ const p={hass:{user:{id:'u'}},accessEpoch:1,accessSession:'old',accessPurge:()=>{purges++},accessGateRefresh:async()=>{}};
+ const client=new PlatformClient(p,{send:()=>new Promise((r,j)=>{resolve=r;reject=j})});
+ const old=client.request('private',{action:'detail'});p.accessSession='renewed';resolve({name:'Old private view'});
+ await assert.rejects(old,/Stale session/);
+ const second=client.request('get');p.accessSession='newer';reject(Object.assign(Error('Expired'),{code:'session_required'}));
+ await assert.rejects(second,/Expired/);assert.equal(purges,0);
+});
+
+test('mutation retry identifiers are isolated across session renewal and user changes',()=>{
+ const p={hass:{user:{id:'u',is_admin:false}},accessEpoch:1,accessSession:'old',data:{access:{},revision:1}};
+ const c=new PlatformClient(p);const payload={action:'shopping_toggle',id:'s',done:true};
+ const a=c.mutation(payload);assert.match(a.payload.request_id,/^[0-9a-f]{32}$/);
+ assert.equal(c.mutation(payload).payload.request_id,a.payload.request_id);
+ p.accessSession='new';const b=c.mutation(payload);assert.notEqual(b.payload.request_id,a.payload.request_id);
+ p.hass.user.id='other';const d=c.mutation(payload);assert.notEqual(d.payload.request_id,b.payload.request_id);
+ p.hass.user.is_admin=true;const e=c.mutation(payload);assert.notEqual(e.payload.request_id,d.payload.request_id);
+ c.stop();
+});
+test('late completion of a prior retry cannot delete a replacement retry',()=>{
+ const p={hass:{user:{id:'u'}},accessEpoch:1,data:{access:{},revision:1}};
+ const c=new PlatformClient(p);const payload={action:'shopping_toggle',id:'s',done:true};
+ const a=c.mutation(payload);c.settle(a.key);const b=c.mutation(payload);
+ c.settle(a.key,null,a.payload.request_id);assert.equal(c.pending.get(b.key).request_id,b.payload.request_id);
+ c.settle(b.key,null,b.payload.request_id);assert.equal(c.pending.size,0);
+});
+test('late privileged response after settings lock is rejected',async()=>{
+ let resolve;const p={hass:{user:{id:'u',is_admin:true}},accessEpoch:1,token:'unlocked'};
+ const c=new PlatformClient(p,{send:()=>new Promise(r=>resolve=r)});
+ const pending=c.request('get');p.token='';resolve({settings_unlocked:true,people:[{food:'private'}]});
+ await assert.rejects(pending,/Stale session/);
+});

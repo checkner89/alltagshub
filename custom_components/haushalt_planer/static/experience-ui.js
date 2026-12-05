@@ -104,6 +104,18 @@ function visualWeekMeals(p,main){
  previewMeals(p,cards.map(x=>x.meal),'meals',items=>{for(const {meal,picture} of cards){const v=items.get(meal.recipe_id);if(v?.image&&picture.isConnected)showMealPicture(p,picture,v.image)}});
 }
 
+function familyProgressUI(p,t,main){
+ const focus=p.data?.family_focus;if(!focus||p.dashboardDraft||!['dashboard','family'].includes(p.tab)||p.privateDraft||p.privatePending||!permitted(p))return;
+ const personal=focus.personal,goals=Array.isArray(focus.goals)?focus.goals:[];if(!personal&&!goals.length)return;
+ const section=el(p,'section');section.className='family-progress';section.append(el(p,'h2',t('Meine Woche & gemeinsame Ziele','My week & shared goals')));
+ const grid=el(p,'div');grid.className='family-progress-grid';
+ const progress=(title,done,total)=>{const card=el(p,'div');card.className='family-progress-item';card.append(el(p,'h3',title),el(p,'strong',String(done)+' / '+String(total)));if(total>0){const bar=el(p,'progress');bar.max=total;bar.value=Math.min(total,done);bar.setAttribute('aria-label',title);card.append(bar)}return card};
+ if(personal){const own=progress(t('Meine Aufgaben diese Woche','My tasks this week'),personal.done,personal.total);own.append(el(p,'small',String(personal.upcoming)+' '+t('kommende Aufgaben','upcoming tasks')),btn(p,t('Meine Aufgaben öffnen','Open my tasks'),()=>go(p,'my-tasks')));grid.append(own);
+ if(Number.isInteger(personal.reward_points)){const points=el(p,'div');points.className='family-progress-item';points.append(el(p,'h3',t('Meine Belohnungspunkte','My reward points')),el(p,'strong',String(personal.reward_points)),btn(p,t('Belohnungen öffnen','Open rewards'),()=>go(p,'rewards')));grid.append(points)}}
+ const labels={xp:t('Gemeinsame Punkte','Shared points'),tasks:t('Gemeinsame Aufgaben','Shared tasks'),team:t('Gemeinsame Beteiligung','Shared participation')};
+ for(const goal of goals){if(labels[goal.id]&&goal.target>0)grid.append(progress(labels[goal.id],goal.current,goal.target))}
+ section.append(grid);const intro=main.querySelector('.pageintro');if(intro)intro.after(section);else main.prepend(section);
+}
 function dashboard(p,t,main){
  if(p.tab!=='dashboard'||p.dashboardDraft)return;
  const data=p.data,summary=todaySummary(data),section=el(p,'section');section.className='experience-today';
@@ -338,19 +350,18 @@ export function householdAgenda(profiles,today,timeZone){
 function sharedFamilyScope(p){
  if(!permitted(p)||p.ownerDocument.hidden||p.tab!=='family'||p.privateDraft||p.privatePending||!p.privateEnabled?.()||['tablet','kiosk'].includes(p.getAttribute('data-device-mode')))return '';
  const ids=(p.privateItems||[]).filter(x=>x.profile_type!=='personal').map(x=>x.id).sort();
- return ids.length?JSON.stringify([p.hass.user.id,p.accessEpoch,ids]):'';
+ return ids.length?JSON.stringify([p.platformClient.requestScope(),p.token||'',ids]):'';
 }
 async function loadFamilyOverview(p,t,state){
  const key=sharedFamilyScope(p);if(!key||p.busy||p.activeDialog||state.busy)return;
  state.busy=true;state.error='';state.rows=null;p.render();
  try{
   const valid=()=>sharedFamilyScope(p)===key&&record(p).familyOverview===state;
-  const before=await p.request('private',{module:'family',action:'list'});if(!valid())return;
-  const allowed=(before||[]).filter(x=>x.profile_type!=='personal'&&p.privateItems.some(i=>i.id===x.id)).slice(0,8);
-  const profiles=[];for(const item of allowed){if(!valid())return;const detail=await p.request('private',{module:'family',action:'detail',id:item.id,page:0,query:'',kind:''});if(!valid())return;if(detail?.id===item.id)profiles.push(detail)}
+  const response=await p.request('private',{module:'family',action:'agenda'});if(!valid())return;
   const after=await p.request('private',{module:'family',action:'list'});if(!valid())return;
-  if(!allowed.every(x=>after.some(y=>y.id===x.id&&y.profile_type!=='personal')))throw Error('Access changed');
-  state.rows=householdAgenda(profiles,p.data.today,p.hass?.config?.time_zone);state.loaded=allowed.length;
+  const ids=new Set((after||[]).filter(x=>x.profile_type!=='personal').map(x=>x.id));
+  if(!Array.isArray(response?.items)||response.items.some(x=>!ids.has(x.profileId)))throw Error('Access changed');
+  state.rows=response.items;state.loaded=response.loaded;
  }catch{if(sharedFamilyScope(p)===key&&record(p).familyOverview===state)state.error=t('Übersicht konnte nicht sicher geladen werden. Bitte aktualisieren.','Could not safely load the overview. Refresh and retry.')}
  finally{state.busy=false;if(sharedFamilyScope(p)===key&&record(p).familyOverview===state)p.render()}
 }
@@ -720,6 +731,17 @@ const css=String.raw`
 .meal-editor .meal-picker summary{min-height:32px;cursor:pointer;font-weight:650}
 .meal-editor .meal-picker input{width:100%;box-sizing:border-box;margin:8px 0}
 .meal-picker-empty{margin:8px 0;line-height:1.5;color:var(--muted)}
+.meal-suggestions{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);min-width:0}
+.meal-suggestions button{white-space:normal;overflow-wrap:anywhere;min-height:44px;text-align:start}
+.meal-suggestions .meal-choice{display:grid;gap:4px;justify-items:start;width:100%;min-width:0}
+.meal-suggestions small{display:block;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.weekly-suggestions{display:grid;gap:12px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:var(--radius-control);margin-block:12px}
+.weekly-suggestions .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.weekly-suggestions .fields>*{min-width:0}.weekly-suggestions input,.weekly-suggestions select{width:100%;min-width:0;box-sizing:border-box}
+.weekly-food{min-width:0;min-inline-size:0;border:1px solid var(--line);border-radius:var(--radius-control);padding:12px;display:grid;gap:8px}.weekly-food legend{font-weight:600;max-width:100%;overflow-wrap:anywhere}.weekly-shopping{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.weekly-shopping summary{cursor:pointer;min-height:44px}.advice-row{display:grid;gap:4px;padding-block:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.advice-row:last-child{border-bottom:0}.advice-row button{justify-self:start;max-width:100%}.household-advice h3{margin:16px 0 4px}.household-advice{max-width:100%;box-sizing:border-box}
+.family-progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}.family-progress-item{display:grid;align-content:start;gap:8px;min-width:0;background:var(--soft);border-radius:var(--radius-control);padding:12px;overflow-wrap:anywhere}.family-progress-item h3{margin:0;font-size:var(--font-label)}.family-progress-item strong{font-size:22px}.family-progress-item button{min-height:44px;white-space:normal}.family-progress-item progress{width:100%}
+.weekly-suggestions p{margin:0;line-height:1.45}.weekly-suggestions small{display:block;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.weekly-suggestions button{white-space:normal;overflow-wrap:anywhere;min-height:44px}.weekly-suggestions .meal-choice{display:grid;gap:4px;justify-items:start;text-align:start;width:100%;margin-top:8px;min-width:0}
 .meal-editor-actions{display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .meal-editor-actions button{min-height:44px;min-width:120px}
 @container meal-editor (max-width:430px){.meal-editor .meal-editor-fields{grid-template-columns:minmax(0,1fr);gap:12px}.meal-editor-actions button{width:100%}}
@@ -742,5 +764,5 @@ export function installExperienceUI(Panel,locale){
  const originalPictures=Panel.prototype.loadRecipePictures;if(typeof originalPictures==='function')Panel.prototype.loadRecipePictures=function(id){const key=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.pictureEpoch,id,this.recipeCurrent()?.images||[]]);return coalescedRead(this,key,()=>originalPictures.call(this,id))};
  Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r)delete r.familyOverview;if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);shopping(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main)};
+ Panel.prototype.render=function(){const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);familyProgressUI(this,t,main);shopping(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main)};
 }
