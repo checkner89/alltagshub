@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="10dp" android:background="@drawable/widget_background">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/app_name" android:textColor="#172B46" android:textSize="16sp" android:textStyle="bold"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/widget_hint" android:textColor="#43546B" android:textSize="12sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/widget_tasks" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:minHeight="48dp" android:minWidth="0dp" android:text="@string/widget_tasks"
+            android:textAllCaps="false" android:textSize="12sp" android:paddingStart="2dp" android:paddingEnd="2dp"/>
+        <Button android:id="@+id/widget_shopping" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:minHeight="48dp" android:minWidth="0dp" android:text="@string/widget_shopping"
+            android:textAllCaps="false" android:textSize="12sp" android:paddingStart="2dp" android:paddingEnd="2dp"/>
+        <Button android:id="@+id/widget_recipes" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:minHeight="48dp" android:minWidth="0dp" android:text="@string/widget_recipes"
+            android:textAllCaps="false" android:textSize="12sp" android:paddingStart="2dp" android:paddingEnd="2dp"/>
+    </LinearLayout>
+</LinearLayout>
