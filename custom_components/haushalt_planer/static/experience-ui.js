@@ -357,12 +357,11 @@ async function loadFamilyOverview(p,t,state){
  state.busy=true;state.error='';state.rows=null;p.render();
  try{
   const valid=()=>sharedFamilyScope(p)===key&&record(p).familyOverview===state;
-  const before=await p.request('private',{module:'family',action:'list'});if(!valid())return;
-  const allowed=(before||[]).filter(x=>x.profile_type!=='personal'&&p.privateItems.some(i=>i.id===x.id)).slice(0,8);
-  const profiles=[];for(const item of allowed){if(!valid())return;const detail=await p.request('private',{module:'family',action:'detail',id:item.id,page:0,query:'',kind:''});if(!valid())return;if(detail?.id===item.id&&detail.profile_type!=='personal')profiles.push(detail)}
+  const response=await p.request('private',{module:'family',action:'agenda'});if(!valid())return;
   const after=await p.request('private',{module:'family',action:'list'});if(!valid())return;
-  if(!allowed.every(x=>after.some(y=>y.id===x.id&&y.profile_type!=='personal')))throw Error('Access changed');
-  state.rows=householdAgenda(profiles,p.data.today,p.hass?.config?.time_zone);state.loaded=allowed.length;
+  const ids=new Set((after||[]).filter(x=>x.profile_type!=='personal').map(x=>x.id));
+  if(!Array.isArray(response?.items)||response.items.some(x=>!ids.has(x.profileId)))throw Error('Access changed');
+  state.rows=response.items;state.loaded=response.loaded;
  }catch{if(sharedFamilyScope(p)===key&&record(p).familyOverview===state)state.error=t('Übersicht konnte nicht sicher geladen werden. Bitte aktualisieren.','Could not safely load the overview. Refresh and retry.')}
  finally{state.busy=false;if(sharedFamilyScope(p)===key&&record(p).familyOverview===state)p.render()}
 }
