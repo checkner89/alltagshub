@@ -1,3 +1,94 @@
+/* 0.36.14 — visible redesign, not merely border adjustments.
+   Apply the same surface system after extension styles; no geometry changes to
+   the measured navigation dock, recipe images or responsive grid tracks. */
+export const PREMIUM_VISUAL_CSS = `
+:host{
+ --premium-visual-version:2;
+ --premium-canvas:var(--bg);
+ --premium-tile:var(--soft);
+ --premium-depth:0 6px 24px rgba(23,46,41,.07);
+ --premium-card-radius:24px;
+ --premium-card-gap:16px;
+ background:var(--premium-canvas);
+}
+:host(:not([data-device-accent])),:host([data-device-accent="green"]){
+ --premium-canvas:#eef1f4;
+}
+:host([data-theme=dark]:not([data-device-accent])),:host([data-theme=dark][data-device-accent="green"]){
+ --premium-canvas:#121619;--premium-depth:0 6px 24px rgba(0,0,0,.24);
+}
+@media(prefers-color-scheme:dark){
+ :host(:not([data-theme]):not([data-device-accent])),:host(:not([data-theme])[data-device-accent="green"]){
+  --premium-canvas:#121619;--premium-depth:0 6px 24px rgba(0,0,0,.24);
+ }
+}
+:host([data-theme=dark]){--premium-depth:0 6px 24px rgba(0,0,0,.24)}
+:host header:not(.access-header){background:var(--surface);border-bottom-color:var(--line)}
+:host header .brand h1{font-size:clamp(20px,2.4vw,25px);font-weight:750;letter-spacing:-.045em}
+:host header button.quick-create{background:var(--accent);color:var(--onaccent);border:0;border-radius:14px}
+:host main{background:transparent}
+:host nav.group-nav{background:var(--surface);border:1px solid var(--premium-border);box-shadow:var(--premium-depth);padding:6px;gap:4px;border-radius:20px}
+:host nav.group-nav .nav-group>summary,:host nav.group-nav .nav-single{border-radius:14px}
+:host nav.group-nav .active>summary,:host nav.group-nav .nav-single.active,:host nav.group-nav details[open]>summary{background:var(--accent);color:var(--onaccent)}
+:host nav.group-nav:has(.nav-group[open]) .nav-group.active:not([open])>summary,:host nav.group-nav:has(.nav-group[open]) .nav-single.active{background:transparent;color:var(--muted)}
+:host nav.group-nav .nav-icon{stroke-width:1.9}
+:host main .pageintro{background:var(--hero);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:var(--premium-card-radius);box-shadow:var(--premium-depth);padding:20px 24px;margin-block-end:20px}
+:host main .pageintro h2{font-size:clamp(26px,3.8vw,40px);font-weight:750;letter-spacing:-.045em;line-height:1.16}
+:host main .pageintro .eyebrow{font-size:11px;color:var(--accent)}
+:host main .pageintro p{line-height:1.5}
+:host main>section,:host main .dashboard-card,:host main .person-editor-card,:host main .task-editor-card,:host main .meal-day{border-radius:var(--premium-card-radius);box-shadow:var(--premium-depth)}
+:host main :is(.settings-group,.recipe-import-card,.appearance-panel,.food-profile){border-radius:18px;border-color:var(--premium-border)}
+:host main .dashboard-card{padding:20px;gap:12px}
+:host main .dashboard-card-head>b{font-size:34px}
+:host main .dashboard-icon,:host main .tile-icon{background:var(--accent-soft);color:var(--accent);border-radius:14px}
+:host main .experience-today{background:transparent;border:0;box-shadow:none;padding:0;margin-block:0 20px}
+:host main .experience-today-heading{background:var(--surface);border:1px solid var(--premium-border);border-radius:20px;padding:16px 20px;margin-block:0 16px;box-shadow:var(--premium-depth)}
+:host main .experience-today-heading h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;margin-block:0 4px}
+:host main .experience-today-heading>button{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+:host main .experience-today-grid .today-primary>.experience-today-tasks,
+:host main .experience-today-grid .today-primary>.experience-today-quick,
+:host main .experience-today-grid .today-secondary>.experience-agenda,
+:host main .experience-today-grid .today-secondary>.intelligent-today{
+ background:var(--surface);border:1px solid var(--premium-border);border-radius:var(--premium-card-radius);box-shadow:var(--premium-depth);padding:20px;margin:0;
+}
+:host main .experience-today-grid h3{font-size:18px;line-height:1.3}
+:host main .experience-today-counts{gap:8px;margin-block:16px}
+:host main .experience-today-counts>div,
+:host main .experience-today-counts>div+div{background:var(--premium-tile)!important;border:0;border-radius:16px;padding:12px 10px;display:grid;align-content:start;gap:4px;min-width:0}
+:host main .experience-today-counts>div[data-metric="done"]{background:var(--accent-soft)!important;color:var(--accent)}
+:host main .experience-today-counts>div[data-metric="overdue"][data-positive="true"]{color:var(--danger)}
+:host main .experience-today-counts .premium-metric-icon{width:24px;height:24px;color:inherit;display:block}
+:host main .experience-today-counts strong{font-size:clamp(24px,5vw,36px);line-height:1.05;letter-spacing:-.05em}
+:host main .experience-today-counts small{font-size:12px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+:host main .premium-today-progress{display:grid;gap:8px;padding:12px 0 16px}
+:host main .premium-today-progress .premium-progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+:host main .premium-today-progress progress{width:100%;height:8px;accent-color:var(--accent)}
+:host main .experience-next>div,:host main .experience-agenda-row{border-bottom-color:var(--premium-border);padding-block:12px}
+:host main .experience-today-grid .head button{background:var(--accent-soft);border-color:transparent;color:var(--accent);border-radius:14px}
+:host main .experience-today-quick .experience-quick button{background:var(--accent-soft);color:var(--accent);border-radius:14px}
+:host main .shopping-quick,:host main .recipe-portion-box,:host main .private-metric{background:var(--soft);border-radius:18px}
+:host main .shopping-row,:host main .catalog-row,:host main .private-row{border-color:var(--premium-border)}
+:host main .recipe-thumb{border-radius:14px}
+:host .mobile-dock{background:var(--surface);box-shadow:0 -4px 24px var(--shadow)}
+:host .mobile-dock button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);border-radius:12px}
+@media(max-width:600px){
+ :host{--premium-card-radius:20px}
+ :host main .pageintro{padding:16px 14px;margin-block-end:16px}
+ :host main .pageintro h2{font-size:clamp(25px,7vw,32px)}
+ :host main .experience-today-heading{padding:14px}
+ :host main .experience-today-grid .today-primary>.experience-today-tasks,
+ :host main .experience-today-grid .today-primary>.experience-today-quick,
+ :host main .experience-today-grid .today-secondary>.experience-agenda,
+ :host main .experience-today-grid .today-secondary>.intelligent-today{padding:14px}
+ :host main .dashboard-card{padding:14px}
+ :host main .experience-today-counts>div,:host main .experience-today-counts>div+div{padding:10px 6px;gap:5px}
+}
+@media(forced-colors:active){
+ :host main .experience-today-counts>div{border:1px solid CanvasText}
+ :host nav.group-nav .active>summary,:host nav.group-nav .nav-single.active{outline:2px solid Highlight}
+}
+`;
+
 // Original Alltagshub visual layer; no external theme dependency.
 // Presentation only: preserve existing layout, permission and interaction contracts.
 export const PREMIUM_CSS = `
@@ -137,4 +228,6 @@ main :is(.family-quick-actions,.experience-quick,.dialog-actions) button{min-blo
  main :is(button,input,select,textarea,summary):focus-visible{outline-color:Highlight}
  main :is(.appearance-choice,.meal-today)[aria-pressed=true]{border:2px solid Highlight;forced-color-adjust:auto}
 }
+
+${PREMIUM_VISUAL_CSS}
 `;
