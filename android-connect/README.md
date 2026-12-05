@@ -1,4 +1,18 @@
-# Android Connect – connection prototype (not the native alpha)
+# Android Connect – HA-connected beta candidate (0.25.9)
+
+The current candidate is a native connection guide, not a native household app. It validates HTTPS origin syntax and opens the existing panel in a trusted external app only after confirmation. It has no INTERNET permission, native login, WebView, persistent address or token storage. See [bilingual beta installation and acceptance guide](../docs/ANDROID-BETA-0.25.md).
+
+Build using JDK 17, Android SDK 35 and Gradle 8.11.1:
+
+```sh
+gradle -p android-connect testDebugUnitTest assembleDebug assembleDebugAndroidTest
+gradle -p android-connect connectedDebugAndroidTest # configured test device/emulator
+```
+
+The Android CI is configured to verify the debug APK signature, publish a checksum artifact, and run emulator instrumentation on API 35. This does not constitute a real-device acceptance result or production signing. No automatic release.
+
+## Historical feasibility work
+
 
 A separate native Android launcher for testing the route into an existing Alltagshub HA panel. It asks for an HTTPS origin, validates it, displays the destination, and opens it with the Android system chooser. It does not collect credentials, persist the endpoint, request INTERNET permission, embed a WebView, or create a new Home Assistant API session. Local HTTP-only deployments are deliberately not supported in this prototype.
 
