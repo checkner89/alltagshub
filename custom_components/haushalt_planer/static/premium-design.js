@@ -116,4 +116,16 @@ dialog.app-dialog .dialog-actions button{min-height:44px}
 @media(prefers-reduced-motion:reduce){
  main button,main .appearance-choice,dialog.app-dialog{animation:none!important;transition:none!important}
 }
+
+/* 0.36.11 — responsive polish without altering measured dock/recipe geometry */
+main :is(.dashboard-card,.meal-day,.private-row,.person-editor-card,.task-editor-card){min-inline-size:0;max-inline-size:100%}
+main :is(.pageintro,.recipe-row-copy,.tasktext,.private-row-main) :is(strong,h2,h3){overflow-wrap:anywhere}
+main .experience-today-grid :is(.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){border-color:var(--premium-border);box-shadow:var(--premium-elevation)}
+main .experience-today-grid :is(.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today) h3{letter-spacing:-.02em}
+@media(max-width:600px){
+ main :is(.dashboard-card,.meal-day,.person-editor-card,.task-editor-card){border-radius:var(--radius-card-mobile)}
+ main .dashboard-grid,main .week-grid{gap:var(--space-3)}
+ main .pageintro{border-radius:var(--radius-card-mobile)}
+ main :is(.private-actions,.private-row-actions,.family-quick-actions) button{min-width:0;max-width:100%}
+}
 `;

@@ -808,5 +808,20 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
   }finally{await page.close()}
  });
 
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' premium design viewport and theme regression '+(dark?'dark':'light'),async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,colorScheme:dark?'dark':'light',reducedMotion:'reduce'});
+  try{
+   await open(page,lang,dark);
+   await page.evaluate(()=>window.panel.startDemo());
+   for(const width of [320,844,390,1440]){
+    await page.setViewportSize({width,height:width===844?390:900});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await noOverflow(page);
+    const result=await page.evaluate(()=>{const p=window.panel,s=getComputedStyle(p);return {border:s.getPropertyValue('--premium-border').trim(),radius:s.getPropertyValue('--premium-radius').trim(),focus:s.getPropertyValue('--premium-focus').trim(),bg:s.getPropertyValue('--bg').trim()}});
+    assert.ok(result.border&&result.focus&&result.bg,JSON.stringify(result));assert.equal(result.radius,'20px');
+   }
+  }finally{await page.close()}
+ });
+
 await browser.close();await new Promise(r=>server.close(r))}
 
