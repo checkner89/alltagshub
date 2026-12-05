@@ -130,3 +130,31 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertNotIn('getSharedPreferences',widget)
         metadata=ET.parse(root/'res/xml/quick_access_widget_info.xml').getroot()
         self.assertEqual(metadata.get(ns+'updatePeriodMillis'),'0')
+
+    def test_native_workspace_security_and_localized_resources(self):
+        from xml.etree import ElementTree as ET
+        root=ROOT/'android-connect'/'app'/'src'/'main'
+        tree=ET.parse(root/'AndroidManifest.xml').getroot()
+        ns='{http://schemas.android.com/apk/res/android}'
+        activities={x.get(ns+'name'):x for x in tree.findall('./application/activity')}
+        self.assertEqual(activities['.NativeToolsActivity'].get(ns+'exported'),'false')
+        self.assertEqual(activities['.ShareDraftActivity'].get(ns+'exported'),'true')
+        self.assertEqual({x.get(ns+'mimeType') for x in activities['.ShareDraftActivity'].findall('./intent-filter/data')},{'text/plain'})
+        provider=next(x for x in tree.findall('./application/provider') if x.get(ns+'name')=='.CaptureFileProvider')
+        self.assertEqual(provider.get(ns+'exported'),'false')
+        self.assertEqual(provider.get(ns+'grantUriPermissions'),'true')
+        paths=ET.parse(root/'res/xml/native_capture_paths.xml').getroot()
+        self.assertEqual([(x.tag,x.get('path')) for x in paths],[('cache-path','barcode_capture/')])
+        src=root/'java/org/alltagshub/connect'
+        vault=(src/'DraftVault.java').read_text(encoding='utf-8')
+        for token in ('AES/GCM/NoPadding','setUserAuthenticationRequired(true)','getNoBackupFilesDir()','AtomicFile','deleteEntry(ALIAS)'):
+            self.assertIn(token,vault)
+        native=(src/'NativeToolsActivity.java').read_text(encoding='utf-8')
+        for token in ('FLAG_SECURE','draft.setSaveEnabled(false)','ACTION_OPEN_DOCUMENT','ACTION_CREATE_DOCUMENT','ACTION_IMAGE_CAPTURE','createConfirmDeviceCredentialIntent','revokeUriPermission'):
+            self.assertIn(token,native)
+        for token in ('new WebView','new OAuthAttempt','new CredentialVault','HttpURLConnection','getSharedPreferences'):
+            self.assertNotIn(token,native)
+        resources={x.attrib['name'] for x in ET.parse(root/'res/values/strings.xml').getroot()}
+        for name in ('NativeToolsActivity.java','ShareDraftActivity.java','LocalReminder.java'):
+            found=set(re.findall(r'(?<!android\.)R\.string\.([a-z_]+)',(src/name).read_text(encoding='utf-8')))
+            self.assertTrue(found<=resources,found-resources)
