@@ -6,4 +6,5 @@
     <item type="id" name="clear_address"/>
     <item type="id" name="diagnostics"/>
     <item type="id" name="feedback"/>
+    <item type="id" name="module_selection"/>
 </resources>
