@@ -261,6 +261,18 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' weekly meal suggestions respect calendar and require explicit save',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:900}});
+  try{
+   await openAI(page,lang,'meals');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.preferences.pantry_enabled=true;p.data.preferences.recipes_enabled=true;p.mealWeek=p.data.week;p.mealEvents=[{date:'2026-11-28',title:'External meal'}];const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='meal_read'&&v.action==='suggest_week'){window.calls.push({type:'haushalt_planer/meal_read',payload:v});return {week:v.week,revision:p.data.revision,items:[{date:'2026-11-29',slot:v.slot,servings:v.servings,recipe_id:'sample',title:'Rice with vegetables',covered:2,missing:1,unknown:0}],unfilled:[],unresolved_meals:0}}return original(t,v)};p.render()},lang);
+   await page.locator('[data-weekly-servings]').fill('4');await page.locator('[data-weekly-slot]').selectOption('lunch');
+   await page.locator('[data-action="meal-week-suggest"]').click();const suggestion=page.locator('[data-action="meal-week-pick"]');await suggestion.waitFor();await noOverflow(page);
+   const request=await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='suggest_week').payload);
+   assert.equal(request.servings,4);assert.equal(request.slot,'lunch');assert.deepEqual(request.excluded_dates,['2026-11-28']);
+   await suggestion.click();const draft=await page.evaluate(()=>window.panel.mealDraft);assert.equal(draft.recipe_id,'sample');assert.equal(draft.servings,4);assert.equal(draft.slot,'lunch');assert.equal(draft.weekly_revision,1);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' pantry meal suggestions preserve portions and require explicit save',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:900}});
   try{
