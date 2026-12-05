@@ -176,7 +176,7 @@ def restricted_snapshot(data,today,profile,person):
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
-    return {**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.23.9","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+    return {**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.24.9","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True)},
             "protected":False,"settings_unlocked":False}
 
