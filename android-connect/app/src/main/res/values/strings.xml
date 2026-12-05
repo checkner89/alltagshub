@@ -133,4 +133,17 @@
         <item>Motivation &amp; insights</item>
         <item>Settings</item>
     </string-array>
+    <string name="shopping_local_title">Local shopping drafts</string>
+    <string name="shopping_local_help">Independent of Home Assistant. No account or automatic sync. Save explicitly with device lock.</string>
+    <string name="shopping_local_open">Open local shopping list</string>
+    <string name="shopping_local_name">Item</string>
+    <string name="shopping_local_quantity">Quantity (optional)</string>
+    <string name="shopping_local_add">Add item</string>
+    <string name="shopping_local_remove">Remove</string>
+    <string name="shopping_local_invalid">Invalid item or list full (100 items maximum).</string>
+    <string name="shopping_local_unsaved">Unsaved changes</string>
+    <string name="shopping_local_ready">Local draft ready</string>
+    <string name="shopping_local_save_confirm">Replace the encrypted local shopping draft?</string>
+    <string name="shopping_local_load_confirm">Replace the current list with the saved local draft?</string>
+    <string name="shopping_local_delete_confirm">Delete the encrypted saved shopping draft and its key? Current unsaved list remains.</string>
 </resources>

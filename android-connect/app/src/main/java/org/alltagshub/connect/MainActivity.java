@@ -149,6 +149,9 @@ public final class MainActivity extends Activity {
         reminderStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         refreshReminder();
 
+        text(form,R.string.shopping_local_title,18,true);
+        text(form,R.string.shopping_local_help,14,false);
+        Button local=new Button(this);local.setText(R.string.shopping_local_open);local.setMinHeight(dp(48));local.setAllCaps(false);form.addView(local);local.setOnClickListener(v->startActivity(new Intent(this,ShoppingDraftActivity.class)));
         text(form,R.string.native_heading,18,true);
         text(form,R.string.native_launcher_help,15,false);
         button(form,R.string.native_open,R.id.native_open).setOnClickListener(v->startActivity(new Intent(this,NativeToolsActivity.class)));

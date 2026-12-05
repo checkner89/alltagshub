@@ -14,6 +14,7 @@
         <provider android:name=".CaptureFileProvider" android:authorities="${applicationId}.capture" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/native_capture_paths"/>
         </provider>
+        <activity android:name=".ShoppingDraftActivity" android:exported="false"/>
         <activity android:name=".NativeToolsActivity" android:exported="false" android:enableOnBackInvokedCallback="false"/>
         <activity android:name=".ShareDraftActivity" android:exported="true" android:label="@string/native_share_receive">
             <intent-filter>

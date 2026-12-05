@@ -133,4 +133,17 @@
         <item>Motivation &amp; Auswertung</item>
         <item>Einstellungen</item>
     </string-array>
+    <string name="shopping_local_title">Lokale Einkaufsentwürfe</string>
+    <string name="shopping_local_help">Unabhängig von Home Assistant. Kein Konto und kein automatischer Abgleich. Speichern ausdrücklich mit Gerätesperre.</string>
+    <string name="shopping_local_open">Lokale Einkaufsliste öffnen</string>
+    <string name="shopping_local_name">Artikel</string>
+    <string name="shopping_local_quantity">Menge (optional)</string>
+    <string name="shopping_local_add">Artikel hinzufügen</string>
+    <string name="shopping_local_remove">Entfernen</string>
+    <string name="shopping_local_invalid">Ungültiger Artikel oder Liste voll (max. 100 Artikel).</string>
+    <string name="shopping_local_unsaved">Ungespeicherte Änderungen</string>
+    <string name="shopping_local_ready">Lokaler Entwurf bereit</string>
+    <string name="shopping_local_save_confirm">Verschlüsselten lokalen Einkaufsentwurf ersetzen?</string>
+    <string name="shopping_local_load_confirm">Aktuelle Liste durch gespeicherten lokalen Entwurf ersetzen?</string>
+    <string name="shopping_local_delete_confirm">Gespeicherten Einkaufsentwurf und Schlüssel löschen? Die aktuelle ungespeicherte Liste bleibt erhalten.</string>
 </resources>

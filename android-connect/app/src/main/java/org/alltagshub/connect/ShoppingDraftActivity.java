@@ -1,0 +1,78 @@
+package org.alltagshub.connect;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.KeyguardManager;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Independent device-local shopping scratchpad. No synchronization or HA calls. */
+public final class ShoppingDraftActivity extends Activity {
+    private static final int SAVE=280,LOAD=281;
+    private ShoppingDrafts drafts=new ShoppingDrafts();
+    private LinearLayout rows,form;
+    private EditText name,quantity;
+    private TextView status;
+    private int pending;
+    private boolean busy,destroyed,dirty;
+    private final ExecutorService io=Executors.newSingleThreadExecutor();
+    private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+    private static final class State{
+        final String data,name,quantity;final int pending;final boolean dirty;
+        State(String data,String name,String quantity,int pending,boolean dirty){this.data=data;this.name=name;this.quantity=quantity;this.pending=pending;this.dirty=dirty;}
+    }
+    @Override public Object onRetainNonConfigurationInstance(){return new State(drafts.encode(),name.getText().toString(),quantity.getText().toString(),pending,dirty);}
+    @Override public void onCreate(Bundle state){
+        super.onCreate(state);getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(20),dp(12),dp(20),dp(24));
+        scroll.setOnApplyWindowInsetsListener((v,insets)->{if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets a=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());v.setPadding(a.left,a.top,a.right,a.bottom);}else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
+        TextView heading=text(R.string.shopping_local_title,24);heading.setTypeface(null,android.graphics.Typeface.BOLD);
+        text(R.string.shopping_local_help,15);
+        name=field(R.string.shopping_local_name,120);quantity=field(R.string.shopping_local_quantity,60);
+        button(R.string.shopping_local_add,()->{try{drafts.add(name.getText().toString(),quantity.getText().toString());name.setText("");quantity.setText("");dirty=true;renderRows();}catch(RuntimeException e){status.setText(R.string.shopping_local_invalid);}});
+        rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);form.addView(rows);
+        status=text(R.string.shopping_local_unsaved,14);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        button(R.string.native_save,()->confirm(R.string.shopping_local_save_confirm,()->authenticate(SAVE)));
+        button(R.string.native_load,()->confirm(R.string.shopping_local_load_confirm,()->authenticate(LOAD)));
+        button(R.string.native_share,this::share);
+        button(R.string.native_delete,()->confirm(R.string.shopping_local_delete_confirm,()->work(()->{new ShoppingDraftVault(this).clear();return null;},result->status.setText(R.string.native_deleted))));
+        button(R.string.native_back,this::leave);
+        Object retained=getLastNonConfigurationInstance();
+        if(retained instanceof State){State r=(State)retained;drafts=ShoppingDrafts.decode(r.data);name.setText(r.name);quantity.setText(r.quantity);pending=r.pending;dirty=r.dirty;}
+        renderRows();scroll.addView(form);setContentView(scroll);scroll.requestApplyInsets();if(pending!=0)setControls(false);
+    }
+    private TextView text(int resource,int size){TextView v=new TextView(this);v.setText(resource);v.setTextSize(size);v.setPadding(0,dp(8),0,dp(8));form.addView(v);return v;}
+    private EditText field(int label,int max){EditText e=new EditText(this);e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);e.setSingleLine();e.setHint(label);e.setContentDescription(getString(label));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});form.addView(e);return e;}
+    private void button(int label,Runnable action){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setMinHeight(dp(48));b.setOnClickListener(v->{if(!busy&&pending==0)action.run();});form.addView(b);}
+    private void renderRows(){
+        rows.removeAllViews();int i=0;
+        for(ShoppingDrafts.Item item:drafts.items()){
+            final int index=i++;
+            LinearLayout row=new LinearLayout(this);row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            CheckBox check=new CheckBox(this);check.setText(item.name+(item.quantity.isEmpty()?"":" · "+item.quantity));check.setMinHeight(dp(48));check.setChecked(item.done);
+            check.setOnCheckedChangeListener((b,v)->{if(!busy&&pending==0){drafts.toggle(index);dirty=true;status.setText(R.string.shopping_local_unsaved);}});
+            row.addView(check,new LinearLayout.LayoutParams(0,-2,1));
+            Button remove=new Button(this);remove.setText(R.string.shopping_local_remove);remove.setAllCaps(false);remove.setMinHeight(dp(48));remove.setContentDescription(getString(R.string.shopping_local_remove)+" "+item.name);remove.setOnClickListener(v->{if(!busy&&pending==0){drafts.remove(index);dirty=true;renderRows();}});row.addView(remove);rows.addView(row);
+        }
+        status.setText(dirty?R.string.shopping_local_unsaved:R.string.shopping_local_ready);
+    }
+    private void confirm(int label,Runnable action){new AlertDialog.Builder(this).setMessage(label).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->{if(!busy&&pending==0)action.run();}).show();}
+    private void setControls(boolean enable){setTree(form,enable);}
+    private void setTree(View v,boolean enabled){v.setEnabled(enabled);if(v instanceof android.view.ViewGroup){android.view.ViewGroup g=(android.view.ViewGroup)v;for(int i=0;i<g.getChildCount();i++)setTree(g.getChildAt(i),enabled);}}
+    private void authenticate(int code){KeyguardManager k=getSystemService(KeyguardManager.class);if(k==null||!k.isDeviceSecure()){status.setText(R.string.native_lock_required);return;}Intent i=k.createConfirmDeviceCredentialIntent(getString(R.string.shopping_local_title),getString(R.string.native_security_help));if(i==null){status.setText(R.string.native_unavailable);return;}pending=code;setControls(false);try{startActivityForResult(i,code);}catch(RuntimeException e){pending=0;setControls(true);status.setText(R.string.native_unavailable);}}
+    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request!=pending||(request!=SAVE&&request!=LOAD))return;pending=0;setControls(true);if(result!=RESULT_OK)return;
+        if(request==SAVE){String value=drafts.encode();work(()->{new ShoppingDraftVault(this).save(value);return null;},v->{dirty=false;status.setText(R.string.native_saved);});}
+        else work(()->new ShoppingDraftVault(this).load(),v->{if(v==null){status.setText(R.string.native_no_saved);return;}try{drafts=ShoppingDrafts.decode(v);dirty=false;renderRows();status.setText(R.string.shopping_local_ready);}catch(RuntimeException e){status.setText(R.string.native_failed);}});
+    }
+    private interface Job{String call()throws Exception;}private interface Result{void accept(String v);}
+    private void work(Job job,Result result){busy=true;setControls(false);status.setText(R.string.native_processing);io.execute(()->{String value=null;boolean success=false;try{value=job.call();success=true;}catch(Exception ignored){}final String output=value;final boolean ok=success;runOnUiThread(()->{if(destroyed)return;busy=false;setControls(true);if(ok)result.accept(output);else status.setText(R.string.native_failed);});});}
+    private void share(){String value=drafts.shareText();if(value.isEmpty())return;confirm(R.string.native_share_warning,()->{try{startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,value),getString(R.string.native_share)));}catch(RuntimeException e){status.setText(R.string.native_unavailable);}});}
+    private void leave(){if(busy||pending!=0)return;if(dirty||name.length()>0||quantity.length()>0)confirm(R.string.native_exit_confirm,this::finish);else finish();}
+    @Override public void onBackPressed(){leave();}
+    @Override protected void onDestroy(){destroyed=true;io.shutdown();super.onDestroy();}
+}
