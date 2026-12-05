@@ -278,6 +278,56 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
   }finally{await page.close()}
  });
+
+ for(const lang of ['de','en'])await test(lang+' iPhone orientation roundtrip real HA host and container resizing',async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852},screen:{width:393,height:852},isMobile:true,hasTouch:true,colorScheme:'light'});
+  try{
+   await page.goto(url);
+   await page.evaluate(async({fixture,lang})=>{
+    await import('/panel.js');
+    const h=document.createElement('haushalt-planer-panel-v049');
+    const data={...structuredClone(fixture),preferences:{...fixture.preferences,recipes_enabled:true,family_enabled:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]}};
+    window.calls=[];h.hass={user:{id:'rotation-host-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};throw Error('Unexpected mocked request '+v.type)}};
+    document.getElementById('mount').append(h);window.host=h;
+   },{fixture,lang});
+   await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
+   await page.evaluate(()=>{const p=window.panel=window.host.innerPanel;p.tab='recipes';p.recipeQuery='Pasta';p.recipeCategoryList=['Dinner'];p.recipeCategory='Dinner';p.recipeFavorites=true;p.recipeItems=[{id:'pasta',title:'Pasta',yield:'2',categories:['Dinner'],images:[],favorite:true,totalTime:'20 min'}];p.recipeTotal=1;p.render();window.originalInput=p.shadowRoot.querySelector('[data-recipe-query]');window.originalInput.value='Unsaved text'});
+   const dock=page.locator('.mobile-dock'),nav=page.locator('nav.group-nav'),more=page.locator('[data-mobile-more]');
+   async function layout(expected){
+    await page.waitForFunction(mode=>window.panel.getAttribute('data-mobile-layout')===mode,expected==='wide'?null:expected);
+    assert.equal(await dock.count(),1);
+    assert.equal(await dock.isVisible(),expected!=='wide');
+    assert.equal(await nav.isVisible(),expected==='wide');
+    if(expected==='wide')return;
+    const g=await dock.evaluate(e=>{const b=e.getBoundingClientRect(),p=e.getRootNode().host,r=p.getBoundingClientRect(),buttons=[...e.children];return {left:b.left,right:b.right,width:b.width,height:b.height,bottom:b.bottom,hostLeft:r.left,hostRight:r.right,viewport:Math.min(innerWidth,document.documentElement.clientWidth),display:getComputedStyle(buttons[0]).display,buttonOverflow:buttons.some(x=>x.scrollWidth>x.clientWidth+1),count:buttons.length}});
+    assert.ok(g.left>=g.hostLeft-2&&g.right<=Math.min(g.hostRight,g.viewport)+2&&g.width>0&&g.count>=2&&!g.buttonOverflow,JSON.stringify(g));
+    assert.equal(g.display,expected==='portrait'?'grid':'flex');
+    assert.ok(g.height<=(expected==='portrait'?100:75),JSON.stringify(g));
+    await noOverflow(page);
+   }
+   await layout('portrait');
+   const original=await dock.boundingBox();
+   for(let i=0;i<2;i++){
+    await page.setViewportSize({width:852,height:393});await layout('landscape');
+    await page.setViewportSize({width:393,height:852});await layout('portrait');
+   }
+   const final=await dock.boundingBox();assert.ok(Math.abs(final.width-original.width)<=2&&Math.abs(final.height-original.height)<=2,JSON.stringify({original,final}));
+   assert.ok(await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-recipe-query]')===window.originalInput&&window.originalInput.value==='Unsaved text'));
+   assert.equal(await page.locator('[data-recipe-category]').inputValue(),'Dinner');assert.ok(await page.locator('[data-recipe-favorites]').isChecked());
+   await page.setViewportSize({width:852,height:393});await layout('landscape');
+   // Simulate an HA container resize without any browser resize event.
+   await page.evaluate(()=>document.getElementById('mount').style.width='393px');await layout('portrait');
+   await page.evaluate(()=>document.getElementById('mount').style.width='100%');await layout('landscape');
+   await more.click();await page.locator('.mobile-more-panel').waitFor();
+   await page.setViewportSize({width:393,height:852});await layout('portrait');
+   assert.ok(await page.locator('.mobile-more-panel').isVisible());
+   await page.locator('[data-mobile-close]').click();
+   assert.equal(await page.locator('main#mount main').evaluate(e=>e.inert),false);
+   await page.setViewportSize({width:1280,height:850});await layout('wide');
+   await page.setViewportSize({width:393,height:852});await layout('portrait');
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' family progress uses only account projection',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.family_focus={personal:{done:2,total:5,upcoming:2,reward_points:11},goals:[{id:'tasks',current:4,target:8}]};p.render()},lang);
