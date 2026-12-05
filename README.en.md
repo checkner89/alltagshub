@@ -5,9 +5,9 @@
 **One home, one shared plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.25.9-115e55)
+![Version](https://img.shields.io/badge/Version-0.25.10-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
-Version 0.25.9 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
+Version 0.25.10 · [Deutsch](README.md) · [Detailed user guide](docs/USER-GUIDE.en.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
 Alltagshub combines everyday household organization and smart home features inside Home Assistant. Plan chores and meals, manage shopping and pantry stock, coordinate family life and keep track of maintenance and spending. The shared interface adapts to phones, tablets and desktops. No additional cloud account is required.
 
