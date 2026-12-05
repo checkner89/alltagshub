@@ -345,6 +345,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
  for(const lang of ['de','en'])await test(lang+' family progress uses only account projection',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.family_focus={personal:{done:2,total:5,upcoming:2,reward_points:11},goals:[{id:'tasks',current:4,target:8}]};p.render()},lang);
+   await page.locator('[data-experience-disclosure="progress-dashboard"] > summary').click();
    assert.match(await page.locator('.family-progress').innerText(),/2 \/ 5/);assert.match(await page.locator('.family-progress').innerText(),/4 \/ 8/);assert.match(await page.locator('.family-progress').innerText(),/11/);await noOverflow(page);
    await page.evaluate(()=>{const p=window.panel;p.data={today:p.data.today,revision:1,access:{role:'child',restricted:true,actions:[]},preferences:{shopping_enabled:false},tasks:[],shopping:[],personal_week:{done:1,total:3}};p.render()});
    assert.equal(await page.locator('.family-progress').count(),0);assert.match(await page.locator('.child-week-progress').innerText(),/1 \/ 3/);

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.27.10
+
+Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst. Tippe auf „Meine Woche & gemeinsame Ziele“ oder „Haushalt im Überblick“, um Details einzublenden. Bei Warnungen ist die Haushaltsübersicht anfangs geöffnet. Im Essensplan liest der Screenreader beim Plus den Tag vor.
+
+Today’s tasks, events and shopping come first on the home screen. Expand “My week & shared goals” or “Household overview” for details. Warnings expand the overview by default. Screen readers announce the date on meal plan add buttons.
+
+- DE/EN · Sichtbarer Tastaturfokus und reduzierte Bewegung / Visible keyboard focus and reduced motion. Safari and VoiceOver on physical iPhones pending.
+
 ## 0.27.9
 
 **Verbindungs- und Release-Stabilität / Connection and release reliability – candidate**

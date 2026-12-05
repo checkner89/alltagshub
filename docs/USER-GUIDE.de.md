@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.27.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.27.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -280,7 +280,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.27.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.27.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -445,4 +445,4 @@ Android Connect bietet 19 Startbereiche und öffnet die vorhandene, freigeschalt
 Im Android-Verbindungsassistenten **Gerätefunktionen öffnen** wählen. Codes aus Fotos oder Bildern lokal lesen; geteilte Texte und Dateien als Entwurf prüfen; Text optional exportieren, teilen oder manuell kopieren. Speichern und Laden eines verschlüsselten lokalen Entwurfs erfordern eine sichere Android-Gerätesperre. Lokale Erinnerungen sind ungefähr und enthalten keinen Entwurfstext. Keine automatische Übernahme in HA, keine native HA-Anmeldung, kein HA-Hintergrundabgleich. Details: [Android-Gerätefunktionen](ANDROID-NATIVE-0.26.md).
 
 
-**0.27.9 – Verbindungs- und Release-Stabilität (Entwicklungskandidat):** Verbesserte Sitzungstrennung, abgesicherte Wiederverbindung, explizite Konfliktprüfung für einen flüchtigen Einkaufsentwurf im Standalone-Prototyp sowie robustere lokale Android-Erinnerungen und Drehungswechsel. Native HA-Anmeldung, dauerhafte Offline-Synchronisation und Remote-Push sind nicht aktiviert. Endgeräteabnahme bleibt offen. [Entwicklungsumfang](ROADMAP-0.27.md).
+Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst. Tippe auf „Meine Woche & gemeinsame Ziele“ oder „Haushalt im Überblick“, um Details einzublenden. Bei Warnungen ist die Haushaltsübersicht anfangs geöffnet. Im Essensplan liest der Screenreader beim Plus den Tag vor.

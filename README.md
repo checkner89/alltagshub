@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.27.9-115e55)
+![Version](https://img.shields.io/badge/Version-0.27.10-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
@@ -15,7 +15,7 @@ Alltagshub verbindet Haushaltsorganisation und Smart Home direkt in Home Assista
 
 **So nutzt du Alltagshub:** Öffne morgens die Heute-Übersicht, erfasse Einkauf und Aufgaben direkt und verbinde Rezepte, Essensplan und Vorratsabgleich. Optionale Bereiche wie Familie, Finanzen und KI schaltest du nur bei Bedarf frei.
 
-**0.27.9 – Verbindungs- und Release-Stabilität (Entwicklungskandidat):** Verbesserte Sitzungstrennung, abgesicherte Wiederverbindung, explizite Konfliktprüfung für einen flüchtigen Einkaufsentwurf im Standalone-Prototyp sowie robustere lokale Android-Erinnerungen und Drehungswechsel. Native HA-Anmeldung, dauerhafte Offline-Synchronisation und Remote-Push sind nicht aktiviert. Endgeräteabnahme bleibt offen. [Entwicklungsumfang](docs/ROADMAP-0.27.md).
+Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst. Tippe auf „Meine Woche & gemeinsame Ziele“ oder „Haushalt im Überblick“, um Details einzublenden. Bei Warnungen ist die Haushaltsübersicht anfangs geöffnet. Im Essensplan liest der Screenreader beim Plus den Tag vor.
 
 ## Funktionen auf einen Blick
 
