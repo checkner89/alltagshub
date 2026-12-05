@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.22.1 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.22.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -280,7 +280,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.22.1` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.22.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -419,3 +419,7 @@ Im Essensplan eine Mahlzeit öffnen, Portionen wählen und unter der Rezeptbibli
 ### Intelligente Wochenvorschläge
 
 Im Essensplan unter **Wochenvorschläge** Mittag- oder Abendessen und die Portionszahl wählen. Die Vorschau lässt bereits belegte Plätze, vergangene Tage und geladene externe Kalendertage aus. Bekannter Bedarf zukünftiger Mahlzeiten wird vom Vorrat rechnerisch abgezogen. Vorschläge nutzen unterschiedliche Rezepte; bei unzureichender Abdeckung bleiben Tage frei. Einen Vorschlag öffnen, prüfen und einzeln speichern; nach jeder Speicherung neu berechnen. Es findet keine echte Vorratsreservierung statt. Bei nicht eindeutig erfassten Zutaten oder externen Mahlzeiten ist der Bedarf unvollständig; Allergene selbst prüfen.
+
+### Intelligenter Haushalt (0.22.9)
+
+Wähle vorhandene Ernährungsprofile freiwillig im Essensplan (entsperrte Admin-Sitzung). Die lokale Suche filtert erkannte Ausschlussbegriffe und berücksichtigt Vorlieben; keine Garantie für Allergene oder Ernährungsweisen. Der Wochenentwurf zeigt voraussichtliche Fehlmengen. Übernimm Mahlzeiten einzeln und bestätige den Einkauf danach im Zutatenabgleich. KI-Rezepte können nach expliziter Einwilligung freien Mahlzeitenplätzen zugeordnet werden. Im Kalender unter **Aufgaben im Fokus** können Admins Aufgabenprioritäten, Auslastung und mögliche Neuzuweisungen prüfen. Jede Änderung muss einzeln bestätigt werden. Der optionale Gerätecheck liest ausschließlich erlaubte Zustände bereits verknüpfter Geräte; er steuert nichts und markiert keine Aufgabe als erledigt.
