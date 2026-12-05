@@ -28,14 +28,15 @@ final class LocalReminder {
     }
     private static PendingIntent existing(Context c,String token) {
         return PendingIntent.getBroadcast(c,0,alarmIntent(c,token),
-            PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_ONE_SHOT);
     }
     static boolean canNotify(Context c) {
         NotificationManager nm=c.getSystemService(NotificationManager.class);
         if(nm==null)return false;
         nm.createNotificationChannel(new NotificationChannel(CHANNEL,c.getString(R.string.reminder_channel),NotificationManager.IMPORTANCE_DEFAULT));
         return (Build.VERSION.SDK_INT<33||c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED)
-            && nm.areNotificationsEnabled() && nm.getNotificationChannel(CHANNEL).getImportance()!=NotificationManager.IMPORTANCE_NONE;
+            && nm.areNotificationsEnabled() && nm.getNotificationChannel(CHANNEL)!=null
+            && nm.getNotificationChannel(CHANNEL).getImportance()!=NotificationManager.IMPORTANCE_NONE;
     }
     static long remaining(Context c) {
         SharedPreferences p=prefs(c);
