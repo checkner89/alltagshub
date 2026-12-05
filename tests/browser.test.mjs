@@ -186,10 +186,14 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await grid.getAttribute('data-card-count'),'3');let g=await geometry();assert.equal(g.cols,2,JSON.stringify(g));assert.ok(g.cards[0].w>g.cards[1].w&&Math.abs(g.cards[0].y-g.cards[1].y)<2);assert.ok(await page.locator('[data-experience-quick="shopping"]').isVisible());assert.ok(await page.locator('.today-primary .experience-today-tasks').evaluate(e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)>=12));
    assert.equal(await tasks.getByText('Other account task').count(),0);
    assert.equal(await page.locator('.experience-today-counts strong').first().textContent(),'1');
+   assert.equal(await page.locator('.experience-today-counts .premium-metric-icon').count(),3);
+   const visual=await page.locator('.experience-today-counts > div').first().evaluate(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,radius:parseFloat(s.borderTopLeftRadius),revision:getComputedStyle(e.getRootNode().host).getPropertyValue('--premium-visual-version').trim()}});
+   assert.equal(visual.revision,'2');assert.ok(visual.radius>=16&&visual.background!=='rgba(0, 0, 0, 0)',JSON.stringify(visual));
+   assert.equal(await page.locator('.premium-today-progress progress').evaluate(e=>e.value),0);
    assert.ok(await page.locator('.experience-calendar-disabled').isVisible());
    assert.equal(await page.locator('.intelligent-row').count(),2);
-   assert.ok(await page.locator('.intelligent-row').first().evaluate(e=>Math.abs(e.getBoundingClientRect().width-(e.parentElement.clientWidth-28))<4));
-   await page.evaluate(()=>{window.panel.data.pantry=[];window.panel.render()});assert.equal(await page.locator('.intelligent-row').count(),1);assert.ok(await page.locator('.intelligent-row').first().evaluate(e=>Math.abs(e.getBoundingClientRect().width-(e.parentElement.clientWidth-28))<4));
+   assert.ok(await page.locator('.intelligent-row').first().evaluate(e=>{const p=e.parentElement,s=getComputedStyle(p),left=parseFloat(s.paddingLeft)||0,right=parseFloat(s.paddingRight)||0,box=e.getBoundingClientRect(),parent=p.getBoundingClientRect(),border=parseFloat(s.borderLeftWidth)||0;return Math.abs(box.width-(p.clientWidth-left-right))<4&&Math.abs(box.left-(parent.left+border+left))<4&&e.scrollWidth<=e.clientWidth+2}));
+   await page.evaluate(()=>{window.panel.data.pantry=[];window.panel.render()});assert.equal(await page.locator('.intelligent-row').count(),1);assert.ok(await page.locator('.intelligent-row').first().evaluate(e=>{const p=e.parentElement,s=getComputedStyle(p),left=parseFloat(s.paddingLeft)||0,right=parseFloat(s.paddingRight)||0,box=e.getBoundingClientRect(),parent=p.getBoundingClientRect(),border=parseFloat(s.borderLeftWidth)||0;return Math.abs(box.width-(p.clientWidth-left-right))<4&&Math.abs(box.left-(parent.left+border+left))<4&&e.scrollWidth<=e.clientWidth+2}));
    await page.setViewportSize({width:900,height:950});g=await geometry();assert.equal(g.cols,2,JSON.stringify(g));assert.ok(g.cards[0].w>g.cards[1].w&&Math.abs(g.cards[1].y-g.cards[0].y)<2,JSON.stringify(g));await noOverflow(page);
    // A narrow HA content region on a wide viewport behaves like a phone.
    await page.setViewportSize({width:1440,height:950});await page.evaluate(()=>window.panel.style.maxWidth='540px');

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.36.14
+
+- Sichtbare Design-Überarbeitung: neutraler Hintergrund im Salbei-Theme, markantere Navigation und Seitenüberschriften, eigenständige Heute-Karten mit Status-Icons und echtem Aufgabenfortschritt. Die visuellen Regeln greifen auch nach den modulbezogenen UI-Erweiterungen. / Visible redesign: neutral Sage canvas, stronger navigation and page headings, independent Today cards with status icons and actual task completion progress. Visual rules also apply after module-level UI extensions.
+- Browser-Regression prüft zusätzlich berechnete Karten- und Kennzahlenstile. Android-Beta-Versionsnummer synchronisiert, keine neue native Funktion. / Browser regression additionally checks computed card and metric styling. Android beta version aligned; no new native features.
+
 ## 0.36.13
 
 - Design-Evolution 0.36.0–0.36.12: eigenständige zentrale Design-Tokens, einheitliche Karten und Bedienelemente, ruhigere Darstellung für Heute, Aufgaben, Kalender, Küche, Familie, Finanzen und Einstellungen; bestehende Funktionen und Berechtigungen bleiben erhalten. / Original shared premium tokens, consistent cards and controls, calmer visual treatments across all household areas; existing functionality and permissions remain intact.
