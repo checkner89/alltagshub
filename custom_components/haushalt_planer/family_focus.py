@@ -2,7 +2,7 @@
 from .planner import monday, preferences
 from .challenges import challenge_summary
 
-def personal_week(data,today,person_id,include_rewards=True):
+def personal_week(data,today,person_id,include_rewards=True,summary=None):
     if not person_id or not any(p.get("id")==person_id for p in data.get("people",[])):
         return None
     week=monday(today).isoformat()
@@ -14,7 +14,7 @@ def personal_week(data,today,person_id,include_rewards=True):
             "upcoming":sum(not r.get("done") and r.get("date","")>today.isoformat() for r in rows)}
     prefs=preferences(data)
     if include_rewards and prefs["challenges_enabled"] and prefs["rewards_enabled"]:
-        summary=challenge_summary(data,today,person_id)
+        summary=summary if summary is not None else challenge_summary(data,today,person_id)
         profile=summary.get("profile") or {}
         spent=sum(r.get("cost",0) for r in data.get("reward_shop",{}).get(person_id,{}).get("redemptions",[]))
         result["reward_points"]=max(0,profile.get("xp",0)-spent)
@@ -22,7 +22,7 @@ def personal_week(data,today,person_id,include_rewards=True):
 
 def family_focus(data,today,person_id,summary=None):
     """Shared members can see household aggregate progress and their own rewards."""
-    result={"personal":personal_week(data,today,person_id),"goals":[]}
+    result={"personal":personal_week(data,today,person_id,summary=summary),"goals":[]}
     if preferences(data)["challenges_enabled"]:
         summary=summary if summary is not None else challenge_summary(data,today,person_id)
         result["goals"]=[{k:g[k] for k in ("id","current","target","complete")} for g in summary["goals"]]
