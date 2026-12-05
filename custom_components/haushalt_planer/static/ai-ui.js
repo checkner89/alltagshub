@@ -120,11 +120,14 @@ async function generate(p,s,t,locale){
   const wireMode=mode==='meals'&&p.data.preferences?.recipes_enabled!==false?'meal_recipes':mode;
   const result=await p.request('ai_draft',{mode:wireMode,entity,text:source,language:locale,consent:true});
   if(!current(p,s,epoch)||result?.mode!==wireMode||!result.draft)return;
-  s.result=result.draft;
+  s.result=result.draft;s.resultWeek=p.mealWeek||p.data.week;s.resultRevision=p.data.revision;
  }catch(e){if(current(p,s,epoch))s.error=errorText(t,aiErrorKey(e))}
  finally{if(current(p,s,epoch)){s.busy=false;p.render()}}
 }
-async function adopt(p,s,row,t){
+export function availableMealDates(week,today,rows,events,slot='dinner'){
+ return Array.from({length:7},(_,i)=>addDays(week,i)).filter(day=>day>=today&&!rows.some(r=>r.date===day&&r.slot===slot)&&!events.some(r=>r.date===day));
+}
+async function adopt(p,s,row,t,target){
  if(!permitted(p)||p.busy||s.busy||p.activeDialog||!s.result)return;
  const epoch=s.epoch,mode=modes[p.tab];
  if(mode==='recipe'){
@@ -138,8 +141,9 @@ async function adopt(p,s,row,t){
  }else{
   if(p.hasActiveEditor?.())return;
   if(mode==='meals'){
-   const week=p.mealWeek||p.data.week,day=p.data.today>=week&&p.data.today<=addDays(week,6)?p.data.today:week;
-   p.mealDraft={...p.mealBlank(day),title:row.title,note:row.note,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(row),revision:p.data.revision}: {})};p.mealPickerOpen=false;p.mealQuery=row.title.slice(0,200);p.mealRecipes=[];void p.mealRecipeSearch?.();
+   const week=p.mealWeek||p.data.week,slot=target?.slot||'dinner',days=availableMealDates(week,p.data.today,p.mealRows||[],p.mealEvents||[],slot),day=target?.day||days[0];
+   if(p.mealError||p.mealExternalError||!days.includes(day)||s.resultWeek!==week||s.resultRevision!==p.data.revision){p.notice=t('Bitte freie Mahlzeiten und aktuellen Plan erneut prüfen.','Review free meal slots and refresh the plan.');p.render();return}
+   p.mealDraft={...p.mealBlank(day),slot,title:row.title,note:row.note,weekly_revision:p.data.revision,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(row),revision:p.data.revision}: {})};p.mealPickerOpen=false;p.mealQuery=row.title.slice(0,200);p.mealRecipes=[];void p.mealRecipeSearch?.();
   }else if(mode==='shopping'){
    p.shoppingDraft={...p.blankShopping(),name:row.name,quantity:row.quantity};
   }else if(mode==='todos'){
@@ -224,7 +228,14 @@ function render(p,s,t,locale){
  if(s.result){
   details.append(el(p,'h3',t('KI-Vorschläge · bitte prüfen','AI suggestions · review required')),el(p,'small',t('KI kann Fehler machen. Prüfe Mengen, Inhalte, Termine und Eignung. Es wird nichts automatisch gespeichert.','AI may make mistakes. Check amounts, content, dates and suitability. Nothing is saved automatically.')));
   const rows=recipe?[s.result]:mode==='meals'?s.result.suggestions:s.result.items;
-  for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));if(recipe||mode==='meals'&&row.ingredients){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')],['description',t('Beschreibung','Description')],['prep_time',t('Vorbereitung (geschätzt)','Prep (estimated)')],['cook_time',t('Kochzeit (geschätzt)','Cook time (estimated)')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy;result.append(use);details.append(result)}
+  for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));if(recipe||mode==='meals'&&row.ingredients){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')],['description',t('Beschreibung','Description')],['prep_time',t('Vorbereitung (geschätzt)','Prep (estimated)')],['cook_time',t('Kochzeit (geschätzt)','Cook time (estimated)')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));let target;let dateSelect,slotSelect;
+  if(mode==='meals'){
+   const slotLabel=el(p,'label',t('Mahlzeit','Meal')),dayLabel=el(p,'label',t('Freier Tag','Free day'));slotSelect=el(p,'select');dateSelect=el(p,'select');slotSelect.dataset.aiMealSlot='true';dateSelect.dataset.aiMealDate='true';
+   for(const [value,name] of [['dinner',t('Abendessen','Dinner')],['lunch',t('Mittagessen','Lunch')]]){const opt=el(p,'option',name);opt.value=value;slotSelect.append(opt)}
+   const sync=()=>{dateSelect.replaceChildren();for(const day of availableMealDates(p.mealWeek||p.data.week,p.data.today,p.mealRows||[],p.mealEvents||[],slotSelect.value)){const opt=el(p,'option',day);opt.value=day;dateSelect.append(opt)}if(!dateSelect.options.length){const opt=el(p,'option',t('Kein freier Tag','No free day'));opt.value='';dateSelect.append(opt)}};
+   sync();slotSelect.addEventListener('change',()=>{sync();use.disabled=!dateSelect.value||s.busy||p.busy});slotLabel.append(slotSelect);dayLabel.append(dateSelect);result.append(slotLabel,dayLabel);
+  }
+  const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t,slotSelect?{slot:slotSelect.value,day:dateSelect.value}:undefined));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy||!!dateSelect&&!dateSelect.value;result.append(use);details.append(result)}
  }
  section.append(details);
  main.append(section);
