@@ -1,4 +1,11 @@
-# Android Connect – HA-connected beta candidate (0.25.9)
+# Android Connect – full HA panel candidate (0.25.10)
+
+Android Connect opens the complete existing Home Assistant Alltagshub panel in a browser-owned Custom Tab. Its 19 shortcuts are optional navigation requests; enabled modules and authorization are decided by the existing authenticated server and panel. No native credential handling, WebView or independent household data store. See [full Android scope and acceptance guide](../docs/ANDROID-FULL-PANEL-0.25.10.md).
+
+The previous signed debug APK build passed, but the emulator did not boot. The new candidate must pass both CI and physical device checks before distribution.
+
+## Historical 0.25.9 guide
+
 
 The current candidate is a native connection guide, not a native household app. It validates HTTPS origin syntax and opens the existing panel in a trusted external app only after confirmation. It has no INTERNET permission, native login, WebView, persistent address or token storage. See [bilingual beta installation and acceptance guide](../docs/ANDROID-BETA-0.25.md).
 
