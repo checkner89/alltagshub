@@ -6,7 +6,6 @@ not an HTTP server, login service, HA emulator or production synchronization API
 from contextlib import contextmanager
 from copy import deepcopy
 from hashlib import sha256
-from pathlib import Path
 from secrets import token_urlsafe
 from threading import RLock
 from time import monotonic
@@ -83,7 +82,7 @@ class LocalStore:
             return self._read(account)
 
     def mutate(self, account, payload):
-        if not isinstance(payload,dict) or payload.get("action") not in SHOP_ACTIONS:
+        if not isinstance(payload,dict) or not isinstance(payload.get("action"),str) or payload["action"] not in SHOP_ACTIONS:
             raise PlatformError("unsupported")
         with self.transaction():
             before = self._read(account)
@@ -163,6 +162,7 @@ class LocalPlatform:
                     return {"modules":{k:k=="shopping" for k in MODULES}}
                 raise PlatformError("unsupported")
             if operation=="get":
+                if payload: raise PlatformError("invalid_input")
                 data=self.store.read(account)
             elif operation=="change":
                 data=self.store.mutate(account,payload)
