@@ -9,7 +9,7 @@ public final class BetaInfo {
         if (version == null || !version.matches("[0-9]+\\.[0-9]+\\.[0-9]+(?:-connect-beta)?")
                 || sdk < 26 || sdk > 1000) throw new IllegalArgumentException("Invalid build metadata");
         return "Alltagshub Connect " + version + "\nAndroid API: " + sdk
-            + "\nMode: HA external browser\nHTTPS origin syntax: " + (addressValid ? "valid" : "not validated")
+            + "\nMode: HA browser-owned full panel\nHTTPS origin syntax: " + (addressValid ? "valid" : "not validated")
             + "\nServer reachability: not tested\nNative authentication: disabled";
     }
     public static URI feedback() {
