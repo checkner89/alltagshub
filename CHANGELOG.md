@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.25.10
+
+**Android – vollständige HA-Oberfläche / Full HA panel**
+
+- Browsergestützte Android-App-Ansicht (Custom Tabs) mit 19 Startbereichen aus der bestehenden Alltagshub-Navigation. / Browser-owned Android app view (Custom Tabs) with 19 launch areas matching the existing Alltagshub navigation.
+- Dieselbe serverseitige Fachlogik, dieselben Daten und Berechtigungen wie in HA; keine zweite Haushaltsdatenbank oder nachgebauten Module. / Same HA-backed domain logic, data and permissions; no second household store or simulated modules.
+- Einmalige, erlaubnisgeprüfte Modulnavigation nach erfolgreichem Snapshot-Laden; deaktivierte Module, eingeschränkte Konten und unberechtigte Einstellungen bleiben gesperrt. / One-shot authorized navigation after snapshot loading; disabled modules, restricted accounts and unauthorized settings remain blocked.
+- HTTPS-Adressprüfung, Zielbestätigung, sichtbare Browseradresse, keine nativen Zugangsdaten, kein eingebetteter WebView. Externe Browseralternative nur nach Bestätigung. / HTTPS validation, destination confirmation, visible browser address, no native credentials or embedded WebView; separately confirmed fallback.
+- Java-/Python-Vertragstests für die 19 Routen, zweisprachige Browsertests und verbesserte Emulator-Startdiagnose. / Java/Python route contracts, bilingual browser tests and improved emulator boot diagnostics.
+- 0.25.9 HA-Qualität, Marketplace und signierter Debug-Build erfolgreich; Emulator startete nicht. Neue vollständige CI und reale Android-Endgeräteprüfung offen. / Prior HA quality, Marketplace and signed debug build passed; emulator did not boot. New CI and real-device acceptance pending.
+- Keine native Standalone-Oberfläche, keine native OAuth-Sitzung, keine garantierte Android-spezifische Geräteintegration oder Offline-Synchronisation. / No native standalone UI, native OAuth session, guaranteed Android-specific device integration or offline sync.
+
 ## 0.25.9
 
 **Android Connect – HA-verbundener Testkandidat / HA-connected beta candidate**
