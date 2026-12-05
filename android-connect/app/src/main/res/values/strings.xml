@@ -161,4 +161,16 @@
     <string name="shortcut_pin">Pin area to home screen</string>
     <string name="shortcut_pin_confirm">Create a public shortcut to this area? It contains no account, server address or household data. You still confirm the connection when opening it.</string>
     <string name="notification_settings">Notification settings</string>
+    <string name="local_reset">Delete local saved data</string>
+    <string name="local_reset_confirm">Delete saved local text and shopping drafts, their encryption keys and the active local reminder? Home Assistant, browser sessions and externally exported files are not changed.</string>
+    <string name="local_reset_done">Local saved drafts deleted.</string>
+    <string name="local_reset_partial">Some local data could not be deleted. Retry or use Android app storage settings.</string>
+    <string name="shopping_backup_export">Export encrypted backup</string>
+    <string name="shopping_backup_import">Import encrypted backup</string>
+    <string name="shopping_backup_password">Backup password</string>
+    <string name="shopping_backup_repeat">Repeat password</string>
+    <string name="shopping_backup_help">Use a unique password of at least 12 characters. It cannot be recovered. Only the local shopping draft is included.</string>
+    <string name="shopping_backup_restore_help">Enter the backup password. Review replacement before applying the restored list.</string>
+    <string name="shopping_backup_invalid">Use at least 12 matching characters.</string>
+    <string name="shopping_backup_saved">Encrypted shopping backup exported.</string>
 </resources>

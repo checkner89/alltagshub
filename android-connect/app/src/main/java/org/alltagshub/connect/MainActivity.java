@@ -163,6 +163,7 @@ public final class MainActivity extends Activity {
         text(form,R.string.help_text,15,false);
         button(form,R.string.diagnostics,R.id.diagnostics).setOnClickListener(v -> showDiagnostics());
         button(form,R.string.feedback,R.id.feedback).setOnClickListener(v -> showFeedback());
+        Button reset=new Button(this);reset.setText(R.string.local_reset);reset.setAllCaps(false);reset.setMinHeight(dp(48));form.addView(reset);reset.setOnClickListener(v->resetLocal(reset));
         text(form,R.string.prototype_boundary,14,false);
         TextView version=text(form,R.string.version_label,12,false);
         version.setText(getString(R.string.version_label,BuildConfig.VERSION_NAME));
@@ -347,6 +348,21 @@ public final class MainActivity extends Activity {
         } catch (ActivityNotFoundException | SecurityException ex) {
             new AlertDialog.Builder(this).setMessage(R.string.no_browser).setPositiveButton(android.R.string.ok,null).show();
         }
+    }
+    private void resetLocal(Button control){
+        new AlertDialog.Builder(this).setTitle(R.string.local_reset).setMessage(R.string.local_reset_confirm)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->{
+                control.setEnabled(false);LocalReminder.cancel(this);refreshReminder();
+                final android.content.Context context=getApplicationContext();
+                new Thread(()->{
+                    boolean cleared=true;try{new DraftVault(context).clear();}catch(Exception e){cleared=false;}
+                    try{new ShoppingDraftVault(context).clear();}catch(Exception e){cleared=false;}
+                    final boolean success=cleared;runOnUiThread(()->{
+                        if(isFinishing()||isDestroyed())return;control.setEnabled(true);
+                        new AlertDialog.Builder(this).setMessage(success?R.string.local_reset_done:R.string.local_reset_partial).setPositiveButton(android.R.string.ok,null).show();
+                    });
+                },"alltagshub-local-reset").start();
+            }).show();
     }
     private void showDiagnostics() {
         String report=BetaInfo.report(BuildConfig.VERSION_NAME,android.os.Build.VERSION.SDK_INT,checkedOrigin!=null);

@@ -161,4 +161,16 @@
     <string name="shortcut_pin">Bereich an Startbildschirm anheften</string>
     <string name="shortcut_pin_confirm">Öffentlichen Schnellzugriff zu diesem Bereich erstellen? Er enthält weder Konto, Serveradresse noch Haushaltsdaten. Die Verbindung muss beim Öffnen weiterhin bestätigt werden.</string>
     <string name="notification_settings">Benachrichtigungseinstellungen</string>
+    <string name="local_reset">Lokal gespeicherte Daten löschen</string>
+    <string name="local_reset_confirm">Gespeicherte lokale Text- und Einkaufsentwürfe, deren Schlüssel und die aktive lokale Erinnerung löschen? Home Assistant, Browsersitzungen und extern exportierte Dateien bleiben unverändert.</string>
+    <string name="local_reset_done">Lokale gespeicherte Entwürfe gelöscht.</string>
+    <string name="local_reset_partial">Einige lokale Daten konnten nicht gelöscht werden. Erneut versuchen oder Android-App-Speichereinstellungen nutzen.</string>
+    <string name="shopping_backup_export">Verschlüsselte Sicherung exportieren</string>
+    <string name="shopping_backup_import">Verschlüsselte Sicherung importieren</string>
+    <string name="shopping_backup_password">Sicherungspasswort</string>
+    <string name="shopping_backup_repeat">Passwort wiederholen</string>
+    <string name="shopping_backup_help">Eigenes Passwort mit mindestens 12 Zeichen verwenden. Es kann nicht wiederhergestellt werden. Enthält nur den lokalen Einkaufsentwurf.</string>
+    <string name="shopping_backup_restore_help">Sicherungspasswort eingeben. Vor dem Ersetzen der aktuellen Liste bestätigen.</string>
+    <string name="shopping_backup_invalid">Mindestens 12 übereinstimmende Zeichen eingeben.</string>
+    <string name="shopping_backup_saved">Verschlüsselte Einkaufssicherung exportiert.</string>
 </resources>
