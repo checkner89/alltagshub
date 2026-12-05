@@ -3,12 +3,12 @@
 const allowed=new Set(['shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear']);
 const failure=code=>Object.assign(Error(code),{code});
 export class StandaloneClient {
- #bridge; #session; #generation=0;
+ #bridge; #session; #generation=0; #revision=null; #draft=null; #draftBusy=false;
  constructor(bridge,session){
   if(typeof bridge?.request!=='function'||typeof bridge?.online!=='function'||typeof session!=='string'||!session)throw failure('invalid_transport');
   this.#bridge=bridge;this.#session=session;
  }
- close(){this.#generation++;this.#session=null}
+ close(){this.#generation++;this.#session=null;this.#revision=null;this.#draft=null;this.#draftBusy=false}
  async #request(operation,payload={}){
   if(!this.#session)throw failure('session_required');
   if(this.#bridge.online()!==true)throw failure('offline');
@@ -27,7 +27,59 @@ export class StandaloneClient {
  }
  status(){return this.#request('platform',{action:'status'})}
  capabilities(){return this.#request('platform',{action:'capabilities'})}
- read(){return this.#request('get')}
+ async read(){const data=await this.#request('get');if(!Number.isSafeInteger(data?.revision)||data.revision<0)throw failure('invalid_snapshot');this.#revision=data.revision;return data}
+ // In-memory offline draft, scoped to this client. Only an addition is supported.
+ // No device persistence, automatic replay or cross-account transfer.
+ stageShoppingAdd(name,quantity=''){
+  if(!this.#session)throw failure('session_required');
+  if(this.#draft||this.#draftBusy)throw failure('draft_exists');
+  if(!Number.isSafeInteger(this.#revision))throw failure('snapshot_required');
+  if(typeof name!=='string'||!name.trim()||Array.from(name.trim()).length>120||
+     typeof quantity!=='string'||Array.from(quantity.trim()).length>60)throw failure('invalid_input');
+  this.#draft={name:name.trim(),quantity:quantity.trim(),revision:this.#revision,state:'pending'};
+  return this.shoppingDraft();
+ }
+ shoppingDraft(){return this.#draft?Object.freeze({...this.#draft}):null}
+ discardShoppingDraft(){
+  if(this.#draftBusy)throw failure('draft_busy');
+  this.#draft=null;
+ }
+ async reviewShoppingDraft(){
+  if(!this.#draft||this.#draftBusy)throw failure('draft_unavailable');
+  const draft=this.#draft;this.#draftBusy=true;
+  try{
+   const data=await this.read();
+   if(this.#draft!==draft)throw failure('stale_session');
+   if(draft.state!=='uncertain')draft.state=data.revision===draft.revision?'ready':'conflict';
+   return this.shoppingDraft();
+  }finally{this.#draftBusy=false}
+ }
+ // Call only after displaying the conflict and receiving explicit user approval.
+ rebaseShoppingDraft(reviewedRevision){
+  const draft=this.#draft;
+  if(this.#draftBusy||!draft||draft.state!=='conflict'||reviewedRevision!==this.#revision)throw failure('review_required');
+  draft.revision=reviewedRevision;draft.state='pending';return this.shoppingDraft();
+ }
+ async commitShoppingDraft(reviewedRevision){
+  const draft=this.#draft;
+  if(this.#draftBusy||!draft||draft.state!=='ready'||reviewedRevision!==draft.revision||
+     reviewedRevision!==this.#revision)throw failure('review_required');
+  if(this.#bridge.online()!==true)throw failure('offline');
+  const requestId=newRequestId();
+  this.#draftBusy=true;
+  try{
+   const data=await this.change({action:'shopping_add',name:draft.name,quantity:draft.quantity,
+    expected_revision:draft.revision,request_id:requestId});
+   if(this.#draft!==draft)throw failure('stale_session');
+   if(!Number.isSafeInteger(data?.revision)||data.revision<=draft.revision)throw failure('invalid_snapshot');
+   this.#revision=data.revision;this.#draft=null;return data;
+  }catch(error){
+   // A missing acknowledgement may mean that the server wrote successfully.
+   // Preserve the draft for manual reconciliation; never silently retry or rebase it.
+   if(this.#draft===draft)draft.state=error?.code==='conflict'?'conflict':'uncertain';
+   throw error;
+  }finally{this.#draftBusy=false}
+ }
  change(payload){
   if(!payload||!allowed.has(payload.action)||!Number.isSafeInteger(payload.expected_revision)||payload.expected_revision<0||typeof payload.request_id!=='string'||!(/^[a-f0-9]{32}$/).test(payload.request_id))throw failure('invalid_input');
   return this.#request('change',payload);
