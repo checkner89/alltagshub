@@ -39,7 +39,7 @@ jobs:
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: android-connect-beta-0.26.0-debug
+          name: android-connect-beta-0.26.9-debug
           path: |
             android-connect/app/build/outputs/apk/debug/*.apk
             android-connect/app/build/outputs/apk/debug/SHA256SUMS.txt
