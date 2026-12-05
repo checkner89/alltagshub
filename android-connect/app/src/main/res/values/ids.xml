@@ -11,4 +11,6 @@
     <item type="id" name="reminder_start"/>
     <item type="id" name="reminder_cancel"/>
     <item type="id" name="reminder_status"/>
+    <item type="id" name="native_open"/>
+    <item type="id" name="native_draft"/>
 </resources>
