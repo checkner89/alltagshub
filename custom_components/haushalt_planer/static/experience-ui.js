@@ -724,6 +724,11 @@ const css=String.raw`
 .meal-suggestions button{white-space:normal;overflow-wrap:anywhere;min-height:44px;text-align:start}
 .meal-suggestions .meal-choice{display:grid;gap:4px;justify-items:start;width:100%;min-width:0}
 .meal-suggestions small{display:block;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.weekly-suggestions{display:grid;gap:12px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:var(--radius-control);margin-block:12px}
+.weekly-suggestions .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.weekly-suggestions .fields>*{min-width:0}.weekly-suggestions input,.weekly-suggestions select{width:100%;min-width:0;box-sizing:border-box}
+.weekly-suggestions p{margin:0;line-height:1.45}.weekly-suggestions small{display:block;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.weekly-suggestions button{white-space:normal;overflow-wrap:anywhere;min-height:44px}.weekly-suggestions .meal-choice{display:grid;gap:4px;justify-items:start;text-align:start;width:100%;margin-top:8px;min-width:0}
 .meal-editor-actions{display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .meal-editor-actions button{min-height:44px;min-width:120px}
 @container meal-editor (max-width:430px){.meal-editor .meal-editor-fields{grid-template-columns:minmax(0,1fr);gap:12px}.meal-editor-actions button{width:100%}}
