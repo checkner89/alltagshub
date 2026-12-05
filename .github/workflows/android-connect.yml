@@ -39,7 +39,7 @@ jobs:
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: android-connect-beta-0.25.9-debug
+          name: android-connect-beta-0.25.10-debug
           path: |
             android-connect/app/build/outputs/apk/debug/*.apk
             android-connect/app/build/outputs/apk/debug/SHA256SUMS.txt
@@ -72,14 +72,17 @@ jobs:
       - name: Boot emulator and execute synthetic instrumentation
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/emulator/emulator" -avd alltagshub-ci -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'adb emu kill || true' EXIT
-          timeout 300 adb wait-for-device
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd alltagshub-ci -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -feature -Vulkan > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'adb -s emulator-5554 emu kill || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+          export ANDROID_SERIAL=emulator-5554
           for i in $(seq 1 120); do
-            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then break; fi
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then cat "$RUNNER_TEMP/emulator.log"; exit 1; fi
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = "1" ]; then break; fi
             sleep 5
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+          if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" != "1" ]; then cat "$RUNNER_TEMP/emulator.log"; exit 1; fi
           adb shell input keyevent 82
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
@@ -90,6 +93,7 @@ jobs:
         with:
           name: android-emulator-test-evidence
           path: |
+            ${{ runner.temp }}/emulator.log
             android-connect/app/build/reports/androidTests/connected/
             android-connect/app/build/outputs/androidTest-results/connected/
           if-no-files-found: warn
