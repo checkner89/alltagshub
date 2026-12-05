@@ -48,31 +48,48 @@ final class LocalReminder {
     static boolean schedule(Context c,int minutes) {
         if(!canNotify(c))return false;
         long deadline=ReminderPolicy.deadline(SystemClock.elapsedRealtime(),minutes);
-        cancel(c);
         AlarmManager alarms=c.getSystemService(AlarmManager.class);
         if(alarms==null)return false;
+        SharedPreferences p=prefs(c);
+        String previous=p.getString("token","");
+        long previousDeadline=p.getLong("deadline",0);
         String token=UUID.randomUUID().toString();
-        if(!prefs(c).edit().putString("token",token).putLong("deadline",deadline).commit())return false;
         PendingIntent pi=PendingIntent.getBroadcast(c,0,alarmIntent(c,token),
             PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_ONE_SHOT);
         try {
+            // Keep the existing reminder until the replacement is registered and persisted.
             alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,deadline,pi);
-            return true;
-        }catch(RuntimeException ex){pi.cancel();prefs(c).edit().clear().commit();return false;}
+        }catch(RuntimeException ex){pi.cancel();return false;}
+        if(!p.edit().putString("token",token).putLong("deadline",deadline).commit()){
+            // A failed commit may still have changed SharedPreferences in memory.
+            alarms.cancel(pi);pi.cancel();
+            SharedPreferences.Editor restore=p.edit().clear();
+            if(!previous.isEmpty())restore.putString("token",previous).putLong("deadline",previousDeadline);
+            restore.commit();
+            return false;
+        }
+        cancelAlarm(c,previous);
+        clearNotice(c);
+        return true;
+    }
+    private static void cancelAlarm(Context c,String token){
+        if(token.isEmpty())return;
+        PendingIntent pi=existing(c,token);
+        if(pi!=null){
+            AlarmManager alarms=c.getSystemService(AlarmManager.class);
+            if(alarms!=null)alarms.cancel(pi);
+            pi.cancel();
+        }
+    }
+    private static void clearNotice(Context c){
+        NotificationManager nm=c.getSystemService(NotificationManager.class);
+        if(nm!=null)nm.cancel(NOTICE);
     }
     static void cancel(Context c) {
         String token=prefs(c).getString("token","");
         prefs(c).edit().clear().commit();
-        if(!token.isEmpty()){
-            PendingIntent pi=existing(c,token);
-            if(pi!=null){
-                AlarmManager alarms=c.getSystemService(AlarmManager.class);
-                if(alarms!=null)alarms.cancel(pi);
-                pi.cancel();
-            }
-        }
-        NotificationManager nm=c.getSystemService(NotificationManager.class);
-        if(nm!=null)nm.cancel(NOTICE);
+        cancelAlarm(c,token);
+        clearNotice(c);
     }
     static void deliver(Context c,Intent intent) {
         String token=prefs(c).getString("token","");
