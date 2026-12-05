@@ -22,7 +22,7 @@ body:
     id: version
     attributes:
       label: Alltagshub version / Version
-      placeholder: "0.25.9 / 0.25.9-connect-beta"
+      placeholder: "0.25.10 / 0.25.10-connect-beta"
     validations:
       required: true
   - type: input
