@@ -58,4 +58,18 @@ main .calendar-date{border-color:var(--premium-border);border-radius:var(--radiu
 main .calendar-date b{font-variant-numeric:tabular-nums}
 main .metrics section{border-color:var(--premium-border)}
 @media(max-width:600px){main .week-grid{gap:var(--space-3)}}
+
+/* 0.36.5 — kitchen workflow */
+main .meal-day{border-color:var(--premium-border)}
+main .meal-entry{border-radius:var(--radius-control)}
+main .meal-today{box-shadow:inset 0 0 0 1px var(--accent)}
+main .recipe-hero{border-radius:var(--radius-card)}
+main .recipe-thumb{border-radius:12px;background:var(--soft)}
+main .recipe-row-copy strong{line-height:1.35}
+main .recipe-portion-box{border-color:var(--premium-border);border-radius:var(--radius-control)}
+main .recipe-step-list{line-height:1.55}
+main .shopping-row{border-top-color:var(--premium-border)}
+main .shopping-add-line{gap:var(--space-2)}
+main .recipe-import-card,main .kitchen-starters{border-color:var(--premium-border)}
+/* Never apply aspect-ratio or percentage heights to recipe list rows. */
 `;
