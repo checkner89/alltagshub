@@ -96,13 +96,14 @@ public final class NativeToolsActivity extends Activity {
         Object saved=getLastNonConfigurationInstance();
         if(saved instanceof Retained){
             Retained r=(Retained)saved;draft.setText(r.text);pending=r.pending;pendingText=r.pendingText;cameraFile=r.camera;
-        }else{
+        }else if(state==null){
             try{
                 String incoming=getIntent().getStringExtra(DRAFT_EXTRA);
                 if(incoming!=null){DraftContent.encode(incoming);draft.setText(incoming);}
             }catch(RuntimeException malformed){status.setText(R.string.native_invalid_text);}
         }
-        setIntent(new Intent());
+        // Retain the component for lifecycle recreation; never retain the inbound draft extra.
+        setIntent(new Intent(this,NativeToolsActivity.class));
         scroll.addView(form);setContentView(scroll);form.requestFocus();scroll.requestApplyInsets();
         File dir=new File(getCacheDir(),"barcode_capture");
         File[] old=dir.listFiles();
