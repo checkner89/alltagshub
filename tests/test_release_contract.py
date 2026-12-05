@@ -117,7 +117,7 @@ class ReleaseContractTests(unittest.TestCase):
         tree=ET.parse(root/'AndroidManifest.xml').getroot()
         ns='{http://schemas.android.com/apk/res/android}'
         self.assertEqual({x.get(ns+'name') for x in tree.findall('uses-permission')},
-                         {'android.permission.POST_NOTIFICATIONS'})
+                         {'android.permission.POST_NOTIFICATIONS','android.permission.CAMERA'})
         for name in ('.ReminderReceiver','.QuickAccessWidget'):
             receiver=next(x for x in tree.findall('./application/receiver') if x.get(ns+'name')==name)
             self.assertEqual(receiver.get(ns+'exported'),'false')
