@@ -83,4 +83,14 @@ main .private-row{border-bottom-color:var(--premium-border)}
 main .private-row-main{min-width:0;overflow-wrap:anywhere}
 main .calendar-strip{gap:var(--space-2)}
 @media(max-width:600px){main .calendar-strip{gap:var(--space-1)}}
+
+/* 0.36.7 — finance, rewards and reporting */
+main .private-metrics{gap:var(--space-3)}
+main .private-metric{background:var(--soft);border-color:var(--premium-border);border-radius:var(--radius-control)}
+main .private-chart-track{border-radius:999px;overflow:hidden}
+main .private-chart-fill{border-radius:999px}
+main :is(.private-amount,.reward-balance){font-variant-numeric:tabular-nums}
+main .reward-summary{border-color:var(--premium-border)}
+main .reward-actions{gap:var(--space-2)}
+main .stat-person{border-top-color:var(--premium-border)}
 `;
