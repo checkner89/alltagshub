@@ -154,7 +154,7 @@ public final class MainActivity extends Activity {
         text(form,R.string.shopping_local_title,18,true);
         text(form,R.string.shopping_local_help,14,false);
         Button local=new com.google.android.material.button.MaterialButton(this);local.setText(R.string.shopping_local_open);local.setMinHeight(dp(48));local.setAllCaps(false);form.addView(local);local.setOnClickListener(v->startActivity(new Intent(this,ShoppingDraftActivity.class)));
-        Button event=new com.google.android.material.button.MaterialButton(this);event.setText(R.string.calendar_draft_title);event.setMinHeight(dp(48));event.setAllCaps(false);form.addView(event);event.setOnClickListener(v->startActivity(new Intent(this,CalendarDraftActivity.class)));
+        Button calendarDraft=new com.google.android.material.button.MaterialButton(this);calendarDraft.setText(R.string.calendar_draft_title);calendarDraft.setMinHeight(dp(48));calendarDraft.setAllCaps(false);form.addView(calendarDraft);calendarDraft.setOnClickListener(v->startActivity(new Intent(this,CalendarDraftActivity.class)));
         text(form,R.string.native_heading,18,true);
         text(form,R.string.native_launcher_help,15,false);
         button(form,R.string.native_open,R.id.native_open).setOnClickListener(v->startActivity(new Intent(this,NativeToolsActivity.class)));
