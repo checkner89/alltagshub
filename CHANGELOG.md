@@ -1,5 +1,46 @@
 # Änderungen
 
+## 0.22.9
+
+**Konsolidierter Entwicklungskandidat / Consolidated development candidate**
+
+- Zusammenführung der Meilensteine 0.22.2–0.22.8 mit Versionsabgleich, Regressionstests und DE/EN-Dokumentation. / Consolidated milestones 0.22.2–0.22.8, version alignment, regression tests and bilingual documentation.
+- CI, reale Endgeräte, HA-Entitätsberechtigungen und realer AI Task Anbieter müssen abschließend verifiziert werden. / Final CI, physical devices, real HA permissions and live AI Task provider acceptance remain open.
+
+## 0.22.8
+
+- Responsive Vorschau- und Empfehlungsbereiche, Sitzungs-/Entsperrungsgrenzen, automatisierte Python- und Browser-Regressionen für DE/EN und WebKit.
+- Responsive review panels, session/unlock scoping and Python and bilingual browser regressions including WebKit.
+
+## 0.22.7
+
+- Optionaler, einmaliger Statuscheck vorhandener Geräteverknüpfungen mit HA-Leseberechtigung. Keine neuen automatischen Auslöser, keine Gerätesteuerung oder automatische Erledigung durch diesen Check.
+- Opt-in snapshot of existing linked devices with HA read permission. No new automatic trigger, device control or automatic completion from this check.
+
+## 0.22.6
+
+- Aufgabenfokus: überfällige, heutige und kommende Aufgaben nach konfigurierter Priorität. / Task focus: overdue, today and upcoming tasks ordered by configured priority.
+
+## 0.22.5
+
+- Erklärbare Zuweisungsvorschläge nach Verfügbarkeit, Wochenbudget und Arbeitslast; feste und manuelle Zuweisungen bleiben unverändert. Einzelbestätigung mit Revisionsprüfung.
+- Explainable assignment suggestions based on availability, capacity and workload, preserving fixed and manual assignments. Individual confirmation with revision check.
+
+## 0.22.4
+
+- Voraussichtliche Fehlmengen aus vorhandenen und vorgeschlagenen Mahlzeiten; bestehende Einkaufsartikel markiert. Erst Mahlzeiten speichern, dann im Zutatenabgleich Einkauf bestätigen.
+- Estimated shortfalls from current and proposed meals, marking existing shopping items. Save meals first, then confirm shopping in the ingredient check.
+
+## 0.22.3
+
+- KI-Rezeptentwürfe gezielt auf freie Mittag- oder Abendessensplätze übernehmen, vollständige Rezepte prüfen und einzeln speichern. Explizite Anfragevorschau und Einwilligung bleiben erforderlich.
+- Copy full AI recipe drafts into selected free lunch or dinner slots; review and save individually. Explicit request preview and consent remain required.
+
+## 0.22.2
+
+- Vorhandene individuelle Ernährungsprofile optional für lokale Wochenvorschläge auswählen. Erkannte Ausschlussbegriffe filtern, Abneigungen und Vorlieben beeinflussen die Reihenfolge. Ernährungsweise und Allergene manuell prüfen.
+- Explicit selection of existing food profiles for local weekly suggestions. Detected exclusions are filtered, dislikes/preferences influence ranking. Dietary style and allergens require manual review.
+
 ## 0.22.1
 
 **Intelligente Wochenplanung / Intelligent weekly planning**
