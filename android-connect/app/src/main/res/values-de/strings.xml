@@ -146,4 +146,13 @@
     <string name="shopping_local_save_confirm">Verschlüsselten lokalen Einkaufsentwurf ersetzen?</string>
     <string name="shopping_local_load_confirm">Aktuelle Liste durch gespeicherten lokalen Entwurf ersetzen?</string>
     <string name="shopping_local_delete_confirm">Gespeicherten Einkaufsentwurf und Schlüssel löschen? Die aktuelle ungespeicherte Liste bleibt erhalten.</string>
+    <string name="calendar_draft_title">Kalendertermin vorbereiten</string>
+    <string name="calendar_draft_help">Termin vorbereiten und in deiner Kalender-App prüfen. Alltagshub liest und schreibt keine Kalenderdaten.</string>
+    <string name="calendar_event_title">Titel des Termins</string>
+    <string name="calendar_event_time">Datum und Uhrzeit</string>
+    <string name="calendar_pick_date">Datum wählen</string>
+    <string name="calendar_pick_time">Uhrzeit wählen</string>
+    <string name="calendar_open_editor">Kalender-Editor öffnen</string>
+    <string name="calendar_event_invalid">Gültigen Termintitel eingeben.</string>
+    <string name="calendar_handoff_confirm">Titel und ausgewählte Zeit an eine Kalender-App übergeben? Speichere den Termin dort bei Bedarf.</string>
 </resources>

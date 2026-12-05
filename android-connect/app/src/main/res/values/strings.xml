@@ -146,4 +146,13 @@
     <string name="shopping_local_save_confirm">Replace the encrypted local shopping draft?</string>
     <string name="shopping_local_load_confirm">Replace the current list with the saved local draft?</string>
     <string name="shopping_local_delete_confirm">Delete the encrypted saved shopping draft and its key? Current unsaved list remains.</string>
+    <string name="calendar_draft_title">Create calendar draft</string>
+    <string name="calendar_draft_help">Create an event and review it in your chosen calendar app. No calendar data is read or written by Alltagshub.</string>
+    <string name="calendar_event_title">Event title</string>
+    <string name="calendar_event_time">Date and time</string>
+    <string name="calendar_pick_date">Choose date</string>
+    <string name="calendar_pick_time">Choose time</string>
+    <string name="calendar_open_editor">Open calendar editor</string>
+    <string name="calendar_event_invalid">Enter a valid event title.</string>
+    <string name="calendar_handoff_confirm">Send the title and selected time to a calendar app? Save the event there if desired.</string>
 </resources>
