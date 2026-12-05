@@ -58,7 +58,7 @@ function startViewport(p){
  let frame=0,timers=[];
  const update=()=>{frame=0;if(p.isConnected)syncViewport(p)};
  const request=()=>{if(!frame)frame=w.requestAnimationFrame(update)};
- const settle=()=>{request();for(const t of timers)w.clearTimeout(t);timers=[100,300,700].map(ms=>w.setTimeout(request,ms))};
+ const settle=()=>{if(p.isConnected)syncViewport(p);request();for(const t of timers)w.clearTimeout(t);timers=[100,300,700].map(ms=>w.setTimeout(request,ms))};
  const ro=w.ResizeObserver?new w.ResizeObserver(request):null;
  ro?.observe(p);
  w.addEventListener('resize',settle);w.addEventListener('orientationchange',settle);
