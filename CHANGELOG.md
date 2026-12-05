@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.22.1
+
+**Intelligente Wochenplanung / Intelligent weekly planning**
+
+- Lokale Wochenvorschläge für freie Mittags- oder Abendessensplätze. Zutatenbedarf bestehender zukünftiger Mahlzeiten wird rechnerisch abgezogen und Vorräte nur einmal zugeteilt.
+- Local weekly suggestions for open lunch or dinner slots, with known stock allocated once after accounting for existing upcoming meals.
+- Bestehende Mahlzeiten und geladene externe Kalendertage bleiben unberührt. Jeder Vorschlag wird einzeln geprüft und gespeichert; veraltete Entwürfe werden beim Speichern abgewiesen.
+- Existing meals and loaded external calendar dates are preserved; individual review and save are required. Stale drafts are rejected on save.
+- Keine Allergen-Garantie, keine tatsächliche Vorratsreservierung, keine KI-Anfrage. / No allergy guarantee, actual stock reservation or AI request.
+- Backend and bilingual browser regression tests added; candidate CI and physical-device acceptance pending.
+
 ## 0.22.0
 
 **Intelligenter Haushalt – Entwicklungskandidat / Intelligent household – development candidate**
