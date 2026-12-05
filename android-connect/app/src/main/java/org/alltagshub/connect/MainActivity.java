@@ -167,10 +167,12 @@ public final class MainActivity extends Activity {
             if(action==EditorInfo.IME_ACTION_DONE){checkAddress();return true;} return false;
         });
         Object retained=getLastNonConfigurationInstance();
-        if (retained instanceof URI) {
-            input.setText(((URI)retained).toASCIIString());
-            checkAddress();
-        }
+        if (retained instanceof Retained) {
+            Retained saved=(Retained)retained;
+            module.setSelection(saved.moduleIndex);
+            reminderDuration.setSelection(saved.reminderIndex);
+            if(saved.origin!=null){input.setText(saved.origin.toASCIIString());checkAddress();}
+        }else applyQuickRoute(getIntent());
         scroll.addView(form); setContentView(scroll); form.requestFocus(); scroll.requestApplyInsets();
     }
 
@@ -237,8 +239,27 @@ public final class MainActivity extends Activity {
             input.setError(getString(R.string.invalid_endpoint));
         }
     }
-    /** Retain only a validated origin in memory for a configuration change; never save instance state. */
-    @Override public Object onRetainNonConfigurationInstance() { return checkedOrigin; }
+    /** No private data is persisted across process death. */
+    private static final class Retained {
+        final URI origin;
+        final int moduleIndex,reminderIndex;
+        Retained(URI origin,int moduleIndex,int reminderIndex){
+            this.origin=origin;this.moduleIndex=moduleIndex;this.reminderIndex=reminderIndex;
+        }
+    }
+    @Override public Object onRetainNonConfigurationInstance() {
+        return new Retained(checkedOrigin,module.getSelectedItemPosition(),reminderDuration.getSelectedItemPosition());
+    }
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);
+        setIntent(intent);
+        applyQuickRoute(intent);
+    }
+    private void applyQuickRoute(Intent intent){
+        String route=QuickAccessWidget.selectedRoute(intent);
+        if(route!=null&&module!=null)module.setSelection(Endpoint.VIEWS.indexOf(route));
+        // A widget preselects only; user must validate the address and confirm opening.
+    }
     private void confirmOpen() {
         if(checkedOrigin==null)return;
         final URI endpoint=Endpoint.panel(checkedOrigin.toASCIIString(),Endpoint.VIEWS.get(module.getSelectedItemPosition()));
