@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.36.13-115e55" alt="Version 0.36.13">
+<img src="https://img.shields.io/badge/Version-0.36.14-115e55" alt="Version 0.36.14">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -15,6 +15,8 @@
 Einheitliche Karten, ruhige Akzentfarben, sechs Farbpaletten und adaptive Ansichten. Das Design folgt der gewählten Hell-/Dunkel-Einstellung.
 
 ## Was steht heute an?
+
+Die Heute-Ansicht zeigt getrennte Karten, Aufgabenkennzahlen mit Symbolen und den tatsächlichen Erledigungsfortschritt.
 
 Sieh auf einen Blick, welche Aufgaben anstehen, wann der nächste Termin ist und was auf der Einkaufsliste fehlt. Wochenziele und die Übersicht für den ganzen Haushalt klappst du bei Bedarf auf.
 

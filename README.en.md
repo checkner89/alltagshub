@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.36.13-115e55" alt="Version 0.36.13">
+<img src="https://img.shields.io/badge/Version-0.36.14-115e55" alt="Version 0.36.14">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -15,6 +15,8 @@
 Consistent cards, calm accent colors, six palettes and adaptive views. The visual system follows the selected light/dark appearance.
 
 ## What’s on today?
+
+Today uses distinct cards, task metrics with icons and actual task completion progress.
 
 See which chores are due, what’s next on your calendar and what you still need to buy. Expand weekly goals and the household overview when you need more detail.
 

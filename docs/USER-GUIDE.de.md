@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.36.13 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.36.14 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -34,6 +34,8 @@ Der zusätzliche Schwerpunkt **Smart Home als Unterstützung** aktiviert Einkauf
 Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen.
 
 ## 2. Navigation und Startseite
+
+Auf der Heute-Ansicht zeigen drei Kennzahlen offene, erledigte und überfällige Aufgaben. Der Fortschrittsbalken berücksichtigt ausschließlich die für heute vorgesehenen freigegebenen Aufgaben. Überfällige Aufgaben werden separat gezählt.
 
 **Heute:** Zuerst Aufgaben, Termine, geplante Mahlzeiten und Einkauf, danach bis zu drei relevante Hinweise mit konkreten Aktionen (z. B. Vorräte prüfen oder Essen planen). Schnellerfassung ist unter **Schnell erfassen** aufklappbar und weiterhin über das Plus erreichbar. Die Kalender-Vorschau mit Anzahl und nächstem Termin erscheint nur, wenn du in der Kalenderverwaltung **Termine auf meiner Startseite anzeigen** und die automatische Aktualisierung aktivierst; sie bleibt im Kioskmodus verborgen. Termintexte werden nicht dauerhaft gespeichert. Die individuelle Dashboard-Konfiguration bleibt erhalten.
 
@@ -282,7 +284,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.36.13` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.36.14` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

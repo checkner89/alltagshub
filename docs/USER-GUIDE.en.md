@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.36.13 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.36.14 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -34,6 +34,8 @@ The additional **Smart home assistance** focus enables shopping and maintenance 
 Setup requires HA administrator rights. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**.
 
 ## 2. Navigation and dashboard
+
+The Today view shows three metrics for open, completed and overdue tasks. The progress bar covers accessible tasks scheduled for today only. Overdue tasks are counted separately.
 
 **Today:** Tasks, appointments, scheduled meals and shopping first, then up to three actionable suggestions, such as checking stock or planning a meal. Quick add is expandable and remains available through the plus button. The calendar preview with count and next appointment appears only if you enable **Show appointments on my dashboard** and automatic refresh in calendar settings; it is hidden in kiosk mode. Event text is not stored persistently. Individual dashboard configuration is retained.
 
@@ -280,7 +282,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.36.13` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.36.14` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

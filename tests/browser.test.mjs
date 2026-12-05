@@ -186,6 +186,10 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await grid.getAttribute('data-card-count'),'3');let g=await geometry();assert.equal(g.cols,2,JSON.stringify(g));assert.ok(g.cards[0].w>g.cards[1].w&&Math.abs(g.cards[0].y-g.cards[1].y)<2);assert.ok(await page.locator('[data-experience-quick="shopping"]').isVisible());assert.ok(await page.locator('.today-primary .experience-today-tasks').evaluate(e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)>=12));
    assert.equal(await tasks.getByText('Other account task').count(),0);
    assert.equal(await page.locator('.experience-today-counts strong').first().textContent(),'1');
+   assert.equal(await page.locator('.experience-today-counts .premium-metric-icon').count(),3);
+   const visual=await page.locator('.experience-today-counts > div').first().evaluate(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,radius:parseFloat(s.borderTopLeftRadius),revision:getComputedStyle(e.getRootNode().host).getPropertyValue('--premium-visual-version').trim()}});
+   assert.equal(visual.revision,'2');assert.ok(visual.radius>=16&&visual.background!=='rgba(0, 0, 0, 0)',JSON.stringify(visual));
+   assert.equal(await page.locator('.premium-today-progress progress').evaluate(e=>e.value),0);
    assert.ok(await page.locator('.experience-calendar-disabled').isVisible());
    assert.equal(await page.locator('.intelligent-row').count(),2);
    assert.ok(await page.locator('.intelligent-row').first().evaluate(e=>Math.abs(e.getBoundingClientRect().width-(e.parentElement.clientWidth-28))<4));
