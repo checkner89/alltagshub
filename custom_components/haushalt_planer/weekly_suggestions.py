@@ -31,7 +31,7 @@ def _units(required):
         result[name].add(unit)
     return result
 
-def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=None):
+def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=None, reviews=None):
     """Preserve existing meals, skip past/external dates, prefer distinct recipes."""
     servings = clean_servings(servings)
     if slot not in ("lunch", "dinner"):
@@ -74,9 +74,10 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         stock[key] = max(Fraction(0), stock[key] - quantity)
     unresolved += sum(len(units) > 1 or bool(stock_units[name] - units)
                       for name, units in planned_units.items())
+    reviews = reviews or {}
     candidates = []
     for rid, recipe in recipes.items():
-        if rid in used:
+        if rid in used or reviews.get(rid,{}).get("excluded"):
             continue
         req, unknown = _requirements(recipe, servings)
         if req:
@@ -102,7 +103,8 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                     missing += 1
             if not covered:
                 continue
-            score = (-Fraction(covered, covered + missing + uncertain), uncertain,
+            review = reviews.get(rid,{})
+            score = (bool(review.get("disliked")), -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
                      missing, -covered, recipe["title"].casefold(), rid)
             if best is None or score < best[0]:
                 best = (score, rid, recipe, req, units, covered, missing, uncertain)
@@ -117,6 +119,8 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
             planned_units[name].update(unit_set)
         suggestions.append({"date": day, "slot": slot, "servings": servings,
                             "recipe_id": rid, "title": recipe["title"],
-                            "covered": covered, "missing": missing, "unknown": uncertain})
+                            "covered": covered, "missing": missing, "unknown": uncertain,
+                            "diet_review": bool(reviews.get(rid,{}).get("review")),
+                            "disliked": bool(reviews.get(rid,{}).get("disliked"))})
     return {"items": suggestions, "unfilled": unfilled, "unresolved_meals": unresolved,
             "week": start.isoformat()}
