@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><body style="margin:0"><output></output><script type=module>
+if(!frameElement){for(const lang of ['de','en']){const f=document.createElement('iframe');f.lang=lang;f.src=location.href;document.body.append(f)}}else try {
+ const lang=frameElement?.lang||'de';
+ await import('../custom_components/haushalt_planer/static/panel.js');
+ const host=document.createElement('haushalt-planer-panel-v049');
+ const h={language:lang,locale:{language:lang},user:{id:'test',name:'Test',is_admin:true},states:{},config:{},callWS:()=>new Promise(()=>{})};
+ document.body.append(host);host.hass=h;
+ await customElements.whenDefined('haushalt-panel-'+lang+'-v049');
+ await new Promise(requestAnimationFrame);
+ const p=host.innerPanel;
+ p.mealWeek="2026-11-30";p.data={week:p.mealWeek,today:"2026-12-05",access:{},settings:{},tasks:[],people:[],rooms:[],members:[],family_focus:{personal:{}}};
+ p.tab='dashboard';p.render();
+ const root=p.shadowRoot,q=x=>root.querySelector(x),issues=[];
+ const weekly='[data-experience-disclosure="progress-dashboard"]';
+ if(!q('.experience-today + '+weekly))issues.push('order');
+ q(weekly+' summary').click();p.render();if(!q(weekly).open)issues.push('memory');
+ q('[data-experience-disclosure="dashboard-overview"]').open=true;
+ for(const page of ['dashboard','recipes','meals','shopping','family','settings']){
+ try{if(page==='settings'){p.draft=p.beginDraft(p.data);p.editTab='settings'}p.tab=page;p.render()}catch(e){issues.push(page+e);continue}
+ for(const width of [390,844,390,320,1280]){
+ if(frameElement){frameElement.width=width;frameElement.height=width===844?390:844}
+ host.style.width=width+'px';host.style.inlineSize=width+'px';
+ await new Promise(r=>setTimeout(r,100));
+ if(q('main').scrollWidth>width+1)issues.push(page+width);
+ }
+ if(page==='meals' && new Set([...root.querySelectorAll('[data-action="meal-add"]')].map(b=>b.ariaLabel)).size<7)issues.push('days')
+ }
+ document.querySelector('output').textContent=(issues.length?'FAIL '+issues:'PASS ')+lang
+}catch(e){document.querySelector('output').textContent=String(e)}
+</script>
+
+
+
+
+
+
+
