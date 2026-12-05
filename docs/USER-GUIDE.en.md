@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.22.1 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.22.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -278,7 +278,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.22.1` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.22.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -417,3 +417,7 @@ Open a meal, choose servings, then select **Suggest recipes from pantry** in the
 ### Intelligent weekly suggestions
 
 In Meal plan, choose lunch or dinner and servings under **Weekly suggestions**. The preview skips occupied slots, past dates and loaded external calendar dates. Known upcoming meal requirements are deducted from pantry stock in the calculation. Suggestions use distinct recipes and may leave days empty. Open, review and save each proposal individually; recalculate after saving. No actual stock reservation occurs. Unknown ingredients or external meals may make requirements incomplete; review allergens yourself.
+
+### Intelligent household (0.22.9)
+
+Optionally select existing food profiles in the meal plan (unlocked administrator session). Local matching filters detected exclusion terms and considers preferences; no allergy or dietary-style guarantee. The weekly draft displays estimated shortfalls. Save individual meals and then confirm shopping in the ingredient check. AI recipes can be assigned to free slots after explicit consent. In the calendar, **Task focus** offers administrators prioritized tasks, workload and proposed reassignments. Confirm every change individually. Optional device review reads only permitted states of already linked entities; it neither controls devices nor marks tasks complete.
