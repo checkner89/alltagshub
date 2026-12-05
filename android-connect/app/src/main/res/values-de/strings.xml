@@ -51,4 +51,25 @@
         <item>KI &amp; Integrationen</item>
         <item>Einstellungen</item>
     </string-array>
+    <string name="reminder_heading">Lokale Erinnerung</string>
+    <string name="reminder_help">Erinnere dich auf diesem Gerät, etwa beim Kochen. Unabhängig von Home Assistant. Android kann die Benachrichtigung verzögern; nach Neustart oder erzwungenem Stopp neu einstellen.</string>
+    <string name="reminder_duration">Dauer</string>
+    <string name="reminder_minutes">%1$d Min.</string>
+    <string name="reminder_start">Erinnerung starten</string>
+    <string name="reminder_cancel">Erinnerung abbrechen</string>
+    <string name="reminder_inactive">Keine lokale Erinnerung aktiv.</string>
+    <string name="reminder_active">Erinnerung aktiv · ca. %1$d Min.</string>
+    <string name="reminder_due">Zeit abgelaufen. Android kann die Zustellung verzögern.</string>
+    <string name="reminder_blocked">Benachrichtigungen sind gesperrt. Bitte in den Android-App-Einstellungen erlauben.</string>
+    <string name="reminder_replace">Aktive Erinnerung ersetzen?</string>
+    <string name="reminder_failed">Erinnerung konnte nicht eingerichtet werden.</string>
+    <string name="reminder_permission_granted">Benachrichtigungen erlaubt. Bitte Erinnerung erneut starten.</string>
+    <string name="reminder_channel">Lokale Erinnerungen</string>
+    <string name="reminder_notice_title">Alltagshub-Erinnerung</string>
+    <string name="reminder_notice_body">Deine eingestellte Zeit ist abgelaufen.</string>
+    <string name="widget_label">Alltagshub Schnellzugriff</string>
+    <string name="widget_hint">Öffnet die Verbindungsauswahl</string>
+    <string name="widget_tasks">Aufgaben</string>
+    <string name="widget_shopping">Einkauf</string>
+    <string name="widget_recipes">Rezepte</string>
 </resources>
