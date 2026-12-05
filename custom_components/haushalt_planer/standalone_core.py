@@ -157,7 +157,7 @@ class LocalPlatform:
                 raise PlatformError("invalid_input")
             if operation=="platform":
                 if payload.get("action")=="status":
-                    return {**protocol_status("0.25.9"),"live":False,"mode":"standalone-prototype"}
+                    return {**protocol_status("0.25.10"),"live":False,"mode":"standalone-prototype"}
                 if payload.get("action")=="capabilities":
                     return {"modules":{k:k=="shopping" for k in MODULES}}
                 raise PlatformError("unsupported")
