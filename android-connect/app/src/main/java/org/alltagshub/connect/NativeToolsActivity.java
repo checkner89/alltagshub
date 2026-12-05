@@ -1,6 +1,8 @@
 package org.alltagshub.connect;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.content.ClipData;
@@ -33,7 +35,7 @@ import java.util.concurrent.Executors;
 public final class NativeToolsActivity extends Activity {
     static final String DRAFT_EXTRA="local_draft";
     private static final int PICK_TEXT=261,EXPORT_TEXT=262,PICK_IMAGE=263,CAPTURE=264,
-        AUTH_SAVE=265,AUTH_LOAD=266;
+        AUTH_SAVE=265,AUTH_LOAD=266,REMIND_PERMISSION=267;
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private LinearLayout form;
     private EditText draft;
@@ -87,6 +89,7 @@ public final class NativeToolsActivity extends Activity {
         text(R.string.native_security_heading,18,true);text(R.string.native_security_help,14,false);
         button(R.string.native_save,()->authenticate(AUTH_SAVE));
         button(R.string.native_load,()->authenticate(AUTH_LOAD));
+        button(R.string.native_remind,this::remind);
         button(R.string.native_delete,()->confirm(R.string.native_delete_confirm,()->runIO(()->{new DraftVault(this).clear();return "";},v->status.setText(R.string.native_deleted))));
         button(R.string.native_clear,()->confirm(R.string.native_clear_confirm,()->draft.setText("")));
         button(R.string.native_back,this::leaveDraft);
@@ -204,6 +207,20 @@ public final class NativeToolsActivity extends Activity {
             pendingText=value;startExternal(intent,code);
         };
         confirm(code==AUTH_SAVE?R.string.native_save_confirm:R.string.native_replace_confirm,action);
+    }
+    private void remind(){
+        if(checkedText()==null)return;
+        if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REMIND_PERMISSION);return;
+        }
+        if(!LocalReminder.canNotify(this)){status.setText(R.string.reminder_blocked);return;}
+        confirm(LocalReminder.remaining(this)>=0?R.string.native_remind_replace:R.string.native_remind_confirm,()->{
+            status.setText(LocalReminder.schedule(this,15)?R.string.native_remind_scheduled:R.string.reminder_failed);
+        });
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(code,permissions,results);
+        if(code==REMIND_PERMISSION)status.setText(LocalReminder.canNotify(this)?R.string.reminder_permission_granted:R.string.reminder_blocked);
     }
     private void runIO(Job job,Result result){
         busy=true;setControls(false);status.setText(R.string.native_processing);
