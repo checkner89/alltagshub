@@ -5,7 +5,7 @@
 **Ein Zuhause, ein gemeinsamer Plan.**
 
 [![Quality checks](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml/badge.svg)](https://github.com/checkner89/haushalt-planer/actions/workflows/quality.yml)
-![Version](https://img.shields.io/badge/Version-0.25.10-115e55)
+![Version](https://img.shields.io/badge/Version-0.26.0-115e55)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5)
 [English](README.en.md) · [Ausführliche Bedienungsanleitung](docs/USER-GUIDE.de.md) · [Releases](https://github.com/checkner89/haushalt-planer/releases)
 
