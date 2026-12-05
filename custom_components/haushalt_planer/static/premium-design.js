@@ -47,4 +47,15 @@ nav.group-nav{border-color:var(--premium-border);border-radius:var(--radius-card
 nav.group-nav .nav-icon{color:inherit}
 nav.group-nav :is(button,summary):focus-visible{outline-offset:1px}
 @media(max-width:600px){main .dashboard-grid{gap:var(--space-3)}main .dashboard-card{padding:var(--space-3)}}
+
+/* 0.36.4 — chores and weekly planning */
+main .week-grid{gap:var(--space-4)}
+main .task{padding-block:var(--space-3);border-top-color:var(--premium-border)}
+main .tasktext{min-width:0;overflow-wrap:anywhere}
+main .task-badges{gap:var(--space-1)}
+main .task-editor-card{gap:var(--space-4)}
+main .calendar-date{border-color:var(--premium-border);border-radius:var(--radius-control)}
+main .calendar-date b{font-variant-numeric:tabular-nums}
+main .metrics section{border-color:var(--premium-border)}
+@media(max-width:600px){main .week-grid{gap:var(--space-3)}}
 `;
