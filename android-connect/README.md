@@ -1,4 +1,11 @@
-# Android Connect – full HA panel candidate (0.25.10)
+# Android Connect – native tools candidate 0.26.9
+
+The existing HA panel continues in a browser-owned Custom Tab. New native device tools provide barcode/QR still-image decoding, local draft text import/export, Android text sharing, optional device-credential-gated encrypted draft storage, local reminders and public widget shortcuts. No native HA OAuth or authenticated background sync/remote push; no automatic HA writes from local drafts. See [bilingual native tool guide and acceptance](../docs/ANDROID-NATIVE-0.26.md).
+
+0.26.0 Android emulator and APK build passed. The new candidate must pass its own CI and physical device checks.
+
+## Historical full-panel guide
+
 
 Android Connect opens the complete existing Home Assistant Alltagshub panel in a browser-owned Custom Tab. Its 19 shortcuts are optional navigation requests; enabled modules and authorization are decided by the existing authenticated server and panel. No native credential handling, WebView or independent household data store. See [full Android scope and acceptance guide](../docs/ANDROID-FULL-PANEL-0.25.10.md).
 
