@@ -33,4 +33,18 @@ main button:not(.active):not(:disabled):not(.recipe-open-row){border-radius:var(
 main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:var(--radius-field);background-color:var(--surface);color:var(--ink)}
 main :is(button,input,select,textarea):focus-visible{outline:2px solid var(--premium-focus);outline-offset:3px}
 main button.active{box-shadow:0 1px 3px var(--shadow)}
+
+/* 0.36.3 — Today and navigation; no change to route visibility or order */
+header{border-bottom-color:var(--premium-border)}
+main .pageintro{background:var(--surface);border-color:var(--premium-border);box-shadow:var(--premium-elevation)}
+main .pageintro h2{letter-spacing:-.04em}
+main .dashboard-grid{gap:var(--space-4)}
+main .dashboard-card{padding:var(--space-4)}
+main .dashboard-card-head{gap:var(--space-2)}
+main .dashboard-card-content{min-width:0}
+main .dashboard-row{border-color:var(--premium-border)}
+nav.group-nav{border-color:var(--premium-border);border-radius:var(--radius-card)}
+nav.group-nav .nav-icon{color:inherit}
+nav.group-nav :is(button,summary):focus-visible{outline-offset:1px}
+@media(max-width:600px){main .dashboard-grid{gap:var(--space-3)}main .dashboard-card{padding:var(--space-3)}}
 `;
