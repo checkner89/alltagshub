@@ -29,6 +29,8 @@ public class NativeWorkspaceTest {
                 EditText draft=activity.findViewById(R.id.native_draft);
                 assertEquals("https://example.org/recipe",draft.getText().toString());
                 assertFalse(draft.isSaveEnabled());
+                assertFalse(activity.getIntent().hasExtra(NativeToolsActivity.DRAFT_EXTRA));
+                assertEquals(NativeToolsActivity.class.getName(),activity.getIntent().getComponent().getClassName());
                 draft.setText("Synthetic local draft");
             });
             scenario.recreate();
