@@ -54,3 +54,21 @@ class FamilyFocusTests(unittest.TestCase):
         result=family_focus(data,TODAY,"a")
         self.assertEqual(result["goals"],[])
         self.assertNotIn("reward_points",result["personal"])
+
+    def test_shared_agenda_only_authorized_appointment_fields(self):
+        from datetime import datetime, timezone
+        from household_test.private_hub import shared_agenda
+        now=datetime(2026,12,8,12,tzinfo=timezone.utc)
+        event={"id":"appointment","kind":"school_event","title":"School","start":"2026-12-09T10:00:00+00:00","note":"SECRET NOTE","subject":"SECRET SUBJECT"}
+        def profile(rid,owner,members,kind="child"):
+            return {"id":rid,"name":rid,"owner":owner,"members":members,"profile_type":kind,
+                    "events":{"appointment":event,"grade":{**event,"id":"grade","kind":"grade","title":"SECRET GRADE"}}}
+        data={"profiles":{"shared":profile("shared","owner",["reader"]),"other":profile("other","stranger",[]),"personal":profile("personal","reader",[],"personal")}}
+        before=deepcopy(data)
+        out=shared_agenda(data,"reader",now)
+        self.assertEqual(out["loaded"],1)
+        self.assertEqual([r["profileId"] for r in out["items"]],["shared"])
+        self.assertNotIn("SECRET",repr(out))
+        self.assertEqual(data,before)
+        data["profiles"]["shared"]["members"]=[]
+        self.assertEqual(shared_agenda(data,"reader",now)["items"],[])
