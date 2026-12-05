@@ -296,7 +296,7 @@ async def authorize(hass,rt,connection,msg,endpoint):
     profile=policy.profile_for(rt['policy'],user)
     if not policy.can_endpoint(profile,endpoint,msg.get('payload')):
         connection.send_error(msg['id'],'unauthorized','Not authorized'); return None
-    if not rt['sessions'].allowed(rt['policy'],user,msg.get('session'),touch=endpoint=='change' or endpoint=='private' and msg.get('payload',{}).get('action') not in ('list','detail') or endpoint=='recipe_upload'):
+    if not rt['sessions'].allowed(rt['policy'],user,msg.get('session'),touch=endpoint=='change' or endpoint=='private' and msg.get('payload',{}).get('action') not in ('list','detail','agenda') or endpoint=='recipe_upload'):
         connection.send_error(msg['id'],'session_required','Personal session required'); return None
     return profile
 
@@ -906,6 +906,7 @@ async def ws_private(hass,connection,msg):
         try:
             if action=='list': result=private_hub.catalog(private,module,user.id)
             elif action=='detail': result=private_hub.detail(private,module,user.id,p,now)
+            elif action=='agenda' and module=='family': result=private_hub.shared_agenda(private,user.id,now)
             elif action=='members':
                 require(private_hub.collection(private,module),p.get('id'),user.id,True)
                 users=await hass.auth.async_get_users()
