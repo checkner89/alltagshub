@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|private-backup-ui|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|private-backup-ui|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
@@ -715,6 +715,28 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.locator('[data-action="device-capture-to"][data-id="t"]').click();assert.equal(await page.evaluate(()=>window.panel.draft.tasks[0].device.to),'');
    await page.evaluate(()=>window.panel._hass.states['sensor.washer'].state='finished');await page.locator('[data-action="device-capture-to"][data-id="t"]').click();assert.equal(await page.evaluate(()=>window.panel.draft.tasks[0].device.to),'finished');
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);await noOverflow(page);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' Android module shortcuts follow server permissions and only navigate',async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true});
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async()=>{const p=window.panel;history.replaceState(null,'','/haushalt_planer?alltagshub_view=recipes&keep=yes#test');await p.load()});
+   await page.waitForFunction(()=>window.panel.tab==='recipes'&&!window.panel.busy);
+   assert.equal(await page.evaluate(()=>location.search),'?keep=yes');assert.equal(await page.evaluate(()=>location.hash),'#test');
+   assert.ok(await page.evaluate(()=>window.calls.some(v=>v.type.endsWith('/recipe_read'))));
+   await page.evaluate(async()=>{const p=window.panel;p.tab='dashboard';const original=p._hass.callWS;p._hass.callWS=async v=>{const out=await original(v);if(v.type.endsWith('/get'))out.preferences.finance_enabled=false;return out};history.replaceState(null,'','/haushalt_planer?alltagshub_view=finance');await p.load()});
+   assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');assert.equal(await page.evaluate(()=>location.search),'');
+   await page.evaluate(async()=>{const p=window.panel;p._hass.user.is_admin=false;history.replaceState(null,'','/haushalt_planer?alltagshub_view=edit-general');await p.load()});
+   assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');
+   for(const route of ['change','recipes&alltagshub_view=finance','shopping_toggle']){
+    await page.evaluate(async route=>{history.replaceState(null,'','/haushalt_planer?alltagshub_view='+route);await window.panel.load()},route);
+    assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');assert.equal(await page.evaluate(()=>location.search),'');
+   }
+   await page.evaluate(async()=>{history.replaceState(null,'','/haushalt_planer?alltagshub_view=shopping');await window.panel.load()});
+   await page.waitForFunction(()=>window.panel.tab==='shopping'&&!window.panel.busy);await noOverflow(page);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
   }finally{await page.close()}
  });
 
