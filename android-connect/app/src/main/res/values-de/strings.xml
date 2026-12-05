@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Alltagshub Connect · Beta</string>
-    <string name="description">Verbinde dich mit deiner vorhandenen Alltagshub-Installation in Home Assistant. Diese Testversion öffnet die Haushaltsoberfläche in einer externen vertrauenswürdigen App.</string>
+    <string name="description">Nutze alle freigeschalteten Alltagshub-Funktionen deiner vorhandenen Home-Assistant-Installation in einer sicheren Browseransicht.</string>
     <string name="step_address">1. Adresse eingeben und prüfen</string>
     <string name="endpoint_label">Home-Assistant-HTTPS-Adresse</string>
     <string name="check_address">Adresse prüfen</string>
@@ -8,7 +8,7 @@
     <string name="address_valid">Adressformat gültig. Die Erreichbarkeit des Servers wurde nicht geprüft.</string>
     <string name="address_invalid">Adressformat ungültig.</string>
     <string name="step_open">2. Öffnen und anmelden</string>
-    <string name="browser_login">Dein vertrauenswürdiger Browser oder deine Home-Assistant-App übernimmt die Anmeldung. Alltagshub Connect erhält weder Passwort noch Token.</string>
+    <string name="browser_login">Dein Browser verwaltet die Anmeldung in einer integrierten Browseransicht. Alltagshub Connect erhält weder Passwort noch Token.</string>
     <string name="open_panel">Alltagshub öffnen</string>
     <string name="clear_address">Adresse löschen</string>
     <string name="step_help">3. Hilfe und Feedback</string>
@@ -24,6 +24,31 @@
     <string name="confirm_title">Externe Verbindung öffnen?</string>
     <string name="confirm_message">Prüfe, ob du dieser Home-Assistant-Adresse vertraust:\n%1$s</string>
     <string name="no_browser">Keine vertrauenswürdige externe App zum Öffnen des Links verfügbar.</string>
-    <string name="prototype_boundary">Testversion: Home Assistant erforderlich. Keine native Anmeldung, kein Offline-Haushalt und keine dauerhafte Speicherung der Verbindungsadresse.</string>
+    <string name="prototype_boundary">Testversion: Home Assistant erforderlich. Browserbasierte Haushaltsoberfläche; keine eigenständige Offline-App oder dauerhafte Adressspeicherung.</string>
     <string name="version_label">Version %1$s</string>
+    <string name="module_label">Startbereich wählen</string>
+    <string name="module_availability">Die verfügbaren Funktionen und Berechtigungen werden nach der Anmeldung von Home Assistant bestimmt.</string>
+    <string name="browser_fallback_title">Browseransicht nicht verfügbar</string>
+    <string name="browser_fallback_message">Möchtest du Alltagshub stattdessen in einer externen vertrauenswürdigen App öffnen?</string>
+    <string-array name="module_names">
+        <item>Startseite</item>
+        <item>Kalender</item>
+        <item>Meine Aufgaben</item>
+        <item>Suche</item>
+        <item>Familienorganisation</item>
+        <item>Einkaufsliste</item>
+        <item>Vorräte</item>
+        <item>Rezepte</item>
+        <item>Essensplan</item>
+        <item>Haushaltsaufgaben</item>
+        <item>Projekte</item>
+        <item>Hauswartung</item>
+        <item>Finanzen</item>
+        <item>Challenges</item>
+        <item>Belohnungen</item>
+        <item>Statistiken</item>
+        <item>Haushaltsmitglieder</item>
+        <item>KI &amp; Integrationen</item>
+        <item>Einstellungen</item>
+    </string-array>
 </resources>
