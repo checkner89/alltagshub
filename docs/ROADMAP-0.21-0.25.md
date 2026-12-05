@@ -117,3 +117,7 @@ See [STANDALONE-0.24.md](STANDALONE-0.24.md). This is a feasibility kernel for s
 | 0.25.9 | Consolidated candidate and cumulative HA release gate | Staged; not released |
 
 See [ANDROID-BETA-0.25.md](ANDROID-BETA-0.25.md). Native OAuth, durable signed beta distribution, full standalone UI and production Play Store submission are excluded until their prerequisites are verified. No stable HA release before all applicable gates, no 1.0.
+
+## 0.25.10 – Android full HA panel follow-up
+
+0.25.9 quality 47497777515 and Marketplace 47497777477 passed. Android 47497777530 produced a signature-verified debug APK (job 145604683532), but emulator boot failed (job 145604683355). The follow-up provides all 19 HA navigation shortcuts and the shared browser-owned UI, preserves authorization and adds route contracts, bilingual browser regressions and emulator startup diagnostics. Pending full CI, real-device tests and authenticated HA session parity, including file import/export, AI, calendars, child/account permissions and native capability limitations. No stable release or 1.0. See [ANDROID-FULL-PANEL-0.25.10.md](ANDROID-FULL-PANEL-0.25.10.md).
