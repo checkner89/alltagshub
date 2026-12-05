@@ -1,0 +1,102 @@
+"""Local dietary matching, shopping previews and explainable workload advice.
+
+No persistent mutations, inferred medical safety or device control.
+"""
+from collections import defaultdict
+from datetime import date
+from fractions import Fraction
+import re
+import unicodedata
+from .planner import effective_people, available_on, closed, monday
+from .ingredients import ingredient_report
+
+def normalize(text):
+    return " ".join(re.findall(r"\w+", unicodedata.normalize("NFKC", text).casefold()))
+
+def dietary_rules(data, ids):
+    if not isinstance(ids,list) or len(ids)>30 or any(not isinstance(i,str) for i in ids):
+        raise ValueError("Invalid food profile selection")
+    people={p["id"]:p for p in data.get("people",[])}
+    if not set(ids)<=people.keys():
+        raise ValueError("Unknown food profile")
+    rules={k:set() for k in ("avoid","dislike","prefer","style")}
+    for pid in set(ids):
+        for key in rules:
+            value=people[pid].get("food",{}).get(key,"")
+            rules[key].update(normalize(v) for v in re.split(r"[,;\n]+",value) if normalize(v))
+    return rules
+
+def review_recipe(recipe,rules):
+    # Substring match also catches compound words; not a complete allergen database.
+    text=normalize(" ".join([recipe.get("title",""),recipe.get("ingredients",""),recipe.get("notes","")]))
+    return {"excluded":any(v in text for v in rules["avoid"]),
+            "disliked":any(v in text for v in rules["dislike"]),
+            "preferred":sum(v in text for v in rules["prefer"]),
+            "review":bool(rules["avoid"] or rules["style"])}
+
+def filtered_recipes(data,ids):
+    rules=dietary_rules(data,ids)
+    reviews={r["id"]:review_recipe(r,rules) for r in data.get("recipes",[])}
+    # Keep known exclusions out of candidate ranking without removing existing meal requirements.
+    return reviews
+
+def shopping_preview(data,start,today,suggestions):
+    # Suggestions are server-generated, never trusted client meal records.
+    rows=[r for r in data.get("meals",[]) if r["date"]>=today.isoformat()]
+    rows += [{"id":"draft:"+r["date"],"date":r["date"],"slot":r["slot"],
+              "recipe_id":r["recipe_id"],"title":r["title"],"servings":r["servings"]}
+             for r in suggestions]
+    report=ingredient_report({**data,"meals":rows},start)
+    return {"items":[r for r in report["items"] if r["missing"]>0 and not r["unit_conflict"]][:100],
+            "total":sum(r["missing"]>0 and not r["unit_conflict"] for r in report["items"]),
+            "manual":report["manual_count"]+len(report["missing_recipes"])}
+
+def task_advice(data,today,limit=20):
+    if type(limit) is not int or not 1<=limit<=30: raise ValueError("Invalid limit")
+    rows=data.get("weeks",{}).get(monday(today).isoformat(),[])
+    people={p["id"]:p for p in effective_people(data)}
+    tasks={t["id"]:t for t in data.get("tasks",[])}
+    loads=defaultdict(int)
+    for r in rows:
+        if not r.get("skipped"): loads[r.get("person","")]+=r["minutes"]
+    budgets=[p["budget"] for p in people.values() if p.get("budget")]
+    default=Fraction(sum(budgets),len(budgets)) if budgets else Fraction(1)
+    def score(p,minutes): return Fraction(minutes)/(p.get("budget") or default)
+    result=[]
+    for r in rows:
+        t=tasks.get(r["task"],{})
+        if closed(r) or not t: continue
+        due=date.fromisoformat(r["date"])
+        priority=t.get("priority","normal")
+        rank=(0 if due<today else 1 if due==today else 2, {"high":0,"normal":1,"low":2}.get(priority,1),due,r["id"])
+        choices=[]
+        # Never suggest changing completed, historical, manual or fixed assignments.
+        if due>=today and not r.get("manual") and not t.get("fixed"):
+            for pid,p in people.items():
+                if pid==r.get("person") or not available_on(p,due): continue
+                after=loads[pid]+r["minutes"]
+                if p.get("budget") and after>p["budget"]: continue
+                choices.append((score(p,after),pid,after))
+        choice=min(choices,default=None)
+        current=people.get(r.get("person"))
+        if choice and current and choice[0]>=score(current,loads[current["id"]]): choice=None
+        entry={"id":r["id"],"title":r["name"],"date":r["date"],"minutes":r["minutes"],
+               "priority":priority,"timing":("overdue" if due<today else "today" if due==today else "upcoming"),
+               "current_person":r.get("person_name",""),"suggested":None}
+        if choice:
+            _,pid,after=choice
+            entry["suggested"]={"id":pid,"name":people[pid]["name"],"before":loads[pid],
+                                "after":after,"budget":people[pid].get("budget",0)}
+        result.append((rank,entry))
+    return [entry for _,entry in sorted(result,key=lambda x:x[0])[:limit]]
+
+def device_signals(data,read_state,allowed):
+    result=[]
+    for task in data.get("tasks",[]):
+        device=task.get("device") or {}
+        entity=device.get("entity")
+        if not entity or not allowed(entity): continue
+        state=read_state(entity)
+        status="unavailable" if state in (None,"unknown","unavailable") else "matches" if state==device.get("to") else "other"
+        result.append({"title":task["name"],"entity":entity,"status":status})
+    return result[:100]
