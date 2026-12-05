@@ -119,4 +119,5 @@
     <string name="native_exported">Textdatei exportiert.</string>
     <string name="native_share_receive">In Alltagshub übernehmen</string>
     <string name="native_share_receive_help">Geteilter Text wird nur als lokaler Entwurf geöffnet. Links werden nicht automatisch aufgerufen. Prüfe die Vorschau.</string>
+    <string name="native_exit_confirm">Gerätefunktionen verlassen? Nicht ausdrücklich gespeicherter Text wird verworfen.</string>
 </resources>
