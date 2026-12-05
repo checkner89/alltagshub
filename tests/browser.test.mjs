@@ -261,6 +261,18 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' intelligent household preview and protected task advice',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:900}});
+  try{
+   await openAI(page,lang,'meals');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.preferences.pantry_enabled=true;p.data.preferences.recipes_enabled=true;p.data.people[0].food={avoid:'fixture exclusion'};p.mealWeek=p.data.week;const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='meal_read'&&v.action==='suggest_week'){window.calls.push({type:'haushalt_planer/meal_read',payload:v});return {week:v.week,revision:p.data.revision,items:[{date:'2026-11-29',slot:v.slot,servings:v.servings,recipe_id:'sample',title:'Rice with vegetables',covered:2,missing:1,unknown:0,diet_review:true}],unfilled:[],unresolved_meals:0,shopping_preview:{total:1,manual:0,items:[{name:'Rice',missing:100,unit:'g'}]}}}if(t==='platform'&&v.action==='household_advice'){window.calls.push({type:'haushalt_planer/platform',payload:v});return {revision:p.data.revision,items:[{id:'sample',title:'Clean',date:p.data.today,minutes:20,priority:'high',timing:'today',suggested:{id:'p',name:'Alex',before:0,after:20,budget:100}}],devices:v.include_devices?[{title:'Clean',entity:'sensor.fixture',status:'matches'}]:undefined}}return original(t,v)};p.render()},lang);
+   await page.locator('[data-weekly-food]').check();await page.locator('[data-action="meal-week-suggest"]').click();await page.locator('.weekly-shopping summary').click();assert.match(await page.locator('.weekly-shopping').innerText(),/Rice/);await noOverflow(page);
+   assert.deepEqual(await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='suggest_week').payload.food_ids),['p']);
+   await page.evaluate(()=>{const p=window.panel;p.tab='week';p.render()});await page.locator('[data-advice-devices]').check();await page.locator('[data-action="household-advice-load"]').click();await page.locator('.household-advice .advice-row').first().waitFor();assert.match(await page.locator('.household-advice').innerText(),/sensor.fixture/);await noOverflow(page);
+   assert.equal(await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='household_advice').payload.include_devices),true);
+   await page.evaluate(()=>{const p=window.panel;p.data.settings_unlocked=false;p.render()});assert.equal(await page.locator('.household-advice').count(),0);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' weekly meal suggestions respect calendar and require explicit save',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:900}});
   try{
