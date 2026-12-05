@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.26.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.27.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -278,7 +278,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.26.9` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.27.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -441,3 +441,6 @@ Android Connect offers 19 launch areas and opens the existing authorized Alltags
 ### Native Android device tools (0.26.9)
 
 Select **Open device tools** from the Android connection guide. Decode codes locally from still images; review shared text and files as drafts; optionally export, share or copy text manually. Saving and loading an encrypted local draft requires a secure device screen lock. Local reminders are approximate and contain no draft text. No automatic HA import, native HA login or HA background sync. Details: [Android device tools](ANDROID-NATIVE-0.26.md).
+
+
+**0.27.9 – Connection and release reliability (development candidate):** Improved session isolation and reconnection, explicit conflict review for one in-memory shopping draft in the standalone prototype, more robust local Android reminders and rotation handling. Native HA sign-in, persistent offline sync and remote push are not enabled. Physical device acceptance remains open. [Development scope](ROADMAP-0.27.md).

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.27.9
+
+**Verbindungs- und Release-Stabilität / Connection and release reliability – candidate**
+
+- Harden cancellable single-use OAuth attempts and isolate stale responses across reconnects; native HA OAuth remains disabled.
+- Standalone prototype: one in-memory shopping addition, explicit revision review, conflict confirmation and no automatic replay after uncertain acknowledgements.
+- Android: preserve the old local reminder until replacement is registered; retain valid address drafts across rotation without enabling unconfirmed connections; bind launch to the confirmed module.
+- Retry only transient dependency/SDK downloads; mandatory unit, browser and emulator tests remain enabled.
+- DE: Absicherung der Anmeldungsvorstufe, Sitzungstrennung, Einkaufsentwurf mit Konfliktprüfung, lokale Erinnerungen und Drehungswechsel. Keine produktive native Anmeldung, dauerhafte Offline-Synchronisation oder Remote-Push. Neue vollständige Abnahme und physische Endgeräteprüfung stehen aus.
+
 ## 0.26.9
 
 **Native Android-Gerätefunktionen / Native Android device tools — consolidated candidate**

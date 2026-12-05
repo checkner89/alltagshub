@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ConnectSession} from '../custom_components/haushalt_planer/static/connect-session.js';
-const status={version:'0.26.9',storage_schema:1,protocol:{min:1,max:1}};
+const status={version:'0.27.9',storage_schema:1,protocol:{min:1,max:1}};
 test('same account after reconnect needs fresh handshake and drops old results',async()=>{
  let generation=1,resolve;let calls=0;
  const session=new ConnectSession({identity:()=> 'account',generation:()=>generation,online:()=>true,

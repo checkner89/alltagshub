@@ -1,6 +1,6 @@
 # 0.27.x – Connection safety, offline feasibility and release readiness
 
-Development candidate. HA manifest and Android build version remain 0.26.9 until the new release passes acceptance. This branch is not a stable release.
+Version-aligned 0.27.9 development candidate. This branch is not a stable release. The version identifies the tested scope, not completion of native login or standalone sync. Fresh CI and physical device acceptance remain mandatory.
 
 | Milestone | Implemented scope | Remaining acceptance |
 |---|---|---|
@@ -24,7 +24,7 @@ Die bestehende HA-Oberfläche bleibt in browsergeführten Custom Tabs nutzbar. E
 ## Release gate
 
 - First stabilize and publish the exact 0.26.9 candidate separately after full CI. An emulator lifecycle failure in NativeWorkspaceTest prompted a minimal fix preserving the Activity component while removing the consumed draft extra; verify by running instrumentation, not by assuming success.
-- For 0.27.x, keep all current QA gates and verify the actual feature scope before version bump, synchronized manifests/imports, bilingual docs and release notes.
+- For 0.27.x, keep all current QA gates and verify the documented limited feature scope, synchronized manifests/imports, bilingual docs and release notes before publication.
 - Verify Android debug APK, instrumentation, Chromium/WebKit, HA quality, HACS/Hassfest and real devices. Do not equate synthetic tests with real-device acceptance.
 - Publish through the tested main workflow and refresh Marketplace metadata only after a stable release. Do not install or restart the user's HA.
 - No 1.0 until beta acceptance.
