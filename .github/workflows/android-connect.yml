@@ -68,7 +68,12 @@ jobs:
           set -euo pipefail
           test -e /dev/kvm
           sudo chmod 666 /dev/kvm
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+          for attempt in 1 2 3; do
+            if sdkmanager "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;x86_64" > "$RUNNER_TEMP/sdk-install.log" 2>&1; then cat "$RUNNER_TEMP/sdk-install.log"; break; fi
+            cat "$RUNNER_TEMP/sdk-install.log"
+            if [ "$attempt" -eq 3 ] || ! grep -Eq "Error on ZipFile|HTTP.*429|Read timed out|Connection reset" "$RUNNER_TEMP/sdk-install.log"; then exit 1; fi
+            sleep $((attempt * 15))
+          done
           export ANDROID_AVD_HOME="$RUNNER_TEMP/alltagshub-avd"
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           mkdir -p "$ANDROID_AVD_HOME"
@@ -102,6 +107,7 @@ jobs:
           name: android-emulator-test-evidence
           path: |
             ${{ runner.temp }}/emulator.log
+            ${{ runner.temp }}/sdk-install.log
             android-connect/app/build/reports/androidTests/connected/
             android-connect/app/build/outputs/androidTest-results/connected/
           if-no-files-found: warn
