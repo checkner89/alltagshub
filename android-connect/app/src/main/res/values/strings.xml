@@ -124,4 +124,13 @@
     <string name="native_remind_replace">Replace the active local reminder? The notification contains no draft text.</string>
     <string name="native_remind_confirm">Set a local reminder in about 15 minutes? This does not save the draft.</string>
     <string name="native_remind_scheduled">Local reminder scheduled. Android may delay delivery.</string>
+    <string name="module_directory">Browse all areas</string>
+    <string-array name="module_groups">
+        <item>Today &amp; planning</item>
+        <item>Kitchen</item>
+        <item>Family &amp; projects</item>
+        <item>Household &amp; finances</item>
+        <item>Motivation &amp; insights</item>
+        <item>Settings</item>
+    </string-array>
 </resources>

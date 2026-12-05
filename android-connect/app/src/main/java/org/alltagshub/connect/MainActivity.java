@@ -122,6 +122,8 @@ public final class MainActivity extends Activity {
         module.setAdapter(adapter);
         moduleLabel.setLabelFor(module.getId());
         form.addView(module);
+        Button directory=new Button(this);directory.setText(R.string.module_directory);directory.setAllCaps(false);directory.setMinHeight(dp(48));form.addView(directory);
+        directory.setOnClickListener(v->chooseModule(labels));
         text(form,R.string.module_availability,14,false);
         open=button(form,R.string.open_panel,R.id.open_panel);
         open.setEnabled(false);
@@ -266,6 +268,17 @@ public final class MainActivity extends Activity {
         String route=QuickAccessWidget.selectedRoute(intent);
         if(route!=null&&module!=null)module.setSelection(Endpoint.VIEWS.indexOf(route));
         // A widget preselects only; user must validate the address and confirm opening.
+    }
+    private void chooseModule(String[] labels){
+        String[] groups=getResources().getStringArray(R.array.module_groups);
+        new AlertDialog.Builder(this).setTitle(R.string.module_directory).setItems(groups,(d,group)->{
+            int[] indexes=ModuleDirectory.groups()[group];String[] names=new String[indexes.length];
+            for(int i=0;i<indexes.length;i++)names[i]=labels[indexes[i]];
+            new AlertDialog.Builder(this).setTitle(groups[group]).setItems(names,(dialog,item)->{
+                module.setSelection(indexes[item]);
+                if(checkedOrigin!=null)confirmOpen();
+            }).setNegativeButton(android.R.string.cancel,null).show();
+        }).setNegativeButton(android.R.string.cancel,null).show();
     }
     private void confirmOpen() {
         if(checkedOrigin==null)return;

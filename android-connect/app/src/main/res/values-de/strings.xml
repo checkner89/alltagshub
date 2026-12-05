@@ -124,4 +124,13 @@
     <string name="native_remind_replace">Aktive lokale Erinnerung ersetzen? Die Benachrichtigung enthält keinen Entwurfstext.</string>
     <string name="native_remind_confirm">Lokale Erinnerung in etwa 15 Minuten einrichten? Der Entwurf wird dadurch nicht gespeichert.</string>
     <string name="native_remind_scheduled">Lokale Erinnerung eingerichtet. Android kann die Zustellung verzögern.</string>
+    <string name="module_directory">Alle Bereiche ansehen</string>
+    <string-array name="module_groups">
+        <item>Heute &amp; Planung</item>
+        <item>Küche</item>
+        <item>Familie &amp; Projekte</item>
+        <item>Haushalt &amp; Finanzen</item>
+        <item>Motivation &amp; Auswertung</item>
+        <item>Einstellungen</item>
+    </string-array>
 </resources>
