@@ -16,4 +16,13 @@ export const PREMIUM_CSS = `
 @supports(color:color-mix(in srgb,black,white)){
  :host{--premium-border:color-mix(in srgb,var(--line) 82%,var(--surface))}
 }
+
+/* 0.36.1 — type hierarchy and icon surfaces; keep palette text contrasts */
+main h2,main h3,header h1{letter-spacing:-.025em;font-weight:680}
+main h2{line-height:1.28}
+main :is(h3,.dashboard-card-head strong){line-height:1.35}
+main .eyebrow{letter-spacing:.065em;font-weight:650}
+main :is(.metrics b,.private-metric strong,.reward-balance){font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+main :is(.dashboard-icon,.tile-icon){background:var(--premium-icon-bg);color:var(--premium-icon-fg);border-radius:12px}
+main :is(small,.recipe-row-copy small){line-height:1.45}
 `;
