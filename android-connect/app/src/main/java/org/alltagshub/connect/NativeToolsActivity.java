@@ -145,8 +145,8 @@ public final class NativeToolsActivity extends Activity {
             if(!cameraFile.createNewFile())throw new java.io.IOException();
             Uri uri=FileProvider.getUriForFile(this,getPackageName()+".capture",cameraFile);
             Intent intent=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,uri)
-                .setClipData(ClipData.newRawUri("capture",uri))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            intent.setClipData(ClipData.newRawUri("capture",uri));
             startExternal(intent,CAPTURE);
         }catch(Exception e){removeCamera();status.setText(R.string.native_unavailable);}
     }
@@ -222,7 +222,7 @@ public final class NativeToolsActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
-        if(request!=pending)return;
+        if(request!=pending||pending==0)return;
         pending=0;setControls(true);String value=pendingText;pendingText=null;
         if(result!=RESULT_OK){removeCamera();return;}
         if(request==AUTH_SAVE&&value!=null){
