@@ -147,6 +147,10 @@ public final class MainActivity extends Activity {
         reminderStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         refreshReminder();
 
+        text(form,R.string.native_heading,18,true);
+        text(form,R.string.native_launcher_help,15,false);
+        button(form,R.string.native_open,R.id.native_open).setOnClickListener(v->startActivity(new Intent(this,NativeToolsActivity.class)));
+
         text(form,R.string.step_help,18,true);
         text(form,R.string.help_text,15,false);
         button(form,R.string.diagnostics,R.id.diagnostics).setOnClickListener(v -> showDiagnostics());
