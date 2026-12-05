@@ -1,3 +1,4 @@
+import {PREMIUM_CSS} from './premium-design.js?v=0.27.10';
 // Shared, trusted stylesheet for both localizations. Keep theme tokens here.
 export const DESIGN_CSS = `:host{--radius-control:12px;--radius-field:12px;--radius-card:20px;--radius-card-mobile:16px;--touch-target:44px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-20:20px;--checkbox-size:20px;--font-label:13px;--font-body:15px;--font-heading:18px;display:block;min-height:100%;font:400 var(--font-body)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--bg:#f3f5ef;--surface:#ffffff;--soft:#e7eee8;--ink:#172e29;--muted:#4d625b;--line:#cedbd2;--control:#71877e;--accent:#115e55;--onaccent:#ffffff;--accent-soft:#e1f2e9;--danger:#a42e38;--success:#176b46;--gold:#785414;--gold-soft:#f8f0db;--hero:#e8f4eb;--shadow:rgba(22,59,46,.055);color:var(--ink);background:var(--bg);color-scheme:light}
 :host([data-theme=dark]){--bg:#111d1b;--surface:#1c2b28;--soft:#253933;--ink:#edf6f1;--muted:#b9cbc2;--line:#3c5149;--control:#82988f;--accent:#91d8bc;--onaccent:#102d25;--accent-soft:#294b40;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#243d34;--shadow:rgba(0,0,0,.16);color-scheme:dark}
@@ -601,4 +602,6 @@ nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
 @media(min-width:900px){[data-recipe-list] .recipe-thumb{--recipe-thumb-size:76px}}
 @media(max-width:600px){[data-recipe-list] .recipe-thumb{--recipe-thumb-size:56px}}
 :host([data-mobile-layout=portrait]) [data-recipe-list] .recipe-thumb{--recipe-thumb-size:56px}
+
+${PREMIUM_CSS}
 `;
