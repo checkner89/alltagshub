@@ -27,11 +27,12 @@ main :is(.dashboard-icon,.tile-icon){background:var(--premium-icon-bg);color:var
 main :is(small,.recipe-row-copy small){line-height:1.45}
 
 /* 0.36.2 — cards, control surfaces and fields */
-main section,main .person-editor-card,main .task-editor-card{border-color:var(--premium-border);box-shadow:var(--premium-elevation)}
+main section,main .person-editor-card,main .task-editor-card{border-color:var(--premium-border)}
+main>section,main .dashboard-card,main .person-editor-card,main .task-editor-card{box-shadow:var(--premium-elevation)}
 main :is(.dashboard-card,.meal-day,.settings-group,.person-editor-card,.task-editor-card){border-radius:var(--radius-card)}
 main button:not(.active):not(:disabled):not(.recipe-open-row){border-radius:var(--radius-control)}
 main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:var(--radius-field);background-color:var(--surface);color:var(--ink)}
-main :is(button,input,select,textarea):focus-visible{outline:2px solid var(--premium-focus);outline-offset:3px}
+main :is(button,input,select,textarea):focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
 main button.active{box-shadow:0 1px 3px var(--shadow)}
 
 /* 0.36.3 — Today and navigation; no change to route visibility or order */
@@ -127,5 +128,13 @@ main .experience-today-grid :is(.experience-today-tasks,.experience-today-quick,
  main .dashboard-grid,main .week-grid{gap:var(--space-3)}
  main .pageintro{border-radius:var(--radius-card-mobile)}
  main :is(.private-actions,.private-row-actions,.family-quick-actions) button{min-width:0;max-width:100%}
+}
+
+/* 0.36.12 — accessible interaction and high-contrast fallback */
+main :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
+main :is(.family-quick-actions,.experience-quick,.dialog-actions) button{min-block-size:44px}
+@media (forced-colors:active){
+ main :is(button,input,select,textarea,summary):focus-visible{outline-color:Highlight}
+ main :is(.appearance-choice,.meal-today)[aria-pressed=true]{border:2px solid Highlight;forced-color-adjust:auto}
 }
 `;
