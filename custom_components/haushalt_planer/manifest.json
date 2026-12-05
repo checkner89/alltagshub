@@ -16,5 +16,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/checkner89/haushalt-planer/issues",
   "requirements": ["pypdf==7.2.0"],
-  "version": "0.22.1"
+  "version": "0.22.9"
 }
