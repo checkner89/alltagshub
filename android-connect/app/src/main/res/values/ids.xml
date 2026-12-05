@@ -13,4 +13,8 @@
     <item type="id" name="reminder_status"/>
     <item type="id" name="native_open"/>
     <item type="id" name="native_draft"/>
+    <item type="id" name="local_shopping_name"/>
+    <item type="id" name="local_shopping_quantity"/>
+    <item type="id" name="local_shopping_add"/>
+    <item type="id" name="local_shopping_rows"/>
 </resources>

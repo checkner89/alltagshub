@@ -73,7 +73,15 @@ class ReleaseContractTests(unittest.TestCase):
         from xml.etree import ElementTree as ET
         version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
         root=ROOT/'android-connect'/'app'
-        self.assertIn("versionName '"+version+"-connect-beta'",(root/'build.gradle').read_text(encoding='utf-8'))
+        gradle=(root/'build.gradle').read_text(encoding='utf-8')
+        android_version=re.search(r"versionName '(\d+\.\d+\.\d+)-connect-beta'",gradle)
+        self.assertIsNotNone(android_version)
+        # Android client version is now independent from the bundled HA protocol/assets.
+        self.assertGreaterEqual(tuple(map(int,android_version.group(1).split('.'))),tuple(map(int,version.split('.'))))
+        self.assertIn('Android '+android_version.group(1),(ROOT/'android-connect/README.md').read_text(encoding='utf-8'))
+        self.assertIn('compileSdk 36',gradle)
+        self.assertIn('targetSdk 36',gradle)
+        self.assertIn('versionCode 3500',gradle)
         res=root/'src/main/res'
         en={e.attrib['name'] for e in ET.parse(res/'values/strings.xml').getroot()}
         de={e.attrib['name'] for e in ET.parse(res/'values-de/strings.xml').getroot()}
@@ -86,6 +94,8 @@ class ReleaseContractTests(unittest.TestCase):
         workflow=(ROOT/'.github/workflows/android-connect.yml').read_text(encoding='utf-8')
         self.assertIn('apksigner" verify',workflow)
         self.assertIn('connectedDebugAndroidTest',workflow)
+        self.assertIn('bundleRelease',workflow)
+        self.assertIn('android-connect-development-'+android_version.group(1)+'-debug',workflow)
 
     def test_android_module_routes_match_both_localizations(self):
         from xml.etree import ElementTree as ET
@@ -117,7 +127,7 @@ class ReleaseContractTests(unittest.TestCase):
         tree=ET.parse(root/'AndroidManifest.xml').getroot()
         ns='{http://schemas.android.com/apk/res/android}'
         self.assertEqual({x.get(ns+'name') for x in tree.findall('uses-permission')},
-                         {'android.permission.POST_NOTIFICATIONS'})
+                         {'android.permission.POST_NOTIFICATIONS','android.permission.CAMERA'})
         for name in ('.ReminderReceiver','.QuickAccessWidget'):
             receiver=next(x for x in tree.findall('./application/receiver') if x.get(ns+'name')==name)
             self.assertEqual(receiver.get(ns+'exported'),'false')
@@ -138,6 +148,8 @@ class ReleaseContractTests(unittest.TestCase):
         ns='{http://schemas.android.com/apk/res/android}'
         activities={x.get(ns+'name'):x for x in tree.findall('./application/activity')}
         self.assertEqual(activities['.NativeToolsActivity'].get(ns+'exported'),'false')
+        for name in ('.LiveScanActivity','.CalendarDraftActivity','.ShoppingDraftActivity'):
+            self.assertEqual(activities[name].get(ns+'exported'),'false')
         self.assertEqual(activities['.ShareDraftActivity'].get(ns+'exported'),'true')
         self.assertEqual({x.get(ns+'mimeType') for x in activities['.ShareDraftActivity'].findall('./intent-filter/data')},{'text/plain'})
         provider=next(x for x in tree.findall('./application/provider') if x.get(ns+'name')=='.CaptureFileProvider')

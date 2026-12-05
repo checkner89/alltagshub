@@ -13,7 +13,7 @@ import java.util.Map;
 /** Pure protocol prototype; no network, callback handler or credential exchange. */
 public final class OAuthAttempt {
     private final URI server, client, callback;
-    private final String state;
+    private final String state, verifier, challenge;
     private final long started, expires;
     private boolean consumed;
     public OAuthAttempt(String server, String clientId, String redirect, long nowMillis) {
@@ -25,6 +25,11 @@ public final class OAuthAttempt {
             throw new IllegalArgumentException("Unverified redirect");
         byte[] random=new byte[32]; new SecureRandom().nextBytes(random);
         state=Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+        new SecureRandom().nextBytes(random);
+        verifier=Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+        try{challenge=Base64.getUrlEncoder().withoutPadding().encodeToString(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII)));}
+        catch(java.security.NoSuchAlgorithmException e){throw new AssertionError(e);}
+        java.util.Arrays.fill(random,(byte)0);
         if(nowMillis<0)throw new IllegalArgumentException("Invalid clock");
         started=nowMillis;
         expires=Math.addExact(nowMillis, 300000L);
@@ -42,7 +47,12 @@ public final class OAuthAttempt {
     public synchronized URI authorizeUrl(){
         if(consumed)throw new IllegalStateException("Attempt consumed");
         return URI.create(server.resolve("/auth/authorize")+"?response_type=code&client_id="+enc(client.toASCIIString())
-            +"&redirect_uri="+enc(callback.toASCIIString())+"&state="+enc(state));
+            +"&redirect_uri="+enc(callback.toASCIIString())
+            +"&code_challenge="+enc(challenge)+"&code_challenge_method=S256&state="+enc(state));
+    }
+    /** Internal request description; never sent until verified App Link and live HA acceptance. */
+    public synchronized HaTokenRequest exchange(URI result,long nowMillis){
+        return HaTokenRequest.exchange(server,client,consume(result,nowMillis),verifier);
     }
     public URI tokenEndpoint(){return server.resolve("/auth/token");}
     /** Cancel on account/server change or explicit logout; no later callback can succeed. */
