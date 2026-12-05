@@ -438,4 +438,4 @@ Die separate Android-Testversion ist ein Verbindungsassistent für die vorhanden
 
 ### Android: vollständige HA-Oberfläche
 
-Android Connect bietet 19 Startbereiche und öffnet die vorhandene, freigeschaltete Alltagshub-Oberfläche in einem browserverwalteten Custom Tab. Deaktivierte Module und nicht berechtigte Einstellungen bleiben gesperrt. Kein nativer Offline-Modus. Siehe [Android-Funktionsumfang](ANDROID-FULL-PANEL-0.26.0.md).
+Android Connect bietet 19 Startbereiche und öffnet die vorhandene, freigeschaltete Alltagshub-Oberfläche in einem browserverwalteten Custom Tab. Deaktivierte Module und nicht berechtigte Einstellungen bleiben gesperrt. Kein nativer Offline-Modus. Siehe [Android-Funktionsumfang](ANDROID-FULL-PANEL-0.25.10.md).
