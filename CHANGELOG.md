@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.26.0
+
+- Native local reminder with opt-in Android notifications, cancellation and approximate delivery; public home screen shortcuts for tasks, shopping and recipes.
+- Native lokale Erinnerung mit optionaler Android-Benachrichtigung, Abbrechen und ungenauer Zustellzeit; öffentliche Startbildschirm-Schnellzugriffe auf Aufgaben, Einkauf und Rezepte.
+- Fix inherited JavaScript test injection and explicit emulator AVD directory. CI and real device acceptance pending.
+
 ## 0.25.10
 
 **Android – vollständige HA-Oberfläche / Full HA panel**
