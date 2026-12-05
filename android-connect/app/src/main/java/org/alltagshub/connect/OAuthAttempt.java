@@ -47,8 +47,8 @@ public final class OAuthAttempt {
     public synchronized URI authorizeUrl(){
         if(consumed)throw new IllegalStateException("Attempt consumed");
         return URI.create(server.resolve("/auth/authorize")+"?response_type=code&client_id="+enc(client.toASCIIString())
-            +"&redirect_uri="+enc(callback.toASCIIString())+"&state="+enc(state)
-            +"&code_challenge="+enc(challenge)+"&code_challenge_method=S256");
+            +"&redirect_uri="+enc(callback.toASCIIString())
+            +"&code_challenge="+enc(challenge)+"&code_challenge_method=S256&state="+enc(state));
     }
     /** Internal request description; never sent until verified App Link and live HA acceptance. */
     public synchronized HaTokenRequest exchange(URI result,long nowMillis){

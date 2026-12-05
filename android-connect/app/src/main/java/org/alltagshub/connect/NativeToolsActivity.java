@@ -225,6 +225,7 @@ public final class NativeToolsActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
         if(code==REMIND_PERMISSION)status.setText(LocalReminder.canNotify(this)?R.string.reminder_permission_granted:R.string.reminder_blocked);
+        if(code==CAMERA_PERMISSION){if(results.length==1&&results[0]==PackageManager.PERMISSION_GRANTED&&!busy&&pending==0)capture();else status.setText(R.string.live_scan_permission);}
     }
     private void runIO(Job job,Result result){
         busy=true;setControls(false);status.setText(R.string.native_processing);

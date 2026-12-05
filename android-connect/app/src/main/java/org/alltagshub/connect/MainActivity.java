@@ -125,6 +125,7 @@ public final class MainActivity extends Activity {
         Button directory=new Button(this);directory.setText(R.string.module_directory);directory.setAllCaps(false);directory.setMinHeight(dp(48));form.addView(directory);
         directory.setOnClickListener(v->chooseModule(labels));
         text(form,R.string.module_availability,14,false);
+        Button shortcut=new Button(this);shortcut.setText(R.string.shortcut_pin);shortcut.setMinHeight(dp(48));shortcut.setAllCaps(false);form.addView(shortcut);shortcut.setOnClickListener(v->pinShortcut(labels));
         open=button(form,R.string.open_panel,R.id.open_panel);
         open.setEnabled(false);
         Button clear=button(form,R.string.clear_address,R.id.clear_address);
@@ -148,6 +149,7 @@ public final class MainActivity extends Activity {
         reminderStatus.setId(R.id.reminder_status);
         reminderStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         refreshReminder();
+        Button notificationSettings=new Button(this);notificationSettings.setText(R.string.notification_settings);notificationSettings.setMinHeight(dp(48));notificationSettings.setAllCaps(false);form.addView(notificationSettings);notificationSettings.setOnClickListener(v->notificationSettings());
 
         text(form,R.string.shopping_local_title,18,true);
         text(form,R.string.shopping_local_help,14,false);
@@ -272,6 +274,30 @@ public final class MainActivity extends Activity {
         String route=QuickAccessWidget.selectedRoute(intent);
         if(route!=null&&module!=null)module.setSelection(Endpoint.VIEWS.indexOf(route));
         // A widget preselects only; user must validate the address and confirm opening.
+    }
+    private void pinShortcut(String[] labels){
+        int index=module.getSelectedItemPosition();
+        if(index<0||index>=Endpoint.VIEWS.size())return;
+        android.content.pm.ShortcutManager manager=getSystemService(android.content.pm.ShortcutManager.class);
+        if(manager==null||!manager.isRequestPinShortcutSupported()){Toast.makeText(this,R.string.native_unavailable,Toast.LENGTH_LONG).show();return;}
+        new AlertDialog.Builder(this).setMessage(R.string.shortcut_pin_confirm).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(android.R.string.ok,(d,w)->{
+                try{
+                    String route=Endpoint.VIEWS.get(index);
+                    Intent intent=new Intent(this,MainActivity.class).setAction(QuickAccessWidget.ACTION).putExtra(QuickAccessWidget.EXTRA,route);
+                    android.content.pm.ShortcutInfo info=new android.content.pm.ShortcutInfo.Builder(this,"area-"+route)
+                        .setShortLabel(labels[index]).setIcon(android.graphics.drawable.Icon.createWithResource(this,R.drawable.ic_alltagshub)).setIntent(intent).build();
+                    if(!manager.requestPinShortcut(info,null))Toast.makeText(this,R.string.native_unavailable,Toast.LENGTH_LONG).show();
+                }catch(RuntimeException e){Toast.makeText(this,R.string.native_unavailable,Toast.LENGTH_LONG).show();}
+            }).show();
+    }
+    private void notificationSettings(){
+        try{
+            LocalReminder.canNotify(this);
+            startActivity(new Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName())
+                .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID,LocalReminder.CHANNEL));
+        }catch(RuntimeException e){Toast.makeText(this,R.string.native_unavailable,Toast.LENGTH_LONG).show();}
     }
     private void chooseModule(String[] labels){
         String[] groups=getResources().getStringArray(R.array.module_groups);

@@ -158,4 +158,7 @@
     <string name="live_scan_open">Live barcode scanner</string>
     <string name="live_scan_help">Point the camera at a barcode or QR code. Frames are processed on this device only.</string>
     <string name="live_scan_permission">Camera permission denied. Close the scanner and use the image picker instead.</string>
+    <string name="shortcut_pin">Pin area to home screen</string>
+    <string name="shortcut_pin_confirm">Create a public shortcut to this area? It contains no account, server address or household data. You still confirm the connection when opening it.</string>
+    <string name="notification_settings">Notification settings</string>
 </resources>
