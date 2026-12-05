@@ -4,6 +4,8 @@
 
 **Verbindungs- und Release-Stabilität / Connection and release reliability – candidate**
 
+- iPhone/HA panel: recompute navigation from measured container and visual viewport on rotation, resize and resume; retain the current view and unsaved input, keep one bottom dock, restore portrait recipe controls, and add production-host rotation regression tests. Physical iPhone verification is still required.
+
 - Harden cancellable single-use OAuth attempts and isolate stale responses across reconnects; native HA OAuth remains disabled.
 - Standalone prototype: one in-memory shopping addition, explicit revision review, conflict confirmation and no automatic replay after uncertain acknowledgements.
 - Android: preserve the old local reminder until replacement is registered; retain valid address drafts across rotation without enabling unconfirmed connections; bind launch to the confirmed module.
