@@ -1,6 +1,6 @@
 // Future Connect runtime. Authentication is injected; no credentials are stored here.
 // Do not use this facade as a server authorization boundary.
-import {negotiatePlatformProtocol,effectiveModules} from './platform-client.js?v=0.22.0';
+import {negotiatePlatformProtocol,effectiveModules} from './platform-client.js?v=0.22.1';
 const fail=code=>Object.assign(Error(code),{code});
 const readOnly=new Set(['get','recipe_read','meal_read','search','maintenance_history','calendar_read']);
 const guarded=new Set([...readOnly,'change','private','reward','dashboard','ai_draft','product_lookup']);
