@@ -291,7 +291,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
     document.getElementById('mount').append(h);window.host=h;
    },{fixture,lang});
    await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
-   await page.evaluate(()=>{const p=window.panel=window.host.innerPanel;p.tab='recipes';p.recipeQuery='Pasta';p.recipeCategoryList=['Dinner'];p.recipeCategory='Dinner';p.recipeFavorites=true;p.recipeItems=[{id:'pasta',title:'Pasta',yield:'2',categories:['Dinner'],images:[],favorite:true,totalTime:'20 min'}];p.recipeTotal=1;p.render();window.originalInput=p.shadowRoot.querySelector('[data-recipe-query]');window.originalInput.value='Unsaved text'});
+   await page.evaluate(()=>{const p=window.panel=window.host.innerPanel;p.tab='recipes';p.recipeQuery='Pasta';p.recipeCategoryList=['Dinner'];p.recipeCategory='Dinner';p.recipeFavorites=true;p.recipeItems=Array.from({length:24},(_,i)=>({id:'recipe-'+i,title:i%2?'Allgäuer Käsespätzle':'15-Minuten Spinat-Pilz-Pasta, so schnell & so lecker',yield:i%3?'2':'6',categories:i%3?['Dinner','Vegetarisch']:[],images:i%3===0?['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0AAAAABJRU5ErkJggg==']:i%3===1?['media:'+'a'.repeat(64)]:[],favorite:!!(i%2),totalTime:'20 min'}));p.recipeTotal=24;p.render();window.originalInput=p.shadowRoot.querySelector('[data-recipe-query]');window.originalInput.value='Unsaved text'});
    const dock=page.locator('.mobile-dock'),nav=page.locator('nav.group-nav'),more=page.locator('[data-mobile-more]');
    async function layout(expected){
     await page.waitForFunction(mode=>window.panel.getAttribute('data-mobile-layout')===mode,expected==='wide'?null:expected);
@@ -304,6 +304,9 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
     assert.equal(g.display,expected==='portrait'?'grid':'flex');
     assert.ok(g.height<=(expected==='portrait'?100:75),JSON.stringify(g));
     await noOverflow(page);
+    const rows=await page.locator('[data-recipe-list]>.recipe-row').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect(),thumb=el.querySelector('.recipe-thumb').getBoundingClientRect(),copy=el.querySelector('.recipe-row-copy').getBoundingClientRect(),star=el.querySelector('.recipe-row-favorite').getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,thumbHeight:thumb.height,copyHeight:copy.height,starHeight:star.height}}));
+    assert.equal(rows.length,24);
+    for(let i=0;i<rows.length;i++){const r=rows[i];assert.ok(r.height>=56&&r.height<=Math.max(r.thumbHeight,r.copyHeight,r.starHeight)+26,JSON.stringify({expected,i,r}));assert.ok(r.thumbHeight<=76&&r.height<180,JSON.stringify({expected,i,r}));if(i)assert.ok(Math.abs(r.top-rows[i-1].bottom)<=2,JSON.stringify({expected,i,r,previous:rows[i-1]}));}
    }
    await layout('portrait');
    const original=await dock.boundingBox();
