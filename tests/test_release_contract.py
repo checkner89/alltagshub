@@ -110,3 +110,23 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('new CustomTabsIntent.Builder()',activity)
         self.assertIn('tab.intent.setPackage(browser)',activity)
         self.assertIn('.setUrlBarHidingEnabled(false)',activity)
+
+    def test_native_tools_keep_public_and_local_boundaries(self):
+        from xml.etree import ElementTree as ET
+        root=ROOT/'android-connect'/'app'/'src'/'main'
+        tree=ET.parse(root/'AndroidManifest.xml').getroot()
+        ns='{http://schemas.android.com/apk/res/android}'
+        self.assertEqual({x.get(ns+'name') for x in tree.findall('uses-permission')},
+                         {'android.permission.POST_NOTIFICATIONS'})
+        for name in ('.ReminderReceiver','.QuickAccessWidget'):
+            receiver=next(x for x in tree.findall('./application/receiver') if x.get(ns+'name')==name)
+            self.assertEqual(receiver.get(ns+'exported'),'false')
+        reminder=(root/'java/org/alltagshub/connect/LocalReminder.java').read_text(encoding='utf-8')
+        self.assertIn('setAndAllowWhileIdle',reminder)
+        self.assertNotIn('setExact',reminder)
+        self.assertIn('FLAG_IMMUTABLE',reminder)
+        widget=(root/'java/org/alltagshub/connect/QuickAccessWidget.java').read_text(encoding='utf-8')
+        self.assertIn('Endpoint.VIEWS.contains(route)',widget)
+        self.assertNotIn('getSharedPreferences',widget)
+        metadata=ET.parse(root/'res/xml/quick_access_widget_info.xml').getroot()
+        self.assertEqual(metadata.get(ns+'updatePeriodMillis'),'0')
