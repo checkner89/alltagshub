@@ -898,7 +898,7 @@ async def ws_reward(hass,connection,msg):
         person=linked_person(hass,current,connection.user)
         try:
             action=p.get('action')
-            if action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_approve','child_admin_reject'):
+            if action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_edit','child_admin_delete','child_admin_approve','child_admin_reject'):
                 admin=action.startswith('child_admin_')
                 if admin:
                     if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))): raise PermissionError()
