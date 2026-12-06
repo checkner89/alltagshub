@@ -19,7 +19,7 @@ SHARED_ACTIONS=frozenset(("toggle","actual","checklist_toggle","self_assign",
     "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield",
     "meal_add","meal_edit","meal_delete","meal_shop","meal_recipe_add",
-    "list_add","list_edit","list_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete",
+    "list_add","list_edit","list_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","timer_start","timer_cancel","timer_ack"))
 ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config"))

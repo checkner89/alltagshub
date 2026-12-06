@@ -23,7 +23,7 @@ from .collection import clean_collection,collection_tasks
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping
-from .kitchen_catalog import change_catalog, barcode
+from .kitchen_catalog import change_catalog, barcode, week_copy_preview
 from .pantry import change_pantry
 from .recipe_media import Media
 from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_previews,save_recipe,import_archive
@@ -371,7 +371,7 @@ async def ws_change(hass,connection,msg):
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add')
-    catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete')
+    catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
     if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
@@ -738,6 +738,10 @@ async def ws_meal_read(hass,connection,msg):
             if not preferences(rt['data'])['meals_enabled']: raise ValueError('Essensplanung ist deaktiviert.')
             start=week_start(p.get('week'),dt_util.now().date())
             rows=meal_week(rt['data'],start)
+            if p.get('action')=='preview_copy_previous':
+                if not policy.can_change(profile,'template_copy_previous'):
+                    connection.send_error(msg['id'],'unauthorized','Not allowed'); return
+                connection.send_result(msg['id'],week_copy_preview(rt['data'],start,dt_util.now().date())); return
             if p.get('action')=='suggest_week':
                 if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
                 ids=p.get('food_ids',[])
