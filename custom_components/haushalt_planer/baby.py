@@ -47,6 +47,12 @@ def excursion_fields(payload,current):
         points=[[integer(p[0],0,1000),integer(p[1],0,1000)] for p in points if isinstance(p,list) and len(p)==2]
         if len(points)!=len(route["points"]): raise ValueError("Invalid route point")
         route={"distance_m":distance,"ascent_m":ascent,"points":points}
+        if "breaks" in payload["route_preview"]:
+            breaks=payload["route_preview"]["breaks"]
+            if not isinstance(breaks,list) or len(breaks)>199: raise ValueError("Invalid route segments")
+            breaks=[integer(x,1,len(points)-1) for x in breaks]
+            if breaks!=sorted(set(breaks)): raise ValueError("Invalid route segment order")
+            route["breaks"]=breaks
     return {"activity":activity,"place":text(payload.get("place",""),200),"route_url":excursion_route(payload.get("route_url","")),"packing":packing,"route_preview":route}
 
 def change_baby(data,payload,user,now):
