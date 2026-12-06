@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.44.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.45.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -305,7 +305,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.44.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.45.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -496,3 +496,13 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 - **Einkaufsübersicht:** aktuell gespeicherte offene und abgehakte Listenpositionen je Kategorie; keine vollständige Kaufhistorie oder Ausgabenstatistik.
 - **Vorräte → Entsorgung:** tatsächlich entsorgte Menge ausdrücklich buchen, getrennt von Verbrauch und Korrekturen. Monatsanalyse summiert nur dokumentierte Buchungen, kg/g und l/ml werden vereinheitlicht, Stück und Packungen getrennt. Nur die letzten 1.000 Verlaufseinträge werden gespeichert. Ein abgelaufenes MHD bedeutet nicht automatisch verdorbene Lebensmittel.
 - **Analyseansicht anpassen:** Aufgaben, Küche, Optimierungshinweise ein-/ausblenden; optional eine Monatskarte auf der Startseite anzeigen. Einstellungen gelten pro Konto und Browser. Android verwendet dieselbe verbundene HA-Weboberfläche.
+
+## Familienleben (0.45.9)
+
+- **Familie / Startseite → Gemeinsame Ziele & Aktivitäten → Familienplan laden:** Gemeinsame Familienwoche mit ausdrücklich geteilten Anlässen, Aktivitäten und Reisen. Die nächsten sieben Tage werden angezeigt (maximal 50 gemeinsame Einträge). Bei laufenden Reisen erscheint der Eintrag am aktuellen Tag.
+- **Geburtstage & Jahrestage:** Eintrag mit Titel, Datum und Anlassart hinzufügen. Jährliche Wiederholung; ein 29. Februar wird in Nichtschaltjahren am 28. Februar angezeigt. Private Geburtsdaten werden nicht automatisch übernommen.
+- **Urlaub & Packlisten:** Reise mit Anfangs- und einschließlich Enddatum anlegen. Leere Liste oder Tagesausflug-, Wochenend- bzw. Urlaubsvorlage wählen, eigene Einträge ergänzen, abhaken und mit Bestätigung entfernen. Bearbeiten von Reisedaten erhält die Packliste. Der gemeinsame Familienplan ist für Haushaltsmitglieder sichtbar; Änderungen benötigen weiterhin einen entsperrten Administrator. Kinder mit ausdrücklich aktivierter Familienplan-Ansicht sehen gemeinsame Anlässe und Reisedaten, aber keine Packlistendetails, ursprünglichen Geburtsjahre oder Komoot-Links. Keine Buchungs- oder Standortfreigabe.
+- **Geplante Familienaktivitäten:** bestehende Ausflüge, Spaziergänge und andere Aktivitäten können vor dem Termin bearbeitet werden. Komoot-Links bleiben auf öffentliche Touren-URLs begrenzt; keine automatische Tourensuche.
+- **Familie → berechtigtes Profil → Stundenplan / Regelmäßige Aktivität / Ferienbetreuung:** Titel, Beginn, optionales Ende, ggf. Schulfach und einmalige, tägliche oder wöchentliche Wiederholung erfassen. Wiederholungen gelten in HA-Ortszeit und bis zur manuellen Änderung; Schulferien und einzelne Ausnahmetage werden nicht automatisch ausgesetzt. Für längere Ferienbetreuung einen Zeitraum eintragen. Private Notizen bleiben im Profil.
+- **Familienwoche:** eigener sieben Tage umfassender Profilkalender mit bis zu 100 Vorkommen; bestehende Vorschau der nächsten Termine bleibt auf zwölf begrenzt. Die profilübergreifende Übersicht zeigt auf Abruf maximal 40 berechtigte Termine aus bis zu acht nichtpersönlichen Profilen, ohne Notizen oder Gesundheitsdaten. Private Profil-Backups enthalten die neuen Termintypen über den vorhandenen validierten Export/Import; gemeinsame Plan-Daten liegen weiterhin im Zugriffsspeicher, nicht im normalen Haushaltsbackup.
+- Android nutzt dieselbe verbundene HA-Weboberfläche; keine neue native Synchronisation oder Store-Veröffentlichung.
