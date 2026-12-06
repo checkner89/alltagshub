@@ -1,6 +1,8 @@
 // Trusted, deliberately muted palettes. A theme only changes presentation.
 export const PALETTES=Object.freeze({
- green:{label:['Salbei','Sage'],swatches:['#115e55','#e1f2e9','#f3f5ef']},
+ linen:{label:['Linen','Linen'],swatches:['#88672d','#f3e8cd','#eeebe3'],light:['#eeebe3','#fffefa','#eeebe3','#30291c','#6c624e','#e4dfd3','#8a806c','#88672d','#ffffff','#f3e8cd','#f3e8cd'],dark:['#222421','#2e302c','#3b3e36','#f1ede2','#b9b3a5','#42443b','#9c9b8d','#d3b575','#2c2415','#4c422f','#3b382e']},
+ green:{label:['Salbei','Sage'],swatches:['#115e55','#e1f2e9','#f3f5ef'],light:['#f3f5ef','#ffffff','#e7eee8','#172e29','#4d625b','#cedbd2','#71877e','#115e55','#ffffff','#e1f2e9','#e8f4eb'],dark:['#111d1b','#1c2b28','#253933','#edf6f1','#b9cbc2','#3c5149','#82988f','#91d8bc','#102d25','#294b40','#243d34']},
+ mist:{label:['Mist','Mist'],swatches:['#4b6c91','#dce8f4','#e7ebee'],light:['#e7ebee','#fcfdff','#e9eef2','#28333e','#526473','#dce2e8','#748391','#4b6c91','#ffffff','#dce8f4','#e0e9f2'],dark:['#19212a','#26313c','#32404d','#eaf1f8','#bdcbd8','#465767','#8699ae','#adc9ed','#222a36','#34475c','#303e50']},
  blue:{label:['Ozean','Ocean'],swatches:['#2456a2','#e1eaf6','#f1f4f8'],light:['#f1f4f8','#ffffff','#e5ebf3','#1c2d43','#526477','#cdd8e6','#6d839d','#2456a2','#ffffff','#e1eaf6','#e8eef8'],dark:['#141d2a','#202d3f','#293b50','#eaf1fa','#b7c8dc','#3c506b','#8399b3','#a9c8ff','#152e54','#263d60','#223750']},
  purple:{label:['Lavendel','Lavender'],swatches:['#70439c','#eee4f9','#f6f2f8'],light:['#f6f2f8','#ffffff','#eee7f2','#332642','#66566f','#e0d4e5','#8c7898','#70439c','#ffffff','#eee4f9','#f0e9f6'],dark:['#211a2b','#2d2539','#3a2f48','#f1eafa','#cbbbd8','#51415f','#a292b0','#dfbaff','#302044','#48335e','#392e4b']},
  sand:{label:['Sand','Sand'],swatches:['#825c35','#f4e9d8','#f7f4ed'],light:['#f7f4ed','#fffdf9','#ede7dc','#362d23','#6a5a48','#ded3c1','#8c7960','#825c35','#ffffff','#f4e9d8','#f3eadc'],dark:['#252018','#322a21','#403629','#f4eadc','#cdbda6','#594a37','#ad977a','#e8c299','#352514','#51402a','#443826']},
@@ -17,7 +19,7 @@ function previewLogo(doc,key){
  const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),palette=PALETTES[key];
  svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.classList.add('appearance-logo');
  svg.style.setProperty('--preview-bg',palette.swatches[0]);svg.style.setProperty('--preview-fg','#ffffff');
- svg.style.setProperty('--preview-dark-bg',palette.dark?.[7]||'#91d8bc');svg.style.setProperty('--preview-dark-fg',palette.dark?.[8]||'#102d25');
+ svg.style.setProperty('--preview-dark-bg',palette.dark?.[7]||'#d3b575');svg.style.setProperty('--preview-dark-fg',palette.dark?.[8]||'#2c2415');
  const make=(tag,attrs)=>{const n=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));svg.append(n);return n};
  make('rect',{width:64,height:64,rx:17,fill:'var(--preview-bg)'});
  make('path',{d:'M12 30 32 13l20 17v18a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4Z',fill:'none',stroke:'var(--preview-fg)','stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round'});

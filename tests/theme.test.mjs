@@ -5,13 +5,13 @@ import {cleanDevice} from '../custom_components/haushalt_planer/static/device-ui
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 const luminance=hex=>rgb(hex).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
 const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-test('six muted palettes are validated; unsupported stored values fall back',()=>{assert.equal(PALETTE_KEYS.length,6);for(const key of PALETTE_KEYS)assert.equal(cleanDevice({accent:key}).accent,key);assert.equal(cleanDevice({accent:'<script>'}).accent,'green');assert.match(PALETTE_CSS,/prefers-color-scheme:dark/);});
+test('eight curated palettes are validated; unsupported stored values fall back',()=>{assert.equal(PALETTE_KEYS.length,8);for(const key of PALETTE_KEYS)assert.equal(cleanDevice({accent:key}).accent,key);assert.equal(cleanDevice({accent:'<script>'}).accent,'linen');assert.match(PALETTE_CSS,/prefers-color-scheme:dark/);});
 test('theme contrast for normal and accented text in light and dark mode',()=>{for(const [key,p] of Object.entries(PALETTES))for(const variant of ['light','dark']){const c=p[variant];if(!c)continue;for(const [a,b] of [[3,0],[3,1],[4,0],[4,1],[7,8]])assert.ok(ratio(c[a],c[b])>=4.5,key+' '+variant+' '+a+'/'+b+' = '+ratio(c[a],c[b]))}});
 
 import {DESIGN_CSS} from '../custom_components/haushalt_planer/static/design-system.js';
 import {PREMIUM_CSS} from '../custom_components/haushalt_planer/static/premium-design.js';
-test('default sage palette keeps WCAG normal text and accent contrast',()=>{
- for(const colors of [['#172e29','#4d625b','#f3f5ef','#ffffff','#115e55','#ffffff'],['#edf6f1','#b9cbc2','#111d1b','#1c2b28','#91d8bc','#102d25']]){
+test('default linen palette keeps WCAG normal text and accent contrast',()=>{
+ for(const colors of [['#30291c','#6c624e','#eeebe3','#fffefa','#88672d','#ffffff'],['#f1ede2','#b9b3a5','#222421','#2e302c','#d3b575','#2c2415']]){
   const [ink,muted,bg,surface,accent,onaccent]=colors;
   for(const [a,b] of [[ink,bg],[ink,surface],[muted,bg],[muted,surface],[accent,onaccent]])assert.ok(ratio(a,b)>=4.5,a+' on '+b);
  }

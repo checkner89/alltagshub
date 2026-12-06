@@ -1,7 +1,7 @@
 import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.36.14';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','notifications'];
-const defaults=()=>({mode:'standard',theme:'system',accent:'green',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping']});
+const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping']});
 export function cleanDevice(value){
  const v=value&&typeof value==='object'?value:{},d=defaults();
  return {mode:['standard','tablet','kiosk'].includes(v.mode)?v.mode:d.mode,theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,accent:PALETTE_KEYS.includes(v.accent)?v.accent:d.accent,size:[100,110,120,130].includes(v.size)?v.size:d.size,start:SHORTCUTS.includes(v.start)?v.start:d.start,shortcuts:Array.isArray(v.shortcuts)?[...new Set(v.shortcuts.filter(x=>SHORTCUTS.includes(x)))]:d.shortcuts};
