@@ -1,87 +1,97 @@
-/* 0.36.14 — visible redesign, not merely border adjustments.
-   Apply the same surface system after extension styles; no geometry changes to
-   the measured navigation dock, recipe images or responsive grid tracks. */
+/* Original compact card workspace; visual rules follow module CSS. */
 export const PREMIUM_VISUAL_CSS = `
+/* 0.36.15 — Compact card workspace: original Alltagshub implementation.
+   The final sheet intentionally follows module CSS; no external theme dependency. */
 :host{
- --premium-visual-version:2;
+ --premium-visual-version:3;
  --premium-canvas:var(--bg);
  --premium-tile:var(--soft);
- --premium-depth:0 6px 24px rgba(23,46,41,.07);
- --premium-card-radius:24px;
- --premium-card-gap:16px;
+ --premium-card-radius:16px;
+ --premium-card-gap:12px;
+ --premium-depth:none;
  background:var(--premium-canvas);
 }
 :host(:not([data-device-accent])),:host([data-device-accent="green"]){
- --premium-canvas:#eef1f4;
+ --premium-canvas:#ebe9e2;
+ --premium-tile:#f0eee7;
 }
 :host([data-theme=dark]:not([data-device-accent])),:host([data-theme=dark][data-device-accent="green"]){
- --premium-canvas:#121619;--premium-depth:0 6px 24px rgba(0,0,0,.24);
+ --premium-canvas:#1b201e;
+ --premium-tile:#2c3630;
 }
 @media(prefers-color-scheme:dark){
  :host(:not([data-theme]):not([data-device-accent])),:host(:not([data-theme])[data-device-accent="green"]){
-  --premium-canvas:#121619;--premium-depth:0 6px 24px rgba(0,0,0,.24);
+  --premium-canvas:#1b201e;
+  --premium-tile:#2c3630;
  }
 }
-:host([data-theme=dark]){--premium-depth:0 6px 24px rgba(0,0,0,.24)}
 :host header:not(.access-header){background:var(--surface);border-bottom-color:var(--line)}
-:host header .brand h1{font-size:clamp(20px,2.4vw,25px);font-weight:750;letter-spacing:-.045em}
-:host header button.quick-create{background:var(--accent);color:var(--onaccent);border:0;border-radius:14px}
+:host header .brand h1{font-size:20px;font-weight:700;letter-spacing:-.03em}
+:host header button.quick-create{background:var(--accent-soft);color:var(--accent);border:0;border-radius:12px}
 :host main{background:transparent}
-:host nav.group-nav{background:var(--surface);border:1px solid var(--premium-border);box-shadow:var(--premium-depth);padding:6px;gap:4px;border-radius:20px}
-:host nav.group-nav .nav-group>summary,:host nav.group-nav .nav-single{border-radius:14px}
-:host nav.group-nav .active>summary,:host nav.group-nav .nav-single.active,:host nav.group-nav details[open]>summary{background:var(--accent);color:var(--onaccent)}
-:host nav.group-nav:has(.nav-group[open]) .nav-group.active:not([open])>summary,:host nav.group-nav:has(.nav-group[open]) .nav-single.active{background:transparent;color:var(--muted)}
-:host nav.group-nav .nav-icon{stroke-width:1.9}
-:host main .pageintro{background:var(--hero);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:var(--premium-card-radius);box-shadow:var(--premium-depth);padding:20px 24px;margin-block-end:20px}
-:host main .pageintro h2{font-size:clamp(26px,3.8vw,40px);font-weight:750;letter-spacing:-.045em;line-height:1.16}
-:host main .pageintro .eyebrow{font-size:11px;color:var(--accent)}
-:host main .pageintro p{line-height:1.5}
-:host main>section,:host main .dashboard-card,:host main .person-editor-card,:host main .task-editor-card,:host main .meal-day{border-radius:var(--premium-card-radius);box-shadow:var(--premium-depth)}
-:host main :is(.settings-group,.recipe-import-card,.appearance-panel,.food-profile){border-radius:18px;border-color:var(--premium-border)}
-:host main .dashboard-card{padding:20px;gap:12px}
-:host main .dashboard-card-head>b{font-size:34px}
-:host main .dashboard-icon,:host main .tile-icon{background:var(--accent-soft);color:var(--accent);border-radius:14px}
-:host main .experience-today{background:transparent;border:0;box-shadow:none;padding:0;margin-block:0 20px}
-:host main .experience-today-heading{background:var(--surface);border:1px solid var(--premium-border);border-radius:20px;padding:16px 20px;margin-block:0 16px;box-shadow:var(--premium-depth)}
-:host main .experience-today-heading h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;margin-block:0 4px}
-:host main .experience-today-heading>button{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
-:host main .experience-today-grid .today-primary>.experience-today-tasks,
-:host main .experience-today-grid .today-primary>.experience-today-quick,
-:host main .experience-today-grid .today-secondary>.experience-agenda,
-:host main .experience-today-grid .today-secondary>.intelligent-today{
- background:var(--surface);border:1px solid var(--premium-border);border-radius:var(--premium-card-radius);box-shadow:var(--premium-depth);padding:20px;margin:0;
+:host nav.group-nav{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:0;gap:4px;margin-block-end:16px}
+:host nav.group-nav .nav-group>summary,:host nav.group-nav .nav-single{border-radius:8px 8px 0 0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);box-shadow:none}
+:host nav.group-nav .active>summary,:host nav.group-nav .nav-single.active,:host nav.group-nav details[open]>summary{background:transparent;color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+:host nav.group-nav:has(.nav-group[open]) .nav-group.active:not([open])>summary,:host nav.group-nav:has(.nav-group[open]) .nav-single.active{border-bottom-color:transparent;color:var(--muted)}
+:host nav.group-nav .nav-icon{stroke-width:1.75}
+:host main .pageintro{background:var(--surface);border:1px solid var(--line);border-radius:var(--premium-card-radius);box-shadow:none;padding:16px 20px;margin-block-end:16px}
+:host main .pageintro h2{font-size:clamp(23px,3vw,30px);font-weight:700;letter-spacing:-.035em;line-height:1.2}
+:host main .pageintro .eyebrow{font-size:11px;color:var(--muted)}
+:host main .pageintro p{line-height:1.45}
+:host main .dashboard-hero{background:var(--surface);border:1px solid var(--line);padding:16px 20px}
+:host main>section,:host main .dashboard-card,:host main .person-editor-card,:host main .task-editor-card,:host main .meal-day{border-radius:var(--premium-card-radius);box-shadow:none;border-color:var(--premium-border)}
+:host main :is(.settings-group,.recipe-import-card,.appearance-panel,.food-profile){border-radius:12px;border-color:var(--premium-border)}
+:host main .dashboard-card{padding:16px;gap:10px}
+:host main .dashboard-card-head>b{font-size:28px}
+:host main .dashboard-icon,:host main .tile-icon{background:var(--accent-soft);color:var(--accent);border-radius:50%}
+:host main .experience-today{background:transparent;border:0;box-shadow:none;padding:0;margin-block:0 16px;container:today-overview / inline-size}
+:host main .experience-today-grid[data-card-count]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+:host main .experience-today-grid>.today-primary,:host main .experience-today-grid>.today-secondary{display:contents!important}
+:host main .experience-today-grid>.today-secondary[hidden]{display:none!important}
+:host main .experience-today-grid :is(.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){
+ display:grid;align-content:start;min-width:0;gap:10px;background:var(--surface);border:1px solid var(--premium-border);border-radius:var(--premium-card-radius);box-shadow:none;padding:14px;margin:0;
 }
-:host main .experience-today-grid h3{font-size:18px;line-height:1.3}
-:host main .experience-today-counts{gap:8px;margin-block:16px}
-:host main .experience-today-counts>div,
-:host main .experience-today-counts>div+div{background:var(--premium-tile)!important;border:0;border-radius:16px;padding:12px 10px;display:grid;align-content:start;gap:4px;min-width:0}
+:host main .experience-today-grid .head{margin:0;gap:8px;align-items:center}
+:host main .experience-today-grid h3{font-size:16px;line-height:1.35;letter-spacing:-.02em}
+:host main .experience-today-heading{padding:0;margin:0;border:0;box-shadow:none;background:transparent}
+:host main .experience-today-heading>div{flex:1 1 110px;min-width:0}
+:host main .experience-today-heading>button{flex:none}
+:host main .experience-today-grid .head button{background:var(--accent-soft);border-color:transparent;color:var(--accent);border-radius:999px;font-size:12px;padding:8px 12px;min-height:44px}
+:host main .experience-today-counts{gap:6px;margin-block:2px;grid-template-columns:repeat(3,minmax(0,1fr))}
+:host main .experience-today-counts>div,:host main .experience-today-counts>div+div{background:var(--premium-tile)!important;border:0;border-radius:12px;padding:8px!important;display:grid;align-content:start;gap:6px;min-width:0}
 :host main .experience-today-counts>div[data-metric="done"]{background:var(--accent-soft)!important;color:var(--accent)}
 :host main .experience-today-counts>div[data-metric="overdue"][data-positive="true"]{color:var(--danger)}
-:host main .experience-today-counts .premium-metric-icon{width:24px;height:24px;color:inherit;display:block}
-:host main .experience-today-counts strong{font-size:clamp(24px,5vw,36px);line-height:1.05;letter-spacing:-.05em}
-:host main .experience-today-counts small{font-size:12px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
-:host main .premium-today-progress{display:grid;gap:8px;padding:12px 0 16px}
-:host main .premium-today-progress .premium-progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+:host main .premium-metric-icon{width:20px;height:20px;color:inherit;display:block}
+:host main .experience-today-counts strong{font-size:clamp(22px,3vw,30px);line-height:1.08;letter-spacing:-.035em}
+:host main .experience-today-counts small{font-size:11px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+:host main .premium-today-progress{display:grid;gap:6px;padding:4px 0}
+:host main .premium-progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 :host main .premium-today-progress progress{width:100%;height:8px;accent-color:var(--accent)}
-:host main .experience-next>div,:host main .experience-agenda-row{border-bottom-color:var(--premium-border);padding-block:12px}
-:host main .experience-today-grid .head button{background:var(--accent-soft);border-color:transparent;color:var(--accent);border-radius:14px}
-:host main .experience-today-quick .experience-quick button{background:var(--accent-soft);color:var(--accent);border-radius:14px}
-:host main .shopping-quick,:host main .recipe-portion-box,:host main .private-metric{background:var(--soft);border-radius:18px}
+:host main .experience-next>div,:host main .experience-agenda-row{border-bottom-color:var(--premium-border);padding-block:8px}
+:host main .experience-today-quick .experience-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:host main .experience-today-quick .experience-quick button{margin:0;min-width:0;background:var(--premium-tile);color:var(--ink);border:0;border-radius:12px;text-align:start;white-space:normal;overflow-wrap:anywhere;min-height:48px}
+:host main .experience-today-quick .today-quick-title{display:none}
+:host main .experience-today-quick details>summary{min-height:44px}
+:host main .experience-today-quick details:not([open])+.experience-quick{display:none}
+:host main .shopping-quick,:host main .recipe-portion-box,:host main .private-metric{background:var(--premium-tile);border-radius:12px}
 :host main .shopping-row,:host main .catalog-row,:host main .private-row{border-color:var(--premium-border)}
-:host main .recipe-thumb{border-radius:14px}
-:host .mobile-dock{background:var(--surface);box-shadow:0 -4px 24px var(--shadow)}
+:host main .recipe-thumb{border-radius:10px}
+:host .mobile-dock{background:var(--surface);box-shadow:none}
 :host .mobile-dock button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);border-radius:12px}
+@container today-overview (min-width:680px){
+ :host main .experience-today-grid[data-card-count]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host main .experience-today-quick .today-quick-title{display:block}
+ :host main .experience-today-quick details{display:none}
+ :host main .experience-today-quick details:not([open])+.experience-quick{display:grid}
+}
+@container today-overview (min-width:1040px){
+ :host main .experience-today-grid[data-card-count]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media(max-width:600px){
- :host{--premium-card-radius:20px}
- :host main .pageintro{padding:16px 14px;margin-block-end:16px}
- :host main .pageintro h2{font-size:clamp(25px,7vw,32px)}
- :host main .experience-today-heading{padding:14px}
- :host main .experience-today-grid .today-primary>.experience-today-tasks,
- :host main .experience-today-grid .today-primary>.experience-today-quick,
- :host main .experience-today-grid .today-secondary>.experience-agenda,
- :host main .experience-today-grid .today-secondary>.intelligent-today{padding:14px}
+ :host main .pageintro,:host main .dashboard-hero{padding:14px}
+ :host main .pageintro h2{font-size:clamp(22px,6.6vw,27px)}
+ :host main .experience-today-grid :is(.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:12px}
  :host main .dashboard-card{padding:14px}
- :host main .experience-today-counts>div,:host main .experience-today-counts>div+div{padding:10px 6px;gap:5px}
 }
 @media(forced-colors:active){
  :host main .experience-today-counts>div{border:1px solid CanvasText}
