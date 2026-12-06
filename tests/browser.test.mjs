@@ -572,7 +572,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'produce');
    assert.equal(await page.evaluate(()=>window.panel.shoppingDraft.category),'produce');
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
-   await name.fill(lang==='de'?'Milch':'milk');await suggestions.locator('[role="option"]').filter({hasText:lang==='de'?/^Milch\s/:/^Milk\s/}).first().click();
+   await name.fill(lang==='de'?'Milch':'milk');await suggestions.getByText(lang==='de'?'Milch':'Milk',{exact:true}).click();
    assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'dairy');
    await name.fill('Fixture custom');await suggestions.locator('[role="option"]').first().click();assert.equal(await name.inputValue(),'Fixture custom milk');
    assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'drinks');
