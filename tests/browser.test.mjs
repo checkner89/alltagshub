@@ -687,7 +687,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.locator('[data-shopping-field="quantity"]').fill('2');
    await page.setViewportSize({width:852,height:393});await noOverflow(page);
    await page.setViewportSize({width:393,height:852});assert.equal(await page.locator('[data-shopping-field="quantity"]').inputValue(),'2');await noOverflow(page);
-   await page.evaluate(()=>{const p=window.panel;p.shoppingDraft=null;p.data.shopping=[];p.render()});
+   await page.evaluate(()=>{const p=window.panel;p.shoppingDraft=p.blankShopping();p.data.shopping=[];p.render()});
    assert.ok(await page.locator('.shopping-list-content .module-empty').isVisible());
    const empty=await page.locator('.shopping-list-content .module-empty').boundingBox();assert.ok(empty.y<650,JSON.stringify(empty));await noOverflow(page);
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
