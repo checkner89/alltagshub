@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from copy import deepcopy
 from test_planner import planner
-from household_test.holidays import holiday_query,holiday_rows,HolidayCache
+from household_test.holidays import holiday_query,holiday_rows,HolidayCache,rolling_school_start
 from household_test.insights import household_insights,project_insights
 from household_test.pantry import change_pantry
 from household_test.access_policy import can_change
@@ -19,6 +19,16 @@ class HolidayTests(unittest.TestCase):
         for bad in ({'consent':False},{'region':'https://example.com'},{'kind':'invalid'}):
             with self.assertRaises(ValueError):holiday_query({'region':'DE-NW','kind':'school','consent':True,**bad},start)
         with self.assertRaises(ValueError):holiday_rows([dict(row,endDate='2026-12-01')],start,'school')
+
+    def test_rolling_timetable_period(self):
+        today=date(2026,12,31)
+        request={"period":"next7","kind":"school","week":"2026-12-31","region":"DE-NW","consent":True}
+        self.assertEqual(rolling_school_start(request,today),today)
+        endpoint,params=holiday_query(request,rolling_school_start(request,today))
+        self.assertEqual((endpoint,params["validFrom"],params["validTo"]),("SchoolHolidays","2026-12-31","2027-01-06"))
+        for bad in ({"week":"2026-12-28"},{"kind":"public"},{"period":"next30"}):
+            with self.assertRaises(ValueError):rolling_school_start({**request,**bad},today)
+        with self.assertRaises(ValueError):holiday_query({**request,"consent":False},today)
 
     def test_cache_expiry_and_bounded_concurrency(self):
         cache=HolidayCache()
