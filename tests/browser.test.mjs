@@ -673,6 +673,26 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await noOverflow(page);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' product flow: compact phone shopping list above fold '+(dark?'dark':'light'),async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852},hasTouch:true,colorScheme:dark?'dark':'light'});
+  try{
+   await openAI(page,lang,'shopping');await page.evaluate(()=>window.panel.render());
+   for(const width of [320,393,430]){
+    await page.setViewportSize({width,height:852});await noOverflow(page);
+    const geometry=await page.locator('.kitchen-shopping-page').evaluate(m=>{const box=q=>m.querySelector(q).getBoundingClientRect();return {title:box('.pageintro').height,editor:box('.shopping-quick').height,list:box('.shopping-list-content').top-box('.pageintro').top,first:box('.shopping-row').top-box('.pageintro').top,details:box('.shopping-extra>summary').height,batch:box('.experience-shopping-batch>summary').height,total:getComputedStyle(m.querySelector('.shopping-counts section:last-child')).display}});
+    assert.ok(geometry.title<=72&&geometry.editor<=190&&geometry.list<=300&&geometry.first<=410,JSON.stringify(geometry));
+    assert.ok(geometry.details>=44&&geometry.batch>=44,JSON.stringify(geometry));assert.equal(geometry.total,'none');
+   }
+   await page.locator('.shopping-extra>summary').click();assert.ok(await page.locator('[data-shopping-field="quantity"]').isVisible());
+   await page.locator('[data-shopping-field="quantity"]').fill('2');
+   await page.setViewportSize({width:852,height:393});await noOverflow(page);
+   await page.setViewportSize({width:393,height:852});assert.equal(await page.locator('[data-shopping-field="quantity"]').inputValue(),'2');await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p.shoppingDraft=null;p.data.shopping=[];p.render()});
+   assert.ok(await page.locator('.shopping-list-content .module-empty').isVisible());
+   const empty=await page.locator('.shopping-list-content .module-empty').boundingBox();assert.ok(empty.y<650,JSON.stringify(empty));await noOverflow(page);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' product flow: AI prompt hints are localized and never submitted automatically',async()=>{
   const page=await browser.newPage({viewport:{width:375,height:720},hasTouch:true});
   try{await openAI(page,lang,'recipes');await page.locator('.alltagshub-ai .ai-main>summary').click();
