@@ -406,3 +406,11 @@ test('late privileged response after settings lock is rejected',async()=>{
  const pending=c.request('get');p.token='';resolve({settings_unlocked:true,people:[{food:'private'}]});
  await assert.rejects(pending,/Stale session/);
 });
+
+test('calendar agenda and source views preserve exclusive end and keep sources separate',async()=>{
+ const {calendarGroups}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
+ const rows=[{calendar:'calendar.a',start:'2026-12-06',end:'2026-12-08',summary:'A'},{calendar:'calendar.b',start:'2026-12-07T10:00:00Z',end:'2026-12-07T11:00:00Z',summary:'B'}];
+ const days=['2026-12-06','2026-12-07','2026-12-08'];
+ assert.deepEqual(calendarGroups(rows,days,'Europe/Berlin','agenda').map(([key,v])=>[key,v.map(x=>x.row.summary)]),[['2026-12-06',['A']],['2026-12-07',['A','B']]]);
+ assert.deepEqual(calendarGroups(rows,days,'Europe/Berlin','sources').map(([key,v])=>[key,v.length]),[['calendar.a',1],['calendar.b',1]]);
+});
