@@ -579,7 +579,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await slider.fill('2.5');assert.equal(await amount.inputValue(),lang==='de'?'2,5 l':'2.5 l');
    assert.equal(await page.evaluate(()=>window.panel.shoppingDraft.quantity),lang==='de'?'2,5 l':'2.5 l');
    await unit.selectOption('ml');assert.equal(await amount.inputValue(),'2500 ml');
-   await amount.fill('3 special packs');assert.equal(await unit.inputValue(),'custom');assert.equal(await slider.isVisible(),false);
+   if(await page.locator('.shopping-extra').getAttribute('open')===null)await page.locator('.shopping-extra>summary').click();await amount.fill('3 special packs');assert.equal(await unit.inputValue(),'custom');assert.equal(await slider.isVisible(),false);
    await name.fill('Fixture custom');await suggestions.locator('[role="option"]').first().click();
    assert.equal(await amount.inputValue(),'3 special packs');
    await name.fill('Fixture custom');await suggestions.locator('[role="option"]').first().click();assert.equal(await name.inputValue(),'Fixture custom milk');
