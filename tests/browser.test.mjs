@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|private-backup-ui|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|grocery-catalog-off|private-backup-ui|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
@@ -358,6 +358,29 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.locator('.family-progress').count(),0);assert.match(await page.locator('.child-week-progress').innerText(),/1 \/ 3/);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' intelligent household preview: weekly load, stock review and stale confirmation',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:900}});
+  try{
+   await openAI(page,lang,'meals');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+    Object.assign(p.data.preferences,{pantry_enabled:true,shopping_enabled:true,recipes_enabled:true,meals_enabled:true});
+    p.data.rows=[{id:'weekly-fixture',name:'Test task',date:p.data.today,person:'p',minutes:25,done:false}];p.data.self_person='p';
+    p.data.pantry=[{id:'rice',name:'Rice',quantity:100,minimum:200,target:500,unit:'g'}];
+    p.data.shopping=[{id:'shop-rice',name:'Rice',quantity:'1 g',done:false}];p.tab='dashboard';p.render();
+   },lang);
+   const week=page.locator('.smart-week-outlook');await week.locator('summary').click();assert.match(await week.innerText(),/25 min/);await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p.tab='pantry';p.render()});
+   const stock=page.locator('.smart-stock-review');await stock.locator('summary').click();assert.match(await stock.innerText(),/400 g/);assert.match(await stock.innerText(),/Rice/);await noOverflow(page);
+   const result=await page.evaluate(async()=>{
+    const p=window.panel;p.tab='meals';p.mealWeek=p.data.week;p.ingredientReport={revision:p.data.revision};
+    const original=p.confirmDialog;p.confirmDialog=async()=>{p.data.revision++;return true};
+    try{await p.ingredientShop()}finally{p.confirmDialog=original}
+    return window.calls.filter(v=>v.payload?.action==='meal_shop').length;
+   });
+   assert.equal(result,0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' intelligent household preview and protected task advice',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:900}});
   try{
@@ -533,6 +556,41 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  for(const lang of ['de','en'])await test(lang+' list-first shopping, compact optional controls and aligned mobile menus',async()=>{const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});try{await open(page,lang,false);await route(page,'shopping');const row=page.locator('.shopping-row').first();assert.ok(await row.isVisible());assert.equal(await page.locator('.shopping-extra').getAttribute('open'),null);assert.equal(await page.locator('[data-shopping-management="lists"]').getAttribute('open'),null);assert.equal(await page.locator('[data-shopping-management="products"]').getAttribute('open'),null);assert.ok(await page.evaluate(()=>{const s=window.panel.shadowRoot;return !!(s.querySelector('.shopping-row').compareDocumentPosition(s.querySelector('.shopping-management'))&Node.DOCUMENT_POSITION_FOLLOWING)}));await page.locator('.shopping-extra summary').click();assert.ok(await page.locator('[data-shopping-field="quantity"]').isVisible());await page.locator('.shopping-extra summary').click();for(const width of [320,390,430]){await page.setViewportSize({width,height:844});for(const group of await page.locator('nav.group-nav .nav-group').all()){await group.locator('summary').click();const g=await group.locator('.nav-dropdown').evaluate(el=>{const a=el.getBoundingClientRect(),b=el.closest('nav').getBoundingClientRect();return {left:Math.abs(a.left-b.left),right:Math.abs(a.right-b.right),width:a.width}});assert.ok(g.left<=3&&g.right<=3&&g.width>250,JSON.stringify(g));await group.locator('summary').click()}await noOverflow(page)}}finally{await page.close()}});
 
 
+ for(const lang of ['de','en'])await test(lang+' product flow: local grocery autocomplete, categories and explicit save',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{
+   await openAI(page,lang,'shopping');await page.evaluate(async lang=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+    p.data.access.actions=['shopping_add','shopping_add_many'];
+    p.data.shopping_products=[{id:'custom',name:'Fixture custom milk',category:'drinks',favorite:true}];
+    const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='change'&&v.action==='shopping_add'){window.calls.push({type:'haushalt_planer/change',payload:v});return structuredClone(p.data)}return original(t,v)};p.render();
+   },lang);
+   const name=page.locator('[data-shopping-field="name"]'),suggestions=page.locator('.grocery-autocomplete');
+   await name.fill(lang==='de'?'Moehren':'carrots');await suggestions.waitFor();assert.equal(await name.getAttribute('aria-expanded'),'true');
+   await name.press('ArrowDown');assert.ok(await name.getAttribute('aria-activedescendant'));await name.press('Enter');
+   assert.equal(await name.inputValue(),lang==='de'?'Karotten':'Carrots');assert.equal(await name.getAttribute('aria-expanded'),'false');
+   assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'produce');
+   assert.equal(await page.evaluate(()=>window.panel.shoppingDraft.category),'produce');
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   await name.fill(lang==='de'?'Milch':'milk');await suggestions.getByText(lang==='de'?'Milch':'Milk',{exact:true}).click();
+   assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'dairy');
+   const amount=page.locator('[data-shopping-field="quantity"]'),slider=page.locator('.grocery-quantity-slider'),unit=page.locator('.grocery-amount-control select');
+   assert.equal(await amount.inputValue(),'1 l');assert.equal(await unit.inputValue(),'l');assert.ok(await slider.isVisible());
+   await slider.fill('2.5');assert.equal(await amount.inputValue(),lang==='de'?'2,5 l':'2.5 l');
+   assert.equal(await page.evaluate(()=>window.panel.shoppingDraft.quantity),lang==='de'?'2,5 l':'2.5 l');
+   await unit.selectOption('ml');assert.equal(await amount.inputValue(),'2500 ml');
+   if(await page.locator('.shopping-extra').getAttribute('open')===null)await page.locator('.shopping-extra>summary').click();await amount.fill('3 special packs');assert.equal(await unit.inputValue(),'custom');assert.equal(await slider.isVisible(),false);
+   await name.fill('Fixture custom');await suggestions.locator('[role="option"]').first().click();
+   assert.equal(await amount.inputValue(),'3 special packs');
+   await name.fill('Fixture custom');await suggestions.locator('[role="option"]').first().click();assert.equal(await name.inputValue(),'Fixture custom milk');
+   assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'drinks');
+   if(await page.locator('.shopping-extra').getAttribute('open')===null)await page.locator('.shopping-extra>summary').click();await page.locator('[data-shopping-field="category"]').selectOption('other');
+   await name.fill('Unique manual article xyz');assert.equal(await suggestions.isVisible(),false);await noOverflow(page);
+   await page.locator('[data-action="shopping-save"]').click();await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='shopping_add'));
+   const writes=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='shopping_add'));assert.equal(writes.length,1);assert.equal(writes[0].payload.name,'Unique manual article xyz');assert.equal(writes[0].payload.category,'other');assert.equal(writes[0].payload.quantity,'3 special packs');
+   assert.equal(await page.evaluate(()=>window.calls.some(v=>v.type.endsWith('/product_lookup'))),false);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' product flow: shopping first, import dialog, contextual AI and profile privacy',async()=>{
   const page=await browser.newPage({viewport:{width:375,height:720},isMobile:true,hasTouch:true});
   try{await openAI(page,lang,'shopping');await page.evaluate(async lang=>{const p=window.panel;const {installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.render()},lang);
