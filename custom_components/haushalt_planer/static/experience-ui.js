@@ -920,13 +920,13 @@ function weekCopyUI(p,t,main){
  target.append(box);
 }
 function mealImpactUI(p,t,main){
- const d=p.mealDraft;if(p.tab!=='meals'||!d?.id||!p.ingredientEnabled?.()||p.data.preferences?.shopping_enabled===false||p.data.access?.actions?.includes('meal_edit')!==true)return;
+ const d=p.mealDraft;if(p.tab!=='meals'||!d||d.generated_recipe||(!d.id&&!d.recipe_id)||!p.ingredientEnabled?.()||p.data.preferences?.shopping_enabled===false||p.data.access?.actions?.includes(d.id?'meal_edit':'meal_add')!==true)return;
  const target=main.querySelector('.meal-editor-actions');if(!target)return;
  const r=record(p),initialKey=JSON.stringify([p.data.revision,d]);if(r.mealImpact?.key!==initialKey)r.mealImpact=null;
  const box=el(p,'div');box.className='meal-impact-preview';const request=btn(p,t('Auswirkungen auf Einkauf prüfen','Review shopping impact'),async()=>{
   if(p.busy||p.activeDialog||p.mealDraft!==d)return;const scope=p.platformClient.requestScope(),revision=p.data.revision,week=p.mealWeek||p.data.week,key=JSON.stringify([p.data.revision,d]);
   request.disabled=true;
-  try{const changes={...d,action:'meal_edit'};const result=await p.request('meal_read',{action:'preview_edit',week,changes});
+  try{const changes={...d,action:d.id?'meal_edit':'meal_add'};const result=await p.request('meal_read',{action:'preview_edit',week,changes});
    if(!permitted(p)||p.tab!=='meals'||p.mealDraft!==d||p.platformClient.requestScope()!==scope||JSON.stringify([p.data.revision,d])!==key||result?.revision!==revision)return;
    r.mealImpact={key,result};p.render()
   }catch{if(permitted(p)&&p.mealDraft===d&&JSON.stringify([p.data.revision,d])===key){r.mealImpact={key,error:true};p.render()}}
