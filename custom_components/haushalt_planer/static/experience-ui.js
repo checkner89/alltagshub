@@ -233,6 +233,96 @@ function groceryAutocomplete(p,t,main){
  input.addEventListener('input',refresh);input.addEventListener('focus',refresh);input.addEventListener('blur',hide);input.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.hidden){e.preventDefault();e.stopPropagation();hide()}else if(['ArrowDown','ArrowUp'].includes(e.key)){if(popup.hidden)refresh();if(!rows.length||popup.hidden)return;e.preventDefault();e.stopPropagation();highlight(active<0?(e.key==='ArrowDown'?0:rows.length-1):(active+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length)}else if(e.key==='Enter'&&!popup.hidden&&active>=0){e.preventDefault();e.stopPropagation();choose(rows[active])}});
 }
 
+// Child dashboard: presentation of the existing restricted snapshot only.
+// No new endpoints, task permissions, points, private records, dates of birth or device controls.
+export function childDashboardSummary(data){
+ const a=data?.access,mode=a?.child_dashboard;
+ if(a?.role!=='child'||a.restricted!==true||!['adventure','explorer','teen'].includes(mode))return null;
+ const tasks=Array.isArray(data.tasks)?data.tasks.filter(x=>x&&typeof x.id==='string'&&x.date===data.today):[];
+ const seen=new Set(),rows=tasks.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true});
+ const done=rows.filter(x=>x.done===true).length;
+ const week=data.personal_week,total=week?.total,completed=week?.done;
+ const weekly=Number.isInteger(total)&&total>=0&&Number.isInteger(completed)&&completed>=0&&completed<=total?{total,done:completed}:null;
+ return {mode,total:rows.length,done,open:rows.length-done,weekly,linked:!!a.person_id};
+}
+function childTaskIcon(title){
+ const value=String(title||'').toLowerCase();
+ for(const [re,emoji] of [[/zahn|teeth|tooth/,'🪥'],[/anzieh|dress|kleidung/,'👕'],[/hund|dog|pet|katze|cat/,'🐾'],[/bett|bed/,'🛏️'],[/schul|school|rucksack|backpack/,'🎒'],[/tisch|table|spuel|spül|dish/,'🍽️'],[/zimmer|room|aufraeum|aufräum|tidy/,'🧺'],[/pflanz|plant|garten|garden/,'🌱'],[/müll|muell|trash|rubbish/,'♻️']])if(re.test(value))return emoji;
+ return '✦';
+}
+function childDashboardUI(p,t){
+ if(p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.demoActive||!p.isConnected||!p.hass?.user?.id)return;
+ const model=childDashboardSummary(p.data),main=p.shadowRoot?.querySelector('main[data-access-wall-role="child"]');if(!model||!main)return;
+ const {mode,done,total,open,weekly,linked}=model;
+ const playful=mode!=='teen',young=mode==='adventure';
+ main.classList.add('child-dashboard');main.dataset.childDashboard=mode;
+ const head=main.querySelector(':scope > .head'),grid=main.querySelector('.access-wall-grid'),oldSummary=main.querySelector('.access-wall-summary');
+ if(!head||!grid||!oldSummary)return;
+ const hero=el(p,'section');hero.className='child-hero';
+ const greeting=el(p,'div');greeting.className='child-greeting';
+ if(playful){const art=el(p,'span',young?'🚀':'🧭');art.className='child-hero-art';art.setAttribute('aria-hidden','true');greeting.append(art)}
+ const copy=el(p,'div');const title=p.data.access.display_name? t('Hallo, ','Hi, ')+p.data.access.display_name:young?t('Hallo, Alltagsheld!','Hello, everyday hero!'):t('Dein Tag','Your day');
+ copy.append(el(p,'h2',title),el(p,'p',!linked?t('Bitte lass dein Konto mit einer Haushaltsperson verbinden.','Ask an adult to link your household profile.'):total===0?t('Heute ist nichts geplant. Genieße deinen Tag!','Nothing planned today. Enjoy your day!'):open===0?t('Alles geschafft für heute!','All done for today!'):young?t('Heute warten kleine Abenteuer auf dich.','Small adventures await today.'):mode==='explorer'?t('Deine Missionen für heute.','Your missions for today.'):t('Deine Aufgaben und Routinen im Überblick.','Your tasks and routines at a glance.')));greeting.append(copy);hero.append(greeting);
+ const status=el(p,'div');status.className='child-progress';
+ status.append(el(p,'strong',String(done)+' / '+String(total)),el(p,'small',t('Heute erledigt','Completed today')));
+ if(total){const progress=el(p,'progress');progress.max=total;progress.value=done;progress.setAttribute('aria-label',t('Meine Aufgaben heute','My tasks today'));status.append(progress)}
+ if(young&&total>0&&total<=12){const trail=el(p,'div');trail.className='child-star-trail';trail.setAttribute('aria-hidden','true');for(let i=0;i<total;i++)trail.append(el(p,'span',i<done?'★':'☆'));status.append(trail)}
+ hero.append(status);oldSummary.before(hero);oldSummary.hidden=true;
+ const taskSection=grid.querySelector(':scope > section');if(taskSection){
+  taskSection.classList.add('child-tasks');
+  const h=taskSection.querySelector('h2');if(h)h.textContent=young?t('Meine Abenteuer','My adventures'):mode==='explorer'?t('Meine Missionen','My missions'):t('Meine Aufgaben','My tasks');
+  const rows=[...taskSection.querySelectorAll(':scope > .access-task')];
+  const modelRows=p.data.tasks||[];
+  for(const [i,row] of rows.entries()){
+   const task=modelRows[i];if(!task)continue;
+   row.classList.add('child-task-card');row.dataset.completed=String(task.done===true);
+   const name=row.querySelector(':scope > span');if(name&&playful){const mark=el(p,'span',task.done?'✓':childTaskIcon(task.name));mark.className='child-task-icon';mark.setAttribute('aria-hidden','true');name.before(mark)}
+   const button=row.querySelector('[data-action="access-task-toggle"]');if(button){button.textContent=task.done?t('Erledigt ✓','Done ✓'):young?t('Geschafft!','Done!'):t('Erledigen','Complete');if(task.done)button.setAttribute('aria-label',t('Als offen markieren: ','Mark incomplete: ')+task.name)}
+   const step=row.querySelector('[data-action="access-routine-next"]');if(step&&young)step.textContent=t('Schritt geschafft!','Step done!');
+  }
+ }
+ if(weekly){const week=el(p,'section');week.className='child-week-card';week.append(el(p,'h2',young?t('Meine Sterne diese Woche','My stars this week'):t('Meine Woche','My week')),el(p,'strong',weekly.done+' / '+weekly.total),el(p,'small',t('Eigene Aufgaben erledigt','My completed tasks')));if(weekly.total){const bar=el(p,'progress');bar.max=weekly.total;bar.value=weekly.done;bar.setAttribute('aria-label',t('Mein Wochenfortschritt','My weekly progress'));week.append(bar)}grid.after(week)}
+ const shop=grid.querySelector(':scope > section:nth-child(2)');
+ if(shop){const details=el(p,'details');details.className='child-shopping';details.open=record(p).disclosures?.['child-shopping']??false;details.dataset.experienceDisclosure='child-shopping';const summary=el(p,'summary',(playful?'🛒  ':'')+t('Beim Einkauf helfen','Help with shopping'));const h=shop.querySelector(':scope > h2');h?.remove();details.append(summary,...shop.children);shop.replaceWith(details)}
+ p.shadowRoot.append(el(p,'style',childDashboardCSS));
+}
+const childDashboardCSS=String.raw`
+.child-dashboard{max-width:1080px!important;margin-inline:auto;display:grid;gap:14px;padding:clamp(12px,3vw,28px)!important;box-sizing:border-box}
+.child-dashboard [hidden]{display:none!important}
+.child-dashboard .child-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,28px)}
+.child-dashboard .child-greeting{display:flex;align-items:center;gap:14px;min-width:0}
+.child-dashboard .child-greeting>div{min-width:0;overflow-wrap:anywhere}
+.child-dashboard .child-greeting h2{font-size:clamp(22px,3.8vw,32px);line-height:1.15;margin:0 0 6px}
+.child-dashboard .child-greeting p{margin:0;font-size:15px;line-height:1.5}
+.child-dashboard .child-hero-art{display:grid;place-items:center;flex:none;font-size:42px;width:78px;height:78px;border-radius:22px;background:var(--soft)}
+.child-dashboard .child-progress,.child-dashboard .child-week-card{display:grid;gap:8px;min-width:0}
+.child-dashboard .child-progress strong,.child-dashboard .child-week-card>strong{font-size:30px;font-weight:750;color:var(--accent);line-height:1}
+.child-dashboard progress{width:100%;height:13px;accent-color:var(--accent);border-radius:999px}
+.child-dashboard .child-star-trail{display:flex;flex-wrap:wrap;gap:4px;color:var(--accent);font-size:24px;line-height:1.2}
+.child-dashboard .access-wall-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px}
+.child-dashboard .child-tasks{display:grid;gap:12px;min-width:0}
+.child-dashboard .child-task-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.child-dashboard .child-task-card>span:not(.child-task-icon){font-size:18px;font-weight:650;overflow-wrap:anywhere;min-width:0}
+.child-dashboard .child-task-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--soft);font-size:26px}
+.child-dashboard[data-child-dashboard="adventure"] .child-task-card,.child-dashboard[data-child-dashboard="explorer"] .child-task-card{grid-template-columns:auto minmax(0,1fr) auto}
+.child-dashboard .child-task-card[data-completed="true"]{border-color:var(--accent);background:var(--soft)}
+.child-dashboard .child-task-card>button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.child-dashboard[data-child-dashboard="adventure"] .child-task-card>button,.child-dashboard[data-child-dashboard="adventure"] .access-routine-step button{min-height:54px;font-size:16px;border-radius:16px}
+.child-dashboard .access-routine-step{grid-column:1/-1;min-width:0;border-radius:16px;padding:12px;background:var(--soft);overflow-wrap:anywhere}
+.child-dashboard .child-shopping{padding:10px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.child-dashboard .child-shopping summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;overflow-wrap:anywhere}
+.child-dashboard .child-shopping .access-actions{display:flex;flex-wrap:wrap;gap:8px}
+.child-dashboard .child-shopping input{min-width:0;max-width:100%}
+.child-dashboard[data-child-dashboard="teen"] .child-hero{border-radius:16px}
+@media(max-width:600px){
+ .child-dashboard .child-hero{grid-template-columns:1fr;gap:16px}
+ .child-dashboard .child-hero-art{width:58px;height:58px;font-size:32px}
+ .child-dashboard[data-child-dashboard="adventure"] .child-task-card,.child-dashboard[data-child-dashboard="explorer"] .child-task-card{grid-template-columns:auto minmax(0,1fr)}
+ .child-dashboard .child-task-card>button,.child-dashboard .child-task-card>small{grid-column:1/-1}
+ .child-dashboard .head{flex-wrap:wrap}
+}
+`;
+
 export function mealPreviewIds(rows){return [...new Set((rows||[]).filter(x=>x.recipe_available&&typeof x.recipe_id==='string'&&x.recipe_id).map(x=>x.recipe_id))].slice(0,16)}
 export function ingredientSummary(report){if(!report||!['missing','manual','matched'].every(k=>Number.isInteger(report[k])&&report[k]>=0))return null;return {missing:report.missing,manual:report.manual,matched:report.matched}}
 function mealPicture(p){const box=el(p,'div');box.className='today-meal-picture';box.setAttribute('aria-hidden','true');box.append(el(p,'span','🍽'));return box}
@@ -1206,5 +1296,5 @@ export function installExperienceUI(Panel,locale){
  const originalPictures=Panel.prototype.loadRecipePictures;if(typeof originalPictures==='function')Panel.prototype.loadRecipePictures=function(id){const key=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.pictureEpoch,id,this.recipeCurrent()?.images||[]]);return coalescedRead(this,key,()=>originalPictures.call(this,id))};
  Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r)delete r.familyOverview;if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);familyProgressUI(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
+ Panel.prototype.render=function(){const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);familyProgressUI(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
 }
