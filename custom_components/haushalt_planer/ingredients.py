@@ -50,6 +50,7 @@ def ingredient_report(data,start,day=None):
         canonical,factor=UNITS[unit]; key=(ingredient_key(stock['name']),canonical)
         if key in totals:
             row=totals[key]; row['stock']+=Decimal(str(stock['quantity']))*factor; row['category']=stock['category']
+    unresolved_count=len(manual)
     shopping=data.get('shopping',[])
     open_names={ingredient_key(x['name']) for x in shopping if not x['done']}
     def number(v): return float(v.quantize(Decimal('.001'),rounding=ROUND_CEILING))
@@ -59,15 +60,18 @@ def ingredient_report(data,start,day=None):
     for key,row in sorted(totals.items()):
         deficit=max(Decimal(0),row['needed']-row['stock'])
         conflict=len(name_units[key[0]])>1 or bool(stock_units.get(key[0],set())-{key[1]})
-        if conflict: manual.append({'recipe':row['name'],'line':'Unterschiedliche Einheiten / incompatible units'})
+        if conflict:
+            unresolved_count+=1
+            manual.append({'recipe':row['name'],'line':'Unterschiedliche Einheiten / incompatible units'})
         related=[x for x in shopping if ingredient_key(x['name'])==key[0]]
         owned=[x for x in related if x.get('ingredient_week')==start.isoformat() and x.get('ingredient_unit')==key[1]]
         purchased=any(x['done'] for x in owned)
         manual_rows=any(not x['done'] and x not in owned for x in related)
         if purchased: manual.append({'recipe':row['name'],'line':'Bereits gekauft: Menge und Vorrat prüfen / Purchased: check quantity and stock'})
         if manual_rows: manual.append({'recipe':row['name'],'line':'Separate manuelle oder andere Wochenpositionen bleiben erhalten / Separate manual or other-week items are preserved'})
-        result.append({**row,'unit_conflict':conflict,'needed':number(row['needed']),'stock':number(row['stock']),'missing':number(deficit),'on_list':key[0] in open_names,'managed_lists':list(dict.fromkeys(x.get('list_id','') for x in owned if not x['done'])),'purchased':purchased})
-    return {'items':result,'manual':manual[:1000],'manual_count':len(manual),'missing_recipes':missing_recipes[:3000]}
+        if len(owned)>1: manual.append({'recipe':row['name'],'line':'Mehrere Rezeptpositionen: manuell prüfen / Multiple recipe items: review manually'})
+        result.append({**row,'unit_conflict':conflict,'needed':number(row['needed']),'stock':number(row['stock']),'missing':number(deficit),'on_list':key[0] in open_names,'managed_lists':list(dict.fromkeys(x.get('list_id','') for x in owned if not x['done'])),'purchased':purchased,'manual_rows':manual_rows,'managed_count':len(owned)})
+    return {'items':result,'manual':manual[:1000],'manual_count':len(manual),'unresolved_count':unresolved_count,'missing_recipes':missing_recipes[:3000]}
 
 def add_missing(data,start,list_id=''):
     """Reconcile open, explicitly recipe-managed rows. Never infer legacy provenance."""
@@ -95,7 +99,7 @@ def add_missing(data,start,list_id=''):
             rows[-1].update(ingredient_week=week,ingredient_unit=key[1])
             added+=1
     # An unparseable ingredient or missing recipe makes removal unsafe.
-    if not report['manual_count'] and not report['missing_recipes']:
+    if not report['unresolved_count'] and not report['missing_recipes']:
         rows[:]=[x for x in rows if x['done'] or x.get('ingredient_week')!=week or x.get('list_id','')!=list_id or (ingredient_key(x['name']),x.get('ingredient_unit')) in seen]
     data['shopping']=rows
     return added

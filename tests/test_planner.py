@@ -639,6 +639,18 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(ingredient_report(self.data,self.week)['items'][0]['purchased'])
         self.assertEqual(len(self.data['shopping']),2)
 
+    def test_recipe_shopping_clears_obsolete_managed_rows_without_touching_legacy(self):
+        from household_test.ingredients import add_missing
+        from household_test.shopping import change_shopping
+        from household_test.meals import change_meals
+        self.data['recipes']=[{'id':'r','title':'Reis','yield':'1','ingredients':'100 g Reis'}]
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':1,'recipe_id':'r','title':'Reis'},self.week)
+        change_shopping(self.data,{'action':'shopping_add','name':'Reis','quantity':'50 g','category':'pantry'})
+        add_missing(self.data,self.week)
+        self.data['recipes'][0]['ingredients']='100 g Nudeln'
+        add_missing(self.data,self.week)
+        self.assertEqual([(x['name'],x['quantity']) for x in self.data['shopping']],[('Reis','50 g'),('Nudeln','100 g')])
+
     def test_recipe_shopping_removal_and_manual_takeover(self):
         from household_test.ingredients import add_missing
         from household_test.shopping import change_shopping
