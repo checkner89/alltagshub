@@ -104,17 +104,23 @@ def family_detail(profile,payload,now):
     matching=[e for e in events if (not kind or e["kind"]==kind) and (not query or query in " ".join(str(e.get(k,"")) for k in ("note","title","subject","grade")).casefold())]
     matching.sort(key=lambda e:(e["start"],e["id"]),reverse=True)
     running=[deepcopy(e) for e in events if e["kind"] in TIMER_TYPES and not e["end"]]
-    upcoming=[]
+    upcoming=[];week_agenda=[]
     for event in events:
         if event["kind"] not in AGENDA_KINDS|{"routine"}: continue
         occurrences=upcoming_occurrences(event,now,include_future=True)
         for start in occurrences:
-            upcoming.append({**event,"occurrence":start.isoformat()})
+            occurrence={**event,"occurrence":start.isoformat()}
+            upcoming.append(occurrence)
+            if start.date()<today+timedelta(days=7):
+                # Dedicated bounded timetable does not depend on the 12-item upcoming preview.
+                week_agenda.append({k:occurrence[k] for k in ("id","kind","start","end","occurrence","title","repeat","subject") if k in occurrence})
+    week_agenda=sorted(week_agenda,key=lambda e:(datetime.fromisoformat(e["occurrence"]),e["id"]))
+    week_total=len(week_agenda)
     upcoming=sorted(upcoming,key=lambda e:datetime.fromisoformat(e["occurrence"]))[:12]
     todos=sorted((e for e in events if e["kind"] in TASK_TYPES and not e.get("done",False)),key=lambda e:(e["start"],e["id"]))
     grades=sorted((e for e in events if e["kind"]=="grade"),key=lambda e:(e["start"],e["id"]),reverse=True)
     organization={"open_count":len(todos),"overdue_count":sum(local(e["start"]).date()<today for e in todos),"open_todos":deepcopy(todos[:20]),"recent_grades":deepcopy(grades[:20]),"grade_count":len(grades)}
-    return {"daily":daily,"history":history,"measurements":measurements,"running":running,"upcoming":deepcopy(upcoming),"organization":organization,**paginate(matching,payload)}
+    return {"daily":daily,"history":history,"measurements":measurements,"running":running,"upcoming":deepcopy(upcoming),"week_agenda":deepcopy(week_agenda[:100]),"week_total":week_total,"organization":organization,**paginate(matching,payload)}
 
 def finance_detail(book,payload,now):
     month=text(payload.get("month",now.date().isoformat()[:7]),7,True)
