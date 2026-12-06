@@ -119,6 +119,16 @@ class PolicyTests(unittest.TestCase):
         self.assertNotIn("child_dashboard",p.access_view(guest))
         self.assertEqual(self.role("child")["child_dashboard"],"classic")
 
+    def test_child_reward_endpoint_only_allows_request_operations(self):
+        for mode in ("classic","adventure","explorer","teen"):
+            profile=self.role("child",child_dashboard=mode)
+            for action in ("child_read","child_request","child_cancel"):
+                self.assertEqual(p.can_endpoint(profile,"reward",{"action":action}),mode!="classic")
+            for action in ("read","add","edit","delete","redeem","child_admin_read","child_admin_add","child_admin_approve","child_admin_reject",None,[]):
+                self.assertFalse(p.can_endpoint(profile,"reward",{"action":action}))
+        for role in ("guest","display","kiosk","blocked"):
+            self.assertFalse(p.can_endpoint(self.role(role),"reward",{"action":"child_read"}))
+
     def test_device_approval_and_revoke(self):
         self.role("member",managed=True)
         d=p.new_device(self.policy,self.user,"Kitchen tablet")
