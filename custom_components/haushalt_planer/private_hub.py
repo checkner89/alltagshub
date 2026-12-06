@@ -59,7 +59,7 @@ def shared_agenda(data,user,now):
             for start in upcoming_occurrences(event,now):
                 rows.append({"day":start.date().isoformat(),"id":event["id"],"profileId":record["id"],
                              "profileName":record["name"],"title":event.get("title",""),
-                             "kind":event["kind"],"occurrence":start.isoformat()})
+                             "kind":event["kind"],"occurrence":start.isoformat(),**({"school_break_pause":True} if event.get("kind")=="lesson" and event.get("school_break_pause") is True else {})})
     rows.sort(key=lambda r:(r["day"],r["occurrence"],r["profileId"],r["id"]))
     return {"items":rows[:40],"loaded":len(profiles)}
     
@@ -113,7 +113,7 @@ def family_detail(profile,payload,now):
             upcoming.append(occurrence)
             if start.date()<today+timedelta(days=7):
                 # Dedicated bounded timetable does not depend on the 12-item upcoming preview.
-                week_agenda.append({k:occurrence[k] for k in ("id","kind","start","end","occurrence","title","repeat","subject") if k in occurrence})
+                week_agenda.append({k:occurrence[k] for k in ("id","kind","start","end","occurrence","title","repeat","subject","school_break_pause") if k in occurrence})
     week_agenda=sorted(week_agenda,key=lambda e:(datetime.fromisoformat(e["occurrence"]),e["id"]))
     week_total=len(week_agenda)
     upcoming=sorted(upcoming,key=lambda e:datetime.fromisoformat(e["occurrence"]))[:12]
