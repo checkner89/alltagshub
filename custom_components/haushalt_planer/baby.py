@@ -65,7 +65,7 @@ def change_baby(data,payload,user,now):
         if kind in TITLE_TYPES:
             event["title"]=text(payload.get("title"),120,True)
         if kind in SCHOOL_TYPES:
-            event["subject"]=text(payload.get("subject"),80,kind=="grade")
+            event["subject"]=text(payload.get("subject",""),80,kind=="grade")
         if kind=="grade":
             event["grade"]=text(payload.get("grade"),24,True)
             event["title"]=text(payload.get("title",""),120)
