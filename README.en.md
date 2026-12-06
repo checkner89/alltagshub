@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.42.9-115e55" alt="Version 0.42.9">
+<img src="https://img.shields.io/badge/Version-0.43.9-115e55" alt="Version 0.43.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -18,6 +18,10 @@ Consistent cards, calm accent colors, six palettes and adaptive views. The visua
 
 The new interface follows the approved Designstudio concept: desktop sidebar, compact three-column Today view and single-column mobile cards. Device/general settings offer eight color palettes and light/dark/system. Existing color selections are retained per HA account and browser. New device preferences start with Linen.
 
+
+## New in 0.43.9 · Smart reminders and automation
+
+Recurring shared reminders (daily, weekly or fortnightly), postpone until tomorrow without shifting cadence, notification centre filters and reminder drafts from tasks, maintenance, stock and warranties. Five opt-in push rules supplement the existing daily Companion App notification. Three sensors and one binary sensor provide aggregate signals for user-configured HA automations. No automatic device control.
 
 ## New in 0.42.9 · Household intelligence
 
