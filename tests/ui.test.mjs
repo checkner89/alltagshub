@@ -444,3 +444,28 @@ test('native HA shopping copy imports only unique valid open names, without priv
  const result=nativeImportRows([{name:' Milk ',done:false,note:'private'},{name:'milk',done:false},{name:'Bread',done:true},{name:'',done:false}], 'store');
  assert.deepEqual(result,{rows:[{name:'Milk',quantity:'',note:'',category:'other',list_id:'store'}],skipped:2});
 });
+
+import {directKomootRoute,routeSketch} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('Komoot URLs and local GPX sketch reject invalid routes',()=>{
+ assert.equal(directKomootRoute('https://www.komoot.com/tour/123?share_token=secret'),'https://www.komoot.com/tour/123');
+ assert.equal(directKomootRoute('https://www.komoot.com.evil.example/tour/123'),'');assert.equal(directKomootRoute('javascript:alert(1)'),'');
+ const sketch=routeSketch([[{lat:51,lon:6,ele:20},{lat:51.01,lon:6,ele:30}]]);assert.ok(sketch.distance_m>1100&&sketch.distance_m<1120);assert.equal(sketch.ascent_m,10);assert.ok(sketch.points.every(p=>p.every(v=>Number.isInteger(v)&&v>=0&&v<=1000)));assert.equal(Object.hasOwn(sketch,'lat'),false);
+ assert.throws(()=>routeSketch([[{lat:100,lon:6},{lat:51,lon:6}]]));
+});
+
+import {komootSensorRows} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('Komoot sensor projection only uses matching available HA sensors',()=>{const rows=komootSensorRows({'sensor.komoot_distance':{state:'12',attributes:{unit_of_measurement:'km'}},'sensor.other':{state:'secret'},'sensor.komoot_elevation':{state:'unavailable'},'weather.komoot':{state:'sunny'}});assert.deepEqual(rows,[{id:'sensor.komoot_distance',name:'sensor.komoot_distance',value:'12',unit:'km'}])});
+
+test('GPX sketch separates disconnected segments instead of inventing a connecting path',()=>{const r=routeSketch([[{lat:51,lon:6},{lat:51.001,lon:6}],[{lat:52,lon:7},{lat:52.001,lon:7}]]);assert.deepEqual(r.breaks,[2]);assert.ok(r.distance_m>220&&r.distance_m<225)});
+
+import {outingTemplates,mergePackingText} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('outing templates are bilingual and packing merge retains entries without duplicates',()=>{assert.equal(outingTemplates('de').length,7);assert.equal(outingTemplates('en').length,7);assert.equal(mergePackingText('Water\nJacket',['water','Snacks']),'Water\nJacket\nSnacks');assert.equal(mergePackingText(Array.from({length:30},(_,i)=>'item '+i).join('\n'),['extra']).split('\n').length,30)});
+
+import {outingSuggestions} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('outing ideas prefer indoor options in rain and shorter activities on busy days',()=>{const t=outingTemplates('en');const r=outingSuggestions(t,[{start:'2026-12-06T12:00:00Z'}],'2026-12-06','rainy');assert.equal(r.items[0].id,'indoor');assert.equal(r.appointments,1);assert.equal(outingSuggestions(t,[],'2026-12-06','sunny').appointments,0)});
+
+import {komootMetricGroups} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('Komoot metrics group source values without inventing totals or conversions',()=>{const r=komootMetricGroups([{id:'sensor.komoot_distance',name:'Distance',unit:'km',value:'12'},{id:'sensor.komoot_speed',name:'Speed',unit:'km/h',value:'9'},{id:'sensor.komoot_elevation',name:'Elevation',unit:'m',value:'200'}]);assert.equal(r.distance[0].value,'12');assert.equal(r.speed[0].value,'9');assert.equal(r.elevation[0].value,'200');assert.equal(r.duration.length,0)});
+
+import {rewardTemplates} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('reward templates are localized, categorized and have positive editable costs',()=>{const de=rewardTemplates('de'),en=rewardTemplates('en');assert.equal(de.length,33);assert.equal(new Set(de.map(x=>x.id)).size,de.length);assert.deepEqual(de.map(x=>[x.id,x.category,x.cost]),en.map(x=>[x.id,x.category,x.cost]));assert.ok(de.every(x=>Number.isInteger(x.cost)&&x.cost>0));assert.notEqual(de[0].title,en[0].title)});

@@ -66,6 +66,31 @@ class PrivateHubTests(unittest.TestCase):
             self.m("family",user="partner",area="event",action="add",id=second,profile_id=self.child,revision=new_revision+1,kind="family_event",title="Revoked")
         self.assertEqual(len(self.data["profiles"][self.child]["events"]),1)
 
+    def test_excursion_links_checklist_agenda_and_backup(self):
+        self.m("family",action="edit",id=self.child,name="Family",profile_type="family",revision=0)
+        self.m("family",action="share",id=self.child,revision=1,members=["partner"])
+        self.event("excursion",title="Forest walk",start=self.now.isoformat(),activity="hike",place="Forest",route_url="https://www.komoot.com/tour/123?share_token=secret",packing=[{"name":"Water","done":False},{"name":"Jacket","done":False}],route_preview={"distance_m":1200,"ascent_m":45,"points":[[0,0],[1000,1000]]})
+        r=self.detail("family",self.child,"partner");event=r["upcoming"][0]
+        self.assertEqual(event["route_url"],"https://www.komoot.com/tour/123")
+        self.assertEqual(event["place"],"Forest")
+        self.assertEqual(event["route_preview"]["distance_m"],1200)
+        self.assertNotIn("route_preview",repr(hub.shared_agenda(self.data,"partner",self.now)))
+        self.assertEqual(hub.shared_agenda(self.data,"partner",self.now)["items"][0]["kind"],"excursion")
+        self.assertNotIn("route_url",repr(hub.shared_agenda(self.data,"partner",self.now)))
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])
+        payload=dict(area="event",action="toggle_excursion_packing",id=event["id"],profile_id=self.child,revision=r["revision"],index=0,done=True)
+        with self.assertRaises(PermissionError): self.m("family",user="other",**payload)
+        self.m("family",user="partner",**payload)
+        with self.assertRaises(ValueError): self.m("family",**payload)
+        r=self.detail("family",self.child)
+        self.assertTrue(r["upcoming"][0]["packing"][0]["done"])
+        with self.assertRaises(ValueError): self.event("excursion",title="Invalid",route_url="https://www.komoot.com.evil.example/tour/1")
+        with self.assertRaises(ValueError): self.event("excursion",title="Invalid",route_url="javascript:alert(1)")
+        doc=hub.export_record(self.data,"family","parent",self.child)
+        new=hub.restore_record(self.data,"family","other",self.users,doc,self.now)
+        self.assertTrue(self.detail("family",new,"other")["upcoming"][0]["packing"][0]["done"])
+        self.assertEqual(hub.shared_agenda(self.data,"partner",self.now)["loaded"],1)
+
     def test_revision_and_timer_midnight(self):
         start=self.now.replace(day=29,hour=23,minute=30)
         stop=self.now.replace(hour=1,minute=30)

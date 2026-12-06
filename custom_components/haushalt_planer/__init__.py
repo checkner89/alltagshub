@@ -13,6 +13,8 @@ from aiohttp import ClientSession, DummyCookieJar
 from aiohttp import ClientError, ClientTimeout
 from time import monotonic
 import json
+import re
+import math
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
@@ -909,6 +911,58 @@ async def ws_reward(hass,connection,msg):
         except (ValueError,TypeError) as err:
             connection.send_error(msg['id'],'invalid_input',str(err))
 
+async def excursion_forecast(hass,rt,connection,msg):
+    """Explicit read of an authorized HA weather entity, never send a destination or tour."""
+    p=msg['payload']; entity=p.get('entity'); uid=connection.user.id
+    if not isinstance(entity,str) or not re.fullmatch(r'weather\.[a-z0-9_]{1,200}',entity):
+        connection.send_error(msg['id'],'invalid_input','Invalid weather source'); return
+    async def scope():
+        if hass.data.get(DOMAIN) is not rt:
+            connection.send_error(msg['id'],'not_ready','Integration not ready'); return
+        profile=await authorize(hass,rt,connection,msg,'private')
+        if profile is None: return
+        try:
+            if not preferences(rt['data']).get('family_enabled'): raise PermissionError()
+            user=await hass.auth.async_get_user(uid)
+            if not policy.valid_user(user) or not user.permissions.check_entity(entity,POLICY_READ): raise PermissionError()
+            record=require(private_hub.collection(rt['private_data'],'family'),p.get('id'),uid)
+            event=record['events'].get(p.get('event_id'))
+            if not event or event['kind']!='excursion': raise PermissionError()
+            start=datetime.fromisoformat(event['start']).astimezone(dt_util.get_default_time_zone()).date()
+            return (record['revision'],start)
+        except (ValueError,TypeError,KeyError,PermissionError):
+            connection.send_error(msg['id'],'unauthorized','Weather or outing not accessible')
+    async with rt['lock']:
+        initial=await scope()
+        if initial is None: return
+        slots=rt['calendar_reads']
+        if not slots.acquire(uid):
+            connection.send_error(msg['id'],'busy','Read already running'); return
+    forecast=None
+    try:
+        try:
+            async with asyncio.timeout(12):
+                response=await hass.services.async_call('weather','get_forecasts',{'type':'daily'},target={'entity_id':entity},blocking=True,return_response=True,context=Context(user_id=uid))
+            rows=(response or {}).get(entity,{}).get('forecast',[])
+            state=hass.states.get(entity)
+            for row in rows[:31]:
+                stamp=dt_util.parse_datetime(row.get('datetime',''))
+                if stamp is None or stamp.astimezone(dt_util.get_default_time_zone()).date()!=initial[1]: continue
+                def numeric(k):
+                    v=row.get(k)
+                    return v if type(v) in (float,int) and math.isfinite(v) else None
+                forecast={'date':initial[1].isoformat(),'condition':str(row.get('condition',''))[:40],'high':numeric('temperature'),'low':numeric('templow'),'precipitation_probability':numeric('precipitation_probability'),'unit':str(state.attributes.get('temperature_unit',''))[:8] if state else ''}
+                break
+        except (HomeAssistantError,TimeoutError,ValueError,TypeError,AttributeError,KeyError): pass
+    finally:
+        slots.release(uid)
+    async with rt['lock']:
+        after=await scope()
+        if after is None: return
+        if after!=initial:
+            connection.send_error(msg['id'],'invalid_input','Outing changed; refresh'); return
+        connection.send_result(msg['id'],{'forecast':forecast})
+
 @websocket_api.websocket_command({'type':'haushalt_planer/private',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_private(hass,connection,msg):
@@ -917,6 +971,8 @@ async def ws_private(hass,connection,msg):
     p=msg['payload']; module=p.get('module'); action=p.get('action'); user=connection.user
     if module not in ('family','finance') or not user.is_active:
         connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+    if action=='excursion_forecast' and module=='family':
+        await excursion_forecast(hass,rt,connection,msg); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'private')
         if profile is None: return

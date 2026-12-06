@@ -22,7 +22,7 @@ def catalog(data,module,user):
 
 def shared_agenda(data,user,now):
     """Minimal seven-day overview, authorized at the source, without private detail records."""
-    kinds={"family_event","appointment","school_event","parent_meeting","exam","caregiver","handover","care_appointment"}
+    kinds={"family_event","appointment","school_event","parent_meeting","exam","caregiver","handover","care_appointment","excursion"}
     today=now.date()
     profiles=[r for r in collection(data,"family").values() if r.get("profile_type")!="personal" and can_access(r,user)]
     profiles=sorted(profiles,key=lambda r:r["id"])[:8]
@@ -86,7 +86,7 @@ def family_detail(profile,payload,now):
     running=[deepcopy(e) for e in events if e["kind"] in TIMER_TYPES and not e["end"]]
     upcoming=[]
     for event in events:
-        if event["kind"] not in ("appointment","routine","caregiver","handover","exam","parent_meeting","school_event","care_appointment","family_event"): continue
+        if event["kind"] not in ("appointment","routine","caregiver","handover","exam","parent_meeting","school_event","care_appointment","family_event","excursion"): continue
         start=local(event["start"])
         repeat=event.get("repeat","none")
         if repeat in ("daily","weekly") and start.date()<today:

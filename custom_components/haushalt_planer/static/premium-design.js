@@ -137,6 +137,44 @@ export const PREMIUM_VISUAL_CSS = `
  :host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:14px;border-radius:15px}
  :host main .dashboard-card{padding:14px}
 }
+/* 0.39.7: shared action geometry, with navigation and seven-day calendar columns preserved. */
+:host{--action-gap:8px;--action-height:44px;--action-padding:12px}
+:host main button{min-block-size:var(--action-height);max-inline-size:100%}
+:host main :is(.task-options,.task-checklist,.demo-checklist,.points-help,.kitchen-tools,.kitchen-starters,.recipe-tools,.meal-picker)>summary{min-block-size:var(--action-height);box-sizing:border-box}
+:host main .kitchen-tools summary{min-block-size:var(--action-height)}
+:host main :is(.notice[role=status],.shopping-row,.recipe-row,.task-options) button{min-inline-size:var(--action-height)}
+:host main :is(.head,.private-actions,.private-row-actions,.kitchen-actions,.reward-actions,.org-actions,.experience-quick,.meal-actions,.recipe-quick-actions,.settings-password-actions,.settings-integration-actions,.calendar-controls,.family-calendar-controls,.shopping-empty-actions,.device-capture-actions,.savebar){column-gap:var(--action-gap);row-gap:var(--action-gap);min-inline-size:0}
+:host main :is(.private-actions,.private-row-actions,.kitchen-actions,.reward-actions,.org-actions,.meal-actions,.recipe-quick-actions,.settings-password-actions,.settings-integration-actions,.calendar-controls,.family-calendar-controls,.shopping-empty-actions,.device-capture-actions,.savebar){flex-wrap:wrap;align-items:stretch}
+:host main :is(.head,.private-actions,.private-row-actions,.kitchen-actions,.reward-actions,.org-actions,.meal-actions,.recipe-quick-actions,.settings-password-actions,.settings-integration-actions,.calendar-controls,.family-calendar-controls,.shopping-empty-actions,.device-capture-actions,.savebar)>button{min-block-size:var(--action-height);min-inline-size:var(--action-height);margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+:host main :is(.head,.calendar-header) :is(h2,h3,strong){min-inline-size:0;overflow-wrap:anywhere}
+:host main .head>button{flex-shrink:0}
+:host main .reward-actions button[data-action=reward-favorite]{inline-size:44px;min-inline-size:44px;padding-inline:0;flex:none}
+:host main .reward-card{display:grid;gap:8px;padding-block:12px}
+:host main .reward-card>.head{margin:0}
+:host main .reward-card .reward-actions{margin-block:4px 0}
+:host main .reward-card .reward-actions button[data-action=reward-redeem]{margin-inline-start:auto}
+:host main .reward-template-grid{gap:var(--action-gap)}
+:host main .reward-template-library{margin-block:12px}
+:host main .reward-template-library>label{margin-block:8px 12px}
+:host main .excursion-panel>details:not(.excursion-templates)>button,:host main .excursion-templates>button{margin:4px 4px 4px 0;min-block-size:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+:host main .excursion-card details>button{margin-block:8px}
+:host main .excursion-card details>label:has(select){display:block;min-block-size:0}
+:host main .excursion-card details>label:has(input[type=checkbox]){min-block-size:44px;gap:10px}
+:host main .excursion-card details>label input[type=checkbox]{flex:none}
+:host main .excursion-gpx input[type=file]{min-inline-size:0;max-inline-size:100%;width:100%}
+:host main .excursion-gpx button{justify-self:start;max-inline-size:100%}
+@container ah-workspace (max-width:600px){
+ :host main .reward-card .reward-actions{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px}
+ :host main .reward-card .reward-actions button{width:100%;min-width:0}
+ :host main .reward-card .reward-actions button[data-action=reward-favorite]{min-width:44px}
+ :host main .reward-card .reward-actions button[data-action=reward-redeem]{grid-column:1/-1;margin:0}
+ :host main .reward-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host main .reward-template-grid button{padding:10px;min-height:76px;font-size:13px}
+ :host main .reward-balance .xp-total strong{font-size:clamp(23px,6.6vw,32px)}
+ :host main .excursion-card .head{align-items:center}
+ :host main .excursion-card .head>h3{flex:1}
+ :host main .excursion-panel>.head>h2{flex:1}
+}
 @media(forced-colors:active){
  :host main .experience-today-counts>div{border:1px solid CanvasText}
  :host nav.group-nav .active>summary,:host nav.group-nav .nav-single.active{outline:2px solid Highlight}
