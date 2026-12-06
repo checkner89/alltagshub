@@ -32,6 +32,7 @@ BINARY_DEFS=(
     ('has_expired_stock','vorrate_abgelaufen','mdi:calendar-alert'),
     ('weekly_goal_met','wochenziel_erreicht','mdi:check-circle-outline'),
     ('meal_plan_gap','essensplan_lucke','mdi:food-off-outline'),
+    ('vacation_mode','urlaubsmodus','mdi:beach'),
 )
 
 def metrics(data,today):
@@ -40,7 +41,7 @@ def metrics(data,today):
     current=[r for r in weeks.get(week,[]) if not r.get('skipped')]
     active=[r for k,rows in weeks.items() if k<=week for r in rows if not closed(r)]
     overdue=sum(r['date']<day for r in active)
-    result={'open_tasks':len(active),'tasks_today':sum(r['date']==day for r in active),
+    result={'vacation_mode':p['vacation_mode'],'open_tasks':len(active),'tasks_today':sum(r['date']==day for r in active),
             'overdue_tasks':overdue,'has_overdue':overdue>0,
             'completion_rate':round(100*sum(bool(r['done']) for r in current)/len(current),1) if current else None}
     # Date-based counts deliberately include today's timed reminders, without claiming their time has arrived.
