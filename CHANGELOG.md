@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.44.9
+
+- 0.44.0–2: regionale Ferien- und Feiertagskalender für 16 deutsche Bundesländer via explizitem Opt-in, validierter öffentlicher OpenHolidays-API, Cache und unabhängiger Kalenderansicht. / Opt-in German regional school/public holidays with validated OpenHolidays requests, caching and independent calendar display.
+- 0.44.3: Entsorgung getrennt vom Verbrauch erfassen, validierte Mengen und Backup-Felder. / Separate explicit disposal logging and validated backup fields.
+- 0.44.4–6: Monatsrückblicke, Aufgabenverteilung, erfasste Plan-Ist-Differenz, Einkaufsbestand, Verbrauchs-/Entsorgungsstatistik und Datumsprüfung. / Monthly workload, matched plan/actual difference, shopping snapshot, consumption/disposal statistics and date review.
+- 0.44.7–8: konfigurierbare Analysen, persönliche/gemeinsame Ansichten nach Berechtigung, optionale Monatskarte und responsive Hinweise. / Configurable insights, authorized personal/household views, optional monthly dashboard card and responsive advice.
+- 0.44.9: synchronisierte HA-/Android-Beta-Version, DE/EN-Anleitung und Regressionstests. Live-Datenquelle, CI und Geräteabnahme noch zu verifizieren. / Aligned HA/Android beta, bilingual guide and regression tests; live provider, CI and physical-device acceptance pending.
+
 ## 0.43.9
 
 - 0.43.0–1: wiederkehrende Erinnerungen und Verschieben auf morgen mit unverändertem Rhythmus; Versionsprüfung und Backup-kompatible Felder. / Recurring reminders and postponement without shifting cadence; version checks and backup-compatible fields.
