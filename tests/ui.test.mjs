@@ -558,3 +558,6 @@ test('wallet amount parsing is exact integer cents with German and English decim
  for(const [text,expected] of [['1,25',125],['1.25',125],['0,01',1],['0',0],['12',1200],[' 2,5 ',250],['1000000',100000000]])assert.equal(walletCents(text),expected);
  for(const text of ['','-1','1,234','1.234,56','1e3','1 €','Infinity','1000000,01'])assert.equal(walletCents(text),null);
 });
+
+import {calendarConflicts} from '../custom_components/haushalt_planer/static/calendar-ui.js';
+test('calendar conflict intervals ignore adjacent, all-day and mirrored events',()=>{const a={calendar:'calendar.a',summary:'A',start:'2026-12-07T10:00:00Z',end:'2026-12-07T11:00:00Z'},b={calendar:'calendar.b',summary:'B',start:'2026-12-07T10:30:00Z',end:'2026-12-07T11:00:00Z'},c={calendar:'calendar.a',summary:'C',start:a.end,end:'2026-12-07T12:00:00Z'};const rows=[a,b,c,{...a,calendar:'calendar.copy'},{calendar:'calendar.holiday',summary:'Holiday',start:'2026-12-07',end:'2026-12-08'}];assert.deepEqual(calendarConflicts(rows,['2026-12-07']).map(x=>[x.first.summary,x.second.summary]),[['A','B']]);assert.equal(calendarConflicts(rows,['2026-12-08']).length,0)});
