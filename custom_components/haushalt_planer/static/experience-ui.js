@@ -1,5 +1,5 @@
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.44.9';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.44.9';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.45.9';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.45.9';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
