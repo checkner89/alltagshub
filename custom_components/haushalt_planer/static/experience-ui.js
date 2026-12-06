@@ -899,7 +899,7 @@ const css=String.raw`
  :host main.kitchen-shopping-page .pageintro :is(.eyebrow,p),.kitchen-shopping-page .shopping-workflow-hint{display:none}
  .kitchen-shopping-page .shopping-workflow-toolbar{margin-block-end:8px;gap:8px;align-items:start}
  .kitchen-shopping-page .shopping-workflow-toolbar>.experience-shopping-mode,.kitchen-shopping-page .shopping-workflow-toolbar .experience-shopping-source>summary{min-height:44px;font-size:14px}
- .kitchen-shopping-page .shopping-workspace,.kitchen-shopping-page .shopping-workspace-main,.kitchen-shopping-page .shopping-list-content{gap:8px}
+ .kitchen-shopping-page .shopping-workspace,.kitchen-shopping-page .shopping-workspace-main,.kitchen-shopping-page .shopping-list-content{gap:6px}
  :host main.kitchen-shopping-page .shopping-quick{background:var(--surface);padding:10px 12px;border-radius:var(--radius-card-mobile)}
  .kitchen-shopping-page .shopping-add-line .shopping-field-label{font-size:12px;line-height:1.3}
  .kitchen-shopping-page .shopping-add-line input{font-size:16px;min-height:44px}
@@ -914,8 +914,9 @@ const css=String.raw`
  .kitchen-shopping-page .shopping-list-content .shopping-counts>section:last-child{display:none}
  .kitchen-shopping-page .shopping-list-content .shopping-counts small{font-size:11px;line-height:1.25}
  .kitchen-shopping-page .shopping-list-content .shopping-counts b{font-size:17px;line-height:1.2}
- .kitchen-shopping-page .shopping-list-content>section{padding:10px 12px}
- .kitchen-shopping-page .shopping-list-content .module-empty{padding:8px 0;gap:6px}
+ .kitchen-shopping-page .shopping-list-content>section{padding:8px 12px}
+ .kitchen-shopping-page .shopping-list-content>section:has(.module-empty){padding-block:4px}
+ .kitchen-shopping-page .shopping-list-content .module-empty{padding:4px 0;gap:6px}
  .kitchen-shopping-page .shopping-list-content .module-empty .empty-mark{width:36px;height:36px}
  .kitchen-shopping-page .shopping-list-content .module-empty strong{font-size:15px}
  .kitchen-shopping-page .shopping-empty-actions{display:none}
