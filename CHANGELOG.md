@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.45.9
+
+- 0.45.0–2: jährliche Anlässe, Urlaubsplanung, Packlistenvorlagen und bearbeitbare Ausflüge im bestehenden gemeinsamen Familienplan. / Annual occasions, trip planning, packing templates and editable outings in the existing shared plan.
+- 0.45.3–5: private Stundenpläne, regelmäßige Aktivitäten, Ferienbetreuung und lokale Wiederholungen; Berechtigungen bleiben erhalten. / Private timetables, recurring activities, holiday childcare and local recurrence with existing permissions.
+- 0.45.6–8: gemeinsame Familienwoche, separate Profilwoche, Packlistenfortschritt, responsive Eingaben und beschränkte Kinderansicht. / Shared family week, dedicated profile week, packing progress, responsive controls and restricted child view.
+- 0.45.9: synchronisierte HA-/Android-Beta-Version, DE/EN-Anleitung und Regressionstests. Vollständige CI- und Geräteabnahme ausstehend. / Aligned HA/Android beta, bilingual guide and regression tests; full CI and device acceptance pending.
+
 ## 0.44.9
 
 - 0.44.0–2: regionale Ferien- und Feiertagskalender für 16 deutsche Bundesländer via explizitem Opt-in, validierter öffentlicher OpenHolidays-API, Cache und unabhängiger Kalenderansicht. / Opt-in German regional school/public holidays with validated OpenHolidays requests, caching and independent calendar display.
