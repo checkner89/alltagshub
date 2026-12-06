@@ -1157,7 +1157,7 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(m['has_low_stock']); self.assertTrue(m['has_due_maintenance'])
         self.assertEqual((m['next_meal'],m['next_meal_date']),('Updated dish',today))
         self.assertEqual(metrics(self.data,today+timedelta(days=1))['next_meal'],'Tomorrow')
-        self.assertEqual(len(SENSOR_DEFS),15); self.assertEqual(len(BINARY_DEFS),6)
+        self.assertEqual(len(SENSOR_DEFS),18); self.assertEqual(len(BINARY_DEFS),7)
         self.assertEqual(set(m),{x[0] for x in SENSOR_DEFS+BINARY_DEFS}-{'weekly_xp','weekly_xp_goal','challenges_completed','weekly_goal_met'})
         self.data['settings']={k+'_enabled':False for k in ('shopping','pantry','maintenance','meals')}
         m=metrics(self.data,today)
@@ -1487,3 +1487,40 @@ class MealVisualTests(unittest.TestCase):
             change_meals(data,{'action':'meal_add','date':day.isoformat(),'slot':'dinner','servings':2,'recipe_id':'r','title':'Soup'},today)
         self.assertEqual(ingredient_report(data,today,today)['items'][0]['needed'],200)
         self.assertEqual(ingredient_report(data,today)['items'][0]['needed'],400)
+
+
+class SmartReminderTests(unittest.TestCase):
+    def test_opt_in_rules_respect_time_modules_and_dedup(self):
+        today=date(2026,12,1)
+        cfg={'enabled':True,'service':'mobile_app_test','language':'en','daily_tasks':False,'manual_reminders':True,'warranty':True,'meal_gap':True,'unassigned':True,'shopping_pending':True}
+        data={'people':[{'id':'p','reminder':cfg,'absences':[]}], 'weeks':{'2026-11-30':[{'id':'t','name':'SECRET_TASK','person':'','date':today.isoformat(),'done':False}]},'household_reminders':[{'title':'SECRET_TITLE','date':today.isoformat(),'time':'07:00','done':False},{'title':'Late','date':today.isoformat(),'time':'09:00','done':False},{'title':'Postponed','date':today.isoformat(),'snooze_date':'2026-12-02','done':False}], 'inventory':[{'name':'SECRET_WARRANTY','warranty_until':'2026-12-31'}], 'shopping':[{'name':'SECRET_GROCERY','done':False}]}
+        jobs=planner.reminder_jobs(data,today,'08:00')
+        self.assertEqual(len(jobs),1)
+        message=jobs[0]['message']
+        for expected in ('Due shared reminders: 1','Warranties expiring within 30 days: 1','No lunch or dinner planned','Due unassigned tasks: 1','Open shopping items: 1'):
+            self.assertIn(expected,message)
+        self.assertNotIn('SECRET',message)
+        self.assertEqual(planner.reminder_jobs(data,today,'07:59'),[])
+        data['settings']={'maintenance_enabled':False,'shopping_enabled':False,'meals_enabled':False}
+        message=planner.reminder_jobs(data,today,'08:00')[0]['message']
+        self.assertNotIn('Warranties',message)
+        self.assertNotIn('shopping',message)
+        self.assertNotIn('lunch',message)
+        data['reminder_sent']={jobs[0]['key']:today.isoformat()}
+        self.assertEqual(planner.reminder_jobs(data,today,'08:00'),[])
+        self.assertFalse(planner.clean_reminder({})['manual_reminders'])
+        with self.assertRaises(ValueError): planner.clean_reminder({'meal_gap':'yes'})
+
+    def test_smart_automation_entities_use_date_only_and_respect_modules(self):
+        from household_test.metrics import metrics
+        today=date(2026,12,1)
+        data={'weeks':{'2026-11-30':[{'id':'t','date':'2026-12-01','person':'','done':False}]},'household_reminders':[{'date':'2026-12-01','time':'23:00','done':False},{'date':'2026-12-01','snooze_date':'2026-12-02','done':False}], 'inventory':[{'warranty_until':'2026-12-31'},{'warranty_until':'2026-11-30'}]}
+        r=metrics(data,today)
+        self.assertEqual(r['reminders_due_by_date'],1)
+        self.assertEqual(r['unassigned_due'],1)
+        self.assertEqual(r['warranties_30d'],1)
+        self.assertTrue(r['meal_plan_gap'])
+        data['settings']={'maintenance_enabled':False,'meals_enabled':False}
+        r=metrics(data,today)
+        self.assertNotIn('warranties_30d',r)
+        self.assertNotIn('meal_plan_gap',r)

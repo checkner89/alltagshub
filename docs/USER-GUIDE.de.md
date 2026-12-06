@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.42.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.43.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -305,7 +305,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.42.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.43.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -480,3 +480,11 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 - **Aufgaben im Fokus:** Administratoren mit entsperrten Einstellungen sehen die Auslastung vor/nach einer vorgeschlagenen Neuzuweisung. Erst ausdrücklich bestätigen.
 - **Heute:** Hinweise auf offene Zuweisungen und den Tag mit der meisten bekannten offenen Planungszeit. Das optionale KI-Tagesbriefing nutzt den unter Einstellungen gespeicherten HA-AI-Task-Anbieter und sendet nur die vorab angezeigten Anzahlen nach Zustimmung. Keine Namen, Aufgaben-/Termintitel oder privaten Notizen. Anbietergebühren möglich; Vorschläge sind nicht verbindlich.
 - **Essensplan:** Bei einem neuen verknüpften Rezept oder beim Bearbeiten eines Gerichts kann die Auswirkung auf Einkaufsfehlmengen vor dem Speichern geprüft werden. Der Einkauf bleibt unverändert, bis er separat abgeglichen wird.
+
+## Intelligente Erinnerungen und Automationen (0.43.9)
+
+- **Benachrichtigungen → Neue Erinnerung:** einmalig, täglich, wöchentlich oder alle zwei Wochen. Beim Erledigen einer fälligen wiederkehrenden Erinnerung wird der nächste Termin im ursprünglichen Rhythmus geplant. Verpasste Wiederholungen erzeugen keinen Rückstau. „Auf morgen“ verschiebt die aktuelle Fälligkeit, nicht den ursprünglichen Rhythmus.
+- **Benachrichtigungscenter:** nach Kategorie filtern, bei Bedarf weitere 30 Einträge laden. „Erinnerung planen“ übernimmt Titel und Datum aus einem sichtbaren Eintrag als bearbeitbaren Entwurf; erst Speichern legt eine eigenständige Erinnerung an. Änderungen am Ursprungseintrag aktualisieren diese Kopie nicht.
+- **Einstellungen → Benachrichtigungen → Person → Intelligente Haushaltsregeln:** fünf optionale Regeln zur gewählten täglichen Versandzeit (fällige gemeinsame Erinnerungen, in 30 Tagen endende Garantien, fehlendes Mittag-/Abendessen, fällige nicht zugewiesene Aufgaben, offene Einkaufsartikel). Sie senden nur Anzahlen oder Hinweise, keine Titel oder privaten Notizen. Vorhandene separat aktivierte Regeln können weiterhin Titel senden. Ruhezeiten und Abwesenheiten werden beachtet, verpasste Versandzeiten nicht nachgeholt. Push setzt einen eingerichteten Companion-App-Benachrichtigungsdienst voraus.
+- **HA-Automationen:** neue Entitäten (vorgeschlagene IDs, tatsächliche IDs in HA prüfen): `sensor.alltagshub_erinnerungen_bis_heute` (datumsbasierte offene Erinnerungen einschließlich später am heutigen Tag geplanter Uhrzeiten), `sensor.alltagshub_aufgaben_ohne_zuweisung`, `sensor.alltagshub_garantien_30_tage`, `binary_sensor.alltagshub_essensplan_lucke`. Sie stellen nur Zustände bereit; eine Automation und deren Aktionen musst du separat konfigurieren. HA-Entitätsberechtigungen gelten unabhängig von Alltagshub-Rollen.
+- **Tablet-Hinweise:** weiterhin nur bei geöffnetem Alltagshub auf dem jeweiligen Gerät; keine zusätzliche Push-Infrastruktur. Android nutzt die verbundene HA-Weboberfläche.

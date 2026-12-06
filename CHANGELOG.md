@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.43.9
+
+- 0.43.0–1: wiederkehrende Erinnerungen und Verschieben auf morgen mit unverändertem Rhythmus; Versionsprüfung und Backup-kompatible Felder. / Recurring reminders and postponement without shifting cadence; version checks and backup-compatible fields.
+- 0.43.2–4: fünf optionale tägliche Push-Regeln, zusammengefasste Anzahlen und erneute Empfängerprüfung vor Versand. / Five opt-in daily push rules, aggregate counts and recipient configuration recheck before delivery.
+- 0.43.5: drei neue numerische Sensoren und ein Binärsensor für selbst eingerichtete HA-Automationen; keine automatische Gerätesteuerung. / Three numeric sensors and one binary sensor for user-configured HA automations; no automatic device control.
+- 0.43.6–8: Filter, begrenzte Anzeigemengen, kontextuelle Erinnerungsentwürfe, mobile Bedienflächen und zusätzliche Regressionstests. / Filters, paginated lists, contextual reminder drafts, mobile controls and additional regression tests.
+- 0.43.9: synchronisierte HA-/Android-Beta-Version, DE/EN-Anleitung und Release-Kandidat. Vollständige CI- und Geräteabnahme ausstehend. / Aligned HA/Android beta version, bilingual guide and release candidate. Full CI and device acceptance pending.
+
 ## 0.42.9
 
 - 0.42.0–2: Wochenvorschläge mit optionalem Einkauf auch ohne vorhandene Zutaten, erweiterten lokalen Ernährungsprofil-Textabgleichen, erklärten Vorlieben und wählbaren Tagen. / Weekly meal suggestions can include grocery-only meals, extended local dietary text matching, preference explanations and selectable days.

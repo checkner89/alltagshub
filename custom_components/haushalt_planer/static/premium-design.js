@@ -385,4 +385,10 @@ ${PREMIUM_VISUAL_CSS}
 .ai-daily-brief button{min-height:44px;max-width:100%;margin-block:8px}
 @media(max-width:480px){.weekly-suggestions .weekly-days{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:8px;gap:4px}.ai-daily-brief button{width:100%}}
 @media(max-width:340px){.weekly-suggestions .weekly-days{grid-template-columns:minmax(0,1fr)}}
+
+/* 0.43 smart notification rules and overlap rows. */
+.notification-smart-rules{min-width:0;margin-block:8px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-control)}
+.notification-smart-rules summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;overflow-wrap:anywhere}
+.notification-smart-rules .checkline{min-height:44px;overflow-wrap:anywhere;align-items:center}
+.calendar-conflict-row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding-block:10px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 `;
