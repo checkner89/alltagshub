@@ -389,6 +389,28 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   await noOverflow(page);await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await panel.count(),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' family life shared occasions trips and packing controls',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:900}});
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{
+   const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+   p.data.settings_unlocked=true;p.data.preferences.family_enabled=true;
+   const today=p.data.today;window.life={revision:1,goals:[],activities:[],milestones:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:'2000-11-29',next:today}],trips:[{id:'t',title:'Fixture trip',start:today,end:today,packing:[{id:'i',template:'water',done:false}]}],week:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:today},{id:'t',title:'Fixture trip',kind:'trip',date:today}]};
+   const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='platform'&&v.action.startsWith('family_')){window.calls.push({type:'platform',payload:v});if(v.action==='family_trip_pack_toggle'){window.life.trips[0].packing[0].done=v.done;window.life.revision++}if(v.action==='family_trip_pack_add'){window.life.trips[0].packing.push({id:'j',title:v.title,done:false});window.life.revision++}return structuredClone(window.life)}return original(t,v)};p.render();
+  },lang);
+  const plan=page.locator('.shared-family-plan');await plan.locator(':scope > summary').click();await plan.getByRole('button',{name:lang==='de'?'Familienplan laden':'Load family plan',exact:true}).click();
+  await plan.locator('.family-trip-card').waitFor();
+  assert.ok(await plan.locator('.family-life-day').first().isVisible());
+  const trip=plan.locator('.family-trip-card');await trip.locator('summary').click();await trip.locator('input[type=checkbox]').check();
+  await page.waitForFunction(()=>window.life.trips[0].packing[0].done);
+  assert.equal(await trip.locator('details').getAttribute('open'),'');
+  await trip.getByLabel(lang==='de'?'Eigener Packlisteneintrag':'Custom packing item',{exact:true}).fill('Custom fixture item');
+  await trip.getByRole('button',{name:lang==='de'?'Hinzufügen':'Add',exact:true}).click();await trip.getByText('Custom fixture item',{exact:true}).waitFor();
+  const writes=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action?.startsWith('family_trip_pack_')).map(v=>({action:v.payload.action,revision:v.payload.revision})));
+  assert.deepEqual(writes,[{action:'family_trip_pack_toggle',revision:1},{action:'family_trip_pack_add',revision:2}]);
+  for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
+  await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await plan.count(),0)
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' child wallet and family plan show scoped data and explicit controls',async()=>{
   const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
   try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{
