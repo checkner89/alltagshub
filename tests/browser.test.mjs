@@ -676,7 +676,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' product flow: compact phone shopping list above fold '+(dark?'dark':'light'),async()=>{
   const page=await browser.newPage({viewport:{width:393,height:852},hasTouch:true,colorScheme:dark?'dark':'light'});
   try{
-   await openAI(page,lang,'shopping');await page.evaluate(()=>window.panel.render());
+   await openAI(page,lang,'shopping');await page.evaluate(async({lang,dark})=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p._hass.themes={darkMode:dark};p.render()},{lang,dark});
    for(const width of [320,393,430]){
     await page.setViewportSize({width,height:852});await noOverflow(page);
     const geometry=await page.locator('.kitchen-shopping-page').evaluate(m=>{const box=q=>m.querySelector(q).getBoundingClientRect();return {title:box('.pageintro').height,editor:box('.shopping-quick').height,list:box('.shopping-list-content').top-box('.pageintro').top,first:box('.shopping-row').top-box('.pageintro').top,details:box('.shopping-extra>summary').height,batch:box('.experience-shopping-batch>summary').height,total:getComputedStyle(m.querySelector('.shopping-counts section:last-child')).display}});
