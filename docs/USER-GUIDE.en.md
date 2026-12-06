@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.38.10 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.41.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -98,7 +98,7 @@ In the pantry view, **Open shopping list** returns to the local list. This short
 
 ### Shopping list
 
-**Item search (0.40 development candidate):** Enter at least two characters in the local shopping list item field. The offline catalog contains 5,000 German/English grocery terms across ten categories: 819 original entries and 4,181 derived from [Open Food Facts taxonomies](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), source notes in the separate data module). These are not 5,000 verified branded products. Categories and units are rule-based suggestions, not verified pack sizes. Choosing an item fills its name, category and suggested amount. A theme-aware quantity slider appears directly below the item field, with a unit dropdown. Switching between grams/kilograms or millilitres/litres converts the amount. Precise free text remains available in the optional fields. Saved products and retained completed items in the selected list are preferred for equally relevant matches; stored amounts are reused without overwriting manually edited amounts. Only Add saves. Search does not transmit data to external services; the separate barcode lookup remains optional.
+**Item search (0.41.9):** Enter at least two characters in the local shopping list item field. The offline catalog contains 5,000 German/English grocery terms across ten categories: 819 original entries and 4,181 derived from [Open Food Facts taxonomies](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), source notes in the separate data module). These are not 5,000 verified branded products. Categories and units are rule-based suggestions, not verified pack sizes. Choosing an item fills its name, category and suggested amount. A theme-aware quantity slider appears directly below the item field, with a unit dropdown. Switching between grams/kilograms or millilitres/litres converts the amount. Precise free text remains available in the optional fields. Saved products and retained completed items in the selected list are preferred for equally relevant matches; stored amounts are reused without overwriting manually edited amounts. Only Add saves. Search does not transmit data to external services; the separate barcode lookup remains optional.
 
 1. Open Shopping → Shopping list. Expand **List: …** to select the HA or Alltagshub list and destination. The chooser is collapsed by default; counters appear after the list. Quick entry only needs an item name; open items follow immediately below.
 2. Expand **Quantity, category & note** for optional details and a destination. Lists may represent stores or other purposes.
@@ -266,13 +266,19 @@ The phone dock remains visible in regular settings. Leaving with unsaved edits r
 
 ## 12. Users and security
 
-### Optional child dashboard (0.41 development candidate)
+### Optional child dashboard (0.41.9)
 
 An administrator can assign the Child role to a non-admin HA account in **Manage → Users & devices**, link the account to a household person and choose a presentation: Standard (off), Adventure (approx. ages 4–7), Explorer (approx. ages 8–12), or Teens (approx. ages 13+). Age bands are guidance; no birth date is needed. The child signs in using their own HA account and sees their own tasks today, checklist steps and weekly progress. Stars indicate completed tasks, not a balance. When shopping is enabled, the existing shared shopping list remains optionally expandable. No new permissions to private profiles, finance, direct reward redemption or HA devices. Restrictions apply within Alltagshub, not the rest of Home Assistant.
 
 Under task management → task templates → Children & family routines there are eight editable routine checklists. They are added as unscheduled drafts; an adult adjusts, assigns and explicitly saves them. The personal reward shop includes 22 editable ideas for different age groups and shared activities. Basic needs or affection must not depend on points.
 
 **Child shop with parent approval:** Enable challenges and rewards as well as the child dashboard. Under Users & devices → child account → Manage child reward shop → Load rewards, an unlocked HA administrator can add, edit or explicitly delete offers and approve or reject requests. Age-appropriate suggestions are available. In the child account, My rewards → Load rewards shows available points, own offers and request status. Requests can be withdrawn. Points are debited exactly once from the existing ledger only on explicit approval and sufficient current balance. If an offer changes, a pending request must be rejected and requested again. No real purchases, payments or device actions occur. Requests are local operational household state; they are not included in the standard reward backup and are lost on a full restore. Recorded redemptions retain the existing backup behavior.
+
+### Pocket money, wishes and shared activities (0.41.9)
+
+An unlocked HA administrator can enable “Pocket money & wishes” separately for each child account. The section appears in the child dashboard when linked to a household person. Under Users & devices → child account → Manage pocket money & wishes, record regular weekly or monthly allowances, cash received and expenses. All amounts use integer euro cents, with no bank connection, transfers or automatic payment. The current period can be recorded once after explicit confirmation; no automatic back payments. Children can add wishes with savings targets and remove open wishes, but cannot change money entries. Adults can mark wishes fulfilled without automatically deducting money. Each savings progress indicator compares with the same balance and reserves no money. Data is local and bound to account and person in the separate access store. A changed person link does not automatically transfer the prior balance. Standard Alltagshub household backups exclude this store; use full HA backups. A household reset does not automatically clear it.
+
+With the family module enabled, explicitly shared goals and activities are available on Today and Family and in the enabled child dashboard. Administrators create goals with a target count, correct shared progress and plan activities with date and type. Only household participants receive this shared view; private profiles are not included. An optional saved public Komoot tour link can be stored for hikes and cycling tours. Only adults can explicitly open it; no automatic API synchronization, live location tracking, access tokens or external lookup. The shared plan also resides in the separate access store and is excluded from standard household backups. No automatic calendar booking.
 
 HA administrators open Settings → General → Users & devices. Existing active accounts without explicit assignments retain their previous access; HA administrators remain administrators.
 
@@ -297,7 +303,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.38.10` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.41.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
