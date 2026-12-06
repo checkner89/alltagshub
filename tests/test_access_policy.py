@@ -129,6 +129,19 @@ class PolicyTests(unittest.TestCase):
         for role in ("guest","display","kiosk","blocked"):
             self.assertFalse(p.can_endpoint(self.role(role),"reward",{"action":"child_read"}))
 
+    def test_wallet_requires_individual_opt_in_and_disallows_child_ledger_writes(self):
+        for mode in ("classic","adventure","explorer","teen"):
+            for enabled in (False,True):
+                profile=self.role("child",child_dashboard=mode,child_wallet=enabled)
+                self.assertEqual(p.access_view(profile)["child_wallet"],enabled)
+                for action in ("wallet_read","wallet_wish_add","wallet_wish_remove"):
+                    self.assertEqual(p.can_endpoint(profile,"reward",{"action":action}),enabled and mode!="classic")
+                for action in ("wallet_admin_read","wallet_admin_schedule","wallet_admin_credit","wallet_admin_debit","wallet_admin_period","wallet_admin_wish_done","wallet_admin_wish_remove","wallet_admin_wish_add"):
+                    self.assertFalse(p.can_endpoint(profile,"reward",{"action":action}))
+        with self.assertRaises(ValueError): self.role("child",child_wallet="yes")
+        self.role("member",child_wallet=True)
+        self.assertNotIn("child_wallet",p.access_view(p.profile_for(self.policy,self.user)))
+
     def test_device_approval_and_revoke(self):
         self.role("member",managed=True)
         d=p.new_device(self.policy,self.user,"Kitchen tablet")
@@ -316,6 +329,45 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         await call(admin,"child_admin_approve",user_id=kid.id,id=request,revision=4,confirmation="APPROVE_CHILD_REWARD",token="unlocked")
         self.assertEqual(self.errors[-1][1],"invalid_input")
         self.assertEqual(self.runtime["store"].async_save.await_count,3)
+
+    async def test_wallet_and_family_plan_endpoints_respect_admin_unlock_and_child_scope(self):
+        from household_test.child_wallet import wallet_view,change_wallet
+        from household_test.family_plan import family_plan_view,change_family_plan
+        from household_test.planner import preferences
+        kid=self.user; other=user("other"); admin=user("parent",True)
+        p.set_profile(self.policy,kid,{"revision":0,"role":"child","child_dashboard":"adventure","child_wallet":True})
+        p.set_profile(self.policy,other,{"revision":1,"role":"child","child_dashboard":"teen","child_wallet":True})
+        self.hass.auth.async_get_user.side_effect=lambda uid: {u.id:u for u in (kid,other,admin)}.get(uid)
+        self.namespace.update(dt_util=SimpleNamespace(now=lambda:datetime(2026,12,6)),deepcopy=deepcopy,
+                              linked_person=lambda hass,data,u:{"member":"a","other":"b"}.get(u.id,""),
+                              wallet_view=wallet_view,change_wallet=change_wallet,family_plan_view=family_plan_view,
+                              change_family_plan=change_family_plan,preferences=preferences)
+        self.runtime.update(data={"settings":{"family_enabled":True},"people":[{"id":"a"},{"id":"b"}],"revision":1},
+            policy_store=SimpleNamespace(async_save=AsyncMock()),access=SimpleNamespace(allowed=lambda u,t,protected:u.is_admin and t=="unlocked"))
+        async def call(actor,endpoint,action,**kw):
+            self.connection.user=actor
+            self.results.clear(); self.errors.clear()
+            await self.namespace[endpoint](self.hass,self.connection,{"id":1,"payload":{"action":action,**kw}})
+        await call(kid,"ws_reward","wallet_admin_credit",user_id=kid.id,revision=0,cents=500,label="Cash",confirmation="RECORD_MONEY")
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        await call(admin,"ws_reward","wallet_admin_credit",user_id=kid.id,revision=0,cents=500,label="Cash",confirmation="RECORD_MONEY")
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        await call(admin,"ws_reward","wallet_admin_credit",user_id=kid.id,revision=0,cents=500,label="Cash",confirmation="RECORD_MONEY",token="unlocked")
+        self.assertEqual(self.results[-1][1]["balance_cents"],500)
+        await call(other,"ws_reward","wallet_read",user_id=kid.id)
+        self.assertEqual(self.results[-1][1]["balance_cents"],0)
+        await call(kid,"ws_reward","wallet_wish_add",user_id=other.id,revision=1,title="Book",cents=1000)
+        self.assertEqual(self.results[-1][1]["wishes"][0]["title"],"Book")
+        await call(kid,"ws_platform","family_goal_add",revision=0,title="Walk",target=4)
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        await call(admin,"ws_platform","family_activity_add",revision=0,title="Walk",date="2026-12-07",kind="walk",route="https://www.komoot.com/tour/123",token="unlocked")
+        self.assertEqual(self.results[-1][1]["activities"][0]["route"],"https://www.komoot.com/tour/123")
+        await call(kid,"ws_platform","family_plan_read")
+        self.assertNotIn("route",self.results[-1][1]["activities"][0])
+        self.assertEqual(self.runtime["policy_store"].async_save.await_count,3)
+        self.runtime["data"]["settings"]["family_enabled"]=False
+        await call(kid,"ws_platform","family_plan_read")
+        self.assertEqual(self.errors[-1][1],"unauthorized")
 
     async def test_managed_session_and_stale_identity(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"member","managed":True})
