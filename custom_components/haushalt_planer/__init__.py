@@ -45,7 +45,7 @@ from .metrics import metrics
 from .search import search_household
 from .snapshot import snapshot
 from .read_cache import ReadCache
-from .rewards import reward_summary,change_reward
+from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward
 from . import private_hub, ai_assistant, access_policy as policy
 from .finance_templates import generate_due
 from .sessions import Sessions
@@ -897,7 +897,31 @@ async def ws_reward(hass,connection,msg):
         current=rt['data']; today=dt_util.now().date()
         person=linked_person(hass,current,connection.user)
         try:
-            if p.get('action')=='read':
+            action=p.get('action')
+            if action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_approve','child_admin_reject'):
+                admin=action.startswith('child_admin_')
+                if admin:
+                    if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))): raise PermissionError()
+                    target=await hass.auth.async_get_user(p.get('user_id')) if isinstance(p.get('user_id'),str) else None
+                    if not policy.valid_user(target): raise PermissionError()
+                    target_profile=policy.profile_for(rt['policy'],target)
+                    if target_profile['role']!='child' or target_profile.get('child_dashboard') not in ('adventure','explorer','teen'): raise PermissionError()
+                    account=target.id
+                    person=linked_person(hass,current,target)
+                else:
+                    if profile['role']!='child' or profile.get('child_dashboard') not in ('adventure','explorer','teen'): raise PermissionError()
+                    account=connection.user.id
+                if not person: raise PermissionError()
+                if action in ('child_read','child_admin_read'):
+                    result=child_reward_summary(current,today,account,person)
+                else:
+                    data=deepcopy(current)
+                    change_child_reward(data,p,today,account,person,admin)
+                    data['revision']+=1
+                    result=child_reward_summary(data,today,account,person)
+                    await rt['store'].async_save(data); rt['data']=data
+                    publish_metrics(hass,rt)
+            elif action=='read':
                 result=reward_summary(current,today,person)
             else:
                 data=deepcopy(current)
@@ -906,6 +930,8 @@ async def ws_reward(hass,connection,msg):
                 result=reward_summary(data,today,person)
                 await rt['store'].async_save(data); rt['data']=data
             connection.send_result(msg['id'],result)
+        except PermissionError:
+            connection.send_error(msg['id'],'unauthorized','Not authorized')
         except (ValueError,TypeError) as err:
             connection.send_error(msg['id'],'invalid_input',str(err))
 
