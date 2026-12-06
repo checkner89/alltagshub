@@ -616,7 +616,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.bringToFront();await route(page,'edit-ai');const picker=page.locator('[data-ai-default]');await picker.waitFor({state:'visible'});const values=await picker.evaluate(select=>Array.from(select.options,option=>option.value));assert.ok(values.includes('ai_task.text'),JSON.stringify(values));assert.ok(!values.includes('ai_task.evaluation'),JSON.stringify(values));
    await page.evaluate(()=>{const p=window.panel;p.data.preferences.ai_text_entity='ai_task.text';p.draft.preferences.ai_text_entity='ai_task.text';p.draftBaseline=p.draftFingerprint(p.draft);p.render()});await page.locator('[data-ai-test]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-test-status="timeout"]').waitFor();await noOverflow(page);
    await route(page,'dashboard');const grid=page.locator('.experience-today-grid');await grid.waitFor();
-   for(const width of [390,768,1280]){await page.setViewportSize({width,height:844});const n=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);assert.equal(n,width<740?1:2);await noOverflow(page)}
+   for(const width of [390,768,1280]){await page.setViewportSize({width,height:844});const layout=await grid.evaluate(e=>({columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,width:e.closest('.experience-today').getBoundingClientRect().width}));assert.equal(layout.columns,layout.width<680?1:layout.width<1000?2:3,JSON.stringify(layout));await noOverflow(page)}
   }finally{await page.close()}
  });
 
