@@ -92,6 +92,33 @@ class PolicyTests(unittest.TestCase):
             self.assertNotIn("ingredient_week",repr(out))
             self.assertNotIn("private-destination",repr(out))
 
+    def test_child_dashboard_is_opt_in_and_does_not_change_permissions(self):
+        default=self.role("child")
+        self.assertEqual(default["child_dashboard"],"classic")
+        data={"revision":1,"weeks":{"w":[{"id":"a","person":"p","name":"Own","date":"2026-12-06","done":False,"checklist":["Dress"]},
+                {"id":"b","person":"other","name":"OTHER_SECRET","date":"2026-12-06","done":False}]},"settings":{}}
+        before=p.restricted_snapshot(data,date(2026,12,6),default,"p")
+        for mode in ("adventure","explorer","teen"):
+            profile=self.role("child",child_dashboard=mode)
+            self.assertEqual(p.public_profile(self.policy,self.user)["child_dashboard"],mode)
+            view=p.restricted_snapshot(data,date(2026,12,6),profile,"p")
+            self.assertEqual(view["access"]["child_dashboard"],mode)
+            self.assertEqual(view["access"]["actions"],before["access"]["actions"])
+            self.assertEqual(view["tasks"],before["tasks"])
+            self.assertNotIn("OTHER_SECRET",repr(view))
+            self.assertFalse(p.can_endpoint(profile,"private"))
+            self.assertFalse(p.can_endpoint(profile,"reward"))
+            self.assertFalse(p.can_change(profile,"toggle","p",{"person":"other"}))
+            self.assertEqual(p.restricted_snapshot(data,date(2026,12,6),profile,"")["tasks"],[])
+        old=deepcopy(self.policy)
+        for invalid in ("adult","",None,[],42):
+            with self.assertRaises(ValueError): self.role("child",child_dashboard=invalid)
+            self.assertEqual(self.policy,old)
+        self.assertEqual(self.role("child")["child_dashboard"],"teen")
+        guest=self.role("guest",child_dashboard="adventure")
+        self.assertNotIn("child_dashboard",p.access_view(guest))
+        self.assertEqual(self.role("child")["child_dashboard"],"classic")
+
     def test_device_approval_and_revoke(self):
         self.role("member",managed=True)
         d=p.new_device(self.policy,self.user,"Kitchen tablet")
