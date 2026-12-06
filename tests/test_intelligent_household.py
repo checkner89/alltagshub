@@ -55,3 +55,16 @@ class IntelligentHouseholdTests(unittest.TestCase):
             return "on"
         self.assertEqual(device_signals(data,read,lambda entity:entity=="sensor.a"),[{"title":"A","entity":"sensor.a","status":"matches"}])
         self.assertEqual(seen,["sensor.a"])
+
+    def test_avoidance_checks_instructions_and_description(self):
+        data = {"people": [person("p", food={"avoid": "Erdnuss", "prefer": "Tomate"})],
+                "recipes": [{**recipe("A", "100 g Reis"), "instructions": "Erdnussöl verwenden"},
+                            {**recipe("B", "100 g Reis"), "text": "Mit Erdnuss servieren"},
+                            recipe("C", "100 g Tomate")], "pantry": []}
+        reviews = filtered_recipes(data, ["p"])
+        self.assertTrue(reviews["A"]["excluded"])
+        self.assertTrue(reviews["B"]["excluded"])
+        self.assertFalse(reviews["C"]["excluded"])
+        result = suggest_week(data, START, START, 2, reviews=reviews, allow_shopping=True)
+        self.assertEqual([r["recipe_id"] for r in result["items"]], ["C"])
+        self.assertEqual(result["items"][0]["preference_matches"], 1)
