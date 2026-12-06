@@ -389,6 +389,38 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   await noOverflow(page);await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await panel.count(),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' school break pause respects consent and fails open',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  try{await openAI(page,lang,'family');await page.evaluate(async lang=>{
+   const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+   p.privatePending=false;p.privateId='school';p.privateItems=[{id:'school',name:'School profile',profile_type:'child'}];
+   const today=p.data.today,next=new Date(Date.parse(today+'T00:00:00Z')+86400000).toISOString().slice(0,10),when=today+'T09:00:00+01:00';
+   const lesson={id:'lesson1',kind:'lesson',title:'Private fixture lesson',subject:'Math',start:when,end:when,occurrence:when,repeat:'weekly',school_break_pause:true},regular={...lesson,id:'lesson2',title:'Holiday workshop',school_break_pause:false},care={...lesson,id:'care',kind:'holiday_care',title:'Childcare fixture',school_break_pause:false};
+   p.privateRecord={id:'school',name:'School profile',profile_type:'child',can_manage:true,revision:0,rows:[lesson,regular,care],upcoming:[lesson,regular,care],week_agenda:[lesson,regular,care],week_total:3,organization:{},page:0,page_size:40,total:3};
+   window.breakConnection={connected:true};p.platformClient.adapter.connection=()=>window.breakConnection;
+   const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='calendar_read'&&v.period==='next7'){window.calls.push({type:'calendar_read',payload:v});return {week:today,region:v.region,kind:'school',events:[{start:today,end:next,kind:'break',summary:'Fixture break'}]}}return original(t,v)};p.render();
+  },lang);
+  const agenda=page.locator('.experience-family-agenda'),notice=agenda.locator('.school-break-notice');
+  await notice.waitFor();assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.period==='next7').length),0);
+  assert.equal(await agenda.locator('[data-school-break-status="unknown"]').count(),1);
+  await page.evaluate(()=>{localStorage.setItem('alltagshub:regional-calendar:v1:'+window.panel.hass.user.id,JSON.stringify({region:'DE-NW',school:true,public:false}));window.panel.render()});
+  await agenda.locator('[data-school-break-status="paused"]').waitFor();assert.equal(await agenda.locator('[data-school-break-status="paused"]').count(),1);
+  assert.equal(await agenda.locator('[data-school-break-status="paused"]').getByText('Private fixture lesson',{exact:true}).count(),1);
+  assert.equal(await agenda.getByText('Childcare fixture',{exact:true}).count(),1);
+  assert.equal(await agenda.getByText('Holiday workshop',{exact:true}).count(),1);
+  const calls=await page.evaluate(()=>window.calls.filter(v=>v.payload?.period==='next7'));
+  assert.equal(calls.length,1);assert.deepEqual(Object.keys(calls[0].payload).sort(),['consent','kind','mode','period','region','week']);
+  await noOverflow(page);await page.setViewportSize({width:844,height:390});await noOverflow(page);
+  await page.evaluate(()=>{window.breakConnection.connected=false;window.panel.render()});
+  assert.equal(await agenda.locator('[data-school-break-status="paused"]').count(),0);assert.equal(await agenda.locator('[data-school-break-status="unknown"]').count(),1);
+  await page.evaluate(()=>{window.breakConnection.connected=true;localStorage.removeItem('alltagshub:regional-calendar:v1:'+window.panel.hass.user.id);window.panel.render()});
+  assert.equal(await agenda.locator('[data-school-break-status="paused"]').count(),0);
+  await page.evaluate(()=>{const p=window.panel;p.privateOpenDraft('event',{kind:'lesson',title:'New lesson',start:p.data.today+'T09:00',repeat:'weekly',school_break_pause:'off'})});
+  const field=page.locator('.private-form [data-private-field="school_break_pause"]');await field.waitFor();assert.equal(await field.inputValue(),'off');await field.selectOption('on');
+  assert.equal(await page.evaluate(()=>window.panel.privateDraft.school_break_pause),'on');
+  await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await agenda.count(),0)
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' family life shared occasions trips and packing controls',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:900}});
   try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{
