@@ -45,8 +45,8 @@ class HolidayCache:
     def acquire(self,key,user,now):
         # A global cap and one external request every two seconds per account.
         self.last_request={u:t for u,t in self.last_request.items() if now-t<60}
-        if key in self.active or len(self.active)>=4 or now-self.last_request.get(user,-100)<2: return False
-        self.last_request[user]=now;self.active.add(key);return True
+        if key in self.active or len(self.active)>=4 or now-self.last_request.get((user,key[1]),-100)<2: return False
+        self.last_request[user,key[1]]=now;self.active.add(key);return True
     def release(self,key):
         self.active.discard(key)
     def put(self,key,value,now):
