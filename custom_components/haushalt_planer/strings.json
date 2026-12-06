@@ -94,6 +94,9 @@
       "weekly_goal_met": {
         "name": "Alltagshub Weekly goal achieved"
       },
+      "vacation_mode": {
+        "name": "Vacation mode"
+      },
       "meal_plan_gap": {
         "name": "Alltagshub No lunch or dinner planned"
       }
