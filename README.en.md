@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.44.9-115e55" alt="Version 0.44.9">
+<img src="https://img.shields.io/badge/Version-0.45.9-115e55" alt="Version 0.45.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -18,6 +18,10 @@ Consistent cards, calm accent colors, six palettes and adaptive views. The visua
 
 The new interface follows the approved Designstudio concept: desktop sidebar, compact three-column Today view and single-column mobile cards. Device/general settings offer eight color palettes and light/dark/system. Existing color selections are retained per HA account and browser. New device preferences start with Linen.
 
+
+## New in 0.45.9 · Family life and everyday organization
+
+Shared annual birthdays and anniversaries, holiday planning with packing templates and editable outings including existing Komoot tour links. Authorized family profiles gain timetables, regular activities and holiday childcare, with daily or weekly recurrence and a dedicated seven-day view. Only deliberately shared occasions and trips appear in the shared family week.
 
 ## New in 0.44.9 · Household insights and regional calendars
 
