@@ -46,6 +46,7 @@ from .search import search_household
 from .snapshot import snapshot
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward
+from .child_wallet import wallet_view,change_wallet
 from . import private_hub, ai_assistant, access_policy as policy
 from .finance_templates import generate_due
 from .sessions import Sessions
@@ -898,7 +899,28 @@ async def ws_reward(hass,connection,msg):
         person=linked_person(hass,current,connection.user)
         try:
             action=p.get('action')
-            if action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_edit','child_admin_delete','child_admin_approve','child_admin_reject'):
+            if action in ('wallet_read','wallet_wish_add','wallet_wish_remove','wallet_admin_read','wallet_admin_schedule','wallet_admin_credit','wallet_admin_debit','wallet_admin_period','wallet_admin_wish_done','wallet_admin_wish_reopen','wallet_admin_wish_remove','wallet_admin_wish_add'):
+                admin=action.startswith('wallet_admin_')
+                if admin:
+                    if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))): raise PermissionError()
+                    target=await hass.auth.async_get_user(p.get('user_id')) if isinstance(p.get('user_id'),str) else None
+                    if not policy.valid_user(target): raise PermissionError()
+                    child=policy.profile_for(rt['policy'],target)
+                    account=target.id
+                    person=linked_person(hass,current,target)
+                else:
+                    child=profile
+                    account=connection.user.id
+                if child['role']!='child' or child.get('child_wallet') is not True or child.get('child_dashboard') not in ('adventure','explorer','teen') or not person: raise PermissionError()
+                if action in ('wallet_read','wallet_admin_read'):
+                    result=wallet_view(rt['policy'],account,person,today)
+                else:
+                    candidate=deepcopy(rt['policy'])
+                    operation={'wallet_admin_wish_add':'wallet_wish_add','wallet_admin_wish_remove':'wallet_wish_remove'}.get(action,action)
+                    change_wallet(candidate,{**p,'action':operation},account,person,today,admin)
+                    result=wallet_view(candidate,account,person,today)
+                    await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+            elif action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_edit','child_admin_delete','child_admin_approve','child_admin_reject'):
                 admin=action.startswith('child_admin_')
                 if admin:
                     if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))): raise PermissionError()
