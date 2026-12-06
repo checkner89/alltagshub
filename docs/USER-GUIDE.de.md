@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.43.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.44.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -305,7 +305,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.43.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.44.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -488,3 +488,11 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 - **Einstellungen → Benachrichtigungen → Person → Intelligente Haushaltsregeln:** fünf optionale Regeln zur gewählten täglichen Versandzeit (fällige gemeinsame Erinnerungen, in 30 Tagen endende Garantien, fehlendes Mittag-/Abendessen, fällige nicht zugewiesene Aufgaben, offene Einkaufsartikel). Sie senden nur Anzahlen oder Hinweise, keine Titel oder privaten Notizen. Vorhandene separat aktivierte Regeln können weiterhin Titel senden. Ruhezeiten und Abwesenheiten werden beachtet, verpasste Versandzeiten nicht nachgeholt. Push setzt einen eingerichteten Companion-App-Benachrichtigungsdienst voraus.
 - **HA-Automationen:** neue Entitäten (vorgeschlagene IDs, tatsächliche IDs in HA prüfen): `sensor.alltagshub_erinnerungen_bis_heute` (datumsbasierte offene Erinnerungen einschließlich später am heutigen Tag geplanter Uhrzeiten), `sensor.alltagshub_aufgaben_ohne_zuweisung`, `sensor.alltagshub_garantien_30_tage`, `binary_sensor.alltagshub_essensplan_lucke`. Sie stellen nur Zustände bereit; eine Automation und deren Aktionen musst du separat konfigurieren. HA-Entitätsberechtigungen gelten unabhängig von Alltagshub-Rollen.
 - **Tablet-Hinweise:** weiterhin nur bei geöffnetem Alltagshub auf dem jeweiligen Gerät; keine zusätzliche Push-Infrastruktur. Android nutzt die verbundene HA-Weboberfläche.
+
+## Ferienkalender und Haushaltsanalysen (0.44.9)
+
+- **Wochenplan → Ferien & Feiertage → Regionale Kalender einstellen:** Bundesland wählen (z. B. Nordrhein-Westfalen), Schulferien und/oder gesetzliche Feiertage aktivieren. Beide sind unabhängig von den bis zu fünf HA-Kalendern. Kalenderwoche und Startseite zeigen die passenden Termine; der Anbieter wird bei aktivierter Auswahl automatisch abgefragt. Die Auswahl ist konten- und browserbezogen. Nur Bundesland, Kalenderart, Woche und feste Sprache werden an [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0) gesendet. Keine persönlichen Termine, Standortkoordinaten oder Kontodaten. Erfolgreiche Abfragen werden bis zu 24 Stunden im Arbeitsspeicher gecacht. Bei Ausfall wird kein fehlender Eintrag als bestätigter ferienfreier Tag interpretiert. Schul- oder ortsspezifische bewegliche Ferientage können fehlen; offizielle lokale Angaben prüfen. Keine automatische Änderung von Aufgaben oder Kalendern. Deutschland ist die erste unterstützte Region.
+- **Statistiken → Haushalt im Überblick:** laufender Monat bis heute plus drei vorherige Monate, basierend auf erhaltenen Aufgabeneinträgen. Persönliche Auswertung nur bei verknüpfter Person, gemeinsame Auswertung bei entsprechender Berechtigung. Plan-Ist-Differenz nur für erledigte Aufgaben mit erfasster Ist-Zeit. Keine Messung der tatsächlich durch die App eingesparten Zeit, keine Bewertung von Fairness oder unsichtbarer mentaler Arbeit.
+- **Einkaufsübersicht:** aktuell gespeicherte offene und abgehakte Listenpositionen je Kategorie; keine vollständige Kaufhistorie oder Ausgabenstatistik.
+- **Vorräte → Entsorgung:** tatsächlich entsorgte Menge ausdrücklich buchen, getrennt von Verbrauch und Korrekturen. Monatsanalyse summiert nur dokumentierte Buchungen, kg/g und l/ml werden vereinheitlicht, Stück und Packungen getrennt. Nur die letzten 1.000 Verlaufseinträge werden gespeichert. Ein abgelaufenes MHD bedeutet nicht automatisch verdorbene Lebensmittel.
+- **Analyseansicht anpassen:** Aufgaben, Küche, Optimierungshinweise ein-/ausblenden; optional eine Monatskarte auf der Startseite anzeigen. Einstellungen gelten pro Konto und Browser. Android verwendet dieselbe verbundene HA-Weboberfläche.
