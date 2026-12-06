@@ -551,3 +551,10 @@ test('child presentation requires an opted-in child projection, counts actual ow
  assert.deepEqual(childDashboardSummary({...data,tasks:[],personal_week:{total:1,done:2},access:{...data.access,person_id:''}}),{mode:'adventure',total:0,done:0,open:0,weekly:null,linked:false});
  assert.equal(JSON.stringify(data),original);
 });
+
+
+import {walletCents} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('wallet amount parsing is exact integer cents with German and English decimal separators',()=>{
+ for(const [text,expected] of [['1,25',125],['1.25',125],['0,01',1],['0',0],['12',1200],[' 2,5 ',250],['1000000',100000000]])assert.equal(walletCents(text),expected);
+ for(const text of ['','-1','1,234','1.234,56','1e3','1 €','Infinity','1000000,01'])assert.equal(walletCents(text),null);
+});
