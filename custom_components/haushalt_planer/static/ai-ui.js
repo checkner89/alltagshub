@@ -314,7 +314,7 @@ function renderDailyBrief(p,t,locale){
  let s=dailyStates.get(p);if(s?.scope!==scope){s={scope,busy:false,error:'',result:null,open:false};dailyStates.set(p,s)}
  const valid=()=>dailyAllowed(p)&&dailyStates.get(p)===s&&JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,defaultEntity(p),JSON.stringify(dailyBriefCounts(p.data))])===scope;
  const section=el(p,'section');section.className='ai-daily-brief';
- const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('KI-Tagesbriefing (optional)','AI daily briefing (optional)')),el(p,'p',t('Drei kurze Planungsideen aus anonymisierten Anzahlen. Keine Namen, Aufgabentitel, Kalendertexte oder privaten Notizen werden übertragen.','Up to three planning ideas from aggregate counts. No names, task titles, calendar text or private notes are sent.')));
+ const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('KI-Tagesbriefing (optional)','AI daily briefing (optional)')),el(p,'p',t('Drei kurze Planungsideen aus zusammengefassten Anzahlen. Keine Namen, Aufgabentitel, Kalendertexte oder privaten Notizen werden übertragen.','Up to three planning ideas from aggregate counts. No names, task titles, calendar text or private notes are sent.')));
  details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
  const labels={open_tasks:t('Heute offene Aufgaben','Open tasks today'),overdue_tasks:t('Überfällige Aufgaben','Overdue tasks'),completed_tasks:t('Heute erledigt','Completed today'),known_task_minutes:t('Bekannte offene Minuten','Known open minutes'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),planned_meals:t('Geplante Mahlzeiten','Planned meals'),overdue_maintenance:t('Überfällige Wartung','Overdue maintenance')};
  const summary=Object.entries(counts).map(([k,v])=>labels[k]+': '+v).join(' · ');
@@ -333,7 +333,7 @@ function renderDailyBrief(p,t,locale){
 }
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
- Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);dailyStates.delete(this);if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
+ Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);dailyStates.delete(this);if(!this.activeDialog)this.render()}else if((permitted(this)||dailyAllowed(this))&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);dailyStates.delete(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
  Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(!this.activeDialog)renderDailyBrief(this,t,locale);if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
 }
