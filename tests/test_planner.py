@@ -239,6 +239,18 @@ class PlannerTests(unittest.TestCase):
         self.data['people'][0]['absences']=[{'start':self.week.isoformat(),'end':self.week.isoformat()}]
         self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),[])
 
+    def test_opt_in_presence_reminders_fail_closed(self):
+        planner.ensure(self.data,self.week)
+        self.data['weeks'][self.week.isoformat()][0].update(person='a',date=self.week.isoformat())
+        person=self.data['people'][0]
+        person.update(entity='person.test',reminder={'enabled':True,'service':'mobile_app_test','home_only':True})
+        for state in ('not_home','work','unknown','unavailable',None):
+            self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00',presence={'person.test':state}),[])
+        self.assertEqual(len(planner.reminder_jobs(self.data,self.week,'08:00',presence={'person.test':'home'})),1)
+        person['reminder']['home_only']=False
+        self.assertEqual(len(planner.reminder_jobs(self.data,self.week,'08:00')),1)
+        with self.assertRaises(ValueError): planner.clean_reminder({'home_only':'true'})
+
     def test_reminder_validation(self):
         with self.assertRaises(ValueError): planner.clean_reminder({'enabled':True})
         with self.assertRaises(ValueError): planner.clean_reminder({'time':'25:00'})
