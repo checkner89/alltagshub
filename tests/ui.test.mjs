@@ -477,3 +477,24 @@ test('restocking review uses reorder threshold, target and open name matches wit
  assert.deepEqual(stockReview({...data,shopping:undefined}),[]);
  assert.equal(JSON.stringify(data),before);
 });
+
+
+import {grocerySearch,groceryCatalogSize} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('local grocery vocabulary has broad coverage, bilingual aliases and bounded suggestions',()=>{
+ assert.ok(groceryCatalogSize>=800);
+ assert.deepEqual(grocerySearch('möhren')[0],{name:'Karotten',category:'produce',saved:false});
+ assert.deepEqual(grocerySearch('moehren')[0],{name:'Karotten',category:'produce',saved:false});
+ assert.deepEqual(grocerySearch('carrots','en')[0],{name:'Carrots',category:'produce',saved:false});
+ assert.deepEqual(grocerySearch('milch','de')[0],{name:'Milch',category:'dairy',saved:false});
+ assert.deepEqual(grocerySearch('spuelmittel')[0],{name:'Spülmittel',category:'household',saved:false});
+ assert.deepEqual(grocerySearch('frozen peas','en')[0],{name:'Frozen peas',category:'frozen',saved:false});
+ assert.equal(grocerySearch('tofu')[0].category,'dairy');
+ assert.equal(grocerySearch('hundeleckerlis')[0].category,'pets');
+ assert.equal(grocerySearch('basmatireis')[0].category,'pantry');
+ assert.deepEqual(grocerySearch('x'),[]);
+ assert.deepEqual(grocerySearch('nonexistent fixture xyz'),[]);
+ assert.ok(grocerySearch('mil','de',[],2).length<=2);
+ const saved=[{name:'Milch',category:'drinks',favorite:true},{name:'Milch Spezial',category:'dairy'},{name:'Milch',category:'unknown'}];
+ assert.deepEqual(grocerySearch('milch','de',saved)[0],{name:'Milch',category:'drinks',saved:true});
+ assert.equal(grocerySearch('milch','de',saved).filter(x=>x.name==='Milch').length,1);
+});
