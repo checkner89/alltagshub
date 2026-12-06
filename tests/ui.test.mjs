@@ -460,3 +460,6 @@ test('GPX sketch separates disconnected segments instead of inventing a connecti
 
 import {outingTemplates,mergePackingText} from '../custom_components/haushalt_planer/static/experience-ui.js';
 test('outing templates are bilingual and packing merge retains entries without duplicates',()=>{assert.equal(outingTemplates('de').length,7);assert.equal(outingTemplates('en').length,7);assert.equal(mergePackingText('Water\nJacket',['water','Snacks']),'Water\nJacket\nSnacks');assert.equal(mergePackingText(Array.from({length:30},(_,i)=>'item '+i).join('\n'),['extra']).split('\n').length,30)});
+
+import {outingSuggestions} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('outing ideas prefer indoor options in rain and shorter activities on busy days',()=>{const t=outingTemplates('en');const r=outingSuggestions(t,[{start:'2026-12-06T12:00:00Z'}],'2026-12-06','rainy');assert.equal(r.items[0].id,'indoor');assert.equal(r.appointments,1);assert.equal(outingSuggestions(t,[],'2026-12-06','sunny').appointments,0)});
