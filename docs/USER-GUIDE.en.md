@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.45.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.46.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -303,7 +303,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.45.9` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.46.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -501,6 +501,15 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 - **Birthdays & anniversaries:** add an occasion with title, date and type. Recurs annually; 29 February is displayed on 28 February in non-leap years. Private birth dates are never imported automatically.
 - **Holidays & packing lists:** enter trip start and inclusive end dates. Choose an empty list or a day trip, weekend or holiday template, add custom items, check them off and confirm deletions. Editing trip dates keeps the packing list. Household members can see the shared plan; changes still require an unlocked administrator. Children with opt-in family plan access see shared occasions and trip dates, not packing details, original birth years or Komoot links. No booking or location sharing.
 - **Planned family activities:** edit future outings, walks and other activities. Komoot links remain limited to public tour URLs; no automatic route search.
-- **Family → authorized profile → Lesson / timetable, Regular activity or Holiday childcare:** enter title, start, optional end, school subject if applicable and once/daily/weekly recurrence. Recurrences use HA local time until changed manually; school breaks and individual exceptions are not skipped automatically. Enter a date range for extended childcare. Private notes stay in the profile.
+- **Family → authorized profile → Lesson / timetable, Regular activity or Holiday childcare:** enter title, start, optional end, school subject if applicable and once/daily/weekly recurrence. Recurrences use HA local time until changed manually; optional school break classification is available from 0.46.0 below; individual exceptions are not skipped automatically. Enter a date range for extended childcare. Private notes stay in the profile.
 - **Family week:** dedicated seven-day profile calendar with up to 100 occurrences; the upcoming preview remains capped at twelve. The on-demand cross-profile agenda shows up to 40 authorized events from eight non-personal profiles without notes or health data. Private profile backups include the new event types using validated export/import; shared plan data remains in the access store, not the regular household backup.
 - Android uses the same connected HA browser interface; no new native sync or store release.
+
+## Automatic school holiday status in the timetable (0.46.0)
+
+1. **Week → School breaks & public holidays:** select a German state and enable school holidays. The setting is scoped to the HA account in this browser.
+2. **Family → authorized child profile → Timetable:** create or edit a lesson and choose “Cancel during school holidays” in the school holiday pause field. Existing lessons are off by default; holiday childcare and other activities are unchanged.
+3. **Family week:** the next seven days are automatically compared with the authorized regional OpenHolidays API source (ODbL 1.0). Confirmed occurrences during school breaks are struck through and explicitly marked cancelled; upcoming events and the authorized cross-profile preview show the same status. Lessons return to their normal display after the break.
+4. With no consent, offline connection, provider failure or dates outside the confirmed seven-day interval, the status stays unknown. Only state, calendar type and date range are sent externally; no profile names, lesson subjects or private events. Responses are cached temporarily and not stored permanently.
+
+This is a local read-only planning view, not an automatic cancellation in HA calendars or modification of stored recurrence. Generic private background reminders are not yet suppressed by school holidays. School-specific movable days, public holidays not included in school breaks, A/B weeks and individual lesson cancellations are not automatically considered. The opt-in is preserved in private JSON backups.
