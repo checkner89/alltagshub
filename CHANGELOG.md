@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.46.10
+
+- Touch-feste Artikelauswahl mit direkter Übernahme in den Entwurf / touch-safe grocery suggestion selection with explicit draft update.
+- Mengen-Stepper mit Zahleneingabe, Einheitenumrechnung und Freitext / quantity stepper with direct numeric entry, unit conversion and custom text.
+- Kompakte Einkaufsseite und einheitliche Abstände, DE/EN; zusätzliche mobile Browserregressionen / compact shopping layout and additional mobile browser regression tests.
+
 ## 0.46.9
 
 - 0.46.1: zweiwöchentliche Wiederholung ab Startdatum / fortnightly recurrence anchored to start date.
