@@ -349,6 +349,17 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' family routine and reward examples remain editable drafts',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.settings_unlocked=true;p.data.preferences.challenges_enabled=true;p.data.preferences.rewards_enabled=true;p.data.self_person='p';p.tab='settings';p.editTab='tasks';p.draft=p.beginDraft(p.data);p.templateQuery=lang==='de'?'Morgenroutine':'Morning routine';p.templateGroup='';p.templateSelected=p.templateMatches().find(t=>t.checklist?.length)?.id;p.render()},lang);
+   assert.ok(await page.locator('[data-action="template-add"]').isEnabled());await page.locator('[data-action="template-add"]').click();
+   const draft=await page.evaluate(()=>window.panel.draft.tasks.find(t=>t.checklist?.length>=4));assert.ok(draft);assert.equal(draft.planned,false);
+   await page.evaluate(()=>{const p=window.panel;p.draft=null;p.tab='rewards';p.rewardData={available:0,earned:0,spent:0,deficit:0,rewards:[],redemptions:[],revision:1};p.rewardDraft={id:'',title:'',cost:'100'};p.render()});
+   await page.locator('.reward-examples-picker summary').click();await page.locator('.reward-examples-picker select').selectOption('adventure');assert.equal(await page.locator('.reward-example-options button').count(),4);
+   await page.locator('.reward-example-options button').first().click();assert.equal(await page.locator('[data-reward-field="title"]').inputValue(),lang==='de'?'Vorlesegeschichte aussuchen':'Choose a bedtime story');assert.equal(await page.locator('[data-reward-field="cost"]').inputValue(),'20');
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')||v.type.endsWith('/reward')&&v.payload?.action==='add').length),0);await noOverflow(page);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' child dashboard opt-in, age views and routine writes stay restricted',async()=>{
   const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
   try{
