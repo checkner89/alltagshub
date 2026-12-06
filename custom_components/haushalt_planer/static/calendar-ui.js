@@ -302,10 +302,10 @@ function renderRegional(p,t){
   details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
   const label=el(p,'label',t('Bundesland','German state')),select=el(p,'select');select.dataset.regionalRegion='true';
   for(const [code,name] of [['',t('Nicht aktiviert','Not enabled')],...regions.map(([c,n])=>['DE-'+c,n])]){const opt=el(p,'option',name);opt.value=code;select.append(opt)}
-  select.value=s.options.region;select.addEventListener('change',()=>regionalSave(p,s,{region:select.value,school:false,public:false}));label.append(select);details.append(label,el(p,'small',t('Die Aktivierung erlaubt automatische Anfragen an OpenHolidays mit Bundesland, Kalenderart und Woche. Keine persönlichen Termine werden gesendet.','Enabling allows automatic OpenHolidays requests with state, calendar type and week. No personal events are sent.')));
+  select.value=s.options.region;select.addEventListener('change',()=>{s.open=details.open;regionalSave(p,s,{region:select.value,school:false,public:false})});label.append(select);details.append(label,el(p,'small',t('Die Aktivierung erlaubt automatische Anfragen an OpenHolidays mit Bundesland, Kalenderart und Woche. Keine persönlichen Termine werden gesendet.','Enabling allows automatic OpenHolidays requests with state, calendar type and week. No personal events are sent.')));
   for(const [kind,title] of [['school',t('Schulferien anzeigen','Show school holidays')],['public',t('Gesetzliche Feiertage anzeigen','Show public holidays')]]){
    const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.dataset.regionalKind=kind;input.checked=s.options[kind];input.disabled=!s.options.region;
-   input.addEventListener('change',()=>regionalSave(p,s,{...s.options,[kind]:input.checked}));label.append(input,el(p,'span',title));details.append(label)
+   input.addEventListener('change',()=>{s.open=details.open;regionalSave(p,s,{...s.options,[kind]:input.checked})});label.append(input,el(p,'span',title));details.append(label)
   }
   section.append(details);
  }
