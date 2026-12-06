@@ -1510,3 +1510,17 @@ class SmartReminderTests(unittest.TestCase):
         self.assertEqual(planner.reminder_jobs(data,today,'08:00'),[])
         self.assertFalse(planner.clean_reminder({})['manual_reminders'])
         with self.assertRaises(ValueError): planner.clean_reminder({'meal_gap':'yes'})
+
+    def test_smart_automation_entities_use_date_only_and_respect_modules(self):
+        from household_test.metrics import metrics
+        today=date(2026,12,1)
+        data={'weeks':{'2026-11-30':[{'id':'t','date':'2026-12-01','person':'','done':False}]},'household_reminders':[{'date':'2026-12-01','time':'23:00','done':False},{'date':'2026-12-01','snooze_date':'2026-12-02','done':False}], 'inventory':[{'warranty_until':'2026-12-31'},{'warranty_until':'2026-11-30'}]}
+        r=metrics(data,today)
+        self.assertEqual(r['reminders_due_by_date'],1)
+        self.assertEqual(r['unassigned_due'],1)
+        self.assertEqual(r['warranties_30d'],1)
+        self.assertTrue(r['meal_plan_gap'])
+        data['settings']={'maintenance_enabled':False,'meals_enabled':False}
+        r=metrics(data,today)
+        self.assertNotIn('warranties_30d',r)
+        self.assertNotIn('meal_plan_gap',r)
