@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.46.0-115e55" alt="Version 0.46.0">
+<img src="https://img.shields.io/badge/Version-0.46.9-115e55" alt="Version 0.46.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -18,6 +18,10 @@ Consistent cards, calm accent colors, six palettes and adaptive views. The visua
 
 The new interface follows the approved Designstudio concept: desktop sidebar, compact three-column Today view and single-column mobile cards. Device/general settings offer eight color palettes and light/dark/system. Existing color selections are retained per HA account and browser. New device preferences start with Linen.
 
+
+## New in 0.46.9 · Smart Family & Home
+
+Fortnightly timetables anchored to the start date, manual lesson cancellations, personal absences, optional HA presence checks for reminders, and a manual household push vacation mode. Departure and return checklists and an optional HA binary sensor extend family planning. Development candidate; full CI and device tests not yet confirmed.
 
 ## New in 0.46.0 · Smart Family & Home: school holiday pause
 
