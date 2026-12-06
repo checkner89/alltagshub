@@ -78,6 +78,25 @@ export function calendarGroups(rows,days,zone,mode='agenda'){
  }
  return [...grouped].sort(([a],[b])=>a.localeCompare(b));
 }
+// Only timed events with strict interval overlap; identical mirrored events are ignored.
+export function calendarConflicts(rows,days,zone='UTC',limit=20){
+ const seen=new Set(),timed=[];
+ for(const row of sortEvents(rows||[])){
+  if(row.start.length===10||typeof row.end!=='string'||row.end.length===10)continue;
+  const start=Date.parse(row.start),end=Date.parse(row.end);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!eventAgendaDays(row,days,zone).length)continue;
+  const signature=JSON.stringify([start,end,String(row.summary||'').trim().toLowerCase()]);
+  if(seen.has(signature))continue;seen.add(signature);timed.push({row,start,end});
+ }
+ const result=[];for(let i=0;i<timed.length;i++)for(let j=i+1;j<timed.length&&timed[j].start<timed[i].end;j++){
+  const a=timed[i],b=timed[j],start=Math.max(a.start,b.start),end=Math.min(a.end,b.end);
+  if(start>=end)continue;
+  const overlap=eventAgendaDays({start:new Date(start).toISOString(),end:new Date(end).toISOString()},days,zone);
+  if(!overlap.length)continue;
+  result.push({first:a.row,second:b.row,days:overlap});
+  if(result.length>=limit)return result;
+ }return result;
+}
 const calendarKinds=['normal','holiday','break','birthday','absence'];
 export function cleanCalendarKinds(value,ids){
  if(!value||typeof value!=='object'||Array.isArray(value))return {};
@@ -166,6 +185,11 @@ const dash=el(p,'label'),show=el(p,'input');show.type='checkbox';show.dataset.ca
  }
  const allDays=[...main.querySelectorAll('.calendar-date[data-id]')].map(x=>x.dataset.id),counts=new Map(),visibleDays=new Set(days),mapped=[],projectionDays=[...new Set([...allDays,...days])];
  for(const row of s.events||[])for(const day of eventAgendaDays(row,projectionDays,zone)){counts.set(day,(counts.get(day)||0)+1);if(visibleDays.has(day))mapped.push({row,day});}for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'span','• '+count);mark.className='calendar-event-count';mark.setAttribute('aria-hidden','true');dateButton.append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+t('Termine','events'));}
+ if(!s.stale&&!s.busy&&!s.error&&!s.offline&&!s.failed.length&&valid.length===s.ids.length&&Array.isArray(s.events)){
+  const conflicts=calendarConflicts(s.events,projectionDays,zone);
+  if(conflicts.length){const details=el(p,'details');details.className='calendar-kind-settings';details.append(el(p,'summary',t('Mögliche Terminüberschneidungen','Possible overlapping events')+' ('+conflicts.length+(conflicts.length===20?'+':'')+')'),el(p,'small',t('Gemeinsam geladene Zeitintervalle, nicht zwingend ein persönlicher Konflikt. Keine automatische Änderung.','Overlapping loaded time intervals, not necessarily a personal conflict. No automatic changes.')));
+   for(const c of conflicts){const row=el(p,'div');row.className='calendar-event';row.append(el(p,'strong',String(c.first.summary||t('Termin','Event'))+' / '+String(c.second.summary||t('Termin','Event'))),el(p,'small',eventTime(c.first,locale,zone)+' · '+eventTime(c.second,locale,zone)));details.append(row)}section.append(details)}
+ }
  const special=s.view==='week'?specialCalendarDays(s.events||[],days,zone,s.kinds):new Map();
  for(const [day,entries] of special){const card=byDay.get(day);if(!card)continue;const banner=el(p,'div');banner.className='calendar-special-days';const captions={holiday:t('Feiertag','Holiday'),break:t('Ferien','School break'),birthday:t('Geburtstag','Birthday'),absence:t('Abwesend','Away')};for(const {kind,row} of entries.slice(0,10)){const item=el(p,'div',captions[kind]+' · '+String(row.summary||''));item.dataset.kind=kind;banner.append(item)}card.querySelector('.day-heading')?.after(banner)}
  // Reuse the day projection for both count badges and visible agenda rows.
