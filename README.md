@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.45.9-115e55" alt="Version 0.45.9">
+<img src="https://img.shields.io/badge/Version-0.46.0-115e55" alt="Version 0.46.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -18,6 +18,10 @@ Einheitliche Karten, ruhige Akzentfarben, sechs Farbpaletten und adaptive Ansich
 
 Die neue Oberfläche orientiert sich am freigegebenen Designstudio-Entwurf: Desktop-Seitenleiste, kompakte dreispaltige Heute-Ansicht und einspaltiger mobiler Kartenaufbau. In den Geräte- bzw. allgemeinen Einstellungen stehen acht Farbwelten und Hell/Dunkel/System zur Auswahl. Die bestehende Farbauswahl bleibt pro HA-Konto und Browser erhalten. Neue Gerätepräferenzen starten mit Linen.
 
+
+## Neu in 0.46.0 · Smart Family & Home: Ferienpause
+
+Stundenplaneinträge können einzeln für die Ferienpause aktiviert werden. In der Familienwoche und der berechtigten Profilübersicht werden betroffene Vorkommen der nächsten sieben Tage als „Entfällt · Schulferien“ gekennzeichnet. Die vorhandene regionale Ferienkalender-Einwilligung und Bundesland-Auswahl werden wiederverwendet; ohne bestätigte Feriendaten bleibt der Status offen. Keine gespeicherten Termine werden gelöscht.
 
 ## Neu in 0.45.9 · Familienleben und Alltagsorganisation
 
