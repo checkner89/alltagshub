@@ -104,8 +104,9 @@ def change_child_reward(data,payload,today,account,person,admin=False):
     requests=data.setdefault('child_reward_requests',{})
     if account not in requests and len(requests)>=700: raise ValueError('Request profile limit')
     rows=requests.setdefault(account,[])
-    if admin and action=='child_admin_add':
-        change_reward(data,{'action':'add','title':payload.get('title'),'cost':payload.get('cost'),'revision':data['revision']},today,person)
+    if admin and action in ('child_admin_add','child_admin_edit','child_admin_delete'):
+        operation=action.removeprefix('child_admin_')
+        change_reward(data,{'action':operation,'id':payload.get('id'),'title':payload.get('title'),'cost':payload.get('cost'),'revision':data['revision'],'confirmation':payload.get('confirmation')},today,person)
         return
     if not admin and action=='child_request':
         reward=next((x for x in current['rewards'] if x['id']==payload.get('id')),None)
