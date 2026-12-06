@@ -98,6 +98,8 @@ In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der
 
 ### Einkaufsliste
 
+**Artikelsuche (0.40-Entwicklungsstand):** Tippe mindestens zwei Zeichen in das Artikelfeld der internen Einkaufsliste. Der mitgelieferte lokale Katalog enthält 819 deutsch/englische Artikel in zehn Einkaufskategorien und ausgewählte Synonyme. Die Auswahl eines Vorschlags übernimmt Name und Kategorie in den Entwurf; Menge und Kategorie können anschließend geändert werden. Eigene gespeicherte Produkte und noch vorhandene abgehakte Artikel der gewählten Liste werden bei gleich guten Treffern bevorzugt. Freie Eingabe bleibt möglich. Erst „Hinzufügen“ speichert. Die Suche sendet keine Daten an externe Dienste; die separate Open-Food-Facts-Barcodeabfrage ist weiterhin freiwillig. Gelöschte Einkaufsartikel werden nicht als zusätzliche Historie gespeichert.
+
 1. Einkauf → Einkaufsliste öffnen. Unter **Liste: …** die gewünschte HA- oder Alltagshub-Liste und das Einkaufsziel auswählen. Die Auswahl ist standardmäßig eingeklappt; die Kennzahlen stehen hinter der Liste. Die Schnelleingabe benötigt nur einen Artikelnamen; die offenen Artikel folgen direkt darunter.
 2. Bei Bedarf **Menge, Kategorie & Notiz** aufklappen. Menge, Kategorie und gewünschte Liste erfassen. Listen können z. B. Supermarkt und Drogerie repräsentieren.
 3. Artikel beim Einkauf abhaken. Produktstammsätze und Favoriten beschleunigen wiederkehrende Einkäufe.
