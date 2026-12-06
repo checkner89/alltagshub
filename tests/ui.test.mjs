@@ -452,3 +452,6 @@ test('Komoot URLs and local GPX sketch reject invalid routes',()=>{
  const sketch=routeSketch([[{lat:51,lon:6,ele:20},{lat:51.01,lon:6,ele:30}]]);assert.ok(sketch.distance_m>1100&&sketch.distance_m<1120);assert.equal(sketch.ascent_m,10);assert.ok(sketch.points.every(p=>p.every(v=>Number.isInteger(v)&&v>=0&&v<=1000)));assert.equal(Object.hasOwn(sketch,'lat'),false);
  assert.throws(()=>routeSketch([[{lat:100,lon:6},{lat:51,lon:6}]]));
 });
+
+import {komootSensorRows} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('Komoot sensor projection only uses matching available HA sensors',()=>{const rows=komootSensorRows({'sensor.komoot_distance':{state:'12',attributes:{unit_of_measurement:'km'}},'sensor.other':{state:'secret'},'sensor.komoot_elevation':{state:'unavailable'},'weather.komoot':{state:'sunny'}});assert.deepEqual(rows,[{id:'sensor.komoot_distance',name:'sensor.komoot_distance',value:'12',unit:'km'}])});
