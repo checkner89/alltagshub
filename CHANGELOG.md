@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.46.9
+
+- 0.46.1: zweiwöchentliche Wiederholung ab Startdatum / fortnightly recurrence anchored to start date.
+- 0.46.2: manuelle Unterrichtsausfälle pro Datum und einmalige Ersatztermine / manual per-date lesson cancellations and one-off replacements.
+- 0.46.3: berechtigungsgeschützte personenbezogene Abwesenheiten / access-scoped personal absences.
+- 0.46.4–5: optionale Anwesenheitsprüfung verknüpfter HA-Personen für Erinnerungen; unbekannter Zustand verhindert Versand; Aufgaben bleiben unverändert / opt-in linked HA presence gate for reminders, unknown status blocks delivery, tasks unchanged.
+- 0.46.6: manueller Urlaubsmodus pausiert normale Haushalts-Push-Nachrichten / manual vacation mode pauses regular household push.
+- 0.46.7: Abreise-/Rückkehrvorlage und eigene Checklistenphasen / departure-return template and custom checklist phases.
+- 0.46.8: optionaler, standardmäßig deaktivierter HA-Binärsensor zum Urlaubsmodus / optional HA vacation mode binary sensor, disabled by default.
+- 0.46.9: synchronisierte HA-/Android-Beta-Kennungen, DE/EN-Dokumentation und zusätzliche Regressionstests. Vollständige CI und Geräteabnahme ausstehend; keine Veröffentlichung. / Aligned HA/Android beta versions, bilingual docs and additional regression tests. Full CI and device acceptance pending; no release.
+
 ## 0.46.0
 
 - Smart Family & Home: Unterrichtseinträge mit optionaler Ferienpause, Abgleich mit dem bestehenden regionalen Ferienkalender für die nächsten sieben Tage, sichtbare Kennzeichnung bestätigter Ausfälle und sicherer unbekannter Status bei fehlenden Daten. / Opt-in school holiday pause for lessons, rolling seven-day regional holiday comparison, visible confirmed cancellation status and fail-open unknown status.
