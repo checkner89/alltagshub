@@ -68,3 +68,15 @@ class IntelligentHouseholdTests(unittest.TestCase):
         result = suggest_week(data, START, START, 2, reviews=reviews, allow_shopping=True)
         self.assertEqual([r["recipe_id"] for r in result["items"]], ["C"])
         self.assertEqual(result["items"][0]["preference_matches"], 1)
+
+    def test_assignment_avoids_worsening_relative_imbalance(self):
+        data = {"people": [person("A"), person("B")],
+                "tasks": [{"id": "a", "priority": "high"}, {"id": "b"}],
+                "weeks": {START.isoformat(): [row("a", START.isoformat(), "A", 60),
+                                             row("b", START.isoformat(), "A", 20)]}}
+        result = task_advice(data, START)
+        suggestion = result[0]["suggested"]
+        self.assertEqual((suggestion["source_before"], suggestion["source_after"]), (80, 20))
+        self.assertEqual((suggestion["day_before"], suggestion["day_after"]), (0, 60))
+        data["weeks"][START.isoformat()].append(row("c", START.isoformat(), "B", 25))
+        self.assertIsNone(task_advice(data, START)[0]["suggested"])
