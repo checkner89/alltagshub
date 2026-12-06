@@ -1329,6 +1329,51 @@ class RewardShopTests(unittest.TestCase):
         self.assertEqual(clean_reward_shop(data['reward_shop']),data['reward_shop'])
         data['settings']['rewards_enabled']=False
         with self.assertRaises(ValueError): reward_summary(data,today,'a')
+    def test_child_reward_requests_are_account_bound_and_debit_only_on_approval(self):
+        from household_test.rewards import change_child_reward,child_reward_summary,change_reward
+        today=date(2026,11,30); key=today.isoformat()
+        data={'settings':{'challenges_enabled':True,'rewards_enabled':True},'revision':1,
+              'people':[{'id':'a'},{'id':'b'}],'weeks':{key:[{'id':'r','person':'a','date':key,'minutes':480,'done':True}]},
+              'xp_archive':{'2026-08-03':{'a':{'xp':100,'completed':2}}}}
+        def act(action,account='kid',person='a',admin=False,**kw):
+            change_child_reward(data,{'action':action,'revision':data['revision'],**kw},today,account,person,admin)
+            data['revision']+=1
+        def view(account='kid',person='a'):
+            return child_reward_summary(data,today,account,person)
+        act('child_admin_add',admin=True,title='Board game night',cost=100)
+        reward=view()['rewards'][0]['id']
+        balance=view()['available']
+        act('child_request',id=reward)
+        request=view()['requests'][0]['id']
+        self.assertEqual(view()['available'],balance)
+        self.assertEqual(view()['requests'][0]['status'],'pending')
+        self.assertEqual(view('other')['requests'],[])
+        self.assertEqual(view('kid','b')['requests'],[])
+        with self.assertRaises(ValueError): act('child_request',id=reward)
+        with self.assertRaises(PermissionError): act('child_admin_approve',id=request,confirmation='APPROVE_CHILD_REWARD')
+        with self.assertRaises(ValueError): act('child_admin_approve',account='other',admin=True,id=request,confirmation='APPROVE_CHILD_REWARD')
+        with self.assertRaises(ValueError): act('child_admin_approve',admin=True,id=request)
+        with self.assertRaises(ValueError): change_child_reward(data,{'action':'child_admin_approve','id':request,'revision':1,'confirmation':'APPROVE_CHILD_REWARD'},today,'kid','a',True)
+        act('child_admin_approve',admin=True,id=request,confirmation='APPROVE_CHILD_REWARD')
+        self.assertEqual(view()['available'],balance-100)
+        self.assertEqual(view()['requests'][0]['status'],'approved')
+        self.assertEqual(len(view()['redemptions']),1)
+        with self.assertRaises(ValueError): act('child_admin_approve',admin=True,id=request,confirmation='APPROVE_CHILD_REWARD')
+        act('child_admin_add',admin=True,title='Picnic',cost=20)
+        reward=view()['rewards'][-1]['id']
+        act('child_request',id=reward)
+        pending=view()['requests'][0]['id']
+        act('child_cancel',id=pending)
+        self.assertEqual(view()['requests'][0]['status'],'cancelled')
+        act('child_request',id=reward)
+        pending=view()['requests'][0]['id']
+        change_reward(data,{'action':'edit','id':reward,'title':'Picnic','cost':21,'revision':data['revision']},today,'a')
+        data['revision']+=1
+        with self.assertRaises(ValueError): act('child_admin_approve',admin=True,id=pending,confirmation='APPROVE_CHILD_REWARD')
+        act('child_admin_reject',admin=True,id=pending)
+        self.assertEqual(view()['requests'][0]['status'],'rejected')
+        self.assertEqual(view()['available'],balance-100)
+
     def test_reward_backup_and_legacy_restore(self):
         from household_test.backup import export_data,validated
         today=date(2026,11,30); data=planner.initial()

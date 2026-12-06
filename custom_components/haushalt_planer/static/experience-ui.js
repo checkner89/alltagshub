@@ -233,6 +233,314 @@ function groceryAutocomplete(p,t,main){
  input.addEventListener('input',refresh);input.addEventListener('focus',refresh);input.addEventListener('blur',hide);input.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.hidden){e.preventDefault();e.stopPropagation();hide()}else if(['ArrowDown','ArrowUp'].includes(e.key)){if(popup.hidden)refresh();if(!rows.length||popup.hidden)return;e.preventDefault();e.stopPropagation();highlight(active<0?(e.key==='ArrowDown'?0:rows.length-1):(active+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length)}else if(e.key==='Enter'&&!popup.hidden&&active>=0){e.preventDefault();e.stopPropagation();choose(rows[active])}});
 }
 
+// Child dashboard: presentation of the existing restricted snapshot only.
+// No new endpoints, task permissions, points, private records, dates of birth or device controls.
+export function childDashboardSummary(data){
+ const a=data?.access,mode=a?.child_dashboard;
+ if(a?.role!=='child'||a.restricted!==true||!['adventure','explorer','teen'].includes(mode))return null;
+ const tasks=Array.isArray(data.tasks)?data.tasks.filter(x=>x&&typeof x.id==='string'&&x.date===data.today):[];
+ const seen=new Set(),rows=tasks.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true});
+ const done=rows.filter(x=>x.done===true).length;
+ const week=data.personal_week,total=week?.total,completed=week?.done;
+ const weekly=Number.isInteger(total)&&total>=0&&Number.isInteger(completed)&&completed>=0&&completed<=total?{total,done:completed}:null;
+ return {mode,total:rows.length,done,open:rows.length-done,weekly,linked:!!a.person_id};
+}
+function childTaskIcon(title){
+ const value=String(title||'').toLowerCase();
+ for(const [re,emoji] of [[/zahn|teeth|tooth/,'🪥'],[/anzieh|dress|kleidung/,'👕'],[/hund|dog|pet|katze|cat/,'🐾'],[/bett|bed/,'🛏️'],[/schul|school|rucksack|backpack/,'🎒'],[/tisch|table|spuel|spül|dish/,'🍽️'],[/zimmer|room|aufraeum|aufräum|tidy/,'🧺'],[/pflanz|plant|garten|garden/,'🌱'],[/müll|muell|trash|rubbish/,'♻️']])if(re.test(value))return emoji;
+ return '✦';
+}
+function childDashboardUI(p,t){
+ if(p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.demoActive||!p.isConnected||!p.hass?.user?.id)return;
+ const model=childDashboardSummary(p.data),main=p.shadowRoot?.querySelector('main[data-access-wall-role="child"]');if(!model||!main)return;
+ const {mode,done,total,open,weekly,linked}=model;
+ const playful=mode!=='teen',young=mode==='adventure';
+ main.classList.add('child-dashboard');main.dataset.childDashboard=mode;
+ const head=main.querySelector(':scope > .head'),grid=main.querySelector('.access-wall-grid'),oldSummary=main.querySelector('.access-wall-summary');
+ if(!head||!grid||!oldSummary)return;
+ const hero=el(p,'section');hero.className='child-hero';
+ const greeting=el(p,'div');greeting.className='child-greeting';
+ if(playful){const art=el(p,'span',young?'🚀':'🧭');art.className='child-hero-art';art.setAttribute('aria-hidden','true');greeting.append(art)}
+ const copy=el(p,'div');const title=p.data.access.display_name? t('Hallo, ','Hi, ')+p.data.access.display_name:young?t('Hallo, Alltagsheld!','Hello, everyday hero!'):t('Dein Tag','Your day');
+ copy.append(el(p,'h2',title),el(p,'p',!linked?t('Bitte lass dein Konto mit einer Haushaltsperson verbinden.','Ask an adult to link your household profile.'):total===0?t('Heute ist nichts geplant. Genieße deinen Tag!','Nothing planned today. Enjoy your day!'):open===0?t('Alles geschafft für heute!','All done for today!'):young?t('Heute warten kleine Abenteuer auf dich.','Small adventures await today.'):mode==='explorer'?t('Deine Missionen für heute.','Your missions for today.'):t('Deine Aufgaben und Routinen im Überblick.','Your tasks and routines at a glance.')));greeting.append(copy);hero.append(greeting);
+ const status=el(p,'div');status.className='child-progress';
+ status.append(el(p,'strong',String(done)+' / '+String(total)),el(p,'small',t('Heute erledigt','Completed today')));
+ if(total){const progress=el(p,'progress');progress.max=total;progress.value=done;progress.setAttribute('aria-label',t('Meine Aufgaben heute','My tasks today'));status.append(progress)}
+ if(young&&total>0&&total<=12){const trail=el(p,'div');trail.className='child-star-trail';trail.setAttribute('aria-hidden','true');for(let i=0;i<total;i++)trail.append(el(p,'span',i<done?'★':'☆'));status.append(trail)}
+ hero.append(status);oldSummary.before(hero);oldSummary.hidden=true;
+ const taskSection=grid.querySelector(':scope > section');if(taskSection){
+  taskSection.classList.add('child-tasks');
+  const h=taskSection.querySelector('h2');if(h)h.textContent=young?t('Meine Abenteuer','My adventures'):mode==='explorer'?t('Meine Missionen','My missions'):t('Meine Aufgaben','My tasks');
+  const rows=[...taskSection.querySelectorAll(':scope > .access-task')];
+  const modelRows=p.data.tasks||[];
+  for(const [i,row] of rows.entries()){
+   const task=modelRows[i];if(!task)continue;
+   row.classList.add('child-task-card');row.dataset.completed=String(task.done===true);
+   const name=row.querySelector(':scope > span');if(name&&playful){const mark=el(p,'span',task.done?'✓':childTaskIcon(task.name));mark.className='child-task-icon';mark.setAttribute('aria-hidden','true');name.before(mark)}
+   const button=row.querySelector('[data-action="access-task-toggle"]');if(button){button.textContent=task.done?t('Erledigt ✓','Done ✓'):young?t('Geschafft!','Done!'):t('Erledigen','Complete');if(task.done)button.setAttribute('aria-label',t('Als offen markieren: ','Mark incomplete: ')+task.name)}
+   const step=row.querySelector('[data-action="access-routine-next"]');if(step&&young)step.textContent=t('Schritt geschafft!','Step done!');
+  }
+ }
+ if(weekly){const week=el(p,'section');week.className='child-week-card';week.append(el(p,'h2',young?t('Meine Sterne diese Woche','My stars this week'):t('Meine Woche','My week')),el(p,'strong',weekly.done+' / '+weekly.total),el(p,'small',t('Eigene Aufgaben erledigt','My completed tasks')));if(weekly.total){const bar=el(p,'progress');bar.max=weekly.total;bar.value=weekly.done;bar.setAttribute('aria-label',t('Mein Wochenfortschritt','My weekly progress'));week.append(bar)}grid.after(week)}
+ const shop=grid.querySelector(':scope > section:nth-child(2)');
+ if(shop){const details=el(p,'details');details.className='child-shopping';details.open=record(p).disclosures?.['child-shopping']??false;details.dataset.experienceDisclosure='child-shopping';const summary=el(p,'summary',(playful?'🛒  ':'')+t('Beim Einkauf helfen','Help with shopping'));const h=shop.querySelector(':scope > h2');h?.remove();details.append(summary,...shop.children);shop.replaceWith(details)}
+ if(p.data.preferences?.child_rewards_enabled===true&&linked)childRewardPanel(p,t,main);if(p.data.access.child_wallet===true&&linked)childWalletPanel(p,t,main);if(linked)sharedFamilyPlanUI(p,t,main,true);p.shadowRoot.append(el(p,'style',childDashboardCSS));
+}
+// Explicit load only. Responses are scoped to this panel, session and currently connected account.
+// Pocket money is an offline record of real-world cash, not a payment system.
+export function walletCents(text){
+ const raw=String(text??'').trim();if(!/^\d{1,7}(?:[.,]\d{1,2})?$/.test(raw))return null;
+ const [whole,fraction='']=raw.replace(',','.').split('.'),n=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+ return Number.isSafeInteger(n)&&n<=100000000?n:null;
+}
+// Shared family goals and planned activities are explicit household-wide records.
+function sharedFamilyPlanUI(p,t,main,child=false){
+ if(child){if(!childDashboardSummary(p.data)||p.data.preferences?.child_family_plan_enabled!==true)return}
+ else if(!permitted(p)||!['dashboard','family'].includes(p.tab)||p.data.preferences?.family_enabled!==true||p.dashboardDraft||p.privateDraft||p.privatePending)return;
+ const admin=!child&&p.hass.user.is_admin&&p.data.settings_unlocked,scope=p.platformClient.requestScope(),account=p.hass.user.id,tab=p.tab;
+ const rec=record(p),key=JSON.stringify([scope,account,child,admin,child?p.data.access.person_id:tab]);
+ if(rec.sharedPlan?.key!==key)rec.sharedPlan={key,open:false,data:null,busy:false};
+ const state=rec.sharedPlan;
+ const box=el(p,'details');box.className='child-reward-panel shared-family-plan';box.open=state.open;
+ const body=el(p,'div');body.className='child-reward-body';box.append(el(p,'summary',t('Gemeinsame Ziele & Aktivitäten','Shared goals & activities')),body);
+ if(child)main.append(box);else{const after=main.querySelector('.family-progress,.pageintro');if(after)after.after(box);else main.prepend(box)}
+ box.addEventListener('toggle',()=>{if(box.isConnected)state.open=box.open});
+ const valid=()=>p.isConnected&&p.hass?.user?.id===account&&p.platformClient.requestScope()===scope&&rec.sharedPlan===state&&!p.activeDialog&&(child?!!childDashboardSummary(p.data)&&p.data.preferences?.child_family_plan_enabled===true&&!p.accessAdmin&&!p.accessGate&&!p.accessPersonal:permitted(p)&&p.tab===tab&&p.data.preferences?.family_enabled===true&&admin===!!(p.hass.user.is_admin&&p.data.settings_unlocked));
+ async function send(action,fields={}){
+  if(!box.isConnected||!valid()||state.busy)return;state.busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;
+  try{const response=await p.request('platform',{action,...fields,...(admin?{token:p.token}:{}),...(state.data?{revision:state.data.revision}:{})});if(!valid())return;state.data=response;state.open=true;if(box.isConnected)draw();else p.render()}
+  catch(e){if(valid()){state.data=null;if(box.isConnected){body.replaceChildren(el(p,'p',t('Plan nicht verfügbar oder geändert. Bitte neu laden.','Plan unavailable or changed. Please reload.')),btn(p,t('Neu laden','Reload'),()=>send('family_plan_read')))}}}
+  finally{state.busy=false}
+ }
+ function field(label,type='text',value=''){const wrap=el(p,'label',label),input=el(p,'input');input.type=type;input.value=value;input.maxLength=120;wrap.append(input);return [wrap,input]}
+ function remove(row,action,id){row.querySelector('.child-reward-confirm')?.remove();const prompt=el(p,'div');prompt.className='child-reward-confirm';prompt.append(el(p,'p',t('Eintrag wirklich entfernen?','Remove this item?')),btn(p,t('Bestätigen','Confirm'),()=>send(action,{id,confirmation:'REMOVE_FAMILY_ITEM'})),btn(p,t('Abbrechen','Cancel'),()=>prompt.remove()));row.append(prompt)}
+ const kinds={walk:t('Spaziergang','Walk'),bike:t('Fahrradtour','Bike ride'),hike:t('Wanderung','Hike'),home:t('Zu Hause','At home'),outing:t('Ausflug','Outing'),other:t('Sonstiges','Other')};
+ function draw(){
+  body.replaceChildren();const d=state.data;
+  if(!d){body.append(el(p,'small',t('Nur bewusst für den gesamten Haushalt freigegebene Einträge. Keine privaten Kalender oder Profile.','Only entries deliberately shared with the whole household. No private calendars or profiles.')),btn(p,t('Familienplan laden','Load family plan'),()=>send('family_plan_read')));return}
+  body.append(btn(p,t('Aktualisieren','Refresh'),()=>send('family_plan_read')),el(p,'h3',t('Unsere gemeinsamen Ziele','Our shared goals')));
+  if(admin){
+   const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Gemeinsames Ziel','Shared goal')), [num,target]=field(t('Zielanzahl','Target count'),'number','4');target.min='1';target.max='10000';target.step='1';
+   const ideas=el(p,'select');ideas.setAttribute('aria-label',t('Zielidee','Goal idea'));const examples=[['',t('Eigene Idee','Your idea')],['walk',t('Gemeinsame Spaziergänge','Walks together')],['cook',t('Gemeinsam kochen','Cook together')],['game',t('Spieleabende','Game nights')],['out',t('Familienausflüge','Family outings')]];for(const [v,n] of examples){const o=el(p,'option',n);o.value=v;ideas.append(o)}ideas.addEventListener('change',()=>{if(!title.value.trim()&&ideas.value)title.value=examples.find(x=>x[0]===ideas.value)[1]});
+   form.append(ideas,label,num,btn(p,t('Ziel hinzufügen','Add goal'),()=>{const n=Number(target.value);if(title.value.trim()&&Number.isInteger(n)&&n>=1&&n<=10000)send('family_goal_add',{title:title.value.trim(),target:n})}));body.append(form)
+  }
+  for(const g of d.goals){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',g.title),el(p,'small',g.current+' / '+g.target+(g.current===g.target?' · '+t('Geschafft!','Completed!'):'')));const bar=el(p,'progress');bar.max=g.target;bar.value=g.current;bar.setAttribute('aria-label',g.title);row.append(bar);
+   if(admin){const plus=btn(p,t('+ 1 Fortschritt','+ 1 progress'),()=>send('family_goal_progress',{id:g.id,current:g.current+1}));plus.disabled=g.current>=g.target;const minus=btn(p,t('− 1 Korrektur','− 1 correction'),()=>send('family_goal_progress',{id:g.id,current:g.current-1}));minus.disabled=g.current<=0;row.append(plus,minus,btn(p,t('Entfernen','Remove'),()=>remove(row,'family_goal_remove',g.id)))}body.append(row)}
+  if(!d.goals.length)body.append(el(p,'small',t('Noch keine gemeinsamen Ziele.','No shared goals yet.')));
+  body.append(el(p,'h3',t('Geplante Familienaktivitäten','Planned family activities')));
+  if(admin){const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Aktivität','Activity')), [dateLabel,date]=field(t('Datum','Date'),'date',p.data.today);date.min=p.data.today;const kind=el(p,'select');kind.setAttribute('aria-label',t('Art','Type'));for(const [v,n] of Object.entries(kinds)){const o=el(p,'option',n);o.value=v;kind.append(o)}
+   const [routeLabel,route]=field(t('Komoot-Tourenlink (optional)','Komoot tour link (optional)'),'url');route.maxLength=512;route.placeholder='https://www.komoot.com/tour/…';
+   form.append(label,dateLabel,kind,routeLabel,el(p,'small',t('Nur gespeicherte Tourenlinks; keine Standortfreigabe.','Saved route links only; no location sharing.')),btn(p,t('Aktivität planen','Plan activity'),()=>{if(title.value.trim()&&date.value)send('family_activity_add',{title:title.value.trim(),date:date.value,kind:kind.value,route:route.value.trim()})}));body.append(form)}
+  const activities=[...d.activities].sort((a,b)=>Number(a.done)-Number(b.done)||a.date.localeCompare(b.date));
+  for(const a of activities){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',a.title),el(p,'small',a.date+' · '+(kinds[a.kind]||'')+(a.done?' · '+t('Erledigt','Done'):'')));
+   if(!child&&typeof a.route==='string'&&/^https:\/\/www\.komoot\.com\/tour\/\d{1,20}$/.test(a.route)){const link=el(p,'a',t('Tour in Komoot öffnen','Open tour in Komoot'));link.href=a.route;link.target='_blank';link.rel='noopener noreferrer';row.append(link)}
+   if(admin)row.append(btn(p,a.done?t('Wieder öffnen','Reopen'):t('Erledigt markieren','Mark done'),()=>send('family_activity_done',{id:a.id,done:!a.done})),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_activity_remove',a.id)));body.append(row)}
+  if(!activities.length)body.append(el(p,'small',t('Noch keine Aktivitäten geplant.','No activities planned yet.')));
+ }
+ draw();p.shadowRoot.append(el(p,'style',childRewardCSS));
+}
+
+function childWalletPanel(p,t,container,target=null){
+ const admin=target!==null,account=p.hass?.user?.id,scope=p.platformClient.requestScope(),rec=record(p);
+ if(!account)return;
+ const key=admin?'admin:'+target:'child:'+p.data.access.person_id,adminContext=p.accessAdmin;
+ rec.walletViews??=new Map();let state=rec.walletViews.get(key);
+ if(!state||state.scope!==scope||state.context!==adminContext){state={scope,context:adminContext,open:false,data:null,busy:false};rec.walletViews.set(key,state)}
+ const box=el(p,'details');box.className='child-reward-panel child-wallet-panel';box.open=state.open;
+ const body=el(p,'div');body.className='child-reward-body';box.append(el(p,'summary',admin?t('Taschengeld & Wünsche verwalten','Manage pocket money & wishes'):t('Mein Taschengeld & Wünsche','My pocket money & wishes')),body);container.append(box);
+ box.addEventListener('toggle',()=>{if(box.isConnected)state.open=box.open});
+ const valid=()=>p.isConnected&&p.hass?.user?.id===account&&p.platformClient.requestScope()===scope&&!p.accessGate&&!p.accessPersonal&&!p.activeDialog&&rec.walletViews?.get(key)===state&&(admin?p.accessAdmin===adminContext&&p.hass.user.is_admin&&p.data?.settings_unlocked&&p.accessAdmin?.profiles.some(x=>x.id===target&&x.role==='child'&&x.child_wallet===true&&x.child_dashboard!=='classic'):!p.accessAdmin&&!!childDashboardSummary(p.data)&&p.data.access.child_wallet===true&&key==='child:'+p.data.access.person_id);
+ const money=cents=>new Intl.NumberFormat(t('de-DE','en-GB'),{style:'currency',currency:'EUR'}).format(cents/100);
+ const read=admin?'wallet_admin_read':'wallet_read';
+ async function send(action,fields={}){
+  if(!box.isConnected||!valid()||state.busy)return;state.busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;
+  try{const response=await p.request('reward',{action,...fields,...(admin?{user_id:target,token:p.token}:{}),...(state.data?{revision:state.data.revision}:{})});if(!valid())return;state.data=response;state.open=true;if(box.isConnected)draw();else p.render()}
+  catch(e){if(valid()){state.data=null;if(box.isConnected){body.replaceChildren(el(p,'p',t('Nicht verfügbar oder geändert. Bitte neu laden.','Unavailable or changed. Please reload.')),btn(p,t('Neu laden','Reload'),()=>send(read)))}}}
+  finally{state.busy=false}
+ }
+ function field(label,type='text',value=''){const wrap=el(p,'label',label),input=el(p,'input');input.type=type;input.value=value;input.maxLength=120;wrap.append(input);return [wrap,input]}
+ function confirm(row,label,fn){row.querySelector('.child-reward-confirm')?.remove();const prompt=el(p,'div');prompt.className='child-reward-confirm';prompt.append(el(p,'p',label),btn(p,t('Bestätigen','Confirm'),fn),btn(p,t('Abbrechen','Cancel'),()=>prompt.remove()));row.append(prompt)}
+ function draw(){
+  body.replaceChildren();const d=state.data;
+  if(!d){body.append(btn(p,t('Taschengeld laden','Load pocket money'),()=>send(read)));return}
+  body.append(el(p,'strong',money(d.balance_cents)),el(p,'small',t('Erfasstes Guthaben · keine Bankverbindung oder automatische Auszahlung.','Recorded balance · no bank connection or automatic payout.')),btn(p,t('Aktualisieren','Refresh'),()=>send(read)));
+  if(d.schedule.cents)body.append(el(p,'p',money(d.schedule.cents)+' · '+(d.schedule.period==='weekly'?t('wöchentlich','weekly'):t('monatlich','monthly'))+' · '+(d.due?t('Aktueller Zeitraum noch offen','Current period not recorded'):t('Aktueller Zeitraum erfasst','Current period recorded'))));
+  if(admin){
+   const fields=el(p,'div');fields.className='child-reward-fields';
+   const [label,amount]=field(t('Regelmäßiges Taschengeld (€)','Regular allowance (€)'),'text',String(d.schedule.cents/100));amount.inputMode='decimal';
+   const period=el(p,'select');period.setAttribute('aria-label',t('Intervall','Interval'));for(const [v,n] of [['weekly',t('Wöchentlich','Weekly')],['monthly',t('Monatlich','Monthly')]]){const o=el(p,'option',n);o.value=v;period.append(o)}period.value=d.schedule.period;
+   fields.append(label,period,btn(p,t('Regel speichern (0 = aus)','Save schedule (0 = off)'),()=>{const cents=walletCents(amount.value);if(cents!==null)send('wallet_admin_schedule',{cents,period:period.value})}));
+   if(d.due)fields.append(btn(p,t('Aktuelles Taschengeld verbuchen','Record current allowance'),()=>confirm(fields,t('Erhaltenes Taschengeld erfassen: ','Record allowance received: ')+money(d.schedule.cents),()=>send('wallet_admin_period',{period_key:d.period_key,confirmation:'RECORD_MONEY'}))));
+   const [ml,m]=field(t('Betrag (€)','Amount (€)'));m.inputMode='decimal';const [nl,n]=field(t('Bezeichnung','Description'));
+   const recordAmount=action=>{const cents=walletCents(m.value),label=n.value.trim();if(cents>0&&label)confirm(fields,(action==='wallet_admin_credit'?t('Erhalten: ','Received: '):t('Ausgegeben: ','Spent: '))+money(cents),()=>send(action,{cents,label,confirmation:'RECORD_MONEY'}))};
+   fields.append(ml,nl,btn(p,t('Gutschrift erfassen','Record credit'),()=>recordAmount('wallet_admin_credit')),btn(p,t('Ausgabe erfassen','Record expense'),()=>recordAmount('wallet_admin_debit')));body.append(fields);
+  }
+  body.append(el(p,'h3',t('Wünsche & Sparziele','Wishes & savings goals')),el(p,'small',t('Fortschritt vergleicht jeden Wunsch mit demselben Guthaben; Geld wird nicht reserviert.','Each goal compares with the same balance; money is not reserved.')));
+  const form=el(p,'div');form.className='child-reward-fields';const [tl,title]=field(t('Mein Wunsch','Wish')), [gl,goal]=field(t('Sparziel (€)','Savings target (€)'));goal.inputMode='decimal';
+  form.append(tl,gl,btn(p,t('Wunsch hinzufügen','Add wish'),()=>{const cents=walletCents(goal.value);if(cents>0&&title.value.trim())send(admin?'wallet_admin_wish_add':'wallet_wish_add',{title:title.value.trim(),cents})}));body.append(form);
+  for(const wish of d.wishes){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',wish.title),el(p,'small',money(wish.target_cents)+' · '+(wish.status==='done'?t('Erfüllt','Fulfilled'):money(Math.max(0,wish.target_cents-d.balance_cents))+' '+t('fehlen','remaining'))));const bar=el(p,'progress');bar.max=wish.target_cents;bar.value=Math.min(wish.target_cents,d.balance_cents);bar.setAttribute('aria-label',wish.title);row.append(bar);
+   if(admin)row.append(btn(p,wish.status==='done'?t('Wieder öffnen','Reopen'):t('Erfüllt markieren','Mark fulfilled'),()=>send(wish.status==='done'?'wallet_admin_wish_reopen':'wallet_admin_wish_done',{id:wish.id})));
+   if(admin||wish.status==='open')row.append(btn(p,t('Entfernen','Remove'),()=>confirm(row,t('Wunsch entfernen?','Remove wish?'),()=>send(admin?'wallet_admin_wish_remove':'wallet_wish_remove',{id:wish.id}))));body.append(row)}
+  body.append(el(p,'h3',t('Verlauf','History')));
+  for(const entry of d.entries){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',entry.kind==='allowance'?t('Taschengeld','Allowance'):entry.label),el(p,'small',entry.date+' · '+(entry.cents>0?'+':'')+money(entry.cents)));body.append(row)}
+  if(d.entry_count>50)body.append(el(p,'small',t('Letzte 50 Buchungen angezeigt.','Last 50 records shown.')));
+ }
+ draw();p.shadowRoot.append(el(p,'style',childRewardCSS));
+}
+
+function childRewardPanel(p,t,container,target=null){
+ const admin=target!==null,scope=p.platformClient.requestScope(),account=p.hass?.user?.id;
+ if(!account)return;
+ const box=el(p,'details');box.className='child-reward-panel';
+ const summary=el(p,'summary',admin?t('Kinder-Belohnungsshop verwalten','Manage child reward shop'):t('Meine Belohnungen','My rewards'));
+ const body=el(p,'div');body.className='child-reward-body';box.append(summary,body);container.append(box);
+ const rec=record(p),key=admin?'admin:'+target:'child:'+p.data.access.person_id+':'+p.data.access.child_dashboard;
+ if(admin&&rec.childRewardAdmin!==p.accessAdmin){rec.childRewardAdmin=p.accessAdmin;rec.childRewardViews=new Map()}
+ rec.childRewardViews??=new Map();
+ let state=rec.childRewardViews.get(key);
+ if(!state||state.scope!==scope){state={scope,open:false,data:null,busy:false};rec.childRewardViews.set(key,state)}
+ box.open=state.open;box.addEventListener('toggle',()=>{if(box.isConnected)state.open=box.open});
+ let data=state.data;
+ if(data&&p.data.revision>data.revision){data=null;state.data=null}
+ const sameScope=()=>rec.childRewardViews?.get(key)===state&&p.isConnected&&p.hass?.user?.id===account&&p.platformClient.requestScope()===scope&&!p.accessGate&&!p.accessPersonal&&!p.activeDialog&&(admin?!!p.accessAdmin&&p.hass.user.is_admin&&p.data?.settings_unlocked&&p.accessAdmin.profiles.some(x=>x.id===target&&x.role==='child'&&['adventure','explorer','teen'].includes(x.child_dashboard)):!!childDashboardSummary(p.data)&&p.data.preferences?.child_rewards_enabled===true&&!p.accessAdmin&&key==='child:'+p.data.access.person_id+':'+p.data.access.child_dashboard);
+ const valid=()=>box.isConnected&&sameScope();
+ const trStatus=x=>({pending:t('Wartet auf Freigabe','Awaiting approval'),approved:t('Freigegeben','Approved'),rejected:t('Nicht freigegeben','Not approved'),cancelled:t('Zurückgezogen','Withdrawn')})[x]||'';
+ async function send(action,fields={}){
+  if(!valid()||state.busy)return;state.busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;
+  try{const response=await p.request('reward',{action,...fields,...(admin?{user_id:target,token:p.token}:{}),...(data?{revision:data.revision}:{})});if(!sameScope())return;state.data=response;data=response;if(valid())draw();else{state.open=true;p.render()}}
+  catch(e){if(sameScope()){state.data=null;data=null}if(valid()){body.replaceChildren(el(p,'p',t('Belohnungen sind nicht verfügbar oder wurden geändert. Bitte neu laden.','Rewards unavailable or changed. Please reload.')),btn(p,t('Neu laden','Reload'),()=>send(admin?'child_admin_read':'child_read')))}}
+  finally{state.busy=false}
+ }
+ function draw(){
+  body.replaceChildren();if(!data)return;
+  body.append(el(p,'strong',String(data.available)+' '+t('Alltagspunkte verfügbar','household points available')),el(p,'small',t('Punkte werden erst nach ausdrücklicher Freigabe abgezogen.','Points are only deducted after explicit approval.')));
+  body.append(btn(p,t('Aktualisieren','Refresh'),()=>send(admin?'child_admin_read':'child_read')));
+  if(admin){
+   const fields=el(p,'div');fields.className='child-reward-fields';
+   const title=el(p,'input');title.maxLength=120;title.placeholder=t('Belohnung','Reward');title.setAttribute('aria-label',title.placeholder);
+   const cost=el(p,'input');cost.type='number';cost.min='1';cost.max='100000';cost.step='1';cost.value='50';cost.setAttribute('aria-label',t('Punkte','Points'));
+   const example=el(p,'select');example.setAttribute('aria-label',t('Belohnungsidee','Reward idea'));const empty=el(p,'option',t('Vorlage auswählen (optional)','Choose a template (optional)'));empty.value='';example.append(empty);
+   const mode=p.accessAdmin.profiles.find(x=>x.id===target)?.child_dashboard;
+   const examples=FAMILY_REWARD_EXAMPLES.filter(x=>x[0]===mode||x[0]==='family');
+   for(const [i,x] of examples.entries()){const o=el(p,'option',t(x[1],x[2])+' · '+x[3]);o.value=String(i);example.append(o)}
+   example.addEventListener('change',()=>{if(!valid()||example.value===''||title.value.trim())return;const x=examples[Number(example.value)];if(x){title.value=t(x[1],x[2]);cost.value=String(x[3])}});
+   fields.append(example,title,cost,btn(p,t('Belohnung hinzufügen','Add reward'),()=>{const n=Number(cost.value);if(title.value.trim()&&Number.isInteger(n)&&n>=1&&n<=100000)send('child_admin_add',{title:title.value.trim(),cost:n})}));body.append(fields);
+  }
+  for(const reward of data.rewards||[]){
+   const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',reward.title),el(p,'small',reward.cost+' '+t('Punkte','points')));
+   if(!admin){const pending=(data.requests||[]).some(x=>x.reward_id===reward.id&&x.status==='pending'),request=btn(p,pending?t('Angefragt','Requested'):t('Anfragen','Request'),()=>send('child_request',{id:reward.id}));request.disabled=pending||data.available<reward.cost;row.append(request)}
+   else{
+    const openEditor=()=>{if(!valid()||state.busy)return;row.querySelector('.child-reward-confirm')?.remove();const edit=el(p,'div');edit.className='child-reward-confirm';const title=el(p,'input');title.value=reward.title;title.maxLength=120;title.setAttribute('aria-label',t('Belohnung','Reward'));const cost=el(p,'input');cost.type='number';cost.min='1';cost.max='100000';cost.step='1';cost.value=String(reward.cost);cost.setAttribute('aria-label',t('Punkte','Points'));edit.append(title,cost,btn(p,t('Speichern','Save'),()=>{const n=Number(cost.value);if(title.value.trim()&&Number.isInteger(n)&&n>=1&&n<=100000)send('child_admin_edit',{id:reward.id,title:title.value.trim(),cost:n})}),btn(p,t('Abbrechen','Cancel'),()=>edit.remove()));row.append(edit)};
+    const openDelete=()=>{if(!valid()||state.busy)return;row.querySelector('.child-reward-confirm')?.remove();const confirm=el(p,'div');confirm.className='child-reward-confirm';confirm.append(el(p,'p',t('Belohnung löschen? Offene Anfragen müssen separat abgelehnt werden.','Delete reward? Pending requests must be rejected separately.')),btn(p,t('Löschen bestätigen','Confirm deletion'),()=>send('child_admin_delete',{id:reward.id,confirmation:'DELETE_REWARD'})),btn(p,t('Abbrechen','Cancel'),()=>confirm.remove()));row.append(confirm)};
+    row.append(btn(p,t('Bearbeiten','Edit'),openEditor),btn(p,t('Löschen','Delete'),openDelete));
+   }body.append(row);
+  }
+  if(!data.rewards?.length)body.append(el(p,'p',t('Noch keine Belohnungen eingerichtet.','No rewards set up yet.')));
+  body.append(el(p,'h3',t('Anfragen','Requests')));
+  for(const request of [...(data.requests||[])].sort((a,b)=>Number(b.status==='pending')-Number(a.status==='pending')).slice(0,30)){
+   const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',request.title),el(p,'small',request.cost+' '+t('Punkte','points')+' · '+trStatus(request.status)));
+   if(request.status==='pending'){
+    if(admin){const approve=btn(p,t('Freigeben','Approve'),()=>{if(!valid())return;row.querySelector('.child-reward-confirm')?.remove();const confirm=el(p,'div');confirm.className='child-reward-confirm';confirm.append(el(p,'p',t('Diese Belohnung freigeben und ','Approve this reward and deduct ')+request.cost+' '+t('Punkte abziehen?','points?')),btn(p,t('Bestätigen','Confirm'),()=>send('child_admin_approve',{id:request.id,confirmation:'APPROVE_CHILD_REWARD'})),btn(p,t('Abbrechen','Cancel'),()=>confirm.remove()));row.append(confirm)});approve.disabled=data.available<request.cost;row.append(approve,btn(p,t('Ablehnen','Reject'),()=>send('child_admin_reject',{id:request.id})))}
+    else row.append(btn(p,t('Zurückziehen','Withdraw'),()=>send('child_cancel',{id:request.id})));
+   }body.append(row)
+  }
+ }
+ if(data)draw();else body.append(btn(p,t('Belohnungen laden','Load rewards'),()=>send(admin?'child_admin_read':'child_read')));
+ p.shadowRoot.append(el(p,'style',childRewardCSS));
+}
+function childRewardAdminUI(p,t){
+ if(!p.accessAdmin||!p.hass?.user?.is_admin||!p.data?.settings_unlocked||p.accessGate||p.accessPersonal||!p.data.preferences?.rewards_enabled||!p.data.preferences?.challenges_enabled)return;
+ for(const profile of p.accessAdmin.profiles||[]){
+  if(profile.role!=='child'||!['adventure','explorer','teen'].includes(profile.child_dashboard))continue;
+  const section=[...p.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section)childRewardPanel(p,t,section,profile.id);
+ }
+}
+const childRewardCSS=String.raw`
+.child-reward-panel{display:block;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;margin-block:8px;overflow-wrap:anywhere}
+.child-reward-panel summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
+.child-reward-body,.child-reward-fields,.child-reward-confirm{display:grid;gap:8px;min-width:0}
+.child-reward-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-block:10px}
+.child-reward-row strong,.child-reward-row small{flex:1 1 100%;min-width:0}
+.child-reward-panel button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.child-reward-fields input,.child-reward-fields select,.child-reward-confirm input{min-width:0;max-width:100%}
+.child-reward-confirm{flex:1 1 100%}
+`;
+
+const childDashboardCSS=String.raw`
+.child-dashboard{max-width:1080px!important;margin-inline:auto;display:grid;gap:14px;padding:clamp(12px,3vw,28px)!important;box-sizing:border-box}
+.child-dashboard [hidden]{display:none!important}
+.child-dashboard .child-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,28px)}
+.child-dashboard .child-greeting{display:flex;align-items:center;gap:14px;min-width:0}
+.child-dashboard .child-greeting>div{min-width:0;overflow-wrap:anywhere}
+.child-dashboard .child-greeting h2{font-size:clamp(22px,3.8vw,32px);line-height:1.15;margin:0 0 6px}
+.child-dashboard .child-greeting p{margin:0;font-size:15px;line-height:1.5}
+.child-dashboard .child-hero-art{display:grid;place-items:center;flex:none;font-size:42px;width:78px;height:78px;border-radius:22px;background:var(--soft)}
+.child-dashboard .child-progress,.child-dashboard .child-week-card{display:grid;gap:8px;min-width:0}
+.child-dashboard .child-progress strong,.child-dashboard .child-week-card>strong{font-size:30px;font-weight:750;color:var(--accent);line-height:1}
+.child-dashboard progress{width:100%;height:13px;accent-color:var(--accent);border-radius:999px}
+.child-dashboard .child-star-trail{display:flex;flex-wrap:wrap;gap:4px;color:var(--accent);font-size:24px;line-height:1.2}
+.child-dashboard .access-wall-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px}
+.child-dashboard .child-tasks{display:grid;gap:12px;min-width:0}
+.child-dashboard .child-task-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.child-dashboard .child-task-card>span:not(.child-task-icon){font-size:18px;font-weight:650;overflow-wrap:anywhere;min-width:0}
+.child-dashboard .child-task-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--soft);font-size:26px}
+.child-dashboard[data-child-dashboard="adventure"] .child-task-card,.child-dashboard[data-child-dashboard="explorer"] .child-task-card{grid-template-columns:auto minmax(0,1fr) auto}
+.child-dashboard .child-task-card[data-completed="true"]{border-color:var(--accent);background:var(--soft)}
+.child-dashboard .child-task-card>button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.child-dashboard[data-child-dashboard="adventure"] .child-task-card>button,.child-dashboard[data-child-dashboard="adventure"] .access-routine-step button{min-height:54px;font-size:16px;border-radius:16px}
+.child-dashboard .access-routine-step{grid-column:1/-1;min-width:0;border-radius:16px;padding:12px;background:var(--soft);overflow-wrap:anywhere}
+.child-dashboard .child-shopping{padding:10px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.child-dashboard .child-shopping summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;overflow-wrap:anywhere}
+.child-dashboard .child-shopping .access-actions{display:flex;flex-wrap:wrap;gap:8px}
+.child-dashboard .child-shopping input{min-width:0;max-width:100%}
+.child-dashboard[data-child-dashboard="teen"] .child-hero{border-radius:16px}
+@media(max-width:600px){
+ .child-dashboard .child-hero{grid-template-columns:1fr;gap:16px}
+ .child-dashboard .child-hero-art{width:58px;height:58px;font-size:32px}
+ .child-dashboard[data-child-dashboard="adventure"] .child-task-card,.child-dashboard[data-child-dashboard="explorer"] .child-task-card{grid-template-columns:auto minmax(0,1fr)}
+ .child-dashboard .child-task-card>button,.child-dashboard .child-task-card>small{grid-column:1/-1}
+ .child-dashboard .head{flex-wrap:wrap}
+}
+`;
+
+// Editable examples for the existing personal virtual-points shop. No new reward writes.
+const FAMILY_REWARD_EXAMPLES=Object.freeze([
+ ['adventure','Vorlesegeschichte aussuchen','Choose a bedtime story',20],
+ ['adventure','Gemeinsam ein Spiel spielen','Play a game together',30],
+ ['adventure','Picknick im Wohnzimmer','Living room picnic',40],
+ ['adventure','Ausflug zum Spielplatz auswählen','Choose a playground outing',50],
+ ['explorer','Familienfilm aussuchen','Choose the family film',40],
+ ['explorer','Gemeinsam Pizza backen','Bake pizza together',50],
+ ['explorer','Brettspielabend bestimmen','Choose a board game night',40],
+ ['explorer','Kreativprojekt aussuchen','Choose a creative project',60],
+ ['explorer','Fahrradtour planen','Plan a bike ride',70],
+ ['teen','Gemeinsames Lieblingsessen planen','Plan a favourite meal together',50],
+ ['teen','Musik für den Familienabend auswählen','Choose music for family night',30],
+ ['teen','Gemeinsamen Ausflug aussuchen','Choose a shared outing',80],
+ ['teen','Kreativ- oder Hobbyzeit vereinbaren','Arrange hobby or creative time',50],
+ ['family','Gemeinsamer Spieleabend','Family game night',40],
+ ['family','Familienfrühstück gestalten','Plan a family breakfast',50],
+ ['family','Gemeinsamer Spaziergang','Walk together',30],
+ ['family','Wunschrezept kochen','Cook a requested recipe',50],
+ ['family','Familienausflug planen','Plan a family outing',100],
+ ['adult','Kaffee in Ruhe','A quiet coffee',25],
+ ['adult','Zeit für ein Hobby','Time for a hobby',60],
+ ['adult','Lieblingsfilm auswählen','Choose a favourite film',50],
+ ['adult','Freier Nachmittag nach Absprache','Afternoon off by agreement',100]
+]);
+function familyRewardExamples(p,t,main){
+ const d=p.rewardDraft;if(p.tab!=='rewards'||!d||d.id||p.busy||!p.data.self_person||!p.rewardEnabled?.())return;
+ const title=main.querySelector('[data-reward-field="title"]'),cost=main.querySelector('[data-reward-field="cost"]');if(!title||!cost)return;
+ const box=el(p,'details');box.className='reward-examples-picker';box.append(el(p,'summary',t('Belohnungsideen auswählen','Choose reward ideas')),el(p,'small',t('Beispiele zur freien Anpassung. Gemeinsame Zeit ist kein Pflichtprogramm; Grundbedürfnisse bleiben unabhängig von Punkten.','Editable suggestions. Shared time is optional; basic needs are independent of points.')));
+ const label=el(p,'label',t('Zielgruppe','Age group')),select=el(p,'select');
+ const names={adventure:t('Kleine Kinder','Younger children'),explorer:t('Schulkinder','School children'),teen:t('Teens','Teens'),family:t('Familie','Family'),adult:t('Erwachsene','Adults')};
+ for(const [key,name] of Object.entries(names)){const o=el(p,'option',name);o.value=key;select.append(o)}select.value='family';label.append(select);box.append(label);
+ const choices=el(p,'div');choices.className='reward-example-options';box.append(choices);
+ const update=()=>{choices.replaceChildren();for(const [group,de,en,points] of FAMILY_REWARD_EXAMPLES.filter(x=>x[0]===select.value)){
+  const name=t(de,en),button=btn(p,name+' · '+points+' '+t('Punkte','points'),()=>{if(!permitted(p)||p.tab!=='rewards'||p.rewardDraft!==d||p.busy||p.activeDialog||!title.isConnected)return;if(title.value.trim()&&title.value!==name)return;title.value=name;cost.value=String(points);for(const field of [title,cost])field.dispatchEvent(new Event('input',{bubbles:true,composed:true}));box.open=false;title.focus()});button.disabled=!!title.value.trim()&&title.value!==name;choices.append(button)
+ }};select.addEventListener('change',update);title.addEventListener('input',update);update();title.closest('.fields')?.before(box);
+}
+
 export function mealPreviewIds(rows){return [...new Set((rows||[]).filter(x=>x.recipe_available&&typeof x.recipe_id==='string'&&x.recipe_id).map(x=>x.recipe_id))].slice(0,16)}
 export function ingredientSummary(report){if(!report||!['missing','manual','matched'].every(k=>Number.isInteger(report[k])&&report[k]>=0))return null;return {missing:report.missing,manual:report.manual,matched:report.matched}}
 function mealPicture(p){const box=el(p,'div');box.className='today-meal-picture';box.setAttribute('aria-hidden','true');box.append(el(p,'span','🍽'));return box}
@@ -787,6 +1095,12 @@ function tablet(p,t,main){
  actions.append(btn(p,t('Diskrete Ansicht','Discreet view'),()=>p.setWallDiscreet?.(true)));bar.append(actions);const overview=el(p,'div');overview.className='experience-wall-grid';const summary=todaySummary(p.data);if(available.has('my-tasks')||available.has('week')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Aufgaben heute','Tasks today')+' · '+summary.open));for(const task of summary.next){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<p.data.today?t('Überfällig','Overdue'):t('Heute','Today')));tile.append(row)}if(!summary.next.length)tile.append(el(p,'small',t('Keine offenen Aufgaben.','No open tasks.')));overview.append(tile)}if(available.has('meals')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Heute essen wir','Today’s meals')));for(const item of (p.data.today_meals?.items||[]).slice(0,4))tile.append(el(p,'p',String(item.title||'')));if(!p.data.today_meals?.items?.length)tile.append(el(p,'small',t('Noch nicht geplant.','Not planned yet.')));overview.append(tile)}if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping experience-wall-tile';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));overview.append(section)}bar.append(overview);main.prepend(bar);updateWallClock(p)
 }
 const css=String.raw`
+.reward-examples-picker{padding:10px 12px;border:1px solid var(--line);border-radius:16px;margin-block:8px;min-width:0}
+.reward-examples-picker summary{min-height:44px;display:flex;align-items:center;font-weight:650;cursor:pointer}
+.reward-examples-picker label{margin-block:8px}
+.reward-example-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:8px}
+.reward-example-options button{min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:start}
+
 .grocery-amount-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,auto);align-items:center;gap:8px 12px;min-width:0;background:var(--soft);border-radius:var(--radius-control);padding:10px;grid-column:1/-1}
 .grocery-amount-control[hidden]{display:none!important}
 .grocery-amount-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:650}
@@ -1206,5 +1520,5 @@ export function installExperienceUI(Panel,locale){
  const originalPictures=Panel.prototype.loadRecipePictures;if(typeof originalPictures==='function')Panel.prototype.loadRecipePictures=function(id){const key=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.pictureEpoch,id,this.recipeCurrent()?.images||[]]);return coalescedRead(this,key,()=>originalPictures.call(this,id))};
  Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r)delete r.familyOverview;if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);familyProgressUI(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
+ Panel.prototype.render=function(){const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(this.accessAdmin){childRewardAdminUI(this,t);for(const profile of this.accessAdmin.profiles||[]){if(profile.role==='child'&&profile.child_wallet===true&&['adventure','explorer','teen'].includes(profile.child_dashboard)){const section=[...this.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section&&this.hass?.user?.is_admin&&this.data?.settings_unlocked)childWalletPanel(this,t,section,profile.id)}}return}if(!childDashboardSummary(this.data)||this.data?.access?.child_wallet!==true)delete r.walletViews;if(!(childDashboardSummary(this.data)&&this.data?.preferences?.child_family_plan_enabled===true)&&!(permitted(this)&&['dashboard','family'].includes(this.tab)&&this.data?.preferences?.family_enabled===true))delete r.sharedPlan;if(r.childRewardAdmin||!childDashboardSummary(this.data)||this.data?.preferences?.child_rewards_enabled!==true){delete r.childRewardAdmin;delete r.childRewardViews}if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);childRewardAdminUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);familyProgressUI(this,t,main);sharedFamilyPlanUI(this,t,main);familyRewardExamples(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
 }

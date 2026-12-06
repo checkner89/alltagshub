@@ -349,6 +349,104 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' family routine and reward examples remain editable drafts',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.settings_unlocked=true;p.data.preferences.challenges_enabled=true;p.data.preferences.rewards_enabled=true;p.data.self_person='p';p.tab='settings';p.editTab='tasks';p.draft=p.beginDraft(p.data);p.templateQuery=lang==='de'?'Morgenroutine':'Morning routine';p.templateGroup='';p.templateSelected=p.templateMatches().find(t=>t.checklist?.length)?.id;p.render()},lang);
+   assert.ok(await page.locator('[data-action="template-add"]').isEnabled());await page.locator('[data-action="template-add"]').click();
+   const draft=await page.evaluate(()=>window.panel.draft.tasks.find(t=>t.checklist?.length>=4));assert.ok(draft);assert.equal(draft.planned,false);
+   await page.evaluate(()=>{const p=window.panel;p.draft=null;p.tab='rewards';p.rewardData={available:0,earned:0,spent:0,deficit:0,rewards:[],redemptions:[],revision:1};p.rewardDraft={id:'',title:'',cost:'100'};p.render()});
+   await page.locator('.reward-examples-picker summary').click();await page.locator('.reward-examples-picker select').selectOption('adventure');assert.equal(await page.locator('.reward-example-options button').count(),4);
+   await page.locator('.reward-example-options button').first().click();assert.equal(await page.locator('[data-reward-field="title"]').inputValue(),lang==='de'?'Vorlesegeschichte aussuchen':'Choose a bedtime story');assert.equal(await page.locator('[data-reward-field="cost"]').inputValue(),'20');
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')||v.type.endsWith('/reward')&&v.payload?.action==='add').length),0);await noOverflow(page);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' child reward requests and protected parent approval are explicit',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{
+   const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+   p._hass.user={id:'child-reward-fixture',is_admin:false};
+   p.data={today:'2026-12-06',revision:1,access:{role:'child',restricted:true,managed:false,person_id:'p',display_name:'Mila',actions:[],child_dashboard:'adventure'},preferences:{shopping_enabled:false,child_rewards_enabled:true},tasks:[],shopping:[],personal_week:{done:0,total:0}};
+   window.childShop={available:100,rewards:[{id:'r',title:'Board game',cost:50}],requests:[],revision:1};
+   p.request=async(t,v)=>{window.calls.push({type:'haushalt_planer/'+t,payload:v});const shop=window.childShop;if(v.action==='child_request'){shop.requests=[{id:'req',reward_id:'r',title:'Board game',cost:50,status:'pending'}];shop.revision++}if(v.action==='child_admin_approve'){shop.requests[0].status='approved';shop.available-=50;shop.revision++}return structuredClone(shop)};
+   p.render();
+  },lang);
+  const panel=page.locator('.child-reward-panel');await panel.locator('summary').click();
+  assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/reward')).length),0);
+  await panel.getByRole('button',{name:lang==='de'?'Belohnungen laden':'Load rewards',exact:true}).click();
+  await panel.getByRole('button',{name:lang==='de'?'Anfragen':'Request',exact:true}).click();
+  await panel.getByRole('button',{name:lang==='de'?'Angefragt':'Requested',exact:true}).waitFor();assert.ok(await panel.getByRole('button',{name:lang==='de'?'Angefragt':'Requested',exact:true}).isDisabled());assert.match(await panel.innerText(),/100/);
+  assert.equal(await panel.getByRole('button',{name:lang==='de'?'Freigeben':'Approve',exact:true}).count(),0);
+  assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='child_request').length),1);
+  await page.evaluate(()=>window.panel.render());assert.equal(await panel.getAttribute('open'),'');assert.match(await panel.innerText(),/100/);
+  await page.evaluate(()=>{const p=window.panel;p._hass.user={id:'parent-fixture',is_admin:true};p.accessEpoch++;p.data={...p.data,access:{role:'admin',restricted:false},settings_unlocked:true,preferences:{challenges_enabled:true,rewards_enabled:true}};p.accessAdmin={revision:1,profiles:[{id:'child-reward-fixture',name:'Mila',role:'child',avatar:'default',child_dashboard:'adventure'}],devices:[]};p.render()});
+  await panel.locator('summary').click();await panel.getByRole('button',{name:lang==='de'?'Belohnungen laden':'Load rewards',exact:true}).click();
+  await panel.getByRole('button',{name:lang==='de'?'Freigeben':'Approve',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='child_admin_approve').length),0);
+  await panel.getByRole('button',{name:lang==='de'?'Bestätigen':'Confirm',exact:true}).click();
+  await page.waitForFunction(()=>window.childShop.available===50);await panel.getByText(lang==='de'?'50 Alltagspunkte verfügbar':'50 household points available',{exact:true}).waitFor();
+  const approval=await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='child_admin_approve').payload);
+  assert.equal(approval.user_id,'child-reward-fixture');assert.equal(approval.confirmation,'APPROVE_CHILD_REWARD');assert.equal(approval.revision,2);
+  await noOverflow(page);await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await panel.count(),0);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' child wallet and family plan show scoped data and explicit controls',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{
+   const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+   p._hass.user={id:'wallet-fixture',is_admin:false};
+   p.data={today:'2026-12-06',revision:1,access:{role:'child',restricted:true,managed:false,person_id:'p',display_name:'Mila',actions:[],child_dashboard:'explorer',child_wallet:true},preferences:{shopping_enabled:false,child_rewards_enabled:false,child_family_plan_enabled:true},tasks:[],shopping:[],personal_week:{done:0,total:0}};
+   window.wallet={revision:1,balance_cents:500,schedule:{cents:250,period:'weekly'},period_key:'2026-W49',due:true,entries:[],entry_count:0,wishes:[]};
+   window.plan={revision:1,goals:[{id:'goal',title:'Family walks',current:1,target:4}],activities:[{id:'trip',title:'Walk',date:'2026-12-07',kind:'walk',done:false}]};
+   p.request=async(t,v)=>{window.calls.push({type:'haushalt_planer/'+t,payload:v});if(t==='reward'){if(v.action==='wallet_wish_add'){window.wallet.wishes.push({id:'wish',title:v.title,target_cents:v.cents,status:'open'});window.wallet.revision++}if(v.action==='wallet_admin_period'){window.wallet.balance_cents+=250;window.wallet.due=false;window.wallet.revision++}return structuredClone(window.wallet)}if(t==='platform'){const plan=structuredClone(window.plan);if(p.hass.user.is_admin)plan.activities[0].route='https://www.komoot.com/tour/123';return plan}throw Error(t)};
+   p.render();
+  },lang);
+  const wallet=page.locator('.child-wallet-panel'),plan=page.locator('.shared-family-plan');
+  await wallet.locator('summary').click();await wallet.getByRole('button',{name:lang==='de'?'Taschengeld laden':'Load pocket money',exact:true}).click();
+  assert.ok(await wallet.getByText(lang==='de'?'5,00 €':'€5.00',{exact:true}).isVisible());
+  assert.equal(await wallet.getByRole('button',{name:lang==='de'?'Gutschrift erfassen':'Record credit',exact:true}).count(),0);
+  await wallet.getByLabel(lang==='de'?'Mein Wunsch':'Wish',{exact:true}).fill('Book');
+  await wallet.getByLabel(lang==='de'?'Sparziel (€)':'Savings target (€)',{exact:true}).fill('12,50');
+  await wallet.getByRole('button',{name:lang==='de'?'Wunsch hinzufügen':'Add wish',exact:true}).click();
+  await wallet.getByText('Book',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='wallet_wish_add').payload.cents),1250);
+  assert.equal(await wallet.locator('progress').getAttribute('value'),'500');
+  await plan.locator('summary').click();await plan.getByRole('button',{name:lang==='de'?'Familienplan laden':'Load family plan',exact:true}).click();await plan.getByText('Family walks',{exact:true}).waitFor();
+  assert.equal(await plan.locator('a').count(),0);assert.equal(await plan.getByRole('button',{name:lang==='de'?'Ziel hinzufügen':'Add goal',exact:true}).count(),0);
+  for(const width of [320,390,844]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+  await page.evaluate(()=>{const p=window.panel;p._hass.user={id:'wallet-parent',is_admin:true};p.accessEpoch++;p.data={...p.data,access:{role:'admin',restricted:false},settings_unlocked:true,preferences:{family_enabled:true}};p.accessAdmin={revision:1,profiles:[{id:'wallet-fixture',name:'Mila',role:'child',avatar:'default',child_dashboard:'explorer',child_wallet:true}],devices:[]};p.render()});
+  await wallet.locator('summary').click();await wallet.getByRole('button',{name:lang==='de'?'Taschengeld laden':'Load pocket money',exact:true}).click();
+  await wallet.getByRole('button',{name:lang==='de'?'Aktuelles Taschengeld verbuchen':'Record current allowance',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='wallet_admin_period').length),0);
+  await wallet.getByRole('button',{name:lang==='de'?'Bestätigen':'Confirm',exact:true}).click();await page.waitForFunction(()=>window.wallet.balance_cents===750);
+  const booking=await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='wallet_admin_period').payload);
+  assert.equal(booking.user_id,'wallet-fixture');assert.equal(booking.confirmation,'RECORD_MONEY');assert.equal(booking.period_key,'2026-W49');
+  await noOverflow(page);await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await wallet.count(),0);assert.equal(await plan.count(),0);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' child dashboard opt-in, age views and routine writes stay restricted',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+    const today='2026-12-06';p._hass.user={id:'child-fixture',is_admin:false};
+    p.data={today,revision:1,access:{role:'child',restricted:true,managed:false,others:false,person_id:'p',display_name:'Mila',actions:['toggle','checklist_toggle','shopping_add','shopping_toggle'],child_dashboard:'adventure'},preferences:{shopping_enabled:true},tasks:[{id:'one',name:'Brush teeth',date:today,done:false,checklist:['Brush','Rinse'],checklist_done:['Brush']},{id:'two',name:'Make bed',date:today,done:true}],shopping:[{id:'milk',name:'Milk',quantity:'1 l',done:false}],personal_week:{done:3,total:7}};
+    const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='change'){window.calls.push({type:'haushalt_planer/change',payload:v});const next=structuredClone(p.data);next.revision++;const row=next.tasks.find(x=>x.id===v.id);if(v.action==='checklist_toggle')row.checklist_done.push(v.item);if(v.action==='toggle')row.done=v.done;return next}return original(t,v)};p.render();
+   },lang);
+   assert.equal(await page.locator('.child-dashboard').getAttribute('data-child-dashboard'),'adventure');
+   assert.equal(await page.locator('.child-task-card').count(),2);assert.equal(await page.locator('.child-star-trail span').count(),2);
+   assert.match(await page.locator('.child-progress').innerText(),/1 \/ 2/);assert.match(await page.locator('.child-week-card').innerText(),/3 \/ 7/);
+   assert.equal(await page.locator('[data-action="finance"],[data-action="settings"],.alltagshub-ai,.family-progress,.reward-balance').count(),0);
+   assert.equal(await page.locator('.child-shopping').getAttribute('open'),null);
+   await page.locator('.child-shopping summary').click();assert.ok(await page.getByText('Milk',{exact:true}).isVisible());
+   await page.locator('[data-action="access-routine-next"]').click();await page.waitForFunction(()=>window.panel.data.tasks[0].checklist_done.length===2&&!window.panel.accessWorking);
+   const writes=await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).map(v=>v.payload));assert.deepEqual(writes,[{action:'checklist_toggle',id:'one',item:'Rinse',done:true,expected_revision:1}]);
+   assert.equal(await page.locator('.child-shopping').getAttribute('open'),'');
+   for(const mode of ['explorer','teen']){await page.evaluate(mode=>{window.panel.data.access.child_dashboard=mode;window.panel.render()},mode);assert.equal(await page.locator('.child-dashboard').getAttribute('data-child-dashboard'),mode);assert.equal(await page.locator('.child-star-trail').count(),0);assert.equal(await page.locator('.child-task-icon').count(),mode==='teen'?0:2);for(const width of [320,390,844]){await page.setViewportSize({width,height:844});await noOverflow(page)}}
+   await page.evaluate(()=>{window.panel.data.access.child_dashboard='classic';window.panel.render()});assert.equal(await page.locator('.child-dashboard').count(),0);assert.equal(await page.locator('.child-week-progress').count(),1);
+   await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await page.locator('.child-dashboard,.child-task-card').count(),0);assert.equal(await page.getByText('Brush teeth',{exact:true}).count(),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' family progress uses only account projection',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.family_focus={personal:{done:2,total:5,upcoming:2,reward_points:11},goals:[{id:'tasks',current:4,target:8}]};p.render()},lang);

@@ -86,3 +86,48 @@ def change_reward(data,payload,today,person):
             history.append({'id':uuid4().hex,'reward_id':row['id'],'title':row['title'],'cost':row['cost'],'date':today.isoformat()})
         else: raise ValueError('Unbekannte Aktion.')
     data.setdefault('reward_shop',{})[person]=shop
+
+
+# Requests are operational household state, not exported with the ordinary reward shop.
+# Account and current linked person are both required; approval debits the existing ledger atomically.
+CHILD_REQUEST_LIMIT=100
+def child_reward_summary(data,today,account,person):
+    shop=reward_summary(data,today,person)
+    rows=data.get('child_reward_requests',{}).get(account,[])
+    return {**shop,'requests':[dict(x) for x in reversed(rows) if x['person']==person]}
+
+def change_child_reward(data,payload,today,account,person,admin=False):
+    current=child_reward_summary(data,today,account,person)
+    if type(payload.get('revision')) is not int or payload['revision']!=data['revision']:
+        raise ValueError('Plan changed; reload')
+    action=payload.get('action')
+    requests=data.setdefault('child_reward_requests',{})
+    if account not in requests and len(requests)>=700: raise ValueError('Request profile limit')
+    rows=requests.setdefault(account,[])
+    if admin and action in ('child_admin_add','child_admin_edit','child_admin_delete'):
+        operation=action.removeprefix('child_admin_')
+        change_reward(data,{'action':operation,'id':payload.get('id'),'title':payload.get('title'),'cost':payload.get('cost'),'revision':data['revision'],'confirmation':payload.get('confirmation')},today,person)
+        return
+    if not admin and action=='child_request':
+        reward=next((x for x in current['rewards'] if x['id']==payload.get('id')),None)
+        if not reward or reward['cost']>current['available']: raise ValueError('Reward unavailable')
+        if any(x['person']==person and x['reward_id']==reward['id'] and x['status']=='pending' for x in rows): raise ValueError('Request already pending')
+        if sum(x['status']=='pending' for x in rows)>=20: raise ValueError('Pending request limit')
+        if len(rows)>=CHILD_REQUEST_LIMIT:
+            closed=next((x for x in rows if x['status']!='pending'),None)
+            if closed is None: raise ValueError('Request history limit')
+            rows.remove(closed)
+        rows.append({'id':uuid4().hex,'person':person,'reward_id':reward['id'],'title':reward['title'],'cost':reward['cost'],'date':today.isoformat(),'status':'pending'})
+        return
+    if not ((admin and action in ('child_admin_approve','child_admin_reject')) or (not admin and action=='child_cancel')):
+        raise PermissionError()
+    row=next((x for x in rows if x['id']==payload.get('id') and x['person']==person and x['status']=='pending'),None)
+    if row is None: raise ValueError('Request unavailable')
+    if action=='child_admin_approve':
+        if payload.get('confirmation')!='APPROVE_CHILD_REWARD': raise ValueError('Confirmation required')
+        reward=next((x for x in current['rewards'] if x['id']==row['reward_id']),None)
+        if not reward or (reward['title'],reward['cost'])!=(row['title'],row['cost']): raise ValueError('Reward changed; reject request and ask again')
+        change_reward(data,{'action':'redeem','id':reward['id'],'revision':data['revision'],'confirmation':'REDEEM_REWARD'},today,person)
+        row['status']='approved'
+    else:
+        row['status']='rejected' if admin else 'cancelled'
