@@ -71,6 +71,14 @@ class PolicyTests(unittest.TestCase):
             if role=="child": self.assertEqual([x["id"] for x in out["tasks"]],["a"])
             if role=="display": self.assertEqual(out["shopping"],[])
         self.assertEqual(data["shopping"][0]["note"],"secret")
+    def test_restricted_snapshot_never_exports_recipe_provenance(self):
+        data={"revision":1,"weeks":{},"shopping":[{"id":"s","name":"Rice","quantity":"400 g","done":False,"note":"SECRET","ingredient_week":"2026-12-07","ingredient_unit":"g","list_id":"private-destination"}],"settings":{"shopping_enabled":True}}
+        for role in ("guest","kiosk","child","display"):
+            out=p.restricted_snapshot(data,date(2026,12,6),self.role(role),"p")
+            self.assertNotIn("SECRET",repr(out))
+            self.assertNotIn("ingredient_week",repr(out))
+            self.assertNotIn("private-destination",repr(out))
+
     def test_device_approval_and_revoke(self):
         self.role("member",managed=True)
         d=p.new_device(self.policy,self.user,"Kitchen tablet")
