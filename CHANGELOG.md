@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.46.0
+
+- Smart Family & Home: Unterrichtseinträge mit optionaler Ferienpause, Abgleich mit dem bestehenden regionalen Ferienkalender für die nächsten sieben Tage, sichtbare Kennzeichnung bestätigter Ausfälle und sicherer unbekannter Status bei fehlenden Daten. / Opt-in school holiday pause for lessons, rolling seven-day regional holiday comparison, visible confirmed cancellation status and fail-open unknown status.
+- Keine Änderungen gespeicherter Termine oder Hintergrund-Erinnerungen. / No mutation of stored occurrences or background reminders.
+- DE/EN, HA- und Android-Beta-Versionsgleichheit, Regressionstests für Einwilligung, Berechtigungen, Backup, Offlinebetrieb und Datumsgrenzen. / Bilingual, aligned HA/connected Android beta, consent, permissions, backup, offline and date boundary regression tests.
+
 ## 0.45.9
 
 - 0.45.0–2: jährliche Anlässe, Urlaubsplanung, Packlistenvorlagen und bearbeitbare Ausflüge im bestehenden gemeinsamen Familienplan. / Annual occasions, trip planning, packing templates and editable outings in the existing shared plan.
