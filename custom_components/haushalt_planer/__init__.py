@@ -1139,18 +1139,18 @@ async def ws_platform(hass,connection,msg):
             connection.subscriptions[msg['id']]=cancel
             connection.send_result(msg['id'])
             return
-        if action in ('family_plan_read','family_goal_add','family_goal_progress','family_goal_remove','family_activity_add','family_activity_done','family_activity_remove'):
+        if action in ('family_plan_read','family_goal_add','family_goal_progress','family_goal_remove','family_activity_add','family_activity_done','family_activity_remove','family_activity_edit','family_milestone_add','family_milestone_edit','family_milestone_remove','family_trip_add','family_trip_edit','family_trip_remove','family_trip_pack_add','family_trip_pack_toggle','family_trip_pack_remove'):
             try:
                 if not preferences(rt['data'])['family_enabled']: raise PermissionError()
                 child=profile['role']=='child'
                 if profile['role'] in policy.RESTRICTED and not (child and profile.get('child_dashboard') in ('adventure','explorer','teen') and linked_person(hass,rt['data'],connection.user)): raise PermissionError()
                 if action=='family_plan_read':
-                    result=family_plan_view(rt['policy'],child)
+                    result=family_plan_view(rt['policy'],child,dt_util.now().date())
                 else:
                     if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError()
                     candidate=deepcopy(rt['policy'])
                     change_family_plan(candidate,p,dt_util.now().date())
-                    result=family_plan_view(candidate)
+                    result=family_plan_view(candidate,today=dt_util.now().date())
                     await rt['policy_store'].async_save(candidate); rt['policy']=candidate
                 connection.send_result(msg['id'],result)
             except PermissionError:
