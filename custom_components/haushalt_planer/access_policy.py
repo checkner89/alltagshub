@@ -32,6 +32,7 @@ LIMITED_ACTIONS={
     "display":frozenset(),
     "blocked":frozenset(),
 }
+CHILD_DASHBOARDS=("classic","adventure","explorer","teen")
 MAX_PROFILES=1000
 MAX_DEVICES=2000
 
@@ -58,7 +59,8 @@ def profile_for(policy,user):
     if role not in ROLES or guest_expired(row): role="blocked"
     return {"role":role,"managed":role not in ("legacy","blocked") and bool(row.get("managed",False)),
             "others":role=="legacy" or (role=="member" and row.get("others") is True),
-            "avatar":row.get("avatar","default"),"display_name":row.get("display_name","")}
+            "avatar":row.get("avatar","default"),"display_name":row.get("display_name",""),
+            **({"child_dashboard":row.get("child_dashboard","classic") if row.get("child_dashboard","classic") in CHILD_DASHBOARDS else "classic"} if role=="child" else {})}
 
 def can_endpoint(profile,endpoint,payload=None):
     role=profile["role"]; p=payload or {}
@@ -86,7 +88,8 @@ def access_view(profile,person_id=""):
     return {"role":role,"managed":profile["managed"],"restricted":role in RESTRICTED,
             "others":profile["others"],"avatar":profile.get("avatar","default"),
             "display_name":profile.get("display_name",""),"person_id":person_id,
-            "actions":sorted(a for a in SHARED_ACTIONS|ADMIN_ACTIONS if can_change(profile,a,person_id,{"person":person_id}))}
+            "actions":sorted(a for a in SHARED_ACTIONS|ADMIN_ACTIONS if can_change(profile,a,person_id,{"person":person_id})),
+            **({"child_dashboard":profile.get("child_dashboard","classic")} if role=="child" else {})}
 
 def public_profile(policy,user):
     row=profile_for(policy,user)
@@ -94,7 +97,8 @@ def public_profile(policy,user):
     return {"id":user.id,"name":user.name or user.id,"is_admin":bool(user.is_admin),**row,
             "role":row["role"] if user.is_admin else stored.get("role","legacy"),"effective_role":row["role"],
             "guest_until":stored.get("guest_until",""),"managed":bool(stored.get("managed",False)) if not user.is_admin else False,
-            "has_password":bool(stored.get("password_hash"))}
+            "has_password":bool(stored.get("password_hash")),
+            "child_dashboard":row.get("child_dashboard","classic")}
 
 def _text(v,limit,required=False):
     if not isinstance(v,str) or len(v)>limit or (required and not v.strip()): raise ValueError("Invalid text")
@@ -115,7 +119,9 @@ def set_profile(policy,user,payload):
         until=datetime.fromisoformat(guest_until)
         if until.tzinfo is None or until<=datetime.now(timezone.utc): raise ValueError("Guest expiry must be in the future")
         guest_until=until.astimezone(timezone.utc).isoformat()
-    row={**old,"guest_until":guest_until,"role":role,"managed":managed and role not in ("legacy","blocked"),
+    mode=payload.get("child_dashboard",old.get("child_dashboard","classic"))
+    if not isinstance(mode,str) or mode not in CHILD_DASHBOARDS: raise ValueError("Invalid child dashboard")
+    row={**old,"child_dashboard":mode if role=="child" else "classic","guest_until":guest_until,"role":role,"managed":managed and role not in ("legacy","blocked"),
          "others":others and role=="member","avatar":avatar,"display_name":_text(payload.get("display_name",""),80)}
     if row==old: return False
     profiles[user.id]=row; policy["revision"]+=1
