@@ -266,6 +266,12 @@ The phone dock remains visible in regular settings. Leaving with unsaved edits r
 
 ## 12. Users and security
 
+### Optional child dashboard (0.41 development candidate)
+
+An administrator can assign the Child role to a non-admin HA account in **Manage → Users & devices**, link the account to a household person and choose a presentation: Standard (off), Adventure (approx. ages 4–7), Explorer (approx. ages 8–12), or Teens (approx. ages 13+). Age bands are guidance; no birth date is needed. The child signs in using their own HA account and sees their own tasks today, checklist steps and weekly progress. Stars indicate completed tasks, not a balance. When shopping is enabled, the existing shared shopping list remains optionally expandable. No new permissions to private profiles, finance, reward redemption or HA devices. Restrictions apply within Alltagshub, not the rest of Home Assistant.
+
+Under task management → task templates → Children & family routines there are eight editable routine checklists. They are added as unscheduled drafts; an adult adjusts, assigns and explicitly saves them. The personal reward shop includes 22 editable ideas for different age groups and shared activities. This is not yet a parent-managed child reward shop, and basic needs or affection must not depend on points.
+
 HA administrators open Settings → General → Users & devices. Existing active accounts without explicit assignments retain their previous access; HA administrators remain administrators.
 
 | Role | Access |
