@@ -124,6 +124,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                             "covered": covered, "missing": missing, "unknown": uncertain,
                             "diet_review": bool(reviews.get(rid,{}).get("review")),
                             "disliked": bool(reviews.get(rid,{}).get("disliked")),
-                            "shopping_only": covered == 0})
+                            "shopping_only": covered == 0,
+                            "preference_matches": reviews.get(rid,{}).get("preferred",0)})
     return {"items": suggestions, "unfilled": unfilled, "unresolved_meals": unresolved,
             "week": start.isoformat()}
