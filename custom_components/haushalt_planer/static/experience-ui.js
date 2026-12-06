@@ -304,7 +304,8 @@ export function familyWeekGroups(rows){
  for(const x of rows||[]){if(!x||!['birthday','anniversary','activity','trip'].includes(x.kind)||typeof x.title!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date))continue;if(!groups.has(x.date))groups.set(x.date,[]);groups.get(x.date).push(x)}
  return [...groups].sort(([a],[b])=>a.localeCompare(b))
 }
-function familyLifeSections(p,t,body,d,admin,child,send,field,remove){
+function familyLifeSections(p,t,body,d,admin,child,send,field,remove,state){
+ state.openTrips??=new Set();
  const captions={birthday:t('Geburtstag','Birthday'),anniversary:t('Jahrestag','Anniversary'),activity:t('Aktivität','Activity'),trip:t('Urlaub / Reise','Holiday / trip')};
  const section=(title)=>{const a=el(p,'section');a.className='family-life-section';a.append(el(p,'h3',title));body.append(a);return a};
  const select=(choices,value)=>{const n=el(p,'select');for(const [v,label] of choices){const o=el(p,'option',label);o.value=v;n.append(o)}n.value=value;return n};
@@ -341,11 +342,11 @@ function familyLifeSections(p,t,body,d,admin,child,send,field,remove){
  for(const trip of tripRows){
   const row=el(p,'article');row.className='family-trip-card';row.append(el(p,'strong',trip.title),el(p,'small',trip.start+' – '+trip.end));
   if(!child){
-   const items=trip.packing||[],done=items.filter(x=>x.done).length;const details=el(p,'details');details.append(el(p,'summary',t('Packliste','Packing list')+' · '+done+'/'+items.length));
+   const items=trip.packing||[],done=items.filter(x=>x.done).length;const details=el(p,'details');details.open=state.openTrips.has(trip.id);details.addEventListener('toggle',()=>{if(details.isConnected){if(details.open)state.openTrips.add(trip.id);else state.openTrips.delete(trip.id)}});details.append(el(p,'summary',t('Packliste','Packing list')+' · '+done+'/'+items.length));
    if(items.length){const progress=el(p,'progress');progress.max=items.length;progress.value=done;progress.setAttribute('aria-label',t('Gepackt','Packed'));details.append(progress)}
-   for(const item of items){const line=el(p,'div');line.className='family-pack-row';const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.checked=item.done;input.disabled=!admin;input.addEventListener('change',()=>{input.disabled=true;send('family_trip_pack_toggle',{id:trip.id,item:item.id,done:input.checked})});label.append(input,el(p,'span',item.title||packLabels[item.template]||''));line.append(label);
+   for(const item of items){const line=el(p,'div');line.className='family-pack-row';const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.checked=item.done;input.disabled=!admin;input.addEventListener('change',()=>{state.openTrips.add(trip.id);input.disabled=true;send('family_trip_pack_toggle',{id:trip.id,item:item.id,done:input.checked})});label.append(input,el(p,'span',item.title||packLabels[item.template]||''));line.append(label);
     if(admin)line.append(btn(p,t('Entfernen','Remove'),async()=>{if(await p.confirmDialog(t('Packlisteneintrag entfernen?','Remove packing item?')))send('family_trip_pack_remove',{id:trip.id,item:item.id,confirmation:'REMOVE_FAMILY_ITEM'})}));details.append(line)}
-   if(admin){const [label,title]=field(t('Eigener Packlisteneintrag','Custom packing item'));details.append(label,btn(p,t('Hinzufügen','Add'),()=>{if(title.value.trim())send('family_trip_pack_add',{id:trip.id,title:title.value.trim()})}))}
+   if(admin){const [label,title]=field(t('Eigener Packlisteneintrag','Custom packing item'));details.append(label,btn(p,t('Hinzufügen','Add'),()=>{if(title.value.trim()){state.openTrips.add(trip.id);send('family_trip_pack_add',{id:trip.id,title:title.value.trim()})}}))}
    row.append(details)
   }
   if(admin)row.append(btn(p,t('Bearbeiten','Edit'),()=>{if(!row.querySelector('.family-life-fields'))tripEditor(row,trip)}),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_trip_remove',trip.id)));trips.append(row)
@@ -376,7 +377,7 @@ function sharedFamilyPlanUI(p,t,main,child=false){
  function draw(){
   body.replaceChildren();const d=state.data;
   if(!d){body.append(el(p,'small',t('Nur bewusst für den gesamten Haushalt freigegebene Einträge. Keine privaten Kalender oder Profile.','Only entries deliberately shared with the whole household. No private calendars or profiles.')),btn(p,t('Familienplan laden','Load family plan'),()=>send('family_plan_read')));return}
-  body.append(btn(p,t('Aktualisieren','Refresh'),()=>send('family_plan_read')));familyLifeSections(p,t,body,d,admin,child,send,field,remove);body.append(el(p,'h3',t('Unsere gemeinsamen Ziele','Our shared goals')));
+  body.append(btn(p,t('Aktualisieren','Refresh'),()=>send('family_plan_read')));familyLifeSections(p,t,body,d,admin,child,send,field,remove,state);body.append(el(p,'h3',t('Unsere gemeinsamen Ziele','Our shared goals')));
   if(admin){
    const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Gemeinsames Ziel','Shared goal')), [num,target]=field(t('Zielanzahl','Target count'),'number','4');target.min='1';target.max='10000';target.step='1';
    const ideas=el(p,'select');ideas.setAttribute('aria-label',t('Zielidee','Goal idea'));const examples=[['',t('Eigene Idee','Your idea')],['walk',t('Gemeinsame Spaziergänge','Walks together')],['cook',t('Gemeinsam kochen','Cook together')],['game',t('Spieleabende','Game nights')],['out',t('Familienausflüge','Family outings')]];for(const [v,n] of examples){const o=el(p,'option',n);o.value=v;ideas.append(o)}ideas.addEventListener('change',()=>{if(!title.value.trim()&&ideas.value)title.value=examples.find(x=>x[0]===ideas.value)[1]});
