@@ -76,10 +76,10 @@ def change_baby(data,payload,user,now):
         if kind=="lesson": event["school_break_pause"]=pause
         if kind in ("routine","lesson","regular_activity","holiday_care"):
             repeat=payload.get("repeat","none")
-            if repeat not in ("none","daily","weekly"): raise ValueError("Invalid repeat")
+            if repeat not in ("none","daily","weekly","biweekly"): raise ValueError("Invalid repeat")
             event["repeat"]=repeat
             if kind in ("lesson","regular_activity","holiday_care") and (datetime.fromisoformat(end)-datetime.fromisoformat(start)).total_seconds()>31*86400: raise ValueError("Event duration limit")
-            if kind in ("lesson","regular_activity","holiday_care") and repeat!="none" and datetime.fromisoformat(end)-datetime.fromisoformat(start)>=timedelta(days=1 if repeat=="daily" else 7): raise ValueError("Overlapping recurrence")
+            if kind in ("lesson","regular_activity","holiday_care") and repeat!="none" and datetime.fromisoformat(end)-datetime.fromisoformat(start)>=timedelta(days={"daily":1,"weekly":7,"biweekly":14}[repeat]): raise ValueError("Overlapping recurrence")
         if current==event: return False
         events[rid]=event
     else: raise ValueError("Unknown event action")
