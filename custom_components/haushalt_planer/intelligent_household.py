@@ -28,7 +28,7 @@ def dietary_rules(data, ids):
 
 def review_recipe(recipe,rules):
     # Substring match also catches compound words; not a complete allergen database.
-    text=normalize(" ".join([recipe.get("title",""),recipe.get("ingredients",""),recipe.get("notes","")]))
+    text=normalize(" ".join([recipe.get("title",""),recipe.get("ingredients",""),recipe.get("notes",""),recipe.get("instructions",""),recipe.get("text","")]))
     return {"excluded":any(v in text for v in rules["avoid"]),
             "disliked":any(v in text for v in rules["dislike"]),
             "preferred":sum(v in text for v in rules["prefer"]),
