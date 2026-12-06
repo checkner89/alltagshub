@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.36.14-115e55" alt="Version 0.36.14">
+<img src="https://img.shields.io/badge/Version-0.36.15-115e55" alt="Version 0.36.15">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -13,6 +13,11 @@
 <p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md">Bedienungsanleitung</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.en.md">English</a></p>
 
 Einheitliche Karten, ruhige Akzentfarben, sechs Farbpaletten und adaptive Ansichten. Das Design folgt der gewählten Hell-/Dunkel-Einstellung.
+
+## Designstudio · Linen
+
+Die neue Oberfläche orientiert sich am freigegebenen Designstudio-Entwurf: Desktop-Seitenleiste, kompakte dreispaltige Heute-Ansicht und einspaltiger mobiler Kartenaufbau. In den Geräte- bzw. allgemeinen Einstellungen stehen acht Farbwelten und Hell/Dunkel/System zur Auswahl. Die bestehende Farbauswahl bleibt pro HA-Konto und Browser erhalten. Neue Gerätepräferenzen starten mit Linen.
+
 
 ## Was steht heute an?
 

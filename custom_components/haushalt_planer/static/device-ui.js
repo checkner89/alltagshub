@@ -1,7 +1,7 @@
-import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.36.14';
+import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.36.15';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','notifications'];
-const defaults=()=>({mode:'standard',theme:'system',accent:'green',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping']});
+const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping']});
 export function cleanDevice(value){
  const v=value&&typeof value==='object'?value:{},d=defaults();
  return {mode:['standard','tablet','kiosk'].includes(v.mode)?v.mode:d.mode,theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,accent:PALETTE_KEYS.includes(v.accent)?v.accent:d.accent,size:[100,110,120,130].includes(v.size)?v.size:d.size,start:SHORTCUTS.includes(v.start)?v.start:d.start,shortcuts:Array.isArray(v.shortcuts)?[...new Set(v.shortcuts.filter(x=>SHORTCUTS.includes(x)))]:d.shortcuts};
@@ -48,6 +48,11 @@ export function installDeviceUI(Panel,locale){
   original.call(this);if(this.activeDialog)return;const r=record(this);
   if(!canAppearance(this)){r.open=false;this.removeAttribute('data-device-mode');this.removeAttribute('data-device-accent');this.style.removeProperty('--device-scale');if(typeof this.hass?.themes?.darkMode==='boolean')this.setAttribute('data-theme',this.hass.themes.darkMode?'dark':'light');else this.removeAttribute('data-theme');return}
   apply(this,r);const root=this.shadowRoot,main=root.querySelector('main'),more=root.querySelector('.header-more-menu');root.append(el(this,'style',css+PALETTE_CSS));
+  const header=root.querySelector('header'),menu=root.querySelector('.header-more');
+  if(header&&menu){const dark=this.getAttribute('data-theme')==='dark'||!this.hasAttribute('data-theme')&&this.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches;
+   const toggle=button(this,'',()=>{const currentlyDark=this.getAttribute('data-theme')==='dark'||!this.hasAttribute('data-theme')&&this.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches;setAppearance(this,r,'theme',currentlyDark?'light':'dark');this.render();this.shadowRoot.querySelector('.workspace-header-theme')?.focus({preventScroll:true})});toggle.className='workspace-header-theme';const title=dark?t('Helles Design','Light mode'):t('Dunkles Design','Dark mode');toggle.setAttribute('aria-label',title);toggle.title=title;
+   const ns='http://www.w3.org/2000/svg',svg=this.ownerDocument.createElementNS(ns,'svg'),shape=this.ownerDocument.createElementNS(ns,'path');for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(key,value);shape.setAttribute('d',dark?'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3':'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z');svg.append(shape);toggle.append(svg);menu.before(toggle)
+  }
   if(this.tab==='settings'&&this.editTab==='general'&&!this.wizard){const anchor=root.querySelector('[data-settings-group="modules"]');if(anchor)anchor.before(renderAppearance(this.ownerDocument,r.pref,locale,(key,value)=>setAppearance(this,r,key,value)));}
   if(!eligible(this)){r.open=false;return}
   if(!main||!more)return;

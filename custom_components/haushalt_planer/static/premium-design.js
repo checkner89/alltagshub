@@ -1,87 +1,134 @@
-/* 0.36.14 — visible redesign, not merely border adjustments.
-   Apply the same surface system after extension styles; no geometry changes to
-   the measured navigation dock, recipe images or responsive grid tracks. */
+/* Original Alltagshub Designstudio surface and layout. */
 export const PREMIUM_VISUAL_CSS = `
-:host{
- --premium-visual-version:2;
- --premium-canvas:var(--bg);
- --premium-tile:var(--soft);
- --premium-depth:0 6px 24px rgba(23,46,41,.07);
- --premium-card-radius:24px;
- --premium-card-gap:16px;
- background:var(--premium-canvas);
-}
-:host(:not([data-device-accent])),:host([data-device-accent="green"]){
- --premium-canvas:#eef1f4;
-}
-:host([data-theme=dark]:not([data-device-accent])),:host([data-theme=dark][data-device-accent="green"]){
- --premium-canvas:#121619;--premium-depth:0 6px 24px rgba(0,0,0,.24);
-}
-@media(prefers-color-scheme:dark){
- :host(:not([data-theme]):not([data-device-accent])),:host(:not([data-theme])[data-device-accent="green"]){
-  --premium-canvas:#121619;--premium-depth:0 6px 24px rgba(0,0,0,.24);
- }
-}
-:host([data-theme=dark]){--premium-depth:0 6px 24px rgba(0,0,0,.24)}
-:host header:not(.access-header){background:var(--surface);border-bottom-color:var(--line)}
-:host header .brand h1{font-size:clamp(20px,2.4vw,25px);font-weight:750;letter-spacing:-.045em}
-:host header button.quick-create{background:var(--accent);color:var(--onaccent);border:0;border-radius:14px}
+/* 0.36.15 approved Designstudio implementation; original CSS and native controls. */
+:host{--premium-visual-version:3;--premium-canvas:var(--bg);--premium-tile:var(--soft);--premium-card-radius:17px;--premium-card-gap:15px;--premium-depth:none;background:var(--bg);container:ah-workspace / inline-size}
+:host header:not(.access-header){background:var(--bg);border-bottom-color:var(--line)}
+:host header .brand h1{font-size:20px;font-weight:650;letter-spacing:-.04em}
+:host header button.quick-create{background:var(--accent-soft);color:var(--accent);border:0;border-radius:12px}
 :host main{background:transparent}
-:host nav.group-nav{background:var(--surface);border:1px solid var(--premium-border);box-shadow:var(--premium-depth);padding:6px;gap:4px;border-radius:20px}
-:host nav.group-nav .nav-group>summary,:host nav.group-nav .nav-single{border-radius:14px}
-:host nav.group-nav .active>summary,:host nav.group-nav .nav-single.active,:host nav.group-nav details[open]>summary{background:var(--accent);color:var(--onaccent)}
-:host nav.group-nav:has(.nav-group[open]) .nav-group.active:not([open])>summary,:host nav.group-nav:has(.nav-group[open]) .nav-single.active{background:transparent;color:var(--muted)}
-:host nav.group-nav .nav-icon{stroke-width:1.9}
-:host main .pageintro{background:var(--hero);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:var(--premium-card-radius);box-shadow:var(--premium-depth);padding:20px 24px;margin-block-end:20px}
-:host main .pageintro h2{font-size:clamp(26px,3.8vw,40px);font-weight:750;letter-spacing:-.045em;line-height:1.16}
-:host main .pageintro .eyebrow{font-size:11px;color:var(--accent)}
-:host main .pageintro p{line-height:1.5}
-:host main>section,:host main .dashboard-card,:host main .person-editor-card,:host main .task-editor-card,:host main .meal-day{border-radius:var(--premium-card-radius);box-shadow:var(--premium-depth)}
-:host main :is(.settings-group,.recipe-import-card,.appearance-panel,.food-profile){border-radius:18px;border-color:var(--premium-border)}
-:host main .dashboard-card{padding:20px;gap:12px}
-:host main .dashboard-card-head>b{font-size:34px}
-:host main .dashboard-icon,:host main .tile-icon{background:var(--accent-soft);color:var(--accent);border-radius:14px}
-:host main .experience-today{background:transparent;border:0;box-shadow:none;padding:0;margin-block:0 20px}
-:host main .experience-today-heading{background:var(--surface);border:1px solid var(--premium-border);border-radius:20px;padding:16px 20px;margin-block:0 16px;box-shadow:var(--premium-depth)}
-:host main .experience-today-heading h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;margin-block:0 4px}
-:host main .experience-today-heading>button{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
-:host main .experience-today-grid .today-primary>.experience-today-tasks,
-:host main .experience-today-grid .today-primary>.experience-today-quick,
-:host main .experience-today-grid .today-secondary>.experience-agenda,
-:host main .experience-today-grid .today-secondary>.intelligent-today{
- background:var(--surface);border:1px solid var(--premium-border);border-radius:var(--premium-card-radius);box-shadow:var(--premium-depth);padding:20px;margin:0;
+:host nav.group-nav{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:0;gap:4px;margin-block-end:18px}
+:host nav.group-nav .nav-group>summary,:host nav.group-nav .nav-single{border-radius:8px 8px 0 0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);box-shadow:none}
+:host nav.group-nav .active>summary,:host nav.group-nav .nav-single.active,:host nav.group-nav details[open]>summary{background:transparent;color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+:host nav.group-nav:has(.nav-group[open]) .nav-group.active:not([open])>summary,:host nav.group-nav:has(.nav-group[open]) .nav-single.active{border-bottom-color:transparent;color:var(--muted)}
+:host main .pageintro{background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:none;padding:16px 20px;margin-block-end:16px}
+:host main .pageintro h2{font-size:clamp(23px,3vw,30px);font-weight:650;letter-spacing:-.04em;line-height:1.2}
+:host main .pageintro .eyebrow{font-size:10px;color:var(--muted)}
+:host main>section,:host main .dashboard-card,:host main .person-editor-card,:host main .task-editor-card,:host main .meal-day{border-radius:17px;box-shadow:none;border-color:var(--line)}
+:host main :is(.settings-group,.recipe-import-card,.appearance-panel,.food-profile){border-radius:12px;border-color:var(--line)}
+:host main .dashboard-card{padding:15px;gap:10px}
+:host main .dashboard-card-head>b{font-size:26px}
+:host main .dashboard-icon,:host main .tile-icon{background:var(--accent-soft);color:var(--accent);border-radius:50%}
+/* Wide sidebar is made from the real, permission-filtered navigation groups.
+   The original group nav and mobile dock remain the routing source of truth. */
+.workspace-sidebar{display:none}
+@container ah-workspace (min-width:1100px){
+ :host(:not([data-mobile-layout])) main.workspace-main{position:relative;max-width:1600px;min-height:calc(100vh - 68px);padding-inline-start:216px;padding-inline-end:24px;padding-top:16px}
+ :host(:not([data-mobile-layout])) .workspace-sidebar{display:block;position:absolute;inset-block:0;inset-inline-start:0;width:192px;background:var(--surface);border-inline-end:1px solid var(--line);padding:16px 11px}
+ :host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-inner{position:sticky;top:76px;display:grid;gap:6px;max-height:calc(100dvh - 100px);overflow-y:auto;scrollbar-width:thin}
+ :host(:not([data-mobile-layout])) main.workspace-main nav.group-nav{margin-bottom:20px}
 }
-:host main .experience-today-grid h3{font-size:18px;line-height:1.3}
-:host main .experience-today-counts{gap:8px;margin-block:16px}
-:host main .experience-today-counts>div,
-:host main .experience-today-counts>div+div{background:var(--premium-tile)!important;border:0;border-radius:16px;padding:12px 10px;display:grid;align-content:start;gap:4px;min-width:0}
-:host main .experience-today-counts>div[data-metric="done"]{background:var(--accent-soft)!important;color:var(--accent)}
-:host main .experience-today-counts>div[data-metric="overdue"][data-positive="true"]{color:var(--danger)}
-:host main .experience-today-counts .premium-metric-icon{width:24px;height:24px;color:inherit;display:block}
-:host main .experience-today-counts strong{font-size:clamp(24px,5vw,36px);line-height:1.05;letter-spacing:-.05em}
-:host main .experience-today-counts small{font-size:12px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
-:host main .premium-today-progress{display:grid;gap:8px;padding:12px 0 16px}
-:host main .premium-today-progress .premium-progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-:host main .premium-today-progress progress{width:100%;height:8px;accent-color:var(--accent)}
-:host main .experience-next>div,:host main .experience-agenda-row{border-bottom-color:var(--premium-border);padding-block:12px}
-:host main .experience-today-grid .head button{background:var(--accent-soft);border-color:transparent;color:var(--accent);border-radius:14px}
-:host main .experience-today-quick .experience-quick button{background:var(--accent-soft);color:var(--accent);border-radius:14px}
-:host main .shopping-quick,:host main .recipe-portion-box,:host main .private-metric{background:var(--soft);border-radius:18px}
-:host main .shopping-row,:host main .catalog-row,:host main .private-row{border-color:var(--premium-border)}
-:host main .recipe-thumb{border-radius:14px}
-:host .mobile-dock{background:var(--surface);box-shadow:0 -4px 24px var(--shadow)}
-:host .mobile-dock button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);border-radius:12px}
+.workspace-sidebar-label{font-size:10px!important;letter-spacing:.1em;text-transform:uppercase;font-weight:650;color:var(--muted);margin:14px 10px 4px}
+.workspace-sidebar button{display:flex;align-items:center;text-align:start;gap:10px;width:100%;min-height:44px;padding:8px 10px;margin:0;border:0;background:transparent;color:var(--ink);border-radius:7px;box-shadow:none;font-size:13px;font-weight:500;white-space:normal;overflow-wrap:anywhere}
+.workspace-sidebar button svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.workspace-sidebar button[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:650}
+.workspace-sidebar button[aria-current=page] svg{color:var(--accent)}
+.workspace-sidebar button:focus-visible{outline-offset:-3px}
+.workspace-sidebar details{margin:0;border:0;padding:0;background:none}
+.workspace-sidebar details>summary{min-height:44px;display:flex;align-items:center;gap:6px;padding:6px 10px;color:var(--muted);font-size:12px;cursor:pointer}
+.workspace-sidebar details>summary::before{content:'›';font-size:20px}
+.workspace-sidebar details[open]>summary::before{transform:rotate(90deg)}
+.workspace-sidebar-user{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.workspace-sidebar-user .workspace-avatar{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:650}
+.workspace-header-theme{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink)}
+.workspace-header-theme svg{width:20px;height:20px}
+@media(max-width:440px){header .workspace-header-theme{display:none}}
+@container ah-workspace (max-width:500px){header .workspace-header-theme{display:none}}
+:host main .workspace-card-heading button svg{width:18px;height:18px;display:block;margin:auto}
+/* Today matches the approved screenshot's three actual card stacks. */
+:host main .experience-today{background:transparent;border:0;box-shadow:none;padding:0;margin-block:0 16px;container:today-overview / inline-size}
+:host main .experience-today-grid[data-card-count]{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-items:start}
+:host main .experience-today-grid>.today-summary-column,:host main .experience-today-grid>.today-primary,:host main .experience-today-grid>.today-secondary{display:grid;gap:15px;align-content:start;min-width:0;margin:0;padding:0!important;border:0!important;background:none}
+:host main .experience-today-grid>.today-secondary[hidden]{display:none!important}
+:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){
+ display:grid;align-content:start;min-width:0;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:none;padding:15px;margin:0;
+}
+:host main .workspace-greeting h2{font-size:21px;font-weight:650;letter-spacing:-.04em;margin:0}
+:host main .workspace-greeting-date{font-size:12px;color:var(--muted)}
+:host main .workspace-summary-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:3px}
+:host main .workspace-summary-metrics>div{min-width:0;display:grid;gap:3px}
+:host main .workspace-summary-metrics small{font-size:10px;line-height:1.3;letter-spacing:.055em;text-transform:uppercase;font-weight:600;overflow-wrap:anywhere}
+:host main .workspace-summary-metrics strong{font-size:25px;line-height:1.15;letter-spacing:-.05em;font-weight:650}
+:host main .workspace-icon{width:36px;height:36px;flex:none;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+:host main .workspace-icon svg{width:19px;height:19px}
+:host main .workspace-card-heading{display:flex;align-items:center;gap:10px;min-width:0;margin:0}
+:host main .workspace-card-heading h3{margin:0!important;font-size:14px;font-weight:650;line-height:1.3}
+:host main .workspace-card-heading>div{flex:1;min-width:0}
+:host main .workspace-card-heading small{font-size:12px}
+:host main .workspace-card-heading button{flex:none}
+:host main .experience-today-grid .head{margin:0;gap:8px;align-items:center}
+:host main .experience-today-grid h3{font-size:14px;line-height:1.35;letter-spacing:-.015em}
+:host main .experience-today-heading{padding:0;margin:0;border:0;box-shadow:none;background:transparent}
+:host main .experience-today-grid .head button,:host main .workspace-card-heading button{background:var(--soft);border:0;color:var(--ink);border-radius:999px;font-size:12px;padding:8px 12px;min-height:44px;white-space:normal}
+:host main .experience-today-counts{gap:6px;margin-block:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+:host main .experience-today-counts>div,:host main .experience-today-counts>div+div{background:var(--soft)!important;border:0;border-radius:12px;padding:8px!important;display:grid;align-content:start;gap:4px;min-width:0}
+:host main .experience-today-counts>div[data-metric=done]{background:var(--accent-soft)!important;color:var(--accent)}
+:host main .experience-today-counts>div[data-metric=overdue][data-positive=true]{color:var(--danger)}
+:host main .premium-metric-icon{width:18px;height:18px;color:inherit;display:block}
+:host main .experience-today-counts strong{font-size:22px;line-height:1.1;letter-spacing:-.035em}
+:host main .experience-today-counts small{font-size:11px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+:host main .premium-today-progress{display:grid;place-items:center;gap:6px;padding:4px 0 10px;position:relative}
+:host main .premium-today-progress progress{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+:host main .workspace-dial{position:relative;display:grid;place-items:center;width:148px;height:148px;max-width:100%}
+:host main .workspace-dial>svg{width:100%;height:100%;transform:rotate(-90deg);fill:none}
+:host main .workspace-dial-copy{position:absolute;text-align:center;max-width:90%}
+:host main .workspace-dial-copy strong{display:block;font-size:32px;line-height:1.1;letter-spacing:-.055em;font-weight:650}
+:host main .workspace-dial-copy small{font-size:11px}
+:host main .experience-next>div,:host main .experience-agenda-row,:host main .workspace-family-row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-block:10px;min-width:0}
+:host main .experience-next>div:last-child,:host main .experience-agenda-row:last-child,:host main .workspace-family-row:last-child{border-bottom:0}
+:host main .workspace-row-copy{display:grid;gap:3px;flex:1;min-width:0}
+:host main .workspace-row-copy strong{font-size:13px;overflow-wrap:anywhere}
+:host main .workspace-row-copy small{font-size:12px;overflow-wrap:anywhere;text-align:start;white-space:normal}
+:host main .workspace-row-check{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0}
+:host main .workspace-row-check input{width:21px;height:21px;margin:0;accent-color:var(--accent)}
+:host main .workspace-avatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:650;font-size:12px}
+:host main .workspace-add{width:100%;min-height:44px;background:var(--soft);border:0;border-radius:9px;color:var(--ink);font-weight:600}
+:host main .experience-today-quick .experience-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:host main .experience-today-quick .experience-quick button{margin:0;min-width:0;background:var(--soft);color:var(--ink);border:0;border-radius:11px;text-align:start;white-space:normal;overflow-wrap:anywhere;min-height:80px;padding:10px;display:grid;justify-items:start;gap:7px;align-content:space-between;font-size:13px;font-weight:600}
+:host main .experience-today-quick .experience-quick button:first-child{background:var(--accent-soft)}
+:host main .experience-today-quick .experience-quick .workspace-icon{width:30px;height:30px;background:var(--surface)}
+:host main .experience-today-quick .experience-quick .workspace-icon svg{width:16px;height:16px}
+:host main .experience-today-quick details{display:none}
+:host main .experience-today-quick .today-quick-title{display:flex}
+:host main .experience-today-quick details:not([open])+.experience-quick{display:grid}
+:host main .workspace-week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+:host main .workspace-week-strip>div{display:grid;justify-items:center;gap:5px;background:var(--soft);border-radius:8px;padding:8px 2px;min-width:0}
+:host main .workspace-week-strip>div[aria-current=date]{background:var(--accent);color:var(--onaccent)}
+:host main .workspace-week-strip>div[aria-current=date] small{color:var(--onaccent)}
+:host main .workspace-week-strip small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+:host main .workspace-week-strip strong{font-size:14px}
+:host main .today-meal-card{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);background:transparent;border:0;border-radius:0;padding:0}
+:host main .today-meal-picture{width:100%;height:auto;min-height:0;aspect-ratio:2.5/1;background:var(--accent-soft);border-radius:11px;overflow:hidden}
+:host main .today-meal-picture img{width:100%;height:100%;object-fit:cover}
+:host main .today-meal-actions button{background:var(--soft);border:0;min-height:44px}
+:host main .shopping-quick,:host main .recipe-portion-box,:host main .private-metric{background:var(--soft);border-radius:12px}
+:host main .shopping-row,:host main .catalog-row,:host main .private-row{border-color:var(--line)}
+:host main .recipe-thumb{border-radius:10px}
+:host .mobile-dock{background:var(--surface);box-shadow:none}
+:host .mobile-dock button[aria-current=page]{background:var(--soft);color:var(--accent);border-radius:10px}
+@container today-overview (min-width:680px){
+ :host main .experience-today-grid[data-card-count]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host main .experience-today-grid>.today-secondary{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container today-overview (min-width:1000px){
+ :host main .experience-today-grid[data-card-count]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :host main .experience-today-grid>.today-secondary{grid-column:auto;grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:600px){
- :host{--premium-card-radius:20px}
- :host main .pageintro{padding:16px 14px;margin-block-end:16px}
- :host main .pageintro h2{font-size:clamp(25px,7vw,32px)}
- :host main .experience-today-heading{padding:14px}
- :host main .experience-today-grid .today-primary>.experience-today-tasks,
- :host main .experience-today-grid .today-primary>.experience-today-quick,
- :host main .experience-today-grid .today-secondary>.experience-agenda,
- :host main .experience-today-grid .today-secondary>.intelligent-today{padding:14px}
+ :host main .pageintro{padding:14px}
+ :host main .pageintro h2{font-size:clamp(22px,6.6vw,27px)}
+ :host main .experience-today-grid[data-card-count],:host main .experience-today-grid>.today-summary-column,:host main .experience-today-grid>.today-primary,:host main .experience-today-grid>.today-secondary{gap:11px}
+ :host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:14px;border-radius:15px}
  :host main .dashboard-card{padding:14px}
- :host main .experience-today-counts>div,:host main .experience-today-counts>div+div{padding:10px 6px;gap:5px}
 }
 @media(forced-colors:active){
  :host main .experience-today-counts>div{border:1px solid CanvasText}

@@ -1,8 +1,13 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.36.14 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.36.15 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
+
+## Design & Farben
+
+Unter **Einstellungen → Design & Farben** oder im Menü **Geräteeinstellungen** kannst du Linen, Salbei, Mist, Ozean, Lavendel, Sand, Terrakotta und Graphit auswählen. Hell, Dunkel und System wirken sofort; die Auswahl wird je HA-Konto und Browser gespeichert. Der Mond-/Sonnen-Button im breiten Kopfbereich wechselt direkt zwischen Hell und Dunkel. Für automatische Umschaltung erneut System wählen. Die Desktop-Seitenleiste nutzt die freigegebenen Bereiche, auf kleinen Geräten bleibt die Smartphone-Navigation erhalten. Der Aufgabenring zeigt erledigte / alle für heute vorgesehenen sichtbaren Aufgaben; er ist keine Schätzung. Termine werden nur gezählt, wenn die Kalendervorschau aktiviert ist. Die Kalenderwochenleiste zeigt die tatsächliche Woche.
+
 
 ## Inhalt
 
@@ -284,7 +289,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.36.14` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.36.15` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
