@@ -185,16 +185,25 @@ function prepareDashboard(p,s){
   if(p.isConnected&&permitted(p)&&dashboardAllowed(p,s)&&states.get(p)===s&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor()&&calendarRefreshDue(s))load(p,s)
  });
 }
+export function calendarTimeline(rows,day,zone,now=Date.now()){
+ const eligible=sortEvents(rows||[]).filter(row=>eventAgendaDays(row,[day],zone).length);
+ const valid=eligible.filter(row=>row.start.length!==10&&Number.isFinite(Date.parse(row.start))&&Date.parse(row.end)>Date.parse(row.start));
+ const ongoing=valid.find(row=>Date.parse(row.start)<=now&&Date.parse(row.end)>now);
+ const next=valid.find(row=>Date.parse(row.start)>now);
+ const allDay=eligible.find(row=>row.start.length===10);
+ const summary=row=>row?{title:String(row.summary||''),start:row.start,end:row.end,allDay:row.start.length===10}:null;
+ return {count:eligible.length,ongoing:summary(ongoing),next:summary(next||(!ongoing&&allDay)),allDayCount:eligible.filter(row=>row.start.length===10).length};
+}
 function dashboardPreview(p){
  const s=record(p),day=p.data?.today,zone=p.platformClient.timeZone(),valid=calendarSources(s.ids,p.platformClient.entityStates('calendar'));
  if(!safeScope(p)||!dashboardAllowed(p,s)||s.accessEpoch!==p.accessEpoch||s.week!==p.data?.week||s.sourceKey!==JSON.stringify(valid)||!Array.isArray(s.events)||!day)return null;
- const rows=s.events.filter(row=>eventAgendaDays(row,[day],zone).length);
- const next=rows.find(row=>row.start.length===10||Date.parse(row.end||row.start)>=Date.now());
- return {count:rows.length,next:next?{title:String(next.summary||''),start:next.start,allDay:next.start.length===10}:null,stale:s.stale||s.busy||s.error||!p.platformClient.isOnline()||!!s.failed.length};
+ const stale=s.stale||s.busy||s.error||!p.platformClient.isOnline()||!!s.failed.length;
+ const result=calendarTimeline(s.events,day,zone);return {...result,ongoing:stale?null:result.ongoing,stale,lastSync:s.lastSync||0};
 }
 
 export function installCalendarUI(Panel,locale){
  Panel.prototype.calendarTodayPreview=function(){return dashboardPreview(this)};
+ Panel.prototype.calendarDashboardStatus=function(){const s=record(this);if(!safeScope(this)||!dashboardAllowed(this,s)||!s.ids.length)return 'disabled';if(!this.platformClient.isOnline())return 'offline';if(s.error||s.failed.length||!calendarSources(s.ids,this.platformClient.entityStates('calendar')).length)return 'unavailable';if(!Array.isArray(s.events)||s.busy)return 'loading';return 'ready'};
  Panel.prototype.openCalendarSetup=function(){
   if(!safeScope(this)||this.busy||this.activeDialog||this.hasActiveEditor?.()||this.tab!=='dashboard')return;
   const target=this.shadowRoot.querySelector('nav [data-action="week"]');if(!target)return;

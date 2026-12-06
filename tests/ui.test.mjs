@@ -414,3 +414,10 @@ test('calendar agenda and source views preserve exclusive end and keep sources s
  assert.deepEqual(calendarGroups(rows,days,'Europe/Berlin','agenda').map(([key,v])=>[key,v.map(x=>x.row.summary)]),[['2026-12-06',['A']],['2026-12-07',['A','B']]]);
  assert.deepEqual(calendarGroups(rows,days,'Europe/Berlin','sources').map(([key,v])=>[key,v.length]),[['calendar.a',1],['calendar.b',1]]);
 });
+
+test('calendar timeline separates ongoing and upcoming timed appointments from all-day events',async()=>{
+ const {calendarTimeline}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
+ const rows=[{calendar:'calendar.a',start:'2026-12-06',end:'2026-12-07',summary:'Holiday'},{calendar:'calendar.a',start:'2026-12-06T08:30:00Z',end:'2026-12-06T10:00:00Z',summary:'Now'},{calendar:'calendar.a',start:'2026-12-06T12:00:00Z',end:'2026-12-06T13:00:00Z',summary:'Next'}];
+ const result=calendarTimeline(rows,'2026-12-06','Europe/Berlin',Date.parse('2026-12-06T09:00:00Z'));
+ assert.equal(result.ongoing.title,'Now');assert.equal(result.next.title,'Next');assert.equal(result.allDayCount,1);
+});
