@@ -8,7 +8,7 @@ MAX_INVENTORY=300
 MAX_REMINDERS=300
 TEMPLATES={'filter':('filter','months',3),'descale':('appliance','months',3),'annual':('appliance','years',1),'battery':('safety','months',6)}
 CATEGORIES=('appliance','electronics','furniture','tools','vehicle','other')
-ACTIONS=('inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done','timer_start','timer_cancel','timer_ack')
+ACTIONS=('inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done','reminder_snooze','timer_start','timer_cancel','timer_ack')
 def txt(v,n,required=False):
     if not isinstance(v,str) or len(v)>n or required and not v.strip(): raise ValueError('Invalid household organization text')
     return v.strip()
@@ -34,10 +34,21 @@ def clean_inventory(data,p):
     docs=p.get('documents',[])
     if not isinstance(docs,list) or len(docs)>10 or not all(isinstance(x,dict) for x in docs): raise ValueError('Invalid document references')
     return {'name':txt(p.get('name'),120,True),'category':category,'room_id':room,'brand':txt(p.get('brand',''),100),'model':txt(p.get('model',''),100),'serial':txt(p.get('serial',''),120),'purchase_date':bought,'warranty_until':warranty,'note':txt(p.get('note',''),1500),'documents':[{'name':txt(x.get('name'),120,True),'reference':txt(x.get('reference',''),500)} for x in docs]}
+REPEAT_DAYS={'none':0,'daily':1,'weekly':7,'fortnightly':14}
 def clean_reminder(p):
     clock=txt(p.get('time',''),5)
     if clock and not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',clock): raise ValueError('Invalid reminder time')
-    return {'title':txt(p.get('title'),120,True),'date':day(p.get('date'),True),'time':clock,'note':txt(p.get('note',''),1000),'done':flag(p.get('done',False))}
+    repeat=p.get('repeat','none')
+    if not isinstance(repeat,str) or repeat not in REPEAT_DAYS: raise ValueError('Invalid reminder repetition')
+    scheduled=day(p.get('date'),True)
+    snooze=day(p.get('snooze_date',''))
+    if snooze and snooze<scheduled: raise ValueError('Snooze before scheduled date')
+    done=flag(p.get('done',False))
+    return {'title':txt(p.get('title'),120,True),'date':scheduled,'time':clock,'note':txt(p.get('note',''),1000),'done':done,'repeat':repeat,'snooze_date':'' if done else snooze}
+
+def reminder_date(row):
+    """Effective date; the recurrence anchor is never moved by postponement."""
+    return max(row['date'],row.get('snooze_date',''))
 def change_organization(data,p,today,actor='',now=None):
     action=p.get('action')
     if action not in ACTIONS: raise ValueError('Invalid organization action')
@@ -54,10 +65,25 @@ def change_organization(data,p,today,actor='',now=None):
         if p.get('confirmation')!='DELETE': raise ValueError('Confirmation required')
         rows.remove(row);return
     if action.endswith('_edit'):
-        value=clean({**row,**p})
+        merged={**row,**p}
+        if not inv and merged['date']!=row['date']: merged['snooze_date']=''
+        value=clean(merged)
         row.update(value)
+    elif action=='reminder_snooze':
+        if row['done'] or reminder_date(row)>today.isoformat(): raise ValueError('Reminder not due')
+        row['snooze_date']=(today+timedelta(days=1)).isoformat()
     elif action=='reminder_done':
-        row['done']=flag(p.get('done'))
+        done=flag(p.get('done'))
+        interval=REPEAT_DAYS.get(row.get('repeat','none'),0)
+        if done and interval and not row['done']:
+            scheduled=date.fromisoformat(row['date'])
+            if reminder_date(row)>today.isoformat(): raise ValueError('Recurring reminder not due')
+            steps=max(1,(today-scheduled).days//interval+1)
+            next_date=scheduled+timedelta(days=steps*interval)
+            row['date']=day(next_date.isoformat(),True)
+            row['done']=False
+        else: row['done']=done
+        row['snooze_date']=''
     elif action=='inventory_maintenance':
         key=p.get('template')
         if key not in TEMPLATES: raise ValueError('Invalid maintenance template')

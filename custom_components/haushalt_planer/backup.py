@@ -142,7 +142,7 @@ def validated(data,scope,current,today):
         out['pantry_history']=[]
         for rid,x in identified(data['pantry_history'],1000):
             check(x['unit'] in UNITS); day(x['date'])
-            out['pantry_history'].append({'id':rid,'stock_id':txt(x['stock_id'],100,True),'date':x['date'],'before':amount(x['before']),'after':amount(x['after']),'unit':x['unit'],**({'kind':'consume'} if x.get('kind')=='consume' else {})})
+            out['pantry_history'].append({'id':rid,'stock_id':txt(x['stock_id'],100,True),'date':x['date'],'before':amount(x['before']),'after':amount(x['after']),'unit':x['unit'],**({'kind':x['kind']} if x.get('kind') in ('consume','discard') else {})})
     if 'meal_templates' in data:
         out['meal_templates']=[]
         for rid,x in identified(data['meal_templates'],30):

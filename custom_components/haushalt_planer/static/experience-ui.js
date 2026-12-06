@@ -1,4 +1,6 @@
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.38.10';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.46.9';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.46.9';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.46.9';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -30,20 +32,22 @@ export function householdSuggestions(data,available){
  }
  if(prefs.meals_enabled!==false&&data.today_meals&&Array.isArray(data.today_meals.items)&&data.today_meals.items.length===0&&can('meals'))items.push({key:'meal',target:'meals',count:0});
  if(prefs.shopping_enabled!==false)add('shopping','shopping',(data.shopping||[]).filter(x=>!x.done).length);
- return items.slice(0,6);
+ const outlook=householdWeekOutlook(data);
+ if(outlook&&!outlook.personal)add('unassigned','week',outlook.days.reduce((n,x)=>n+x.unassigned,0));
+ return items.slice(0,7);
 }
 export function prioritizedSuggestions(data,available){
  // The dashboard already shows the shopping list and overdue-task count.
  // The next action list should not repeat these, and never overwhelm the user.
- return householdSuggestions(data,available).filter(x=>x.key!=='shopping'&&x.key!=='overdue').slice(0,3);
+ return householdSuggestions(data,available).filter(x=>x.key!=='shopping'&&x.key!=='overdue').sort((a,b)=>Number(b.key==='unassigned')-Number(a.key==='unassigned')).slice(0,3);
 }
 function intelligentToday(p,t,section,available){
  const suggestions=prioritizedSuggestions(p.data,new Set(available.keys()));if(!suggestions.length)return;
  const box=el(p,'div');box.className='intelligent-today';box.append(el(p,'h3',t('Gut zu wissen','Good to know')));
- const titles={overdue:t('Überfällige Aufgaben','Overdue tasks'),maintenance:t('Überfällige Wartung','Overdue maintenance'),low:t('Niedrige Vorräte','Low stock'),expiry:t('Datumsangaben prüfen','Check date labels'),meal:t('Heute ist noch keine Mahlzeit geplant','No meal planned today'),shopping:t('Offene Einkaufsartikel','Open shopping items')};
+ const titles={overdue:t('Überfällige Aufgaben','Overdue tasks'),maintenance:t('Überfällige Wartung','Overdue maintenance'),low:t('Niedrige Vorräte','Low stock'),expiry:t('Datumsangaben prüfen','Check date labels'),meal:t('Heute ist noch keine Mahlzeit geplant','No meal planned today'),shopping:t('Offene Einkaufsartikel','Open shopping items'),unassigned:t('Aufgaben ohne Zuweisung','Unassigned tasks')};
  for(const item of suggestions){
   const row=el(p,'div');row.className='intelligent-row';row.dataset.suggestion=item.key;const title=el(p,'strong',titles[item.key]+(item.count?' · '+item.count:''));row.append(title);
-  const captions={overdue:t('Aufgaben prüfen','Review tasks'),maintenance:t('Wartung prüfen','Review maintenance'),low:t('Vorräte prüfen','Check stock'),expiry:t('Daten prüfen','Check dates'),meal:t('Essen planen','Plan a meal'),shopping:t('Liste öffnen','Open list')};const action=btn(p,captions[item.key],()=>{
+  const captions={overdue:t('Aufgaben prüfen','Review tasks'),maintenance:t('Wartung prüfen','Review maintenance'),low:t('Vorräte prüfen','Check stock'),expiry:t('Daten prüfen','Check dates'),meal:t('Essen planen','Plan a meal'),shopping:t('Liste öffnen','Open list'),unassigned:t('Wochenplan prüfen','Review weekly plan')};const action=btn(p,captions[item.key],()=>{
    if(!permitted(p)||p.tab!=='dashboard'||p.busy||p.activeDialog||p.hasActiveEditor?.()||!p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key===item.target))return;
    if(item.key==='low'||item.key==='expiry'){p.pantryFilter=item.key;p.pantryQuery=''}
    if(item.key==='meal'){p.mealWeek=p.data.week;p.ingredientReport=null}
@@ -51,6 +55,550 @@ function intelligentToday(p,t,section,available){
   });action.dataset.intelligentAction=item.key;action.setAttribute('aria-label',titles[item.key]+' – '+captions[item.key]);action.disabled=p.busy;row.append(action);box.append(row)
  }
  section.append(box);
+}
+
+// 0.40: read-only planning from the current permission-filtered snapshot.
+// No device commands, automatic assignments, purchases or changes to existing lists.
+function isoDay(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+ const n=Date.parse(value+'T12:00:00Z');return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===value?n:null;
+}
+export function householdWeekOutlook(data){
+ if(!data?.access||data.access.restricted)return null;
+ const today=isoDay(data.today),week=isoDay(data.week);if(today===null||week===null||today<week||today>=week+7*86400000)return null;
+ const person=typeof data.self_person==='string'?data.self_person:'';
+ if(person&&!(data.people||[]).some(x=>x.id===person))return null;
+ // Only allow household-wide aggregation if the access projection explicitly permits it.
+ if(!person&&data.access.role!=='admin'&&data.access.others!==true)return null;
+ const unique=new Map();
+ for(const x of Array.isArray(data.rows)?data.rows:[]){
+  const day=isoDay(x?.date);
+  if(!x?.id||day===null||day<today||day>=week+7*86400000||person&&x.person!==person)continue;
+  unique.set(x.id,x);
+ }
+ const days=[];
+ for(let day=today;day<week+7*86400000;day+=86400000){
+  const date=new Date(day).toISOString().slice(0,10),rows=[...unique.values()].filter(x=>x.date===date&&!x.done&&!x.skipped);
+  const known=rows.filter(x=>typeof x.minutes==='number'&&Number.isFinite(x.minutes)&&x.minutes>=0);
+  days.push({date,open:rows.length,minutes:known.reduce((sum,x)=>sum+x.minutes,0),unassigned:rows.filter(x=>!x.person).length,unknown:rows.length-known.length});
+ }
+ return {personal:!!person,days};
+}
+function stockName(value){return typeof value==='string'?value.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase():''}
+export function stockReview(data){
+ if(!data?.access||data.access.restricted||data.preferences?.pantry_enabled===false||data.preferences?.shopping_enabled===false||!Array.isArray(data.pantry)||!Array.isArray(data.shopping))return [];
+ const open=new Set(data.shopping.filter(x=>x&&!x.done).map(x=>stockName(x.name)).filter(Boolean));
+ const result=[];
+ for(const item of data.pantry){
+  if(!item||!item.id||!stockName(item.name)||![item.quantity,item.minimum].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0)||item.quantity>=item.minimum)continue;
+  const target=typeof item.target==='number'&&Number.isFinite(item.target)&&item.target>=item.minimum?item.target:item.minimum;
+  result.push({id:item.id,name:item.name,unit:String(item.unit||''),stock:item.quantity,minimum:item.minimum,target,shortfall:Math.round((target-item.quantity)*1000)/1000,onList:open.has(stockName(item.name))});
+ }
+ return result.sort((a,b)=>Number(a.onList)-Number(b.onList)||a.name.localeCompare(b.name));
+}
+function weeklyOutlookUI(p,t,tasks){
+ const model=householdWeekOutlook(p.data);if(!model?.days.some(x=>x.open))return;
+ const details=el(p,'details');details.className='smart-week-outlook';details.dataset.experienceDisclosure='smart-week-outlook';details.open=record(p).disclosures?.['smart-week-outlook']??false;
+ details.append(el(p,'summary',t('Restliche Woche im Blick','Rest of the week at a glance')),el(p,'small',model.personal?t('Deine offenen Aufgaben ab heute','Your open tasks from today'):t('Freigegebene offene Aufgaben ab heute','Accessible open tasks from today')));
+ const fmt=new Intl.DateTimeFormat(t('de-DE','en-GB'),{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'});
+ const rows=el(p,'div');rows.className='smart-week-rows';
+ for(const item of model.days){
+  const row=el(p,'div');row.className='smart-review-row';
+  const date=fmt.format(new Date(item.date+'T12:00:00Z')),copy=el(p,'div');copy.append(el(p,'strong',date),el(p,'small',String(item.open)+' '+t('offen','open')+(item.unassigned?' · '+item.unassigned+' '+t('ohne Zuweisung','unassigned'):'')));
+  row.append(copy,el(p,'small',item.unknown?t('Bekannt: ','Known: ')+item.minutes+' min':item.minutes+' min'));rows.append(row);
+ }
+ const busiest=[...model.days].filter(x=>x.open&&!x.unknown).sort((a,b)=>b.minutes-a.minutes||a.date.localeCompare(b.date))[0];
+ if(busiest?.minutes>0)details.append(el(p,'small',t('Meiste bekannte offene Planungszeit: ','Most known open planned time: ')+fmt.format(new Date(busiest.date+'T12:00:00Z'))+' · '+busiest.minutes+' min'));
+ details.append(rows);tasks.append(details);
+}
+function stockReviewUI(p,t,main){
+ if(p.tab!=='pantry'||p.hasActiveEditor?.()||!p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key==='shopping'))return;
+ const rows=stockReview(p.data),target=main.querySelector('.pantry-inventory');if(!rows.length||!target)return;
+ const details=el(p,'details');details.className='smart-stock-review';details.dataset.experienceDisclosure='smart-stock-review';details.open=record(p).disclosures?.['smart-stock-review']??false;
+ details.append(el(p,'summary',t('Nachkaufbedarf prüfen','Review restocking needs')+' · '+rows.length),el(p,'small',t('Vorschau bis zum Zielbestand. Namensgleiche offene Artikel sind keine Mengenbestätigung.','Preview up to target stock. Matching open item names do not confirm quantities.')));
+ const number=new Intl.NumberFormat(t('de-DE','en-GB'),{maximumFractionDigits:3});
+ for(const item of rows.slice(0,12)){
+  const row=el(p,'div');row.className='smart-review-row';const copy=el(p,'div');copy.append(el(p,'strong',item.name),el(p,'small',item.onList?t('Name bereits auf einer offenen Liste · Menge prüfen','Name already on an open list · check quantity'):t('Kein gleichnamiger offener Artikel','No matching open item')));
+  const unit=p.pantryUnits?.().find(([key])=>key===item.unit)?.[1]||item.unit;
+  row.append(copy,el(p,'strong',number.format(item.shortfall)+' '+unit));details.append(row);
+ }
+ if(rows.length>12)details.append(el(p,'small',t('Weitere Artikel in der Vorratsübersicht.','More items in the pantry overview.')));
+ const action=btn(p,t('Einkaufsliste prüfen','Review shopping list'),()=>{if(permitted(p)&&p.tab==='pantry'&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.()&&p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key==='shopping'))go(p,'shopping')});
+ details.append(action);target.querySelector('h2')?.after(details);
+}
+
+// Original, independently curated grocery vocabulary (DE/EN); no third-party database copied.
+// Categories use existing persisted shopping IDs. Search stays local and does not transmit queries.
+const GROCERY_CATALOG=Object.freeze([["produce","Apfel","Apple",""],["produce","Birne","Pear",""],["produce","Banane","Banana",""],["produce","Orange","Orange",""],["produce","Mandarine","Mandarin",""],["produce","Clementine","Clementine",""],["produce","Zitrone","Lemon",""],["produce","Limette","Lime",""],["produce","Grapefruit","Grapefruit",""],["produce","Pomelo","Pomelo",""],["produce","Ananas","Pineapple",""],["produce","Mango","Mango",""],["produce","Papaya","Papaya",""],["produce","Kiwi","Kiwi",""],["produce","Avocado","Avocado",""],["produce","Weintrauben","Grapes",""],["produce","Erdbeeren","Strawberries",""],["produce","Himbeeren","Raspberries",""],["produce","Blaubeeren","Blueberries","Heidelbeeren"],["produce","Brombeeren","Blackberries",""],["produce","Johannisbeeren","Currants",""],["produce","Stachelbeeren","Gooseberries",""],["produce","Kirschen","Cherries",""],["produce","Sauerkirschen","Sour cherries",""],["produce","Pfirsich","Peach",""],["produce","Nektarine","Nectarine",""],["produce","Aprikose","Apricot",""],["produce","Pflaumen","Plums",""],["produce","Zwetschgen","Damson plums",""],["produce","Mirabellen","Mirabelle plums",""],["produce","Wassermelone","Watermelon",""],["produce","Honigmelone","Honeydew melon",""],["produce","Cantaloupe-Melone","Cantaloupe",""],["produce","Granatapfel","Pomegranate",""],["produce","Feigen","Figs",""],["produce","Datteln","Dates",""],["produce","Passionsfrucht","Passion fruit","Maracuja"],["produce","Kaki","Persimmon",""],["produce","Litschi","Lychee",""],["produce","Guave","Guava",""],["produce","Kokosnuss","Coconut",""],["produce","Quitte","Quince",""],["produce","Kumquat","Kumquat",""],["produce","Drachenfrucht","Dragon fruit",""],["produce","Rhabarber","Rhubarb",""],["produce","Kartoffeln","Potatoes","Erdäpfel"],["produce","Süßkartoffeln","Sweet potatoes",""],["produce","Zwiebeln","Onions",""],["produce","Rote Zwiebeln","Red onions",""],["produce","Schalotten","Shallots",""],["produce","Knoblauch","Garlic",""],["produce","Frühlingszwiebeln","Spring onions","Lauchzwiebeln"],["produce","Lauch","Leek","Porree"],["produce","Karotten","Carrots","Möhren;Mohrrüben"],["produce","Pastinaken","Parsnips",""],["produce","Petersilienwurzel","Parsley root",""],["produce","Sellerie","Celeriac","Knollensellerie"],["produce","Staudensellerie","Celery",""],["produce","Rote Bete","Beetroot","Rote Beete"],["produce","Rettich","Radish",""],["produce","Radieschen","Small radishes",""],["produce","Kohlrabi","Kohlrabi",""],["produce","Steckrübe","Swede",""],["produce","Tomaten","Tomatoes",""],["produce","Cherrytomaten","Cherry tomatoes",""],["produce","Rispentomaten","Vine tomatoes",""],["produce","Gurke","Cucumber","Salatgurke"],["produce","Paprika","Bell peppers",""],["produce","Rote Paprika","Red bell pepper",""],["produce","Gelbe Paprika","Yellow bell pepper",""],["produce","Grüne Paprika","Green bell pepper",""],["produce","Zucchini","Courgette","Zucchini"],["produce","Aubergine","Aubergine","Eggplant"],["produce","Kürbis","Pumpkin",""],["produce","Hokkaido-Kürbis","Hokkaido pumpkin",""],["produce","Butternut-Kürbis","Butternut squash",""],["produce","Brokkoli","Broccoli",""],["produce","Blumenkohl","Cauliflower",""],["produce","Romanesco","Romanesco",""],["produce","Rosenkohl","Brussels sprouts",""],["produce","Weißkohl","White cabbage",""],["produce","Rotkohl","Red cabbage",""],["produce","Spitzkohl","Pointed cabbage",""],["produce","Wirsing","Savoy cabbage",""],["produce","Grünkohl","Kale",""],["produce","Chinakohl","Chinese cabbage",""],["produce","Pak Choi","Bok choy",""],["produce","Fenchel","Fennel",""],["produce","Grüner Spargel","Green asparagus",""],["produce","Weißer Spargel","White asparagus",""],["produce","Artischocke","Artichoke",""],["produce","Maiskolben","Corn on the cob",""],["produce","Zuckerschoten","Snow peas",""],["produce","Grüne Bohnen","Green beans",""],["produce","Erbsen","Peas",""],["produce","Mangold","Swiss chard",""],["produce","Spinat","Spinach",""],["produce","Feldsalat","Lamb's lettuce",""],["produce","Eisbergsalat","Iceberg lettuce",""],["produce","Kopfsalat","Butterhead lettuce",""],["produce","Römersalat","Romaine lettuce",""],["produce","Rucola","Rocket","Arugula"],["produce","Endivien","Endive",""],["produce","Chicorée","Chicory",""],["produce","Radicchio","Radicchio",""],["produce","Lollo Rosso","Lollo rosso",""],["produce","Salatmischung","Mixed salad leaves",""],["produce","Kresse","Cress",""],["produce","Sprossen","Sprouts",""],["produce","Champignons","Button mushrooms",""],["produce","Braune Champignons","Chestnut mushrooms",""],["produce","Austernpilze","Oyster mushrooms",""],["produce","Shiitake","Shiitake mushrooms",""],["produce","Pfifferlinge","Chanterelles",""],["produce","Steinpilze","Porcini",""],["produce","Kräuterseitlinge","King oyster mushrooms",""],["produce","Ingwer","Ginger",""],["produce","Kurkuma frisch","Fresh turmeric",""],["produce","Chilischoten","Chilli peppers",""],["produce","Peperoni","Hot peppers",""],["produce","Petersilie","Parsley",""],["produce","Schnittlauch","Chives",""],["produce","Basilikum","Basil",""],["produce","Dill","Dill",""],["produce","Koriander","Coriander","Cilantro"],["produce","Minze","Mint",""],["produce","Rosmarin","Rosemary",""],["produce","Thymian","Thyme",""],["produce","Salbei","Sage",""],["produce","Oregano frisch","Fresh oregano",""],["produce","Estragon","Tarragon",""],["produce","Kerbel","Chervil",""],["produce","Bärlauch","Wild garlic",""],["produce","Zitronengras","Lemongrass",""],["produce","Meerrettich","Horseradish",""],["produce","Okra","Okra",""],["produce","Maniok","Cassava",""],["produce","Yamswurzel","Yam",""],["produce","Edamame frisch","Fresh edamame",""],["bakery","Brot","Bread",""],["bakery","Brötchen","Bread rolls","Semmeln;Schrippen"],["bakery","Vollkornbrot","Wholemeal bread",""],["bakery","Roggenbrot","Rye bread",""],["bakery","Mischbrot","Mixed grain bread",""],["bakery","Sauerteigbrot","Sourdough bread",""],["bakery","Dinkelbrot","Spelt bread",""],["bakery","Mehrkornbrot","Multigrain bread",""],["bakery","Pumpernickel","Pumpernickel",""],["bakery","Toastbrot","Sliced toast bread",""],["bakery","Vollkorntoast","Wholemeal toast",""],["bakery","Baguette","Baguette",""],["bakery","Ciabatta","Ciabatta",""],["bakery","Focaccia","Focaccia",""],["bakery","Fladenbrot","Flatbread",""],["bakery","Pita","Pita bread",""],["bakery","Naan","Naan bread",""],["bakery","Wraps","Tortilla wraps",""],["bakery","Bagels","Bagels",""],["bakery","Laugenbrezel","Pretzel",""],["bakery","Laugenstange","Pretzel stick",""],["bakery","Laugenbrötchen","Pretzel roll",""],["bakery","Croissant","Croissant",""],["bakery","Schokocroissant","Chocolate croissant",""],["bakery","Milchbrötchen","Milk rolls",""],["bakery","Brioche","Brioche",""],["bakery","Burgerbrötchen","Burger buns",""],["bakery","Hotdogbrötchen","Hot dog buns",""],["bakery","Knäckebrot","Crispbread",""],["bakery","Zwieback","Rusks",""],["bakery","Reiswaffeln","Rice cakes",""],["bakery","Maiswaffeln","Corn cakes",""],["bakery","Pizzateig","Pizza dough",""],["bakery","Blätterteig","Puff pastry",""],["bakery","Filo-Teig","Filo pastry",""],["bakery","Mürbeteig","Shortcrust pastry",""],["bakery","Kuchen","Cake",""],["bakery","Muffins","Muffins",""],["bakery","Donuts","Doughnuts",""],["bakery","Berliner","Jam doughnuts","Krapfen;Pfannkuchen"],["bakery","Waffeln","Waffles",""],["bakery","Rosinenbrötchen","Raisin rolls",""],["bakery","Stollen","Stollen",""],["bakery","Lebkuchen","Gingerbread",""],["bakery","Biskuitboden","Sponge cake base",""],["bakery","Torteletts","Tartlet shells",""],["bakery","Baiser","Meringue",""],["dairy","Milch","Milk",""],["dairy","Vollmilch","Whole milk",""],["dairy","Fettarme Milch","Semi-skimmed milk",""],["dairy","Magermilch","Skimmed milk",""],["dairy","H-Milch","UHT milk",""],["dairy","Laktosefreie Milch","Lactose-free milk",""],["dairy","Buttermilch","Buttermilk",""],["dairy","Kefir","Kefir",""],["dairy","Sahne","Cream","Schlagsahne;Schlagobers"],["dairy","Kochsahne","Cooking cream",""],["dairy","Saure Sahne","Sour cream","Sauerrahm"],["dairy","Schmand","Thick sour cream",""],["dairy","Crème fraîche","Crème fraîche","Creme fraiche"],["dairy","Crème légère","Light crème fraîche",""],["dairy","Kondensmilch","Evaporated milk",""],["dairy","Gezuckerte Kondensmilch","Sweetened condensed milk",""],["dairy","Joghurt","Yoghurt","Jogurt;Yogurt"],["dairy","Naturjoghurt","Plain yoghurt",""],["dairy","Griechischer Joghurt","Greek yoghurt",""],["dairy","Fruchtjoghurt","Fruit yoghurt",""],["dairy","Skyr","Skyr",""],["dairy","Quark","Quark",""],["dairy","Magerquark","Low-fat quark",""],["dairy","Speisequark","Full-fat quark",""],["dairy","Frischkäse","Cream cheese",""],["dairy","Körniger Frischkäse","Cottage cheese","Hüttenkäse"],["dairy","Mascarpone","Mascarpone",""],["dairy","Ricotta","Ricotta",""],["dairy","Butter","Butter",""],["dairy","Salzbutter","Salted butter",""],["dairy","Kräuterbutter","Herb butter",""],["dairy","Margarine","Margarine",""],["dairy","Butterschmalz","Clarified butter","Ghee"],["dairy","Eier","Eggs",""],["dairy","Wachteleier","Quail eggs",""],["dairy","Käse","Cheese",""],["dairy","Gouda","Gouda",""],["dairy","Emmentaler","Emmental",""],["dairy","Edamer","Edam",""],["dairy","Cheddar","Cheddar",""],["dairy","Mozzarella","Mozzarella",""],["dairy","Burrata","Burrata",""],["dairy","Feta","Feta",""],["dairy","Hirtenkäse","White brined cheese",""],["dairy","Parmesan","Parmesan","Parmigiano"],["dairy","Grana Padano","Grana Padano",""],["dairy","Pecorino","Pecorino",""],["dairy","Bergkäse","Alpine cheese",""],["dairy","Gruyère","Gruyère",""],["dairy","Camembert","Camembert",""],["dairy","Brie","Brie",""],["dairy","Gorgonzola","Gorgonzola",""],["dairy","Roquefort","Roquefort",""],["dairy","Blauschimmelkäse","Blue cheese",""],["dairy","Ziegenkäse","Goat cheese",""],["dairy","Halloumi","Halloumi",""],["dairy","Raclettekäse","Raclette cheese",""],["dairy","Schmelzkäse","Processed cheese",""],["dairy","Reibekäse","Grated cheese",""],["dairy","Scheibenkäse","Sliced cheese",""],["dairy","Harzer Käse","Harzer cheese",""],["dairy","Haferdrink","Oat milk","Hafermilch"],["dairy","Sojadrink","Soy milk","Sojamilch"],["dairy","Mandeldrink","Almond milk","Mandelmilch"],["dairy","Reisdrink","Rice milk","Reismilch"],["dairy","Kokosdrink","Coconut drink",""],["dairy","Sojajoghurt","Soy yoghurt",""],["dairy","Haferjoghurt","Oat yoghurt",""],["dairy","Vegane Sahne","Plant-based cream",""],["dairy","Veganer Käse","Vegan cheese",""],["dairy","Tofu","Tofu",""],["dairy","Räuchertofu","Smoked tofu",""],["dairy","Seidentofu","Silken tofu",""],["dairy","Tempeh","Tempeh",""],["dairy","Seitan","Seitan",""],["dairy","Milchreis gekühlt","Chilled rice pudding",""],["dairy","Pudding gekühlt","Chilled pudding",""],["meat","Hähnchenbrust","Chicken breast","Hühnerbrust"],["meat","Hähnchenschenkel","Chicken legs",""],["meat","Hähnchenflügel","Chicken wings",""],["meat","Ganzes Hähnchen","Whole chicken",""],["meat","Hähnchengeschnetzeltes","Chicken strips",""],["meat","Putenbrust","Turkey breast",""],["meat","Putenschnitzel","Turkey escalopes",""],["meat","Putenhack","Ground turkey",""],["meat","Ente","Duck",""],["meat","Entenbrust","Duck breast",""],["meat","Gans","Goose",""],["meat","Rindfleisch","Beef",""],["meat","Rinderhack","Ground beef","Hackfleisch"],["meat","Gemischtes Hackfleisch","Mixed minced meat",""],["meat","Rinderfilet","Beef fillet",""],["meat","Rumpsteak","Rump steak",""],["meat","Hüftsteak","Sirloin steak",""],["meat","Entrecôte","Ribeye steak",""],["meat","Rindergulasch","Beef stew meat",""],["meat","Rinderrouladen","Beef roulades",""],["meat","Suppenfleisch","Boiling beef",""],["meat","Rinderbrust","Beef brisket",""],["meat","Schweinefleisch","Pork",""],["meat","Schweinefilet","Pork tenderloin",""],["meat","Schweinekotelett","Pork chops",""],["meat","Schweineschnitzel","Pork escalopes",""],["meat","Schweinenacken","Pork neck",""],["meat","Schweinebauch","Pork belly",""],["meat","Schweinehack","Ground pork",""],["meat","Schweinegulasch","Pork stew meat",""],["meat","Spareribs","Spareribs",""],["meat","Kalbfleisch","Veal",""],["meat","Kalbsschnitzel","Veal escalope",""],["meat","Lammfleisch","Lamb",""],["meat","Lammkotelett","Lamb chops",""],["meat","Lammkeule","Leg of lamb",""],["meat","Wildfleisch","Venison",""],["meat","Speck","Bacon",""],["meat","Schinken","Ham",""],["meat","Kochschinken","Cooked ham",""],["meat","Rohschinken","Cured ham",""],["meat","Parmaschinken","Parma ham",""],["meat","Salami","Salami",""],["meat","Chorizo","Chorizo",""],["meat","Mortadella","Mortadella",""],["meat","Lyoner","Bologna sausage",""],["meat","Fleischwurst","German bologna",""],["meat","Leberwurst","Liver sausage",""],["meat","Teewurst","Teewurst",""],["meat","Bratwurst","Bratwurst",""],["meat","Wiener Würstchen","Frankfurters",""],["meat","Bockwurst","Bockwurst",""],["meat","Weißwurst","White sausage",""],["meat","Mett","Seasoned minced pork",""],["meat","Leber","Liver",""],["meat","Lachs","Salmon",""],["meat","Räucherlachs","Smoked salmon",""],["meat","Forelle","Trout",""],["meat","Kabeljau","Cod","Dorsch"],["meat","Seelachs","Pollock",""],["meat","Thunfisch frisch","Fresh tuna",""],["meat","Makrele","Mackerel",""],["meat","Hering","Herring",""],["meat","Matjes","Matjes herring",""],["meat","Sardinen frisch","Fresh sardines",""],["meat","Dorade","Sea bream",""],["meat","Wolfsbarsch","Sea bass",""],["meat","Scholle","Plaice",""],["meat","Zander","Pike-perch",""],["meat","Heilbutt","Halibut",""],["meat","Garnelen","Prawns","Shrimps"],["meat","Miesmuscheln","Mussels",""],["meat","Jakobsmuscheln","Scallops",""],["meat","Tintenfisch","Squid",""],["meat","Oktopus","Octopus",""],["meat","Krabben","Crab",""],["meat","Hummer","Lobster",""],["meat","Fischfilet","Fish fillets",""],["meat","Veganes Hack","Plant-based mince",""],["meat","Vegane Bratwurst","Plant-based sausage",""],["meat","Vegane Schnitzel","Plant-based schnitzels",""],["pantry","Reis","Rice",""],["pantry","Basmatireis","Basmati rice",""],["pantry","Jasminreis","Jasmine rice",""],["pantry","Naturreis","Brown rice",""],["pantry","Risottoreis","Risotto rice",""],["pantry","Milchreis","Rice pudding rice",""],["pantry","Sushireis","Sushi rice",""],["pantry","Wildreis","Wild rice",""],["pantry","Couscous","Couscous",""],["pantry","Bulgur","Bulgur",""],["pantry","Quinoa","Quinoa",""],["pantry","Hirse","Millet",""],["pantry","Buchweizen","Buckwheat",""],["pantry","Gerste","Barley",""],["pantry","Graupen","Pearl barley",""],["pantry","Polenta","Polenta",""],["pantry","Grieß","Semolina",""],["pantry","Haferflocken","Rolled oats",""],["pantry","Dinkelflocken","Spelt flakes",""],["pantry","Müsli","Muesli",""],["pantry","Granola","Granola",""],["pantry","Cornflakes","Cornflakes",""],["pantry","Nudeln","Pasta",""],["pantry","Spaghetti","Spaghetti",""],["pantry","Penne","Penne",""],["pantry","Fusilli","Fusilli",""],["pantry","Farfalle","Farfalle",""],["pantry","Tagliatelle","Tagliatelle",""],["pantry","Linguine","Linguine",""],["pantry","Lasagneplatten","Lasagne sheets",""],["pantry","Makkaroni","Macaroni",""],["pantry","Cannelloni","Cannelloni",""],["pantry","Tortellini","Tortellini",""],["pantry","Gnocchi","Gnocchi",""],["pantry","Spätzle","Spaetzle",""],["pantry","Reisnudeln","Rice noodles",""],["pantry","Glasnudeln","Glass noodles",""],["pantry","Udon","Udon noodles",""],["pantry","Soba","Soba noodles",""],["pantry","Ramen","Ramen noodles",""],["pantry","Mie-Nudeln","Egg noodles",""],["pantry","Weizenmehl","Wheat flour","Mehl"],["pantry","Weizenmehl Type 405","Plain flour",""],["pantry","Weizenmehl Type 550","Bread flour",""],["pantry","Vollkornmehl","Wholemeal flour",""],["pantry","Dinkelmehl","Spelt flour",""],["pantry","Roggenmehl","Rye flour",""],["pantry","Maismehl","Corn flour",""],["pantry","Reismehl","Rice flour",""],["pantry","Kichererbsenmehl","Chickpea flour",""],["pantry","Mandelmehl","Almond flour",""],["pantry","Kokosmehl","Coconut flour",""],["pantry","Speisestärke","Cornstarch","Maisstärke"],["pantry","Kartoffelstärke","Potato starch",""],["pantry","Backpulver","Baking powder",""],["pantry","Natron","Baking soda",""],["pantry","Trockenhefe","Dried yeast",""],["pantry","Frische Hefe","Fresh yeast",""],["pantry","Vanillezucker","Vanilla sugar",""],["pantry","Vanilleextrakt","Vanilla extract",""],["pantry","Vanilleschote","Vanilla pod",""],["pantry","Zucker","Sugar",""],["pantry","Brauner Zucker","Brown sugar",""],["pantry","Puderzucker","Icing sugar",""],["pantry","Rohrzucker","Cane sugar",""],["pantry","Gelierzucker","Jam sugar",""],["pantry","Honig","Honey",""],["pantry","Ahornsirup","Maple syrup",""],["pantry","Agavendicksaft","Agave syrup",""],["pantry","Dattelsirup","Date syrup",""],["pantry","Melasse","Molasses",""],["pantry","Erythrit","Erythritol",""],["pantry","Xylit","Xylitol",""],["pantry","Kakao","Cocoa powder",""],["pantry","Backkakao","Unsweetened cocoa powder",""],["pantry","Kuvertüre","Couverture chocolate",""],["pantry","Schokotropfen","Chocolate chips",""],["pantry","Schokolade","Chocolate",""],["pantry","Vollmilchschokolade","Milk chocolate",""],["pantry","Zartbitterschokolade","Dark chocolate",""],["pantry","Weiße Schokolade","White chocolate",""],["pantry","Marzipan","Marzipan",""],["pantry","Gelatine","Gelatin",""],["pantry","Agar-Agar","Agar agar",""],["pantry","Pektin","Pectin",""],["pantry","Puddingpulver","Custard powder",""],["pantry","Semmelbrösel","Breadcrumbs","Paniermehl"],["pantry","Panko","Panko breadcrumbs",""],["pantry","Mandeln","Almonds",""],["pantry","Haselnüsse","Hazelnuts",""],["pantry","Walnüsse","Walnuts",""],["pantry","Cashewkerne","Cashews",""],["pantry","Pistazien","Pistachios",""],["pantry","Erdnüsse","Peanuts",""],["pantry","Pekannüsse","Pecans",""],["pantry","Macadamianüsse","Macadamias",""],["pantry","Paranüsse","Brazil nuts",""],["pantry","Pinienkerne","Pine nuts",""],["pantry","Sonnenblumenkerne","Sunflower seeds",""],["pantry","Kürbiskerne","Pumpkin seeds",""],["pantry","Sesam","Sesame seeds",""],["pantry","Leinsamen","Flaxseeds",""],["pantry","Chiasamen","Chia seeds",""],["pantry","Mohn","Poppy seeds",""],["pantry","Hanfsamen","Hemp seeds",""],["pantry","Rosinen","Raisins",""],["pantry","Getrocknete Aprikosen","Dried apricots",""],["pantry","Getrocknete Feigen","Dried figs",""],["pantry","Cranberries getrocknet","Dried cranberries",""],["pantry","Trockenpflaumen","Prunes",""],["pantry","Kokosraspeln","Desiccated coconut",""],["pantry","Rote Linsen","Red lentils",""],["pantry","Grüne Linsen","Green lentils",""],["pantry","Belugalinsen","Black lentils",""],["pantry","Berglinsen","Brown lentils",""],["pantry","Kichererbsen","Chickpeas",""],["pantry","Kidneybohnen","Kidney beans",""],["pantry","Schwarze Bohnen","Black beans",""],["pantry","Weiße Bohnen","White beans",""],["pantry","Pintobohnen","Pinto beans",""],["pantry","Mungbohnen","Mung beans",""],["pantry","Sojabohnen","Soybeans",""],["pantry","Getrocknete Erbsen","Dried peas",""],["pantry","Dosenmais","Canned corn",""],["pantry","Dosenerbsen","Canned peas",""],["pantry","Dosentomaten","Canned tomatoes",""],["pantry","Gehackte Tomaten","Chopped tomatoes",""],["pantry","Passierte Tomaten","Passata",""],["pantry","Tomatenmark","Tomato paste",""],["pantry","Getrocknete Tomaten","Sun-dried tomatoes",""],["pantry","Kokosmilch","Coconut milk",""],["pantry","Kokoscreme","Coconut cream",""],["pantry","Thunfisch in Dosen","Canned tuna",""],["pantry","Sardinen in Dosen","Canned sardines",""],["pantry","Makrele in Dosen","Canned mackerel",""],["pantry","Oliven","Olives",""],["pantry","Kapern","Capers",""],["pantry","Gewürzgurken","Pickles",""],["pantry","Cornichons","Cornichons",""],["pantry","Silberzwiebeln","Pickled onions",""],["pantry","Sauerkraut","Sauerkraut",""],["pantry","Rotkohl im Glas","Jarred red cabbage",""],["pantry","Artischockenherzen","Artichoke hearts",""],["pantry","Bambussprossen","Bamboo shoots",""],["pantry","Wasserkastanien","Water chestnuts",""],["pantry","Kimchi","Kimchi",""],["pantry","Ajvar","Ajvar",""],["pantry","Pesto","Pesto",""],["pantry","Pesto Rosso","Red pesto",""],["pantry","Tomatensauce","Tomato sauce",""],["pantry","Salsa","Salsa",""],["pantry","Tahin","Tahini",""],["pantry","Erdnussbutter","Peanut butter",""],["pantry","Mandelmus","Almond butter",""],["pantry","Cashewmus","Cashew butter",""],["pantry","Haselnusscreme","Hazelnut spread",""],["pantry","Marmelade","Jam",""],["pantry","Erdbeermarmelade","Strawberry jam",""],["pantry","Aprikosenmarmelade","Apricot jam",""],["pantry","Apfelmus","Apple sauce",""],["pantry","Pflaumenmus","Plum butter",""],["pantry","Olivenöl","Olive oil",""],["pantry","Rapsöl","Rapeseed oil","Canola oil"],["pantry","Sonnenblumenöl","Sunflower oil",""],["pantry","Sesamöl","Sesame oil",""],["pantry","Kokosöl","Coconut oil",""],["pantry","Leinöl","Flaxseed oil",""],["pantry","Walnussöl","Walnut oil",""],["pantry","Kürbiskernöl","Pumpkin seed oil",""],["pantry","Erdnussöl","Peanut oil",""],["pantry","Balsamico","Balsamic vinegar",""],["pantry","Apfelessig","Apple cider vinegar",""],["pantry","Weißweinessig","White wine vinegar",""],["pantry","Rotweinessig","Red wine vinegar",""],["pantry","Reisessig","Rice vinegar",""],["pantry","Essig","Vinegar",""],["pantry","Senf","Mustard",""],["pantry","Dijon-Senf","Dijon mustard",""],["pantry","Süßer Senf","Sweet mustard",""],["pantry","Ketchup","Ketchup",""],["pantry","Mayonnaise","Mayonnaise",""],["pantry","Remoulade","Remoulade",""],["pantry","Sojasauce","Soy sauce",""],["pantry","Tamari","Tamari",""],["pantry","Fischsauce","Fish sauce",""],["pantry","Austernsauce","Oyster sauce",""],["pantry","Worcestersauce","Worcestershire sauce",""],["pantry","Teriyakisauce","Teriyaki sauce",""],["pantry","Sriracha","Sriracha",""],["pantry","Chilisauce","Chilli sauce",""],["pantry","BBQ-Sauce","Barbecue sauce",""],["pantry","Currypaste rot","Red curry paste",""],["pantry","Currypaste grün","Green curry paste",""],["pantry","Misopaste","Miso paste",""],["pantry","Harissa","Harissa",""],["pantry","Gemüsebrühe","Vegetable stock",""],["pantry","Hühnerbrühe","Chicken stock",""],["pantry","Rinderbrühe","Beef stock",""],["pantry","Fischfond","Fish stock",""],["pantry","Gemüsefond","Vegetable stock concentrate",""],["pantry","Brühwürfel","Stock cubes",""],["pantry","Salz","Salt",""],["pantry","Meersalz","Sea salt",""],["pantry","Pfeffer","Pepper",""],["pantry","Schwarzer Pfeffer","Black pepper",""],["pantry","Weißer Pfeffer","White pepper",""],["pantry","Paprikapulver","Paprika powder",""],["pantry","Geräuchertes Paprikapulver","Smoked paprika",""],["pantry","Cayennepfeffer","Cayenne pepper",""],["pantry","Chiliflocken","Chilli flakes",""],["pantry","Curry","Curry powder",""],["pantry","Kurkuma","Turmeric",""],["pantry","Kreuzkümmel","Cumin",""],["pantry","Kümmel","Caraway",""],["pantry","Zimt","Cinnamon",""],["pantry","Muskatnuss","Nutmeg",""],["pantry","Nelken","Cloves",""],["pantry","Kardamom","Cardamom",""],["pantry","Piment","Allspice",""],["pantry","Sternanis","Star anise",""],["pantry","Anis","Anise",""],["pantry","Fenchelsamen","Fennel seeds",""],["pantry","Koriandersamen","Coriander seeds",""],["pantry","Senfkörner","Mustard seeds",""],["pantry","Lorbeerblätter","Bay leaves",""],["pantry","Wacholderbeeren","Juniper berries",""],["pantry","Safran","Saffron",""],["pantry","Oregano","Oregano",""],["pantry","Basilikum getrocknet","Dried basil",""],["pantry","Thymian getrocknet","Dried thyme",""],["pantry","Rosmarin getrocknet","Dried rosemary",""],["pantry","Majoran","Marjoram",""],["pantry","Bohnenkraut","Savory",""],["pantry","Knoblauchpulver","Garlic powder",""],["pantry","Zwiebelpulver","Onion powder",""],["pantry","Ingwerpulver","Ground ginger",""],["pantry","Garam Masala","Garam masala",""],["pantry","Ras el Hanout","Ras el hanout",""],["pantry","Za'atar","Zaatar",""],["pantry","Sumach","Sumac",""],["pantry","Fünf-Gewürze-Pulver","Five spice powder",""],["pantry","Kräuter der Provence","Herbes de Provence",""],["pantry","Italienische Kräuter","Italian seasoning",""],["pantry","Zitronensäure","Citric acid",""],["pantry","Backaroma","Baking flavouring",""],["pantry","Lebensmittelfarbe","Food colouring",""],["pantry","Nori","Nori sheets",""],["pantry","Reispapier","Rice paper",""],["pantry","Tamarindenpaste","Tamarind paste",""],["pantry","Gochujang","Gochujang",""],["pantry","Sambal Oelek","Sambal oelek",""],["pantry","Tortillachips","Tortilla chips",""],["pantry","Kartoffelchips","Potato crisps",""],["pantry","Salzstangen","Pretzel sticks",""],["pantry","Popcorn","Popcorn",""],["pantry","Cracker","Crackers",""],["pantry","Kekse","Biscuits","Cookies"],["pantry","Butterkekse","Butter biscuits",""],["pantry","Haferkekse","Oat biscuits",""],["pantry","Gummibärchen","Gummy bears",""],["pantry","Bonbons","Sweets",""],["pantry","Kaugummi","Chewing gum",""],["pantry","Fruchtriegel","Fruit bars",""],["pantry","Müsliriegel","Cereal bars",""],["pantry","Proteinriegel","Protein bars",""],["pantry","Porridge","Porridge",""],["pantry","Zwiebelröstung","Fried onions",""],["pantry","Röstzwiebeln","Crispy fried onions",""],["pantry","Apfelchips","Apple crisps",""],["pantry","Studentenfutter","Trail mix",""],["pantry","Kakaonibs","Cacao nibs",""],["pantry","Milchpulver","Milk powder",""],["pantry","Getrocknete Pilze","Dried mushrooms",""],["pantry","Instantnudeln","Instant noodles",""],["pantry","Kartoffelpüreepulver","Instant mashed potatoes",""],["pantry","Fertigsuppe","Instant soup",""],["pantry","Dosensuppe","Canned soup",""],["frozen","TK-Erbsen","Frozen peas",""],["frozen","TK-Brokkoli","Frozen broccoli",""],["frozen","TK-Blumenkohl","Frozen cauliflower",""],["frozen","TK-Spinat","Frozen spinach",""],["frozen","TK-Rahmspinat","Frozen creamed spinach",""],["frozen","TK-Mais","Frozen corn",""],["frozen","TK-Bohnen","Frozen beans",""],["frozen","TK-Gemüsemischung","Frozen mixed vegetables",""],["frozen","TK-Kaisergemüse","Frozen mixed florets",""],["frozen","TK-Wokgemüse","Frozen stir-fry vegetables",""],["frozen","TK-Edamame","Frozen edamame",""],["frozen","TK-Kräuter","Frozen herbs",""],["frozen","TK-Erdbeeren","Frozen strawberries",""],["frozen","TK-Himbeeren","Frozen raspberries",""],["frozen","TK-Blaubeeren","Frozen blueberries",""],["frozen","TK-Beerenmischung","Frozen mixed berries",""],["frozen","TK-Mango","Frozen mango",""],["frozen","TK-Kirschen","Frozen cherries",""],["frozen","TK-Fischfilet","Frozen fish fillets",""],["frozen","TK-Lachs","Frozen salmon",""],["frozen","TK-Garnelen","Frozen prawns",""],["frozen","Fischstäbchen","Fish fingers",""],["frozen","TK-Hähnchen","Frozen chicken",""],["frozen","Chicken Nuggets","Chicken nuggets",""],["frozen","TK-Pizza","Frozen pizza",""],["frozen","TK-Lasagne","Frozen lasagne",""],["frozen","TK-Pommes","Frozen fries",""],["frozen","TK-Kroketten","Frozen croquettes",""],["frozen","TK-Rösti","Frozen hash browns",""],["frozen","TK-Kartoffelspalten","Frozen potato wedges",""],["frozen","TK-Brötchen","Frozen bread rolls",""],["frozen","TK-Croissants","Frozen croissants",""],["frozen","TK-Blätterteig","Frozen puff pastry",""],["frozen","TK-Samosas","Frozen samosas",""],["frozen","TK-Frühlingsrollen","Frozen spring rolls",""],["frozen","TK-Dumplings","Frozen dumplings",""],["frozen","Eiscreme","Ice cream","Speiseeis"],["frozen","Vanilleeis","Vanilla ice cream",""],["frozen","Schokoladeneis","Chocolate ice cream",""],["frozen","Sorbet","Sorbet",""],["frozen","Eiswürfel","Ice cubes",""],["drinks","Wasser","Water",""],["drinks","Mineralwasser","Mineral water",""],["drinks","Stilles Wasser","Still water",""],["drinks","Sprudelwasser","Sparkling water",""],["drinks","Apfelsaft","Apple juice",""],["drinks","Orangensaft","Orange juice",""],["drinks","Traubensaft","Grape juice",""],["drinks","Multivitaminsaft","Multivitamin juice",""],["drinks","Tomatensaft","Tomato juice",""],["drinks","Karottensaft","Carrot juice",""],["drinks","Ananassaft","Pineapple juice",""],["drinks","Cranberrysaft","Cranberry juice",""],["drinks","Zitronensaft","Lemon juice",""],["drinks","Limettensaft","Lime juice",""],["drinks","Apfelschorle","Apple spritzer",""],["drinks","Limonade","Lemonade",""],["drinks","Cola","Cola",""],["drinks","Tonic Water","Tonic water",""],["drinks","Ginger Ale","Ginger ale",""],["drinks","Eistee","Iced tea",""],["drinks","Energy Drink","Energy drink",""],["drinks","Sportgetränk","Sports drink",""],["drinks","Kaffee","Coffee",""],["drinks","Kaffeebohnen","Coffee beans",""],["drinks","Kaffeepulver","Ground coffee",""],["drinks","Espresso","Espresso",""],["drinks","Kaffeekapseln","Coffee capsules",""],["drinks","Kaffeepads","Coffee pods",""],["drinks","Instantkaffee","Instant coffee",""],["drinks","Entkoffeinierter Kaffee","Decaffeinated coffee",""],["drinks","Schwarztee","Black tea",""],["drinks","Grüntee","Green tea",""],["drinks","Kamillentee","Chamomile tea",""],["drinks","Pfefferminztee","Peppermint tea",""],["drinks","Früchtetee","Fruit tea",""],["drinks","Kräutertee","Herbal tea",""],["drinks","Rooibostee","Rooibos tea",""],["drinks","Matcha","Matcha",""],["drinks","Chai","Chai",""],["drinks","Kakaogetränk","Drinking chocolate",""],["drinks","Trinkkakao","Hot chocolate powder",""],["drinks","Kombucha","Kombucha",""],["drinks","Sirup","Drink syrup",""],["drinks","Holunderblütensirup","Elderflower cordial",""],["drinks","Smoothie","Smoothie",""],["drinks","Kokoswasser","Coconut water",""],["drinks","Alkoholfreies Bier","Alcohol-free beer",""],["drinks","Alkoholfreier Sekt","Alcohol-free sparkling wine",""],["drinks","Bier","Beer",""],["drinks","Weißwein","White wine",""],["drinks","Rotwein","Red wine",""],["drinks","Sekt","Sparkling wine",""],["drinks","Cider","Cider",""],["household","Toilettenpapier","Toilet paper",""],["household","Küchenrolle","Paper towels",""],["household","Taschentücher","Tissues",""],["household","Servietten","Napkins",""],["household","Müllbeutel","Bin bags",""],["household","Gefrierbeutel","Freezer bags",""],["household","Frischhaltefolie","Cling film",""],["household","Alufolie","Aluminium foil",""],["household","Backpapier","Baking paper",""],["household","Kaffeefilter","Coffee filters",""],["household","Teefilter","Tea filters",""],["household","Spülmittel","Washing-up liquid",""],["household","Spülmaschinentabs","Dishwasher tablets",""],["household","Klarspüler","Rinse aid",""],["household","Spülmaschinensalz","Dishwasher salt",""],["household","Spülschwamm","Dish sponge",""],["household","Spülbürste","Dish brush",""],["household","Geschirrtuch","Tea towel",""],["household","Mikrofasertuch","Microfibre cloth",""],["household","Allzweckreiniger","All-purpose cleaner",""],["household","Glasreiniger","Glass cleaner",""],["household","Badreiniger","Bathroom cleaner",""],["household","WC-Reiniger","Toilet cleaner",""],["household","Kalkreiniger","Limescale remover",""],["household","Bodenreiniger","Floor cleaner",""],["household","Waschmittel","Laundry detergent",""],["household","Colorwaschmittel","Colour detergent",""],["household","Feinwaschmittel","Delicates detergent",""],["household","Weichspüler","Fabric softener",""],["household","Fleckentferner","Stain remover",""],["household","Wäscheklammern","Clothes pegs",""],["household","Gummihandschuhe","Rubber gloves",""],["household","Handseife","Hand soap",""],["household","Duschgel","Shower gel",""],["household","Shampoo","Shampoo",""],["household","Spülung","Hair conditioner",""],["household","Zahnpasta","Toothpaste",""],["household","Zahnbürste","Toothbrush",""],["household","Zahnseide","Dental floss",""],["household","Mundspülung","Mouthwash",""],["household","Deodorant","Deodorant",""],["household","Rasierschaum","Shaving foam",""],["household","Rasierklingen","Razor blades",""],["household","Wattepads","Cotton pads",""],["household","Wattestäbchen","Cotton swabs",""],["household","Handcreme","Hand cream",""],["household","Körperlotion","Body lotion",""],["household","Sonnencreme","Sunscreen",""],["household","Lippenpflege","Lip balm",""],["household","Tampons","Tampons",""],["household","Binden","Sanitary pads",""],["household","Slipeinlagen","Panty liners",""],["household","Windeln","Nappies","Diapers"],["household","Feuchttücher","Wet wipes",""],["household","Babyöl","Baby oil",""],["household","Babybrei","Baby food puree",""],["household","Kerzen","Candles",""],["household","Streichhölzer","Matches",""],["household","Batterien","Batteries",""],["household","Glühbirnen","Light bulbs",""],["household","Staubsaugerbeutel","Vacuum bags",""],["household","Pflaster","Plasters","Bandages"],["household","Schuhcreme","Shoe polish",""],["household","Kleiderroller","Lint roller",""],["household","Entkalker","Descaler",""],["household","Putzlappen","Cleaning cloths",""],["household","Topfreiniger","Scouring pads",""],["household","Schwämme","Sponges",""],["household","Einkaufstasche","Shopping bag",""],["pets","Hundefutter","Dog food",""],["pets","Hundetrockenfutter","Dry dog food",""],["pets","Hundenassfutter","Wet dog food",""],["pets","Hundeleckerlis","Dog treats",""],["pets","Hundekotbeutel","Dog waste bags",""],["pets","Kauknochen","Dog chews",""],["pets","Katzenfutter","Cat food",""],["pets","Katzentrockenfutter","Dry cat food",""],["pets","Katzennassfutter","Wet cat food",""],["pets","Katzenleckerlis","Cat treats",""],["pets","Katzenstreu","Cat litter",""],["pets","Vogelfutter","Bird food",""],["pets","Kaninchenfutter","Rabbit food",""],["pets","Heu","Hay",""],["pets","Kleintierstreu","Small animal bedding",""],["pets","Fischfutter","Fish food",""],["pets","Hamsterfutter","Hamster food",""],["pets","Meerschweinchenfutter","Guinea pig food",""],["pets","Hundeshampoo","Dog shampoo",""],["pets","Zahnpflegesticks","Dental dog chews",""],["other","Blumen","Flowers",""],["other","Geschenkpapier","Wrapping paper",""],["other","Klebeband","Adhesive tape",""],["other","Schreibpapier","Writing paper",""],["other","Briefumschläge","Envelopes",""],["other","Stifte","Pens",""],["other","Notizblock","Notepad",""],["other","Grußkarte","Greeting card",""],["other","Gartenerde","Potting soil",""],["other","Pflanzendünger","Plant fertiliser",""],["other","Blumenzwiebeln","Flower bulbs",""],["other","Gemüsesamen","Vegetable seeds",""],["other","Grillkohle","Charcoal",""],["other","Grillanzünder","Firelighters",""],["other","Picknickgeschirr","Picnic tableware",""]].map(Object.freeze));
+export const groceryCatalogSize=GROCERY_CATALOG.length+OFF_GROCERY_CATALOG.length;
+function groceryKey(value){return String(value??'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim()}
+const groceryKeys=value=>{const text=String(value??'');return [...new Set([groceryKey(text),groceryKey(text.replace(/ä/gi,'a').replace(/ö/gi,'o').replace(/ü/gi,'u'))])].filter(Boolean)};
+const groceryIndex=[...GROCERY_CATALOG,...OFF_GROCERY_CATALOG].map(([category,de,en,aliases],i)=>({category,de,en,external:i>=GROCERY_CATALOG.length,keys:[de,en,...aliases.split(';')].flatMap(groceryKeys)}));
+const groceryCategories=new Set(GROCERY_CATALOG.map(x=>x[0]));
+const groceryByName=new Map(),groceryByAlias=new Map();
+for(const row of groceryIndex){for(const key of [groceryKey(row.de),groceryKey(row.en)]){const k=row.category+'|'+key;if(!groceryByName.has(k))groceryByName.set(k,row)}for(const key of row.keys){const k=row.category+'|'+key;if(!groceryByAlias.has(k))groceryByAlias.set(k,row)}}
+export function grocerySearch(query,language='de',saved=[],limit=8,history=[]){
+ const q=groceryKey(String(query??'').slice(0,120));if(q.length<2)return [];
+ const words=q.split(' '),rank=keys=>{if(keys.includes(q))return 0;if(keys.some(k=>k.startsWith(q)))return 1;if(keys.some(k=>words.every(w=>k.split(' ').some(part=>part.startsWith(w)))))return 2;if(keys.some(k=>words.every(w=>k.includes(w))))return 3;return 99};
+ const result=[];
+ for(const row of groceryIndex){const score=rank(row.keys);if(score<99)result.push({name:language==='en'?row.en:row.de,category:row.category,score,saved:false,favorite:false,external:row.external})}
+ for(const row of Array.isArray(saved)?saved:[]){if(typeof row?.name!=='string'||!row.name.trim()||row.name.length>120||!groceryCategories.has(row.category))continue;const score=rank(groceryKeys(row.name));if(score<99)result.push({name:row.name,category:row.category,score,saved:true,favorite:row.favorite===true,quantity:typeof row.quantity==='string'?row.quantity.slice(0,60):''})}
+ for(const row of Array.isArray(history)?history:[]){if(row?.done!==true||typeof row.name!=='string'||!row.name.trim()||row.name.length>120||!groceryCategories.has(row.category))continue;const score=rank(groceryKeys(row.name));if(score<99)result.push({name:row.name,category:row.category,score,saved:false,favorite:false,history:true,quantity:typeof row.quantity==='string'?row.quantity.slice(0,60):''})}
+ result.sort((a,b)=>a.score-b.score||Number(b.saved)-Number(a.saved)||Number(!!b.history)-Number(!!a.history)||Number(b.favorite)-Number(a.favorite)||Number(!!a.external)-Number(!!b.external)||a.name.localeCompare(b.name,language==='en'?'en':'de'));
+ const seen=new Set(),out=[];const cap=Number.isInteger(limit)?Math.max(1,Math.min(20,limit)):8;
+ for(const row of result){const key=groceryKey(row.name);if(seen.has(key))continue;seen.add(key);out.push({name:row.name,category:row.category,saved:row.saved,...(row.history?{history:true}:{}),...(row.external?{external:true}:{}),...(row.quantity?.trim()?{quantity:row.quantity}:{})});if(out.length>=cap)break}return out;
+}
+// Shopping amounts are suggestions only. Keep the existing quantity string API and legacy free text.
+const GROCERY_UNITS=Object.freeze({
+ piece:{de:'Stk.',en:'pcs',min:1,max:30,step:1,start:1},
+ g:{de:'g',en:'g',min:25,max:2000,step:25,start:250},
+ kg:{de:'kg',en:'kg',min:0.1,max:10,step:0.1,start:1},
+ ml:{de:'ml',en:'ml',min:25,max:2000,step:25,start:250},
+ l:{de:'l',en:'l',min:0.25,max:10,step:0.25,start:1},
+ pack:{de:'Packung',en:'pack',min:1,max:20,step:1,start:1},
+ bottle:{de:'Flasche',en:'bottle',min:1,max:20,step:1,start:1},
+ can:{de:'Dose',en:'can',min:1,max:20,step:1,start:1},
+ jar:{de:'Glas',en:'jar',min:1,max:20,step:1,start:1},
+ bunch:{de:'Bund',en:'bunch',min:1,max:10,step:1,start:1},
+ bag:{de:'Beutel',en:'bag',min:1,max:20,step:1,start:1},
+ roll:{de:'Rolle',en:'roll',min:1,max:24,step:1,start:1}
+});
+export function groceryDefaultAmount(name,category){
+ const key=category+'|'+groceryKey(name),row=groceryByName.get(key)||groceryByAlias.get(key);
+ if(!row)return null;
+ const n=groceryKey(row.de)+' '+groceryKey(row.en);
+ const pick=(unit,value=GROCERY_UNITS[unit].start)=>({unit,value});
+ if(category==='drinks'){
+  if(/kaffee|coffee|tee|\btea\b|matcha|kakao|chocolate powder/.test(n)&&!/eistee|iced tea|iced coffee|kaffeegetraenk|coffee drink/.test(n))return pick('pack');
+  return pick('l');
+ }
+ if(category==='produce'){
+  if(/kartoffel|potato|zwiebel|onion|karotte|carrot|parsnip|pastinak/.test(n))return pick('kg');
+  if(/beeren|berries|berry|kirschen|cherries|trauben|grapes|pilze|mushroom|spinat|spinach|bohnen|beans|erbsen|peas|sprossen|sprouts/.test(n))return pick('g');
+  if(/petersilie|parsley|schnittlauch|chives|basilikum|basil|dill|koriander|coriander|minze|mint|rosmarin|rosemary|thymian|thyme|salbei|sage|oregano|estragon|tarragon|kerbel|chervil|baerlauch|wild garlic|kresse|cress/.test(n))return pick('bunch');
+  return pick('piece');
+ }
+ if(category==='dairy'){
+  if(/milch|milk|drink|buttermilk|kefir/.test(n)&&!/milchreis|rice pudding|kondensmilch|condensed|evaporated|milchpulver|milk powder/.test(n))return pick('l');
+  if(/sahne|cream|schmand|rahm/.test(n)&&!/cream cheese|frischkaese|ice cream/.test(n))return pick('ml',200);
+  if(/\beier\b|\beggs\b|wachteleier/.test(n))return pick('piece',6);
+  return pick('g',250);
+ }
+ if(category==='meat'||category==='frozen')return pick('g',500);
+ if(category==='bakery')return pick(/brot|bread|baguette|ciabatta|brötchen|broetchen|rolls|croissant|pretzel|bagels|brezel|kuchen|cake/.test(n)?'piece':'pack');
+ if(category==='pantry'){
+  if(/\boel\b|öl|oil|essig|vinegar|sirup|syrup|sojasauce|soy sauce|fish sauce/.test(n))return pick('ml',250);
+  if(/dose|canned/.test(n))return pick('can');
+  if(/im glas|jarred|marmelade|\bjam\b|pesto|kapern|capers|oliven|olives/.test(n))return pick('jar');
+  if(/mehl|flour|zucker|\bsugar\b|\breis\b|\brice\b/.test(n))return pick('kg');
+  if(/nudeln|pasta|spaghetti|penne|fusilli|farfalle|macaroni|tagliatelle/.test(n))return pick('g',500);
+  return pick('pack');
+ }
+ if(category==='household'&&/toilettenpapier|toilet paper|kuechenrolle|paper towels/.test(n))return pick('pack');
+ return pick(['household','pets'].includes(category)?'pack':'piece');
+}
+export function parseShoppingAmount(raw){
+ const value=String(raw??'').trim();const match=/^(\d+(?:[.,]\d+)?)\s*(.*)$/u.exec(value);
+ if(!match)return null;const n=Number(match[1].replace(',','.'));if(!Number.isFinite(n)||n<=0)return null;
+ const unitKey=groceryKey(match[2]);const aliases={ '':'piece','st':'piece','stk':'piece','stueck':'piece','stuck':'piece','piece':'piece','pieces':'piece','pcs':'piece','g':'g','gramm':'g','grams':'g','kg':'kg','kilogramm':'kg','ml':'ml','milliliter':'ml','l':'l','liter':'l','litre':'l','litres':'l','liters':'l','packung':'pack','packungen':'pack','pack':'pack','packs':'pack','flasche':'bottle','flaschen':'bottle','bottle':'bottle','bottles':'bottle','dose':'can','dosen':'can','can':'can','cans':'can','glas':'jar','glaeser':'jar','jar':'jar','jars':'jar','bund':'bunch','bunch':'bunch','beutel':'bag','bag':'bag','bags':'bag','rolle':'roll','rollen':'roll','roll':'roll','rolls':'roll'};
+ return n<=1000000&&Object.hasOwn(aliases,unitKey)?{unit:aliases[unitKey],value:n}:null;
+}
+export function shoppingAmountText(value,unit,lang='de'){
+ const def=GROCERY_UNITS[unit];if(!def||!Number.isFinite(value)||value<=0||value>1000000)return '';
+ return new Intl.NumberFormat(lang==='en'?'en-GB':'de-DE',{useGrouping:false,maximumFractionDigits:3}).format(value)+' '+def[lang==='en'?'en':'de'];
+}
+function shoppingAmountUI(p,t,main){
+ if(p.tab!=='shopping'||p.shoppingSource!=='local'||p.kitchenProductDraft||p.busy||!p.accessAllowed?.(p.shoppingDraft?.id?'shopping_edit':'shopping_add'))return;
+ const field=main.querySelector('[data-shopping-field="quantity"]'),extras=field?.closest('.shopping-extra'),line=main.querySelector('.shopping-add-line'),name=line?.querySelector('[data-shopping-field="name"]');if(!field||!extras||!line||!name)return;
+ const lang=t('de','en'),wrap=el(p,'div');wrap.className='grocery-amount-control';
+ const head=el(p,'div');head.className='grocery-amount-head';const label=el(p,'span',t('Menge einstellen','Adjust quantity')),display=el(p,'strong');display.setAttribute('aria-live','polite');head.append(label,display);
+ const select=el(p,'select');select.setAttribute('aria-label',t('Einheit','Unit'));for(const [key,def] of Object.entries(GROCERY_UNITS)){const o=el(p,'option',def[lang]);o.value=key;select.append(o)}
+ const custom=el(p,'option',t('Freitext / eigene Einheit','Free text / custom unit'));custom.value='custom';select.append(custom);
+ const range=el(p,'input');range.type='range';range.className='grocery-quantity-slider';range.setAttribute('aria-label',t('Menge','Quantity'));
+ const valid=()=>permitted(p)&&p.tab==='shopping'&&p.shoppingSource==='local'&&!p.busy&&!p.activeDialog&&field.isConnected;
+ let amount=null;
+ const sync=()=>{amount=parseShoppingAmount(field.value);select.value=amount?.unit|| (field.value.trim()?'custom':'piece');const def=GROCERY_UNITS[select.value];display.textContent=field.value||t('Optional','Optional');range.disabled=!def;range.hidden=!def;if(def){range.min=String(Math.min(def.min,amount?.value??def.min));range.max=String(Math.max(def.max,amount?.value??def.max));range.step=String(def.step);range.value=String(amount?.value??def.start);range.style.setProperty('--quantity-fill',((Number(range.value)-Number(range.min))/(Number(range.max)-Number(range.min))*100)+'%');range.setAttribute('aria-valuetext',field.value||shoppingAmountText(Number(range.value),select.value,lang))}};
+ const write=(value,unit)=>{if(!valid())return;const text=shoppingAmountText(value,unit,lang);if(!text)return;field.value=text;field.dispatchEvent(new Event('input',{bubbles:true,composed:true}));sync()};
+ select.addEventListener('change',()=>{if(select.value==='custom'){range.hidden=true;range.disabled=true;extras.open=true;field.focus();return}const def=GROCERY_UNITS[select.value];if(def){const unit=select.value,old=amount?.unit,scale={g:1,kg:1000,ml:1,l:1000};const mass=['g','kg'],volume=['ml','l'],compatible=mass.includes(unit)&&mass.includes(old)||volume.includes(unit)&&volume.includes(old);const value=compatible?amount.value*scale[old]/scale[unit]:amount&&old===unit?amount.value:def.start;write(value,unit)}});
+ range.addEventListener('input',()=>write(Number(range.value),select.value));field.addEventListener('input',sync);
+ wrap.append(head,range,select);line.after(wrap);const visibility=()=>{wrap.hidden=!name.value.trim()&&!field.value.trim()};name.addEventListener('input',visibility);field.addEventListener('input',visibility);visibility();sync();
+}
+function groceryAutocomplete(p,t,main){
+ if(p.tab!=='shopping'||p.shoppingSource!=='local'||p.shoppingDraft?.id||p.kitchenProductDraft||p.data.preferences?.shopping_enabled===false||!p.accessAllowed?.('shopping_add'))return;
+ const editor=main.querySelector('.shopping-quick'),line=editor?.querySelector('.shopping-add-line'),input=line?.querySelector('[data-shopping-field="name"]'),category=editor?.querySelector('[data-shopping-field="category"]');if(!input||!category||p.busy)return;
+ const epoch=p.accessEpoch,user=p.hass.user.id,list=p.kitchenListId(),lang=t('de','en'),categories=new Map(p.shoppingCategories());
+ const popup=el(p,'div');popup.className='grocery-autocomplete';popup.id='ah-grocery-suggestions';popup.setAttribute('role','listbox');popup.setAttribute('aria-label',t('Artikelvorschläge','Grocery suggestions'));popup.hidden=true;line.after(popup);
+ const attribution=el(p,'small',t('Erweiterter Katalog: ','Extended catalog: '));attribution.className='grocery-catalog-attribution';const source=el(p,'a','Open Food Facts · ODbL');source.href='https://world.openfoodfacts.org/terms-of-use';source.target='_blank';source.rel='noopener noreferrer';source.addEventListener('pointerdown',e=>e.preventDefault());attribution.append(source);attribution.hidden=true;popup.after(attribution);
+ input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',popup.id);input.setAttribute('aria-expanded','false');input.setAttribute('autocomplete','off');
+ let rows=[],active=-1;const valid=()=>permitted(p)&&p.tab==='shopping'&&p.shoppingSource==='local'&&!p.busy&&!p.activeDialog&&!p.shoppingDraft?.id&&!p.kitchenProductDraft&&p.accessAllowed?.('shopping_add')&&p.accessEpoch===epoch&&p.hass.user.id===user&&p.kitchenListId()===list&&input.isConnected;
+ function hide(){popup.hidden=true;attribution.hidden=true;active=-1;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant')}
+ function highlight(index){active=index;for(const [i,option] of [...popup.children].entries())option.setAttribute('aria-selected',String(i===active));if(active>=0){input.setAttribute('aria-activedescendant',popup.children[active].id);popup.children[active].scrollIntoView?.({block:'nearest'})}else input.removeAttribute('aria-activedescendant')}
+ function choose(row){if(!valid()||!categories.has(row.category)||![...category.options].some(o=>o.value===row.category))return;input.value=row.name;category.value=row.category;input.dispatchEvent(new Event('input',{bubbles:true,composed:true}));category.dispatchEvent(new Event('input',{bubbles:true,composed:true}));const quantity=editor.querySelector('[data-shopping-field="quantity"]'),suggestion=groceryDefaultAmount(row.name,row.category),state=record(p);if(quantity&&(!quantity.value.trim()||state.groceryDefaultDraft===p.shoppingDraft&&state.groceryDefaultText===quantity.value)){quantity.value=row.quantity?.trim()|| (suggestion?shoppingAmountText(suggestion.value,suggestion.unit,lang):'');state.groceryDefaultDraft=p.shoppingDraft;state.groceryDefaultText=quantity.value;quantity.dispatchEvent(new Event('input',{bubbles:true,composed:true}));}hide();input.focus({preventScroll:true});hide()}
+ function refresh(){if(!valid()){hide();return}rows=grocerySearch(input.value,lang,p.data.shopping_products,8,(p.data.shopping||[]).filter(x=>(x.list_id||'')===list));popup.replaceChildren();active=-1;for(const [i,row] of rows.entries()){const option=el(p,'div');option.id='ah-grocery-option-'+i;option.className='grocery-option';option.setAttribute('role','option');option.setAttribute('aria-selected','false');const suggested=groceryDefaultAmount(row.name,row.category),defaultText=row.quantity|| (suggested?shoppingAmountText(suggested.value,suggested.unit,lang):'');option.append(el(p,'strong',row.name),el(p,'small',categories.get(row.category)+(defaultText?' · '+defaultText:'')+(row.saved?' · '+t('Eigenes Produkt','Saved product'):row.history?' · '+t('Bereits gekauft','Previously bought'):row.external?' · Open Food Facts':'')));option.addEventListener('pointerdown',e=>e.preventDefault());option.addEventListener('click',()=>choose(row));popup.append(option)}popup.hidden=!rows.length;attribution.hidden=!rows.some(row=>row.external);input.setAttribute('aria-expanded',String(!!rows.length));input.removeAttribute('aria-activedescendant')}
+ input.addEventListener('input',refresh);input.addEventListener('focus',refresh);input.addEventListener('blur',hide);input.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.hidden){e.preventDefault();e.stopPropagation();hide()}else if(['ArrowDown','ArrowUp'].includes(e.key)){if(popup.hidden)refresh();if(!rows.length||popup.hidden)return;e.preventDefault();e.stopPropagation();highlight(active<0?(e.key==='ArrowDown'?0:rows.length-1):(active+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length)}else if(e.key==='Enter'&&!popup.hidden&&active>=0){e.preventDefault();e.stopPropagation();choose(rows[active])}});
+}
+
+// Child dashboard: presentation of the existing restricted snapshot only.
+// No new endpoints, task permissions, points, private records, dates of birth or device controls.
+export function childDashboardSummary(data){
+ const a=data?.access,mode=a?.child_dashboard;
+ if(a?.role!=='child'||a.restricted!==true||!['adventure','explorer','teen'].includes(mode))return null;
+ const tasks=Array.isArray(data.tasks)?data.tasks.filter(x=>x&&typeof x.id==='string'&&x.date===data.today):[];
+ const seen=new Set(),rows=tasks.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true});
+ const done=rows.filter(x=>x.done===true).length;
+ const week=data.personal_week,total=week?.total,completed=week?.done;
+ const weekly=Number.isInteger(total)&&total>=0&&Number.isInteger(completed)&&completed>=0&&completed<=total?{total,done:completed}:null;
+ return {mode,total:rows.length,done,open:rows.length-done,weekly,linked:!!a.person_id};
+}
+function childTaskIcon(title){
+ const value=String(title||'').toLowerCase();
+ for(const [re,emoji] of [[/zahn|teeth|tooth/,'🪥'],[/anzieh|dress|kleidung/,'👕'],[/hund|dog|pet|katze|cat/,'🐾'],[/bett|bed/,'🛏️'],[/schul|school|rucksack|backpack/,'🎒'],[/tisch|table|spuel|spül|dish/,'🍽️'],[/zimmer|room|aufraeum|aufräum|tidy/,'🧺'],[/pflanz|plant|garten|garden/,'🌱'],[/müll|muell|trash|rubbish/,'♻️']])if(re.test(value))return emoji;
+ return '✦';
+}
+function childDashboardUI(p,t){
+ if(p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.demoActive||!p.isConnected||!p.hass?.user?.id)return;
+ const model=childDashboardSummary(p.data),main=p.shadowRoot?.querySelector('main[data-access-wall-role="child"]');if(!model||!main)return;
+ const {mode,done,total,open,weekly,linked}=model;
+ const playful=mode!=='teen',young=mode==='adventure';
+ main.classList.add('child-dashboard');main.dataset.childDashboard=mode;
+ const head=main.querySelector(':scope > .head'),grid=main.querySelector('.access-wall-grid'),oldSummary=main.querySelector('.access-wall-summary');
+ if(!head||!grid||!oldSummary)return;
+ const hero=el(p,'section');hero.className='child-hero';
+ const greeting=el(p,'div');greeting.className='child-greeting';
+ if(playful){const art=el(p,'span',young?'🚀':'🧭');art.className='child-hero-art';art.setAttribute('aria-hidden','true');greeting.append(art)}
+ const copy=el(p,'div');const title=p.data.access.display_name? t('Hallo, ','Hi, ')+p.data.access.display_name:young?t('Hallo, Alltagsheld!','Hello, everyday hero!'):t('Dein Tag','Your day');
+ copy.append(el(p,'h2',title),el(p,'p',!linked?t('Bitte lass dein Konto mit einer Haushaltsperson verbinden.','Ask an adult to link your household profile.'):total===0?t('Heute ist nichts geplant. Genieße deinen Tag!','Nothing planned today. Enjoy your day!'):open===0?t('Alles geschafft für heute!','All done for today!'):young?t('Heute warten kleine Abenteuer auf dich.','Small adventures await today.'):mode==='explorer'?t('Deine Missionen für heute.','Your missions for today.'):t('Deine Aufgaben und Routinen im Überblick.','Your tasks and routines at a glance.')));greeting.append(copy);hero.append(greeting);
+ const status=el(p,'div');status.className='child-progress';
+ status.append(el(p,'strong',String(done)+' / '+String(total)),el(p,'small',t('Heute erledigt','Completed today')));
+ if(total){const progress=el(p,'progress');progress.max=total;progress.value=done;progress.setAttribute('aria-label',t('Meine Aufgaben heute','My tasks today'));status.append(progress)}
+ if(young&&total>0&&total<=12){const trail=el(p,'div');trail.className='child-star-trail';trail.setAttribute('aria-hidden','true');for(let i=0;i<total;i++)trail.append(el(p,'span',i<done?'★':'☆'));status.append(trail)}
+ hero.append(status);oldSummary.before(hero);oldSummary.hidden=true;
+ const taskSection=grid.querySelector(':scope > section');if(taskSection){
+  taskSection.classList.add('child-tasks');
+  const h=taskSection.querySelector('h2');if(h)h.textContent=young?t('Meine Abenteuer','My adventures'):mode==='explorer'?t('Meine Missionen','My missions'):t('Meine Aufgaben','My tasks');
+  const rows=[...taskSection.querySelectorAll(':scope > .access-task')];
+  const modelRows=p.data.tasks||[];
+  for(const [i,row] of rows.entries()){
+   const task=modelRows[i];if(!task)continue;
+   row.classList.add('child-task-card');row.dataset.completed=String(task.done===true);
+   const name=row.querySelector(':scope > span');if(name&&playful){const mark=el(p,'span',task.done?'✓':childTaskIcon(task.name));mark.className='child-task-icon';mark.setAttribute('aria-hidden','true');name.before(mark)}
+   const button=row.querySelector('[data-action="access-task-toggle"]');if(button){button.textContent=task.done?t('Erledigt ✓','Done ✓'):young?t('Geschafft!','Done!'):t('Erledigen','Complete');if(task.done)button.setAttribute('aria-label',t('Als offen markieren: ','Mark incomplete: ')+task.name)}
+   const step=row.querySelector('[data-action="access-routine-next"]');if(step&&young)step.textContent=t('Schritt geschafft!','Step done!');
+  }
+ }
+ if(weekly){const week=el(p,'section');week.className='child-week-card';week.append(el(p,'h2',young?t('Meine Sterne diese Woche','My stars this week'):t('Meine Woche','My week')),el(p,'strong',weekly.done+' / '+weekly.total),el(p,'small',t('Eigene Aufgaben erledigt','My completed tasks')));if(weekly.total){const bar=el(p,'progress');bar.max=weekly.total;bar.value=weekly.done;bar.setAttribute('aria-label',t('Mein Wochenfortschritt','My weekly progress'));week.append(bar)}grid.after(week)}
+ const shop=grid.querySelector(':scope > section:nth-child(2)');
+ if(shop){const details=el(p,'details');details.className='child-shopping';details.open=record(p).disclosures?.['child-shopping']??false;details.dataset.experienceDisclosure='child-shopping';const summary=el(p,'summary',(playful?'🛒  ':'')+t('Beim Einkauf helfen','Help with shopping'));const h=shop.querySelector(':scope > h2');h?.remove();details.append(summary,...shop.children);shop.replaceWith(details)}
+ if(p.data.preferences?.child_rewards_enabled===true&&linked)childRewardPanel(p,t,main);if(p.data.access.child_wallet===true&&linked)childWalletPanel(p,t,main);if(linked)sharedFamilyPlanUI(p,t,main,true);p.shadowRoot.append(el(p,'style',childDashboardCSS));
+}
+// Explicit load only. Responses are scoped to this panel, session and currently connected account.
+// Pocket money is an offline record of real-world cash, not a payment system.
+export function walletCents(text){
+ const raw=String(text??'').trim();if(!/^\d{1,7}(?:[.,]\d{1,2})?$/.test(raw))return null;
+ const [whole,fraction='']=raw.replace(',','.').split('.'),n=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+ return Number.isSafeInteger(n)&&n<=100000000?n:null;
+}
+// Shared family goals and planned activities are explicit household-wide records.
+// Shared life records are explicitly published by an unlocked administrator; private dates remain private.
+export function familyWeekGroups(rows){
+ const groups=new Map();
+ for(const x of rows||[]){if(!x||!['birthday','anniversary','activity','trip'].includes(x.kind)||typeof x.title!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date))continue;if(!groups.has(x.date))groups.set(x.date,[]);groups.get(x.date).push(x)}
+ return [...groups].sort(([a],[b])=>a.localeCompare(b))
+}
+function familyLifeSections(p,t,body,d,admin,child,send,field,remove,state){
+ state.openTrips??=new Set();
+ const captions={birthday:t('Geburtstag','Birthday'),anniversary:t('Jahrestag','Anniversary'),activity:t('Aktivität','Activity'),trip:t('Urlaub / Reise','Holiday / trip')};
+ const section=(title)=>{const a=el(p,'section');a.className='family-life-section';a.append(el(p,'h3',title));body.append(a);return a};
+ const select=(choices,value)=>{const n=el(p,'select');for(const [v,label] of choices){const o=el(p,'option',label);o.value=v;n.append(o)}n.value=value;return n};
+ const week=section(t('Gemeinsame Familienwoche','Shared family week'));week.append(el(p,'small',t('Die nächsten sieben Tage · ausdrücklich geteilte Einträge. Private Schul- und Betreuungstermine bleiben im jeweiligen Profil.','Next seven days · explicitly shared items. Private school and care events stay in their profiles.')));
+ for(const [date,rows] of familyWeekGroups(d.week)){const group=el(p,'div');group.className='family-life-day';group.append(el(p,'strong',date));for(const row of rows)group.append(el(p,'div',captions[row.kind]+' · '+row.title));week.append(group)}
+ if(!d.week?.length)week.append(el(p,'small',t('Keine gemeinsamen Termine in den nächsten sieben Tagen.','No shared events in the next seven days.')));
+ const occasions=section(t('Geburtstage & Jahrestage','Birthdays & anniversaries'));
+ occasions.append(el(p,'small',t('Jährliche Wiederholung. Nur freiwillig für den Haushalt eingetragene Anlässe, keine Übernahme privater Geburtsdaten.','Annual recurrence. Only occasions deliberately shared with the household; no import of private birth dates.')));
+ function occasionEditor(parent,item=null){
+  const form=el(p,'div');form.className='family-life-fields';
+  const [titleLabel,title]=field(t('Anlass / Titel','Occasion / title'),'text',item?.title||''),[dateLabel,date]=field(t('Datum','Date'),'date',item?.date||p.data.today),kind=select([['birthday',captions.birthday],['anniversary',captions.anniversary]],item?.kind||'birthday');kind.setAttribute('aria-label',t('Anlassart','Occasion type'));
+  form.append(titleLabel,dateLabel,kind,btn(p,item?t('Änderung speichern','Save changes'):t('Anlass hinzufügen','Add occasion'),()=>{if(title.value.trim()&&date.value)send(item?'family_milestone_edit':'family_milestone_add',{...(item?{id:item.id}:{}),title:title.value.trim(),date:date.value,kind:kind.value})},'active'));
+  if(item)form.append(btn(p,t('Abbrechen','Cancel'),()=>form.remove()));parent.append(form)
+ }
+ if(admin)occasionEditor(occasions);
+ for(const item of [...(d.milestones||[])].sort((a,b)=>a.next.localeCompare(b.next))){
+  const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',item.title),el(p,'small',captions[item.kind]+' · '+item.next));
+  if(admin)row.append(btn(p,t('Bearbeiten','Edit'),()=>{if(!row.querySelector('.family-life-fields'))occasionEditor(row,item)}),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_milestone_remove',item.id)));occasions.append(row)
+ }
+ if(!d.milestones?.length)occasions.append(el(p,'small',t('Noch keine Anlässe.','No occasions yet.')));
+ const trips=section(t('Urlaub & Packlisten','Holidays & packing lists'));
+ const packLabels={water:t('Wasser','Water'),snacks:t('Snacks','Snacks'),weather:t('Wettergerechte Kleidung','Weather-appropriate clothing'),firstaid:t('Erste-Hilfe-Set','First aid kit'),clothes:t('Kleidung','Clothes'),toiletries:t('Kulturbeutel','Toiletries'),charger:t('Ladegeräte','Chargers'),documents:t('Reisedokumente','Travel documents'),medication:t('Persönliche Medikamente prüfen','Check personal medication'),windows:t('Fenster und Türen prüfen','Check windows and doors'),appliances:t('Geräte und Licht prüfen','Check appliances and lights'),keys:t('Schlüssel und Reisedokumente prüfen','Check keys and travel documents'),petcare:t('Tierbetreuung und Pflanzenversorgung klären','Arrange pet and plant care'),unpack:t('Koffer auspacken','Unpack luggage'),laundry:t('Wäsche sortieren','Sort laundry'),restock:t('Vorräte prüfen','Check supplies'),resume_reminders:t('Urlaubsmodus bei Bedarf ausschalten','Switch off vacation mode if needed')};
+ function tripEditor(parent,item=null){
+  const form=el(p,'div');form.className='family-life-fields';
+  const [nameLabel,name]=field(t('Reise / Ausflug','Trip / outing'),'text',item?.title||''),[startLabel,start]=field(t('Von','From'),'date',item?.start||p.data.today),[endLabel,end]=field(t('Bis einschließlich','Through'),'date',item?.end||p.data.today);
+  if(!item)start.min=p.data.today;
+  const template=select([['',t('Leere Packliste','Empty packing list')],['daytrip',t('Tagesausflug','Day trip')],['weekend',t('Wochenende','Weekend')],['holiday',t('Urlaub','Holiday')],['departure_return',t('Abreise & Rückkehr','Departure & return')]],'');template.setAttribute('aria-label',t('Packlistenvorlage','Packing list template'));
+  form.append(nameLabel,startLabel,endLabel);if(!item)form.append(template);
+  form.append(btn(p,item?t('Änderung speichern','Save changes'):t('Reise planen','Plan trip'),()=>{if(name.value.trim()&&start.value&&end.value&&start.value<=end.value)send(item?'family_trip_edit':'family_trip_add',{...(item?{id:item.id}:{}),title:name.value.trim(),start:start.value,end:end.value,...(!item?{template:template.value}:{})})},'active'));
+  if(item)form.append(btn(p,t('Abbrechen','Cancel'),()=>form.remove()));parent.append(form)
+ }
+ if(admin)tripEditor(trips);
+ const tripRows=[...(d.trips||[])].sort((a,b)=>Number(a.end<p.data.today)-Number(b.end<p.data.today)||a.start.localeCompare(b.start));
+ for(const trip of tripRows){
+  const row=el(p,'article');row.className='family-trip-card';row.append(el(p,'strong',trip.title),el(p,'small',trip.start+' – '+trip.end));
+  if(!child){
+   const items=trip.packing||[],done=items.filter(x=>x.done).length;const details=el(p,'details');details.open=state.openTrips.has(trip.id);details.addEventListener('toggle',()=>{if(details.isConnected){if(details.open)state.openTrips.add(trip.id);else state.openTrips.delete(trip.id)}});details.append(el(p,'summary',t('Packliste','Packing list')+' · '+done+'/'+items.length));
+   if(items.length){const progress=el(p,'progress');progress.max=items.length;progress.value=done;progress.setAttribute('aria-label',t('Gepackt','Packed'));details.append(progress)}
+   for(const phase of ['packing','departure','return']){const group=items.filter(x=>(x.phase||'packing')===phase);if(!group.length)continue;if(phase!=='packing')details.append(el(p,'h4',phase==='departure'?t('Vor der Abreise','Before departure'):t('Nach der Rückkehr','After returning')));for(const item of group){const line=el(p,'div');line.className='family-pack-row';const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.checked=item.done;input.disabled=!admin;input.addEventListener('change',()=>{state.openTrips.add(trip.id);input.disabled=true;send('family_trip_pack_toggle',{id:trip.id,item:item.id,done:input.checked})});label.append(input,el(p,'span',item.title||packLabels[item.template]||''));line.append(label);
+    if(admin)line.append(btn(p,t('Entfernen','Remove'),async()=>{if(await p.confirmDialog(t('Packlisteneintrag entfernen?','Remove packing item?')))send('family_trip_pack_remove',{id:trip.id,item:item.id,confirmation:'REMOVE_FAMILY_ITEM'})}));details.append(line)}}
+   if(admin){const [label,title]=field(t('Eigener Packlisteneintrag','Custom packing item'));const phase=select([['packing',t('Packliste','Packing list')],['departure',t('Abreise','Departure')],['return',t('Rückkehr','Return')]],'packing');phase.setAttribute('aria-label',t('Checklistenbereich','Checklist section'));details.append(label,phase,btn(p,t('Hinzufügen','Add'),()=>{if(title.value.trim()){state.openTrips.add(trip.id);send('family_trip_pack_add',{id:trip.id,title:title.value.trim(),phase:phase.value})}}))}
+   row.append(details)
+  }
+  if(admin)row.append(btn(p,t('Bearbeiten','Edit'),()=>{if(!row.querySelector('.family-life-fields'))tripEditor(row,trip)}),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_trip_remove',trip.id)));trips.append(row)
+ }
+ if(!tripRows.length)trips.append(el(p,'small',t('Noch keine Reisen.','No trips yet.')));
+}
+function sharedFamilyPlanUI(p,t,main,child=false){
+ if(child){if(!childDashboardSummary(p.data)||p.data.preferences?.child_family_plan_enabled!==true)return}
+ else if(!permitted(p)||!['dashboard','family'].includes(p.tab)||p.data.preferences?.family_enabled!==true||p.dashboardDraft||p.privateDraft||p.privatePending)return;
+ const admin=!child&&p.hass.user.is_admin&&p.data.settings_unlocked,scope=p.platformClient.requestScope(),account=p.hass.user.id,tab=p.tab;
+ const rec=record(p),key=JSON.stringify([scope,account,child,admin,child?p.data.access.person_id:tab]);
+ if(rec.sharedPlan?.key!==key)rec.sharedPlan={key,open:false,data:null,busy:false};
+ const state=rec.sharedPlan;
+ const box=el(p,'details');box.className='child-reward-panel shared-family-plan';box.open=state.open;
+ const body=el(p,'div');body.className='child-reward-body';box.append(el(p,'summary',t('Gemeinsame Ziele & Aktivitäten','Shared goals & activities')),body);
+ if(child)main.append(box);else{const after=main.querySelector('.family-progress,.pageintro');if(after)after.after(box);else main.prepend(box)}
+ box.addEventListener('toggle',()=>{if(box.isConnected)state.open=box.open});
+ const valid=()=>p.isConnected&&p.hass?.user?.id===account&&p.platformClient.requestScope()===scope&&rec.sharedPlan===state&&!p.activeDialog&&(child?!!childDashboardSummary(p.data)&&p.data.preferences?.child_family_plan_enabled===true&&!p.accessAdmin&&!p.accessGate&&!p.accessPersonal:permitted(p)&&p.tab===tab&&p.data.preferences?.family_enabled===true&&admin===!!(p.hass.user.is_admin&&p.data.settings_unlocked));
+ async function send(action,fields={}){
+  if(!box.isConnected||!valid()||state.busy)return;state.busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;
+  try{const response=await p.request('platform',{action,...fields,...(admin?{token:p.token}:{}),...(state.data?{revision:state.data.revision}:{})});if(!valid())return;state.data=response;state.open=true;if(box.isConnected)draw();else p.render()}
+  catch(e){if(valid()){state.data=null;if(box.isConnected){body.replaceChildren(el(p,'p',t('Plan nicht verfügbar oder geändert. Bitte neu laden.','Plan unavailable or changed. Please reload.')),btn(p,t('Neu laden','Reload'),()=>send('family_plan_read')))}}}
+  finally{state.busy=false}
+ }
+ function field(label,type='text',value=''){const wrap=el(p,'label',label),input=el(p,'input');input.type=type;input.value=value;input.maxLength=120;wrap.append(input);return [wrap,input]}
+ function remove(row,action,id){row.querySelector('.child-reward-confirm')?.remove();const prompt=el(p,'div');prompt.className='child-reward-confirm';prompt.append(el(p,'p',t('Eintrag wirklich entfernen?','Remove this item?')),btn(p,t('Bestätigen','Confirm'),()=>send(action,{id,confirmation:'REMOVE_FAMILY_ITEM'})),btn(p,t('Abbrechen','Cancel'),()=>prompt.remove()));row.append(prompt)}
+ const kinds={walk:t('Spaziergang','Walk'),bike:t('Fahrradtour','Bike ride'),hike:t('Wanderung','Hike'),home:t('Zu Hause','At home'),outing:t('Ausflug','Outing'),other:t('Sonstiges','Other')};
+ function draw(){
+  body.replaceChildren();const d=state.data;
+  if(!d){body.append(el(p,'small',t('Nur bewusst für den gesamten Haushalt freigegebene Einträge. Keine privaten Kalender oder Profile.','Only entries deliberately shared with the whole household. No private calendars or profiles.')),btn(p,t('Familienplan laden','Load family plan'),()=>send('family_plan_read')));return}
+  body.append(btn(p,t('Aktualisieren','Refresh'),()=>send('family_plan_read')));familyLifeSections(p,t,body,d,admin,child,send,field,remove,state);body.append(el(p,'h3',t('Unsere gemeinsamen Ziele','Our shared goals')));
+  if(admin){
+   const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Gemeinsames Ziel','Shared goal')), [num,target]=field(t('Zielanzahl','Target count'),'number','4');target.min='1';target.max='10000';target.step='1';
+   const ideas=el(p,'select');ideas.setAttribute('aria-label',t('Zielidee','Goal idea'));const examples=[['',t('Eigene Idee','Your idea')],['walk',t('Gemeinsame Spaziergänge','Walks together')],['cook',t('Gemeinsam kochen','Cook together')],['game',t('Spieleabende','Game nights')],['out',t('Familienausflüge','Family outings')]];for(const [v,n] of examples){const o=el(p,'option',n);o.value=v;ideas.append(o)}ideas.addEventListener('change',()=>{if(!title.value.trim()&&ideas.value)title.value=examples.find(x=>x[0]===ideas.value)[1]});
+   form.append(ideas,label,num,btn(p,t('Ziel hinzufügen','Add goal'),()=>{const n=Number(target.value);if(title.value.trim()&&Number.isInteger(n)&&n>=1&&n<=10000)send('family_goal_add',{title:title.value.trim(),target:n})}));body.append(form)
+  }
+  for(const g of d.goals){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',g.title),el(p,'small',g.current+' / '+g.target+(g.current===g.target?' · '+t('Geschafft!','Completed!'):'')));const bar=el(p,'progress');bar.max=g.target;bar.value=g.current;bar.setAttribute('aria-label',g.title);row.append(bar);
+   if(admin){const plus=btn(p,t('+ 1 Fortschritt','+ 1 progress'),()=>send('family_goal_progress',{id:g.id,current:g.current+1}));plus.disabled=g.current>=g.target;const minus=btn(p,t('− 1 Korrektur','− 1 correction'),()=>send('family_goal_progress',{id:g.id,current:g.current-1}));minus.disabled=g.current<=0;row.append(plus,minus,btn(p,t('Entfernen','Remove'),()=>remove(row,'family_goal_remove',g.id)))}body.append(row)}
+  if(!d.goals.length)body.append(el(p,'small',t('Noch keine gemeinsamen Ziele.','No shared goals yet.')));
+  body.append(el(p,'h3',t('Geplante Familienaktivitäten','Planned family activities')));
+  if(admin){const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Aktivität','Activity')), [dateLabel,date]=field(t('Datum','Date'),'date',p.data.today);date.min=p.data.today;const kind=el(p,'select');kind.setAttribute('aria-label',t('Art','Type'));for(const [v,n] of Object.entries(kinds)){const o=el(p,'option',n);o.value=v;kind.append(o)}
+   const [routeLabel,route]=field(t('Komoot-Tourenlink (optional)','Komoot tour link (optional)'),'url');route.maxLength=512;route.placeholder='https://www.komoot.com/tour/…';
+   form.append(label,dateLabel,kind,routeLabel,el(p,'small',t('Nur gespeicherte Tourenlinks; keine Standortfreigabe.','Saved route links only; no location sharing.')),btn(p,t('Aktivität planen','Plan activity'),()=>{if(title.value.trim()&&date.value)send('family_activity_add',{title:title.value.trim(),date:date.value,kind:kind.value,route:route.value.trim()})}));body.append(form)}
+  const activities=[...d.activities].sort((a,b)=>Number(a.done)-Number(b.done)||a.date.localeCompare(b.date));
+  for(const a of activities){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',a.title),el(p,'small',a.date+' · '+(kinds[a.kind]||'')+(a.done?' · '+t('Erledigt','Done'):'')));
+   if(!child&&typeof a.route==='string'&&/^https:\/\/www\.komoot\.com\/tour\/\d{1,20}$/.test(a.route)){const link=el(p,'a',t('Tour in Komoot öffnen','Open tour in Komoot'));link.href=a.route;link.target='_blank';link.rel='noopener noreferrer';row.append(link)}
+   if(admin){row.append(btn(p,a.done?t('Wieder öffnen','Reopen'):t('Erledigt markieren','Mark done'),()=>send('family_activity_done',{id:a.id,done:!a.done})),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_activity_remove',a.id)));if(a.date>=p.data.today)row.append(btn(p,t('Bearbeiten','Edit'),()=>{if(row.querySelector('.family-life-fields'))return;const form=el(p,'div');form.className='family-life-fields';const [tl,title]=field(t('Aktivität','Activity'),'text',a.title),[dl,date]=field(t('Datum','Date'),'date',a.date),[rl,route]=field(t('Komoot-Tourenlink (optional)','Komoot tour link (optional)'),'url',a.route||'');route.maxLength=512;date.min=p.data.today;const kind=el(p,'select');for(const [v,n] of Object.entries(kinds)){const o=el(p,'option',n);o.value=v;kind.append(o)}kind.value=a.kind;kind.setAttribute('aria-label',t('Art','Type'));form.append(tl,dl,kind,rl,btn(p,t('Änderung speichern','Save changes'),()=>{if(title.value.trim()&&date.value)send('family_activity_edit',{id:a.id,title:title.value.trim(),date:date.value,kind:kind.value,route:route.value.trim()})}),btn(p,t('Abbrechen','Cancel'),()=>form.remove()));row.append(form)}))}body.append(row)}
+  if(!activities.length)body.append(el(p,'small',t('Noch keine Aktivitäten geplant.','No activities planned yet.')));
+ }
+ draw();p.shadowRoot.append(el(p,'style',childRewardCSS));
+}
+
+function childWalletPanel(p,t,container,target=null){
+ const admin=target!==null,account=p.hass?.user?.id,scope=p.platformClient.requestScope(),rec=record(p);
+ if(!account)return;
+ const key=admin?'admin:'+target:'child:'+p.data.access.person_id,adminContext=p.accessAdmin;
+ rec.walletViews??=new Map();let state=rec.walletViews.get(key);
+ if(!state||state.scope!==scope||state.context!==adminContext){state={scope,context:adminContext,open:false,data:null,busy:false};rec.walletViews.set(key,state)}
+ const box=el(p,'details');box.className='child-reward-panel child-wallet-panel';box.open=state.open;
+ const body=el(p,'div');body.className='child-reward-body';box.append(el(p,'summary',admin?t('Taschengeld & Wünsche verwalten','Manage pocket money & wishes'):t('Mein Taschengeld & Wünsche','My pocket money & wishes')),body);container.append(box);
+ box.addEventListener('toggle',()=>{if(box.isConnected)state.open=box.open});
+ const valid=()=>p.isConnected&&p.hass?.user?.id===account&&p.platformClient.requestScope()===scope&&!p.accessGate&&!p.accessPersonal&&!p.activeDialog&&rec.walletViews?.get(key)===state&&(admin?p.accessAdmin===adminContext&&p.hass.user.is_admin&&p.data?.settings_unlocked&&p.accessAdmin?.profiles.some(x=>x.id===target&&x.role==='child'&&x.child_wallet===true&&x.child_dashboard!=='classic'):!p.accessAdmin&&!!childDashboardSummary(p.data)&&p.data.access.child_wallet===true&&key==='child:'+p.data.access.person_id);
+ const money=cents=>new Intl.NumberFormat(t('de-DE','en-GB'),{style:'currency',currency:'EUR'}).format(cents/100);
+ const read=admin?'wallet_admin_read':'wallet_read';
+ async function send(action,fields={}){
+  if(!box.isConnected||!valid()||state.busy)return;state.busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;
+  try{const response=await p.request('reward',{action,...fields,...(admin?{user_id:target,token:p.token}:{}),...(state.data?{revision:state.data.revision}:{})});if(!valid())return;state.data=response;state.open=true;if(box.isConnected)draw();else p.render()}
+  catch(e){if(valid()){state.data=null;if(box.isConnected){body.replaceChildren(el(p,'p',t('Nicht verfügbar oder geändert. Bitte neu laden.','Unavailable or changed. Please reload.')),btn(p,t('Neu laden','Reload'),()=>send(read)))}}}
+  finally{state.busy=false}
+ }
+ function field(label,type='text',value=''){const wrap=el(p,'label',label),input=el(p,'input');input.type=type;input.value=value;input.maxLength=120;wrap.append(input);return [wrap,input]}
+ function confirm(row,label,fn){row.querySelector('.child-reward-confirm')?.remove();const prompt=el(p,'div');prompt.className='child-reward-confirm';prompt.append(el(p,'p',label),btn(p,t('Bestätigen','Confirm'),fn),btn(p,t('Abbrechen','Cancel'),()=>prompt.remove()));row.append(prompt)}
+ function draw(){
+  body.replaceChildren();const d=state.data;
+  if(!d){body.append(btn(p,t('Taschengeld laden','Load pocket money'),()=>send(read)));return}
+  body.append(el(p,'strong',money(d.balance_cents)),el(p,'small',t('Erfasstes Guthaben · keine Bankverbindung oder automatische Auszahlung.','Recorded balance · no bank connection or automatic payout.')),btn(p,t('Aktualisieren','Refresh'),()=>send(read)));
+  if(d.schedule.cents)body.append(el(p,'p',money(d.schedule.cents)+' · '+(d.schedule.period==='weekly'?t('wöchentlich','weekly'):t('monatlich','monthly'))+' · '+(d.due?t('Aktueller Zeitraum noch offen','Current period not recorded'):t('Aktueller Zeitraum erfasst','Current period recorded'))));
+  if(admin){
+   const fields=el(p,'div');fields.className='child-reward-fields';
+   const [label,amount]=field(t('Regelmäßiges Taschengeld (€)','Regular allowance (€)'),'text',String(d.schedule.cents/100));amount.inputMode='decimal';
+   const period=el(p,'select');period.setAttribute('aria-label',t('Intervall','Interval'));for(const [v,n] of [['weekly',t('Wöchentlich','Weekly')],['monthly',t('Monatlich','Monthly')]]){const o=el(p,'option',n);o.value=v;period.append(o)}period.value=d.schedule.period;
+   fields.append(label,period,btn(p,t('Regel speichern (0 = aus)','Save schedule (0 = off)'),()=>{const cents=walletCents(amount.value);if(cents!==null)send('wallet_admin_schedule',{cents,period:period.value})}));
+   if(d.due)fields.append(btn(p,t('Aktuelles Taschengeld verbuchen','Record current allowance'),()=>confirm(fields,t('Erhaltenes Taschengeld erfassen: ','Record allowance received: ')+money(d.schedule.cents),()=>send('wallet_admin_period',{period_key:d.period_key,confirmation:'RECORD_MONEY'}))));
+   const [ml,m]=field(t('Betrag (€)','Amount (€)'));m.inputMode='decimal';const [nl,n]=field(t('Bezeichnung','Description'));
+   const recordAmount=action=>{const cents=walletCents(m.value),label=n.value.trim();if(cents>0&&label)confirm(fields,(action==='wallet_admin_credit'?t('Erhalten: ','Received: '):t('Ausgegeben: ','Spent: '))+money(cents),()=>send(action,{cents,label,confirmation:'RECORD_MONEY'}))};
+   fields.append(ml,nl,btn(p,t('Gutschrift erfassen','Record credit'),()=>recordAmount('wallet_admin_credit')),btn(p,t('Ausgabe erfassen','Record expense'),()=>recordAmount('wallet_admin_debit')));body.append(fields);
+  }
+  body.append(el(p,'h3',t('Wünsche & Sparziele','Wishes & savings goals')),el(p,'small',t('Fortschritt vergleicht jeden Wunsch mit demselben Guthaben; Geld wird nicht reserviert.','Each goal compares with the same balance; money is not reserved.')));
+  const form=el(p,'div');form.className='child-reward-fields';const [tl,title]=field(t('Mein Wunsch','Wish')), [gl,goal]=field(t('Sparziel (€)','Savings target (€)'));goal.inputMode='decimal';
+  form.append(tl,gl,btn(p,t('Wunsch hinzufügen','Add wish'),()=>{const cents=walletCents(goal.value);if(cents>0&&title.value.trim())send(admin?'wallet_admin_wish_add':'wallet_wish_add',{title:title.value.trim(),cents})}));body.append(form);
+  for(const wish of d.wishes){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',wish.title),el(p,'small',money(wish.target_cents)+' · '+(wish.status==='done'?t('Erfüllt','Fulfilled'):money(Math.max(0,wish.target_cents-d.balance_cents))+' '+t('fehlen','remaining'))));const bar=el(p,'progress');bar.max=wish.target_cents;bar.value=Math.min(wish.target_cents,d.balance_cents);bar.setAttribute('aria-label',wish.title);row.append(bar);
+   if(admin)row.append(btn(p,wish.status==='done'?t('Wieder öffnen','Reopen'):t('Erfüllt markieren','Mark fulfilled'),()=>send(wish.status==='done'?'wallet_admin_wish_reopen':'wallet_admin_wish_done',{id:wish.id})));
+   if(admin||wish.status==='open')row.append(btn(p,t('Entfernen','Remove'),()=>confirm(row,t('Wunsch entfernen?','Remove wish?'),()=>send(admin?'wallet_admin_wish_remove':'wallet_wish_remove',{id:wish.id}))));body.append(row)}
+  body.append(el(p,'h3',t('Verlauf','History')));
+  for(const entry of d.entries){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',entry.kind==='allowance'?t('Taschengeld','Allowance'):entry.label),el(p,'small',entry.date+' · '+(entry.cents>0?'+':'')+money(entry.cents)));body.append(row)}
+  if(d.entry_count>50)body.append(el(p,'small',t('Letzte 50 Buchungen angezeigt.','Last 50 records shown.')));
+ }
+ draw();p.shadowRoot.append(el(p,'style',childRewardCSS));
+}
+
+function childRewardPanel(p,t,container,target=null){
+ const admin=target!==null,scope=p.platformClient.requestScope(),account=p.hass?.user?.id;
+ if(!account)return;
+ const box=el(p,'details');box.className='child-reward-panel';
+ const summary=el(p,'summary',admin?t('Kinder-Belohnungsshop verwalten','Manage child reward shop'):t('Meine Belohnungen','My rewards'));
+ const body=el(p,'div');body.className='child-reward-body';box.append(summary,body);container.append(box);
+ const rec=record(p),key=admin?'admin:'+target:'child:'+p.data.access.person_id+':'+p.data.access.child_dashboard;
+ if(admin&&rec.childRewardAdmin!==p.accessAdmin){rec.childRewardAdmin=p.accessAdmin;rec.childRewardViews=new Map()}
+ rec.childRewardViews??=new Map();
+ let state=rec.childRewardViews.get(key);
+ if(!state||state.scope!==scope){state={scope,open:false,data:null,busy:false};rec.childRewardViews.set(key,state)}
+ box.open=state.open;box.addEventListener('toggle',()=>{if(box.isConnected)state.open=box.open});
+ let data=state.data;
+ if(data&&p.data.revision>data.revision){data=null;state.data=null}
+ const sameScope=()=>rec.childRewardViews?.get(key)===state&&p.isConnected&&p.hass?.user?.id===account&&p.platformClient.requestScope()===scope&&!p.accessGate&&!p.accessPersonal&&!p.activeDialog&&(admin?!!p.accessAdmin&&p.hass.user.is_admin&&p.data?.settings_unlocked&&p.accessAdmin.profiles.some(x=>x.id===target&&x.role==='child'&&['adventure','explorer','teen'].includes(x.child_dashboard)):!!childDashboardSummary(p.data)&&p.data.preferences?.child_rewards_enabled===true&&!p.accessAdmin&&key==='child:'+p.data.access.person_id+':'+p.data.access.child_dashboard);
+ const valid=()=>box.isConnected&&sameScope();
+ const trStatus=x=>({pending:t('Wartet auf Freigabe','Awaiting approval'),approved:t('Freigegeben','Approved'),rejected:t('Nicht freigegeben','Not approved'),cancelled:t('Zurückgezogen','Withdrawn')})[x]||'';
+ async function send(action,fields={}){
+  if(!valid()||state.busy)return;state.busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;
+  try{const response=await p.request('reward',{action,...fields,...(admin?{user_id:target,token:p.token}:{}),...(data?{revision:data.revision}:{})});if(!sameScope())return;state.data=response;data=response;if(valid())draw();else{state.open=true;p.render()}}
+  catch(e){if(sameScope()){state.data=null;data=null}if(valid()){body.replaceChildren(el(p,'p',t('Belohnungen sind nicht verfügbar oder wurden geändert. Bitte neu laden.','Rewards unavailable or changed. Please reload.')),btn(p,t('Neu laden','Reload'),()=>send(admin?'child_admin_read':'child_read')))}}
+  finally{state.busy=false}
+ }
+ function draw(){
+  body.replaceChildren();if(!data)return;
+  body.append(el(p,'strong',String(data.available)+' '+t('Alltagspunkte verfügbar','household points available')),el(p,'small',t('Punkte werden erst nach ausdrücklicher Freigabe abgezogen.','Points are only deducted after explicit approval.')));
+  body.append(btn(p,t('Aktualisieren','Refresh'),()=>send(admin?'child_admin_read':'child_read')));
+  if(admin){
+   const fields=el(p,'div');fields.className='child-reward-fields';
+   const title=el(p,'input');title.maxLength=120;title.placeholder=t('Belohnung','Reward');title.setAttribute('aria-label',title.placeholder);
+   const cost=el(p,'input');cost.type='number';cost.min='1';cost.max='100000';cost.step='1';cost.value='50';cost.setAttribute('aria-label',t('Punkte','Points'));
+   const example=el(p,'select');example.setAttribute('aria-label',t('Belohnungsidee','Reward idea'));const empty=el(p,'option',t('Vorlage auswählen (optional)','Choose a template (optional)'));empty.value='';example.append(empty);
+   const mode=p.accessAdmin.profiles.find(x=>x.id===target)?.child_dashboard;
+   const examples=FAMILY_REWARD_EXAMPLES.filter(x=>x[0]===mode||x[0]==='family');
+   for(const [i,x] of examples.entries()){const o=el(p,'option',t(x[1],x[2])+' · '+x[3]);o.value=String(i);example.append(o)}
+   example.addEventListener('change',()=>{if(!valid()||example.value===''||title.value.trim())return;const x=examples[Number(example.value)];if(x){title.value=t(x[1],x[2]);cost.value=String(x[3])}});
+   fields.append(example,title,cost,btn(p,t('Belohnung hinzufügen','Add reward'),()=>{const n=Number(cost.value);if(title.value.trim()&&Number.isInteger(n)&&n>=1&&n<=100000)send('child_admin_add',{title:title.value.trim(),cost:n})}));body.append(fields);
+  }
+  for(const reward of data.rewards||[]){
+   const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',reward.title),el(p,'small',reward.cost+' '+t('Punkte','points')));
+   if(!admin){const pending=(data.requests||[]).some(x=>x.reward_id===reward.id&&x.status==='pending'),request=btn(p,pending?t('Angefragt','Requested'):t('Anfragen','Request'),()=>send('child_request',{id:reward.id}));request.disabled=pending||data.available<reward.cost;row.append(request)}
+   else{
+    const openEditor=()=>{if(!valid()||state.busy)return;row.querySelector('.child-reward-confirm')?.remove();const edit=el(p,'div');edit.className='child-reward-confirm';const title=el(p,'input');title.value=reward.title;title.maxLength=120;title.setAttribute('aria-label',t('Belohnung','Reward'));const cost=el(p,'input');cost.type='number';cost.min='1';cost.max='100000';cost.step='1';cost.value=String(reward.cost);cost.setAttribute('aria-label',t('Punkte','Points'));edit.append(title,cost,btn(p,t('Speichern','Save'),()=>{const n=Number(cost.value);if(title.value.trim()&&Number.isInteger(n)&&n>=1&&n<=100000)send('child_admin_edit',{id:reward.id,title:title.value.trim(),cost:n})}),btn(p,t('Abbrechen','Cancel'),()=>edit.remove()));row.append(edit)};
+    const openDelete=()=>{if(!valid()||state.busy)return;row.querySelector('.child-reward-confirm')?.remove();const confirm=el(p,'div');confirm.className='child-reward-confirm';confirm.append(el(p,'p',t('Belohnung löschen? Offene Anfragen müssen separat abgelehnt werden.','Delete reward? Pending requests must be rejected separately.')),btn(p,t('Löschen bestätigen','Confirm deletion'),()=>send('child_admin_delete',{id:reward.id,confirmation:'DELETE_REWARD'})),btn(p,t('Abbrechen','Cancel'),()=>confirm.remove()));row.append(confirm)};
+    row.append(btn(p,t('Bearbeiten','Edit'),openEditor),btn(p,t('Löschen','Delete'),openDelete));
+   }body.append(row);
+  }
+  if(!data.rewards?.length)body.append(el(p,'p',t('Noch keine Belohnungen eingerichtet.','No rewards set up yet.')));
+  body.append(el(p,'h3',t('Anfragen','Requests')));
+  for(const request of [...(data.requests||[])].sort((a,b)=>Number(b.status==='pending')-Number(a.status==='pending')).slice(0,30)){
+   const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',request.title),el(p,'small',request.cost+' '+t('Punkte','points')+' · '+trStatus(request.status)));
+   if(request.status==='pending'){
+    if(admin){const approve=btn(p,t('Freigeben','Approve'),()=>{if(!valid())return;row.querySelector('.child-reward-confirm')?.remove();const confirm=el(p,'div');confirm.className='child-reward-confirm';confirm.append(el(p,'p',t('Diese Belohnung freigeben und ','Approve this reward and deduct ')+request.cost+' '+t('Punkte abziehen?','points?')),btn(p,t('Bestätigen','Confirm'),()=>send('child_admin_approve',{id:request.id,confirmation:'APPROVE_CHILD_REWARD'})),btn(p,t('Abbrechen','Cancel'),()=>confirm.remove()));row.append(confirm)});approve.disabled=data.available<request.cost;row.append(approve,btn(p,t('Ablehnen','Reject'),()=>send('child_admin_reject',{id:request.id})))}
+    else row.append(btn(p,t('Zurückziehen','Withdraw'),()=>send('child_cancel',{id:request.id})));
+   }body.append(row)
+  }
+ }
+ if(data)draw();else body.append(btn(p,t('Belohnungen laden','Load rewards'),()=>send(admin?'child_admin_read':'child_read')));
+ p.shadowRoot.append(el(p,'style',childRewardCSS));
+}
+function childRewardAdminUI(p,t){
+ if(!p.accessAdmin||!p.hass?.user?.is_admin||!p.data?.settings_unlocked||p.accessGate||p.accessPersonal||!p.data.preferences?.rewards_enabled||!p.data.preferences?.challenges_enabled)return;
+ for(const profile of p.accessAdmin.profiles||[]){
+  if(profile.role!=='child'||!['adventure','explorer','teen'].includes(profile.child_dashboard))continue;
+  const section=[...p.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section)childRewardPanel(p,t,section,profile.id);
+ }
+}
+const childRewardCSS=String.raw`
+.child-reward-panel{display:block;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;margin-block:8px;overflow-wrap:anywhere}
+.child-reward-panel summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
+.child-reward-body,.child-reward-fields,.child-reward-confirm{display:grid;gap:8px;min-width:0}
+.child-reward-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-block:10px}
+.child-reward-row strong,.child-reward-row small{flex:1 1 100%;min-width:0}
+.child-reward-panel button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.child-reward-fields input,.child-reward-fields select,.child-reward-confirm input{min-width:0;max-width:100%}
+.child-reward-confirm{flex:1 1 100%}
+`;
+
+const childDashboardCSS=String.raw`
+.child-dashboard{max-width:1080px!important;margin-inline:auto;display:grid;gap:14px;padding:clamp(12px,3vw,28px)!important;box-sizing:border-box}
+.child-dashboard [hidden]{display:none!important}
+.child-dashboard .child-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,28px)}
+.child-dashboard .child-greeting{display:flex;align-items:center;gap:14px;min-width:0}
+.child-dashboard .child-greeting>div{min-width:0;overflow-wrap:anywhere}
+.child-dashboard .child-greeting h2{font-size:clamp(22px,3.8vw,32px);line-height:1.15;margin:0 0 6px}
+.child-dashboard .child-greeting p{margin:0;font-size:15px;line-height:1.5}
+.child-dashboard .child-hero-art{display:grid;place-items:center;flex:none;font-size:42px;width:78px;height:78px;border-radius:22px;background:var(--soft)}
+.child-dashboard .child-progress,.child-dashboard .child-week-card{display:grid;gap:8px;min-width:0}
+.child-dashboard .child-progress strong,.child-dashboard .child-week-card>strong{font-size:30px;font-weight:750;color:var(--accent);line-height:1}
+.child-dashboard progress{width:100%;height:13px;accent-color:var(--accent);border-radius:999px}
+.child-dashboard .child-star-trail{display:flex;flex-wrap:wrap;gap:4px;color:var(--accent);font-size:24px;line-height:1.2}
+.child-dashboard .access-wall-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px}
+.child-dashboard .child-tasks{display:grid;gap:12px;min-width:0}
+.child-dashboard .child-task-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.child-dashboard .child-task-card>span:not(.child-task-icon){font-size:18px;font-weight:650;overflow-wrap:anywhere;min-width:0}
+.child-dashboard .child-task-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--soft);font-size:26px}
+.child-dashboard[data-child-dashboard="adventure"] .child-task-card,.child-dashboard[data-child-dashboard="explorer"] .child-task-card{grid-template-columns:auto minmax(0,1fr) auto}
+.child-dashboard .child-task-card[data-completed="true"]{border-color:var(--accent);background:var(--soft)}
+.child-dashboard .child-task-card>button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.child-dashboard[data-child-dashboard="adventure"] .child-task-card>button,.child-dashboard[data-child-dashboard="adventure"] .access-routine-step button{min-height:54px;font-size:16px;border-radius:16px}
+.child-dashboard .access-routine-step{grid-column:1/-1;min-width:0;border-radius:16px;padding:12px;background:var(--soft);overflow-wrap:anywhere}
+.child-dashboard .child-shopping{padding:10px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.child-dashboard .child-shopping summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;overflow-wrap:anywhere}
+.child-dashboard .child-shopping .access-actions{display:flex;flex-wrap:wrap;gap:8px}
+.child-dashboard .child-shopping input{min-width:0;max-width:100%}
+.child-dashboard[data-child-dashboard="teen"] .child-hero{border-radius:16px}
+@media(max-width:600px){
+ .child-dashboard .child-hero{grid-template-columns:1fr;gap:16px}
+ .child-dashboard .child-hero-art{width:58px;height:58px;font-size:32px}
+ .child-dashboard[data-child-dashboard="adventure"] .child-task-card,.child-dashboard[data-child-dashboard="explorer"] .child-task-card{grid-template-columns:auto minmax(0,1fr)}
+ .child-dashboard .child-task-card>button,.child-dashboard .child-task-card>small{grid-column:1/-1}
+ .child-dashboard .head{flex-wrap:wrap}
+}
+`;
+
+// Editable examples for the existing personal virtual-points shop. No new reward writes.
+const FAMILY_REWARD_EXAMPLES=Object.freeze([
+ ['adventure','Vorlesegeschichte aussuchen','Choose a bedtime story',20],
+ ['adventure','Gemeinsam ein Spiel spielen','Play a game together',30],
+ ['adventure','Picknick im Wohnzimmer','Living room picnic',40],
+ ['adventure','Ausflug zum Spielplatz auswählen','Choose a playground outing',50],
+ ['explorer','Familienfilm aussuchen','Choose the family film',40],
+ ['explorer','Gemeinsam Pizza backen','Bake pizza together',50],
+ ['explorer','Brettspielabend bestimmen','Choose a board game night',40],
+ ['explorer','Kreativprojekt aussuchen','Choose a creative project',60],
+ ['explorer','Fahrradtour planen','Plan a bike ride',70],
+ ['teen','Gemeinsames Lieblingsessen planen','Plan a favourite meal together',50],
+ ['teen','Musik für den Familienabend auswählen','Choose music for family night',30],
+ ['teen','Gemeinsamen Ausflug aussuchen','Choose a shared outing',80],
+ ['teen','Kreativ- oder Hobbyzeit vereinbaren','Arrange hobby or creative time',50],
+ ['family','Gemeinsamer Spieleabend','Family game night',40],
+ ['family','Familienfrühstück gestalten','Plan a family breakfast',50],
+ ['family','Gemeinsamer Spaziergang','Walk together',30],
+ ['family','Wunschrezept kochen','Cook a requested recipe',50],
+ ['family','Familienausflug planen','Plan a family outing',100],
+ ['adult','Kaffee in Ruhe','A quiet coffee',25],
+ ['adult','Zeit für ein Hobby','Time for a hobby',60],
+ ['adult','Lieblingsfilm auswählen','Choose a favourite film',50],
+ ['adult','Freier Nachmittag nach Absprache','Afternoon off by agreement',100]
+]);
+function familyRewardExamples(p,t,main){
+ const d=p.rewardDraft;if(p.tab!=='rewards'||!d||d.id||p.busy||!p.data.self_person||!p.rewardEnabled?.())return;
+ const title=main.querySelector('[data-reward-field="title"]'),cost=main.querySelector('[data-reward-field="cost"]');if(!title||!cost)return;
+ const box=el(p,'details');box.className='reward-examples-picker';box.append(el(p,'summary',t('Belohnungsideen auswählen','Choose reward ideas')),el(p,'small',t('Beispiele zur freien Anpassung. Gemeinsame Zeit ist kein Pflichtprogramm; Grundbedürfnisse bleiben unabhängig von Punkten.','Editable suggestions. Shared time is optional; basic needs are independent of points.')));
+ const label=el(p,'label',t('Zielgruppe','Age group')),select=el(p,'select');
+ const names={adventure:t('Kleine Kinder','Younger children'),explorer:t('Schulkinder','School children'),teen:t('Teens','Teens'),family:t('Familie','Family'),adult:t('Erwachsene','Adults')};
+ for(const [key,name] of Object.entries(names)){const o=el(p,'option',name);o.value=key;select.append(o)}select.value='family';label.append(select);box.append(label);
+ const choices=el(p,'div');choices.className='reward-example-options';box.append(choices);
+ const update=()=>{choices.replaceChildren();for(const [group,de,en,points] of FAMILY_REWARD_EXAMPLES.filter(x=>x[0]===select.value)){
+  const name=t(de,en),button=btn(p,name+' · '+points+' '+t('Punkte','points'),()=>{if(!permitted(p)||p.tab!=='rewards'||p.rewardDraft!==d||p.busy||p.activeDialog||!title.isConnected)return;if(title.value.trim()&&title.value!==name)return;title.value=name;cost.value=String(points);for(const field of [title,cost])field.dispatchEvent(new Event('input',{bubbles:true,composed:true}));box.open=false;title.focus()});button.disabled=!!title.value.trim()&&title.value!==name;choices.append(button)
+ }};select.addEventListener('change',update);title.addEventListener('input',update);update();title.closest('.fields')?.before(box);
 }
 
 export function mealPreviewIds(rows){return [...new Set((rows||[]).filter(x=>x.recipe_available&&typeof x.recipe_id==='string'&&x.recipe_id).map(x=>x.recipe_id))].slice(0,16)}
@@ -195,7 +743,7 @@ function workspaceDashboard(p,t,main){
  const date=String(data.today||'');if(/^\d{4}-\d{2}-\d{2}$/.test(date)){const value=new Date(date+'T12:00:00Z');if(Number.isFinite(value.getTime())){const label=el(p,'div',new Intl.DateTimeFormat(t('de-DE','en-GB'),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(value));label.className='workspace-greeting-date';copy.append(label)}}
  heading.append(copy,workspaceIcon(p,'sun'));greeting.append(heading);const metrics=el(p,'div');metrics.className='workspace-summary-metrics';
  const addMetric=(label,value,description)=>{const cell=el(p,'div');cell.append(el(p,'small',label),el(p,'strong',String(value)),el(p,'small',description));metrics.append(cell)};
- const preview=available.has('week')?p.calendarTodayPreview?.():null;const next=summary.next[0];if(next){const detail=el(p,'p',t('Als Nächstes: ','Up next: ')+String(next.name||''));detail.className='workspace-greeting-next';greeting.append(detail)}else{greeting.append(el(p,'small',summary.done?t('Für heute ist alles erledigt.','Everything for today is done.'):t('Dein Tag ist bereit für deine Planung.','Your day is ready to plan.')))}column.append(greeting);
+ const preview=available.has('week')?p.calendarTodayPreview?.():null;const next=summary.next[0];if(next){const detail=el(p,'p',t('Als Nächstes: ','Up next: ')+String(next.name||''));detail.className='workspace-greeting-next';greeting.append(detail)}else{greeting.append(el(p,'small',summary.done?t('Für heute ist alles erledigt.','Everything for today is done.'):t('Dein Tag ist bereit für deine Planung.','Your day is ready to plan.')))}if(data.preferences?.vacation_mode===true&&!p.demoActive){const notice=el(p,'small',t('Urlaubsmodus aktiv · Haushalts-Push pausiert','Vacation mode active · household push paused'));notice.setAttribute('role','status');greeting.append(notice)}column.append(greeting);
  const quick=primary.querySelector('.experience-today-quick');if(quick){const actions=quick.querySelector('.experience-quick');for(const b of actions?.children||[]){const key=b.dataset.experienceQuick;const title=b.textContent.replace(/^\+\s*/,'');b.replaceChildren(workspaceIcon(p,key==='task'?'my-tasks':key),el(p,'span',title))}const old=quick.querySelector('.today-quick-title');const h=workspaceHead(p,'plus',t('Schnell erfassen','Quick add'),t('Alles an einem Ort','Everything in one place'));if(old)old.replaceWith(h);column.append(quick)}
  if(available.has('family')||available.has('people-view')){
   const family=el(p,'div');family.className='workspace-family';const target=available.has('family')?'family':'people-view';const title=t('Familie','Family');family.append(workspaceHead(p,'family',title,t('Gemeinsam organisiert','Organized together'),workspaceArrow(p,title,()=>go(p,target))));
@@ -232,6 +780,7 @@ function dashboard(p,t,main){
  const total=summary.open+summary.done;
  if(total>0){const progress=el(p,'div');progress.className='premium-today-progress';const caption=el(p,'div');caption.className='premium-progress-label';const label=t('Fortschritt heute','Today’s progress');caption.append(el(p,'small',label),el(p,'strong',Math.round(summary.done/total*100)+' %'));const bar=el(p,'progress');bar.max=total;bar.value=summary.done;bar.setAttribute('aria-label',label);progress.append(caption,bar);tasks.append(progress);}
  const rows=el(p,'div');rows.className='experience-next';for(const task of summary.next){const row=el(p,'div'),label=el(p,'label'),check=el(p,'input'),copy=el(p,'div');label.className='workspace-row-check';check.type='checkbox';check.dataset.toggle=task.id;check.setAttribute('aria-label',String(task.name||''));check.disabled=p.busy||!p.accessAllowed?.('toggle',task);label.append(check);copy.className='workspace-row-copy';copy.append(el(p,'strong',String(task.name||'')),el(p,'small',[task.date<data.today?t('Überfällig','Overdue'):t('Heute','Today'),task.room_name,task.person_name].filter(Boolean).join(' · ')));row.append(label,copy);rows.append(row)}if(summary.next.length)tasks.append(rows);else tasks.append(el(p,'p',t('Keine offenen Aufgaben für heute.','No open tasks for today.')));
+ weeklyOutlookUI(p,t,tasks);
  const available=new Map(p.navigationGroups().flatMap(g=>g[3]));
  if(available.has('week')){const agenda=el(p,'div');agenda.className='experience-agenda experience-today-calendar';const h=el(p,'div');h.className='head';const preview=p.calendarTodayPreview?.();h.append(el(p,'h3',t('Termine','Appointments')+(preview?' · '+preview.count:'')),btn(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week')));agenda.append(h);if(preview?.ongoing){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',preview.ongoing.title),el(p,'small',t('Läuft gerade','In progress')));agenda.append(row)}if(preview?.next){const row=el(p,'div');row.className='experience-agenda-row';let time=t('Ganztägig','All day');if(!preview.next.allDay)try{time=new Intl.DateTimeFormat(t('de-DE','en-GB'),{hour:'2-digit',minute:'2-digit',timeZone:p.platformClient.timeZone()}).format(new Date(preview.next.start))}catch{time=''}row.append(el(p,'strong',preview.next.title),el(p,'small',time));agenda.append(row)}else if(preview&&!preview.ongoing)agenda.append(el(p,'small',preview.count?t('Heutige Termine im Kalender ansehen.','View today’s appointments in the calendar.'):t('Heute keine Termine.','No appointments today.')));if(!preview){const status=p.calendarDashboardStatus?.()||'disabled';const text={disabled:t('Vorschau nicht aktiviert. Im Kalender einrichten.','Preview disabled. Set it up in the calendar.'),offline:t('Offline · Termine nicht verfügbar','Offline · events unavailable'),unavailable:t('Kalender vorübergehend nicht verfügbar','Calendars temporarily unavailable'),loading:t('Termine werden geladen …','Loading events …'),ready:t('Termine werden geladen …','Loading events …')}[status];const note=el(p,'small',text);note.className=status==='disabled'?'experience-calendar-disabled':'calendar-preview-status';note.setAttribute('role','status');agenda.append(note);if(status==='disabled'&&typeof p.openCalendarSetup==='function'){const setup=btn(p,t('Kalender einrichten','Set up calendar'),()=>p.openCalendarSetup());setup.className='workspace-add calendar-setup-action';agenda.append(setup)}}if(preview?.stale)agenda.append(el(p,'small',t('Zuletzt geladene Termine','Previously loaded appointments')));grid.append(agenda)}
  if(available.has('meals')&&(data.today_meals?.items||[]).length)mealDashboard(p,t,grid,data,available);
@@ -427,13 +976,13 @@ function weekCopyUI(p,t,main){
  target.append(box);
 }
 function mealImpactUI(p,t,main){
- const d=p.mealDraft;if(p.tab!=='meals'||!d?.id||!p.ingredientEnabled?.()||p.data.preferences?.shopping_enabled===false||p.data.access?.actions?.includes('meal_edit')!==true)return;
+ const d=p.mealDraft;if(p.tab!=='meals'||!d||d.generated_recipe||(!d.id&&!d.recipe_id)||!p.ingredientEnabled?.()||p.data.preferences?.shopping_enabled===false||p.data.access?.actions?.includes(d.id?'meal_edit':'meal_add')!==true)return;
  const target=main.querySelector('.meal-editor-actions');if(!target)return;
  const r=record(p),initialKey=JSON.stringify([p.data.revision,d]);if(r.mealImpact?.key!==initialKey)r.mealImpact=null;
  const box=el(p,'div');box.className='meal-impact-preview';const request=btn(p,t('Auswirkungen auf Einkauf prüfen','Review shopping impact'),async()=>{
   if(p.busy||p.activeDialog||p.mealDraft!==d)return;const scope=p.platformClient.requestScope(),revision=p.data.revision,week=p.mealWeek||p.data.week,key=JSON.stringify([p.data.revision,d]);
   request.disabled=true;
-  try{const changes={...d,action:'meal_edit'};const result=await p.request('meal_read',{action:'preview_edit',week,changes});
+  try{const changes={...d,action:d.id?'meal_edit':'meal_add'};const result=await p.request('meal_read',{action:'preview_edit',week,changes});
    if(!permitted(p)||p.tab!=='meals'||p.mealDraft!==d||p.platformClient.requestScope()!==scope||JSON.stringify([p.data.revision,d])!==key||result?.revision!==revision)return;
    r.mealImpact={key,result};p.render()
   }catch{if(permitted(p)&&p.mealDraft===d&&JSON.stringify([p.data.revision,d])===key){r.mealImpact={key,error:true};p.render()}}
@@ -522,11 +1071,11 @@ function family(p,t,main){
 export function familyAgenda(record,today,timeZone){
  const days=new Map();const start=Date.parse(today+'T00:00:00Z');if(!Number.isFinite(start))return [];
  const cutoff=new Date(start+7*86400000).toISOString().slice(0,10);
- for(const e of record?.upcoming||[]){const value=String(e.occurrence||e.start||'');let day=value.slice(0,10);if(timeZone&&value.includes('T')&&Number.isFinite(Date.parse(value))){try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));const get=k=>parts.find(x=>x.type===k)?.value;day=get('year')+'-'+get('month')+'-'+get('day')}catch{}}if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<today||day>=cutoff)continue;
+ for(const e of record?.week_agenda??record?.upcoming??[]){const value=String(e.occurrence||e.start||'');let day=value.slice(0,10);if(timeZone&&value.includes('T')&&Number.isFinite(Date.parse(value))){try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));const get=k=>parts.find(x=>x.type===k)?.value;day=get('year')+'-'+get('month')+'-'+get('day')}catch{}}if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<today||day>=cutoff)continue;
   if(!days.has(day))days.set(day,[]);const rows=days.get(day);if(!rows.some(x=>x.id===e.id&&x.occurrence===e.occurrence))rows.push(e)}
  return [...days].sort(([a],[b])=>a.localeCompare(b)).map(([day,rows])=>({day,rows:rows.sort((a,b)=>String(a.occurrence||a.start).localeCompare(String(b.occurrence||b.start)))}));
 }
-const familyCalendarKinds=new Set(['family_event','appointment','school_event','parent_meeting','exam','caregiver','handover','care_appointment']);
+const familyCalendarKinds=new Set(['family_event','appointment','school_event','parent_meeting','exam','caregiver','handover','care_appointment','lesson','regular_activity','holiday_care','absence']);
 export function householdAgenda(profiles,today,timeZone){
  const result=[];
  for(const profile of profiles||[]){if(!profile||profile.profile_type==='personal'||!profile.id)continue;for(const {day,rows} of familyAgenda(profile,today,timeZone))for(const e of rows)if(familyCalendarKinds.has(e.kind))result.push({day,id:e.id,profileId:profile.id,profileName:String(profile.name||''),title:String(e.title||''),kind:e.kind,occurrence:e.occurrence||e.start})}
@@ -557,15 +1106,80 @@ function familyOverviewUI(p,t,section){
  const head=el(p,'div');head.className='head';head.append(el(p,'h3',t('Gemeinsame Termine','Shared appointments')));const load=btn(p,state.busy?t('Laden …','Loading …'):t('Freigegebene Profile anzeigen','Show authorized profiles'),()=>loadFamilyOverview(p,t,state));load.dataset.familyOverviewLoad='true';load.disabled=state.busy||p.busy;head.append(load);box.append(head);
  const privacy=el(p,'details');privacy.className='family-scope-info';privacy.append(el(p,'summary',t('Welche Termine werden gezeigt?','Which appointments are shown?')),el(p,'small',t('Nur auf Abruf: Termine aus bis zu acht freigegebenen Profilen. Keine persönlichen Profile, Notizen, Gesundheitsdaten oder KI-Übertragung.','On demand: appointments from up to eight authorized profiles. No personal spaces, notes, health data or AI transfer.')));box.append(privacy);
  if(state.error){const err=el(p,'p',state.error);err.setAttribute('role','alert');box.append(err)}
- if(state.rows){box.append(el(p,'small',state.loaded+' '+t('Profile geladen · Vorschau, nicht vollständig','profiles loaded · preview, not exhaustive')));const groups=new Map();for(const row of state.rows){if(!groups.has(row.profileId))groups.set(row.profileId,[]);groups.get(row.profileId).push(row)}const columns=el(p,'div');columns.className='shared-family-columns';for(const rows of groups.values()){const column=el(p,'article');column.className='shared-family-column';column.append(el(p,'h3',String(rows[0].profileName||'')));for(const row of rows){const item=el(p,'div');item.className='experience-family-event';item.append(el(p,'strong',row.title||p.privateKindName(row.kind)),el(p,'small',p.privateTime(row.occurrence)));column.append(item)}columns.append(column)}box.append(columns);if(!state.rows.length)box.append(el(p,'p',t('Keine Termine in der Vorschau.','No appointments in this preview.')));box.append(btn(p,t('Übersicht schließen','Close overview'),()=>{state.rows=null;state.error='';p.render()}))}
+ if(state.rows){box.append(el(p,'small',state.loaded+' '+t('Profile geladen · Vorschau, nicht vollständig','profiles loaded · preview, not exhaustive')));schoolBreakNotice(p,t,box,state.rows);const groups=new Map();for(const row of state.rows){if(!groups.has(row.profileId))groups.set(row.profileId,[]);groups.get(row.profileId).push(row)}const columns=el(p,'div');columns.className='shared-family-columns';for(const rows of groups.values()){const column=el(p,'article');column.className='shared-family-column';column.append(el(p,'h3',String(rows[0].profileName||'')));for(const row of rows){const item=el(p,'div');item.className='experience-family-event';item.append(el(p,'strong',row.title||p.privateKindName(row.kind)),el(p,'small',p.privateTime(row.occurrence)));const status=lessonStatus(p,row,row.day),label=schoolBreakLabel(p,t,row,row.day);if(label){item.dataset.schoolBreakStatus=status;item.append(el(p,'small',label))}if(row.kind==='absence'&&row.end)item.append(el(p,'small',t('Abwesend bis ','Away until ')+p.privateTime(row.end)));column.append(item)}columns.append(column)}box.append(columns);if(!state.rows.length)box.append(el(p,'p',t('Keine Termine in der Vorschau.','No appointments in this preview.')));box.append(btn(p,t('Übersicht schließen','Close overview'),()=>{state.rows=null;state.error='';p.render()}))}
  section.append(box);
 }
+// Explicit per-lesson break option, using the existing account-local regional consent.
+export function schoolBreakStatus(event,day,period){
+ if(event?.kind==='lesson'&&event.manually_cancelled===true)return 'cancelled';
+ if(event?.kind!=='lesson'||event.school_break_pause!==true)return 'not_applicable';
+ if(!period||!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<period.start||day>=period.end||!Array.isArray(period.rows))return 'unknown';
+ return period.rows.some(row=>row.kind==='break'&&row.start<=day&&day<row.end)?'paused':'scheduled';
+}
+function schoolBreakScope(p){
+ if(!permitted(p)||p.tab!=='family'||p.ownerDocument.hidden||p.privateDraft||p.privatePending||p.activeDialog||!p.privateEnabled?.()||['tablet','kiosk'].includes(p.getAttribute('data-device-mode')))return null;
+ const r=p.privateRecord;if(!r||r.id!==p.privateId||!p.privateItems?.some(x=>x.id===r.id))return null;
+ const user=p.hass.user.id,opt=readRegionalOptions(user),today=p.data.today;
+ if(!opt.school||!/^\d{4}-\d{2}-\d{2}$/.test(today)||!Number.isFinite(Date.parse(today+'T00:00:00Z')))return null;
+ const end=new Date(Date.parse(today+'T00:00:00Z')+7*86400000).toISOString().slice(0,10);
+ return {key:JSON.stringify([p.platformClient.requestScope(),user,p.accessEpoch,opt.region,today]),region:opt.region,today,end};
+}
+function schoolBreakState(p){
+ const scope=schoolBreakScope(p),r=record(p);
+ if(!scope){delete r.schoolBreak;return null}
+ if(r.schoolBreak?.key!==scope.key)r.schoolBreak={...scope,phase:'idle',expires:0,period:null};
+ return r.schoolBreak;
+}
+function schoolBreakPeriod(p){
+ const s=schoolBreakState(p);return s&&p.platformClient.isOnline()&&s.phase==='ready'&&s.expires>Date.now()?s.period:null;
+}
+function lessonStatus(p,event,day){
+ return schoolBreakStatus(event,day||calendarLocalDate(event?.occurrence||event?.start,p.hass?.config?.time_zone||'UTC'),event?.kind==='lesson'&&event.school_break_pause===true?schoolBreakPeriod(p):null);
+}
+function schoolBreakLabel(p,t,event,day){
+ const status=lessonStatus(p,event,day);
+ return status==='cancelled'?t('Entfällt · einzeln abgesagt','Cancelled · individual cancellation'):status==='paused'?t('Entfällt · Schulferien','Cancelled · school holidays'):status==='unknown'?t('Ferienstatus offen','School break status unknown'):'';
+}
+async function loadSchoolBreak(p,s){
+ const valid=()=>p.isConnected&&schoolBreakScope(p)?.key===s.key&&record(p).schoolBreak===s&&p.platformClient.isOnline();
+ if(!valid()||p.busy||s.phase==='loading'||s.expires>Date.now())return;
+ s.phase='loading';s.period=null;
+ try{
+  const result=await p.request('calendar_read',{mode:'regional_holidays',period:'next7',kind:'school',region:s.region,week:s.today,consent:true});
+  if(!valid())return;
+  if(result?.week!==s.today||result?.region!==s.region||result?.kind!=='school'||!Array.isArray(result.events)||result.events.length>300||result.events.some(x=>x?.kind!=='break'||!/^\d{4}-\d{2}-\d{2}$/.test(x.start)||!/^\d{4}-\d{2}-\d{2}$/.test(x.end)||!Number.isFinite(Date.parse(x.start))||!Number.isFinite(Date.parse(x.end))||x.start>=x.end))throw Error('Invalid school break response');
+  s.period={start:s.today,end:s.end,rows:result.events};s.phase='ready';s.expires=Date.now()+86400000;
+ }catch{if(valid()){s.phase='error';s.expires=Date.now()+60000}}
+ finally{
+  if(s.phase==='loading'){s.phase='idle';s.expires=0}
+  if(valid()&&!p.activeDialog&&!p.privateDraft)p.render()
+ }
+}
+function schoolBreakNotice(p,t,section,events){
+ if(!events.some(e=>e.kind==='lesson'&&e.school_break_pause===true))return;
+ const s=schoolBreakState(p),n=el(p,'div');n.className='school-break-notice';n.setAttribute('role','status');
+ if(!s){
+  n.append(el(p,'small',t('Ferienpause aktivierbar: Unter Wochenplan → Ferien & Feiertage das Bundesland wählen und Schulferien erlauben. Bis dahin bleibt der Ferienstatus offen.','To use school break pauses: in Week → School breaks & public holidays select a German state and enable school holidays. Until then the break status is unknown.')),btn(p,t('Zum Wochenplan','Go to week'),()=>go(p,'week')));
+ }else if(!p.platformClient.isOnline())n.append(el(p,'small',t('Offline – Ferienstatus offen. Kein Unterricht wird als ausgefallen angenommen.','Offline – school break status unknown. No lesson is assumed cancelled.')));
+ else if(s.phase==='error'&&s.expires>Date.now()){
+  n.append(el(p,'small',t('Ferienkalender nicht erreichbar. Unterricht bleibt sichtbar und der Ferienstatus offen.','School holiday calendar unavailable. Lessons remain visible and status unknown.')));
+  const retry=btn(p,t('Erneut versuchen','Retry'),()=>{if(schoolBreakState(p)!==s)return;s.expires=0;s.phase='idle';p.render()});n.append(retry);
+ }else if(s.phase==='ready'&&s.expires>Date.now()){
+  const paused=events.filter(e=>lessonStatus(p,e,e.day)==='paused').length;
+  n.append(el(p,'small',s.region+' · '+paused+' '+t('Ferienpause(n) in dieser Ansicht · OpenHolidays API (ODbL 1.0). Unterrichtsdaten bleiben unverändert.','school break cancellation(s) in this view · OpenHolidays API (ODbL 1.0). Saved lessons are unchanged.')));
+ }else{
+  n.append(el(p,'small',t('Ferienkalender wird abgeglichen …','Checking school holiday calendar …')));
+  if(!p.busy&&s.phase!=='loading')Promise.resolve().then(()=>loadSchoolBreak(p,s));
+ }
+ section.append(n)
+}
+
 function familyAgendaUI(p,t,main){
  const r=p.privateRecord;if(p.tab!=='family'||p.privateDraft||p.privatePending||!r||r.id!==p.privateId||!p.privateItems?.some(x=>x.id===r.id)||!p.privateEnabled?.())return;
  const section=el(p,'section');section.className='experience-family-agenda';const h=el(p,'div');h.className='head';h.append(el(p,'h2',t('Familienwoche','Family week')),el(p,'small',String(r.name||'')));section.append(h);
- const days=familyAgenda(r,p.data.today,p.hass?.config?.time_zone);for(const {day,rows} of days){const group=el(p,'div');group.className='experience-family-day';group.append(el(p,'h3',new Date(day+'T12:00:00').toLocaleDateString(t('de-DE','en-GB'),{weekday:'short',day:'numeric',month:'short'})));for(const e of rows){const row=el(p,'div');row.className='experience-family-event';row.append(el(p,'strong',String(e.title||p.privateKindName(e.kind))),el(p,'small',p.privateTime(e.occurrence||e.start)));group.append(row)}section.append(group)}
- if(!days.length)section.append(el(p,'small',t('Keine gespeicherten Profiltermine für die nächsten sieben Tage.','No saved profile appointments in the next seven days.')));
- const help=el(p,'details');help.className='family-scope-info';help.append(el(p,'summary',t('Zur Vorschau','About the preview')),el(p,'small',t('Bis zu 12 geladene Termine dieses Profils. Verknüpfte HA-Kalender stehen separat darunter.','Up to 12 loaded appointments from this profile. Linked HA calendars appear separately below.')));section.append(help);
+ const days=familyAgenda(r,p.data.today,p.hass?.config?.time_zone);schoolBreakNotice(p,t,section,days.flatMap(({day,rows})=>rows.map(e=>({...e,day}))));for(const {day,rows} of days){const group=el(p,'div');group.className='experience-family-day';group.append(el(p,'h3',new Date(day+'T12:00:00').toLocaleDateString(t('de-DE','en-GB'),{weekday:'short',day:'numeric',month:'short'})));for(const e of rows){const row=el(p,'div');row.className='experience-family-event';row.append(el(p,'strong',String(e.title||p.privateKindName(e.kind))),el(p,'small',p.privateTime(e.occurrence||e.start)+' · '+p.privateKindName(e.kind)));const status=lessonStatus(p,e,day),label=schoolBreakLabel(p,t,e,day);if(label){row.dataset.schoolBreakStatus=status;row.append(el(p,'small',label))}if(e.subject)row.append(el(p,'small',e.subject));if(e.repeat&&e.repeat!=='none')row.append(el(p,'small',e.repeat==='biweekly'?t('Alle zwei Wochen','Every two weeks'):e.repeat==='weekly'?t('Wöchentlich','Weekly'):t('Täglich','Daily')));if(e.kind==='absence'&&e.end)row.append(el(p,'small',t('Abwesend bis ','Away until ')+p.privateTime(e.end)));if(e.kind==='holiday_care'&&e.end&&e.repeat==='none')row.append(el(p,'small',t('Betreuung bis ','Care until ')+p.privateTime(e.end)));group.append(row)}section.append(group)}
+ if(!days.length)section.append(el(p,'small',t('Keine gespeicherten Profiltermine für die nächsten sieben Tage.','No saved profile appointments in the next seven days.')));if(r.week_total>100)section.append(el(p,'small',t('Erste 100 Termine der Woche. Weitere im Profilverlauf.','First 100 events of the week. More in profile history.')));
+ const help=el(p,'details');help.className='family-scope-info';help.append(el(p,'summary',t('Zur Vorschau','About the preview')),el(p,'small',t('Bis zu 100 geladene Vorkommen dieses Profils in den nächsten sieben Tagen. Verknüpfte HA-Kalender stehen separat darunter.','Up to 100 loaded occurrences from this profile in the next seven days. Linked HA calendars appear separately below.')));section.append(help);
  const actions=el(p,'div');actions.className='experience-quick family-quick-actions';for(const [kind,label] of [['note',t('Notiz','Note')],['packing',t('Packliste','Packing list')],['handover',t('Übergabe','Handover')]]){const b=btn(p,label,()=>{if(!permitted(p)||p.busy||p.privateDraft||p.privateRecord?.id!==r.id||p.privateId!==r.id)return;const now=p.privateLocalTime(new Date().toISOString());p.privateOpenDraft('event',{kind,start:now,heading:label})});b.dataset.familyQuick=kind;const plus=el(p,'span','+');plus.setAttribute('aria-hidden','true');b.prepend(plus);actions.append(b)}section.append(actions);familyOverviewUI(p,t,section);
  const profile=main.querySelector('[data-private-select]')?.closest('section');if(profile)profile.after(section);section.dataset.familyAgenda='true';
 }
@@ -606,6 +1220,42 @@ function tablet(p,t,main){
  actions.append(btn(p,t('Diskrete Ansicht','Discreet view'),()=>p.setWallDiscreet?.(true)));bar.append(actions);const overview=el(p,'div');overview.className='experience-wall-grid';const summary=todaySummary(p.data);if(available.has('my-tasks')||available.has('week')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Aufgaben heute','Tasks today')+' · '+summary.open));for(const task of summary.next){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<p.data.today?t('Überfällig','Overdue'):t('Heute','Today')));tile.append(row)}if(!summary.next.length)tile.append(el(p,'small',t('Keine offenen Aufgaben.','No open tasks.')));overview.append(tile)}if(available.has('meals')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Heute essen wir','Today’s meals')));for(const item of (p.data.today_meals?.items||[]).slice(0,4))tile.append(el(p,'p',String(item.title||'')));if(!p.data.today_meals?.items?.length)tile.append(el(p,'small',t('Noch nicht geplant.','Not planned yet.')));overview.append(tile)}if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping experience-wall-tile';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));overview.append(section)}bar.append(overview);main.prepend(bar);updateWallClock(p)
 }
 const css=String.raw`
+.reward-examples-picker{padding:10px 12px;border:1px solid var(--line);border-radius:16px;margin-block:8px;min-width:0}
+.reward-examples-picker summary{min-height:44px;display:flex;align-items:center;font-weight:650;cursor:pointer}
+.reward-examples-picker label{margin-block:8px}
+.reward-example-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:8px}
+.reward-example-options button{min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:start}
+
+.grocery-amount-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,auto);align-items:center;gap:8px 12px;min-width:0;background:var(--soft);border-radius:var(--radius-control);padding:10px;grid-column:1/-1}
+.grocery-amount-control[hidden]{display:none!important}
+.grocery-amount-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:650}
+.grocery-amount-head strong{overflow-wrap:anywhere;text-align:end;color:var(--accent)}
+.grocery-amount-control select{min-width:0;max-width:100%;margin:0;min-height:44px}
+:host main .grocery-quantity-slider{appearance:none;-webkit-appearance:none;min-width:0;width:100%;height:44px;min-height:44px;padding:0;border:0;border-radius:999px;margin:0;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--quantity-fill,0%),var(--surface) var(--quantity-fill,0%),var(--surface) 100%) center / 100% 12px no-repeat;cursor:pointer}
+.grocery-quantity-slider::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border:2px solid var(--accent);border-radius:50%;background:var(--surface)}
+.grocery-quantity-slider::-moz-range-thumb{width:24px;height:24px;border:2px solid var(--accent);border-radius:50%;background:var(--surface)}
+.grocery-quantity-slider[hidden]{display:none!important}
+
+.grocery-autocomplete{display:grid;max-height:240px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--control);border-radius:var(--radius-control);background:var(--surface);margin-block:6px;min-width:0}
+.grocery-autocomplete[hidden],.grocery-catalog-attribution[hidden]{display:none!important}
+.grocery-catalog-attribution{font-size:11px;overflow-wrap:anywhere;margin:2px 0 6px}
+.grocery-catalog-attribution a{color:var(--ink)}
+.grocery-option{min-height:44px;display:grid;align-content:center;gap:2px;padding:8px 12px;cursor:pointer;overflow-wrap:anywhere;border-bottom:1px solid var(--line);color:var(--ink)}
+.grocery-option:last-child{border-bottom:0}
+.grocery-option[aria-selected=true],.grocery-option:hover{background:var(--accent-soft);color:var(--ink)}
+.grocery-option strong{font-size:14px;line-height:1.3}
+.grocery-option small{font-size:12px;line-height:1.3;margin:0}
+
+.smart-week-outlook,.smart-stock-review{display:grid;min-width:0;border:1px solid var(--line);border-radius:var(--radius-control);padding:10px 12px;gap:8px;margin-block:8px}
+.smart-week-outlook>summary,.smart-stock-review>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;overflow-wrap:anywhere;gap:8px}
+.smart-week-outlook>summary::before,.smart-stock-review>summary::before{content:'›';font-size:20px;flex:none}
+.smart-week-outlook[open]>summary::before,.smart-stock-review[open]>summary::before{transform:rotate(90deg)}
+.smart-week-outlook:not([open])> :not(summary),.smart-stock-review:not([open])> :not(summary){display:none}
+.smart-review-row{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-block:8px;min-width:0}
+.smart-review-row>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.smart-review-row>:last-child{max-width:45%;overflow-wrap:anywhere;text-align:end}
+.smart-stock-review>button{margin-top:8px;min-height:44px;white-space:normal}
+
 .wall-clock{display:block;font-size:clamp(36px,7vw,80px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.wall-discreet{padding:clamp(16px,4vw,48px);display:grid;gap:16px;text-align:center}.wall-discreet .experience-wall-tile strong{display:block;font-size:clamp(32px,6vw,60px)}.wall-discreet .experience-wall-tile small{display:block;font-size:clamp(14px,2vw,20px)}.wall-weather{font-size:20px;margin:0}
 .shared-family-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.shared-family-column{min-width:0;border:1px solid var(--line);border-radius:var(--radius-control);padding:12px}.shared-family-column h3{overflow-wrap:anywhere;margin:0 0 8px}
 .meal-impact-preview{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control);margin-block:12px}.meal-impact-preview p{margin:0;overflow-wrap:anywhere}.meal-impact-preview button{min-height:44px}
@@ -990,10 +1640,85 @@ const css=String.raw`
 .ai-local-recipes input{width:100%;min-width:0}
 .ai-local-results button,.ai-local-recipes button,.ai-food-profiles button{min-height:44px;white-space:normal;max-width:100%}
 `;
+// Analytics are derived from retained records. Only presentation choices are persisted.
+const insightPrefs=new WeakMap();
+function insightState(p){
+ const user=p.hass?.user?.id,epoch=p.accessEpoch,old=insightPrefs.get(p);
+ if(old?.user===user&&old.epoch===epoch)return old;
+ let config={workload:true,kitchen:true,advice:true,dashboard:false};
+ try{const saved=JSON.parse(localStorage.getItem('alltagshub:insights:v1:'+user));for(const k of Object.keys(config))if(typeof saved?.[k]==='boolean')config[k]=saved[k]}catch{}
+ const state={user,epoch,config,scope:'household'};insightPrefs.set(p,state);return state;
+}
+function saveInsights(p,s){try{localStorage.setItem('alltagshub:insights:v1:'+s.user,JSON.stringify(s.config))}catch{}p.render()}
+export function insightRecommendations(model,kitchen){
+ const latest=model?.months?.at(-1),items=[];
+ if(latest?.done>0&&latest.recorded<latest.done)items.push('record_time');
+ if(model?.people?.some(x=>!x.id&&x.open>0))items.push('assign');
+ if(kitchen?.pantry?.expiry_risk>0)items.push('expiry');
+ if(kitchen?.meals?.elapsed_days>0&&kitchen.meals.planned_days<kitchen.meals.elapsed_days)items.push('meal_plan');
+ return items.slice(0,4)
+}
+function insightView(p,t,main){
+ const data=p.data?.insights;if(!data||!['stats','dashboard'].includes(p.tab)||p.ownerDocument.hidden)return;
+ const s=insightState(p),canHousehold=!!data.household&&(p.data.access.role==='admin'||p.data.access.others===true),canPersonal=!!data.personal;
+ if(!canHousehold)s.scope='personal';else if(!canPersonal)s.scope='household';
+ const model=s.scope==='household'&&canHousehold?data.household:canPersonal?data.personal:null;
+ const latest=model?.months?.at(-1),kitchen=data.kitchen||{},fmt=new Intl.NumberFormat(t('de-DE','en-GB'),{maximumFractionDigits:2});
+ if(p.tab==='dashboard'){
+  if(!s.config.dashboard||!latest)return;
+  const section=el(p,'section');section.className='insights-dashboard';
+  section.append(el(p,'h3',t('Monat im Blick','Month at a glance')),el(p,'small',latest.month+' · '+(s.scope==='household'?t('Haushalt','Household'):t('Persönlich','Personal'))),el(p,'strong',latest.done+' '+t('Aufgaben erledigt','tasks completed')),el(p,'small',latest.recorded?t('Erfasste Ist-Zeit: ','Recorded actual time: ')+fmt.format(latest.actual/60)+' h':t('Noch keine Ist-Zeit erfasst','No actual time recorded')),btn(p,t('Analysen öffnen','Open insights'),()=>go(p,'stats')));
+  main.append(section);return
+ }
+ const box=el(p,'section');box.className='household-insights';box.append(el(p,'h2',t('Haushalt im Überblick','Household insights')),el(p,'small',t('Kalendermonate bis heute, ausschließlich gespeicherte Daten. Frühere gelöschte oder nicht erfasste Einträge fehlen.','Calendar months through today, using retained records only. Earlier deleted or unrecorded entries are missing.')));
+ const settings=el(p,'details');settings.dataset.experienceDisclosure='insight-settings';settings.open=record(p).disclosures?.['insight-settings']??false;settings.append(el(p,'summary',t('Analyseansicht anpassen','Customize insights')));
+ for(const [k,title] of [['workload',t('Zeit & Aufgabenverteilung','Time & task distribution')],['kitchen',t('Küche & Vorräte','Kitchen & inventory')],['advice',t('Optimierungshinweise','Improvement suggestions')],['dashboard',t('Monatsübersicht auf Startseite','Monthly overview on dashboard')]]){
+  const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.checked=s.config[k];input.dataset.insightConfig=k;
+  input.addEventListener('change',()=>{s.config[k]=input.checked;saveInsights(p,s)});label.append(input,el(p,'span',title));settings.append(label)
+ }box.append(settings);
+ if(canHousehold&&canPersonal){const options=el(p,'div');options.className='insight-options';for(const [scope,label] of [['household',t('Gemeinsam','Household')],['personal',t('Persönlich','Personal')]]){const b=btn(p,label,()=>{s.scope=scope;p.render()},scope===s.scope?'active':'');b.dataset.insightScope=scope;b.setAttribute('aria-pressed',String(scope===s.scope));options.append(b)}box.append(options)}
+ const group=(title)=>{const a=el(p,'article');a.className='insight-card';a.append(el(p,'h3',title));box.append(a);return a};
+ if(s.config.workload&&latest){
+  const a=group(t('Monatsrückblick & Zeitaufwand','Monthly review & time'));
+  const grid=el(p,'div');grid.className='insight-kpis';
+  const values=[[latest.done,t('Erledigt','Completed')],[latest.open,t('Offen (bis heute geplant)','Open (scheduled through today)')],[fmt.format(latest.planned/60)+' h',t('Planzeit','Planned time')],[latest.recorded?fmt.format(latest.actual/60)+' h':'–',t('Erfasste Ist-Zeit','Recorded actual time')]];
+  for(const [v,label] of values){const cell=el(p,'div');cell.append(el(p,'strong',String(v)),el(p,'small',label));grid.append(cell)}a.append(grid,el(p,'small',latest.recorded+' / '+latest.done+' '+t('erledigte Aufgaben mit Ist-Zeit','completed tasks with actual time')));
+  if(latest.recorded){const diff=latest.matched_planned-latest.actual;a.append(el(p,'p',t('Plan-Ist-Differenz bei erfassten Aufgaben: ','Planned vs actual difference for recorded tasks: ')+(diff>0?'+':'')+fmt.format(diff)+' min'),el(p,'small',t('Keine nachgewiesene Zeitersparnis durch die App.','Not verified time saved by using the app.')))}
+  const trend=group(t('Monatsverlauf','Monthly trend')),max=Math.max(1,...model.months.map(x=>x.done+x.open));
+  for(const m of model.months){const row=el(p,'div');row.className='insight-row';const bar=el(p,'progress');bar.max=max;bar.value=m.done;bar.setAttribute('aria-label',m.month+' '+t('Erledigte Aufgaben','Completed tasks'));row.append(el(p,'strong',m.month),bar,el(p,'small',m.done+' / '+(m.done+m.open)));trend.append(row)}
+  const people=group(t('Aufgabenverteilung & Mental Load','Task distribution & mental load'));
+  const total=model.people.reduce((n,x)=>n+x.planned,0);
+  for(const x of model.people){const row=el(p,'div');row.className='insight-row';const bar=el(p,'progress');bar.max=Math.max(1,total);bar.value=x.planned;bar.setAttribute('aria-label',t('Anteil Planzeit','Share of planned time'));row.append(el(p,'strong',x.name||t('Nicht zugeteilt','Unassigned')),bar,el(p,'small',x.planned+' min · '+x.done+' '+t('erledigt','completed')+' · '+(x.recorded?x.actual+' min '+t('erfasst','recorded'):t('keine Ist-Zeit','no actual time'))));people.append(row)}
+  people.append(el(p,'small',t('Sichtbar sind zugewiesene Aufgaben und erfasste Zeit. Unsichtbare Planungsarbeit, emotionale Belastung und Fairness lassen sich daraus nicht messen.','Shows assigned tasks and recorded time. Invisible planning work, emotional burden and fairness cannot be measured from these records.')))
+ }
+ if(s.config.kitchen){
+  if(Array.isArray(kitchen.shopping)){
+   const a=group(t('Einkaufsübersicht','Shopping overview'));a.append(el(p,'small',t('Aktuell gespeicherte Listenpositionen, keine Kaufhistorie oder Ausgaben.','Currently retained list items, not purchase history or spending.')));
+   for(const x of kitchen.shopping){const cats=p.shoppingCategories?.()||[],label=cats.find(c=>c[0]===x.category)?.[1]||x.category;const row=el(p,'div');row.className='insight-row';row.append(el(p,'strong',label),el(p,'small',x.open+' '+t('offen','open')+' · '+x.checked+' '+t('abgehakt','checked')));a.append(row)}
+  }
+  if(kitchen.pantry){
+   const a=group(t('Verbrauch & Lebensmittelverschwendung','Consumption & food waste'));
+   a.append(el(p,'strong',kitchen.pantry.expiry_risk+' '+t('Vorräte mit zu prüfendem Datum','stock items with dates to check')),el(p,'small',t('Abgelaufenes MHD bedeutet nicht automatisch verdorben. Nur ausdrücklich gebuchte Entsorgung zählt hier.','Passing a best-before date does not automatically mean spoiled. Only explicitly logged disposal is counted.')));
+   for(const x of kitchen.pantry.monthly_flows||[]){const row=el(p,'div');row.className='insight-row';row.append(el(p,'strong',x.unit),el(p,'small',fmt.format(x.consumed)+' '+t('verbraucht','consumed')+' · '+fmt.format(x.discarded)+' '+t('entsorgt','discarded')));a.append(row)}
+   if(!kitchen.pantry.monthly_flows?.length)a.append(el(p,'p',t('Keine Verbrauchs- oder Entsorgungsbuchungen im laufenden Monat gespeichert.','No consumption or disposal records retained for this month.')));
+   for(const x of kitchen.pantry.expiry_items||[])a.append(el(p,'small',x.name+' · '+x.date));
+   if(kitchen.pantry.expiry_risk)a.append(btn(p,t('Vorräte prüfen','Review stock'),()=>go(p,'pantry')));
+  }
+  if(kitchen.meals){const a=group(t('Essensplanung','Meal planning'));a.append(el(p,'strong',kitchen.meals.planned_days+' / '+kitchen.meals.elapsed_days+' '+t('Tage mit Mittag- oder Abendessen im Plan','days with planned lunch or dinner')))}
+ }
+ if(s.config.advice){
+  const a=group(t('Konkrete Optimierungshinweise','Practical improvement suggestions'));
+  const labels={record_time:[t('Ist-Zeit für erledigte Aufgaben erfassen, um Planwerte besser einzuschätzen.','Record actual time for completed tasks to improve estimates.'),'stats'],assign:[t('Offene Aufgaben ohne Zuordnung gemeinsam besprechen.','Discuss open unassigned tasks together.'),'week'],expiry:[t('Datumsangaben und Zustand von Vorräten prüfen.','Review date labels and condition of stock.'),'pantry'],meal_plan:[t('Bei Bedarf freie Tage im Essensplan prüfen.','Review unplanned meal days if useful.'),'meals']};
+  const items=insightRecommendations(model,kitchen);if(!items.length)a.append(el(p,'small',t('Keine Hinweise auf Basis der vorhandenen Daten.','No suggestions based on retained data.')));
+  for(const key of items){const row=el(p,'div');row.className='insight-row';row.append(el(p,'span',labels[key][0]));if(labels[key][1]!=='stats'&&p.navigationGroups().flatMap(g=>g[3]).some(([k])=>k===labels[key][1]))row.append(btn(p,t('Öffnen','Open'),()=>go(p,labels[key][1])));a.append(row)}
+ }
+ main.append(box)
+}
 export function installExperienceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  const originalPictures=Panel.prototype.loadRecipePictures;if(typeof originalPictures==='function')Panel.prototype.loadRecipePictures=function(id){const key=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.pictureEpoch,id,this.recipeCurrent()?.images||[]]);return coalescedRead(this,key,()=>originalPictures.call(this,id))};
- Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r)delete r.familyOverview;if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this)};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);const r=states.get(this);if(r)stopTimer(r);states.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;r.disclosures??=Object.create(null);if(!this.activeDialog&&permitted(this))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);familyProgressUI(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
+ Panel.prototype.familyHolidayLabel=function(event){return schoolBreakLabel(this,t,event)};
+ Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this)};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);const r=states.get(this);if(r)stopTimer(r);states.delete(this);insightPrefs.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
+ Panel.prototype.render=function(){const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;if(!schoolBreakScope(this))delete r.schoolBreak;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(this.accessAdmin){childRewardAdminUI(this,t);for(const profile of this.accessAdmin.profiles||[]){if(profile.role==='child'&&profile.child_wallet===true&&['adventure','explorer','teen'].includes(profile.child_dashboard)){const section=[...this.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section&&this.hass?.user?.is_admin&&this.data?.settings_unlocked)childWalletPanel(this,t,section,profile.id)}}return}if(!childDashboardSummary(this.data)||this.data?.access?.child_wallet!==true)delete r.walletViews;if(!(childDashboardSummary(this.data)&&this.data?.preferences?.child_family_plan_enabled===true)&&!(permitted(this)&&['dashboard','family'].includes(this.tab)&&this.data?.preferences?.family_enabled===true))delete r.sharedPlan;if(r.childRewardAdmin||!childDashboardSummary(this.data)||this.data?.preferences?.child_rewards_enabled!==true){delete r.childRewardAdmin;delete r.childRewardViews}if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);childRewardAdminUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}dashboard(this,t,main);familyProgressUI(this,t,main);sharedFamilyPlanUI(this,t,main);familyRewardExamples(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main);insightView(this,t,main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
 }

@@ -49,3 +49,19 @@ class OrganizationTests(unittest.TestCase):
             self.assertFalse(can_change({'role':role},'reminder_add'))
         self.assertTrue(can_change({'role':'admin'},'inventory_add'))
         self.assertTrue(can_change({'role':'member'},'reminder_add'))
+
+    def test_recurring_reminder_snooze_preserves_anchor_and_skips_missed_cycles(self):
+        change_organization(self.data,{'action':'reminder_add','title':'Bins','date':'2026-11-17','repeat':'weekly','time':'08:00'},self.today)
+        row=self.data['household_reminders'][0]
+        change_organization(self.data,{'action':'reminder_snooze','id':row['id'],'version':1},self.today)
+        self.assertEqual(row['date'],'2026-11-17')
+        self.assertEqual(row['snooze_date'],'2026-12-02')
+        with self.assertRaises(ValueError):
+            change_organization(self.data,{'action':'reminder_done','id':row['id'],'version':2,'done':True},self.today)
+        change_organization(self.data,{'action':'reminder_done','id':row['id'],'version':2,'done':True},date(2026,12,2))
+        self.assertEqual(row['date'],'2026-12-08')
+        self.assertEqual(row['snooze_date'],'')
+        self.assertFalse(row['done'])
+        with self.assertRaises(ValueError): clean_reminder({'title':'Bad','date':'2026-12-01','repeat':'arbitrary'})
+        for role in ('child','guest','kiosk','display','blocked'):
+            self.assertFalse(can_change({'role':role},'reminder_snooze'))

@@ -78,6 +78,25 @@ export function calendarGroups(rows,days,zone,mode='agenda'){
  }
  return [...grouped].sort(([a],[b])=>a.localeCompare(b));
 }
+// Only timed events with strict interval overlap; identical mirrored events are ignored.
+export function calendarConflicts(rows,days,zone='UTC',limit=20){
+ const seen=new Set(),timed=[];
+ for(const row of sortEvents(rows||[])){
+  if(row.start.length===10||typeof row.end!=='string'||row.end.length===10)continue;
+  const start=Date.parse(row.start),end=Date.parse(row.end);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!eventAgendaDays(row,days,zone).length)continue;
+  const signature=JSON.stringify([start,end,String(row.summary||'').trim().toLowerCase()]);
+  if(seen.has(signature))continue;seen.add(signature);timed.push({row,start,end});
+ }
+ const result=[];for(let i=0;i<timed.length;i++)for(let j=i+1;j<timed.length&&timed[j].start<timed[i].end;j++){
+  const a=timed[i],b=timed[j],start=Math.max(a.start,b.start),end=Math.min(a.end,b.end);
+  if(start>=end)continue;
+  const overlap=eventAgendaDays({start:new Date(start).toISOString(),end:new Date(end).toISOString()},days,zone);
+  if(!overlap.length)continue;
+  result.push({first:a.row,second:b.row,days:overlap});
+  if(result.length>=limit)return result;
+ }return result;
+}
 const calendarKinds=['normal','holiday','break','birthday','absence'];
 export function cleanCalendarKinds(value,ids){
  if(!value||typeof value!=='object'||Array.isArray(value))return {};
@@ -166,6 +185,11 @@ const dash=el(p,'label'),show=el(p,'input');show.type='checkbox';show.dataset.ca
  }
  const allDays=[...main.querySelectorAll('.calendar-date[data-id]')].map(x=>x.dataset.id),counts=new Map(),visibleDays=new Set(days),mapped=[],projectionDays=[...new Set([...allDays,...days])];
  for(const row of s.events||[])for(const day of eventAgendaDays(row,projectionDays,zone)){counts.set(day,(counts.get(day)||0)+1);if(visibleDays.has(day))mapped.push({row,day});}for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'span','• '+count);mark.className='calendar-event-count';mark.setAttribute('aria-hidden','true');dateButton.append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+t('Termine','events'));}
+ if(!s.stale&&!s.busy&&!s.error&&!s.offline&&!s.failed.length&&valid.length===s.ids.length&&Array.isArray(s.events)){
+  const conflicts=calendarConflicts(s.events,projectionDays,zone);
+  if(conflicts.length){const details=el(p,'details');details.className='calendar-kind-settings';details.append(el(p,'summary',t('Mögliche Terminüberschneidungen','Possible overlapping events')+' ('+conflicts.length+(conflicts.length===20?'+':'')+')'),el(p,'small',t('Gemeinsam geladene Zeitintervalle, nicht zwingend ein persönlicher Konflikt. Keine automatische Änderung.','Overlapping loaded time intervals, not necessarily a personal conflict. No automatic changes.')));
+   for(const c of conflicts){const row=el(p,'div');row.className='calendar-conflict-row';row.append(el(p,'strong',String(c.first.summary||t('Termin','Event'))+' / '+String(c.second.summary||t('Termin','Event'))),el(p,'small',eventTime(c.first,locale,zone)+' · '+eventTime(c.second,locale,zone)));details.append(row)}section.append(details)}
+ }
  const special=s.view==='week'?specialCalendarDays(s.events||[],days,zone,s.kinds):new Map();
  for(const [day,entries] of special){const card=byDay.get(day);if(!card)continue;const banner=el(p,'div');banner.className='calendar-special-days';const captions={holiday:t('Feiertag','Holiday'),break:t('Ferien','School break'),birthday:t('Geburtstag','Birthday'),absence:t('Abwesend','Away')};for(const {kind,row} of entries.slice(0,10)){const item=el(p,'div',captions[kind]+' · '+String(row.summary||''));item.dataset.kind=kind;banner.append(item)}card.querySelector('.day-heading')?.after(banner)}
  // Reuse the day projection for both count badges and visible agenda rows.
@@ -220,6 +244,91 @@ function dashboardPreview(p){
  const result=calendarTimeline(s.events,day,zone);return {...result,ongoing:stale?null:result.ongoing,stale,lastSync:s.lastSync||0};
 }
 
+// Regional public calendars are independent from the five authorized native calendars.
+const regionalStates=new WeakMap();
+const regions=[['BW','Baden-Württemberg'],['BY','Bayern'],['BE','Berlin'],['BB','Brandenburg'],['HB','Bremen'],['HH','Hamburg'],['HE','Hessen'],['MV','Mecklenburg-Vorpommern'],['NI','Niedersachsen'],['NW','Nordrhein-Westfalen'],['RP','Rheinland-Pfalz'],['SL','Saarland'],['SN','Sachsen'],['ST','Sachsen-Anhalt'],['SH','Schleswig-Holstein'],['TH','Thüringen']];
+export function regionalOptions(value){
+ const region=regions.some(([code])=>'DE-'+code===value?.region)?value.region:'';
+ return {region,school:!!region&&value?.school===true,public:!!region&&value?.public===true};
+}
+export function readRegionalOptions(user){
+ if(!user)return regionalOptions(null);
+ try{return regionalOptions(JSON.parse(localStorage.getItem('alltagshub:regional-calendar:v1:'+user)))}catch{return regionalOptions(null)}
+}
+function regionState(p){
+ const user=key(p),epoch=p.accessEpoch,old=regionalStates.get(p);
+ if(old?.user===user&&old.epoch===epoch)return old;
+ const options=readRegionalOptions(user);
+ const state={user,epoch,options,week:'',entries:{},open:false};regionalStates.set(p,state);return state;
+}
+function regionalAllowed(p){return safeScope(p)&&['week','dashboard'].includes(p.tab)}
+function regionalWeek(p){return currentWeek(p)}
+function regionalSave(p,s,options){
+ s.options=regionalOptions(options);s.entries={};s.week='';
+ try{localStorage.setItem('alltagshub:regional-calendar:v1:'+s.user,JSON.stringify(s.options))}catch{}
+ p.render()
+}
+export function regionalDays(rows,days){
+ const result=new Map();
+ for(const row of rows||[]){
+  if(!['break','holiday'].includes(row.kind)||typeof row.summary!=='string'||typeof row.start!=='string'||typeof row.end!=='string'||row.start.length!==10||row.end.length!==10)continue;
+  for(const day of days)if(row.start<=day&&day<row.end){
+   if(!result.has(day))result.set(day,[]);
+   if(!result.get(day).some(x=>x.kind===row.kind&&x.summary===row.summary))result.get(day).push(row)
+  }
+ }
+ return result;
+}
+async function loadRegional(p,s,kind,week){
+ if(!regionalAllowed(p)||regionalStates.get(p)!==s||!p.isConnected||!p.platformClient.isOnline()||p.activeDialog||p.busy||!s.options[kind]||s.week!==week||regionalWeek(p)!==week)return;
+ const existing=s.entries[kind],now=Date.now();
+ if(existing?.busy||existing?.expires>now)return;
+ const region=s.options.region,request={busy:true,expires:0,rows:[]};s.entries[kind]=request;
+ const scope=p.platformClient.requestScope();
+ const valid=()=>regionalAllowed(p)&&regionalStates.get(p)===s&&p.isConnected&&p.accessEpoch===s.epoch&&p.platformClient.requestScope()===scope&&regionalWeek(p)===week&&s.week===week&&s.options.region===region&&s.options[kind]&&s.entries[kind]===request;
+ try{
+  const result=await p.request('calendar_read',{mode:'regional_holidays',kind,region,week,consent:true});
+  if(!valid())return;
+  if(result?.week!==week||result.region!==region||result.kind!==kind||!Array.isArray(result.events))throw Error('Invalid holiday response');
+  request.rows=result.events.slice(0,300);request.expires=Date.now()+86400000;
+ }catch{if(valid()){request.error=true;request.expires=Date.now()+60000}}
+ finally{request.busy=false;if(valid())p.render()}
+}
+function renderRegional(p,t){
+ if(!regionalAllowed(p)||p.activeDialog)return;
+ const s=regionState(p),week=regionalWeek(p),main=p.shadowRoot.querySelector('main');
+ if(!week||!main)return;
+ if(s.week!==week){s.week=week;s.entries={}}
+ const section=el(p,'section');section.className='regional-holidays';section.append(el(p,'h2',t('Ferien & Feiertage','School breaks & public holidays')));
+ if(p.tab==='week'){
+  const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('Regionale Kalender einstellen','Regional calendar settings')));
+  details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
+  const label=el(p,'label',t('Bundesland','German state')),select=el(p,'select');select.dataset.regionalRegion='true';
+  for(const [code,name] of [['',t('Nicht aktiviert','Not enabled')],...regions.map(([c,n])=>['DE-'+c,n])]){const opt=el(p,'option',name);opt.value=code;select.append(opt)}
+  select.value=s.options.region;select.addEventListener('change',()=>{s.open=details.open;regionalSave(p,s,{region:select.value,school:false,public:false})});label.append(select);details.append(label,el(p,'small',t('Die Aktivierung erlaubt automatische Anfragen an OpenHolidays mit Bundesland, Kalenderart und Woche. Keine persönlichen Termine werden gesendet.','Enabling allows automatic OpenHolidays requests with state, calendar type and week. No personal events are sent.')));
+  for(const [kind,title] of [['school',t('Schulferien anzeigen','Show school holidays')],['public',t('Gesetzliche Feiertage anzeigen','Show public holidays')]]){
+   const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.dataset.regionalKind=kind;input.checked=s.options[kind];input.disabled=!s.options.region;
+   input.addEventListener('change',()=>{s.open=details.open;regionalSave(p,s,{...s.options,[kind]:input.checked})});label.append(input,el(p,'span',title));details.append(label)
+  }
+  section.append(details);
+ }
+ const kinds=['school','public'].filter(k=>s.options[k]);if(!kinds.length){if(p.tab==='week'){(main.querySelector('.native-calendar-overlay')||main.querySelector('.calendar'))?.after(section)}return}
+ const source=el(p,'a','OpenHolidays API · ODbL 1.0');source.href='https://www.openholidaysapi.org/';source.target='_blank';source.rel='noopener noreferrer';
+ section.append(el(p,'small',regions.find(([c])=>'DE-'+c===s.options.region)?.[1]||s.options.region),source);
+ const days=Array.from({length:7},(_,i)=>{const d=new Date(week+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)});
+ const rows=kinds.flatMap(k=>s.entries[k]?.rows||[]);
+ const mapped=regionalDays(rows,p.tab==='dashboard'?[p.data.today]:days);
+ const statuses=kinds.map(k=>s.entries[k]);if(!p.platformClient.isOnline())section.append(el(p,'small',t('Offline – Ferienkalender nicht aktuell.','Offline – holiday calendar not current.')));
+ else if(statuses.some(x=>x?.error))section.append(el(p,'small',t('Kalenderquelle teilweise nicht erreichbar. Erneuter Abruf automatisch.','Calendar source partly unavailable. Automatic retry.')));
+ else if(statuses.some(x=>!x||x.busy))section.append(el(p,'small',t('Regionale Kalender werden geladen …','Loading regional calendars …')));
+ else if(!mapped.size)section.append(el(p,'small',t('Keine regionalen Termine im gewählten Zeitraum gemeldet.','No regional events reported for the selected period.')));
+ for(const [day,entries] of mapped){
+  const line=el(p,'div');line.className='regional-holiday-row';line.append(el(p,'strong',day),el(p,'span',entries.map(x=>x.summary).join(' · ')));section.append(line);
+  if(p.tab==='week'){const card=[...main.querySelectorAll('[data-agenda-date]')].find(x=>x.dataset.agendaDate===day);if(card){const banner=el(p,'div');banner.className='calendar-special-days regional-holiday-banner';for(const row of entries){const item=el(p,'div',row.summary);item.dataset.kind=row.kind;banner.append(item)}card.querySelector('.day-heading')?.after(banner);card.querySelector('.empty-day')?.remove()}}
+ }
+ if(p.tab==='week'){const target=main.querySelector('.native-calendar-overlay')||main.querySelector('.calendar');if(target)target.after(section);else main.append(section)}else main.append(section);
+ for(const kind of kinds)if(!s.entries[kind]?.busy&&(!s.entries[kind]||s.entries[kind].expires<=Date.now()))queueMicrotask(()=>loadRegional(p,s,kind,week));
+}
 export function installCalendarUI(Panel,locale){
  Panel.prototype.calendarTodayPreview=function(){return dashboardPreview(this)};
  Panel.prototype.calendarDashboardStatus=function(){const s=record(this);if(!safeScope(this)||!dashboardAllowed(this,s)||!s.ids.length)return 'disabled';if(!this.platformClient.isOnline())return 'offline';if(s.error||s.failed.length||!calendarSources(s.ids,this.platformClient.entityStates('calendar')).length)return 'unavailable';if(!Array.isArray(s.events)||s.busy)return 'loading';return 'ready'};
@@ -230,8 +339,8 @@ export function installCalendarUI(Panel,locale){
   this._calendarSetupRequested={user:key(this),accessEpoch:this.accessEpoch};target.click();
  };
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback,tick=Panel.prototype.refreshTick;
- Panel.prototype.connectedCallback=function(){this._calendarVisibility=()=>{if(this.ownerDocument.hidden){clear(record(this));if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._calendarVisibility);connect.call(this)};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._calendarVisibility);clear(record(this));disconnect.call(this)};
+ Panel.prototype.connectedCallback=function(){this._calendarVisibility=()=>{if(this.ownerDocument.hidden){clear(record(this));regionalStates.delete(this);if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._calendarVisibility);connect.call(this)};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._calendarVisibility);clear(record(this));regionalStates.delete(this);disconnect.call(this)};
  Panel.prototype.refreshTick=function(hidden){const s=record(this),selection=this.shadowRoot?.querySelector('.calendar-settings');if(selection)s.open=selection.open;if(!hidden&&permitted(this)&&!this.activeDialog&&!this.busy&&!this.hasActiveEditor()&&!s.open){const valid=calendarSources(s.ids,this.platformClient.entityStates('calendar')),online=observeCalendarConnection(s,this.platformClient);if(s.sourceKey!==JSON.stringify(valid)){this.render();return}if(online&&valid.length&&calendarRefreshDue(s)){load(this,s);return}}return tick.call(this,hidden)};
- Panel.prototype.render=function(){original.call(this);const s=record(this);if(s.accessEpoch!==this.accessEpoch){clear(s);s.accessEpoch=this.accessEpoch;s.open=false}if(!safeScope(this)){clear(s);s.open=false;return}if(!permitted(this)){if(s.busy)clear(s);s.open=false;return}if(this.activeDialog)return;if(this.tab==='dashboard'){prepareDashboard(this,s);return}const setup=this._calendarSetupRequested;this._calendarSetupRequested=null;if(setup&&this.tab==='week'&&setup.user===key(this)&&setup.accessEpoch===this.accessEpoch)s.open=true;renderCalendar(this,s,t);if(setup&&this.tab==='week'&&setup.user===key(this)&&setup.accessEpoch===this.accessEpoch){const target=this.shadowRoot.querySelector('.calendar-settings>summary')||this.shadowRoot.querySelector('.native-calendar-overlay h2');if(target){if(target.tagName==='H2')target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})}}};
+ Panel.prototype.render=function(){original.call(this);const s=record(this);if(s.accessEpoch!==this.accessEpoch){clear(s);s.accessEpoch=this.accessEpoch;s.open=false}if(!safeScope(this)){clear(s);regionalStates.delete(this);s.open=false;return}if(!permitted(this)){if(s.busy)clear(s);s.open=false;if(this.tab==='dashboard')renderRegional(this,t);return}if(this.activeDialog)return;if(this.tab==='dashboard'){prepareDashboard(this,s);renderRegional(this,t);return}const setup=this._calendarSetupRequested;this._calendarSetupRequested=null;if(setup&&this.tab==='week'&&setup.user===key(this)&&setup.accessEpoch===this.accessEpoch)s.open=true;renderCalendar(this,s,t);renderRegional(this,t);if(setup&&this.tab==='week'&&setup.user===key(this)&&setup.accessEpoch===this.accessEpoch){const target=this.shadowRoot.querySelector('.calendar-settings>summary')||this.shadowRoot.querySelector('.native-calendar-overlay h2');if(target){if(target.tagName==='H2')target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})}}};
 }

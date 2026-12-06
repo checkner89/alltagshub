@@ -1,5 +1,5 @@
 """Small, read-only household metrics; no I/O and no personal identifiers."""
-from datetime import date
+from datetime import date,timedelta
 from .planner import monday, preferences, closed
 from .meals import SLOTS
 from .challenges import challenge_summary
@@ -20,6 +20,9 @@ SENSOR_DEFS=(
     ('weekly_xp','wochen_xp','mdi:star-four-points','measurement'),
     ('weekly_xp_goal','wochen_xp_ziel','mdi:target','measurement'),
     ('challenges_completed','challenges_erreicht','mdi:trophy-outline','measurement'),
+    ('reminders_due_by_date','erinnerungen_bis_heute','mdi:bell-outline','measurement'),
+    ('unassigned_due','aufgaben_ohne_zuweisung','mdi:account-question-outline','measurement'),
+    ('warranties_30d','garantien_30_tage','mdi:shield-clock-outline','measurement'),
 )
 BINARY_DEFS=(
     ('has_overdue','aufgaben_uberfallig','mdi:clock-alert-outline'),
@@ -28,6 +31,8 @@ BINARY_DEFS=(
     ('has_shopping','einkauf_offen','mdi:cart-outline'),
     ('has_expired_stock','vorrate_abgelaufen','mdi:calendar-alert'),
     ('weekly_goal_met','wochenziel_erreicht','mdi:check-circle-outline'),
+    ('meal_plan_gap','essensplan_lucke','mdi:food-off-outline'),
+    ('vacation_mode','urlaubsmodus','mdi:beach'),
 )
 
 def metrics(data,today):
@@ -36,9 +41,12 @@ def metrics(data,today):
     current=[r for r in weeks.get(week,[]) if not r.get('skipped')]
     active=[r for k,rows in weeks.items() if k<=week for r in rows if not closed(r)]
     overdue=sum(r['date']<day for r in active)
-    result={'open_tasks':len(active),'tasks_today':sum(r['date']==day for r in active),
+    result={'vacation_mode':p['vacation_mode'],'open_tasks':len(active),'tasks_today':sum(r['date']==day for r in active),
             'overdue_tasks':overdue,'has_overdue':overdue>0,
             'completion_rate':round(100*sum(bool(r['done']) for r in current)/len(current),1) if current else None}
+    # Date-based counts deliberately include today's timed reminders, without claiming their time has arrived.
+    result['reminders_due_by_date']=sum(not x.get('done') and max(x['date'],x.get('snooze_date',''))<=day for x in data.get('household_reminders',[]))
+    result['unassigned_due']=sum(not r.get('person') and r['date']<=day for r in active)
     if p['shopping_enabled']:
         result['shopping_items']=sum(not x['done'] for x in data.get('shopping',[]))
         result['has_shopping']=result['shopping_items']>0
@@ -50,10 +58,13 @@ def metrics(data,today):
     if p['maintenance_enabled']:
         count=sum(not x['archived'] and not x['completed'] and x['due']<=day for x in data.get('maintenance',[]))
         result.update(due_maintenance=count,has_due_maintenance=count>0)
+        cutoff=(today+timedelta(days=30)).isoformat()
+        result['warranties_30d']=sum(day<=x.get('warranty_until','')<=cutoff for x in data.get('inventory',[]))
     if p['recipes_enabled']:
         result['recipes_count']=len(data.get('recipes',[]))
     if p['meals_enabled']:
         result['meals_today']=sum(m['date']==day for m in data.get('meals',[]))
+        result['meal_plan_gap']=not any(m['date']==day and m['slot'] in ('lunch','dinner') for m in data.get('meals',[]))
         # Meal slots have no clock time. Pick first scheduled slot from today onwards,
         # not a guessed time or a claim that a meal has been eaten.
         meals=(m for m in data.get('meals',[]) if m['date']>=day)

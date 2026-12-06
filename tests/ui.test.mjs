@@ -444,3 +444,147 @@ test('native HA shopping copy imports only unique valid open names, without priv
  const result=nativeImportRows([{name:' Milk ',done:false,note:'private'},{name:'milk',done:false},{name:'Bread',done:true},{name:'',done:false}], 'store');
  assert.deepEqual(result,{rows:[{name:'Milk',quantity:'',note:'',category:'other',list_id:'store'}],skipped:2});
 });
+
+
+import {householdWeekOutlook,stockReview} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('smart week: current week only, deduplicated, personal projection and known minutes',()=>{
+ const data={access:{role:'admin',others:true},today:'2026-12-05',week:'2026-11-30',self_person:'a',people:[{id:'a'},{id:'b'}],rows:[
+  {id:'1',date:'2026-12-05',person:'a',minutes:20},{id:'1',date:'2026-12-05',person:'a',minutes:25},
+  {id:'2',date:'2026-12-05',person:'b',minutes:90},{id:'3',date:'2026-12-06',person:'a',minutes:10,done:true},
+  {id:'4',date:'2026-12-06',person:'a'},{id:'5',date:'2026-12-06',person:'a',minutes:60,skipped:true},
+  {id:'6',date:'2026-12-07',person:'a',minutes:100},{id:'7',date:'2026-12-04',person:'a',minutes:100},
+  {id:'8',date:'2026-02-30',person:'a',minutes:100}],next_rows:[{id:'9',date:'2026-12-07',person:'a',minutes:100}]};
+ const before=JSON.stringify(data);
+ assert.deepEqual(householdWeekOutlook(data),{personal:true,days:[{date:'2026-12-05',open:1,minutes:25,unassigned:0,unknown:0},{date:'2026-12-06',open:1,minutes:0,unassigned:0,unknown:1}]});
+ assert.equal(householdWeekOutlook({...data,access:{restricted:true}}),null);
+ assert.equal(householdWeekOutlook({...data,self_person:'',access:{role:'member',others:false}}),null);
+ assert.equal(householdWeekOutlook({...data,self_person:'missing'}),null);
+ assert.equal(householdWeekOutlook({...data,today:'2026-12-07'}),null);
+ assert.equal(JSON.stringify(data),before);
+});
+test('restocking review uses reorder threshold, target and open name matches without claiming coverage',()=>{
+ const data={access:{role:'admin'},preferences:{},pantry:[
+  {id:'a',name:'Rice',quantity:100,minimum:200,target:500,unit:'g'},
+  {id:'b',name:'Milk',quantity:0.1,minimum:0.3,target:1,unit:'l'},
+  {id:'c',name:'Tea',quantity:2,minimum:2,target:5,unit:'pack'},
+  {id:'d',name:'Flour',quantity:NaN,minimum:2,unit:'kg'},
+  {id:'e',name:'Salt',quantity:0,minimum:1,target:0,unit:'pack'}],
+  shopping:[{name:'  RICE ',quantity:'1 g',done:false},{name:'Milk',quantity:'1 l',done:true}]};
+ const before=JSON.stringify(data);
+ assert.deepEqual(stockReview(data).map(x=>[x.name,x.shortfall,x.onList]),[['Milk',0.9,false],['Salt',1,false],['Rice',400,true]]);
+ assert.deepEqual(stockReview({...data,access:{restricted:true}}),[]);
+ assert.deepEqual(stockReview({...data,preferences:{shopping_enabled:false}}),[]);
+ assert.deepEqual(stockReview({...data,shopping:undefined}),[]);
+ assert.equal(JSON.stringify(data),before);
+});
+
+
+import {grocerySearch,groceryCatalogSize} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('local grocery vocabulary has broad coverage, bilingual aliases and bounded suggestions',()=>{
+ assert.equal(groceryCatalogSize,5000);
+ assert.deepEqual(grocerySearch('möhren')[0],{name:'Karotten',category:'produce',saved:false});
+ assert.deepEqual(grocerySearch('moehren')[0],{name:'Karotten',category:'produce',saved:false});
+ assert.deepEqual(grocerySearch('carrots','en')[0],{name:'Carrots',category:'produce',saved:false});
+ assert.deepEqual(grocerySearch('milch','de')[0],{name:'Milch',category:'dairy',saved:false});
+ assert.deepEqual(grocerySearch('spuelmittel')[0],{name:'Spülmittel',category:'household',saved:false});
+ assert.deepEqual(grocerySearch('frozen peas','en')[0],{name:'Frozen peas',category:'frozen',saved:false});
+ assert.equal(grocerySearch('tofu')[0].category,'dairy');
+ assert.equal(grocerySearch('hundeleckerlis')[0].category,'pets');
+ assert.equal(grocerySearch('basmatireis')[0].category,'pantry');
+ assert.deepEqual(grocerySearch('x'),[]);
+ assert.deepEqual(grocerySearch('nonexistent fixture xyz'),[]);
+ assert.ok(grocerySearch('mil','de',[],2).length<=2);
+ const saved=[{name:'Milch',category:'drinks',favorite:true},{name:'Milch Spezial',category:'dairy'},{name:'Milch',category:'unknown'}];
+ assert.deepEqual(grocerySearch('milch','de',saved)[0],{name:'Milch',category:'drinks',saved:true});
+ assert.equal(grocerySearch('milch','de',saved).filter(x=>x.name==='Milch').length,1);
+});
+
+
+test('local grocery search reuses only completed entries passed from the selected list',()=>{
+ const rows=[{name:'Milch Spezial',category:'drinks',done:true},{name:'Milch',category:'drinks',done:true},{name:'Milch offen',category:'dairy',done:false}];
+ assert.deepEqual(grocerySearch('milch','de',[],8,rows)[0],{name:'Milch',category:'drinks',saved:false,history:true});
+ assert.equal(grocerySearch('milch','de',[],8,rows).some(x=>x.name==='Milch offen'),false);
+ assert.deepEqual(grocerySearch('milch','de',[{name:'Milch',category:'dairy'}],8,rows)[0],{name:'Milch',category:'dairy',saved:true});
+});
+
+
+import {groceryDefaultAmount,parseShoppingAmount,shoppingAmountText} from '../custom_components/haushalt_planer/static/experience-ui.js';
+import {OFF_GROCERY_CATALOG} from '../custom_components/haushalt_planer/static/grocery-catalog-off.js';
+test('expanded open grocery vocabulary has 4181 bilingual entries with recognized categories and quantity presets',()=>{
+ assert.equal(OFF_GROCERY_CATALOG.length,4181);
+ assert.equal(new Set(OFF_GROCERY_CATALOG.map(x=>x[1].toLowerCase())).size,4181);
+ for(const row of OFF_GROCERY_CATALOG){assert.ok(row[1]&&row[2]);assert.ok(groceryDefaultAmount(row[1],row[0]));}
+ assert.ok(grocerySearch('abalone','en').some(x=>x.external&&x.category==='meat'));
+});
+test('shopping amount defaults and legacy free text are locale aware',()=>{
+ assert.deepEqual(groceryDefaultAmount('Milch','dairy'),{unit:'l',value:1});
+ assert.deepEqual(groceryDefaultAmount('Eggs','dairy'),{unit:'piece',value:6});
+ assert.deepEqual(groceryDefaultAmount('Karotten','produce'),{unit:'kg',value:1});
+ assert.deepEqual(groceryDefaultAmount('Sahne','dairy'),{unit:'ml',value:200});
+ assert.deepEqual(groceryDefaultAmount('Spaghetti','pantry'),{unit:'g',value:500});
+ assert.deepEqual(groceryDefaultAmount('Basilikum','produce'),{unit:'bunch',value:1});
+ assert.equal(groceryDefaultAmount('Unique custom item','other'),null);
+ assert.deepEqual(parseShoppingAmount('1,5 Liter'),{unit:'l',value:1.5});
+ assert.deepEqual(parseShoppingAmount('500 g'),{unit:'g',value:500});
+ assert.deepEqual(parseShoppingAmount('2 Stk.'),{unit:'piece',value:2});
+ assert.deepEqual(parseShoppingAmount('2 packs'),{unit:'pack',value:2});
+ assert.equal(parseShoppingAmount('2 x 500 g'),null);
+ assert.equal(parseShoppingAmount('3 special packs'),null);
+ assert.equal(shoppingAmountText(1.5,'l','de'),'1,5 l');
+ assert.equal(shoppingAmountText(1.5,'l','en'),'1.5 l');
+ assert.equal(shoppingAmountText(0,'g','de'),'');
+ assert.deepEqual(grocerySearch('milch','de',[{name:'Milch',category:'dairy',quantity:'2 x 500 ml'}])[0],{name:'Milch',category:'dairy',saved:true,quantity:'2 x 500 ml'});
+});
+
+
+import {childDashboardSummary} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('child presentation requires an opted-in child projection, counts actual own tasks and tolerates empty data',()=>{
+ const data={today:'2026-12-06',access:{role:'child',restricted:true,person_id:'p',child_dashboard:'adventure'},tasks:[
+ {id:'one',date:'2026-12-06',done:true},{id:'one',date:'2026-12-06',done:true},
+ {id:'two',date:'2026-12-06',done:false},{id:'other-day',date:'2026-12-07',done:false}],personal_week:{done:3,total:7,secret:'not copied'},private:{secret:'not copied'}};
+ const original=JSON.stringify(data);
+ assert.deepEqual(childDashboardSummary(data),{mode:'adventure',total:2,done:1,open:1,weekly:{done:3,total:7},linked:true});
+ for(const mode of ['explorer','teen'])assert.equal(childDashboardSummary({...data,access:{...data.access,child_dashboard:mode}}).mode,mode);
+ for(const role of ['guest','kiosk','display','member','admin'])assert.equal(childDashboardSummary({...data,access:{...data.access,role}}),null);
+ for(const mode of ['classic','unknown',null])assert.equal(childDashboardSummary({...data,access:{...data.access,child_dashboard:mode}}),null);
+ assert.equal(childDashboardSummary({...data,access:{...data.access,restricted:false}}),null);
+ assert.deepEqual(childDashboardSummary({...data,tasks:[],personal_week:{total:1,done:2},access:{...data.access,person_id:''}}),{mode:'adventure',total:0,done:0,open:0,weekly:null,linked:false});
+ assert.equal(JSON.stringify(data),original);
+});
+
+
+import {walletCents} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('wallet amount parsing is exact integer cents with German and English decimal separators',()=>{
+ for(const [text,expected] of [['1,25',125],['1.25',125],['0,01',1],['0',0],['12',1200],[' 2,5 ',250],['1000000',100000000]])assert.equal(walletCents(text),expected);
+ for(const text of ['','-1','1,234','1.234,56','1e3','1 €','Infinity','1000000,01'])assert.equal(walletCents(text),null);
+});
+
+import {calendarConflicts} from '../custom_components/haushalt_planer/static/calendar-ui.js';
+test('calendar conflict intervals ignore adjacent, all-day and mirrored events',()=>{const a={calendar:'calendar.a',summary:'A',start:'2026-12-07T10:00:00Z',end:'2026-12-07T11:00:00Z'},b={calendar:'calendar.b',summary:'B',start:'2026-12-07T10:30:00Z',end:'2026-12-07T11:00:00Z'},c={calendar:'calendar.a',summary:'C',start:a.end,end:'2026-12-07T12:00:00Z'};const rows=[a,b,c,{...a,calendar:'calendar.copy'},{calendar:'calendar.holiday',summary:'Holiday',start:'2026-12-07',end:'2026-12-08'}];assert.deepEqual(calendarConflicts(rows,['2026-12-07']).map(x=>[x.first.summary,x.second.summary]),[['A','B']]);assert.equal(calendarConflicts(rows,['2026-12-08']).length,0)});
+
+import {dailyBriefCounts} from '../custom_components/haushalt_planer/static/ai-ui.js';
+test('AI daily counts omit all titles, names, private records and other member tasks',()=>{const d={access:{role:'member',others:false},self_person:'p',people:[{id:'p',name:'SECRET'}],today:'2026-12-07',rows:[{id:'a',person:'p',date:'2026-12-07',minutes:15,name:'SECRET'},{id:'b',person:'x',date:'2026-12-07',minutes:50}],shopping:[{name:'SECRET',done:false}],private:{name:'SECRET'}};assert.deepEqual(dailyBriefCounts(d),{open_tasks:1,overdue_tasks:0,completed_tasks:0,known_task_minutes:15,open_shopping:1});assert.equal(dailyBriefCounts({...d,self_person:''}),null);assert.equal(dailyBriefCounts({...d,access:{restricted:true}}),null);assert.doesNotMatch(JSON.stringify(dailyBriefCounts(d)),/SECRET/)});
+test('unassigned tasks are flagged only when household view is authorized',()=>{const d={access:{role:'admin',others:true},today:'2026-12-07',week:'2026-12-07',rows:[{id:'a',date:'2026-12-08',minutes:20,person:''}],people:[]};assert.deepEqual(householdSuggestions(d,new Set(['week'])),[{key:'unassigned',target:'week',count:1}]);assert.deepEqual(householdSuggestions({...d,access:{role:'member',others:false}},new Set(['week'])),[])});
+
+import {regionalOptions,regionalDays} from '../custom_components/haushalt_planer/static/calendar-ui.js';
+import {insightRecommendations} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('regional calendar selection is opt-in and inclusive provider dates are projected as exclusive app intervals',()=>{assert.deepEqual(regionalOptions({region:'DE-NW',school:true,public:false}),{region:'DE-NW',school:true,public:false});assert.deepEqual(regionalOptions({region:'https://example.com',school:true}),{region:'',school:false,public:false});const row={kind:'break',summary:'Fixture',start:'2026-12-23',end:'2027-01-07'};const map=regionalDays([row,row],['2027-01-06','2027-01-07']);assert.equal(map.size,1);assert.equal(map.get('2027-01-06').length,1)});
+test('insight guidance distinguishes missing actual records, expiry risk and optional meal planning',()=>{assert.deepEqual(insightRecommendations({months:[{done:2,recorded:1}],people:[{id:'',open:1}]},{pantry:{expiry_risk:2},meals:{elapsed_days:3,planned_days:1}}),['record_time','assign','expiry','meal_plan']);assert.deepEqual(insightRecommendations(null,{}),[])});
+
+import {familyWeekGroups} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('shared family week groups explicitly shared occasions and trips without private records',()=>{const rows=[{date:'2026-12-08',title:'Trip',kind:'trip'},{date:'2026-12-07',title:'Birthday',kind:'birthday'},{date:'2026-12-07',title:'PRIVATE',kind:'lesson'}];const groups=familyWeekGroups(rows);assert.deepEqual(groups.map(([day,items])=>[day,items.map(x=>x.title)]),[['2026-12-07',['Birthday']],['2026-12-08',['Trip']]])});
+
+import {schoolBreakStatus} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('school breaks cancel only explicit lessons and only within confirmed rolling coverage',()=>{
+ const opted={kind:'lesson',school_break_pause:true},period={start:'2026-12-22',end:'2026-12-29',rows:[{kind:'break',start:'2026-12-23',end:'2026-12-28'},{kind:'holiday',start:'2026-12-22',end:'2026-12-23'}]};
+ assert.equal(schoolBreakStatus(opted,'2026-12-23',period),'paused');
+ assert.equal(schoolBreakStatus({kind:'lesson',manually_cancelled:true},'2026-12-23',null),'cancelled');
+ assert.equal(schoolBreakStatus({...opted,manually_cancelled:true},'2026-12-23',period),'cancelled');
+ assert.equal(schoolBreakStatus(opted,'2026-12-27',period),'paused');
+ assert.equal(schoolBreakStatus(opted,'2026-12-28',period),'scheduled');
+ assert.equal(schoolBreakStatus(opted,'2026-12-22',period),'scheduled');
+ assert.equal(schoolBreakStatus(opted,'2026-12-29',period),'unknown');
+ assert.equal(schoolBreakStatus(opted,'2026-12-23',null),'unknown');
+ assert.equal(schoolBreakStatus({kind:'lesson'},'2026-12-23',period),'not_applicable');
+ assert.equal(schoolBreakStatus({kind:'holiday_care',school_break_pause:true},'2026-12-23',period),'not_applicable');
+});

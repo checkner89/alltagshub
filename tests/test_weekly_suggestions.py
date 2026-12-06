@@ -40,3 +40,17 @@ class WeeklySuggestionsTests(unittest.TestCase):
         for kwargs in ({"slot":"snack"},{"excluded_dates":["2026-01-01"]},{"excluded_dates":"2026-12-07"}):
             with self.assertRaises(ValueError):
                 suggest_week({},START,START,2,**kwargs)
+
+    def test_explicit_shopping_mode_works_without_stock(self):
+        data = {"recipes": [recipe("A"), recipe("B"), recipe("C")],
+                "pantry": [], "meals": [meal("A", slot="dinner")]}
+        before = deepcopy(data)
+        self.assertEqual(suggest_week(data, START, START, 2)["items"], [])
+        result = suggest_week(data, START, START, 2, excluded_dates=["2026-12-08"],
+                              reviews={"C": {"excluded": True}}, allow_shopping=True)
+        self.assertEqual([(r["date"], r["recipe_id"]) for r in result["items"]], [("2026-12-09", "B")])
+        self.assertTrue(result["items"][0]["shopping_only"])
+        self.assertEqual(result["items"][0]["missing"], 1)
+        self.assertEqual(data, before)
+        with self.assertRaises(ValueError):
+            suggest_week(data, START, START, 2, allow_shopping="false")

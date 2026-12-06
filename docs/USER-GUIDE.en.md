@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.38.10 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.46.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -97,6 +97,8 @@ In the pantry view, **Open shopping list** returns to the local list. This short
 ![Shopping mode on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-focus-mobile.png)
 
 ### Shopping list
+
+**Item search (0.41.9):** Enter at least two characters in the local shopping list item field. The offline catalog contains 5,000 German/English grocery terms across ten categories: 819 original entries and 4,181 derived from [Open Food Facts taxonomies](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), source notes in the separate data module). These are not 5,000 verified branded products. Categories and units are rule-based suggestions, not verified pack sizes. Choosing an item fills its name, category and suggested amount. A theme-aware quantity slider appears directly below the item field, with a unit dropdown. Switching between grams/kilograms or millilitres/litres converts the amount. Precise free text remains available in the optional fields. Saved products and retained completed items in the selected list are preferred for equally relevant matches; stored amounts are reused without overwriting manually edited amounts. Only Add saves. Search does not transmit data to external services; the separate barcode lookup remains optional.
 
 1. Open Shopping → Shopping list. Expand **List: …** to select the HA or Alltagshub list and destination. The chooser is collapsed by default; counters appear after the list. Quick entry only needs an item name; open items follow immediately below.
 2. Expand **Quantity, category & note** for optional details and a destination. Lists may represent stores or other purposes.
@@ -264,6 +266,20 @@ The phone dock remains visible in regular settings. Leaving with unsaved edits r
 
 ## 12. Users and security
 
+### Optional child dashboard (0.41.9)
+
+An administrator can assign the Child role to a non-admin HA account in **Manage → Users & devices**, link the account to a household person and choose a presentation: Standard (off), Adventure (approx. ages 4–7), Explorer (approx. ages 8–12), or Teens (approx. ages 13+). Age bands are guidance; no birth date is needed. The child signs in using their own HA account and sees their own tasks today, checklist steps and weekly progress. Stars indicate completed tasks, not a balance. When shopping is enabled, the existing shared shopping list remains optionally expandable. No new permissions to private profiles, finance, direct reward redemption or HA devices. Restrictions apply within Alltagshub, not the rest of Home Assistant.
+
+Under task management → task templates → Children & family routines there are eight editable routine checklists. They are added as unscheduled drafts; an adult adjusts, assigns and explicitly saves them. The personal reward shop includes 22 editable ideas for different age groups and shared activities. Basic needs or affection must not depend on points.
+
+**Child shop with parent approval:** Enable challenges and rewards as well as the child dashboard. Under Users & devices → child account → Manage child reward shop → Load rewards, an unlocked HA administrator can add, edit or explicitly delete offers and approve or reject requests. Age-appropriate suggestions are available. In the child account, My rewards → Load rewards shows available points, own offers and request status. Requests can be withdrawn. Points are debited exactly once from the existing ledger only on explicit approval and sufficient current balance. If an offer changes, a pending request must be rejected and requested again. No real purchases, payments or device actions occur. Requests are local operational household state; they are not included in the standard reward backup and are lost on a full restore. Recorded redemptions retain the existing backup behavior.
+
+### Pocket money, wishes and shared activities (0.41.9)
+
+An unlocked HA administrator can enable “Pocket money & wishes” separately for each child account. The section appears in the child dashboard when linked to a household person. Under Users & devices → child account → Manage pocket money & wishes, record regular weekly or monthly allowances, cash received and expenses. All amounts use integer euro cents, with no bank connection, transfers or automatic payment. The current period can be recorded once after explicit confirmation; no automatic back payments. Children can add wishes with savings targets and remove open wishes, but cannot change money entries. Adults can mark wishes fulfilled without automatically deducting money. Each savings progress indicator compares with the same balance and reserves no money. Data is local and bound to account and person in the separate access store. A changed person link does not automatically transfer the prior balance. Standard Alltagshub household backups exclude this store; use full HA backups. A household reset does not automatically clear it.
+
+With the family module enabled, explicitly shared goals and activities are available on Today and Family and in the enabled child dashboard. Administrators create goals with a target count, correct shared progress and plan activities with date and type. Only household participants receive this shared view; private profiles are not included. An optional saved public Komoot tour link can be stored for hikes and cycling tours. Only adults can explicitly open it; no automatic API synchronization, live location tracking, access tokens or external lookup. The shared plan also resides in the separate access store and is excluded from standard household backups. No automatic calendar booking.
+
 HA administrators open Settings → General → Users & devices. Existing active accounts without explicit assignments retain their previous access; HA administrators remain administrators.
 
 | Role | Access |
@@ -287,7 +303,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.38.10` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.46.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -453,3 +469,57 @@ Select **Open device tools** from the Android connection guide. Decode codes loc
 
 
 Today’s tasks, events and shopping come first on the home screen. Expand “My week & shared goals” or “Household overview” for details. Warnings expand the overview by default. Screen readers announce the date on meal plan add buttons.
+
+
+## Intelligent planning (0.42.9)
+
+- **Meal plan → Weekly suggestions:** Choose lunch/dinner, servings, days and optional food profiles. Enable meals requiring grocery shopping if desired. Past days, existing meals and loaded external calendar entries remain untouched. Food matching is a text check, not an allergy guarantee.
+- **Calendar:** When all selected calendars are current and successfully loaded, an expandable section flags possible overlapping timed appointments. All-day and identical mirrored events are excluded; conflicts do not identify which person is affected.
+- **Task focus:** Administrators with unlocked settings can review the before/after workload of suggested reassignments. Explicit confirmation is required.
+- **Today:** Review unassigned work and the day with the most known open planned minutes. Optional AI briefing uses the configured HA AI Task provider and sends only the displayed aggregate counts after consent. No names, task/event titles or private notes. Provider charges may apply; suggestions are advisory.
+- **Meal plan:** Preview changes to grocery deficits before saving a newly linked recipe or editing an existing meal. Shopping stays unchanged until separately reconciled.
+
+## Smart reminders and automation (0.43.9)
+
+- **Notifications → New reminder:** once, daily, weekly or fortnightly. Completing a due recurring reminder schedules its next occurrence on the original cadence. Missed occurrences do not accumulate. “Tomorrow” postpones the current occurrence without shifting its cadence.
+- **Notification centre:** filter by category and load further batches of 30. “Plan reminder” copies a visible item’s title and date into an editable draft; saving creates an independent reminder. Changes to the original item do not update this copy.
+- **Settings → Notifications → Person → Smart household rules:** five opt-in rules at the selected daily delivery time (due shared reminders, warranties ending within 30 days, missing lunch/dinner plan, due unassigned tasks and open shopping items). These rules send counts or notices only, not titles or private notes. Existing separately enabled rules may still send titles. Quiet hours and absences are respected; missed delivery times are not replayed. Push requires a configured Companion App notification service.
+- **HA automations:** new entities (suggested IDs; verify actual IDs in HA): `sensor.alltagshub_erinnerungen_bis_heute` (date-based open reminders, including timed reminders later today), `sensor.alltagshub_aufgaben_ohne_zuweisung`, `sensor.alltagshub_garantien_30_tage`, `binary_sensor.alltagshub_essensplan_lucke`. They expose state only; configure automations and their actions separately. HA entity permissions remain independent of Alltagshub roles.
+- **Tablet hints:** still require Alltagshub to be open on the device; no new push infrastructure. Android uses the connected HA browser interface.
+
+## Regional calendars and household insights (0.44.9)
+
+- **Weekly plan → School breaks & public holidays → Regional calendar settings:** select one German state, then enable school holidays and/or public holidays. Both are independent of the five HA calendars. Matching events appear in the week and dashboard; the provider is queried automatically after opt-in. Selection is per account and browser. Only state, holiday type, week and fixed language are sent to [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0). No personal events, coordinates or account details. Successful requests are cached in memory for up to 24 hours. An unavailable source is not proof of no holidays. Local or school-specific discretionary days may be missing; check official local dates. No automatic task or calendar changes. Germany is the initial supported country.
+- **Statistics → Household insights:** current month through today plus three prior months, based on retained task records. Personal views require a linked person; household views require authorization. Planned/actual differences only compare completed tasks with recorded actual time. No measured app time savings, fairness judgement or invisible mental-work score.
+- **Shopping overview:** currently retained open and checked list items by category, not full purchase history or spending.
+- **Inventory → Discard:** explicitly record actual disposal separately from consumption and adjustments. Monthly analysis includes only documented records, converts kg/g and l/ml, and keeps pieces and packs separate. Only the last 1,000 history entries are retained. Passing a best-before date does not automatically mean spoiled food.
+- **Customize insights:** show/hide workload, kitchen and advice, optionally show a monthly dashboard card. Preferences are per account and browser. Android uses the same connected HA browser UI.
+
+## Family life (0.45.9)
+
+- **Family / Dashboard → Shared goals & activities → Load family plan:** shared family week with deliberately shared occasions, outings and trips. Shows the next seven days (up to 50 shared items); ongoing trips appear on the current day.
+- **Birthdays & anniversaries:** add an occasion with title, date and type. Recurs annually; 29 February is displayed on 28 February in non-leap years. Private birth dates are never imported automatically.
+- **Holidays & packing lists:** enter trip start and inclusive end dates. Choose an empty list or a day trip, weekend or holiday template, add custom items, check them off and confirm deletions. Editing trip dates keeps the packing list. Household members can see the shared plan; changes still require an unlocked administrator. Children with opt-in family plan access see shared occasions and trip dates, not packing details, original birth years or Komoot links. No booking or location sharing.
+- **Planned family activities:** edit future outings, walks and other activities. Komoot links remain limited to public tour URLs; no automatic route search.
+- **Family → authorized profile → Lesson / timetable, Regular activity or Holiday childcare:** enter title, start, optional end, school subject if applicable and once/daily/weekly/fortnightly recurrence. Recurrences use HA local time until changed manually; optional school break classification is available from 0.46.0 below; individual exceptions are not skipped automatically. Enter a date range for extended childcare. Private notes stay in the profile.
+- **Family week:** dedicated seven-day profile calendar with up to 100 occurrences; the upcoming preview remains capped at twelve. The on-demand cross-profile agenda shows up to 40 authorized events from eight non-personal profiles without notes or health data. Private profile backups include the new event types using validated export/import; shared plan data remains in the access store, not the regular household backup.
+- Android uses the same connected HA browser interface; no new native sync or store release.
+
+## Automatic school holiday status in the timetable (0.46.0)
+
+1. **Week → School breaks & public holidays:** select a German state and enable school holidays. The setting is scoped to the HA account in this browser.
+2. **Family → authorized child profile → Timetable:** create or edit a lesson and choose “Cancel during school holidays” in the school holiday pause field. Existing lessons are off by default; holiday childcare and other activities are unchanged.
+3. **Family week:** the next seven days are automatically compared with the authorized regional OpenHolidays API source (ODbL 1.0). Confirmed occurrences during school breaks are struck through and explicitly marked cancelled; upcoming events and the authorized cross-profile preview show the same status. Lessons return to their normal display after the break.
+4. With no consent, offline connection, provider failure or dates outside the confirmed seven-day interval, the status stays unknown. Only state, calendar type and date range are sent externally; no profile names, lesson subjects or private events. Responses are cached temporarily and not stored permanently.
+
+This is a local read-only planning view, not an automatic cancellation in HA calendars or modification of stored recurrence. Generic private background reminders are not yet suppressed by school holidays. School-specific movable days and public holidays not included in school breaks are not detected automatically. The opt-in is preserved in private JSON backups.
+
+
+## Smart Family & Home (0.46.9)
+
+- Timetable: choose Every two weeks (from start) for alternating weeks. Enter individual cancellations as comma-separated YYYY-MM-DD dates; the series remains intact. Add replacement appointments as one-off entries.
+- Authorized family profile: enter personal vacation/absence with start and end. This private appointment does not automatically alter household task-planning absences.
+- Settings → Notifications: for a linked HA person, optionally deliver only when confirmed home. Unknown or unavailable states block delivery, no location history or delayed delivery.
+- Settings → Modules & time tracking: manually switch on vacation mode to pause household push, then switch it off after returning. Tasks, deadlines, calendars and private reminders remain unchanged. The Today view shows the mode.
+- Shared family plan → Holidays & packing lists: select Departure & return or add custom items to packing, departure and return sections. No automatic device action.
+- In HA, enable the vacation mode binary sensor in entity settings if desired and use it in your own automations. Disabled by default; no automations created automatically.

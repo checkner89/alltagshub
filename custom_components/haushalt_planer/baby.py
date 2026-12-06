@@ -1,12 +1,12 @@
 """Validated baby care, sleep and development logs. No medical interpretation."""
-from datetime import datetime
-from .private_records import identifier, text, integer, timestamp, require, expected_revision
+from datetime import datetime,timedelta
+from .private_records import identifier, text, integer, timestamp, day, require, expected_revision
 
 TIMER_TYPES={"breast_left","breast_right","sleep","pump"}
 AMOUNT_TYPES={"bottle","pump"}
 TASK_TYPES={"todo","homework"}
-TITLE_TYPES=TASK_TYPES|{"exam","parent_meeting","school_event","care_appointment","family_event"}
-SCHOOL_TYPES={"grade","exam","homework"}
+TITLE_TYPES=TASK_TYPES|{"exam","parent_meeting","school_event","care_appointment","family_event","lesson","regular_activity","holiday_care","absence"}
+SCHOOL_TYPES={"grade","exam","homework","lesson"}
 EVENT_TYPES=TIMER_TYPES|AMOUNT_TYPES|TITLE_TYPES|{"grade"}|{"supply","solid_food","diaper_wet","diaper_dirty","diaper_mixed","care","note","routine","weight","height","head","milestone","appointment","handover","caregiver","packing"}
 MEASUREMENTS={"weight":(1,100000),"height":(1,3000),"head":(1,1500)}
 def change_baby(data,payload,user,now):
@@ -50,6 +50,8 @@ def change_baby(data,payload,user,now):
         else:
             end=timestamp(end) if end else start
             if datetime.fromisoformat(end)<datetime.fromisoformat(start): raise ValueError("End before start")
+        if kind=="absence" and not (datetime.fromisoformat(start)<datetime.fromisoformat(end)<=datetime.fromisoformat(start)+timedelta(days=366)):
+            raise ValueError("Absence requires an end within 366 days")
         amount=payload.get("amount")
         if kind in AMOUNT_TYPES:
             if amount is not None: amount=integer(amount,0,5000)
@@ -63,7 +65,7 @@ def change_baby(data,payload,user,now):
         if kind in TITLE_TYPES:
             event["title"]=text(payload.get("title"),120,True)
         if kind in SCHOOL_TYPES:
-            event["subject"]=text(payload.get("subject"),80,kind=="grade")
+            event["subject"]=text(payload.get("subject",""),80,kind=="grade")
         if kind=="grade":
             event["grade"]=text(payload.get("grade"),24,True)
             event["title"]=text(payload.get("title",""),120)
@@ -71,10 +73,18 @@ def change_baby(data,payload,user,now):
             done=payload.get("done",False)
             if type(done) is not bool: raise ValueError("Invalid checklist state")
             event["done"]=done
-        if kind=="routine":
+        pause=payload.get("school_break_pause",current.get("school_break_pause",False) if current and current["kind"]==kind=="lesson" else False)
+        if type(pause) is not bool or (pause and kind!="lesson"): raise ValueError("Invalid school break preference")
+        if kind=="lesson": event["school_break_pause"]=pause
+        cancelled=payload.get("cancelled_dates",current.get("cancelled_dates",[]) if current and current["kind"]==kind=="lesson" else [])
+        if not isinstance(cancelled,list) or len(cancelled)>100 or (cancelled and kind!="lesson"): raise ValueError("Invalid cancellation dates")
+        if kind=="lesson": event["cancelled_dates"]=sorted(set(day(d) for d in cancelled))
+        if kind in ("routine","lesson","regular_activity","holiday_care"):
             repeat=payload.get("repeat","none")
-            if repeat not in ("none","daily","weekly"): raise ValueError("Invalid repeat")
+            if repeat not in ("none","daily","weekly","biweekly"): raise ValueError("Invalid repeat")
             event["repeat"]=repeat
+            if kind in ("lesson","regular_activity","holiday_care") and (datetime.fromisoformat(end)-datetime.fromisoformat(start)).total_seconds()>31*86400: raise ValueError("Event duration limit")
+            if kind in ("lesson","regular_activity","holiday_care") and repeat!="none" and datetime.fromisoformat(end)-datetime.fromisoformat(start)>=timedelta(days={"daily":1,"weekly":7,"biweekly":14}[repeat]): raise ValueError("Overlapping recurrence")
         if current==event: return False
         events[rid]=event
     else: raise ValueError("Unknown event action")

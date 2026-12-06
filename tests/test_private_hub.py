@@ -147,3 +147,93 @@ class PrivateHubTests(unittest.TestCase):
         self.assertFalse(self.m("family",action="edit",id=self.child,revision=0,name="Child"))
 
 if __name__=="__main__": unittest.main()
+
+
+class FamilyLifePrivateTests(PrivateHubTests):
+    def test_repeating_lessons_and_holiday_care_stay_in_authorized_profile(self):
+        start=self.now.replace(hour=8,minute=0)
+        self.event("lesson",title="Math",subject="Math",start=start.isoformat(),end=(start+timedelta(hours=1)).isoformat(),repeat="daily",note="PRIVATE-LESSON-NOTE")
+        self.event("holiday_care",title="Holiday care",start=(start-timedelta(days=1)).isoformat(),end=(start+timedelta(days=2)).isoformat(),repeat="none")
+        r=self.detail("family",self.child)
+        self.assertEqual(len([x for x in r["upcoming"] if x["kind"]=="lesson"]),7)
+        self.assertEqual(len([x for x in r["upcoming"] if x["kind"]=="holiday_care"]),1)
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])
+        self.m("family",action="share",id=self.child,revision=r["revision"],members=["partner"])
+        agenda=hub.shared_agenda(self.data,"partner",self.now)["items"]
+        self.assertEqual(len(agenda),8)
+        self.assertNotIn("PRIVATE-LESSON-NOTE",repr(agenda))
+        self.assertEqual(len({x["occurrence"] for x in agenda if x["kind"]=="lesson"}),7)
+        with self.assertRaises(ValueError):
+            self.event("lesson",title="Invalid",subject="Test",start=start.isoformat(),end=(start+timedelta(days=1)).isoformat(),repeat="daily")
+    def test_local_recurrence_across_dst(self):
+        tz=ZoneInfo("Europe/Berlin")
+        start=datetime(2026,3,27,8,tzinfo=tz)
+        now=datetime(2026,3,28,12,tzinfo=tz)
+        event={"start":start.astimezone(timezone.utc).isoformat(),"end":(start+timedelta(hours=1)).astimezone(timezone.utc).isoformat(),"repeat":"daily"}
+        occurrences=hub.upcoming_occurrences(event,now)
+        self.assertEqual(len(occurrences),7)
+        self.assertTrue(all(x.hour==8 for x in occurrences))
+        self.assertNotEqual(occurrences[0].utcoffset(),occurrences[-1].utcoffset())
+
+    def test_biweekly_lesson_anchor_and_backup(self):
+        start=self.now.replace(hour=8)
+        self.event("lesson",title="Week A",subject="Math",start=start.isoformat(),end=(start+timedelta(hours=1)).isoformat(),repeat="biweekly",school_break_pause=True)
+        detail=self.detail("family",self.child)
+        self.assertEqual(len(detail["week_agenda"]),1)
+        event=detail["upcoming"][0]
+        self.assertEqual(hub.upcoming_occurrences(event,self.now+timedelta(days=7)),[])
+        self.assertEqual(hub.upcoming_occurrences(event,self.now+timedelta(days=14))[0].date(),start.date()+timedelta(days=14))
+        doc=hub.export_record(self.data,"family","parent",self.child)
+        imported=hub.restore_record(self.data,"family","parent",self.users,doc,self.now)
+        self.assertEqual(self.detail("family",imported)["week_agenda"][0]["repeat"],"biweekly")
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])
+        with self.assertRaises(ValueError):
+            self.event("lesson",title="Invalid",start=start.isoformat(),end=(start+timedelta(days=14)).isoformat(),repeat="biweekly")
+
+    def test_individual_lesson_cancellation_keeps_series(self):
+        day=self.now.date().isoformat()
+        self.event("lesson",title="Math",repeat="daily",cancelled_dates=[day,day])
+        detail=self.detail("family",self.child)
+        self.assertEqual(len(detail["week_agenda"]),7)
+        self.assertTrue(detail["week_agenda"][0]["manually_cancelled"])
+        self.assertFalse(detail["week_agenda"][1]["manually_cancelled"])
+        self.m("family",action="share",id=self.child,revision=detail["revision"],members=["partner"])
+        shared=hub.shared_agenda(self.data,"partner",self.now)["items"]
+        self.assertTrue(shared[0]["manually_cancelled"])
+        self.assertNotIn("cancelled_dates",shared[0])
+        doc=hub.export_record(self.data,"family","parent",self.child)
+        imported=hub.restore_record(self.data,"family","parent",self.users,doc,self.now)
+        self.assertTrue(self.detail("family",imported)["week_agenda"][0]["manually_cancelled"])
+        with self.assertRaises(ValueError): self.event("lesson",title="Invalid",cancelled_dates=["2026-02-30"])
+        with self.assertRaises(ValueError): self.event("holiday_care",title="Invalid",cancelled_dates=[day])
+
+    def test_absence_range_and_authorized_projection(self):
+        start=self.now-timedelta(days=1)
+        end=self.now+timedelta(days=3)
+        self.event("absence",title="Vacation",start=start.isoformat(),end=end.isoformat(),note="PRIVATE")
+        detail=self.detail("family",self.child)
+        self.assertEqual(detail["week_agenda"][0]["kind"],"absence")
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])
+        self.m("family",action="share",id=self.child,revision=detail["revision"],members=["partner"])
+        shared=hub.shared_agenda(self.data,"partner",self.now)["items"]
+        self.assertEqual(datetime.fromisoformat(shared[0]["end"]),end)
+        self.assertNotIn("PRIVATE",repr(shared))
+        with self.assertRaises(ValueError): self.event("absence",title="Invalid")
+        with self.assertRaises(ValueError): self.event("absence",title="Invalid",start=start.isoformat(),end=(start+timedelta(days=367)).isoformat())
+
+    def test_school_break_pause_projection_and_private_backup(self):
+        self.event("lesson",title="Math",subject="Math",repeat="weekly",school_break_pause=True)
+        detail=self.detail("family",self.child)
+        self.assertTrue(detail["week_agenda"][0]["school_break_pause"])
+        self.assertTrue(detail["upcoming"][0]["school_break_pause"])
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])
+        self.m("family",action="share",id=self.child,revision=detail["revision"],members=["partner"])
+        self.assertTrue(hub.shared_agenda(self.data,"partner",self.now)["items"][0]["school_break_pause"])
+        doc=hub.export_record(self.data,"family","parent",self.child)
+        imported=hub.restore_record(self.data,"family","parent",self.users,doc,self.now)
+        self.assertTrue(self.detail("family",imported)["week_agenda"][0]["school_break_pause"])
+        self.assertEqual(hub.catalog(self.data,"family","other"),[])
+        with self.assertRaises(ValueError):self.event("holiday_care",title="Care",school_break_pause=True)
+        with self.assertRaises(ValueError):self.event("lesson",title="Math",school_break_pause="true")
+        self.event("lesson",title="Holiday workshop",repeat="none",school_break_pause=False)
+        self.assertFalse(next(x for x in self.detail("family",self.child)["week_agenda"] if x["title"]=="Holiday workshop")["school_break_pause"])

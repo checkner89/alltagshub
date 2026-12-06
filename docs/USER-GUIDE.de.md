@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.38.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.46.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -97,6 +97,8 @@ In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der
 ![Einkaufsmodus auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-focus-mobile.png)
 
 ### Einkaufsliste
+
+**Artikelsuche (0.41.9):** Tippe mindestens zwei Zeichen in das Artikelfeld der internen Einkaufsliste. Der lokale Katalog enthält 5.000 deutsch/englische Lebensmittel- und Einkaufsbezeichnungen in zehn Kategorien: 819 eigene Einträge und 4.181 aus den [Open-Food-Facts-Taxonomien](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) abgeleitete Einträge ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Quellenhinweise im separaten Datenmodul). Es handelt sich nicht um 5.000 verifizierte Markenprodukte. Kategorien und Einheiten sind regelbasierte Vorschläge, keine verbindlichen Packungsgrößen. Wähle einen Artikel, um Name, Kategorie und eine typische Menge zu übernehmen. Der farblich zum Theme passende Mengenregler erscheint direkt unter dem Artikelfeld; im Dropdown kannst du die Einheit ändern. Gramm/Kilogramm und Milliliter/Liter werden beim Wechsel umgerechnet. In den optionalen Feldern bleibt die exakte Freitexteingabe möglich. Eigene gespeicherte Produkte und noch vorhandene abgehakte Artikel der gewählten Liste werden bei gleich guten Treffern bevorzugt; gespeicherte Mengen werden übernommen, manuelle Eingaben nicht überschrieben. Erst „Hinzufügen“ speichert. Die Suche sendet keine Daten an externe Dienste; die separate Barcodeabfrage bleibt freiwillig.
 
 1. Einkauf → Einkaufsliste öffnen. Unter **Liste: …** die gewünschte HA- oder Alltagshub-Liste und das Einkaufsziel auswählen. Die Auswahl ist standardmäßig eingeklappt; die Kennzahlen stehen hinter der Liste. Die Schnelleingabe benötigt nur einen Artikelnamen; die offenen Artikel folgen direkt darunter.
 2. Bei Bedarf **Menge, Kategorie & Notiz** aufklappen. Menge, Kategorie und gewünschte Liste erfassen. Listen können z. B. Supermarkt und Drogerie repräsentieren.
@@ -266,6 +268,20 @@ In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar.
 
 ## 12. Benutzer und Sicherheit
 
+### Optionales Kinderdashboard (0.41.9)
+
+Ein Administrator kann unter **Verwaltung → Benutzer & Geräte** ein nicht-administratives HA-Konto mit der Rolle Kind versehen, es mit einer Haushaltsperson verknüpfen und die Darstellung auswählen: Standard (aus), Abenteuer (ca. 4–7 Jahre), Entdecker (ca. 8–12 Jahre) oder Teens (ab ca. 13 Jahren). Die Altersbereiche sind Orientierung; es wird kein Geburtsdatum benötigt. Das Kind meldet sich mit seinem eigenen HA-Konto an und sieht seine eigenen heutigen Aufgaben, Checklisten-Schritte und den persönlichen Wochenfortschritt. Sterne stehen nur für erledigte Aufgaben, nicht für ein Guthaben. Bei freigegebenem Einkaufsmodul bleibt die bestehende gemeinsame Einkaufsliste optional aufklappbar. Keine zusätzlichen Berechtigungen für private Profile, Finanzen, direkte Belohnungseinlösung oder HA-Geräte. Die Einschränkungen gelten in Alltagshub, nicht für die restliche Home-Assistant-Oberfläche.
+
+Unter Aufgabenverwaltung → Aufgabenvorlagen → Kinder & Familienroutinen stehen acht bearbeitbare Routinen mit Checklisten bereit. Sie werden als unplanter Entwurf übernommen; eine erwachsene Person passt sie an, weist sie zu und speichert bewusst. Im persönlichen Belohnungsshop gibt es 22 bearbeitbare Ideen für unterschiedliche Altersgruppen und gemeinsame Aktivitäten. Grundbedürfnisse oder Zuwendung sind nicht an Punkte zu knüpfen.
+
+**Kindershop mit Elternfreigabe:** Aktiviere Challenges und Belohnungen sowie das Kinderdashboard. Unter Benutzer & Geräte → Kinderkonto → Kinder-Belohnungsshop verwalten → Belohnungen laden kann ein entsperrter HA-Administrator Angebote anlegen, bearbeiten oder ausdrücklich löschen und Anfragen freigeben oder ablehnen. Altersgerechte Ideen sind auswählbar. Im Kinderkonto unter Meine Belohnungen → Belohnungen laden sind verfügbare Alltagspunkte, eigene Angebote und Anfragestatus sichtbar. Anfragen können zurückgezogen werden. Punkte werden ausschließlich bei ausdrücklicher Freigabe und ausreichendem aktuellem Guthaben einmalig in der vorhandenen Punktehistorie abgezogen. Nach Änderungen des Angebots muss eine offene Anfrage abgelehnt und neu gestellt werden. Es erfolgen keine realen Käufe, Zahlungen oder Geräteaktionen. Anfragen bleiben lokal im laufenden Haushalt; sie sind nicht Bestandteil des regulären Belohnungs-Backups und gehen bei einer vollständigen Wiederherstellung verloren. Die bereits verbuchten Einlösungen folgen weiterhin der vorhandenen Backup-Logik.
+
+### Taschengeld, Wünsche und gemeinsame Aktivitäten (0.41.9)
+
+Ein entsperrter HA-Administrator aktiviert pro Kinderkonto optional „Taschengeld & Wünsche freigeben“. Im Kinderdashboard erscheint der Bereich nach Verknüpfung mit einer Haushaltsperson. Unter Benutzer & Geräte → Kinderkonto → Taschengeld & Wünsche verwalten werden regelmäßige Wochen- oder Monatsbeträge, erhaltenes Bargeld und Ausgaben dokumentiert. Alle Beträge werden in Eurocent geführt, ohne Bankverbindung, Überweisung oder automatische Zahlung. Die aktuelle Periode kann einmalig nach ausdrücklicher Bestätigung verbucht werden; keine rückwirkende automatische Nachzahlung. Kinder dürfen Wünsche mit Sparziel anlegen und offene Wünsche entfernen, aber keine Geldbuchungen verändern. Eltern können Wünsche als erfüllt kennzeichnen, ohne automatisch Geld abzuziehen. Sparfortschritte beziehen sich jeweils auf dasselbe Guthaben und reservieren kein Geld. Die Daten bleiben lokal, konto- und personengebunden im separaten Zugriffsspeicher. Bei geänderter Personenverknüpfung wird das bisherige Guthaben nicht automatisch übernommen. Normale Alltagshub-Haushaltsbackups enthalten diesen Speicher nicht; verwende vollständige HA-Sicherungen. Ein Haushaltsreset setzt ihn nicht automatisch zurück.
+
+Bei aktivem Familienmodul stehen auf Heute und Familie sowie in der aktivierten Kinderansicht bewusst gemeinsam freigegebene Ziele und Aktivitäten zur Verfügung. Administratoren legen Ziele mit einer Zielanzahl an, korrigieren den gemeinsamen Fortschritt und planen Aktivitäten mit Datum und Art. Nur Haushaltsteilnehmer erhalten diese gemeinsame Übersicht; private Profile werden nicht einbezogen. Für Wanderungen und Radtouren kann ein gespeicherter öffentlicher Komoot-Tourenlink hinterlegt werden. Nur Erwachsene können ihn ausdrücklich öffnen; keine automatische API-Synchronisierung, Live-Standortverfolgung, Zugangstoken oder externe Abfrage. Die gemeinsame Planung liegt ebenfalls im separaten Zugriffsspeicher und wird durch das normale Haushaltsbackup nicht erfasst. Keine automatische Kalenderbuchung.
+
 HA-Administratoren öffnen Einstellungen → Allgemein → Benutzer & Geräte. Bestehende aktive Konten ohne ausdrückliche Zuweisung behalten ihre bisherigen Rechte; HA-Administratoren bleiben Administratoren.
 
 | Rolle | Zugriff |
@@ -289,7 +305,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.38.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.46.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -455,3 +471,57 @@ Im Android-Verbindungsassistenten **Gerätefunktionen öffnen** wählen. Codes a
 
 
 Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst. Tippe auf „Meine Woche & gemeinsame Ziele“ oder „Haushalt im Überblick“, um Details einzublenden. Bei Warnungen ist die Haushaltsübersicht anfangs geöffnet. Im Essensplan liest der Screenreader beim Plus den Tag vor.
+
+
+## Intelligente Planung (0.42.9)
+
+- **Essensplan → Wochenvorschläge:** Wähle Mittag-/Abendessen, Portionen, Tage und optional Ernährungsprofile. Aktiviere bei Bedarf Gerichte ohne vorhandene Zutaten. Vergangene Tage, vorhandene Mahlzeiten und geladene externe Kalendereinträge werden nicht überschrieben. Ernährungshinweise sind Textabgleiche, kein Allergennachweis.
+- **Kalender:** Bei vollständig und aktuell geladenen ausgewählten Kalendern zeigt ein aufklappbarer Abschnitt mögliche Überschneidungen zeitgebundener Termine. Ganztägige und identische gespiegelte Termine werden nicht als Konflikte gezählt; keine Aussage darüber, welche Person betroffen ist.
+- **Aufgaben im Fokus:** Administratoren mit entsperrten Einstellungen sehen die Auslastung vor/nach einer vorgeschlagenen Neuzuweisung. Erst ausdrücklich bestätigen.
+- **Heute:** Hinweise auf offene Zuweisungen und den Tag mit der meisten bekannten offenen Planungszeit. Das optionale KI-Tagesbriefing nutzt den unter Einstellungen gespeicherten HA-AI-Task-Anbieter und sendet nur die vorab angezeigten Anzahlen nach Zustimmung. Keine Namen, Aufgaben-/Termintitel oder privaten Notizen. Anbietergebühren möglich; Vorschläge sind nicht verbindlich.
+- **Essensplan:** Bei einem neuen verknüpften Rezept oder beim Bearbeiten eines Gerichts kann die Auswirkung auf Einkaufsfehlmengen vor dem Speichern geprüft werden. Der Einkauf bleibt unverändert, bis er separat abgeglichen wird.
+
+## Intelligente Erinnerungen und Automationen (0.43.9)
+
+- **Benachrichtigungen → Neue Erinnerung:** einmalig, täglich, wöchentlich oder alle zwei Wochen. Beim Erledigen einer fälligen wiederkehrenden Erinnerung wird der nächste Termin im ursprünglichen Rhythmus geplant. Verpasste Wiederholungen erzeugen keinen Rückstau. „Auf morgen“ verschiebt die aktuelle Fälligkeit, nicht den ursprünglichen Rhythmus.
+- **Benachrichtigungscenter:** nach Kategorie filtern, bei Bedarf weitere 30 Einträge laden. „Erinnerung planen“ übernimmt Titel und Datum aus einem sichtbaren Eintrag als bearbeitbaren Entwurf; erst Speichern legt eine eigenständige Erinnerung an. Änderungen am Ursprungseintrag aktualisieren diese Kopie nicht.
+- **Einstellungen → Benachrichtigungen → Person → Intelligente Haushaltsregeln:** fünf optionale Regeln zur gewählten täglichen Versandzeit (fällige gemeinsame Erinnerungen, in 30 Tagen endende Garantien, fehlendes Mittag-/Abendessen, fällige nicht zugewiesene Aufgaben, offene Einkaufsartikel). Sie senden nur Anzahlen oder Hinweise, keine Titel oder privaten Notizen. Vorhandene separat aktivierte Regeln können weiterhin Titel senden. Ruhezeiten und Abwesenheiten werden beachtet, verpasste Versandzeiten nicht nachgeholt. Push setzt einen eingerichteten Companion-App-Benachrichtigungsdienst voraus.
+- **HA-Automationen:** neue Entitäten (vorgeschlagene IDs, tatsächliche IDs in HA prüfen): `sensor.alltagshub_erinnerungen_bis_heute` (datumsbasierte offene Erinnerungen einschließlich später am heutigen Tag geplanter Uhrzeiten), `sensor.alltagshub_aufgaben_ohne_zuweisung`, `sensor.alltagshub_garantien_30_tage`, `binary_sensor.alltagshub_essensplan_lucke`. Sie stellen nur Zustände bereit; eine Automation und deren Aktionen musst du separat konfigurieren. HA-Entitätsberechtigungen gelten unabhängig von Alltagshub-Rollen.
+- **Tablet-Hinweise:** weiterhin nur bei geöffnetem Alltagshub auf dem jeweiligen Gerät; keine zusätzliche Push-Infrastruktur. Android nutzt die verbundene HA-Weboberfläche.
+
+## Ferienkalender und Haushaltsanalysen (0.44.9)
+
+- **Wochenplan → Ferien & Feiertage → Regionale Kalender einstellen:** Bundesland wählen (z. B. Nordrhein-Westfalen), Schulferien und/oder gesetzliche Feiertage aktivieren. Beide sind unabhängig von den bis zu fünf HA-Kalendern. Kalenderwoche und Startseite zeigen die passenden Termine; der Anbieter wird bei aktivierter Auswahl automatisch abgefragt. Die Auswahl ist konten- und browserbezogen. Nur Bundesland, Kalenderart, Woche und feste Sprache werden an [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0) gesendet. Keine persönlichen Termine, Standortkoordinaten oder Kontodaten. Erfolgreiche Abfragen werden bis zu 24 Stunden im Arbeitsspeicher gecacht. Bei Ausfall wird kein fehlender Eintrag als bestätigter ferienfreier Tag interpretiert. Schul- oder ortsspezifische bewegliche Ferientage können fehlen; offizielle lokale Angaben prüfen. Keine automatische Änderung von Aufgaben oder Kalendern. Deutschland ist die erste unterstützte Region.
+- **Statistiken → Haushalt im Überblick:** laufender Monat bis heute plus drei vorherige Monate, basierend auf erhaltenen Aufgabeneinträgen. Persönliche Auswertung nur bei verknüpfter Person, gemeinsame Auswertung bei entsprechender Berechtigung. Plan-Ist-Differenz nur für erledigte Aufgaben mit erfasster Ist-Zeit. Keine Messung der tatsächlich durch die App eingesparten Zeit, keine Bewertung von Fairness oder unsichtbarer mentaler Arbeit.
+- **Einkaufsübersicht:** aktuell gespeicherte offene und abgehakte Listenpositionen je Kategorie; keine vollständige Kaufhistorie oder Ausgabenstatistik.
+- **Vorräte → Entsorgung:** tatsächlich entsorgte Menge ausdrücklich buchen, getrennt von Verbrauch und Korrekturen. Monatsanalyse summiert nur dokumentierte Buchungen, kg/g und l/ml werden vereinheitlicht, Stück und Packungen getrennt. Nur die letzten 1.000 Verlaufseinträge werden gespeichert. Ein abgelaufenes MHD bedeutet nicht automatisch verdorbene Lebensmittel.
+- **Analyseansicht anpassen:** Aufgaben, Küche, Optimierungshinweise ein-/ausblenden; optional eine Monatskarte auf der Startseite anzeigen. Einstellungen gelten pro Konto und Browser. Android verwendet dieselbe verbundene HA-Weboberfläche.
+
+## Familienleben (0.45.9)
+
+- **Familie / Startseite → Gemeinsame Ziele & Aktivitäten → Familienplan laden:** Gemeinsame Familienwoche mit ausdrücklich geteilten Anlässen, Aktivitäten und Reisen. Die nächsten sieben Tage werden angezeigt (maximal 50 gemeinsame Einträge). Bei laufenden Reisen erscheint der Eintrag am aktuellen Tag.
+- **Geburtstage & Jahrestage:** Eintrag mit Titel, Datum und Anlassart hinzufügen. Jährliche Wiederholung; ein 29. Februar wird in Nichtschaltjahren am 28. Februar angezeigt. Private Geburtsdaten werden nicht automatisch übernommen.
+- **Urlaub & Packlisten:** Reise mit Anfangs- und einschließlich Enddatum anlegen. Leere Liste oder Tagesausflug-, Wochenend- bzw. Urlaubsvorlage wählen, eigene Einträge ergänzen, abhaken und mit Bestätigung entfernen. Bearbeiten von Reisedaten erhält die Packliste. Der gemeinsame Familienplan ist für Haushaltsmitglieder sichtbar; Änderungen benötigen weiterhin einen entsperrten Administrator. Kinder mit ausdrücklich aktivierter Familienplan-Ansicht sehen gemeinsame Anlässe und Reisedaten, aber keine Packlistendetails, ursprünglichen Geburtsjahre oder Komoot-Links. Keine Buchungs- oder Standortfreigabe.
+- **Geplante Familienaktivitäten:** bestehende Ausflüge, Spaziergänge und andere Aktivitäten können vor dem Termin bearbeitet werden. Komoot-Links bleiben auf öffentliche Touren-URLs begrenzt; keine automatische Tourensuche.
+- **Familie → berechtigtes Profil → Stundenplan / Regelmäßige Aktivität / Ferienbetreuung:** Titel, Beginn, optionales Ende, ggf. Schulfach und einmalige, tägliche, wöchentliche oder zweiwöchentliche Wiederholung erfassen. Wiederholungen gelten in HA-Ortszeit und bis zur manuellen Änderung; Optionale Ferienkennzeichnung ab 0.46.0 siehe unten; einzelne Ausnahmetage werden nicht automatisch ausgesetzt. Für längere Ferienbetreuung einen Zeitraum eintragen. Private Notizen bleiben im Profil.
+- **Familienwoche:** eigener sieben Tage umfassender Profilkalender mit bis zu 100 Vorkommen; bestehende Vorschau der nächsten Termine bleibt auf zwölf begrenzt. Die profilübergreifende Übersicht zeigt auf Abruf maximal 40 berechtigte Termine aus bis zu acht nichtpersönlichen Profilen, ohne Notizen oder Gesundheitsdaten. Private Profil-Backups enthalten die neuen Termintypen über den vorhandenen validierten Export/Import; gemeinsame Plan-Daten liegen weiterhin im Zugriffsspeicher, nicht im normalen Haushaltsbackup.
+- Android nutzt dieselbe verbundene HA-Weboberfläche; keine neue native Synchronisation oder Store-Veröffentlichung.
+
+## Automatische Ferienkennzeichnung im Stundenplan (0.46.0)
+
+1. **Wochenplan → Ferien & Feiertage:** Bundesland wählen und „Schulferien anzeigen“ erlauben. Die Einstellung gilt für das jeweilige HA-Konto in diesem Browser.
+2. **Familie → berechtigtes Kinderprofil → Stundenplan:** Unterricht anlegen oder bearbeiten und im Feld „Ferienpause“ die Option „In Schulferien entfällt der Unterricht“ wählen. Vorhandene Unterrichtseinträge sind standardmäßig nicht aktiviert; Ferienbetreuung und andere Aktivitäten werden nicht verändert.
+3. **Familienwoche:** Alltagshub gleicht die nächsten sieben Tage automatisch mit der freigegebenen regionalen Ferienquelle OpenHolidays API (ODbL 1.0) ab. Bestätigte Ferienvorkommen werden durchgestrichen und ausdrücklich als entfallend gekennzeichnet; die anstehenden Termine und berechtigte profilübergreifende Vorschau zeigen denselben Status. Am Ferienende wird Unterricht wieder normal angezeigt.
+4. Bei fehlender Freigabe, Offlinebetrieb, Fehlern oder Terminen außerhalb des bestätigten Sieben-Tage-Zeitraums bleibt der Ferienstatus offen. Nur Bundesland, Kalenderart und Zeitraum werden an den externen Dienst übermittelt; keine Profilnamen, Fächer oder privaten Termine. Die Antwort wird kurzzeitig zwischengespeichert und nicht dauerhaft gespeichert.
+
+Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische Absage in HA-Kalendern oder Änderung gespeicherter Wiederholungen. Allgemeine private Hintergrund-Erinnerungen werden noch nicht durch die Ferienlogik unterdrückt. Schulindividuelle bewegliche Ferientage und gesetzliche Feiertage ohne Schulferien-Eintrag werden nicht automatisch ermittelt. Die Ferienpause-Einstellung bleibt im privaten JSON-Backup erhalten.
+
+
+## Smart Family & Home (0.46.9)
+
+- Stundenplan: „Alle zwei Wochen (ab Beginn)“ für A-/B-Wochen wählen. Im Feld Einzelausfälle konkrete Daten im Format JJJJ-MM-TT, durch Kommas getrennt, erfassen; die Serie bleibt erhalten. Ersatztermine als einmalige Einträge anlegen.
+- Berechtigtes Familienprofil: Urlaub/Abwesenheit mit Beginn und Ende erfassen. Diese private Terminart verändert nicht automatisch die Abwesenheiten der Haushalts-Aufgabenplanung.
+- Einstellungen → Benachrichtigungen: Bei verknüpfter HA-Person optional nur bei bestätigtem Zuhause-Status senden. Unbekannte oder nicht verfügbare Zustände verhindern den Versand, kein Standortverlauf und keine nachträgliche Zustellung.
+- Einstellungen → Module & Zeiterfassung: Urlaubsmodus für Haushalts-Push manuell aktivieren und nach Rückkehr deaktivieren. Aufgaben, Fristen, Kalender und private Erinnerungen bleiben unverändert. Der Modus wird auf der Heute-Ansicht angezeigt.
+- Gemeinsamer Familienplan → Urlaub & Packlisten: Vorlage Abreise & Rückkehr oder eigene Einträge in den Bereichen Packliste, Abreise und Rückkehr. Keine automatische Geräteaktion.
+- In Home Assistant kann der standardmäßig deaktivierte Binärsensor Urlaubsmodus in der Entitätenverwaltung aktiviert und in eigenen Automatisierungen verwendet werden. Keine automatische Erstellung von Automatisierungen.

@@ -64,6 +64,15 @@
       },
       "challenges_completed": {
         "name": "Alltagshub Erreichte Challenges"
+      },
+      "reminders_due_by_date": {
+        "name": "Alltagshub Offene Erinnerungen bis heute"
+      },
+      "unassigned_due": {
+        "name": "Alltagshub Fällige Aufgaben ohne Zuweisung"
+      },
+      "warranties_30d": {
+        "name": "Alltagshub Garantien nächste 30 Tage"
       }
     },
     "binary_sensor": {
@@ -84,6 +93,12 @@
       },
       "weekly_goal_met": {
         "name": "Alltagshub Wochenziel erreicht"
+      },
+      "vacation_mode": {
+        "name": "Urlaubsmodus"
+      },
+      "meal_plan_gap": {
+        "name": "Alltagshub Kein Mittag- oder Abendessen geplant"
       }
     }
   }

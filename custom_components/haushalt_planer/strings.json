@@ -64,6 +64,15 @@
       },
       "challenges_completed": {
         "name": "Alltagshub Completed challenges"
+      },
+      "reminders_due_by_date": {
+        "name": "Alltagshub Open reminders through today"
+      },
+      "unassigned_due": {
+        "name": "Alltagshub Due unassigned tasks"
+      },
+      "warranties_30d": {
+        "name": "Alltagshub Warranties next 30 days"
       }
     },
     "binary_sensor": {
@@ -84,6 +93,12 @@
       },
       "weekly_goal_met": {
         "name": "Alltagshub Weekly goal achieved"
+      },
+      "vacation_mode": {
+        "name": "Vacation mode"
+      },
+      "meal_plan_gap": {
+        "name": "Alltagshub No lunch or dinner planned"
       }
     }
   }

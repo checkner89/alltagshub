@@ -1,5 +1,60 @@
 # Änderungen
 
+## 0.46.9
+
+- 0.46.1: zweiwöchentliche Wiederholung ab Startdatum / fortnightly recurrence anchored to start date.
+- 0.46.2: manuelle Unterrichtsausfälle pro Datum und einmalige Ersatztermine / manual per-date lesson cancellations and one-off replacements.
+- 0.46.3: berechtigungsgeschützte personenbezogene Abwesenheiten / access-scoped personal absences.
+- 0.46.4–5: optionale Anwesenheitsprüfung verknüpfter HA-Personen für Erinnerungen; unbekannter Zustand verhindert Versand; Aufgaben bleiben unverändert / opt-in linked HA presence gate for reminders, unknown status blocks delivery, tasks unchanged.
+- 0.46.6: manueller Urlaubsmodus pausiert normale Haushalts-Push-Nachrichten / manual vacation mode pauses regular household push.
+- 0.46.7: Abreise-/Rückkehrvorlage und eigene Checklistenphasen / departure-return template and custom checklist phases.
+- 0.46.8: optionaler, standardmäßig deaktivierter HA-Binärsensor zum Urlaubsmodus / optional HA vacation mode binary sensor, disabled by default.
+- 0.46.9: synchronisierte HA-/Android-Beta-Kennungen, DE/EN-Dokumentation und zusätzliche Regressionstests. Vollständige CI und Geräteabnahme ausstehend; keine Veröffentlichung. / Aligned HA/Android beta versions, bilingual docs and additional regression tests. Full CI and device acceptance pending; no release.
+
+## 0.46.0
+
+- Smart Family & Home: Unterrichtseinträge mit optionaler Ferienpause, Abgleich mit dem bestehenden regionalen Ferienkalender für die nächsten sieben Tage, sichtbare Kennzeichnung bestätigter Ausfälle und sicherer unbekannter Status bei fehlenden Daten. / Opt-in school holiday pause for lessons, rolling seven-day regional holiday comparison, visible confirmed cancellation status and fail-open unknown status.
+- Keine Änderungen gespeicherter Termine oder Hintergrund-Erinnerungen. / No mutation of stored occurrences or background reminders.
+- DE/EN, HA- und Android-Beta-Versionsgleichheit, Regressionstests für Einwilligung, Berechtigungen, Backup, Offlinebetrieb und Datumsgrenzen. / Bilingual, aligned HA/connected Android beta, consent, permissions, backup, offline and date boundary regression tests.
+
+## 0.45.9
+
+- 0.45.0–2: jährliche Anlässe, Urlaubsplanung, Packlistenvorlagen und bearbeitbare Ausflüge im bestehenden gemeinsamen Familienplan. / Annual occasions, trip planning, packing templates and editable outings in the existing shared plan.
+- 0.45.3–5: private Stundenpläne, regelmäßige Aktivitäten, Ferienbetreuung und lokale Wiederholungen; Berechtigungen bleiben erhalten. / Private timetables, recurring activities, holiday childcare and local recurrence with existing permissions.
+- 0.45.6–8: gemeinsame Familienwoche, separate Profilwoche, Packlistenfortschritt, responsive Eingaben und beschränkte Kinderansicht. / Shared family week, dedicated profile week, packing progress, responsive controls and restricted child view.
+- 0.45.9: synchronisierte HA-/Android-Beta-Version, DE/EN-Anleitung und Regressionstests. Vollständige CI- und Geräteabnahme ausstehend. / Aligned HA/Android beta, bilingual guide and regression tests; full CI and device acceptance pending.
+
+## 0.44.9
+
+- 0.44.0–2: regionale Ferien- und Feiertagskalender für 16 deutsche Bundesländer via explizitem Opt-in, validierter öffentlicher OpenHolidays-API, Cache und unabhängiger Kalenderansicht. / Opt-in German regional school/public holidays with validated OpenHolidays requests, caching and independent calendar display.
+- 0.44.3: Entsorgung getrennt vom Verbrauch erfassen, validierte Mengen und Backup-Felder. / Separate explicit disposal logging and validated backup fields.
+- 0.44.4–6: Monatsrückblicke, Aufgabenverteilung, erfasste Plan-Ist-Differenz, Einkaufsbestand, Verbrauchs-/Entsorgungsstatistik und Datumsprüfung. / Monthly workload, matched plan/actual difference, shopping snapshot, consumption/disposal statistics and date review.
+- 0.44.7–8: konfigurierbare Analysen, persönliche/gemeinsame Ansichten nach Berechtigung, optionale Monatskarte und responsive Hinweise. / Configurable insights, authorized personal/household views, optional monthly dashboard card and responsive advice.
+- 0.44.9: synchronisierte HA-/Android-Beta-Version, DE/EN-Anleitung und Regressionstests. Live-Datenquelle, CI und Geräteabnahme noch zu verifizieren. / Aligned HA/Android beta, bilingual guide and regression tests; live provider, CI and physical-device acceptance pending.
+
+## 0.43.9
+
+- 0.43.0–1: wiederkehrende Erinnerungen und Verschieben auf morgen mit unverändertem Rhythmus; Versionsprüfung und Backup-kompatible Felder. / Recurring reminders and postponement without shifting cadence; version checks and backup-compatible fields.
+- 0.43.2–4: fünf optionale tägliche Push-Regeln, zusammengefasste Anzahlen und erneute Empfängerprüfung vor Versand. / Five opt-in daily push rules, aggregate counts and recipient configuration recheck before delivery.
+- 0.43.5: drei neue numerische Sensoren und ein Binärsensor für selbst eingerichtete HA-Automationen; keine automatische Gerätesteuerung. / Three numeric sensors and one binary sensor for user-configured HA automations; no automatic device control.
+- 0.43.6–8: Filter, begrenzte Anzeigemengen, kontextuelle Erinnerungsentwürfe, mobile Bedienflächen und zusätzliche Regressionstests. / Filters, paginated lists, contextual reminder drafts, mobile controls and additional regression tests.
+- 0.43.9: synchronisierte HA-/Android-Beta-Version, DE/EN-Anleitung und Release-Kandidat. Vollständige CI- und Geräteabnahme ausstehend. / Aligned HA/Android beta version, bilingual guide and release candidate. Full CI and device acceptance pending.
+
+## 0.42.9
+
+- 0.42.0–2: Wochenvorschläge mit optionalem Einkauf auch ohne vorhandene Zutaten, erweiterten lokalen Ernährungsprofil-Textabgleichen, erklärten Vorlieben und wählbaren Tagen. / Weekly meal suggestions can include grocery-only meals, extended local dietary text matching, preference explanations and selectable days.
+- 0.42.3–5: mögliche Zeitüberschneidungen aktueller Kalender, ausgeglichenere Aufgabenempfehlungen mit Vorher-/Nachher-Auslastung und Hinweise auf nicht zugeordnete Aufgaben und arbeitsreiche Tage. / Possible timed calendar overlaps, fairer assignment advice with before/after loads, unassigned work and workload peak guidance.
+- 0.42.6–7: optionales KI-Tagesbriefing mit expliziter Zustimmung und ausschließlich zusammengefassten Anzahlen; Einkaufsbedarf-Vorschau auch vor dem Anlegen neuer verknüpfter Mahlzeiten. / Optional consented AI daily briefing using aggregate counts only; shopping impact preview for new linked meals.
+- 0.42.8–9: responsive Tagesauswahl, zugängliche Bedienelemente, DE/EN-Anleitung, synchronisierte HA-/Android-Beta-Version und zusätzliche Regressionstests. / Responsive day selection, accessible controls, bilingual documentation, aligned HA/Android beta version and regression tests. No native sign-in or Play release. Full CI and physical-device acceptance pending.
+
+## 0.41.9
+
+- Zusammengeführter Entwicklungsstand 0.39–0.41: einheitliche Abstände, responsive Karten, Desktop-Navigation, Einstellungen und Setup-Darstellung; Wochen- und Vorratsvorschau mit bestätigungsgebundenem Einkaufsabgleich. / Consolidated 0.39–0.41 development: consistent spacing, responsive cards, desktop navigation, settings and setup presentation; weekly and stock preview with confirmation-bound shopping reconciliation.
+- Lokaler Katalog mit 5.000 zweisprachigen Bezeichnungen (819 eigene, 4.181 aus Open Food Facts abgeleitete Daten, ODbL 1.0); automatische Kategorien, Suchvorschläge, 12 Einheiten, Mengenregler und kompatible Umrechnung. Kategorien und Einheiten sind Vorschläge. / Offline catalog with 5,000 bilingual terms (819 original, 4,181 derived from Open Food Facts, ODbL 1.0); categories, autocomplete, 12 units, quantity slider and compatible conversion. Categories and units are suggestions.
+- Optionales Kinderdashboard: Abenteuer, Entdecker oder Teens; eigene Aufgaben und Checklisten, acht Routinen und 22 Belohnungsideen, Kindershop mit ausdrücklicher Elternfreigabe. / Optional age-adaptive child dashboard, own tasks and checklists, eight routine and 22 reward ideas, child reward requests with explicit parent approval.
+- Separat aktivierbares Taschengeld in Eurocent, bestätigte regelmäßige Buchungen, Wunschlisten und Sparziele, gemeinsame Familienziele und Aktivitäten mit optionalem Komoot-Tourenlink. Keine echten Zahlungen, Standortverfolgung oder automatische externe Synchronisierung; getrennte lokale Zugriffsdaten, vollständige HA-Sicherung erforderlich. / Optional euro-cent pocket money, confirmed periodic records, wishes and savings goals, shared family goals and activities with optional Komoot tour links. No payments, tracking or automatic external sync; separate local access data requires a full HA backup.
+- Backend-, UI- und Browser-Regressionsprüfungen in DE/EN, zusätzliche WebKit-Familienprüfungen und synchronisierte HA-/Android-Beta-Versionsnummer. Android nutzt weiterhin die bestehende verbundene Weboberfläche; keine neue native Anmeldung oder Play-Veröffentlichung. / Backend, UI and browser regression coverage in DE/EN, additional WebKit family checks and aligned HA/Android beta version. Existing connected web interface; no new native login or Play release.
+
 ## 0.38.10
 
 - Kompakte Einkaufsliste auf Smartphones: kürzere Überschrift, reduzierte Abstände, einheitliche Erfassungskarte, Details und Listenimport nebeneinander, offene Artikel und Einkaufswagen als kompakte Kennzahlen, kleinere Leerzustände. Desktop und vorhandene Funktionen bleiben erhalten. / Compact phone shopping list: shorter heading, tighter spacing, matching entry card, side-by-side details and paste actions, inline open/cart counts and smaller empty states. Desktop and existing functionality retained.

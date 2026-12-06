@@ -239,6 +239,33 @@ class PlannerTests(unittest.TestCase):
         self.data['people'][0]['absences']=[{'start':self.week.isoformat(),'end':self.week.isoformat()}]
         self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),[])
 
+    def test_opt_in_presence_reminders_fail_closed(self):
+        planner.ensure(self.data,self.week)
+        self.data['weeks'][self.week.isoformat()][0].update(person='a',date=self.week.isoformat())
+        person=self.data['people'][0]
+        person.update(entity='person.test',reminder={'enabled':True,'service':'mobile_app_test','home_only':True})
+        for state in ('not_home','work','unknown','unavailable',None):
+            self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00',presence={'person.test':state}),[])
+        self.assertEqual(len(planner.reminder_jobs(self.data,self.week,'08:00',presence={'person.test':'home'})),1)
+        person['reminder']['home_only']=False
+        self.assertEqual(len(planner.reminder_jobs(self.data,self.week,'08:00')),1)
+        with self.assertRaises(ValueError): planner.clean_reminder({'home_only':'true'})
+
+    def test_vacation_mode_pauses_only_notifications(self):
+        planner.ensure(self.data,self.week)
+        self.data['weeks'][self.week.isoformat()][0].update(person='a',date=self.week.isoformat())
+        self.data['people'][0]['reminder']={'enabled':True,'service':'mobile_app_test'}
+        before=planner.reminder_jobs(self.data,self.week,'08:00')
+        self.assertTrue(before)
+        self.data.setdefault('settings',{})['vacation_mode']=True
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),[])
+        self.assertFalse(self.data['weeks'][self.week.isoformat()][0]['done'])
+        from household_test.metrics import metrics
+        self.assertTrue(metrics(self.data,self.week)['vacation_mode'])
+        self.data['settings']['vacation_mode']=False
+        self.assertFalse(metrics(self.data,self.week)['vacation_mode'])
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),before)
+
     def test_reminder_validation(self):
         with self.assertRaises(ValueError): planner.clean_reminder({'enabled':True})
         with self.assertRaises(ValueError): planner.clean_reminder({'time':'25:00'})
@@ -1157,7 +1184,7 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(m['has_low_stock']); self.assertTrue(m['has_due_maintenance'])
         self.assertEqual((m['next_meal'],m['next_meal_date']),('Updated dish',today))
         self.assertEqual(metrics(self.data,today+timedelta(days=1))['next_meal'],'Tomorrow')
-        self.assertEqual(len(SENSOR_DEFS),15); self.assertEqual(len(BINARY_DEFS),6)
+        self.assertEqual(len(SENSOR_DEFS),18); self.assertEqual(len(BINARY_DEFS),8)
         self.assertEqual(set(m),{x[0] for x in SENSOR_DEFS+BINARY_DEFS}-{'weekly_xp','weekly_xp_goal','challenges_completed','weekly_goal_met'})
         self.data['settings']={k+'_enabled':False for k in ('shopping','pantry','maintenance','meals')}
         m=metrics(self.data,today)
@@ -1329,6 +1356,51 @@ class RewardShopTests(unittest.TestCase):
         self.assertEqual(clean_reward_shop(data['reward_shop']),data['reward_shop'])
         data['settings']['rewards_enabled']=False
         with self.assertRaises(ValueError): reward_summary(data,today,'a')
+    def test_child_reward_requests_are_account_bound_and_debit_only_on_approval(self):
+        from household_test.rewards import change_child_reward,child_reward_summary,change_reward
+        today=date(2026,11,30); key=today.isoformat()
+        data={'settings':{'challenges_enabled':True,'rewards_enabled':True},'revision':1,
+              'people':[{'id':'a'},{'id':'b'}],'weeks':{key:[{'id':'r','person':'a','date':key,'minutes':480,'done':True}]},
+              'xp_archive':{'2026-08-03':{'a':{'xp':100,'completed':2}}}}
+        def act(action,account='kid',person='a',admin=False,**kw):
+            change_child_reward(data,{'action':action,'revision':data['revision'],**kw},today,account,person,admin)
+            data['revision']+=1
+        def view(account='kid',person='a'):
+            return child_reward_summary(data,today,account,person)
+        act('child_admin_add',admin=True,title='Board game night',cost=100)
+        reward=view()['rewards'][0]['id']
+        balance=view()['available']
+        act('child_request',id=reward)
+        request=view()['requests'][0]['id']
+        self.assertEqual(view()['available'],balance)
+        self.assertEqual(view()['requests'][0]['status'],'pending')
+        self.assertEqual(view('other')['requests'],[])
+        self.assertEqual(view('kid','b')['requests'],[])
+        with self.assertRaises(ValueError): act('child_request',id=reward)
+        with self.assertRaises(PermissionError): act('child_admin_approve',id=request,confirmation='APPROVE_CHILD_REWARD')
+        with self.assertRaises(ValueError): act('child_admin_approve',account='other',admin=True,id=request,confirmation='APPROVE_CHILD_REWARD')
+        with self.assertRaises(ValueError): act('child_admin_approve',admin=True,id=request)
+        with self.assertRaises(ValueError): change_child_reward(data,{'action':'child_admin_approve','id':request,'revision':1,'confirmation':'APPROVE_CHILD_REWARD'},today,'kid','a',True)
+        act('child_admin_approve',admin=True,id=request,confirmation='APPROVE_CHILD_REWARD')
+        self.assertEqual(view()['available'],balance-100)
+        self.assertEqual(view()['requests'][0]['status'],'approved')
+        self.assertEqual(len(view()['redemptions']),1)
+        with self.assertRaises(ValueError): act('child_admin_approve',admin=True,id=request,confirmation='APPROVE_CHILD_REWARD')
+        act('child_admin_add',admin=True,title='Picnic',cost=20)
+        reward=view()['rewards'][-1]['id']
+        act('child_request',id=reward)
+        pending=view()['requests'][0]['id']
+        act('child_cancel',id=pending)
+        self.assertEqual(view()['requests'][0]['status'],'cancelled')
+        act('child_request',id=reward)
+        pending=view()['requests'][0]['id']
+        change_reward(data,{'action':'edit','id':reward,'title':'Picnic','cost':21,'revision':data['revision']},today,'a')
+        data['revision']+=1
+        with self.assertRaises(ValueError): act('child_admin_approve',admin=True,id=pending,confirmation='APPROVE_CHILD_REWARD')
+        act('child_admin_reject',admin=True,id=pending)
+        self.assertEqual(view()['requests'][0]['status'],'rejected')
+        self.assertEqual(view()['available'],balance-100)
+
     def test_reward_backup_and_legacy_restore(self):
         from household_test.backup import export_data,validated
         today=date(2026,11,30); data=planner.initial()
@@ -1442,3 +1514,40 @@ class MealVisualTests(unittest.TestCase):
             change_meals(data,{'action':'meal_add','date':day.isoformat(),'slot':'dinner','servings':2,'recipe_id':'r','title':'Soup'},today)
         self.assertEqual(ingredient_report(data,today,today)['items'][0]['needed'],200)
         self.assertEqual(ingredient_report(data,today)['items'][0]['needed'],400)
+
+
+class SmartReminderTests(unittest.TestCase):
+    def test_opt_in_rules_respect_time_modules_and_dedup(self):
+        today=date(2026,12,1)
+        cfg={'enabled':True,'service':'mobile_app_test','language':'en','daily_tasks':False,'manual_reminders':True,'warranty':True,'meal_gap':True,'unassigned':True,'shopping_pending':True}
+        data={'people':[{'id':'p','reminder':cfg,'absences':[]}], 'weeks':{'2026-11-30':[{'id':'t','name':'SECRET_TASK','person':'','date':today.isoformat(),'done':False}]},'household_reminders':[{'title':'SECRET_TITLE','date':today.isoformat(),'time':'07:00','done':False},{'title':'Late','date':today.isoformat(),'time':'09:00','done':False},{'title':'Postponed','date':today.isoformat(),'snooze_date':'2026-12-02','done':False}], 'inventory':[{'name':'SECRET_WARRANTY','warranty_until':'2026-12-31'}], 'shopping':[{'name':'SECRET_GROCERY','done':False}]}
+        jobs=planner.reminder_jobs(data,today,'08:00')
+        self.assertEqual(len(jobs),1)
+        message=jobs[0]['message']
+        for expected in ('Due shared reminders: 1','Warranties expiring within 30 days: 1','No lunch or dinner planned','Due unassigned tasks: 1','Open shopping items: 1'):
+            self.assertIn(expected,message)
+        self.assertNotIn('SECRET',message)
+        self.assertEqual(planner.reminder_jobs(data,today,'07:59'),[])
+        data['settings']={'maintenance_enabled':False,'shopping_enabled':False,'meals_enabled':False}
+        message=planner.reminder_jobs(data,today,'08:00')[0]['message']
+        self.assertNotIn('Warranties',message)
+        self.assertNotIn('shopping',message)
+        self.assertNotIn('lunch',message)
+        data['reminder_sent']={jobs[0]['key']:today.isoformat()}
+        self.assertEqual(planner.reminder_jobs(data,today,'08:00'),[])
+        self.assertFalse(planner.clean_reminder({})['manual_reminders'])
+        with self.assertRaises(ValueError): planner.clean_reminder({'meal_gap':'yes'})
+
+    def test_smart_automation_entities_use_date_only_and_respect_modules(self):
+        from household_test.metrics import metrics
+        today=date(2026,12,1)
+        data={'weeks':{'2026-11-30':[{'id':'t','date':'2026-12-01','person':'','done':False}]},'household_reminders':[{'date':'2026-12-01','time':'23:00','done':False},{'date':'2026-12-01','snooze_date':'2026-12-02','done':False}], 'inventory':[{'warranty_until':'2026-12-31'},{'warranty_until':'2026-11-30'}]}
+        r=metrics(data,today)
+        self.assertEqual(r['reminders_due_by_date'],1)
+        self.assertEqual(r['unassigned_due'],1)
+        self.assertEqual(r['warranties_30d'],1)
+        self.assertTrue(r['meal_plan_gap'])
+        data['settings']={'maintenance_enabled':False,'meals_enabled':False}
+        r=metrics(data,today)
+        self.assertNotIn('warranties_30d',r)
+        self.assertNotIn('meal_plan_gap',r)

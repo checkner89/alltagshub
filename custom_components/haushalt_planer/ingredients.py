@@ -107,13 +107,14 @@ def add_missing(data,start,list_id=''):
 
 def meal_change_preview(data,start,today,changes):
     """Simulate one existing meal edit/deletion; never mutate meals, pantry or shopping."""
-    if not isinstance(changes,dict) or changes.get('action') not in ('meal_edit','meal_delete'):
+    if not isinstance(changes,dict) or changes.get('action') not in ('meal_add','meal_edit','meal_delete'):
         raise ValueError('Invalid meal preview')
-    previous=next((x for x in data.get('meals',[]) if x['id']==changes.get('id')),None)
-    if previous is None: raise ValueError('Unknown meal')
-    if previous['date'] not in [(start+timedelta(days=n)).isoformat() for n in range(7)]:
-        raise ValueError('Meal is outside selected week')
-    if changes['action']=='meal_edit' and changes.get('date') not in [(start+timedelta(days=n)).isoformat() for n in range(7)]:
+    adding=changes['action']=='meal_add'
+    previous=None if adding else next((x for x in data.get('meals',[]) if x['id']==changes.get('id')),None)
+    if not adding and previous is None: raise ValueError('Unknown meal')
+    days=[(start+timedelta(days=n)).isoformat() for n in range(7)]
+    if previous and previous['date'] not in days: raise ValueError('Meal is outside selected week')
+    if changes['action']!='meal_delete' and changes.get('date') not in days:
         raise ValueError('Preview only supports the selected week')
     candidate={**data,'meals':[dict(x) for x in data.get('meals',[])]}
     change_meals(candidate,changes,today)
@@ -129,7 +130,7 @@ def meal_change_preview(data,start,today,changes):
         if old_qty==new_qty: continue
         deltas.append({'name':(new or old)['name'],'unit':key[1],'before':old_qty,'after':new_qty,
                        'review':bool(old.get('unit_conflict') or new.get('unit_conflict') or old.get('purchased') or new.get('purchased') or old.get('manual_rows') or new.get('manual_rows'))})
-    updated=next((x for x in candidate['meals'] if x['id']==previous['id']),None)
+    updated=candidate['meals'][-1] if adding else next((x for x in candidate['meals'] if x['id']==previous['id']),None)
     def summary(row):
         return {k:row.get(k) for k in ('date','slot','servings','title','cook_id')} if row else None
     return {'before':summary(previous),'after':summary(updated),'ingredients':deltas[:100],

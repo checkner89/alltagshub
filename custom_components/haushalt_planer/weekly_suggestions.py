@@ -31,8 +31,10 @@ def _units(required):
         result[name].add(unit)
     return result
 
-def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=None, reviews=None):
+def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=None, reviews=None, allow_shopping=False):
     """Preserve existing meals, skip past/external dates, prefer distinct recipes."""
+    if type(allow_shopping) is not bool:
+        raise ValueError("Invalid shopping planning option")
     servings = clean_servings(servings)
     if slot not in ("lunch", "dinner"):
         raise ValueError("Invalid weekly meal slot")
@@ -101,7 +103,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                     covered += 1
                 else:
                     missing += 1
-            if not covered:
+            if not covered and (not allow_shopping or not missing):
                 continue
             review = reviews.get(rid,{})
             score = (bool(review.get("disliked")), -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
@@ -121,6 +123,8 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                             "recipe_id": rid, "title": recipe["title"],
                             "covered": covered, "missing": missing, "unknown": uncertain,
                             "diet_review": bool(reviews.get(rid,{}).get("review")),
-                            "disliked": bool(reviews.get(rid,{}).get("disliked"))})
+                            "disliked": bool(reviews.get(rid,{}).get("disliked")),
+                            "shopping_only": covered == 0,
+                            "preference_matches": reviews.get(rid,{}).get("preferred",0)})
     return {"items": suggestions, "unfilled": unfilled, "unresolved_meals": unresolved,
             "week": start.isoformat()}

@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.38.10-115e55" alt="Version 0.38.10">
+<img src="https://img.shields.io/badge/Version-0.46.9-115e55" alt="Version 0.46.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -18,6 +18,34 @@ Consistent cards, calm accent colors, six palettes and adaptive views. The visua
 
 The new interface follows the approved Designstudio concept: desktop sidebar, compact three-column Today view and single-column mobile cards. Device/general settings offer eight color palettes and light/dark/system. Existing color selections are retained per HA account and browser. New device preferences start with Linen.
 
+
+## New in 0.46.9 · Smart Family & Home
+
+Fortnightly timetables anchored to the start date, manual lesson cancellations, personal absences, optional HA presence checks for reminders, and a manual household push vacation mode. Departure and return checklists and an optional HA binary sensor extend family planning. Development candidate; full CI and device tests not yet confirmed.
+
+## New in 0.46.0 · Smart Family & Home: school holiday pause
+
+Individual timetable entries can opt in to school holiday pauses. Affected occurrences in the next seven days are marked as cancelled during school holidays in the family week and authorized profile overview. The existing regional calendar consent and state selection are reused. Without confirmed holiday data, the status remains unknown. Saved lessons are never deleted.
+
+## New in 0.45.9 · Family life and everyday organization
+
+Shared annual birthdays and anniversaries, holiday planning with packing templates and editable outings including existing Komoot tour links. Authorized family profiles gain timetables, regular activities and holiday childcare, with daily or weekly recurrence and a dedicated seven-day view. Only deliberately shared occasions and trips appear in the shared family week.
+
+## New in 0.44.9 · Household insights and regional calendars
+
+Opt-in regional school and public holiday calendars for all 16 German states, shown in the calendar and dashboard. Public data from [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0); only state, holiday type and week are sent. Monthly household and personal workload reviews, matched planned/actual time differences, current shopping overview, separate consumption/disposal records, expiry guidance and customizable insights. No invented time savings, purchase prices or mental-load scores.
+
+## New in 0.43.9 · Smart reminders and automation
+
+Recurring shared reminders (daily, weekly or fortnightly), postpone until tomorrow without shifting cadence, notification centre filters and reminder drafts from tasks, maintenance, stock and warranties. Five opt-in push rules supplement the existing daily Companion App notification. Three sensors and one binary sensor provide aggregate signals for user-configured HA automations. No automatic device control.
+
+## New in 0.42.9 · Household intelligence
+
+Weekly suggestions with selectable days, optional grocery needs, dietary matching and shopping impact previews for newly planned recipes. The calendar flags possible overlapping timed events. Task recommendations show daily and weekly workload before confirmed reassignment. The dashboard highlights unassigned work and offers an optional AI daily briefing (explicit confirmation, aggregate counts only). No automatic rescheduling or adoption of AI output.
+
+## New in 0.41.9 · Family & shopping
+
+Optional child dashboard in three age styles, routines, parent-approved reward requests, local pocket money with wishes and savings goals, and shared family activities. Shopping includes 5,000 bilingual offline search terms and a quantity slider with units. Komoot support stores only explicitly added tour links. No bank connection or live location tracking.
 
 ## What’s on today?
 

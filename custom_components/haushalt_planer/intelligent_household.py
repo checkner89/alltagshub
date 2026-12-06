@@ -28,7 +28,7 @@ def dietary_rules(data, ids):
 
 def review_recipe(recipe,rules):
     # Substring match also catches compound words; not a complete allergen database.
-    text=normalize(" ".join([recipe.get("title",""),recipe.get("ingredients",""),recipe.get("notes","")]))
+    text=normalize(" ".join([recipe.get("title",""),recipe.get("ingredients",""),recipe.get("notes",""),recipe.get("instructions",""),recipe.get("text","")]))
     return {"excluded":any(v in text for v in rules["avoid"]),
             "disliked":any(v in text for v in rules["dislike"]),
             "preferred":sum(v in text for v in rules["prefer"]),
@@ -57,8 +57,11 @@ def task_advice(data,today,limit=20):
     people={p["id"]:p for p in effective_people(data)}
     tasks={t["id"]:t for t in data.get("tasks",[])}
     loads=defaultdict(int)
+    daily=defaultdict(int)
     for r in rows:
-        if not r.get("skipped"): loads[r.get("person","")]+=r["minutes"]
+        if not r.get("skipped"):
+            loads[r.get("person","")]+=r["minutes"]
+            daily[r.get("person",""),r["date"]]+=r["minutes"]
     budgets=[p["budget"] for p in people.values() if p.get("budget")]
     default=Fraction(sum(budgets),len(budgets)) if budgets else Fraction(1)
     def score(p,minutes): return Fraction(minutes)/(p.get("budget") or default)
@@ -70,23 +73,30 @@ def task_advice(data,today,limit=20):
         priority=t.get("priority","normal")
         rank=(0 if due<today else 1 if due==today else 2, {"high":0,"normal":1,"low":2}.get(priority,1),due,r["id"])
         choices=[]
+        current=people.get(r.get("person"))
         # Never suggest changing completed, historical, manual or fixed assignments.
         if due>=today and not r.get("manual") and not t.get("fixed"):
             for pid,p in people.items():
                 if pid==r.get("person") or not available_on(p,due): continue
                 after=loads[pid]+r["minutes"]
                 if p.get("budget") and after>p["budget"]: continue
-                choices.append((score(p,after),pid,after))
+                target_score=score(p,after)
+                if current:
+                    before_gap=abs(score(current,loads[current["id"]])-score(p,loads[pid]))
+                    after_gap=abs(score(current,loads[current["id"]]-r["minutes"])-target_score)
+                    if target_score>=score(current,loads[current["id"]]) or after_gap>=before_gap: continue
+                choices.append((target_score,daily[pid,r["date"]],pid,after))
         choice=min(choices,default=None)
-        current=people.get(r.get("person"))
-        if choice and current and choice[0]>=score(current,loads[current["id"]]): choice=None
         entry={"id":r["id"],"title":r["name"],"date":r["date"],"minutes":r["minutes"],
                "priority":priority,"timing":("overdue" if due<today else "today" if due==today else "upcoming"),
                "current_person":r.get("person_name",""),"suggested":None}
         if choice:
-            _,pid,after=choice
+            _,day_load,pid,after=choice
             entry["suggested"]={"id":pid,"name":people[pid]["name"],"before":loads[pid],
-                                "after":after,"budget":people[pid].get("budget",0)}
+                                "after":after,"budget":people[pid].get("budget",0),
+                                "day_before":day_load,"day_after":day_load+r["minutes"],
+                                "source_before":loads[current["id"]] if current else None,
+                                "source_after":loads[current["id"]]-r["minutes"] if current else None}
         result.append((rank,entry))
     return [entry for _,entry in sorted(result,key=lambda x:x[0])[:limit]]
 

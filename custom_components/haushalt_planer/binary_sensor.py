@@ -10,6 +10,7 @@ async def async_setup_entry(hass,entry,async_add_entities):
 class HouseholdBinarySensor(HouseholdMetric,BinarySensorEntity):
     def __init__(self,rt,entry,key,slug,icon):
         super().__init__(rt,entry,key,slug,icon,'binary_sensor')
+        if key=='vacation_mode': self._attr_entity_registry_enabled_default=False
     @property
     def is_on(self):
         return self.metric_value

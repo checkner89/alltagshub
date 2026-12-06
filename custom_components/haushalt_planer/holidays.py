@@ -1,0 +1,60 @@
+"""Read-only, opt-in German regional holidays. Public data: OpenHolidays API (ODbL 1.0)."""
+from datetime import date,timedelta
+from collections import OrderedDict
+
+REGIONS=frozenset('DE-'+x for x in ('BW','BY','BE','BB','HB','HH','HE','MV','NI','NW','RP','SL','SN','ST','SH','TH'))
+KINDS={'school':'SchoolHolidays','public':'PublicHolidays'}
+TTL=86400
+MAX_CACHE=64
+
+def rolling_school_start(payload,today):
+    """The timetable may request exactly the current seven days, not arbitrary dates."""
+    if payload.get("period")!="next7" or payload.get("kind")!="school" or payload.get("week")!=today.isoformat():
+        raise ValueError("Invalid school timetable period")
+    return today
+
+def holiday_query(payload,start):
+    region,kind=payload.get('region'),payload.get('kind')
+    if payload.get('consent') is not True or not isinstance(region,str) or region not in REGIONS or not isinstance(kind,str) or kind not in KINDS:
+        raise ValueError('Select a German state, holiday type and consent')
+    return KINDS[kind], {'countryIsoCode':'DE','subdivisionCode':region,'languageIsoCode':'DE','validFrom':start.isoformat(),'validTo':(start+timedelta(days=6)).isoformat()}
+
+def holiday_rows(doc,start,kind):
+    """Provider dates are inclusive. Convert to exclusive end for the app calendar."""
+    if not isinstance(doc,list) or len(doc)>300 or kind not in KINDS: raise ValueError('Invalid holiday response')
+    end=start+timedelta(days=7)
+    out={}
+    for row in doc:
+        if not isinstance(row,dict): raise ValueError('Invalid holiday record')
+        first=date.fromisoformat(row['startDate']); last=date.fromisoformat(row['endDate'])
+        if last<first or (last-first).days>366: raise ValueError('Invalid holiday dates')
+        if last<start or first>=end: continue
+        names=row.get('name')
+        if not isinstance(names,list): raise ValueError('Invalid holiday names')
+        names=[x for x in names if isinstance(x,dict) and isinstance(x.get('text'),str) and x['text'].strip()]
+        if not names: raise ValueError('Missing holiday name')
+        title=next((x['text'] for x in names if x.get('language')=='DE'),names[0]['text']).strip()[:250]
+        key=(first.isoformat(),(last+timedelta(days=1)).isoformat(),title)
+        out[key]={'start':key[0],'end':key[1],'summary':title,'kind':'break' if kind=='school' else 'holiday'}
+    return [out[k] for k in sorted(out)]
+
+class HolidayCache:
+    def __init__(self):
+        self.items=OrderedDict()
+        self.active=set()
+        self.last_request={}
+    def get(self,key,now):
+        item=self.items.get(key)
+        if item and now-item[0]<TTL:
+            self.items.move_to_end(key);return item[1]
+        return None
+    def acquire(self,key,user,now):
+        # A global cap and one external request every two seconds per account.
+        self.last_request={u:t for u,t in self.last_request.items() if now-t<60}
+        if key in self.active or len(self.active)>=4 or now-self.last_request.get((user,key[1]),-100)<2: return False
+        self.last_request[user,key[1]]=now;self.active.add(key);return True
+    def release(self,key):
+        self.active.discard(key)
+    def put(self,key,value,now):
+        self.items[key]=(now,value);self.items.move_to_end(key)
+        while len(self.items)>MAX_CACHE:self.items.popitem(last=False)
