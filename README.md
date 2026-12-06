@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.41.9-115e55" alt="Version 0.41.9">
+<img src="https://img.shields.io/badge/Version-0.42.9-115e55" alt="Version 0.42.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -18,6 +18,10 @@ Einheitliche Karten, ruhige Akzentfarben, sechs Farbpaletten und adaptive Ansich
 
 Die neue Oberfläche orientiert sich am freigegebenen Designstudio-Entwurf: Desktop-Seitenleiste, kompakte dreispaltige Heute-Ansicht und einspaltiger mobiler Kartenaufbau. In den Geräte- bzw. allgemeinen Einstellungen stehen acht Farbwelten und Hell/Dunkel/System zur Auswahl. Die bestehende Farbauswahl bleibt pro HA-Konto und Browser erhalten. Neue Gerätepräferenzen starten mit Linen.
 
+
+## Neu in 0.42.9 · Intelligente Haushaltsplanung
+
+Wochenvorschläge mit frei wählbaren Tagen, optionalem Einkaufsbedarf, Ernährungshinweisen und Vorschau für neu geplante Rezepte. Der Kalender markiert mögliche zeitliche Überschneidungen. Aufgabenempfehlungen zeigen Tages- und Wochenbelastung vor einer bestätigten Neuzuweisung. Auf der Startseite erscheinen Hinweise auf offene Zuweisungen und optional ein KI-Tagesbriefing (nur nach Bestätigung, ausschließlich zusammengefasste Anzahlen). Keine automatische Umplanung oder Übernahme von KI-Ergebnissen.
 
 ## Neu in 0.41.9 · Familie & Einkauf
 
