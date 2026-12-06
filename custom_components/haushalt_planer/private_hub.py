@@ -27,7 +27,7 @@ def upcoming_occurrences(event,now,days=7,include_future=False):
     today=now.date();end_day=today+timedelta(days=days)
     start=datetime.fromisoformat(event["start"]).astimezone(now.tzinfo)
     stop=datetime.fromisoformat(event.get("end") or event["start"]).astimezone(now.tzinfo)
-    repeat=event.get("repeat","none");step=1 if repeat=="daily" else 7 if repeat=="weekly" else 0
+    repeat=event.get("repeat","none");step={"daily":1,"weekly":7,"biweekly":14}.get(repeat,0)
     if step and start.date()<today:
         elapsed=(today-start.date()).days;shift=max(0,elapsed//step)*step
         start+=timedelta(days=shift);stop+=timedelta(days=shift)
