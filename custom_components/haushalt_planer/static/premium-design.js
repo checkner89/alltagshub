@@ -141,6 +141,96 @@ export const PREMIUM_VISUAL_CSS = `
  :host main .experience-today-counts>div{border:1px solid CanvasText}
  :host nav.group-nav .active>summary,:host nav.group-nav .nav-single.active{outline:2px solid Highlight}
 }
+/* 0.39.0 – shared spacing and typography, layered after the existing visual rules. */
+:host{--ah-ui-gap:12px;--ah-ui-gap-lg:16px;--ah-ui-inset:16px;--ah-ui-card:17px;--ah-ui-action:44px;--ah-ui-caption:12px}
+:host main .pageintro>div,:host main .head>div{min-inline-size:0}
+:host main .pageintro h2,:host main .head :is(h2,h3){overflow-wrap:anywhere}
+:host main :is(.pageintro,.head) :is(p,small){overflow-wrap:anywhere;line-height:1.45}
+:host main .pageintro{gap:var(--ah-ui-gap)}
+/* 0.39.1 – desktop spacing based on the HA host, not the physical screen. */
+@container ah-workspace (min-width:1100px){
+ :host(:not([data-mobile-layout])) main.workspace-main{padding-inline-start:264px;padding-inline-end:clamp(20px,2vw,32px)}
+ :host(:not([data-mobile-layout])) .workspace-sidebar button{gap:10px;padding-inline:12px}
+ :host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-inner{overscroll-behavior:contain}
+ :host main .pageintro{padding:18px 20px}
+}
+@container ah-workspace (min-width:1500px){
+ :host(:not([data-mobile-layout])) main.workspace-main{padding-inline-start:284px}
+ :host(:not([data-mobile-layout])) .workspace-sidebar{width:260px}
+}
+/* 0.39.2 – adaptive content; preserve the measured mobile dock and shopping density. */
+@container ah-workspace (max-width:600px){
+ :host main{--ah-ui-gap:10px;--ah-ui-gap-lg:12px;--ah-ui-inset:14px;--ah-ui-card:15px}
+ :host main .pageintro{align-items:flex-start}
+ :host main .pageintro>div{max-inline-size:100%}
+ :host main :is(.settings-tabs,.recipe-toolbar-actions,.family-quick-actions){max-inline-size:100%}
+ :host main .settings-tabs button{min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+}
+@container ah-workspace (max-width:380px){
+ :host main .pageintro:not(.shopping-pageintro){gap:8px}
+ :host main .pageintro h2{font-size:clamp(21px,6.6vw,25px)}
+}
+/* 0.39.3 – actionable controls, excluding intentionally compact calendar/day cells and checkbox inputs. */
+:host main :is(.head,.reward-actions,.recipe-toolbar-actions,.family-quick-actions,.settings-password-actions,.settings-integration-actions){gap:var(--ah-ui-gap);flex-wrap:wrap}
+:host main :is(.head,.reward-actions,.recipe-toolbar-actions,.family-quick-actions,.settings-password-actions,.settings-integration-actions)>button{min-block-size:var(--ah-ui-action);max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+:host main :is(.fields,.settings-content,.person-card-body) :is(label,input,select,textarea){min-inline-size:0;max-inline-size:100%}
+:host main :is(.fields,.settings-content,.person-card-body) label{overflow-wrap:anywhere}
+:host main :is(.fields,.settings-content) textarea{resize:vertical}
+:host main :is(.head,.settings-content,.person-card-body) :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:host dialog.app-dialog .dialog-actions{flex-wrap:wrap;gap:var(--ah-ui-gap)}
+:host dialog.app-dialog .dialog-actions button{min-block-size:var(--ah-ui-action);max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+/* 0.39.4 – consistent card boundaries and readable rows; no blanket section rules. */
+:host main :is(.dashboard-card,.meal-day,.person-editor-card,.task-editor-card,.settings-group){border-radius:var(--ah-ui-card);min-inline-size:0;max-inline-size:100%}
+:host main :is(.catalog-main,.private-row-main,.tasktext,.recipe-row-copy){min-inline-size:0;overflow-wrap:anywhere}
+:host main :is(.catalog-row,.private-row,.shopping-row){min-inline-size:0}
+:host main .module-empty :is(strong,p,small){max-inline-size:100%;overflow-wrap:anywhere}
+:host main .module-empty strong{line-height:1.35}
+/* 0.39.5 – calendar and Today: readable labels, aligned action groups. */
+:host main .calendar-top{gap:var(--ah-ui-gap);align-items:center}
+:host main .week-controls{flex-wrap:wrap;max-inline-size:100%}
+:host main .calendar-foot{flex-wrap:wrap}
+:host main .workspace-card-heading>div{overflow-wrap:anywhere}
+:host main .workspace-card-heading h3{line-height:1.4}
+:host main .experience-agenda-row{min-inline-size:0}
+:host main .experience-agenda-row>div{min-inline-size:0;overflow-wrap:anywhere}
+/* 0.39.6 – kitchen: retain shopping-specific compact layout and intrinsic recipe images. */
+:host main .recipe-toolbar-actions{min-inline-size:0}
+:host main .recipe-row-copy :is(strong,small){overflow-wrap:anywhere}
+:host main .meal-day .head h2{overflow-wrap:anywhere}
+:host main .meal-actions{gap:8px;flex-wrap:wrap}
+:host main .meal-actions button{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+:host main .shopping-add-line>*{min-inline-size:0}
+:host main .shopping-row :is(strong,small){overflow-wrap:anywhere}
+/* 0.39.7 – person and reward boundaries. */
+:host main .person-editor-card{margin-block-end:var(--ah-ui-gap-lg);padding:var(--ah-ui-inset)}
+:host main .person-card-heading{gap:var(--ah-ui-gap);flex-wrap:wrap;min-inline-size:0}
+:host main .person-card-heading :is(h2,h3,strong){overflow-wrap:anywhere}
+:host main .person-card-body{min-inline-size:0}
+:host main .reward-summary{border-radius:var(--ah-ui-card);min-inline-size:0}
+:host main .reward-affordability{overflow-wrap:anywhere}
+:host main .family-progress-grid{gap:var(--ah-ui-gap)}
+/* 0.39.8 – settings and existing setup controls. No setup state or permission changes. */
+:host main .settings-content{min-inline-size:0;max-inline-size:100%}
+:host main .settings-group>summary{min-block-size:var(--ah-ui-action);gap:var(--ah-ui-gap);overflow-wrap:anywhere}
+:host main .settings-category{min-inline-size:0}
+:host main .module-settings-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+:host main :is(.module-settings-item,.settings-integration-info){min-inline-size:0;overflow-wrap:anywhere}
+:host main .setup-progress{display:grid;gap:12px;padding:var(--ah-ui-inset);border-radius:var(--ah-ui-card);min-inline-size:0}
+:host main .setup-progress :is(h2,p,small){margin:0;overflow-wrap:anywhere}
+:host main .setup-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));gap:8px;min-inline-size:0}
+:host main .setup-steps button{min-block-size:44px;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+:host main .setup-demo{min-inline-size:0;border-radius:var(--ah-ui-card)}
+@container ah-workspace (max-width:600px){
+ :host main .setup-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host main .settings-tabs{flex-wrap:wrap}
+ :host main .settings-tabs button{flex:1 1 120px}
+}
+:host main .secure{max-inline-size:min(100%,500px)}
+:host main .secure :is(input,select,textarea){max-inline-size:100%}
+@media(prefers-reduced-motion:reduce){
+ :host main :is(button,summary,input,select,textarea){transition:none!important;animation:none!important}
+}
+
 `;
 
 // Original Alltagshub visual layer; no external theme dependency.

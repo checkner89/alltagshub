@@ -858,6 +858,21 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.locator('[data-theme-choice="system"]').click();assert.equal(await p.getAttribute('data-theme'),'light');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:device:v1:designstudio-'+window.host.locale)).theme),'system');
    await page.locator('[data-color-choice="linen"]').click();assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),false);
    for(const [width,height] of [[1440,950],[900,950],[390,844],[844,390],[390,844],[320,760]]){await page.setViewportSize({width,height});await settledNavigation(page);await noOverflow(page);if(width<=900)assert.equal(await page.locator('.workspace-sidebar').isVisible(),false)}
+   // 0.39 design audit: exercise the real panel and actual computed styles, not a mockup.
+   for(const width of [1440,768,390,320]){
+    await page.setViewportSize({width,height:900});await settledNavigation(page);
+    const audit=await page.evaluate(()=>{
+     const p=window.panel,main=p.shadowRoot.querySelector('main'),style=getComputedStyle(main);
+     const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+     const actions=[...main.querySelectorAll('.settings-group>summary,.settings-password-actions>button,.settings-integration-actions>button')].filter(visible);
+     return {gap:style.getPropertyValue('--ah-ui-gap').trim(),radius:style.getPropertyValue('--ah-ui-card').trim(),actions:actions.map(e=>({label:e.textContent.trim(),height:e.getBoundingClientRect().height}))};
+    });
+    assert.ok(['10px','12px'].includes(audit.gap),JSON.stringify(audit));
+    assert.ok(['15px','17px'].includes(audit.radius),JSON.stringify(audit));
+    assert.ok(audit.actions.length>0,JSON.stringify(audit));
+    for(const action of audit.actions)assert.ok(action.height>=43.5,JSON.stringify(action));
+    await noOverflow(page);
+   }
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
