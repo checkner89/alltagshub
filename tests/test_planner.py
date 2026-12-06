@@ -251,6 +251,18 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(len(planner.reminder_jobs(self.data,self.week,'08:00')),1)
         with self.assertRaises(ValueError): planner.clean_reminder({'home_only':'true'})
 
+    def test_vacation_mode_pauses_only_notifications(self):
+        planner.ensure(self.data,self.week)
+        self.data['weeks'][self.week.isoformat()][0].update(person='a',date=self.week.isoformat())
+        self.data['people'][0]['reminder']={'enabled':True,'service':'mobile_app_test'}
+        before=planner.reminder_jobs(self.data,self.week,'08:00')
+        self.assertTrue(before)
+        self.data.setdefault('settings',{})['vacation_mode']=True
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),[])
+        self.assertFalse(self.data['weeks'][self.week.isoformat()][0]['done'])
+        self.data['settings']['vacation_mode']=False
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),before)
+
     def test_reminder_validation(self):
         with self.assertRaises(ValueError): planner.clean_reminder({'enabled':True})
         with self.assertRaises(ValueError): planner.clean_reminder({'time':'25:00'})
