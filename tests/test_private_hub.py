@@ -147,3 +147,30 @@ class PrivateHubTests(unittest.TestCase):
         self.assertFalse(self.m("family",action="edit",id=self.child,revision=0,name="Child"))
 
 if __name__=="__main__": unittest.main()
+
+
+class FamilyLifePrivateTests(PrivateHubTests):
+    def test_repeating_lessons_and_holiday_care_stay_in_authorized_profile(self):
+        start=self.now.replace(hour=8,minute=0)
+        self.event("lesson",title="Math",subject="Math",start=start.isoformat(),end=(start+timedelta(hours=1)).isoformat(),repeat="daily",note="PRIVATE-LESSON-NOTE")
+        self.event("holiday_care",title="Holiday care",start=(start-timedelta(days=1)).isoformat(),end=(start+timedelta(days=2)).isoformat(),repeat="none")
+        r=self.detail("family",self.child)
+        self.assertEqual(len([x for x in r["upcoming"] if x["kind"]=="lesson"]),7)
+        self.assertEqual(len([x for x in r["upcoming"] if x["kind"]=="holiday_care"]),1)
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])
+        self.m("family",action="share",id=self.child,revision=r["revision"],members=["partner"])
+        agenda=hub.shared_agenda(self.data,"partner",self.now)["items"]
+        self.assertEqual(len(agenda),8)
+        self.assertNotIn("PRIVATE-LESSON-NOTE",repr(agenda))
+        self.assertEqual(len({x["occurrence"] for x in agenda if x["kind"]=="lesson"}),7)
+        with self.assertRaises(ValueError):
+            self.event("lesson",title="Invalid",subject="Test",start=start.isoformat(),end=(start+timedelta(days=1)).isoformat(),repeat="daily")
+    def test_local_recurrence_across_dst(self):
+        tz=ZoneInfo("Europe/Berlin")
+        start=datetime(2026,3,27,8,tzinfo=tz)
+        now=datetime(2026,3,28,12,tzinfo=tz)
+        event={"start":start.astimezone(timezone.utc).isoformat(),"end":(start+timedelta(hours=1)).astimezone(timezone.utc).isoformat(),"repeat":"daily"}
+        occurrences=hub.upcoming_occurrences(event,now)
+        self.assertEqual(len(occurrences),7)
+        self.assertTrue(all(x.hour==8 for x in occurrences))
+        self.assertNotEqual(occurrences[0].utcoffset(),occurrences[-1].utcoffset())
