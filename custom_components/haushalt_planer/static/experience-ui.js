@@ -408,7 +408,7 @@ function recipeImportDialog(p,t,main){
  trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');trigger.addEventListener('click',e=>{if(p.busy||p.activeDialog||dialog.open)return;e.preventDefault();const children=[...card.children].filter(x=>x!==trigger);for(const item of children)body.append(item);card.open=false;p.shadowRoot.append(dialog);try{dialog.showModal();trigger.setAttribute('aria-expanded','true')}catch{while(body.firstChild)card.append(body.firstChild);dialog.remove();card.open=true}});
 }
 function weekCopyUI(p,t,main){
- const target=main.querySelector('.meal-templates');if(p.tab!=='meals'||!target||!p.data.access?.actions?.includes('template_copy_previous'))return;
+ const target=main.querySelector('.meal-templates');if(p.tab!=='meals'||!target||p.mealDraft||!p.data.access?.actions?.includes('template_copy_previous'))return;
  const week=p.mealWeek||p.data.week,rev=p.data.revision,scope=p.platformClient.requestScope(),r=record(p),key=JSON.stringify([week,rev,scope]);
  const valid=()=>permitted(p)&&p.tab==='meals'&&(p.mealWeek||p.data.week)===week&&p.data.revision===rev&&p.platformClient.requestScope()===scope;
  const box=el(p,'div');box.className='meal-impact-preview';
@@ -420,7 +420,7 @@ function weekCopyUI(p,t,main){
  if(r.weekCopy?.key===key){const {v,error}=r.weekCopy;if(error)box.append(el(p,'small',t('Vorschau nicht verfügbar.','Preview unavailable.')));
   if(v){box.append(el(p,'p',String(v.items.length)+' '+t('freie Mahlzeiten · übersprungen: ','free meals · skipped: ')+String(v.skipped)));
    for(const item of v.items)box.append(el(p,'small',item.date+' · '+item.slot+' · '+item.title));
-   if(v.items.length)box.append(btn(p,t('Freie Plätze übernehmen','Copy into free slots'),async()=>{if(!valid()||p.busy)return;await p.kitchenWrite('template_copy_previous',{week,revision:rev,confirmation:'COPY'});r.weekCopy=null}));
+   if(v.items.length)box.append(btn(p,t('Freie Plätze übernehmen','Copy into free slots'),async()=>{if(!valid()||p.busy||p.mealDraft)return;r.weekCopy=null;await p.kitchenWrite('template_copy_previous',{week,revision:rev,confirmation:'COPY'})}));
   }
  }
  target.append(box);
@@ -428,9 +428,9 @@ function weekCopyUI(p,t,main){
 function mealImpactUI(p,t,main){
  const d=p.mealDraft;if(p.tab!=='meals'||!d?.id||!p.ingredientEnabled?.()||p.data.preferences?.shopping_enabled===false||p.data.access?.actions?.includes('meal_edit')!==true)return;
  const target=main.querySelector('.meal-editor-actions');if(!target)return;
- const r=record(p),key=JSON.stringify([p.data.revision,d]);if(r.mealImpact?.key!==key)r.mealImpact=null;
+ const r=record(p),initialKey=JSON.stringify([p.data.revision,d]);if(r.mealImpact?.key!==initialKey)r.mealImpact=null;
  const box=el(p,'div');box.className='meal-impact-preview';const request=btn(p,t('Auswirkungen auf Einkauf prüfen','Review shopping impact'),async()=>{
-  if(p.busy||p.activeDialog||p.mealDraft!==d)return;const scope=p.platformClient.requestScope(),revision=p.data.revision,week=p.mealWeek||p.data.week;
+  if(p.busy||p.activeDialog||p.mealDraft!==d)return;const scope=p.platformClient.requestScope(),revision=p.data.revision,week=p.mealWeek||p.data.week,key=JSON.stringify([p.data.revision,d]);
   request.disabled=true;
   try{const changes={...d,action:'meal_edit'};const result=await p.request('meal_read',{action:'preview_edit',week,changes});
    if(!permitted(p)||p.tab!=='meals'||p.mealDraft!==d||p.platformClient.requestScope()!==scope||JSON.stringify([p.data.revision,d])!==key||result?.revision!==revision)return;
@@ -447,6 +447,9 @@ function mealImpactUI(p,t,main){
   box.append(el(p,'small',t('Speichern ändert nur den Speiseplan. Den Einkauf danach bewusst abgleichen.','Saving changes the meal plan only. Reconcile shopping separately.')));
  }
  target.before(box);
+ const editor=target.closest('.meal-editor');
+ const invalidate=()=>{r.mealImpact=null;for(const child of [...box.children])if(child!==request)child.remove();if(!box.querySelector('small'))box.append(el(p,'small',t('Eingaben geändert. Vorschau erneut prüfen.','Inputs changed. Review preview again.')))};
+ if(editor){editor.addEventListener('input',invalidate);editor.addEventListener('change',invalidate)}
 }
 function kitchenJourney(p,t,main){
  const available=new Map(p.navigationGroups().flatMap(g=>g[3]));if(p.busy||p.hasActiveEditor?.()||p.recipeCooking)return;

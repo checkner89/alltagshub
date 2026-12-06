@@ -31,3 +31,23 @@ Prioritize gaps after confirming current Alltagshub functionality:
 7. Optional daily digest, shared timers and custom shortcut tiles. Reuse current notifications, device modes and permissions; postpone screensaver/camera, wish-list scraping and extra themes until core quality is proven.
 
 Acceptance: independent implementation, bilingual, optional by module, no private data leak, no HA restart, stable version only after CI and explicit channel checks.
+
+
+## Sequential development candidates through 0.38.9
+All changes are on the audit branch. Candidate labels are not published tags or installed versions. 
+- 0.36.16: quantity provenance, conflict review, explicit reconciliation, date fix and regressions.
+- 0.36.17: isolated permission, revision/concurrency and revocation tests; live multi-user HA and media restore still required.
+- 0.37.0–0.37.3: desktop/header/sidebar, simpler Today, calendar setup entry, focus and control labels. Full device/rotation, onboarding, contrast and theme checks remain.
+- 0.38.0: read-only meal edit impact on calculated shopping quantities. Cross-module calendar/task handover and undo not complete.
+- 0.38.1: weekly/agenda/source calendar views and authorized profile groups. Full month/person matrix not complete.
+- 0.38.2: distinguish ongoing, upcoming, all-day and unavailable calendars. Presence sensor integration not complete.
+- 0.38.3: explicit calendar categories and all-day labels, without automatic rescheduling.
+- 0.38.4: step-by-step own task checklists for child accounts, no forced points. Event-linked routines not complete.
+- 0.38.5: persisted household timers, acknowledgment, cancel/history and HA event `alltagshub_timer_finished` (timer ID only). No automatic push or speaker notifications. Active timers are not portable backup data. Delivery across HA downtime is not guaranteed.
+- 0.38.6: local clock, optional configured HA weather source, discreet counts-only display. Discreet is presentation, not an authorization boundary.
+- 0.38.7: preview and copy prior week into free, non-past slots only; current revision required, no duplicate slots.
+- 0.38.8: explicitly copy open HA to-do item names to a selected internal list, leaving source intact; notes excluded. Existing device shortcuts retained; no automatic bidirectional synchronization.
+- 0.38.9: invalidate stale meal impact previews, preserve unacknowledged timers and document remaining release checks.
+
+## Release gate (not yet passed)
+Run Python and frontend unit tests, standalone, benchmark, browser tests, Android build/tests and Marketplace validation against the final commit. On an isolated HA instance test permissions, private-profile changes, timer events and recovery, todo service permission, backup/restore and simultaneous edits. Validate phone portrait/landscape, desktop, tablet and themes. Review outstanding feature gaps before setting version metadata, tagging or publishing. Do not restart or modify the user's HA.

@@ -87,9 +87,9 @@ def change_timer(data,p,now):
         seconds=p.get('seconds')
         if type(seconds) is not int or not 1<=seconds<=86400: raise ValueError('Timer duration must be 1–86400 seconds')
         title=txt(p.get('title'),80,True)
-        if sum(x['status']=='running' for x in rows)>=10: raise ValueError('Active timer limit')
-        history=[x for x in rows if x['status']!='running'][-20:]
-        rows[:]=[x for x in rows if x['status']=='running']+history
+        if sum(x['status'] in ('running','elapsed') for x in rows)>=10: raise ValueError('Active or unacknowledged timer limit')
+        history=[x for x in rows if x['status'] in ('cancelled','acknowledged')][-20:]
+        rows[:]=[x for x in rows if x['status'] in ('running','elapsed')]+history
         rows.append({'id':uuid4().hex,'title':title,'seconds':seconds,'deadline':(now+timedelta(seconds=seconds)).isoformat(),'status':'running','version':1})
         return
     row=next((x for x in rows if x['id']==p.get('id')),None)
