@@ -20,9 +20,35 @@ def catalog(data,module,user):
     keys=("id","name","owner","revision","birth","currency","quick_actions","profile_type")
     return [{**{k:r[k] for k in keys if k in r},"can_manage":r["owner"]==user} for r in collection(data,module).values() if can_access(r,user)]
 
+AGENDA_KINDS={"family_event","appointment","school_event","parent_meeting","exam","caregiver","handover","care_appointment","lesson","regular_activity","holiday_care"}
+
+def upcoming_occurrences(event,now,days=7,include_future=False):
+    """Expand recurring dates in HA local time; include ongoing multi-day events."""
+    today=now.date();end_day=today+timedelta(days=days)
+    start=datetime.fromisoformat(event["start"]).astimezone(now.tzinfo)
+    stop=datetime.fromisoformat(event.get("end") or event["start"]).astimezone(now.tzinfo)
+    repeat=event.get("repeat","none");step=1 if repeat=="daily" else 7 if repeat=="weekly" else 0
+    if step and start.date()<today:
+        elapsed=(today-start.date()).days;shift=max(0,elapsed//step)*step
+        start+=timedelta(days=shift);stop+=timedelta(days=shift)
+        if stop.date()<today:
+            start+=timedelta(days=step);stop+=timedelta(days=step)
+    if not step and stop.date()<today:return []
+    if start.date()>=end_day and not include_future:return []
+    # Ongoing multi-day care is shown at today, but its original start/end remain editable.
+    result=[]
+    while len(result)<days+1:
+        if start.date()>=end_day and (not include_future or result):break
+        if stop.date()>=today:
+            occurrence=start if start.date()>=today else datetime.combine(today,datetime.min.time(),now.tzinfo)
+            result.append(occurrence)
+        if not step or start.date()>=end_day:break
+        start+=timedelta(days=step);stop+=timedelta(days=step)
+    return result
+
 def shared_agenda(data,user,now):
     """Minimal seven-day overview, authorized at the source, without private detail records."""
-    kinds={"family_event","appointment","school_event","parent_meeting","exam","caregiver","handover","care_appointment"}
+    kinds=AGENDA_KINDS
     today=now.date()
     profiles=[r for r in collection(data,"family").values() if r.get("profile_type")!="personal" and can_access(r,user)]
     profiles=sorted(profiles,key=lambda r:r["id"])[:8]
@@ -30,16 +56,10 @@ def shared_agenda(data,user,now):
     for record in profiles:
         for event in record.get("events",{}).values():
             if event.get("kind") not in kinds: continue
-            start=datetime.fromisoformat(event["start"]).astimezone(now.tzinfo)
-            repeat=event.get("repeat","none")
-            if repeat in ("daily","weekly") and start.date()<today:
-                step=1 if repeat=="daily" else 7
-                elapsed=(today-start.date()).days
-                start+=timedelta(days=((elapsed+step-1)//step)*step)
-            if not today<=start.date()<today+timedelta(days=7): continue
-            rows.append({"day":start.date().isoformat(),"id":event["id"],"profileId":record["id"],
-                         "profileName":record["name"],"title":event.get("title",""),
-                         "kind":event["kind"],"occurrence":start.isoformat()})
+            for start in upcoming_occurrences(event,now):
+                rows.append({"day":start.date().isoformat(),"id":event["id"],"profileId":record["id"],
+                             "profileName":record["name"],"title":event.get("title",""),
+                             "kind":event["kind"],"occurrence":start.isoformat()})
     rows.sort(key=lambda r:(r["day"],r["occurrence"],r["profileId"],r["id"]))
     return {"items":rows[:40],"loaded":len(profiles)}
     
@@ -86,14 +106,10 @@ def family_detail(profile,payload,now):
     running=[deepcopy(e) for e in events if e["kind"] in TIMER_TYPES and not e["end"]]
     upcoming=[]
     for event in events:
-        if event["kind"] not in ("appointment","routine","caregiver","handover","exam","parent_meeting","school_event","care_appointment","family_event"): continue
-        start=local(event["start"])
-        repeat=event.get("repeat","none")
-        if repeat in ("daily","weekly") and start.date()<today:
-            step=1 if repeat=="daily" else 7
-            elapsed=(today-start.date()).days
-            start+=timedelta(days=((elapsed+step-1)//step)*step)
-        if start.date()>=today: upcoming.append({**event,"occurrence":start.isoformat()})
+        if event["kind"] not in AGENDA_KINDS|{"routine"}: continue
+        occurrences=upcoming_occurrences(event,now,include_future=True)
+        for start in occurrences:
+            upcoming.append({**event,"occurrence":start.isoformat()})
     upcoming=sorted(upcoming,key=lambda e:datetime.fromisoformat(e["occurrence"]))[:12]
     todos=sorted((e for e in events if e["kind"] in TASK_TYPES and not e.get("done",False)),key=lambda e:(e["start"],e["id"]))
     grades=sorted((e for e in events if e["kind"]=="grade"),key=lambda e:(e["start"],e["id"]),reverse=True)
