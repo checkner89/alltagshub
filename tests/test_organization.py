@@ -1,10 +1,10 @@
 import sys,types,unittest
-from datetime import date
+from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
 name='organization_test_package'
 p=types.ModuleType(name);p.__path__=[str(Path(__file__).resolve().parents[1]/'custom_components'/'haushalt_planer')]
 sys.modules[name]=p
-from organization_test_package.organization import clean_inventory,clean_reminder,change_organization,inventory_view,unlink_inventory_rooms
+from organization_test_package.organization import clean_inventory,clean_reminder,change_organization,inventory_view,unlink_inventory_rooms,elapsed_timers
 from organization_test_package.access_policy import can_change
 class OrganizationTests(unittest.TestCase):
     def setUp(self):
@@ -29,6 +29,20 @@ class OrganizationTests(unittest.TestCase):
         with self.assertRaises(ValueError): change_organization(self.data,{'action':'reminder_done','id':r['id'],'version':0,'done':True},self.today)
         change_organization(self.data,{'action':'reminder_done','id':r['id'],'version':r['version'],'done':True},self.today)
         self.assertTrue(r['done'])
+    def test_shared_timer_transitions_and_expiry_once(self):
+        now=datetime(2026,12,6,9,0,tzinfo=timezone.utc)
+        change_organization(self.data,{'action':'timer_start','title':'Laundry','seconds':60},self.today,now=now)
+        timer=self.data['household_timers'][0]
+        self.assertEqual(elapsed_timers(self.data,now+timedelta(seconds=59)),[])
+        self.assertEqual(elapsed_timers(self.data,now+timedelta(seconds=60)),[timer['id']])
+        self.assertEqual(elapsed_timers(self.data,now+timedelta(seconds=61)),[])
+        with self.assertRaises(ValueError): change_organization(self.data,{'action':'timer_ack','id':timer['id'],'version':1},self.today,now=now)
+        change_organization(self.data,{'action':'timer_ack','id':timer['id'],'version':2},self.today,now=now)
+        self.assertEqual(timer['status'],'acknowledged')
+        with self.assertRaises(ValueError): change_organization(self.data,{'action':'timer_start','title':'Bad','seconds':86401},self.today,now=now)
+        for role in ('child','guest','kiosk','display','blocked'):
+            self.assertFalse(can_change({'role':role},'timer_start'))
+
     def test_no_restricted_role_access(self):
         for role in ('child','guest','kiosk','display','blocked'):
             self.assertFalse(can_change({'role':role},'inventory_add'))

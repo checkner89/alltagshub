@@ -38,7 +38,7 @@ from .meal_suggestions import suggest_recipes
 from .weekly_suggestions import suggest_week
 from .intelligent_household import filtered_recipes, shopping_preview, task_advice, device_signals
 from .maintenance import change_maintenance,item_by_id,unlink_rooms
-from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms
+from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms,elapsed_timers
 from .backup import Backup,create_archive,read_archive,install_media
 from .dashboard import clean_layout,user_layout
 from .metrics import metrics
@@ -135,6 +135,18 @@ async def async_setup_entry(hass,entry):
                 await hass.services.async_call('notify',job['service'],{'title':job['title'],'message':job['message']},blocking=True)
             except Exception:
                 _LOGGER.exception('Household reminder delivery failed')
+    async def dispatch_timers(now):
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt or not any(x['status']=='running' for x in rt['data'].get('household_timers',[])): return
+            updated={**rt['data'],'household_timers':[dict(x) for x in rt['data']['household_timers']]}
+            due=elapsed_timers(updated,dt_util.now())
+            if not due: return
+            updated['revision']+=1
+            await store.async_save(updated); rt['data']=updated
+            publish_metrics(hass,rt)
+        for rid in due:
+            if hass.data.get(DOMAIN) is rt:
+                hass.bus.async_fire('alltagshub_timer_finished',{'timer_id':rid})
     async def private_reminders(now):
         if hass.data.get(DOMAIN) is not rt: return
         local=dt_util.now(); deliveries=[]
@@ -261,6 +273,7 @@ async def async_setup_entry(hass,entry):
     await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.36.15',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
+    entry.async_on_unload(async_track_time_change(hass,dispatch_timers,second=list(range(0,60,5))))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
     entry.async_on_unload(async_track_time_change(hass,recurring_finance,hour=0,minute=15,second=0))
     hass.async_create_task(recurring_finance(dt_util.now()))
@@ -383,7 +396,7 @@ async def ws_change(hass,connection,msg):
             if action in ('configure','password','reset','collection_config') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
             if action in organization_actions:
                 if action.startswith('inventory_') and not preferences(data)['maintenance_enabled']: raise ValueError('Maintenance disabled')
-                change_organization(data,payload,today,connection.user.name or '')
+                change_organization(data,payload,today,connection.user.name or '',now=dt_util.now())
             elif action in catalog_actions:
                 module='meals' if action.startswith('template_') else 'shopping'
                 if not preferences(data)[module+'_enabled']: raise ValueError('Module disabled')
