@@ -1134,7 +1134,7 @@ async def ws_platform(hass,connection,msg):
             try:
                 if not preferences(rt['data'])['family_enabled']: raise PermissionError()
                 child=profile['role']=='child'
-                if profile['role'] in policy.RESTRICTED and not (child and profile.get('child_dashboard') in ('adventure','explorer','teen')): raise PermissionError()
+                if profile['role'] in policy.RESTRICTED and not (child and profile.get('child_dashboard') in ('adventure','explorer','teen') and linked_person(hass,rt['data'],connection.user)): raise PermissionError()
                 if action=='family_plan_read':
                     result=family_plan_view(rt['policy'],child)
                 else:
