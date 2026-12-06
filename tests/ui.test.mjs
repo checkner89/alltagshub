@@ -573,3 +573,16 @@ test('insight guidance distinguishes missing actual records, expiry risk and opt
 
 import {familyWeekGroups} from '../custom_components/haushalt_planer/static/experience-ui.js';
 test('shared family week groups explicitly shared occasions and trips without private records',()=>{const rows=[{date:'2026-12-08',title:'Trip',kind:'trip'},{date:'2026-12-07',title:'Birthday',kind:'birthday'},{date:'2026-12-07',title:'PRIVATE',kind:'lesson'}];const groups=familyWeekGroups(rows);assert.deepEqual(groups.map(([day,items])=>[day,items.map(x=>x.title)]),[['2026-12-07',['Birthday']],['2026-12-08',['Trip']]])});
+
+import {schoolBreakStatus} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('school breaks cancel only explicit lessons and only within confirmed rolling coverage',()=>{
+ const opted={kind:'lesson',school_break_pause:true},period={start:'2026-12-22',end:'2026-12-29',rows:[{kind:'break',start:'2026-12-23',end:'2026-12-28'},{kind:'holiday',start:'2026-12-22',end:'2026-12-23'}]};
+ assert.equal(schoolBreakStatus(opted,'2026-12-23',period),'paused');
+ assert.equal(schoolBreakStatus(opted,'2026-12-27',period),'paused');
+ assert.equal(schoolBreakStatus(opted,'2026-12-28',period),'scheduled');
+ assert.equal(schoolBreakStatus(opted,'2026-12-22',period),'scheduled');
+ assert.equal(schoolBreakStatus(opted,'2026-12-29',period),'unknown');
+ assert.equal(schoolBreakStatus(opted,'2026-12-23',null),'unknown');
+ assert.equal(schoolBreakStatus({kind:'lesson'},'2026-12-23',period),'not_applicable');
+ assert.equal(schoolBreakStatus({kind:'holiday_care',school_break_pause:true},'2026-12-23',period),'not_applicable');
+});
