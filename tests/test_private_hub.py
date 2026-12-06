@@ -190,6 +190,23 @@ class FamilyLifePrivateTests(PrivateHubTests):
         with self.assertRaises(ValueError):
             self.event("lesson",title="Invalid",start=start.isoformat(),end=(start+timedelta(days=14)).isoformat(),repeat="biweekly")
 
+    def test_individual_lesson_cancellation_keeps_series(self):
+        day=self.now.date().isoformat()
+        self.event("lesson",title="Math",repeat="daily",cancelled_dates=[day,day])
+        detail=self.detail("family",self.child)
+        self.assertEqual(len(detail["week_agenda"]),7)
+        self.assertTrue(detail["week_agenda"][0]["manually_cancelled"])
+        self.assertFalse(detail["week_agenda"][1]["manually_cancelled"])
+        self.m("family",action="share",id=self.child,revision=detail["revision"],members=["partner"])
+        shared=hub.shared_agenda(self.data,"partner",self.now)["items"]
+        self.assertTrue(shared[0]["manually_cancelled"])
+        self.assertNotIn("cancelled_dates",shared[0])
+        doc=hub.export_record(self.data,"family","parent",self.child)
+        imported=hub.restore_record(self.data,"family","parent",self.users,doc,self.now)
+        self.assertTrue(self.detail("family",imported)["week_agenda"][0]["manually_cancelled"])
+        with self.assertRaises(ValueError): self.event("lesson",title="Invalid",cancelled_dates=["2026-02-30"])
+        with self.assertRaises(ValueError): self.event("holiday_care",title="Invalid",cancelled_dates=[day])
+
     def test_school_break_pause_projection_and_private_backup(self):
         self.event("lesson",title="Math",subject="Math",repeat="weekly",school_break_pause=True)
         detail=self.detail("family",self.child)
