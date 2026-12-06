@@ -5,7 +5,7 @@ from .private_records import identifier, text, integer, timestamp, day, require,
 TIMER_TYPES={"breast_left","breast_right","sleep","pump"}
 AMOUNT_TYPES={"bottle","pump"}
 TASK_TYPES={"todo","homework"}
-TITLE_TYPES=TASK_TYPES|{"exam","parent_meeting","school_event","care_appointment","family_event","lesson","regular_activity","holiday_care"}
+TITLE_TYPES=TASK_TYPES|{"exam","parent_meeting","school_event","care_appointment","family_event","lesson","regular_activity","holiday_care","absence"}
 SCHOOL_TYPES={"grade","exam","homework","lesson"}
 EVENT_TYPES=TIMER_TYPES|AMOUNT_TYPES|TITLE_TYPES|{"grade"}|{"supply","solid_food","diaper_wet","diaper_dirty","diaper_mixed","care","note","routine","weight","height","head","milestone","appointment","handover","caregiver","packing"}
 MEASUREMENTS={"weight":(1,100000),"height":(1,3000),"head":(1,1500)}
@@ -50,6 +50,8 @@ def change_baby(data,payload,user,now):
         else:
             end=timestamp(end) if end else start
             if datetime.fromisoformat(end)<datetime.fromisoformat(start): raise ValueError("End before start")
+        if kind=="absence" and not (datetime.fromisoformat(start)<datetime.fromisoformat(end)<=datetime.fromisoformat(start)+timedelta(days=366)):
+            raise ValueError("Absence requires an end within 366 days")
         amount=payload.get("amount")
         if kind in AMOUNT_TYPES:
             if amount is not None: amount=integer(amount,0,5000)
