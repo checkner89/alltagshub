@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.44.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.45.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -303,7 +303,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.44.9` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.45.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -494,3 +494,13 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 - **Shopping overview:** currently retained open and checked list items by category, not full purchase history or spending.
 - **Inventory → Discard:** explicitly record actual disposal separately from consumption and adjustments. Monthly analysis includes only documented records, converts kg/g and l/ml, and keeps pieces and packs separate. Only the last 1,000 history entries are retained. Passing a best-before date does not automatically mean spoiled food.
 - **Customize insights:** show/hide workload, kitchen and advice, optionally show a monthly dashboard card. Preferences are per account and browser. Android uses the same connected HA browser UI.
+
+## Family life (0.45.9)
+
+- **Family / Dashboard → Shared goals & activities → Load family plan:** shared family week with deliberately shared occasions, outings and trips. Shows the next seven days (up to 50 shared items); ongoing trips appear on the current day.
+- **Birthdays & anniversaries:** add an occasion with title, date and type. Recurs annually; 29 February is displayed on 28 February in non-leap years. Private birth dates are never imported automatically.
+- **Holidays & packing lists:** enter trip start and inclusive end dates. Choose an empty list or a day trip, weekend or holiday template, add custom items, check them off and confirm deletions. Editing trip dates keeps the packing list. Household members can see the shared plan; changes still require an unlocked administrator. Children with opt-in family plan access see shared occasions and trip dates, not packing details, original birth years or Komoot links. No booking or location sharing.
+- **Planned family activities:** edit future outings, walks and other activities. Komoot links remain limited to public tour URLs; no automatic route search.
+- **Family → authorized profile → Lesson / timetable, Regular activity or Holiday childcare:** enter title, start, optional end, school subject if applicable and once/daily/weekly recurrence. Recurrences use HA local time until changed manually; school breaks and individual exceptions are not skipped automatically. Enter a date range for extended childcare. Private notes stay in the profile.
+- **Family week:** dedicated seven-day profile calendar with up to 100 occurrences; the upcoming preview remains capped at twelve. The on-demand cross-profile agenda shows up to 40 authorized events from eight non-personal profiles without notes or health data. Private profile backups include the new event types using validated export/import; shared plan data remains in the access store, not the regular household backup.
+- Android uses the same connected HA browser interface; no new native sync or store release.
