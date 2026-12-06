@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.45.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.46.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -305,7 +305,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.45.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.46.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -503,6 +503,15 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 - **Geburtstage & Jahrestage:** Eintrag mit Titel, Datum und Anlassart hinzufügen. Jährliche Wiederholung; ein 29. Februar wird in Nichtschaltjahren am 28. Februar angezeigt. Private Geburtsdaten werden nicht automatisch übernommen.
 - **Urlaub & Packlisten:** Reise mit Anfangs- und einschließlich Enddatum anlegen. Leere Liste oder Tagesausflug-, Wochenend- bzw. Urlaubsvorlage wählen, eigene Einträge ergänzen, abhaken und mit Bestätigung entfernen. Bearbeiten von Reisedaten erhält die Packliste. Der gemeinsame Familienplan ist für Haushaltsmitglieder sichtbar; Änderungen benötigen weiterhin einen entsperrten Administrator. Kinder mit ausdrücklich aktivierter Familienplan-Ansicht sehen gemeinsame Anlässe und Reisedaten, aber keine Packlistendetails, ursprünglichen Geburtsjahre oder Komoot-Links. Keine Buchungs- oder Standortfreigabe.
 - **Geplante Familienaktivitäten:** bestehende Ausflüge, Spaziergänge und andere Aktivitäten können vor dem Termin bearbeitet werden. Komoot-Links bleiben auf öffentliche Touren-URLs begrenzt; keine automatische Tourensuche.
-- **Familie → berechtigtes Profil → Stundenplan / Regelmäßige Aktivität / Ferienbetreuung:** Titel, Beginn, optionales Ende, ggf. Schulfach und einmalige, tägliche oder wöchentliche Wiederholung erfassen. Wiederholungen gelten in HA-Ortszeit und bis zur manuellen Änderung; Schulferien und einzelne Ausnahmetage werden nicht automatisch ausgesetzt. Für längere Ferienbetreuung einen Zeitraum eintragen. Private Notizen bleiben im Profil.
+- **Familie → berechtigtes Profil → Stundenplan / Regelmäßige Aktivität / Ferienbetreuung:** Titel, Beginn, optionales Ende, ggf. Schulfach und einmalige, tägliche oder wöchentliche Wiederholung erfassen. Wiederholungen gelten in HA-Ortszeit und bis zur manuellen Änderung; Optionale Ferienkennzeichnung ab 0.46.0 siehe unten; einzelne Ausnahmetage werden nicht automatisch ausgesetzt. Für längere Ferienbetreuung einen Zeitraum eintragen. Private Notizen bleiben im Profil.
 - **Familienwoche:** eigener sieben Tage umfassender Profilkalender mit bis zu 100 Vorkommen; bestehende Vorschau der nächsten Termine bleibt auf zwölf begrenzt. Die profilübergreifende Übersicht zeigt auf Abruf maximal 40 berechtigte Termine aus bis zu acht nichtpersönlichen Profilen, ohne Notizen oder Gesundheitsdaten. Private Profil-Backups enthalten die neuen Termintypen über den vorhandenen validierten Export/Import; gemeinsame Plan-Daten liegen weiterhin im Zugriffsspeicher, nicht im normalen Haushaltsbackup.
 - Android nutzt dieselbe verbundene HA-Weboberfläche; keine neue native Synchronisation oder Store-Veröffentlichung.
+
+## Automatische Ferienkennzeichnung im Stundenplan (0.46.0)
+
+1. **Wochenplan → Ferien & Feiertage:** Bundesland wählen und „Schulferien anzeigen“ erlauben. Die Einstellung gilt für das jeweilige HA-Konto in diesem Browser.
+2. **Familie → berechtigtes Kinderprofil → Stundenplan:** Unterricht anlegen oder bearbeiten und im Feld „Ferienpause“ die Option „In Schulferien entfällt der Unterricht“ wählen. Vorhandene Unterrichtseinträge sind standardmäßig nicht aktiviert; Ferienbetreuung und andere Aktivitäten werden nicht verändert.
+3. **Familienwoche:** Alltagshub gleicht die nächsten sieben Tage automatisch mit der freigegebenen regionalen Ferienquelle OpenHolidays API (ODbL 1.0) ab. Bestätigte Ferienvorkommen werden durchgestrichen und ausdrücklich als entfallend gekennzeichnet; die anstehenden Termine und berechtigte profilübergreifende Vorschau zeigen denselben Status. Am Ferienende wird Unterricht wieder normal angezeigt.
+4. Bei fehlender Freigabe, Offlinebetrieb, Fehlern oder Terminen außerhalb des bestätigten Sieben-Tage-Zeitraums bleibt der Ferienstatus offen. Nur Bundesland, Kalenderart und Zeitraum werden an den externen Dienst übermittelt; keine Profilnamen, Fächer oder privaten Termine. Die Antwort wird kurzzeitig zwischengespeichert und nicht dauerhaft gespeichert.
+
+Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische Absage in HA-Kalendern oder Änderung gespeicherter Wiederholungen. Allgemeine private Hintergrund-Erinnerungen werden noch nicht durch die Ferienlogik unterdrückt. Schulindividuelle bewegliche Ferientage, gesetzliche Feiertage ohne Schulferien-Eintrag, A-/B-Wochen sowie individuelle Unterrichtsausfälle werden nicht automatisch berücksichtigt. Die Ferienpause-Einstellung bleibt im privaten JSON-Backup erhalten.
