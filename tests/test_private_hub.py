@@ -207,6 +207,20 @@ class FamilyLifePrivateTests(PrivateHubTests):
         with self.assertRaises(ValueError): self.event("lesson",title="Invalid",cancelled_dates=["2026-02-30"])
         with self.assertRaises(ValueError): self.event("holiday_care",title="Invalid",cancelled_dates=[day])
 
+    def test_absence_range_and_authorized_projection(self):
+        start=self.now-timedelta(days=1)
+        end=self.now+timedelta(days=3)
+        self.event("absence",title="Vacation",start=start.isoformat(),end=end.isoformat(),note="PRIVATE")
+        detail=self.detail("family",self.child)
+        self.assertEqual(detail["week_agenda"][0]["kind"],"absence")
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])
+        self.m("family",action="share",id=self.child,revision=detail["revision"],members=["partner"])
+        shared=hub.shared_agenda(self.data,"partner",self.now)["items"]
+        self.assertEqual(datetime.fromisoformat(shared[0]["end"]),end)
+        self.assertNotIn("PRIVATE",repr(shared))
+        with self.assertRaises(ValueError): self.event("absence",title="Invalid")
+        with self.assertRaises(ValueError): self.event("absence",title="Invalid",start=start.isoformat(),end=(start+timedelta(days=367)).isoformat())
+
     def test_school_break_pause_projection_and_private_backup(self):
         self.event("lesson",title="Math",subject="Math",repeat="weekly",school_break_pause=True)
         detail=self.detail("family",self.child)
