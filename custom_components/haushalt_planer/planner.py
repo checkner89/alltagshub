@@ -60,7 +60,7 @@ def clean_reminder(value):
     def clock(v):
         if not isinstance(v,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',v): raise ValueError('Ungültige Erinnerungszeit.')
         return v
-    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet','gamification')}
+    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet','gamification','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')}
     if any(type(v) is not bool for v in flags.values()): raise ValueError('Ungültige Erinnerung.')
     start=clock(value.get('quiet_start','22:00')); end=clock(value.get('quiet_end','07:00'))
     if flags['quiet'] and start==end: raise ValueError('Ruhezeit benötigt unterschiedliche Uhrzeiten.')
@@ -71,7 +71,7 @@ def quiet_at(cfg,clock):
     start,end=cfg['quiet_start'],cfg['quiet_end']
     return start<=clock<end if start<end else clock>=start or clock<end
 
-def reminder_summary(data, cfg, today, own, lang):
+def reminder_summary(data, cfg, today, own, lang, clock='23:59'):
     stamp=today.isoformat(); p=preferences(data); de=lang=='de'
     lines=[]
     def group(title,items):
@@ -88,6 +88,23 @@ def reminder_summary(data, cfg, today, own, lang):
         if cfg['expiry']:
             cutoff=(today+timedelta(days=3)).isoformat()
             group('MHD prüfen (bis +3 Tage)' if de else 'Check best-before (within 3 days)',[x['name']+' · '+x['expiry'] for x in data.get('pantry',[]) if x['quantity']>0 and x.get('expiry') and x['expiry']<=cutoff])
+    # New cross-module rules are explicit opt-ins. Push only aggregate counts, never titles or notes.
+    def count_line(title,count):
+        if count: lines.append(title+': '+str(count))
+    if cfg.get('manual_reminders'):
+        count_line('Fällige gemeinsame Erinnerungen' if de else 'Due shared reminders',
+            sum(not x.get('done') and (max(x['date'],x.get('snooze_date',''))<stamp or max(x['date'],x.get('snooze_date',''))==stamp and (not x.get('time') or x['time']<=clock)) for x in data.get('household_reminders',[])))
+    if cfg.get('warranty') and p['maintenance_enabled']:
+        cutoff=(today+timedelta(days=30)).isoformat()
+        count_line('Garantien laufen in 30 Tagen ab' if de else 'Warranties expiring within 30 days',
+            sum(stamp<=x.get('warranty_until','')<=cutoff for x in data.get('inventory',[])))
+    if cfg.get('meal_gap') and p['meals_enabled'] and not any(x['date']==stamp and x['slot'] in ('lunch','dinner') for x in data.get('meals',[])):
+        lines.append('Kein Mittag- oder Abendessen geplant' if de else 'No lunch or dinner planned')
+    if cfg.get('unassigned'):
+        count_line('Fällige Aufgaben ohne Zuweisung' if de else 'Due unassigned tasks',
+            sum(not closed(r) and not r.get('person') and r['date']<=stamp for rows in data['weeks'].values() for r in rows))
+    if cfg.get('shopping_pending') and p['shopping_enabled'] and not cfg['digest']:
+        count_line('Offene Einkaufsartikel' if de else 'Open shopping items',sum(not x['done'] for x in data.get('shopping',[])))
     if cfg['digest']:
         counts=[('Offene eigene Aufgaben' if de else 'Own open tasks',sum(r['date']<=stamp for r in own))]
         if p['shopping_enabled']: counts.append(('Einkaufsartikel' if de else 'Shopping items',sum(not x['done'] for x in data.get('shopping',[]))))
@@ -108,10 +125,10 @@ def reminder_jobs(data,today,clock,language='de'):
         if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
         lang=cfg['language'] if cfg['language']!='auto' else ('de' if str(language).lower().startswith('de') else 'en')
         own=[r for r in rows if r['person']==person['id']]
-        extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
+        extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
         if extra and clock==cfg['time']:
             key=person['id']+':daily'
-            message=reminder_summary(data,cfg,today,own,lang)
+            message=reminder_summary(data,cfg,today,own,lang,clock)
             if cfg['gamification'] and preferences(data)['challenges_enabled']:
                 from .challenges import challenge_summary
                 progress=challenge_summary(data,today,person['id'])
