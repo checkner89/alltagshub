@@ -639,6 +639,22 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(ingredient_report(self.data,self.week)['items'][0]['purchased'])
         self.assertEqual(len(self.data['shopping']),2)
 
+    def test_meal_change_preview_is_read_only(self):
+        from household_test.ingredients import meal_change_preview
+        from household_test.meals import change_meals
+        from copy import deepcopy
+        self.data['recipes']=[{'id':'r','title':'Reis','yield':'1','ingredients':'100 g Reis'}]
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':1,'recipe_id':'r','title':'Reis'},self.week)
+        row=self.data['meals'][0]
+        before=deepcopy(self.data)
+        report=meal_change_preview(self.data,self.week,self.week,{**row,'action':'meal_edit','servings':4})
+        self.assertEqual(self.data,before)
+        self.assertEqual([(x['before'],x['after']) for x in report['ingredients']],[(100,400)])
+        report=meal_change_preview(self.data,self.week,self.week,{'action':'meal_delete','id':row['id']})
+        self.assertIsNone(report['after'])
+        self.assertEqual(report['ingredients'][0]['after'],0)
+        self.assertEqual(self.data,before)
+
     def test_recipe_shopping_clears_obsolete_managed_rows_without_touching_legacy(self):
         from household_test.ingredients import add_missing
         from household_test.shopping import change_shopping

@@ -33,7 +33,7 @@ from .recipe_document import document_payload,extract_document
 from .meals import save_generated_meal,change_meals,meal_week,week_start,clean_calendar_entity
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
-from .ingredients import ingredient_report,add_missing
+from .ingredients import ingredient_report,add_missing,meal_change_preview
 from .meal_suggestions import suggest_recipes
 from .weekly_suggestions import suggest_week
 from .intelligent_household import filtered_recipes, shopping_preview, task_advice, device_signals
@@ -741,6 +741,11 @@ async def ws_meal_read(hass,connection,msg):
                 if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
                 result=await hass.async_add_executor_job(suggest_recipes,rt['data'],p.get('servings'),p.get('limit',8))
                 connection.send_result(msg['id'],{'items':result,'revision':rt['data']['revision']}); return
+            if p.get('action')=='preview_edit':
+                if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled'] or not preferences(rt['data'])['shopping_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
+                if not policy.can_change(profile,'meal_edit'): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+                result=await hass.async_add_executor_job(meal_change_preview,rt['data'],start,dt_util.now().date(),p.get('changes'))
+                connection.send_result(msg['id'],result); return
             if p.get('action') in ('ingredients','today_ingredients'):
                 if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
                 day=dt_util.now().date() if p.get('action')=='today_ingredients' else None

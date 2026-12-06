@@ -1,8 +1,9 @@
 """Conservative ingredient matching. No inferred densities or package sizes."""
 from decimal import Decimal, ROUND_CEILING
+from datetime import timedelta
 import re
 from .pantry import ingredient_key
-from .meals import meal_week
+from .meals import meal_week, change_meals
 from .shopping import change_shopping
 
 UNITS={'g':('g',1),'kg':('g',1000),'ml':('ml',1),'l':('ml',1000),'stück':('piece',1),'stk':('piece',1),'piece':('piece',1),'pieces':('piece',1)}
@@ -103,3 +104,34 @@ def add_missing(data,start,list_id=''):
         rows[:]=[x for x in rows if x['done'] or x.get('ingredient_week')!=week or x.get('list_id','')!=list_id or (ingredient_key(x['name']),x.get('ingredient_unit')) in seen]
     data['shopping']=rows
     return added
+
+def meal_change_preview(data,start,today,changes):
+    """Simulate one existing meal edit/deletion; never mutate meals, pantry or shopping."""
+    if not isinstance(changes,dict) or changes.get('action') not in ('meal_edit','meal_delete'):
+        raise ValueError('Invalid meal preview')
+    previous=next((x for x in data.get('meals',[]) if x['id']==changes.get('id')),None)
+    if previous is None: raise ValueError('Unknown meal')
+    if previous['date'] not in [(start+timedelta(days=n)).isoformat() for n in range(7)]:
+        raise ValueError('Meal is outside selected week')
+    if changes['action']=='meal_edit' and changes.get('date') not in [(start+timedelta(days=n)).isoformat() for n in range(7)]:
+        raise ValueError('Preview only supports the selected week')
+    candidate={**data,'meals':[dict(x) for x in data.get('meals',[])]}
+    change_meals(candidate,changes,today)
+    before=ingredient_report(data,start)
+    after=ingredient_report(candidate,start)
+    def indexed(report):
+        return {(ingredient_key(x['name']),x['unit']):x for x in report['items']}
+    a,b=indexed(before),indexed(after)
+    deltas=[]
+    for key in sorted(a.keys()|b.keys()):
+        old,new=a.get(key,{}),b.get(key,{})
+        old_qty,new_qty=old.get('missing',0),new.get('missing',0)
+        if old_qty==new_qty: continue
+        deltas.append({'name':(new or old)['name'],'unit':key[1],'before':old_qty,'after':new_qty,
+                       'review':bool(old.get('unit_conflict') or new.get('unit_conflict') or old.get('purchased') or new.get('purchased') or old.get('manual_rows') or new.get('manual_rows'))})
+    updated=next((x for x in candidate['meals'] if x['id']==previous['id']),None)
+    def summary(row):
+        return {k:row.get(k) for k in ('date','slot','servings','title','cook_id')} if row else None
+    return {'before':summary(previous),'after':summary(updated),'ingredients':deltas[:100],
+            'ingredient_count':len(deltas),'manual':after['manual_count']+len(after['missing_recipes']),
+            'revision':data['revision']}
