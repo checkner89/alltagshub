@@ -80,3 +80,13 @@ class IntelligentHouseholdTests(unittest.TestCase):
         self.assertEqual((suggestion["day_before"], suggestion["day_after"]), (0, 60))
         data["weeks"][START.isoformat()].append(row("c", START.isoformat(), "B", 25))
         self.assertIsNone(task_advice(data, START)[0]["suggested"])
+
+    def test_new_meal_impact_is_read_only(self):
+        from household_test.ingredients import meal_change_preview
+        data={"revision":1,"recipes":[recipe("A","100 g Reis")],"pantry":[],"shopping":[],"meals":[]}
+        before=deepcopy(data)
+        result=meal_change_preview(data,START,START,{"action":"meal_add","date":START.isoformat(),"slot":"dinner","recipe_id":"A","title":"A","servings":2})
+        self.assertIsNone(result["before"])
+        self.assertEqual(result["after"]["title"],"A")
+        self.assertEqual(result["ingredients"][0]["after"],100)
+        self.assertEqual(data,before)
