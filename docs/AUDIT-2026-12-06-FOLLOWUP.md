@@ -5,6 +5,8 @@ Status: draft; not a release. Source: product audit for 0.36.15 and desktop scre
 ## Implemented in this branch, pending CI and real-device validation
 - Desktop header/full-width workspace, wider sidebar, single visible navigation when every existing route is represented; responsive fallback.
 - Demo tomorrow and week navigation (DE/EN).
+- Direct calendar setup from Today; Family Hub-inspired relative event timing (ongoing/upcoming) in the existing authorized per-profile calendar, suppressed on stale/error/offline data. No new data collection.
+- Remove the old viewport-based centering rule for the desktop header.
 - Recipe-owned shopping entries reconcile open quantities for the selected week/list. Legacy/manual items are not inferred or overwritten. Checked items, conflicting units and other destinations need review. Add tests for persistence and idempotency.
 
 ## Remaining audit release sequence (not completed)

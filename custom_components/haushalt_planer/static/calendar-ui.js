@@ -174,9 +174,15 @@ function dashboardPreview(p){
 
 export function installCalendarUI(Panel,locale){
  Panel.prototype.calendarTodayPreview=function(){return dashboardPreview(this)};
+ Panel.prototype.openCalendarSetup=function(){
+  if(!safeScope(this)||this.busy||this.activeDialog||this.hasActiveEditor?.()||this.tab!=='dashboard')return;
+  const target=this.shadowRoot.querySelector('nav [data-action="week"]');if(!target)return;
+  // No settings are changed; the user explicitly selects calendars and visibility.
+  this._calendarSetupRequested={user:key(this),accessEpoch:this.accessEpoch};target.click();
+ };
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback,tick=Panel.prototype.refreshTick;
  Panel.prototype.connectedCallback=function(){this._calendarVisibility=()=>{if(this.ownerDocument.hidden){clear(record(this));if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._calendarVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._calendarVisibility);clear(record(this));disconnect.call(this)};
  Panel.prototype.refreshTick=function(hidden){const s=record(this),selection=this.shadowRoot?.querySelector('.calendar-settings');if(selection)s.open=selection.open;if(!hidden&&permitted(this)&&!this.activeDialog&&!this.busy&&!this.hasActiveEditor()&&!s.open){const valid=calendarSources(s.ids,this.platformClient.entityStates('calendar')),online=observeCalendarConnection(s,this.platformClient);if(s.sourceKey!==JSON.stringify(valid)){this.render();return}if(online&&valid.length&&calendarRefreshDue(s)){load(this,s);return}}return tick.call(this,hidden)};
- Panel.prototype.render=function(){original.call(this);const s=record(this);if(s.accessEpoch!==this.accessEpoch){clear(s);s.accessEpoch=this.accessEpoch;s.open=false}if(!safeScope(this)){clear(s);s.open=false;return}if(!permitted(this)){if(s.busy)clear(s);s.open=false;return}if(this.activeDialog)return;if(this.tab==='dashboard'){prepareDashboard(this,s);return}renderCalendar(this,s,t)};
+ Panel.prototype.render=function(){original.call(this);const s=record(this);if(s.accessEpoch!==this.accessEpoch){clear(s);s.accessEpoch=this.accessEpoch;s.open=false}if(!safeScope(this)){clear(s);s.open=false;return}if(!permitted(this)){if(s.busy)clear(s);s.open=false;return}if(this.activeDialog)return;if(this.tab==='dashboard'){prepareDashboard(this,s);return}const setup=this._calendarSetupRequested;this._calendarSetupRequested=null;if(setup&&this.tab==='week'&&setup.user===key(this)&&setup.accessEpoch===this.accessEpoch)s.open=true;renderCalendar(this,s,t);if(setup&&this.tab==='week'&&setup.user===key(this)&&setup.accessEpoch===this.accessEpoch){const target=this.shadowRoot.querySelector('.calendar-settings>summary')||this.shadowRoot.querySelector('.native-calendar-overlay h2');if(target){if(target.tagName==='H2')target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})}}};
 }
