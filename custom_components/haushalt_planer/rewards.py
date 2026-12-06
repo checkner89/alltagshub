@@ -6,6 +6,7 @@ from .challenges import challenge_summary
 
 MAX_REWARDS=100
 MAX_REDEMPTIONS=2000
+REWARD_CATEGORIES={'relax','experience','food','hobby','family','goal','other'}
 
 def clean_title(value):
     if not isinstance(value,str) or not value.strip() or len(value)>120:
@@ -21,6 +22,20 @@ def clean_id(value):
     if not isinstance(value,str) or not value or len(value)>240:
         raise ValueError('Ungültige Belohnungs-ID.')
     return value
+
+def reward_metadata(value):
+    out={}
+    if 'category' in value:
+        if value['category'] not in REWARD_CATEGORIES: raise ValueError('Ungültige Kategorie.')
+        out['category']=value['category']
+    if 'description' in value:
+        desc=value['description']
+        if not isinstance(desc,str) or len(desc)>300: raise ValueError('Ungültige Beschreibung.')
+        out['description']=desc.strip()
+    if 'favorite' in value:
+        if type(value['favorite']) is not bool: raise ValueError('Ungültiger Favorit.')
+        out['favorite']=value['favorite']
+    return out
 
 def clean_reward_shop(value):
     if not isinstance(value,dict) or len(value)>700: raise ValueError('Ungültige Belohnungsdaten.')
@@ -39,6 +54,7 @@ def clean_reward_shop(value):
                 if rid in seen: raise ValueError('Doppelte Belohnungs-ID.')
                 seen.add(rid)
                 clean={'id':rid,'title':clean_title(row.get('title')),'cost':clean_cost(row.get('cost'))}
+                if key=='rewards': clean.update(reward_metadata(row))
                 if key=='redemptions':
                     stamp=row.get('date')
                     if not isinstance(stamp,str) or date.fromisoformat(stamp).isoformat()!=stamp: raise ValueError('Ungültiges Datum.')
@@ -69,13 +85,17 @@ def change_reward(data,payload,today,person):
         title=clean_title(payload.get('title')); cost=clean_cost(payload.get('cost'))
         if len(rewards)>=MAX_REWARDS: raise ValueError('Maximal 100 Belohnungen möglich.')
         if person not in shops and len(shops)>=700: raise ValueError('Zu viele Belohnungsprofile.')
-        rewards.append({'id':uuid4().hex,'title':title,'cost':cost})
+        rewards.append({'id':uuid4().hex,'title':title,'cost':cost,**reward_metadata(payload)})
     else:
         row=next((x for x in rewards if x['id']==payload.get('id')),None)
         if row is None: raise ValueError('Belohnung nicht gefunden.')
         if action=='edit':
             title=clean_title(payload.get('title')); cost=clean_cost(payload.get('cost'))
-            row.update(title=title,cost=cost)
+            row.update(title=title,cost=cost,**reward_metadata(payload))
+        elif action=='favorite':
+            value=payload.get('favorite')
+            if type(value) is not bool: raise ValueError('Ungültiger Favorit.')
+            row['favorite']=value
         elif action=='delete':
             if payload.get('confirmation')!='DELETE_REWARD': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
             rewards.remove(row)

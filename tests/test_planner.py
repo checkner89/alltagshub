@@ -1329,6 +1329,21 @@ class RewardShopTests(unittest.TestCase):
         self.assertEqual(clean_reward_shop(data['reward_shop']),data['reward_shop'])
         data['settings']['rewards_enabled']=False
         with self.assertRaises(ValueError): reward_summary(data,today,'a')
+    def test_reward_categories_favorites_and_legacy_compatibility(self):
+        from household_test.rewards import change_reward,reward_summary,clean_reward_shop
+        today=date(2026,11,30)
+        data={'settings':{'challenges_enabled':True,'rewards_enabled':True},'revision':1,'people':[{'id':'a'},{'id':'b'}],'weeks':{},'xp_archive':{}}
+        change_reward(data,{'action':'add','revision':1,'title':'Trip','cost':100,'category':'experience','description':'Choose a hike'},today,'a')
+        row=reward_summary(data,today,'a')['rewards'][0]
+        self.assertEqual(row['category'],'experience')
+        self.assertEqual(row['description'],'Choose a hike')
+        change_reward(data,{'action':'favorite','revision':1,'id':row['id'],'favorite':True},today,'a')
+        self.assertTrue(reward_summary(data,today,'a')['rewards'][0]['favorite'])
+        self.assertEqual(reward_summary(data,today,'b')['rewards'],[])
+        with self.assertRaises(ValueError): change_reward(data,{'action':'favorite','revision':1,'id':row['id'],'favorite':True},today,'b')
+        with self.assertRaises(ValueError): change_reward(data,{'action':'edit','revision':1,'id':row['id'],'title':'Trip','cost':100,'category':'invalid'},today,'a')
+        self.assertEqual(clean_reward_shop(data['reward_shop']),data['reward_shop'])
+        self.assertEqual(reward_summary(data,today,'a')['spent'],0)
     def test_reward_backup_and_legacy_restore(self):
         from household_test.backup import export_data,validated
         today=date(2026,11,30); data=planner.initial()
