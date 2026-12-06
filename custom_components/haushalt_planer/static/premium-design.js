@@ -422,4 +422,12 @@ ${PREMIUM_VISUAL_CSS}
 .family-pack-row label{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;flex:1}
 .family-pack-row label input{flex:none}
 @media(max-width:480px){.family-life-fields{grid-template-columns:minmax(0,1fr)}.family-life-section{padding:10px}.family-pack-row label{flex:1 1 100%}}
+
+/* Regional school-break status remains readable, not color-only. */
+.school-break-notice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:var(--radius-control);overflow-wrap:anywhere}
+.school-break-notice small{flex:1 1 200px;min-width:0}
+.school-break-notice button{min-height:44px;max-width:100%;white-space:normal}
+.experience-family-event[data-school-break-status="paused"]{border:1px dashed var(--line);border-radius:var(--radius-control);padding:8px;overflow-wrap:anywhere}
+.experience-family-event[data-school-break-status="paused"] strong{text-decoration:line-through}
+.school-break-label,.experience-family-event[data-school-break-status] small:last-child{font-weight:600;white-space:normal}
 `;
