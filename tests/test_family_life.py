@@ -41,6 +41,19 @@ class FamilyLifeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.change("family_trip_add",title="Bad",start="2026-12-08",end="2026-12-07",template="")
         self.assertEqual(before,self.policy)
+    def test_departure_return_checklist(self):
+        self.change("family_trip_add",title="Trip",start="2026-12-07",end="2026-12-10",template="departure_return")
+        trip=family_plan_view(self.policy,today=self.today)["trips"][0]
+        self.assertEqual(len([x for x in trip["packing"] if x["phase"]=="departure"]),4)
+        self.assertEqual(len([x for x in trip["packing"] if x["phase"]=="return"]),4)
+        self.change("family_trip_pack_add",id=trip["id"],title="Custom",phase="return")
+        self.change("family_trip_pack_toggle",id=trip["id"],item=trip["packing"][0]["id"],done=True)
+        changed=family_plan_view(self.policy,today=self.today)["trips"][0]
+        self.assertTrue(changed["packing"][0]["done"])
+        self.assertEqual(changed["packing"][-1]["phase"],"return")
+        self.assertNotIn("packing",family_plan_view(self.policy,True,self.today)["trips"][0])
+        with self.assertRaises(ValueError): self.change("family_trip_pack_add",id=trip["id"],title="Invalid",phase="invalid")
+
     def test_activity_edit_and_shared_week(self):
         self.change("family_activity_add",title="Walk",date="2026-12-07",kind="walk",route="https://www.komoot.com/tour/123?share_token=secret")
         item=family_plan_view(self.policy,today=self.today)["activities"][0]
