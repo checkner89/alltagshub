@@ -251,11 +251,14 @@ export function regionalOptions(value){
  const region=regions.some(([code])=>'DE-'+code===value?.region)?value.region:'';
  return {region,school:!!region&&value?.school===true,public:!!region&&value?.public===true};
 }
+export function readRegionalOptions(user){
+ if(!user)return regionalOptions(null);
+ try{return regionalOptions(JSON.parse(localStorage.getItem('alltagshub:regional-calendar:v1:'+user)))}catch{return regionalOptions(null)}
+}
 function regionState(p){
  const user=key(p),epoch=p.accessEpoch,old=regionalStates.get(p);
  if(old?.user===user&&old.epoch===epoch)return old;
- let options=regionalOptions(null);
- if(user)try{options=regionalOptions(JSON.parse(localStorage.getItem('alltagshub:regional-calendar:v1:'+user)))}catch{}
+ const options=readRegionalOptions(user);
  const state={user,epoch,options,week:'',entries:{},open:false};regionalStates.set(p,state);return state;
 }
 function regionalAllowed(p){return safeScope(p)&&['week','dashboard'].includes(p.tab)}
