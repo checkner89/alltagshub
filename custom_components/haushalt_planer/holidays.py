@@ -7,6 +7,12 @@ KINDS={'school':'SchoolHolidays','public':'PublicHolidays'}
 TTL=86400
 MAX_CACHE=64
 
+def rolling_school_start(payload,today):
+    """The timetable may request exactly the current seven days, not arbitrary dates."""
+    if payload.get("period")!="next7" or payload.get("kind")!="school" or payload.get("week")!=today.isoformat():
+        raise ValueError("Invalid school timetable period")
+    return today
+
 def holiday_query(payload,start):
     region,kind=payload.get('region'),payload.get('kind')
     if payload.get('consent') is not True or not isinstance(region,str) or region not in REGIONS or not isinstance(kind,str) or kind not in KINDS:
