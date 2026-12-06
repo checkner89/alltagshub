@@ -360,6 +360,35 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')||v.type.endsWith('/reward')&&v.payload?.action==='add').length),0);await noOverflow(page);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' child reward requests and protected parent approval are explicit',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{
+   const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+   p._hass.user={id:'child-reward-fixture',is_admin:false};
+   p.data={today:'2026-12-06',revision:1,access:{role:'child',restricted:true,managed:false,person_id:'p',display_name:'Mila',actions:[],child_dashboard:'adventure'},preferences:{shopping_enabled:false,child_rewards_enabled:true},tasks:[],shopping:[],personal_week:{done:0,total:0}};
+   window.childShop={available:100,rewards:[{id:'r',title:'Board game',cost:50}],requests:[],revision:1};
+   p.request=async(t,v)=>{window.calls.push({type:'haushalt_planer/'+t,payload:v});const shop=window.childShop;if(v.action==='child_request'){shop.requests=[{id:'req',reward_id:'r',title:'Board game',cost:50,status:'pending'}];shop.revision++}if(v.action==='child_admin_approve'){shop.requests[0].status='approved';shop.available-=50;shop.revision++}return structuredClone(shop)};
+   p.render();
+  },lang);
+  const panel=page.locator('.child-reward-panel');await panel.locator('summary').click();
+  assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/reward')).length),0);
+  await panel.getByRole('button',{name:lang==='de'?'Belohnungen laden':'Load rewards',exact:true}).click();
+  await panel.getByRole('button',{name:lang==='de'?'Anfragen':'Request',exact:true}).click();
+  await panel.getByRole('button',{name:lang==='de'?'Angefragt':'Requested',exact:true}).waitFor();assert.ok(await panel.getByRole('button',{name:lang==='de'?'Angefragt':'Requested',exact:true}).isDisabled());assert.match(await panel.innerText(),/100/);
+  assert.equal(await panel.getByRole('button',{name:lang==='de'?'Freigeben':'Approve',exact:true}).count(),0);
+  assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='child_request').length),1);
+  await page.evaluate(()=>window.panel.render());assert.equal(await panel.getAttribute('open'),'');assert.match(await panel.innerText(),/100/);
+  await page.evaluate(()=>{const p=window.panel;p._hass.user={id:'parent-fixture',is_admin:true};p.accessEpoch++;p.data={...p.data,access:{role:'admin',restricted:false},settings_unlocked:true,preferences:{challenges_enabled:true,rewards_enabled:true}};p.accessAdmin={revision:1,profiles:[{id:'child-reward-fixture',name:'Mila',role:'child',avatar:'default',child_dashboard:'adventure'}],devices:[]};p.render()});
+  await panel.locator('summary').click();await panel.getByRole('button',{name:lang==='de'?'Belohnungen laden':'Load rewards',exact:true}).click();
+  await panel.getByRole('button',{name:lang==='de'?'Freigeben':'Approve',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='child_admin_approve').length),0);
+  await panel.getByRole('button',{name:lang==='de'?'Bestätigen':'Confirm',exact:true}).click();
+  await page.waitForFunction(()=>window.childShop.available===50);await panel.getByText(lang==='de'?'50 Alltagspunkte verfügbar':'50 household points available',{exact:true}).waitFor();
+  const approval=await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='child_admin_approve').payload);
+  assert.equal(approval.user_id,'child-reward-fixture');assert.equal(approval.confirmation,'APPROVE_CHILD_REWARD');assert.equal(approval.revision,2);
+  await noOverflow(page);await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await panel.count(),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' child dashboard opt-in, age views and routine writes stay restricted',async()=>{
   const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
   try{
