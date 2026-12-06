@@ -1,0 +1,81 @@
+"""Local household insights; no inferred waste, prices or unmeasured mental load."""
+from collections import defaultdict
+from datetime import timedelta
+from decimal import Decimal
+from .planner import preferences
+
+def _bucket():
+    return dict(planned=0,done=0,open=0,recorded=0,actual=0,matched_planned=0,skipped=0)
+
+def _add(bucket,row):
+    if row.get('skipped'):
+        bucket['skipped']+=1;return
+    minutes=row.get('minutes',0)
+    bucket['planned']+=minutes
+    if row.get('done'):
+        bucket['done']+=1
+        actual=row.get('actual_minutes')
+        if type(actual) is int and actual>=0:
+            bucket['actual']+=actual;bucket['matched_planned']+=minutes;bucket['recorded']+=1
+    else: bucket['open']+=1
+
+def _months(today,count=4):
+    result=[];cursor=today.replace(day=1)
+    for i in range(count):
+        result.append((cursor.isoformat()[:7],cursor.isoformat(),(today if i==0 else end).isoformat()))
+        end=cursor-timedelta(days=1);cursor=end.replace(day=1)
+    return list(reversed(result))
+
+def _workload(data,today,person=None):
+    months=_months(today)
+    buckets={month:dict(month=month,start=start,end=end,**_bucket()) for month,start,end in months}
+    people={p['id']:dict(name=p['name'],**_bucket()) for p in data.get('people',[]) if person is None or person==p['id']}
+    seen=set()
+    for rows in data.get('weeks',{}).values():
+        for r in rows:
+            if r.get('id') in seen or person is not None and r.get('person')!=person or not months[0][1]<=r.get('date','')<=today.isoformat(): continue
+            seen.add(r.get('id'))
+            b=buckets.get(r['date'][:7])
+            if b is None: continue
+            _add(b,r)
+            if r['date'][:7]==months[-1][0]:
+                who=r.get('person','')
+                if who not in people:people[who]=dict(name=r.get('person_name','') if who else '',**_bucket())
+                _add(people[who],r)
+    return {'months':list(buckets.values()),'people':[dict(id=k,**v) for k,v in people.items() if v['planned'] or v['done'] or v['open'] or v['skipped']]}
+
+def _kitchen(data,today):
+    prefs=preferences(data); result={};start=today.replace(day=1).isoformat();end=today.isoformat()
+    if prefs['shopping_enabled']:
+        counts=defaultdict(lambda:{'open':0,'checked':0})
+        for row in data.get('shopping',[]):counts[row.get('category','other')]['checked' if row.get('done') else 'open']+=1
+        result['shopping']=[dict(category=k,**v) for k,v in sorted(counts.items())]
+    if prefs['pantry_enabled']:
+        units={'g':('g',1),'kg':('g',1000),'ml':('ml',1),'l':('ml',1000),'piece':('piece',1),'pack':('pack',1)}
+        totals=defaultdict(lambda:{'consume':Decimal(0),'discard':Decimal(0)})
+        for row in data.get('pantry_history',[]):
+            unit=units.get(row.get('unit'));kind=row.get('kind')
+            if not unit or kind not in ('consume','discard') or not start<=row.get('date','')<=end: continue
+            delta=Decimal(str(row['before']))-Decimal(str(row['after']))
+            if delta>0:totals[unit[0]][kind]+=delta*unit[1]
+        cutoff=(today+timedelta(days=7)).isoformat()
+        risk=[x for x in data.get('pantry',[]) if x.get('quantity',0)>0 and x.get('expiry') and x['expiry']<=cutoff]
+        result['pantry']={'monthly_flows':[dict(unit=unit,consumed=float(v['consume']),discarded=float(v['discard'])) for unit,v in sorted(totals.items())],
+            'history_count':len(data.get('pantry_history',[])),'expiry_risk':len(risk),
+            'expiry_items':[{'name':x['name'],'date':x['expiry']} for x in sorted(risk,key=lambda x:(x['expiry'],x['name']))[:10]],
+            'low_stock':sum(x['quantity']<x['minimum'] for x in data.get('pantry',[]))}
+    if prefs['meals_enabled']:
+        dates={r['date'] for r in data.get('meals',[]) if start<=r['date']<=end and r.get('slot') in ('lunch','dinner')}
+        result['meals']={'planned_days':len(dates),'elapsed_days':today.day}
+    return result
+
+def household_insights(data,today,person_id=''):
+    valid=bool(person_id and any(p['id']==person_id for p in data.get('people',[])))
+    return {'household':_workload(data,today),'personal':_workload(data,today,person_id) if valid else None,'kitchen':_kitchen(data,today)}
+
+def project_insights(insights,profile):
+    if profile.get('role') in ('child','guest','kiosk','display','blocked'):return {}
+    # Do not expose household workload breakdown to personal-only members.
+    if profile.get('role')!='admin' and profile.get('others') is not True:
+        return {'personal':insights.get('personal'),'kitchen':insights.get('kitchen',{})}
+    return insights

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.43.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.44.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -303,7 +303,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.43.9` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.44.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -486,3 +486,11 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 - **Settings → Notifications → Person → Smart household rules:** five opt-in rules at the selected daily delivery time (due shared reminders, warranties ending within 30 days, missing lunch/dinner plan, due unassigned tasks and open shopping items). These rules send counts or notices only, not titles or private notes. Existing separately enabled rules may still send titles. Quiet hours and absences are respected; missed delivery times are not replayed. Push requires a configured Companion App notification service.
 - **HA automations:** new entities (suggested IDs; verify actual IDs in HA): `sensor.alltagshub_erinnerungen_bis_heute` (date-based open reminders, including timed reminders later today), `sensor.alltagshub_aufgaben_ohne_zuweisung`, `sensor.alltagshub_garantien_30_tage`, `binary_sensor.alltagshub_essensplan_lucke`. They expose state only; configure automations and their actions separately. HA entity permissions remain independent of Alltagshub roles.
 - **Tablet hints:** still require Alltagshub to be open on the device; no new push infrastructure. Android uses the connected HA browser interface.
+
+## Regional calendars and household insights (0.44.9)
+
+- **Weekly plan → School breaks & public holidays → Regional calendar settings:** select one German state, then enable school holidays and/or public holidays. Both are independent of the five HA calendars. Matching events appear in the week and dashboard; the provider is queried automatically after opt-in. Selection is per account and browser. Only state, holiday type, week and fixed language are sent to [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0). No personal events, coordinates or account details. Successful requests are cached in memory for up to 24 hours. An unavailable source is not proof of no holidays. Local or school-specific discretionary days may be missing; check official local dates. No automatic task or calendar changes. Germany is the initial supported country.
+- **Statistics → Household insights:** current month through today plus three prior months, based on retained task records. Personal views require a linked person; household views require authorization. Planned/actual differences only compare completed tasks with recorded actual time. No measured app time savings, fairness judgement or invisible mental-work score.
+- **Shopping overview:** currently retained open and checked list items by category, not full purchase history or spending.
+- **Inventory → Discard:** explicitly record actual disposal separately from consumption and adjustments. Monthly analysis includes only documented records, converts kg/g and l/ml, and keeps pieces and packs separate. Only the last 1,000 history entries are retained. Passing a best-before date does not automatically mean spoiled food.
+- **Customize insights:** show/hide workload, kitchen and advice, optionally show a monthly dashboard card. Preferences are per account and browser. Android uses the same connected HA browser UI.

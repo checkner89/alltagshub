@@ -391,4 +391,20 @@ ${PREMIUM_VISUAL_CSS}
 .notification-smart-rules summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;overflow-wrap:anywhere}
 .notification-smart-rules .checkline{min-height:44px;overflow-wrap:anywhere;align-items:center}
 .calendar-conflict-row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding-block:10px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+
+/* 0.44: public regional calendars and responsive insight cards */
+.regional-holidays,.household-insights,.insights-dashboard{min-width:0;overflow-wrap:anywhere;display:grid;gap:12px}
+.regional-holidays details label,.household-insights details label{display:flex;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap}
+.regional-holidays details select{width:100%;min-height:44px}
+.regional-holidays details summary,.household-insights details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.regional-holiday-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding-block:6px;border-top:1px solid var(--line)}
+.insight-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control);display:grid;gap:8px}
+.insight-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.insight-kpis>div{background:var(--soft);padding:10px;border-radius:var(--radius-control);display:grid;gap:4px}
+.insight-kpis strong{font-size:1.35rem}
+.insight-options{display:flex;flex-wrap:wrap;gap:8px}
+.insight-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;min-width:0}
+.insight-row progress{width:100%;max-width:100%;min-width:0}
+.insight-row button,.insight-options button,.insight-card button{min-height:44px;white-space:normal;max-width:100%}
+@media(max-width:600px){.insight-row{grid-template-columns:minmax(0,1fr)}.regional-holiday-row{display:grid;gap:4px}}
 `;

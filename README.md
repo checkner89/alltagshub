@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.43.9-115e55" alt="Version 0.43.9">
+<img src="https://img.shields.io/badge/Version-0.44.9-115e55" alt="Version 0.44.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -18,6 +18,10 @@ Einheitliche Karten, ruhige Akzentfarben, sechs Farbpaletten und adaptive Ansich
 
 Die neue Oberfläche orientiert sich am freigegebenen Designstudio-Entwurf: Desktop-Seitenleiste, kompakte dreispaltige Heute-Ansicht und einspaltiger mobiler Kartenaufbau. In den Geräte- bzw. allgemeinen Einstellungen stehen acht Farbwelten und Hell/Dunkel/System zur Auswahl. Die bestehende Farbauswahl bleibt pro HA-Konto und Browser erhalten. Neue Gerätepräferenzen starten mit Linen.
 
+
+## Neu in 0.44.9 · Haushaltsanalysen und Ferienkalender
+
+Regionale Schulferien und gesetzliche Feiertage für alle 16 deutschen Bundesländer, getrennt aktivierbar im Kalender und auf der Startseite. Öffentliche Daten von [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0); ausschließlich Bundesland, Kalenderart und Woche werden übermittelt. Monatsrückblicke, persönliche und gemeinsame Aufgabenanalysen, dokumentierte Plan-Ist-Differenzen, Einkaufsübersicht, getrennte Verbrauchs-/Entsorgungsbuchungen, Vorratshinweise und konfigurierbare Analyseansicht. Keine erfundenen Zeitersparnisse, Preise oder Mental-Load-Scores.
 
 ## Neu in 0.43.9 · Intelligente Erinnerungen und Automationen
 
