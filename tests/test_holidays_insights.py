@@ -1,0 +1,68 @@
+import unittest
+from datetime import date
+from copy import deepcopy
+from test_planner import planner
+from household_test.holidays import holiday_query,holiday_rows,HolidayCache
+from household_test.insights import household_insights,project_insights
+from household_test.pantry import change_pantry
+from household_test.access_policy import can_change
+
+class HolidayTests(unittest.TestCase):
+    def test_regions_consent_and_exclusive_end(self):
+        start=date(2026,12,28)
+        endpoint,params=holiday_query({'region':'DE-NW','kind':'school','consent':True},start)
+        self.assertEqual(endpoint,'SchoolHolidays')
+        self.assertEqual(params['validTo'],'2027-01-03')
+        row={'startDate':'2026-12-23','endDate':'2027-01-06','name':[{'language':'DE','text':'Beispiel'}]}
+        self.assertEqual(holiday_rows([row,row],start,'school'),[{'start':'2026-12-23','end':'2027-01-07','summary':'Beispiel','kind':'break'}])
+        self.assertEqual(holiday_rows([row],date(2027,1,11),'public'),[])
+        for bad in ({'consent':False},{'region':'https://example.com'},{'kind':'invalid'}):
+            with self.assertRaises(ValueError):holiday_query({'region':'DE-NW','kind':'school','consent':True,**bad},start)
+        with self.assertRaises(ValueError):holiday_rows([dict(row,endDate='2026-12-01')],start,'school')
+
+    def test_cache_expiry_and_bounded_concurrency(self):
+        cache=HolidayCache()
+        key=('DE-NW','school','2026-12-28')
+        self.assertTrue(cache.acquire(key,'a',100))
+        self.assertFalse(cache.acquire(key,'b',100))
+        cache.release(key);cache.put(key,[],100)
+        self.assertEqual(cache.get(key,101),[])
+        self.assertIsNone(cache.get(key,86500))
+        self.assertFalse(cache.acquire(key,'a',101))
+        self.assertTrue(cache.acquire(key,'a',102))
+
+class InsightTests(unittest.TestCase):
+    def test_monthly_scope_and_matched_actual_only(self):
+        today=date(2026,12,6)
+        rows=[{'id':'a','person':'p','date':'2026-12-01','minutes':60,'done':True,'actual_minutes':40},
+              {'id':'b','person':'q','date':'2026-12-02','minutes':90,'done':True},
+              {'id':'c','person':'p','date':'2026-12-07','minutes':100,'done':False},
+              {'id':'d','person':'','date':'2026-12-03','minutes':15,'done':False}]
+        data={'people':[{'id':'p','name':'P'},{'id':'q','name':'Q'}],'weeks':{'2026-11-30':rows},
+              'shopping':[{'category':'produce','done':True},{'category':'produce','done':False}],
+              'pantry_history':[{'date':'2026-12-01','unit':'kg','before':2,'after':1,'kind':'consume'},
+                               {'date':'2026-12-02','unit':'g','before':300,'after':50,'kind':'discard'},
+                               {'date':'2026-12-03','unit':'g','before':800,'after':0}],
+              'pantry':[{'name':'Risk','quantity':1,'minimum':0,'expiry':'2026-12-10'}],
+              'meals':[{'date':'2026-12-01','slot':'dinner'},{'date':'2026-12-01','slot':'lunch'}]}
+        before=deepcopy(data)
+        result=household_insights(data,today,'p');last=result['household']['months'][-1]
+        self.assertEqual((last['planned'],last['done'],last['open'],last['actual'],last['matched_planned']),(165,2,1,40,60))
+        self.assertEqual(result['personal']['months'][-1]['planned'],60)
+        self.assertEqual(result['kitchen']['pantry']['monthly_flows'],[{'unit':'g','consumed':1000.0,'discarded':250.0}])
+        self.assertEqual(result['kitchen']['meals']['planned_days'],1)
+        self.assertEqual(result['kitchen']['pantry']['expiry_risk'],1)
+        self.assertNotIn('household',project_insights(result,{'role':'member','others':False}))
+        self.assertEqual(project_insights(result,{'role':'child'}),{})
+        self.assertEqual(data,before)
+
+    def test_disposal_is_distinct_from_consumption(self):
+        today=date(2026,12,6);data={}
+        change_pantry(data,{'action':'pantry_add','name':'Rice','quantity':500,'unit':'g','category':'other'},False,today)
+        item=data['pantry'][0]
+        change_pantry(data,{'action':'pantry_discard','id':item['id'],'amount':100},False,today)
+        self.assertEqual(item['quantity'],400)
+        self.assertEqual(data['pantry_history'][0]['kind'],'discard')
+        with self.assertRaises(ValueError):change_pantry(data,{'action':'pantry_discard','id':item['id'],'amount':401},False,today)
+        self.assertEqual(item['quantity'],400)
+        self.assertFalse(can_change({'role':'child'},'pantry_discard'))
