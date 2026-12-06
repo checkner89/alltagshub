@@ -21,3 +21,11 @@ Local GPX import (2 MB / 20,000 points) retains only an approximate normalized r
 - Shared record read/write rights, stale revision, revocation, backup roundtrip, minimal shared agenda.
 - Invalid URL / GPX / sensor data rejected or omitted.
 - Live Home Assistant weather service, actual komoot2mqtt entities and physical devices still require acceptance testing.
+
+## Weiterentwicklung / follow-up development
+- 0.39.1: segment-aware GPX preview with start/end markers; no geographical basemap.
+- 0.39.2: seven reusable outing and packing templates, editable drafts only.
+- 0.39.3: day suggestions based on loaded appointments and optional current weather (today only); not a free/busy check or future forecast.
+- 0.39.4: grouped read-only Komoot sensor metrics; no historical aggregation or auto-import.
+- 0.39.5: Android start-area label and responsive outing editor checks; no new native screens or native Komoot transport.
+- 0.39.6–0.39.7: reward categories, 24 bilingual examples, editable title/cost/description, favorites, progress and scoped filters. Templates create drafts only. Existing personal shops and history remain compatible; virtual points are not purchases. No parental approval or shared reward wallet added.
