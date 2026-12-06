@@ -42,6 +42,8 @@ export const PREMIUM_VISUAL_CSS = `
 .workspace-header-theme{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink)}
 .workspace-header-theme svg{width:20px;height:20px}
 @media(max-width:440px){header .workspace-header-theme{display:none}}
+@container ah-workspace (max-width:500px){header .workspace-header-theme{display:none}}
+:host main .workspace-card-heading button svg{width:18px;height:18px;display:block;margin:auto}
 /* Today matches the approved screenshot's three actual card stacks. */
 :host main .experience-today{background:transparent;border:0;box-shadow:none;padding:0;margin-block:0 16px;container:today-overview / inline-size}
 :host main .experience-today-grid[data-card-count]{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-items:start}
