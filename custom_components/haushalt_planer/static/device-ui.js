@@ -48,6 +48,11 @@ export function installDeviceUI(Panel,locale){
   original.call(this);if(this.activeDialog)return;const r=record(this);
   if(!canAppearance(this)){r.open=false;this.removeAttribute('data-device-mode');this.removeAttribute('data-device-accent');this.style.removeProperty('--device-scale');if(typeof this.hass?.themes?.darkMode==='boolean')this.setAttribute('data-theme',this.hass.themes.darkMode?'dark':'light');else this.removeAttribute('data-theme');return}
   apply(this,r);const root=this.shadowRoot,main=root.querySelector('main'),more=root.querySelector('.header-more-menu');root.append(el(this,'style',css+PALETTE_CSS));
+  const header=root.querySelector('header'),menu=root.querySelector('.header-more');
+  if(header&&menu){const dark=this.getAttribute('data-theme')==='dark'||!this.hasAttribute('data-theme')&&this.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches;
+   const toggle=button(this,'',()=>{setAppearance(this,r,'theme',dark?'light':'dark');this.render();this.shadowRoot.querySelector('.workspace-header-theme')?.focus({preventScroll:true})});toggle.className='workspace-header-theme';const title=dark?t('Helles Design','Light mode'):t('Dunkles Design','Dark mode');toggle.setAttribute('aria-label',title);toggle.title=title;
+   const ns='http://www.w3.org/2000/svg',svg=this.ownerDocument.createElementNS(ns,'svg'),shape=this.ownerDocument.createElementNS(ns,'path');for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(key,value);shape.setAttribute('d',dark?'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3':'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z');svg.append(shape);toggle.append(svg);menu.before(toggle)
+  }
   if(this.tab==='settings'&&this.editTab==='general'&&!this.wizard){const anchor=root.querySelector('[data-settings-group="modules"]');if(anchor)anchor.before(renderAppearance(this.ownerDocument,r.pref,locale,(key,value)=>setAppearance(this,r,key,value)));}
   if(!eligible(this)){r.open=false;return}
   if(!main||!more)return;
