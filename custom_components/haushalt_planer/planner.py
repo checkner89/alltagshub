@@ -60,7 +60,7 @@ def clean_reminder(value):
     def clock(v):
         if not isinstance(v,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',v): raise ValueError('Ungültige Erinnerungszeit.')
         return v
-    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet','gamification','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')}
+    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet','gamification','manual_reminders','warranty','meal_gap','unassigned','shopping_pending','home_only')}
     if any(type(v) is not bool for v in flags.values()): raise ValueError('Ungültige Erinnerung.')
     start=clock(value.get('quiet_start','22:00')); end=clock(value.get('quiet_end','07:00'))
     if flags['quiet'] and start==end: raise ValueError('Ruhezeit benötigt unterschiedliche Uhrzeiten.')
@@ -113,7 +113,16 @@ def reminder_summary(data, cfg, today, own, lang, clock='23:59'):
     return '\n'.join(lines)
 
 
-def reminder_jobs(data,today,clock,language='de'):
+def presence_status(person, states):
+    """Coarse current status only; never persist zones or coordinates."""
+    entity=person.get('entity','')
+    if not entity.startswith('person.'): return 'unknown'
+    state=(states or {}).get(entity)
+    if state=='home': return 'home'
+    if isinstance(state,str) and state not in ('unknown','unavailable',''): return 'away'
+    return 'unknown'
+
+def reminder_jobs(data,today,clock,language='de',presence=None):
     """Pure selection; caller persists daily deduplication before dispatch."""
     stamp=today.isoformat()
     sent=data.get('reminder_sent',{})
@@ -122,6 +131,7 @@ def reminder_jobs(data,today,clock,language='de'):
     for person in data['people']:
         cfg=clean_reminder(person.get('reminder',{}))
         if not cfg['enabled'] or quiet_at(cfg,clock): continue
+        if cfg.get('home_only') and presence_status(person,presence)!='home': continue
         if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
         lang=cfg['language'] if cfg['language']!='auto' else ('de' if str(language).lower().startswith('de') else 'en')
         own=[r for r in rows if r['person']==person['id']]
