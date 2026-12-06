@@ -358,6 +358,29 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.locator('.family-progress').count(),0);assert.match(await page.locator('.child-week-progress').innerText(),/1 \/ 3/);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' intelligent household preview: weekly load, stock review and stale confirmation',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:900}});
+  try{
+   await openAI(page,lang,'meals');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+    Object.assign(p.data.preferences,{pantry_enabled:true,shopping_enabled:true,recipes_enabled:true,meals_enabled:true});
+    p.data.rows=[{id:'weekly-fixture',name:'Test task',date:p.data.today,person:'p',minutes:25,done:false}];p.data.self_person='p';
+    p.data.pantry=[{id:'rice',name:'Rice',quantity:100,minimum:200,target:500,unit:'g'}];
+    p.data.shopping=[{id:'shop-rice',name:'Rice',quantity:'1 g',done:false}];p.tab='dashboard';p.render();
+   },lang);
+   const week=page.locator('.smart-week-outlook');await week.locator('summary').click();assert.match(await week.innerText(),/25 min/);await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p.tab='pantry';p.render()});
+   const stock=page.locator('.smart-stock-review');await stock.locator('summary').click();assert.match(await stock.innerText(),/400 g/);assert.match(await stock.innerText(),/Rice/);await noOverflow(page);
+   const result=await page.evaluate(async()=>{
+    const p=window.panel;p.tab='meals';p.mealWeek=p.data.week;p.ingredientReport={revision:p.data.revision};
+    const original=p.confirmDialog;p.confirmDialog=async()=>{p.data.revision++;return true};
+    try{await p.ingredientShop()}finally{p.confirmDialog=original}
+    return window.calls.filter(v=>v.payload?.action==='meal_shop').length;
+   });
+   assert.equal(result,0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' intelligent household preview and protected task advice',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:900}});
   try{
