@@ -159,7 +159,7 @@ for(const lang of ['de','en']){
 }
 
 import {cleanDevice,moveShortcut} from '../custom_components/haushalt_planer/static/device-ui.js';
-test('device preferences reject arbitrary properties and duplicate shortcuts',()=>{assert.deepEqual(cleanDevice({mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'finance',shortcuts:['week','week','finance','shopping'],session:'secret'}),{mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'dashboard',shortcuts:['week','shopping']});assert.deepEqual(moveShortcut(['dashboard','week','shopping'],'shopping','dashboard'),['shopping','dashboard','week']);assert.deepEqual(moveShortcut(['week'],'finance','week'),['week']);});
+test('device preferences reject arbitrary properties and duplicate shortcuts',()=>{assert.deepEqual(cleanDevice({mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'finance',shortcuts:['week','week','finance','shopping'],session:'secret'}),{mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'dashboard',shortcuts:['week','shopping'],wallDiscreet:false,wallWeather:''});assert.deepEqual(moveShortcut(['dashboard','week','shopping'],'shopping','dashboard'),['shopping','dashboard','week']);assert.deepEqual(moveShortcut(['week'],'finance','week'),['week']);});
 
 import {cleanSelection,sortEvents,eventTime} from '../custom_components/haushalt_planer/static/calendar-ui.js';
 test('calendar selection is limited and events sorted without interpreting markup',()=>{assert.deepEqual(cleanSelection(['calendar.a','calendar.a','calendar.b','sensor.x','calendar.c','calendar.d','calendar.e','calendar.f']),['calendar.a','calendar.b','calendar.c','calendar.d','calendar.e']);const rows=[{calendar:'calendar.a',start:'2026-12-03T08:00:00+01:00',summary:'<event>'},{calendar:'calendar.b',start:'2026-12-01'}];assert.deepEqual(sortEvents(rows),[rows[1],rows[0]]);assert.equal(eventTime(rows[1],'en','Europe/Berlin'),'2026-12-01')});
@@ -429,4 +429,11 @@ test('special days require explicit source category and all-day event',async()=>
  const rows=[{calendar:'calendar.a',start:'2026-12-06',end:'2026-12-08',summary:'Holiday'},{calendar:'calendar.b',start:'2026-12-06T09:00:00Z',end:'2026-12-06T10:00:00Z',summary:'Timed'},{calendar:'calendar.secret',start:'2026-12-06',end:'2026-12-07',summary:'Hidden'}];
  const result=specialCalendarDays(rows,['2026-12-06','2026-12-07','2026-12-08'],'Europe/Berlin',kinds);
  assert.deepEqual([...result].map(([day,values])=>[day,values.map(x=>x.row.summary)]),[['2026-12-06',['Holiday']],['2026-12-07',['Holiday']]]);
+});
+
+test('wall view stores explicit safe preferences and projects counts only',async()=>{
+ const {wallCounts}=await import('../custom_components/haushalt_planer/static/experience-ui.js');
+ assert.equal(cleanDevice({wallDiscreet:true,wallWeather:'weather.home'}).wallWeather,'weather.home');
+ assert.equal(cleanDevice({wallDiscreet:true,wallWeather:'person.secret'}).wallWeather,'');
+ assert.deepEqual(wallCounts({today:'2026-12-06',rows:[{id:'a',date:'2026-12-06',name:'SECRET',done:false}],shopping:[{name:'PRIVATE',done:false}],today_meals:{items:[{title:'HIDDEN'}]}}),{tasks:1,shopping:1,meals:1});
 });
