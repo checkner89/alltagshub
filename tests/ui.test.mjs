@@ -578,6 +578,8 @@ import {schoolBreakStatus} from '../custom_components/haushalt_planer/static/exp
 test('school breaks cancel only explicit lessons and only within confirmed rolling coverage',()=>{
  const opted={kind:'lesson',school_break_pause:true},period={start:'2026-12-22',end:'2026-12-29',rows:[{kind:'break',start:'2026-12-23',end:'2026-12-28'},{kind:'holiday',start:'2026-12-22',end:'2026-12-23'}]};
  assert.equal(schoolBreakStatus(opted,'2026-12-23',period),'paused');
+ assert.equal(schoolBreakStatus({kind:'lesson',manually_cancelled:true},'2026-12-23',null),'cancelled');
+ assert.equal(schoolBreakStatus({...opted,manually_cancelled:true},'2026-12-23',period),'cancelled');
  assert.equal(schoolBreakStatus(opted,'2026-12-27',period),'paused');
  assert.equal(schoolBreakStatus(opted,'2026-12-28',period),'scheduled');
  assert.equal(schoolBreakStatus(opted,'2026-12-22',period),'scheduled');
