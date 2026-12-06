@@ -1,5 +1,5 @@
 """Shared household inventory and explicit reminders. No private finance records."""
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 import re
 from .maintenance import change_maintenance
@@ -8,7 +8,7 @@ MAX_INVENTORY=300
 MAX_REMINDERS=300
 TEMPLATES={'filter':('filter','months',3),'descale':('appliance','months',3),'annual':('appliance','years',1),'battery':('safety','months',6)}
 CATEGORIES=('appliance','electronics','furniture','tools','vehicle','other')
-ACTIONS=('inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done')
+ACTIONS=('inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done','timer_start','timer_cancel','timer_ack')
 def txt(v,n,required=False):
     if not isinstance(v,str) or len(v)>n or required and not v.strip(): raise ValueError('Invalid household organization text')
     return v.strip()
@@ -38,9 +38,10 @@ def clean_reminder(p):
     clock=txt(p.get('time',''),5)
     if clock and not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',clock): raise ValueError('Invalid reminder time')
     return {'title':txt(p.get('title'),120,True),'date':day(p.get('date'),True),'time':clock,'note':txt(p.get('note',''),1000),'done':flag(p.get('done',False))}
-def change_organization(data,p,today,actor=''):
+def change_organization(data,p,today,actor='',now=None):
     action=p.get('action')
     if action not in ACTIONS: raise ValueError('Invalid organization action')
+    if action.startswith('timer_'): return change_timer(data,p,now or datetime.now(timezone.utc))
     inv=action.startswith('inventory_'); group='inventory' if inv else 'household_reminders'
     rows=data.setdefault(group,[]); maximum=MAX_INVENTORY if inv else MAX_REMINDERS
     clean=(lambda x:clean_inventory(data,x)) if inv else clean_reminder
@@ -74,3 +75,36 @@ def unlink_inventory_rooms(data,rooms):
     for item in data.get('inventory',[]):
         if item['room_id'] and item['room_id'] not in ids:
             item['room_id']='';item['version']+=1
+
+def timer_now(now):
+    if not isinstance(now,datetime) or now.tzinfo is None or now.utcoffset() is None: raise ValueError('Invalid timer clock')
+    return now.astimezone(timezone.utc)
+
+def change_timer(data,p,now):
+    now=timer_now(now); action=p.get('action')
+    rows=data.setdefault('household_timers',[])
+    if action=='timer_start':
+        seconds=p.get('seconds')
+        if type(seconds) is not int or not 1<=seconds<=86400: raise ValueError('Timer duration must be 1–86400 seconds')
+        title=txt(p.get('title'),80,True)
+        if sum(x['status'] in ('running','elapsed') for x in rows)>=10: raise ValueError('Active or unacknowledged timer limit')
+        history=[x for x in rows if x['status'] in ('cancelled','acknowledged')][-20:]
+        rows[:]=[x for x in rows if x['status'] in ('running','elapsed')]+history
+        rows.append({'id':uuid4().hex,'title':title,'seconds':seconds,'deadline':(now+timedelta(seconds=seconds)).isoformat(),'status':'running','version':1})
+        return
+    row=next((x for x in rows if x['id']==p.get('id')),None)
+    if row is None or version(p.get('version'))!=row['version']: raise ValueError('Timer changed; refresh first')
+    if action=='timer_cancel' and row['status']=='running':
+        if datetime.fromisoformat(row['deadline'])<=now: raise ValueError('Timer already due; refresh first')
+        row['status']='cancelled'
+    elif action=='timer_ack' and row['status']=='elapsed': row['status']='acknowledged'
+    else: raise ValueError('Invalid timer transition')
+    row['version']+=1
+
+def elapsed_timers(data,now):
+    """Mark each expiry once before the caller persists and emits an HA event."""
+    now=timer_now(now); due=[]
+    for row in data.get('household_timers',[]):
+        if row['status']=='running' and datetime.fromisoformat(row['deadline'])<=now:
+            row['status']='elapsed';row['version']+=1;due.append(row['id'])
+    return due

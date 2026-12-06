@@ -2,7 +2,7 @@
 from uuid import uuid4
 from datetime import date, timedelta
 from .shopping import CATEGORIES, clean_text, clean_item, change_shopping
-from .meals import change_meals, week_start
+from .meals import change_meals, week_start, meal_week
 
 def lookup(rows,rid):
     row=next((x for x in rows if x["id"]==rid),None)
@@ -22,6 +22,24 @@ def clean_list(payload):
     order=payload.get("order",list(CATEGORIES))
     if not isinstance(order,list) or len(order)!=len(CATEGORIES) or any(not isinstance(x,str) for x in order) or set(order)!=set(CATEGORIES): raise ValueError("Invalid category order")
     return {"name":name,"order":order.copy()}
+
+def week_copy_preview(data,start,today):
+    """Previous week's meals into free future slots only; no writes."""
+    source=start-timedelta(days=7)
+    occupied={(x["date"],x["slot"]) for x in meal_week(data,start)}
+    people={x["id"] for x in data.get("people",[])}
+    recipes={x["id"] for x in data.get("recipes",[])}
+    items=[]; skipped=0
+    for row in meal_week(data,source):
+        day=(date.fromisoformat(row["date"])+timedelta(days=7)).isoformat()
+        key=(day,row["slot"])
+        if day<today.isoformat() or key in occupied or len(items)>=100:
+            skipped+=1; continue
+        values={k:row[k] for k in ("slot","servings","recipe_id","base_servings","title","note")}
+        values.update(date=day,cook_id=row.get("cook_id","") if row.get("cook_id") in people else "",diners=[x for x in row.get("diners",[]) if x in people])
+        if values["recipe_id"] not in recipes: values.update(recipe_id="",base_servings=0)
+        items.append(values); occupied.add(key)
+    return {"items":items,"skipped":skipped,"revision":data["revision"],"week":start.isoformat(),"source_week":source.isoformat()}
 
 def change_catalog(data,p,today):
     action=p.get("action")
@@ -77,6 +95,13 @@ def change_catalog(data,p,today):
     elif action=="template_delete":
         if p.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         templates.remove(lookup(templates,p.get("id")))
+    elif action=="template_copy_previous":
+        if p.get("confirmation")!="COPY" or type(p.get("revision")) is not int or p["revision"]!=data["revision"]:
+            raise ValueError("Confirm current preview")
+        preview=week_copy_preview(data,week_start(p.get("week"),today),today)
+        staged={**data,"meals":list(data.get("meals",[]))}
+        for row in preview["items"]: change_meals(staged,{**row,"action":"meal_add"},today)
+        data["meals"]=staged["meals"]
     elif action=="template_apply":
         template=lookup(templates,p.get("id")); start=week_start(p.get("week"),today)
         people={x["id"] for x in data.get("people",[])}

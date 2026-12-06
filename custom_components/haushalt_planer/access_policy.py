@@ -19,9 +19,9 @@ SHARED_ACTIONS=frozenset(("toggle","actual","checklist_toggle","self_assign",
     "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield",
     "meal_add","meal_edit","meal_delete","meal_shop","meal_recipe_add",
-    "list_add","list_edit","list_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete",
+    "list_add","list_edit","list_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive",
-    "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done"))
+    "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","timer_start","timer_cancel","timer_ack"))
 ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config"))
 SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","ai_draft"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup"))
@@ -172,11 +172,17 @@ def restricted_snapshot(data,today,profile,person):
             for row in rows:
                 if row.get("date")!=stamp or row.get("skipped"): continue
                 if role=="child" and (not person or row.get("person")!=person): continue
-                tasks.append({k:row.get(k) for k in ("id","name","date","done")})
+                task={k:row.get(k) for k in ("id","name","date","done")}
+                # Only a child linked to this specific task may receive its checklist.
+                if role=="child" and can_change(profile,"checklist_toggle",person,row):
+                    checklist=[x for x in row.get("checklist",[]) if isinstance(x,str)][:30]
+                    checked=row.get("checklist_done",[])
+                    task.update(checklist=checklist,checklist_done=[x for x in checklist if x in checked])
+                tasks.append(task)
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
-    return {**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.26.9","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+    return {**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.38.9","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True)},
             "protected":False,"settings_unlocked":False}
 

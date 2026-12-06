@@ -605,6 +605,87 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(add_missing(self.data,self.week),0)
         self.assertEqual(self.data['pantry'][0]['quantity'],0.3)
 
+    def test_recipe_shopping_reconciliation_preserves_manual_and_purchased_rows(self):
+        from household_test.ingredients import add_missing,ingredient_report
+        from household_test.shopping import change_shopping
+        from household_test.backup import export_data,validated
+        from household_test.meals import change_meals
+        self.data['recipes']=[{'id':'r','title':'Reis','yield':'1','ingredients':'100 g Reis'}]
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':1,'recipe_id':'r','title':'Reis'},self.week)
+        self.data['shopping_lists']=[{'id':'other','name':'Other'}]
+        change_shopping(self.data,{'action':'shopping_add','name':'Reis','quantity':'50 g','category':'pantry'})
+        self.assertEqual(add_missing(self.data,self.week),1)
+        managed=next(x for x in self.data['shopping'] if 'ingredient_week' in x)
+        rid=managed['id']
+        self.assertEqual(managed['quantity'],'100 g')
+        self.data['meals'][0]['servings']=4
+        self.assertEqual(add_missing(self.data,self.week),0)
+        self.assertEqual(add_missing(self.data,self.week),0)
+        self.assertEqual([(x['quantity'],x.get('ingredient_week')) for x in self.data['shopping']],[('50 g',None),('400 g',self.week.isoformat())])
+        self.assertEqual(self.data['shopping'][1]['id'],rid)
+        self.assertEqual(add_missing(self.data,self.week,'other'),0)
+        self.assertEqual(len(self.data['shopping']),2)
+        self.data['meals'][0]['servings']=2
+        add_missing(self.data,self.week)
+        self.assertEqual(self.data['shopping'][1]['quantity'],'200 g')
+        # Provenance survives shopping-only backup validation.
+        restored=validated(export_data(self.data,'shopping'),'shopping',self.data,self.week)
+        self.assertEqual(restored['shopping'][1]['ingredient_week'],self.week.isoformat())
+        self.assertEqual(restored['shopping'][1]['ingredient_unit'],'g')
+        change_shopping(self.data,{'action':'shopping_toggle','id':rid,'done':True})
+        self.data['meals'][0]['servings']=5
+        add_missing(self.data,self.week)
+        self.assertEqual(self.data['shopping'][1]['quantity'],'200 g')
+        self.assertTrue(ingredient_report(self.data,self.week)['items'][0]['purchased'])
+        self.assertEqual(len(self.data['shopping']),2)
+
+    def test_meal_change_preview_is_read_only(self):
+        from household_test.ingredients import meal_change_preview
+        from household_test.meals import change_meals
+        from copy import deepcopy
+        self.data['recipes']=[{'id':'r','title':'Reis','yield':'1','ingredients':'100 g Reis'}]
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':1,'recipe_id':'r','title':'Reis'},self.week)
+        row=self.data['meals'][0]
+        before=deepcopy(self.data)
+        report=meal_change_preview(self.data,self.week,self.week,{**row,'action':'meal_edit','servings':4})
+        self.assertEqual(self.data,before)
+        self.assertEqual([(x['before'],x['after']) for x in report['ingredients']],[(100,400)])
+        report=meal_change_preview(self.data,self.week,self.week,{'action':'meal_delete','id':row['id']})
+        self.assertIsNone(report['after'])
+        self.assertEqual(report['ingredients'][0]['after'],0)
+        self.assertEqual(self.data,before)
+
+    def test_recipe_shopping_clears_obsolete_managed_rows_without_touching_legacy(self):
+        from household_test.ingredients import add_missing
+        from household_test.shopping import change_shopping
+        from household_test.meals import change_meals
+        self.data['recipes']=[{'id':'r','title':'Reis','yield':'1','ingredients':'100 g Reis'}]
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':1,'recipe_id':'r','title':'Reis'},self.week)
+        change_shopping(self.data,{'action':'shopping_add','name':'Reis','quantity':'50 g','category':'pantry'})
+        add_missing(self.data,self.week)
+        self.data['recipes'][0]['ingredients']='100 g Nudeln'
+        add_missing(self.data,self.week)
+        self.assertEqual([(x['name'],x['quantity']) for x in self.data['shopping']],[('Reis','50 g'),('Nudeln','100 g')])
+
+    def test_recipe_shopping_removal_and_manual_takeover(self):
+        from household_test.ingredients import add_missing
+        from household_test.shopping import change_shopping
+        from household_test.meals import change_meals
+        self.data['recipes']=[{'id':'r','title':'Reis','yield':'1','ingredients':'100 g Reis'}]
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':1,'recipe_id':'r','title':'Reis'},self.week)
+        add_missing(self.data,self.week)
+        self.data['meals']=[]
+        add_missing(self.data,self.week)
+        self.assertEqual(self.data['shopping'],[])
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':1,'recipe_id':'r','title':'Reis'},self.week)
+        add_missing(self.data,self.week)
+        rid=self.data['shopping'][0]['id']
+        change_shopping(self.data,{'action':'shopping_edit','id':rid,'name':'Reis','quantity':'120 g','category':'pantry'})
+        self.assertNotIn('ingredient_week',self.data['shopping'][0])
+        self.data['meals']=[]
+        add_missing(self.data,self.week)
+        self.assertEqual(self.data['shopping'][0]['quantity'],'120 g')
+
     def test_recipe_picker_does_not_read_thumbnails(self):
         from household_test.recipe_library import recipe_page
         class NoMedia:

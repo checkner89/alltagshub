@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.36.15-115e55" alt="Version 0.36.15">
+<img src="https://img.shields.io/badge/Version-0.38.9-115e55" alt="Version 0.38.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>

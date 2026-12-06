@@ -1,8 +1,9 @@
 """Conservative ingredient matching. No inferred densities or package sizes."""
 from decimal import Decimal, ROUND_CEILING
+from datetime import timedelta
 import re
 from .pantry import ingredient_key
-from .meals import meal_week
+from .meals import meal_week, change_meals
 from .shopping import change_shopping
 
 UNITS={'g':('g',1),'kg':('g',1000),'ml':('ml',1),'l':('ml',1000),'stück':('piece',1),'stk':('piece',1),'piece':('piece',1),'pieces':('piece',1)}
@@ -50,7 +51,9 @@ def ingredient_report(data,start,day=None):
         canonical,factor=UNITS[unit]; key=(ingredient_key(stock['name']),canonical)
         if key in totals:
             row=totals[key]; row['stock']+=Decimal(str(stock['quantity']))*factor; row['category']=stock['category']
-    open_names={ingredient_key(x['name']) for x in data.get('shopping',[]) if not x['done']}
+    unresolved_count=len(manual)
+    shopping=data.get('shopping',[])
+    open_names={ingredient_key(x['name']) for x in shopping if not x['done']}
     def number(v): return float(v.quantize(Decimal('.001'),rounding=ROUND_CEILING))
     result=[]
     name_units={}
@@ -58,18 +61,77 @@ def ingredient_report(data,start,day=None):
     for key,row in sorted(totals.items()):
         deficit=max(Decimal(0),row['needed']-row['stock'])
         conflict=len(name_units[key[0]])>1 or bool(stock_units.get(key[0],set())-{key[1]})
-        if conflict: manual.append({'recipe':row['name'],'line':'Unterschiedliche Einheiten / incompatible units'})
-        result.append({**row,'unit_conflict':conflict,'needed':number(row['needed']),'stock':number(row['stock']),'missing':number(deficit),'on_list':key[0] in open_names})
-    return {'items':result,'manual':manual[:1000],'manual_count':len(manual),'missing_recipes':missing_recipes[:3000]}
+        if conflict:
+            unresolved_count+=1
+            manual.append({'recipe':row['name'],'line':'Unterschiedliche Einheiten / incompatible units'})
+        related=[x for x in shopping if ingredient_key(x['name'])==key[0]]
+        owned=[x for x in related if x.get('ingredient_week')==start.isoformat() and x.get('ingredient_unit')==key[1]]
+        purchased=any(x['done'] for x in owned)
+        manual_rows=any(not x['done'] and x not in owned for x in related)
+        if purchased: manual.append({'recipe':row['name'],'line':'Bereits gekauft: Menge und Vorrat prüfen / Purchased: check quantity and stock'})
+        if manual_rows: manual.append({'recipe':row['name'],'line':'Separate manuelle oder andere Wochenpositionen bleiben erhalten / Separate manual or other-week items are preserved'})
+        if len(owned)>1: manual.append({'recipe':row['name'],'line':'Mehrere Rezeptpositionen: manuell prüfen / Multiple recipe items: review manually'})
+        result.append({**row,'unit_conflict':conflict,'needed':number(row['needed']),'stock':number(row['stock']),'missing':number(deficit),'on_list':key[0] in open_names,'managed_lists':list(dict.fromkeys(x.get('list_id','') for x in owned if not x['done'])),'purchased':purchased,'manual_rows':manual_rows,'managed_count':len(owned)})
+    return {'items':result,'manual':manual[:1000],'manual_count':len(manual),'unresolved_count':unresolved_count,'missing_recipes':missing_recipes[:3000]}
 
 def add_missing(data,start,list_id=''):
+    """Reconcile open, explicitly recipe-managed rows. Never infer legacy provenance."""
     if not isinstance(list_id,str) or list_id and not any(x['id']==list_id for x in data.get('shopping_lists',[])): raise ValueError('Unknown shopping list')
     report=ingredient_report(data,start); added=0
-    open_names={ingredient_key(x['name']) for x in data.get('shopping',[]) if not x['done']}
+    week=start.isoformat()
+    # Stage all writes, so a failed capacity/validation check leaves the list untouched.
+    rows=[dict(x) for x in data.get('shopping',[])]
+    staged={**data,'shopping':rows}
+    seen=set()
     for r in report['items']:
-        key=ingredient_key(r['name'])
-        if r['missing']<=0 or key in open_names or r['unit_conflict']: continue
+        key=(ingredient_key(r['name']),r['unit'])
+        seen.add(key)
+        owned=[x for x in rows if x.get('ingredient_week')==week and x.get('ingredient_unit')==key[1] and ingredient_key(x['name'])==key[0]]
+        # Do not silently move to another list, merge ambiguous duplicates, or count checked items twice against pantry.
+        if r['unit_conflict'] or r['purchased'] or len(owned)>1 or any(x.get('list_id','')!=list_id for x in owned): continue
+        if r['missing']<=0:
+            if owned: rows.remove(owned[0])
+            continue
         qty=format(Decimal(str(r['missing'])).normalize(),'f')+' '+r['unit']
-        change_shopping(data,{'action':'shopping_add','name':r['name'],'quantity':qty,'category':r['category'],'list_id':list_id})
-        added+=1; open_names.add(key)
+        if owned:
+            owned[0]['quantity']=qty
+        else:
+            change_shopping(staged,{'action':'shopping_add','name':r['name'],'quantity':qty,'category':r['category'],'list_id':list_id})
+            rows[-1].update(ingredient_week=week,ingredient_unit=key[1])
+            added+=1
+    # An unparseable ingredient or missing recipe makes removal unsafe.
+    if not report['unresolved_count'] and not report['missing_recipes']:
+        rows[:]=[x for x in rows if x['done'] or x.get('ingredient_week')!=week or x.get('list_id','')!=list_id or (ingredient_key(x['name']),x.get('ingredient_unit')) in seen]
+    data['shopping']=rows
     return added
+
+def meal_change_preview(data,start,today,changes):
+    """Simulate one existing meal edit/deletion; never mutate meals, pantry or shopping."""
+    if not isinstance(changes,dict) or changes.get('action') not in ('meal_edit','meal_delete'):
+        raise ValueError('Invalid meal preview')
+    previous=next((x for x in data.get('meals',[]) if x['id']==changes.get('id')),None)
+    if previous is None: raise ValueError('Unknown meal')
+    if previous['date'] not in [(start+timedelta(days=n)).isoformat() for n in range(7)]:
+        raise ValueError('Meal is outside selected week')
+    if changes['action']=='meal_edit' and changes.get('date') not in [(start+timedelta(days=n)).isoformat() for n in range(7)]:
+        raise ValueError('Preview only supports the selected week')
+    candidate={**data,'meals':[dict(x) for x in data.get('meals',[])]}
+    change_meals(candidate,changes,today)
+    before=ingredient_report(data,start)
+    after=ingredient_report(candidate,start)
+    def indexed(report):
+        return {(ingredient_key(x['name']),x['unit']):x for x in report['items']}
+    a,b=indexed(before),indexed(after)
+    deltas=[]
+    for key in sorted(a.keys()|b.keys()):
+        old,new=a.get(key,{}),b.get(key,{})
+        old_qty,new_qty=old.get('missing',0),new.get('missing',0)
+        if old_qty==new_qty: continue
+        deltas.append({'name':(new or old)['name'],'unit':key[1],'before':old_qty,'after':new_qty,
+                       'review':bool(old.get('unit_conflict') or new.get('unit_conflict') or old.get('purchased') or new.get('purchased') or old.get('manual_rows') or new.get('manual_rows'))})
+    updated=next((x for x in candidate['meals'] if x['id']==previous['id']),None)
+    def summary(row):
+        return {k:row.get(k) for k in ('date','slot','servings','title','cook_id')} if row else None
+    return {'before':summary(previous),'after':summary(updated),'ingredients':deltas[:100],
+            'ingredient_count':len(deltas),'manual':after['manual_count']+len(after['missing_recipes']),
+            'revision':data['revision']}

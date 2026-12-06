@@ -1,10 +1,10 @@
-import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.36.15';
+import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.38.9';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','notifications'];
-const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping']});
+const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:''});
 export function cleanDevice(value){
  const v=value&&typeof value==='object'?value:{},d=defaults();
- return {mode:['standard','tablet','kiosk'].includes(v.mode)?v.mode:d.mode,theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,accent:PALETTE_KEYS.includes(v.accent)?v.accent:d.accent,size:[100,110,120,130].includes(v.size)?v.size:d.size,start:SHORTCUTS.includes(v.start)?v.start:d.start,shortcuts:Array.isArray(v.shortcuts)?[...new Set(v.shortcuts.filter(x=>SHORTCUTS.includes(x)))]:d.shortcuts};
+ return {mode:['standard','tablet','kiosk'].includes(v.mode)?v.mode:d.mode,theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,accent:PALETTE_KEYS.includes(v.accent)?v.accent:d.accent,size:[100,110,120,130].includes(v.size)?v.size:d.size,start:SHORTCUTS.includes(v.start)?v.start:d.start,shortcuts:Array.isArray(v.shortcuts)?[...new Set(v.shortcuts.filter(x=>SHORTCUTS.includes(x)))]:d.shortcuts,wallDiscreet:v.wallDiscreet===true,wallWeather:typeof v.wallWeather==='string'&&/^weather[.][a-z0-9_]{1,200}$/.test(v.wallWeather)?v.wallWeather:''};
 }
 export function moveShortcut(items,from,to){if(!items.includes(from)||!items.includes(to)||from===to)return [...items];const copy=[...items];copy.splice(copy.indexOf(from),1);copy.splice(items.indexOf(to),0,from);return copy}
 const records=new WeakMap(),names={dashboard:['Startseite','Dashboard'],week:['Kalender','Calendar'],'my-tasks':['Meine Aufgaben','My tasks'],shopping:['Einkauf','Shopping'],pantry:['Vorräte','Pantry'],meals:['Essensplan','Meal plan'],recipes:['Rezepte','Recipes'],maintenance:['Wartungen','Maintenance'],inventory:['Inventar','Inventory'],notifications:['Benachrichtigungen','Notifications']};
@@ -25,6 +25,10 @@ function renderPreferences(p,r,t,main,locale){
  const refresh=()=>{store(r);p.render()};
  const select=(title,key,options)=>{const label=el(p,'label',title),s=el(p,'select');s.dataset.device=key;for(const [v,caption] of options){const o=el(p,'option',caption);o.value=String(v);s.append(o)}s.value=String(r.pref[key]);s.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,[key]:key==='size'?Number(s.value):s.value});refresh()});label.append(s);section.append(label)};
  select(t('Gerätemodus','Device mode'),'mode',[['standard',t('Standard','Standard')],['tablet','Tablet'],['kiosk','Kiosk']]);
+ if(r.pref.mode!=='standard'){
+  const privacy=el(p,'label'),check=el(p,'input');check.type='checkbox';check.checked=r.pref.wallDiscreet;check.dataset.wallDiscreet='true';check.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,wallDiscreet:check.checked});refresh()});privacy.append(check,el(p,'span',' '+t('Diskrete Wandansicht (nur Kennzahlen)','Discreet wall view (counts only)')));section.append(privacy,el(p,'small',t('Nur Anzeige, kein Zugriffsschutz. Für gemeinsam genutzte Geräte ein eingeschränktes HA-Konto verwenden.','Presentation only, not access control. Use a restricted HA account on shared devices.')));
+  const weather=p.platformClient?.entityStates('weather')||{},choices=[['',t('Kein Wetter','No weather')],...Object.entries(weather).filter(([id])=>/^weather[.][a-z0-9_]+$/.test(id)).map(([id,s])=>[id,s.attributes?.friendly_name||id])];if(choices.length>1)select(t('Wetterquelle (optional)','Weather source (optional)'),'wallWeather',choices)
+ }
  select(t('Erscheinungsbild','Appearance'),'theme',[['system',t('System','System')],['light',t('Hell','Light')],['dark',t('Dunkel','Dark')]]);
  section.append(renderAppearance(p.ownerDocument,r.pref,locale,(key,value)=>setAppearance(p,r,key,value),false));
  select(t('Schriftgröße','Text size'),'size',[100,110,120,130].map(n=>[n,n+' %']));
@@ -44,6 +48,8 @@ function renderPreferences(p,r,t,main,locale){
 export function installDeviceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,hass=Object.getOwnPropertyDescriptor(Panel.prototype,'hass');
  Object.defineProperty(Panel.prototype,'hass',{...hass,set(h){hass.set.call(this,h);if(this.isConnected&&canAppearance(this))apply(this,record(this))}});
+ Panel.prototype.wallPreferences=function(){const r=record(this);return {discreet:r.pref.wallDiscreet,weather:r.pref.wallWeather}};
+ Panel.prototype.setWallDiscreet=function(value){if(!canAppearance(this)||typeof value!=='boolean')return;const r=record(this);r.pref=cleanDevice({...r.pref,wallDiscreet:value});store(r);this.render()};
  Panel.prototype.render=function(){
   original.call(this);if(this.activeDialog)return;const r=record(this);
   if(!canAppearance(this)){r.open=false;this.removeAttribute('data-device-mode');this.removeAttribute('data-device-accent');this.style.removeProperty('--device-scale');if(typeof this.hass?.themes?.darkMode==='boolean')this.setAttribute('data-theme',this.hass.themes.darkMode?'dark':'light');else this.removeAttribute('data-theme');return}

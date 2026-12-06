@@ -6,7 +6,7 @@ from test_planner import package
 from household_test import planner, access_policy
 from household_test.shopping import change_shopping
 from household_test.pantry import change_pantry
-from household_test.kitchen_catalog import change_catalog, barcode
+from household_test.kitchen_catalog import change_catalog, barcode, week_copy_preview
 from household_test.meals import change_meals, meal_week
 from household_test.backup import export_data, validated
 
@@ -65,6 +65,17 @@ class KitchenTests(unittest.TestCase):
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]["cook_id"],"p")
         self.assertEqual(rows[0]["servings"],2)
+    def test_copy_previous_week_preview_and_free_slots(self):
+        for day,title in (("2026-11-30","Pasta"),("2026-12-01","Soup"),("2026-12-07","Existing")):
+            change_meals(self.data,{"action":"meal_add","date":day,"slot":"dinner","title":title,"servings":2},self.today)
+        before=deepcopy(self.data)
+        preview=week_copy_preview(self.data,date(2026,12,7),self.today)
+        self.assertEqual(self.data,before)
+        self.assertEqual([x["title"] for x in preview["items"]],["Soup"])
+        self.assertEqual(preview["skipped"],1)
+        with self.assertRaises(ValueError): self.catalog("template_copy_previous",week="2026-12-07",revision=-1,confirmation="COPY")
+        for _ in range(2): self.catalog("template_copy_previous",week="2026-12-07",revision=self.data["revision"],confirmation="COPY")
+        self.assertEqual([x["title"] for x in meal_week(self.data,date(2026,12,7))],["Existing","Soup"])
     def test_backup_scoped_and_legacy(self):
         rid=self.make_list()
         self.catalog("product_add",name="Milk",list_id=rid,barcode="3017620422003",source="Open Food Facts")

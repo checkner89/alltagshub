@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {consumeAndroidRoute} from '../custom_components/haushalt_planer/static/android-route.js';
 import {PlatformClient} from '../custom_components/haushalt_planer/static/platform-client.js';
-import {upcomingFamilyEvents} from '../custom_components/haushalt_planer/static/family-calendar-ui.js';
+import {upcomingFamilyEvents,familyEventTiming} from '../custom_components/haushalt_planer/static/family-calendar-ui.js';
+test('family calendar relative timing respects all-day boundaries and expired events',()=>{const today='2026-12-06',now=Date.parse('2026-12-06T09:00:00Z');assert.deepEqual(familyEventTiming({start:'2026-12-06T09:15:00Z',end:'2026-12-06T10:00:00Z'},today,now),{kind:'relative',value:15,unit:'minute'});assert.deepEqual(familyEventTiming({start:'2026-12-06T08:30:00Z',end:'2026-12-06T09:30:00Z'},today,now),{kind:'now'});assert.equal(familyEventTiming({start:'2026-12-06T08:00:00Z',end:'2026-12-06T09:00:00Z'},today,now),null);assert.deepEqual(familyEventTiming({start:'2026-12-07',end:'2026-12-08'},today,now),{kind:'relative',value:1,unit:'day'});assert.deepEqual(familyEventTiming({start:'2026-12-05',end:'2026-12-07'},today,now),{kind:'today'});assert.equal(familyEventTiming({start:'2026-12-05',end:'2026-12-06'},today,now),null)});
 test('family calendar filters expired events and deduplicates overlapping weeks',()=>{const future={calendar:'calendar.school',start:'2026-12-03',end:'2026-12-04',summary:'Parent meeting'},timed={calendar:'calendar.care',start:'2026-12-02T10:00:00Z',end:'2026-12-02T11:00:00Z',summary:'Care'};assert.deepEqual(upcomingFamilyEvents([future,future,timed,{...future,end:'2026-12-01'},{...timed,end:'2026-11-30T10:00:00Z'}],'2026-12-01',Date.parse('2026-12-01T10:00:00Z')),[timed,future])});
 import {recipeInput,aiEntityStatus,aiErrorKey} from '../custom_components/haushalt_planer/static/ai-ui.js';
 test('AI recipe input copies only explicit recipe text and never images, source URL or internal IDs',()=>{const result=recipeInput({title:'Pasta',yield:'2',ingredients:'200 g pasta',instructions:'Cook',notes:'Note',id:'SECRET_ID',link:'https://example.com/secret',images:['PRIVATE_IMAGE'],nutrition:'Unverified'});assert.match(result,/Pasta/);assert.match(result,/Servings: 2/);assert.doesNotMatch(result,/SECRET_ID|PRIVATE_IMAGE|https:|Unverified/);assert.equal(recipeInput({title:'a'.repeat(12001)}).length,12001)});
@@ -158,7 +159,7 @@ for(const lang of ['de','en']){
 }
 
 import {cleanDevice,moveShortcut} from '../custom_components/haushalt_planer/static/device-ui.js';
-test('device preferences reject arbitrary properties and duplicate shortcuts',()=>{assert.deepEqual(cleanDevice({mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'finance',shortcuts:['week','week','finance','shopping'],session:'secret'}),{mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'dashboard',shortcuts:['week','shopping']});assert.deepEqual(moveShortcut(['dashboard','week','shopping'],'shopping','dashboard'),['shopping','dashboard','week']);assert.deepEqual(moveShortcut(['week'],'finance','week'),['week']);});
+test('device preferences reject arbitrary properties and duplicate shortcuts',()=>{assert.deepEqual(cleanDevice({mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'finance',shortcuts:['week','week','finance','shopping'],session:'secret'}),{mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'dashboard',shortcuts:['week','shopping'],wallDiscreet:false,wallWeather:''});assert.deepEqual(moveShortcut(['dashboard','week','shopping'],'shopping','dashboard'),['shopping','dashboard','week']);assert.deepEqual(moveShortcut(['week'],'finance','week'),['week']);});
 
 import {cleanSelection,sortEvents,eventTime} from '../custom_components/haushalt_planer/static/calendar-ui.js';
 test('calendar selection is limited and events sorted without interpreting markup',()=>{assert.deepEqual(cleanSelection(['calendar.a','calendar.a','calendar.b','sensor.x','calendar.c','calendar.d','calendar.e','calendar.f']),['calendar.a','calendar.b','calendar.c','calendar.d','calendar.e']);const rows=[{calendar:'calendar.a',start:'2026-12-03T08:00:00+01:00',summary:'<event>'},{calendar:'calendar.b',start:'2026-12-01'}];assert.deepEqual(sortEvents(rows),[rows[1],rows[0]]);assert.equal(eventTime(rows[1],'en','Europe/Berlin'),'2026-12-01')});
@@ -404,4 +405,42 @@ test('late privileged response after settings lock is rejected',async()=>{
  const c=new PlatformClient(p,{send:()=>new Promise(r=>resolve=r)});
  const pending=c.request('get');p.token='';resolve({settings_unlocked:true,people:[{food:'private'}]});
  await assert.rejects(pending,/Stale session/);
+});
+
+test('calendar agenda and source views preserve exclusive end and keep sources separate',async()=>{
+ const {calendarGroups}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
+ const rows=[{calendar:'calendar.a',start:'2026-12-06',end:'2026-12-08',summary:'A'},{calendar:'calendar.b',start:'2026-12-07T10:00:00Z',end:'2026-12-07T11:00:00Z',summary:'B'}];
+ const days=['2026-12-06','2026-12-07','2026-12-08'];
+ assert.deepEqual(calendarGroups(rows,days,'Europe/Berlin','agenda').map(([key,v])=>[key,v.map(x=>x.row.summary)]),[['2026-12-06',['A']],['2026-12-07',['A','B']]]);
+ assert.deepEqual(calendarGroups(rows,days,'Europe/Berlin','sources').map(([key,v])=>[key,v.length]),[['calendar.a',1],['calendar.b',1]]);
+});
+
+test('calendar timeline separates ongoing and upcoming timed appointments from all-day events',async()=>{
+ const {calendarTimeline}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
+ const rows=[{calendar:'calendar.a',start:'2026-12-06',end:'2026-12-07',summary:'Holiday'},{calendar:'calendar.a',start:'2026-12-06T08:30:00Z',end:'2026-12-06T10:00:00Z',summary:'Now'},{calendar:'calendar.a',start:'2026-12-06T12:00:00Z',end:'2026-12-06T13:00:00Z',summary:'Next'}];
+ const result=calendarTimeline(rows,'2026-12-06','Europe/Berlin',Date.parse('2026-12-06T09:00:00Z'));
+ assert.equal(result.ongoing.title,'Now');assert.equal(result.next.title,'Next');assert.equal(result.allDayCount,1);
+});
+
+test('special days require explicit source category and all-day event',async()=>{
+ const {cleanCalendarKinds,specialCalendarDays}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
+ const kinds=cleanCalendarKinds({'calendar.a':'holiday','calendar.b':'absence','calendar.secret':'birthday'},['calendar.a','calendar.b']);
+ assert.deepEqual(kinds,{'calendar.a':'holiday','calendar.b':'absence'});
+ const rows=[{calendar:'calendar.a',start:'2026-12-06',end:'2026-12-08',summary:'Holiday'},{calendar:'calendar.b',start:'2026-12-06T09:00:00Z',end:'2026-12-06T10:00:00Z',summary:'Timed'},{calendar:'calendar.secret',start:'2026-12-06',end:'2026-12-07',summary:'Hidden'}];
+ const result=specialCalendarDays(rows,['2026-12-06','2026-12-07','2026-12-08'],'Europe/Berlin',kinds);
+ assert.deepEqual([...result].map(([day,values])=>[day,values.map(x=>x.row.summary)]),[['2026-12-06',['Holiday']],['2026-12-07',['Holiday']]]);
+});
+
+test('wall view stores explicit safe preferences and projects counts only',async()=>{
+ const {wallCounts}=await import('../custom_components/haushalt_planer/static/experience-ui.js');
+ assert.equal(cleanDevice({wallDiscreet:true,wallWeather:'weather.home'}).wallWeather,'weather.home');
+ assert.equal(cleanDevice({wallDiscreet:true,wallWeather:'person.secret'}).wallWeather,'');
+ assert.deepEqual(wallCounts({today:'2026-12-06',rows:[{id:'a',date:'2026-12-06',name:'SECRET',done:false}],shopping:[{name:'PRIVATE',done:false}],today_meals:{items:[{title:'HIDDEN'}]}}),{tasks:1,shopping:1,meals:1});
+});
+
+
+test('native HA shopping copy imports only unique valid open names, without private descriptions',async()=>{
+ const {nativeImportRows}=await import('../custom_components/haushalt_planer/static/experience-ui.js');
+ const result=nativeImportRows([{name:' Milk ',done:false,note:'private'},{name:'milk',done:false},{name:'Bread',done:true},{name:'',done:false}], 'store');
+ assert.deepEqual(result,{rows:[{name:'Milk',quantity:'',note:'',category:'other',list_id:'store'}],skipped:2});
 });

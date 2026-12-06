@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.36.15';
+import {PREMIUM_CSS} from './premium-design.js?v=0.38.9';
 // Shared, trusted stylesheet for both localizations. Keep theme tokens here.
 export const DESIGN_CSS = `:host{--radius-control:12px;--radius-field:12px;--radius-card:20px;--radius-card-mobile:16px;--touch-target:44px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-20:20px;--checkbox-size:20px;--font-label:13px;--font-body:15px;--font-heading:18px;display:block;min-height:100%;font:400 var(--font-body)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--bg:#eeebe3;--surface:#fffefa;--soft:#eeebe3;--ink:#30291c;--muted:#6c624e;--line:#e4dfd3;--control:#8a806c;--accent:#88672d;--onaccent:#ffffff;--accent-soft:#f3e8cd;--danger:#a42e38;--success:#176b46;--gold:#785414;--gold-soft:#f8f0db;--hero:#f3e8cd;--shadow:rgba(81,70,45,.055);color:var(--ink);background:var(--bg);color-scheme:light}
 :host([data-theme=dark]){--bg:#222421;--surface:#2e302c;--soft:#3b3e36;--ink:#f1ede2;--muted:#b9b3a5;--line:#42443b;--control:#9c9b8d;--accent:#d3b575;--onaccent:#2c2415;--accent-soft:#4c422f;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#3b382e;--shadow:rgba(0,0,0,.16);color-scheme:dark}
@@ -179,7 +179,8 @@ header button[data-action="menu"],button[data-action="dismiss"],.recipe-row butt
 .access-person>div{min-width:0;overflow-wrap:anywhere}.access-person h3{margin:0}
 .access-avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--onaccent);font-weight:650}
 .access-avatar.blue{background:#1d4ed8}.access-avatar.purple{background:#6d28d9}.access-avatar.orange{background:#9a3412}.access-avatar.slate{background:#475569}.access-avatar.green{background:#047857}
-.access-device,.access-task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
+.access-device,.access-routine-task{flex-wrap:wrap;align-items:flex-start!important}.access-routine-task>span{width:100%;font-weight:650}.access-routine-step{width:100%;display:grid;gap:8px;padding:12px;background:var(--soft);border-radius:var(--radius-control);min-width:0}.access-routine-step strong{font-size:clamp(18px,4vw,25px);overflow-wrap:anywhere}.access-routine-step progress{width:100%}.access-routine-step button{min-height:52px;font-size:16px}
+.access-task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
 .access-device:last-child,.access-task:last-child{border-bottom:0}
 .access-device>div:first-child,.access-task>span,.access-task>div{min-width:0;overflow-wrap:anywhere}
 .access-device small,.access-task small{display:block;color:var(--muted);margin-top:4px}

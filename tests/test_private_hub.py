@@ -45,6 +45,27 @@ class PrivateHubTests(unittest.TestCase):
         self.m("family",action="share",id=self.child,revision=1,members=[])
         with self.assertRaises(PermissionError): self.detail("family",self.child,"partner")
 
+    def test_concurrent_shared_record_updates_and_revocation(self):
+        # Both members edit the same revision; a stale second write must not overwrite the first.
+        self.m("family",action="edit",id=self.child,name="Family",profile_type="family",revision=0)
+        self.m("family",action="share",id=self.child,revision=1,members=["partner"])
+        revision=self.detail("family",self.child,"partner")["revision"]
+        first=uuid4().hex; second=uuid4().hex
+        self.m("family",area="event",action="add",id=first,profile_id=self.child,revision=revision,kind="family_event",title="Shared appointment",start=self.now.isoformat(),note="SECRET-NOTE")
+        before=deepcopy(self.data)
+        with self.assertRaises(ValueError):
+            self.m("family",user="partner",area="event",action="add",id=second,profile_id=self.child,revision=revision,kind="family_event",title="Stale appointment")
+        self.assertEqual(self.data,before)
+        self.assertEqual([x["title"] for x in hub.shared_agenda(self.data,"partner",self.now)["items"]],["Shared appointment"])
+        self.assertNotIn("SECRET-NOTE",repr(hub.shared_agenda(self.data,"partner",self.now)))
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])
+        new_revision=self.detail("family",self.child)["revision"]
+        self.m("family",action="share",id=self.child,revision=new_revision,members=[])
+        self.assertEqual(hub.shared_agenda(self.data,"partner",self.now)["items"],[])
+        with self.assertRaises(PermissionError):
+            self.m("family",user="partner",area="event",action="add",id=second,profile_id=self.child,revision=new_revision+1,kind="family_event",title="Revoked")
+        self.assertEqual(len(self.data["profiles"][self.child]["events"]),1)
+
     def test_revision_and_timer_midnight(self):
         start=self.now.replace(day=29,hour=23,minute=30)
         stop=self.now.replace(hour=1,minute=30)

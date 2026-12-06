@@ -34,6 +34,14 @@ def flag(v):
     check(type(v) is bool); return v
 def day(v):
     d=date.fromisoformat(txt(v,10)); check(d.isoformat()==v and 1900<=d.year<=2200); return d
+def shopping_row(rid,x):
+    result={'id':rid,**clean_item(x),'done':flag(x['done'])}
+    if 'ingredient_week' in x or 'ingredient_unit' in x:
+        week=day(x.get('ingredient_week'))
+        unit=x.get('ingredient_unit')
+        check(unit in ('g','ml','piece'))
+        result.update(ingredient_week=week.isoformat(),ingredient_unit=unit)
+    return result
 def rows(v,n):
     check(isinstance(v,list) and len(v)<=n and all(isinstance(x,dict) for x in v))
     return v
@@ -108,7 +116,7 @@ def validated(data,scope,current,today):
                 if 'completion_source' in x: row['completion_source']=txt(x['completion_source'],100)
                 cleanrows.append(row)
             out['weeks'][week]=cleanrows
-    if 'shopping' in data: out['shopping']=[{'id':rid,**clean_item(x),'done':flag(x['done'])} for rid,x in identified(data['shopping'],500)]
+    if 'shopping' in data: out['shopping']=[shopping_row(rid,x) for rid,x in identified(data['shopping'],500)]
     if 'pantry' in data: out['pantry']=[{'id':rid,**clean_stock(x)} for rid,x in identified(data['pantry'],500)]
     if 'recipes' in data:
         out['recipes']=[]; known=set()

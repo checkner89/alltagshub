@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.38.9
+
+- Desktop-Navigation und Heute-Übersicht überarbeitet, Kalenderauswahl vereinfacht; Wochen-, Agenda- und Quellenansicht, laufende Termine sowie explizite Feiertags- und Ferienkalender. / Revised desktop navigation and Today overview; calendar week, agenda and source views, ongoing events and explicit holiday categories.
+- Einkaufsabgleich für Rezeptpositionen, Vorschau von Mengenänderungen, Übernahme freier Mahlzeitenplätze aus der Vorwoche und bestätigtes Kopieren offener HA-To-do-Namen. / Recipe shopping reconciliation, quantity change preview, copy free meal slots from previous week and explicit copy of open HA todo names.
+- Berechtigungsgeschützte Kinderroutinen, gemeinsame Timer mit HA-Ereignis, Wandansicht mit Uhr und optionalem Wetter. / Permission-scoped child routines, shared timers with HA event, wall view with clock and optional weather.
+- Android-Beta-Versionskennung synchronisiert; keine neue native Anmeldung oder Play-Veröffentlichung. Diskrete Ansicht ersetzt keinen Zugriffsschutz; Timer senden ohne Automation keine Push-Nachrichten. / Android beta version aligned; no new native login or Play release. Discreet view is not access control; timers do not send push notifications without automation.
+
 ## 0.36.15
 
 - Freigegebener Designstudio-Entwurf: Linen-Farbwelt mit warmem Canvas, flachen Karten, Desktop-Seitenleiste und kompaktem Heute-Dashboard mit bis zu drei Spalten. Begrüßung, Schnellerfassung, Haushaltsmitglieder, Aufgaben-Fortschrittsring, Kalenderwochenleiste, Speiseplan und Einkauf aus den bereits freigegebenen echten Daten. / Approved Designstudio concept: warm Linen canvas, flat cards, desktop sidebar, Today dashboard with up to three columns and greeting, quick add, household members, task completion dial, calendar week strip, meal plan and shopping based on already authorized data.
