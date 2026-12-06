@@ -437,3 +437,10 @@ test('wall view stores explicit safe preferences and projects counts only',async
  assert.equal(cleanDevice({wallDiscreet:true,wallWeather:'person.secret'}).wallWeather,'');
  assert.deepEqual(wallCounts({today:'2026-12-06',rows:[{id:'a',date:'2026-12-06',name:'SECRET',done:false}],shopping:[{name:'PRIVATE',done:false}],today_meals:{items:[{title:'HIDDEN'}]}}),{tasks:1,shopping:1,meals:1});
 });
+
+
+test('native HA shopping copy imports only unique valid open names, without private descriptions',async()=>{
+ const {nativeImportRows}=await import('../custom_components/haushalt_planer/static/experience-ui.js');
+ const result=nativeImportRows([{name:' Milk ',done:false,note:'private'},{name:'milk',done:false},{name:'Bread',done:true},{name:'',done:false}], 'store');
+ assert.deepEqual(result,{rows:[{name:'Milk',quantity:'',note:'',category:'other',list_id:'store'}],skipped:2});
+});
