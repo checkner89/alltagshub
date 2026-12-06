@@ -762,8 +762,10 @@ async def ws_meal_read(hass,connection,msg):
                 connection.send_result(msg['id'],{'items':result,'revision':rt['data']['revision']}); return
             if p.get('action')=='preview_edit':
                 if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled'] or not preferences(rt['data'])['shopping_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
-                if not policy.can_change(profile,'meal_edit'): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
-                result=await hass.async_add_executor_job(meal_change_preview,rt['data'],start,dt_util.now().date(),p.get('changes'))
+                changes=p.get('changes')
+                if not isinstance(changes,dict) or changes.get('action') not in ('meal_add','meal_edit','meal_delete'): raise ValueError('Invalid meal preview')
+                if not policy.can_change(profile,changes['action']): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+                result=await hass.async_add_executor_job(meal_change_preview,rt['data'],start,dt_util.now().date(),changes)
                 connection.send_result(msg['id'],result); return
             if p.get('action') in ('ingredients','today_ingredients'):
                 if not preferences(rt['data'])['pantry_enabled'] or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
