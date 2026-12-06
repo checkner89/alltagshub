@@ -349,6 +349,30 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' child dashboard opt-in, age views and routine writes stay restricted',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+    const today='2026-12-06';p._hass.user={id:'child-fixture',is_admin:false};
+    p.data={today,revision:1,access:{role:'child',restricted:true,managed:false,others:false,person_id:'p',display_name:'Mila',actions:['toggle','checklist_toggle','shopping_add','shopping_toggle'],child_dashboard:'adventure'},preferences:{shopping_enabled:true},tasks:[{id:'one',name:'Brush teeth',date:today,done:false,checklist:['Brush','Rinse'],checklist_done:['Brush']},{id:'two',name:'Make bed',date:today,done:true}],shopping:[{id:'milk',name:'Milk',quantity:'1 l',done:false}],personal_week:{done:3,total:7}};
+    const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='change'){window.calls.push({type:'haushalt_planer/change',payload:v});const next=structuredClone(p.data);next.revision++;const row=next.tasks.find(x=>x.id===v.id);if(v.action==='checklist_toggle')row.checklist_done.push(v.item);if(v.action==='toggle')row.done=v.done;return next}return original(t,v)};p.render();
+   },lang);
+   assert.equal(await page.locator('.child-dashboard').getAttribute('data-child-dashboard'),'adventure');
+   assert.equal(await page.locator('.child-task-card').count(),2);assert.equal(await page.locator('.child-star-trail span').count(),2);
+   assert.match(await page.locator('.child-progress').innerText(),/1 \/ 2/);assert.match(await page.locator('.child-week-card').innerText(),/3 \/ 7/);
+   assert.equal(await page.locator('[data-action="finance"],[data-action="settings"],.alltagshub-ai,.family-progress,.reward-balance').count(),0);
+   assert.equal(await page.locator('.child-shopping').getAttribute('open'),null);
+   await page.locator('.child-shopping summary').click();assert.ok(await page.getByText('Milk',{exact:true}).isVisible());
+   await page.locator('[data-action="access-routine-next"]').click();await page.waitForFunction(()=>window.panel.data.tasks[0].checklist_done.length===2&&!window.panel.accessWorking);
+   const writes=await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).map(v=>v.payload));assert.deepEqual(writes,[{action:'checklist_toggle',id:'one',item:'Rinse',done:true,expected_revision:1}]);
+   assert.equal(await page.locator('.child-shopping').getAttribute('open'),'');
+   for(const mode of ['explorer','teen']){await page.evaluate(mode=>{window.panel.data.access.child_dashboard=mode;window.panel.render()},mode);assert.equal(await page.locator('.child-dashboard').getAttribute('data-child-dashboard'),mode);assert.equal(await page.locator('.child-star-trail').count(),0);assert.equal(await page.locator('.child-task-icon').count(),mode==='teen'?0:2);for(const width of [320,390,844]){await page.setViewportSize({width,height:844});await noOverflow(page)}}
+   await page.evaluate(()=>{window.panel.data.access.child_dashboard='classic';window.panel.render()});assert.equal(await page.locator('.child-dashboard').count(),0);assert.equal(await page.locator('.child-week-progress').count(),1);
+   await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await page.locator('.child-dashboard,.child-task-card').count(),0);assert.equal(await page.getByText('Brush teeth',{exact:true}).count(),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' family progress uses only account projection',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.family_focus={personal:{done:2,total:5,upcoming:2,reward_points:11},goals:[{id:'tasks',current:4,target:8}]};p.render()},lang);
