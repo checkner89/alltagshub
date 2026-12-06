@@ -175,6 +175,21 @@ class FamilyLifePrivateTests(PrivateHubTests):
         self.assertTrue(all(x.hour==8 for x in occurrences))
         self.assertNotEqual(occurrences[0].utcoffset(),occurrences[-1].utcoffset())
 
+    def test_biweekly_lesson_anchor_and_backup(self):
+        start=self.now.replace(hour=8)
+        self.event("lesson",title="Week A",subject="Math",start=start.isoformat(),end=(start+timedelta(hours=1)).isoformat(),repeat="biweekly",school_break_pause=True)
+        detail=self.detail("family",self.child)
+        self.assertEqual(len(detail["week_agenda"]),1)
+        event=detail["upcoming"][0]
+        self.assertEqual(hub.upcoming_occurrences(event,self.now+timedelta(days=7)),[])
+        self.assertEqual(hub.upcoming_occurrences(event,self.now+timedelta(days=14))[0].date(),start.date()+timedelta(days=14))
+        doc=hub.export_record(self.data,"family","parent",self.child)
+        imported=hub.restore_record(self.data,"family","parent",self.users,doc,self.now)
+        self.assertEqual(self.detail("family",imported)["week_agenda"][0]["repeat"],"biweekly")
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])
+        with self.assertRaises(ValueError):
+            self.event("lesson",title="Invalid",start=start.isoformat(),end=(start+timedelta(days=14)).isoformat(),repeat="biweekly")
+
     def test_school_break_pause_projection_and_private_backup(self):
         self.event("lesson",title="Math",subject="Math",repeat="weekly",school_break_pause=True)
         detail=self.detail("family",self.child)
