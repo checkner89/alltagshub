@@ -31,20 +31,22 @@ export function householdSuggestions(data,available){
  }
  if(prefs.meals_enabled!==false&&data.today_meals&&Array.isArray(data.today_meals.items)&&data.today_meals.items.length===0&&can('meals'))items.push({key:'meal',target:'meals',count:0});
  if(prefs.shopping_enabled!==false)add('shopping','shopping',(data.shopping||[]).filter(x=>!x.done).length);
- return items.slice(0,6);
+ const outlook=householdWeekOutlook(data);
+ if(outlook&&!outlook.personal)add('unassigned','week',outlook.days.reduce((n,x)=>n+x.unassigned,0));
+ return items.slice(0,7);
 }
 export function prioritizedSuggestions(data,available){
  // The dashboard already shows the shopping list and overdue-task count.
  // The next action list should not repeat these, and never overwhelm the user.
- return householdSuggestions(data,available).filter(x=>x.key!=='shopping'&&x.key!=='overdue').slice(0,3);
+ return householdSuggestions(data,available).filter(x=>x.key!=='shopping'&&x.key!=='overdue').sort((a,b)=>Number(b.key==='unassigned')-Number(a.key==='unassigned')).slice(0,3);
 }
 function intelligentToday(p,t,section,available){
  const suggestions=prioritizedSuggestions(p.data,new Set(available.keys()));if(!suggestions.length)return;
  const box=el(p,'div');box.className='intelligent-today';box.append(el(p,'h3',t('Gut zu wissen','Good to know')));
- const titles={overdue:t('Überfällige Aufgaben','Overdue tasks'),maintenance:t('Überfällige Wartung','Overdue maintenance'),low:t('Niedrige Vorräte','Low stock'),expiry:t('Datumsangaben prüfen','Check date labels'),meal:t('Heute ist noch keine Mahlzeit geplant','No meal planned today'),shopping:t('Offene Einkaufsartikel','Open shopping items')};
+ const titles={overdue:t('Überfällige Aufgaben','Overdue tasks'),maintenance:t('Überfällige Wartung','Overdue maintenance'),low:t('Niedrige Vorräte','Low stock'),expiry:t('Datumsangaben prüfen','Check date labels'),meal:t('Heute ist noch keine Mahlzeit geplant','No meal planned today'),shopping:t('Offene Einkaufsartikel','Open shopping items'),unassigned:t('Aufgaben ohne Zuweisung','Unassigned tasks')};
  for(const item of suggestions){
   const row=el(p,'div');row.className='intelligent-row';row.dataset.suggestion=item.key;const title=el(p,'strong',titles[item.key]+(item.count?' · '+item.count:''));row.append(title);
-  const captions={overdue:t('Aufgaben prüfen','Review tasks'),maintenance:t('Wartung prüfen','Review maintenance'),low:t('Vorräte prüfen','Check stock'),expiry:t('Daten prüfen','Check dates'),meal:t('Essen planen','Plan a meal'),shopping:t('Liste öffnen','Open list')};const action=btn(p,captions[item.key],()=>{
+  const captions={overdue:t('Aufgaben prüfen','Review tasks'),maintenance:t('Wartung prüfen','Review maintenance'),low:t('Vorräte prüfen','Check stock'),expiry:t('Daten prüfen','Check dates'),meal:t('Essen planen','Plan a meal'),shopping:t('Liste öffnen','Open list'),unassigned:t('Wochenplan prüfen','Review weekly plan')};const action=btn(p,captions[item.key],()=>{
    if(!permitted(p)||p.tab!=='dashboard'||p.busy||p.activeDialog||p.hasActiveEditor?.()||!p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key===item.target))return;
    if(item.key==='low'||item.key==='expiry'){p.pantryFilter=item.key;p.pantryQuery=''}
    if(item.key==='meal'){p.mealWeek=p.data.week;p.ingredientReport=null}
@@ -104,6 +106,8 @@ function weeklyOutlookUI(p,t,tasks){
   const date=fmt.format(new Date(item.date+'T12:00:00Z')),copy=el(p,'div');copy.append(el(p,'strong',date),el(p,'small',String(item.open)+' '+t('offen','open')+(item.unassigned?' · '+item.unassigned+' '+t('ohne Zuweisung','unassigned'):'')));
   row.append(copy,el(p,'small',item.unknown?t('Bekannt: ','Known: ')+item.minutes+' min':item.minutes+' min'));rows.append(row);
  }
+ const busiest=[...model.days].filter(x=>x.open&&!x.unknown).sort((a,b)=>b.minutes-a.minutes||a.date.localeCompare(b.date))[0];
+ if(busiest?.minutes>0)details.append(el(p,'small',t('Meiste bekannte offene Planungszeit: ','Most known open planned time: ')+fmt.format(new Date(busiest.date+'T12:00:00Z'))+' · '+busiest.minutes+' min'));
  details.append(rows);tasks.append(details);
 }
 function stockReviewUI(p,t,main){
