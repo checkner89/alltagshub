@@ -463,3 +463,6 @@ test('outing templates are bilingual and packing merge retains entries without d
 
 import {outingSuggestions} from '../custom_components/haushalt_planer/static/experience-ui.js';
 test('outing ideas prefer indoor options in rain and shorter activities on busy days',()=>{const t=outingTemplates('en');const r=outingSuggestions(t,[{start:'2026-12-06T12:00:00Z'}],'2026-12-06','rainy');assert.equal(r.items[0].id,'indoor');assert.equal(r.appointments,1);assert.equal(outingSuggestions(t,[],'2026-12-06','sunny').appointments,0)});
+
+import {komootMetricGroups} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('Komoot metrics group source values without inventing totals or conversions',()=>{const r=komootMetricGroups([{id:'sensor.komoot_distance',name:'Distance',unit:'km',value:'12'},{id:'sensor.komoot_speed',name:'Speed',unit:'km/h',value:'9'},{id:'sensor.komoot_elevation',name:'Elevation',unit:'m',value:'200'}]);assert.equal(r.distance[0].value,'12');assert.equal(r.speed[0].value,'9');assert.equal(r.elevation[0].value,'200');assert.equal(r.duration.length,0)});
