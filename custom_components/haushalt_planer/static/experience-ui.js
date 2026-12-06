@@ -1,4 +1,4 @@
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.36.15';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.38.9';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
