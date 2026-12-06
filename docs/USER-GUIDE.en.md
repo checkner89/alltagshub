@@ -98,6 +98,8 @@ In the pantry view, **Open shopping list** returns to the local list. This short
 
 ### Shopping list
 
+**Item search (0.40 development candidate):** Enter at least two characters in the local shopping list item field. The bundled offline catalog contains 819 German/English items across ten shopping categories and selected synonyms. Choosing a suggestion fills the draft name and category; quantity and category remain editable. Saved products and retained completed items in the selected list are preferred for equally relevant matches. Free text remains available. Only Add saves the draft. Search does not send data to external services; the separate Open Food Facts barcode lookup remains optional. Deleted shopping items are not retained in a separate history.
+
 1. Open Shopping → Shopping list. Expand **List: …** to select the HA or Alltagshub list and destination. The chooser is collapsed by default; counters appear after the list. Quick entry only needs an item name; open items follow immediately below.
 2. Expand **Quantity, category & note** for optional details and a destination. Lists may represent stores or other purposes.
 3. Check off items while shopping. Product records and favourites speed up repeat purchases.
