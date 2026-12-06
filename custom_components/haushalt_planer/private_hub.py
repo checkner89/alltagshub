@@ -46,6 +46,9 @@ def upcoming_occurrences(event,now,days=7,include_future=False):
         start+=timedelta(days=step);stop+=timedelta(days=step)
     return result
 
+def manually_cancelled(event, occurrence):
+    return event.get("kind")=="lesson" and occurrence.date().isoformat() in event.get("cancelled_dates",[])
+
 def shared_agenda(data,user,now):
     """Minimal seven-day overview, authorized at the source, without private detail records."""
     kinds=AGENDA_KINDS
@@ -59,7 +62,7 @@ def shared_agenda(data,user,now):
             for start in upcoming_occurrences(event,now):
                 rows.append({"day":start.date().isoformat(),"id":event["id"],"profileId":record["id"],
                              "profileName":record["name"],"title":event.get("title",""),
-                             "kind":event["kind"],"occurrence":start.isoformat(),**({"school_break_pause":True} if event.get("kind")=="lesson" and event.get("school_break_pause") is True else {})})
+                             "kind":event["kind"],"occurrence":start.isoformat(),**({"manually_cancelled":True} if manually_cancelled(event,start) else {}),**({"school_break_pause":True} if event.get("kind")=="lesson" and event.get("school_break_pause") is True else {})})
     rows.sort(key=lambda r:(r["day"],r["occurrence"],r["profileId"],r["id"]))
     return {"items":rows[:40],"loaded":len(profiles)}
     
@@ -109,11 +112,11 @@ def family_detail(profile,payload,now):
         if event["kind"] not in AGENDA_KINDS|{"routine"}: continue
         occurrences=upcoming_occurrences(event,now,include_future=True)
         for start in occurrences:
-            occurrence={**event,"occurrence":start.isoformat()}
+            occurrence={**event,"occurrence":start.isoformat(),"manually_cancelled":manually_cancelled(event,start)}
             upcoming.append(occurrence)
             if start.date()<today+timedelta(days=7):
                 # Dedicated bounded timetable does not depend on the 12-item upcoming preview.
-                week_agenda.append({k:occurrence[k] for k in ("id","kind","start","end","occurrence","title","repeat","subject","school_break_pause") if k in occurrence})
+                week_agenda.append({k:occurrence[k] for k in ("id","kind","start","end","occurrence","title","repeat","subject","school_break_pause","manually_cancelled") if k in occurrence})
     week_agenda=sorted(week_agenda,key=lambda e:(datetime.fromisoformat(e["occurrence"]),e["id"]))
     week_total=len(week_agenda)
     upcoming=sorted(upcoming,key=lambda e:datetime.fromisoformat(e["occurrence"]))[:12]
@@ -239,7 +242,7 @@ def due_reminders(data,now,enabled_modules):
             if not record.get("reminders",False) or record.get("reminder_sent")==day_key: continue
             if module=="family":
                 summary=family_detail(record,{},now)
-                due=any(datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() for row in summary["upcoming"]) or any(datetime.fromisoformat(row["start"]).astimezone(now.tzinfo).date()<=now.date() for row in summary["organization"]["open_todos"])
+                due=any(not row.get("manually_cancelled",False) and datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() for row in summary["upcoming"]) or any(datetime.fromisoformat(row["start"]).astimezone(now.tzinfo).date()<=now.date() for row in summary["organization"]["open_todos"])
             else:
                 due=any(row["next_date"]<=day_key or bool(row.get("cancellation_date") and row["cancellation_date"]<=day_key) for row in record["contracts"].values())
             if due: result.append((module,record["id"],record["owner"]))
