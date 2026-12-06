@@ -291,9 +291,49 @@ function renderImageDraft(p,t,locale){
  main.append(section)
 }
 
+// Dashboard briefing sends counts only, after the exact payload is shown and confirmed.
+const dailyStates=new WeakMap();
+export function dailyBriefCounts(data){
+ if(!data?.access||data.access.restricted)return null;
+ const person=data.self_person||'',linked=!!person&&(data.people||[]).some(x=>x.id===person);
+ if(person&&!linked||!linked&&data.access.role!=='admin'&&data.access.others!==true)return null;
+ const rows=new Map();
+ for(const x of [...(data.rows||[]),...(data.overdue||[])])if(x?.id&&!x.skipped&&typeof x.date==='string'&&x.date<=data.today&&(!linked||x.person===person))rows.set(x.id,x);
+ const all=[...rows.values()],open=all.filter(x=>!x.done),today=all.filter(x=>x.date===data.today);
+ const result={open_tasks:today.filter(x=>!x.done).length,overdue_tasks:open.filter(x=>x.date<data.today).length,completed_tasks:today.filter(x=>x.done).length,known_task_minutes:open.reduce((n,x)=>n+(Number.isInteger(x.minutes)&&x.minutes>=0?x.minutes:0),0)};
+ if(data.preferences?.shopping_enabled!==false&&Array.isArray(data.shopping))result.open_shopping=data.shopping.filter(x=>!x.done).length;
+ if(data.preferences?.meals_enabled!==false&&Array.isArray(data.today_meals?.items))result.planned_meals=data.today_meals.items.length;
+ if(data.preferences?.maintenance_enabled!==false&&Array.isArray(data.maintenance))result.overdue_maintenance=data.maintenance.filter(x=>x.status==='overdue').length;
+ return result;
+}
+function dailyAllowed(p){return !!(p.isConnected&&p.hass?.user?.id&&p.tab==='dashboard'&&p.data?.preferences?.ai_enabled===true&&!p.data?.access?.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard&&!p.dashboardDraft&&!p.ownerDocument?.hidden&&defaultEntity(p)&&dailyBriefCounts(p.data))}
+function renderDailyBrief(p,t,locale){
+ if(!dailyAllowed(p)){dailyStates.delete(p);return}
+ const main=p.shadowRoot.querySelector('main');if(!main)return;
+ const counts=dailyBriefCounts(p.data),payload=JSON.stringify(counts),entity=defaultEntity(p),scope=JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,entity,payload]);
+ let s=dailyStates.get(p);if(s?.scope!==scope){s={scope,busy:false,error:'',result:null,open:false};dailyStates.set(p,s)}
+ const valid=()=>dailyAllowed(p)&&dailyStates.get(p)===s&&JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,defaultEntity(p),JSON.stringify(dailyBriefCounts(p.data))])===scope;
+ const section=el(p,'section');section.className='ai-daily-brief';
+ const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('KI-Tagesbriefing (optional)','AI daily briefing (optional)')),el(p,'p',t('Drei kurze Planungsideen aus zusammengefassten Anzahlen. Keine Namen, Aufgabentitel, Kalendertexte oder privaten Notizen werden übertragen.','Up to three planning ideas from aggregate counts. No names, task titles, calendar text or private notes are sent.')));
+ details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
+ const labels={open_tasks:t('Heute offene Aufgaben','Open tasks today'),overdue_tasks:t('Überfällige Aufgaben','Overdue tasks'),completed_tasks:t('Heute erledigt','Completed today'),known_task_minutes:t('Bekannte offene Minuten','Known open minutes'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),planned_meals:t('Geplante Mahlzeiten','Planned meals'),overdue_maintenance:t('Überfällige Wartung','Overdue maintenance')};
+ const summary=Object.entries(counts).map(([k,v])=>labels[k]+': '+v).join(' · ');
+ details.append(el(p,'small',summary));
+ const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Tagesbriefing erstellen','Generate daily briefing'),async()=>{
+  if(!valid()||s.busy||p.busy||p.activeDialog)return;
+  if(!await p.confirmDialog(t('Diese Anzahlen an den eingestellten KI-Anbieter senden? Kosten möglich. ','Send these counts to the configured AI provider? Charges may apply. ')+summary)||!valid())return;
+  s.busy=true;s.error='';s.result=null;p.render();
+  try{const response=await p.request('ai_draft',{mode:'daily_brief',entity,text:payload,language:locale,consent:true});if(valid()&&response?.mode==='daily_brief'&&Array.isArray(response.draft?.items))s.result=response.draft.items}
+  catch(e){if(valid())s.error=aiErrorKey(e)}
+  finally{s.busy=false;if(valid())p.render()}
+ },'active');run.dataset.aiDailyBrief='true';run.disabled=p.busy||s.busy;details.append(run);
+ if(s.error)details.append(el(p,'p',errorText(t,s.error)));
+ if(s.result){details.append(el(p,'small',t('KI-Vorschläge prüfen. Nichts wird automatisch geändert.','Review AI suggestions. Nothing is changed automatically.')));for(const x of s.result){details.append(el(p,'strong',String(x.title||'')),el(p,'p',String(x.note||'')))}}
+ section.append(details);main.append(section);
+}
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
- Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
+ Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);dailyStates.delete(this);if(!this.activeDialog)this.render()}else if((permitted(this)||dailyAllowed(this))&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);dailyStates.delete(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
+ Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(!this.activeDialog)renderDailyBrief(this,t,locale);if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
 }

@@ -1,5 +1,5 @@
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.41.9';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.41.9';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.42.9';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.42.9';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -31,20 +31,22 @@ export function householdSuggestions(data,available){
  }
  if(prefs.meals_enabled!==false&&data.today_meals&&Array.isArray(data.today_meals.items)&&data.today_meals.items.length===0&&can('meals'))items.push({key:'meal',target:'meals',count:0});
  if(prefs.shopping_enabled!==false)add('shopping','shopping',(data.shopping||[]).filter(x=>!x.done).length);
- return items.slice(0,6);
+ const outlook=householdWeekOutlook(data);
+ if(outlook&&!outlook.personal)add('unassigned','week',outlook.days.reduce((n,x)=>n+x.unassigned,0));
+ return items.slice(0,7);
 }
 export function prioritizedSuggestions(data,available){
  // The dashboard already shows the shopping list and overdue-task count.
  // The next action list should not repeat these, and never overwhelm the user.
- return householdSuggestions(data,available).filter(x=>x.key!=='shopping'&&x.key!=='overdue').slice(0,3);
+ return householdSuggestions(data,available).filter(x=>x.key!=='shopping'&&x.key!=='overdue').sort((a,b)=>Number(b.key==='unassigned')-Number(a.key==='unassigned')).slice(0,3);
 }
 function intelligentToday(p,t,section,available){
  const suggestions=prioritizedSuggestions(p.data,new Set(available.keys()));if(!suggestions.length)return;
  const box=el(p,'div');box.className='intelligent-today';box.append(el(p,'h3',t('Gut zu wissen','Good to know')));
- const titles={overdue:t('Überfällige Aufgaben','Overdue tasks'),maintenance:t('Überfällige Wartung','Overdue maintenance'),low:t('Niedrige Vorräte','Low stock'),expiry:t('Datumsangaben prüfen','Check date labels'),meal:t('Heute ist noch keine Mahlzeit geplant','No meal planned today'),shopping:t('Offene Einkaufsartikel','Open shopping items')};
+ const titles={overdue:t('Überfällige Aufgaben','Overdue tasks'),maintenance:t('Überfällige Wartung','Overdue maintenance'),low:t('Niedrige Vorräte','Low stock'),expiry:t('Datumsangaben prüfen','Check date labels'),meal:t('Heute ist noch keine Mahlzeit geplant','No meal planned today'),shopping:t('Offene Einkaufsartikel','Open shopping items'),unassigned:t('Aufgaben ohne Zuweisung','Unassigned tasks')};
  for(const item of suggestions){
   const row=el(p,'div');row.className='intelligent-row';row.dataset.suggestion=item.key;const title=el(p,'strong',titles[item.key]+(item.count?' · '+item.count:''));row.append(title);
-  const captions={overdue:t('Aufgaben prüfen','Review tasks'),maintenance:t('Wartung prüfen','Review maintenance'),low:t('Vorräte prüfen','Check stock'),expiry:t('Daten prüfen','Check dates'),meal:t('Essen planen','Plan a meal'),shopping:t('Liste öffnen','Open list')};const action=btn(p,captions[item.key],()=>{
+  const captions={overdue:t('Aufgaben prüfen','Review tasks'),maintenance:t('Wartung prüfen','Review maintenance'),low:t('Vorräte prüfen','Check stock'),expiry:t('Daten prüfen','Check dates'),meal:t('Essen planen','Plan a meal'),shopping:t('Liste öffnen','Open list'),unassigned:t('Wochenplan prüfen','Review weekly plan')};const action=btn(p,captions[item.key],()=>{
    if(!permitted(p)||p.tab!=='dashboard'||p.busy||p.activeDialog||p.hasActiveEditor?.()||!p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key===item.target))return;
    if(item.key==='low'||item.key==='expiry'){p.pantryFilter=item.key;p.pantryQuery=''}
    if(item.key==='meal'){p.mealWeek=p.data.week;p.ingredientReport=null}
@@ -104,6 +106,8 @@ function weeklyOutlookUI(p,t,tasks){
   const date=fmt.format(new Date(item.date+'T12:00:00Z')),copy=el(p,'div');copy.append(el(p,'strong',date),el(p,'small',String(item.open)+' '+t('offen','open')+(item.unassigned?' · '+item.unassigned+' '+t('ohne Zuweisung','unassigned'):'')));
   row.append(copy,el(p,'small',item.unknown?t('Bekannt: ','Known: ')+item.minutes+' min':item.minutes+' min'));rows.append(row);
  }
+ const busiest=[...model.days].filter(x=>x.open&&!x.unknown).sort((a,b)=>b.minutes-a.minutes||a.date.localeCompare(b.date))[0];
+ if(busiest?.minutes>0)details.append(el(p,'small',t('Meiste bekannte offene Planungszeit: ','Most known open planned time: ')+fmt.format(new Date(busiest.date+'T12:00:00Z'))+' · '+busiest.minutes+' min'));
  details.append(rows);tasks.append(details);
 }
 function stockReviewUI(p,t,main){
@@ -916,13 +920,13 @@ function weekCopyUI(p,t,main){
  target.append(box);
 }
 function mealImpactUI(p,t,main){
- const d=p.mealDraft;if(p.tab!=='meals'||!d?.id||!p.ingredientEnabled?.()||p.data.preferences?.shopping_enabled===false||p.data.access?.actions?.includes('meal_edit')!==true)return;
+ const d=p.mealDraft;if(p.tab!=='meals'||!d||d.generated_recipe||(!d.id&&!d.recipe_id)||!p.ingredientEnabled?.()||p.data.preferences?.shopping_enabled===false||p.data.access?.actions?.includes(d.id?'meal_edit':'meal_add')!==true)return;
  const target=main.querySelector('.meal-editor-actions');if(!target)return;
  const r=record(p),initialKey=JSON.stringify([p.data.revision,d]);if(r.mealImpact?.key!==initialKey)r.mealImpact=null;
  const box=el(p,'div');box.className='meal-impact-preview';const request=btn(p,t('Auswirkungen auf Einkauf prüfen','Review shopping impact'),async()=>{
   if(p.busy||p.activeDialog||p.mealDraft!==d)return;const scope=p.platformClient.requestScope(),revision=p.data.revision,week=p.mealWeek||p.data.week,key=JSON.stringify([p.data.revision,d]);
   request.disabled=true;
-  try{const changes={...d,action:'meal_edit'};const result=await p.request('meal_read',{action:'preview_edit',week,changes});
+  try{const changes={...d,action:d.id?'meal_edit':'meal_add'};const result=await p.request('meal_read',{action:'preview_edit',week,changes});
    if(!permitted(p)||p.tab!=='meals'||p.mealDraft!==d||p.platformClient.requestScope()!==scope||JSON.stringify([p.data.revision,d])!==key||result?.revision!==revision)return;
    r.mealImpact={key,result};p.render()
   }catch{if(permitted(p)&&p.mealDraft===d&&JSON.stringify([p.data.revision,d])===key){r.mealImpact={key,error:true};p.render()}}

@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.41.9-115e55" alt="Version 0.41.9">
+<img src="https://img.shields.io/badge/Version-0.42.9-115e55" alt="Version 0.42.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -18,6 +18,10 @@ Consistent cards, calm accent colors, six palettes and adaptive views. The visua
 
 The new interface follows the approved Designstudio concept: desktop sidebar, compact three-column Today view and single-column mobile cards. Device/general settings offer eight color palettes and light/dark/system. Existing color selections are retained per HA account and browser. New device preferences start with Linen.
 
+
+## New in 0.42.9 · Household intelligence
+
+Weekly suggestions with selectable days, optional grocery needs, dietary matching and shopping impact previews for newly planned recipes. The calendar flags possible overlapping timed events. Task recommendations show daily and weekly workload before confirmed reassignment. The dashboard highlights unassigned work and offers an optional AI daily briefing (explicit confirmation, aggregate counts only). No automatic rescheduling or adoption of AI output.
 
 ## New in 0.41.9 · Family & shopping
 

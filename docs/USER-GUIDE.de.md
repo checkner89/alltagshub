@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.41.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.42.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -305,7 +305,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.41.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.42.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -471,3 +471,12 @@ Im Android-Verbindungsassistenten **Gerätefunktionen öffnen** wählen. Codes a
 
 
 Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst. Tippe auf „Meine Woche & gemeinsame Ziele“ oder „Haushalt im Überblick“, um Details einzublenden. Bei Warnungen ist die Haushaltsübersicht anfangs geöffnet. Im Essensplan liest der Screenreader beim Plus den Tag vor.
+
+
+## Intelligente Planung (0.42.9)
+
+- **Essensplan → Wochenvorschläge:** Wähle Mittag-/Abendessen, Portionen, Tage und optional Ernährungsprofile. Aktiviere bei Bedarf Gerichte ohne vorhandene Zutaten. Vergangene Tage, vorhandene Mahlzeiten und geladene externe Kalendereinträge werden nicht überschrieben. Ernährungshinweise sind Textabgleiche, kein Allergennachweis.
+- **Kalender:** Bei vollständig und aktuell geladenen ausgewählten Kalendern zeigt ein aufklappbarer Abschnitt mögliche Überschneidungen zeitgebundener Termine. Ganztägige und identische gespiegelte Termine werden nicht als Konflikte gezählt; keine Aussage darüber, welche Person betroffen ist.
+- **Aufgaben im Fokus:** Administratoren mit entsperrten Einstellungen sehen die Auslastung vor/nach einer vorgeschlagenen Neuzuweisung. Erst ausdrücklich bestätigen.
+- **Heute:** Hinweise auf offene Zuweisungen und den Tag mit der meisten bekannten offenen Planungszeit. Das optionale KI-Tagesbriefing nutzt den unter Einstellungen gespeicherten HA-AI-Task-Anbieter und sendet nur die vorab angezeigten Anzahlen nach Zustimmung. Keine Namen, Aufgaben-/Termintitel oder privaten Notizen. Anbietergebühren möglich; Vorschläge sind nicht verbindlich.
+- **Essensplan:** Bei einem neuen verknüpften Rezept oder beim Bearbeiten eines Gerichts kann die Auswirkung auf Einkaufsfehlmengen vor dem Speichern geprüft werden. Der Einkauf bleibt unverändert, bis er separat abgeglichen wird.

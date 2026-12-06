@@ -374,4 +374,15 @@ main :is(.family-quick-actions,.experience-quick,.dialog-actions) button{min-blo
 }
 
 ${PREMIUM_VISUAL_CSS}
+
+/* 0.42 compact day selection and accessible briefing. */
+.weekly-suggestions .weekly-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:4px 12px;min-width:0;margin-block:12px;padding:8px 12px}
+.weekly-suggestions .weekly-days .checkline{min-height:44px;min-width:0;overflow-wrap:anywhere;align-items:center}
+.weekly-suggestions .weekly-days input{flex:none}
+.ai-daily-brief{min-width:0;overflow-wrap:anywhere}
+.ai-daily-brief summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650}
+.ai-daily-brief details>p,.ai-daily-brief details>small,.ai-daily-brief details>strong{display:block;margin-block:8px}
+.ai-daily-brief button{min-height:44px;max-width:100%;margin-block:8px}
+@media(max-width:480px){.weekly-suggestions .weekly-days{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:8px;gap:4px}.ai-daily-brief button{width:100%}}
+@media(max-width:340px){.weekly-suggestions .weekly-days{grid-template-columns:minmax(0,1fr)}}
 `;

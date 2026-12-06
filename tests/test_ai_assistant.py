@@ -81,3 +81,16 @@ class AIImageTests(unittest.TestCase):
             with self.assertRaises(ValueError): ai.parse_result(mode,{"url":url,"mime_type":"image/png"})
         for bad in ({"consent":False},{"text":"a"*161}):
             with self.assertRaises(ValueError): ai.request_data({**p,**bad})
+
+
+class DailyBriefTests(unittest.TestCase):
+    def test_only_aggregate_counts_and_at_most_three_suggestions(self):
+        p={"mode":"daily_brief","entity":"ai_task.example","text":'{"open_tasks":2}',"language":"de","consent":True}
+        mode,entity,args=ai.request_data(p)
+        self.assertEqual(mode,"daily_brief")
+        self.assertIn("items",args["structure"])
+        for bad in ('{"names":["private"]}','{"open_tasks":true}','{"open_tasks":-1}','[]','{}'):
+            with self.assertRaises(ValueError): ai.request_data({**p,"text":bad})
+        row={"title":"Plan","note":"Review open tasks"}
+        self.assertEqual(ai.parse_result(mode,{"data":{"items":[row]}}),{"items":[row]})
+        with self.assertRaises(ValueError): ai.parse_result(mode,{"data":{"items":[row]*4}})

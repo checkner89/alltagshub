@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.42.9
+
+- 0.42.0–2: Wochenvorschläge mit optionalem Einkauf auch ohne vorhandene Zutaten, erweiterten lokalen Ernährungsprofil-Textabgleichen, erklärten Vorlieben und wählbaren Tagen. / Weekly meal suggestions can include grocery-only meals, extended local dietary text matching, preference explanations and selectable days.
+- 0.42.3–5: mögliche Zeitüberschneidungen aktueller Kalender, ausgeglichenere Aufgabenempfehlungen mit Vorher-/Nachher-Auslastung und Hinweise auf nicht zugeordnete Aufgaben und arbeitsreiche Tage. / Possible timed calendar overlaps, fairer assignment advice with before/after loads, unassigned work and workload peak guidance.
+- 0.42.6–7: optionales KI-Tagesbriefing mit expliziter Zustimmung und ausschließlich zusammengefassten Anzahlen; Einkaufsbedarf-Vorschau auch vor dem Anlegen neuer verknüpfter Mahlzeiten. / Optional consented AI daily briefing using aggregate counts only; shopping impact preview for new linked meals.
+- 0.42.8–9: responsive Tagesauswahl, zugängliche Bedienelemente, DE/EN-Anleitung, synchronisierte HA-/Android-Beta-Version und zusätzliche Regressionstests. / Responsive day selection, accessible controls, bilingual documentation, aligned HA/Android beta version and regression tests. No native sign-in or Play release. Full CI and physical-device acceptance pending.
+
 ## 0.41.9
 
 - Zusammengeführter Entwicklungsstand 0.39–0.41: einheitliche Abstände, responsive Karten, Desktop-Navigation, Einstellungen und Setup-Darstellung; Wochen- und Vorratsvorschau mit bestätigungsgebundenem Einkaufsabgleich. / Consolidated 0.39–0.41 development: consistent spacing, responsive cards, desktop navigation, settings and setup presentation; weekly and stock preview with confirmation-bound shopping reconciliation.

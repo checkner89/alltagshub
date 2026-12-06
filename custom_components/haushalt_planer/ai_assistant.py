@@ -11,6 +11,7 @@ MODES={
     "meal_recipes":("suggestions",),
     "shopping":("items",),
     "todos":("items",),
+    "daily_brief":("items",),
 }
 LIMITS={"title":160,"servings":120,"ingredients":12000,"instructions":16000,"notes":3000}
 ENTITY=re.compile(r"ai_task\.[a-z0-9_]{1,200}\Z")
@@ -20,6 +21,7 @@ PROMPTS={
     "meals":"Suggest up to seven meal ideas based on the input. Return JSON with suggestions: a list of objects with title and note (strings). Do not claim that ingredients are available or that meals are nutritionally or medically appropriate.",
     "meal_recipes":"Generate up to seven meal ideas with complete original recipes. Respect explicitly provided excluded ingredients and dietary instructions; if constraints conflict, do not claim a dish is safe. Return JSON with suggestions, a list of objects with title, note, servings, ingredients, instructions, description, prep_time, cook_time, categories. All fields are strings except categories (list of strings). Servings must be a whole number as a string, 1–100. Ingredients must contain quantities and units, one per line; instructions one step per line. Times are estimates. Do not invent source URLs, claim to check stock, or guarantee medical suitability. Label these as generated recipes, not retrieved recipes.",
     "shopping":"Turn the input into up to twenty shopping items. Return JSON with items: a list of objects with name and quantity (strings). Leave unknown quantities blank. Do not invent prices.",
+    "daily_brief":"Return one to three practical, optional suggestions for planning the day from the explicitly provided aggregate counts only. Return JSON with items: a list of objects with title and note (strings). Do not invent names, tasks, appointments, times, priorities, medical advice or actions. Counts omitted from the source are unknown, not zero.",
     "todos":"Turn the input into up to twenty practical task suggestions. Return JSON with items: a list of objects with title and note (strings). Do not invent dates, assignees or personal facts.",
 }
 
@@ -46,6 +48,12 @@ def request_data(payload):
     if not isinstance(source,str) or not source.strip() or len(source)>12000 or language not in ("de","en"):
         raise ValueError("Invalid input (maximum 12000 characters)")
     if mode=="test" and source!=TEST_TEXT: raise ValueError("Invalid test input")
+    if mode=="daily_brief":
+        counts=json.loads(source)
+        allowed={"open_tasks","overdue_tasks","completed_tasks","known_task_minutes","open_shopping","planned_meals","overdue_maintenance"}
+        if not isinstance(counts,dict) or not counts or not counts.keys()<=allowed or any(type(v) is not int or not 0<=v<=1000000 for v in counts.values()):
+            raise ValueError("Only bounded aggregate counts are accepted")
+        source=json.dumps(counts,sort_keys=True)
     if mode=="recipe_image":
         if len(source)>160: raise ValueError("Invalid dish title")
         return mode,entity,{"task_name":"Alltagshub recipe illustration","entity_id":entity,
@@ -112,7 +120,7 @@ def parse_result(mode,response):
         return {k:field(result[k],LIMITS[k],k=="title") for k in MODES[mode]}
     key=MODES[mode][0]
     rows=result[key]
-    if not isinstance(rows,list) or not 1<=len(rows)<=(7 if mode in ("meals","meal_recipes") else 20):
+    if not isinstance(rows,list) or not 1<=len(rows)<=(3 if mode=="daily_brief" else 7 if mode in ("meals","meal_recipes") else 20):
         raise ValueError("Invalid number of suggestions")
     if mode=="meal_recipes": return {key:[meal_recipe_fields(row) for row in rows]}
     names=("name","quantity") if mode=="shopping" else ("title","note")
