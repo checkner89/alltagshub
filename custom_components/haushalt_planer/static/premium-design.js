@@ -215,6 +215,16 @@ export const PREMIUM_VISUAL_CSS = `
 :host main .settings-category{min-inline-size:0}
 :host main .module-settings-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 :host main :is(.module-settings-item,.settings-integration-info){min-inline-size:0;overflow-wrap:anywhere}
+:host main .setup-progress{display:grid;gap:12px;padding:var(--ah-ui-inset);border-radius:var(--ah-ui-card);min-inline-size:0}
+:host main .setup-progress :is(h2,p,small){margin:0;overflow-wrap:anywhere}
+:host main .setup-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));gap:8px;min-inline-size:0}
+:host main .setup-steps button{min-block-size:44px;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+:host main .setup-demo{min-inline-size:0;border-radius:var(--ah-ui-card)}
+@container ah-workspace (max-width:600px){
+ :host main .setup-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host main .settings-tabs{flex-wrap:wrap}
+ :host main .settings-tabs button{flex:1 1 120px}
+}
 :host main .secure{max-inline-size:min(100%,500px)}
 :host main .secure :is(input,select,textarea){max-inline-size:100%}
 @media(prefers-reduced-motion:reduce){
