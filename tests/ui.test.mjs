@@ -535,3 +535,19 @@ test('shopping amount defaults and legacy free text are locale aware',()=>{
  assert.equal(shoppingAmountText(0,'g','de'),'');
  assert.deepEqual(grocerySearch('milch','de',[{name:'Milch',category:'dairy',quantity:'2 x 500 ml'}])[0],{name:'Milch',category:'dairy',saved:true,quantity:'2 x 500 ml'});
 });
+
+
+import {childDashboardSummary} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('child presentation requires an opted-in child projection, counts actual own tasks and tolerates empty data',()=>{
+ const data={today:'2026-12-06',access:{role:'child',restricted:true,person_id:'p',child_dashboard:'adventure'},tasks:[
+ {id:'one',date:'2026-12-06',done:true},{id:'one',date:'2026-12-06',done:true},
+ {id:'two',date:'2026-12-06',done:false},{id:'other-day',date:'2026-12-07',done:false}],personal_week:{done:3,total:7,secret:'not copied'},private:{secret:'not copied'}};
+ const original=JSON.stringify(data);
+ assert.deepEqual(childDashboardSummary(data),{mode:'adventure',total:2,done:1,open:1,weekly:{done:3,total:7},linked:true});
+ for(const mode of ['explorer','teen'])assert.equal(childDashboardSummary({...data,access:{...data.access,child_dashboard:mode}}).mode,mode);
+ for(const role of ['guest','kiosk','display','member','admin'])assert.equal(childDashboardSummary({...data,access:{...data.access,role}}),null);
+ for(const mode of ['classic','unknown',null])assert.equal(childDashboardSummary({...data,access:{...data.access,child_dashboard:mode}}),null);
+ assert.equal(childDashboardSummary({...data,access:{...data.access,restricted:false}}),null);
+ assert.deepEqual(childDashboardSummary({...data,tasks:[],personal_week:{total:1,done:2},access:{...data.access,person_id:''}}),{mode:'adventure',total:0,done:0,open:0,weekly:null,linked:false});
+ assert.equal(JSON.stringify(data),original);
+});
