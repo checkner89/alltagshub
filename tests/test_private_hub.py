@@ -69,10 +69,12 @@ class PrivateHubTests(unittest.TestCase):
     def test_excursion_links_checklist_agenda_and_backup(self):
         self.m("family",action="edit",id=self.child,name="Family",profile_type="family",revision=0)
         self.m("family",action="share",id=self.child,revision=1,members=["partner"])
-        self.event("excursion",title="Forest walk",start=self.now.isoformat(),activity="hike",place="Forest",route_url="https://www.komoot.com/tour/123?share_token=secret",packing=[{"name":"Water","done":False},{"name":"Jacket","done":False}])
+        self.event("excursion",title="Forest walk",start=self.now.isoformat(),activity="hike",place="Forest",route_url="https://www.komoot.com/tour/123?share_token=secret",packing=[{"name":"Water","done":False},{"name":"Jacket","done":False}],route_preview={"distance_m":1200,"ascent_m":45,"points":[[0,0],[1000,1000]]})
         r=self.detail("family",self.child,"partner");event=r["upcoming"][0]
         self.assertEqual(event["route_url"],"https://www.komoot.com/tour/123")
         self.assertEqual(event["place"],"Forest")
+        self.assertEqual(event["route_preview"]["distance_m"],1200)
+        self.assertNotIn("route_preview",repr(hub.shared_agenda(self.data,"partner",self.now)))
         self.assertEqual(hub.shared_agenda(self.data,"partner",self.now)["items"][0]["kind"],"excursion")
         self.assertNotIn("route_url",repr(hub.shared_agenda(self.data,"partner",self.now)))
         self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["items"],[])

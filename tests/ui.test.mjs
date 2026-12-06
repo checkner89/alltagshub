@@ -444,3 +444,11 @@ test('native HA shopping copy imports only unique valid open names, without priv
  const result=nativeImportRows([{name:' Milk ',done:false,note:'private'},{name:'milk',done:false},{name:'Bread',done:true},{name:'',done:false}], 'store');
  assert.deepEqual(result,{rows:[{name:'Milk',quantity:'',note:'',category:'other',list_id:'store'}],skipped:2});
 });
+
+import {directKomootRoute,routeSketch} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('Komoot URLs and local GPX sketch reject invalid routes',()=>{
+ assert.equal(directKomootRoute('https://www.komoot.com/tour/123?share_token=secret'),'https://www.komoot.com/tour/123');
+ assert.equal(directKomootRoute('https://www.komoot.com.evil.example/tour/123'),'');assert.equal(directKomootRoute('javascript:alert(1)'),'');
+ const sketch=routeSketch([[{lat:51,lon:6,ele:20},{lat:51.01,lon:6,ele:30}]]);assert.ok(sketch.distance_m>1100&&sketch.distance_m<1120);assert.equal(sketch.ascent_m,10);assert.ok(sketch.points.every(p=>p.every(v=>Number.isInteger(v)&&v>=0&&v<=1000)));assert.equal(Object.hasOwn(sketch,'lat'),false);
+ assert.throws(()=>routeSketch([[{lat:100,lon:6},{lat:51,lon:6}]]));
+});

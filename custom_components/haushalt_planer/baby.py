@@ -36,7 +36,18 @@ def excursion_fields(payload,current):
         if type(done) is not bool or name.casefold() in seen: raise ValueError("Invalid packing item")
         seen.add(name.casefold())
         packing.append({"name":name,"done":prior.get(name,False) if current else done})
-    return {"activity":activity,"place":text(payload.get("place",""),200),"route_url":excursion_route(payload.get("route_url","")),"packing":packing}
+    route=payload.get("route_preview")
+    if route is not None:
+        if not isinstance(route,dict): raise ValueError("Invalid route preview")
+        distance=integer(route.get("distance_m"),0,20000000)
+        ascent=route.get("ascent_m")
+        if ascent is not None: ascent=integer(ascent,0,1000000)
+        points=route.get("points")
+        if not isinstance(points,list) or not 2<=len(points)<=200: raise ValueError("Invalid route shape")
+        points=[[integer(p[0],0,1000),integer(p[1],0,1000)] for p in points if isinstance(p,list) and len(p)==2]
+        if len(points)!=len(route["points"]): raise ValueError("Invalid route point")
+        route={"distance_m":distance,"ascent_m":ascent,"points":points}
+    return {"activity":activity,"place":text(payload.get("place",""),200),"route_url":excursion_route(payload.get("route_url","")),"packing":packing,"route_preview":route}
 
 def change_baby(data,payload,user,now):
     profile=require(data.get("profiles",{}),payload.get("profile_id"),user)
