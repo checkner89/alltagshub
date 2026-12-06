@@ -260,7 +260,10 @@ class PlannerTests(unittest.TestCase):
         self.data.setdefault('settings',{})['vacation_mode']=True
         self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),[])
         self.assertFalse(self.data['weeks'][self.week.isoformat()][0]['done'])
+        from household_test.metrics import metrics
+        self.assertTrue(metrics(self.data,self.week)['vacation_mode'])
         self.data['settings']['vacation_mode']=False
+        self.assertFalse(metrics(self.data,self.week)['vacation_mode'])
         self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),before)
 
     def test_reminder_validation(self):
@@ -1181,7 +1184,7 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(m['has_low_stock']); self.assertTrue(m['has_due_maintenance'])
         self.assertEqual((m['next_meal'],m['next_meal_date']),('Updated dish',today))
         self.assertEqual(metrics(self.data,today+timedelta(days=1))['next_meal'],'Tomorrow')
-        self.assertEqual(len(SENSOR_DEFS),18); self.assertEqual(len(BINARY_DEFS),7)
+        self.assertEqual(len(SENSOR_DEFS),18); self.assertEqual(len(BINARY_DEFS),8)
         self.assertEqual(set(m),{x[0] for x in SENSOR_DEFS+BINARY_DEFS}-{'weekly_xp','weekly_xp_goal','challenges_completed','weekly_goal_met'})
         self.data['settings']={k+'_enabled':False for k in ('shopping','pantry','maintenance','meals')}
         m=metrics(self.data,today)
