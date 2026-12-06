@@ -129,8 +129,8 @@ for(const lang of ['de','en'])await test(lang+' personal reward shop mobile and 
 for(const lang of ['de','en'])await test(lang+' product flow: reward templates are drafts and preserve personal balance',async()=>{
  const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
  try{await openAI(page,lang,'rewards');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.preferences.challenges_enabled=true;p.data.preferences.rewards_enabled=true;p.data.self_person='p';p.rewardData={available:40,earned:40,spent:0,deficit:0,rewards:[{id:'r',title:'Coffee',cost:50,category:'food',favorite:true}],redemptions:[],revision:1};p.rewardLoad=async payload=>{window.calls.push({type:'reward-fixture',payload});return true};p.render()},lang);
- const filter=page.locator('.reward-filter select');await filter.selectOption('ready');assert.equal(await page.locator('.reward-card').isVisible(),false);await filter.selectOption('favorite');assert.ok(await page.locator('.reward-card').isVisible());await noOverflow(page);
- await page.locator('[data-action=reward-new]').click();const library=page.locator('.reward-template-library');assert.equal(await library.getAttribute('open'),'');await library.locator('select').selectOption('experience');await library.locator('[data-reward-template=trip]').click();assert.equal(await page.locator('[data-reward-field=cost]').inputValue(),'250');assert.equal(await page.locator('[data-reward-field=category]').inputValue(),'experience');assert.equal(await page.evaluate(()=>window.calls.filter(x=>x.type==='reward-fixture').length),0);
+ const filter=page.locator('.reward-filter select');await filter.selectOption('ready');assert.equal(await page.locator('.reward-card').isVisible(),false);await filter.selectOption('favorite');assert.ok(await page.locator('.reward-card').isVisible());await noOverflow(page);await auditButtonSpacing(page,'reward cards');
+ await page.locator('[data-action=reward-new]').click();const library=page.locator('.reward-template-library');assert.equal(await library.getAttribute('open'),'');await library.locator('select').selectOption('experience');await auditButtonSpacing(page,'reward examples');await library.locator('[data-reward-template=trip]').click();assert.equal(await page.locator('[data-reward-field=cost]').inputValue(),'250');assert.equal(await page.locator('[data-reward-field=category]').inputValue(),'experience');assert.equal(await page.evaluate(()=>window.calls.filter(x=>x.type==='reward-fixture').length),0);
  await page.locator('[data-reward-field=cost]').fill('180');await page.locator('[data-reward-field=description]').fill('Fixture wish');await noOverflow(page);
  await page.locator('[data-action=reward-save]').click();const payload=await page.evaluate(()=>window.calls.filter(x=>x.type==='reward-fixture').at(-1).payload);assert.equal(payload.action,'add');assert.equal(payload.cost,180);assert.equal(payload.category,'experience');assert.equal(payload.description,'Fixture wish');assert.equal(await page.evaluate(()=>window.panel.rewardData.available),40);
  }finally{await page.close()}
@@ -566,6 +566,28 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
 
 
  // Geometry, not just computed styles: catch label-specificity and mobile spacing regressions.
+ async function auditButtonSpacing(page,context){
+  const result=await page.evaluate(()=>{
+   const root=window.panel.shadowRoot,main=root.querySelector('main'),issues=[],compact=[],groups=new Map();
+   const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none';
+   const targets=[...root.querySelectorAll('button,summary,[role=button]')].filter(e=>visible(e)&&!e.closest('[inert]'));
+   const groupSelector='.head,.private-actions,.private-row-actions,.kitchen-actions,.reward-actions,.org-actions,.experience-quick,.meal-actions,.recipe-quick-actions,.settings-password-actions,.settings-integration-actions,.calendar-controls,.family-calendar-controls,.shopping-empty-actions,.device-capture-actions,.savebar';
+   const label=e=>(e.getAttribute('aria-label')||e.textContent||e.dataset.action||'').trim().slice(0,90);
+   for(const e of targets){
+    const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;
+    if(r.height<43.5||r.width<43.5)compact.push({label:label(e),height:r.height,width:r.width});
+    if(e.matches('button')&&main.contains(e)&&e.parentElement.matches(groupSelector)&&r.height<43.5)issues.push({kind:'touch-height',label:label(e),height:r.height});
+    const parent=e.parentElement;if(!groups.has(parent))groups.set(parent,[]);groups.get(parent).push({e,r});
+   }
+   for(const [parent,items] of groups){for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+    const a=items[i],b=items[j],overlapX=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left),overlapY=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);
+    if(overlapX>1&&overlapY>1)issues.push({kind:'overlap',a:label(a.e),b:label(b.e),overlapX,overlapY});
+    if(parent.matches(groupSelector)&&Math.min(a.r.height,b.r.height)>30){const gapX=Math.max(a.r.left,b.r.left)-Math.min(a.r.right,b.r.right),gapY=Math.max(a.r.top,b.r.top)-Math.min(a.r.bottom,b.r.bottom);if(overlapY>Math.min(a.r.height,b.r.height)/2&&gapX>=0&&gapX<5.5||overlapX>Math.min(a.r.width,b.r.width)/2&&gapY>=0&&gapY<5.5)issues.push({kind:'gap',a:label(a.e),b:label(b.e),gapX,gapY})}
+   }}
+   return {count:targets.length,compact,issues};
+  });
+  assert.deepEqual(result.issues,[],context+' '+JSON.stringify(result));return result.count;
+ }
  async function auditCheckboxSpacing(page,context){
   const result=await page.evaluate(()=>{
    const root=window.panel.shadowRoot,issues=[];let checked=0;
@@ -609,12 +631,12 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.waitForFunction(()=>window.panel.getAttribute('data-mobile-layout')==='portrait');
    await page.locator('.mobile-dock').waitFor({state:'visible'});
    for(const key of ['dashboard','shopping','pantry','recipes','meals','week','edit-general']){
-    await route(page,key);await auditCheckboxSpacing(page,'live '+key);await noOverflow(page);
+    await route(page,key);await auditCheckboxSpacing(page,'live '+key);await auditButtonSpacing(page,'live '+key);await noOverflow(page);
    }
    await page.evaluate(()=>{const p=window.panel;p.draft=null;p.startDemo()});
    let checked=0;
    for(const key of ['dashboard','calendar','tasks','my-tasks','shopping','pantry','recipes','meals','maintenance','projects','challenges','rewards','family','finance','settings']){
-    await demoRoute(page,key);checked+=await auditCheckboxSpacing(page,'demo '+key);
+    await demoRoute(page,key);checked+=await auditCheckboxSpacing(page,'demo '+key);await auditButtonSpacing(page,'demo '+key);await noOverflow(page);
    }
    assert.ok(checked>0,'Expected visible demo checkboxes');
   }finally{await page.close()}
@@ -636,7 +658,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  for(const lang of ['de','en'])await test(lang+' product flow: family outings with GPX, Komoot, weather and packing',async()=>{
   const page=await browser.newPage({viewport:{width:393,height:852},hasTouch:true});
   try{await openAI(page,lang,'family');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);const when=p.data.today+'T12:00:00+01:00';const event={id:'outing',kind:'excursion',title:'Forest walk',start:when,end:when,occurrence:when,place:'Forest',activity:'hike',route_url:'https://www.komoot.com/tour/123',packing:[{name:'Water',done:false}]};p.privateId='family';p.privateItems=[{id:'family',name:'Family',profile_type:'family'}];p.privateRecord={id:'family',name:'Family',profile_type:'family',can_manage:true,revision:7,organization:{},rows:[event],upcoming:[event],page:0,page_size:40,total:1};p.hass.states['weather.test']={state:'sunny',attributes:{friendly_name:'Weather fixture'}};p.hass.states['sensor.komoot_distance']={state:'12',attributes:{unit_of_measurement:'km'}};const orig=p.request.bind(p);p.request=(type,payload)=>{if(type==='private'&&payload?.action==='excursion_forecast'){window.calls.push({type,payload});return Promise.resolve({forecast:{condition:'sunny',high:12,unit:'°C',precipitation_probability:10}})}return orig(type,payload)};p.privateWrite=async payload=>{window.calls.push({type:'private-write',payload});return true};p.render()},lang);
-   const panel=page.locator('.excursion-panel'),card=panel.locator('.excursion-card');await card.waitFor();assert.equal(await card.locator('a').getAttribute('href'),'https://www.komoot.com/tour/123');await noOverflow(page);
+   const panel=page.locator('.excursion-panel'),card=panel.locator('.excursion-card');await card.waitFor();assert.equal(await card.locator('a').getAttribute('href'),'https://www.komoot.com/tour/123');await noOverflow(page);await auditButtonSpacing(page,'excursion cards');
    await card.locator('details').last().locator('summary').click();await card.locator('input[type=checkbox]').check();assert.equal(await page.evaluate(()=>window.calls.find(x=>x.type==='private-write')?.payload.action),'toggle_excursion_packing');
    const weather=card.locator('details').first();await weather.locator('summary').click();await weather.locator('select').selectOption('weather.test');await weather.locator('button').click();await weather.getByText('12 °C',{exact:false}).waitFor();assert.equal(await page.evaluate(()=>window.calls.filter(x=>x.payload?.action==='excursion_forecast').length),1);
    await panel.locator('.head>button').first().click();await page.locator('[data-private-field=title]').fill('New outing');await page.locator('[data-private-field=place]').fill('Park');await page.locator('[data-private-field=route_url]').fill('https://www.komoot.com/tour/124');await page.locator('[data-private-field=packing_text]').fill('Water\nJacket');
