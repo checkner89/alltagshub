@@ -55,6 +55,9 @@ def change_shopping(data,payload):
         if item is None: raise ValueError('Einkaufsartikel nicht gefunden.')
         if action=='shopping_edit':
             item.update(checked(payload))
+            # A user edit takes ownership; later recipe reconciliation must not overwrite it.
+            item.pop('ingredient_week',None)
+            item.pop('ingredient_unit',None)
         elif action=='shopping_toggle':
             if type(payload.get('done')) is not bool: raise ValueError('Ungültiger Status.')
             item['done']=payload['done']
