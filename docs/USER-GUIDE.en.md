@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.41.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.42.9 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -303,7 +303,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.41.9` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.42.9` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -469,3 +469,12 @@ Select **Open device tools** from the Android connection guide. Decode codes loc
 
 
 Today’s tasks, events and shopping come first on the home screen. Expand “My week & shared goals” or “Household overview” for details. Warnings expand the overview by default. Screen readers announce the date on meal plan add buttons.
+
+
+## Intelligent planning (0.42.9)
+
+- **Meal plan → Weekly suggestions:** Choose lunch/dinner, servings, days and optional food profiles. Enable meals requiring grocery shopping if desired. Past days, existing meals and loaded external calendar entries remain untouched. Food matching is a text check, not an allergy guarantee.
+- **Calendar:** When all selected calendars are current and successfully loaded, an expandable section flags possible overlapping timed appointments. All-day and identical mirrored events are excluded; conflicts do not identify which person is affected.
+- **Task focus:** Administrators with unlocked settings can review the before/after workload of suggested reassignments. Explicit confirmation is required.
+- **Today:** Review unassigned work and the day with the most known open planned minutes. Optional AI briefing uses the configured HA AI Task provider and sends only the displayed aggregate counts after consent. No names, task/event titles or private notes. Provider charges may apply; suggestions are advisory.
+- **Meal plan:** Preview changes to grocery deficits before saving a newly linked recipe or editing an existing meal. Shopping stays unchanged until separately reconciled.
