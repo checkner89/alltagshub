@@ -71,6 +71,19 @@ class PolicyTests(unittest.TestCase):
             if role=="child": self.assertEqual([x["id"] for x in out["tasks"]],["a"])
             if role=="display": self.assertEqual(out["shopping"],[])
         self.assertEqual(data["shopping"][0]["note"],"secret")
+    def test_child_routine_projection_is_own_task_only(self):
+        data={"revision":1,"weeks":{"w":[{"id":"a","person":"p","name":"Own","date":"2026-12-06","done":False,"checklist":["Dress","Brush teeth"],"checklist_done":["Dress"],"description":"SECRET"},
+             {"id":"b","person":"q","name":"Other","date":"2026-12-06","done":False,"checklist":["OTHER-SECRET"],"checklist_done":[]}]},"settings":{}}
+        child=p.restricted_snapshot(data,date(2026,12,6),self.role("child"),"p")
+        self.assertEqual(len(child["tasks"]),1)
+        self.assertEqual(child["tasks"][0]["checklist"],["Dress","Brush teeth"])
+        self.assertEqual(child["tasks"][0]["checklist_done"],["Dress"])
+        self.assertNotIn("SECRET",repr(child))
+        for role in ("guest","display","kiosk"):
+            view=p.restricted_snapshot(data,date(2026,12,6),self.role(role),"p")
+            self.assertTrue(all("checklist" not in row for row in view["tasks"]))
+        self.assertFalse(p.can_change(self.role("child"),"checklist_toggle","p",{"person":"q"}))
+
     def test_restricted_snapshot_never_exports_recipe_provenance(self):
         data={"revision":1,"weeks":{},"shopping":[{"id":"s","name":"Rice","quantity":"400 g","done":False,"note":"SECRET","ingredient_week":"2026-12-07","ingredient_unit":"g","list_id":"private-destination"}],"settings":{"shopping_enabled":True}}
         for role in ("guest","kiosk","child","display"):

@@ -172,7 +172,13 @@ def restricted_snapshot(data,today,profile,person):
             for row in rows:
                 if row.get("date")!=stamp or row.get("skipped"): continue
                 if role=="child" and (not person or row.get("person")!=person): continue
-                tasks.append({k:row.get(k) for k in ("id","name","date","done")})
+                task={k:row.get(k) for k in ("id","name","date","done")}
+                # Only a child linked to this specific task may receive its checklist.
+                if role=="child" and can_change(profile,"checklist_toggle",person,row):
+                    checklist=[x for x in row.get("checklist",[]) if isinstance(x,str)][:30]
+                    checked=row.get("checklist_done",[])
+                    task.update(checklist=checklist,checklist_done=[x for x in checklist if x in checked])
+                tasks.append(task)
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
