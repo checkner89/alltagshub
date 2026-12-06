@@ -36,6 +36,7 @@ PACKING_TEMPLATES={
     "daytrip":("water","snacks","weather","firstaid"),
     "weekend":("clothes","toiletries","charger","documents"),
     "holiday":("clothes","toiletries","charger","documents","medication","weather"),
+    "departure_return":("windows","appliances","keys","petcare","unpack","laundry","restock","resume_reminders"),
 }
 def _anniversary(row,today):
     original=date.fromisoformat(row["date"])
@@ -99,7 +100,7 @@ def change_family_plan(policy,payload,today):
             template=payload.get("template","")
             if not isinstance(template,str) or template not in ("",*PACKING_TEMPLATES):raise ValueError("Invalid packing template")
             trips.append({"id":uuid4().hex,"title":_text(payload.get("title")),"start":start,"end":end,
-                         "packing":[{"id":uuid4().hex,"template":key,"done":False} for key in PACKING_TEMPLATES.get(template,())]})
+                         "packing":[{"id":uuid4().hex,"template":key,"done":False,**({"phase":"departure" if key in ("windows","appliances","keys","petcare") else "return"} if template=="departure_return" else {})} for key in PACKING_TEMPLATES.get(template,())]})
         elif not trip:raise ValueError("Trip unavailable")
         elif action=="family_trip_edit":
             start,end=_date(payload.get("start")),_date(payload.get("end"))
@@ -110,7 +111,9 @@ def change_family_plan(policy,payload,today):
             trips.remove(trip)
         elif action=="family_trip_pack_add":
             if len(trip["packing"])>=100:raise ValueError("Packing limit")
-            trip["packing"].append({"id":uuid4().hex,"title":_text(payload.get("title")),"done":False})
+            phase=payload.get("phase","packing")
+            if phase not in ("packing","departure","return"):raise ValueError("Invalid checklist phase")
+            trip["packing"].append({"id":uuid4().hex,"title":_text(payload.get("title")),"done":False,**({"phase":phase} if phase!="packing" else {})})
         else:
             item=next((x for x in trip["packing"] if x["id"]==payload.get("item")),None)
             if not item:raise ValueError("Packing item unavailable")
