@@ -133,6 +133,7 @@ async def async_setup_entry(hass,entry):
             publish_metrics(hass,rt)
         for job in jobs:
             if hass.data.get(DOMAIN) is not rt: return
+            if preferences(rt['data'])['vacation_mode']: continue
             if rt['data'].get('reminder_sent',{}).get(job['key'])!=local.date().isoformat(): continue
             # A recipient may have disabled or changed notifications since the batch was prepared.
             who=job['key'].rsplit(':',1)[0]
