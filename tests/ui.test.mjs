@@ -457,3 +457,6 @@ import {komootSensorRows} from '../custom_components/haushalt_planer/static/expe
 test('Komoot sensor projection only uses matching available HA sensors',()=>{const rows=komootSensorRows({'sensor.komoot_distance':{state:'12',attributes:{unit_of_measurement:'km'}},'sensor.other':{state:'secret'},'sensor.komoot_elevation':{state:'unavailable'},'weather.komoot':{state:'sunny'}});assert.deepEqual(rows,[{id:'sensor.komoot_distance',name:'sensor.komoot_distance',value:'12',unit:'km'}])});
 
 test('GPX sketch separates disconnected segments instead of inventing a connecting path',()=>{const r=routeSketch([[{lat:51,lon:6},{lat:51.001,lon:6}],[{lat:52,lon:7},{lat:52.001,lon:7}]]);assert.deepEqual(r.breaks,[2]);assert.ok(r.distance_m>220&&r.distance_m<225)});
+
+import {outingTemplates,mergePackingText} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('outing templates are bilingual and packing merge retains entries without duplicates',()=>{assert.equal(outingTemplates('de').length,7);assert.equal(outingTemplates('en').length,7);assert.equal(mergePackingText('Water\nJacket',['water','Snacks']),'Water\nJacket\nSnacks');assert.equal(mergePackingText(Array.from({length:30},(_,i)=>'item '+i).join('\n'),['extra']).split('\n').length,30)});
