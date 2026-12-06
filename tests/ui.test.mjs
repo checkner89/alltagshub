@@ -421,3 +421,12 @@ test('calendar timeline separates ongoing and upcoming timed appointments from a
  const result=calendarTimeline(rows,'2026-12-06','Europe/Berlin',Date.parse('2026-12-06T09:00:00Z'));
  assert.equal(result.ongoing.title,'Now');assert.equal(result.next.title,'Next');assert.equal(result.allDayCount,1);
 });
+
+test('special days require explicit source category and all-day event',async()=>{
+ const {cleanCalendarKinds,specialCalendarDays}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
+ const kinds=cleanCalendarKinds({'calendar.a':'holiday','calendar.b':'absence','calendar.secret':'birthday'},['calendar.a','calendar.b']);
+ assert.deepEqual(kinds,{'calendar.a':'holiday','calendar.b':'absence'});
+ const rows=[{calendar:'calendar.a',start:'2026-12-06',end:'2026-12-08',summary:'Holiday'},{calendar:'calendar.b',start:'2026-12-06T09:00:00Z',end:'2026-12-06T10:00:00Z',summary:'Timed'},{calendar:'calendar.secret',start:'2026-12-06',end:'2026-12-07',summary:'Hidden'}];
+ const result=specialCalendarDays(rows,['2026-12-06','2026-12-07','2026-12-08'],'Europe/Berlin',kinds);
+ assert.deepEqual([...result].map(([day,values])=>[day,values.map(x=>x.row.summary)]),[['2026-12-06',['Holiday']],['2026-12-07',['Holiday']]]);
+});
