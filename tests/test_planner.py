@@ -1487,3 +1487,26 @@ class MealVisualTests(unittest.TestCase):
             change_meals(data,{'action':'meal_add','date':day.isoformat(),'slot':'dinner','servings':2,'recipe_id':'r','title':'Soup'},today)
         self.assertEqual(ingredient_report(data,today,today)['items'][0]['needed'],200)
         self.assertEqual(ingredient_report(data,today)['items'][0]['needed'],400)
+
+
+class SmartReminderTests(unittest.TestCase):
+    def test_opt_in_rules_respect_time_modules_and_dedup(self):
+        today=date(2026,12,1)
+        cfg={'enabled':True,'service':'mobile_app_test','language':'en','daily_tasks':False,'manual_reminders':True,'warranty':True,'meal_gap':True,'unassigned':True,'shopping_pending':True}
+        data={'people':[{'id':'p','reminder':cfg,'absences':[]}], 'weeks':{'2026-11-30':[{'id':'t','name':'SECRET_TASK','person':'','date':today.isoformat(),'done':False}]},'household_reminders':[{'title':'SECRET_TITLE','date':today.isoformat(),'time':'07:00','done':False},{'title':'Late','date':today.isoformat(),'time':'09:00','done':False},{'title':'Postponed','date':today.isoformat(),'snooze_date':'2026-12-02','done':False}], 'inventory':[{'name':'SECRET_WARRANTY','warranty_until':'2026-12-31'}], 'shopping':[{'name':'SECRET_GROCERY','done':False}]}
+        jobs=planner.reminder_jobs(data,today,'08:00')
+        self.assertEqual(len(jobs),1)
+        message=jobs[0]['message']
+        for expected in ('Due shared reminders: 1','Warranties expiring within 30 days: 1','No lunch or dinner planned','Due unassigned tasks: 1','Open shopping items: 1'):
+            self.assertIn(expected,message)
+        self.assertNotIn('SECRET',message)
+        self.assertEqual(planner.reminder_jobs(data,today,'07:59'),[])
+        data['settings']={'maintenance_enabled':False,'shopping_enabled':False,'meals_enabled':False}
+        message=planner.reminder_jobs(data,today,'08:00')[0]['message']
+        self.assertNotIn('Warranties',message)
+        self.assertNotIn('shopping',message)
+        self.assertNotIn('lunch',message)
+        data['reminder_sent']={jobs[0]['key']:today.isoformat()}
+        self.assertEqual(planner.reminder_jobs(data,today,'08:00'),[])
+        self.assertFalse(planner.clean_reminder({})['manual_reminders'])
+        with self.assertRaises(ValueError): planner.clean_reminder({'meal_gap':'yes'})
