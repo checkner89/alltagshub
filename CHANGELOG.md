@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.36.15
+
+- Freigegebener Designstudio-Entwurf: Linen-Farbwelt mit warmem Canvas, flachen Karten, Desktop-Seitenleiste und kompaktem Heute-Dashboard mit bis zu drei Spalten. Begrüßung, Schnellerfassung, Haushaltsmitglieder, Aufgaben-Fortschrittsring, Kalenderwochenleiste, Speiseplan und Einkauf aus den bereits freigegebenen echten Daten. / Approved Designstudio concept: warm Linen canvas, flat cards, desktop sidebar, Today dashboard with up to three columns and greeting, quick add, household members, task completion dial, calendar week strip, meal plan and shopping based on already authorized data.
+- Acht Farbwelten (Linen, Salbei, Mist, Ozean, Lavendel, Sand, Terrakotta, Graphit), Hell/Dunkel/System und Schnellumschaltung; bestehende Farbauswahl wird beibehalten, Linen für neue Gerätepräferenzen. / Eight color palettes, light/dark/system and quick switch; existing color selection retained, Linen for new device preferences.
+- Bestehende Navigation, Schreiboperationen und Zugriffskontrolle weiterverwendet. Browserprüfungen für den echten Host, Mobilrotation, berechnete Stile und Farbauswahl; Android-Beta-Versionsnummer synchronisiert, native Android-Ansichten bleiben unverändert. / Existing routing, write operations and permissions retained. Browser checks for production host, rotation, computed styles and color selection; Android beta version aligned, native Android screens unchanged.
+
 ## 0.36.14
 
 - Sichtbare Design-Überarbeitung: neutraler Hintergrund im Salbei-Theme, markantere Navigation und Seitenüberschriften, eigenständige Heute-Karten mit Status-Icons und echtem Aufgabenfortschritt. Die visuellen Regeln greifen auch nach den modulbezogenen UI-Erweiterungen. / Visible redesign: neutral Sage canvas, stronger navigation and page headings, independent Today cards with status icons and actual task completion progress. Visual rules also apply after module-level UI extensions.
