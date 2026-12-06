@@ -20,7 +20,7 @@ def catalog(data,module,user):
     keys=("id","name","owner","revision","birth","currency","quick_actions","profile_type")
     return [{**{k:r[k] for k in keys if k in r},"can_manage":r["owner"]==user} for r in collection(data,module).values() if can_access(r,user)]
 
-AGENDA_KINDS={"family_event","appointment","school_event","parent_meeting","exam","caregiver","handover","care_appointment","lesson","regular_activity","holiday_care"}
+AGENDA_KINDS={"family_event","appointment","school_event","parent_meeting","exam","caregiver","handover","care_appointment","lesson","regular_activity","holiday_care","absence"}
 
 def upcoming_occurrences(event,now,days=7,include_future=False):
     """Expand recurring dates in HA local time; include ongoing multi-day events."""
@@ -62,7 +62,7 @@ def shared_agenda(data,user,now):
             for start in upcoming_occurrences(event,now):
                 rows.append({"day":start.date().isoformat(),"id":event["id"],"profileId":record["id"],
                              "profileName":record["name"],"title":event.get("title",""),
-                             "kind":event["kind"],"occurrence":start.isoformat(),**({"manually_cancelled":True} if manually_cancelled(event,start) else {}),**({"school_break_pause":True} if event.get("kind")=="lesson" and event.get("school_break_pause") is True else {})})
+                             "kind":event["kind"],"occurrence":start.isoformat(),**({"end":event["end"]} if event["kind"]=="absence" else {}),**({"manually_cancelled":True} if manually_cancelled(event,start) else {}),**({"school_break_pause":True} if event.get("kind")=="lesson" and event.get("school_break_pause") is True else {})})
     rows.sort(key=lambda r:(r["day"],r["occurrence"],r["profileId"],r["id"]))
     return {"items":rows[:40],"loaded":len(profiles)}
     
