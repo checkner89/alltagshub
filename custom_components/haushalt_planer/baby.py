@@ -71,6 +71,9 @@ def change_baby(data,payload,user,now):
             done=payload.get("done",False)
             if type(done) is not bool: raise ValueError("Invalid checklist state")
             event["done"]=done
+        pause=payload.get("school_break_pause",current.get("school_break_pause",False) if current and current["kind"]==kind=="lesson" else False)
+        if type(pause) is not bool or (pause and kind!="lesson"): raise ValueError("Invalid school break preference")
+        if kind=="lesson": event["school_break_pause"]=pause
         if kind in ("routine","lesson","regular_activity","holiday_care"):
             repeat=payload.get("repeat","none")
             if repeat not in ("none","daily","weekly"): raise ValueError("Invalid repeat")
