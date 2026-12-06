@@ -444,3 +444,36 @@ test('native HA shopping copy imports only unique valid open names, without priv
  const result=nativeImportRows([{name:' Milk ',done:false,note:'private'},{name:'milk',done:false},{name:'Bread',done:true},{name:'',done:false}], 'store');
  assert.deepEqual(result,{rows:[{name:'Milk',quantity:'',note:'',category:'other',list_id:'store'}],skipped:2});
 });
+
+
+import {householdWeekOutlook,stockReview} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('smart week: current week only, deduplicated, personal projection and known minutes',()=>{
+ const data={access:{role:'admin',others:true},today:'2026-12-05',week:'2026-11-30',self_person:'a',people:[{id:'a'},{id:'b'}],rows:[
+  {id:'1',date:'2026-12-05',person:'a',minutes:20},{id:'1',date:'2026-12-05',person:'a',minutes:25},
+  {id:'2',date:'2026-12-05',person:'b',minutes:90},{id:'3',date:'2026-12-06',person:'a',minutes:10,done:true},
+  {id:'4',date:'2026-12-06',person:'a'},{id:'5',date:'2026-12-06',person:'a',minutes:60,skipped:true},
+  {id:'6',date:'2026-12-07',person:'a',minutes:100},{id:'7',date:'2026-12-04',person:'a',minutes:100},
+  {id:'8',date:'2026-02-30',person:'a',minutes:100}],next_rows:[{id:'9',date:'2026-12-07',person:'a',minutes:100}]};
+ const before=JSON.stringify(data);
+ assert.deepEqual(householdWeekOutlook(data),{personal:true,days:[{date:'2026-12-05',open:1,minutes:25,unassigned:0,unknown:0},{date:'2026-12-06',open:1,minutes:0,unassigned:0,unknown:1}]});
+ assert.equal(householdWeekOutlook({...data,access:{restricted:true}}),null);
+ assert.equal(householdWeekOutlook({...data,self_person:'',access:{role:'member',others:false}}),null);
+ assert.equal(householdWeekOutlook({...data,self_person:'missing'}),null);
+ assert.equal(householdWeekOutlook({...data,today:'2026-12-07'}),null);
+ assert.equal(JSON.stringify(data),before);
+});
+test('restocking review uses reorder threshold, target and open name matches without claiming coverage',()=>{
+ const data={access:{role:'admin'},preferences:{},pantry:[
+  {id:'a',name:'Rice',quantity:100,minimum:200,target:500,unit:'g'},
+  {id:'b',name:'Milk',quantity:0.1,minimum:0.3,target:1,unit:'l'},
+  {id:'c',name:'Tea',quantity:2,minimum:2,target:5,unit:'pack'},
+  {id:'d',name:'Flour',quantity:NaN,minimum:2,unit:'kg'},
+  {id:'e',name:'Salt',quantity:0,minimum:1,target:0,unit:'pack'}],
+  shopping:[{name:'  RICE ',quantity:'1 g',done:false},{name:'Milk',quantity:'1 l',done:true}]};
+ const before=JSON.stringify(data);
+ assert.deepEqual(stockReview(data).map(x=>[x.name,x.shortfall,x.onList]),[['Milk',0.9,false],['Salt',1,false],['Rice',400,true]]);
+ assert.deepEqual(stockReview({...data,access:{restricted:true}}),[]);
+ assert.deepEqual(stockReview({...data,preferences:{shopping_enabled:false}}),[]);
+ assert.deepEqual(stockReview({...data,shopping:undefined}),[]);
+ assert.equal(JSON.stringify(data),before);
+});
