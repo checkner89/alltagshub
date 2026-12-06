@@ -47,6 +47,7 @@ from .snapshot import snapshot
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward
 from .child_wallet import wallet_view,change_wallet
+from .family_plan import family_plan_view,change_family_plan
 from . import private_hub, ai_assistant, access_policy as policy
 from .finance_templates import generate_due
 from .sessions import Sessions
@@ -1128,6 +1129,25 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'limit','Subscription limit'); return
             connection.subscriptions[msg['id']]=cancel
             connection.send_result(msg['id'])
+            return
+        if action in ('family_plan_read','family_goal_add','family_goal_progress','family_goal_remove','family_activity_add','family_activity_done','family_activity_remove'):
+            try:
+                if not preferences(rt['data'])['family_enabled']: raise PermissionError()
+                child=profile['role']=='child'
+                if profile['role'] in policy.RESTRICTED and not (child and profile.get('child_dashboard') in ('adventure','explorer','teen')): raise PermissionError()
+                if action=='family_plan_read':
+                    result=family_plan_view(rt['policy'],child)
+                else:
+                    if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError()
+                    candidate=deepcopy(rt['policy'])
+                    change_family_plan(candidate,p,dt_util.now().date())
+                    result=family_plan_view(candidate)
+                    await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+                connection.send_result(msg['id'],result)
+            except PermissionError:
+                connection.send_error(msg['id'],'unauthorized','Not authorized')
+            except (ValueError,TypeError):
+                connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
             connection.send_result(msg['id'],platform.protocol_status('0.38.10')); return
