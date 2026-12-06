@@ -67,6 +67,8 @@ def can_endpoint(profile,endpoint,payload=None):
     if role=="blocked": return False
     if endpoint=="change" and not isinstance(p.get("action"),str): return False
     if role=="admin": return endpoint in SHARED_ENDPOINTS|ADMIN_ENDPOINTS
+    if role=="child" and endpoint=="reward":
+        return profile.get("child_dashboard") in ("adventure","explorer","teen") and p.get("action") in ("child_read","child_request","child_cancel")
     if role in RESTRICTED:
         return endpoint in ("get","platform") or (endpoint=="change" and p.get("action") in LIMITED_ACTIONS[role])
     return endpoint in SHARED_ENDPOINTS
