@@ -124,7 +124,7 @@ class PolicyTests(unittest.TestCase):
             profile=self.role("child",child_dashboard=mode)
             for action in ("child_read","child_request","child_cancel"):
                 self.assertEqual(p.can_endpoint(profile,"reward",{"action":action}),mode!="classic")
-            for action in ("read","add","edit","delete","redeem","child_admin_read","child_admin_add","child_admin_approve","child_admin_reject",None,[]):
+            for action in ("read","add","edit","delete","redeem","child_admin_read","child_admin_add","child_admin_edit","child_admin_delete","child_admin_approve","child_admin_reject",None,[]):
                 self.assertFalse(p.can_endpoint(profile,"reward",{"action":action}))
         for role in ("guest","display","kiosk","blocked"):
             self.assertFalse(p.can_endpoint(self.role(role),"reward",{"action":"child_read"}))
@@ -275,6 +275,47 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         await endpoint(self.hass,self.connection,msg)
         self.assertEqual(self.results[-1][1],{"mode":"test","draft":{"status":"ok"}})
         self.hass.services.async_call.assert_awaited_once()
+
+    async def test_child_reward_endpoint_binds_account_and_requires_admin_settings_access(self):
+        from household_test.rewards import reward_summary,change_reward,child_reward_summary,change_child_reward
+        today=date(2026,11,30); key=today.isoformat()
+        kid=self.user; other=user("other"); admin=user("parent",True)
+        p.set_profile(self.policy,kid,{"revision":0,"role":"child","child_dashboard":"adventure"})
+        p.set_profile(self.policy,other,{"revision":1,"role":"child","child_dashboard":"teen"})
+        self.hass.auth.async_get_user.side_effect=lambda uid: {u.id:u for u in (kid,other,admin)}.get(uid)
+        self.namespace.update(dt_util=SimpleNamespace(now=lambda:datetime(2026,11,30)),deepcopy=deepcopy,
+                              linked_person=lambda hass,data,u:{"member":"a","other":"b"}.get(u.id,""),
+                              reward_summary=reward_summary,change_reward=change_reward,
+                              child_reward_summary=child_reward_summary,change_child_reward=change_child_reward,
+                              publish_metrics=lambda hass,rt:None)
+        data={'settings':{'challenges_enabled':True,'rewards_enabled':True},'revision':1,
+              'people':[{'id':'a'},{'id':'b'}],'weeks':{key:[{'id':'r','person':'a','date':key,'minutes':480,'done':True}]},
+              'xp_archive':{'2026-08-03':{'a':{'xp':100,'completed':2}}}}
+        self.runtime.update(data=data,store=SimpleNamespace(async_save=AsyncMock()),access=SimpleNamespace(allowed=lambda u,t,protected:u.is_admin and t=="unlocked"))
+        endpoint=self.namespace["ws_reward"]
+        async def call(actor,action,**kw):
+            self.connection.user=actor
+            self.results.clear(); self.errors.clear()
+            await endpoint(self.hass,self.connection,{"id":1,"payload":{"action":action,**kw}})
+        await call(kid,"child_admin_add",user_id=kid.id,revision=1,title="Game",cost=50)
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        await call(admin,"child_admin_add",user_id=kid.id,revision=1,title="Game",cost=50)
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        await call(admin,"child_admin_add",user_id=kid.id,revision=1,title="Game",cost=50,token="unlocked")
+        reward=self.results[-1][1]["rewards"][0]["id"]
+        await call(kid,"child_request",user_id=other.id,revision=2,id=reward)
+        request=self.results[-1][1]["requests"][0]["id"]
+        self.assertEqual(self.results[-1][1]["available"],196)
+        await call(other,"child_read",user_id=kid.id)
+        self.assertEqual(self.results[-1][1]["requests"],[])
+        await call(kid,"redeem",id=reward,revision=3,confirmation="REDEEM_REWARD")
+        self.assertEqual(self.errors[-1][1],"unauthorized")
+        await call(admin,"child_admin_approve",user_id=kid.id,id=request,revision=3,confirmation="APPROVE_CHILD_REWARD",token="unlocked")
+        self.assertEqual(self.results[-1][1]["available"],146)
+        self.assertEqual(self.runtime["store"].async_save.await_count,3)
+        await call(admin,"child_admin_approve",user_id=kid.id,id=request,revision=4,confirmation="APPROVE_CHILD_REWARD",token="unlocked")
+        self.assertEqual(self.errors[-1][1],"invalid_input")
+        self.assertEqual(self.runtime["store"].async_save.await_count,3)
 
     async def test_managed_session_and_stale_identity(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"member","managed":True})
