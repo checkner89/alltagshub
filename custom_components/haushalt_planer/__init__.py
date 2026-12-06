@@ -45,6 +45,7 @@ from .dashboard import clean_layout,user_layout
 from .metrics import metrics
 from .search import search_household
 from .snapshot import snapshot
+from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward
 from .child_wallet import wallet_view,change_wallet
@@ -324,7 +325,7 @@ async def authorize(hass,rt,connection,msg,endpoint):
 def projected(rt,data,today,profile,person,requested=None,unlocked=False,cache=None,user=None):
     if profile['role'] in policy.RESTRICTED: return policy.restricted_snapshot(data,today,profile,person)
     base=cache.view(data,today,requested,user.id,user.is_admin,unlocked,person) if cache else snapshot(data,today,requested,unlocked,person)
-    return {**base,'access':policy.access_view(profile,person)}
+    return {**base,'insights':project_insights(base.get('insights',{}),profile),'access':policy.access_view(profile,person)}
 
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('session'):str,vol.Optional('week'):str,vol.Optional('token'):str})
 @websocket_api.async_response
