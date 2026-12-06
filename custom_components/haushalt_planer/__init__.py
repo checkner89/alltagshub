@@ -57,7 +57,7 @@ from . import platform_core as platform
 from .private_records import require
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
+from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR]
@@ -119,7 +119,8 @@ async def async_setup_entry(hass,entry):
             await hass.async_add_executor_job(rt['upload'].expire)
             await hass.async_add_executor_job(rt['backup'].expire)
             local=dt_util.now(); updated,changed=rt['read_cache'].prepare(rt['data'],local.date())
-            jobs=reminder_jobs(updated,local.date(),local.strftime('%H:%M'),hass.config.language)
+            presence={p['entity']: state.state for p in updated['people'] if p.get('entity','').startswith('person.') and p.get('reminder',{}).get('home_only') is True and (state:=hass.states.get(p['entity'])) is not None}
+            jobs=reminder_jobs(updated,local.date(),local.strftime('%H:%M'),hass.config.language,presence)
             if jobs:
                 if not changed: updated=deepcopy(updated)
                 sent=updated.setdefault('reminder_sent',{})
@@ -138,6 +139,9 @@ async def async_setup_entry(hass,entry):
             before=next((p for p in updated['people'] if p['id']==who),None)
             current=next((p for p in rt['data']['people'] if p['id']==who),None)
             if not before or not current or clean_reminder(before.get('reminder',{}))!=clean_reminder(current.get('reminder',{})) or any(a['start']<=local.date().isoformat()<=a['end'] for a in current.get('absences',[])): continue
+            if current.get('reminder',{}).get('home_only'):
+                state=hass.states.get(current.get('entity','')) if current.get('entity','').startswith('person.') else None
+                if state is None or presence_status(current,{current['entity']:state.state})!='home': continue
             if not hass.services.has_service('notify',job['service']):
                 _LOGGER.warning('Configured household mobile notification action is unavailable'); continue
             try:
