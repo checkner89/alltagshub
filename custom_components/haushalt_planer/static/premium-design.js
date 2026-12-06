@@ -24,17 +24,19 @@ export const PREMIUM_VISUAL_CSS = `
 @container ah-workspace (min-width:1100px){
  :host(:not([data-mobile-layout])) main.workspace-main{position:relative;box-sizing:border-box;width:100%;max-width:none;margin:0;min-height:calc(100dvh - 68px);padding-inline-start:264px;padding-inline-end:24px;padding-top:24px}
  :host(:not([data-mobile-layout])) .workspace-sidebar{display:block;position:absolute;inset-block:0;inset-inline-start:0;box-sizing:border-box;width:240px;background:var(--surface);border-inline-end:1px solid var(--line);padding:16px 12px}
- :host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-inner{position:sticky;top:76px;display:grid;gap:6px;max-height:calc(100dvh - 100px);overflow-y:auto;scrollbar-width:thin}
+ :host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-inner{position:sticky;top:76px;display:grid;gap:2px;max-height:calc(100dvh - 100px);overflow-y:auto;scrollbar-width:thin}
  :host(:not([data-mobile-layout])) header:not(.access-header){box-sizing:border-box;width:100%;max-width:none;margin:0;padding-inline:24px;gap:12px;justify-content:flex-start}
  :host(:not([data-mobile-layout])) header:not(.access-header) .brand{flex:1 1 auto;min-width:0}
  :host(:not([data-mobile-layout])) header:not(.access-header)>button,:host(:not([data-mobile-layout])) header:not(.access-header)>.header-more{flex:none}
  :host(:not([data-mobile-layout])) main.workspace-main[data-workspace-complete=true] nav.group-nav{display:none}
  :host(:not([data-mobile-layout])) main.workspace-main:not([data-workspace-complete=true]) nav.group-nav{margin-bottom:20px}
 }
-.workspace-sidebar-label{font-size:10px!important;letter-spacing:.1em;text-transform:uppercase;font-weight:650;color:var(--muted);margin:14px 10px 4px}
+ .workspace-sidebar-label{font-size:11px!important;letter-spacing:.07em;text-transform:uppercase;font-weight:650;color:var(--muted);margin:12px 10px 4px}
 .workspace-sidebar button{display:flex;align-items:center;text-align:start;gap:10px;width:100%;min-height:44px;padding:8px 10px;margin:0;border:0;background:transparent;color:var(--ink);border-radius:7px;box-shadow:none;font-size:14px;font-weight:500;white-space:normal;overflow-wrap:anywhere}
 .workspace-sidebar button svg{width:18px;height:18px;flex:none;color:var(--muted)}
-.workspace-sidebar button[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:650}
+.workspace-sidebar button[aria-current=page]{background:var(--accent-soft);color:var(--ink);font-weight:650;box-shadow:inset 3px 0 var(--accent)}
+.workspace-greeting-next{margin:0;line-height:1.45;overflow-wrap:anywhere}
+:host main .calendar-setup-action{margin-top:4px;min-height:44px}
 .workspace-sidebar button[aria-current=page] svg{color:var(--accent)}
 .workspace-sidebar button:focus-visible{outline-offset:-3px}
 .workspace-sidebar details{margin:0;border:0;padding:0;background:none}
