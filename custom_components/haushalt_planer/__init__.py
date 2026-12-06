@@ -55,7 +55,7 @@ from . import platform_core as platform
 from .private_records import require
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
+from .planner import clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR]
@@ -131,6 +131,11 @@ async def async_setup_entry(hass,entry):
         for job in jobs:
             if hass.data.get(DOMAIN) is not rt: return
             if rt['data'].get('reminder_sent',{}).get(job['key'])!=local.date().isoformat(): continue
+            # A recipient may have disabled or changed notifications since the batch was prepared.
+            who=job['key'].rsplit(':',1)[0]
+            before=next((p for p in updated['people'] if p['id']==who),None)
+            current=next((p for p in rt['data']['people'] if p['id']==who),None)
+            if not before or not current or clean_reminder(before.get('reminder',{}))!=clean_reminder(current.get('reminder',{})) or any(a['start']<=local.date().isoformat()<=a['end'] for a in current.get('absences',[])): continue
             if not hass.services.has_service('notify',job['service']):
                 _LOGGER.warning('Configured household mobile notification action is unavailable'); continue
             try:
