@@ -481,7 +481,7 @@ test('restocking review uses reorder threshold, target and open name matches wit
 
 import {grocerySearch,groceryCatalogSize} from '../custom_components/haushalt_planer/static/experience-ui.js';
 test('local grocery vocabulary has broad coverage, bilingual aliases and bounded suggestions',()=>{
- assert.ok(groceryCatalogSize>=800);
+ assert.equal(groceryCatalogSize,5000);
  assert.deepEqual(grocerySearch('möhren')[0],{name:'Karotten',category:'produce',saved:false});
  assert.deepEqual(grocerySearch('moehren')[0],{name:'Karotten',category:'produce',saved:false});
  assert.deepEqual(grocerySearch('carrots','en')[0],{name:'Carrots',category:'produce',saved:false});
@@ -505,4 +505,33 @@ test('local grocery search reuses only completed entries passed from the selecte
  assert.deepEqual(grocerySearch('milch','de',[],8,rows)[0],{name:'Milch',category:'drinks',saved:false,history:true});
  assert.equal(grocerySearch('milch','de',[],8,rows).some(x=>x.name==='Milch offen'),false);
  assert.deepEqual(grocerySearch('milch','de',[{name:'Milch',category:'dairy'}],8,rows)[0],{name:'Milch',category:'dairy',saved:true});
+});
+
+
+import {groceryDefaultAmount,parseShoppingAmount,shoppingAmountText} from '../custom_components/haushalt_planer/static/experience-ui.js';
+import {OFF_GROCERY_CATALOG} from '../custom_components/haushalt_planer/static/grocery-catalog-off.js';
+test('expanded open grocery vocabulary has 4181 bilingual entries with recognized categories and quantity presets',()=>{
+ assert.equal(OFF_GROCERY_CATALOG.length,4181);
+ assert.equal(new Set(OFF_GROCERY_CATALOG.map(x=>x[1].toLowerCase())).size,4181);
+ for(const row of OFF_GROCERY_CATALOG){assert.ok(row[1]&&row[2]);assert.ok(groceryDefaultAmount(row[1],row[0]));}
+ assert.ok(grocerySearch('abalone','en').some(x=>x.external&&x.category==='meat'));
+});
+test('shopping amount defaults and legacy free text are locale aware',()=>{
+ assert.deepEqual(groceryDefaultAmount('Milch','dairy'),{unit:'l',value:1});
+ assert.deepEqual(groceryDefaultAmount('Eggs','dairy'),{unit:'piece',value:6});
+ assert.deepEqual(groceryDefaultAmount('Karotten','produce'),{unit:'kg',value:1});
+ assert.deepEqual(groceryDefaultAmount('Sahne','dairy'),{unit:'ml',value:200});
+ assert.deepEqual(groceryDefaultAmount('Spaghetti','pantry'),{unit:'g',value:500});
+ assert.deepEqual(groceryDefaultAmount('Basilikum','produce'),{unit:'bunch',value:1});
+ assert.equal(groceryDefaultAmount('Unique custom item','other'),null);
+ assert.deepEqual(parseShoppingAmount('1,5 Liter'),{unit:'l',value:1.5});
+ assert.deepEqual(parseShoppingAmount('500 g'),{unit:'g',value:500});
+ assert.deepEqual(parseShoppingAmount('2 Stk.'),{unit:'piece',value:2});
+ assert.deepEqual(parseShoppingAmount('2 packs'),{unit:'pack',value:2});
+ assert.equal(parseShoppingAmount('2 x 500 g'),null);
+ assert.equal(parseShoppingAmount('3 special packs'),null);
+ assert.equal(shoppingAmountText(1.5,'l','de'),'1,5 l');
+ assert.equal(shoppingAmountText(1.5,'l','en'),'1.5 l');
+ assert.equal(shoppingAmountText(0,'g','de'),'');
+ assert.deepEqual(grocerySearch('milch','de',[{name:'Milch',category:'dairy',quantity:'2 x 500 ml'}])[0],{name:'Milch',category:'dairy',saved:true,quantity:'2 x 500 ml'});
 });
