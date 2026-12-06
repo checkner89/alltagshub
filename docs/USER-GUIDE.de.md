@@ -268,6 +268,12 @@ In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar.
 
 ## 12. Benutzer und Sicherheit
 
+### Optionales Kinderdashboard (0.41-Entwicklungsstand)
+
+Ein Administrator kann unter **Verwaltung → Benutzer & Geräte** ein nicht-administratives HA-Konto mit der Rolle Kind versehen, es mit einer Haushaltsperson verknüpfen und die Darstellung auswählen: Standard (aus), Abenteuer (ca. 4–7 Jahre), Entdecker (ca. 8–12 Jahre) oder Teens (ab ca. 13 Jahren). Die Altersbereiche sind Orientierung; es wird kein Geburtsdatum benötigt. Das Kind meldet sich mit seinem eigenen HA-Konto an und sieht seine eigenen heutigen Aufgaben, Checklisten-Schritte und den persönlichen Wochenfortschritt. Sterne stehen nur für erledigte Aufgaben, nicht für ein Guthaben. Bei freigegebenem Einkaufsmodul bleibt die bestehende gemeinsame Einkaufsliste optional aufklappbar. Keine zusätzlichen Berechtigungen für private Profile, Finanzen, Belohnungseinlösung oder HA-Geräte. Die Einschränkungen gelten in Alltagshub, nicht für die restliche Home-Assistant-Oberfläche.
+
+Unter Aufgabenverwaltung → Aufgabenvorlagen → Kinder & Familienroutinen stehen acht bearbeitbare Routinen mit Checklisten bereit. Sie werden als unplanter Entwurf übernommen; eine erwachsene Person passt sie an, weist sie zu und speichert bewusst. Im persönlichen Belohnungsshop gibt es 22 bearbeitbare Ideen für unterschiedliche Altersgruppen und gemeinsame Aktivitäten. Das ist noch kein elternverwalteter Kindershop, und Grundbedürfnisse oder Zuwendung sind nicht an Punkte zu knüpfen.
+
 HA-Administratoren öffnen Einstellungen → Allgemein → Benutzer & Geräte. Bestehende aktive Konten ohne ausdrückliche Zuweisung behalten ihre bisherigen Rechte; HA-Administratoren bleiben Administratoren.
 
 | Rolle | Zugriff |
