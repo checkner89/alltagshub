@@ -407,4 +407,19 @@ ${PREMIUM_VISUAL_CSS}
 .insight-row progress{width:100%;max-width:100%;min-width:0}
 .insight-row button,.insight-options button,.insight-card button{min-height:44px;white-space:normal;max-width:100%}
 @media(max-width:600px){.insight-row{grid-template-columns:minmax(0,1fr)}.regional-holiday-row{display:grid;gap:4px}}
+
+/* 0.45 family life */
+.family-life-section{min-width:0;display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control);overflow-wrap:anywhere}
+.family-life-section h3{margin:0}
+.family-life-fields{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:end;gap:8px}
+.family-life-fields>*{min-width:0;max-width:100%}
+.family-life-fields :is(input,select,button){min-height:44px;width:100%;max-width:100%}
+.family-life-section button,.family-trip-card button{min-height:44px;white-space:normal;max-width:100%}
+.family-life-day,.family-trip-card{display:grid;gap:8px;min-width:0;padding:10px;border-radius:var(--radius-control);background:var(--soft)}
+.family-trip-card progress{width:100%;max-width:100%}
+.family-trip-card summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.family-pack-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding-block:6px;border-top:1px solid var(--line)}
+.family-pack-row label{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;flex:1}
+.family-pack-row label input{flex:none}
+@media(max-width:480px){.family-life-fields{grid-template-columns:minmax(0,1fr)}.family-life-section{padding:10px}.family-pack-row label{flex:1 1 100%}}
 `;
