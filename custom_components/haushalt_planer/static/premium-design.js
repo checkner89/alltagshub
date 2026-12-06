@@ -1,6 +1,6 @@
 /* Original Alltagshub Designstudio surface and layout. */
 export const PREMIUM_VISUAL_CSS = `
-/* 0.38.9 approved Designstudio implementation; original CSS and native controls. */
+/* 0.38.10 approved Designstudio implementation; original CSS and native controls. */
 :host{--premium-visual-version:3;--premium-canvas:var(--bg);--premium-tile:var(--soft);--premium-card-radius:17px;--premium-card-gap:15px;--premium-depth:none;background:var(--bg);container:ah-workspace / inline-size}
 :host header:not(.access-header){background:var(--bg);border-bottom-color:var(--line)}
 :host header .brand h1{font-size:20px;font-weight:650;letter-spacing:-.04em}

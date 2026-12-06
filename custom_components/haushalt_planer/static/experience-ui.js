@@ -1,4 +1,4 @@
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.38.9';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.38.10';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -297,6 +297,7 @@ function shoppingWorkspace(p,t,main){
  const source=main.querySelector('.experience-shopping-source'),editor=main.querySelector('.shopping-quick'),counts=main.querySelector('.experience-shopping-counts');
  if(!source||!editor||!counts)return;
  main.classList.add('kitchen-shopping-page');
+ const heading=main.querySelector('.pageintro h2');if(heading)heading.textContent=t('Einkaufsliste','Shopping list');
  const toolbar=el(p,'div');toolbar.className='shopping-workflow-toolbar';source.before(toolbar);toolbar.append(source);
  const hint=el(p,'small',t('Liste wählen und Artikel sammeln. Mit „Einkaufen“ startest du den kompakten Abhakmodus.','Choose a list and add items. Select “Shop” to start the compact check-off mode.'));hint.className='shopping-workflow-hint';toolbar.after(hint);
  const layout=el(p,'div'),primary=el(p,'div'),side=el(p,'aside');layout.className='shopping-workspace';primary.className='shopping-workspace-main';side.className='shopping-workspace-side';side.setAttribute('aria-label',t('Weitere Einkaufsfunktionen','Additional shopping tools'));
@@ -305,7 +306,7 @@ function shoppingWorkspace(p,t,main){
  const sections=[...main.children].filter(x=>x.tagName==='SECTION'&&(x.querySelector('.shopping-row,.module-empty')||(!p.shoppingNativeLoaded&&p.shoppingSource!=='local'&&!x.classList.length)));
  for(const node of sections)list.append(node);
  primary.append(editor,list);
- const extras=editor.querySelector('.shopping-extra>summary');if(extras)extras.textContent=t('Details hinzufügen (Menge, Kategorie, Notiz)','Add details (quantity, category, note)');
+ const extras=editor.querySelector('.shopping-extra>summary');if(extras){extras.textContent=t('Details','Details');extras.setAttribute('aria-label',t('Details: Menge, Kategorie, Notiz','Details: quantity, category, note'))}
  const batch=editor.querySelector('.experience-shopping-batch>summary');if(batch)batch.textContent=t('Liste einfügen','Paste a list');
  const empty=list.querySelector('.module-empty');if(empty&&!list.querySelector('.shopping-row')){
   const actions=el(p,'div');actions.className='shopping-empty-actions';
@@ -842,6 +843,35 @@ const css=String.raw`
  .shopping-workflow-toolbar>.experience-shopping-mode{padding-inline:10px}
  .shopping-workspace .shopping-add-line{gap:8px}
 }
+/* Compact shopping at phone/container widths. Retain all actions and editor state. */
+@container kitchen-page (max-width:600px){
+ :host main.kitchen-shopping-page .pageintro{padding:12px 14px;margin-block-end:8px;gap:0}
+ :host main.kitchen-shopping-page .pageintro h2{font-size:24px;line-height:1.2;margin:0}
+ :host main.kitchen-shopping-page .pageintro :is(.eyebrow,p),.kitchen-shopping-page .shopping-workflow-hint{display:none}
+ .kitchen-shopping-page .shopping-workflow-toolbar{margin-block-end:8px;gap:8px;align-items:start}
+ .kitchen-shopping-page .shopping-workflow-toolbar>.experience-shopping-mode,.kitchen-shopping-page .shopping-workflow-toolbar .experience-shopping-source>summary{min-height:44px;font-size:14px}
+ .kitchen-shopping-page .shopping-workspace,.kitchen-shopping-page .shopping-workspace-main,.kitchen-shopping-page .shopping-list-content{gap:8px}
+ :host main.kitchen-shopping-page .shopping-quick{background:var(--surface);padding:10px 12px;border-radius:var(--radius-card-mobile)}
+ .kitchen-shopping-page .shopping-add-line .shopping-field-label{font-size:12px;line-height:1.3}
+ .kitchen-shopping-page .shopping-add-line input{font-size:16px;min-height:44px}
+ .kitchen-shopping-page .shopping-add-line button.active{min-height:44px;font-size:14px;padding-inline:10px}
+ .kitchen-shopping-page .shopping-workspace .experience-shopping-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;margin-top:0}
+ .kitchen-shopping-page .experience-shopping-tools>details{margin:0;padding:0}
+ .kitchen-shopping-page .experience-shopping-tools>details[open],.kitchen-shopping-page .experience-shopping-tools>.shopping-cancel:not([hidden]){grid-column:1/-1}
+ .kitchen-shopping-page .experience-shopping-tools>details>summary{font-size:13px;min-height:44px;gap:5px;padding:0}
+ .kitchen-shopping-page .shopping-list-content>h2{font-size:18px;line-height:1.25}
+ .kitchen-shopping-page .shopping-list-content>.shopping-counts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .kitchen-shopping-page .shopping-list-content .shopping-counts>section{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 10px;margin:0;min-height:36px;border-radius:10px}
+ .kitchen-shopping-page .shopping-list-content .shopping-counts>section:last-child{display:none}
+ .kitchen-shopping-page .shopping-list-content .shopping-counts small{font-size:11px;line-height:1.25}
+ .kitchen-shopping-page .shopping-list-content .shopping-counts b{font-size:17px;line-height:1.2}
+ .kitchen-shopping-page .shopping-list-content>section{padding:10px 12px}
+ .kitchen-shopping-page .shopping-list-content .module-empty{padding:8px 0;gap:6px}
+ .kitchen-shopping-page .shopping-list-content .module-empty .empty-mark{width:36px;height:36px}
+ .kitchen-shopping-page .shopping-list-content .module-empty strong{font-size:15px}
+ .kitchen-shopping-page .shopping-empty-actions{display:none}
+}
+
 @container kitchen-page (max-width:340px){
  .pantry-workspace .pantry-core-fields,.pantry-workspace .pantry-advanced-fields{grid-template-columns:minmax(0,1fr)}
 }

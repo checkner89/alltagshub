@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.38.10
+
+- Kompakte Einkaufsliste auf Smartphones: kürzere Überschrift, reduzierte Abstände, einheitliche Erfassungskarte, Details und Listenimport nebeneinander, offene Artikel und Einkaufswagen als kompakte Kennzahlen, kleinere Leerzustände. Desktop und vorhandene Funktionen bleiben erhalten. / Compact phone shopping list: shorter heading, tighter spacing, matching entry card, side-by-side details and paste actions, inline open/cart counts and smaller empty states. Desktop and existing functionality retained.
+- Neue zweisprachige Browserprüfungen für kleine Displaybreiten, Hell/Dunkel und Rotation mit Entwurf. Android-Beta-Versionskennung synchronisiert, keine neue native Funktion. / Bilingual browser checks for small widths, light/dark and rotation with draft preservation. Android beta version aligned; no new native features.
+
 ## 0.38.9
 
 - Desktop-Navigation und Heute-Übersicht überarbeitet, Kalenderauswahl vereinfacht; Wochen-, Agenda- und Quellenansicht, laufende Termine sowie explizite Feiertags- und Ferienkalender. / Revised desktop navigation and Today overview; calendar week, agenda and source views, ongoing events and explicit holiday categories.
