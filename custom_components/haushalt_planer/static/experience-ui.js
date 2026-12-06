@@ -663,12 +663,9 @@ export function rewardTemplates(locale){
  ['plant','goal',180,t('Eine Pflanze aussuchen','Choose a plant')],
  ['photo','experience',80,t('Foto-Spaziergang','Photography walk')],
  ['familyday','experience',300,t('Familientag mit Wunschprogramm','Family day of your choice')],
- ['story','family',40,t('Geschichte oder Vorlesezeit aussuchen','Choose a story or reading time')],
  ['play','family',60,t('Gemeinsame Spielzeit aussuchen','Choose play time together')],
- ['breakfast','food',90,t('Besonderes Frühstück aussuchen','Choose a special breakfast')],
  ['craftkit','goal',180,t('Auf Bastelmaterial sparen','Save for craft supplies')],
- ['garden','hobby',100,t('Zeit im Garten oder für Pflanzen','Time in the garden or with plants')],
- ['creative','hobby',60,t('Malen oder Musik machen','Draw or make music')]
+ ['garden','hobby',100,t('Zeit im Garten oder für Pflanzen','Time in the garden or with plants')]
  ].map(([id,category,cost,title])=>({id,category,cost,title}));
 }
 function rewardsUI(p,t,main){

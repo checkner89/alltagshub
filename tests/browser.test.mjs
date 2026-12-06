@@ -631,7 +631,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.waitForFunction(()=>window.panel.getAttribute('data-mobile-layout')==='portrait');
    await page.locator('.mobile-dock').waitFor({state:'visible'});
    for(const key of ['dashboard','shopping','pantry','recipes','meals','week','edit-general']){
-    await route(page,key);await auditCheckboxSpacing(page,'live '+key);await auditButtonSpacing(page,'live '+key);await noOverflow(page);
+    await route(page,key);for(const width of [320,390,430,768,1280]){await page.setViewportSize({width,height:844});await settledNavigation(page);await auditCheckboxSpacing(page,'live '+key+' '+width);await auditButtonSpacing(page,'live '+key+' '+width);await noOverflow(page)}await page.setViewportSize({width:390,height:844});await settledNavigation(page);
    }
    await page.evaluate(()=>{const p=window.panel;p.draft=null;p.startDemo()});
    let checked=0;

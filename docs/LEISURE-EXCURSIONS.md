@@ -28,4 +28,6 @@ Local GPX import (2 MB / 20,000 points) retains only an approximate normalized r
 - 0.39.3: day suggestions based on loaded appointments and optional current weather (today only); not a free/busy check or future forecast.
 - 0.39.4: grouped read-only Komoot sensor metrics; no historical aggregation or auto-import.
 - 0.39.5: Android start-area label and responsive outing editor checks; no new native screens or native Komoot transport.
-- 0.39.6–0.39.7: reward categories, 24 bilingual examples, editable title/cost/description, favorites, progress and scoped filters. Templates create drafts only. Existing personal shops and history remain compatible; virtual points are not purchases. No parental approval or shared reward wallet added.
+- 0.39.6: reward categories, 33 bilingual examples, editable title/cost/description, favorites, progress and scoped filters. Templates create drafts only. Existing personal shops and history remain compatible; virtual points are not purchases. No parental approval or shared reward wallet added.
+
+- 0.39.7: shared action spacing tokens, minimum 44px action heights, wrapping action rows and compact mobile reward cards. Geometry regression tests enumerate visible interactive controls across the live and demo views; check action height, sibling overlap and gaps. Narrow calendar columns and specially sized navigation controls are not forced to 44px width. Physical devices and full CI acceptance remain pending.
