@@ -1,6 +1,6 @@
 """Validated baby care, sleep and development logs. No medical interpretation."""
 from datetime import datetime,timedelta
-from .private_records import identifier, text, integer, timestamp, require, expected_revision
+from .private_records import identifier, text, integer, timestamp, day, require, expected_revision
 
 TIMER_TYPES={"breast_left","breast_right","sleep","pump"}
 AMOUNT_TYPES={"bottle","pump"}
@@ -74,6 +74,9 @@ def change_baby(data,payload,user,now):
         pause=payload.get("school_break_pause",current.get("school_break_pause",False) if current and current["kind"]==kind=="lesson" else False)
         if type(pause) is not bool or (pause and kind!="lesson"): raise ValueError("Invalid school break preference")
         if kind=="lesson": event["school_break_pause"]=pause
+        cancelled=payload.get("cancelled_dates",current.get("cancelled_dates",[]) if current and current["kind"]==kind=="lesson" else [])
+        if not isinstance(cancelled,list) or len(cancelled)>100 or (cancelled and kind!="lesson"): raise ValueError("Invalid cancellation dates")
+        if kind=="lesson": event["cancelled_dates"]=sorted(set(day(d) for d in cancelled))
         if kind in ("routine","lesson","regular_activity","holiday_care"):
             repeat=payload.get("repeat","none")
             if repeat not in ("none","daily","weekly","biweekly"): raise ValueError("Invalid repeat")
