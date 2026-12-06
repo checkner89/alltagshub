@@ -160,7 +160,7 @@ export const PREMIUM_VISUAL_CSS = `
 }
 /* 0.39.2 – adaptive content; preserve the measured mobile dock and shopping density. */
 @container ah-workspace (max-width:600px){
- :host{--ah-ui-gap:10px;--ah-ui-gap-lg:12px;--ah-ui-inset:14px;--ah-ui-card:15px}
+ :host main{--ah-ui-gap:10px;--ah-ui-gap-lg:12px;--ah-ui-inset:14px;--ah-ui-card:15px}
  :host main .pageintro{align-items:flex-start}
  :host main .pageintro>div{max-inline-size:100%}
  :host main :is(.settings-tabs,.recipe-toolbar-actions,.family-quick-actions){max-inline-size:100%}
