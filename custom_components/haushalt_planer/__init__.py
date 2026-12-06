@@ -750,7 +750,7 @@ async def ws_meal_read(hass,connection,msg):
                 if ids and (not connection.user.is_admin or not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash')))):
                     connection.send_error(msg['id'],'unauthorized','Administrator required'); return
                 reviews=await hass.async_add_executor_job(filtered_recipes,rt['data'],ids)
-                result=await hass.async_add_executor_job(suggest_week,rt['data'],start,dt_util.now().date(),p.get('servings'),p.get('slot','dinner'),p.get('excluded_dates',[]),reviews)
+                result=await hass.async_add_executor_job(suggest_week,rt['data'],start,dt_util.now().date(),p.get('servings'),p.get('slot','dinner'),p.get('excluded_dates',[]),reviews,p.get('allow_shopping',False))
                 if preferences(rt['data'])['shopping_enabled']:
                     try: result['shopping_preview']=await hass.async_add_executor_job(shopping_preview,rt['data'],start,dt_util.now().date(),result['items'])
                     except ValueError: result['shopping_preview']=None
