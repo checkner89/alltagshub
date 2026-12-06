@@ -498,3 +498,11 @@ test('local grocery vocabulary has broad coverage, bilingual aliases and bounded
  assert.deepEqual(grocerySearch('milch','de',saved)[0],{name:'Milch',category:'drinks',saved:true});
  assert.equal(grocerySearch('milch','de',saved).filter(x=>x.name==='Milch').length,1);
 });
+
+
+test('local grocery search reuses only completed entries passed from the selected list',()=>{
+ const rows=[{name:'Milch Spezial',category:'drinks',done:true},{name:'Milch',category:'drinks',done:true},{name:'Milch offen',category:'dairy',done:false}];
+ assert.deepEqual(grocerySearch('milch','de',[],8,rows)[0],{name:'Milch',category:'drinks',saved:false,history:true});
+ assert.equal(grocerySearch('milch','de',[],8,rows).some(x=>x.name==='Milch offen'),false);
+ assert.deepEqual(grocerySearch('milch','de',[{name:'Milch',category:'dairy'}],8,rows)[0],{name:'Milch',category:'dairy',saved:true});
+});
