@@ -1,6 +1,6 @@
-# Android 0.46.0 – design evolution candidate / Design-Entwicklungskandidat
+# Android 0.46.9 – design evolution candidate / Design-Entwicklungskandidat
 
-Development candidate. The Android and bundled HA integration candidate share version 0.46.0. This branch incorporates the 0.35.0 Android development snapshot and retains the native Material 3 light/dark Sage palette; the connected web interface uses the new Designstudio palettes. The development branch contains PKCE S256 request contracts, refresh-generation isolation, a native module directory opening existing HA Custom Tabs, an independent local encrypted shopping scratchpad and password-protected portable shopping backup, a foreground CameraX scanner, explicit calendar-editor handoff, home-screen route shortcuts, notification settings, a local deletion control and adaptive Material 3 forms. Native HA OAuth transport, account-scoped durable sync, HA-native module screens and remote notifications are not enabled. Physical device and security acceptance remain required.
+Development candidate. The Android and bundled HA integration candidate share version 0.46.9. This branch incorporates the 0.35.0 Android development snapshot and retains the native Material 3 light/dark Sage palette; the connected web interface uses the new Designstudio palettes. The development branch contains PKCE S256 request contracts, refresh-generation isolation, a native module directory opening existing HA Custom Tabs, an independent local encrypted shopping scratchpad and password-protected portable shopping backup, a foreground CameraX scanner, explicit calendar-editor handoff, home-screen route shortcuts, notification settings, a local deletion control and adaptive Material 3 forms. Native HA OAuth transport, account-scoped durable sync, HA-native module screens and remote notifications are not enabled. Physical device and security acceptance remain required.
 
 Nicht veröffentlicht. Keine produktive native Anmeldung, kein automatischer HA-Abgleich, kein Remote-Push, keine vollständige Standalone-App. Die lokale Einkaufsliste ist ausdrücklich vom HA-Konto getrennt. Nur lokale Entwürfe werden gesichert und gelöscht; exportierte Dateien und HA-Daten bleiben unverändert.
 
@@ -66,3 +66,6 @@ The launcher retains its external-browser-only flow. The source now includes pur
 0.45.9 exposes family life, trips, packing checklists and private recurring profile events through the connected HA browser UI. No new native synchronization or store distribution. Native build and physical-device acceptance remain required.
 
 0.46.0 adds the connected HA timetable school holiday pause view. No native calendar modification or reminder cancellation, no store publication.
+
+
+0.46.9 uses the connected HA interface for timetable, personal absence, presence-gated reminder, vacation-mode and travel checklist changes. No independent native implementation or store release. Device and CI acceptance pending.
