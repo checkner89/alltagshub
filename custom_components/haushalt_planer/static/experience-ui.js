@@ -298,6 +298,60 @@ export function walletCents(text){
  return Number.isSafeInteger(n)&&n<=100000000?n:null;
 }
 // Shared family goals and planned activities are explicit household-wide records.
+// Shared life records are explicitly published by an unlocked administrator; private dates remain private.
+export function familyWeekGroups(rows){
+ const groups=new Map();
+ for(const x of rows||[]){if(!x||!['birthday','anniversary','activity','trip'].includes(x.kind)||typeof x.title!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date))continue;if(!groups.has(x.date))groups.set(x.date,[]);groups.get(x.date).push(x)}
+ return [...groups].sort(([a],[b])=>a.localeCompare(b))
+}
+function familyLifeSections(p,t,body,d,admin,child,send,field,remove){
+ const captions={birthday:t('Geburtstag','Birthday'),anniversary:t('Jahrestag','Anniversary'),activity:t('Aktivität','Activity'),trip:t('Urlaub / Reise','Holiday / trip')};
+ const section=(title)=>{const a=el(p,'section');a.className='family-life-section';a.append(el(p,'h3',title));body.append(a);return a};
+ const select=(choices,value)=>{const n=el(p,'select');for(const [v,label] of choices){const o=el(p,'option',label);o.value=v;n.append(o)}n.value=value;return n};
+ const week=section(t('Gemeinsame Familienwoche','Shared family week'));week.append(el(p,'small',t('Die nächsten sieben Tage · ausdrücklich geteilte Einträge. Private Schul- und Betreuungstermine bleiben im jeweiligen Profil.','Next seven days · explicitly shared items. Private school and care events stay in their profiles.')));
+ for(const [date,rows] of familyWeekGroups(d.week)){const group=el(p,'div');group.className='family-life-day';group.append(el(p,'strong',date));for(const row of rows)group.append(el(p,'div',captions[row.kind]+' · '+row.title));week.append(group)}
+ if(!d.week?.length)week.append(el(p,'small',t('Keine gemeinsamen Termine in den nächsten sieben Tagen.','No shared events in the next seven days.')));
+ const occasions=section(t('Geburtstage & Jahrestage','Birthdays & anniversaries'));
+ occasions.append(el(p,'small',t('Jährliche Wiederholung. Nur freiwillig für den Haushalt eingetragene Anlässe, keine Übernahme privater Geburtsdaten.','Annual recurrence. Only occasions deliberately shared with the household; no import of private birth dates.')));
+ function occasionEditor(parent,item=null){
+  const form=el(p,'div');form.className='family-life-fields';
+  const [titleLabel,title]=field(t('Anlass / Titel','Occasion / title'),'text',item?.title||''),[dateLabel,date]=field(t('Datum','Date'),'date',item?.date||p.data.today),kind=select([['birthday',captions.birthday],['anniversary',captions.anniversary]],item?.kind||'birthday');kind.setAttribute('aria-label',t('Anlassart','Occasion type'));
+  form.append(titleLabel,dateLabel,kind,btn(p,item?t('Änderung speichern','Save changes'):t('Anlass hinzufügen','Add occasion'),()=>{if(title.value.trim()&&date.value)send(item?'family_milestone_edit':'family_milestone_add',{...(item?{id:item.id}:{}),title:title.value.trim(),date:date.value,kind:kind.value})},'active'));
+  if(item)form.append(btn(p,t('Abbrechen','Cancel'),()=>form.remove()));parent.append(form)
+ }
+ if(admin)occasionEditor(occasions);
+ for(const item of [...(d.milestones||[])].sort((a,b)=>a.next.localeCompare(b.next))){
+  const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',item.title),el(p,'small',captions[item.kind]+' · '+item.next));
+  if(admin)row.append(btn(p,t('Bearbeiten','Edit'),()=>{if(!row.querySelector('.family-life-fields'))occasionEditor(row,item)}),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_milestone_remove',item.id)));occasions.append(row)
+ }
+ if(!d.milestones?.length)occasions.append(el(p,'small',t('Noch keine Anlässe.','No occasions yet.')));
+ const trips=section(t('Urlaub & Packlisten','Holidays & packing lists'));
+ const packLabels={water:t('Wasser','Water'),snacks:t('Snacks','Snacks'),weather:t('Wettergerechte Kleidung','Weather-appropriate clothing'),firstaid:t('Erste-Hilfe-Set','First aid kit'),clothes:t('Kleidung','Clothes'),toiletries:t('Kulturbeutel','Toiletries'),charger:t('Ladegeräte','Chargers'),documents:t('Reisedokumente','Travel documents'),medication:t('Persönliche Medikamente prüfen','Check personal medication')};
+ function tripEditor(parent,item=null){
+  const form=el(p,'div');form.className='family-life-fields';
+  const [nameLabel,name]=field(t('Reise / Ausflug','Trip / outing'),'text',item?.title||''),[startLabel,start]=field(t('Von','From'),'date',item?.start||p.data.today),[endLabel,end]=field(t('Bis einschließlich','Through'),'date',item?.end||p.data.today);
+  if(!item)start.min=p.data.today;
+  const template=select([['',t('Leere Packliste','Empty packing list')],['daytrip',t('Tagesausflug','Day trip')],['weekend',t('Wochenende','Weekend')],['holiday',t('Urlaub','Holiday')]],'');template.setAttribute('aria-label',t('Packlistenvorlage','Packing list template'));
+  form.append(nameLabel,startLabel,endLabel);if(!item)form.append(template);
+  form.append(btn(p,item?t('Änderung speichern','Save changes'):t('Reise planen','Plan trip'),()=>{if(name.value.trim()&&start.value&&end.value&&start.value<=end.value)send(item?'family_trip_edit':'family_trip_add',{...(item?{id:item.id}:{}),title:name.value.trim(),start:start.value,end:end.value,...(!item?{template:template.value}:{})})},'active'));
+  if(item)form.append(btn(p,t('Abbrechen','Cancel'),()=>form.remove()));parent.append(form)
+ }
+ if(admin)tripEditor(trips);
+ const tripRows=[...(d.trips||[])].sort((a,b)=>Number(a.end<p.data.today)-Number(b.end<p.data.today)||a.start.localeCompare(b.start));
+ for(const trip of tripRows){
+  const row=el(p,'article');row.className='family-trip-card';row.append(el(p,'strong',trip.title),el(p,'small',trip.start+' – '+trip.end));
+  if(!child){
+   const items=trip.packing||[],done=items.filter(x=>x.done).length;const details=el(p,'details');details.append(el(p,'summary',t('Packliste','Packing list')+' · '+done+'/'+items.length));
+   if(items.length){const progress=el(p,'progress');progress.max=items.length;progress.value=done;progress.setAttribute('aria-label',t('Gepackt','Packed'));details.append(progress)}
+   for(const item of items){const line=el(p,'div');line.className='family-pack-row';const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.checked=item.done;input.disabled=!admin;input.addEventListener('change',()=>{input.disabled=true;send('family_trip_pack_toggle',{id:trip.id,item:item.id,done:input.checked})});label.append(input,el(p,'span',item.title||packLabels[item.template]||''));line.append(label);
+    if(admin)line.append(btn(p,t('Entfernen','Remove'),async()=>{if(await p.confirmDialog(t('Packlisteneintrag entfernen?','Remove packing item?')))send('family_trip_pack_remove',{id:trip.id,item:item.id,confirmation:'REMOVE_FAMILY_ITEM'})}));details.append(line)}
+   if(admin){const [label,title]=field(t('Eigener Packlisteneintrag','Custom packing item'));details.append(label,btn(p,t('Hinzufügen','Add'),()=>{if(title.value.trim())send('family_trip_pack_add',{id:trip.id,title:title.value.trim()})}))}
+   row.append(details)
+  }
+  if(admin)row.append(btn(p,t('Bearbeiten','Edit'),()=>{if(!row.querySelector('.family-life-fields'))tripEditor(row,trip)}),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_trip_remove',trip.id)));trips.append(row)
+ }
+ if(!tripRows.length)trips.append(el(p,'small',t('Noch keine Reisen.','No trips yet.')));
+}
 function sharedFamilyPlanUI(p,t,main,child=false){
  if(child){if(!childDashboardSummary(p.data)||p.data.preferences?.child_family_plan_enabled!==true)return}
  else if(!permitted(p)||!['dashboard','family'].includes(p.tab)||p.data.preferences?.family_enabled!==true||p.dashboardDraft||p.privateDraft||p.privatePending)return;
@@ -322,7 +376,7 @@ function sharedFamilyPlanUI(p,t,main,child=false){
  function draw(){
   body.replaceChildren();const d=state.data;
   if(!d){body.append(el(p,'small',t('Nur bewusst für den gesamten Haushalt freigegebene Einträge. Keine privaten Kalender oder Profile.','Only entries deliberately shared with the whole household. No private calendars or profiles.')),btn(p,t('Familienplan laden','Load family plan'),()=>send('family_plan_read')));return}
-  body.append(btn(p,t('Aktualisieren','Refresh'),()=>send('family_plan_read')),el(p,'h3',t('Unsere gemeinsamen Ziele','Our shared goals')));
+  body.append(btn(p,t('Aktualisieren','Refresh'),()=>send('family_plan_read')));familyLifeSections(p,t,body,d,admin,child,send,field,remove);body.append(el(p,'h3',t('Unsere gemeinsamen Ziele','Our shared goals')));
   if(admin){
    const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Gemeinsames Ziel','Shared goal')), [num,target]=field(t('Zielanzahl','Target count'),'number','4');target.min='1';target.max='10000';target.step='1';
    const ideas=el(p,'select');ideas.setAttribute('aria-label',t('Zielidee','Goal idea'));const examples=[['',t('Eigene Idee','Your idea')],['walk',t('Gemeinsame Spaziergänge','Walks together')],['cook',t('Gemeinsam kochen','Cook together')],['game',t('Spieleabende','Game nights')],['out',t('Familienausflüge','Family outings')]];for(const [v,n] of examples){const o=el(p,'option',n);o.value=v;ideas.append(o)}ideas.addEventListener('change',()=>{if(!title.value.trim()&&ideas.value)title.value=examples.find(x=>x[0]===ideas.value)[1]});
@@ -338,7 +392,7 @@ function sharedFamilyPlanUI(p,t,main,child=false){
   const activities=[...d.activities].sort((a,b)=>Number(a.done)-Number(b.done)||a.date.localeCompare(b.date));
   for(const a of activities){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',a.title),el(p,'small',a.date+' · '+(kinds[a.kind]||'')+(a.done?' · '+t('Erledigt','Done'):'')));
    if(!child&&typeof a.route==='string'&&/^https:\/\/www\.komoot\.com\/tour\/\d{1,20}$/.test(a.route)){const link=el(p,'a',t('Tour in Komoot öffnen','Open tour in Komoot'));link.href=a.route;link.target='_blank';link.rel='noopener noreferrer';row.append(link)}
-   if(admin)row.append(btn(p,a.done?t('Wieder öffnen','Reopen'):t('Erledigt markieren','Mark done'),()=>send('family_activity_done',{id:a.id,done:!a.done})),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_activity_remove',a.id)));body.append(row)}
+   if(admin){row.append(btn(p,a.done?t('Wieder öffnen','Reopen'):t('Erledigt markieren','Mark done'),()=>send('family_activity_done',{id:a.id,done:!a.done})),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_activity_remove',a.id)));if(a.date>=p.data.today)row.append(btn(p,t('Bearbeiten','Edit'),()=>{if(row.querySelector('.family-life-fields'))return;const form=el(p,'div');form.className='family-life-fields';const [tl,title]=field(t('Aktivität','Activity'),'text',a.title),[dl,date]=field(t('Datum','Date'),'date',a.date),[rl,route]=field(t('Komoot-Tourenlink (optional)','Komoot tour link (optional)'),'url',a.route||'');route.maxLength=512;date.min=p.data.today;const kind=el(p,'select');for(const [v,n] of Object.entries(kinds)){const o=el(p,'option',n);o.value=v;kind.append(o)}kind.value=a.kind;kind.setAttribute('aria-label',t('Art','Type'));form.append(tl,dl,kind,rl,btn(p,t('Änderung speichern','Save changes'),()=>{if(title.value.trim()&&date.value)send('family_activity_edit',{id:a.id,title:title.value.trim(),date:date.value,kind:kind.value,route:route.value.trim()})}),btn(p,t('Abbrechen','Cancel'),()=>form.remove()));row.append(form)}))}body.append(row)}
   if(!activities.length)body.append(el(p,'small',t('Noch keine Aktivitäten geplant.','No activities planned yet.')));
  }
  draw();p.shadowRoot.append(el(p,'style',childRewardCSS));
@@ -1019,7 +1073,7 @@ export function familyAgenda(record,today,timeZone){
   if(!days.has(day))days.set(day,[]);const rows=days.get(day);if(!rows.some(x=>x.id===e.id&&x.occurrence===e.occurrence))rows.push(e)}
  return [...days].sort(([a],[b])=>a.localeCompare(b)).map(([day,rows])=>({day,rows:rows.sort((a,b)=>String(a.occurrence||a.start).localeCompare(String(b.occurrence||b.start)))}));
 }
-const familyCalendarKinds=new Set(['family_event','appointment','school_event','parent_meeting','exam','caregiver','handover','care_appointment']);
+const familyCalendarKinds=new Set(['family_event','appointment','school_event','parent_meeting','exam','caregiver','handover','care_appointment','lesson','regular_activity','holiday_care']);
 export function householdAgenda(profiles,today,timeZone){
  const result=[];
  for(const profile of profiles||[]){if(!profile||profile.profile_type==='personal'||!profile.id)continue;for(const {day,rows} of familyAgenda(profile,today,timeZone))for(const e of rows)if(familyCalendarKinds.has(e.kind))result.push({day,id:e.id,profileId:profile.id,profileName:String(profile.name||''),title:String(e.title||''),kind:e.kind,occurrence:e.occurrence||e.start})}
