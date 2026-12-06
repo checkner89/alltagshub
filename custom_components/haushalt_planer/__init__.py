@@ -19,7 +19,7 @@ from homeassistant.const import Platform
 from homeassistant.core import Context
 from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
 from .calendar_read import clean_calendar_ids,calendar_events,CalendarReadSlots
-from .holidays import HolidayCache, holiday_query, holiday_rows
+from .holidays import HolidayCache, holiday_query, holiday_rows, rolling_school_start
 from .collection import clean_collection,collection_tasks
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
@@ -1251,7 +1251,8 @@ async def async_regional_holidays(hass,connection,msg,rt):
     async with rt['lock']:
         if await authorize(hass,rt,connection,msg,'calendar_read') is None: return
         try:
-            start=week_start(payload.get('week'),dt_util.now().date())
+            today=dt_util.now().date()
+            start=rolling_school_start(payload,today) if 'period' in payload else week_start(payload.get('week'),today)
             endpoint,params=holiday_query(payload,start)
         except (ValueError,TypeError):
             connection.send_error(msg['id'],'invalid_input','Invalid holiday selection or missing consent'); return
@@ -1263,7 +1264,7 @@ async def async_regional_holidays(hass,connection,msg,rt):
         if not cache.acquire(key,connection.user.id,now):
             connection.send_error(msg['id'],'busy','Holiday lookup busy; retry shortly');return
     try:
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get('https://openholidaysapi.org/'+endpoint,params=params,headers={'Accept':'application/json','User-Agent':'Alltagshub/0.44 (https://github.com/checkner89/alltagshub)'},timeout=ClientTimeout(total=10),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get('https://openholidaysapi.org/'+endpoint,params=params,headers={'Accept':'application/json','User-Agent':'Alltagshub/0.46 (https://github.com/checkner89/alltagshub)'},timeout=ClientTimeout(total=10),allow_redirects=False) as response:
             if response.status!=200: raise ValueError('Holiday provider unavailable')
             chunks=bytearray()
             async for chunk in response.content.iter_chunked(8192):
