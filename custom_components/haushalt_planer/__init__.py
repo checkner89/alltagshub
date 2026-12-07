@@ -262,7 +262,7 @@ async def async_setup_entry(hass,entry):
             try:
                 async with asyncio.timeout(12):
                     response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':cfg['calendar']},blocking=True,return_response=True,context=Context(user_id=cfg['owner']))
-                events=calendar_events(response,cfg['calendar'])
+                events=calendar_events(response,cfg['calendar'],allow_instant=True)
             except (HomeAssistantError,TimeoutError,ValueError,TypeError):
                 _LOGGER.warning('Alltagshub collection calendar unavailable'); return report('calendar_error')
             async with rt['lock']:
