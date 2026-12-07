@@ -46,6 +46,24 @@ export const UNSLOP_CSS = `
 :host main .workspace-week-strip>div{gap:4px}
 @media(max-width:600px){:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:12px;border-radius:12px}}
 
+/* 0.47.2 — chores and household: coherent rows, states, editors */
+
+:host main :is(.week-grid,.dashboard-grid,.catalog-filters){gap:16px}
+:host main .day-card{padding:16px;box-shadow:none;border-radius:16px}
+:host main .day-heading{gap:8px;margin-block-end:8px}
+:host main :is(.task,.catalog-row){min-width:0;padding-block:8px;gap:8px;border-color:var(--line)}
+:host main :is(.tasktext,.catalog-main){min-width:0;overflow-wrap:anywhere}
+:host main :is(.tasktext strong,.catalog-main strong,.taskcheck strong){font-weight:600;letter-spacing:normal}
+:host main label.taskcheck{min-height:44px;gap:8px}
+:host main label.taskcheck input{accent-color:var(--accent)}
+:host main .task-badges{gap:4px;margin-block:4px}
+:host main .task-badges :is(.task-priority,.room-tag,.project-tag){font-size:12px;font-weight:500;background:transparent;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
+:host main .task-editor-card{gap:16px;padding:16px}
+:host main .task-editor-card .fields{gap:12px}
+:host main .task-checklist{box-shadow:none}
+:host main :is(.task-options,.focused-row-actions)>summary{background:transparent;box-shadow:none}
+@media(max-width:600px){:host main :is(.day-card,.task-editor-card){padding:12px;border-radius:12px}:host main :is(.week-grid,.dashboard-grid,.catalog-filters){gap:12px}}
+
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
