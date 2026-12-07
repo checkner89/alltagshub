@@ -19,7 +19,9 @@ Consistent cards, calm accent colors, six palettes and adaptive views. The visua
 The new interface follows the approved Designstudio concept: desktop sidebar, compact three-column Today view and single-column mobile cards. Device/general settings offer eight color palettes and light/dark/system. Existing color selections are retained per HA account and browser. New device preferences start with Linen.
 
 
-## New in 0.46.11 · Shopping
+## New in 0.46.11 · Shopping & navigation
+
+Icon menus and direct mobile routes no longer show redundant arrows; labeled disclosures remain recognizable.
 
 Suggestions appear in one compact, visually unified dropdown without individual button outlines. Tap a suggestion to select it directly. Adjust quantities using minus, plus or decimal input; units and free text remain available. More compact mobile shopping layout. Quantity, category and destination are grouped, with free text, custom category and note under More details.
 

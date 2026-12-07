@@ -2,6 +2,8 @@
 
 ## 0.46.11
 
+- Header, Schnellaktionen und mobile Navigation: keine dekorativen Eckpfeile mehr an Symbolmenüs; echte beschriftete Aufklappbereiche behalten einen integrierten Chevron. Mobile Direktziele ohne Zusatzpfeil, aktive Seite bleibt markiert. / Remove decorative corner arrows from icon menus and mobile navigation, retain inline indicators for actual labeled disclosures and current-page state.
+
 - Einkaufsformular: Menge, Kategorie und Einkaufsziel als primäre Angaben; optionaler Freitext, eigene Kategorie und Notiz separat aufklappbar, ohne doppelte Mengensteuerung. Responsives Raster und klarer Leeren-/Abbrechen-Button. / Shopping form: primary quantity, category and destination; custom amount, custom category and note in a separate disclosure, no duplicated quantity controls, responsive layout and clear/reset action.
 
 - Artikelsuche: zusammenhängendes, themegerechtes Dropdown mit dezenten Trennlinien statt einzelner Button-Rahmen; ruhigere Typografie, kompakte scrollbare Trefferliste, unveränderte Touch- und Tastaturauswahl. / Grocery search: unified themed dropdown with subtle separators instead of individual button borders, compact scrollable results and preserved touch/keyboard selection.

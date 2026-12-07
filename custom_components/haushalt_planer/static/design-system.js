@@ -653,9 +653,11 @@ ${PREMIUM_CSS}
 }
 :host details[open]>summary::before,:host button[aria-expanded="true"]:not([aria-haspopup="dialog"])::after{transform:rotate(45deg)!important}
 :host .settings-group>summary{justify-content:flex-start;gap:8px}
-:host .settings-group>summary>.settings-chevron,:host .group-nav summary .nav-chevron{display:none!important}
-:host :is(.header-more,.recipe-tools,.task-options,.focused-row-actions)>summary,:host nav.group-nav>.nav-group>summary{position:relative}
-:host :is(.header-more,.recipe-tools,.task-options,.focused-row-actions)>summary::before,:host nav.group-nav>.nav-group>summary::before{position:absolute!important;inset-inline-end:5px!important;inset-block-end:5px!important;width:6px!important;height:6px!important;margin:0!important}
+:host .settings-group>summary>.settings-chevron{display:none!important}
+/* Icon-only menus and the More sheet already communicate their purpose; no corner arrow. */
+:host :is(.header-more,.recipe-tools,.task-options,.focused-row-actions)>summary::before,:host nav.group-nav>.nav-group>summary::before,:host button[data-mobile-more]::after{content:none!important;display:none!important;border:0!important;margin:0!important}
+:host nav.group-nav>.nav-group>summary .nav-chevron{display:inline-block!important;width:10px;height:10px;margin-inline-start:4px;vertical-align:middle;flex:none;color:currentColor}
+:host nav.group-nav>.nav-group[open]>summary .nav-chevron{transform:rotate(180deg)}
 :host button[aria-expanded]:not([aria-haspopup="dialog"])::after{margin:0 0 0 8px!important}
 @media(prefers-reduced-motion:reduce){:host details>summary::before,:host button[aria-expanded]::after{transition:none!important}}
 /* Collection configuration and diagnostic results. */

@@ -19,7 +19,9 @@ Einheitliche Karten, ruhige Akzentfarben, sechs Farbpaletten und adaptive Ansich
 Die neue Oberfläche orientiert sich am freigegebenen Designstudio-Entwurf: Desktop-Seitenleiste, kompakte dreispaltige Heute-Ansicht und einspaltiger mobiler Kartenaufbau. In den Geräte- bzw. allgemeinen Einstellungen stehen acht Farbwelten und Hell/Dunkel/System zur Auswahl. Die bestehende Farbauswahl bleibt pro HA-Konto und Browser erhalten. Neue Gerätepräferenzen starten mit Linen.
 
 
-## Neu in 0.46.11 · Einkauf
+## Neu in 0.46.11 · Einkauf & Navigation
+
+Symbolmenüs und mobile Direktziele ohne zusätzliche dekorative Pfeile; echte Aufklappbereiche bleiben erkennbar.
 
 Suchvorschläge erscheinen in einer zusammenhängenden, kompakten Liste ohne einzelne Button-Rahmen und werden beim Antippen direkt übernommen. Die Menge lässt sich mit Minus, Plus und direkter Dezimaleingabe einstellen; Einheiten und Freitext bleiben verfügbar. Kompaktere mobile Einkaufsansicht. Menge, Kategorie und Einkaufsziel sind gruppiert; Freitext, eigene Kategorie und Notiz befinden sich unter „Weitere Angaben“.
 

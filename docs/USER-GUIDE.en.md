@@ -2,7 +2,7 @@
 
 Version 0.46.11 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
-This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
+This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
 ## Design & colors
 
