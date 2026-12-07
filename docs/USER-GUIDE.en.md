@@ -98,6 +98,8 @@ In the pantry view, **Open shopping list** returns to the local list. This short
 
 ### Shopping list
 
+Open items appear in one grouped list with category headings. Quantities and notes are visible; edit and delete remain available through icon actions. Completed items are shown separately below the open list.
+
 **Item search (0.41.9):** Enter at least two characters in the local shopping list item field. The offline catalog contains 5,000 German/English grocery terms across ten categories: 819 original entries and 4,181 derived from [Open Food Facts taxonomies](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), source notes in the separate data module). These are not 5,000 verified branded products. Categories and units are rule-based suggestions, not verified pack sizes. Choosing an item fills its name, category and suggested amount. A theme-aware quantity stepper appears directly below the item field, with a unit dropdown. Switching between grams/kilograms or millilitres/litres converts the amount. Precise free text remains available in the optional fields. Saved products and retained completed items in the selected list are preferred for equally relevant matches; stored amounts are reused without overwriting manually edited amounts. Only Add saves. Search does not transmit data to external services; the separate barcode lookup remains optional.
 
 1. Open Shopping → Shopping list. Expand **List: …** to select the HA or Alltagshub list and destination. The chooser is collapsed by default; counters appear after the list. Quick entry only needs an item name; open items follow immediately below.

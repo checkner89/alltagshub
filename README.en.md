@@ -21,6 +21,8 @@ The new interface follows the approved Designstudio concept: desktop sidebar, co
 
 ## New in 0.46.11 · Shopping & navigation
 
+A compact status strip and one category-grouped shopping list replace oversized individual cards. Completed items remain separate.
+
 Icon menus and direct mobile routes no longer show redundant arrows; labeled disclosures remain recognizable.
 
 Suggestions appear in one compact, visually unified dropdown without individual button outlines. Tap a suggestion to select it directly. Adjust quantities using minus, plus or decimal input; units and free text remain available. More compact mobile shopping layout. Quantity, category and destination are grouped, with free text, custom category and note under More details.

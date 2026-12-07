@@ -878,7 +878,22 @@ function shoppingWorkspace(p,t,main){
  editor.before(layout);layout.append(primary,side);
  const list=el(p,'div');list.className='shopping-list-content';list.append(el(p,'h2',t('Deine Liste','Your list')),counts);
  const sections=[...main.children].filter(x=>x.tagName==='SECTION'&&(x.querySelector('.shopping-row,.module-empty')||(!p.shoppingNativeLoaded&&p.shoppingSource!=='local'&&!x.classList.length)));
- for(const node of sections)list.append(node);
+ const openStack=el(p,'div'),doneStack=el(p,'div');openStack.className='shopping-group-stack';doneStack.className='shopping-group-stack shopping-completed-stack';
+ const items=new Map(p.shoppingItems().map(item=>[String(item.id),item]));
+ for(const node of sections){
+  const rows=[...node.querySelectorAll('.shopping-row')];
+  if(!rows.length){list.append(node);continue}
+  const completed=rows.every(row=>row.classList.contains('done')),stack=completed?doneStack:openStack;
+  if(!stack.parentNode)list.append(stack);
+  node.classList.add('shopping-category-group');stack.append(node);
+  const title=node.querySelector('h2');if(title){if(!title.id)title.id='ah-shopping-category-'+sections.indexOf(node);node.setAttribute('aria-labelledby',title.id)}
+  for(const row of rows){
+   const label=row.querySelector('.taskcheck'),item=items.get(label?.querySelector('[data-shopping-toggle]')?.dataset.shoppingToggle),text=label?.querySelector(':scope > span');
+   if(item&&text){text.classList.add('shopping-item-text');text.querySelector('small')?.remove();if(item.quantity){const amount=el(p,'span',String(item.quantity));amount.className='shopping-item-quantity';text.append(amount)}if(item.note){const note=el(p,'small',String(item.note));note.className='shopping-item-note';text.append(note)}}
+   const paths={'shopping-edit':'<path d="m14 5 5 5M4 20l5-1 11-11a2 2 0 0 0-5-5L4 14z"/>','shopping-delete':'<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>'};
+   for(const action of Object.keys(paths)){const button=row.querySelector('[data-action="'+action+'"]');if(button){button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[action]+'</svg>';button.title=button.getAttribute('aria-label')||''}}
+  }
+ }
  primary.append(editor,list);
  const extras=editor.querySelector('.shopping-extra>summary');if(extras){extras.textContent=t('Details','Details');extras.setAttribute('aria-label',t('Details: Menge, Kategorie, Notiz','Details: quantity, category, note'))}
  const batch=editor.querySelector('.experience-shopping-batch>summary');if(batch)batch.textContent=t('Liste einfügen','Paste a list');
@@ -1587,6 +1602,39 @@ const css=String.raw`
  .pantry-workspace .pantry-core-fields,.pantry-workspace .pantry-advanced-fields{grid-template-columns:minmax(0,1fr)}
 }
 
+/* A single grouped list instead of a separate card for every grocery category. */
+:host main.kitchen-shopping-page .shopping-list-content>.shopping-counts{gap:0;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);padding:3px;box-shadow:none}
+:host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:8px 12px;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;min-width:0}
+:host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section+section{border-inline-start:1px solid var(--line)}
+:host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section small{font-size:12px;margin:0;line-height:1.3;color:var(--muted)}
+:host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section b{font-size:17px;line-height:1.3;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+:host main.kitchen-shopping-page .shopping-group-stack{border:1px solid var(--line);border-radius:var(--radius-card-mobile);background:var(--surface);padding:0 12px;min-width:0}
+:host main.kitchen-shopping-page .shopping-group-stack>.shopping-category-group{border:0;border-radius:0;padding:0;margin:0;background:transparent;box-shadow:none;min-width:0}
+:host main.kitchen-shopping-page .shopping-group-stack>.shopping-category-group+.shopping-category-group{border-top:1px solid var(--line)}
+:host main.kitchen-shopping-page .shopping-category-group>.head{margin:0;padding:10px 0 2px;gap:8px;min-width:0}
+:host main.kitchen-shopping-page .shopping-category-group>.head h2,:host main.kitchen-shopping-page .shopping-category-group>h2{font-size:13px;font-weight:650;line-height:1.35;color:var(--muted);margin:0;overflow-wrap:anywhere}
+:host main.kitchen-shopping-page .shopping-category-group>h2{padding-top:10px}
+:host main.kitchen-shopping-page .shopping-category-group>.head .count{background:transparent;border:0;box-shadow:none;padding:0 4px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+:host main.kitchen-shopping-page .shopping-category-group>.shopping-row{border:0;min-height:52px;padding:3px 0;gap:2px}
+:host main.kitchen-shopping-page .shopping-category-group>.shopping-row+.shopping-row{border-top:1px solid var(--line)}
+:host main.kitchen-shopping-page .shopping-category-group .taskcheck{align-items:center;min-height:44px;gap:10px;flex:1 1 0;min-width:0}
+:host main.kitchen-shopping-page .shopping-item-text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;gap:2px 8px;min-width:0}
+:host main.kitchen-shopping-page .shopping-item-text strong{font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+:host main.kitchen-shopping-page .shopping-item-text .shopping-item-quantity{font-size:13px;font-weight:500;line-height:1.35;color:var(--muted);text-align:end;max-width:100%;overflow-wrap:anywhere}
+:host main.kitchen-shopping-page .shopping-item-text .shopping-item-note{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.3;margin:0}
+:host main.kitchen-shopping-page .shopping-category-group .shopping-row :is(button[data-action="shopping-edit"],button[data-action="shopping-delete"]){display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;background:transparent;border:0;box-shadow:none;color:var(--muted);margin:0;padding:0}
+:host main.kitchen-shopping-page .shopping-category-group .shopping-row button svg{width:18px;height:18px;pointer-events:none}
+@media(hover:hover){:host main.kitchen-shopping-page .shopping-category-group .shopping-row button:hover{background:var(--soft);color:var(--ink)}}
+:host main.kitchen-shopping-page .shopping-completed-stack .shopping-row strong{color:var(--muted)}
+:host main.kitchen-shopping-page.experience-shopping-focus .shopping-category-group>.shopping-row{min-height:64px}
+:host main.kitchen-shopping-page.experience-shopping-focus .shopping-category-group .taskcheck{min-height:52px}
+@container kitchen-page (max-width:600px){
+ :host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section:last-child{display:none}
+ :host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section{min-height:36px;padding:6px 8px}
+ :host main.kitchen-shopping-page .shopping-group-stack{padding-inline:10px}
+ :host main.kitchen-shopping-page .shopping-category-group .shopping-item-text{grid-template-columns:minmax(0,1fr)}
+ :host main.kitchen-shopping-page .shopping-item-text .shopping-item-quantity{text-align:start;font-size:12px}
+}
 /* 0.19.7: recipe and meal planning use the available workspace, not the viewport. */
 .kitchen-recipe-detail-page,.kitchen-meal-page{container:kitchen-wide / inline-size}
 .kitchen-recipe-detail-page .recipe-toolbar,.kitchen-recipe-detail-page .recipe-detail-extras{max-width:860px;margin-inline:auto}

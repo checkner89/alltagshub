@@ -21,6 +21,8 @@ Die neue Oberfläche orientiert sich am freigegebenen Designstudio-Entwurf: Desk
 
 ## Neu in 0.46.11 · Einkauf & Navigation
 
+Kompakte Statusleiste und zusammenhängende Einkaufsliste mit Kategorieüberschriften statt einzelner großer Karten. Erledigte Artikel stehen separat.
+
 Symbolmenüs und mobile Direktziele ohne zusätzliche dekorative Pfeile; echte Aufklappbereiche bleiben erkennbar.
 
 Suchvorschläge erscheinen in einer zusammenhängenden, kompakten Liste ohne einzelne Button-Rahmen und werden beim Antippen direkt übernommen. Die Menge lässt sich mit Minus, Plus und direkter Dezimaleingabe einstellen; Einheiten und Freitext bleiben verfügbar. Kompaktere mobile Einkaufsansicht. Menge, Kategorie und Einkaufsziel sind gruppiert; Freitext, eigene Kategorie und Notiz befinden sich unter „Weitere Angaben“.
