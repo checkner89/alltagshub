@@ -83,6 +83,28 @@ export const UNSLOP_CSS = `
 :host main .pantry-actions button{min-height:44px}
 @container kitchen-page (max-width:600px){:host main.kitchen-shopping-page .shopping-quick{padding:12px;border-radius:12px}:host main.kitchen-shopping-page :is(.shopping-workspace,.shopping-workspace-main,.shopping-list-content){gap:8px}:host main .pantry-inventory{padding:12px}}
 
+/* 0.47.4 — recipes and meal planning: content over chrome */
+
+:host main :is(.recipe-library-actions,.recipe-filterbar,.recipe-toolbar-actions,.recipe-quick-actions){gap:8px}
+:host main .recipe-row{border-color:var(--line);box-shadow:none}
+:host main .recipe-row-copy strong{font-weight:600;letter-spacing:normal}
+:host main .recipe-thumb{border-radius:8px}
+:host main .recipe-hero{border-radius:16px;box-shadow:none}
+:host main .recipe-hero-body{gap:12px}
+:host main :is(.recipe-tags,.recipe-meta,.recipe-row-categories){gap:4px}
+:host main .recipe-portion-box{padding:12px;border-radius:12px;background:var(--surface)}
+:host main .recipe-step-list{line-height:1.55}
+:host main :is(.recipe-ingredients,.recipe-preparation){min-width:0;overflow-wrap:anywhere}
+:host main .meal-workspace{gap:16px}
+:host main .meal-grid{gap:12px}
+:host main .meal-day{padding:12px;gap:8px;border-radius:12px}
+:host main .meal-entry{border-radius:8px;box-shadow:none}
+:host main .meal-today{box-shadow:none;border-color:var(--accent)}
+:host main :is(.meal-editor-fields,.meal-editor-actions,.meal-picker,.meal-diner-list){gap:12px}
+:host main .meal-editor{box-shadow:none;border-radius:16px}
+:host main .meal-note-field{min-width:0}
+:host main .week-meal-picture{border-radius:8px}
+
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
