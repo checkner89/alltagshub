@@ -105,6 +105,24 @@ export const UNSLOP_CSS = `
 :host main .meal-note-field{min-width:0}
 :host main .week-meal-picture{border-radius:8px}
 
+/* 0.47.5 — calendar, people and family: readable days and grouped records */
+
+:host main .calendar{box-shadow:none;border-radius:16px;border-top-width:1px}
+:host main :is(.calendar-top,.calendar-header,.calendar-controls,.family-calendar-controls,.week-controls){gap:8px}
+:host main .calendar-strip{gap:4px}
+:host main .calendar-date{border-radius:8px;box-shadow:none}
+:host main .calendar-date :is(b,strong){font-variant-numeric:tabular-nums;letter-spacing:normal}
+:host main .calendar-date.chosen{background:var(--accent);color:var(--onaccent)}
+:host main .calendar-group-card{padding:12px;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+:host main :is(.calendar-event,.family-calendar-row,.experience-family-event){gap:8px;padding-block:8px;min-width:0;border-color:var(--line)}
+:host main .person-editor-card{padding:16px;gap:12px}
+:host main .person-card-heading{gap:8px;padding-block-end:12px}
+:host main :is(.person-card-body,.family-life-fields,.family-progress-grid,.experience-profile-list){gap:12px}
+:host main :is(.family-life-section,.experience-family-overview){padding:12px;border-radius:12px;box-shadow:none}
+:host main :is(.family-life-day,.family-trip-card){padding:12px;border-radius:8px;background:var(--soft)}
+:host main .family-pack-row{padding-block:8px}
+@media(max-width:600px){:host main .person-editor-card{padding:12px}:host main .calendar{padding:12px;border-radius:12px}}
+
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
