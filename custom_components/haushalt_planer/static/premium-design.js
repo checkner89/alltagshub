@@ -159,6 +159,26 @@ export const UNSLOP_CSS = `
 :host main .stat-person .head{margin-block-end:8px}
 @media(max-width:600px){:host main .project-card{padding:12px;border-radius:12px}}
 
+/* 0.47.8 — AI, integrations and setup: quiet explanation and clear actions */
+
+:host main .alltagshub-ai{border-radius:12px;border-color:var(--line);box-shadow:none}
+:host main :is(.ai-controls,.ai-result,.ai-local-recipes,.ai-food-profiles,.ai-plan-constraints){gap:12px}
+:host main .ai-result{background:var(--surface)}
+:host main .ai-context-trigger{border-radius:8px;min-height:44px}
+:host main .ai-setup-steps{gap:8px}
+:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel){border-radius:12px;box-shadow:none;padding:16px}
+:host main :is(.settings-integration-actions,.settings-password-actions,.collection-actions,.settings-notification-grid,.settings-room-grid){gap:12px}
+:host main :is(.settings-status,.platform-status,.collection-state){font-size:12px;letter-spacing:normal;font-weight:500;border-radius:4px}
+:host main .settings-group{border-radius:12px;box-shadow:none}
+:host main .settings-group>summary{min-height:44px;gap:8px}
+:host main .settings-content{padding-block:12px;gap:12px}
+:host main .settings-category{letter-spacing:normal;text-transform:none;font-weight:600}
+:host main .setup-progress{border-radius:12px;box-shadow:none;padding:16px}
+:host main :is(.setup-steps,.setup-choices,.setup-presets){gap:8px}
+:host main .setup-steps button{min-height:44px;border-radius:8px}
+:host main .setup-demo{box-shadow:none;border-radius:12px}
+@media(max-width:600px){:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel,.setup-progress){padding:12px}}
+
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
