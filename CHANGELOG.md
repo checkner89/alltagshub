@@ -2,6 +2,8 @@
 
 ## 0.46.10
 
+- Aufgabenverteilung: optionaler, standardmäßig geschlossener Bereich unter dem Kalender statt dauerhaftem Infoblock; Geräteprüfung separat und Schließen jederzeit nach Berechnung möglich / optional collapsed task assignment assistant below the calendar; separate device opt-in and close action.
+
 - Belohnungseditor: 16 px Abstand zum Aktionsbereich, gleich hohe Buttons und gleich breite mobile Button-Spalten; responsive Abstandstests / reward editor: separate form footer, aligned buttons and responsive spacing tests.
 
 - Touch-feste Artikelauswahl mit direkter Übernahme in den Entwurf / touch-safe grocery suggestion selection with explicit draft update.
