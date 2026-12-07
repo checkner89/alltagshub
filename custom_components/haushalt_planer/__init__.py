@@ -20,7 +20,7 @@ from homeassistant.core import Context
 from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
 from .calendar_read import clean_calendar_ids,calendar_events,CalendarReadSlots
 from .holidays import HolidayCache, holiday_query, holiday_rows, rolling_school_start
-from .collection import clean_collection,collection_tasks
+from .collection import clean_collection,collection_tasks,collection_plan
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping
@@ -241,16 +241,22 @@ async def async_setup_entry(hass,entry):
                     ensure(updated,today); week=monday(today); key=week.isoformat()
                     updated['weeks'][key]=generate(updated,week,updated['weeks'][key],today)
                     updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
-    async def collection_sync(now):
-        if rt['collection_lock'].locked() or hass.data.get(DOMAIN) is not rt: return
+    async def collection_sync(now,manual=None):
+        if rt['collection_lock'].locked() or hass.data.get(DOMAIN) is not rt: return {'status':'busy'}
         async with rt['collection_lock']:
             async with rt['lock']:
                 raw=deepcopy(rt['data'].get('settings',{}).get('collection',{}))
-                if raw.get('enabled') is not True: return
+                if raw.get('enabled') is not True: return {'status':'inactive'}
+                if manual and not await manual(raw): return {'status':'unauthorized'}
+                def report(status,**details):
+                    result={'status':status,'checked_at':dt_util.now().isoformat(),**details}
+                    if hass.data.get(DOMAIN) is rt and rt['data'].get('settings',{}).get('collection',{})==raw:
+                        rt['collection_report']=(raw,result)
+                    return result
                 try: cfg=clean_collection({**raw,'confirmation':True},raw.get('owner'))
-                except (ValueError,TypeError): return
+                except (ValueError,TypeError): return report('invalid')
                 user=await hass.auth.async_get_user(cfg['owner'])
-                if not policy.valid_user(user) or not user.is_admin or not user.permissions.check_entity(cfg['calendar'],POLICY_READ): return
+                if not policy.valid_user(user) or not user.is_admin or not user.permissions.check_entity(cfg['calendar'],POLICY_READ): return report('permission')
             today=dt_util.now().date(); tz=dt_util.get_default_time_zone()
             args={'start_date_time':datetime.combine(today,time.min,tz).isoformat(),'end_date_time':datetime.combine(today+timedelta(days=15),time.min,tz).isoformat()}
             try:
@@ -258,18 +264,25 @@ async def async_setup_entry(hass,entry):
                     response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':cfg['calendar']},blocking=True,return_response=True,context=Context(user_id=cfg['owner']))
                 events=calendar_events(response,cfg['calendar'])
             except (HomeAssistantError,TimeoutError,ValueError,TypeError):
-                _LOGGER.warning('Alltagshub collection calendar unavailable'); return
+                _LOGGER.warning('Alltagshub collection calendar unavailable'); return report('calendar_error')
             async with rt['lock']:
-                if hass.data.get(DOMAIN) is not rt or rt['data'].get('settings',{}).get('collection',{})!=raw: return
+                if hass.data.get(DOMAIN) is not rt or rt['data'].get('settings',{}).get('collection',{})!=raw: return {'status':'changed'}
+                if manual and not await manual(raw): return {'status':'unauthorized'}
                 user=await hass.auth.async_get_user(cfg['owner'])
-                if not policy.valid_user(user) or not user.is_admin or not user.permissions.check_entity(cfg['calendar'],POLICY_READ): return
-                updated=deepcopy(rt['data'])
-                try: count=collection_tasks(updated,events,cfg,dt_util.now().date(),tz)
+                if not policy.valid_user(user) or not user.is_admin or not user.permissions.check_entity(cfg['calendar'],POLICY_READ): return report('permission')
+                updated=deepcopy(rt['data']); today=dt_util.now().date()
+                try:
+                    _,_,preview=collection_plan(updated,events,cfg,today,tz)
+                    count=collection_tasks(updated,events,cfg,today,tz)
                 except (ValueError,TypeError):
-                    _LOGGER.warning('Alltagshub collection tasks could not be generated'); return
+                    _LOGGER.warning('Alltagshub collection tasks could not be generated'); return report('generation_error')
                 if count:
                     updated['revision']+=1
                     await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
+                limited=sum(row['status']=='limit' for row in preview)
+                existing=sum(row['status']=='existing' for row in preview)
+                rows=[{**row,'status':'created' if row['status']=='new' else row['status']} for row in preview[:10]]
+                return report('ok',found=len(preview),created=count,existing=existing,limited=limited,preview=rows)
     async def state_changed(event):
         old=event.data.get('old_state'); new=event.data.get('new_state')
         if old is None or new is None or old.state==new.state: return
@@ -1130,6 +1143,28 @@ async def ws_platform(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
     p=msg['payload']; action=p.get('action')
+    if action in ('collection_status','collection_check'):
+        async def allowed(raw):
+            user=await hass.auth.async_get_user(connection.user.id)
+            return bool(policy.valid_user(user) and user.is_admin and policy.profile_for(rt['policy'],user)['role']=='admin' and rt['sessions'].allowed(rt['policy'],user,msg.get('session')) and rt['access'].allowed(user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))) and (not raw.get('enabled') or user.permissions.check_entity(raw.get('calendar',''),POLICY_READ)))
+        async with rt['lock']:
+            profile=await authorize(hass,rt,connection,msg,'platform')
+            if profile is None: return
+            raw=rt['data'].get('settings',{}).get('collection',{})
+            if not await allowed(raw):
+                connection.send_error(msg['id'],'unauthorized','Administrator required'); return
+            if action=='collection_status':
+                cached=rt.get('collection_report')
+                result={'status':'inactive'} if raw.get('enabled') is not True else {'status':'busy'} if rt['collection_lock'].locked() else cached[1] if cached and cached[0]==raw else {'status':'not_checked'}
+                connection.send_result(msg['id'],result); return
+        result=await rt['collection_sync'](dt_util.now(),allowed)
+        async with rt['lock']:
+            if not await allowed(rt['data'].get('settings',{}).get('collection',{})) or result.get('status')=='unauthorized':
+                connection.send_error(msg['id'],'unauthorized','Administrator required'); return
+            if rt['data'].get('settings',{}).get('collection',{})!=raw:
+                result={'status':'changed'}
+            connection.send_result(msg['id'],result)
+        return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'platform')
         if profile is None: return
