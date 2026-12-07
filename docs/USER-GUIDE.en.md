@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.46.10 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.46.11 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -303,7 +303,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.46.10` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.46.11` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -525,6 +525,6 @@ This is a local read-only planning view, not an automatic cancellation in HA cal
 - In HA, enable the vacation mode binary sensor in entity settings if desired and use it in your own automations. Disabled by default; no automations created automatically.
 
 
-### Shopping – quantity controls (0.46.10)
+### Shopping – quantity controls (0.46.11)
 
-Tap a suggestion or select it with the arrow keys and Enter. Adjust quantity with minus/plus, direct numeric input and unit selection. Custom quantities remain available in Details. Select Add to save the item.
+Item search opens a unified dropdown that scrolls when necessary. Each result shows its name, category and suggested amount. Tap a suggestion or select it with the arrow keys and Enter; Escape closes the list. Adjust quantity with minus/plus, direct numeric input and unit selection. Custom quantities remain available in Details. Select Add to save the item.

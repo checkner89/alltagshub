@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.46.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.46.11 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -305,7 +305,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.46.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.46.11` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -527,6 +527,6 @@ Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische A
 - In Home Assistant kann der standardmäßig deaktivierte Binärsensor Urlaubsmodus in der Entitätenverwaltung aktiviert und in eigenen Automatisierungen verwendet werden. Keine automatische Erstellung von Automatisierungen.
 
 
-### Einkauf – Mengensteuerung (0.46.10)
+### Einkauf – Mengensteuerung (0.46.11)
 
-Artikelvorschlag antippen oder per Pfeiltasten und Enter auswählen. Menge über −/+, direktes Zahlenfeld und Einheitenwahl anpassen. Eigene Mengenangaben bleiben über Freitext in den Details verfügbar. Artikel erst mit Hinzufügen speichern.
+Die Artikelsuche öffnet eine zusammenhängende, bei Bedarf scrollbare Vorschlagsliste. Name und Kategorie mit Mengenhinweis sind pro Treffer sichtbar. Artikelvorschlag antippen oder per Pfeiltasten und Enter auswählen; Escape schließt die Liste. Menge über −/+, direktes Zahlenfeld und Einheitenwahl anpassen. Eigene Mengenangaben bleiben über Freitext in den Details verfügbar. Artikel erst mit Hinzufügen speichern.

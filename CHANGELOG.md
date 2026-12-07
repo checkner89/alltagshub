@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.46.11
+
+- Artikelsuche: zusammenhängendes, themegerechtes Dropdown mit dezenten Trennlinien statt einzelner Button-Rahmen; ruhigere Typografie, kompakte scrollbare Trefferliste, unveränderte Touch- und Tastaturauswahl. / Grocery search: unified themed dropdown with subtle separators instead of individual button borders, compact scrollable results and preserved touch/keyboard selection.
+- Zusätzliche Browserprüfungen für Darstellung, Tastaturauswahl, Hell/Dunkel und schmale Ansichten. / Browser regression checks for dropdown appearance, keyboard selection, light/dark and narrow viewports.
+
 ## 0.46.10
 
 - Einheitliche lokale Outline-Icons für alle Navigationsbereiche, Desktop, mobile Navigation und Schnellzugriffe; eindeutige Symbole für Haushalt, Personen, Inventar, Projekte, Statistik, Benachrichtigungen, Integrationen und Einstellungen / shared semantic outline icon registry across navigation surfaces, without external assets.

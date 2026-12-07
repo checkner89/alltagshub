@@ -1,7 +1,7 @@
-import {navIconSvg} from './design-system.js?v=0.46.10';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.46.10';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.46.10';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.46.10';
+import {navIconSvg} from './design-system.js?v=0.46.11';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.46.11';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.46.11';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.46.11';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -1235,15 +1235,17 @@ const css=String.raw`
 :host main .grocery-amount-control>select{width:100%;min-width:0;min-height:44px;font-size:16px;padding-inline:8px}
 
 
-.grocery-autocomplete{display:grid;max-height:240px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--control);border-radius:var(--radius-control);background:var(--surface);margin-block:6px;min-width:0}
+.grocery-autocomplete{display:block;max-height:260px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);margin-block:5px 8px;min-width:0;box-shadow:0 6px 18px rgba(0,0,0,.07);scrollbar-width:thin}
 .grocery-autocomplete[hidden],.grocery-catalog-attribution[hidden]{display:none!important}
-.grocery-catalog-attribution{font-size:11px;overflow-wrap:anywhere;margin:2px 0 6px}
-.grocery-catalog-attribution a{color:var(--ink)}
-:host main button.grocery-option{width:100%;text-align:start;margin:0;border-radius:0;background:var(--surface);box-shadow:none;min-height:44px;display:grid;align-content:center;gap:2px;padding:8px 12px;cursor:pointer;overflow-wrap:anywhere;border-bottom:1px solid var(--line);color:var(--ink)}
-.grocery-option:last-child{border-bottom:0}
-:host main button.grocery-option[aria-selected=true],:host main button.grocery-option:hover{background:var(--accent-soft);color:var(--ink)}
-.grocery-option strong{font-size:14px;line-height:1.3}
-.grocery-option small{font-size:12px;line-height:1.3;margin:0}
+.grocery-catalog-attribution{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin:2px 0 6px}
+.grocery-catalog-attribution a{color:inherit}
+:host main .shopping-quick .grocery-autocomplete>button.grocery-option{appearance:none;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:3px;width:100%;min-width:0;min-height:48px;height:auto;text-align:start;white-space:normal;margin:0;padding:7px 12px;border:0;border-radius:0;background:transparent;color:var(--ink);box-shadow:none;font-weight:400;cursor:pointer;overflow-wrap:anywhere}
+:host main .shopping-quick .grocery-autocomplete>button.grocery-option+button.grocery-option{border-top:1px solid var(--line)}
+:host main .shopping-quick .grocery-autocomplete>button.grocery-option[aria-selected=true],:host main .shopping-quick .grocery-autocomplete>button.grocery-option:focus-visible{background:var(--accent-soft);color:var(--ink);outline:2px solid var(--accent);outline-offset:-2px}
+@media(hover:hover){:host main .shopping-quick .grocery-autocomplete>button.grocery-option:hover{background:var(--accent-soft)}}
+.grocery-option strong{font-size:14px;font-weight:600;line-height:1.25}
+.grocery-option small{font-size:12px;line-height:1.25;font-weight:400;margin:0;color:var(--muted)}
+
 
 .smart-week-outlook,.smart-stock-review{display:grid;min-width:0;border:1px solid var(--line);border-radius:var(--radius-control);padding:10px 12px;gap:8px;margin-block:8px}
 .smart-week-outlook>summary,.smart-stock-review>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;overflow-wrap:anywhere;gap:8px}
