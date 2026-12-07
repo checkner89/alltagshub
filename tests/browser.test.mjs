@@ -356,6 +356,12 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    const draft=await page.evaluate(()=>window.panel.draft.tasks.find(t=>t.checklist?.length>=4));assert.ok(draft);assert.equal(draft.planned,false);
    await page.evaluate(()=>{const p=window.panel;p.draft=null;p.tab='rewards';p.rewardData={available:0,earned:0,spent:0,deficit:0,rewards:[],redemptions:[],revision:1};p.rewardDraft={id:'',title:'',cost:'100'};p.render()});
    await page.locator('.reward-examples-picker summary').click();await page.locator('.reward-examples-picker select').selectOption('adventure');assert.equal(await page.locator('.reward-example-options button').count(),4);
+   for(const width of [320,390,430,1024]){
+    await page.setViewportSize({width,height:844});await noOverflow(page);
+    const layout=await page.locator('.reward-editor').evaluate(el=>{const field=el.querySelector('[data-reward-field="cost"]').getBoundingClientRect(),footer=el.querySelector('.form-action-row').getBoundingClientRect(),cancel=el.querySelector('[data-action="reward-cancel"]').getBoundingClientRect(),save=el.querySelector('[data-action="reward-save"]').getBoundingClientRect();return {fieldGap:footer.top-field.bottom,buttonGap:save.left-cancel.right,aligned:Math.abs(cancel.top-save.top),heightDiff:Math.abs(cancel.height-save.height),minHeight:Math.min(cancel.height,save.height)}});
+    assert.ok(layout.fieldGap>=12&&layout.buttonGap>=8&&layout.aligned<=1&&layout.heightDiff<=1&&layout.minHeight>=44,JSON.stringify(layout));
+   }
+   await page.setViewportSize({width:390,height:844});
    await page.locator('.reward-example-options button').first().click();assert.equal(await page.locator('[data-reward-field="title"]').inputValue(),lang==='de'?'Vorlesegeschichte aussuchen':'Choose a bedtime story');assert.equal(await page.locator('[data-reward-field="cost"]').inputValue(),'20');
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')||v.type.endsWith('/reward')&&v.payload?.action==='add').length),0);await noOverflow(page);
   }finally{await page.close()}
@@ -765,9 +771,9 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'produce');
    assert.equal(await page.evaluate(()=>window.panel.shoppingDraft.category),'produce');
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
-   await name.fill(lang==='de'?'Tom':'Tom');await suggestions.getByText(lang==='de'?'Tomate':'Tomato',{exact:true}).tap();
-   assert.equal(await name.inputValue(),lang==='de'?'Tomate':'Tomato');
-   assert.equal(await page.evaluate(()=>window.panel.shoppingDraft.name),lang==='de'?'Tomate':'Tomato');
+   await name.fill(lang==='de'?'Tom':'Tom');await suggestions.getByText(lang==='de'?'Tomate':'Tomatoes',{exact:true}).tap();
+   assert.equal(await name.inputValue(),lang==='de'?'Tomate':'Tomatoes');
+   assert.equal(await page.evaluate(()=>window.panel.shoppingDraft.name),lang==='de'?'Tomate':'Tomatoes');
    assert.equal(await page.evaluate(()=>window.panel.shoppingDraft.category),'produce');
    assert.equal(await suggestions.isVisible(),false);
    await name.fill(lang==='de'?'Milch':'milk');await suggestions.getByText(lang==='de'?'Milch':'Milk',{exact:true}).tap();
