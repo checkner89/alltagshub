@@ -1003,6 +1003,29 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  });
 
 
+ for(const lang of ['de','en'])await test(lang+' collection manual check, saved settings and unified disclosure',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{
+   await openAI(page,lang,'week');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installCollectionUI}=await import('/collection-ui.js');installCollectionUI(p.constructor,lang);
+    p.data.collection={enabled:true,calendar:'calendar.waste',lead_days:1,minutes:5,language:lang};p.hass.states['calendar.waste']={entity_id:'calendar.waste',state:'off',attributes:{friendly_name:'Waste calendar'}};
+    const request=p.request.bind(p);p.request=async(t,v)=>{if(t==='platform'&&['collection_status','collection_check'].includes(v.action)){window.calls.push({type:'platform',payload:v});return v.action==='collection_status'?{status:'not_checked'}:{status:'ok',checked_at:'2026-11-29T10:00:00+01:00',found:2,created:1,existing:0,limited:1,preview:[{title:'Paper',date:'2026-12-01',due:'2026-11-30',status:'created'},{title:'Plastic',date:'2026-12-02',due:'2026-12-01',status:'limit'}]}}return request(t,v)};
+    p.load=async()=>{};p.render();
+   },lang);
+   const d=page.locator('.collection-disclosure');
+   assert.equal(await d.getAttribute('open'),null);assert.equal(await page.locator('.collection-body').isVisible(),false);
+   const closed=await d.locator(':scope>summary').evaluate(e=>getComputedStyle(e,'::before').transform);
+   await d.locator(':scope>summary').click();await page.locator('.collection-result').waitFor();
+   assert.notEqual(await d.locator(':scope>summary').evaluate(e=>getComputedStyle(e,'::before').transform),closed);
+   assert.ok(await page.locator('.collection-actions button').first().isDisabled());assert.ok(await page.locator('.collection-actions button').last().isEnabled());
+   await page.locator('.collection-actions button').last().click();await page.locator('.collection-preview').waitFor();
+   assert.match(await page.locator('.collection-result').innerText(),/2/);
+   await page.locator('.collection-preview>summary').click();assert.ok(await page.getByText('Paper',{exact:true}).isVisible());assert.ok(await page.getByText('Plastic',{exact:true}).isVisible());
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='collection_check').length),1);
+   await noOverflow(page);await d.locator(':scope>summary').click();assert.equal(await page.locator('.collection-body').isVisible(),false);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' product flow: calendar compact selection, automatic refresh, retained events and revoked access',async()=>{
   const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
   try{
