@@ -1,3 +1,4 @@
+import {NAV_ICON_PATHS,navIconPath,navIconMarkup} from '../custom_components/haushalt_planer/static/design-system.js';
 import './theme.test.mjs';
 import './organization-ui.test.mjs';
 import test from 'node:test';
@@ -588,3 +589,5 @@ test('school breaks cancel only explicit lessons and only within confirmed rolli
  assert.equal(schoolBreakStatus({kind:'lesson'},'2026-12-23',period),'not_applicable');
  assert.equal(schoolBreakStatus({kind:'holiday_care',school_break_pause:true},'2026-12-23',period),'not_applicable');
 });
+
+ test('navigation icon registry covers all routes with distinct semantic outlines',()=>{const keys=['dashboard','my-tasks','week','search','shopping','pantry','meals','recipes','catalog','family','people-view','finance','rewards','maintenance','inventory','notifications','projects','challenges','stats','edit-ai','edit-general'];const paths=keys.map(navIconPath);assert.equal(new Set(paths).size,keys.length);assert.ok(paths.every(path=>path!==NAV_ICON_PATHS.fallback));assert.equal(navIconPath('tasks'),navIconPath('catalog'));assert.equal(navIconPath('calendar'),navIconPath('week'));assert.equal(navIconPath('people'),navIconPath('people-view'));assert.equal(navIconPath('settings'),navIconPath('edit-general'));assert.equal(navIconPath('constructor'),NAV_ICON_PATHS.fallback);assert.match(navIconMarkup('edit-ai'),/stroke-width="1.8"/);assert.match(navIconMarkup('edit-ai'),/aria-hidden="true"/)});
