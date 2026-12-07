@@ -328,6 +328,23 @@ main .private-chart-fill{border-radius:999px}
 main :is(.private-amount,.reward-balance){font-variant-numeric:tabular-nums}
 main .reward-summary{border-color:var(--premium-border)}
 main .reward-actions{gap:var(--space-2)}
+/* Optional task allocation assistant: no permanent oversized card above the calendar. */
+:host main details.household-advice{margin-block:16px 0;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);min-width:0}
+:host main details.household-advice>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer;list-style:none;color:var(--accent)}
+:host main details.household-advice>summary::before{content:'›';font-size:20px;line-height:1}
+:host main details.household-advice[open]>summary::before{transform:rotate(90deg)}
+:host main details.household-advice summary::-webkit-details-marker{display:none}
+:host main .household-advice-body{display:grid;gap:12px;padding:4px 0 14px}
+:host main .household-advice:not([open])>.household-advice-body{display:none}
+:host main .household-advice-body p{margin:0;line-height:1.5}
+:host main .household-advice-options{border-top:1px solid var(--line);padding-top:4px}
+:host main .household-advice-options>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;gap:8px}
+:host main .household-advice-options>summary::before{content:'›';font-size:18px}
+:host main .household-advice-options[open]>summary::before{transform:rotate(90deg)}
+:host main .household-advice-options .checkline{margin:4px 0}
+:host main .household-advice-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+:host main .household-advice-actions>button{margin:0;min-height:44px;min-width:0;max-width:100%;white-space:normal}
+
 /* Consistent form footer: independent of heading layout, shared across editors. */
 :host main .form-action-row{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:stretch;gap:12px;margin-block:16px 0;padding-block-start:12px;border-block-start:1px solid var(--line);min-inline-size:0}
 :host main .form-action-row>button{margin:0;min-block-size:44px;min-inline-size:112px;max-inline-size:100%;padding:10px 16px;white-space:normal;overflow-wrap:anywhere}
