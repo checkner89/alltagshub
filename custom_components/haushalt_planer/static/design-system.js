@@ -640,6 +640,10 @@ nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
 
 ${PREMIUM_CSS}
 
+.group-nav .nav-dropdown button{justify-content:flex-start;gap:10px}
+.group-nav .nav-dropdown button>.nav-icon{width:20px;height:20px;flex:0 0 20px}
+.group-nav .nav-dropdown button>span:not([aria-hidden]){flex:1;min-width:0;overflow-wrap:anywhere}
+.group-nav .nav-dropdown button>span[aria-hidden]{flex:none;margin-inline-start:auto}
 /* One disclosure indicator throughout the app, including compact menus. */
 :host details>summary{list-style:none!important;cursor:pointer}
 :host details>summary::-webkit-details-marker{display:none!important}
