@@ -33,7 +33,7 @@ export const PREMIUM_VISUAL_CSS = `
 }
  .workspace-sidebar-label{font-size:11px!important;letter-spacing:.07em;text-transform:uppercase;font-weight:650;color:var(--muted);margin:12px 10px 4px}
 .workspace-sidebar button{display:flex;align-items:center;text-align:start;gap:10px;width:100%;min-height:44px;padding:8px 10px;margin:0;border:0;background:transparent;color:var(--ink);border-radius:7px;box-shadow:none;font-size:14px;font-weight:500;white-space:normal;overflow-wrap:anywhere}
-.workspace-sidebar button svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.workspace-sidebar button svg{width:20px;height:20px;flex:0 0 20px;color:var(--muted)}
 .workspace-sidebar button[aria-current=page]{background:var(--accent-soft);color:var(--ink);font-weight:650;box-shadow:none}
 .workspace-greeting-next{margin:0;line-height:1.45;overflow-wrap:anywhere}
 :host main .calendar-setup-action{margin-top:4px;min-height:44px}
