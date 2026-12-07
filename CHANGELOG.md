@@ -2,6 +2,8 @@
 
 ## 0.46.10
 
+- Einheitliche lokale Outline-Icons für alle Navigationsbereiche, Desktop, mobile Navigation und Schnellzugriffe; eindeutige Symbole für Haushalt, Personen, Inventar, Projekte, Statistik, Benachrichtigungen, Integrationen und Einstellungen / shared semantic outline icon registry across navigation surfaces, without external assets.
+
 - Seitliche dekorative Akzentstreifen aus Navigation, Kalender, Hinweisen und Karten entfernt; aktive Auswahl bleibt über Hintergrundfarbe und Text erkennbar / remove decorative side accent stripes while retaining selection fills, labels and neutral dividers.
 
 - Müllabfuhr: Abholtermine ohne Dauer (z. B. abfallApp) werden verarbeitet; manuelle Prüfung mit Ergebnis, Zeitstempel, Vorschau und Hinweisen auf Aufgabenlimit oder Kalenderfehler / zero-duration collection events accepted; manual check with results, timestamp, preview and actionable errors.
