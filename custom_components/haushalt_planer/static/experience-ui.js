@@ -1,3 +1,4 @@
+import {navIconSvg} from './design-system.js?v=0.46.10';
 import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.46.10';
 import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.46.10';
 import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.46.10';
@@ -707,18 +708,7 @@ function familyProgressUI(p,t,main){
  section.append(grid);const intro=main.querySelector('.pageintro');if(intro)intro.after(section);else main.prepend(section);
 }
 // Designstudio presentation: only use the already permission-filtered model and existing navigation/write handlers.
-const WORKSPACE_ICONS={
- dashboard:'M3 11 12 3l9 8v9h-6v-6H9v6H3z', 'my-tasks':'M9 5h11M9 12h11M9 19h11M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2',
- week:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16',shopping:'M2 3h3l3 12h11l3-9H6m3 13h.01m9 0h.01',
- meals:'M7 3v8m-3-8v5a3 3 0 0 0 6 0V3m-3 8v10m11-18c-4 3-4 9 0 9h2V3m0 9v9',
- recipes:'M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1v15',
- catalog:'M3 3h18v18H3zM12 3v18M3 12h9',family:'M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m6.5-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7 4a4 4 0 0 1 4 4v2m-5-17a4 4 0 0 1 0 8',
- finance:'M19 5a8 8 0 1 0 0 14M3 10h11M3 14h10',rewards:'M3 8h18v5H3zm2 5v8h14v-8M12 8v13',
- settings:'M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-7 0v6',plus:'M12 5v14M5 12h14',arrow:'m9 6 6 6-6 6',
- search:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14m5 12 6 6',pantry:'M3 6l9-3 9 3v12l-9 3-9-3zM3 6l9 4 9-4m-9 4v11',maintenance:'M4 20 20 4M4 14l6 6M14 4l6 6',
- bell:'M18 8a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8m-8 12h4',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3'
-};
-function workspaceSvg(p,key){const ns='http://www.w3.org/2000/svg',svg=p.ownerDocument.createElementNS(ns,'svg'),path=p.ownerDocument.createElementNS(ns,'path');for(const [a,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.65','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(a,v);path.setAttribute('d',WORKSPACE_ICONS[key]||WORKSPACE_ICONS.catalog);svg.append(path);return svg}
+function workspaceSvg(p,key){return navIconSvg(p.ownerDocument,key)}
 function workspaceIcon(p,key){const span=el(p,'span');span.className='workspace-icon';span.append(workspaceSvg(p,key));return span}
 function workspaceHead(p,key,title,subtitle,action){const head=el(p,'div'),copy=el(p,'div');head.className='workspace-card-heading';copy.append(el(p,'h3',title));if(subtitle)copy.append(el(p,'small',subtitle));head.append(workspaceIcon(p,key),copy);if(action)head.append(action);return head}
 function workspaceArrow(p,label,callback){const b=btn(p,'',callback);b.setAttribute('aria-label',label);b.title=label;b.append(workspaceSvg(p,'arrow'));b.style.inlineSize='44px';b.style.padding='0';return b}
@@ -729,7 +719,7 @@ function workspaceSidebar(p,t,main,demo=false){
  const aliases={dashboard:t('Heute','Today'),'my-tasks':t('Aufgaben','Tasks'),week:t('Kalender','Calendar'),calendar:t('Kalender','Calendar'),shopping:t('Einkauf','Shopping'),meals:t('Speiseplan','Meal plan'),catalog:t('Haushalt','Household'),family:t('Familie','Family'),'edit-general':t('Einstellungen','Settings')};
  const current=demo?p.demoPage:p.tab==='settings'?(p.editTab==='ai'?'edit-ai':'edit-general'):p.tab;
  const aside=el(p,'aside'),inner=el(p,'div');aside.className='workspace-sidebar';inner.className='workspace-sidebar-inner';aside.setAttribute('role','navigation');aside.setAttribute('aria-label',t('Bereiche','Areas'));
- const item=(key)=>{if(!items.has(key)||used.has(key))return null;used.add(key);const b=btn(p,'',()=>{if(p.busy||p.activeDialog)return;const target=[...nav.querySelectorAll('button[data-action]')].find(x=>demo?x.dataset.id===key:x.dataset.action===key);target?.click()});b.dataset.workspaceRoute=key;b.append(workspaceSvg(p,key==='edit-general'||key==='edit-ai'?'settings':key==='calendar'?'week':key),el(p,'span',aliases[key]||items.get(key)));if(current===key)b.setAttribute('aria-current','page');b.disabled=p.busy;return b};
+ const item=(key)=>{if(!items.has(key)||used.has(key))return null;used.add(key);const b=btn(p,'',()=>{if(p.busy||p.activeDialog)return;const target=[...nav.querySelectorAll('button[data-action]')].find(x=>demo?x.dataset.id===key:x.dataset.action===key);target?.click()});b.dataset.workspaceRoute=key;b.append(workspaceSvg(p,key),el(p,'span',aliases[key]||items.get(key)));if(current===key)b.setAttribute('aria-current','page');b.disabled=p.busy;return b};
  const group=(title,keys)=>{const buttons=keys.map(item).filter(Boolean);if(buttons.length){const h=el(p,'div',title);h.className='workspace-sidebar-label';inner.append(h,...buttons)}};
  group(t('Alltag','Everyday'),['dashboard','my-tasks',demo?'calendar':'week','search']);
  group(t('Küche & Einkauf','Kitchen & shopping'),['shopping','meals','recipes','pantry']);
