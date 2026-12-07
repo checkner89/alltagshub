@@ -2,6 +2,8 @@
 
 ## 0.46.10
 
+- Seitliche dekorative Akzentstreifen aus Navigation, Kalender, Hinweisen und Karten entfernt; aktive Auswahl bleibt über Hintergrundfarbe und Text erkennbar / remove decorative side accent stripes while retaining selection fills, labels and neutral dividers.
+
 - Müllabfuhr: Abholtermine ohne Dauer (z. B. abfallApp) werden verarbeitet; manuelle Prüfung mit Ergebnis, Zeitstempel, Vorschau und Hinweisen auf Aufgabenlimit oder Kalenderfehler / zero-duration collection events accepted; manual check with results, timestamp, preview and actionable errors.
 - Einheitliche Chevron-Indikatoren an aufklappbaren Bereichen und entsprechenden Steuerelementen / consistent disclosure chevrons across the interface.
 
