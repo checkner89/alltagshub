@@ -64,6 +64,25 @@ export const UNSLOP_CSS = `
 :host main :is(.task-options,.focused-row-actions)>summary{background:transparent;box-shadow:none}
 @media(max-width:600px){:host main :is(.day-card,.task-editor-card){padding:12px;border-radius:12px}:host main :is(.week-grid,.dashboard-grid,.catalog-filters){gap:12px}}
 
+/* 0.47.3 — shopping, pantry and inventory: consistent list density */
+
+:host main.kitchen-shopping-page :is(.shopping-workspace,.shopping-workspace-main,.shopping-list-content){gap:12px}
+:host main.kitchen-shopping-page .shopping-quick{padding:16px;gap:8px;border-radius:16px;box-shadow:none}
+:host main.kitchen-shopping-page .shopping-quick .grocery-autocomplete{margin-block:4px 8px;box-shadow:0 4px 12px var(--shadow)}
+:host main.kitchen-shopping-page .shopping-quick .grocery-autocomplete>button.grocery-option{padding:8px 12px;gap:4px}
+:host main.kitchen-shopping-page .shopping-group-stack{border-radius:12px;padding-inline:12px}
+:host main.kitchen-shopping-page .shopping-category-group>.head{padding:12px 0 4px}
+:host main.kitchen-shopping-page .shopping-category-group>.shopping-row{padding-block:4px;gap:4px}
+:host main.kitchen-shopping-page .shopping-category-group .taskcheck{gap:8px}
+:host main.kitchen-shopping-page .shopping-item-quantity{font-variant-numeric:tabular-nums}
+:host main .pantry-workspace{gap:16px}
+:host main .pantry-inventory{padding:16px;border-radius:16px;box-shadow:none}
+:host main :is(.pantry-core-fields,.pantry-advanced-fields,.pantry-search-toolbar){gap:12px}
+:host main .pantry-row{min-width:0;gap:8px;padding-block:8px;border-color:var(--line)}
+:host main :is(.pantry-history,.pantry-advanced){border-color:var(--line);box-shadow:none}
+:host main .pantry-actions button{min-height:44px}
+@container kitchen-page (max-width:600px){:host main.kitchen-shopping-page .shopping-quick{padding:12px;border-radius:12px}:host main.kitchen-shopping-page :is(.shopping-workspace,.shopping-workspace-main,.shopping-list-content){gap:8px}:host main .pantry-inventory{padding:12px}}
+
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
