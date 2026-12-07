@@ -1,3 +1,23 @@
+/* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
+   https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
+   Existing routes, palette values, permission checks and native controls are retained. */
+export const UNSLOP_CSS = `
+/* 0.47.0 — spacing, neutral chrome, legible type; keep all eight palette definitions. */
+:host{--radius-control:8px;--radius-field:8px;--radius-card:16px;--radius-card-mobile:12px;--premium-card-radius:16px;--premium-card-gap:16px;--premium-elevation:none;--premium-duration:140ms;--ah-density:16px;--ah-label:13px;--ah-icon:18px}
+:host main :is(h2,h3),:host header .brand h1{font-weight:600;letter-spacing:normal}
+:host main h2{line-height:1.3}
+:host main :is(h3,strong){line-height:1.4}
+:host main :is(.eyebrow,.workspace-summary-metrics small){text-transform:none;letter-spacing:normal;font-weight:500;font-size:12px}
+:host main :is(.metrics b,.private-metric strong,.reward-balance,.portion-number,.meal-portion-label){font-variant-numeric:tabular-nums;letter-spacing:normal;font-weight:600}
+:host main .pageintro{background:var(--surface);border-radius:16px;box-shadow:none;padding:16px 20px;margin-block-end:16px}
+:host main .pageintro h2{font-weight:600;letter-spacing:normal}
+:host main :is(.dashboard-card,.person-editor-card,.task-editor-card,.meal-day){box-shadow:none;border-radius:16px}
+:host main :is(button,input:not([type=checkbox]):not([type=radio]),select,textarea):not(.recipe-open-row){font-family:inherit}
+:host main button.active{box-shadow:none}
+:host main :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
+@media(max-width:600px){:host main .pageintro{padding:12px 16px;border-radius:12px}}
+/* END UNSLOP STAGES */
+`;
 /* Original Alltagshub Designstudio surface and layout. */
 export const PREMIUM_VISUAL_CSS = `
 /* 0.41.9 approved Designstudio implementation; original CSS and native controls. */
@@ -231,6 +251,7 @@ export const PREMIUM_VISUAL_CSS = `
  :host main :is(button,summary,input,select,textarea){transition:none!important;animation:none!important}
 }
 
+${UNSLOP_CSS}
 `;
 
 // Original Alltagshub visual layer; no external theme dependency.
@@ -463,4 +484,5 @@ ${PREMIUM_VISUAL_CSS}
 .experience-family-event[data-school-break-status="paused"]{border:1px dashed var(--line);border-radius:var(--radius-control);padding:8px;overflow-wrap:anywhere}
 .experience-family-event[data-school-break-status="paused"] strong{text-decoration:line-through}
 .school-break-label,.experience-family-event[data-school-break-status] small:last-child{font-weight:600;white-space:normal}
+${UNSLOP_CSS}
 `;
