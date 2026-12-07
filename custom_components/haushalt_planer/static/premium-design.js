@@ -179,6 +179,27 @@ export const UNSLOP_CSS = `
 :host main .setup-demo{box-shadow:none;border-radius:12px}
 @media(max-width:600px){:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel,.setup-progress){padding:12px}}
 
+/* 0.47.9 — navigation, responsive density, focus and motion */
+
+:host header:not(.access-header){gap:12px;padding-block:8px;box-shadow:none}
+:host header .brand h1{font-size:20px;letter-spacing:normal;font-weight:600}
+:host header .brand small{letter-spacing:normal;font-size:12px}
+:host header button.quick-create{border-radius:8px}
+:host nav.group-nav{gap:4px;margin-block-end:16px}
+:host nav.group-nav :is(.nav-group>summary,.nav-single){font-weight:500;letter-spacing:normal}
+:host nav.group-nav :is(.nav-group>summary,.nav-single) .nav-icon{width:18px;height:18px;flex-shrink:0}
+:host .workspace-sidebar-label{font-size:12px!important;font-weight:500;letter-spacing:normal;text-transform:none;margin:16px 8px 4px}
+:host .workspace-sidebar button{gap:8px;padding:8px;min-height:44px;border-radius:8px}
+:host .workspace-sidebar button svg{width:18px;height:18px;flex-basis:18px}
+:host .workspace-sidebar button[aria-current=page]{font-weight:600}
+:host .workspace-sidebar-user{gap:8px;padding:8px;margin-top:12px}
+:host .mobile-dock button[aria-current=page]{border-radius:8px}
+:host .mobile-more-list button{gap:8px}
+:host .mobile-more-panel{border-radius:16px}
+:host .workspace-header-theme{border-radius:8px}
+:host main :is(.dashboard-card,.meal-day,.project-card,.person-editor-card,.task-editor-card){transition:none}
+@media(prefers-reduced-motion:reduce){:host :is(button,input,select,textarea,summary){transition:none!important;animation:none!important}}
+
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
