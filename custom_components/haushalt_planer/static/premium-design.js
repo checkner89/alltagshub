@@ -123,6 +123,21 @@ export const UNSLOP_CSS = `
 :host main .family-pack-row{padding-block:8px}
 @media(max-width:600px){:host main .person-editor-card{padding:12px}:host main .calendar{padding:12px;border-radius:12px}}
 
+/* 0.47.6 — child dashboard and rewards: deliberate age-appropriate character */
+
+:host main.child-dashboard :is(.child-hero,.child-week-card,.child-task-card,.child-shopping){box-shadow:none;border-radius:16px}
+:host main.child-dashboard .child-greeting{gap:12px}
+:host main.child-dashboard .child-greeting h2{margin-block-end:4px;line-height:1.25}
+:host main.child-dashboard .child-progress strong,:host main.child-dashboard .child-week-card>strong{font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:normal}
+:host main.child-dashboard .child-task-card{padding:12px;gap:8px}
+:host main.child-dashboard[data-child-dashboard="teen"] :is(.child-task-card,.child-hero){border-radius:12px;background:var(--surface)}
+:host main .child-reward-panel{padding:12px;border-radius:12px;box-shadow:none}
+:host main :is(.child-reward-body,.child-reward-fields,.reward-editor-actions,.reward-actions,.reward-example-options){gap:8px}
+:host main .challenge-grid{gap:12px}
+:host main :is(.challenge-profile,.challenge-goal,.reward-editor,.reward-summary){border-radius:12px;box-shadow:none}
+:host main .reward-balance{font-weight:600;letter-spacing:normal}
+:host main :is(.reward-affordability,.challenge-analysis){gap:8px}
+
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
