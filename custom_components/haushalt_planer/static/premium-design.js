@@ -138,6 +138,27 @@ export const UNSLOP_CSS = `
 :host main .reward-balance{font-weight:600;letter-spacing:normal}
 :host main :is(.reward-affordability,.challenge-analysis){gap:8px}
 
+/* 0.47.7 — finance, maintenance, projects and statistics: numbers and states first */
+
+:host main .private-metrics{gap:8px}
+:host main .private-metric{padding:12px;border-radius:12px;background:var(--surface);box-shadow:none}
+:host main :is(.private-metric strong,.private-amount){font-variant-numeric:tabular-nums;letter-spacing:normal;font-weight:600}
+:host main .private-row{gap:8px;padding-block:8px;min-width:0;border-color:var(--line)}
+:host main .private-row-main{min-width:0;overflow-wrap:anywhere}
+:host main :is(.private-actions,.private-row-actions,.private-filter,.private-form){gap:8px}
+:host main .private-chart-row{gap:8px;min-width:0}
+:host main .private-chart-track{border-radius:4px;background:var(--soft)}
+:host main .private-chart-fill{border-radius:4px;box-shadow:none}
+:host main .maintenance-row{padding:12px;gap:8px;border-color:var(--line);border-radius:12px;box-shadow:none}
+:host main :is(.maintenance-actions,.maintenance-log,.project-items){gap:8px}
+:host main .project-grid{gap:12px}
+:host main .project-card{padding:16px;border-radius:16px;box-shadow:none}
+:host main .project-item{padding-block:8px;gap:8px;min-width:0}
+:host main .project-state{font-weight:500;letter-spacing:normal}
+:host main .stat-person{padding-block:12px;border-color:var(--line)}
+:host main .stat-person .head{margin-block-end:8px}
+@media(max-width:600px){:host main .project-card{padding:12px;border-radius:12px}}
+
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
