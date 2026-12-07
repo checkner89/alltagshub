@@ -605,4 +605,36 @@ nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
 :host([data-mobile-layout=portrait]) [data-recipe-list] .recipe-thumb{--recipe-thumb-size:56px}
 
 ${PREMIUM_CSS}
+
+/* One disclosure indicator throughout the app, including compact menus. */
+:host details>summary{list-style:none!important;cursor:pointer}
+:host details>summary::-webkit-details-marker{display:none!important}
+:host details>summary::marker{content:""}
+:host details>summary::before,:host button[aria-expanded]:not([aria-haspopup="dialog"])::after{
+ content:""!important;display:inline-block!important;box-sizing:border-box!important;width:8px!important;height:8px!important;flex:0 0 8px!important;border:solid currentColor!important;border-width:0 2px 2px 0!important;transform:rotate(-45deg)!important;margin:0 8px 0 0!important;vertical-align:1px;color:var(--accent)!important;transition:transform 150ms ease
+}
+:host details[open]>summary::before,:host button[aria-expanded="true"]:not([aria-haspopup="dialog"])::after{transform:rotate(45deg)!important}
+:host .settings-group>summary{justify-content:flex-start;gap:8px}
+:host .settings-group>summary>.settings-chevron,:host .group-nav summary .nav-chevron{display:none!important}
+:host :is(.header-more,.recipe-tools,.task-options,.focused-row-actions)>summary,:host nav.group-nav>.nav-group>summary{position:relative}
+:host :is(.header-more,.recipe-tools,.task-options,.focused-row-actions)>summary::before,:host nav.group-nav>.nav-group>summary::before{position:absolute!important;inset-inline-end:5px!important;inset-block-end:5px!important;width:6px!important;height:6px!important;margin:0!important}
+:host button[aria-expanded]:not([aria-haspopup="dialog"])::after{margin:0 0 0 8px!important}
+@media(prefers-reduced-motion:reduce){:host details>summary::before,:host button[aria-expanded]::after{transition:none!important}}
+/* Collection configuration and diagnostic results. */
+:host main .collection-settings{padding:10px 16px}
+:host main .collection-disclosure>summary{gap:4px;font-size:15px;overflow-wrap:anywhere}
+:host main .collection-state{margin-inline-start:auto;border-radius:999px;background:var(--soft);padding:3px 8px;color:var(--muted);font-size:12px;white-space:nowrap}
+:host main .collection-body{display:grid;gap:12px;padding:8px 0 12px}
+:host main .collection-disclosure:not([open])>.collection-body{display:none}
+:host main .collection-body>p,:host main .collection-body>label{margin:0}
+:host main .collection-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;min-width:0}
+:host main .collection-fields label{margin:0;min-width:0}
+:host main .collection-fields select{width:100%;min-width:0;min-height:44px}
+:host main .collection-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:4px}
+:host main .collection-actions button{margin:0;min-height:44px;min-width:0;white-space:normal}
+:host main .collection-result{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--soft);overflow-wrap:anywhere}
+:host main .collection-result p{margin:0}
+:host main .collection-preview>summary{min-height:44px;display:flex;align-items:center;font-weight:600}
+:host main .collection-pickup{display:grid;gap:3px;border-top:1px solid var(--line);padding-block:8px}
+@media(max-width:600px){:host main .collection-actions>button{flex:1 1 120px}}
 `;
