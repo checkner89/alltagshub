@@ -1,8 +1,8 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.46.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.46.11 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
-Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
+Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
 ## Design & Farben
 
@@ -97,6 +97,8 @@ In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der
 ![Einkaufsmodus auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-focus-mobile.png)
 
 ### Einkaufsliste
+
+Offene Artikel stehen in einer zusammenhängenden Liste nach Kategorien. Mengen und Notizen sind direkt sichtbar; Bearbeiten und Löschen bleiben über die Symbolaktionen erreichbar. Erledigte Artikel stehen separat unter der offenen Liste.
 
 **Artikelsuche (0.41.9):** Tippe mindestens zwei Zeichen in das Artikelfeld der internen Einkaufsliste. Der lokale Katalog enthält 5.000 deutsch/englische Lebensmittel- und Einkaufsbezeichnungen in zehn Kategorien: 819 eigene Einträge und 4.181 aus den [Open-Food-Facts-Taxonomien](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) abgeleitete Einträge ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Quellenhinweise im separaten Datenmodul). Es handelt sich nicht um 5.000 verifizierte Markenprodukte. Kategorien und Einheiten sind regelbasierte Vorschläge, keine verbindlichen Packungsgrößen. Wähle einen Artikel, um Name, Kategorie und eine typische Menge zu übernehmen. Der farblich zum Theme passende Mengen-Stepper erscheint direkt unter dem Artikelfeld; im Dropdown kannst du die Einheit ändern. Gramm/Kilogramm und Milliliter/Liter werden beim Wechsel umgerechnet. In den optionalen Feldern bleibt die exakte Freitexteingabe möglich. Eigene gespeicherte Produkte und noch vorhandene abgehakte Artikel der gewählten Liste werden bei gleich guten Treffern bevorzugt; gespeicherte Mengen werden übernommen, manuelle Eingaben nicht überschrieben. Erst „Hinzufügen“ speichert. Die Suche sendet keine Daten an externe Dienste; die separate Barcodeabfrage bleibt freiwillig.
 
@@ -305,7 +307,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.46.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.46.11` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -527,6 +529,6 @@ Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische A
 - In Home Assistant kann der standardmäßig deaktivierte Binärsensor Urlaubsmodus in der Entitätenverwaltung aktiviert und in eigenen Automatisierungen verwendet werden. Keine automatische Erstellung von Automatisierungen.
 
 
-### Einkauf – Mengensteuerung (0.46.10)
+### Einkauf – Mengensteuerung (0.46.11)
 
-Artikelvorschlag antippen oder per Pfeiltasten und Enter auswählen. Menge über −/+, direktes Zahlenfeld und Einheitenwahl anpassen. Eigene Mengenangaben bleiben über Freitext in den Details verfügbar. Artikel erst mit Hinzufügen speichern.
+Die Artikelsuche öffnet eine zusammenhängende, bei Bedarf scrollbare Vorschlagsliste. Name und Kategorie mit Mengenhinweis sind pro Treffer sichtbar. Artikelvorschlag antippen oder per Pfeiltasten und Enter auswählen; Escape schließt die Liste. Menge über −/+, direktes Zahlenfeld und Einheitenwahl anpassen. Menge, Kategorie und Einkaufsziel sind als Hauptangaben gruppiert. Unter „Weitere Angaben“ findest du die eigene Kategorie, Notiz und die Freitextmenge. Die Auswahl der Freitexteinheit öffnet diesen Bereich direkt. Artikel erst mit Hinzufügen speichern.

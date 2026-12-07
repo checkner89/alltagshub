@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.46.10';
+import {PREMIUM_CSS} from './premium-design.js?v=0.46.11';
 // Shared local outline icons for navigation, cards and device shortcuts. No external icon dependency.
 export const NAV_ICON_PATHS=Object.freeze({
   "dashboard": "M3 10 12 3l9 7v11h-7v-7h-4v7H3z",
@@ -648,15 +648,17 @@ ${PREMIUM_CSS}
 :host details>summary{list-style:none!important;cursor:pointer}
 :host details>summary::-webkit-details-marker{display:none!important}
 :host details>summary::marker{content:""}
-:host details>summary::before,:host button[aria-expanded]:not([aria-haspopup="dialog"])::after{
+:host details>summary::before,:host button[aria-expanded]:not([aria-haspopup="dialog"]):not([data-mobile-more])::after{
  content:""!important;display:inline-block!important;box-sizing:border-box!important;width:8px!important;height:8px!important;flex:0 0 8px!important;border:solid currentColor!important;border-width:0 2px 2px 0!important;transform:rotate(-45deg)!important;margin:0 8px 0 0!important;vertical-align:1px;color:var(--accent)!important;transition:transform 150ms ease
 }
-:host details[open]>summary::before,:host button[aria-expanded="true"]:not([aria-haspopup="dialog"])::after{transform:rotate(45deg)!important}
+:host details[open]>summary::before,:host button[aria-expanded="true"]:not([aria-haspopup="dialog"]):not([data-mobile-more])::after{transform:rotate(45deg)!important}
 :host .settings-group>summary{justify-content:flex-start;gap:8px}
-:host .settings-group>summary>.settings-chevron,:host .group-nav summary .nav-chevron{display:none!important}
-:host :is(.header-more,.recipe-tools,.task-options,.focused-row-actions)>summary,:host nav.group-nav>.nav-group>summary{position:relative}
-:host :is(.header-more,.recipe-tools,.task-options,.focused-row-actions)>summary::before,:host nav.group-nav>.nav-group>summary::before{position:absolute!important;inset-inline-end:5px!important;inset-block-end:5px!important;width:6px!important;height:6px!important;margin:0!important}
-:host button[aria-expanded]:not([aria-haspopup="dialog"])::after{margin:0 0 0 8px!important}
+:host .settings-group>summary>.settings-chevron{display:none!important}
+/* Icon-only menus and the More sheet already communicate their purpose; no corner arrow. */
+:host :is(.header-more,.recipe-tools,.task-options,.focused-row-actions)>summary::before,:host nav.group-nav>.nav-group>summary::before,:host button[data-mobile-more]::after{content:none!important;display:none!important;border:0!important;margin:0!important}
+:host nav.group-nav>.nav-group>summary .nav-chevron{display:inline-block!important;width:10px;height:10px;margin-inline-start:4px;vertical-align:middle;flex:none;color:currentColor}
+:host nav.group-nav>.nav-group[open]>summary .nav-chevron{transform:rotate(180deg)}
+:host button[aria-expanded]:not([aria-haspopup="dialog"]):not([data-mobile-more])::after{margin:0 0 0 8px!important}
 @media(prefers-reduced-motion:reduce){:host details>summary::before,:host button[aria-expanded]::after{transition:none!important}}
 /* Collection configuration and diagnostic results. */
 :host main .collection-settings{padding:10px 16px}
