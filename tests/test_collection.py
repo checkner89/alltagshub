@@ -7,6 +7,7 @@ p=types.ModuleType(name);p.__path__=[str(Path(__file__).resolve().parents[1]/'cu
 sys.modules[name]=p
 from collection_test_package.collection import clean_collection,collection_tasks,collection_view,collection_plan
 from collection_test_package.planner import initial
+from collection_test_package.calendar_read import calendar_events
 
 class CollectionTests(unittest.TestCase):
     def setUp(self):
@@ -44,3 +45,16 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(collection_plan(full,[self.event],self.cfg,self.today,timezone.utc)[2][0]['status'],'limit')
         self.assertEqual(collection_tasks(full,[self.event],self.cfg,self.today,timezone.utc),0)
         self.assertEqual(full,before)
+
+    def test_instant_pickup_events_from_abfallapp(self):
+        entity="calendar.waste"
+        instant="2026-12-10T07:00:00+01:00"
+        response={entity:{"events":[{"start":{"dateTime":instant},"end":{"dateTime":instant},"summary":"Restabfall"},{"start":{"dateTime":instant},"end":{"dateTime":"2026-12-10T06:00:00+01:00"},"summary":"Invalid reversed event"}]}}
+        self.assertEqual(calendar_events(response,entity),[])
+        rows=calendar_events(response,entity,allow_instant=True)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["summary"],"Restabfall")
+        data=initial()
+        self.assertEqual(collection_tasks(data,rows,self.cfg,date(2026,12,7),timezone.utc),1)
+        self.assertEqual(data["tasks"][0]["due_date"],"2026-12-09")
+        self.assertEqual(collection_tasks(data,rows,self.cfg,date(2026,12,7),timezone.utc),0)
