@@ -1,4 +1,38 @@
 import {PREMIUM_CSS} from './premium-design.js?v=0.46.10';
+// Shared local outline icons for navigation, cards and device shortcuts. No external icon dependency.
+export const NAV_ICON_PATHS=Object.freeze({
+  "dashboard": "M3 10 12 3l9 7v11h-7v-7h-4v7H3z",
+  "my-tasks": "M9 5h11M9 12h11M9 19h11M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2",
+  "week": "M4 5h16v16H4zM8 3v4m8-4v4M4 10h16",
+  "shopping": "M2 3h3l3 12h11l3-9H6M10 19a1 1 0 1 0 0 2 1 1 0 0 0 0-2m8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2",
+  "meals": "M7 3v8m-3-8v5a3 3 0 0 0 6 0V3m-3 8v10m11-18c-4 3-4 9 0 9h2V3m0 9v9",
+  "recipes": "M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1v15",
+  "catalog": "M3 10 12 3l9 7M5 9v12h14V9M9 13l1.5 1.5L15 10m-6 8h6",
+  "family": "M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 20v-3a5 5 0 0 1 8-4m4 0a5 5 0 0 1 8 4v3m-10-3a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5m-4 4v-1a4 4 0 0 1 8 0v1",
+  "people-view": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21v-2a7 7 0 0 1 14 0v2m1-17a4 4 0 0 1 0 8m1 3a5 5 0 0 1 4 5v1",
+  "finance": "M3 5h16a2 2 0 0 1 2 2v3m0 5v4H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m12 5h7v5h-7a2.5 2.5 0 0 1 0-5zm1 2.5h.01",
+  "rewards": "M3 8h18v5H3zm2 5v8h14v-8M12 8v13M12 8C5 8 4 2 8 3c2 0 4 5 4 5zm0 0c7 0 8-6 4-5-2 0-4 5-4 5z",
+  "maintenance": "M14 6a5 5 0 0 0-6 6L2.5 17.5a2.8 2.8 0 0 0 4 4L12 16a5 5 0 0 0 6-6l-3 3-4-4 3-3z",
+  "inventory": "M3 7l9-4 9 4-9 4zm0 0v10l9 4 9-4V7m-9 4v10M7.5 5l9 4",
+  "pantry": "M4 3h16v18H4zM4 10h16m-16 5h16M9 6h6m-6 6.5h6m-6 5.5h6",
+  "notifications": "M18 8a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8m-8 12a2 2 0 0 0 4 0",
+  "projects": "M3 4h18v16H3zM9 4v16m6-16v16M5 7h2m4 0h2m4 0h2M5 11h2m4 0h2m4 0h2m-14 4h2",
+  "challenges": "M5 21V3m0 1h14l-3 4 3 4H5m3-8v4h4V4m0 4v4h4V8",
+  "stats": "M3 3v18h18M7 16v-5m5 5V6m5 10V9",
+  "edit-ai": "M9 3v5m6-5v5M7 8h10v4a5 5 0 0 1-5 5v4m-5-9h10m-5 9h-5",
+  "edit-general": "M10 3h4l.5 3 2 .9 2.5-1.6 2 3.4-2.2 2 .2 2.3 2.2 2-2 3.4-2.7-1-2 .9-.5 3h-4l-.5-3-2-.9-2.7 1-2-3.4 2.2-2 .2-2.3-2.2-2 2-3.4 2.5 1.6 2-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+  "search": "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14m5 12 6 6",
+  "more": "M5 12h.01M12 12h.01M19 12h.01",
+  "plus": "M12 5v14M5 12h14",
+  "arrow": "m9 6 6 6-6 6",
+  "sun": "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2",
+  "motivation": "M8 3h8v6a4 4 0 0 1-8 0zM8 5H3v2a4 4 0 0 0 5 4m8-6h5v2a4 4 0 0 1-5 4M12 13v5m-4 3h8m-4-3v3",
+  "fallback": "M4 4h16v16H4zM4 12h16M12 4v16"
+});
+const NAV_ICON_ALIASES=Object.freeze({calendar:'week',tasks:'catalog',task:'my-tasks',people:'people-view',settings:'edit-general',admin:'edit-general',home:'dashboard',household:'catalog',kitchen:'meals',bell:'notifications'});
+export function navIconPath(key){const name=Object.hasOwn(NAV_ICON_ALIASES,key)?NAV_ICON_ALIASES[key]:key;return Object.hasOwn(NAV_ICON_PATHS,name)?NAV_ICON_PATHS[name]:NAV_ICON_PATHS.fallback}
+export function navIconMarkup(key){return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+navIconPath(key)+'"/></svg>'}
+export function navIconSvg(doc,key){const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');for(const [a,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(a,v);path.setAttribute('d',navIconPath(key));svg.append(path);return svg}
 // Shared, trusted stylesheet for both localizations. Keep theme tokens here.
 export const DESIGN_CSS = `:host{--radius-control:12px;--radius-field:12px;--radius-card:20px;--radius-card-mobile:16px;--touch-target:44px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-20:20px;--checkbox-size:20px;--font-label:13px;--font-body:15px;--font-heading:18px;display:block;min-height:100%;font:400 var(--font-body)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--bg:#eeebe3;--surface:#fffefa;--soft:#eeebe3;--ink:#30291c;--muted:#6c624e;--line:#e4dfd3;--control:#8a806c;--accent:#88672d;--onaccent:#ffffff;--accent-soft:#f3e8cd;--danger:#a42e38;--success:#176b46;--gold:#785414;--gold-soft:#f8f0db;--hero:#f3e8cd;--shadow:rgba(81,70,45,.055);color:var(--ink);background:var(--bg);color-scheme:light}
 :host([data-theme=dark]){--bg:#222421;--surface:#2e302c;--soft:#3b3e36;--ink:#f1ede2;--muted:#b9b3a5;--line:#42443b;--control:#9c9b8d;--accent:#d3b575;--onaccent:#2c2415;--accent-soft:#4c422f;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#3b382e;--shadow:rgba(0,0,0,.16);color-scheme:dark}
