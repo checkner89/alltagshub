@@ -21,7 +21,7 @@ Die neue Oberfläche orientiert sich am freigegebenen Designstudio-Entwurf: Desk
 
 ## Neu in 0.46.11 · Einkauf
 
-Suchvorschläge erscheinen in einer zusammenhängenden, kompakten Liste ohne einzelne Button-Rahmen und werden beim Antippen direkt übernommen. Die Menge lässt sich mit Minus, Plus und direkter Dezimaleingabe einstellen; Einheiten und Freitext bleiben verfügbar. Kompaktere mobile Einkaufsansicht.
+Suchvorschläge erscheinen in einer zusammenhängenden, kompakten Liste ohne einzelne Button-Rahmen und werden beim Antippen direkt übernommen. Die Menge lässt sich mit Minus, Plus und direkter Dezimaleingabe einstellen; Einheiten und Freitext bleiben verfügbar. Kompaktere mobile Einkaufsansicht. Menge, Kategorie und Einkaufsziel sind gruppiert; Freitext, eigene Kategorie und Notiz befinden sich unter „Weitere Angaben“.
 
 ## Neu in 0.46.9 · Smart Family & Home
 

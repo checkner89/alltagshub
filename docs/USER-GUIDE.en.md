@@ -527,4 +527,4 @@ This is a local read-only planning view, not an automatic cancellation in HA cal
 
 ### Shopping – quantity controls (0.46.11)
 
-Item search opens a unified dropdown that scrolls when necessary. Each result shows its name, category and suggested amount. Tap a suggestion or select it with the arrow keys and Enter; Escape closes the list. Adjust quantity with minus/plus, direct numeric input and unit selection. Custom quantities remain available in Details. Select Add to save the item.
+Item search opens a unified dropdown that scrolls when necessary. Each result shows its name, category and suggested amount. Tap a suggestion or select it with the arrow keys and Enter; Escape closes the list. Adjust quantity with minus/plus, direct numeric input and unit selection. Quantity, category and shopping destination are grouped as primary fields. More details contains the custom category, note and free-text quantity. Selecting the custom unit opens this section directly. Select Add to save the item.

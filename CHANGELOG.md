@@ -2,6 +2,8 @@
 
 ## 0.46.11
 
+- Einkaufsformular: Menge, Kategorie und Einkaufsziel als primäre Angaben; optionaler Freitext, eigene Kategorie und Notiz separat aufklappbar, ohne doppelte Mengensteuerung. Responsives Raster und klarer Leeren-/Abbrechen-Button. / Shopping form: primary quantity, category and destination; custom amount, custom category and note in a separate disclosure, no duplicated quantity controls, responsive layout and clear/reset action.
+
 - Artikelsuche: zusammenhängendes, themegerechtes Dropdown mit dezenten Trennlinien statt einzelner Button-Rahmen; ruhigere Typografie, kompakte scrollbare Trefferliste, unveränderte Touch- und Tastaturauswahl. / Grocery search: unified themed dropdown with subtle separators instead of individual button borders, compact scrollable results and preserved touch/keyboard selection.
 - Zusätzliche Browserprüfungen für Darstellung, Tastaturauswahl, Hell/Dunkel und schmale Ansichten. / Browser regression checks for dropdown appearance, keyboard selection, light/dark and narrow viewports.
 

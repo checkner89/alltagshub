@@ -529,4 +529,4 @@ Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische A
 
 ### Einkauf – Mengensteuerung (0.46.11)
 
-Die Artikelsuche öffnet eine zusammenhängende, bei Bedarf scrollbare Vorschlagsliste. Name und Kategorie mit Mengenhinweis sind pro Treffer sichtbar. Artikelvorschlag antippen oder per Pfeiltasten und Enter auswählen; Escape schließt die Liste. Menge über −/+, direktes Zahlenfeld und Einheitenwahl anpassen. Eigene Mengenangaben bleiben über Freitext in den Details verfügbar. Artikel erst mit Hinzufügen speichern.
+Die Artikelsuche öffnet eine zusammenhängende, bei Bedarf scrollbare Vorschlagsliste. Name und Kategorie mit Mengenhinweis sind pro Treffer sichtbar. Artikelvorschlag antippen oder per Pfeiltasten und Enter auswählen; Escape schließt die Liste. Menge über −/+, direktes Zahlenfeld und Einheitenwahl anpassen. Menge, Kategorie und Einkaufsziel sind als Hauptangaben gruppiert. Unter „Weitere Angaben“ findest du die eigene Kategorie, Notiz und die Freitextmenge. Die Auswahl der Freitexteinheit öffnet diesen Bereich direkt. Artikel erst mit Hinzufügen speichern.

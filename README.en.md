@@ -21,7 +21,7 @@ The new interface follows the approved Designstudio concept: desktop sidebar, co
 
 ## New in 0.46.11 · Shopping
 
-Suggestions appear in one compact, visually unified dropdown without individual button outlines. Tap a suggestion to select it directly. Adjust quantities using minus, plus or decimal input; units and free text remain available. More compact mobile shopping layout.
+Suggestions appear in one compact, visually unified dropdown without individual button outlines. Tap a suggestion to select it directly. Adjust quantities using minus, plus or decimal input; units and free text remain available. More compact mobile shopping layout. Quantity, category and destination are grouped, with free text, custom category and note under More details.
 
 ## New in 0.46.9 · Smart Family & Home
 
