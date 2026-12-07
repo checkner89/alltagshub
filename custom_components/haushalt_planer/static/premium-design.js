@@ -16,6 +16,36 @@ export const UNSLOP_CSS = `
 :host main button.active{box-shadow:none}
 :host main :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
 @media(max-width:600px){:host main .pageintro{padding:12px 16px;border-radius:12px}}
+/* 0.47.1 — Today: household progress as the visual anchor */
+
+:host main .experience-today-grid[data-card-count],:host main .experience-today-grid>:is(.today-summary-column,.today-primary,.today-secondary){gap:16px}
+:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:16px;border-radius:16px;gap:12px}
+:host main .workspace-greeting h2{font-weight:600;letter-spacing:normal}
+:host main .workspace-greeting-date{font-size:13px}
+:host main .workspace-card-heading{gap:8px}
+:host main .workspace-card-heading h3{font-size:15px;font-weight:600}
+:host main .workspace-icon{width:24px;height:24px;background:transparent;color:var(--muted);border-radius:0}
+:host main .workspace-icon svg{width:18px;height:18px}
+:host main .workspace-summary-metrics{gap:8px;margin-top:8px}
+:host main .workspace-summary-metrics>div{gap:4px}
+:host main .workspace-summary-metrics strong{font-size:24px;font-weight:600;letter-spacing:normal;font-variant-numeric:tabular-nums}
+:host main .experience-today-counts{gap:0}
+:host main .experience-today-counts>div,:host main .experience-today-counts>div+div{background:transparent!important;border-radius:0;padding:8px!important}
+:host main .experience-today-counts>div+div{border-inline-start:1px solid var(--line)}
+:host main .experience-today-counts>div[data-metric=done]{background:transparent!important;color:var(--ink)}
+:host main .experience-today-counts strong{font-weight:600;letter-spacing:normal;font-variant-numeric:tabular-nums}
+:host main .premium-metric-icon{display:none}
+:host main .workspace-dial{width:144px;height:144px}
+:host main .workspace-dial-copy strong{font-weight:600;letter-spacing:normal;font-variant-numeric:tabular-nums}
+:host main .experience-today-grid .head button,:host main .workspace-card-heading button{border-radius:8px;background:transparent}
+:host main .experience-today-quick .experience-quick button{min-height:56px;padding:8px;display:flex;align-items:center;justify-content:flex-start;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:500}
+:host main .experience-today-quick .experience-quick button:first-child{background:var(--surface)}
+:host main .experience-today-quick .experience-quick .workspace-icon{width:20px;height:20px;background:none}
+:host main :is(.experience-next>div,.experience-agenda-row,.workspace-family-row){padding-block:8px;gap:8px}
+:host main .workspace-row-copy{gap:4px}
+:host main .workspace-week-strip>div{gap:4px}
+@media(max-width:600px){:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:12px;border-radius:12px}}
+
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
