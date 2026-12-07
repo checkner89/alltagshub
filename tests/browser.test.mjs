@@ -1143,6 +1143,10 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.locator('.workspace-greeting').waitFor();
    assert.ok(await page.locator('.workspace-sidebar').isVisible());assert.equal(await page.locator('.experience-today-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),3);
    assert.equal(await page.locator('nav.group-nav').isVisible(),false);
+   const activeNav=page.locator('.workspace-sidebar button[aria-current="page"]');
+   assert.equal(await activeNav.count(),1);
+   const activeStyle=await activeNav.evaluate(e=>{const s=getComputedStyle(e);return {shadow:s.boxShadow,background:s.backgroundColor,left:s.borderLeftWidth,right:s.borderRightWidth}});
+   assert.equal(activeStyle.shadow,'none');assert.equal(activeStyle.left,activeStyle.right);assert.notEqual(activeStyle.background,'rgba(0, 0, 0, 0)');
    const routes=await page.evaluate(()=>{const p=window.panel;return {expected:p.navigationGroups().flatMap(g=>g[3].map(([key])=>key)).sort(),actual:[...p.shadowRoot.querySelectorAll('[data-workspace-route]')].map(b=>b.dataset.workspaceRoute).sort()}});
    assert.deepEqual(routes.actual,routes.expected);
    assert.ok(await page.locator('header').evaluate(el=>{const b=el.getBoundingClientRect(),host=el.getRootNode().host.getBoundingClientRect();return Math.abs(b.left-host.left)<2&&Math.abs(b.right-host.right)<2}));
