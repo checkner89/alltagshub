@@ -2,6 +2,8 @@
 
 ## 0.46.10
 
+- Belohnungseditor: 16 px Abstand zum Aktionsbereich, gleich hohe Buttons und gleich breite mobile Button-Spalten; responsive Abstandstests / reward editor: separate form footer, aligned buttons and responsive spacing tests.
+
 - Touch-feste Artikelauswahl mit direkter Übernahme in den Entwurf / touch-safe grocery suggestion selection with explicit draft update.
 - Mengen-Stepper mit Zahleneingabe, Einheitenumrechnung und Freitext / quantity stepper with direct numeric entry, unit conversion and custom text.
 - Kompakte Einkaufsseite und einheitliche Abstände, DE/EN; zusätzliche mobile Browserregressionen / compact shopping layout and additional mobile browser regression tests.
