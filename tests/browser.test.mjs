@@ -1160,6 +1160,9 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.ok(await page.locator('header').evaluate(el=>{const b=el.getBoundingClientRect(),host=el.getRootNode().host.getBoundingClientRect();return Math.abs(b.left-host.left)<2&&Math.abs(b.right-host.right)<2}));
 
    const greeting=await page.locator('.workspace-greeting').evaluate(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,shadow:s.boxShadow,radius:parseFloat(s.borderTopLeftRadius)}});assert.equal(greeting.background,'rgb(255, 254, 250)');assert.equal(greeting.shadow,'none');assert.ok(greeting.radius>=15);
+   assert.equal(await page.locator('.workspace-greeting h2').textContent(),lang==='de'?'Heute im Haushalt':'Today at home');
+   assert.equal(await page.locator('.workspace-sidebar-label').first().evaluate(e=>getComputedStyle(e).textTransform),'none');
+   assert.equal(await page.locator('.workspace-summary-metrics strong').first().evaluate(e=>getComputedStyle(e).fontVariantNumeric),'tabular-nums');
    await page.locator('.workspace-header-theme').click();assert.equal(await p.getAttribute('data-theme'),'dark');
    await page.locator('[data-workspace-route="edit-general"]').click();await page.locator('[data-color-choice="linen"]').waitFor();assert.equal(await page.locator('[data-color-choice]').count(),8);
    for(const mode of ['light','dark']){await page.locator('[data-theme-choice="'+mode+'"]').click();for(const key of ['linen','green','mist','blue','purple','sand','clay','graphite']){await page.locator('[data-color-choice="'+key+'"]').click();assert.equal(await p.getAttribute('data-device-accent'),key);assert.equal(await p.getAttribute('data-theme'),mode)}}
