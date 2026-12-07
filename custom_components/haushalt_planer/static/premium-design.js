@@ -33,8 +33,8 @@ export const PREMIUM_VISUAL_CSS = `
 }
  .workspace-sidebar-label{font-size:11px!important;letter-spacing:.07em;text-transform:uppercase;font-weight:650;color:var(--muted);margin:12px 10px 4px}
 .workspace-sidebar button{display:flex;align-items:center;text-align:start;gap:10px;width:100%;min-height:44px;padding:8px 10px;margin:0;border:0;background:transparent;color:var(--ink);border-radius:7px;box-shadow:none;font-size:14px;font-weight:500;white-space:normal;overflow-wrap:anywhere}
-.workspace-sidebar button svg{width:18px;height:18px;flex:none;color:var(--muted)}
-.workspace-sidebar button[aria-current=page]{background:var(--accent-soft);color:var(--ink);font-weight:650;box-shadow:inset 3px 0 var(--accent)}
+.workspace-sidebar button svg{width:20px;height:20px;flex:0 0 20px;color:var(--muted)}
+.workspace-sidebar button[aria-current=page]{background:var(--accent-soft);color:var(--ink);font-weight:650;box-shadow:none}
 .workspace-greeting-next{margin:0;line-height:1.45;overflow-wrap:anywhere}
 :host main .calendar-setup-action{margin-top:4px;min-height:44px}
 .workspace-sidebar button[aria-current=page] svg{color:var(--accent)}
@@ -328,6 +328,39 @@ main .private-chart-fill{border-radius:999px}
 main :is(.private-amount,.reward-balance){font-variant-numeric:tabular-nums}
 main .reward-summary{border-color:var(--premium-border)}
 main .reward-actions{gap:var(--space-2)}
+/* Optional task allocation assistant: no permanent oversized card above the calendar. */
+:host main details.household-advice{margin-block:16px 0;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);min-width:0}
+:host main details.household-advice>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer;list-style:none;color:var(--accent)}
+:host main details.household-advice>summary::before{content:'›';font-size:20px;line-height:1}
+:host main details.household-advice[open]>summary::before{transform:rotate(90deg)}
+:host main details.household-advice summary::-webkit-details-marker{display:none}
+:host main .household-advice-body{display:grid;gap:12px;padding:4px 0 14px}
+:host main .household-advice:not([open])>.household-advice-body{display:none}
+:host main .household-advice-body p{margin:0;line-height:1.5}
+:host main .household-advice-options{border-top:1px solid var(--line);padding-top:4px}
+:host main .household-advice-options>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;gap:8px}
+:host main .household-advice-options>summary::before{content:'›';font-size:18px}
+:host main .household-advice-options[open]>summary::before{transform:rotate(90deg)}
+:host main .household-advice-options .checkline{margin:4px 0}
+:host main .household-advice-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+:host main .household-advice-actions>button{margin:0;min-height:44px;min-width:0;max-width:100%;white-space:normal}
+
+/* Consistent form footer: independent of heading layout, shared across editors. */
+:host main .form-action-row{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:stretch;gap:12px;margin-block:16px 0;padding-block-start:12px;border-block-start:1px solid var(--line);min-inline-size:0}
+:host main .form-action-row>button{margin:0;min-block-size:44px;min-inline-size:112px;max-inline-size:100%;padding:10px 16px;white-space:normal;overflow-wrap:anywhere}
+:host main .reward-editor{padding:16px}
+:host main .reward-editor>h2{margin-block:0 12px}
+:host main .reward-editor>.fields{gap:12px;margin:0}
+:host main .reward-editor>.fields>label{margin:0;min-inline-size:0}
+:host main .reward-editor .reward-examples-picker{margin-block:0 16px;padding:12px;min-inline-size:0}
+:host main .reward-editor .reward-examples-picker>label{margin-block:12px 0}
+:host main .reward-editor .reward-example-options{gap:8px;margin-block-start:12px}
+:host main .reward-editor .reward-example-options>button{margin:0;min-block-size:44px;padding:10px 12px;font-size:var(--font-label,14px);line-height:1.4;text-align:start}
+@container ah-workspace (max-width:600px){
+ :host main .form-action-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ :host main .form-action-row>button{min-inline-size:0;width:100%}
+}
+
 main .stat-person{border-top-color:var(--premium-border)}
 
 /* 0.36.8 — settings and existing instant palette preview */

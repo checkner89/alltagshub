@@ -1,5 +1,22 @@
 # Änderungen
 
+## 0.46.10
+
+- Einheitliche lokale Outline-Icons für alle Navigationsbereiche, Desktop, mobile Navigation und Schnellzugriffe; eindeutige Symbole für Haushalt, Personen, Inventar, Projekte, Statistik, Benachrichtigungen, Integrationen und Einstellungen / shared semantic outline icon registry across navigation surfaces, without external assets.
+
+- Seitliche dekorative Akzentstreifen aus Navigation, Kalender, Hinweisen und Karten entfernt; aktive Auswahl bleibt über Hintergrundfarbe und Text erkennbar / remove decorative side accent stripes while retaining selection fills, labels and neutral dividers.
+
+- Müllabfuhr: Abholtermine ohne Dauer (z. B. abfallApp) werden verarbeitet; manuelle Prüfung mit Ergebnis, Zeitstempel, Vorschau und Hinweisen auf Aufgabenlimit oder Kalenderfehler / zero-duration collection events accepted; manual check with results, timestamp, preview and actionable errors.
+- Einheitliche Chevron-Indikatoren an aufklappbaren Bereichen und entsprechenden Steuerelementen / consistent disclosure chevrons across the interface.
+
+- Aufgabenverteilung: optionaler, standardmäßig geschlossener Bereich unter dem Kalender statt dauerhaftem Infoblock; Geräteprüfung separat und Schließen jederzeit nach Berechnung möglich / optional collapsed task assignment assistant below the calendar; separate device opt-in and close action.
+
+- Belohnungseditor: 16 px Abstand zum Aktionsbereich, gleich hohe Buttons und gleich breite mobile Button-Spalten; responsive Abstandstests / reward editor: separate form footer, aligned buttons and responsive spacing tests.
+
+- Touch-feste Artikelauswahl mit direkter Übernahme in den Entwurf / touch-safe grocery suggestion selection with explicit draft update.
+- Mengen-Stepper mit Zahleneingabe, Einheitenumrechnung und Freitext / quantity stepper with direct numeric entry, unit conversion and custom text.
+- Kompakte Einkaufsseite und einheitliche Abstände, DE/EN; zusätzliche mobile Browserregressionen / compact shopping layout and additional mobile browser regression tests.
+
 ## 0.46.9
 
 - 0.46.1: zweiwöchentliche Wiederholung ab Startdatum / fortnightly recurrence anchored to start date.

@@ -25,7 +25,7 @@ def event_date(value):
     except ValueError:
         return None
 
-def calendar_events(response,entity):
+def calendar_events(response,entity,*,allow_instant=False):
     if not isinstance(response,dict):
         raise ValueError("Calendar response is invalid.")
     rows=response.get(entity,{}).get("events") if isinstance(response.get(entity),dict) else None
@@ -39,7 +39,7 @@ def calendar_events(response,entity):
         if (len(start)==10)!=(len(end)==10): continue
         if len(start)==10:
             if date.fromisoformat(end)<=date.fromisoformat(start): continue
-        elif datetime.fromisoformat(end)<=datetime.fromisoformat(start): continue
+        elif datetime.fromisoformat(end)<datetime.fromisoformat(start) or (not allow_instant and datetime.fromisoformat(end)==datetime.fromisoformat(start)): continue
         summary=row.get("summary","")
         out.append({"calendar":entity,"start":start,"end":end,"summary":summary[:250] if isinstance(summary,str) else ""})
     return out

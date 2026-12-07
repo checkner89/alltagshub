@@ -22,16 +22,14 @@ def collection_view(data):
     raw=data.get("settings",{}).get("collection",{})
     return {"enabled":raw.get("enabled",False),"calendar":raw.get("calendar",""),"lead_days":raw.get("lead_days",1),"minutes":raw.get("minutes",5),"language":raw.get("language","de")}
 
-def collection_tasks(data,events,cfg,today,tz):
-    """Deduplicate by selected source, local pickup date and title. Never remove tasks."""
-    if not cfg.get("enabled"): return 0
+def collection_plan(data,events,cfg,today,tz):
+    """Read-only plan, with an explicit reason for every matching pickup."""
     existing={t["id"] for t in data["tasks"]}
     existing.update(row["task"] for rows in data["weeks"].values() for row in rows)
-    # The receipt protects deliberately deleted generated tasks against re-creation.
     raw=data.get("collection_seen",{})
     cutoff=(today-timedelta(days=90)).isoformat()
     seen={k:v for k,v in raw.items() if isinstance(k,str) and isinstance(v,str) and v>=cutoff} if isinstance(raw,dict) else {}
-    new=[]
+    new=[]; preview=[]; unique=set()
     for event in events[:250]:
         if event.get("calendar")!=cfg["calendar"]: continue
         try:
@@ -39,15 +37,26 @@ def collection_tasks(data,events,cfg,today,tz):
             day=date.fromisoformat(start) if len(start)==10 else datetime.fromisoformat(start).astimezone(tz).date()
         except (ValueError,TypeError,KeyError): continue
         if not today<=day<=today+timedelta(days=14): continue
-        summary=event.get("summary","").strip()
-        if not summary: continue
+        summary=event.get("summary","")
+        if not isinstance(summary,str) or not summary.strip(): continue
+        summary=summary.strip()
         identity="collection-"+sha256((cfg["calendar"]+"\0"+day.isoformat()+"\0"+summary).encode()).hexdigest()[:32]
-        if identity in existing or identity in seen: continue
-        if len(data["tasks"])+len(new)>=100 or len(seen)>=1000: break
+        if identity in unique: continue
+        unique.add(identity)
         due=max(today,day-timedelta(days=cfg["lead_days"]))
+        status="existing" if identity in existing or identity in seen else "limit" if len(data["tasks"])+len(new)>=100 or len(seen)>=1000 else "new"
+        preview.append({"title":summary[:250],"date":day.isoformat(),"due":due.isoformat(),"status":status})
+        if status!="new": continue
         de=cfg["language"]=="de"
         new.append({"id":identity,"name":(("Müll bereitstellen: " if de else "Prepare waste: ")+summary)[:100],"description":("Abholtermin: " if de else "Collection date: ")+day.isoformat(),"planned":True,"mode":"once","due_date":due.isoformat(),"minutes":cfg["minutes"],"fixed":"","priority":"normal","checklist":[]})
         seen[identity]=day.isoformat();existing.add(identity)
+    preview.sort(key=lambda row:(row["date"],row["title"]))
+    return new,seen,preview
+
+def collection_tasks(data,events,cfg,today,tz):
+    """Deduplicate by selected source, local pickup date and title. Never remove tasks."""
+    if not cfg.get("enabled"): return 0
+    new,seen,_=collection_plan(data,events,cfg,today,tz)
     if new:
         configure(data,data["people"],data["tasks"]+new,today)
         data["collection_seen"]=seen
