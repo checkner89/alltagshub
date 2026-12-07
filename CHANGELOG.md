@@ -2,6 +2,9 @@
 
 ## 0.46.10
 
+- Müllabfuhr: Abholtermine ohne Dauer (z. B. abfallApp) werden verarbeitet; manuelle Prüfung mit Ergebnis, Zeitstempel, Vorschau und Hinweisen auf Aufgabenlimit oder Kalenderfehler / zero-duration collection events accepted; manual check with results, timestamp, preview and actionable errors.
+- Einheitliche Chevron-Indikatoren an aufklappbaren Bereichen und entsprechenden Steuerelementen / consistent disclosure chevrons across the interface.
+
 - Aufgabenverteilung: optionaler, standardmäßig geschlossener Bereich unter dem Kalender statt dauerhaftem Infoblock; Geräteprüfung separat und Schließen jederzeit nach Berechnung möglich / optional collapsed task assignment assistant below the calendar; separate device opt-in and close action.
 
 - Belohnungseditor: 16 px Abstand zum Aktionsbereich, gleich hohe Buttons und gleich breite mobile Button-Spalten; responsive Abstandstests / reward editor: separate form footer, aligned buttons and responsive spacing tests.
