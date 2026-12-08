@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.47.10
+
+- Aufgabenbibliothek: Aufgabenname über die volle Breite, Löschaktion in der Kopfzeile und responsive Gruppierung von Raum, Projekt und Priorität. / Full-width task name, delete action in the heading, responsive room/project/priority fields.
+- Familienplan: kompakter Einstieg auf Heute, eindeutige Schließen- und Zurück-Aktionen, aufklappbare Eingabeformulare und kein erneutes Öffnen durch verspätete Antworten. / Compact Today entry, explicit close and back actions, collapsible creation forms and no reopening on late responses.
+- Einkaufsliste: Scrollposition beim Abhaken in lokalen und HA-Listen wiederherstellen, sofern der Listen- und Kontokontext unverändert ist. / Preserve scroll position on item toggles in local and HA lists within the same list and account context.
+
 ## 0.47.9
 
 - Zusammengefasster Designkandidat der Entwicklungsstufen 0.47.0–0.47.9: gemeinsame Abstände, ruhigere Typografie, reduzierte Schatten und konsistente Steuerelemente für alle Module. Acht Farbpaletten und bestehende Hell-/Dunkel-/Systemwahl bleiben erhalten. / Consolidated design candidate across stages 0.47.0–0.47.9 with calmer visual hierarchy, consistent spacing and controls; all eight palettes retained.
