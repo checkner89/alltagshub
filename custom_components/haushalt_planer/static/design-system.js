@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.47.9';
+import {PREMIUM_CSS} from './premium-design.js?v=0.47.10';
 // Shared local outline icons for navigation, cards and device shortcuts. No external icon dependency.
 export const NAV_ICON_PATHS=Object.freeze({
   "dashboard": "M3 10 12 3l9 7v11h-7v-7h-4v7H3z",
@@ -550,6 +550,13 @@ main .task-editor-card{display:grid;gap:12px;border:1px solid var(--line);border
 main .task-editor-card>.head{margin:0;align-items:flex-end}
 main .task-editor-card>.head label{margin:0}
 main .task-editor-card>.head button{flex:none}
+main .task-library-card{min-width:0;gap:12px}
+main .task-library-card>.task-library-heading{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin:0}
+main .task-library-heading h3{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+main .task-library-heading button{width:44px;min-height:44px;flex:0 0 44px;margin:0}
+main .task-library-card>label,main .task-library-metadata>label{display:grid;gap:8px;min-width:0;margin:0}
+main .task-library-card>label>input,main .task-library-card>label>textarea,main .task-library-metadata :is(input,select){width:100%;min-width:0;box-sizing:border-box;margin:0}
+main .task-library-metadata{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;min-width:0}
 main .task-editor-card details{border-top:1px solid var(--line);padding-top:8px}
 main .task-editor-card summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--accent);cursor:pointer}
 main .task-editor-card summary::before{content:"›";margin-inline-end:8px}

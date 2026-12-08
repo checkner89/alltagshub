@@ -1,10 +1,12 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.47.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.47.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
 ## Design & Farben
+
+Auf Heute führt der Familienplan in den Familienbereich. Neue Anlässe, Reisen, Ziele und Aktivitäten werden über aufklappbare Formulare erfasst. Oben und unten stehen Schließen und die Rückkehr zur Startseite zur Verfügung. Beim Abhaken von Einkaufsartikeln bleibt die bisherige Scrollposition im gleichen Listenkontext erhalten.
 
 **Standard- und Wandtabletmodus:** Im Standardmodus stehen die üblichen Desktop-, Tablet- und Smartphone-Layouts zur Verfügung. Der explizite Gerätemodus Tablet/Kiosk ergänzt die Uhrzeit, optionales Wetter und die diskrete Ansicht. Die folgenden Aufnahmen zeigen getrennte, fiktive Testdaten.
 
@@ -314,7 +316,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.47.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.47.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
