@@ -1,7 +1,7 @@
-import {navIconSvg} from './design-system.js?v=0.46.11';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.46.11';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.46.11';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.46.11';
+import {navIconSvg} from './design-system.js?v=0.47.9';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.47.9';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.47.9';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.47.9';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -734,15 +734,15 @@ function workspaceDashboard(p,t,main){
  const section=main.querySelector('.experience-today'),grid=section?.querySelector('.experience-today-grid');if(!grid)return;
  const primary=grid.querySelector('.today-primary'),secondary=grid.querySelector('.today-secondary'),tasks=primary?.querySelector('.experience-today-tasks');if(!primary||!secondary||!tasks)return;
  const data=p.data,summary=todaySummary(data),available=new Map(p.navigationGroups().flatMap(g=>g[3])),column=el(p,'div');column.className='today-summary-column';grid.prepend(column);grid.dataset.layout='designstudio';
- const greeting=el(p,'div');greeting.className='workspace-greeting';const heading=el(p,'div');heading.className='workspace-card-heading';const copy=el(p,'div'),name=summary.person||p.hass?.user?.name||'';
- copy.append(el(p,'h2',name?t('Hallo, ','Hello, ')+name.split(' ')[0]:t('Dein Zuhause','Your home')));
+ const greeting=el(p,'div');greeting.className='workspace-greeting';const heading=el(p,'div');heading.className='workspace-card-heading';const copy=el(p,'div');
+ copy.append(el(p,'h2',t('Heute im Haushalt','Today at home')));
  const date=String(data.today||'');if(/^\d{4}-\d{2}-\d{2}$/.test(date)){const value=new Date(date+'T12:00:00Z');if(Number.isFinite(value.getTime())){const label=el(p,'div',new Intl.DateTimeFormat(t('de-DE','en-GB'),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(value));label.className='workspace-greeting-date';copy.append(label)}}
  heading.append(copy,workspaceIcon(p,'sun'));greeting.append(heading);const metrics=el(p,'div');metrics.className='workspace-summary-metrics';
  const addMetric=(label,value,description)=>{const cell=el(p,'div');cell.append(el(p,'small',label),el(p,'strong',String(value)),el(p,'small',description));metrics.append(cell)};
- const preview=available.has('week')?p.calendarTodayPreview?.():null;const next=summary.next[0];if(next){const detail=el(p,'p',t('Als Nächstes: ','Up next: ')+String(next.name||''));detail.className='workspace-greeting-next';greeting.append(detail)}else{greeting.append(el(p,'small',summary.done?t('Für heute ist alles erledigt.','Everything for today is done.'):t('Dein Tag ist bereit für deine Planung.','Your day is ready to plan.')))}if(data.preferences?.vacation_mode===true&&!p.demoActive){const notice=el(p,'small',t('Urlaubsmodus aktiv · Haushalts-Push pausiert','Vacation mode active · household push paused'));notice.setAttribute('role','status');greeting.append(notice)}column.append(greeting);
- const quick=primary.querySelector('.experience-today-quick');if(quick){const actions=quick.querySelector('.experience-quick');for(const b of actions?.children||[]){const key=b.dataset.experienceQuick;const title=b.textContent.replace(/^\+\s*/,'');b.replaceChildren(workspaceIcon(p,key==='task'?'my-tasks':key),el(p,'span',title))}const old=quick.querySelector('.today-quick-title');const h=workspaceHead(p,'plus',t('Schnell erfassen','Quick add'),t('Alles an einem Ort','Everything in one place'));if(old)old.replaceWith(h);column.append(quick)}
+ const preview=available.has('week')?p.calendarTodayPreview?.():null;const next=summary.next[0];if(next){const detail=el(p,'p',t('Als Nächstes: ','Up next: ')+String(next.name||''));detail.className='workspace-greeting-next';greeting.append(detail)}else{greeting.append(el(p,'small',summary.done?t('Für heute ist alles erledigt','Everything for today is done'):t('Für heute sind keine Aufgaben geplant','No tasks planned for today')))}if(data.preferences?.vacation_mode===true&&!p.demoActive){const notice=el(p,'small',t('Urlaubsmodus aktiv · Haushalts-Push pausiert','Vacation mode active · household push paused'));notice.setAttribute('role','status');greeting.append(notice)}column.append(greeting);
+ const quick=primary.querySelector('.experience-today-quick');if(quick){const actions=quick.querySelector('.experience-quick');for(const b of actions?.children||[]){const key=b.dataset.experienceQuick;const title=b.textContent.replace(/^\+\s*/,'');b.replaceChildren(workspaceIcon(p,key==='task'?'my-tasks':key),el(p,'span',title))}const old=quick.querySelector('.today-quick-title');const h=workspaceHead(p,'plus',t('Schnell erfassen','Quick add'),'');if(old)old.replaceWith(h);column.append(quick)}
  if(available.has('family')||available.has('people-view')){
-  const family=el(p,'div');family.className='workspace-family';const target=available.has('family')?'family':'people-view';const title=t('Familie','Family');family.append(workspaceHead(p,'family',title,t('Gemeinsam organisiert','Organized together'),workspaceArrow(p,title,()=>go(p,target))));
+  const family=el(p,'div');family.className='workspace-family';const target=available.has('family')?'family':'people-view';const title=t('Familie','Family');family.append(workspaceHead(p,'family',title,'',workspaceArrow(p,title,()=>go(p,target))));
   const people=(data.people||[]).filter(x=>!data.self_person||x.id===data.self_person||data.access?.others===true).slice(0,4);for(const person of people){const row=el(p,'div'),avatar=el(p,'span',String(person.name||'?').slice(0,1).toUpperCase()),body=el(p,'div');row.className='workspace-family-row';avatar.className='workspace-avatar';body.className='workspace-row-copy';body.append(el(p,'strong',person.name||''));const open=(data.rows||[]).filter(x=>x.person===person.id&&x.date===data.today&&!x.done&&!x.skipped).length;body.append(el(p,'small',String(open)+' '+t('offene Aufgaben heute','open tasks today')));row.append(avatar,body);family.append(row)}
   if(people.length)column.append(family)
  }

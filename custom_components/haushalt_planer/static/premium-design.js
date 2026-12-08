@@ -1,3 +1,207 @@
+/* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
+   https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
+   Existing routes, palette values, permission checks and native controls are retained. */
+export const UNSLOP_CSS = `
+/* 0.47.0 — spacing, neutral chrome, legible type; keep all eight palette definitions. */
+:host{--radius-control:8px;--radius-field:8px;--radius-card:16px;--radius-card-mobile:12px;--premium-card-radius:16px;--premium-card-gap:16px;--premium-elevation:none;--premium-duration:140ms;--ah-density:16px;--ah-label:13px;--ah-icon:18px}
+:host main :is(h2,h3),:host header .brand h1{font-weight:600;letter-spacing:normal}
+:host main h2{line-height:1.3}
+:host main :is(h3,strong){line-height:1.4}
+:host main :is(.eyebrow,.workspace-summary-metrics small){text-transform:none;letter-spacing:normal;font-weight:500;font-size:12px}
+:host main :is(.metrics b,.private-metric strong,.reward-balance,.portion-number,.meal-portion-label){font-variant-numeric:tabular-nums;letter-spacing:normal;font-weight:600}
+:host main .pageintro{background:var(--surface);border-radius:16px;box-shadow:none;padding:16px 20px;margin-block-end:16px}
+:host main .pageintro h2{font-weight:600;letter-spacing:normal}
+:host main :is(.dashboard-card,.person-editor-card,.task-editor-card,.meal-day){box-shadow:none;border-radius:16px}
+:host main :is(button,input:not([type=checkbox]):not([type=radio]),select,textarea):not(.recipe-open-row){font-family:inherit}
+:host main button.active{box-shadow:none}
+:host main :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
+@media(max-width:600px){:host main .pageintro{padding:12px 16px;border-radius:12px}}
+/* 0.47.1 — Today: household progress as the visual anchor */
+
+:host main .experience-today-grid[data-card-count],:host main .experience-today-grid>:is(.today-summary-column,.today-primary,.today-secondary){gap:16px}
+:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:16px;border-radius:16px;gap:12px}
+:host main .workspace-greeting h2{font-weight:600;letter-spacing:normal}
+:host main .workspace-greeting-date{font-size:13px}
+:host main .workspace-card-heading{gap:8px}
+:host main .workspace-card-heading h3{font-size:15px;font-weight:600}
+:host main .workspace-icon{width:24px;height:24px;background:transparent;color:var(--muted);border-radius:0}
+:host main .workspace-icon svg{width:18px;height:18px}
+:host main .workspace-summary-metrics{gap:8px;margin-top:8px}
+:host main .workspace-summary-metrics>div{gap:4px}
+:host main .workspace-summary-metrics strong{font-size:24px;font-weight:600;letter-spacing:normal;font-variant-numeric:tabular-nums}
+:host main .experience-today-counts{gap:0}
+:host main .experience-today-counts>div,:host main .experience-today-counts>div+div{background:transparent!important;border-radius:0;padding:8px!important}
+:host main .experience-today-counts>div+div{border-inline-start:1px solid var(--line)}
+:host main .experience-today-counts>div[data-metric=done]{background:transparent!important;color:var(--ink)}
+:host main .experience-today-counts strong{font-weight:600;letter-spacing:normal;font-variant-numeric:tabular-nums}
+:host main .premium-metric-icon{display:none}
+:host main .workspace-dial{width:144px;height:144px}
+:host main .workspace-dial-copy strong{font-weight:600;letter-spacing:normal;font-variant-numeric:tabular-nums}
+:host main .experience-today-grid .head button,:host main .workspace-card-heading button{border-radius:8px;background:transparent}
+:host main .experience-today-quick .experience-quick button{min-height:56px;padding:8px;display:flex;align-items:center;justify-content:flex-start;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:500}
+:host main .experience-today-quick .experience-quick button:first-child{background:var(--surface)}
+:host main .experience-today-quick .experience-quick .workspace-icon{width:20px;height:20px;background:none}
+:host main :is(.experience-next>div,.experience-agenda-row,.workspace-family-row){padding-block:8px;gap:8px}
+:host main .workspace-row-copy{gap:4px}
+:host main .workspace-week-strip>div{gap:4px}
+@media(max-width:600px){:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:12px;border-radius:12px}}
+
+/* 0.47.2 — chores and household: coherent rows, states, editors */
+
+:host main :is(.week-grid,.dashboard-grid,.catalog-filters){gap:16px}
+:host main .day-card{padding:16px;box-shadow:none;border-radius:16px}
+:host main .day-heading{gap:8px;margin-block-end:8px}
+:host main :is(.task,.catalog-row){min-width:0;padding-block:8px;gap:8px;border-color:var(--line)}
+:host main :is(.tasktext,.catalog-main){min-width:0;overflow-wrap:anywhere}
+:host main :is(.tasktext strong,.catalog-main strong,.taskcheck strong){font-weight:600;letter-spacing:normal}
+:host main label.taskcheck{min-height:44px;gap:8px}
+:host main label.taskcheck input{accent-color:var(--accent)}
+:host main .task-badges{gap:4px;margin-block:4px}
+:host main .task-badges :is(.task-priority,.room-tag,.project-tag){font-size:12px;font-weight:500;background:transparent;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
+:host main .task-editor-card{gap:16px;padding:16px}
+:host main .task-editor-card .fields{gap:12px}
+:host main .task-checklist{box-shadow:none}
+:host main :is(.task-options,.focused-row-actions)>summary{background:transparent;box-shadow:none}
+@media(max-width:600px){:host main :is(.day-card,.task-editor-card){padding:12px;border-radius:12px}:host main :is(.week-grid,.dashboard-grid,.catalog-filters){gap:12px}}
+
+/* 0.47.3 — shopping, pantry and inventory: consistent list density */
+
+:host main.kitchen-shopping-page :is(.shopping-workspace,.shopping-workspace-main,.shopping-list-content){gap:12px}
+:host main.kitchen-shopping-page .shopping-quick{padding:16px;gap:8px;border-radius:16px;box-shadow:none}
+:host main.kitchen-shopping-page .shopping-quick .grocery-autocomplete{margin-block:4px 8px;box-shadow:0 4px 12px var(--shadow)}
+:host main.kitchen-shopping-page .shopping-quick .grocery-autocomplete>button.grocery-option{padding:8px 12px;gap:4px}
+:host main.kitchen-shopping-page .shopping-group-stack{border-radius:12px;padding-inline:12px}
+:host main.kitchen-shopping-page .shopping-category-group>.head{padding:12px 0 4px}
+:host main.kitchen-shopping-page .shopping-category-group>.shopping-row{padding-block:4px;gap:4px}
+:host main.kitchen-shopping-page .shopping-category-group .taskcheck{gap:8px}
+:host main.kitchen-shopping-page .shopping-item-quantity{font-variant-numeric:tabular-nums}
+:host main .pantry-workspace{gap:16px}
+:host main .pantry-inventory{padding:16px;border-radius:16px;box-shadow:none}
+:host main :is(.pantry-core-fields,.pantry-advanced-fields,.pantry-search-toolbar){gap:12px}
+:host main .pantry-row{min-width:0;gap:8px;padding-block:8px;border-color:var(--line)}
+:host main :is(.pantry-history,.pantry-advanced){border-color:var(--line);box-shadow:none}
+:host main .pantry-actions button{min-height:44px}
+@container kitchen-page (max-width:600px){:host main.kitchen-shopping-page .shopping-quick{padding:12px;border-radius:12px}:host main.kitchen-shopping-page :is(.shopping-workspace,.shopping-workspace-main,.shopping-list-content){gap:8px}:host main .pantry-inventory{padding:12px}}
+
+/* 0.47.4 — recipes and meal planning: content over chrome */
+
+:host main :is(.recipe-library-actions,.recipe-filterbar,.recipe-toolbar-actions,.recipe-quick-actions){gap:8px}
+:host main .recipe-row{border-color:var(--line);box-shadow:none}
+:host main .recipe-row-copy strong{font-weight:600;letter-spacing:normal}
+:host main .recipe-thumb{border-radius:8px}
+:host main .recipe-hero{border-radius:16px;box-shadow:none}
+:host main .recipe-hero-body{gap:12px}
+:host main :is(.recipe-tags,.recipe-meta,.recipe-row-categories){gap:4px}
+:host main .recipe-portion-box{padding:12px;border-radius:12px;background:var(--surface)}
+:host main .recipe-step-list{line-height:1.55}
+:host main :is(.recipe-ingredients,.recipe-preparation){min-width:0;overflow-wrap:anywhere}
+:host main .meal-workspace{gap:16px}
+:host main .meal-grid{gap:12px}
+:host main .meal-day{padding:12px;gap:8px;border-radius:12px}
+:host main .meal-entry{border-radius:8px;box-shadow:none}
+:host main .meal-today{box-shadow:none;border-color:var(--accent)}
+:host main :is(.meal-editor-fields,.meal-editor-actions,.meal-picker,.meal-diner-list){gap:12px}
+:host main .meal-editor{box-shadow:none;border-radius:16px}
+:host main .meal-note-field{min-width:0}
+:host main .week-meal-picture{border-radius:8px}
+
+/* 0.47.5 — calendar, people and family: readable days and grouped records */
+
+:host main .calendar{box-shadow:none;border-radius:16px;border-top-width:1px}
+:host main :is(.calendar-top,.calendar-header,.calendar-controls,.family-calendar-controls,.week-controls){gap:8px}
+:host main .calendar-strip{gap:4px}
+:host main .calendar-date{border-radius:8px;box-shadow:none}
+:host main .calendar-date :is(b,strong){font-variant-numeric:tabular-nums;letter-spacing:normal}
+:host main .calendar-date.chosen{background:var(--accent);color:var(--onaccent)}
+:host main .calendar-group-card{padding:12px;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+:host main :is(.calendar-event,.family-calendar-row,.experience-family-event){gap:8px;padding-block:8px;min-width:0;border-color:var(--line)}
+:host main .person-editor-card{padding:16px;gap:12px}
+:host main .person-card-heading{gap:8px;padding-block-end:12px}
+:host main :is(.person-card-body,.family-life-fields,.family-progress-grid,.experience-profile-list){gap:12px}
+:host main :is(.family-life-section,.experience-family-overview){padding:12px;border-radius:12px;box-shadow:none}
+:host main :is(.family-life-day,.family-trip-card){padding:12px;border-radius:8px;background:var(--soft)}
+:host main .family-pack-row{padding-block:8px}
+@media(max-width:600px){:host main .person-editor-card{padding:12px}:host main .calendar{padding:12px;border-radius:12px}}
+
+/* 0.47.6 — child dashboard and rewards: deliberate age-appropriate character */
+
+:host main.child-dashboard :is(.child-hero,.child-week-card,.child-task-card,.child-shopping){box-shadow:none;border-radius:16px}
+:host main.child-dashboard .child-greeting{gap:12px}
+:host main.child-dashboard .child-greeting h2{margin-block-end:4px;line-height:1.25}
+:host main.child-dashboard .child-progress strong,:host main.child-dashboard .child-week-card>strong{font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:normal}
+:host main.child-dashboard .child-task-card{padding:12px;gap:8px}
+:host main.child-dashboard[data-child-dashboard="teen"] :is(.child-task-card,.child-hero){border-radius:12px;background:var(--surface)}
+:host main .child-reward-panel{padding:12px;border-radius:12px;box-shadow:none}
+:host main :is(.child-reward-body,.child-reward-fields,.reward-editor-actions,.reward-actions,.reward-example-options){gap:8px}
+:host main .challenge-grid{gap:12px}
+:host main :is(.challenge-profile,.challenge-goal,.reward-editor,.reward-summary){border-radius:12px;box-shadow:none}
+:host main .reward-balance{font-weight:600;letter-spacing:normal}
+:host main :is(.reward-affordability,.challenge-analysis){gap:8px}
+
+/* 0.47.7 — finance, maintenance, projects and statistics: numbers and states first */
+
+:host main .private-metrics{gap:8px}
+:host main .private-metric{padding:12px;border-radius:12px;background:var(--surface);box-shadow:none}
+:host main :is(.private-metric strong,.private-amount){font-variant-numeric:tabular-nums;letter-spacing:normal;font-weight:600}
+:host main .private-row{gap:8px;padding-block:8px;min-width:0;border-color:var(--line)}
+:host main .private-row-main{min-width:0;overflow-wrap:anywhere}
+:host main :is(.private-actions,.private-row-actions,.private-filter,.private-form){gap:8px}
+:host main .private-chart-row{gap:8px;min-width:0}
+:host main .private-chart-track{border-radius:4px;background:var(--soft)}
+:host main .private-chart-fill{border-radius:4px;box-shadow:none}
+:host main .maintenance-row{padding:12px;gap:8px;border-color:var(--line);border-radius:12px;box-shadow:none}
+:host main :is(.maintenance-actions,.maintenance-log,.project-items){gap:8px}
+:host main .project-grid{gap:12px}
+:host main .project-card{padding:16px;border-radius:16px;box-shadow:none}
+:host main .project-item{padding-block:8px;gap:8px;min-width:0}
+:host main .project-state{font-weight:500;letter-spacing:normal}
+:host main .stat-person{padding-block:12px;border-color:var(--line)}
+:host main .stat-person .head{margin-block-end:8px}
+@media(max-width:600px){:host main .project-card{padding:12px;border-radius:12px}}
+
+/* 0.47.8 — AI, integrations and setup: quiet explanation and clear actions */
+
+:host main .alltagshub-ai{border-radius:12px;border-color:var(--line);box-shadow:none}
+:host main :is(.ai-controls,.ai-result,.ai-local-recipes,.ai-food-profiles,.ai-plan-constraints){gap:12px}
+:host main .ai-result{background:var(--surface)}
+:host main .ai-context-trigger{border-radius:8px;min-height:44px}
+:host main .ai-setup-steps{gap:8px}
+:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel){border-radius:12px;box-shadow:none;padding:16px}
+:host main :is(.settings-integration-actions,.settings-password-actions,.collection-actions,.settings-notification-grid,.settings-room-grid){gap:12px}
+:host main :is(.settings-status,.platform-status,.collection-state){font-size:12px;letter-spacing:normal;font-weight:500;border-radius:4px}
+:host main .settings-group{border-radius:12px;box-shadow:none}
+:host main .settings-group>summary{min-height:44px;gap:8px}
+:host main .settings-content{padding-block:12px;gap:12px}
+:host main .settings-category{letter-spacing:normal;text-transform:none;font-weight:600}
+:host main .setup-progress{border-radius:12px;box-shadow:none;padding:16px}
+:host main :is(.setup-steps,.setup-choices,.setup-presets){gap:8px}
+:host main .setup-steps button{min-height:44px;border-radius:8px}
+:host main .setup-demo{box-shadow:none;border-radius:12px}
+@media(max-width:600px){:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel,.setup-progress){padding:12px}}
+
+/* 0.47.9 — navigation, responsive density, focus and motion */
+
+:host header:not(.access-header){gap:12px;padding-block:8px;box-shadow:none}
+:host header .brand h1{font-size:20px;letter-spacing:normal;font-weight:600}
+:host header .brand small{letter-spacing:normal;font-size:12px}
+:host header button.quick-create{border-radius:8px}
+:host nav.group-nav{gap:4px;margin-block-end:16px}
+:host nav.group-nav :is(.nav-group>summary,.nav-single){font-weight:500;letter-spacing:normal}
+:host nav.group-nav :is(.nav-group>summary,.nav-single) .nav-icon{width:18px;height:18px;flex-shrink:0}
+:host .workspace-sidebar-label{font-size:12px!important;font-weight:500;letter-spacing:normal;text-transform:none;margin:16px 8px 4px}
+:host .workspace-sidebar button{gap:8px;padding:8px;min-height:44px;border-radius:8px}
+:host .workspace-sidebar button svg{width:18px;height:18px;flex-basis:18px}
+:host .workspace-sidebar button[aria-current=page]{font-weight:600}
+:host .workspace-sidebar-user{gap:8px;padding:8px;margin-top:12px}
+:host .mobile-dock button[aria-current=page]{border-radius:8px}
+:host .mobile-more-list button{gap:8px}
+:host .mobile-more-panel{border-radius:16px}
+:host .workspace-header-theme{border-radius:8px}
+:host main :is(.dashboard-card,.meal-day,.project-card,.person-editor-card,.task-editor-card){transition:none}
+@media(prefers-reduced-motion:reduce){:host :is(button,input,select,textarea,summary){transition:none!important;animation:none!important}}
+
+/* END UNSLOP STAGES */
+`;
 /* Original Alltagshub Designstudio surface and layout. */
 export const PREMIUM_VISUAL_CSS = `
 /* 0.41.9 approved Designstudio implementation; original CSS and native controls. */
@@ -231,6 +435,7 @@ export const PREMIUM_VISUAL_CSS = `
  :host main :is(button,summary,input,select,textarea){transition:none!important;animation:none!important}
 }
 
+${UNSLOP_CSS}
 `;
 
 // Original Alltagshub visual layer; no external theme dependency.
@@ -463,4 +668,5 @@ ${PREMIUM_VISUAL_CSS}
 .experience-family-event[data-school-break-status="paused"]{border:1px dashed var(--line);border-radius:var(--radius-control);padding:8px;overflow-wrap:anywhere}
 .experience-family-event[data-school-break-status="paused"] strong{text-decoration:line-through}
 .school-break-label,.experience-family-event[data-school-break-status] small:last-child{font-weight:600;white-space:normal}
+${UNSLOP_CSS}
 `;

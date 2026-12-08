@@ -1,10 +1,17 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.46.11 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.47.9 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
 ## Design & Farben
+
+**Standard- und Wandtabletmodus:** Im Standardmodus stehen die üblichen Desktop-, Tablet- und Smartphone-Layouts zur Verfügung. Der explizite Gerätemodus Tablet/Kiosk ergänzt die Uhrzeit, optionales Wetter und die diskrete Ansicht. Die folgenden Aufnahmen zeigen getrennte, fiktive Testdaten.
+
+[Heute im Dunkelmodus (Desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-designstudio-dark-desktop.png) · [Heute im Dunkelmodus (Smartphone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-designstudio-dark-mobile.png) · [Wandtabletmodus](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-tablet.png) · [Kinderdashboard – Adventure](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-child-adventure-mobile.png) · [Kinderdashboard – Explorer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-child-explorer-mobile.png) · [Kinderdashboard – Teen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-child-teen-mobile.png) · [Statistik](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-stats-mobile.png) · [Einrichtungsassistent](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-mobile.png)
+
+
+Die Heute-Ansicht verwendet den Haushaltsfortschritt als visuellen Schwerpunkt. Statuszahlen und Schnellaktionen sind ruhiger angeordnet. In Aufgaben, Küche, Kalender, Familie, Finanzen und Einstellungen bleiben die bisherigen Aktionen und Daten erhalten; die Abstände und Feldgestaltung sind vereinheitlicht. Aufklappbereiche behalten einen erkennbaren Chevron, Symbolmenüs und direkte Ziele keine zusätzlichen Pfeile.
 
 Unter **Einstellungen → Design & Farben** oder im Menü **Geräteeinstellungen** kannst du Linen, Salbei, Mist, Ozean, Lavendel, Sand, Terrakotta und Graphit auswählen. Hell, Dunkel und System wirken sofort; die Auswahl wird je HA-Konto und Browser gespeichert. Der Mond-/Sonnen-Button im breiten Kopfbereich wechselt direkt zwischen Hell und Dunkel. Für automatische Umschaltung erneut System wählen. Die Desktop-Seitenleiste nutzt die freigegebenen Bereiche, auf kleinen Geräten bleibt die Smartphone-Navigation erhalten. Der Aufgabenring zeigt erledigte / alle für heute vorgesehenen sichtbaren Aufgaben; er ist keine Schätzung. Termine werden nur gezählt, wenn die Kalendervorschau aktiviert ist. Die Kalenderwochenleiste zeigt die tatsächliche Woche.
 
@@ -307,7 +314,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.46.11` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.47.9` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

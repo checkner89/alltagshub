@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.47.9
+
+- Zusammengefasster Designkandidat der Entwicklungsstufen 0.47.0–0.47.9: gemeinsame Abstände, ruhigere Typografie, reduzierte Schatten und konsistente Steuerelemente für alle Module. Acht Farbpaletten und bestehende Hell-/Dunkel-/Systemwahl bleiben erhalten. / Consolidated design candidate across stages 0.47.0–0.47.9 with calmer visual hierarchy, consistent spacing and controls; all eight palettes retained.
+- Heute: Haushaltsfortschritt als Schwerpunkt, zurückhaltende Statuszahlen, kompaktere Schnellaktionen und konkretere Texte. / Household progress as the focal point, calmer metrics and compact quick actions.
+- Aufgaben, Einkauf, Vorräte, Rezepte, Speiseplan, Kalender, Familie, Kinderdashboard, Belohnungen, Finanzen, Wartung, Projekte, Statistiken, KI, Integrationen und Einstellungen: abgestimmte modulspezifische Abstände, Oberflächen und Zustände. / Scoped presentation refinements across the listed modules, preserving existing behavior.
+- Navigation: konsistente Symbolgröße, lesbare Gruppenbeschriftung, sichtbarer Tastaturfokus und weiterhin mindestens 44px Bedienflächen. / Consistent navigation icons, readable groups, keyboard focus and retained touch targets.
+- Designmethodik inspiriert von Unslop, Damir Sokolovsky (@heydamir), CC BY 4.0, https://heydamir.design/unslop. / Design methodology credit.
+
 ## 0.46.11
 
 - Einkaufsliste: kompakte gemeinsame Statusleiste, zusammenhängende offene Artikel mit Kategorieüberschriften, separate erledigte Artikel, klar sichtbare Mengen und Notizen sowie dezente Outline-Aktionen mit 44px Bedienflächen. / Compact status strip, unified category-grouped shopping list, separate completed items, visible quantities and notes, unobtrusive outline actions with 44px targets.
