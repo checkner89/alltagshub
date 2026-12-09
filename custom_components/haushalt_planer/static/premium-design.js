@@ -230,6 +230,55 @@ export const UNSLOP_CSS = `
 /* END UNSLOP STAGES */
 `;
 /* Original Alltagshub Designstudio surface and layout. */
+/* 0.48 — tile language for Home Assistant households: attention first, tinted round icons,
+   hairlines instead of shadows, pill actions, calm 4px grid. Own implementation, palettes unchanged. */
+export const TILE_CSS = `
+:host{--tile-radius:20px;--tile-radius-inner:14px;--tile-hairline:color-mix(in srgb,var(--line) 80%,transparent);--tile-bubble:36px;--tile-pill:999px}
+:host main :is(.pageintro,.experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda),.today-card-settings,.dashboard-card,.meal-day,.shopping-workspace-side>section){border:1px solid var(--tile-hairline);box-shadow:none}
+:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda){border-radius:var(--tile-radius)}
+:host main .workspace-card-heading .workspace-icon,:host main .experience-today .head>h3 .workspace-icon{width:var(--tile-bubble);height:var(--tile-bubble);min-width:var(--tile-bubble);display:inline-grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+:host main .workspace-card-heading .workspace-icon svg{width:18px;height:18px}
+:host main .workspace-card-heading>button,:host main .experience-today .head>button{border-radius:var(--tile-pill)}
+/* Attention first: shown only while something needs a look. */
+:host main .today-attention{min-width:0;margin-block:0 16px}
+:host main .today-attention .intelligent-today{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;background:transparent;border:0;box-shadow:none}
+:host main .today-attention .intelligent-today>h3{flex:1 1 100%;margin:0 4px;font-size:13px;font-weight:600;color:var(--muted)}
+:host main .today-attention .intelligent-row{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;min-height:64px;padding:12px 12px 12px 16px;border:1px solid var(--tile-hairline);border-radius:var(--tile-radius-inner);background:var(--surface)}
+:host main .today-attention .intelligent-row::before{content:"";flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+:host main .today-attention .intelligent-row strong{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:600}
+:host main .today-attention .intelligent-row button{flex:none;min-height:44px;padding-inline:16px;border-radius:var(--tile-pill);background:var(--accent-soft);color:var(--ink);border:0;white-space:normal;max-width:50%}
+/* Quick add as tiles with round icons. */
+:host main .experience-today-quick .experience-quick{gap:8px}
+:host main .experience-today-quick .experience-quick button{min-height:64px;padding:12px;gap:12px;border:0;border-radius:var(--tile-radius-inner);background:var(--soft);color:var(--ink);font-weight:600}
+:host main .experience-today-quick .experience-quick button:first-child{background:var(--soft)}
+:host main .experience-today-quick .experience-quick .workspace-icon{width:var(--tile-bubble);height:var(--tile-bubble);min-width:var(--tile-bubble);display:inline-grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--accent)}
+:host main .experience-today-quick .experience-quick .workspace-icon svg{width:18px;height:18px}
+:host main .experience-today-quick .experience-quick button:hover{background:var(--accent-soft)}
+/* Status numbers as tiles. */
+:host main .experience-today-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+:host main .experience-today-counts>div,:host main .experience-today-counts>div+div{background:var(--soft)!important;border:0!important;border-radius:var(--tile-radius-inner)!important;padding:12px!important}
+:host main .experience-today-counts>div[data-metric=done]{background:var(--soft)!important}
+:host main .experience-today-counts>div[data-metric=overdue][data-positive=true]{background:color-mix(in srgb,var(--danger,#b3261e) 12%,var(--surface))!important}
+/* Meals: round plate icon, featured dish as a tile. */
+:host main .today-meal-card{border-radius:var(--tile-radius-inner);background:var(--soft);padding:12px;gap:12px;align-items:center}
+:host main .today-meal-picture{border-radius:50%;width:48px;height:48px;min-width:48px;aspect-ratio:1;display:grid;place-items:center;background:var(--surface)}
+:host main .experience-today-meals :is(.today-meal-actions button,.today-meal-ingredient){min-height:44px;padding-inline:16px;border-radius:var(--tile-pill);background:var(--surface);border:1px solid var(--tile-hairline)}
+:host main .today-meal-external .today-meal-copy>small{color:var(--accent);font-weight:600}
+/* Calendar days, chips and secondary actions as pills. */
+:host main .workspace-week-strip>div{border-radius:var(--tile-radius-inner)}
+:host main :is(.week-controls,.experience-quick.family-quick-actions,.dashboard-calendar-actions) button{border-radius:var(--tile-pill)}
+:host main .experience-wall-tile{border-radius:var(--tile-radius);border:1px solid var(--tile-hairline);box-shadow:none}
+/* Navigation: the open area gets a tinted pill and an accent icon. */
+:host main .workspace-sidebar button{border-radius:12px}
+:host main .workspace-sidebar button[aria-current=page]{background:var(--accent-soft);color:var(--ink)}
+:host main .workspace-sidebar button[aria-current=page] svg{color:var(--accent)}
+@media(max-width:600px){
+ :host main .today-attention .intelligent-row button{max-width:60%}
+ :host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda){border-radius:16px}
+}
+@media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
+`;
+
 export const PREMIUM_VISUAL_CSS = `
 /* 0.41.9 approved Designstudio implementation; original CSS and native controls. */
 :host{--premium-visual-version:3;--premium-canvas:var(--bg);--premium-tile:var(--soft);--premium-card-radius:17px;--premium-card-gap:15px;--premium-depth:none;background:var(--bg);container:ah-workspace / inline-size}
@@ -463,6 +512,8 @@ export const PREMIUM_VISUAL_CSS = `
 }
 
 ${UNSLOP_CSS}
+
+${TILE_CSS}
 `;
 
 // Original Alltagshub visual layer; no external theme dependency.

@@ -1,7 +1,7 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.47.20';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.47.20';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.47.20';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.47.20';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.48.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.48.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.48.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.48.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -35,7 +35,7 @@ function todayCardsSettings(p,t,section,available){
 }
 
 // Deterministic, read-only household suggestions. Never query private profiles or AI.
-export function householdSuggestions(data,available){
+export function householdSuggestions(data,available,externalMeals=0){
  if(!data||data.access?.restricted)return [];
  const prefs=data.preferences||{},can=k=>available.has(k),items=[],summary=todaySummary(data);
  const add=(key,target,count)=>{if(count>0&&can(target))items.push({key,target,count})};
@@ -48,19 +48,19 @@ export function householdSuggestions(data,available){
    const end=new Date(today+'T12:00:00Z');if(Number.isFinite(end.getTime())){end.setUTCDate(end.getUTCDate()+7);const cutoff=end.toISOString().slice(0,10);add('expiry','pantry',pantry.filter(x=>typeof x.expiry==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.expiry)&&x.expiry<=cutoff).length)}
   }
  }
- if(prefs.meals_enabled!==false&&data.today_meals&&Array.isArray(data.today_meals.items)&&data.today_meals.items.length===0&&can('meals'))items.push({key:'meal',target:'meals',count:0});
+ if(prefs.meals_enabled!==false&&data.today_meals&&Array.isArray(data.today_meals.items)&&data.today_meals.items.length===0&&!(externalMeals>0)&&can('meals'))items.push({key:'meal',target:'meals',count:0});
  if(prefs.shopping_enabled!==false)add('shopping','shopping',(data.shopping||[]).filter(x=>!x.done).length);
  const outlook=householdWeekOutlook(data);
  if(outlook&&!outlook.personal)add('unassigned','week',outlook.days.reduce((n,x)=>n+x.unassigned,0));
  return items.slice(0,7);
 }
-export function prioritizedSuggestions(data,available){
+export function prioritizedSuggestions(data,available,externalMeals=0){
  // The dashboard already shows the shopping list and overdue-task count.
  // The next action list should not repeat these, and never overwhelm the user.
- return householdSuggestions(data,available).filter(x=>x.key!=='shopping'&&x.key!=='overdue').sort((a,b)=>Number(b.key==='unassigned')-Number(a.key==='unassigned')).slice(0,3);
+ return householdSuggestions(data,available,externalMeals).filter(x=>x.key!=='shopping'&&x.key!=='overdue').sort((a,b)=>Number(b.key==='unassigned')-Number(a.key==='unassigned')).slice(0,3);
 }
-function intelligentToday(p,t,section,available){
- const suggestions=prioritizedSuggestions(p.data,new Set(available.keys()));if(!suggestions.length)return;
+function intelligentToday(p,t,section,available,externalMeals=0){
+ const suggestions=prioritizedSuggestions(p.data,new Set(available.keys()),externalMeals);if(!suggestions.length)return;
  const box=el(p,'div');box.className='intelligent-today';box.append(el(p,'h3',t('Gut zu wissen','Good to know')));
  const titles={overdue:t('Überfällige Aufgaben','Overdue tasks'),maintenance:t('Überfällige Wartung','Overdue maintenance'),low:t('Niedrige Vorräte','Low stock'),expiry:t('Datumsangaben prüfen','Check date labels'),meal:t('Heute ist noch keine Mahlzeit geplant','No meal planned today'),shopping:t('Offene Einkaufsartikel','Open shopping items'),unassigned:t('Aufgaben ohne Zuweisung','Unassigned tasks')};
  for(const item of suggestions){
@@ -658,7 +658,21 @@ function previewMeals(p,rows,tab,apply){
   const items=new Map(result.items.filter(x=>ids.includes(x.id)).map(x=>[x.id,x]));rec.mealPreviews={key,at:Date.now(),items};apply(items)
  }).catch(()=>{});
 }
-function mealDashboard(p,t,grid,data,available){
+// Read-only external meal calendar (e.g. Mela) for Today. Mirrors the meal plan view so both show the same dishes (#142).
+function externalTodayMeals(p,data){
+ const entity=data.meal_calendar,none={ready:true,items:[]};
+ if(!entity||p.demoActive||data.preferences?.meals_enabled===false||!p.hass?.states?.[entity]||typeof p.request!=='function')return none;
+ const r=record(p),key=JSON.stringify([entity,data.today,data.week,Math.floor(Date.now()/600000)]);
+ const base=JSON.stringify([entity,data.today]),previous=r.externalMeals?.base===base?r.externalMeals:null;
+ if(r.externalMeals?.key===key)return r.externalMeals;
+ if(r.externalMealsPending===key)return previous||{ready:false,items:[]};
+ r.externalMealsPending=key;const epoch=p.accessEpoch,user=p.hass.user?.id;
+ coalescedRead(p,JSON.stringify(['today-external-meals',user,epoch,key]),()=>p.request('calendar_read',{calendars:[entity],week:data.week}))
+  .then(response=>(Array.isArray(response?.events)?response.events:[]).filter(e=>e?.calendar===entity).map(e=>({title:String(e.summary||'').trim().slice(0,160),date:p.mealDate?.(e.start)||String(e.start||'').slice(0,10)})).filter(e=>e.title&&e.date===data.today).slice(0,5),()=>[])
+  .then(items=>{if(record(p)!==r||r.externalMealsPending!==key)return;r.externalMealsPending='';r.externalMeals={key,base,ready:true,items};if(p.tab==='dashboard'&&permitted(p)&&p.data?.today===data.today)p.render()});
+ return previous||{ready:false,items:[]};
+}
+function mealDashboard(p,t,grid,data,available,external=[]){
  const meals=el(p,'div');meals.className='experience-agenda experience-today-meals';
  const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Heute auf dem Speiseplan','On today’s menu')),btn(p,t('Essensplan','Meal plan'),()=>go(p,'meals')));meals.append(h);
  const items=data.today_meals.items,canRecipe=available.has('recipes'),cards=[];
@@ -675,7 +689,11 @@ function mealDashboard(p,t,grid,data,available){
    actions.append(btn(p,t('Rezept ansehen','View recipe'),()=>open(false)),btn(p,t('Kochen starten','Start cooking'),()=>open(true)));copy.append(actions)
   }
  }
- if((data.today_meals.total||items.length)>4)meals.append(el(p,'small',t('Weitere Mahlzeiten im Essensplan.','More meals in the meal plan.')));
+ for(const item of external.slice(0,Math.max(0,4-Math.min(items.length,4)))){
+  const row=el(p,'article');row.className='today-meal-card today-meal-external'+(items.length+external.length===1?' today-meal-featured':'');
+  const copy=el(p,'div');copy.className='today-meal-copy';copy.append(el(p,'small',t('Externer Kalender','External calendar')),el(p,'strong',item.title));row.append(mealPicture(p),copy);meals.append(row)
+ }
+ if((data.today_meals.total||items.length)+external.length>4)meals.append(el(p,'small',t('Weitere Mahlzeiten im Essensplan.','More meals in the meal plan.')));
  if(canRecipe)previewMeals(p,items.slice(0,4),'dashboard',previews=>{for(const {item,row,picture,meta,portions} of cards){const v=previews.get(item.recipe_id);if(!v||!row.isConnected)continue;meta.textContent=[v.time,portions].filter(Boolean).join(' · ');if(v.image)showMealPicture(p,picture,v.image)}});
  if(canRecipe&&p.ingredientEnabled?.()){
   const info=el(p,'small');info.className='today-ingredient-summary';info.setAttribute('role','status');
@@ -816,13 +834,14 @@ function dashboard(p,t,main){
  weeklyOutlookUI(p,t,tasks);
  const available=new Map(p.navigationGroups().flatMap(g=>g[3]));
  if(available.has('week')){const agenda=el(p,'div');agenda.className='experience-agenda experience-today-calendar';const h=el(p,'div');h.className='head';const preview=p.calendarTodayPreview?.();h.append(el(p,'h3',t('Termine','Appointments')+(preview?' · '+preview.count:'')),btn(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week')));agenda.append(h);if(preview){const entries=preview.entries||[];for(const item of entries){const row=el(p,'div');row.className='experience-agenda-row';const copy=el(p,'div');copy.className='workspace-row-copy';let time=t('Ganztägig','All day');if(!item.allDay)try{const fmt=new Intl.DateTimeFormat(t('de-DE','en-GB'),{hour:'2-digit',minute:'2-digit',timeZone:p.platformClient.timeZone()});time=fmt.format(new Date(item.start))+' – '+fmt.format(new Date(item.end))}catch{time=''}if(item.status==='ongoing'&&!preview.stale)time=t('Läuft gerade','In progress')+' · '+time;copy.append(el(p,'strong',item.title||t('Termin','Event')),el(p,'small',time));row.append(copy);agenda.append(row)}if(!entries.length||preview.count>entries.length)agenda.append(el(p,'small',preview.count?t('Alle heutigen Termine im Kalender ansehen.','View all today’s appointments in the calendar.'):t('Heute keine Termine.','No appointments today.')));}if(!preview){const status=p.calendarDashboardStatus?.()||'disabled';const text={disabled:t('Wähle die Kalender für deine Tagesübersicht aus.','Choose calendars for your daily overview.'),offline:t('Offline · Termine nicht verfügbar','Offline · events unavailable'),unavailable:t('Kalender vorübergehend nicht verfügbar','Calendars temporarily unavailable'),loading:t('Termine werden geladen …','Loading events …'),ready:t('Termine werden geladen …','Loading events …')}[status];const note=el(p,'small',text);note.className=status==='disabled'?'experience-calendar-disabled':'calendar-preview-status';note.setAttribute('role','status');agenda.append(note);if(status==='disabled'&&typeof p.openCalendarSetup==='function'){const setup=btn(p,t('Kalender einrichten','Set up calendar'),()=>p.openCalendarSetup());setup.className='workspace-add calendar-setup-action';agenda.append(setup)}}if(preview?.stale)agenda.append(el(p,'small',t('Zuletzt geladene Termine','Previously loaded appointments')));p.renderDashboardCalendarSetup?.(agenda);const holidays=main.querySelector('.regional-holidays');if(holidays)agenda.append(holidays);grid.append(agenda)}
- if(cards.meals&&available.has('meals')&&(data.today_meals?.items||[]).length)mealDashboard(p,t,grid,data,available);
+ const externalMeals=available.has('meals')&&(cards.meals||cards.hints)?externalTodayMeals(p,data):{ready:true,items:[]};
+ if(cards.meals&&available.has('meals')&&((data.today_meals?.items||[]).length||externalMeals.items.length))mealDashboard(p,t,grid,data,available,externalMeals.items);
  if(cards.shopping&&available.has('shopping')){const shop=el(p,'div');shop.className='experience-agenda experience-today-shopping';const list=(data.shopping||[]).filter(x=>!x.done),h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Einkauf','Shopping')),btn(p,t('Liste öffnen','Open list'),()=>go(p,'shopping')));shop.append(h);for(const item of list.slice(0,3)){const row=el(p,'div'),label=el(p,'label'),check=el(p,'input'),copy=el(p,'div');row.className='experience-agenda-row';label.className='workspace-row-check';check.type='checkbox';check.setAttribute('aria-label',String(item.name||''));check.disabled=p.busy||p.shoppingSource!=='local'||!p.accessAllowed?.('shopping_toggle');check.dataset.shoppingToggle=item.id;label.append(check);copy.className='workspace-row-copy';copy.append(el(p,'strong',String(item.name||'')),el(p,'small',String(item.quantity||'')));row.append(label,copy);shop.append(row)}shop.append(el(p,'small',list.length?String(list.length)+' '+t('offene Artikel','open items'):t('Keine offenen Artikel.','No open items.')));grid.append(shop)}
  grid.dataset.cardCount=String(grid.children.length);
  const primary=el(p,'div'),secondary=el(p,'div');primary.className='today-primary';secondary.className='today-secondary';for(const child of [...grid.children])if(child!==tasks)secondary.append(child);primary.append(tasks);grid.append(primary,secondary);
  const actions=el(p,'div');actions.className='experience-quick';const choices=p.quickOptions?.()||[];
  for(const [key,name] of choices){const b=btn(p,'+ '+name,()=>{if(permitted(p)&&!p.hasActiveEditor()&&!p.busy&&!p.activeDialog)p.quickCreate(key)});b.dataset.experienceQuick=key;b.disabled=p.busy;actions.append(b)}if(cards.quick&&actions.children.length){const quick=el(p,'div');quick.className='experience-today-quick';const toggle=el(p,'details');toggle.append(el(p,'summary',t('Schnell erfassen','Quick add')));const quickTitle=el(p,'h3',t('Schnell erfassen','Quick add'));quickTitle.className='today-quick-title';quick.append(quickTitle,toggle,actions);primary.append(quick);toggle.open=record(p).quickOpen??false;toggle.addEventListener('toggle',()=>{if(toggle.isConnected)record(p).quickOpen=toggle.open});}
- if(cards.hints)intelligentToday(p,t,secondary,available);secondary.hidden=!secondary.children.length;grid.dataset.hasSecondary=String(!secondary.hidden);const dashboardGrid=main.querySelector('.dashboard-grid');if(dashboardGrid&&!dashboardGrid.querySelector('.dashboard-card'))dashboardGrid.hidden=true;const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section);return summary
+ if(cards.hints){const attention=el(p,'div');attention.className='today-attention';intelligentToday(p,t,attention,available,externalMeals.ready?externalMeals.items.length:1);if(attention.children.length)grid.before(attention)}secondary.hidden=!secondary.children.length;grid.dataset.hasSecondary=String(!secondary.hidden);const dashboardGrid=main.querySelector('.dashboard-grid');if(dashboardGrid&&!dashboardGrid.querySelector('.dashboard-card'))dashboardGrid.hidden=true;const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section);return summary
 }
 export function shoppingBatch(text,listId=''){
  if(typeof text!=='string'||text.length>12000)throw Error('Invalid text');

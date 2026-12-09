@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.47.20 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.48.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -61,7 +61,7 @@ Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern
 
 Auf der Heute-Ansicht zeigen drei Kennzahlen offene, erledigte und überfällige Aufgaben. Der Fortschrittsbalken berücksichtigt ausschließlich die für heute vorgesehenen freigegebenen Aufgaben. Überfällige Aufgaben werden separat gezählt.
 
-**Heute:** Zuerst Aufgaben, Termine, geplante Mahlzeiten und Einkauf, danach bis zu drei relevante Hinweise mit konkreten Aktionen (z. B. Vorräte prüfen oder Essen planen). Schnellerfassung ist unter **Schnell erfassen** aufklappbar und weiterhin über das Plus erreichbar. Die Kalender-Vorschau mit Anzahl und nächstem Termin erscheint nur, wenn du in der Kalenderverwaltung **Termine auf meiner Startseite anzeigen** aktivierst oder direkt auf Heute die Vorschau einrichtest; sie bleibt im Kioskmodus verborgen. Termintexte werden nicht dauerhaft gespeichert. Die individuelle Dashboard-Konfiguration bleibt erhalten.
+**Heute:** Bis zu drei relevante Hinweise mit konkreten Aktionen (z. B. Vorräte prüfen oder Essen planen) stehen als „Gut zu wissen“-Leiste ganz oben und verschwinden, wenn nichts ansteht. Darunter folgen Aufgaben, Termine, geplante Mahlzeiten und Einkauf. Ist unter Einstellungen → Allgemein ein externer Essenskalender (z. B. Mela) gewählt, erscheinen dessen heutige Einträge mit dem Hinweis „Externer Kalender“ ebenfalls unter **Heute auf dem Speiseplan** (nur Lesen, Aktualisierung höchstens alle zehn Minuten); der Hinweis „Heute ist noch keine Mahlzeit geplant“ entfällt dann. Schnellerfassung ist unter **Schnell erfassen** aufklappbar und weiterhin über das Plus erreichbar. Die Kalender-Vorschau mit Anzahl und nächstem Termin erscheint nur, wenn du in der Kalenderverwaltung **Termine auf meiner Startseite anzeigen** aktivierst oder direkt auf Heute die Vorschau einrichtest; sie bleibt im Kioskmodus verborgen. Termintexte werden nicht dauerhaft gespeichert. Die individuelle Dashboard-Konfiguration bleibt erhalten.
 
 **Was heute wichtig ist:** Die Heute-Übersicht zeigt bis zu sechs lokale Hinweise aus den freigegebenen Haushaltsdaten: überfällige Aufgaben, überfällige Wartung, niedrige Vorräte, Datumsangaben innerhalb von sieben Tagen oder früher, noch nicht geplante Mahlzeiten und offene Einkaufsartikel. Mit **Öffnen** gelangst du zum passenden Bereich; die Vorratshinweise öffnen den jeweiligen Filter, der Mahlzeitenhinweis die aktuelle Woche. Es werden keine Daten geändert, keine privaten Profile abgefragt und keine KI-Anfragen ausgelöst. Die Hinweise gelten nur für aktivierte, zugängliche Module; sie sind keine Aussage zur Genießbarkeit von Lebensmitteln.
 
@@ -326,7 +326,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.47.20` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.48.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -394,7 +394,7 @@ Unter Einstellungen → Allgemein sind die Module als gleich große Schalter-Kac
 
 ### Heute-Übersicht auf Desktop und Tablet (0.20.9)
 
-Die persönliche Heute-Übersicht nutzt ab 680 CSS-Pixel verfügbarer Kartenbreite klar getrennte Inhaltskarten. Auf breiten Ansichten erhalten Aufgaben mehr Platz, während Termine, Einkäufe und bei vorhandenen Mahlzeiten der Speiseplan eigene Karten bilden. Hinweise stehen kompakt unterhalb. Die Breite des Inhalts statt der Fensterbreite entscheidet über das Raster; die HA-Seitenleiste wird dadurch berücksichtigt. Auf schmalen Ansichten bleibt die bisherige einspaltige Anordnung erhalten. Die Kalendervorschau bleibt freiwillig und Zugriffsrechte ändern sich nicht.
+Die persönliche Heute-Übersicht nutzt ab 680 CSS-Pixel verfügbarer Kartenbreite klar getrennte Inhaltskarten. Auf breiten Ansichten erhalten Aufgaben mehr Platz, während Termine, Einkäufe und bei vorhandenen Mahlzeiten der Speiseplan eigene Karten bilden. Hinweise stehen ab 0.48 als „Gut zu wissen“-Leiste oberhalb der Karten. Die Breite des Inhalts statt der Fensterbreite entscheidet über das Raster; die HA-Seitenleiste wird dadurch berücksichtigt. Auf schmalen Ansichten bleibt die bisherige einspaltige Anordnung erhalten. Die Kalendervorschau bleibt freiwillig und Zugriffsrechte ändern sich nicht.
 
 ![Heute-Übersicht · desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-desktop.png)
 
@@ -418,7 +418,7 @@ Wähle die Einkaufsliste und starte den Abhakmodus mit **Einkaufen**; **Planen**
 
 ### Heute – kompakte Übersicht (0.20.9)
 
-Ab 680 CSS-Pixel Inhaltsbreite stehen Aufgaben und direkt sichtbare Schnellaktionen links, Termine, geplante Mahlzeiten, Einkauf und relevante Hinweise rechts. Die Spalten haben unabhängige Höhen; ein einzelner Hinweis nutzt die gesamte Breite seiner Karte. Auf schmalen Geräten bleibt die einspaltige Ansicht mit aufklappbarer Schnellerfassung erhalten; die Schnellerfassung folgt nun direkt auf die Aufgaben. Termine bleiben freiwillig, es werden keine neuen Daten automatisch abgefragt.
+Ab 680 CSS-Pixel Inhaltsbreite stehen Aufgaben und direkt sichtbare Schnellaktionen links, Termine, geplante Mahlzeiten und Einkauf rechts. Relevante Hinweise stehen seit 0.48 darüber in der „Gut zu wissen“-Leiste; ein einzelner Hinweis nutzt die gesamte Breite. Die Spalten haben unabhängige Höhen. Auf schmalen Geräten bleibt die einspaltige Ansicht mit aufklappbarer Schnellerfassung erhalten; die Schnellerfassung folgt nun direkt auf die Aufgaben. Termine bleiben freiwillig, es werden keine neuen Daten automatisch abgefragt.
 
 
 ### Rezepte, Essensplan und KI-Einstellungen (0.20.9)
