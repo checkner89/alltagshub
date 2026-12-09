@@ -179,7 +179,7 @@ export const UNSLOP_CSS = `
 :host main .setup-demo{box-shadow:none;border-radius:12px}
 @media(max-width:600px){:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel,.setup-progress){padding:12px}}
 
-/* 0.47.11 — Today focus, icon-only navigation and calendar setup */
+/* 0.47.19 — Today focus, icon-only navigation and calendar setup */
 :host main .today-more-details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 16px;margin-block:16px}
 :host main .today-more-details>summary{min-height:44px;font-weight:600;cursor:pointer}
 :host main .today-more-details[open]{padding-bottom:16px}
