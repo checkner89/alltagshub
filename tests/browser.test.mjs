@@ -1137,6 +1137,28 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);await noOverflow(page);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' Today calendar setup replaces five removed sources only after confirmation',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  try{
+   await openAI(page,lang,'dashboard');
+   const removed=Array.from({length:5},(_,i)=>'calendar.removed_'+i);
+   await page.evaluate(async({lang,removed})=>{
+    const p=window.panel,{installCalendarUI}=await import('/calendar-ui.js'),{installExperienceUI}=await import('/experience-ui.js');
+    p._hass.states['calendar.home']={state:'off',attributes:{friendly_name:'Replacement calendar'}};
+    const old=p._hass.callWS;p._hass.callWS=async v=>v.type.endsWith('/calendar_read')?{events:[],failed:[]}:old(v);
+    localStorage.setItem('alltagshub:calendars:v1:'+p.hass.user.id,JSON.stringify({version:4,ids:removed,dashboard:false,view:'week',kinds:{}}));
+    installCalendarUI(p.constructor,lang);installExperienceUI(p.constructor,lang);p.render();
+   },{lang,removed});
+   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)));
+   await page.locator('.calendar-setup-action').click();
+   const setup=page.locator('.dashboard-calendar-setup'),option=setup.locator('[data-preview-calendar="calendar.home"]'),save=setup.locator('[data-preview-save]');
+   assert.ok(await save.isDisabled());assert.ok(await option.isEnabled());await option.check();assert.ok(await save.isEnabled());
+   await setup.getByRole('button',{name:lang==='de'?'Abbrechen':'Cancel',exact:true}).click();
+   assert.deepEqual((await saved()).ids,removed);assert.equal((await saved()).dashboard,false);
+   await page.locator('.calendar-setup-action').click();await option.check();await save.click();
+   assert.deepEqual((await saved()).ids,['calendar.home']);assert.equal((await saved()).dashboard,true);await noOverflow(page);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' product flow: observed device state changes draft only',async()=>{
   const page=await browser.newPage({viewport:{width:375,height:844},hasTouch:true});
   try{await openAI(page,lang,'dashboard');await page.evaluate(()=>{const p=window.panel;p._hass.states['sensor.washer']={entity_id:'sensor.washer',state:'running',attributes:{friendly_name:'Washer test'}};p.openSettings('edit-planning');Object.assign(p.draft.tasks[0],{planned:true,mode:'weekly',days:[0,1,2,3,4,5,6],minutes:10,fixed:'',device:{entity:'sensor.washer',from:'',to:''}});p.render()});
