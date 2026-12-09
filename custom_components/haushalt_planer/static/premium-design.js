@@ -322,6 +322,7 @@ export const TILE_CSS = `
 :host main .module-empty{border:1.5px dashed var(--tile-hairline);border-radius:var(--tile-radius);background:transparent;padding:32px 16px}
 :host main .module-empty .empty-mark{width:48px;height:48px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
 /* Cards across modules share radius and hairline. */
+:host main.workspace-main>*,:host main .kitchen-followup,:host main .experience-journey{min-width:0;max-width:100%}
 :host main.workspace-main>section:not(.experience-today),:host main .organization-view>section,:host main .kitchen-followup,:host main .info-panel{border-radius:var(--tile-radius);border:1px solid var(--tile-hairline);box-shadow:none}
 /* Phone tab bar floats above the content. */
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{left:calc(var(--mobile-left,0px) + 10px);right:calc(var(--mobile-right,0px) + 10px);bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--tile-hairline);border-radius:24px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);box-shadow:0 8px 28px color-mix(in srgb,var(--ink) 14%,transparent)}
