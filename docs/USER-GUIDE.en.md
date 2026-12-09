@@ -1,10 +1,12 @@
 # Alltagshub – User guide
 
-Version 0.48.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.48.1 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
 ## Design & colors
+
+**Layout from 0.48.1:** Every page starts with a large title on the canvas. Actions are rounded pills, primary actions use the accent color. Filters (for example in Calendar) sit side by side on phones. The bottom navigation bar floats above the content. Enabled switches in Settings → General show a colored track. Empty areas appear as a dashed tile with an icon. Palettes, light/dark and 44 px targets are unchanged.
 
 **Tasks:** Use + Task in Tasks or global quick add. The dedicated form displays only the selected task. Description, room, project and priority are optional; expand automatic scheduling as needed. Save task commits changes, while Cancel discards the draft after confirmation. All tasks opens the searchable library with filters and 25 entries per page. Edit opens exactly the selected task. Existing setup and scheduling settings remain available for administration. Permissions and password protection still apply. Visible ISO dates use DD.MM.YYYY; native date inputs follow the device/browser locale and internal ISO values remain unchanged.
 
@@ -324,7 +326,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.48.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.48.1` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
