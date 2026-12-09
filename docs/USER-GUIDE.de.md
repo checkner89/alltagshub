@@ -1,10 +1,13 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.47.19 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.47.20 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
 ## Design & Farben
+
+**Aufgaben:** In „Aufgaben“ oben „+ Aufgabe“ wählen oder das globale Plus verwenden. Die neue Einzelmaske zeigt ausschließlich die ausgewählte Aufgabe. Beschreibung, Raum, Projekt und Priorität sind optional; die automatische Planung lässt sich bei Bedarf aufklappen. „Aufgabe speichern“ übernimmt die Änderung, „Abbrechen“ verwirft den Entwurf nach Bestätigung. Über „Alle Aufgaben“ erreichst du die Aufgabenbibliothek mit Suche, Filtern und 25 Einträgen je Seite. „Bearbeiten“ öffnet genau die gewählte Aufgabe. Die bestehenden Einrichtungs- und Planungseinstellungen bleiben für die Administration erhalten. Freigaben und Passwortschutz gelten weiterhin. Datumsangaben im sichtbaren Text werden als TT.MM.JJJJ angezeigt; native Datumseingaben folgen der Geräte-/Browsersprache, interne ISO-Werte bleiben unverändert.
+
 
 **Heute-Karten anpassen:** Unterhalb der Tageskarten die gleichnamige Auswahl öffnen. Einkauf, Speiseplan, Familienübersicht, Schnellerfassung und Hinweise lassen sich für freigegebene Module einzeln ein- oder ausblenden. Die Änderung wirkt sofort, wird nur für dein HA-Konto in diesem Browser gespeichert und beeinflusst weder Berechtigungen noch gemeinsame Daten. „Standard wiederherstellen“ blendet alle verfügbaren Karten wieder ein. Aufgaben und Kalender bleiben als Orientierung erhalten. Die Terminkarte zeigt bis zu drei laufende, bevorstehende oder ganztägige Termine mit Zeitspanne. Weitere und bereits vergangene Termine stehen im Kalender; bei veralteten Daten wird kein Termin als aktuell laufend markiert.
 
@@ -323,7 +326,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.47.19` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.47.20` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

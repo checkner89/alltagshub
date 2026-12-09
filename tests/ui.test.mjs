@@ -163,7 +163,7 @@ import {cleanDevice,moveShortcut} from '../custom_components/haushalt_planer/sta
 test('device preferences reject arbitrary properties and duplicate shortcuts',()=>{assert.deepEqual(cleanDevice({mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'finance',shortcuts:['week','week','finance','shopping'],session:'secret'}),{mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'dashboard',shortcuts:['week','shopping'],wallDiscreet:false,wallWeather:''});assert.deepEqual(moveShortcut(['dashboard','week','shopping'],'shopping','dashboard'),['shopping','dashboard','week']);assert.deepEqual(moveShortcut(['week'],'finance','week'),['week']);});
 
 import {cleanSelection,sortEvents,eventTime} from '../custom_components/haushalt_planer/static/calendar-ui.js';
-test('calendar selection is limited and events sorted without interpreting markup',()=>{assert.deepEqual(cleanSelection(['calendar.a','calendar.a','calendar.b','sensor.x','calendar.c','calendar.d','calendar.e','calendar.f']),['calendar.a','calendar.b','calendar.c','calendar.d','calendar.e']);const rows=[{calendar:'calendar.a',start:'2026-12-03T08:00:00+01:00',summary:'<event>'},{calendar:'calendar.b',start:'2026-12-01'}];assert.deepEqual(sortEvents(rows),[rows[1],rows[0]]);assert.equal(eventTime(rows[1],'en','Europe/Berlin'),'2026-12-01')});
+test('calendar selection is limited and events sorted without interpreting markup',()=>{assert.deepEqual(cleanSelection(['calendar.a','calendar.a','calendar.b','sensor.x','calendar.c','calendar.d','calendar.e','calendar.f']),['calendar.a','calendar.b','calendar.c','calendar.d','calendar.e']);const rows=[{calendar:'calendar.a',start:'2026-12-03T08:00:00+01:00',summary:'<event>'},{calendar:'calendar.b',start:'2026-12-01'}];assert.deepEqual(sortEvents(rows),[rows[1],rows[0]]);assert.equal(eventTime(rows[1],'en','Europe/Berlin'),'01.12.2026')});
 
 import {calendarPage,calendarSources,CALENDAR_PAGE_SIZE} from '../custom_components/haushalt_planer/static/calendar-ui.js';
 test('large calendar output is progressive and unavailable selections remain separate from active sources',()=>{const rows=Array.from({length:1250},(_,i)=>i);assert.equal(CALENDAR_PAGE_SIZE,30);assert.equal(calendarPage(rows).length,30);assert.equal(calendarPage(rows,60).length,60);assert.equal(calendarPage(rows,-1).length,30);const ids=['calendar.a','calendar.b','calendar.c'];assert.deepEqual(calendarSources(ids,{'calendar.a':{state:'on'},'calendar.b':{state:'unavailable'}}),['calendar.a']);assert.deepEqual(ids,['calendar.a','calendar.b','calendar.c']);});
@@ -602,4 +602,14 @@ test('Today agenda limits display to three relevant entries without hiding total
  const rows=[{calendar:'calendar.a',start:'2026-12-06',end:'2026-12-07',summary:'Holiday'},{calendar:'calendar.a',start:'2026-12-06T08:30:00Z',end:'2026-12-06T10:00:00Z',summary:'Now'},{calendar:'calendar.a',start:'2026-12-06T12:00:00Z',end:'2026-12-06T13:00:00Z',summary:'Next'},{calendar:'calendar.a',start:'2026-12-06T06:00:00Z',end:'2026-12-06T07:00:00Z',summary:'Past'}];
  const result=calendarTimeline(rows,'2026-12-06','Europe/Berlin',Date.parse('2026-12-06T09:00:00Z'));
  assert.equal(result.count,4);assert.deepEqual(result.entries.map(x=>[x.title,x.status]),[['Now','ongoing'],['Next','upcoming'],['Holiday','all-day']]);
+});
+
+test('ISO date presentation preserves invalid dates and does not change original value',async()=>{
+ const {displayDate,displayDates}=await import('../custom_components/haushalt_planer/static/design-system.js');
+ assert.equal(displayDate('2027-06-12'),'12.06.2027');
+ assert.equal(displayDate('2028-02-29'),'29.02.2028');
+ assert.equal(displayDate('2027-02-29'),'2027-02-29');
+ const original='Abholtermin: 2026-12-10';
+ assert.equal(displayDates(original),'Abholtermin: 10.12.2026');
+ assert.equal(original,'Abholtermin: 2026-12-10');
 });
