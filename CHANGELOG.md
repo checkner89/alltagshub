@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.47.11
+
+- Heute: Aufgaben, Termine und Einkauf zuerst; keine doppelte Tagesüberschrift, Familienplan bei der Familie, zusätzliche Wochen- und Haushaltsdetails gebündelt. / Today prioritizes tasks, appointments and groceries, removes the duplicate heading, groups family and supplementary details.
+- Desktop-Menü: einklappbare Symbolleiste mit Beschriftungen für assistive Technologien und lokal gespeicherter Auswahl. / Collapsible desktop icon rail with accessible labels and locally persisted choice.
+- Kalendervorschau: Kalender direkt auf Heute auswählen und ausdrücklich aktivieren oder deaktivieren. / Select and explicitly enable or disable calendars directly on Today.
+- Ferien und Feiertage: keine leere Quellenkarte auf Heute; relevante regionale Termine erscheinen in der Terminkarte. Einstellungen und Quellenangaben bleiben im Kalender. / Hide empty regional cards on Today; relevant regional dates appear with appointments. Settings and attribution remain in Calendar.
+- Tagesaufgaben berücksichtigen den ausgewählten Personenfilter bei unveränderter serverseitiger Berechtigungsprojektion. / Today totals respect the selected household scope without expanding server-side permissions.
+
 ## 0.47.10
 
 - Aufgabenbibliothek: Aufgabenname über die volle Breite, Löschaktion in der Kopfzeile und responsive Gruppierung von Raum, Projekt und Priorität. / Full-width task name, delete action in the heading, responsive room/project/priority fields.
