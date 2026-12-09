@@ -277,6 +277,58 @@ export const TILE_CSS = `
  :host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda){border-radius:16px}
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
+
+/* 0.48.1 — the tile language on every page. */
+/* Large titles on the canvas instead of a header card. */
+:host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
+:host main .pageintro .eyebrow{display:none}
+:host main .pageintro h2{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;margin:0}
+:host main .pageintro p,:host main .pageintro small{color:var(--muted)}
+:host main .pageintro p{font-size:15px;margin-block:4px 0}
+/* Filters as pills; on phones they share one row instead of three. */
+:host main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){border-radius:12px}
+:host main :is(.pageintro,.catalog-filters,.org-notification-filter,.search-controls,.recipe-category-filter,.recipe-filterbar) select{border-radius:var(--tile-pill);background-color:var(--soft)!important;border:1px solid transparent!important;min-height:44px;padding-inline-start:16px;font-weight:600}
+:host main .pageintro:has(>select){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:host main .pageintro:has(>select)>:not(select){flex:1 1 100%}
+:host main .pageintro:has(>select)>select{flex:1 1 140px;min-width:0;width:auto;max-width:100%;text-overflow:ellipsis}
+/* Actions as pills: soft secondary, accent primary. */
+:host main :is(.pageintro,.head,.org-actions,.pantry-actions,.task-workspace-actions,.week-controls,.calendar-header,.calendar-foot,.info-panel,.household-advice-actions,.kitchen-actions,.recipe-library-actions,.experience-journey,.settings-integration-actions,.settings-password-actions,.savebar,.module-empty,.shopping-workflow-toolbar,.shopping-add-line,.experience-shopping-tools,.template-picker,.meal-editor-actions,.kitchen-followup)>button,:host main .experience-journey button,:host main .kitchen-followup button{border-radius:var(--tile-pill);padding-inline:16px}
+:host main :is(.pageintro,.head,.org-actions,.pantry-actions,.task-workspace-actions,.calendar-header,.calendar-foot,.info-panel,.household-advice-actions,.kitchen-actions,.experience-journey,.settings-integration-actions,.settings-password-actions,.module-empty,.shopping-workflow-toolbar,.experience-shopping-tools,.template-picker,.kitchen-followup)>button:not(.active):not(.primary):not(.danger):not([disabled]),:host main :is(.experience-journey,.kitchen-followup) button:not(.active){background:var(--soft);border-color:transparent;color:var(--ink)}
+:host main button:is(.danger,[data-action$="delete"]):not(.active){color:var(--danger,#b3261e)}
+:host main :is(button,summary){overflow-wrap:break-word;word-break:normal;hyphens:auto;-webkit-hyphens:auto}
+/* Row actions sit side by side instead of stacking. */
+:host main .catalog-row:has(>.pantry-actions){flex-wrap:wrap;align-items:flex-start}
+:host main .catalog-row:has(>.pantry-actions)>.catalog-main{flex:1 1 220px;min-width:0}
+:host main .pantry-actions{flex:0 1 auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:100%;gap:6px}
+:host main .pantry-actions button{flex:0 1 auto;font-size:13px;padding-inline:12px}
+:host main .org-actions{gap:8px}
+:host main .org-actions{display:flex;flex-wrap:wrap}
+:host main .org-actions>button{flex:0 1 auto!important;width:auto!important;min-width:0;border-radius:var(--tile-pill)!important;padding-inline:16px}
+:host main .org-actions>button:not(.active):not(.danger):not([data-action$=delete]){background:var(--soft)!important;border-color:transparent!important}
+:host main .pageintro select{background-color:var(--surface)!important;border-color:var(--tile-hairline)!important}
+:host main .org-related button:not(.active):not(.primary):not([disabled]){background:var(--soft);border-color:transparent;color:var(--ink);border-radius:var(--tile-pill);padding-inline:16px}
+:host main .pageintro button:not(.active):not(.primary):not([disabled]){background:var(--surface);border:1px solid var(--tile-hairline);border-color:transparent;color:var(--ink);border-radius:var(--tile-pill);padding-inline:16px}
+:host main button:not(:is(.setup-steps button,.appearance-choice,.recipe-open-row,.experience-wall-tile,.today-meal-card,.calendar-strip button,.experience-quick button,.workspace-sidebar button,.segmented button,.catalog-row,.meal-entry button,[role=tab],[role=switch])){border-radius:var(--tile-pill)}
+:host main .pageintro button:not(.active):not(.primary):not([disabled]),:host main .pageintro .head button:not(.active):not([disabled]){background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)}
+/* Segmented controls as pills. */
+:host main .appearance-modes button{border-radius:var(--tile-pill)}
+:host main .segmented{border:0;border-radius:var(--tile-radius-inner);padding:4px;gap:4px}
+:host main .segmented button{border-radius:var(--tile-pill)}
+:host main .segmented button.active{background:var(--surface);border-color:transparent;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 12%,transparent)}
+/* Switches show their state through the accent track. */
+:host main label.setting-switch:not(.day):not(.recipe-favorite-filter)>input[type=checkbox][role=switch]:checked{background:var(--accent);border-color:var(--accent)}
+:host main label.setting-switch:not(.day):not(.recipe-favorite-filter)>input[type=checkbox][role=switch]:checked::after{background:var(--onaccent);border-color:transparent}
+/* Empty states as calm dashed tiles with a round icon. */
+:host main .module-empty{border:1.5px dashed var(--tile-hairline);border-radius:var(--tile-radius);background:transparent;padding:32px 16px}
+:host main .module-empty .empty-mark{width:48px;height:48px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+/* Cards across modules share radius and hairline. */
+:host main.workspace-main>section:not(.experience-today),:host main .organization-view>section,:host main .kitchen-followup,:host main .info-panel{border-radius:var(--tile-radius);border:1px solid var(--tile-hairline);box-shadow:none}
+/* Phone tab bar floats above the content. */
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{left:calc(var(--mobile-left,0px) + 10px);right:calc(var(--mobile-right,0px) + 10px);bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--tile-hairline);border-radius:24px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);box-shadow:0 8px 28px color-mix(in srgb,var(--ink) 14%,transparent)}
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button{border-radius:18px}
+@media(max-width:600px){
+ :host main .pageintro h2{font-size:26px}
+}
 `;
 
 export const PREMIUM_VISUAL_CSS = `

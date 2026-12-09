@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.48.0';
+import {displayDate} from './design-system.js?v=0.48.1';
 // Explicit administrator opt-in for converting collection-calendar titles into household tasks.
 const drafts=new WeakMap();
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}

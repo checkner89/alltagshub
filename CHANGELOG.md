@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.48.1
+
+- Kachel-Design auf allen Seiten: große Seitentitel ohne Kopf-Kasten, Aktionen als Pillen (sekundär dezent, primär in Akzentfarbe), runde Eingabefelder, Filter als Pillen, die auf dem Handy eine Zeile teilen, Segment-Auswahl als Pillen, leere Zustände als gestrichelte Kacheln, schwebende untere Navigationsleiste. / Tile design on every page: large titles, pill actions, rounded fields and filters, pill segments, dashed empty states and a floating phone tab bar.
+- Fehlerbehebung: Eingeschaltete Modul-Schalter in den Einstellungen zeigten ihre Akzentfarbe nicht, weil eine spezifischere Regel sie überschrieb. / Fix: enabled module switches did not show the accent track.
+- Fehlerbehebung: Wörter auf Buttons brachen mitten im Wort um (z. B. „Importiere|n“); jetzt sprachabhängige Silbentrennung. / Fix: button labels broke mid-word; now language-aware hyphenation.
+- Vorräte und Benachrichtigungen: Zeilenaktionen stehen nebeneinander statt als hohe Button-Stapel. / Row actions sit side by side instead of stacking.
+- Geprüft: alle 18 Bereiche auf Desktop und Handy, hell und dunkel, ohne Skriptfehler, Überlauf oder zu kleine Bedienflächen; alle Oberflächenaktionen gegen die Backend-Aktionen abgeglichen. Seitenkopf-Test auf das neue Titel-Layout umgestellt. / Audited all 18 areas on desktop and phone in light and dark; all UI actions cross-checked against the backend.
+
 ## 0.48.0
 
 - Kachel-Design nach dem Vorbild moderner Home-Assistant-Themes: Hinweise stehen als „Gut zu wissen“-Leiste oben auf Heute und verschwinden, wenn nichts ansteht. Kartenüberschriften, Schnellerfassung und Mahlzeiten nutzen runde, farbig hinterlegte Symbole; Statuszahlen und Schnellaktionen sind Kacheln, Karten erhalten feine Haarlinien statt Schatten, Aktionen Pillenform. Alle acht Farbwelten, Hell/Dunkel und 44-px-Bedienflächen bleiben erhalten. / Tile design: attention strip at the top of Today (hidden when clear), round tinted icons, tile metrics and quick actions, hairlines instead of shadows and pill actions; palettes, light/dark and 44 px targets retained.

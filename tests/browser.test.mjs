@@ -259,12 +259,12 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await noOverflow(page);
   }finally{await page.close()}
  });
- for(const lang of ['de','en'])await test(lang+' unified framed module headings across screen sizes and themes',async()=>{
+ for(const lang of ['de','en'])await test(lang+' unified large-title module headings across screen sizes and themes',async()=>{
   for(const dark of [false,true]){
    const page=await browser.newPage({viewport:{width:1280,height:950},colorScheme:dark?'dark':'light'});
    try{
     await openAI(page,lang,'dashboard');
-    const verify=async()=>{const heading=page.locator('.pageintro').first();await heading.waitFor();const geometry=await heading.evaluate(e=>{const s=getComputedStyle(e),host=getComputedStyle(e.getRootNode().host);return {border:parseFloat(s.borderTopWidth),radius:parseFloat(s.borderTopLeftRadius),padding:parseFloat(s.paddingLeft),background:s.backgroundColor,hero:host.getPropertyValue('--hero').trim(),width:e.getBoundingClientRect().width,scroll:e.scrollWidth,client:e.clientWidth}});assert.ok(geometry.border>=1&&geometry.radius>=12&&geometry.padding>=12,JSON.stringify(geometry));assert.notEqual(geometry.background,'rgba(0, 0, 0, 0)');assert.ok(geometry.scroll<=geometry.client+2,JSON.stringify(geometry));await noOverflow(page);return geometry.background};
+    const verify=async()=>{const heading=page.locator('.pageintro').first();await heading.waitFor();const geometry=await heading.evaluate(e=>{const s=getComputedStyle(e),host=getComputedStyle(e.getRootNode().host);return {border:parseFloat(s.borderTopWidth),title:parseFloat(getComputedStyle(e.querySelector('h2')).fontSize),background:s.backgroundColor,hero:host.getPropertyValue('--hero').trim(),width:e.getBoundingClientRect().width,scroll:e.scrollWidth,client:e.clientWidth}});assert.ok(geometry.border===0&&geometry.title>=24,JSON.stringify(geometry));assert.equal(geometry.background,'rgba(0, 0, 0, 0)');assert.ok(geometry.scroll<=geometry.client+2,JSON.stringify(geometry));await noOverflow(page);return geometry.background};
     const hero=await verify();
     for(const tab of ['shopping','pantry','meals','recipes','search','week','family']){
      await page.evaluate(tab=>{const p=window.panel;p.tab=tab;p.render()},tab);
