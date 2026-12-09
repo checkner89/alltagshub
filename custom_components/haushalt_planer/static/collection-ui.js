@@ -1,3 +1,4 @@
+import {displayDate} from './design-system.js?v=0.47.20';
 // Explicit administrator opt-in for converting collection-calendar titles into household tasks.
 const drafts=new WeakMap();
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
@@ -78,7 +79,7 @@ function render(p,t){
   report.append(el(p,'strong',result.found?t('Kalender geprüft','Calendar checked'):t('Keine Abholtermine in den nächsten 14 Tagen','No pickup dates in the next 14 days')));
   report.append(el(p,'p',t('Gefunden: ','Found: ')+result.found+' · '+t('Neu angelegt: ','Created: ')+result.created+' · '+t('Bereits verarbeitet: ','Already processed: ')+result.existing));
   if(result.limited)report.append(el(p,'p',t('Aufgabenlimit erreicht. Nicht angelegt: ','Task limit reached. Not created: ')+result.limited));
-  if(result.preview?.length){const preview=el(p,'details');preview.className='collection-preview';preview.append(el(p,'summary',t('Abholtermine anzeigen','Show pickup dates')));for(const row of result.preview){const item=el(p,'div');item.className='collection-pickup';const status={created:t('Aufgabe angelegt','Task created'),existing:t('Bereits verarbeitet','Already processed'),limit:t('Limit erreicht','Limit reached')};item.append(el(p,'strong',row.title),el(p,'small',row.date+' · '+t('Bereitstellen: ','Prepare: ')+row.due+' · '+(status[row.status]||'')));preview.append(item)}report.append(preview)}
+  if(result.preview?.length){const preview=el(p,'details');preview.className='collection-preview';preview.append(el(p,'summary',t('Abholtermine anzeigen','Show pickup dates')));for(const row of result.preview){const item=el(p,'div');item.className='collection-pickup';const status={created:t('Aufgabe angelegt','Task created'),existing:t('Bereits verarbeitet','Already processed'),limit:t('Limit erreicht','Limit reached')};item.append(el(p,'strong',row.title),el(p,'small',displayDate(row.date)+' · '+t('Bereitstellen: ','Prepare: ')+displayDate(row.due)+' · '+(status[row.status]||'')));preview.append(item)}report.append(preview)}
  }else if(result?.status&&info[result.status])report.append(el(p,'p',info[result.status]));
  if(report.childNodes.length)box.append(report);
  main.append(outer);

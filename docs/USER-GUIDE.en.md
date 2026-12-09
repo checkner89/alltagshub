@@ -1,10 +1,13 @@
 # Alltagshub – User guide
 
-Version 0.47.19 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.47.20 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
 ## Design & colors
+
+**Tasks:** Use + Task in Tasks or global quick add. The dedicated form displays only the selected task. Description, room, project and priority are optional; expand automatic scheduling as needed. Save task commits changes, while Cancel discards the draft after confirmation. All tasks opens the searchable library with filters and 25 entries per page. Edit opens exactly the selected task. Existing setup and scheduling settings remain available for administration. Permissions and password protection still apply. Visible ISO dates use DD.MM.YYYY; native date inputs follow the device/browser locale and internal ISO values remain unchanged.
+
 
 **Customize Today cards:** Open the disclosure below the daily cards. Toggle Shopping, Meal plan, Family overview, Quick add and Reminders for available modules. Changes take effect immediately, are stored only for your HA account in this browser, and do not change permissions or shared data. Restore defaults shows all available cards again. Tasks and Calendar remain available for orientation. The appointments card shows up to three ongoing, upcoming or all-day events with time ranges. Find additional and past events in Calendar; stale data never marks an event as currently in progress.
 
@@ -321,7 +324,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.47.19` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.47.20` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

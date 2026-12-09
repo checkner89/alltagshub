@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.47.19-115e55" alt="Version 0.47.19">
+<img src="https://img.shields.io/badge/Version-0.47.20-115e55" alt="Version 0.47.20">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -15,6 +15,8 @@
 Consistent cards, calm accent colors, eight palettes and adaptive views. The visual system follows the selected light/dark appearance.
 
 ## Interface design
+
+Create a task directly in Tasks or via quick add. A dedicated form replaces bulk editing in this workflow; the library offers search, filters, pages of up to 25 tasks and individual editing. Visible ISO dates use DD.MM.YYYY.
 
 Today prioritizes tasks, appointments and shopping. Collapse desktop navigation to icons and set up calendars directly in the appointments card, which shows up to three relevant events with time ranges. Use **Customize Today cards** to hide optional cards locally.
 

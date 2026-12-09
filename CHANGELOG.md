@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.47.20
+
+- Neue Aufgaben werden im Aufgabenbereich in einem eigenständigen Formular erstellt, auch aus der globalen Schnellerfassung. Die bestehende Aufgabenbibliothek wird während der Eingabe nicht angezeigt. / Create tasks in a dedicated Tasks form from global quick add or the Tasks area, without showing other tasks.
+- Aufgabenbibliothek: kompakte, durchsuchbare Liste mit 25 Einträgen pro Seite, direkten Einzelaktionen und bestehenden Filtern. Bearbeitung und Löschen erfolgen einzeln; bestehende Aufgaben werden über die unveränderte revisionsgesicherte Konfiguration erhalten. / Compact searchable task library with 25 entries per page, direct single-task actions and existing filters, preserving revision-protected configuration.
+- Datumsdarstellung: gemeinsame Umwandlung sichtbarer ISO-Datumsangaben in TT.MM.JJJJ, inklusive Abholterminen und ganztägigen Kalenderterminen. Interne Werte und native Datumsfelder bleiben ISO-kompatibel; die Darstellung nativer Felder richtet sich nach Browser und Betriebssystem. / Format visible ISO dates as DD.MM.YYYY, including collection and all-day dates; preserve internal values and native date fields.
+- Regressionstests für Schnellerfassung, große Aufgabenbibliotheken, Datumsdarstellung und revisionsgesicherte Speicherung. / Regression coverage for quick add, large catalogs, date presentation and revision-protected saves.
+
 ## 0.47.19
 
 - Zusammengefasster Entwicklungskandidat 0.47.12–0.47.19 auf Basis von 0.47.11. / Consolidated product-quality candidate covering 0.47.12–0.47.19.

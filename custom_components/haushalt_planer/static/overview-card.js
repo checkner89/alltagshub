@@ -1,3 +1,4 @@
+import {displayDate} from './design-system.js?v=0.47.20';
 // Read-only Lovelace card for existing HA metrics; no privileged data API.
 const defaults={tasks:'sensor.alltagshub_aufgaben_heute',shopping:'sensor.alltagshub_einkaufsartikel',calendar:'sensor.alltagshub_nachste_mahlzeit_datum'};
 const labels={tasks:['Aufgaben heute','Tasks today'],shopping:['Einkaufsartikel','Shopping items'],calendar:['Nächster Essensplan-Termin','Next planned meal date']};
@@ -9,7 +10,7 @@ class AlltagshubOverviewCard extends HTMLElement {
  getCardSize(){return 2}
  static getStubConfig(){return {view:'tasks'}}
  render(){if(!this.config)return;const {view,entity,title}=this.config,lang=String(this._hass?.locale?.language||this._hass?.language||'en').startsWith('de')?0:1,st=this._hass?.states?.[entity];const doc=this.ownerDocument;
- const ha=doc.createElement('ha-card'),body=doc.createElement('div'),heading=doc.createElement('div'),value=doc.createElement('strong'),link=doc.createElement('a');ha.header=title||labels[view][lang];body.style.cssText='padding:16px;display:grid;gap:8px';heading.textContent=st?.attributes?.friendly_name||labels[view][lang];value.style.cssText='font-size:30px;font-weight:650';value.textContent=!st||['unknown','unavailable'].includes(st.state)?'—':String(st.state);link.href='/haushalt_planer';link.textContent=lang===0?'Alltagshub öffnen':'Open Alltagshub';body.append(heading,value,link);ha.append(body);this.shadowRoot.replaceChildren(ha)}
+ const ha=doc.createElement('ha-card'),body=doc.createElement('div'),heading=doc.createElement('div'),value=doc.createElement('strong'),link=doc.createElement('a');ha.header=title||labels[view][lang];body.style.cssText='padding:16px;display:grid;gap:8px';heading.textContent=st?.attributes?.friendly_name||labels[view][lang];value.style.cssText='font-size:30px;font-weight:650';value.textContent=!st||['unknown','unavailable'].includes(st.state)?'—':view==='calendar'?displayDate(st.state):String(st.state);link.href='/haushalt_planer';link.textContent=lang===0?'Alltagshub öffnen':'Open Alltagshub';body.append(heading,value,link);ha.append(body);this.shadowRoot.replaceChildren(ha)}
 }
 if(!customElements.get('alltagshub-overview-card'))customElements.define('alltagshub-overview-card',AlltagshubOverviewCard);
 globalThis.customCards=globalThis.customCards||[];
