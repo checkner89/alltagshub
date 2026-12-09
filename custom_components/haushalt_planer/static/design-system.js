@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.47.10';
+import {PREMIUM_CSS} from './premium-design.js?v=0.47.11';
 // Shared local outline icons for navigation, cards and device shortcuts. No external icon dependency.
 export const NAV_ICON_PATHS=Object.freeze({
   "dashboard": "M3 10 12 3l9 7v11h-7v-7h-4v7H3z",
