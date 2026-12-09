@@ -802,7 +802,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
   try{
    await open(page,lang,false);
    await page.evaluate(()=>{const p=window.panel;p.data.tasks=Array.from({length:99},(_,i)=>({id:'task-'+i,name:'Sample task '+String(i).padStart(2,'0'),description:i===28?'Abholtermin: 2027-06-12':'',planned:false,priority:'normal',checklist:[]}));p.data.revision=7;const send=p._hass.callWS;p._hass.callWS=async v=>{if(v.type.endsWith('/change')&&v.payload?.action==='configure'){window.calls.push(v);return structuredClone({...p.data,tasks:v.payload.tasks,revision:8})}return send(v)};p.render()});
-   await route(page,'my-tasks');await page.locator('[data-action="catalog"]').click();
+   await route(page,'my-tasks');await page.locator('.task-workspace-actions [data-action="catalog"]').click();
    const results=page.locator('[data-catalog-results]');assert.equal(await results.locator('.catalog-row').count(),25);
    await results.locator('[data-action="catalog-page"][data-id="1"]').click();assert.equal(await results.locator('.catalog-row').count(),25);
    assert.ok(await results.getByText('Abholtermin: 12.06.2027').isVisible());
