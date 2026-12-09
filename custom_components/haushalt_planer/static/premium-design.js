@@ -179,6 +179,33 @@ export const UNSLOP_CSS = `
 :host main .setup-demo{box-shadow:none;border-radius:12px}
 @media(max-width:600px){:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel,.setup-progress){padding:12px}}
 
+/* 0.47.11 — Today focus, icon-only navigation and calendar setup */
+:host main .today-more-details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 16px;margin-block:16px}
+:host main .today-more-details>summary{min-height:44px;font-weight:600;cursor:pointer}
+:host main .today-more-details[open]{padding-bottom:16px}
+:host main .today-more-details>h3{margin:16px 0 8px}
+:host main .workspace-family .family-plan-shortcut{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;background:none;margin:0}
+:host main .workspace-family .family-plan-shortcut button{font-size:13px;width:100%}
+:host main .workspace-family .family-plan-shortcut small{font-size:12px}
+:host main .dashboard-calendar-setup{display:grid;gap:12px;min-width:0;padding:12px 0 0;border-top:1px solid var(--line)}
+:host main .dashboard-calendar-options{display:grid;gap:4px;max-height:240px;overflow:auto;overscroll-behavior:contain}
+:host main .dashboard-calendar-options label{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;overflow-wrap:anywhere}
+:host main .dashboard-calendar-options input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;margin:0}
+:host main .dashboard-calendar-actions{display:flex;flex-wrap:wrap;gap:8px}
+:host main .dashboard-calendar-actions button{flex:1 1 120px;min-height:44px}
+:host main .calendar-setup-edit{font-size:12px;min-height:44px;align-self:start}
+:host main .experience-today-calendar .regional-holidays{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:12px 0 0;margin:0;box-shadow:none}
+:host main .experience-today-calendar .regional-holidays h2{font-size:14px}
+:host main .experience-today-calendar .regional-holidays a{font-size:11px;color:var(--muted)}
+@container ah-workspace (min-width:1100px){
+ :host(:not([data-mobile-layout])) main.workspace-main[data-sidebar-compact=true]{padding-inline-start:88px}
+ :host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar{width:64px;padding:12px 8px}
+ :host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar button{justify-content:center;min-width:44px;padding:8px;gap:0}
+ :host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar button>span,:host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar-label,:host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar-user>span:last-child,:host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar details>summary>span{display:none}
+ :host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar details>summary{justify-content:center;padding:8px}
+ :host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar-user{justify-content:center;padding:8px 0}
+ :host(:not([data-mobile-layout])) .workspace-sidebar .sidebar-compact-toggle{border-bottom:1px solid var(--line);border-radius:0;margin-bottom:8px;font-size:12px}
+}
 /* 0.47.9 — navigation, responsive density, focus and motion */
 
 :host header:not(.access-header){gap:12px;padding-block:8px;box-shadow:none}
