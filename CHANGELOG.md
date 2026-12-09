@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.48.0
+
+- Kachel-Design nach dem Vorbild moderner Home-Assistant-Themes: Hinweise stehen als „Gut zu wissen“-Leiste oben auf Heute und verschwinden, wenn nichts ansteht. Kartenüberschriften, Schnellerfassung und Mahlzeiten nutzen runde, farbig hinterlegte Symbole; Statuszahlen und Schnellaktionen sind Kacheln, Karten erhalten feine Haarlinien statt Schatten, Aktionen Pillenform. Alle acht Farbwelten, Hell/Dunkel und 44-px-Bedienflächen bleiben erhalten. / Tile design: attention strip at the top of Today (hidden when clear), round tinted icons, tile metrics and quick actions, hairlines instead of shadows and pill actions; palettes, light/dark and 44 px targets retained.
+- Fehlerbehebung #141: Mahlzeiten, Rezepte und das Archivieren von Wartungen schlugen mit „Zugriff verweigert“ fehl, weil die Oberfläche den internen Schaltflächennamen statt der Backend-Aktion sendete. / Fix #141: meal and recipe deletion and maintenance archiving sent the UI action name instead of the backend action and were rejected as unauthorized.
+- Fehlerbehebung #142: Einträge aus dem verknüpften externen Essenskalender (z. B. Mela) erscheinen jetzt auch auf Heute unter „Heute auf dem Speiseplan“; der Hinweis „Heute ist noch keine Mahlzeit geplant“ entfällt dann. Nur Lesen, Abfrage höchstens alle zehn Minuten. / Fix #142: external meal calendar entries now appear on Today and suppress the empty-meal hint; read-only, refreshed at most every ten minutes.
+- Regressionstests für die gesendeten Aktionsnamen, externe Mahlzeiten auf Heute und die Hinweisunterdrückung. / Regression coverage for action names, external meals on Today and hint suppression.
+
 ## 0.47.20
 
 - Neue Aufgaben werden im Aufgabenbereich in einem eigenständigen Formular erstellt, auch aus der globalen Schnellerfassung. Die bestehende Aufgabenbibliothek wird während der Eingabe nicht angezeigt. / Create tasks in a dedicated Tasks form from global quick add or the Tasks area, without showing other tasks.

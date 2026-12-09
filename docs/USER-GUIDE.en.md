@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.47.20 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.48.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -61,7 +61,7 @@ Setup requires HA administrator rights. Before updates, back up data; install vi
 
 The Today view shows three metrics for open, completed and overdue tasks. The progress bar covers accessible tasks scheduled for today only. Overdue tasks are counted separately.
 
-**Today:** Tasks, appointments, scheduled meals and shopping first, then up to three actionable suggestions, such as checking stock or planning a meal. Quick add is expandable and remains available through the plus button. The calendar preview with count and next appointment appears only if you enable **Show appointments on my dashboard** and automatic refresh in calendar settings; it is hidden in kiosk mode. Event text is not stored persistently. Individual dashboard configuration is retained.
+**Today:** Up to three actionable suggestions, such as checking stock or planning a meal, appear first in a "Good to know" strip and disappear when nothing needs attention. Tasks, appointments, scheduled meals and shopping follow. If an external meal calendar (e.g. Mela) is selected under Settings → General, today's entries also appear under **On today's menu**, labelled "External calendar" (read-only, refreshed at most every ten minutes), and the "No meal planned today" suggestion is not shown. Quick add is expandable and remains available through the plus button. The calendar preview with count and next appointment appears only if you enable **Show appointments on my dashboard** and automatic refresh in calendar settings; it is hidden in kiosk mode. Event text is not stored persistently. Individual dashboard configuration is retained.
 
 **What needs attention:** Today displays up to six local suggestions from authorized household data: overdue tasks, overdue maintenance, low stock, date labels within seven days or earlier, no meals planned and open shopping items. **Open** goes to the relevant area; pantry suggestions select the corresponding filter and the meal suggestion opens the current week. No records are changed, no private profiles are queried, and no AI call is made. Suggestions only cover enabled, accessible modules; food dates are reminders, not judgments about food safety.
 
@@ -324,7 +324,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.47.20` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.48.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -392,7 +392,7 @@ In Settings → General, modules appear as equal-sized switch tiles. Select the 
 
 ### Today overview on desktop and tablet (0.20.9)
 
-The personal Today overview uses separate content cards from 680 CSS pixels of available card width. Tasks receive more space on wide views; appointments, shopping and planned meals appear in separate cards. Suggestions are compact below. The grid follows content width, not viewport width, accounting for the HA sidebar. Narrow views retain the single-column layout. Calendar preview stays opt-in and access permissions are unchanged.
+The personal Today overview uses separate content cards from 680 CSS pixels of available card width. Tasks receive more space on wide views; appointments, shopping and planned meals appear in separate cards. Since 0.48, suggestions appear in the "Good to know" strip above the cards. The grid follows content width, not viewport width, accounting for the HA sidebar. Narrow views retain the single-column layout. Calendar preview stays opt-in and access permissions are unchanged.
 
 ![Today overview · desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-overview-desktop.png)
 
@@ -416,7 +416,7 @@ Choose a list and select **Shop** for the focused check-off mode; **Plan** retur
 
 ### Today – compact overview (0.20.9)
 
-From 680 CSS pixels of content width, tasks and directly visible quick actions sit on the left; appointments, planned meals, shopping and relevant suggestions sit on the right. Columns have independent heights; a single suggestion fills its card. Narrow devices retain a single column and expandable quick actions, now directly after tasks. Calendar preview stays opt-in; no additional automatic data reads.
+From 680 CSS pixels of content width, tasks and directly visible quick actions sit on the left; appointments, planned meals and shopping sit on the right. Since 0.48, relevant suggestions appear above in the "Good to know" strip; a single suggestion uses the full width. Columns have independent heights. Narrow devices retain a single column and expandable quick actions, now directly after tasks. Calendar preview stays opt-in; no additional automatic data reads.
 
 
 ### Recipes, meal plan and AI settings (0.20.9)

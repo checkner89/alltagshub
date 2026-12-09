@@ -209,7 +209,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.locator('.experience-today-counts strong').first().textContent(),'1');
    assert.equal(await page.locator('.experience-today-counts .premium-metric-icon').count(),3);assert.ok(await page.locator('.experience-today-counts .premium-metric-icon').evaluateAll(icons=>icons.every(icon=>getComputedStyle(icon).display==='none')));
    const visual=await page.locator('.experience-today-counts > div').first().evaluate(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,radius:parseFloat(s.borderTopLeftRadius),revision:getComputedStyle(e.getRootNode().host).getPropertyValue('--premium-visual-version').trim()}});
-   assert.equal(visual.revision,'3');assert.equal(visual.radius,0);assert.equal(visual.background,'rgba(0, 0, 0, 0)');assert.equal(await page.locator('.experience-today-counts > div').nth(1).evaluate(e=>getComputedStyle(e).borderInlineStartWidth),'1px');assert.equal(await page.locator('.experience-today-counts strong').first().evaluate(e=>getComputedStyle(e).fontVariantNumeric),'tabular-nums');
+   assert.equal(visual.revision,'3');assert.ok(visual.radius>=12,JSON.stringify(visual));assert.notEqual(visual.background,'rgba(0, 0, 0, 0)');assert.equal(await page.locator('.experience-today-counts > div').nth(1).evaluate(e=>getComputedStyle(e).borderInlineStartWidth),'0px');assert.ok(await page.locator('.today-attention').evaluate(e=>e.compareDocumentPosition(e.parentElement.querySelector('.experience-today-grid'))&Node.DOCUMENT_POSITION_FOLLOWING));assert.equal(await page.locator('.experience-today-counts strong').first().evaluate(e=>getComputedStyle(e).fontVariantNumeric),'tabular-nums');
    assert.equal(await page.locator('.premium-today-progress progress').evaluate(e=>e.value),0);
    assert.ok(await page.locator('.experience-calendar-disabled').isVisible());
    assert.equal(await page.locator('.intelligent-row').count(),2);
@@ -568,6 +568,18 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
     return window.calls.filter(v=>v.payload?.action==='meal_shop').length;
    });
    assert.equal(result,0);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' 0.48 meal delete and external meal calendar on Today',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  try{
+   await openAI(page,lang,'meals');
+   const sent=await page.evaluate(async()=>{const p=window.panel;Object.assign(p.data.preferences,{meals_enabled:true});p.mealWeek=p.data.week;p.mealRows=[{id:'fixture-meal',date:p.data.week,slot:'dinner',title:'Fixture dish',servings:2,recipe_id:'',base_servings:0,note:''}];const original=p.confirmDialog;p.confirmDialog=async()=>true;p.mealLoad=async()=>{};try{p.render();p.shadowRoot.querySelector('[data-action="meal-delete"][data-id="fixture-meal"]').click();await new Promise(r=>setTimeout(r,50))}finally{p.confirmDialog=original}return window.calls.filter(v=>v.type.endsWith('/change')).map(v=>v.payload.action)});
+   assert.deepEqual(sent,['meal_delete']);
+   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);Object.assign(p.data.preferences,{meals_enabled:true,pantry_enabled:false,shopping_enabled:false,maintenance_enabled:false});p.data.meal_calendar='calendar.fixture_meals';p.data.today_meals={items:[],total:0};p.hass.states['calendar.fixture_meals']={entity_id:'calendar.fixture_meals',state:'off',attributes:{}};const original=p.request.bind(p);p.request=async(t,v)=>t==='calendar_read'?{events:[{calendar:'calendar.fixture_meals',start:p.data.today,end:p.data.today,summary:'Fixture external dish'},{calendar:'calendar.fixture_meals',start:'2000-01-01',end:'2000-01-01',summary:'Old dish'}],failed:[]}:original(t,v);p.tab='dashboard';p.render()},lang);
+   const meal=page.locator('.today-meal-external');await meal.first().waitFor();
+   assert.match(await meal.innerText(),/Fixture external dish/);assert.doesNotMatch(await page.locator('.experience-today-meals').innerText(),/Old dish/);
+   assert.equal(await page.locator('[data-suggestion="meal"]').count(),0);await noOverflow(page);
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' intelligent household preview and protected task advice',async()=>{
