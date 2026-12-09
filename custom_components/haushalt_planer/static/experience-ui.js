@@ -15,7 +15,7 @@ function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undef
 function btn(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
 function permitted(p){return !!(p.isConnected&&p.hass?.user?.id&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard)}
 function go(p,key){const target=p.shadowRoot.querySelector('nav [data-action="'+key+'"]');if(target&&!p.busy&&!p.activeDialog)target.click()}
-export function todaySummary(data){const person=(data.people||[]).find(x=>x.id===data.self_person);const tasks=new Map();for(const r of [...(data.rows||[]),...(data.overdue||[])])if(r.id&&!r.skipped&&r.date<=data.today&&(!person||r.person===person.id))tasks.set(r.id,r);const all=[...tasks.values()],today=all.filter(x=>x.date===data.today),due=all.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));return {person:person?.name||'',open:today.filter(x=>!x.done).length,done:today.filter(x=>x.done).length,overdue:due.filter(x=>x.date<data.today).length,next:due.slice(0,3)}}
+export function todaySummary(data,personId=data.self_person){const person=(data.people||[]).find(x=>x.id===personId);const tasks=new Map();for(const r of [...(data.rows||[]),...(data.overdue||[])])if(r.id&&!r.skipped&&r.date<=data.today&&(!person||r.person===person.id))tasks.set(r.id,r);const all=[...tasks.values()],today=all.filter(x=>x.date===data.today),due=all.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));return {person:person?.name||'',open:today.filter(x=>!x.done).length,done:today.filter(x=>x.done).length,overdue:due.filter(x=>x.date<data.today).length,next:due.slice(0,3)}}
 
 // Deterministic, read-only household suggestions. Never query private profiles or AI.
 export function householdSuggestions(data,available){
@@ -755,7 +755,7 @@ function workspaceSidebar(p,t,main,demo=false){
 function workspaceDashboard(p,t,main){
  const section=main.querySelector('.experience-today'),grid=section?.querySelector('.experience-today-grid');if(!grid)return;
  const primary=grid.querySelector('.today-primary'),secondary=grid.querySelector('.today-secondary'),tasks=primary?.querySelector('.experience-today-tasks');if(!primary||!secondary||!tasks)return;
- const data=p.data,summary=todaySummary(data),available=new Map(p.navigationGroups().flatMap(g=>g[3])),column=el(p,'div');column.className='today-summary-column';grid.prepend(column);grid.dataset.layout='designstudio';
+ const data=p.data,summary=todaySummary(data,data.access?.others===true?(p.dashboardLayout?.person||''):data.self_person),available=new Map(p.navigationGroups().flatMap(g=>g[3])),column=el(p,'div');column.className='today-summary-column';grid.prepend(column);grid.dataset.layout='designstudio';
  const date=String(data.today||'');
  if(data.preferences?.vacation_mode===true&&!p.demoActive){const notice=el(p,'small',t('Urlaubsmodus aktiv · Haushalts-Push pausiert','Vacation mode active · household push paused'));notice.setAttribute('role','status');main.querySelector('.dashboard-hero>div')?.append(notice)}
  grid.prepend(primary);
@@ -780,7 +780,7 @@ function workspaceDashboard(p,t,main){
 
 function dashboard(p,t,main){
  if(p.tab!=='dashboard'||p.dashboardDraft)return;
- const data=p.data,summary=todaySummary(data),section=el(p,'section');section.className='experience-today';
+ const data=p.data,summary=todaySummary(data,data.access?.others===true?(p.dashboardLayout?.person||''):data.self_person),section=el(p,'section');section.className='experience-today';
  const head=el(p,'div');head.className='head';const name=el(p,'div');name.append(el(p,'h2',summary.person?t('Heute für ','Today for ')+summary.person:t('Heute im Haushalt','Today at home')),el(p,'small',summary.person?t('Deine verknüpften Haushaltsaufgaben','Your linked household tasks'):t('Alle freigegebenen Haushaltsaufgaben','All accessible household tasks')));head.append(name,btn(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person?'my-tasks':'week')));head.classList.add('experience-today-heading');section.append(head);
  const grid=el(p,'div');grid.className='experience-today-grid';const tasks=el(p,'div');tasks.className='experience-today-tasks';tasks.append(el(p,'h3',t('Aufgaben heute','Today’s tasks')));grid.append(tasks);section.append(grid);
  const stats=el(p,'div');stats.className='experience-today-counts';
