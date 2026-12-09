@@ -1,10 +1,17 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.47.10 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.47.19 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
 ## Design & Farben
+
+**Heute-Karten anpassen:** Unterhalb der Tageskarten die gleichnamige Auswahl öffnen. Einkauf, Speiseplan, Familienübersicht, Schnellerfassung und Hinweise lassen sich für freigegebene Module einzeln ein- oder ausblenden. Die Änderung wirkt sofort, wird nur für dein HA-Konto in diesem Browser gespeichert und beeinflusst weder Berechtigungen noch gemeinsame Daten. „Standard wiederherstellen“ blendet alle verfügbaren Karten wieder ein. Aufgaben und Kalender bleiben als Orientierung erhalten. Die Terminkarte zeigt bis zu drei laufende, bevorstehende oder ganztägige Termine mit Zeitspanne. Weitere und bereits vergangene Termine stehen im Kalender; bei veralteten Daten wird kein Termin als aktuell laufend markiert.
+
+[Kartenauswahl auf Heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-card-settings-mobile.png)
+
+
+**Heute:** Über „Kalender einrichten“ bis zu fünf verfügbare Home-Assistant-Kalender auswählen und „Vorschau aktivieren“ wählen. „Kalenderauswahl ändern“ öffnet dieselbe Auswahl; dort lässt sich die Vorschau deaktivieren. Regionale Feiertage/Ferien erscheinen nur bei einem heutigen Termin; alle Quellen und Einstellungen bleiben im Kalender. Die Desktop-Seitenleiste lässt sich mit „Menü einklappen“ auf Symbole reduzieren und wieder ausklappen. Die Auswahl wird lokal für das Konto gespeichert.
 
 Auf Heute führt der Familienplan in den Familienbereich. Neue Anlässe, Reisen, Ziele und Aktivitäten werden über aufklappbare Formulare erfasst. Oben und unten stehen Schließen und die Rückkehr zur Startseite zur Verfügung. Beim Abhaken von Einkaufsartikeln bleibt die bisherige Scrollposition im gleichen Listenkontext erhalten.
 
@@ -51,7 +58,7 @@ Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern
 
 Auf der Heute-Ansicht zeigen drei Kennzahlen offene, erledigte und überfällige Aufgaben. Der Fortschrittsbalken berücksichtigt ausschließlich die für heute vorgesehenen freigegebenen Aufgaben. Überfällige Aufgaben werden separat gezählt.
 
-**Heute:** Zuerst Aufgaben, Termine, geplante Mahlzeiten und Einkauf, danach bis zu drei relevante Hinweise mit konkreten Aktionen (z. B. Vorräte prüfen oder Essen planen). Schnellerfassung ist unter **Schnell erfassen** aufklappbar und weiterhin über das Plus erreichbar. Die Kalender-Vorschau mit Anzahl und nächstem Termin erscheint nur, wenn du in der Kalenderverwaltung **Termine auf meiner Startseite anzeigen** und die automatische Aktualisierung aktivierst; sie bleibt im Kioskmodus verborgen. Termintexte werden nicht dauerhaft gespeichert. Die individuelle Dashboard-Konfiguration bleibt erhalten.
+**Heute:** Zuerst Aufgaben, Termine, geplante Mahlzeiten und Einkauf, danach bis zu drei relevante Hinweise mit konkreten Aktionen (z. B. Vorräte prüfen oder Essen planen). Schnellerfassung ist unter **Schnell erfassen** aufklappbar und weiterhin über das Plus erreichbar. Die Kalender-Vorschau mit Anzahl und nächstem Termin erscheint nur, wenn du in der Kalenderverwaltung **Termine auf meiner Startseite anzeigen** aktivierst oder direkt auf Heute die Vorschau einrichtest; sie bleibt im Kioskmodus verborgen. Termintexte werden nicht dauerhaft gespeichert. Die individuelle Dashboard-Konfiguration bleibt erhalten.
 
 **Was heute wichtig ist:** Die Heute-Übersicht zeigt bis zu sechs lokale Hinweise aus den freigegebenen Haushaltsdaten: überfällige Aufgaben, überfällige Wartung, niedrige Vorräte, Datumsangaben innerhalb von sieben Tagen oder früher, noch nicht geplante Mahlzeiten und offene Einkaufsartikel. Mit **Öffnen** gelangst du zum passenden Bereich; die Vorratshinweise öffnen den jeweiligen Filter, der Mahlzeitenhinweis die aktuelle Woche. Es werden keine Daten geändert, keine privaten Profile abgefragt und keine KI-Anfragen ausgelöst. Die Hinweise gelten nur für aktivierte, zugängliche Module; sie sind keine Aussage zur Genießbarkeit von Lebensmitteln.
 
@@ -316,7 +323,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.47.10` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.47.19` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

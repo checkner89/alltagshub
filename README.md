@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.47.10-115e55" alt="Version 0.47.10">
+<img src="https://img.shields.io/badge/Version-0.47.19-115e55" alt="Version 0.47.19">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -15,6 +15,8 @@
 Einheitliche Karten, ruhige Akzentfarben, acht Farbpaletten und adaptive Ansichten. Das Design folgt der gewählten Hell-/Dunkel-Einstellung.
 
 ## Gestaltung
+
+Heute zeigt zuerst Aufgaben, Termine und Einkauf. Die Desktop-Navigation kann auf Symbole reduziert werden. Die Terminkarte zeigt bis zu drei relevante Termine mit Zeitspanne; Kalender werden direkt dort eingerichtet. Unter **Heute-Karten anpassen** lassen sich optionale Karten lokal ausblenden.
 
 Der Familienplan ist über einen kompakten Einstieg auf Heute erreichbar; die Verwaltung erfolgt im Familienbereich. Aufgabenformulare nutzen die verfügbare Breite, beim Abhaken von Einkaufsartikeln bleibt die Scrollposition erhalten.
 

@@ -1,5 +1,22 @@
 # Änderungen
 
+## 0.47.19
+
+- Zusammengefasster Entwicklungskandidat 0.47.12–0.47.19 auf Basis von 0.47.11. / Consolidated product-quality candidate covering 0.47.12–0.47.19.
+- Heute-Karten: Einkauf, Speiseplan, Familienübersicht, Schnellerfassung und Hinweise einzeln ein- oder ausblenden; sofortige lokale Speicherung pro Konto und Browser, mit Zurücksetzen. Aufgaben und freigegebene Termine bleiben erhalten. / Toggle optional Today cards individually, persist account-scoped browser preferences and restore defaults. Tasks and authorized appointments remain available.
+- Terminvorschau: bis zu drei laufende, bevorstehende oder ganztägige Termine mit Zeitspanne; weitere Termine im Kalender. Bei veralteten Daten kein aktueller Laufend-Status. / Up to three ongoing, upcoming or all-day events with time ranges; more in Calendar, no live status on stale data.
+- Bedienelemente und Layout: einheitliche 44-px-Kartenaktionen, flexible Beschriftungen, dynamisch weniger Spalten bei ausgeblendeten Karten und korrigierte kompakte Desktop-Navigation. / Consistent card actions, responsive labels and adaptive columns with compact desktop sidebar.
+- Rendering: Tagesaufgaben einmal pro Ansicht auswerten, Familienaufgaben in einem Durchlauf zählen und ausgeblendete Mahlzeiten-/Hinweiskarten nicht erzeugen. / Evaluate Today tasks once per render, count family tasks in one pass and avoid creating hidden meal/reminder cards.
+- Regressionstests, zweisprachige Anleitung, Versionsabgleich und Screenshot-Route für die Karteneinstellungen ergänzt. / Add regression tests, bilingual guide, version alignment and capture route for card settings.
+
+## 0.47.11
+
+- Heute: Aufgaben, Termine und Einkauf zuerst; keine doppelte Tagesüberschrift, Familienplan bei der Familie, zusätzliche Wochen- und Haushaltsdetails gebündelt. / Today prioritizes tasks, appointments and groceries, removes the duplicate heading, groups family and supplementary details.
+- Desktop-Menü: einklappbare Symbolleiste mit Beschriftungen für assistive Technologien und lokal gespeicherter Auswahl. / Collapsible desktop icon rail with accessible labels and locally persisted choice.
+- Kalendervorschau: Kalender direkt auf Heute auswählen und ausdrücklich aktivieren oder deaktivieren. / Select and explicitly enable or disable calendars directly on Today.
+- Ferien und Feiertage: keine leere Quellenkarte auf Heute; relevante regionale Termine erscheinen in der Terminkarte. Einstellungen und Quellenangaben bleiben im Kalender. / Hide empty regional cards on Today; relevant regional dates appear with appointments. Settings and attribution remain in Calendar.
+- Tagesaufgaben berücksichtigen den ausgewählten Personenfilter bei unveränderter serverseitiger Berechtigungsprojektion. / Today totals respect the selected household scope without expanding server-side permissions.
+
 ## 0.47.10
 
 - Aufgabenbibliothek: Aufgabenname über die volle Breite, Löschaktion in der Kopfzeile und responsive Gruppierung von Raum, Projekt und Priorität. / Full-width task name, delete action in the heading, responsive room/project/priority fields.
