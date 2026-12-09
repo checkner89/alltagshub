@@ -591,3 +591,15 @@ test('school breaks cancel only explicit lessons and only within confirmed rolli
 });
 
  test('navigation icon registry covers all routes with distinct semantic outlines',()=>{const keys=['dashboard','my-tasks','week','search','shopping','pantry','meals','recipes','catalog','family','people-view','finance','rewards','maintenance','inventory','notifications','projects','challenges','stats','edit-ai','edit-general'];const paths=keys.map(navIconPath);assert.equal(new Set(paths).size,keys.length);assert.ok(paths.every(path=>path!==NAV_ICON_PATHS.fallback));assert.equal(navIconPath('tasks'),navIconPath('catalog'));assert.equal(navIconPath('calendar'),navIconPath('week'));assert.equal(navIconPath('people'),navIconPath('people-view'));assert.equal(navIconPath('settings'),navIconPath('edit-general'));assert.equal(navIconPath('constructor'),NAV_ICON_PATHS.fallback);assert.match(navIconMarkup('edit-ai'),/stroke-width="1.8"/);assert.match(navIconMarkup('edit-ai'),/aria-hidden="true"/)});
+
+test('Today card preferences are allowlisted and only explicit false hides a card',async()=>{
+ const {cleanTodayCards}=await import('../custom_components/haushalt_planer/static/experience-ui.js');
+ assert.deepEqual(cleanTodayCards({shopping:false,meals:0,family:null,quick:'false',hints:false,tasks:false}),{shopping:false,meals:true,family:true,quick:true,hints:false});
+ assert.ok(Object.values(cleanTodayCards(null)).every(Boolean));
+});
+test('Today agenda limits display to three relevant entries without hiding total count',async()=>{
+ const {calendarTimeline}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
+ const rows=[{calendar:'calendar.a',start:'2026-12-06',end:'2026-12-07',summary:'Holiday'},{calendar:'calendar.a',start:'2026-12-06T08:30:00Z',end:'2026-12-06T10:00:00Z',summary:'Now'},{calendar:'calendar.a',start:'2026-12-06T12:00:00Z',end:'2026-12-06T13:00:00Z',summary:'Next'},{calendar:'calendar.a',start:'2026-12-06T06:00:00Z',end:'2026-12-06T07:00:00Z',summary:'Past'}];
+ const result=calendarTimeline(rows,'2026-12-06','Europe/Berlin',Date.parse('2026-12-06T09:00:00Z'));
+ assert.equal(result.count,4);assert.deepEqual(result.entries.map(x=>[x.title,x.status]),[['Now','ongoing'],['Next','upcoming'],['Holiday','all-day']]);
+});
