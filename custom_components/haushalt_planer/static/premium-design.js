@@ -295,7 +295,7 @@ export const TILE_CSS = `
 :host main :is(.pageintro,.head,.org-actions,.pantry-actions,.task-workspace-actions,.week-controls,.calendar-header,.calendar-foot,.info-panel,.household-advice-actions,.kitchen-actions,.recipe-library-actions,.experience-journey,.settings-integration-actions,.settings-password-actions,.savebar,.module-empty,.shopping-workflow-toolbar,.shopping-add-line,.experience-shopping-tools,.template-picker,.meal-editor-actions,.kitchen-followup)>button,:host main .experience-journey button,:host main .kitchen-followup button{border-radius:var(--tile-pill);padding-inline:16px}
 :host main :is(.pageintro,.head,.org-actions,.pantry-actions,.task-workspace-actions,.calendar-header,.calendar-foot,.info-panel,.household-advice-actions,.kitchen-actions,.experience-journey,.settings-integration-actions,.settings-password-actions,.module-empty,.shopping-workflow-toolbar,.experience-shopping-tools,.template-picker,.kitchen-followup)>button:not(.active):not(.primary):not(.danger):not([disabled]),:host main :is(.experience-journey,.kitchen-followup) button:not(.active){background:var(--soft);border-color:transparent;color:var(--ink)}
 :host main button:is(.danger,[data-action$="delete"]):not(.active){color:var(--danger,#b3261e)}
-:host main :is(button,summary){overflow-wrap:anywhere;word-break:normal;hyphens:auto;-webkit-hyphens:auto}
+@supports (hyphenate-limit-chars:auto){:host main :is(button,summary){hyphens:auto;hyphenate-limit-chars:6 3 3}}
 /* Row actions sit side by side instead of stacking. */
 :host main .catalog-row:has(>.pantry-actions){flex-wrap:wrap;align-items:flex-start}
 :host main .catalog-row:has(>.pantry-actions)>.catalog-main{flex:1 1 220px;min-width:0}
