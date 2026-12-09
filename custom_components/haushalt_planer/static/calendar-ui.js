@@ -23,14 +23,14 @@ function localDateFormatter(zone){
  }
  return dateFormatters.get(zone);
 }
-function formatter(locale,zone){const key=JSON.stringify([locale,zone]);if(!formatters.has(key)){if(formatters.size>=16)formatters.delete(formatters.keys().next().value);formatters.set(key,new Intl.DateTimeFormat(locale,{timeZone:zone,weekday:'short',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))}return formatters.get(key)}
+function formatter(locale,zone){const key=JSON.stringify([locale,zone]);if(!formatters.has(key)){if(formatters.size>=16)formatters.delete(formatters.keys().next().value);formatters.set(key,new Intl.DateTimeFormat(locale,{timeZone:zone,weekday:'short',hour:'2-digit',minute:'2-digit'}))}return formatters.get(key)}
 export function calendarPage(rows,visible=CALENDAR_PAGE_SIZE){return rows.slice(0,Math.max(CALENDAR_PAGE_SIZE,Number.isSafeInteger(visible)?visible:CALENDAR_PAGE_SIZE))}
 export function calendarSources(ids,states){return cleanSelection(ids).filter(id=>Object.hasOwn(states||{},id)&&states[id]?.state!=='unavailable'&&states[id]?.state!=='unknown')}
 export function cleanSelection(value){return Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&pattern.test(x)))].slice(0,5):[]}
 export function eventTime(event,locale,zone){
  if(typeof event?.start!=='string')return '';
  if(/^\d{4}-\d{2}-\d{2}$/.test(event.start))return displayDate(event.start);
- try{return formatter(locale,zone).format(new Date(event.start))}catch{return event.start}
+ try{return displayDate(calendarLocalDate(event.start,zone))+' · '+formatter(locale,zone).format(new Date(event.start))}catch{return event.start}
 }
 export function sortEvents(rows){
  return [...rows].filter(x=>x&&typeof x.start==='string'&&typeof x.calendar==='string').sort((a,b)=>{
@@ -210,7 +210,7 @@ const dash=el(p,'label'),show=el(p,'input');show.type='checkbox';show.dataset.ca
   }
  }
  for(const card of cards){if(card.querySelector('.daily-appointments,.daily-meals,.calendar-special-days')){const empty=card.querySelector('.empty-day');if(empty)empty.remove();}}
- if(s.view!=='week'&&Array.isArray(s.events)){const projection=calendarGroups(s.events,projectionDays,zone,s.view),list=el(p,'div');list.className='calendar-grouped-view';list.dataset.mode=s.view;let remaining=s.visible;for(const [id,entries] of projection){if(remaining<=0)break;const card=el(p,'article');card.className='calendar-group-card';card.append(el(p,'h3',s.view==='sources'?name(id):new Date(id+'T12:00:00Z').toLocaleDateString(locale,{timeZone:'UTC',weekday:'long',day:'numeric',month:'short'})));for(const {row,day} of entries.slice(0,remaining)){const item=el(p,'div');item.className='calendar-event';item.style.setProperty('--calendar-source',sourceColors[Math.max(0,s.ids.indexOf(row.calendar))%sourceColors.length]);item.append(el(p,'strong',String(row.summary||t('Termin','Event'))),el(p,'small',timeLabel(row,day,zone,locale,t)+' · '+(s.view==='sources'?day:name(row.calendar))));card.append(item);remaining--}list.append(card)}if(list.children.length)section.append(list);else if(!s.stale&&!s.error&&!s.busy&&!s.failed.length)section.append(el(p,'small',t('Keine Termine in dieser Ansicht.','No events in this view.')))}
+ if(s.view!=='week'&&Array.isArray(s.events)){const projection=calendarGroups(s.events,projectionDays,zone,s.view),list=el(p,'div');list.className='calendar-grouped-view';list.dataset.mode=s.view;let remaining=s.visible;for(const [id,entries] of projection){if(remaining<=0)break;const card=el(p,'article');card.className='calendar-group-card';card.append(el(p,'h3',s.view==='sources'?name(id):new Date(id+'T12:00:00Z').toLocaleDateString(locale,{timeZone:'UTC',weekday:'long'})+' · '+displayDate(id)));for(const {row,day} of entries.slice(0,remaining)){const item=el(p,'div');item.className='calendar-event';item.style.setProperty('--calendar-source',sourceColors[Math.max(0,s.ids.indexOf(row.calendar))%sourceColors.length]);item.append(el(p,'strong',String(row.summary||t('Termin','Event'))),el(p,'small',timeLabel(row,day,zone,locale,t)+' · '+(s.view==='sources'?day:name(row.calendar))));card.append(item);remaining--}list.append(card)}if(list.children.length)section.append(list);else if(!s.stale&&!s.error&&!s.busy&&!s.failed.length)section.append(el(p,'small',t('Keine Termine in dieser Ansicht.','No events in this view.')))}
  const groupCount=s.view==='week'?mapped.length:calendarGroups(s.events||[],projectionDays,zone,s.view).reduce((n,[,entries])=>n+entries.length,0);
  if(groupCount>s.visible){const more=el(p,'button',t('Weitere Termine anzeigen','Show more events')+' ('+Math.min(s.visible,groupCount)+'/'+groupCount+')');more.type='button';more.dataset.calendarMore='true';more.addEventListener('click',e=>{e.stopPropagation();s.visible+=CALENDAR_PAGE_SIZE;p.render();p.shadowRoot.querySelector('[data-calendar-more]')?.focus()});section.append(more)}
  if(s.view==='week'&&s.events?.length&&!mapped.length)section.append(el(p,'small',t('Keine Termine für die gewählte Tagesansicht.','No appointments for the selected day view.')));

@@ -801,7 +801,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
   try{
    await open(page,lang,false);
-   await page.evaluate(()=>{const p=window.panel;p.data.tasks=Array.from({length:99},(_,i)=>({id:'task-'+i,name:'Sample task '+String(i).padStart(2,'0'),description:i===28?'Abholtermin: 2027-06-12':'',planned:false,priority:'normal',checklist:[]}));p.data.revision=7;p.render()});
+   await page.evaluate(()=>{const p=window.panel;p.data.tasks=Array.from({length:99},(_,i)=>({id:'task-'+i,name:'Sample task '+String(i).padStart(2,'0'),description:i===28?'Abholtermin: 2027-06-12':'',planned:false,priority:'normal',checklist:[]}));p.data.revision=7;const send=p._hass.callWS;p._hass.callWS=async v=>{if(v.type.endsWith('/change')&&v.payload?.action==='configure'){window.calls.push(v);return structuredClone({...p.data,tasks:v.payload.tasks,revision:8})}return send(v)};p.render()});
    await route(page,'my-tasks');await page.locator('[data-action="catalog"]').click();
    const results=page.locator('[data-catalog-results]');assert.equal(await results.locator('.catalog-row').count(),25);
    await results.locator('[data-action="catalog-page"][data-id="1"]').click();assert.equal(await results.locator('.catalog-row').count(),25);
@@ -817,10 +817,12 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
    await page.locator('.single-task-editor [data-action="save"]').click();
    await page.waitForFunction(()=>window.calls.some(v=>v.type.endsWith('/change')));
-   const payload=await page.evaluate(()=>window.calls.find(v=>v.type.endsWith('/change')));
+   const payload=await page.evaluate(()=>window.calls.find(v=>v.type.endsWith('/change')).payload);
    assert.equal(payload.action,'configure');assert.equal(payload.revision,7);assert.equal(payload.tasks.length,100);
    assert.deepEqual(payload.tasks.slice(0,99).map(t=>t.id),Array.from({length:99},(_,i)=>'task-'+i));assert.equal(payload.tasks[99].name,'New single task');
    assert.equal(payload.tasks[28].description,'Abholtermin: 2027-06-12');
+   await page.waitForFunction(()=>window.panel.tab==='catalog');
+   assert.equal(await page.locator('.catalog-row').getByText('New single task',{exact:true}).count(),1);
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' task editor uses full available width',async()=>{const page=await browser.newPage({viewport:{width:1280,height:844}});try{await open(page,lang,false);await page.evaluate(()=>window.panel.openSettings('edit-tasks'));const card=page.locator('.task-library-card').first();await card.waitFor();for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});const result=await card.evaluate(e=>{const name=e.querySelector('[data-field="name"]'),label=name.closest('label'),del=e.querySelector('[data-action="delete-task"]'),style=getComputedStyle(e),inner=e.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);return {name:name.getBoundingClientRect().width,inner,deleteInHeading:!!del.closest('.task-library-heading'),metadata:e.querySelector('.task-library-metadata').children.length}});assert.ok(result.name>=result.inner-4&&result.deleteInHeading&&result.metadata===3,JSON.stringify(result));await noOverflow(page)}}finally{await page.close()}});
