@@ -235,7 +235,9 @@ export function calendarTimeline(rows,day,zone,now=Date.now()){
  const next=valid.find(row=>Date.parse(row.start)>now);
  const allDay=eligible.find(row=>row.start.length===10);
  const summary=row=>row?{title:String(row.summary||''),start:row.start,end:row.end,allDay:row.start.length===10}:null;
- return {count:eligible.length,ongoing:summary(ongoing),next:summary(next||(!ongoing&&allDay)),allDayCount:eligible.filter(row=>row.start.length===10).length};
+ const active=valid.filter(row=>Date.parse(row.start)<=now&&Date.parse(row.end)>now),upcoming=valid.filter(row=>Date.parse(row.start)>now),allDays=eligible.filter(row=>row.start.length===10);
+ const entries=[...active.map(row=>({...summary(row),status:'ongoing'})),...upcoming.map(row=>({...summary(row),status:'upcoming'})),...allDays.map(row=>({...summary(row),status:'all-day'}))].slice(0,3);
+ return {count:eligible.length,ongoing:summary(ongoing),next:summary(next||(!ongoing&&allDay)),allDayCount:allDays.length,entries};
 }
 function dashboardPreview(p){
  const s=record(p),day=p.data?.today,zone=p.platformClient.timeZone(),valid=calendarSources(s.ids,p.platformClient.entityStates('calendar'));

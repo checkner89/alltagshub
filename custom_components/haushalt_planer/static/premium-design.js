@@ -696,4 +696,35 @@ ${PREMIUM_VISUAL_CSS}
 .experience-family-event[data-school-break-status="paused"] strong{text-decoration:line-through}
 .school-break-label,.experience-family-event[data-school-break-status] small:last-child{font-weight:600;white-space:normal}
 ${UNSLOP_CSS}
+
+/* Product quality: adaptive Today cards, predictable control sizes and long labels. */
+:host main .today-card-settings{padding:8px 16px;margin-block:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
+:host main .today-card-settings>summary{min-height:44px;font-weight:600;cursor:pointer}
+:host main .today-card-settings[open]{padding-bottom:16px}
+:host main .today-card-settings p{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+:host main .today-card-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:4px 12px;margin-block:8px}
+:host main .today-card-options label{display:flex;align-items:center;gap:10px;min-height:44px;min-width:0;overflow-wrap:anywhere;margin:0}
+:host main .today-card-options input{flex:0 0 20px;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+:host main .today-card-settings button{min-height:44px;max-width:100%;white-space:normal}
+:host main .experience-today-grid>.today-summary-column[hidden]{display:none!important}
+:host main .workspace-card-heading button{inline-size:44px;min-inline-size:44px;block-size:44px;padding:0}
+:host main :is(.dashboard-calendar-actions,.family-life-fields,.today-card-options) :is(button,label){overflow-wrap:anywhere;min-inline-size:0}
+:host main .experience-agenda-row .workspace-row-copy{min-width:0;max-width:100%}
+:host main .experience-today-calendar .workspace-row-copy strong{overflow-wrap:anywhere}
+@container today-overview (min-width:680px){
+ :host main .experience-today-grid[data-active-columns="1"]{grid-template-columns:minmax(0,1fr)}
+ :host main .experience-today-grid[data-active-columns="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host main .experience-today-grid[data-active-columns="2"]>.today-secondary{grid-column:auto;grid-template-columns:minmax(0,1fr)}
+}
+@container ah-workspace (min-width:1100px){
+ :host(:not([data-mobile-layout])) main.workspace-main[data-sidebar-compact=true]{padding-inline-start:88px}
+ :host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar{width:64px}
+ :host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar button{padding-inline:8px}
+}
+@container ah-workspace (max-width:480px){
+ :host main .today-card-settings{padding-inline:12px}
+ :host main .dashboard-hero>button{max-width:100%;white-space:normal}
+ :host main .experience-today-grid :is(.workspace-card-heading,.workspace-row-copy){overflow-wrap:anywhere}
+}
+
 `;
