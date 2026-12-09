@@ -1,3 +1,4 @@
+import {displayDate} from './design-system.js?v=0.47.20';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -22,13 +23,13 @@ function localDateFormatter(zone){
  }
  return dateFormatters.get(zone);
 }
-function formatter(locale,zone){const key=JSON.stringify([locale,zone]);if(!formatters.has(key)){if(formatters.size>=16)formatters.delete(formatters.keys().next().value);formatters.set(key,new Intl.DateTimeFormat(locale,{timeZone:zone,weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}return formatters.get(key)}
+function formatter(locale,zone){const key=JSON.stringify([locale,zone]);if(!formatters.has(key)){if(formatters.size>=16)formatters.delete(formatters.keys().next().value);formatters.set(key,new Intl.DateTimeFormat(locale,{timeZone:zone,weekday:'short',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))}return formatters.get(key)}
 export function calendarPage(rows,visible=CALENDAR_PAGE_SIZE){return rows.slice(0,Math.max(CALENDAR_PAGE_SIZE,Number.isSafeInteger(visible)?visible:CALENDAR_PAGE_SIZE))}
 export function calendarSources(ids,states){return cleanSelection(ids).filter(id=>Object.hasOwn(states||{},id)&&states[id]?.state!=='unavailable'&&states[id]?.state!=='unknown')}
 export function cleanSelection(value){return Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&pattern.test(x)))].slice(0,5):[]}
 export function eventTime(event,locale,zone){
  if(typeof event?.start!=='string')return '';
- if(/^\d{4}-\d{2}-\d{2}$/.test(event.start))return event.start;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(event.start))return displayDate(event.start);
  try{return formatter(locale,zone).format(new Date(event.start))}catch{return event.start}
 }
 export function sortEvents(rows){

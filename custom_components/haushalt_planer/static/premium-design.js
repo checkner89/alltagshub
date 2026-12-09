@@ -179,7 +179,7 @@ export const UNSLOP_CSS = `
 :host main .setup-demo{box-shadow:none;border-radius:12px}
 @media(max-width:600px){:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel,.setup-progress){padding:12px}}
 
-/* 0.47.19 — Today focus, icon-only navigation and calendar setup */
+/* 0.47.20 — Today focus, icon-only navigation and calendar setup */
 :host main .today-more-details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 16px;margin-block:16px}
 :host main .today-more-details>summary{min-height:44px;font-weight:600;cursor:pointer}
 :host main .today-more-details[open]{padding-bottom:16px}
@@ -696,6 +696,22 @@ ${PREMIUM_VISUAL_CSS}
 .experience-family-event[data-school-break-status="paused"] strong{text-decoration:line-through}
 .school-break-label,.experience-family-event[data-school-break-status] small:last-child{font-weight:600;white-space:normal}
 ${UNSLOP_CSS}
+
+/* Single-task workspace, compact catalog, and responsive pagination. */
+:host main .single-task-editor{display:grid;gap:12px;width:100%;max-width:760px;margin:0 auto}
+:host main .single-task-editor .task-library-card{margin:0;min-width:0}
+:host main .task-editor-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:0;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+:host main .task-editor-actions button,:host main .task-workspace-actions button,:host main .catalog-edit-action,:host main .catalog-pagination button{min-height:44px;white-space:normal;max-width:100%}
+:host main .catalog-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 0}
+:host main .catalog-row .catalog-main{min-width:0;overflow-wrap:anywhere}
+:host main .catalog-row .catalog-edit-action{flex:none}
+:host main .catalog-row .description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@container ah-workspace (max-width:480px){
+ :host main .task-editor-actions button{flex:1 1 120px}
+ :host main .catalog-row{flex-wrap:wrap}
+ :host main .catalog-row .catalog-edit-action{margin-inline-start:auto}
+}
+
 
 /* Product quality: adaptive Today cards, predictable control sizes and long labels. */
 :host main .today-card-settings{padding:8px 16px;margin-block:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}

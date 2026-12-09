@@ -1,4 +1,16 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.47.19';
+import {PREMIUM_CSS} from './premium-design.js?v=0.47.20';
+// Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
+export function displayDate(value){
+ const s=String(value??''),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return s;
+ const date=new Date(s+'T12:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==s)return s;
+ return m[3]+'.'+m[2]+'.'+m[1];
+}
+export function displayDates(value){return String(value??'').replace(/\b\d{4}-\d{2}-\d{2}\b/g,displayDate)}
+export function formatVisibleDates(root){
+ if(!root?.ownerDocument)return;
+ const walker=root.ownerDocument.createTreeWalker(root,4);let node;
+ while((node=walker.nextNode())){if(!node.nodeValue?.includes('-'))continue;const parent=node.parentElement;if(!parent||parent.closest('style,script,textarea,pre,code,[contenteditable=true],option:not([value])'))continue;const next=displayDates(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next}
+}
 // Shared local outline icons for navigation, cards and device shortcuts. No external icon dependency.
 export const NAV_ICON_PATHS=Object.freeze({
   "dashboard": "M3 10 12 3l9 7v11h-7v-7h-4v7H3z",
