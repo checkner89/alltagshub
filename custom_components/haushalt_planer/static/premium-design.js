@@ -278,7 +278,7 @@ export const TILE_CSS = `
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
-/* 0.48.1 — the tile language on every page. */
+/* 0.49.0 — the tile language on every page. */
 /* Large titles on the canvas instead of a header card. */
 :host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
 :host main .pageintro .eyebrow{display:none}
@@ -327,8 +327,47 @@ export const TILE_CSS = `
 /* Phone tab bar floats above the content. */
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{left:calc(var(--mobile-left,0px) + 10px);right:calc(var(--mobile-right,0px) + 10px);bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--tile-hairline);border-radius:24px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);box-shadow:0 8px 28px color-mix(in srgb,var(--ink) 14%,transparent)}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button{border-radius:18px}
+/* 0.49 — order and rhythm. */
+/* Row checkboxes sit centred in their 44 px target; text follows at a normal distance. */
+:host main .workspace-row-check{display:grid;place-items:center start;width:32px;min-width:32px;min-height:44px;margin:0}
+:host main .workspace-row-check>input{margin:0}
+/* Today: the customisation panel is reached from the page header. */
+:host main .today-card-settings{scroll-margin-top:72px}
+:host main .today-card-more{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--tile-hairline)}
+:host main .today-card-more small{color:var(--muted)}
+:host main .today-card-more button{justify-self:start;border-radius:var(--tile-pill);background:var(--soft);border-color:transparent;padding-inline:16px}
+:host main .dashboard-editor~.dashboard-grid:has(.module-empty){display:none}
+/* Calendar: compact empty days, the week reads as a list. */
+:host main .week-grid>.day-card.day-card-empty{padding:12px 16px!important;min-height:0!important}
+:host main .week-grid>.day-card.day-card-empty>:not(.day-heading){display:none}
+:host main .week-grid>.day-card.day-card-empty .day-heading :is(h2,h3,strong,b){font-size:16px;line-height:1.3}
+:host main .week-grid>.day-card.day-card-empty .day-heading{margin:0}
+:host main .agenda-head{margin-block:24px 8px}
+:host main section.calendar+section.info-panel{margin-top:16px}
+/* Meal plan: the week first, the generator folded below it. */
+:host main .weekly-suggestions-disclosure{margin-top:16px;border:1px solid var(--tile-hairline);border-radius:var(--tile-radius);background:var(--surface)}
+:host main .weekly-suggestions-disclosure>summary{min-height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;font-weight:600;cursor:pointer}
+:host main .weekly-suggestions-disclosure>section.weekly-suggestions{border:0;box-shadow:none;margin:0;border-radius:0 0 var(--tile-radius) var(--tile-radius)}
+/* Pantry: list first; on wide screens the list takes the larger column. */
+@container kitchen-page (min-width:760px){:host main .pantry-workspace.pantry-list-first{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}}
+/* Filter fields on the page canvas need their own surface. */
+:host main :is(.catalog-filters,.org-notification-filter,.search-controls) :is(select,input){background-color:var(--surface)!important;border:1px solid var(--line)!important}
+/* Consistent section headings outside cards. */
+:host main .meal-workspace-title{margin-block:24px 8px;padding-inline:4px}
 @media(max-width:600px){
  :host main .pageintro h2{font-size:26px}
+ :host main .experience-today-grid{display:flex!important;flex-direction:column;gap:16px;grid-template-columns:none!important}
+ :host main .experience-today-grid>:is(.today-primary,.today-summary-column,.today-secondary){display:contents}
+ :host main .experience-today-grid :is(.experience-today-calendar,.experience-today-tasks,.experience-today-meals,.experience-today-shopping,.workspace-family,.experience-today-quick){width:100%!important;max-width:none!important;align-self:stretch;box-sizing:border-box;margin:0}
+ :host main .experience-today-grid .experience-today-calendar{order:1}
+ :host main .experience-today-grid .experience-today-tasks{order:2}
+ :host main .experience-today-grid .experience-today-meals{order:3}
+ :host main .experience-today-grid .experience-today-shopping{order:4}
+ :host main .experience-today-grid .workspace-family{order:5}
+ :host main .experience-today-grid .experience-today-quick{order:6}
+ :host main .experience-today-tasks .workspace-dial,:host main .experience-today-tasks .premium-today-progress:not(:has(.experience-today-counts)){display:none}
+ :host main .dashboard-hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px}
+ :host main .dashboard-hero>button{min-height:44px;padding-inline:14px;font-size:14px}
 }
 `;
 

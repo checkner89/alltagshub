@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.48.1 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.49.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -60,6 +60,22 @@ The additional **Smart home assistance** focus enables shopping and maintenance 
 Setup requires HA administrator rights. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**.
 
 ## 2. Navigation and dashboard
+
+**Navigation from 0.49.0:** The sidebar (desktop) and **More** (phone) use the same groups and names:
+
+| Group | Areas |
+|---|---|
+| Everyday | Today, My tasks, All tasks, Calendar, Search, Notifications |
+| Kitchen & shopping | Shopping list, Meal plan, Recipes, Pantry |
+| Home | Maintenance, Projects, Inventory, Finances (if enabled) |
+| Family | Family organization (if enabled), Household members, Challenges and Rewards (if enabled), Statistics |
+| Manage | AI & integrations, Settings |
+
+**My tasks** shows the tasks of the person linked to your HA account, **All tasks** the full task library with filters.
+
+**Page order:** Every page shows content first, then tools and setup. On phones, **Today** runs Appointments, Tasks, Menu, Shopping list, Family, Quick add. In **Calendar**, the week selector is followed by the week summary and the days; empty days collapse to a compact row. Calendar connection, holidays and task distribution follow below. In **Meal plan**, the week comes before the collapsed **Suggest the week automatically** section. In **Pantry**, the stock list comes before **Add stock**; while editing an item the form is on top.
+
+**Customize view** opens the Today card selection. Inside it, **Choose person and start page** sets whose tasks Today shows and which area opens first.
 
 The Today view shows three metrics for open, completed and overdue tasks. The progress bar covers accessible tasks scheduled for today only. Overdue tasks are counted separately.
 
@@ -326,7 +342,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.48.1` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.49.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
