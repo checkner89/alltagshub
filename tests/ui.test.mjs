@@ -594,7 +594,7 @@ test('school breaks cancel only explicit lessons and only within confirmed rolli
 
 test('Today card preferences are allowlisted and only explicit false hides a card',async()=>{
  const {cleanTodayCards}=await import('../custom_components/haushalt_planer/static/experience-ui.js');
- assert.deepEqual(cleanTodayCards({shopping:false,meals:0,family:null,quick:'false',hints:false,tasks:false}),{shopping:false,meals:true,family:true,quick:true,hints:false});
+ assert.deepEqual(cleanTodayCards({shopping:false,meals:0,family:null,quick:'false',hints:false,tasks:false}),{shopping:false,meals:true,family:true,hints:false});
  assert.ok(Object.values(cleanTodayCards(null)).every(Boolean));
 });
 test('Today agenda limits display to three relevant entries without hiding total count',async()=>{
