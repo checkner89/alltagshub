@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.51.1 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.52.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -120,7 +120,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 **Alltag → Kalender** (ab 0.51.0) zeigt oben die Woche als Datumsleiste mit Pfeilen und **Heute**, darunter Ferien und Feiertage der Woche (oder die nächsten), dann die Tage mit Terminen, Mahlzeiten und Aufgaben und am Ende die Wochenbilanz. Ein Tipp auf ein Datum zeigt nur diesen Tag, **Ganze Woche** wieder alle.
 
-- Ganz unten unter **Kalender verwalten** (ohne verbundene Kalender: **Kalender verbinden**) bis zu fünf vorhandene HA-Kalender auswählen und je Kalender die Art festlegen (Termine, Feiertage, Ferien, Geburtstage, Abwesenheiten). Dort stehen auch **Auf der Startseite zeigen**, **Jetzt aktualisieren** und der Stand von Ferien & Feiertagen. Ausgewählte Kalender werden automatisch aktualisiert; es gibt keinen zusätzlichen Automatik-Schalter. Beim Öffnen der Woche werden fehlende bzw. veraltete Termine geladen; bei geöffneter Ansicht werden sie nach fünf Minuten beim nächsten Aktualisierungszyklus neu abgefragt. **Jetzt aktualisieren** lädt sofort. Bereits geladene Termine bleiben bei normalen Ansichtswechseln und während der Aktualisierung sichtbar; bei Fehlern werden sie als veraltet gekennzeichnet, bei Berechtigungsverlust entfernt. Beim Verlassen des sichtbaren Browserfensters wird der Cache aus Datenschutzgründen geleert und beim Wiederöffnen automatisch neu geladen. Nur Kalender-Auswahl und Startseiten-Vorschau werden je HA-Konto und Browser gespeichert, nicht die Termintexte. Die Ansicht ist lesend und benötigt HA-Leserechte. Nicht verfügbare Kalender bleiben ausgewählt; zunächst werden bis zu 30 Termine gezeigt.
+- Ganz unten unter **Kalender verwalten** (ohne verbundene Kalender: **Kalender verbinden**) bis zu fünf vorhandene HA-Kalender auswählen und je Kalender die Art festlegen (Termine, Feiertage, Ferien, Geburtstage, Abwesenheiten). Dort stehen auch **Auf der Startseite zeigen**, **Jetzt aktualisieren** und der Stand von Ferien & Feiertagen. Ausgewählte Kalender werden automatisch aktualisiert; es gibt keinen zusätzlichen Automatik-Schalter. Beim Öffnen der Woche werden fehlende bzw. veraltete Termine geladen; bei geöffneter Ansicht werden sie nach fünf Minuten beim nächsten Aktualisierungszyklus neu abgefragt. **Jetzt aktualisieren** lädt sofort. Bereits geladene Termine bleiben bei normalen Ansichtswechseln und während der Aktualisierung sichtbar; bei Fehlern werden sie als veraltet gekennzeichnet, bei Berechtigungsverlust entfernt. Beim Verlassen des sichtbaren Browserfensters wird der Cache aus Datenschutzgründen geleert und beim Wiederöffnen automatisch neu geladen. Kalender-Auswahl, Kalenderart und Startseiten-Vorschau gelten ab 0.52.0 für dein HA-Konto auf allen Geräten; die Termintexte werden nicht gespeichert. Die Ansicht ist lesend und benötigt HA-Leserechte. Nicht verfügbare Kalender bleiben ausgewählt; zunächst werden bis zu 30 Termine gezeigt.
 - Unter **Einstellungen → Allgemein → Kalender → Müllabfuhr & Abholtermine** (ab 0.51.1, vorher im Kalender) kann ein Administrator einen vorhandenen Abholkalender hinterlegen. Vorschau für 14 Tage prüfen, Vorlauf von 0–2 Tagen und Dauer von 1–60 Minuten festlegen und die automatische Aufgabenerstellung ausdrücklich aktivieren. Termintitel werden gemeinsame Aufgabennamen. Doppelte Aufgaben werden vermieden; vorhandene Aufgaben werden nicht automatisch gelöscht. Die allgemeine Grenze von 100 Aufgaben bleibt bestehen.
 
 ![Kalender mit fiktiven nativen Terminen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar-live.png)
@@ -346,7 +346,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.51.1` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.52.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

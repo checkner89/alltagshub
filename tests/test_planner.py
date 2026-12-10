@@ -1148,6 +1148,11 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(saved['person'],'a')
         for bad in ({'order':['today']*6},{'visible':['unknown']},{'person':'missing'},{'start':'other'}):
             with self.assertRaises(ValueError): clean_layout({**layout,**bad},people)
+        cal=clean_layout({**layout,'calendars':{'ids':['calendar.home','calendar.work'],'kinds':{'calendar.work':'holiday'},'dashboard':True}},people)
+        self.assertEqual(cal['calendars'],{'ids':['calendar.home','calendar.work'],'kinds':{'calendar.work':'holiday'},'dashboard':True})
+        self.assertEqual(user_layout({'u1':cal},'u1',people)['calendars']['ids'],['calendar.home','calendar.work'])
+        for bad in ({'ids':['https://x']},{'ids':['calendar.a']*2},{'ids':['calendar.a','calendar.b','calendar.c','calendar.d','calendar.e','calendar.f']},{'ids':['calendar.a'],'kinds':{'calendar.b':'holiday'}},{'ids':['calendar.a'],'kinds':{'calendar.a':'normal'}},{'ids':[],'dashboard':'yes'}):
+            with self.assertRaises(ValueError): clean_layout({**layout,'calendars':bad},people)
 
     def test_dashboard_meals_only_today_and_disabled(self):
         from household_test.dashboard import today_meals

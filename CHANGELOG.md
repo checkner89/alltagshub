@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.52.0
+
+- Kalenderauswahl pro Konto: Ausgewählte Kalender, Kalenderart und „Auf der Startseite zeigen“ gelten jetzt für dein HA-Konto auf allen Geräten statt nur im jeweiligen Browser. Eine bestehende Auswahl wird beim ersten Öffnen übernommen. / Calendar selection is saved per account across devices; existing browser selections migrate automatically.
+- Heute: Die Terminkarte zeigt nur noch die heutigen Termine mit Uhrzeit links und Titel rechts, ohne zweite Wochenleiste. Ohne verbundene Kalender steht dort nur „Kalender einrichten“. / Today appointments: today's events only, no week strip.
+- Essensplan wie der Kalender: kompakter Wochenkopf („7.–13. Dez.“, KW), Tage mit Wochentag und Datum, leere Tage als schmale Zeile ohne „Noch nichts geplant“. Seitentitel heißen wie in der Navigation (Essensplan, Rezepte, Vorräte, Einkaufsliste, Hauswartung). / Meal plan uses the calendar layout; page titles match navigation.
+- Zweite Runde weniger Text: weitere rund 35 Erklärtexte entfernt, unter anderem auf Heute, im Einkauf, bei Rezept-Importen, Vorräten, Familie, Finanzen und in den Einstellungen. Warnungen vor dem Löschen und zu KI-Kosten bleiben. / Removed about 35 more helper texts; deletion and AI cost warnings stay.
+
 ## 0.51.1
 
 - Kalender: „Kalender verbinden“ steht nur noch einmal am Seitenende; der zweite Button oben in der Kalenderkarte drückte die Wochennavigation zusammen. Die drei Filter teilen sich auf dem Handy eine Zeile, ohne abgeschnitten zu werden. / One Connect calendars entry; filters share one row without clipping.

@@ -61,7 +61,7 @@ function maintenanceEditor(p,r,t){
  const d=r.draft.value,s=el(p,'section');s.append(el(p,'h2',t('Wartung aus Vorlage anlegen','Create maintenance from template')),select(p,d,'template',t('Vorlage','Template'),Object.entries(templates).map(([k,v])=>[k,t(...v)])),field(p,d,'title',t('Wartung','Maintenance')),field(p,d,'due',t('Erste Fälligkeit','First due date'),'date'));actions(p,r,s,t,()=>submit(p,r,{...d,action:'inventory_maintenance'},t));return s
 }
 function renderInventory(p,r,t,view){
- const intro=el(p,'div');intro.className='pageintro';const title=el(p,'div'),eyebrow=el(p,'div','ALLTAGSHUB');eyebrow.className='eyebrow';title.append(eyebrow,el(p,'h2',t('Inventar','Inventory')),el(p,'p',t('Geräte, Möbel, Garantien und Wartungen organisieren.','Organize devices, furniture, warranties and maintenance.')));intro.append(title);
+ const intro=el(p,'div');intro.className='pageintro';const title=el(p,'div'),eyebrow=el(p,'div','ALLTAGSHUB');eyebrow.className='eyebrow';title.append(eyebrow,el(p,'h2',t('Inventar','Inventory')),el(p,'p',''));intro.append(title);
  if(canWrite(p,'inventory_add'))intro.append(button(p,t('Neuer Gegenstand','Add item'),()=>openDraft(p,r,'inventory',blankInventory()),'active'));view.append(intro);if(!r.draft){const links=el(p,'section');links.className='org-related';links.append(el(p,'small',''),button(p,t('Hauswartung öffnen','Open maintenance'),()=>nav(p,'maintenance')));view.append(links)}
  if(r.draft?.kind==='inventory'){view.append(inventoryEditor(p,r,t));return}
  if(r.draft?.kind==='maintenance'){view.append(maintenanceEditor(p,r,t));return}
@@ -95,7 +95,7 @@ function renderSharedTimers(p,r,t,view){
 }
 export function filterNotificationItems(items,kind='all'){return items.filter(x=>kind==='all'||x.kind===kind)}
 function renderNotifications(p,r,t,view){
- const items=notifications(p,r),intro=el(p,'div');intro.className='pageintro';const title=el(p,'div'),eyebrow=el(p,'div','ALLTAGSHUB');eyebrow.className='eyebrow';title.append(eyebrow,el(p,'h2',t('Benachrichtigungscenter','Notification centre')),el(p,'p',t('Fällige und kommende Haushaltsaufgaben, Wartungen, Vorräte und Garantien.','Due and upcoming household tasks, maintenance, stock expiry and warranties.')));intro.append(title);
+ const items=notifications(p,r),intro=el(p,'div');intro.className='pageintro';const title=el(p,'div'),eyebrow=el(p,'div','ALLTAGSHUB');eyebrow.className='eyebrow';title.append(eyebrow,el(p,'h2',t('Benachrichtigungscenter','Notification centre')),el(p,'p',''));intro.append(title);
  if(canWrite(p,'reminder_add'))intro.append(button(p,t('Neue Erinnerung','New reminder'),()=>openDraft(p,r,'reminder',blankReminder(p.data.today)),'active'));view.append(intro);
  if(r.draft?.kind==='reminder'){view.append(reminderEditor(p,r,t));return}
  renderSharedTimers(p,r,t,view);
