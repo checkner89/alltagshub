@@ -278,7 +278,7 @@ export const TILE_CSS = `
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
-/* 0.50.0 — the tile language on every page. */
+/* 0.51.0 — the tile language on every page. */
 /* Large titles on the canvas instead of a header card. */
 :host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
 :host main .pageintro .eyebrow{display:none}
@@ -377,6 +377,116 @@ export const TILE_CSS = `
  :host main .dashboard-hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px}
  :host main .dashboard-hero>button{min-height:44px;padding-inline:14px;font-size:14px}
 }
+ /* 0.51 calendar: one calm card, dots instead of counters, holidays inline, management at the end. */
+ :host main .calendar-pageintro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+ :host main .calendar-filters{display:flex;gap:8px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ :host main .calendar-filters::-webkit-scrollbar{display:none}
+ :host main .calendar-filters select{flex:0 0 auto;width:auto!important;min-width:0;min-height:40px;padding:0 32px 0 14px;border-radius:999px;font-size:14px;font-weight:600;background-color:var(--surface);border:1px solid var(--tile-hairline)}
+ :host main section.calendar{padding:16px;border-radius:20px}
+ :host main section.calendar .calendar-top{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px}
+ :host main section.calendar .calendar-top>div:first-child{min-width:0}
+ :host main section.calendar .calendar-top h2{font-size:20px;line-height:1.2;margin:0}
+ :host main .calendar-week-label{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+ :host main section.calendar .week-controls{display:flex;flex:none;gap:4px}
+ :host main section.calendar .week-controls button{min-height:40px;min-width:40px;padding:0 12px;border-radius:999px;font-size:15px}
+ :host main .calendar-connect{flex:none;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px}
+ :host main section.calendar .calendar-top:has(.calendar-connect){flex-wrap:wrap}
+ :host main section.calendar .calendar-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:14px 0 0}
+ :host main section.calendar .calendar-date{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:68px;padding:8px 0 6px;border:0!important;border-radius:14px;background:transparent;box-shadow:none;color:var(--ink)}
+ :host main section.calendar .calendar-date>span:first-child{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+ :host main section.calendar .calendar-date b{font-size:19px;line-height:1.2;font-weight:700}
+ :host main section.calendar .calendar-date.is-today{background:var(--accent-soft)}
+ :host main section.calendar .calendar-date.is-today b{color:var(--accent)}
+ :host main section.calendar .calendar-date.has-break:not(.chosen){background:color-mix(in srgb,#2f855a 13%,transparent)}
+ :host main section.calendar .calendar-date.has-holiday:not(.chosen){background:color-mix(in srgb,#c05621 15%,transparent)}
+ :host main section.calendar .calendar-date.chosen{background:var(--accent)!important;color:var(--onaccent)}
+ :host main section.calendar .calendar-date.chosen :is(span,b){color:var(--onaccent)!important}
+ :host main section.calendar .calendar-date:not(.chosen):hover{background:var(--accent-soft)}
+ :host main .date-marks{display:flex;justify-content:center;gap:3px;min-height:6px;font-size:0;line-height:0}
+ :host main .date-mark{display:block;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+ :host main .date-mark.is-done{background:var(--muted);opacity:.45}
+ :host main .date-mark.is-event{background:#4470a9}
+ :host main .calendar-date.chosen .date-mark{background:var(--onaccent);opacity:1}
+ :host main section.calendar .calendar-foot{display:flex;justify-content:flex-end;margin:8px 0 0;padding:0;border:0}
+ :host main section.calendar .calendar-foot button{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px}
+ :host main section.calendar .regional-holidays{display:grid;gap:6px;margin:12px 0 0;padding:0;border:0;background:none;box-shadow:none}
+ :host main .regional-holiday-row{display:flex;align-items:baseline;gap:8px;min-width:0;padding:8px 12px;border-radius:12px;font-size:14px;background:color-mix(in srgb,#2f855a 11%,transparent)}
+ :host main .regional-holiday-row[data-kind=holiday]{background:color-mix(in srgb,#c05621 12%,transparent)}
+ :host main .regional-holiday-row b{flex:none;font-weight:700}
+ :host main .regional-holiday-row span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+ :host main .regional-holiday-row small{flex:none;color:var(--muted);font-size:13px}
+ :host main .regional-holiday-next{background:var(--soft)!important}
+ :host main .calendar-status{margin:10px 0 0;font-size:13px;color:var(--muted)}
+ :host main .calendar-conflicts{margin-top:10px;font-size:14px}
+ :host main .calendar-conflicts>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:600}
+ :host main .calendar-conflict-row{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--tile-hairline)}
+ :host main .week-grid{gap:8px}
+ :host main .week-grid>.day-card{padding:14px 16px;border-radius:16px}
+ :host main .week-grid .day-heading{margin:0 0 10px;align-items:center}
+ :host main .week-grid .day-heading>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
+ :host main .week-grid .day-heading h2{font-size:17px;font-weight:700;margin:0;line-height:1.3}
+ :host main .week-grid .day-heading small{font-size:14px;color:var(--muted)}
+ :host main .week-grid .day-card.current-day .day-heading h2{color:var(--accent)}
+ :host main .week-grid>.day-card.day-card-empty .day-heading :is(h2,h3,strong,b){font-size:15px;font-weight:600;color:var(--muted)}
+ :host main .week-grid>.day-card.day-card-empty .day-heading small{font-size:13px}
+ :host main :is(.daily-appointments,.daily-meals,.calendar-special-days){display:grid;gap:6px;margin:0 0 8px}
+ :host main .week-grid :is(.calendar-event,.agenda-meal){display:grid;grid-template-columns:84px minmax(0,1fr);align-items:start;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--soft);box-shadow:none}
+ :host main .event-time{font-size:13px;font-weight:600;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:normal;hyphens:none;word-break:keep-all}
+ :host main .event-copy{display:grid;gap:1px;min-width:0}
+ :host main .event-copy strong{font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+ :host main .event-copy small{font-size:12px;color:var(--muted)}
+ :host main .calendar-special-days>div{display:flex;align-items:baseline;gap:6px;padding:7px 12px;border-radius:10px;font-size:14px;background:color-mix(in srgb,#2f855a 11%,transparent)}
+ :host main .calendar-special-days>div:is([data-kind=holiday],[data-kind=birthday]){background:color-mix(in srgb,#c05621 12%,transparent)}
+ :host main .calendar-special-days>div[data-kind=absence]{background:var(--soft)}
+ :host main .calendar-special-days b{flex:none}
+ :host main .calendar-special-days span{min-width:0;overflow-wrap:anywhere}
+ :host main .calendar-more{margin-top:8px;min-height:44px;border-radius:999px}
+ :host main .calendar-metrics{margin-top:16px}
+ :host main .calendar-manage{margin:16px 0 0;padding:0;border:0;background:none;box-shadow:none}
+ :host main .calendar-manage>details{padding:0 16px;border:1px solid var(--tile-hairline);border-radius:16px;background:var(--surface)}
+ :host main .calendar-manage>details[open]{padding-bottom:12px}
+ :host main .calendar-manage summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;font-weight:600;cursor:pointer;list-style:none;color:var(--ink)}
+ :host main .calendar-manage summary::-webkit-details-marker{display:none}
+ :host main .calendar-manage summary .count{margin-left:auto}
+ :host main .calendar-manage summary>span:first-child{flex:1}
+ :host main .calendar-options{display:grid}
+ :host main .calendar-option{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--tile-hairline)}
+ :host main .calendar-option label{display:flex;flex:1 1 auto;align-items:center;gap:12px;min-width:0;margin:0;font-weight:500;overflow-wrap:anywhere}
+ :host main .calendar-option input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+ :host main .calendar-option select{flex:none;width:auto;max-width:45%;min-height:40px;font-size:14px}
+ :host main .calendar-manage .calendar-dashboard-switch{display:flex;align-items:center;justify-content:space-between;min-height:52px;margin:0;border-top:1px solid var(--tile-hairline)}
+ :host main .calendar-regional-setup{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-top:1px solid var(--tile-hairline)}
+ :host main .calendar-regional-setup>div{display:grid;gap:2px;min-width:0}
+ :host main .calendar-regional-setup small{color:var(--muted);font-size:13px}
+ :host main .calendar-regional-setup button{flex:none;min-height:40px;border-radius:999px}
+ :host main .calendar-manage [data-calendar-load]{width:100%;min-height:44px;margin-top:8px;border-radius:999px}
+ :host main .regional-source{display:inline-block;margin-top:8px;font-size:12px;color:var(--muted)}
+ :host main :is(small,p):empty{display:none!important}
+ /* 0.51 settings: one scrollable tab row, list-style switches, compact themes. */
+ :host main .settings-tabs{display:flex!important;flex-wrap:wrap!important;gap:6px;grid-template-columns:none!important;padding:0;background:none;border:0}
+ :host main .settings-tabs>button{flex:0 1 auto;width:auto;min-width:0;min-height:44px;padding:0 16px;border-radius:999px;font-size:14px;white-space:normal}
+ :host main .settings-category{margin:20px 0 8px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+ :host main .settings-content label.setting-switch>input{order:2!important;margin:0 0 0 auto!important}
+ :host main .settings-content label.setting-switch>span{order:1!important}
+ :host main .settings-content label.setting-switch{display:flex!important;align-items:center;justify-content:space-between;flex-direction:row!important;gap:12px;min-height:52px;margin:0;padding:0;border:0;border-top:1px solid var(--tile-hairline);background:none;font-weight:500}
+ :host main .settings-content label.setting-switch>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+ :host main .settings-content label.setting-switch:first-of-type{border-top:0}
+ :host main .module-settings>h3{margin:20px 0 4px;font-size:15px}
+ :host main .module-settings-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+ :host main .module-settings-item{padding:0!important;border:0!important;border-top:1px solid var(--tile-hairline)!important;border-radius:0!important;background:none!important;box-shadow:none!important;min-height:0!important}
+ :host main .module-settings-item label.setting-switch{border-top:0}
+ :host main .module-settings-item .reminders{padding:0;margin:0;border:0;background:none}
+ :host main .holiday-settings{display:grid;gap:4px;padding:0;margin:0;border:0;background:none}
+ :host main .holiday-settings .settings-field{display:grid;gap:6px;margin:0 0 8px;font-weight:600}
+ :host main .holiday-settings label.setting-switch:first-of-type{border-top:1px solid var(--tile-hairline)}
+ :host main .holiday-settings label.setting-switch:has(input:disabled){opacity:.5}
+ :host main .module-calendar-settings{margin-top:16px}
+ :host main .appearance-options{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ :host main .appearance-choice{justify-items:center!important;text-align:center!important;padding:8px 4px!important;gap:4px!important}
+ :host main .appearance-choice[aria-pressed="true"]{padding:7px 3px!important}
+ :host main .appearance-samples{display:none!important}
+ :host main .appearance-logo{width:30px!important;height:30px!important}
+ :host main .appearance-choice span{font-size:13px}
 `;
 
 export const PREMIUM_VISUAL_CSS = `

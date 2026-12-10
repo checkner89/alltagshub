@@ -29,7 +29,7 @@ function previewLogo(doc,key){
 function node(doc,tag,value){const n=doc.createElement(tag);if(value!==undefined)n.textContent=value;return n}
 export function renderAppearance(doc,pref,locale,update,includeMode=true){
  const t=(de,en)=>locale==='de'?de:en,box=node(doc,'div');box.className='appearance-panel';box.dataset.appearance='true';
- box.append(node(doc,'h3',t('Design & Farben','Design & colours')),node(doc,'p',t('Wähle ein Design. Die Ansicht ändert sich sofort auf diesem Gerät.','Choose a theme. The appearance changes immediately on this device.')));
+ box.append(node(doc,'h3',t('Design & Farben','Design & colours')),node(doc,'p',''));
  const controls=[];
  const add=(parent,key,value,label,swatches)=>{const b=node(doc,'button');b.type='button';b.dataset[key==='theme'?'themeChoice':'colorChoice']=value;b.setAttribute('aria-pressed',String(pref[key]===value));b.className=swatches?'appearance-choice':'';
  if(swatches){const sample=node(doc,'span');sample.className='appearance-samples';sample.setAttribute('aria-hidden','true');for(const colour of swatches){const chip=node(doc,'i');chip.style.background=colour;sample.append(chip)}b.append(previewLogo(doc,value),sample)}
@@ -37,5 +37,5 @@ export function renderAppearance(doc,pref,locale,update,includeMode=true){
  if(includeMode){box.append(node(doc,'div',t('Erscheinungsbild','Appearance')));box.lastChild.className='appearance-title';const modes=node(doc,'div');modes.className='appearance-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label',t('Erscheinungsbild','Appearance'));for(const [id,label] of [['system',t('System','System')],['light',t('Hell','Light')],['dark',t('Dunkel','Dark')]])add(modes,'theme',id,label);box.append(modes)}
  box.append(node(doc,'div',t('Farbthemen','Colour themes')));box.lastChild.className='appearance-title';const grid=node(doc,'div');grid.className='appearance-options';grid.setAttribute('role','group');grid.setAttribute('aria-label',t('Farbthemen','Colour themes'));
  for(const [id,p] of Object.entries(PALETTES))add(grid,'accent',id,t(...p.label),p.swatches);box.append(grid);
- const saved=node(doc,'small',t('Die Auswahl wird pro Home-Assistant-Konto in diesem Browser gespeichert.','The selection is saved per Home Assistant account in this browser.'));saved.className='appearance-saved';saved.setAttribute('aria-live','polite');box.append(saved);return box;
+ const saved=node(doc,'small','');saved.className='appearance-saved';saved.setAttribute('aria-live','polite');box.append(saved);return box;
 }

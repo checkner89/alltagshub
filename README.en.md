@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.50.0-115e55" alt="Version 0.50.0">
+<img src="https://img.shields.io/badge/Version-0.51.0-115e55" alt="Version 0.51.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -23,6 +23,10 @@ Today prioritizes tasks, appointments and shopping. Collapse desktop navigation 
 The family plan has a compact entry on Today, with management in the family area. Task forms use available width and checking shopping items preserves scroll position.
 
 A shared spacing and typography system connects the modules. Household progress, calendar data and recipe photography form the visual hierarchy, while navigation, metrics and controls remain understated. All eight palettes and existing workflows remain available. Age-adapted child dashboards retain their character.
+
+## New in 0.51.0 · A calmer calendar with school breaks and holidays
+
+The calendar shows the week as a clean date strip with dots for tasks and events, then school breaks and public holidays, then the days with the time on the left and the title on the right. Calendar selection and refresh live together in **Manage calendars** at the end of the page. School breaks and holidays are set once for the whole household in **Settings → Calendar**, for all 16 German states. Explanatory text that did not help with using the app is gone everywhere, and settings are more compact.
 
 ## New in 0.50.0 · Richer demo and one place for Today settings
 

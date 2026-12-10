@@ -41,6 +41,11 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(prefs['ai_image_entity'],'ai_task.image')
         for bad in (True,123,'calendar.other','ai_task.x/y'):
             with self.assertRaises(ValueError): planner.clean_preferences({'ai_text_entity':bad})
+        prefs=planner.clean_preferences({'holiday_region':'DE-NW','holiday_school':True,'holiday_public':False})
+        self.assertEqual((prefs['holiday_region'],prefs['holiday_school'],prefs['holiday_public']),('DE-NW',True,False))
+        self.assertFalse(planner.clean_preferences({'holiday_region':'','holiday_school':True})['holiday_school'])
+        for bad in ('DE-XX','https://example.com',3):
+            with self.assertRaises(ValueError): planner.clean_preferences({'holiday_region':bad})
         planner.ensure(self.data,self.week)
         self.data['settings']=prefs
         data=export_data(self.data,'all')

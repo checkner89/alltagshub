@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from copy import deepcopy
 from test_planner import planner
-from household_test.holidays import holiday_query,holiday_rows,HolidayCache,rolling_school_start
+from household_test.holidays import holiday_query,holiday_rows,HolidayCache,rolling_school_start,holiday_window,holiday_all,holiday_view
 from household_test.insights import household_insights,project_insights
 from household_test.pantry import change_pantry
 from household_test.access_policy import can_change
@@ -19,6 +19,18 @@ class HolidayTests(unittest.TestCase):
         for bad in ({'consent':False},{'region':'https://example.com'},{'kind':'invalid'}):
             with self.assertRaises(ValueError):holiday_query({'region':'DE-NW','kind':'school','consent':True,**bad},start)
         with self.assertRaises(ValueError):holiday_rows([dict(row,endDate='2026-12-01')],start,'school')
+
+    def test_year_window_and_upcoming(self):
+        start=date(2026,12,7)
+        endpoint,params=holiday_window({'region':'DE-NW','kind':'public','consent':True},start)
+        self.assertEqual((endpoint,params['validFrom'],params['validTo'],params['subdivisionCode']),('PublicHolidays','2026-01-01','2027-12-31','DE-NW'))
+        doc=[{'startDate':'2026-12-25','endDate':'2026-12-25','name':[{'language':'DE','text':'1. Weihnachtstag'}]},{'startDate':'2026-12-08','endDate':'2026-12-08','name':[{'language':'EN','text':'Sample'}]},{'startDate':'2027-01-01','endDate':'2027-01-01','name':[{'language':'DE','text':'Neujahr'}]}]
+        rows=holiday_all(doc,'public')
+        self.assertEqual([r['start'] for r in rows],['2026-12-08','2026-12-25','2027-01-01'])
+        week,upcoming=holiday_view(rows,start)
+        self.assertEqual([r['summary'] for r in week],['Sample'])
+        self.assertEqual([r['summary'] for r in upcoming],['1. Weihnachtstag','Neujahr'])
+        self.assertEqual(holiday_view(rows,date(2026,12,21))[0][0]['end'],'2026-12-26')
 
     def test_rolling_timetable_period(self):
         today=date(2026,12,31)

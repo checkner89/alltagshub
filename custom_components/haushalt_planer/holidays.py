@@ -19,10 +19,26 @@ def holiday_query(payload,start):
         raise ValueError('Select a German state, holiday type and consent')
     return KINDS[kind], {'countryIsoCode':'DE','subdivisionCode':region,'languageIsoCode':'DE','validFrom':start.isoformat(),'validTo':(start+timedelta(days=6)).isoformat()}
 
-def holiday_rows(doc,start,kind):
+def holiday_window(payload,start):
+    """One provider request covers the current and the next calendar year."""
+    endpoint,_=holiday_query(payload,start)
+    return endpoint,{'countryIsoCode':'DE','subdivisionCode':payload['region'],'languageIsoCode':'DE','validFrom':date(start.year,1,1).isoformat(),'validTo':date(start.year+1,12,31).isoformat()}
+
+def holiday_all(doc,kind):
+    """All provider rows with exclusive end, deduplicated and sorted."""
+    return holiday_rows(doc,date(1900,1,1),kind,days=None)
+
+def holiday_view(rows,start,limit=3):
+    """Rows touching the seven days from start plus the next entries within a year."""
+    end=start+timedelta(days=7); horizon=start+timedelta(days=366)
+    week=[r for r in rows if r['start']<end.isoformat() and r['end']>start.isoformat()]
+    upcoming=[r for r in rows if end.isoformat()<=r['start']<horizon.isoformat()][:limit]
+    return week,upcoming
+
+def holiday_rows(doc,start,kind,days=7):
     """Provider dates are inclusive. Convert to exclusive end for the app calendar."""
-    if not isinstance(doc,list) or len(doc)>300 or kind not in KINDS: raise ValueError('Invalid holiday response')
-    end=start+timedelta(days=7)
+    if not isinstance(doc,list) or len(doc)>600 or kind not in KINDS: raise ValueError('Invalid holiday response')
+    end=start+timedelta(days=days) if days else date(9999,1,1)
     out={}
     for row in doc:
         if not isinstance(row,dict): raise ValueError('Invalid holiday record')

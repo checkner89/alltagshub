@@ -1,7 +1,7 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.50.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.50.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.50.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.50.0';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.51.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.51.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.51.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.51.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -133,7 +133,7 @@ function stockReviewUI(p,t,main){
  if(p.tab!=='pantry'||p.hasActiveEditor?.()||!p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key==='shopping'))return;
  const rows=stockReview(p.data),target=main.querySelector('.pantry-inventory');if(!rows.length||!target)return;
  const details=el(p,'details');details.className='smart-stock-review';details.dataset.experienceDisclosure='smart-stock-review';details.open=record(p).disclosures?.['smart-stock-review']??false;
- details.append(el(p,'summary',t('Nachkaufbedarf prüfen','Review restocking needs')+' · '+rows.length),el(p,'small',t('Vorschau bis zum Zielbestand. Namensgleiche offene Artikel sind keine Mengenbestätigung.','Preview up to target stock. Matching open item names do not confirm quantities.')));
+ details.append(el(p,'summary',t('Nachkaufbedarf prüfen','Review restocking needs')+' · '+rows.length),el(p,'small',''));
  const number=new Intl.NumberFormat(t('de-DE','en-GB'),{maximumFractionDigits:3});
  for(const item of rows.slice(0,12)){
   const row=el(p,'div');row.className='smart-review-row';const copy=el(p,'div');copy.append(el(p,'strong',item.name),el(p,'small',item.onList?t('Name bereits auf einer offenen Liste · Menge prüfen','Name already on an open list · check quantity'):t('Kein gleichnamiger offener Artikel','No matching open item')));
@@ -334,11 +334,11 @@ function familyLifeSections(p,t,body,d,admin,child,send,field,remove,state){
  const captions={birthday:t('Geburtstag','Birthday'),anniversary:t('Jahrestag','Anniversary'),activity:t('Aktivität','Activity'),trip:t('Urlaub / Reise','Holiday / trip')};
  const section=(title)=>{const a=el(p,'section');a.className='family-life-section';a.append(el(p,'h3',title));body.append(a);return a};
  const select=(choices,value)=>{const n=el(p,'select');for(const [v,label] of choices){const o=el(p,'option',label);o.value=v;n.append(o)}n.value=value;return n};
- const week=section(t('Gemeinsame Familienwoche','Shared family week'));week.append(el(p,'small',t('Die nächsten sieben Tage · ausdrücklich geteilte Einträge. Private Schul- und Betreuungstermine bleiben im jeweiligen Profil.','Next seven days · explicitly shared items. Private school and care events stay in their profiles.')));
+ const week=section(t('Gemeinsame Familienwoche','Shared family week'));week.append(el(p,'small',''));
  for(const [date,rows] of familyWeekGroups(d.week)){const group=el(p,'div');group.className='family-life-day';group.append(el(p,'strong',date));for(const row of rows)group.append(el(p,'div',captions[row.kind]+' · '+row.title));week.append(group)}
  if(!d.week?.length)week.append(el(p,'small',t('Keine gemeinsamen Termine in den nächsten sieben Tagen.','No shared events in the next seven days.')));
  const occasions=section(t('Geburtstage & Jahrestage','Birthdays & anniversaries'));
- occasions.append(el(p,'small',t('Jährliche Wiederholung. Nur freiwillig für den Haushalt eingetragene Anlässe, keine Übernahme privater Geburtsdaten.','Annual recurrence. Only occasions deliberately shared with the household; no import of private birth dates.')));
+ occasions.append(el(p,'small',''));
  function occasionEditor(parent,item=null){
   const form=el(p,'div');form.className='family-life-fields';
   const [titleLabel,title]=field(t('Anlass / Titel','Occasion / title'),'text',item?.title||''),[dateLabel,date]=field(t('Datum','Date'),'date',item?.date||p.data.today),kind=select([['birthday',captions.birthday],['anniversary',captions.anniversary]],item?.kind||'birthday');kind.setAttribute('aria-label',t('Anlassart','Occasion type'));
@@ -409,7 +409,7 @@ function sharedFamilyPlanUI(p,t,main,child=false){
  function planToolbar(bottom=false){const bar=el(p,'div');bar.className='family-plan-toolbar';if(!bottom&&state.data)bar.append(btn(p,t('Aktualisieren','Refresh'),()=>send('family_plan_read')));const close=btn(p,t('Plan schließen','Close plan'),closePlan);close.dataset.familyPlanClose='true';bar.append(close);if(!child&&tab==='family')bar.append(btn(p,t('Zur Startseite','Back to Today'),()=>go(p,'dashboard')));return bar}
  function draw(){
   body.replaceChildren();const d=state.data;
-  if(!d){body.append(el(p,'small',t('Nur ausdrücklich geteilte Einträge des Haushalts.','Only entries explicitly shared with the household.')),btn(p,t('Familienplan laden','Load family plan'),()=>send('family_plan_read')),planToolbar());return}
+  if(!d){body.append(el(p,'small',''),btn(p,t('Familienplan laden','Load family plan'),()=>send('family_plan_read')),planToolbar());return}
   body.append(planToolbar());familyLifeSections(p,t,body,d,admin,child,send,field,remove,state);body.append(el(p,'h3',t('Unsere gemeinsamen Ziele','Our shared goals')));
   if(admin){
    const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Gemeinsames Ziel','Shared goal')), [num,target]=field(t('Zielanzahl','Target count'),'number','4');target.min='1';target.max='10000';target.step='1';
@@ -422,7 +422,7 @@ function sharedFamilyPlanUI(p,t,main,child=false){
   body.append(el(p,'h3',t('Geplante Familienaktivitäten','Planned family activities')));
   if(admin){const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Aktivität','Activity')), [dateLabel,date]=field(t('Datum','Date'),'date',p.data.today);date.min=p.data.today;const kind=el(p,'select');kind.setAttribute('aria-label',t('Art','Type'));for(const [v,n] of Object.entries(kinds)){const o=el(p,'option',n);o.value=v;kind.append(o)}
    const [routeLabel,route]=field(t('Komoot-Tourenlink (optional)','Komoot tour link (optional)'),'url');route.maxLength=512;route.placeholder='https://www.komoot.com/tour/…';
-   form.append(label,dateLabel,kind,routeLabel,el(p,'small',t('Nur gespeicherte Tourenlinks; keine Standortfreigabe.','Saved route links only; no location sharing.')),btn(p,t('Aktivität planen','Plan activity'),()=>{if(title.value.trim()&&date.value)send('family_activity_add',{title:title.value.trim(),date:date.value,kind:kind.value,route:route.value.trim()})}));const add=el(p,'details');add.className='family-plan-add';add.append(el(p,'summary',t('Aktivität planen','Plan activity')),form);body.append(add)}
+   form.append(label,dateLabel,kind,routeLabel,el(p,'small',''),btn(p,t('Aktivität planen','Plan activity'),()=>{if(title.value.trim()&&date.value)send('family_activity_add',{title:title.value.trim(),date:date.value,kind:kind.value,route:route.value.trim()})}));const add=el(p,'details');add.className='family-plan-add';add.append(el(p,'summary',t('Aktivität planen','Plan activity')),form);body.append(add)}
   const activities=[...d.activities].sort((a,b)=>Number(a.done)-Number(b.done)||a.date.localeCompare(b.date));
   for(const a of activities){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',a.title),el(p,'small',a.date+' · '+(kinds[a.kind]||'')+(a.done?' · '+t('Erledigt','Done'):'')));
    if(!child&&typeof a.route==='string'&&/^https:\/\/www\.komoot\.com\/tour\/\d{1,20}$/.test(a.route)){const link=el(p,'a',t('Tour in Komoot öffnen','Open tour in Komoot'));link.href=a.route;link.target='_blank';link.rel='noopener noreferrer';row.append(link)}
@@ -456,7 +456,7 @@ function childWalletPanel(p,t,container,target=null){
  function draw(){
   body.replaceChildren();const d=state.data;
   if(!d){body.append(btn(p,t('Taschengeld laden','Load pocket money'),()=>send(read)));return}
-  body.append(el(p,'strong',money(d.balance_cents)),el(p,'small',t('Erfasstes Guthaben · keine Bankverbindung oder automatische Auszahlung.','Recorded balance · no bank connection or automatic payout.')),btn(p,t('Aktualisieren','Refresh'),()=>send(read)));
+  body.append(el(p,'strong',money(d.balance_cents)),el(p,'small',''),btn(p,t('Aktualisieren','Refresh'),()=>send(read)));
   if(d.schedule.cents)body.append(el(p,'p',money(d.schedule.cents)+' · '+(d.schedule.period==='weekly'?t('wöchentlich','weekly'):t('monatlich','monthly'))+' · '+(d.due?t('Aktueller Zeitraum noch offen','Current period not recorded'):t('Aktueller Zeitraum erfasst','Current period recorded'))));
   if(admin){
    const fields=el(p,'div');fields.className='child-reward-fields';
@@ -468,7 +468,7 @@ function childWalletPanel(p,t,container,target=null){
    const recordAmount=action=>{const cents=walletCents(m.value),label=n.value.trim();if(cents>0&&label)confirm(fields,(action==='wallet_admin_credit'?t('Erhalten: ','Received: '):t('Ausgegeben: ','Spent: '))+money(cents),()=>send(action,{cents,label,confirmation:'RECORD_MONEY'}))};
    fields.append(ml,nl,btn(p,t('Gutschrift erfassen','Record credit'),()=>recordAmount('wallet_admin_credit')),btn(p,t('Ausgabe erfassen','Record expense'),()=>recordAmount('wallet_admin_debit')));body.append(fields);
   }
-  body.append(el(p,'h3',t('Wünsche & Sparziele','Wishes & savings goals')),el(p,'small',t('Fortschritt vergleicht jeden Wunsch mit demselben Guthaben; Geld wird nicht reserviert.','Each goal compares with the same balance; money is not reserved.')));
+  body.append(el(p,'h3',t('Wünsche & Sparziele','Wishes & savings goals')),el(p,'small',''));
   const form=el(p,'div');form.className='child-reward-fields';const [tl,title]=field(t('Mein Wunsch','Wish')), [gl,goal]=field(t('Sparziel (€)','Savings target (€)'));goal.inputMode='decimal';
   form.append(tl,gl,btn(p,t('Wunsch hinzufügen','Add wish'),()=>{const cents=walletCents(goal.value);if(cents>0&&title.value.trim())send(admin?'wallet_admin_wish_add':'wallet_wish_add',{title:title.value.trim(),cents})}));body.append(form);
   for(const wish of d.wishes){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',wish.title),el(p,'small',money(wish.target_cents)+' · '+(wish.status==='done'?t('Erfüllt','Fulfilled'):money(Math.max(0,wish.target_cents-d.balance_cents))+' '+t('fehlen','remaining'))));const bar=el(p,'progress');bar.max=wish.target_cents;bar.value=Math.min(wish.target_cents,d.balance_cents);bar.setAttribute('aria-label',wish.title);row.append(bar);
@@ -506,7 +506,7 @@ function childRewardPanel(p,t,container,target=null){
  }
  function draw(){
   body.replaceChildren();if(!data)return;
-  body.append(el(p,'strong',String(data.available)+' '+t('Alltagspunkte verfügbar','household points available')),el(p,'small',t('Punkte werden erst nach ausdrücklicher Freigabe abgezogen.','Points are only deducted after explicit approval.')));
+  body.append(el(p,'strong',String(data.available)+' '+t('Alltagspunkte verfügbar','household points available')),el(p,'small',''));
   body.append(btn(p,t('Aktualisieren','Refresh'),()=>send(admin?'child_admin_read':'child_read')));
   if(admin){
    const fields=el(p,'div');fields.className='child-reward-fields';
@@ -634,7 +634,7 @@ const FAMILY_REWARD_EXAMPLES=Object.freeze([
 function familyRewardExamples(p,t,main){
  const d=p.rewardDraft;if(p.tab!=='rewards'||!d||d.id||p.busy||!p.data.self_person||!p.rewardEnabled?.())return;
  const title=main.querySelector('[data-reward-field="title"]'),cost=main.querySelector('[data-reward-field="cost"]');if(!title||!cost)return;
- const box=el(p,'details');box.className='reward-examples-picker';box.append(el(p,'summary',t('Belohnungsideen auswählen','Choose reward ideas')),el(p,'small',t('Beispiele zur freien Anpassung. Gemeinsame Zeit ist kein Pflichtprogramm; Grundbedürfnisse bleiben unabhängig von Punkten.','Editable suggestions. Shared time is optional; basic needs are independent of points.')));
+ const box=el(p,'details');box.className='reward-examples-picker';box.append(el(p,'summary',t('Belohnungsideen auswählen','Choose reward ideas')),el(p,'small',''));
  const label=el(p,'label',t('Zielgruppe','Age group')),select=el(p,'select');
  const names={adventure:t('Kleine Kinder','Younger children'),explorer:t('Schulkinder','School children'),teen:t('Teens','Teens'),family:t('Familie','Family'),adult:t('Erwachsene','Adults')};
  for(const [key,name] of Object.entries(names)){const o=el(p,'option',name);o.value=key;select.append(o)}select.value='family';label.append(select);box.append(label);
@@ -680,7 +680,7 @@ function homeLayoutFields(p,t){
  const people=(p.data?.people||[]).filter(x=>x&&x.id);
  more.append(field(t('Aufgaben anzeigen für','Show tasks for'),'person',[['',t('Alle Personen','Everyone')],...people.map(x=>[x.id,String(x.name||'')])],people.some(x=>x.id===layout.person)?layout.person:''),
   field(t('Beim Öffnen zeigen','Open on start'),'start',[['dashboard',t('Heute','Today')],['week',t('Kalender','Calendar')]],layout.start==='week'?'week':'dashboard'),
-  el(p,'small',t('Gilt für dein HA-Konto auf allen Geräten.','Applies to your HA account on every device.')));
+  el(p,'small',''));
  return more;
 }
 // 0.49: content before tools. Each page shows what the household needs to see first,
@@ -702,9 +702,9 @@ function contentFirst(p,t,main){
  }
  if(p.tab==='week'){
   const cal=kids('section.calendar'),grid=kids('.week-grid');
-  const overlay=kids('section.native-calendar-overlay'),events=overlay?.querySelector('.calendar-event,.calendar-last-sync,.calendar-event-count');
-  if(cal&&grid){let anchor=events?overlay:cal;if(events&&cal.nextElementSibling!==overlay)cal.after(overlay);for(const n of [kids('section.info-panel'),kids('.metrics'),kids('.agenda-head'),grid]){if(n){anchor.after(n);anchor=n}}}
+  if(cal&&grid){let anchor=cal;for(const n of [kids('section.info-panel'),kids('section.overdue'),grid,kids('[data-calendar-more]'),kids('.metrics')]){if(n){anchor.after(n);anchor=n}}}
   for(const d of grid?.querySelectorAll(':scope>.day-card')||[]){const content=[...d.children].filter(c=>!c.classList.contains('day-heading')&&!['P','SMALL','H2','H3'].includes(c.tagName));d.classList.toggle('day-card-empty',!content.length)}
+  const manage=kids('section.native-calendar-overlay');if(manage)main.append(manage);
  }
  if(p.tab==='meals'){
   const sugg=kids('section.weekly-suggestions'),ws=kids('.meal-workspace');
@@ -933,7 +933,7 @@ function nativeImportUI(p,t,main){
   }catch{if(valid()){p.error=t('HA-Liste konnte nicht übernommen werden.','Unable to copy HA list.');p.render()}}
   finally{if(run.isConnected)run.disabled=false}
  });
- box.append(el(p,'small',t('Nur Namen offener Artikel kopieren; keine Notizen, keine Synchronisierung.','Copy open item names only; no notes or synchronization.')),select,run);target.append(box)
+ box.append(el(p,'small',''),select,run);target.append(box)
 }
 function shoppingLayout(p,t,main){if(p.tab!=='shopping')return;const source=main.querySelector('.shopping-source'),editor=main.querySelector('.shopping-quick'),counts=main.querySelector('.shopping-counts');if(!source||!editor)return;const select=source.querySelector('[data-kitchen-list]')||source.querySelector('[data-shopping-source]');const name=select?.selectedOptions?.[0]?.textContent?.trim()||t('Einkaufsliste','Shopping list');const list=disclosure(p,'shopping-source',t('Liste: ','List: ')+name,[source]);if(list)list.classList.add('experience-shopping-source');if(counts){const management=main.querySelector('.shopping-management');if(management)management.before(counts);else main.append(counts);counts.classList.add('experience-shopping-counts')}editor.classList.add('experience-shopping-editor');const addLine=editor.querySelector('.shopping-add-line'),extras=editor.querySelector('.shopping-extra'),cancel=editor.querySelector('.shopping-cancel'),batch=editor.querySelector('.experience-shopping-batch');if(addLine&&extras&&cancel&&!p.shoppingDraft?.id){const tools=el(p,'div');tools.className='experience-shopping-tools';extras.before(tools);tools.append(extras);if(batch)tools.append(batch);tools.append(cancel);cancel.textContent=t('Leeren','Clear');const name=addLine.querySelector('input');const sync=()=>{cancel.hidden=!name?.value?.trim()&&!p.shoppingDraft?.quantity&&!p.shoppingDraft?.note&&!p.shoppingDraft?.custom_category&&(!p.shoppingDraft?.category||p.shoppingDraft.category==='other')&&(p.shoppingDraft?.list_id??p.kitchenListId())===p.kitchenListId()};sync();name?.addEventListener('input',sync);for(const field of extras.querySelectorAll('input,select'))field.addEventListener('input',()=>{cancel.hidden=false})}}
 
@@ -974,7 +974,7 @@ function shoppingWorkspace(p,t,main){
  main.classList.add('kitchen-shopping-page');
  const heading=main.querySelector('.pageintro h2');if(heading)heading.textContent=t('Einkaufsliste','Shopping list');
  const toolbar=el(p,'div');toolbar.className='shopping-workflow-toolbar';source.before(toolbar);toolbar.append(source);
- const hint=el(p,'small',t('Liste wählen und Artikel sammeln. Mit „Einkaufen“ startest du den kompakten Abhakmodus.','Choose a list and add items. Select “Shop” to start the compact check-off mode.'));hint.className='shopping-workflow-hint';toolbar.after(hint);
+ const hint=el(p,'small','');hint.className='shopping-workflow-hint';toolbar.after(hint);
  const layout=el(p,'div'),primary=el(p,'div'),side=el(p,'aside');layout.className='shopping-workspace';primary.className='shopping-workspace-main';side.className='shopping-workspace-side';side.setAttribute('aria-label',t('Weitere Einkaufsfunktionen','Additional shopping tools'));
  editor.before(layout);layout.append(primary,side);
  const list=el(p,'div');list.className='shopping-list-content';list.append(el(p,'h2',t('Deine Liste','Your list')),counts);
@@ -1135,7 +1135,7 @@ function mealImpactUI(p,t,main){
   for(const x of v.ingredients||[]){const row=el(p,'p',String(x.name)+' · '+String(x.before)+' → '+String(x.after)+' '+String(x.unit)+(x.review?' · '+t('Manuell prüfen','Review manually'):''));box.append(row)}
   if(!v.ingredients?.length)box.append(el(p,'small',t('Keine berechenbare Mengenänderung.','No calculated quantity change.')));
   if(v.ingredient_count>v.ingredients?.length||v.manual)box.append(el(p,'small',t('Weitere oder uneindeutige Positionen bitte separat prüfen.','Review additional or ambiguous items separately.')));
-  box.append(el(p,'small',t('Speichern ändert nur den Speiseplan. Den Einkauf danach bewusst abgleichen.','Saving changes the meal plan only. Reconcile shopping separately.')));
+  box.append(el(p,'small',''));
  }
  target.before(box);
  const editor=target.closest('.meal-editor');
@@ -1204,7 +1204,7 @@ function familyLayout(p,t,main){
 function switchProfile(p,id){const select=p.shadowRoot.querySelector('[data-private-select]');if(!select||p.privateDraft||p.privatePending||!p.privateItems?.some(x=>x.id===id))return;select.value=id;select.dispatchEvent(new Event('change',{bubbles:true,composed:true}))}
 function family(p,t,main){
  if(p.tab!=='family'||p.privateDraft||p.privatePending||!p.privateEnabled?.()||!p.privateItems?.length||p.privateItems.length>8)return;
- const section=el(p,'section');section.className='experience-family';section.append(el(p,'h2',t('Deine Familienbereiche','Your family spaces')),el(p,'small',t('Es werden nur Profile angezeigt, für die dein Konto Zugriff hat.','Only profiles your account can access are shown.')));
+ const section=el(p,'section');section.className='experience-family';section.append(el(p,'h2',t('Deine Familienbereiche','Your family spaces')),el(p,'small',''));
  const grid=el(p,'div');grid.className='experience-profile-list';
  for(const x of p.privateItems){const b=btn(p,'',()=>switchProfile(p,x.id));b.dataset.experienceProfile=x.id;b.setAttribute('aria-pressed',String(p.privateId===x.id));const initials=el(p,'span',String(x.name||'?').trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]||'').join('').toUpperCase());initials.className='experience-avatar';initials.setAttribute('aria-hidden','true');const copy=el(p,'span');copy.append(el(p,'strong',x.name),el(p,'small',p.privateProfileName(x.profile_type)));b.append(initials,copy,el(p,'span',p.privateId===x.id?'✓':'›'));grid.append(b)}section.append(grid);
  const select=main.querySelector('[data-private-select]');if(select){const label=select.closest('label');if(label){const current=p.privateItems.find(x=>x.id===p.privateId);label.hidden=true;label.after(grid);const compact=disclosure(p,'family-profiles',current?t('Profil wechseln: ','Switch profile: ')+current.name:t('Profil auswählen','Select profile'),[grid],!current);if(compact){compact.classList.add('experience-family-profiles');if(current){const badge=el(p,'span',String(current.name||'?').trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]||'').join('').toUpperCase());badge.className='experience-avatar';badge.setAttribute('aria-hidden','true');compact.querySelector('summary')?.prepend(badge);}for(const b of grid.querySelectorAll('button'))b.addEventListener('click',()=>{compact.open=false;record(p).disclosures['family-profiles']=false},true)}return}}const intro=main.querySelector('.pageintro');if(intro)intro.after(section)
@@ -1245,7 +1245,7 @@ function familyOverviewUI(p,t,section){
  const r=record(p);let state=r.familyOverview;if(!state||state.scope!==key){state={scope:key,busy:false,error:'',rows:null,loaded:0};r.familyOverview=state}
  const box=el(p,'details');box.className='experience-family-overview';box.open=!!(state.rows||state.busy||state.error);box.append(el(p,'summary',t('Weitere freigegebene Familienprofile','Other shared family profiles')));
  const head=el(p,'div');head.className='head';head.append(el(p,'h3',t('Gemeinsame Termine','Shared appointments')));const load=btn(p,state.busy?t('Laden …','Loading …'):t('Freigegebene Profile anzeigen','Show authorized profiles'),()=>loadFamilyOverview(p,t,state));load.dataset.familyOverviewLoad='true';load.disabled=state.busy||p.busy;head.append(load);box.append(head);
- const privacy=el(p,'details');privacy.className='family-scope-info';privacy.append(el(p,'summary',t('Welche Termine werden gezeigt?','Which appointments are shown?')),el(p,'small',t('Nur auf Abruf: Termine aus bis zu acht freigegebenen Profilen. Keine persönlichen Profile, Notizen, Gesundheitsdaten oder KI-Übertragung.','On demand: appointments from up to eight authorized profiles. No personal spaces, notes, health data or AI transfer.')));box.append(privacy);
+ const privacy=el(p,'details');privacy.className='family-scope-info';privacy.append(el(p,'summary',t('Welche Termine werden gezeigt?','Which appointments are shown?')),el(p,'small',''));box.append(privacy);
  if(state.error){const err=el(p,'p',state.error);err.setAttribute('role','alert');box.append(err)}
  if(state.rows){box.append(el(p,'small',state.loaded+' '+t('Profile geladen · Vorschau, nicht vollständig','profiles loaded · preview, not exhaustive')));schoolBreakNotice(p,t,box,state.rows);const groups=new Map();for(const row of state.rows){if(!groups.has(row.profileId))groups.set(row.profileId,[]);groups.get(row.profileId).push(row)}const columns=el(p,'div');columns.className='shared-family-columns';for(const rows of groups.values()){const column=el(p,'article');column.className='shared-family-column';column.append(el(p,'h3',String(rows[0].profileName||'')));for(const row of rows){const item=el(p,'div');item.className='experience-family-event';item.append(el(p,'strong',row.title||p.privateKindName(row.kind)),el(p,'small',p.privateTime(row.occurrence)));const status=lessonStatus(p,row,row.day),label=schoolBreakLabel(p,t,row,row.day);if(label){item.dataset.schoolBreakStatus=status;item.append(el(p,'small',label))}if(row.kind==='absence'&&row.end)item.append(el(p,'small',t('Abwesend bis ','Away until ')+p.privateTime(row.end)));column.append(item)}columns.append(column)}box.append(columns);if(!state.rows.length)box.append(el(p,'p',t('Keine Termine in der Vorschau.','No appointments in this preview.')));box.append(btn(p,t('Übersicht schließen','Close overview'),()=>{state.rows=null;state.error='';p.render()}))}
  section.append(box);
@@ -1260,7 +1260,7 @@ export function schoolBreakStatus(event,day,period){
 function schoolBreakScope(p){
  if(!permitted(p)||p.tab!=='family'||p.ownerDocument.hidden||p.privateDraft||p.privatePending||p.activeDialog||!p.privateEnabled?.()||['tablet','kiosk'].includes(p.getAttribute('data-device-mode')))return null;
  const r=p.privateRecord;if(!r||r.id!==p.privateId||!p.privateItems?.some(x=>x.id===r.id))return null;
- const user=p.hass.user.id,opt=readRegionalOptions(user),today=p.data.today;
+ const user=p.hass.user.id,opt=readRegionalOptions(p),today=p.data.today;
  if(!opt.school||!/^\d{4}-\d{2}-\d{2}$/.test(today)||!Number.isFinite(Date.parse(today+'T00:00:00Z')))return null;
  const end=new Date(Date.parse(today+'T00:00:00Z')+7*86400000).toISOString().slice(0,10);
  return {key:JSON.stringify([p.platformClient.requestScope(),user,p.accessEpoch,opt.region,today]),region:opt.region,today,end};
@@ -1300,7 +1300,7 @@ function schoolBreakNotice(p,t,section,events){
  if(!events.some(e=>e.kind==='lesson'&&e.school_break_pause===true))return;
  const s=schoolBreakState(p),n=el(p,'div');n.className='school-break-notice';n.setAttribute('role','status');
  if(!s){
-  n.append(el(p,'small',t('Ferienpause aktivierbar: Unter Wochenplan → Ferien & Feiertage das Bundesland wählen und Schulferien erlauben. Bis dahin bleibt der Ferienstatus offen.','To use school break pauses: in Week → School breaks & public holidays select a German state and enable school holidays. Until then the break status is unknown.')),btn(p,t('Zum Wochenplan','Go to week'),()=>go(p,'week')));
+  n.append(el(p,'small',t('Schulferien unter Einstellungen → Kalender aktivieren.','Enable school breaks in Settings → Calendar.')),btn(p,t('Zum Wochenplan','Go to week'),()=>go(p,'week')));
  }else if(!p.platformClient.isOnline())n.append(el(p,'small',t('Offline – Ferienstatus offen. Kein Unterricht wird als ausgefallen angenommen.','Offline – school break status unknown. No lesson is assumed cancelled.')));
  else if(s.phase==='error'&&s.expires>Date.now()){
   n.append(el(p,'small',t('Ferienkalender nicht erreichbar. Unterricht bleibt sichtbar und der Ferienstatus offen.','School holiday calendar unavailable. Lessons remain visible and status unknown.')));
@@ -1320,7 +1320,7 @@ function familyAgendaUI(p,t,main){
  const section=el(p,'section');section.className='experience-family-agenda';const h=el(p,'div');h.className='head';h.append(el(p,'h2',t('Familienwoche','Family week')),el(p,'small',String(r.name||'')));section.append(h);
  const days=familyAgenda(r,p.data.today,p.hass?.config?.time_zone);schoolBreakNotice(p,t,section,days.flatMap(({day,rows})=>rows.map(e=>({...e,day}))));for(const {day,rows} of days){const group=el(p,'div');group.className='experience-family-day';group.append(el(p,'h3',new Date(day+'T12:00:00').toLocaleDateString(t('de-DE','en-GB'),{weekday:'short'})+' · '+displayDate(day)));for(const e of rows){const row=el(p,'div');row.className='experience-family-event';row.append(el(p,'strong',String(e.title||p.privateKindName(e.kind))),el(p,'small',p.privateTime(e.occurrence||e.start)+' · '+p.privateKindName(e.kind)));const status=lessonStatus(p,e,day),label=schoolBreakLabel(p,t,e,day);if(label){row.dataset.schoolBreakStatus=status;row.append(el(p,'small',label))}if(e.subject)row.append(el(p,'small',e.subject));if(e.repeat&&e.repeat!=='none')row.append(el(p,'small',e.repeat==='biweekly'?t('Alle zwei Wochen','Every two weeks'):e.repeat==='weekly'?t('Wöchentlich','Weekly'):t('Täglich','Daily')));if(e.kind==='absence'&&e.end)row.append(el(p,'small',t('Abwesend bis ','Away until ')+p.privateTime(e.end)));if(e.kind==='holiday_care'&&e.end&&e.repeat==='none')row.append(el(p,'small',t('Betreuung bis ','Care until ')+p.privateTime(e.end)));group.append(row)}section.append(group)}
  if(!days.length)section.append(el(p,'small',t('Keine gespeicherten Profiltermine für die nächsten sieben Tage.','No saved profile appointments in the next seven days.')));if(r.week_total>100)section.append(el(p,'small',t('Erste 100 Termine der Woche. Weitere im Profilverlauf.','First 100 events of the week. More in profile history.')));
- const help=el(p,'details');help.className='family-scope-info';help.append(el(p,'summary',t('Zur Vorschau','About the preview')),el(p,'small',t('Bis zu 100 geladene Vorkommen dieses Profils in den nächsten sieben Tagen. Verknüpfte HA-Kalender stehen separat darunter.','Up to 100 loaded occurrences from this profile in the next seven days. Linked HA calendars appear separately below.')));section.append(help);
+ const help=el(p,'details');help.className='family-scope-info';help.append(el(p,'summary',t('Zur Vorschau','About the preview')),el(p,'small',''));section.append(help);
  const actions=el(p,'div');actions.className='experience-quick family-quick-actions';for(const [kind,label] of [['note',t('Notiz','Note')],['packing',t('Packliste','Packing list')],['handover',t('Übergabe','Handover')]]){const b=btn(p,label,()=>{if(!permitted(p)||p.busy||p.privateDraft||p.privateRecord?.id!==r.id||p.privateId!==r.id)return;const now=p.privateLocalTime(new Date().toISOString());p.privateOpenDraft('event',{kind,start:now,heading:label})});b.dataset.familyQuick=kind;const plus=el(p,'span','+');plus.setAttribute('aria-hidden','true');b.prepend(plus);actions.append(b)}section.append(actions);familyOverviewUI(p,t,section);
  const profile=main.querySelector('[data-private-select]')?.closest('section');if(profile)profile.after(section);section.dataset.familyAgenda='true';
 }
@@ -1331,7 +1331,7 @@ function kitchen(p,r,t,main){
  if(p.tab!=='recipes'||!p.recipeCooking||!recipe){if(r.recipe)stopTimer(r);return}
  if(r.recipe&&r.recipe!==recipe.id)stopTimer(r);r.recipe=recipe.id;
  const box=el(p,'section');box.className='experience-cook-timer';box.append(el(p,'h3',t('Küchentimer','Cooking timer')));
- const note=el(p,'small',t('Läuft im geöffneten Kochmodus. Keine garantierte Hintergrundbenachrichtigung.','Runs while cooking mode is open. Background notifications are not guaranteed.'));box.append(note);
+ const note=el(p,'small','');box.append(note);
  const controls=el(p,'div');controls.className='experience-quick';
  const select=el(p,'select');select.setAttribute('aria-label',t('Minuten','Minutes'));select.dataset.cookTimerMinutes='true';for(const n of [1,2,3,5,10,15,20,30,45,60]){const opt=el(p,'option',n+' min');opt.value=String(n);select.append(opt)}select.value=String(r.minutes);select.disabled=!!r.deadline;select.addEventListener('change',()=>{r.minutes=Number(select.value);r.finished=false;update()});controls.append(select);
  const output=el(p,'strong');output.className='experience-timer-number';output.dataset.cookTimerDisplay='true';output.setAttribute('role','timer');controls.append(output);
@@ -1356,7 +1356,7 @@ function discreetWall(p,t,main){
 }
 function tablet(p,t,main){
  if(p.tab!=='dashboard'||!['tablet','kiosk'].includes(p.getAttribute('data-device-mode'))||p.dashboardDraft)return;
- const bar=el(p,'section');bar.className='experience-tablet';const date=new Date(p.data.today+'T12:00:00');bar.append(el(p,'h2',date.toLocaleDateString(t('de-DE','en-GB'),{weekday:'long'})+' · '+displayDate(p.data.today)),el(p,'small',t('Familienübersicht · Zugriff gemäß HA-Konto','Family overview · access according to HA account')));wallClock(p,bar,t);const weatherId=p.wallPreferences?.().weather,state=weatherId?p.platformClient.entityStates('weather')[weatherId]:null;if(state&&state.state!=='unknown'&&state.state!=='unavailable'&&Number.isFinite(state.attributes?.temperature)){const weather=el(p,'p',String(state.attributes.temperature)+' '+String(state.attributes.temperature_unit||'')+' · '+String(state.state));weather.className='wall-weather';bar.append(weather)}
+ const bar=el(p,'section');bar.className='experience-tablet';const date=new Date(p.data.today+'T12:00:00');bar.append(el(p,'h2',date.toLocaleDateString(t('de-DE','en-GB'),{weekday:'long'})+' · '+displayDate(p.data.today)),el(p,'small',''));wallClock(p,bar,t);const weatherId=p.wallPreferences?.().weather,state=weatherId?p.platformClient.entityStates('weather')[weatherId]:null;if(state&&state.state!=='unknown'&&state.state!=='unavailable'&&Number.isFinite(state.attributes?.temperature)){const weather=el(p,'p',String(state.attributes.temperature)+' '+String(state.attributes.temperature_unit||'')+' · '+String(state.state));weather.className='wall-weather';bar.append(weather)}
  const actions=el(p,'div');actions.className='experience-quick';const available=new Map(p.navigationGroups().flatMap(g=>g[3]));for(const key of ['week','my-tasks','shopping','meals','family'])if(available.has(key))actions.append(btn(p,available.get(key),()=>go(p,key)));
  actions.append(btn(p,t('Diskrete Ansicht','Discreet view'),()=>p.setWallDiscreet?.(true)));bar.append(actions);const overview=el(p,'div');overview.className='experience-wall-grid';const summary=todaySummary(p.data);if(available.has('my-tasks')||available.has('week')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Aufgaben heute','Tasks today')+' · '+summary.open));for(const task of summary.next){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<p.data.today?t('Überfällig','Overdue'):t('Heute','Today')));tile.append(row)}if(!summary.next.length)tile.append(el(p,'small',t('Keine offenen Aufgaben.','No open tasks.')));overview.append(tile)}if(available.has('meals')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Heute essen wir','Today’s meals')));for(const item of (p.data.today_meals?.items||[]).slice(0,4))tile.append(el(p,'p',String(item.title||'')));if(!p.data.today_meals?.items?.length)tile.append(el(p,'small',t('Noch nicht geplant.','Not planned yet.')));overview.append(tile)}if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping experience-wall-tile';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));overview.append(section)}bar.append(overview);main.prepend(bar);updateWallClock(p)
 }
@@ -1884,7 +1884,7 @@ function insightView(p,t,main){
   section.append(el(p,'h3',t('Monat im Blick','Month at a glance')),el(p,'small',latest.month+' · '+(s.scope==='household'?t('Haushalt','Household'):t('Persönlich','Personal'))),el(p,'strong',latest.done+' '+t('Aufgaben erledigt','tasks completed')),el(p,'small',latest.recorded?t('Erfasste Ist-Zeit: ','Recorded actual time: ')+fmt.format(latest.actual/60)+' h':t('Noch keine Ist-Zeit erfasst','No actual time recorded')),btn(p,t('Analysen öffnen','Open insights'),()=>go(p,'stats')));
   main.append(section);return
  }
- const box=el(p,'section');box.className='household-insights';box.append(el(p,'h2',t('Haushalt im Überblick','Household insights')),el(p,'small',t('Kalendermonate bis heute, ausschließlich gespeicherte Daten. Frühere gelöschte oder nicht erfasste Einträge fehlen.','Calendar months through today, using retained records only. Earlier deleted or unrecorded entries are missing.')));
+ const box=el(p,'section');box.className='household-insights';box.append(el(p,'h2',t('Haushalt im Überblick','Household insights')),el(p,'small',''));
  const settings=el(p,'details');settings.dataset.experienceDisclosure='insight-settings';settings.open=record(p).disclosures?.['insight-settings']??false;settings.append(el(p,'summary',t('Analyseansicht anpassen','Customize insights')));
  for(const [k,title] of [['workload',t('Zeit & Aufgabenverteilung','Time & task distribution')],['kitchen',t('Küche & Vorräte','Kitchen & inventory')],['advice',t('Optimierungshinweise','Improvement suggestions')],['dashboard',t('Monatsübersicht auf Startseite','Monthly overview on dashboard')]]){
   const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.checked=s.config[k];input.dataset.insightConfig=k;
@@ -1897,22 +1897,22 @@ function insightView(p,t,main){
   const grid=el(p,'div');grid.className='insight-kpis';
   const values=[[latest.done,t('Erledigt','Completed')],[latest.open,t('Offen (bis heute geplant)','Open (scheduled through today)')],[fmt.format(latest.planned/60)+' h',t('Planzeit','Planned time')],[latest.recorded?fmt.format(latest.actual/60)+' h':'–',t('Erfasste Ist-Zeit','Recorded actual time')]];
   for(const [v,label] of values){const cell=el(p,'div');cell.append(el(p,'strong',String(v)),el(p,'small',label));grid.append(cell)}a.append(grid,el(p,'small',latest.recorded+' / '+latest.done+' '+t('erledigte Aufgaben mit Ist-Zeit','completed tasks with actual time')));
-  if(latest.recorded){const diff=latest.matched_planned-latest.actual;a.append(el(p,'p',t('Plan-Ist-Differenz bei erfassten Aufgaben: ','Planned vs actual difference for recorded tasks: ')+(diff>0?'+':'')+fmt.format(diff)+' min'),el(p,'small',t('Keine nachgewiesene Zeitersparnis durch die App.','Not verified time saved by using the app.')))}
+  if(latest.recorded){const diff=latest.matched_planned-latest.actual;a.append(el(p,'p',t('Plan-Ist-Differenz bei erfassten Aufgaben: ','Planned vs actual difference for recorded tasks: ')+(diff>0?'+':'')+fmt.format(diff)+' min'),el(p,'small',''))}
   const trend=group(t('Monatsverlauf','Monthly trend')),max=Math.max(1,...model.months.map(x=>x.done+x.open));
   for(const m of model.months){const row=el(p,'div');row.className='insight-row';const bar=el(p,'progress');bar.max=max;bar.value=m.done;bar.setAttribute('aria-label',m.month+' '+t('Erledigte Aufgaben','Completed tasks'));row.append(el(p,'strong',m.month),bar,el(p,'small',m.done+' / '+(m.done+m.open)));trend.append(row)}
   const people=group(t('Aufgabenverteilung & Mental Load','Task distribution & mental load'));
   const total=model.people.reduce((n,x)=>n+x.planned,0);
   for(const x of model.people){const row=el(p,'div');row.className='insight-row';const bar=el(p,'progress');bar.max=Math.max(1,total);bar.value=x.planned;bar.setAttribute('aria-label',t('Anteil Planzeit','Share of planned time'));row.append(el(p,'strong',x.name||t('Nicht zugeteilt','Unassigned')),bar,el(p,'small',x.planned+' min · '+x.done+' '+t('erledigt','completed')+' · '+(x.recorded?x.actual+' min '+t('erfasst','recorded'):t('keine Ist-Zeit','no actual time'))));people.append(row)}
-  people.append(el(p,'small',t('Sichtbar sind zugewiesene Aufgaben und erfasste Zeit. Unsichtbare Planungsarbeit, emotionale Belastung und Fairness lassen sich daraus nicht messen.','Shows assigned tasks and recorded time. Invisible planning work, emotional burden and fairness cannot be measured from these records.')))
+  people.append(el(p,'small',''))
  }
  if(s.config.kitchen){
   if(Array.isArray(kitchen.shopping)){
-   const a=group(t('Einkaufsübersicht','Shopping overview'));a.append(el(p,'small',t('Aktuell gespeicherte Listenpositionen, keine Kaufhistorie oder Ausgaben.','Currently retained list items, not purchase history or spending.')));
+   const a=group(t('Einkaufsübersicht','Shopping overview'));a.append(el(p,'small',''));
    for(const x of kitchen.shopping){const cats=p.shoppingCategories?.()||[],label=cats.find(c=>c[0]===x.category)?.[1]||x.category;const row=el(p,'div');row.className='insight-row';row.append(el(p,'strong',label),el(p,'small',x.open+' '+t('offen','open')+' · '+x.checked+' '+t('abgehakt','checked')));a.append(row)}
   }
   if(kitchen.pantry){
    const a=group(t('Verbrauch & Lebensmittelverschwendung','Consumption & food waste'));
-   a.append(el(p,'strong',kitchen.pantry.expiry_risk+' '+t('Vorräte mit zu prüfendem Datum','stock items with dates to check')),el(p,'small',t('Abgelaufenes MHD bedeutet nicht automatisch verdorben. Nur ausdrücklich gebuchte Entsorgung zählt hier.','Passing a best-before date does not automatically mean spoiled. Only explicitly logged disposal is counted.')));
+   a.append(el(p,'strong',kitchen.pantry.expiry_risk+' '+t('Vorräte mit zu prüfendem Datum','stock items with dates to check')),el(p,'small',''));
    for(const x of kitchen.pantry.monthly_flows||[]){const row=el(p,'div');row.className='insight-row';row.append(el(p,'strong',x.unit),el(p,'small',fmt.format(x.consumed)+' '+t('verbraucht','consumed')+' · '+fmt.format(x.discarded)+' '+t('entsorgt','discarded')));a.append(row)}
    if(!kitchen.pantry.monthly_flows?.length)a.append(el(p,'p',t('Keine Verbrauchs- oder Entsorgungsbuchungen im laufenden Monat gespeichert.','No consumption or disposal records retained for this month.')));
    for(const x of kitchen.pantry.expiry_items||[])a.append(el(p,'small',x.name+' · '+x.date));
