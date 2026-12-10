@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.49.1
+
+- Heute ohne Dopplungen: Die Karte „Schnell erfassen“ entfällt, weil das **+** in der Kopfzeile dieselben fünf Einträge bietet und jede Karte ihren eigenen Hinzufügen-Button hat. Die alten Startseiten-Karten unter „Wochenfortschritt & Haushaltsstatus“ entfallen auf Heute; der Familienfortschritt (Sterne, Ziele) erscheint als normale Karte. / Today without duplicates: no Quick add card and no legacy status cards; family progress shows as a regular card.
+- Ein Einstieg zum Anpassen: „Ansicht anpassen“ öffnet und schließt „Startseite anpassen“ direkt unter dem Titel; der zusätzliche Kasten am Seitenende entfällt. / One customization entry point below the title.
+- Abstände: Checkboxen in Aufgaben- und Einkaufszeilen stehen mit 12 px Abstand zum Text. / Tighter checkbox spacing.
+- Smartphone: Die untere Leiste liegt wieder bündig am unteren Rand, damit unter ihr kein heller Streifen bleibt. / Bottom bar flush with the screen edge again.
+
 ## 0.49.0
 
 - Navigation vereinheitlicht: Seitenleiste und Mehr-Menü nutzen dieselben Gruppen (Alltag, Küche & Einkauf, Zuhause, Familie, Verwaltung) und dieselben Namen wie die Seitentitel („Meine Aufgaben“, „Alle Aufgaben“, „Einkaufsliste“, „Essensplan“). Projekte, Statistiken, Benachrichtigungen und KI & Integrationen sind nicht mehr unter „Weitere Bereiche“ versteckt; „Alle Aufgaben“ steht direkt unter Alltag. / Unified navigation: same groups and names in sidebar, More sheet and page titles; nothing hidden under "More areas".

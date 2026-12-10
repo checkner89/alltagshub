@@ -278,7 +278,7 @@ export const TILE_CSS = `
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
-/* 0.49.0 — the tile language on every page. */
+/* 0.49.1 — the tile language on every page. */
 /* Large titles on the canvas instead of a header card. */
 :host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
 :host main .pageintro .eyebrow{display:none}
@@ -325,15 +325,17 @@ export const TILE_CSS = `
 :host main.workspace-main>*,:host main .kitchen-followup,:host main .experience-journey{min-width:0;max-width:100%}
 :host main.workspace-main>section:not(.experience-today),:host main .organization-view>section,:host main .kitchen-followup,:host main .info-panel{border-radius:var(--tile-radius);border:1px solid var(--tile-hairline);box-shadow:none}
 /* Phone tab bar floats above the content. */
-:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{left:calc(var(--mobile-left,0px) + 10px);right:calc(var(--mobile-right,0px) + 10px);bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--tile-hairline);border-radius:24px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);box-shadow:0 8px 28px color-mix(in srgb,var(--ink) 14%,transparent)}
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{border:0;border-top:1px solid var(--tile-hairline);border-radius:20px 20px 0 0;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);box-shadow:0 -4px 20px color-mix(in srgb,var(--ink) 8%,transparent)}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button{border-radius:18px}
 /* 0.49 — order and rhythm. */
 /* Row checkboxes sit centred in their 44 px target; text follows at a normal distance. */
-:host main .workspace-row-check{display:grid;place-items:center start;width:32px;min-width:32px;min-height:44px;margin:0}
+:host main .workspace-row-check{display:grid;place-items:center start;width:24px;min-width:24px;min-height:44px;margin:0}
+:host main :is(.experience-agenda-row,.workspace-task-row,.experience-today-tasks .workspace-row):has(>.workspace-row-check){display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:12px;align-items:center}
 :host main .workspace-row-check>input{margin:0}
 /* Today: the customisation panel is reached from the page header. */
-:host main .today-card-settings{scroll-margin-top:72px}
-:host main .today-card-more{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--tile-hairline)}
+:host main .today-card-settings{scroll-margin-top:72px;margin-block:0 16px}
+:host main .today-card-settings:not([open]){display:none}
+:host main .today-card-more{grid-column:1/-1;display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--tile-hairline)}
 :host main .today-card-more small{color:var(--muted)}
 :host main .today-card-more button{justify-self:start;border-radius:var(--tile-pill);background:var(--soft);border-color:transparent;padding-inline:16px}
 :host main .dashboard-editor~.dashboard-grid:has(.module-empty){display:none}

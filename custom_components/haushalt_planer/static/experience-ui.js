@@ -1,7 +1,7 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.49.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.49.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.49.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.49.0';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.49.1';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.49.1';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.49.1';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.49.1';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -18,16 +18,16 @@ function go(p,key){const target=p.shadowRoot.querySelector('nav [data-action="'+
 export function todaySummary(data,personId=data.self_person){const person=(data.people||[]).find(x=>x.id===personId);const tasks=new Map();for(const r of [...(data.rows||[]),...(data.overdue||[])])if(r.id&&!r.skipped&&r.date<=data.today&&(!person||r.person===person.id))tasks.set(r.id,r);const all=[...tasks.values()],today=all.filter(x=>x.date===data.today),due=all.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));return {person:person?.name||'',open:today.filter(x=>!x.done).length,done:today.filter(x=>x.done).length,overdue:due.filter(x=>x.date<data.today).length,next:due.slice(0,3)}}
 
 // Local presentation choices; never expand permissions or persist household content.
-const todayCardKeys=['shopping','meals','family','quick','hints'];
+const todayCardKeys=['shopping','meals','family','hints'];
 export function cleanTodayCards(value){return Object.fromEntries(todayCardKeys.map(k=>[k,value?.[k]!==false]))}
 function todayCards(p){
  const r=record(p);if(!r.todayCards){let value;try{value=JSON.parse(localStorage.getItem('alltagshub:today-cards:v1:'+p.hass.user.id))}catch{}r.todayCards=cleanTodayCards(value)}return r.todayCards;
 }
 function todayCardsSettings(p,t,section,available){
  if(p.getAttribute('data-device-mode')==='kiosk')return;
- const r=record(p),choices=[['shopping',t('Einkauf','Shopping')],['meals',t('Speiseplan','Meal plan')],['family',t('Familienübersicht','Family overview')],['quick',t('Schnell erfassen','Quick add')],['hints',t('Hinweise','Reminders')]].filter(([k])=>k==='quick'||k==='hints'||(k==='family'?(available.has('family')||available.has('people-view')):available.has(k)));
+ const r=record(p),choices=[['shopping',t('Einkauf','Shopping')],['meals',t('Speiseplan','Meal plan')],['family',t('Familienübersicht','Family overview')],['hints',t('Hinweise','Reminders')]].filter(([k])=>k==='hints'||(k==='family'?(available.has('family')||available.has('people-view')):available.has(k)));
  const details=el(p,'details');details.className='today-card-settings';details.open=r.todayCardsOpen===true;
- details.append(el(p,'summary',t('Heute-Karten anpassen','Customize Today cards')),el(p,'p',t('Aufgaben und Termine bleiben als Orientierung erhalten. Die Kartenauswahl gilt nur für dein Konto in diesem Browser.','Tasks and appointments remain available for orientation. Card choices apply only to your account in this browser.')));
+ details.append(el(p,'summary',t('Startseite anpassen','Customize Today')),el(p,'p',t('Aufgaben und Termine bleiben als Orientierung erhalten. Die Kartenauswahl gilt nur für dein Konto in diesem Browser.','Tasks and appointments remain available for orientation. Card choices apply only to your account in this browser.')));
  const options=el(p,'div');options.className='today-card-options';
  const apply=(value,key)=>{if(!permitted(p)||p.tab!=='dashboard'||p.busy||p.activeDialog||p.hasActiveEditor?.()||record(p)!==r)return;r.todayCards=cleanTodayCards(value);r.todayCardsOpen=true;try{localStorage.setItem('alltagshub:today-cards:v1:'+p.hass.user.id,JSON.stringify(r.todayCards))}catch{}p.render();p.shadowRoot.querySelector(key?'[data-today-card-toggle="'+key+'"]':'[data-today-card-reset]')?.focus({preventScroll:true})};
  for(const [key,label] of choices){const row=el(p,'label'),input=el(p,'input');input.type='checkbox';input.dataset.todayCardToggle=key;input.checked=todayCards(p)[key];input.disabled=p.busy;input.addEventListener('change',()=>apply({...todayCards(p),[key]:input.checked},key));row.append(input,el(p,'span',label));options.append(row)}
@@ -681,7 +681,9 @@ function contentFirst(p,t,main){
   const hero=main.querySelector('.dashboard-hero>button[data-action="dashboard-edit"]'),cards=kids('details.today-card-settings');
   if(hero&&cards&&!main.querySelector('.dashboard-editor')){
    hero.removeAttribute('data-action');hero.dataset.todayCustomize='true';hero.setAttribute('aria-controls','today-card-settings');cards.id='today-card-settings';
-   hero.addEventListener('click',()=>{cards.open=true;cards.scrollIntoView({block:'start',behavior:'smooth'});cards.querySelector('summary')?.focus({preventScroll:true})});
+   hero.setAttribute('aria-expanded',String(cards.open));main.querySelector('.dashboard-hero').after(cards);
+   cards.addEventListener('toggle',()=>{record(p).todayCardsOpen=cards.open;hero.setAttribute('aria-expanded',String(cards.open))});
+   hero.addEventListener('click',()=>{cards.open=!cards.open;record(p).todayCardsOpen=cards.open;hero.setAttribute('aria-expanded',String(cards.open))});
    const options=cards.querySelector('.today-card-options');
    if(options&&!options.querySelector('[data-action="dashboard-edit"]')){const more=el(p,'div');more.className='today-card-more';const b=el(p,'button',t('Person und Startbereich wählen','Choose person and start page'));b.type='button';b.dataset.action='dashboard-edit';more.append(el(p,'small',t('Legt fest, wessen Aufgaben Heute zeigt und welcher Bereich beim Öffnen erscheint.','Sets whose tasks Today shows and which area opens first.')),b);options.append(more)}
   }
@@ -767,7 +769,7 @@ function refineOverview(p,t,main){
   if(!today){disclosure(p,'progress-'+p.tab,heading.textContent,[progress]);heading.hidden=true;}
  }
  const cards=main.querySelector('.dashboard-grid');
- if(!cards||cards.hidden){if(today&&progress){const details=disclosure(p,'progress-dashboard',t('Wochenfortschritt','Weekly progress'),[progress]);if(details)details.classList.add('today-more-details')}return;}
+ if(!cards||cards.hidden)return;
  for(const card of cards.querySelectorAll('.dashboard-card')){
   const title=card.querySelector('h3')?.textContent;
   for(const button of card.querySelectorAll('button')){
@@ -775,7 +777,7 @@ function refineOverview(p,t,main){
     button.setAttribute('aria-label',t('Öffnen','Open')+' · '+title);
   }
  }
- if(today&&!p.dashboardDraft){const nodes=[progress,cards].filter(Boolean);if(nodes.length){const heading=el(p,'h3',t('Haushaltsstatus','Household status'));cards.before(heading);const details=disclosure(p,progress?'progress-dashboard':'dashboard-overview',t('Wochenfortschritt & Haushaltsstatus','Weekly progress & household status'),[...nodes.slice(0,-1),heading,cards],!!cards.querySelector('.dashboard-warning'));if(details)details.classList.add('today-more-details')}}
+ if(today&&!p.dashboardDraft)cards.hidden=true
 }
 function familyProgressUI(p,t,main){
  const focus=p.data?.family_focus;if(!focus||p.dashboardDraft||!['dashboard','family'].includes(p.tab)||p.privateDraft||p.privatePending||!permitted(p))return;
