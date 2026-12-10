@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.51.1
+
+- Kalender: „Kalender verbinden“ steht nur noch einmal am Seitenende; der zweite Button oben in der Kalenderkarte drückte die Wochennavigation zusammen. Die drei Filter teilen sich auf dem Handy eine Zeile, ohne abgeschnitten zu werden. / One Connect calendars entry; filters share one row without clipping.
+- Müllabfuhr & Abholtermine sind von der Kalenderseite nach Einstellungen → Allgemein → Kalender umgezogen, zu Bundesland, Ferien, Feiertagen und Essenskalender. / Waste collection settings moved to Settings → Calendar.
+- Heute: Die Karte „Meine Woche & gemeinsame Ziele“ heißt jetzt „Punkte & Ziele“ und zeigt keine zweite Aufgabenzahl mehr neben „Aufgaben heute“. Belohnungspunkte erscheinen nur bei eingeschaltetem Belohnungsshop. Die Kacheln sind selbst antippbar statt großer Buttons; ohne Inhalt entfällt die Karte. / Today: Points & goals card without duplicate task count, tappable tiles, hidden when empty.
+
 ## 0.51.0
 
 - Kalender neu: Wochenbereich als ruhige Datumsleiste mit Punkten statt Zahlen und Strichen, kompakter Kopf („7.–13. Dez.“, KW), Tageskarten mit Uhrzeit links und Titel rechts, ohne farbige Seitenkanten und ohne Zwischenüberschriften „Termine“ und „Mahlzeiten“. Die Karte „Kalendertermine“ mit Aktualisieren, „Automatische Aktualisierung aktiv“, „Letzte Abfrage“ und dem Umschalter Woche/Agenda/Nach Kalender entfällt. Kalenderauswahl, Kalenderart je Kalender, Startseiten-Schalter und „Jetzt aktualisieren“ stehen gesammelt in „Kalender verwalten“ am Seitenende. Hinweise erscheinen nur noch bei Problemen. Wochenbilanz steht unter den Tagen. / Redesigned calendar: date strip with dots, time-left day rows, no source colour bars, one Manage calendars disclosure, status only on problems.

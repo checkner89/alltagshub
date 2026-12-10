@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.51.0';
+import {displayDate} from './design-system.js?v=0.51.1';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -183,7 +183,7 @@ function renderCalendar(p,s,t){
  else if(s.error)problem=s.events?t('Aktualisierung fehlgeschlagen · zuletzt geladene Termine','Refresh failed · last loaded events'):t('Termine konnten nicht geladen werden','Events could not be loaded');
  else if(s.failed.length)problem=t('Nicht verfügbar: ','Unavailable: ')+s.failed.map(name).join(', ');
  if(problem&&calendar){const status=el(p,'p',problem);status.className='calendar-status';status.setAttribute('role','status');calendar.append(status)}
- if(!s.ids.length&&entities.length&&calendar&&!calendar.querySelector('[data-calendar-connect]')){const connect=el(p,'button',t('Kalender verbinden','Connect calendars'));connect.type='button';connect.className='calendar-connect';connect.dataset.calendarConnect='true';connect.addEventListener('click',()=>{s.open=true;p.render();p.shadowRoot.querySelector('.calendar-settings')?.scrollIntoView({block:'start',behavior:'smooth'})});calendar.querySelector('.calendar-top')?.append(connect)}
+
 
  const cards=[...main.querySelectorAll('.week-grid [data-agenda-date]')],days=cards.map(x=>x.dataset.agendaDate),zone=p.platformClient.timeZone(),locale=t('de-DE','en-GB');
  const byDay=new Map(cards.map(x=>[x.dataset.agendaDate,x]));

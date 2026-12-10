@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.51.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.51.1 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -120,8 +120,8 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 
 **Everyday → Calendar** (from 0.51.0) shows the week as a date strip with arrows and **Today**, then the week's school breaks and holidays (or the next ones), then the days with events, meals and tasks, and the week summary at the end. Tap a date to show only that day; **Whole week** shows all days again.
 
-- At the bottom under **Manage calendars** (without connected calendars: **Connect calendars**, also at the top of the calendar card), select up to five HA calendars and set each calendar's type (events, holidays, school breaks, birthdays, absences). **Show on Today**, **Refresh now** and the school break and holiday status live there too. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh now** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. Only selection and the dashboard preview preference are saved per HA account and browser, not event contents. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
-- Under **Waste collection & collection dates**, an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. The 100-task limit still applies.
+- At the bottom under **Manage calendars** (without connected calendars: **Connect calendars**), select up to five HA calendars and set each calendar's type (events, holidays, school breaks, birthdays, absences). **Show on Today**, **Refresh now** and the school break and holiday status live there too. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh now** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. Only selection and the dashboard preview preference are saved per HA account and browser, not event contents. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
+- Under **Settings → General → Calendar → Waste collection & pickup dates** (from 0.51.1, previously in Calendar), an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. The 100-task limit still applies.
 
 ![Calendar with fictional native calendar events](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-live.png)
 
@@ -344,7 +344,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.51.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.51.1` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
