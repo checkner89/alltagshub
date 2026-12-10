@@ -1,7 +1,7 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.48.1';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.48.1';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.48.1';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.48.1';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.49.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.49.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.49.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.49.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -672,6 +672,35 @@ function externalTodayMeals(p,data){
   .then(items=>{if(record(p)!==r||r.externalMealsPending!==key)return;r.externalMealsPending='';r.externalMeals={key,base,ready:true,items};if(p.tab==='dashboard'&&permitted(p)&&p.data?.today===data.today)p.render()});
  return previous||{ready:false,items:[]};
 }
+// 0.49: content before tools. Each page shows what the household needs to see first,
+// setup and generators follow. DOM order changes only, so focus order matches the layout.
+function contentFirst(p,t,main){
+ const r=record(p),kids=sel=>main.querySelector(':scope>'+sel);
+ if(p.tab==='dashboard'){
+  const quick=main.querySelector('.today-primary>.experience-today-quick'),summary=main.querySelector('.experience-today-grid>.today-summary-column');if(quick&&summary)summary.append(quick);
+  const hero=main.querySelector('.dashboard-hero>button[data-action="dashboard-edit"]'),cards=kids('details.today-card-settings');
+  if(hero&&cards&&!main.querySelector('.dashboard-editor')){
+   hero.removeAttribute('data-action');hero.dataset.todayCustomize='true';hero.setAttribute('aria-controls','today-card-settings');cards.id='today-card-settings';
+   hero.addEventListener('click',()=>{cards.open=true;cards.scrollIntoView({block:'start',behavior:'smooth'});cards.querySelector('summary')?.focus({preventScroll:true})});
+   const options=cards.querySelector('.today-card-options');
+   if(options&&!options.querySelector('[data-action="dashboard-edit"]')){const more=el(p,'div');more.className='today-card-more';const b=el(p,'button',t('Person und Startbereich wählen','Choose person and start page'));b.type='button';b.dataset.action='dashboard-edit';more.append(el(p,'small',t('Legt fest, wessen Aufgaben Heute zeigt und welcher Bereich beim Öffnen erscheint.','Sets whose tasks Today shows and which area opens first.')),b);options.append(more)}
+  }
+ }
+ if(p.tab==='week'){
+  const cal=kids('section.calendar'),grid=kids('.week-grid');
+  const overlay=kids('section.native-calendar-overlay'),events=overlay?.querySelector('.calendar-event,.calendar-last-sync,.calendar-event-count');
+  if(cal&&grid){let anchor=events?overlay:cal;if(events&&cal.nextElementSibling!==overlay)cal.after(overlay);for(const n of [kids('section.info-panel'),kids('.metrics'),kids('.agenda-head'),grid]){if(n){anchor.after(n);anchor=n}}}
+  for(const d of grid?.querySelectorAll(':scope>.day-card')||[]){const content=[...d.children].filter(c=>!c.classList.contains('day-heading')&&!['P','SMALL','H2','H3'].includes(c.tagName));d.classList.toggle('day-card-empty',!content.length)}
+ }
+ if(p.tab==='meals'){
+  const sugg=kids('section.weekly-suggestions'),ws=kids('.meal-workspace');
+  if(sugg&&ws){const wrap=el(p,'details');wrap.className='weekly-suggestions-disclosure';wrap.dataset.experienceDisclosure='weekly-suggestions';const sum=el(p,'summary',t('Woche automatisch vorschlagen','Suggest the week automatically'));wrap.append(sum);sugg.before(wrap);wrap.append(sugg);wrap.open=r.disclosures?.['weekly-suggestions']===true||!!sugg.querySelector('.weekly-results');ws.after(wrap);const h=sugg.querySelector(':scope>.head');if(h)h.hidden=true}
+ }
+ if(p.tab==='pantry'){
+  const w=kids('.pantry-workspace'),inv=w?.querySelector(':scope>.pantry-inventory'),ed=w?.querySelector(':scope>.shopping-editor');
+  if(inv&&ed&&!p.pantryDraft?.id){w.prepend(inv);w.classList.add('pantry-list-first')}
+ }
+}
 function mealDashboard(p,t,grid,data,available,external=[]){
  const meals=el(p,'div');meals.className='experience-agenda experience-today-meals';
  const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Heute auf dem Speiseplan','On today’s menu')),btn(p,t('Essensplan','Meal plan'),()=>go(p,'meals')));meals.append(h);
@@ -700,7 +729,7 @@ function mealDashboard(p,t,grid,data,available,external=[]){
   const check=btn(p,t('Zutaten der Woche prüfen','Check weekly ingredients'),()=>{if(!permitted(p)||p.tab!=='dashboard'||p.busy||p.activeDialog||p.hasActiveEditor?.())return;p.mealWeek=p.data.week;p.ingredientReport=null;go(p,'meals')});check.className='today-meal-ingredient';meals.append(info,check);
   const rec=record(p),epoch=p.accessEpoch,user=p.hass.user.id,revision=data.revision,key=JSON.stringify([data.today,revision]);
   const valid=()=>permitted(p)&&p.tab==='dashboard'&&p.accessEpoch===epoch&&p.hass.user.id===user&&p.data.revision===revision&&p.data.today===data.today&&p.ingredientEnabled?.();
-  const apply=result=>{if(!valid()||!info.isConnected||!result)return;const labels=[];if(result.missing)labels.push(result.missing+' '+t('Zutaten fehlen','ingredients missing'));else if(result.matched&&!result.manual)labels.push(t('Berechenbare Zutaten vorhanden','Matched ingredients available'));if(result.manual)labels.push(t('Weitere Angaben prüfen','Check other entries'));info.textContent=labels.join(' · ')};
+  const apply=result=>{if(!valid()||!info.isConnected||!result)return;const labels=[];if(result.missing)labels.push((result.missing===1?t('1 Zutat fehlt','1 ingredient missing'):result.missing+' '+t('Zutaten fehlen','ingredients missing')));else if(result.matched&&!result.manual)labels.push(t('Berechenbare Zutaten vorhanden','Matched ingredients available'));if(result.manual)labels.push(t('Weitere Angaben prüfen','Check other entries'));info.textContent=labels.join(' · ')};
   if(rec.todayIngredients?.key===key)queueMicrotask(()=>apply(rec.todayIngredients.result));else coalescedRead(p,JSON.stringify(['today-ingredients',user,epoch,key]),()=>p.request('meal_read',{action:'today_ingredients',week:data.week})).then(raw=>{if(!valid())return;const result=ingredientSummary(raw);if(result){rec.todayIngredients={key,result};apply(result)}}).catch(()=>{});
  }
  grid.append(meals)
@@ -769,7 +798,7 @@ function workspaceSidebar(p,t,main,demo=false){
  const nav=main.querySelector('nav.group-nav');if(!nav)return;
  main.classList.add('workspace-main');
  const groups=demo?p.demoNavigationGroups():p.navigationGroups(),items=new Map(groups.flatMap(g=>g[3])),used=new Set();
- const aliases={dashboard:t('Heute','Today'),'my-tasks':t('Aufgaben','Tasks'),week:t('Kalender','Calendar'),calendar:t('Kalender','Calendar'),shopping:t('Einkauf','Shopping'),meals:t('Speiseplan','Meal plan'),catalog:t('Haushalt','Household'),family:t('Familie','Family'),'edit-general':t('Einstellungen','Settings')};
+ const aliases={dashboard:t('Heute','Today'),'my-tasks':t('Meine Aufgaben','My tasks'),catalog:t('Alle Aufgaben','All tasks'),tasks:t('Alle Aufgaben','All tasks'),week:t('Kalender','Calendar'),calendar:t('Kalender','Calendar'),shopping:t('Einkaufsliste','Shopping list'),meals:t('Essensplan','Meal plan'),family:t('Familie','Family'),'edit-general':t('Einstellungen','Settings')};
  const current=demo?p.demoPage:p.tab==='locked'&&(p.pendingEdit==='new-task'||p.pendingEdit?.startsWith('task-unlock:'))?'my-tasks':p.tab==='settings'?(p.editTab==='ai'?'edit-ai':'edit-general'):p.tab;
  const aside=el(p,'aside'),inner=el(p,'div');aside.className='workspace-sidebar';inner.className='workspace-sidebar-inner';aside.setAttribute('role','navigation');aside.setAttribute('aria-label',t('Bereiche','Areas'));
  const storageKey='alltagshub:sidebar:v1:'+String(p.hass?.user?.id||'demo'),r=record(p);if(r.sidebarCompact===undefined){try{r.sidebarCompact=localStorage.getItem(storageKey)==='true'}catch{r.sidebarCompact=false}}
@@ -778,9 +807,11 @@ function workspaceSidebar(p,t,main,demo=false){
  applyCompact();
  const item=(key)=>{if(!items.has(key)||used.has(key))return null;used.add(key);const b=btn(p,'',()=>{if(p.busy||p.activeDialog)return;const target=[...nav.querySelectorAll('button[data-action]')].find(x=>demo?x.dataset.id===key:x.dataset.action===key);target?.click()});b.dataset.workspaceRoute=key;const label=aliases[key]||items.get(key);b.title=label;b.setAttribute('aria-label',label);b.append(workspaceSvg(p,key),el(p,'span',label));if(current===key)b.setAttribute('aria-current','page');b.disabled=p.busy;return b};
  const group=(title,keys)=>{const buttons=keys.map(item).filter(Boolean);if(buttons.length){const h=el(p,'div',title);h.className='workspace-sidebar-label';inner.append(h,...buttons)}};
- group(t('Alltag','Everyday'),['dashboard','my-tasks',demo?'calendar':'week','search']);
+ group(t('Alltag','Everyday'),['dashboard','my-tasks',demo?'tasks':'catalog',demo?'calendar':'week','search','notifications']);
  group(t('Küche & Einkauf','Kitchen & shopping'),['shopping','meals','recipes','pantry']);
- group(t('Zuhause & Familie','Home & family'),[demo?'tasks':'catalog','family','people-view','finance','rewards','maintenance','inventory']);
+ group(t('Zuhause','Home'),['maintenance','projects','inventory','finance']);
+ group(t('Familie','Family'),['family','people-view','challenges','rewards','stats']);
+ group(t('Verwaltung','Manage'),['edit-ai']);
  const rest=[...items.keys()].filter(k=>!used.has(k)&&!['edit-general','settings'].includes(k));
  if(rest.length){const details=el(p,'details');const more=el(p,'summary');more.title=t('Weitere Bereiche','More areas');more.setAttribute('aria-label',more.title);more.append(el(p,'span',more.title));details.append(more);for(const k of rest){const b=item(k);if(b)details.append(b)}details.open=rest.includes(current)||record(p).sidebarMore===true;details.addEventListener('toggle',()=>{if(details.isConnected)record(p).sidebarMore=details.open});inner.append(details)}
  const settings=item(demo?'settings':'edit-general');if(settings)inner.append(settings);
@@ -1503,8 +1534,8 @@ const css=String.raw`
 .today-secondary[hidden]{display:none!important}
 .today-primary>.experience-today-tasks,.today-secondary>.experience-agenda{min-width:0;margin:0;padding:12px 0;border:0}
 .today-secondary>.experience-agenda{border-top:1px solid var(--line)}
-.today-primary .experience-today-quick{margin:0}
-.today-primary .experience-today-quick details:not([open])+.experience-quick{display:none}
+:is(.today-primary,.today-summary-column) .experience-today-quick{margin:0}
+:is(.today-primary,.today-summary-column) .experience-today-quick details:not([open])+.experience-quick{display:none}
 .today-primary .experience-quick button{min-width:0;white-space:normal;overflow-wrap:anywhere}
 .today-secondary .intelligent-today{margin:0}
 .today-secondary .intelligent-row strong{min-width:0;overflow-wrap:anywhere}
@@ -1516,7 +1547,7 @@ const css=String.raw`
  .experience-today-grid[data-card-count]{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:16px;align-items:start}
  .experience-today-grid[data-has-secondary="false"]{grid-template-columns:minmax(0,1fr)}
  .experience-today-grid>.today-primary,.experience-today-grid>.today-secondary{display:grid;gap:12px;align-content:start;min-width:0;margin:0}
- .today-primary>.experience-today-tasks,.today-primary>.experience-today-quick,.today-secondary>.experience-agenda,.today-secondary>.intelligent-today{
+ .today-primary>.experience-today-tasks,:is(.today-primary,.today-summary-column)>.experience-today-quick,.today-secondary>.experience-agenda,.today-secondary>.intelligent-today{
   display:grid;gap:10px;min-width:0;margin:0;padding:14px;border:1px solid var(--line);border-radius:var(--radius-card-mobile);background:var(--surface);
  }
  .today-primary>.experience-today-tasks{background:color-mix(in srgb,var(--accent-soft) 22%,var(--surface))}
@@ -1535,11 +1566,11 @@ const css=String.raw`
  .experience-next small,.experience-agenda-row small{flex:0 1 auto;max-width:42%;overflow-wrap:anywhere;text-align:end;line-height:1.4}
  .experience-today-grid p,.today-secondary>.experience-agenda>small{margin:0;line-height:1.5;color:var(--muted)}
  .experience-calendar-disabled,.today-quick-title{display:block}
- .today-primary .experience-today-quick details>summary{display:none}
+ :is(.today-primary,.today-summary-column) .experience-today-quick details>summary{display:none}
  /* One action group; wide layouts expose it without opening a disclosure. */
- .today-primary .experience-today-quick details{display:none}
- .today-primary .experience-today-quick details+.experience-quick,.today-primary .experience-today-quick details:not([open])+.experience-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .today-primary .experience-today-quick details[open]{padding:0}
+ :is(.today-primary,.today-summary-column) .experience-today-quick details{display:none}
+ :is(.today-primary,.today-summary-column) .experience-today-quick details+.experience-quick,:is(.today-primary,.today-summary-column) .experience-today-quick details:not([open])+.experience-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :is(.today-primary,.today-summary-column) .experience-today-quick details[open]{padding:0}
  .today-primary .experience-quick button{min-height:44px;margin:0;justify-content:flex-start;text-align:start;padding:8px 10px}
  .today-secondary .intelligent-today{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
  .today-secondary .intelligent-today h3{margin-bottom:6px!important}
@@ -1889,5 +1920,5 @@ export function installExperienceUI(Panel,locale){
  Panel.prototype.familyHolidayLabel=function(event){return schoolBreakLabel(this,t,event)};
  Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);const r=states.get(this);if(r)stopTimer(r);states.delete(this);insightPrefs.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){if(this.getAttribute('lang')!==(locale==='en'?'en':'de'))this.setAttribute('lang',locale==='en'?'en':'de');const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;if(!schoolBreakScope(this))delete r.schoolBreak;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(this.accessAdmin){childRewardAdminUI(this,t);for(const profile of this.accessAdmin.profiles||[]){if(profile.role==='child'&&profile.child_wallet===true&&['adventure','explorer','teen'].includes(profile.child_dashboard)){const section=[...this.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section&&this.hass?.user?.is_admin&&this.data?.settings_unlocked)childWalletPanel(this,t,section,profile.id)}}return}if(!childDashboardSummary(this.data)||this.data?.access?.child_wallet!==true)delete r.walletViews;if(!(childDashboardSummary(this.data)&&this.data?.preferences?.child_family_plan_enabled===true)&&!(permitted(this)&&['dashboard','family'].includes(this.tab)&&this.data?.preferences?.family_enabled===true))delete r.sharedPlan;if(r.childRewardAdmin||!childDashboardSummary(this.data)||this.data?.preferences?.child_rewards_enabled!==true){delete r.childRewardAdmin;delete r.childRewardViews}if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);childRewardAdminUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}const today=dashboard(this,t,main);familyProgressUI(this,t,main);sharedFamilyPlanUI(this,t,main);familyRewardExamples(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFormPolish(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main,today);insightView(this,t,main);formatVisibleDates(main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
+ Panel.prototype.render=function(){if(this.getAttribute('lang')!==(locale==='en'?'en':'de'))this.setAttribute('lang',locale==='en'?'en':'de');const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;if(!schoolBreakScope(this))delete r.schoolBreak;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(this.accessAdmin){childRewardAdminUI(this,t);for(const profile of this.accessAdmin.profiles||[]){if(profile.role==='child'&&profile.child_wallet===true&&['adventure','explorer','teen'].includes(profile.child_dashboard)){const section=[...this.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section&&this.hass?.user?.is_admin&&this.data?.settings_unlocked)childWalletPanel(this,t,section,profile.id)}}return}if(!childDashboardSummary(this.data)||this.data?.access?.child_wallet!==true)delete r.walletViews;if(!(childDashboardSummary(this.data)&&this.data?.preferences?.child_family_plan_enabled===true)&&!(permitted(this)&&['dashboard','family'].includes(this.tab)&&this.data?.preferences?.family_enabled===true))delete r.sharedPlan;if(r.childRewardAdmin||!childDashboardSummary(this.data)||this.data?.preferences?.child_rewards_enabled!==true){delete r.childRewardAdmin;delete r.childRewardViews}if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);childRewardAdminUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}const today=dashboard(this,t,main);familyProgressUI(this,t,main);sharedFamilyPlanUI(this,t,main);familyRewardExamples(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFormPolish(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main,today);insightView(this,t,main);contentFirst(this,t,main);formatVisibleDates(main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
 }

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.49.0
+
+- Navigation vereinheitlicht: Seitenleiste und Mehr-Menü nutzen dieselben Gruppen (Alltag, Küche & Einkauf, Zuhause, Familie, Verwaltung) und dieselben Namen wie die Seitentitel („Meine Aufgaben“, „Alle Aufgaben“, „Einkaufsliste“, „Essensplan“). Projekte, Statistiken, Benachrichtigungen und KI & Integrationen sind nicht mehr unter „Weitere Bereiche“ versteckt; „Alle Aufgaben“ steht direkt unter Alltag. / Unified navigation: same groups and names in sidebar, More sheet and page titles; nothing hidden under "More areas".
+- Inhalt vor Werkzeugen: Heute (Smartphone) zeigt Termine, Aufgaben, Speiseplan, Einkauf, Familie, dann Schnell erfassen; auf dem Desktop sind beide Spalten ausgeglichen. Kalender zeigt Wochenbilanz und Tage vor Kalenderverbindung und Ferien; leere Tage sind kompakt; die verwaiste Überschrift „Wochenübersicht“ steht wieder über den Tagen. Essensplan zeigt die Woche vor dem eingeklappten Wochenvorschlag. Vorräte zeigen die Liste vor dem Formular. / Content before tools on Today, Calendar, Meal plan and Pantry.
+- Fehlerbehebung: „Ansicht anpassen“ ersetzte die Startseite durch einen alten Editor mit leerem Kasten „Keine sichtbaren Bereiche“. Jetzt öffnet der Button die Heute-Karten; Person und Startbereich sind darin erreichbar. / Fix: Customize view opened a legacy editor with an empty box.
+- Abstände: Checkboxen in Heute-Listen sitzen am Kartenrand statt mit großem Abstand zum Text; Filterfelder in „Alle Aufgaben“ sind auf dem Hintergrund wieder sichtbar; Fortschrittsring auf dem Smartphone entfernt, die drei Kennzahlen bleiben. / Spacing and visibility fixes.
+- Texte: „1 Zutat fehlt“, „1 Aufgabe in der Bibliothek“, „1 von 1 Aufgabe“. / Singular forms.
+
 ## 0.48.1
 
 - Kachel-Design auf allen Seiten: große Seitentitel ohne Kopf-Kasten, Aktionen als Pillen (sekundär dezent, primär in Akzentfarbe), runde Eingabefelder, Filter als Pillen, die auf dem Handy eine Zeile teilen, Segment-Auswahl als Pillen, leere Zustände als gestrichelte Kacheln, schwebende untere Navigationsleiste. / Tile design on every page: large titles, pill actions, rounded fields and filters, pill segments, dashed empty states and a floating phone tab bar.

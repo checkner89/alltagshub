@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.48.1-115e55" alt="Version 0.48.1">
+<img src="https://img.shields.io/badge/Version-0.49.0-115e55" alt="Version 0.49.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -23,6 +23,10 @@ Heute zeigt zuerst Aufgaben, Termine und Einkauf. Die Desktop-Navigation kann au
 Der Familienplan ist über einen kompakten Einstieg auf Heute erreichbar; die Verwaltung erfolgt im Familienbereich. Aufgabenformulare nutzen die verfügbare Breite, beim Abhaken von Einkaufsartikeln bleibt die Scrollposition erhalten.
 
 Ein gemeinsames Abstands- und Typografiesystem verbindet alle Module. Der Haushaltsfortschritt, Kalenderdaten und Rezeptbilder tragen die visuelle Hierarchie; Navigation, Statuszahlen und Eingaben bleiben zurückhaltend. Alle acht Farbwelten und die bisherige Bedienlogik bleiben erhalten. Die altersgerechten Kinderdashboards behalten ihren eigenen Charakter.
+
+## Neu in 0.49.0 · Aufgeräumte Navigation und Reihenfolge
+
+Seitenleiste und Mehr-Menü zeigen dieselben Bereiche unter denselben Namen, nichts ist mehr unter „Weitere Bereiche“ versteckt. Jede Seite zeigt zuerst den Inhalt und danach Werkzeuge: Termine und Aufgaben stehen oben auf Heute, die Woche vor dem Wochenvorschlag, die Vorratsliste vor dem Formular. „Ansicht anpassen“ öffnet direkt die Heute-Karten.
 
 ## Neu in 0.48.1 · Kachel-Design auf allen Seiten
 
