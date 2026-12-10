@@ -429,7 +429,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   const agenda=page.locator('.experience-family-agenda'),notice=agenda.locator('.school-break-notice');
   await notice.waitFor();assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.period==='next7').length),0);
   assert.equal(await agenda.locator('[data-school-break-status="unknown"]').count(),1);
-  await page.evaluate(()=>{localStorage.setItem('alltagshub:regional-calendar:v1:'+window.panel.hass.user.id,JSON.stringify({region:'DE-NW',school:true,public:false}));window.panel.render()});
+  await page.evaluate(()=>{Object.assign(window.panel.data.preferences,{holiday_region:'DE-NW',holiday_school:true,holiday_public:false});window.panel.render()});
   await agenda.locator('[data-school-break-status="paused"]').waitFor();assert.equal(await agenda.locator('[data-school-break-status="paused"]').count(),1);
   assert.equal(await agenda.locator('[data-school-break-status="paused"]').getByText('Private fixture lesson',{exact:true}).count(),1);
   assert.equal(await agenda.getByText('Childcare fixture',{exact:true}).count(),1);
@@ -439,7 +439,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   await noOverflow(page);await page.setViewportSize({width:844,height:390});await noOverflow(page);
   await page.evaluate(()=>{window.breakConnection.connected=false;window.panel.render()});
   assert.equal(await agenda.locator('[data-school-break-status="paused"]').count(),0);assert.equal(await agenda.locator('[data-school-break-status="unknown"]').count(),1);
-  await page.evaluate(()=>{window.breakConnection.connected=true;localStorage.removeItem('alltagshub:regional-calendar:v1:'+window.panel.hass.user.id);window.panel.render()});
+  await page.evaluate(()=>{window.breakConnection.connected=true;Object.assign(window.panel.data.preferences,{holiday_region:'',holiday_school:false});window.panel.render()});
   assert.equal(await agenda.locator('[data-school-break-status="paused"]').count(),0);
   await page.evaluate(()=>{const p=window.panel;p.privateOpenDraft('event',{kind:'lesson',title:'New lesson',start:p.data.today+'T09:00',repeat:'weekly',school_break_pause:'off'})});
   const field=page.locator('.private-form [data-private-field="school_break_pause"]');await field.waitFor();assert.equal(await field.inputValue(),'off');await field.selectOption('on');
@@ -801,10 +801,11 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
     p.data.insights={household:{months:[{month:'2026-11',planned:60,done:1,open:1,recorded:1,actual:40,matched_planned:50}],people:[{id:'p',name:'Alex',planned:60,done:1,actual:40,recorded:1}]},personal:null,kitchen:{shopping:[{category:'produce',open:2,checked:1}],pantry:{expiry_risk:0,monthly_flows:[{unit:'g',consumed:100,discarded:20}],expiry_items:[]}}};p.render()
    },lang);
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.mode==='regional_holidays').length),0);
-   await page.locator('.regional-holidays summary').click();await page.locator('[data-regional-region]').selectOption('DE-NW');
-   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.mode==='regional_holidays').length),0);
-   await page.locator('[data-regional-kind="school"]').check();
+   assert.equal(await page.locator('.regional-holidays').count(),0);
+   await page.evaluate(()=>{Object.assign(window.panel.data.preferences,{holiday_region:'DE-NW',holiday_school:true,holiday_public:false});window.panel.render()});
    await page.locator('.regional-holiday-row').first().waitFor();
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.mode==='regional_holidays').length),1);
+   assert.equal(await page.locator('.calendar-date.has-break').count()>=1,true);
    const payload=await page.evaluate(()=>window.calls.find(v=>v.payload?.mode==='regional_holidays').payload);
    assert.deepEqual(Object.keys(payload).sort(),['consent','kind','mode','region','week']);
    assert.equal(payload.region,'DE-NW');assert.equal(payload.consent,true);
@@ -964,10 +965,10 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
     await page.setViewportSize({width,height:844});
     const result=await page.locator('.mobile-options').evaluate(box=>{
      const labels=[...box.querySelectorAll('label.mobile-toggle')],headings=[...box.querySelectorAll('h3')];
-     return {labels:labels.map(l=>{const a=l.querySelector('input').getBoundingClientRect(),b=l.querySelector('span').getBoundingClientRect(),help=l.nextElementSibling.getBoundingClientRect(),lr=l.getBoundingClientRect();return {gap:a.left-b.right,height:lr.height,helpGap:help.top-lr.bottom,helpAlignment:help.left-b.left,role:l.querySelector('input').getAttribute('role')}}),headingGap:headings[1].getBoundingClientRect().top-headings[1].previousElementSibling.getBoundingClientRect().bottom};
+     return {labels:labels.map(l=>{const a=l.querySelector('input').getBoundingClientRect(),b=l.querySelector('span').getBoundingClientRect(),next=l.nextElementSibling,shown=next&&next.getClientRects().length,help=shown?next.getBoundingClientRect():null,lr=l.getBoundingClientRect();return {gap:a.left-b.right,height:lr.height,helpGap:help?help.top-lr.bottom:null,helpAlignment:help?help.left-b.left:null,role:l.querySelector('input').getAttribute('role')}}),headingGap:headings[1].getBoundingClientRect().top-headings[1].previousElementSibling.getBoundingClientRect().bottom};
     });
     assert.equal(result.labels.length,2);
-    for(const l of result.labels){assert.ok(l.role==='switch'&&l.gap>=11.5&&l.height>=43.5&&l.helpGap>=3.5&&l.helpGap<=16.5,JSON.stringify({width,l}));}
+    for(const l of result.labels){assert.ok(l.role==='switch'&&l.gap>=11.5&&l.height>=43.5&&(l.helpGap===null||l.helpGap>=3.5&&l.helpGap<=16.5),JSON.stringify({width,l}));}
     assert.ok(result.headingGap>=11.5,JSON.stringify(result));
     assert.ok(await auditCheckboxSpacing(page,'device '+width)>=2);await noOverflow(page);
    }
@@ -1151,10 +1152,10 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
    await page.evaluate(()=>window.panel=window.host.innerPanel);
    await route(page,'week');await page.getByText('Event version 1',{exact:true}).waitFor();
-   assert.equal(await page.locator('[data-agenda-date="2026-11-25"] .calendar-event').count(),1);assert.equal(await page.locator('.calendar-last-sync').count(),1);assert.equal(await page.locator('.calendar-event-count').count(),1);
+   assert.equal(await page.locator('[data-agenda-date="2026-11-25"] .calendar-event').count(),1);assert.equal(await page.locator('.calendar-last-sync').count(),0);assert.equal(await page.locator('.calendar-event-count').count(),1);
    assert.equal(await page.locator('.calendar-settings').getAttribute('open'),null);
    assert.equal(await page.locator('[data-native-calendar="calendar.home"]').isVisible(),false);
-   assert.ok(await page.evaluate(()=>{const root=window.panel.shadowRoot,week=root.querySelector('.calendar'),events=root.querySelector('.native-calendar-overlay');return week.nextElementSibling===events}));
+   assert.ok(await page.evaluate(()=>{const root=window.panel.shadowRoot,grid=root.querySelector('.week-grid'),events=root.querySelector('.native-calendar-overlay');return !!(grid.compareDocumentPosition(events)&4)}));
    const gap=await page.evaluate(()=>{const root=window.panel.shadowRoot,grid=root.querySelector('.week-grid'),collection=root.querySelector('.collection-settings');return collection&&grid?collection.getBoundingClientRect().top-grid.getBoundingClientRect().bottom:null});
    if(gap!==null)assert.ok(gap>=12,String(gap));
    await noOverflow(page);await route(page,'dashboard');await route(page,'week');await page.getByText('Event version 1',{exact:true}).waitFor();
@@ -1174,7 +1175,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.locator('.calendar-settings>summary').click();assert.equal(await page.locator('[data-calendar-auto]').count(),0);await page.locator('.calendar-settings>summary').click();
    await page.evaluate(()=>{window.eventsVersion=4;const now=Date.now;Date.now=()=>now()+301000;try{window.panel.refreshTick(false)}finally{Date.now=now}});
    await page.getByText('Event version 4',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.calendarCalls.length),4);
-   await page.evaluate(()=>window.rejectCalendar=true);await page.locator('[data-calendar-load]').click();
+   await page.evaluate(()=>window.rejectCalendar=true);await page.locator('.calendar-settings>summary').click();await page.locator('[data-calendar-load]').click();
    await page.locator('.calendar-status').waitFor();await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('[data-calendar-load]').disabled);
    assert.equal(await page.getByText('Event version 4',{exact:true}).count(),0);
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)).version),4);

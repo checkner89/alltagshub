@@ -1,4 +1,4 @@
-import {navIconSvg} from './design-system.js?v=0.50.0';
+import {navIconSvg} from './design-system.js?v=0.51.0';
 // Optional compact mobile navigation and screen wake lock; never changes authorization.
 export const MOBILE_DEFAULTS=['dashboard','my-tasks','shopping','week'];
 export const MOBILE_KEYS=['dashboard','my-tasks','shopping','week','pantry','meals','recipes','maintenance','inventory','notifications','search'];
@@ -119,7 +119,7 @@ function mobileSettings(p,r,t,section){
  const box=node(p,'div');box.className='mobile-options';box.append(node(p,'h3',t('Smartphone-Navigation','Phone navigation')));
  const checkbox=(txt,checked,change)=>{const l=node(p,'label'),i=node(p,'input');l.className='checkline mobile-toggle setting-switch';i.type='checkbox';i.setAttribute('role','switch');i.checked=checked;i.addEventListener('change',()=>change(i.checked));l.append(i,node(p,'span',txt));return l};
  const save=()=>{store(r);p.render()};
- box.append(checkbox(t('Untere Navigation auf Smartphones anzeigen','Show bottom navigation on phones'),r.pref.mobile,v=>{r.pref.mobile=v;save()}),node(p,'small',t('Bis zu vier Schnellzugriffe. Weitere Bereiche bleiben unter Mehr verfügbar.','Up to four shortcuts. Other areas remain available under More.')));
+ box.append(checkbox(t('Untere Navigation auf Smartphones anzeigen','Show bottom navigation on phones'),r.pref.mobile,v=>{r.pref.mobile=v;save()}),node(p,'small',''));
  const avail=available(p),active=r.pref.mobileTabs;
  const preview=node(p,'div');preview.className='mobile-shortcut-preview';preview.setAttribute('aria-label',t('Vorschau der Navigationsleiste','Navigation bar preview'));
  for(const key of [...active,'more']){const chip=node(p,'span');addIcon(p,chip,key);chip.append(node(p,'small',t(...labels[key])));preview.append(chip)}box.append(preview);
@@ -133,7 +133,7 @@ function mobileSettings(p,r,t,section){
  select.addEventListener('change',()=>{const next=[...r.pref.mobileTabs],key=select.value,old=next[index],existing=next.indexOf(key);if(!key){next.splice(index,1)}else if(existing>=0&&existing!==index){if(old){next[index]=key;next[existing]=old}else{next.splice(existing,1);next.push(key)}}else if(index<=next.length){next[index]=key}r.pref.mobileTabs=cleanMobile({mobileTabs:next}).mobileTabs;save();p.shadowRoot.querySelector('[data-mobile-slot="'+index+'"]')?.focus({preventScroll:true})});
  line.append(select);box.append(line);
  }
- box.append(node(p,'small',t('Wähle pro Platz einen Bereich. Ist er bereits belegt, werden die beiden Plätze getauscht. „Mehr“ bleibt immer verfügbar.','Choose one area per slot. Selecting an existing area swaps the slots. More is always available.')));
+ box.append(node(p,'small',''));
  box.append(node(p,'h3',t('Wandtablet','Wall tablet')),checkbox(t('Bildschirm im Tablet-/Kiosk-Modus wach halten','Keep screen awake in tablet/kiosk mode'),r.pref.awake,async v=>{r.pref.awake=v;store(r);await syncWake(p,r,true);p.render()}));
  const status={active:t('Bildschirm bleibt aktiv.','Screen wake lock active.'),unsupported:t('Dieser Browser unterstützt die Funktion nicht.','This browser does not support screen wake lock.'),denied:t('Browser hat die Funktion abgelehnt.','Browser denied screen wake lock.'),released:t('Bildschirmfreigabe beendet.','Screen wake lock released.')};
  const text=node(p,'small',status[r.status]||t('Nur bei sichtbarer Ansicht und unterstütztem Browser.','Only while visible and supported by the browser.'));text.className='mobile-wake-status';text.setAttribute('role','status');box.append(text);section.append(box);

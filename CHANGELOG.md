@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.51.0
+
+- Kalender neu: Wochenbereich als ruhige Datumsleiste mit Punkten statt Zahlen und Strichen, kompakter Kopf („7.–13. Dez.“, KW), Tageskarten mit Uhrzeit links und Titel rechts, ohne farbige Seitenkanten und ohne Zwischenüberschriften „Termine“ und „Mahlzeiten“. Die Karte „Kalendertermine“ mit Aktualisieren, „Automatische Aktualisierung aktiv“, „Letzte Abfrage“ und dem Umschalter Woche/Agenda/Nach Kalender entfällt. Kalenderauswahl, Kalenderart je Kalender, Startseiten-Schalter und „Jetzt aktualisieren“ stehen gesammelt in „Kalender verwalten“ am Seitenende. Hinweise erscheinen nur noch bei Problemen. Wochenbilanz steht unter den Tagen. / Redesigned calendar: date strip with dots, time-left day rows, no source colour bars, one Manage calendars disclosure, status only on problems.
+- Ferien & Feiertage je Bundesland als Haushaltseinstellung unter Einstellungen → Allgemein → Kalender (gilt auf allen Geräten statt pro Browser). Ferien- und Feiertage sind in der Datumsleiste eingefärbt, stehen in den Tageskarten und als Zeile unter der Woche; ohne Ferien in der Woche nennt der Kalender die nächsten Ferien und den nächsten Feiertag. Home Assistant lädt pro Bundesland und Art einmal laufendes und folgendes Jahr von OpenHolidays (ODbL) und cached 24 Stunden. / Household-wide school breaks and public holidays per German state, shown in the strip, day cards and as next-up line; one provider request per year.
+- Weniger Text: über 100 Erklär- und Absicherungstexte entfernt (z. B. „Planung kann sich noch ändern“, Untertitel unter Seitentiteln, Hinweise unter Schaltern). / Removed over 100 explanatory helper texts across the app.
+- Einstellungen: Tabs als Pillen, Module als schlichte Schalterliste ohne Beschreibungen, neuer Abschnitt Kalender mit Bundesland, Schulferien, Feiertagen und Essenskalender, kompaktere Farbthemen. / Settings: pill tabs, plain module switch list, new Calendar section, compact themes.
+
 ## 0.50.0
 
 - Startseite anpassen: **Aufgaben anzeigen für** und **Beim Öffnen zeigen** stehen direkt in „Startseite anpassen“ und speichern sofort. Der alte Editor „Meine Startseite“ und die alten Startseiten-Karten sind nirgends mehr erreichbar. / Person filter and start area live in Customize Today; the legacy dashboard editor is gone.

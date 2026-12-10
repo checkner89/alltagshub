@@ -54,7 +54,7 @@ function renderSettings(p,t,locale){
  const saved=p.data.preferences?.ai_enabled===true,draft=p.draft?.preferences?.ai_enabled===true,list=entities(p);
  const steps=el(p,'details');steps.append(el(p,'summary',t('Einrichtungshilfe','Setup help')),el(p,'p',t('Richte eine AI Task in Home Assistant ein, wähle den Anbieter, speichere und teste die Verbindung.','Configure an AI Task in Home Assistant, choose the provider, save and test the connection.')));area.append(steps);
  const info=el(p,'p',saved?t('KI-Assistent ist aktiviert.','AI assistant is enabled.'):t('KI-Assistent ist deaktiviert.','AI assistant is disabled.'));area.append(info);
- area.append(el(p,'small',t('Die Anbieterauswahl gilt für deinen Haushalt auf allen Geräten. API-Schlüssel und Modelle verwaltest du in Home Assistant.','Provider selection applies to your household on all devices. API keys and models are managed in Home Assistant.')));
+ area.append(el(p,'small',''));
  const label=el(p,'label',t('Standard-KI-Entität','Default AI entity')),select=el(p,'select');select.dataset.aiDefault='true';
  const empty=el(p,'option',t('Keine Standardauswahl','No default'));empty.value='';select.append(empty);
  for(const [id,state] of list){const opt=el(p,'option',String(state.attributes?.friendly_name||id));opt.value=id;select.append(opt)}
@@ -93,7 +93,7 @@ function renderSettings(p,t,locale){
  },'active');save.dataset.aiSaveActivation='true';const sync=()=>{save.disabled=!checkbox?.checked||p.busy||p.conflict||p.wizard};sync();checkbox?.addEventListener('change',sync);area.append(save,el(p,'small',t('Speichere zuerst die Einstellungen und teste anschließend die Verbindung.','Save settings first, then test the connection.')));
  }
  if(st.status){const msg=el(p,'p',st.status==='ok'?t('Verbindung erfolgreich: gültige KI-Testantwort erhalten.','Connection successful: valid AI test response received.'):errorText(t,st.status));msg.setAttribute('role','status');msg.dataset.aiTestStatus=st.status;area.append(msg)}
- area.append(el(p,'small',t('Die Standardauswahl ist keine Berechtigungsfreigabe. Jede Anfrage benötigt weiterhin eine Bestätigung und HA-Entitätsberechtigungen.','The default selection does not grant permissions. Each request still requires confirmation and HA entity permissions.')));
+ area.append(el(p,'small',''));
 }
 export function recipeInput(d){return [d?.title,d?.yield?'Servings: '+d.yield:'',d?.ingredients,d?.instructions,d?.notes].filter(Boolean).join('\n\n')}
 export function composeMealRequest(text,plan,foodRules,locale){
@@ -176,7 +176,7 @@ function render(p,s,t,locale){
  details.append(el(p,'p',({recipe:t('Rezepttext strukturieren oder eine Rezeptidee erstellen.','Structure recipe text or create a recipe idea.'),meals:t('Gerichte für deinen Essensplan vorschlagen.','Suggest dishes for your meal plan.'),shopping:t('Aus einem Text Einkaufsartikel ableiten.','Extract shopping items from text.'),todos:t('Aus einer Beschreibung konkrete Aufgaben ableiten.','Turn a description into concrete tasks.')})[mode]));
  
  if(mode==='meals'&&p.data.preferences?.recipes_enabled!==false){
-  const local=el(p,'details');local.className='ai-local-recipes';local.append(el(p,'summary',t('Vorhandene Rezepte suchen','Find existing recipes')),el(p,'small',t('Lokale Suche, ohne KI-Anfrage.','Local search, no AI request.')));
+  const local=el(p,'details');local.className='ai-local-recipes';local.append(el(p,'summary',t('Vorhandene Rezepte suchen','Find existing recipes')),el(p,'small',''));
   const label=el(p,'label',t('Rezept suchen','Search recipe')),query=el(p,'input');query.type='search';query.maxLength=200;query.placeholder=t('Name oder Zutat','Name or ingredient');label.append(query);
   const list=el(p,'div');list.className='ai-local-results';
   const search=button(p,t('Bibliothek durchsuchen','Search library'),async()=>{
@@ -204,7 +204,7 @@ function render(p,s,t,locale){
    const profiles=(p.hass?.user?.is_admin&&p.data.settings_unlocked?(p.data.people||[]):[]).filter(person=>person.food&&Object.values(person.food).some(Boolean));
    if(profiles.length){
     const group=el(p,'details');group.className='ai-food-profiles';group.append(el(p,'summary',t('Ernährung & Vorlieben','Food preferences')));
-    group.append(el(p,'small',t('Für wen kochst du? Nur ausgewählte Zutatenregeln werden nach deiner Bestätigung gesendet, keine Namen.','Who are you cooking for? Only selected food rules are sent after confirmation, not names.')));
+    group.append(el(p,'small',''));
     for(const person of profiles){const label=el(p,'label');label.className='checkline';const check=el(p,'input');check.type='checkbox';check.checked=s.foodIds.has(person.id);check.disabled=s.busy;check.addEventListener('change',()=>{if(check.checked)s.foodIds.add(person.id);else s.foodIds.delete(person.id);s.result=null;sync()});label.append(check,el(p,'span',person.name));group.append(label)}
     details.append(group);
    }
@@ -274,7 +274,7 @@ function renderImageDraft(p,t,locale){
  const imageEntity=defaultImageEntity(p);
  let state=imageDrafts.get(p);const scope=JSON.stringify([p.hass.user.id,p.accessEpoch]);if(state?.draft!==draft||state.scope!==scope||state.entity!==imageEntity){state={draft,scope,entity:imageEntity,busy:false,error:'',preview:''};imageDrafts.set(p,state)}
  const valid=()=>imageDraftAllowed(p)&&p.isConnected&&p.recipeDraft===draft&&imageDrafts.get(p)===state&&defaultImageEntity(p)===state.entity&&JSON.stringify([p.hass.user.id,p.accessEpoch])===scope;
- const section=el(p,'section');section.className='ai-image-draft';section.append(el(p,'h3',t('Optionales KI-Rezeptbild','Optional AI recipe image')),el(p,'small',t('Illustration, kein Foto des tatsächlich gekochten Gerichts. Nur der Gerichtstitel wird nach Bestätigung gesendet. Anbietergebühren möglich.','Illustration, not a photograph of the actual cooked meal. Only the dish title is sent after confirmation. Provider fees may apply.')));
+ const section=el(p,'section');section.className='ai-image-draft';section.append(el(p,'h3',t('Optionales KI-Rezeptbild','Optional AI recipe image')),el(p,'small',''));
  if(!imageEntity)return;
  
  const generate=button(p,state.busy?t('Bild wird erstellt …','Generating image …'):t('Bild generieren','Generate image'),async()=>{

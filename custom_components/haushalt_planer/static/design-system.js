@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.50.0';
+import {PREMIUM_CSS} from './premium-design.js?v=0.51.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 export function displayDate(value){
  const s=String(value??''),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return s;

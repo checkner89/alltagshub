@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.50.0-115e55" alt="Version 0.50.0">
+<img src="https://img.shields.io/badge/Version-0.51.0-115e55" alt="Version 0.51.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -23,6 +23,10 @@ Heute zeigt zuerst Aufgaben, Termine und Einkauf. Die Desktop-Navigation kann au
 Der Familienplan ist über einen kompakten Einstieg auf Heute erreichbar; die Verwaltung erfolgt im Familienbereich. Aufgabenformulare nutzen die verfügbare Breite, beim Abhaken von Einkaufsartikeln bleibt die Scrollposition erhalten.
 
 Ein gemeinsames Abstands- und Typografiesystem verbindet alle Module. Der Haushaltsfortschritt, Kalenderdaten und Rezeptbilder tragen die visuelle Hierarchie; Navigation, Statuszahlen und Eingaben bleiben zurückhaltend. Alle acht Farbwelten und die bisherige Bedienlogik bleiben erhalten. Die altersgerechten Kinderdashboards behalten ihren eigenen Charakter.
+
+## Neu in 0.51.0 · Ruhiger Kalender mit Ferien und Feiertagen
+
+Der Kalender zeigt die Woche als schlichte Datumsleiste mit Punkten für Aufgaben und Termine, darunter Ferien und Feiertage und dann die Tage mit Uhrzeit links und Titel rechts. Kalenderauswahl und Aktualisieren liegen gesammelt in **Kalender verwalten** am Seitenende. Ferien und Feiertage stellst du einmal für den ganzen Haushalt unter **Einstellungen → Kalender** ein, für alle 16 Bundesländer. Erklärtexte, die nichts zur Bedienung beitragen, sind in der ganzen App entfernt, die Einstellungen sind kompakter.
 
 ## Neu in 0.50.0 · Ausführliche Demo und ein Ort für Startseiten-Einstellungen
 

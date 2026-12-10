@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.50.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.51.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -114,13 +114,13 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 
 ## 4. Calendar and collection events
 
-**Shared daily agenda:** Appointments appear directly in their day cards together with local meal plans and existing household tasks. All-day and multi-day events appear on their applicable dates; clock times use the HA time zone. Colors distinguish calendar sources and source names remain readable. Untimed tasks and meal slots are separate groups rather than invented times. Selecting a day filters external appointments as well. Collection settings are collapsed; generated pickup tasks remain ordinary tasks. The calendar card displays the last successful retrieval. With dashboard preview and auto refresh enabled, the current week is also read on the dashboard.
+**Shared daily agenda:** Appointments appear directly in their day cards together with local meal plans and existing household tasks. All-day and multi-day events appear on their applicable dates; clock times use the HA time zone and sit left of the title. With several calendars, the calendar name appears below the title. Untimed tasks and meal slots are separate groups rather than invented times. Selecting a day filters external appointments as well. Collection settings are collapsed; generated pickup tasks remain ordinary tasks. A dot below a date marks tasks (accent colour) and events (blue). Messages appear only when something is wrong, such as offline or a failed refresh. With dashboard preview and auto refresh enabled, the current week is also read on the dashboard.
 
 ![Shared daily agenda on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-agenda-mobile.png)
 
-**Home → Calendar** shows household tasks for the selected week. Use the arrows to change weeks or Today to return.
+**Everyday → Calendar** (from 0.51.0) shows the week as a date strip with arrows and **Today**, then the week's school breaks and holidays (or the next ones), then the days with events, meals and tasks, and the week summary at the end. Tap a date to show only that day; **Whole week** shows all days again.
 
-- Under **Calendar events → Manage calendars**, select up to five HA calendars. Settings are collapsed by default. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. Only selection and the dashboard preview preference are saved per HA account and browser, not event contents. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
+- At the bottom under **Manage calendars** (without connected calendars: **Connect calendars**, also at the top of the calendar card), select up to five HA calendars and set each calendar's type (events, holidays, school breaks, birthdays, absences). **Show on Today**, **Refresh now** and the school break and holiday status live there too. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh now** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. Only selection and the dashboard preview preference are saved per HA account and browser, not event contents. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
 - Under **Waste collection & collection dates**, an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. The 100-task limit still applies.
 
 ![Calendar with fictional native calendar events](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-live.png)
@@ -344,7 +344,7 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.50.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.51.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -530,7 +530,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 ## Regional calendars and household insights (0.44.9)
 
-- **Weekly plan → School breaks & public holidays → Regional calendar settings:** select one German state, then enable school holidays and/or public holidays. Both are independent of the five HA calendars. Matching events appear in the week and dashboard; the provider is queried automatically after opt-in. Selection is per account and browser. Only state, holiday type, week and fixed language are sent to [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0). No personal events, coordinates or account details. Successful requests are cached in memory for up to 24 hours. An unavailable source is not proof of no holidays. Local or school-specific discretionary days may be missing; check official local dates. No automatic task or calendar changes. Germany is the initial supported country.
+- **Settings → General → Calendar** (from 0.51.0): select a German state, then switch on school breaks and/or public holidays. The setting applies to the whole household on every device. The calendar tints those days in the date strip, shows them in the day cards and names the next break and holiday when the week has none. Both are independent of the five HA calendars. Only state, holiday type, year and fixed language are sent to [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0). No personal events, coordinates or account details. Home Assistant requests the current and the next year once per state and type and keeps the result in memory for up to 24 hours. An unavailable source is not proof of no holidays. Local or school-specific discretionary days may be missing; check official local dates. No automatic task or calendar changes. Germany is the initial supported country.
 - **Statistics → Household insights:** current month through today plus three prior months, based on retained task records. Personal views require a linked person; household views require authorization. Planned/actual differences only compare completed tasks with recorded actual time. No measured app time savings, fairness judgement or invisible mental-work score.
 - **Shopping overview:** currently retained open and checked list items by category, not full purchase history or spending.
 - **Inventory → Discard:** explicitly record actual disposal separately from consumption and adjustments. Monthly analysis includes only documented records, converts kg/g and l/ml, and keeps pieces and packs separate. Only the last 1,000 history entries are retained. Passing a best-before date does not automatically mean spoiled food.
@@ -548,7 +548,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 ## Automatic school holiday status in the timetable (0.46.0)
 
-1. **Week → School breaks & public holidays:** select a German state and enable school holidays. The setting is scoped to the HA account in this browser.
+1. **Settings → General → Calendar:** select a German state and switch on **School breaks**. The setting applies to the whole household.
 2. **Family → authorized child profile → Timetable:** create or edit a lesson and choose “Cancel during school holidays” in the school holiday pause field. Existing lessons are off by default; holiday childcare and other activities are unchanged.
 3. **Family week:** the next seven days are automatically compared with the authorized regional OpenHolidays API source (ODbL 1.0). Confirmed occurrences during school breaks are struck through and explicitly marked cancelled; upcoming events and the authorized cross-profile preview show the same status. Lessons return to their normal display after the break.
 4. With no consent, offline connection, provider failure or dates outside the confirmed seven-day interval, the status stays unknown. Only state, calendar type and date range are sent externally; no profile names, lesson subjects or private events. Responses are cached temporarily and not stored permanently.

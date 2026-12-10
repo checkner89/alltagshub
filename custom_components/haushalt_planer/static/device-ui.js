@@ -1,4 +1,4 @@
-import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.50.0';
+import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.51.0';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:''});
@@ -26,7 +26,7 @@ function renderPreferences(p,r,t,main,locale){
  const select=(title,key,options)=>{const label=el(p,'label',title),s=el(p,'select');s.dataset.device=key;for(const [v,caption] of options){const o=el(p,'option',caption);o.value=String(v);s.append(o)}s.value=String(r.pref[key]);s.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,[key]:key==='size'?Number(s.value):s.value});refresh()});label.append(s);section.append(label)};
  select(t('Gerätemodus','Device mode'),'mode',[['standard',t('Standard','Standard')],['tablet','Tablet'],['kiosk','Kiosk']]);
  if(r.pref.mode!=='standard'){
-  const privacy=el(p,'label'),check=el(p,'input');check.type='checkbox';check.checked=r.pref.wallDiscreet;check.dataset.wallDiscreet='true';check.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,wallDiscreet:check.checked});refresh()});privacy.append(check,el(p,'span',' '+t('Diskrete Wandansicht (nur Kennzahlen)','Discreet wall view (counts only)')));section.append(privacy,el(p,'small',t('Nur Anzeige, kein Zugriffsschutz. Für gemeinsam genutzte Geräte ein eingeschränktes HA-Konto verwenden.','Presentation only, not access control. Use a restricted HA account on shared devices.')));
+  const privacy=el(p,'label'),check=el(p,'input');check.type='checkbox';check.checked=r.pref.wallDiscreet;check.dataset.wallDiscreet='true';check.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,wallDiscreet:check.checked});refresh()});privacy.append(check,el(p,'span',' '+t('Diskrete Wandansicht (nur Kennzahlen)','Discreet wall view (counts only)')));section.append(privacy,el(p,'small',''));
   const weather=p.platformClient?.entityStates('weather')||{},choices=[['',t('Kein Wetter','No weather')],...Object.entries(weather).filter(([id])=>/^weather[.][a-z0-9_]+$/.test(id)).map(([id,s])=>[id,s.attributes?.friendly_name||id])];if(choices.length>1)select(t('Wetterquelle (optional)','Weather source (optional)'),'wallWeather',choices)
  }
  select(t('Erscheinungsbild','Appearance'),'theme',[['system',t('System','System')],['light',t('Hell','Light')],['dark',t('Dunkel','Dark')]]);
