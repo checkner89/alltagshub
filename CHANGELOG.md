@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.50.0
+
+- Startseite anpassen: **Aufgaben anzeigen für** und **Beim Öffnen zeigen** stehen direkt in „Startseite anpassen“ und speichern sofort. Der alte Editor „Meine Startseite“ und die alten Startseiten-Karten sind nirgends mehr erreichbar. / Person filter and start area live in Customize Today; the legacy dashboard editor is gone.
+- Einkauf auf Heute: Artikel lassen sich abhaken, auch wenn auf der Einkaufsseite eine HA-Liste ausgewählt ist. / Today shopping items can be ticked regardless of the selected list on the shopping page.
+- Demo ausführlicher: drei Personen (neu: Kind Mia), 18 Aufgaben, acht Einkaufsartikel, neun Vorräte, fünf Rezepte, sechs Mahlzeiten, vier Wartungen, vier Belohnungen, fünf Räume und ein Seitenhinweis unter dem Demo-Banner. / Richer demo household with page hints.
+- Vorräte: Löschen ist als Text beschriftet statt nur „×“. Kalender: leere Tage strecken sich am Desktop nicht mehr auf die Höhe des Nachbartags. / Labelled pantry delete; empty calendar days keep their compact height.
+- Qualität: Neuer Test öffnet jeden Bereich auf Handy und Desktop in beiden Sprachen und prüft Skriptfehler, seitlichen Überlauf und Bedienflächen unter 40 px; läuft auch in WebKit. / New all-areas sweep test in Chromium and WebKit.
+
 ## 0.49.1
 
 - Heute ohne Dopplungen: Die Karte „Schnell erfassen“ entfällt, weil das **+** in der Kopfzeile dieselben fünf Einträge bietet und jede Karte ihren eigenen Hinzufügen-Button hat. Die alten Startseiten-Karten unter „Wochenfortschritt & Haushaltsstatus“ entfallen auf Heute; der Familienfortschritt (Sterne, Ziele) erscheint als normale Karte. / Today without duplicates: no Quick add card and no legacy status cards; family progress shows as a regular card.
