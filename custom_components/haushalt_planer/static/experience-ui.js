@@ -1,7 +1,7 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.51.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.51.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.51.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.51.0';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.51.1';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.51.1';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.51.1';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.51.1';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -794,13 +794,15 @@ function refineOverview(p,t,main){
 function familyProgressUI(p,t,main){
  const focus=p.data?.family_focus;if(!focus||p.dashboardDraft||!['dashboard','family'].includes(p.tab)||p.privateDraft||p.privatePending||!permitted(p))return;
  const personal=focus.personal,goals=Array.isArray(focus.goals)?focus.goals:[];if(!personal&&!goals.length)return;
- const section=el(p,'section');section.className='family-progress';section.append(el(p,'h2',t('Meine Woche & gemeinsame Ziele','My week & shared goals')));
+ const section=el(p,'section');section.className='family-progress';section.append(el(p,'h2',t('Punkte & Ziele','Points & goals')));
  const grid=el(p,'div');grid.className='family-progress-grid';
  const progress=(title,done,total)=>{const card=el(p,'div');card.className='family-progress-item';card.append(el(p,'h3',title),el(p,'strong',String(done)+' / '+String(total)));if(total>0){const bar=el(p,'progress');bar.max=total;bar.value=Math.min(total,done);bar.setAttribute('aria-label',title);card.append(bar)}return card};
- if(personal){const own=progress(t('Meine Aufgaben diese Woche','My tasks this week'),personal.done,personal.total);own.append(el(p,'small',String(personal.upcoming)+' '+t('kommende Aufgaben','upcoming tasks')),btn(p,t('Meine Aufgaben öffnen','Open my tasks'),()=>go(p,'my-tasks')));grid.append(own);
- if(Number.isInteger(personal.reward_points)){const points=el(p,'div');points.className='family-progress-item';points.append(el(p,'h3',t('Meine Belohnungspunkte','My reward points')),el(p,'strong',String(personal.reward_points)),btn(p,t('Belohnungen öffnen','Open rewards'),()=>go(p,'rewards')));grid.append(points)}}
+ const tile=(title,value,target)=>{const b=el(p,'button');b.type='button';b.className='family-progress-item is-link';b.append(el(p,'span',title),el(p,'strong',value));b.addEventListener('click',()=>go(p,target));return b};
+ if(personal){if(p.tab!=='dashboard'){const own=tile(t('Meine Aufgaben diese Woche','My tasks this week'),String(personal.done)+' / '+String(personal.total),'my-tasks');if(personal.total>0){const bar=el(p,'progress');bar.max=personal.total;bar.value=Math.min(personal.total,personal.done);bar.setAttribute('aria-hidden','true');own.append(bar)}grid.append(own)}
+ if(Number.isInteger(personal.reward_points)&&p.data?.preferences?.rewards_enabled===true)grid.append(tile(t('Meine Belohnungspunkte','My reward points'),String(personal.reward_points),'rewards'))}
  const labels={xp:t('Gemeinsame Punkte','Shared points'),tasks:t('Gemeinsame Aufgaben','Shared tasks'),team:t('Gemeinsame Beteiligung','Shared participation')};
  for(const goal of goals){if(labels[goal.id]&&goal.target>0)grid.append(progress(labels[goal.id],goal.current,goal.target))}
+ if(!grid.children.length)return;
  section.append(grid);const intro=main.querySelector('.pageintro');if(intro)intro.after(section);else main.prepend(section);
 }
 // Designstudio presentation: only use the already permission-filtered model and existing navigation/write handlers.

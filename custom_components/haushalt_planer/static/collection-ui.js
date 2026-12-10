@@ -1,12 +1,12 @@
-import {displayDate} from './design-system.js?v=0.51.0';
+import {displayDate} from './design-system.js?v=0.51.1';
 // Explicit administrator opt-in for converting collection-calendar titles into household tasks.
 const drafts=new WeakMap();
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
-function visible(p){return !!(p.hass?.user?.is_admin&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard&&p.tab==='week'&&(p.data.calendar_mode||'current')==='current')}
+function visible(p){return !!(p.hass?.user?.is_admin&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard&&p.tab==='settings'&&p.editTab==='general'&&!!p.draft)}
 const same=(a,b)=>['enabled','calendar','lead_days','minutes','language'].every(k=>a?.[k]===b?.[k]);
 function render(p,t){
  if(!visible(p)||!p.data.settings_unlocked||!p.data.collection){drafts.delete(p);return}
- const main=p.shadowRoot.querySelector('main');if(!main)return;
+ const main=p.shadowRoot.querySelector('[data-settings-group="calendar"] .settings-content');if(!main)return;
  const user=p.hass.user.id,epoch=p.accessEpoch,token=p.token||'';
  let state=drafts.get(p);
  if(!state||state.user!==user||state.epoch!==epoch||state.token!==token){
@@ -17,7 +17,7 @@ function render(p,t){
  }
  const cfg=state.config;
  const current=()=>visible(p)&&p.data.settings_unlocked&&p.hass.user.id===user&&p.accessEpoch===epoch&&(p.token||'')===token&&drafts.get(p)===state;
- const outer=el(p,'section');outer.className='collection-settings';outer.style.marginBlockStart='var(--space-4)';
+ const outer=el(p,'section');outer.className='collection-settings';
  const details=el(p,'details');details.className='collection-disclosure';const title=el(p,'summary',t('Müllabfuhr & Abholtermine','Waste collection & pickup dates'));const badge=el(p,'small',p.data.collection.enabled?t('Aktiv','Active'):t('Aus','Off'));badge.className='collection-state';title.append(badge);details.append(title);outer.append(details);
  const box=el(p,'div');box.className='collection-body';details.append(box);details.open=state.open===true;
  const query=async(action)=>{
@@ -38,7 +38,7 @@ function render(p,t){
   finally{state.working=false;if(current())p.render()}
  };
  details.addEventListener('toggle',()=>{if(!details.isConnected||!current())return;state.open=details.open;if(state.open&&!state.fetched&&!state.working&&!state.dirty&&cfg.enabled)void query('collection_status')});
- box.append(el(p,'p',t('Erstellt aus dem ausgewählten Abholkalender Aufgaben zum Bereitstellen der Mülltonnen. Bereits vorhandene Aufgaben bleiben erhalten.','Creates waste preparation tasks from the selected calendar. Existing tasks are retained.')));
+
  const label=el(p,'label'),enable=el(p,'input');label.className='checkline';enable.type='checkbox';enable.checked=cfg.enabled===true;enable.disabled=state.working;label.append(enable,el(p,'span',t('Automatische Aufgaben aktivieren','Enable automatic tasks')));box.append(label);
  const fields=el(p,'div');fields.className='collection-fields';box.append(fields);
  const add=(name,key,options)=>{const label=el(p,'label',name),select=el(p,'select');for(const [v,caption] of options){const option=el(p,'option',caption);option.value=String(v);select.append(option)}select.value=String(cfg[key]);select.disabled=state.working;select.addEventListener('change',()=>{cfg[key]=['lead_days','minutes'].includes(key)?Number(select.value):select.value;changed()});label.append(select);fields.append(label)};
@@ -50,8 +50,8 @@ function render(p,t){
  add(t('Sprache der Aufgaben','Task language'),'language',[['de','Deutsch'],['en','English']]);
  const actions=el(p,'div');actions.className='collection-actions';
  const save=el(p,'button',t('Speichern','Save')),check=el(p,'button',t('Jetzt prüfen','Check now'));save.type=check.type='button';save.className='active';save.disabled=state.working||!state.dirty;check.disabled=state.working||state.dirty||!cfg.enabled;actions.append(save,check);box.append(actions);
- const hint=el(p,'small',state.dirty?t('Änderungen zuerst speichern.','Save changes first.'):t('Einstellungen gespeichert. „Jetzt prüfen“ liest den Kalender und legt fehlende Aufgaben an.','Settings saved. Check now reads the calendar and creates missing tasks.'));box.append(hint);
- function changed(){state.dirty=!same(cfg,p.data.collection);state.report=null;state.message='';state.fetched=false;save.disabled=state.working||!state.dirty;check.disabled=state.working||state.dirty||!cfg.enabled;hint.textContent=state.dirty?t('Änderungen zuerst speichern.','Save changes first.'):t('Einstellungen gespeichert.','Settings saved.')}
+ const hint=el(p,'small',state.dirty?t('Änderungen zuerst speichern.','Save changes first.'):'');box.append(hint);
+ function changed(){state.dirty=!same(cfg,p.data.collection);state.report=null;state.message='';state.fetched=false;save.disabled=state.working||!state.dirty;check.disabled=state.working||state.dirty||!cfg.enabled;hint.textContent=state.dirty?t('Änderungen zuerst speichern.','Save changes first.'):''}
  enable.addEventListener('change',()=>{cfg.enabled=enable.checked;changed()});
  check.addEventListener('click',()=>void query('collection_check'));
  save.addEventListener('click',async e=>{
@@ -63,7 +63,7 @@ function render(p,t){
   try{
    await p.request('change',{action:'collection_config',config:{...cfg,confirmation:cfg.enabled===true},expected_revision:state.revision});
    if(!current())return;
-   state.dirty=false;state.fetched=false;state.report=null;await p.load();
+   state.dirty=false;state.fetched=false;state.report=null;const draftDirty=p.settingsDirty?.();await p.load();if(p.draft){if(draftDirty)p.draft.revision=p.data.revision;else p.draft=p.beginDraft(p.data)}
    if(!current())return;
    state.config={...p.data.collection};state.revision=p.data.revision;state.message=t('Abholkalender gespeichert.','Collection calendar saved.');
   }catch{if(current())state.message=t('Speichern fehlgeschlagen. Bitte neu laden und erneut prüfen.','Save failed. Refresh and check your settings.')}

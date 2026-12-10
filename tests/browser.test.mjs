@@ -533,10 +533,10 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
  });
  for(const lang of ['de','en'])await test(lang+' family progress uses only account projection',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.family_focus={personal:{done:2,total:5,upcoming:2,reward_points:11},goals:[{id:'tasks',current:4,target:8}]};p.render()},lang);
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.preferences.rewards_enabled=true;p.data.family_focus={personal:{done:2,total:5,upcoming:2,reward_points:11},goals:[{id:'tasks',current:4,target:8}]};p.render()},lang);
     assert.equal(await page.locator('[data-experience-disclosure="progress-dashboard"]').count(),0);const details=page.locator('main'),progress=page.locator('.family-progress');
     await progress.waitFor();assert.equal(await progress.count(),1);assert.ok(await progress.isVisible());
-   assert.match(await progress.innerText(),/2 \/ 5/);assert.match(await progress.innerText(),/4 \/ 8/);assert.match(await progress.innerText(),/11/);await noOverflow(page);
+   assert.doesNotMatch(await progress.innerText(),/2 \/ 5/);assert.match(await progress.innerText(),/4 \/ 8/);assert.match(await progress.innerText(),/11/);await noOverflow(page);
    await page.evaluate(()=>{const p=window.panel;p.data={today:p.data.today,revision:1,access:{role:'child',restricted:true,actions:[]},preferences:{shopping_enabled:false},tasks:[],shopping:[],personal_week:{done:1,total:3}};p.render()});
    assert.equal(await page.locator('.family-progress').count(),0);assert.match(await page.locator('.child-week-progress').innerText(),/1 \/ 3/);
   }finally{await page.close()}
@@ -1116,8 +1116,9 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
     const p=window.panel,{installCollectionUI}=await import('/collection-ui.js');installCollectionUI(p.constructor,lang);
     p.data.collection={enabled:true,calendar:'calendar.waste',lead_days:1,minutes:5,language:lang};p.hass.states['calendar.waste']={entity_id:'calendar.waste',state:'off',attributes:{friendly_name:'Waste calendar'}};
     const request=p.request.bind(p);p.request=async(t,v)=>{if(t==='platform'&&['collection_status','collection_check'].includes(v.action)){window.calls.push({type:'platform',payload:v});return v.action==='collection_status'?{status:'not_checked'}:{status:'ok',checked_at:'2026-11-29T10:00:00+01:00',found:2,created:1,existing:0,limited:1,preview:[{title:'Paper',date:'2026-12-01',due:'2026-11-30',status:'created'},{title:'Plastic',date:'2026-12-02',due:'2026-12-01',status:'limit'}]}}return request(t,v)};
-    p.load=async()=>{};p.render();
+    p.load=async()=>{};await p.openSettings('edit-general');for(const g of p.shadowRoot.querySelectorAll('[data-settings-group]'))g.open=g.dataset.settingsGroup==='calendar';p.settingOpen=['calendar'];p.render();
    },lang);
+   assert.equal(await page.locator('[data-settings-group="calendar"] .collection-settings').count(),1);
    const d=page.locator('.collection-disclosure');
    assert.equal(await d.getAttribute('open'),null);assert.equal(await page.locator('.collection-body').isVisible(),false);
    const closed=await d.locator(':scope>summary').evaluate(e=>getComputedStyle(e,'::before').transform);

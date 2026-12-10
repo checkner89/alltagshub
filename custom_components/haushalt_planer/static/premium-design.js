@@ -278,7 +278,7 @@ export const TILE_CSS = `
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
-/* 0.51.0 — the tile language on every page. */
+/* 0.51.1 — the tile language on every page. */
 /* Large titles on the canvas instead of a header card. */
 :host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
 :host main .pageintro .eyebrow{display:none}
@@ -379,9 +379,10 @@ export const TILE_CSS = `
 }
  /* 0.51 calendar: one calm card, dots instead of counters, holidays inline, management at the end. */
  :host main .calendar-pageintro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
- :host main .calendar-filters{display:flex;gap:8px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ :host main .calendar-pageintro>div:first-child{flex:1 1 100%}
+ :host main .calendar-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;width:100%;max-width:560px}
  :host main .calendar-filters::-webkit-scrollbar{display:none}
- :host main .calendar-filters select{flex:0 0 auto;width:auto!important;min-width:0;min-height:40px;padding:0 32px 0 14px;border-radius:999px;font-size:14px;font-weight:600;background-color:var(--surface);border:1px solid var(--tile-hairline)}
+ :host main .calendar-filters select{width:100%!important;min-width:0;min-height:40px;padding:0 26px 0 12px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-position:right 8px center;border-radius:999px;font-size:14px;font-weight:600;background-color:var(--surface);border:1px solid var(--tile-hairline)}
  :host main section.calendar{padding:16px;border-radius:20px}
  :host main section.calendar .calendar-top{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px}
  :host main section.calendar .calendar-top>div:first-child{min-width:0}
@@ -487,6 +488,10 @@ export const TILE_CSS = `
  :host main .appearance-samples{display:none!important}
  :host main .appearance-logo{width:30px!important;height:30px!important}
  :host main .appearance-choice span{font-size:13px}
+ :host main .family-progress-item.is-link{display:grid;gap:4px;align-content:start;justify-items:start;text-align:left;width:100%;min-height:0;padding:14px 16px;border-radius:14px;font:inherit;color:inherit;cursor:pointer}
+ :host main .family-progress-item.is-link>span{font-size:14px;font-weight:600;color:var(--muted)}
+ :host main .family-progress-item.is-link>strong{font-size:24px;line-height:1.2}
+ :host main .family-progress-item.is-link>progress{width:100%}
 `;
 
 export const PREMIUM_VISUAL_CSS = `
