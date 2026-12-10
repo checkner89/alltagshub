@@ -380,7 +380,7 @@ export const TILE_CSS = `
  /* 0.51 calendar: one calm card, dots instead of counters, holidays inline, management at the end. */
  :host main .calendar-pageintro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
  :host main .calendar-pageintro>div:first-child{flex:1 1 100%}
- :host main .calendar-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;width:100%;max-width:560px}
+ :host main .calendar-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:6px;width:100%;max-width:560px;min-width:0;overflow:hidden;padding:1px}
  :host main .calendar-filters::-webkit-scrollbar{display:none}
  :host main .calendar-filters select{width:100%!important;min-width:0;min-height:40px;padding:0 26px 0 12px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-position:right 8px center;border-radius:999px;font-size:14px;font-weight:600;background-color:var(--surface);border:1px solid var(--tile-hairline)}
  :host main section.calendar{padding:16px;border-radius:20px}
