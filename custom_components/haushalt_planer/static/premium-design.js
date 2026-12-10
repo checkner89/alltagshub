@@ -278,7 +278,7 @@ export const TILE_CSS = `
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
-/* 0.49.1 — the tile language on every page. */
+/* 0.50.0 — the tile language on every page. */
 /* Large titles on the canvas instead of a header card. */
 :host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
 :host main .pageintro .eyebrow{display:none}
@@ -337,9 +337,13 @@ export const TILE_CSS = `
 :host main .today-card-settings:not([open]){display:none}
 :host main .today-card-more{grid-column:1/-1;display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--tile-hairline)}
 :host main .today-card-more small{color:var(--muted)}
-:host main .today-card-more button{justify-self:start;border-radius:var(--tile-pill);background:var(--soft);border-color:transparent;padding-inline:16px}
+:host main .today-card-more{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+:host main .today-card-more>small{grid-column:1/-1}
+:host main .today-layout-field{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px;font-weight:600;font-size:14px}
+:host main .today-layout-field select{min-height:44px;background-color:var(--soft);border:1px solid transparent}
 :host main .dashboard-editor~.dashboard-grid:has(.module-empty){display:none}
 /* Calendar: compact empty days, the week reads as a list. */
+:host main .week-grid{align-items:start}
 :host main .week-grid>.day-card.day-card-empty{padding:12px 16px!important;min-height:0!important}
 :host main .week-grid>.day-card.day-card-empty>:not(.day-heading){display:none}
 :host main .week-grid>.day-card.day-card-empty .day-heading :is(h2,h3,strong,b){font-size:16px;line-height:1.3}
@@ -350,6 +354,8 @@ export const TILE_CSS = `
 :host main .weekly-suggestions-disclosure{margin-top:16px;border:1px solid var(--tile-hairline);border-radius:var(--tile-radius);background:var(--surface)}
 :host main .weekly-suggestions-disclosure>summary{min-height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;font-weight:600;cursor:pointer}
 :host main .weekly-suggestions-disclosure>section.weekly-suggestions{border:0;box-shadow:none;margin:0;border-radius:0 0 var(--tile-radius) var(--tile-radius)}
+/* Demo: one line on what to try on the current page. */
+:host .demo-banner .demo-hint{display:block;margin-top:2px;font-size:13px;color:var(--muted);font-weight:400}
 /* Pantry: list first; on wide screens the list takes the larger column. */
 @container kitchen-page (min-width:760px){:host main .pantry-workspace.pantry-list-first{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}}
 /* Filter fields on the page canvas need their own surface. */

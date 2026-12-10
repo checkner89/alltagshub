@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.49.1 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.50.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -57,7 +57,7 @@ Der zusätzliche Schwerpunkt **Smart Home als Unterstützung** aktiviert Einkauf
 4. Im Assistenten Haushaltsmitglieder, Räume und erste Aufgaben einrichten. Alternativ zunächst die Demo öffnen; sie verändert keine realen Haushaltsdaten.
 5. Unter **Verwaltung → Einstellungen → Allgemein → Module & Zeiterfassung** optionale Bereiche und Zeitangaben konfigurieren. Änderungen an Haushaltsdaten mit Speichern bestätigen.
 
-Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen.
+Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen. Sie zeigt einen Beispielhaushalt mit drei Personen (Alex, Sam und Kind Mia), 18 Aufgaben über die Woche, acht Einkaufsartikeln, neun Vorräten, fünf Rezepten, sechs geplanten Mahlzeiten, vier Wartungen und vier Belohnungen. Unter dem Demo-Banner steht auf jeder Seite ein kurzer Hinweis, was du dort ausprobieren kannst. Mit ↻ setzt du die Demo zurück.
 
 ## 2. Navigation und Startseite
 
@@ -75,7 +75,9 @@ Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern
 
 **Reihenfolge der Seiten:** Jede Seite zeigt zuerst den Inhalt, danach Werkzeuge und Einrichtung. Auf dem Smartphone steht auf **Heute** die Reihenfolge Termine, Aufgaben, Speiseplan, Einkaufsliste, Familie. Neue Einträge legst du über das **+** in der Kopfzeile an (Aufgabe, Einkaufsartikel, Rezept, Mahlzeit, Wartungstermin) oder direkt in der jeweiligen Karte; seit 0.49.1 gibt es dafür keine eigene Karte „Schnell erfassen“ mehr. Die früheren Karten „Wochenfortschritt & Haushaltsstatus“ entfallen auf Heute; der Familienfortschritt mit Sternen und Zielen erscheint als eigene Karte, Wochenbilanz und Auswertungen findest du im **Kalender** und unter **Statistiken**. Im **Kalender** folgen auf die Wochenauswahl die Wochenbilanz und die Tage; leere Tage erscheinen als kompakte Zeile. Kalenderverbindung, Ferien und Aufgabenverteilung stehen darunter. Im **Essensplan** steht die Woche vor dem eingeklappten Bereich **Woche automatisch vorschlagen**. In den **Vorräten** steht die Bestandsliste vor dem Formular **Vorrat hinzufügen**; beim Bearbeiten eines Artikels steht das Formular oben.
 
-**Ansicht anpassen** öffnet direkt unter dem Seitentitel den Bereich **Startseite anpassen** mit der Auswahl der Heute-Karten; ein zweiter Tipp schließt ihn wieder. Darin legt **Person und Startbereich wählen** fest, wessen Aufgaben Heute zeigt und welcher Bereich beim Öffnen erscheint.
+**Ansicht anpassen** öffnet direkt unter dem Seitentitel den Bereich **Startseite anpassen** mit der Auswahl der Heute-Karten; ein zweiter Tipp schließt ihn wieder. Darin legst du mit **Aufgaben anzeigen für** fest, wessen Aufgaben Heute zeigt, und mit **Beim Öffnen zeigen**, ob Alltagshub mit Heute oder dem Kalender startet. Beide Einstellungen speichern sofort und gelten für dein HA-Konto auf allen Geräten; der frühere Editor „Meine Startseite“ entfällt.
+
+In der Karte **Einkaufsliste** auf Heute kannst du Artikel abhaken, auch wenn auf der Einkaufsseite gerade eine Home-Assistant-Liste ausgewählt ist; die Karte zeigt immer die Alltagshub-Liste.
 
 Auf der Heute-Ansicht zeigen drei Kennzahlen offene, erledigte und überfällige Aufgaben. Der Fortschrittsbalken berücksichtigt ausschließlich die für heute vorgesehenen freigegebenen Aufgaben. Überfällige Aufgaben werden separat gezählt.
 
@@ -344,7 +346,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.49.1` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.50.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

@@ -1,7 +1,7 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.49.1';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.49.1';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.49.1';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.49.1';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.50.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.50.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.50.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.50.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -672,6 +672,17 @@ function externalTodayMeals(p,data){
   .then(items=>{if(record(p)!==r||r.externalMealsPending!==key)return;r.externalMealsPending='';r.externalMeals={key,base,ready:true,items};if(p.tab==='dashboard'&&permitted(p)&&p.data?.today===data.today)p.render()});
  return previous||{ready:false,items:[]};
 }
+// Person filter and start area, saved per HA account through the existing dashboard layout endpoint.
+function homeLayoutFields(p,t){
+ const layout={...(p.dashboardLayout||p.dashboardDefault?.()||{order:[],visible:[],person:'',start:'dashboard'})},more=el(p,'div');more.className='today-card-more';
+ const save=async changes=>{if(p.busy||p.demoActive)return;p.busy=true;p.error='';try{p.dashboardLayout=await p.request('dashboard',{action:'save',layout:{...layout,...changes}});p.dashboardLoaded=true;p.notice=t('Startseite gespeichert.','Today saved.')}catch(e){p.error=e.message||String(e)}finally{p.busy=false;p.render()}};
+ const field=(label,key,choices,value)=>{const l=el(p,'label'),sel=el(p,'select');l.className='today-layout-field';sel.dataset.homeLayout=key;sel.disabled=p.busy||p.demoActive;for(const [v,text] of choices){const o=el(p,'option',text);o.value=v;o.selected=v===value;sel.append(o)}sel.addEventListener('change',()=>save({[key]:sel.value}));l.append(el(p,'span',label),sel);return l};
+ const people=(p.data?.people||[]).filter(x=>x&&x.id);
+ more.append(field(t('Aufgaben anzeigen für','Show tasks for'),'person',[['',t('Alle Personen','Everyone')],...people.map(x=>[x.id,String(x.name||'')])],people.some(x=>x.id===layout.person)?layout.person:''),
+  field(t('Beim Öffnen zeigen','Open on start'),'start',[['dashboard',t('Heute','Today')],['week',t('Kalender','Calendar')]],layout.start==='week'?'week':'dashboard'),
+  el(p,'small',t('Gilt für dein HA-Konto auf allen Geräten.','Applies to your HA account on every device.')));
+ return more;
+}
 // 0.49: content before tools. Each page shows what the household needs to see first,
 // setup and generators follow. DOM order changes only, so focus order matches the layout.
 function contentFirst(p,t,main){
@@ -679,13 +690,14 @@ function contentFirst(p,t,main){
  if(p.tab==='dashboard'){
   const quick=main.querySelector('.today-primary>.experience-today-quick'),summary=main.querySelector('.experience-today-grid>.today-summary-column');if(quick&&summary)summary.append(quick);
   const hero=main.querySelector('.dashboard-hero>button[data-action="dashboard-edit"]'),cards=kids('details.today-card-settings');
+  if(hero&&!cards)hero.hidden=true;
   if(hero&&cards&&!main.querySelector('.dashboard-editor')){
    hero.removeAttribute('data-action');hero.dataset.todayCustomize='true';hero.setAttribute('aria-controls','today-card-settings');cards.id='today-card-settings';
    hero.setAttribute('aria-expanded',String(cards.open));main.querySelector('.dashboard-hero').after(cards);
    cards.addEventListener('toggle',()=>{record(p).todayCardsOpen=cards.open;hero.setAttribute('aria-expanded',String(cards.open))});
    hero.addEventListener('click',()=>{cards.open=!cards.open;record(p).todayCardsOpen=cards.open;hero.setAttribute('aria-expanded',String(cards.open))});
    const options=cards.querySelector('.today-card-options');
-   if(options&&!options.querySelector('[data-action="dashboard-edit"]')){const more=el(p,'div');more.className='today-card-more';const b=el(p,'button',t('Person und Startbereich wählen','Choose person and start page'));b.type='button';b.dataset.action='dashboard-edit';more.append(el(p,'small',t('Legt fest, wessen Aufgaben Heute zeigt und welcher Bereich beim Öffnen erscheint.','Sets whose tasks Today shows and which area opens first.')),b);options.append(more)}
+   if(options&&!options.querySelector('.today-card-more'))options.append(homeLayoutFields(p,t));
   }
  }
  if(p.tab==='week'){
@@ -869,7 +881,7 @@ function dashboard(p,t,main){
  if(available.has('week')){const agenda=el(p,'div');agenda.className='experience-agenda experience-today-calendar';const h=el(p,'div');h.className='head';const preview=p.calendarTodayPreview?.();h.append(el(p,'h3',t('Termine','Appointments')+(preview?' · '+preview.count:'')),btn(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week')));agenda.append(h);if(preview){const entries=preview.entries||[];for(const item of entries){const row=el(p,'div');row.className='experience-agenda-row';const copy=el(p,'div');copy.className='workspace-row-copy';let time=t('Ganztägig','All day');if(!item.allDay)try{const fmt=new Intl.DateTimeFormat(t('de-DE','en-GB'),{hour:'2-digit',minute:'2-digit',timeZone:p.platformClient.timeZone()});time=fmt.format(new Date(item.start))+' – '+fmt.format(new Date(item.end))}catch{time=''}if(item.status==='ongoing'&&!preview.stale)time=t('Läuft gerade','In progress')+' · '+time;copy.append(el(p,'strong',item.title||t('Termin','Event')),el(p,'small',time));row.append(copy);agenda.append(row)}if(!entries.length||preview.count>entries.length)agenda.append(el(p,'small',preview.count?t('Alle heutigen Termine im Kalender ansehen.','View all today’s appointments in the calendar.'):t('Heute keine Termine.','No appointments today.')));}if(!preview){const status=p.calendarDashboardStatus?.()||'disabled';const text={disabled:t('Wähle die Kalender für deine Tagesübersicht aus.','Choose calendars for your daily overview.'),offline:t('Offline · Termine nicht verfügbar','Offline · events unavailable'),unavailable:t('Kalender vorübergehend nicht verfügbar','Calendars temporarily unavailable'),loading:t('Termine werden geladen …','Loading events …'),ready:t('Termine werden geladen …','Loading events …')}[status];const note=el(p,'small',text);note.className=status==='disabled'?'experience-calendar-disabled':'calendar-preview-status';note.setAttribute('role','status');agenda.append(note);if(status==='disabled'&&typeof p.openCalendarSetup==='function'){const setup=btn(p,t('Kalender einrichten','Set up calendar'),()=>p.openCalendarSetup());setup.className='workspace-add calendar-setup-action';agenda.append(setup)}}if(preview?.stale)agenda.append(el(p,'small',t('Zuletzt geladene Termine','Previously loaded appointments')));p.renderDashboardCalendarSetup?.(agenda);const holidays=main.querySelector('.regional-holidays');if(holidays)agenda.append(holidays);grid.append(agenda)}
  const externalMeals=available.has('meals')&&(cards.meals||cards.hints)?externalTodayMeals(p,data):{ready:true,items:[]};
  if(cards.meals&&available.has('meals')&&((data.today_meals?.items||[]).length||externalMeals.items.length))mealDashboard(p,t,grid,data,available,externalMeals.items);
- if(cards.shopping&&available.has('shopping')){const shop=el(p,'div');shop.className='experience-agenda experience-today-shopping';const list=(data.shopping||[]).filter(x=>!x.done),h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Einkauf','Shopping')),btn(p,t('Liste öffnen','Open list'),()=>go(p,'shopping')));shop.append(h);for(const item of list.slice(0,3)){const row=el(p,'div'),label=el(p,'label'),check=el(p,'input'),copy=el(p,'div');row.className='experience-agenda-row';label.className='workspace-row-check';check.type='checkbox';check.setAttribute('aria-label',String(item.name||''));check.disabled=p.busy||p.shoppingSource!=='local'||!p.accessAllowed?.('shopping_toggle');check.dataset.shoppingToggle=item.id;label.append(check);copy.className='workspace-row-copy';copy.append(el(p,'strong',String(item.name||'')),el(p,'small',String(item.quantity||'')));row.append(label,copy);shop.append(row)}shop.append(el(p,'small',list.length?String(list.length)+' '+t('offene Artikel','open items'):t('Keine offenen Artikel.','No open items.')));grid.append(shop)}
+ if(cards.shopping&&available.has('shopping')){const shop=el(p,'div');shop.className='experience-agenda experience-today-shopping';const list=(data.shopping||[]).filter(x=>!x.done),h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Einkauf','Shopping')),btn(p,t('Liste öffnen','Open list'),()=>go(p,'shopping')));shop.append(h);for(const item of list.slice(0,3)){const row=el(p,'div'),label=el(p,'label'),check=el(p,'input'),copy=el(p,'div');row.className='experience-agenda-row';label.className='workspace-row-check';check.type='checkbox';check.setAttribute('aria-label',String(item.name||''));check.disabled=p.busy||p.demoActive||!p.accessAllowed?.('shopping_toggle');check.checked=item.done===true;check.dataset.todayShoppingToggle=item.id;check.addEventListener('change',async()=>{if(p.busy)return;const previous=p.shoppingSource;p.shoppingSource='local';try{await p.shoppingWrite('shopping_toggle',{id:item.id,done:check.checked})}finally{if(p.shoppingSource==='local')p.shoppingSource=previous;p.render()}});label.append(check);copy.className='workspace-row-copy';copy.append(el(p,'strong',String(item.name||'')),el(p,'small',String(item.quantity||'')));row.append(label,copy);shop.append(row)}shop.append(el(p,'small',list.length?String(list.length)+' '+t('offene Artikel','open items'):t('Keine offenen Artikel.','No open items.')));grid.append(shop)}
  grid.dataset.cardCount=String(grid.children.length);
  const primary=el(p,'div'),secondary=el(p,'div');primary.className='today-primary';secondary.className='today-secondary';for(const child of [...grid.children])if(child!==tasks)secondary.append(child);primary.append(tasks);grid.append(primary,secondary);
  const actions=el(p,'div');actions.className='experience-quick';const choices=p.quickOptions?.()||[];
