@@ -4,7 +4,7 @@
 
 - Neuer Einrichtungsassistent beim ersten Öffnen: vier kurze Schritte statt der kompletten Einstellungsseiten. Personen aus Home Assistant sind vorausgewählt und werden verknüpft, Module per Schalter, zwölf übliche Aufgaben mit Rhythmus und Dauer zum Antippen (automatisch geplant und verteilt), Bundesland für Ferien und Feiertage und bis zu fünf HA-Kalender. Gespeichert wird erst mit „Fertig“, in einem Schritt. „Erst die Demo ansehen“ und „Später“ bleiben möglich; neu starten unter Einstellungen → Einrichtung & Demo. / New four-step setup assistant on first open: HA persons, modules, starter chores, state holidays and calendars, saved at once.
 - Integration hinzufügen fragt kein Passwort mehr ab, sondern nur noch eine Bestätigung. Das optionale Einstellungspasswort setzt du bei Bedarf später unter Passwort & Sicherheit. / Adding the integration no longer asks for a password.
-- Kalenderfilter heißen kurz „Personen“, „Räume“, „Aufgaben“ und passen auf dem Handy nebeneinander, ohne abgeschnitten zu werden. / Short calendar filter labels that fit on phones.
+- Kalenderfilter heißen kurz „Personen“, „Räume“, „Fokus“ und passen auf dem Handy nebeneinander, ohne abgeschnitten zu werden. / Short calendar filter labels that fit on phones.
 
 ## 0.52.0
 
