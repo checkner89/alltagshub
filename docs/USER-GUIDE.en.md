@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.52.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.53.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -49,13 +49,16 @@ In **Settings → Design & colours** or **Device settings**, choose Linen, Sage,
 
 ## 1. Installation and setup
 
-The additional **Smart home assistance** focus enables shopping and maintenance only in the setup draft. Configure and verify individual device links later. AI and automations are not enabled.
-
 1. Open Home Assistant 2026.11 or newer. Under **Settings → Marketplace → Add from link**, add `https://github.com/checkner89/alltagshub` as an integration.
 2. Install Alltagshub and restart Home Assistant.
-3. Open **Settings → Devices & services → Add integration**, select Alltagshub, then open its sidebar entry.
-4. Use the setup guide to create people, rooms and initial tasks. Alternatively explore the isolated demo first; it does not change real household data.
-5. Under **Manage → Settings → General → Modules & time tracking**, configure optional modules and time fields. Confirm household changes with Save.
+3. Open **Settings → Devices & services → Add integration**, select Alltagshub and confirm. You can set a settings password later under Password & security.
+4. Open the sidebar entry. On first open, the **setup assistant** (from 0.53.0) takes four short steps:
+   - **Who lives with you?** People from Home Assistant are preselected and linked; add further names directly.
+   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards. Tasks and calendar are always included.
+   - **What do you start with?** Tap from twelve common chores with a sensible rhythm and duration, e.g. tidy the kitchen daily or change bed sheets every two weeks. Alltagshub schedules them automatically and shares them between everyone.
+   - **Calendars & holidays:** choose a German state for school breaks and public holidays and up to five HA calendars for the calendar and Today.
+   Only **Done** saves, all at once. **Later** closes the assistant without changes, **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**.
+5. Change everything else, such as rooms, time tracking or single tasks, later in Settings.
 
 Setup requires HA administrator rights. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**. It shows a sample household with three people (Alex, Sam and child Mia), 18 tasks across the week, eight shopping items, nine pantry items, five recipes, six planned meals, four maintenance items and four rewards. Below the demo banner each page shows a short hint on what to try. ↻ resets the demo.
 
@@ -303,7 +306,7 @@ Under **Device settings**, choose standard, tablet or kiosk presentation, text s
 
 Checkboxes, labels and supporting text share a consistent spacing scale; phone and wall tablet settings are separated. Long labels can wrap.
 
-The phone dock remains visible in regular settings. Leaving with unsaved edits requires confirmation; Done closes an unchanged view. Navigation stays hidden in the setup wizard and locked access views. AI suggestions are validated against a structured response format. If access remains denied, check the signed-in HA account, session and relevant entity permissions.
+The phone dock remains visible in regular settings. Leaving with unsaved edits requires confirmation; Done closes an unchanged view. Navigation stays hidden in locked access views. AI suggestions are validated against a structured response format. If access remains denied, check the signed-in HA account, session and relevant entity permissions.
 
 ## 12. Users and security
 
@@ -344,7 +347,37 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.52.0` in HA. Configure a manual card:
+### Lists, calendars, actions and events (from 0.53.0)
+
+Alltagshub provides four native entities. Switch them off under **Settings → AI & integrations → Home Assistant entities**.
+
+| Entity | What it does |
+|---|---|
+| `todo.alltagshub_einkaufsliste` | The shared shopping list. Adding, checking, renaming and deleting works directly in Alltagshub. “Milk (2 litres)” becomes item and quantity. |
+| `todo.alltagshub_aufgaben` | All tasks of this week with due date and person. Checking one marks it done in Alltagshub. |
+| `calendar.alltagshub_haushaltsplan` | Scheduled tasks as all-day events (“Vacuuming · Alex”). |
+| `calendar.alltagshub_essensplan` | Planned meals (“Dinner: Soup”). |
+
+**Dashboards:** For wall tablets and dashboards use Home Assistant's built-in cards, such as the to-do list card with `todo.alltagshub_einkaufsliste` or the calendar card with both calendars.
+
+**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work.
+
+**Actions for automations:**
+
+```yaml
+action: haushalt_planer.complete_task
+data:
+  task: Take out the trash   # name as in Alltagshub
+  person: Alex               # optional
+```
+
+`complete_task` completes the matching open task of this week, today first, and returns task, person and date. `haushalt_planer.add_shopping_item` with `name` and optional `quantity` adds an item. Typical uses: an NFC tag on the bin, a button at the door or “robot vacuum finished” as a trigger.
+
+**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included.
+
+The entities and actions follow Home Assistant permissions, not Alltagshub roles. Anyone allowed to control entities in HA can change these lists.
+
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.53.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -376,7 +409,7 @@ Settings → General → Backup & restore: choose scope and export ZIP. Full hou
 Report bugs and suggestions in [GitHub Issues](https://github.com/checkner89/alltagshub/issues) with version, device, browser and anonymized screenshots. Do not publish passwords, tokens, private data or complete backups.
 
 ### Setup presets
-The setup wizard offers household, kitchen and family presets. Recommended modules are enabled in the draft; existing enabled modules stay enabled. AI, private finances and notifications are not activated automatically.
+The setup assistant only enables the modules you pick in “What do you want to use?”. AI, private finances and notifications are never activated automatically.
 
 **AI interface (0.12):** The assistant refers to the selected AI Task entity as the AI provider. Contextual input hints are examples only, are not inserted into the input, and are never sent to a provider automatically.
 

@@ -1,24 +1,25 @@
-import {installPrivateBackupUI} from './private-backup-ui.js?v=0.52.0';
-import {installExperienceUI} from './experience-ui.js?v=0.52.0';
-import {installAIUI} from './ai-ui.js?v=0.52.0';
-import {installMobileUI} from './mobile-ui.js?v=0.52.0';
-import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.52.0';
-import {installFinanceUI} from './finance-phase5-ui.js?v=0.52.0';
-import {installOrganizationUI} from './organization-ui.js?v=0.52.0';
-import {installCollectionUI} from './collection-ui.js?v=0.52.0';
-import {installCalendarUI} from './calendar-ui.js?v=0.52.0';
-import {installDeviceUI} from './device-ui.js?v=0.52.0';
+import {installPrivateBackupUI} from './private-backup-ui.js?v=0.53.0';
+import {installExperienceUI} from './experience-ui.js?v=0.53.0';
+import {installAIUI} from './ai-ui.js?v=0.53.0';
+import {installMobileUI} from './mobile-ui.js?v=0.53.0';
+import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.53.0';
+import {installFinanceUI} from './finance-phase5-ui.js?v=0.53.0';
+import {installOrganizationUI} from './organization-ui.js?v=0.53.0';
+import {installCollectionUI} from './collection-ui.js?v=0.53.0';
+import {installCalendarUI} from './calendar-ui.js?v=0.53.0';
+import {installDeviceUI} from './device-ui.js?v=0.53.0';
+import {installSetupUI} from './setup-ui.js?v=0.53.0';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.52.0'),
-    en:()=>import('./panel_en.js?v=0.52.0')
+    de:()=>import('./panel_de.js?v=0.53.0'),
+    en:()=>import('./panel_en.js?v=0.53.0')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
 function ensureLanguage(locale){
     if(!pendingModules.has(locale)){
         pendingModules.set(locale,loaders[locale]().then(({HaushaltPanel})=>{
-            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);installCalendarUI(HaushaltPanel,locale);installCollectionUI(HaushaltPanel,locale);installOrganizationUI(HaushaltPanel,locale);installFinanceUI(HaushaltPanel,locale);installMobileUI(HaushaltPanel,locale);installFamilyCalendarUI(HaushaltPanel,locale);installAIUI(HaushaltPanel,locale);installExperienceUI(HaushaltPanel,locale);installPrivateBackupUI(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
+            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);installCalendarUI(HaushaltPanel,locale);installCollectionUI(HaushaltPanel,locale);installOrganizationUI(HaushaltPanel,locale);installFinanceUI(HaushaltPanel,locale);installMobileUI(HaushaltPanel,locale);installFamilyCalendarUI(HaushaltPanel,locale);installAIUI(HaushaltPanel,locale);installExperienceUI(HaushaltPanel,locale);installPrivateBackupUI(HaushaltPanel,locale);installSetupUI(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
         }).finally(()=>pendingModules.delete(locale)));
     }
     return pendingModules.get(locale);

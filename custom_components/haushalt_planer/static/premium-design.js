@@ -278,7 +278,7 @@ export const TILE_CSS = `
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
-/* 0.52.0 — the tile language on every page. */
+/* 0.53.0 — the tile language on every page. */
 /* Large titles on the canvas instead of a header card. */
 :host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
 :host main .pageintro .eyebrow{display:none}
@@ -380,9 +380,9 @@ export const TILE_CSS = `
  /* 0.51 calendar: one calm card, dots instead of counters, holidays inline, management at the end. */
  :host main .calendar-pageintro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
  :host main .calendar-pageintro>div:first-child{flex:1 1 100%}
- :host main .calendar-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:6px;width:100%;max-width:560px;min-width:0;overflow:hidden;padding:1px}
+ :host main .calendar-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:520px;min-width:0;padding:1px}
  :host main .calendar-filters::-webkit-scrollbar{display:none}
- :host main .calendar-filters select{width:100%!important;min-width:0;min-height:40px;padding:0 26px 0 12px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-position:right 8px center;border-radius:999px;font-size:14px;font-weight:600;background-color:var(--surface);border:1px solid var(--tile-hairline)}
+ :host main .calendar-filters select{width:100%!important;min-width:0!important;min-height:40px;padding:0 22px 0 10px!important;border-radius:999px;font-size:13px;font-weight:600;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-color:var(--surface);background-position:right 6px center;border:1px solid var(--tile-hairline)}
  :host main section.calendar{padding:16px;border-radius:20px}
  :host main section.calendar .calendar-top{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px}
  :host main section.calendar .calendar-top>div:first-child{min-width:0}
@@ -492,6 +492,8 @@ export const TILE_CSS = `
  :host main .experience-today-calendar .experience-agenda-row .event-copy strong{font-size:15px}
  :host main .today-calendar-more{min-height:40px;border-radius:999px;font-size:14px}
  :host main .workspace-week-strip{display:none}
+ :host main .actual-button.icon-button{flex:none;display:inline-grid;place-items:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0!important;border-radius:999px;color:var(--muted);background:transparent;border:1px solid var(--tile-hairline)}
+ :host main .actual-button.icon-button:hover{color:var(--accent);border-color:var(--accent)}
  :host main .meal-day .head h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:17px;font-weight:700;margin:0}
  :host main .meal-day .head h2 small{font-size:14px;font-weight:400;color:var(--muted)}
  :host main .meal-day.meal-today .head h2{color:var(--accent)}

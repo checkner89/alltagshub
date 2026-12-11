@@ -3,11 +3,7 @@
     "step": {
       "user": {
         "title": "Alltagshub",
-        "description": "Beide Felder leer lassen, um die Einrichtung ohne zusätzliches Passwort abzuschließen.",
-        "data": {
-          "password": "Optionales Einstellungspasswort",
-          "password_confirmation": "Passwort wiederholen"
-        }
+        "description": "Alltagshub then appears in the sidebar. When you first open it, a short assistant walks you through people, features, first tasks and calendars. You can set a settings password later."
       }
     },
     "abort": {
@@ -99,6 +95,66 @@
       },
       "meal_plan_gap": {
         "name": "Alltagshub No lunch or dinner planned"
+      }
+    },
+    "todo": {
+      "einkaufsliste": {
+        "name": "Alltagshub Shopping list"
+      },
+      "aufgaben": {
+        "name": "Alltagshub Household tasks"
+      }
+    },
+    "calendar": {
+      "haushaltsplan": {
+        "name": "Alltagshub Household plan"
+      },
+      "essensplan": {
+        "name": "Alltagshub Meal plan"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Complete task",
+      "description": "Marks an open task of this week as done, today first.",
+      "fields": {
+        "task": {
+          "name": "Task",
+          "description": "Task name as in Alltagshub."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Optional: only this person's task."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Add to shopping list",
+      "description": "Adds an item to the Alltagshub shopping list.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "For example milk."
+        },
+        "quantity": {
+          "name": "Quantity",
+          "description": "Optional, for example 2 litres."
+        }
+      }
+    },
+    "log_care": {
+      "name": "Log care",
+      "description": "Adds a care entry to a family profile.",
+      "fields": {
+        "profile_id": {
+          "name": "Profile",
+          "description": "Family profile ID."
+        },
+        "kind": {
+          "name": "Kind",
+          "description": "Entry type."
+        }
       }
     }
   }

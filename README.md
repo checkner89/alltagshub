@@ -5,7 +5,7 @@
 <p align="center">Aufgaben, Mahlzeiten und Termine gemeinsam planen. Direkt in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.52.0-115e55" alt="Version 0.52.0">
+<img src="https://img.shields.io/badge/Version-0.53.0-115e55" alt="Version 0.53.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -23,6 +23,12 @@ Heute zeigt zuerst Aufgaben, Termine und Einkauf. Die Desktop-Navigation kann au
 Der Familienplan ist über einen kompakten Einstieg auf Heute erreichbar; die Verwaltung erfolgt im Familienbereich. Aufgabenformulare nutzen die verfügbare Breite, beim Abhaken von Einkaufsartikeln bleibt die Scrollposition erhalten.
 
 Ein gemeinsames Abstands- und Typografiesystem verbindet alle Module. Der Haushaltsfortschritt, Kalenderdaten und Rezeptbilder tragen die visuelle Hierarchie; Navigation, Statuszahlen und Eingaben bleiben zurückhaltend. Alle acht Farbwelten und die bisherige Bedienlogik bleiben erhalten. Die altersgerechten Kinderdashboards behalten ihren eigenen Charakter.
+
+## Neu in 0.53.0 · Einrichtung in vier Schritten, HA-Listen und -Kalender
+
+Beim ersten Öffnen fragt ein Assistent, wer bei euch wohnt (Personen aus Home Assistant sind vorausgewählt), welche Funktionen ihr nutzen wollt, mit welchen Aufgaben ihr anfangt und welche Kalender und welches Bundesland gelten. Danach steht der Wochenplan, gespeichert wird erst mit „Fertig“. Beim Hinzufügen der Integration fragt Alltagshub kein Passwort mehr ab.
+
+Neu ist auch die direkte Verbindung zu Home Assistant: Einkaufsliste und Aufgaben erscheinen als HA-To-do-Listen, Haushalts- und Essensplan als HA-Kalender. Dazu kommen Aktionen wie „Aufgabe erledigen“ und Ereignisse für eigene Automationen, NFC-Tags und Sprachbefehle.
 
 ## Neu in 0.52.0 · Kalender auf allen Geräten, ruhiger Essensplan
 
@@ -134,8 +140,7 @@ Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste 
 1. Öffne **Einstellungen → Marketplace → Über Link hinzufügen**.
 2. Füge `https://github.com/checkner89/alltagshub` als Integration hinzu und installiere Alltagshub.
 3. Starte Home Assistant neu. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle Alltagshub.
-4. Öffne Alltagshub in der Seitenleiste. Nutze den Einrichtungsassistenten oder probiere zuerst die isolierte Demo.
-5. Lege Haushaltsmitglieder, Räume, Aufgaben und gewünschte Module fest. Private Bereiche aktivierst du bei Bedarf gesondert.
+4. Öffne Alltagshub in der Seitenleiste. Der Einrichtungsassistent fragt in vier Schritten nach Personen, Funktionen, ersten Aufgaben und Kalendern. Oder probiere zuerst die Demo.
 
 ## Hilfe und Unterstützung
 

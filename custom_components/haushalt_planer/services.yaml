@@ -13,3 +13,27 @@ log_care:
             - diaper_dirty
             - diaper_mixed
             - care
+complete_task:
+  fields:
+    task:
+      required: true
+      example: Müll rausbringen
+      selector:
+        text:
+    person:
+      required: false
+      example: Alex
+      selector:
+        text:
+add_shopping_item:
+  fields:
+    name:
+      required: true
+      example: Milch
+      selector:
+        text:
+    quantity:
+      required: false
+      example: 2 Liter
+      selector:
+        text:

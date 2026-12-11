@@ -1,0 +1,244 @@
+// Setup assistant: five short steps from an empty household to a usable plan.
+// Runs on its own tab ('setup'), builds one configure payload at the end and never
+// writes anything before the person taps "Fertig".
+
+const STARTERS=[
+ // key, de, en, description de, description en, every (weeks), count per week, minutes, preselected
+ ['vacuum','Staubsaugen','Vacuuming','Böden, Teppiche und Ecken absaugen.','Vacuum floors, carpets and corners.',1,1,30,true],
+ ['bathroom','Bad putzen','Clean bathroom','Waschbecken, Dusche, Toilette und Spiegel reinigen.','Clean sink, shower, toilet and mirror.',1,1,30,true],
+ ['kitchen','Küche aufräumen','Tidy the kitchen','Arbeitsflächen frei machen und abwischen.','Clear and wipe the counters.',1,7,10,true],
+ ['trash','Müll rausbringen','Take out the trash','Volle Mülleimer leeren und neue Beutel einsetzen.','Empty full bins and fit new bags.',1,2,5,true],
+ ['laundry','Wäsche waschen','Do the laundry','Wäsche sortieren, waschen und aufhängen.','Sort, wash and hang laundry.',1,2,20,true],
+ ['beds','Betten beziehen','Change bed sheets','Bettwäsche wechseln und waschen.','Change and wash bed linen.',2,1,20,true],
+ ['mop','Böden wischen','Mop floors','Hartböden mit geeignetem Mittel wischen.','Mop hard floors with a suitable cleaner.',2,1,30,false],
+ ['dust','Staub wischen','Dust surfaces','Möbel, Regale und Fensterbänke entstauben.','Dust furniture, shelves and sills.',2,1,15,false],
+ ['plants','Pflanzen gießen','Water plants','Zimmerpflanzen gießen.','Water the house plants.',1,2,5,false],
+ ['groceries','Wocheneinkauf','Weekly shop','Einkauf für die Woche erledigen.','Do the weekly grocery shopping.',1,1,45,false],
+ ['fridge','Kühlschrank reinigen','Clean the fridge','Abgelaufenes entsorgen, Fächer auswischen.','Throw out expired food, wipe the shelves.',4,1,20,false],
+ ['windows','Fenster putzen','Clean windows','Fenster, Rahmen und Fensterbänke reinigen.','Clean windows, frames and sills.',8,1,60,false],
+];
+const MODULES=[
+ ['shopping',['shopping_enabled'],'Einkaufsliste','Shopping list','Gemeinsam einkaufen, mit Katalog und Mengen','Shared list with catalog and quantities',true],
+ ['kitchen',['meals_enabled','recipes_enabled'],'Essensplan & Rezepte','Meal plan & recipes','Woche planen, Zutaten direkt auf die Liste','Plan the week, ingredients straight to the list',true],
+ ['pantry',['pantry_enabled'],'Vorräte','Pantry','Bestände und Mindesthaltbarkeit','Stock levels and best-before dates',false],
+ ['maintenance',['maintenance_enabled'],'Hauswartung','Home maintenance','Filter, Rauchmelder, Heizung und Fristen','Filters, smoke alarms, heating and deadlines',false],
+ ['family',['family_enabled'],'Familie','Family','Schule, Termine, Taschengeld und Ziele','School, events, pocket money and goals',false],
+ ['fun',['challenges_enabled','rewards_enabled'],'Challenges & Belohnungen','Challenges & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
+];
+const REGIONS=[['BW','Baden-Württemberg'],['BY','Bayern'],['BE','Berlin'],['BB','Brandenburg'],['HB','Bremen'],['HH','Hamburg'],['HE','Hessen'],['MV','Mecklenburg-Vorpommern'],['NI','Niedersachsen'],['NW','Nordrhein-Westfalen'],['RP','Rheinland-Pfalz'],['SL','Saarland'],['SN','Sachsen'],['ST','Sachsen-Anhalt'],['SH','Schleswig-Holstein'],['TH','Thüringen']];
+const STEPS=5;
+
+function el(p,tag,text,cls){const n=p.ownerDocument?.createElement?p.ownerDocument.createElement(tag):document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
+function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler()});return b}
+function uid(){return globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID().replace(/-/g,'').slice(0,16):Math.random().toString(36).slice(2,18)}
+const norm=x=>String(x||'').trim().toLocaleLowerCase();
+
+export function setupState(p){
+ if(p.setupState)return p.setupState;
+ const d=p.data||{},prefs=d.preferences||{},states=p.hass?.states||{};
+ const existing=d.people||[];
+ const persons=Object.keys(states).filter(id=>id.startsWith('person.')).sort().map(id=>({key:id,name:String(states[id]?.attributes?.friendly_name||id.slice(7)),entity:id,on:true}));
+ const people=[...existing.map(x=>({key:'p:'+x.id,id:x.id,name:x.name,entity:x.entity||'',on:true,existing:true})),...persons.filter(x=>!existing.some(e=>e.entity===x.entity))].slice(0,12);
+ const modules={};for(const [key,prefKeys,,,,,def] of MODULES)modules[key]=existing.length||d.tasks?.length?prefKeys.every(k=>prefs[k]!==false):def;
+ const taken=new Set((d.tasks||[]).map(t=>norm(t.name)));
+ const tasks={};for(const s of STARTERS)tasks[s[0]]=!taken.has(norm(s[1]))&&!taken.has(norm(s[2]))&&s[8]&&!(d.tasks||[]).length;
+ const calendars=Object.keys(states).filter(id=>/^calendar\.[a-z0-9_]+$/.test(id)).sort();
+ p.setupState={step:0,people,modules,tasks,region:prefs.holiday_region||'',calendars,selected:[...(p.dashboardLayout?.calendars?.ids||[])].filter(x=>calendars.includes(x)).slice(0,5),extra:'',busy:false,error:''};
+ return p.setupState;
+}
+
+function header(p,t,s,title){
+ const head=el(p,'div',null,'setup-head');
+ const top=el(p,'div',null,'setup-top');
+ top.append(el(p,'small',s.step?t('Schritt','Step')+' '+s.step+' / '+(STEPS-1):'Alltagshub','setup-step'));
+ top.append(button(p,t('Später','Later'),()=>leave(p),'setup-later'));
+ head.append(top);
+ if(s.step){const bar=el(p,'div',null,'setup-bar');const fill=el(p,'span');fill.style.width=Math.round(s.step/(STEPS-1)*100)+'%';bar.append(fill);head.append(bar)}
+ head.append(el(p,'h2',title));
+ return head;
+}
+function footer(p,t,s,{next,nextLabel,disabled=false,back=true}){
+ const foot=el(p,'div',null,'setup-foot');
+ if(back&&s.step>0)foot.append(button(p,t('Zurück','Back'),()=>{s.step--;s.error='';p.render()},'setup-back'));
+ const go=button(p,nextLabel||t('Weiter','Next'),next,'active setup-next');go.disabled=disabled||s.busy;foot.append(go);
+ return foot;
+}
+const laterKey=p=>'alltagshub:setup-later:v1:'+(p.hass?.user?.id||'');
+function leave(p){try{globalThis.localStorage.setItem(laterKey(p),'1')}catch{}p.setupState=null;p.guideOffered=true;p.tab='dashboard';p.render()}
+function deferred(p){try{return globalThis.localStorage.getItem(laterKey(p))==='1'}catch{return false}}
+function resumeCard(p,t){
+ const main=p.shadowRoot.querySelector('main');if(!main||main.querySelector('.setup-resume'))return;
+ const card=el(p,'section',null,'setup-resume');const text=el(p,'div');text.append(el(p,'strong',t('Haushalt fertig einrichten','Finish setting up your household')),el(p,'small',t('Personen, Funktionen, erste Aufgaben und Kalender in vier Schritten.','People, features, first tasks and calendars in four steps.')));
+ card.append(text,button(p,t('Weiter','Continue'),()=>{p.setupState=null;p.tab='setup';p.render()},'active'));
+ const intro=main.querySelector('.pageintro');if(intro)intro.after(card);else main.prepend(card);
+ const style=el(p,'style');style.textContent=SETUP_CSS;main.append(style);
+}
+function toggleRow(p,{title,subtitle,checked,onChange,disabled=false}){
+ const row=el(p,'label',null,'setup-toggle setting-switch');const text=el(p,'span',null,'setup-toggle-text');text.append(el(p,'strong',title));if(subtitle)text.append(el(p,'small',subtitle));
+ const input=el(p,'input');input.type='checkbox';input.setAttribute('role','switch');input.checked=checked;input.disabled=disabled;input.addEventListener('change',()=>onChange(input.checked));
+ row.append(text,input);return row;
+}
+
+function stepWelcome(p,t,s,box){
+ box.append(header(p,t,s,t('Willkommen bei Alltagshub','Welcome to Alltagshub')));
+ box.append(el(p,'p',t('In zwei Minuten steht euer Haushaltsplan: wer hier wohnt, was ihr nutzen wollt, die ersten Aufgaben und eure Kalender.','Your household plan is ready in two minutes: who lives here, what you want to use, the first tasks and your calendars.'),'setup-lead'));
+ const choices=el(p,'div',null,'setup-actions');
+ choices.append(button(p,t('Einrichten','Set up'),()=>{s.step=1;p.render()},'active setup-next'));
+ if(typeof p.startDemo==='function')choices.append(button(p,t('Erst die Demo ansehen','Try the demo first'),()=>{p.setupState=null;p.guideOffered=true;p.startDemo()},'setup-demo-button'));
+ box.append(choices);
+}
+function stepPeople(p,t,s,box){
+ box.append(header(p,t,s,t('Wer wohnt bei euch?','Who lives with you?')));
+ const list=el(p,'div',null,'setup-list');
+ for(const person of s.people)list.append(toggleRow(p,{title:person.name,subtitle:person.existing?t('Bereits angelegt','Already added'):person.entity?t('Person aus Home Assistant','Person from Home Assistant'):'',checked:person.on,onChange:v=>{person.on=v;p.render()}}));
+ box.append(list);
+ const add=el(p,'form',null,'setup-add');const input=el(p,'input');input.placeholder=t('Name','Name');input.maxLength=60;input.value=s.extra;input.setAttribute('aria-label',t('Name','Name'));input.addEventListener('input',()=>{s.extra=input.value});
+ const plus=el(p,'button',t('Hinzufügen','Add'));plus.type='submit';
+ add.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const name=s.extra.trim();if(!name||s.people.length>=12||s.people.some(x=>norm(x.name)===norm(name)))return;s.people.push({key:'n:'+uid(),name,entity:'',on:true});s.extra='';p.render();p.shadowRoot.querySelector('.setup-add input')?.focus()});
+ add.append(input,plus);box.append(add);
+ const count=s.people.filter(x=>x.on).length;
+ box.append(footer(p,t,s,{next:()=>{s.step=2;p.render()},disabled:!count}));
+}
+function stepModules(p,t,s,box){
+ box.append(header(p,t,s,t('Was wollt ihr nutzen?','What do you want to use?')));
+ box.append(el(p,'p',t('Aufgaben und Kalender sind immer dabei. Alles andere lässt sich später in den Einstellungen ändern.','Tasks and calendar are always included. You can change everything else later in Settings.'),'setup-lead'));
+ const list=el(p,'div',null,'setup-list');
+ for(const [key,,de,en,sde,sen] of MODULES)list.append(toggleRow(p,{title:t(de,en),subtitle:t(sde,sen),checked:s.modules[key],onChange:v=>{s.modules[key]=v}}));
+ box.append(list,footer(p,t,s,{next:()=>{s.step=3;p.render()}}));
+}
+function frequency(t,every,count){
+ if(every===1&&count===7)return t('täglich','daily');
+ if(every===1)return count===1?t('1× pro Woche','once a week'):count+t('× pro Woche','× a week');
+ return t('alle '+every+' Wochen','every '+every+' weeks');
+}
+function stepTasks(p,t,s,box){
+ box.append(header(p,t,s,t('Womit fangt ihr an?','What do you start with?')));
+ box.append(el(p,'p',t('Alltagshub verteilt die Aufgaben fair auf alle Personen. Rhythmus und Dauer kannst du später anpassen.','Alltagshub shares the tasks fairly between everyone. You can adjust rhythm and duration later.'),'setup-lead'));
+ const taken=new Set((p.data?.tasks||[]).map(x=>norm(x.name)));
+ const grid=el(p,'div',null,'setup-chips');
+ for(const [key,de,en,,,every,count,minutes] of STARTERS){
+  const exists=taken.has(norm(de))||taken.has(norm(en));
+  const chip=button(p,'',()=>{if(exists)return;s.tasks[key]=!s.tasks[key];p.render()},'setup-chip');
+  chip.setAttribute('aria-pressed',String(exists||!!s.tasks[key]));chip.disabled=exists;
+  chip.append(el(p,'strong',t(de,en)),el(p,'small',exists?t('Schon vorhanden','Already there'):frequency(t,every,count)+' · '+minutes+' '+t('Min.','min')));
+  grid.append(chip);
+ }
+ box.append(grid);
+ const chosen=STARTERS.filter(x=>s.tasks[x[0]]);
+ const minutes=chosen.reduce((a,[, , , , ,every,count,m])=>a+m*count/every,0),people=Math.max(1,s.people.filter(x=>x.on).length);
+ if(chosen.length)box.append(el(p,'p',chosen.length+' '+t(chosen.length===1?'Aufgabe':'Aufgaben',chosen.length===1?'task':'tasks')+' · '+t('etwa ','about ')+Math.round(minutes/people)+' '+t('Min. pro Person und Woche','min per person and week'),'setup-summary'));
+ box.append(footer(p,t,s,{next:()=>{s.step=4;p.render()}}));
+}
+function stepCalendar(p,t,s,box){
+ box.append(header(p,t,s,t('Kalender & Ferien','Calendars & holidays')));
+ const region=el(p,'label',t('Bundesland für Ferien und Feiertage','State for school breaks and holidays'),'setup-field');
+ const select=el(p,'select');select.append(Object.assign(el(p,'option',t('Keins','None')),{value:''}));for(const [c,n] of REGIONS){const o=el(p,'option',n);o.value='DE-'+c;select.append(o)}select.value=s.region;select.addEventListener('change',()=>{s.region=select.value});region.append(select);box.append(region);
+ if(s.calendars.length){
+  box.append(el(p,'h3',t('Welche Kalender sollen erscheinen?','Which calendars should appear?'),'setup-subhead'));
+  const list=el(p,'div',null,'setup-list');const names=p.hass?.states||{};
+  for(const id of s.calendars)list.append(toggleRow(p,{title:String(names[id]?.attributes?.friendly_name||id),checked:s.selected.includes(id),disabled:!s.selected.includes(id)&&s.selected.length>=5,onChange:v=>{s.selected=v?[...s.selected,id].slice(0,5):s.selected.filter(x=>x!==id);p.render()}}));
+  box.append(list);
+ }
+ if(s.error)box.append(el(p,'p',s.error,'setup-error'));
+ box.append(footer(p,t,s,{next:()=>finish(p,t,s),nextLabel:s.busy?t('Wird gespeichert …','Saving …'):t('Fertig','Done')}));
+}
+
+export function setupPayload(p,s,t){
+ const draft=p.makeDraft(p.data);
+ const people=[...draft.people];
+ for(const person of s.people){
+  if(person.existing){if(!person.on){const i=people.findIndex(x=>x.id===person.id);if(i>=0&&!draft.tasks.some(task=>task.fixed===person.id))people.splice(i,1)}continue}
+  if(!person.on||people.some(x=>person.entity&&x.entity===person.entity||norm(x.name)===norm(person.name)))continue;
+  people.push({id:uid(),name:person.name.slice(0,60),days:[0,1,2,3,4,5,6],budget:0,absences:[],entity:person.entity||''});
+ }
+ const tasks=[...draft.tasks],taken=new Set(tasks.map(x=>norm(x.name)));
+ for(const [key,de,en,dde,den,every,count,minutes] of STARTERS){
+  const name=t(de,en);if(!s.tasks[key]||taken.has(norm(de))||taken.has(norm(en))||tasks.length>=100)continue;
+  tasks.push({id:uid(),name,description:t(dde,den),priority:'normal',project:'',checklist:[],room_id:'',planned:true,days:[0,1,2,3,4,5,6],count,minutes,fixed:'',mode:'weekly',every,monthday:1,anchor:p.data.week});
+ }
+ const preferences={...draft.preferences,guide_done:true};
+ for(const [key,prefKeys] of MODULES)for(const k of prefKeys)preferences[k]=!!s.modules[key];
+ if(!preferences.challenges_enabled)preferences.rewards_enabled=false;
+ preferences.holiday_region=s.region||'';preferences.holiday_school=!!s.region;preferences.holiday_public=!!s.region;
+ return {...draft,people,tasks,preferences};
+}
+async function finish(p,t,s){
+ if(s.busy)return;s.busy=true;s.error='';p.render();
+ try{
+  const payload=setupPayload(p,s,t);
+  p.data=await p.request('change',{action:'configure',...payload});
+  if(s.calendars.length&&typeof p.setCalendarSelection==='function')p.setCalendarSelection(s.selected,s.selected.length>0);
+  try{globalThis.localStorage.removeItem(laterKey(p))}catch{}p.setupState=null;p.guideOffered=true;p.draft=null;p.wizard=false;p.tab='dashboard';
+  p.notice=t('Euer Haushalt ist eingerichtet.','Your household is set up.');
+  p.render();
+ }catch(e){s.busy=false;s.error=String(e?.message||e||t('Speichern fehlgeschlagen','Saving failed'));p.render()}
+}
+
+function renderSetup(p,t){
+ const main=p.shadowRoot.querySelector('main');if(!main)return;
+ const s=setupState(p);
+ const box=el(p,'section',null,'setup-assistant');box.setAttribute('aria-live','polite');
+ [stepWelcome,stepPeople,stepModules,stepTasks,stepCalendar][Math.max(0,Math.min(STEPS-1,s.step))](p,t,s,box);
+ main.replaceChildren(box);
+ const style=el(p,'style');style.textContent=SETUP_CSS;main.append(style);
+}
+
+const SETUP_CSS=`
+:host main .setup-resume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--accent)}
+:host main .setup-resume>div{display:grid;gap:2px;min-width:0}
+:host main .setup-resume small{color:var(--muted)}
+:host main .setup-resume button{flex:none;min-height:44px;border-radius:999px;padding:0 18px}
+:host main .setup-assistant{max-width:560px;margin:8px auto 120px;padding:20px;border-radius:24px;background:var(--surface);border:1px solid var(--tile-hairline,var(--line));display:grid;gap:16px}
+:host main .setup-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+:host main .setup-step{font-size:13px;font-weight:600;color:var(--muted)}
+:host main .setup-later{min-height:40px;padding:0 14px;border-radius:999px;background:none;border:0;color:var(--muted);font-weight:600}
+:host main .setup-bar{height:6px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:10px}
+:host main .setup-bar span{display:block;height:100%;background:var(--accent);border-radius:inherit;transition:width .2s}
+:host main .setup-head h2{font-size:26px;line-height:1.2;margin:14px 0 0}
+:host main .setup-lead{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+:host main .setup-actions{display:grid;gap:10px}
+:host main .setup-actions button,:host main .setup-foot button{min-height:48px;border-radius:999px;font-size:16px;font-weight:600}
+:host main .setup-list{display:grid;border-top:1px solid var(--tile-hairline,var(--line))}
+:host main .setup-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--tile-hairline,var(--line));cursor:pointer}
+:host main .setup-toggle-text{display:grid;gap:2px;min-width:0}
+:host main .setup-toggle-text strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+:host main .setup-toggle-text small{font-size:13px;color:var(--muted)}
+:host main .setup-toggle input{flex:none}
+:host main .setup-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+:host main .setup-add input{min-height:48px;min-width:0}
+:host main .setup-add button{min-height:48px;border-radius:999px;padding:0 18px}
+:host main .setup-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+:host main .setup-chip{display:grid;gap:3px;align-content:start;text-align:left;min-height:64px;padding:12px 14px;border-radius:16px;border:1px solid var(--tile-hairline,var(--line));background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+:host main .setup-chip strong{font-size:15px;font-weight:600}
+:host main .setup-chip small{font-size:12px;color:var(--muted)}
+:host main .setup-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+:host main .setup-chip[aria-pressed="true"] strong{color:var(--accent)}
+:host main .setup-chip:disabled{opacity:.55;cursor:default}
+:host main .setup-summary{margin:0;font-size:14px;font-weight:600;color:var(--accent)}
+:host main .setup-field{display:grid;gap:6px;font-weight:600}
+:host main .setup-field select{min-height:48px}
+:host main .setup-subhead{margin:8px 0 0;font-size:16px}
+:host main .setup-error{margin:0;color:var(--danger,#b42318);font-weight:600}
+:host main .setup-foot{display:flex;gap:10px;justify-content:flex-end;padding-top:4px}
+:host main .setup-foot .setup-next{flex:1 1 auto;max-width:280px}
+:host main .setup-foot .setup-back{flex:0 0 auto;padding:0 20px}
+@media (max-width:480px){:host main .setup-resume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--accent)}
+:host main .setup-resume>div{display:grid;gap:2px;min-width:0}
+:host main .setup-resume small{color:var(--muted)}
+:host main .setup-resume button{flex:none;min-height:44px;border-radius:999px;padding:0 18px}
+:host main .setup-assistant{padding:16px;border-radius:20px;margin-top:0}:host main .setup-head h2{font-size:24px}}
+`;
+
+export function installSetupUI(Panel,locale){
+ const t=(de,en)=>locale==='de'?de:en;
+ const render=Panel.prototype.render;
+ Panel.prototype.render=function(...args){
+  const result=render.apply(this,args);
+  if(this.tab==='setup'){
+   if(!this.hass?.user?.is_admin||!this.data||this.demoActive){if(this.tab==='setup'){this.setupState=null;this.tab='dashboard';return render.apply(this,args)}}
+   else renderSetup(this,t);
+  }else if(this.tab==='dashboard'&&this.hass?.user?.is_admin&&this.data?.preferences&&!this.data.preferences.guide_done&&!this.demoActive&&deferred(this))resumeCard(this,t);
+  return result;
+ };
+ Panel.prototype.setupDeferred=function(){return deferred(this)};
+}

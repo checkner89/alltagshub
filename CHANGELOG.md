@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.53.0
+
+- Home Assistant spricht jetzt direkt mit Alltagshub: `todo.alltagshub_einkaufsliste` (hinzufügen, abhaken, umbenennen, löschen), `todo.alltagshub_aufgaben` (Aufgaben dieser Woche abhaken), `calendar.alltagshub_haushaltsplan` und `calendar.alltagshub_essensplan`. Damit funktionieren die eingebauten To-do- und Kalenderkarten und Assist-Sätze wie „Setze Milch auf die Einkaufsliste“. Abschaltbar unter KI & Integrationen. / Native HA to-do lists and calendars for shopping, tasks, household plan and meal plan.
+- Neue Aktionen `haushalt_planer.complete_task` (mit Rückgabe) und `haushalt_planer.add_shopping_item` sowie die Ereignisse `haushalt_planer_task_completed` und `haushalt_planer_shopping_item_added` für Automationen, NFC-Tags und Taster. / New actions and events for automations.
+- Erledigte Aufgaben zeigen statt des Textbuttons „Ist-Zeit erfassen“ ein kleines Uhr-Symbol. / Compact clock icon for actual time.
+- „Später“ im Einrichtungsassistenten merkt sich die Entscheidung; Heute zeigt dann eine kleine Karte „Haushalt fertig einrichten“ statt den Assistenten bei jedem Öffnen. / "Later" is remembered; Today shows a resume card.
+- Neuer Einrichtungsassistent beim ersten Öffnen: vier kurze Schritte statt der kompletten Einstellungsseiten. Personen aus Home Assistant sind vorausgewählt und werden verknüpft, Module per Schalter, zwölf übliche Aufgaben mit Rhythmus und Dauer zum Antippen (automatisch geplant und verteilt), Bundesland für Ferien und Feiertage und bis zu fünf HA-Kalender. Gespeichert wird erst mit „Fertig“, in einem Schritt. „Erst die Demo ansehen“ und „Später“ bleiben möglich; neu starten unter Einstellungen → Einrichtung & Demo. / New four-step setup assistant on first open: HA persons, modules, starter chores, state holidays and calendars, saved at once.
+- Integration hinzufügen fragt kein Passwort mehr ab, sondern nur noch eine Bestätigung. Das optionale Einstellungspasswort setzt du bei Bedarf später unter Passwort & Sicherheit. / Adding the integration no longer asks for a password.
+- Kalenderfilter heißen kurz „Personen“, „Räume“, „Fokus“ und passen auf dem Handy nebeneinander, ohne abgeschnitten zu werden. / Short calendar filter labels that fit on phones.
+
 ## 0.52.0
 
 - Kalenderauswahl pro Konto: Ausgewählte Kalender, Kalenderart und „Auf der Startseite zeigen“ gelten jetzt für dein HA-Konto auf allen Geräten statt nur im jeweiligen Browser. Eine bestehende Auswahl wird beim ersten Öffnen übernommen. / Calendar selection is saved per account across devices; existing browser selections migrate automatically.

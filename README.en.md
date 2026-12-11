@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.52.0-115e55" alt="Version 0.52.0">
+<img src="https://img.shields.io/badge/Version-0.53.0-115e55" alt="Version 0.53.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>
@@ -23,6 +23,12 @@ Today prioritizes tasks, appointments and shopping. Collapse desktop navigation 
 The family plan has a compact entry on Today, with management in the family area. Task forms use available width and checking shopping items preserves scroll position.
 
 A shared spacing and typography system connects the modules. Household progress, calendar data and recipe photography form the visual hierarchy, while navigation, metrics and controls remain understated. All eight palettes and existing workflows remain available. Age-adapted child dashboards retain their character.
+
+## New in 0.53.0 · Four-step setup, HA lists and calendars
+
+On first open, an assistant asks who lives with you (Home Assistant persons are preselected), which features you want, which chores you start with and which calendars and German state apply. Your weekly plan is ready afterwards; nothing is saved until you tap Done. Adding the integration no longer asks for a password.
+
+Alltagshub now also talks to Home Assistant directly: the shopping list and tasks appear as HA to-do lists, the household and meal plans as HA calendars. Actions such as “complete task” and events let you build automations, NFC tags and voice commands.
 
 ## New in 0.52.0 · Calendars on every device, calmer meal plan
 
@@ -134,8 +140,7 @@ Household data is stored locally in Home Assistant. Optional AI services and ext
 1. Open **Settings → Marketplace → Add from link**.
 2. Add `https://github.com/checkner89/alltagshub` as an integration and install Alltagshub.
 3. Restart Home Assistant. Open **Settings → Devices & services → Add integration** and choose Alltagshub.
-4. Open Alltagshub in the sidebar. Follow the setup guide or explore the isolated demo first.
-5. Set up household members, rooms, tasks and the modules you need. Enable private modules separately as needed.
+4. Open Alltagshub in the sidebar. The setup assistant asks in four steps for people, features, first tasks and calendars. Or try the demo first.
 
 ## Help and support
 

@@ -3,11 +3,7 @@
     "step": {
       "user": {
         "title": "Alltagshub",
-        "description": "Beide Felder leer lassen, um die Einrichtung ohne zusätzliches Passwort abzuschließen.",
-        "data": {
-          "password": "Optionales Einstellungspasswort",
-          "password_confirmation": "Passwort wiederholen"
-        }
+        "description": "Alltagshub erscheint danach in der Seitenleiste. Beim ersten Öffnen führt dich ein kurzer Assistent durch Personen, Funktionen, erste Aufgaben und Kalender. Ein Passwort für die Einstellungen kannst du später festlegen."
       }
     },
     "abort": {
@@ -99,6 +95,66 @@
       },
       "meal_plan_gap": {
         "name": "Alltagshub Kein Mittag- oder Abendessen geplant"
+      }
+    },
+    "todo": {
+      "einkaufsliste": {
+        "name": "Alltagshub Einkaufsliste"
+      },
+      "aufgaben": {
+        "name": "Alltagshub Haushaltsaufgaben"
+      }
+    },
+    "calendar": {
+      "haushaltsplan": {
+        "name": "Alltagshub Haushaltsplan"
+      },
+      "essensplan": {
+        "name": "Alltagshub Essensplan"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Aufgabe erledigen",
+      "description": "Markiert eine offene Aufgabe dieser Woche als erledigt, zuerst die von heute.",
+      "fields": {
+        "task": {
+          "name": "Aufgabe",
+          "description": "Name der Aufgabe wie in Alltagshub."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Optional: nur die Aufgabe dieser Person."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Auf die Einkaufsliste",
+      "description": "Fügt einen Artikel zur Alltagshub-Einkaufsliste hinzu.",
+      "fields": {
+        "name": {
+          "name": "Artikel",
+          "description": "Zum Beispiel Milch."
+        },
+        "quantity": {
+          "name": "Menge",
+          "description": "Optional, zum Beispiel 2 Liter."
+        }
+      }
+    },
+    "log_care": {
+      "name": "Pflege eintragen",
+      "description": "Trägt einen Pflegeeintrag im Familienprofil ein.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "ID des Familienprofils."
+        },
+        "kind": {
+          "name": "Art",
+          "description": "Art des Eintrags."
+        }
       }
     }
   }

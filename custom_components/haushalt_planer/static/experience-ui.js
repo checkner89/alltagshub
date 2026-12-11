@@ -1,7 +1,7 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.52.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.52.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.52.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.52.0';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.53.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.53.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.53.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.53.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -705,6 +705,7 @@ function contentFirst(p,t,main){
   if(cal&&grid){let anchor=cal;for(const n of [kids('section.info-panel'),kids('section.overdue'),grid,kids('[data-calendar-more]'),kids('.metrics')]){if(n){anchor.after(n);anchor=n}}}
   for(const d of grid?.querySelectorAll(':scope>.day-card')||[]){const content=[...d.children].filter(c=>!c.classList.contains('day-heading')&&!['P','SMALL','H2','H3'].includes(c.tagName));d.classList.toggle('day-card-empty',!content.length)}
   const manage=kids('section.native-calendar-overlay');if(manage)main.append(manage);
+  const rooms=main.querySelector('.calendar-filters select:not([data-filter]):not([data-focus-filter]) option[value=""]');if(rooms)rooms.textContent=t('Räume','Rooms');
  }
  if(p.tab==='meals'){
   const sugg=kids('section.weekly-suggestions'),ws=kids('.meal-workspace');
