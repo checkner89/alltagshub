@@ -24,9 +24,11 @@ The family plan has a compact entry on Today, with management in the family area
 
 A shared spacing and typography system connects the modules. Household progress, calendar data and recipe photography form the visual hierarchy, while navigation, metrics and controls remain understated. All eight palettes and existing workflows remain available. Age-adapted child dashboards retain their character.
 
-## New in 0.53.0 · Set up in four steps
+## New in 0.53.0 · Four-step setup, HA lists and calendars
 
 On first open, an assistant asks who lives with you (Home Assistant persons are preselected), which features you want, which chores you start with and which calendars and German state apply. Your weekly plan is ready afterwards; nothing is saved until you tap Done. Adding the integration no longer asks for a password.
+
+Alltagshub now also talks to Home Assistant directly: the shopping list and tasks appear as HA to-do lists, the household and meal plans as HA calendars. Actions such as “complete task” and events let you build automations, NFC tags and voice commands.
 
 ## New in 0.52.0 · Calendars on every device, calmer meal plan
 

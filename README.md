@@ -24,9 +24,11 @@ Der Familienplan ist über einen kompakten Einstieg auf Heute erreichbar; die Ve
 
 Ein gemeinsames Abstands- und Typografiesystem verbindet alle Module. Der Haushaltsfortschritt, Kalenderdaten und Rezeptbilder tragen die visuelle Hierarchie; Navigation, Statuszahlen und Eingaben bleiben zurückhaltend. Alle acht Farbwelten und die bisherige Bedienlogik bleiben erhalten. Die altersgerechten Kinderdashboards behalten ihren eigenen Charakter.
 
-## Neu in 0.53.0 · Einrichtung in vier Schritten
+## Neu in 0.53.0 · Einrichtung in vier Schritten, HA-Listen und -Kalender
 
 Beim ersten Öffnen fragt ein Assistent, wer bei euch wohnt (Personen aus Home Assistant sind vorausgewählt), welche Funktionen ihr nutzen wollt, mit welchen Aufgaben ihr anfangt und welche Kalender und welches Bundesland gelten. Danach steht der Wochenplan, gespeichert wird erst mit „Fertig“. Beim Hinzufügen der Integration fragt Alltagshub kein Passwort mehr ab.
+
+Neu ist auch die direkte Verbindung zu Home Assistant: Einkaufsliste und Aufgaben erscheinen als HA-To-do-Listen, Haushalts- und Essensplan als HA-Kalender. Dazu kommen Aktionen wie „Aufgabe erledigen“ und Ereignisse für eigene Automationen, NFC-Tags und Sprachbefehle.
 
 ## Neu in 0.52.0 · Kalender auf allen Geräten, ruhiger Essensplan
 

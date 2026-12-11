@@ -1362,7 +1362,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});
  await page.waitForTimeout(600);
  const shot=async n=>{await noOverflow(page);assert.equal(await page.evaluate(()=>window.host.innerPanel.tab),n==='5-done'?'dashboard':'setup',n)};
- await shot('0-welcome');
+ await shot('0-welcome');await page.locator('.setup-later').click();await page.locator('.setup-resume').waitFor();assert.equal(await page.evaluate(()=>window.host.innerPanel.tab),'dashboard');await page.locator('.setup-resume button').click();await page.locator('.setup-assistant').waitFor();
  await page.locator('.setup-next').click();await shot('1-people');
  await page.locator('.setup-add input').fill('Mia');await page.locator('.setup-add button').click();await shot('1b-people');
  await page.locator('.setup-next').click();await shot('2-modules');

@@ -492,6 +492,8 @@ export const TILE_CSS = `
  :host main .experience-today-calendar .experience-agenda-row .event-copy strong{font-size:15px}
  :host main .today-calendar-more{min-height:40px;border-radius:999px;font-size:14px}
  :host main .workspace-week-strip{display:none}
+ :host main .actual-button.icon-button{flex:none;display:inline-grid;place-items:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0!important;border-radius:999px;color:var(--muted);background:transparent;border:1px solid var(--tile-hairline)}
+ :host main .actual-button.icon-button:hover{color:var(--accent);border-color:var(--accent)}
  :host main .meal-day .head h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:17px;font-weight:700;margin:0}
  :host main .meal-day .head h2 small{font-size:14px;font-weight:400;color:var(--muted)}
  :host main .meal-day.meal-today .head h2{color:var(--accent)}

@@ -347,6 +347,36 @@ Under Tasks → Edit → **Automatic completion**, expandable examples explain s
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
 
+### Lists, calendars, actions and events (from 0.53.0)
+
+Alltagshub provides four native entities. Switch them off under **Settings → AI & integrations → Home Assistant entities**.
+
+| Entity | What it does |
+|---|---|
+| `todo.alltagshub_einkaufsliste` | The shared shopping list. Adding, checking, renaming and deleting works directly in Alltagshub. “Milk (2 litres)” becomes item and quantity. |
+| `todo.alltagshub_aufgaben` | All tasks of this week with due date and person. Checking one marks it done in Alltagshub. |
+| `calendar.alltagshub_haushaltsplan` | Scheduled tasks as all-day events (“Vacuuming · Alex”). |
+| `calendar.alltagshub_essensplan` | Planned meals (“Dinner: Soup”). |
+
+**Dashboards:** For wall tablets and dashboards use Home Assistant's built-in cards, such as the to-do list card with `todo.alltagshub_einkaufsliste` or the calendar card with both calendars.
+
+**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work.
+
+**Actions for automations:**
+
+```yaml
+action: haushalt_planer.complete_task
+data:
+  task: Take out the trash   # name as in Alltagshub
+  person: Alex               # optional
+```
+
+`complete_task` completes the matching open task of this week, today first, and returns task, person and date. `haushalt_planer.add_shopping_item` with `name` and optional `quantity` adds an item. Typical uses: an NFC tag on the bin, a button at the door or “robot vacuum finished” as a trigger.
+
+**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included.
+
+The entities and actions follow Home Assistant permissions, not Alltagshub roles. Anyone allowed to control entities in HA can change these lists.
+
 **Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.53.0` in HA. Configure a manual card:
 
 ```yaml

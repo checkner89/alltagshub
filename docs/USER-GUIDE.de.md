@@ -349,6 +349,36 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
+### Listen, Kalender, Aktionen und Ereignisse (ab 0.53.0)
+
+Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter **Einstellungen → KI & Integrationen → Home-Assistant-Entitäten**.
+
+| Entität | Was sie kann |
+|---|---|
+| `todo.alltagshub_einkaufsliste` | Die gemeinsame Einkaufsliste. Hinzufügen, abhaken, umbenennen und löschen wirkt direkt in Alltagshub. „Milch (2 Liter)“ wird zu Artikel und Menge. |
+| `todo.alltagshub_aufgaben` | Alle Aufgaben dieser Woche mit Fälligkeit und Person. Abhaken markiert sie in Alltagshub als erledigt. |
+| `calendar.alltagshub_haushaltsplan` | Die geplanten Aufgaben als ganztägige Termine („Staubsaugen · Alex“). |
+| `calendar.alltagshub_essensplan` | Die geplanten Mahlzeiten („Abendessen: Suppe“). |
+
+**Dashboard:** Für Wandtablet und Dashboards nimmst du die eingebauten Karten von Home Assistant, etwa die To-do-Listen-Karte mit `todo.alltagshub_einkaufsliste` oder die Kalenderkarte mit beiden Kalendern. Sie sind schneller und schöner als jede eigene Karte.
+
+**Sprache (Assist):** Gib der Einkaufsliste in den Entitätseinstellungen einen Alias wie „Einkaufsliste“ und stelle sie für Assist bereit. Dann funktionieren die eingebauten Sätze wie „Setze Milch auf die Einkaufsliste“ oder „Was steht auf der Einkaufsliste?“.
+
+**Aktionen für Automationen:**
+
+```yaml
+action: haushalt_planer.complete_task
+data:
+  task: Müll rausbringen   # Name wie in Alltagshub
+  person: Alex             # optional
+```
+
+`complete_task` erledigt die passende offene Aufgabe dieser Woche, zuerst die von heute, und gibt Aufgabe, Person und Datum zurück. `haushalt_planer.add_shopping_item` mit `name` und optional `quantity` setzt einen Artikel auf die Liste. Typische Einsätze: NFC-Tag an der Mülltonne, ein Taster an der Haustür oder „Saugroboter fertig“ als Auslöser.
+
+**Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten.
+
+Die Entitäten und Aktionen nutzen die Berechtigungen von Home Assistant, nicht die Rollen aus Alltagshub. Wer in HA Entitäten bedienen darf, kann also auch diese Listen ändern.
+
 **Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.53.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml

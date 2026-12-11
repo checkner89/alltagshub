@@ -1,0 +1,98 @@
+"""Pure helpers that map Alltagshub data onto native Home Assistant concepts:
+to-do lists, calendars, actions and events. No HA imports, so they stay testable."""
+from datetime import date, timedelta
+
+SLOT_ORDER=('breakfast','lunch','dinner','snack')
+SLOT_NAMES={'breakfast':('Frühstück','Breakfast'),'lunch':('Mittagessen','Lunch'),'dinner':('Abendessen','Dinner'),'snack':('Snack','Snack')}
+
+
+def norm(value):
+    return ' '.join(str(value or '').casefold().split())
+
+
+def shopping_todo_items(data):
+    """Every shopping item as a to-do entry; quantity stays visible in the summary."""
+    lists={x.get('id'):x.get('name','') for x in data.get('shopping_lists',[]) if isinstance(x,dict)}
+    out=[]
+    for item in data.get('shopping',[]):
+        if not isinstance(item,dict) or not item.get('id'): continue
+        summary=item.get('name','')
+        if item.get('quantity'): summary=f"{summary} ({item['quantity']})"
+        parts=[x for x in (lists.get(item.get('list_id','')),item.get('note','')) if x]
+        out.append({'uid':item['id'],'summary':summary,'done':bool(item.get('done')),'description':' · '.join(parts) or None})
+    return out
+
+
+def split_summary(summary):
+    """'Milch (2 Liter)' -> ('Milch','2 Liter'); plain text stays a name."""
+    text=str(summary or '').strip()
+    if text.endswith(')') and ' (' in text:
+        name,_,rest=text.rpartition(' (')
+        if name.strip() and rest[:-1].strip(): return name.strip()[:120],rest[:-1].strip()[:60]
+    return text[:120],''
+
+
+def week_rows(data,today):
+    """Rows of the current week that still count: not skipped."""
+    key=(today-timedelta(days=today.weekday())).isoformat()
+    return [r for r in data.get('weeks',{}).get(key,[]) if isinstance(r,dict) and not r.get('skipped')]
+
+
+def task_todo_items(data,today):
+    """All rows of the current week; completed rows stay checked."""
+    rows=list(week_rows(data,today))
+    rows.sort(key=lambda r:(r.get('date',''),norm(r.get('name'))))
+    out=[]
+    for r in rows:
+        person=r.get('person_name') or ''
+        out.append({'uid':r['id'],'summary':r.get('name',''),'done':bool(r.get('done')),'due':r.get('date'),'description':person or None})
+    return out
+
+
+def find_open_row(data,today,task,person=''):
+    """Match an action call to one open row: today first, then earlier this week, then later this week."""
+    wanted=norm(task)
+    if not wanted: return None
+    candidates=[r for r in week_rows(data,today) if not r.get('done') and (r.get('id')==task or norm(r.get('name'))==wanted)]
+    if person:
+        who=norm(person)
+        candidates=[r for r in candidates if norm(r.get('person_name'))==who or r.get('person')==person]
+    iso=today.isoformat()
+    order=lambda r:(0 if r.get('date')==iso else 1 if r.get('date','')<iso else 2,r.get('date',''))
+    return min(candidates,key=order) if candidates else None
+
+
+def plan_events(data,start,end):
+    """Household tasks as all-day events between start (inclusive) and end (exclusive)."""
+    out=[]
+    for rows in data.get('weeks',{}).values():
+        for r in rows:
+            if not isinstance(r,dict) or r.get('skipped'): continue
+            try: day=date.fromisoformat(r.get('date',''))
+            except (TypeError,ValueError): continue
+            if not start<=day<end: continue
+            who=r.get('person_name') or ''
+            out.append({'uid':'task-'+r['id'],'start':day,'end':day+timedelta(days=1),'summary':r.get('name','')+(f' · {who}' if who else ''),'description':'✓' if r.get('done') else None})
+    out.sort(key=lambda e:(e['start'],e['summary']))
+    return out
+
+
+def meal_events(data,start,end,german=True):
+    out=[]
+    for m in data.get('meals',[]):
+        if not isinstance(m,dict): continue
+        try: day=date.fromisoformat(m.get('date',''))
+        except (TypeError,ValueError): continue
+        if not start<=day<end: continue
+        slot=SLOT_NAMES.get(m.get('slot'),('',''))[0 if german else 1]
+        title=m.get('title') or m.get('recipe_title') or ''
+        out.append({'uid':'meal-'+str(m.get('id','')),'start':day,'end':day+timedelta(days=1),'summary':(f'{slot}: ' if slot else '')+title,'order':SLOT_ORDER.index(m.get('slot')) if m.get('slot') in SLOT_ORDER else 9})
+    out.sort(key=lambda e:(e['start'],e['order']))
+    for e in out: e.pop('order',None)
+    return out
+
+
+def newly_completed(before,after):
+    """Rows that turned done between two data snapshots, for HA events."""
+    was={r['id'] for rows in before.get('weeks',{}).values() for r in rows if isinstance(r,dict) and r.get('done')}
+    return [r for rows in after.get('weeks',{}).values() for r in rows if isinstance(r,dict) and r.get('done') and r.get('id') not in was]

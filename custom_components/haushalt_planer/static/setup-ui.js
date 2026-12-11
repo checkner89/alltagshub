@@ -63,7 +63,16 @@ function footer(p,t,s,{next,nextLabel,disabled=false,back=true}){
  const go=button(p,nextLabel||t('Weiter','Next'),next,'active setup-next');go.disabled=disabled||s.busy;foot.append(go);
  return foot;
 }
-function leave(p){p.setupState=null;p.guideOffered=true;p.tab='dashboard';p.render()}
+const laterKey=p=>'alltagshub:setup-later:v1:'+(p.hass?.user?.id||'');
+function leave(p){try{globalThis.localStorage.setItem(laterKey(p),'1')}catch{}p.setupState=null;p.guideOffered=true;p.tab='dashboard';p.render()}
+function deferred(p){try{return globalThis.localStorage.getItem(laterKey(p))==='1'}catch{return false}}
+function resumeCard(p,t){
+ const main=p.shadowRoot.querySelector('main');if(!main||main.querySelector('.setup-resume'))return;
+ const card=el(p,'section',null,'setup-resume');const text=el(p,'div');text.append(el(p,'strong',t('Haushalt fertig einrichten','Finish setting up your household')),el(p,'small',t('Personen, Funktionen, erste Aufgaben und Kalender in vier Schritten.','People, features, first tasks and calendars in four steps.')));
+ card.append(text,button(p,t('Weiter','Continue'),()=>{p.setupState=null;p.tab='setup';p.render()},'active'));
+ const intro=main.querySelector('.pageintro');if(intro)intro.after(card);else main.prepend(card);
+ const style=el(p,'style');style.textContent=SETUP_CSS;main.append(style);
+}
 function toggleRow(p,{title,subtitle,checked,onChange,disabled=false}){
  const row=el(p,'label',null,'setup-toggle setting-switch');const text=el(p,'span',null,'setup-toggle-text');text.append(el(p,'strong',title));if(subtitle)text.append(el(p,'small',subtitle));
  const input=el(p,'input');input.type='checkbox';input.setAttribute('role','switch');input.checked=checked;input.disabled=disabled;input.addEventListener('change',()=>onChange(input.checked));
@@ -159,7 +168,7 @@ async function finish(p,t,s){
   const payload=setupPayload(p,s,t);
   p.data=await p.request('change',{action:'configure',...payload});
   if(s.calendars.length&&typeof p.setCalendarSelection==='function')p.setCalendarSelection(s.selected,s.selected.length>0);
-  p.setupState=null;p.guideOffered=true;p.draft=null;p.wizard=false;p.tab='dashboard';
+  try{globalThis.localStorage.removeItem(laterKey(p))}catch{}p.setupState=null;p.guideOffered=true;p.draft=null;p.wizard=false;p.tab='dashboard';
   p.notice=t('Euer Haushalt ist eingerichtet.','Your household is set up.');
   p.render();
  }catch(e){s.busy=false;s.error=String(e?.message||e||t('Speichern fehlgeschlagen','Saving failed'));p.render()}
@@ -175,6 +184,10 @@ function renderSetup(p,t){
 }
 
 const SETUP_CSS=`
+:host main .setup-resume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--accent)}
+:host main .setup-resume>div{display:grid;gap:2px;min-width:0}
+:host main .setup-resume small{color:var(--muted)}
+:host main .setup-resume button{flex:none;min-height:44px;border-radius:999px;padding:0 18px}
 :host main .setup-assistant{max-width:560px;margin:8px auto 120px;padding:20px;border-radius:24px;background:var(--surface);border:1px solid var(--tile-hairline,var(--line));display:grid;gap:16px}
 :host main .setup-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 :host main .setup-step{font-size:13px;font-weight:600;color:var(--muted)}
@@ -209,7 +222,11 @@ const SETUP_CSS=`
 :host main .setup-foot{display:flex;gap:10px;justify-content:flex-end;padding-top:4px}
 :host main .setup-foot .setup-next{flex:1 1 auto;max-width:280px}
 :host main .setup-foot .setup-back{flex:0 0 auto;padding:0 20px}
-@media (max-width:480px){:host main .setup-assistant{padding:16px;border-radius:20px;margin-top:0}:host main .setup-head h2{font-size:24px}}
+@media (max-width:480px){:host main .setup-resume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--accent)}
+:host main .setup-resume>div{display:grid;gap:2px;min-width:0}
+:host main .setup-resume small{color:var(--muted)}
+:host main .setup-resume button{flex:none;min-height:44px;border-radius:999px;padding:0 18px}
+:host main .setup-assistant{padding:16px;border-radius:20px;margin-top:0}:host main .setup-head h2{font-size:24px}}
 `;
 
 export function installSetupUI(Panel,locale){
@@ -220,7 +237,8 @@ export function installSetupUI(Panel,locale){
   if(this.tab==='setup'){
    if(!this.hass?.user?.is_admin||!this.data||this.demoActive){if(this.tab==='setup'){this.setupState=null;this.tab='dashboard';return render.apply(this,args)}}
    else renderSetup(this,t);
-  }
+  }else if(this.tab==='dashboard'&&this.hass?.user?.is_admin&&this.data?.preferences&&!this.data.preferences.guide_done&&!this.demoActive&&deferred(this))resumeCard(this,t);
   return result;
  };
+ Panel.prototype.setupDeferred=function(){return deferred(this)};
 }
