@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.52.0';
+import {displayDate} from './design-system.js?v=0.53.0';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -352,6 +352,7 @@ function renderRegionalSetup(p,t,details){
 
 export function installCalendarUI(Panel,locale){
  Panel.prototype.calendarTodayPreview=function(){return dashboardPreview(this)};
+ Panel.prototype.setCalendarSelection=function(ids,dashboard){const s=record(this);s.ids=cleanSelection(ids);s.kinds=cleanCalendarKinds(s.kinds,s.ids);s.dashboard=dashboard===true;clear(s);s.week=null;persist(s)};
  Panel.prototype.renderRegionalSetup=function(details){renderRegionalSetup(this,(de,en)=>locale==='de'?de:en,details)};
  Panel.prototype.calendarDashboardStatus=function(){const s=record(this);if(!safeScope(this)||!dashboardAllowed(this,s)||!s.ids.length)return 'disabled';if(!this.platformClient.isOnline())return 'offline';if(s.error||s.failed.length||!calendarSources(s.ids,this.platformClient.entityStates('calendar')).length)return 'unavailable';if(!Array.isArray(s.events)||s.busy)return 'loading';return 'ready'};
  Panel.prototype.openCalendarSetup=function(){

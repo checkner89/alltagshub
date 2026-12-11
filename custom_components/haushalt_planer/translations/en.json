@@ -3,11 +3,7 @@
     "step": {
       "user": {
         "title": "Alltagshub",
-        "description": "Leave both fields blank to set up without an additional password.",
-        "data": {
-          "password": "Optional settings password",
-          "password_confirmation": "Confirm password"
-        }
+        "description": "Alltagshub then appears in the sidebar. When you first open it, a short assistant walks you through people, features, first tasks and calendars. You can set a settings password later."
       }
     },
     "abort": {

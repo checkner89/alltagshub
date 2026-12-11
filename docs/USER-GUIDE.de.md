@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.52.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.53.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -49,13 +49,16 @@ Unter **Einstellungen → Design & Farben** oder im Menü **Geräteeinstellungen
 
 ## 1. Installation und Einrichtung
 
-Der zusätzliche Schwerpunkt **Smart Home als Unterstützung** aktiviert Einkauf und Wartung nur im Einrichtungsentwurf. Geräteverknüpfungen werden später einzeln eingerichtet und geprüft. KI und Automatisierungen werden nicht aktiviert.
-
 1. Home Assistant ab 2026.11 öffnen. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `https://github.com/checkner89/alltagshub` als Integration hinzufügen.
 2. Alltagshub installieren und Home Assistant neu starten.
-3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen. Anschließend den Seitenleisteneintrag öffnen.
-4. Im Assistenten Haushaltsmitglieder, Räume und erste Aufgaben einrichten. Alternativ zunächst die Demo öffnen; sie verändert keine realen Haushaltsdaten.
-5. Unter **Verwaltung → Einstellungen → Allgemein → Module & Zeiterfassung** optionale Bereiche und Zeitangaben konfigurieren. Änderungen an Haushaltsdaten mit Speichern bestätigen.
+3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen und bestätigen. Ein Passwort für die Einstellungen kannst du später unter Passwort & Sicherheit festlegen.
+4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** (ab 0.53.0) mit vier kurzen Schritten:
+   - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
+   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Challenges & Belohnungen per Schalter. Aufgaben und Kalender sind immer dabei.
+   - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
+   - **Kalender & Ferien:** Bundesland für Schulferien und Feiertage wählen und bis zu fünf HA-Kalender für Kalender und Startseite auswählen.
+   Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
+5. Alles Weitere, etwa Räume, Zeiterfassung oder einzelne Aufgaben, änderst du später in den Einstellungen.
 
 Die Einrichtung erfordert HA-Administratorrechte. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen. Sie zeigt einen Beispielhaushalt mit drei Personen (Alex, Sam und Kind Mia), 18 Aufgaben über die Woche, acht Einkaufsartikeln, neun Vorräten, fünf Rezepten, sechs geplanten Mahlzeiten, vier Wartungen und vier Belohnungen. Unter dem Demo-Banner steht auf jeder Seite ein kurzer Hinweis, was du dort ausprobieren kannst. Mit ↻ setzt du die Demo zurück.
 
@@ -305,7 +308,7 @@ In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgr
 
 Checkboxen, Beschriftungen und Hilfetexte folgen einem gemeinsamen Abstands­raster; die Smartphone- und Wandtablet-Optionen sind klar getrennt. Lange Beschriftungen dürfen umbrechen.
 
-In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar. Beim Verlassen mit ungespeicherten Änderungen erscheint eine Rückfrage; „Fertig“ schließt eine unveränderte Ansicht. Im Einrichtungsassistenten und bei gesperrtem Zugriff bleibt die Navigation ausgeblendet. KI-Vorschläge werden anhand eines strukturierten Antwortformats geprüft. Bei weiterhin verweigertem Zugriff das angemeldete HA-Konto, die Sitzung und gegebenenfalls Entitätsrechte prüfen.
+In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar. Beim Verlassen mit ungespeicherten Änderungen erscheint eine Rückfrage; „Fertig“ schließt eine unveränderte Ansicht. Bei gesperrtem Zugriff bleibt die Navigation ausgeblendet. KI-Vorschläge werden anhand eines strukturierten Antwortformats geprüft. Bei weiterhin verweigertem Zugriff das angemeldete HA-Konto, die Sitzung und gegebenenfalls Entitätsrechte prüfen.
 
 ## 12. Benutzer und Sicherheit
 
@@ -346,7 +349,7 @@ Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.52.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.53.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -378,7 +381,7 @@ Einstellungen → Allgemein → Datensicherung: passenden Sicherungsumfang wähl
 Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner89/alltagshub/issues) mit Version, Gerät, Browser und anonymisierten Screenshots melden. Keine Passwörter, Tokens, private Daten oder vollständigen Backups veröffentlichen.
 
 ### Einrichtungsschwerpunkte
-Im Einrichtungsassistenten lassen sich empfohlene Module für Haushalt, Küche oder Familie als Entwurf aktivieren. Vorhandene Module bleiben aktiv; KI, private Finanzen und Benachrichtigungen werden nicht automatisch freigeschaltet.
+Der Einrichtungsassistent schaltet nur die Module ein, die du im Schritt „Was wollt ihr nutzen?“ wählst. KI, private Finanzen und Benachrichtigungen werden nie automatisch freigeschaltet.
 
 **KI-Bedienung (0.12):** Im Assistenten wird die ausgewählte AI-Task-Entität als KI-Anbieter bezeichnet. Kontextbezogene Eingabehinweise sind nur Beispiele, werden nicht in die Eingabe übernommen und nie automatisch an einen Anbieter übermittelt.
 

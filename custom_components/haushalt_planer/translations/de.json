@@ -3,11 +3,7 @@
     "step": {
       "user": {
         "title": "Alltagshub",
-        "description": "Beide Felder leer lassen, um die Einrichtung ohne zusätzliches Passwort abzuschließen.",
-        "data": {
-          "password": "Optionales Einstellungspasswort",
-          "password_confirmation": "Passwort wiederholen"
-        }
+        "description": "Alltagshub erscheint danach in der Seitenleiste. Beim ersten Öffnen führt dich ein kurzer Assistent durch Personen, Funktionen, erste Aufgaben und Kalender. Ein Passwort für die Einstellungen kannst du später festlegen."
       }
     },
     "abort": {

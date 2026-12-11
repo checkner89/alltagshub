@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.53.0
+
+- Neuer Einrichtungsassistent beim ersten Öffnen: vier kurze Schritte statt der kompletten Einstellungsseiten. Personen aus Home Assistant sind vorausgewählt und werden verknüpft, Module per Schalter, zwölf übliche Aufgaben mit Rhythmus und Dauer zum Antippen (automatisch geplant und verteilt), Bundesland für Ferien und Feiertage und bis zu fünf HA-Kalender. Gespeichert wird erst mit „Fertig“, in einem Schritt. „Erst die Demo ansehen“ und „Später“ bleiben möglich; neu starten unter Einstellungen → Einrichtung & Demo. / New four-step setup assistant on first open: HA persons, modules, starter chores, state holidays and calendars, saved at once.
+- Integration hinzufügen fragt kein Passwort mehr ab, sondern nur noch eine Bestätigung. Das optionale Einstellungspasswort setzt du bei Bedarf später unter Passwort & Sicherheit. / Adding the integration no longer asks for a password.
+- Kalenderfilter heißen kurz „Personen“, „Räume“, „Aufgaben“ und passen auf dem Handy nebeneinander, ohne abgeschnitten zu werden. / Short calendar filter labels that fit on phones.
+
 ## 0.52.0
 
 - Kalenderauswahl pro Konto: Ausgewählte Kalender, Kalenderart und „Auf der Startseite zeigen“ gelten jetzt für dein HA-Konto auf allen Geräten statt nur im jeweiligen Browser. Eine bestehende Auswahl wird beim ersten Öffnen übernommen. / Calendar selection is saved per account across devices; existing browser selections migrate automatically.

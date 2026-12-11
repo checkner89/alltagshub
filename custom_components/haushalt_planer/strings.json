@@ -3,11 +3,7 @@
     "step": {
       "user": {
         "title": "Alltagshub",
-        "description": "Beide Felder leer lassen, um die Einrichtung ohne zusätzliches Passwort abzuschließen.",
-        "data": {
-          "password": "Optionales Einstellungspasswort",
-          "password_confirmation": "Passwort wiederholen"
-        }
+        "description": "Alltagshub then appears in the sidebar. When you first open it, a short assistant walks you through people, features, first tasks and calendars. You can set a settings password later."
       }
     },
     "abort": {
