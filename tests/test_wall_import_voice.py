@@ -115,6 +115,18 @@ class VoiceTests(unittest.TestCase):
         self.assertEqual(voice.completed_answer(None,'Fenster'),'Ich habe keine offene Aufgabe „Fenster“ gefunden.')
         self.assertEqual(voice.completed_answer(d['weeks']['2026-12-07'][0],'müll',german=False),'Done: Müll rausbringen for Alex.')
 
+    def test_answers_in_all_languages(self):
+        d=household()
+        self.assertEqual(voice.meals_answer(d,TODAY,'fr-FR'),"Aujourd'hui : Déjeuner: Nudeln et Dîner: Pizza.")
+        self.assertEqual(voice.tasks_answer(d,TODAY,'nl'),'Vandaag nog te doen: Müll rausbringen (Alex) en Zimmer aufräumen (Mia).')
+        self.assertEqual(voice.person_answer(d,TODAY,'mia','pl'),'Mia ma jeszcze: Zimmer aufräumen.')
+        self.assertEqual(voice.shopping_answer(d,'da'),'Der er 1 vare på indkøbslisten: Milch (2 l).')
+        self.assertEqual(voice.shopping_answer({'shopping':[]},'es'),'La lista de la compra está vacía.')
+        self.assertEqual(voice.completed_answer(None,'finestre','it'),'Non ho trovato nessuna attività aperta «finestre».')
+        self.assertEqual(voice.completed_answer(d['weeks']['2026-12-07'][0],'x','sv'),'Klart: Müll rausbringen av Alex.')
+        self.assertEqual(voice.language('ja'),'en')
+        for lang in voice.LANGUAGES: self.assertEqual(set(voice.TEXT[lang]),set(voice.TEXT['en']),lang)
+
     def test_sentences_have_no_punctuation(self):
         for rows in voice.SENTENCES.values():
             for sentence in rows: self.assertNotRegex(sentence,r"[.,!?]")

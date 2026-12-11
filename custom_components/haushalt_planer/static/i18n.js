@@ -1,10 +1,10 @@
-// Additional interface languages (French, Dutch) on top of the English build.
+// Additional interface languages (French, Dutch, Polish, Danish, Spanish, Italian, Swedish) on top of the English build.
 // The panel renders in English; this layer replaces every known English text in the
 // shadow DOM (text nodes and placeholder/title/aria-label) with the target language,
 // including texts that are added later by modules. Dictionaries live in i18n-<lang>.js.
 // User content stays untouched unless it is exactly a known interface phrase.
 
-export const EXTRA_LANGUAGES=['fr','nl'];
+export const EXTRA_LANGUAGES=['fr','nl','pl','da','es','it','sv'];
 
 export function uiLanguage(hass){
  const l=String(hass?.locale?.language||hass?.language||globalThis.navigator?.language||'en').toLowerCase();

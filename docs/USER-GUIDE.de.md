@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.55.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.56.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -323,7 +323,11 @@ In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar.
 
 ### Sprachen (ab 0.55.0)
 
-Alltagshub folgt der Sprache deines Home-Assistant-Profils (Profil → Sprache): Deutsch, Englisch, Französisch oder Niederländisch. Jedes Konto kann seine eigene Sprache nutzen, die gemeinsamen Daten bleiben gleich. Aufgabennamen, Rezepte und andere selbst eingegebene Einträge werden nicht übersetzt. Antworten von Assist und Push-Erinnerungen gibt es auf Deutsch und Englisch.
+Alltagshub folgt der Sprache deines Home-Assistant-Profils (Profil → Sprache): Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch oder Schwedisch (die letzten fünf ab 0.56.0). Jedes Konto kann seine eigene Sprache nutzen, die gemeinsamen Daten bleiben gleich. Aufgabennamen, Rezepte und andere selbst eingegebene Einträge werden nicht übersetzt. Ab 0.56.0 gibt es Antworten von Assist und Push-Erinnerungen in allen neun Sprachen. Push-Erinnerungen folgen standardmäßig der HA-Sprache; jedes Mitglied kann in seinen Push-Einstellungen unter Einstellungen → Mitglieder eine feste Sprache wählen.
+
+### Alltagshub unterstützen (ab 0.56.0)
+
+Alltagshub ist kostenlos und bleibt es. Unter Einstellungen → Allgemein → Alltagshub unterstützen findest du Buy Me a Coffee und GitHub Sponsors. Unterstützung schaltet nichts frei, alle Funktionen stehen allen zur Verfügung.
 
 ### Wandmodus
 
@@ -415,7 +419,7 @@ Die Entitäten und Aktionen nutzen die Berechtigungen von Home Assistant, nicht 
 
 ### Sprachfragen mit Assist (ab 0.54.0)
 
-Alltagshub bringt dem eingebauten Assist-Agenten einige Sätze bei, ohne Einrichtung und ohne Automation. Sie funktionieren auf Deutsch und Englisch, auf Sprachsatelliten, in der Companion App und im Assist-Dialog.
+Alltagshub bringt dem eingebauten Assist-Agenten einige Sätze bei, ohne Einrichtung und ohne Automation. Ab 0.56.0 funktionieren sie auf Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, auf Sprachsatelliten, in der Companion App und im Assist-Dialog.
 
 | Frage | Antwort |
 |---|---|
@@ -490,7 +494,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.55.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.56.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

@@ -244,6 +244,18 @@ class PlannerTests(unittest.TestCase):
         self.data['people'][0]['absences']=[{'start':self.week.isoformat(),'end':self.week.isoformat()}]
         self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00'),[])
 
+    def test_reminders_in_all_languages(self):
+        planner.ensure(self.data,self.week)
+        self.data['weeks'][self.week.isoformat()][0].update(person='a',date=self.week.isoformat())
+        expected={'fr':'Maison – aujourd\'hui','nl':'Huishouden – vandaag','pl':'Dom – dziś','da':'Husstand – i dag','es':'Hogar – hoy','it':'Casa – oggi','sv':'Hushåll – i dag'}
+        for lang,title in expected.items():
+            self.data['people'][0]['reminder']={'enabled':True,'service':'mobile_app_test','language':lang}
+            self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00')[0]['title'],title)
+        self.data['people'][0]['reminder']={'enabled':True,'service':'mobile_app_test','language':'auto'}
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00','sv-SE')[0]['title'],'Hushåll – i dag')
+        self.assertEqual(planner.reminder_jobs(self.data,self.week,'08:00','ja')[0]['title'],'Household – today')
+        with self.assertRaises(ValueError): planner.clean_reminder({'language':'xx'})
+
     def test_opt_in_presence_reminders_fail_closed(self):
         planner.ensure(self.data,self.week)
         self.data['weeks'][self.week.isoformat()][0].update(person='a',date=self.week.isoformat())
