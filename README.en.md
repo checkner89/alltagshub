@@ -5,7 +5,7 @@
 <p align="center">Plan chores, meals and events together in Home Assistant.</p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.53.1-115e55" alt="Version 0.53.1">
+<img src="https://img.shields.io/badge/Version-0.53.2-115e55" alt="Version 0.53.2">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 </p>

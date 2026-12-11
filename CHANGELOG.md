@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.53.2
+
+- Der Marketplace installiert Alltagshub jetzt aus der Release-Datei `haushalt_planer.zip`. Inhalt und Funktion sind unverändert; Installationen und Updates werden dadurch als Downloads gezählt. / The Marketplace now installs from the release zip, so downloads are counted.
+
 ## 0.53.1
 
 - README neu: kurzer Einstieg mit Nutzen, Ein-Klick-Buttons „Im Marketplace öffnen“ und „Integration hinzufügen“, animierte Vorschau, Abschnitt zur Home-Assistant-Anbindung. Die Versionsgeschichte steht nur noch im CHANGELOG. / New README with one-click buttons, demo animation and HA section.
