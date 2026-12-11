@@ -1,4 +1,4 @@
-import {navIconSvg} from './design-system.js?v=0.53.2';
+import {navIconSvg} from './design-system.js?v=0.54.0';
 // Optional compact mobile navigation and screen wake lock; never changes authorization.
 export const MOBILE_DEFAULTS=['dashboard','my-tasks','shopping','week'];
 export const MOBILE_KEYS=['dashboard','my-tasks','shopping','week','pantry','meals','recipes','maintenance','inventory','notifications','search'];

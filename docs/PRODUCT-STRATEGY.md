@@ -6,7 +6,7 @@ DE: **Ein Zuhause, ein gemeinsamer Plan.** Alltagshub verbindet die täglichen A
 
 EN: **One home, one shared plan.** Alltagshub brings chores, shopping, meals, family organization and smart-home automation into one private, locally hosted household hub. Personal spaces remain personal; automation helps people rather than taking their decisions away.
 
-Heute läuft Alltagshub als MIT-lizenzierte Home-Assistant-Integration. Local-first bedeutet lokale Speicherung durch HA; optionale KI-Anbieter und explizit aufgerufene externe Dienste können Daten extern verarbeiten. Keine Werbung, keine Pflicht-Cloud für den HA-Betrieb. Eine eigenständige Android-Version ist ein geplantes Produkt, kein bestehendes Feature.
+Heute läuft Alltagshub als Home-Assistant-Integration unter der Apache License 2.0 (bis 0.53.2 MIT). Local-first bedeutet lokale Speicherung durch HA; optionale KI-Anbieter und explizit aufgerufene externe Dienste können Daten extern verarbeiten. Keine Werbung, keine Pflicht-Cloud für den HA-Betrieb. Eine eigenständige Android-Version ist ein geplantes Produkt, kein bestehendes Feature.
 
 ## Nutzenversprechen / Value proposition
 
@@ -34,7 +34,7 @@ Mehrere Produkte heißen FamilyHub. Vergleichsquellen: [Family Hub (Android/Web)
 
 ## Evidence and market validation
 
-The market potential is a hypothesis. The standard Marketplace listing is not confirmed, and download/active household numbers are not known. Avoid claiming unique features without evidence. Validate with 20 voluntary households, an installation success target of 90%, 30-day usage retention target of 60%, and at least three useful modules. These are targets, not measured results. No mandatory telemetry; collect anonymized feedback by opt-in. Maintain free MIT HA version and optional support link. Do not promise Android monetization or feature parity before validation.
+The market potential is a hypothesis. The standard Marketplace listing is not confirmed, and download/active household numbers are not known. Avoid claiming unique features without evidence. Validate with 20 voluntary households, an installation success target of 90%, 30-day usage retention target of 60%, and at least three useful modules. These are targets, not measured results. No mandatory telemetry; collect anonymized feedback by opt-in. Maintain free Apache-2.0 HA version and optional support link. Do not promise Android monetization or feature parity before validation.
 
 ## Release positioning
 
@@ -71,7 +71,7 @@ The first candidate improves the HA live-connection lifecycle and isolates late 
 | Reliability and privacy | Calendar reconnection reads, draft preservation, cached event isolation and known-offline request refusal. | P0: real reconnect/background, separate accounts, downgrade, no stale private records. |
 | Android | Canonical HTTPS/WSS endpoint contract only. | P0 before native alpha: OAuth, secure storage, protocol/session negotiation, transport and physical devices. |
 | Product value | Local-first HA household coordination across tasks, recipes, calendar and shopping. | P1: validate first-week activation, time to complete a household journey and 30-day usage with consenting households. |
-| Commercial readiness | Free MIT integration remains the entry point; no new revenue or demand evidence. | P1: establish acquisition and support cost before pricing; do not claim willingness to pay or market size. |
+| Commercial readiness | Free Apache-2.0 integration remains the entry point; no new revenue or demand evidence. | P1: establish acquisition and support cost before pricing; do not claim willingness to pay or market size. |
 
 **Decision:** stabilize core recurring journeys before introducing additional modules. Preserve manual alternatives to HA and AI, never transfer private content without explicit consent, and keep Android Connect distinct from standalone. The 0.15 series is a reliability and product-quality increment, not a 1.0 launch or native app release. The product hypotheses and manual acceptance gates above remain open.
 

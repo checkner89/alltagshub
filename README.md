@@ -1,71 +1,106 @@
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub: Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub: chores, meals, shopping and family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.53.2-115e55" alt="Version 0.53.2">
+<img src="https://img.shields.io/badge/Version-0.54.0-115e55" alt="Version 0.54.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
+<img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
 </p>
 
-<p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md">Bedienungsanleitung</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.en.md">English</a></p>
+<p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md">User guide</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.de.md">Deutsch</a></p>
 
 <p align="center">
-<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=alltagshub&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Im Home-Assistant-Marketplace öffnen"></a>
-<a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=haushalt_planer"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Integration hinzufügen"></a>
+<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=alltagshub&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open in Home Assistant Marketplace"></a>
+<a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=haushalt_planer"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Add integration"></a>
 </p>
 
-Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen?“. Alltagshub holt Aufgaben, Essen, Einkauf und Familienkalender dorthin, wo euer Zuhause sowieso läuft: in Home Assistant. Jeder sieht, was heute ansteht, Aufgaben werden fair verteilt, und die Einkaufsliste füllt sich aus dem Essensplan.
+<h3 align="center">The family hub for Home Assistant</h3>
+<p align="center">Like a family wall display or a family organizer app, but on the tablet you already own.<br>Private, local and free.</p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/forum-assets/media/demo-de.gif" width="320" alt="Einrichtungsassistent, Heute, Einkaufsliste und Kalender mit Beispieldaten"></p>
+Your household runs on five apps and a lot of “who was supposed to do that?”. Alltagshub puts chores, meals, shopping and the family calendar where your home already is: in Home Assistant. Everyone sees what is due today, chores are shared fairly, and the shopping list fills itself from the meal plan.
 
-## Was du bekommst
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/forum-assets/media/demo-en.gif" width="320" alt="Setup assistant, Today, shopping list and calendar with sample data"></p>
 
-- **Heute auf einen Blick:** deine Aufgaben, heutige Termine, was es zu essen gibt und was fehlt. Abhaken direkt dort.
-- **Faire Aufgabenverteilung:** Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt.
-- **Vom Rezept zur Einkaufsliste:** Rezepte importieren (auch aus Mela), Woche planen, Portionen umrechnen, fehlende Zutaten auf die gemeinsame Liste.
-- **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer.
-- **In zwei Minuten eingerichtet:** Ein Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender.
-- **Optional:** Vorräte, Hauswartung, Familienbereich mit Kinderansicht, Challenges und Belohnungen, Finanzen.
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="900" alt="Today page with tasks, appointments, meals and shopping"></p>
 
-<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-desktop.png" width="900" alt="Tagesübersicht mit Beispieldaten">
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="900" alt="Wall display on a tablet with chores per person and a photo frame"></p>
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-mobile.png" width="250" alt="Portionen anpassen">
-<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-mobile.png" width="250" alt="Einkaufsliste">
-</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-en.jpg" width="900" alt="Meal plan, recipe and shopping list on phones"></p>
 
-## Gemacht für Home Assistant
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="900" alt="Family calendar with appointments, meals and holidays"></p>
 
-- `todo.alltagshub_einkaufsliste` und `todo.alltagshub_aufgaben`: Einkaufsliste und die Aufgaben dieser Woche als native To-do-Listen, für die eingebaute To-do-Karte und Assist („Setze Milch auf die Einkaufsliste“).
-- `calendar.alltagshub_haushaltsplan` und `calendar.alltagshub_essensplan` für jede Kalenderkarte.
-- Aktionen `haushalt_planer.complete_task` und `haushalt_planer.add_shopping_item`, Ereignisse `haushalt_planer_task_completed` und `haushalt_planer_shopping_item_added`: NFC-Tag an der Mülltonne, Taster an der Tür, „Saugroboter fertig“.
-- Nutzt eure HA-Benutzer, Personen, Kalender und Bereiche, Sensoren für eigene Dashboards, Erinnerungen über die Companion App.
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-en.jpg" width="900" alt="Child and teen views"></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-en.jpg" width="900" alt="Assist answers, native entities and an NFC automation"></p>
+
+## Why Alltagshub
+
+| | Alltagshub | Family wall displays | Family organizer apps |
+|---|---|---|---|
+| Hardware | any tablet, phone or browser | their own device | your phone |
+| Price | free | device plus subscription for extras | often a subscription |
+| Your data | stays in your Home Assistant | vendor cloud | vendor cloud |
+| Smart home | robot vacuum, washer or NFC tag tick chores off | no | no |
+
+## What you get
+
+- **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
+- **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list. Photo frame from your Home Assistant media folder, dimmer at night, child lock with a PIN.
+- **Fair chores:** recurring tasks are shared by availability, absences and a weekly time budget.
+- **From recipe to shopping list:** plan the week, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie.
+- **One calendar:** your HA calendars, meal plan, tasks, and school holidays and public holidays for all 16 German states.
+- **Move in easily:** take over lists from Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do or any other HA to-do list, or paste a list copied out of Cozi.
+- **Set up in two minutes:** a four-step assistant picks up your HA persons, features, starter chores and calendars.
+- **Optional:** pantry, home maintenance, family area with child views, challenges and rewards, finances.
+
+## Made for Home Assistant
+
+- `todo.alltagshub_einkaufsliste` and `todo.alltagshub_aufgaben`: shopping list and this week's chores as native to-do lists, for the built-in to-do card and Assist.
+- `calendar.alltagshub_haushaltsplan` and `calendar.alltagshub_essensplan` for any calendar card.
+- **Assist answers out of the box:** “What's for dinner today?”, “What does Mia have to do today?”, “What's on the shopping list?”, “Take out the trash is done”. In German too.
+- Actions `haushalt_planer.complete_task` and `haushalt_planer.add_shopping_item`, events `haushalt_planer_task_completed` and `haushalt_planer_shopping_item_added`: NFC tag on the bin, a button at the door, “robot vacuum finished”.
+- Uses your HA users, persons, calendars, areas and media, sensors for your dashboards, reminders through the Companion App.
 
 ```yaml
-# NFC-Tag an der Mülltonne antippen, und die Aufgabe ist erledigt
+# Tap the NFC tag on the bin and the chore is done
 triggers:
   - trigger: tag
-    tag_id: muelltonne
+    tag_id: trash_bin
 actions:
   - action: haushalt_planer.complete_task
     data:
-      task: Müll rausbringen
+      task: Take out the trash
 ```
 
-Weitere Beispiele stehen in der [Anleitung](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md#automationsrezepte).
-
-Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste und externe Importe können Daten an den jeweiligen Anbieter übertragen. Screenshots und Animation zeigen Beispieldaten.
+More examples are in the [user guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md#automation-recipes).
 
 ## Installation
 
-**Voraussetzung:** Home Assistant 2026.11 oder neuer. Die [Aufnahme in den Standardkatalog ist beantragt](https://github.com/hacs/default/pull/15330).
+**Requirement:** Home Assistant 2026.11 or newer.
 
-1. Oben auf **Im Home-Assistant-Marketplace öffnen** klicken, oder **Einstellungen → Marketplace → Über Link hinzufügen** öffnen und `https://github.com/checkner89/alltagshub` als Integration hinzufügen.
-2. Alltagshub installieren und Home Assistant neu starten.
-3. Oben auf **Integration hinzufügen** klicken, oder **Einstellungen → Geräte & Dienste → Integration hinzufügen → Alltagshub**.
-4. Alltagshub in der Seitenleiste öffnen. Der Einrichtungsassistent startet von selbst. Oder zuerst den Demo-Haushalt ansehen.
+1. Click **Open in Home Assistant Marketplace** above, or open **Settings → Marketplace → Add from link** and add `https://github.com/checkner89/alltagshub` as an integration.
+2. Install Alltagshub and restart Home Assistant.
+3. Click **Add integration** above, or open **Settings → Devices & services → Add integration → Alltagshub**.
+4. Open Alltagshub in the sidebar. The setup assistant starts by itself. Or try the demo household first.
 
-Was sich in welcher Version geändert hat: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.md).
+**Wall tablet:** sign in on the tablet with its own HA account, open Alltagshub and tap **Wall display**. For a fixed wall tablet, open the address with `?wall=1` at the end. Details are in the [guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md#wall-display).
 
-## Hilfe und Unterstützung
+<details><summary>More screenshots</summary>
 
-[Anleitung mit Screenshots](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md) · [Fehler melden oder Idee vorschlagen](https://github.com/checkner89/alltagshub/issues/new/choose) · [Forum-Thema](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht)
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall.png" width="900" alt="Wall display with sample data">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-overview-desktop.png" width="900" alt="Today with sample data">
+<p align="center">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-mobile.png" width="250" alt="Adjust servings">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-mobile.png" width="250" alt="Shopping list">
+</p>
+</details>
+
+Household data is stored locally in Home Assistant. Optional AI services and imports you start yourself (Mealie, product lookup) contact those services. Screenshots and the animation use sample data. What changed in each version: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.md).
+
+## Help and support
+
+[Illustrated guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md) · [Report a bug or suggest an idea](https://github.com/checkner89/alltagshub/issues/new/choose) · [Community thread](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht)
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE). The license covers the code, not the name: “Alltagshub” and the logo may not be used for other products.

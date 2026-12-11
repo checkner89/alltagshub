@@ -1,0 +1,331 @@
+// Wall tablet mode: the family display on a tablet you already own.
+// Fullscreen day view per person, today's appointments, meals and the shopping list,
+// a photo-frame screensaver from a Home Assistant media folder, night dimming and an
+// optional child lock (PIN, checked on the server) for leaving the wall view.
+// The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
+
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const SCREEN='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const TONES=[['#e8efff','#3563d8'],['#fdebd8','#c2611a'],['#e3f4e8','#1f8a4c'],['#f6e3f1','#a63d8c'],['#e2f3f5','#13808c'],['#f4eedb','#8a6a12']];
+const PHOTO_MS=20000,PHOTO_TTL=30*60*1000,CALENDAR_TTL=10*60*1000;
+
+function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
+function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
+const pad=n=>String(n).padStart(2,'0');
+const isoDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+
+function state(p){return p.wallState||(p.wallState={saver:false,lastInput:Date.now(),photos:null,photosAt:0,photoIndex:0,photoUrl:'',events:null,eventsKey:'',eventsAt:0,pin:null,pinOpen:false,pinValue:'',pinError:'',wake:null})}
+function prefs(p){return p.data?.preferences||{}}
+function today(p){return p.data?.today||isoDay(new Date())}
+
+// ---- entering and leaving -------------------------------------------------
+export async function startWall(p,fromClick=true){
+ const s=state(p);p.wallMode=true;s.saver=false;s.lastInput=Date.now();s.pinOpen=false;
+ if(fromClick){try{if(!p.ownerDocument?.fullscreenElement&&p.requestFullscreen)await p.requestFullscreen({navigationUI:'hide'})}catch{}}
+ keepAwake(p);loadPinStatus(p);p.render();
+}
+function stopWall(p){
+ const s=state(p);p.wallMode=false;s.pinOpen=false;s.pinValue='';s.pinError='';s.saver=false;
+ try{s.wake?.release?.()}catch{}s.wake=null;
+ try{if(p.ownerDocument?.fullscreenElement)p.ownerDocument.exitFullscreen()}catch{}
+ clearInterval(p.wallTimer);p.wallTimer=null;p.render();
+}
+async function keepAwake(p){
+ const s=state(p);if(s.wake||typeof navigator==='undefined'||!navigator.wakeLock)return;
+ try{s.wake=await navigator.wakeLock.request('screen');s.wake.addEventListener?.('release',()=>{s.wake=null})}catch{s.wake=null}
+}
+async function loadPinStatus(p){
+ const s=state(p);
+ try{const r=await p.request('wall',{action:'status'});s.pin=!!r?.pin}catch{s.pin=false}
+}
+function requestExit(p){
+ const s=state(p);
+ if(s.pin===false){stopWall(p);return}
+ s.pinOpen=true;s.pinValue='';s.pinError='';p.render();
+ if(s.pin===null)loadPinStatus(p).then(()=>{if(s.pin===false&&s.pinOpen)stopWall(p)});
+}
+async function submitPin(p,t){
+ const s=state(p);const pin=s.pinValue;s.pinValue='';
+ try{
+  const r=await p.request('wall',{action:'verify',pin});
+  if(r?.ok){stopWall(p);return}
+  s.pinError=r?.wait?t('Zu viele Versuche. Bitte '+r.wait+' Sekunden warten.','Too many attempts. Wait '+r.wait+' seconds.'):t('Falsche PIN','Wrong PIN');
+ }catch(e){s.pinError=String(e?.message||e)}
+ p.render();
+}
+
+// ---- data -------------------------------------------------------------------
+function todayRows(p){
+ const day=today(p);
+ return (p.data?.rows||[]).filter(r=>r.date===day&&!r.skipped);
+}
+function columns(p,t){
+ const rows=todayRows(p);const people=p.data?.people||[];
+ const cols=people.map(x=>({id:x.id,name:x.name,rows:rows.filter(r=>r.person===x.id)})).filter(c=>c.rows.length);
+ const rest=rows.filter(r=>!people.some(x=>x.id===r.person));
+ if(rest.length)cols.push({id:'',name:t('Für alle','Everyone'),rows:rest});
+ for(const c of cols)c.rows.sort((a,b)=>Number(!!a.done)-Number(!!b.done)||String(a.name).localeCompare(String(b.name)));
+ return cols;
+}
+function calendarIds(p){return (p.dashboardLayout?.calendars?.ids||[]).filter(id=>p.hass?.states?.[id])}
+async function loadEvents(p){
+ const s=state(p);const ids=calendarIds(p);const key=JSON.stringify([ids,today(p)]);
+ if(!ids.length){s.events=[];s.eventsKey=key;return}
+ if(s.eventsKey===key&&Date.now()-s.eventsAt<CALENDAR_TTL)return;
+ s.eventsKey=key;s.eventsAt=Date.now();
+ try{
+  const r=await p.request('calendar_read',{calendars:ids,week:p.data.week});
+  const day=today(p);
+  s.events=(Array.isArray(r?.events)?r.events:[]).filter(e=>{const a=String(e?.start||'').slice(0,10),b=String(e?.end||e?.start||'').slice(0,10);const allDay=String(e?.start||'').length<=10;return allDay?a<=day&&day<b||a===day:a<=day&&day<=b}).slice(0,12);
+ }catch{s.events=s.events||[]}
+ if(p.wallMode)p.render();
+}
+function eventTime(e,t){
+ const start=String(e.start||'');if(start.length<=10)return t('Ganztägig','All day');
+ const d=new Date(start);return isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes());
+}
+async function loadPhotos(p){
+ const s=state(p);const folder=prefs(p).wall_photos;
+ if(!folder||!p.hass?.callWS){s.photos=[];return}
+ if(s.photos&&Date.now()-s.photosAt<PHOTO_TTL&&s.photosFolder===folder)return;
+ s.photosAt=Date.now();s.photosFolder=folder;
+ try{
+  const tree=await p.hass.callWS({type:'media_source/browse_media',media_content_id:folder});
+  s.photos=(tree?.children||[]).filter(c=>c&&!c.can_expand&&(c.media_class==='image'||/^image\//.test(c.media_content_type||''))).map(c=>c.media_content_id).slice(0,300);
+  for(let i=s.photos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s.photos[i],s.photos[j]]=[s.photos[j],s.photos[i]]}
+ }catch{s.photos=[]}
+}
+async function nextPhoto(p){
+ const s=state(p);await loadPhotos(p);
+ if(!s.photos?.length){s.photoUrl='';return}
+ const id=s.photos[s.photoIndex++%s.photos.length];
+ try{const r=await p.hass.callWS({type:'media_source/resolve_media',media_content_id:id});s.photoUrl=p.hass.hassUrl?p.hass.hassUrl(r.url):r.url}catch{s.photoUrl=''}
+ const saver=p.shadowRoot?.querySelector('.wall-saver');if(!saver||!s.photoUrl)return;
+ const img=saver.querySelector('.wall-saver-photo');const next=el(p,'img',null,'wall-saver-photo');next.alt='';
+ next.addEventListener('load',()=>{if(img)img.replaceWith(next);else saver.prepend(next)},{once:true});next.src=s.photoUrl;
+}
+
+// ---- rendering --------------------------------------------------------------
+function clockText(locale){const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function dateText(locale){return new Date().toLocaleDateString(locale==='de'?'de-DE':'en-GB',{weekday:'long',day:'numeric',month:'long'})}
+function night(p){const h=new Date().getHours();return prefs(p).wall_night!==false&&(h>=22||h<6)}
+
+function taskButton(p,t,r){
+ const allowed=typeof p.accessAllowed==='function'?p.accessAllowed('toggle',r):true;
+ const b=button(p,'',()=>{if(!allowed||p.busy)return;state(p).lastInput=Date.now();p.mutate({action:'toggle',id:r.id,done:!r.done})},'wall-task'+(r.done?' is-done':''));
+ b.setAttribute('aria-pressed',String(!!r.done));b.disabled=!allowed;
+ const mark=el(p,'span',null,'wall-check');mark.innerHTML=CHECK;
+ const text=el(p,'span',null,'wall-task-text');text.append(el(p,'span',r.name,'wall-task-name'));
+ if(r.minutes)text.append(el(p,'span',r.minutes+' '+t('Min.','min'),'wall-task-minutes'));
+ b.append(mark,text);return b;
+}
+function personColumn(p,t,c,i=0){
+ const col=el(p,'div',null,'wall-person');const tone=TONES[i%TONES.length];col.style.setProperty('--wall-soft',tone[0]);col.style.setProperty('--wall-tone',tone[1]);
+ const head=el(p,'div',null,'wall-person-head');const avatar=el(p,'span',(c.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');
+ const open=c.rows.filter(r=>!r.done).length;
+ const name=el(p,'div');name.append(el(p,'span',c.name,'wall-person-name'),el(p,'span',open?open+' '+t('offen','open'):t('Alles erledigt','All done'),'wall-person-count'));
+ head.append(avatar,name);col.append(head);
+ const list=el(p,'div',null,'wall-tasks');for(const r of c.rows)list.append(taskButton(p,t,r));col.append(list);
+ if(!open)col.classList.add('is-complete');
+ return col;
+}
+function sideCard(p,title,rows,empty){
+ const card=el(p,'div',null,'wall-card');card.append(el(p,'div',title,'wall-card-title'));
+ if(!rows.length){card.append(el(p,'div',empty,'wall-empty'));return card}
+ const list=el(p,'div',null,'wall-list');for(const [a,b] of rows){const li=el(p,'div',null,'wall-row');if(a)li.append(el(p,'span',a,'wall-meta'));li.append(el(p,'span',b));list.append(li)}card.append(list);return card;
+}
+function renderPin(p,t,root){
+ const s=state(p);const box=el(p,'div',null,'wall-pin');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ const panel=el(p,'div',null,'wall-pin-panel');panel.append(el(p,'div',t('PIN eingeben','Enter PIN'),'wall-pin-title'));
+ const dots=el(p,'div',null,'wall-pin-dots');for(let i=0;i<Math.max(4,s.pinValue.length);i++)dots.append(el(p,'span',null,i<s.pinValue.length?'is-on':''));panel.append(dots);
+ if(s.pinError)panel.append(el(p,'div',s.pinError,'wall-pin-error'));
+ const keys=el(p,'div',null,'wall-pin-keys');
+ for(const k of ['1','2','3','4','5','6','7','8','9','x','0','ok']){
+  const label=k==='x'?t('Abbrechen','Cancel'):k==='ok'?'OK':k;
+  keys.append(button(p,label,()=>{if(k==='x'){s.pinOpen=false;s.pinValue='';s.pinError='';p.render();return}if(k==='ok'){if(s.pinValue.length>=4)submitPin(p,t);return}if(s.pinValue.length<8){s.pinValue+=k;s.pinError='';p.render()}},'wall-key'+(k.length>1?' is-wide':'')));
+ }
+ panel.append(keys);box.append(panel);root.append(box);
+}
+function renderSaver(p,t,root,locale){
+ const s=state(p);const saver=el(p,'div',null,'wall-saver');
+ if(s.photoUrl){const img=el(p,'img',null,'wall-saver-photo');img.alt='';img.src=s.photoUrl;saver.append(img)}
+ const info=el(p,'div',null,'wall-saver-info');info.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
+ const open=todayRows(p).filter(r=>!r.done).length;if(open)info.append(el(p,'span',open+' '+t(open===1?'Aufgabe offen':'Aufgaben offen',open===1?'task open':'tasks open')));
+ saver.append(info);
+ saver.addEventListener('pointerdown',e=>{e.preventDefault();s.saver=false;s.lastInput=Date.now();p.render()});
+ root.append(saver);
+}
+function renderWall(p,t,locale){
+ const s=state(p);const sr=p.shadowRoot;if(!sr)return;
+ sr.querySelector('.wall')?.remove();
+ const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','application');root.setAttribute('aria-label',t('Wandmodus','Wall display'));
+ const style=el(p,'style');style.textContent=WALL_CSS;root.append(style);
+ const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
+ const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');
+ top.append(when,exit);root.append(top);
+ const body=el(p,'div',null,'wall-body');
+ const people=el(p,'div',null,'wall-people');const cols=columns(p,t);
+ if(cols.length)cols.forEach((c,i)=>people.append(personColumn(p,t,c,i)));
+ else{const done=el(p,'div',null,'wall-person wall-free');done.append(el(p,'span',t('Heute steht nichts an','Nothing planned today')));people.append(done)}
+ const side=el(p,'div',null,'wall-side');
+ if(calendarIds(p).length)side.append(sideCard(p,t('Termine','Appointments'),(s.events||[]).map(e=>[eventTime(e,t),String(e.summary||'')]),s.events?t('Heute keine Termine','No appointments today'):t('Lädt …','Loading …')));
+ if(prefs(p).meals_enabled!==false){const slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittag','Lunch'),dinner:t('Abend','Dinner'),snack:'Snack'};side.append(sideCard(p,t('Essen','Meals'),(p.data?.today_meals?.items||[]).map(m=>[slots[m.slot]||'',m.title]),t('Noch nichts geplant','Nothing planned yet')))}
+ if(prefs(p).shopping_enabled!==false){const items=(p.data?.shopping||[]).filter(x=>!x.done);const card=sideCard(p,t('Einkaufsliste','Shopping list')+(items.length?' · '+items.length:''),items.slice(0,8).map(x=>[x.quantity||'',x.name]),t('Alles da','All stocked'));side.append(card)}
+ body.append(people,side);root.append(body);
+ if(s.saver)renderSaver(p,t,root,locale);
+ if(s.pinOpen)renderPin(p,t,root);
+ root.addEventListener('pointerdown',()=>{s.lastInput=Date.now()},true);
+ sr.append(root);
+ if(!p.wallTimer)p.wallTimer=setInterval(()=>tick(p,t,locale),15000);
+ loadEvents(p);
+}
+function tick(p,t,locale){
+ if(!p.wallMode||!p.isConnected){clearInterval(p.wallTimer);p.wallTimer=null;return}
+ const s=state(p);const idle=Number(prefs(p).wall_idle??5);
+ for(const n of p.shadowRoot.querySelectorAll('.wall-clock'))n.textContent=clockText(locale);
+ for(const n of p.shadowRoot.querySelectorAll('.wall-date'))n.textContent=dateText(locale);
+ p.shadowRoot.querySelector('.wall')?.classList.toggle('is-night',night(p));
+ if(!s.saver&&!s.pinOpen&&idle>0&&Date.now()-s.lastInput>=idle*60000){s.saver=true;s.photoAt=Date.now();p.render();nextPhoto(p);return}
+ if(s.saver&&Date.now()-(s.photoAt||0)>=PHOTO_MS){s.photoAt=Date.now();nextPhoto(p)}
+ loadEvents(p);keepAwake(p);
+}
+
+// ---- settings: wall group and import group ---------------------------------
+function bindSettings(p,t){
+ const sr=p.shadowRoot;
+ const start=sr.querySelector('[data-wall-start]');if(start&&!start.dataset.bound){start.dataset.bound='1';start.addEventListener('click',e=>{e.preventDefault();startWall(p)})}
+ const status=sr.querySelector('[data-wall-pin-status]');const s=state(p);
+ if(status){if(s.pin===null)loadPinStatus(p).then(()=>{if(status.isConnected)status.textContent=s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set')});else status.textContent=s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set')}
+ const save=sr.querySelector('[data-wall-pin-save]'),clear=sr.querySelector('[data-wall-pin-clear]'),input=sr.querySelector('[data-wall-pin]');
+ const setPin=async pin=>{try{const r=await p.request('wall',{action:'set',pin});s.pin=!!r?.pin;p.notice=s.pin?t('PIN gespeichert.','PIN saved.'):t('PIN entfernt.','PIN removed.');p.error=''}catch(e){p.error=String(e?.message||e)}p.render()};
+ if(save&&!save.dataset.bound){save.dataset.bound='1';save.addEventListener('click',e=>{e.preventDefault();setPin(input?.value||'')})}
+ if(clear&&!clear.dataset.bound){clear.dataset.bound='1';clear.addEventListener('click',e=>{e.preventDefault();setPin('')})}
+ const host=sr.querySelector('[data-import-ui]');if(host&&!host.childElementCount)renderImport(p,t,host);
+}
+function renderImport(p,t,host){
+ const s=p.importState||(p.importState={entity:'',text:'',url:'',token:'',busy:''});
+ const run=async(kind,payload,done)=>{if(s.busy)return;s.busy=kind;p.render();try{const r=await p.request('import',payload);p.notice=done(r);p.error='';if(kind==='text')s.text='';if(kind==='mealie')s.token='';p.load?.(true)}catch(e){p.error=String(e?.message||e)}finally{s.busy='';p.render()}};
+ const lists=Object.keys(p.hass?.states||{}).filter(id=>id.startsWith('todo.')&&!id.startsWith('todo.alltagshub_')).sort();
+ if(prefs(p).shopping_enabled!==false){
+  const row=el(p,'div',null,'import-block');row.append(el(p,'h3',t('Einkaufsliste aus Home Assistant','Shopping list from Home Assistant')));
+  const field=el(p,'div',null,'import-row');const select=el(p,'select');select.setAttribute('aria-label',t('Liste','List'));select.dataset.importList='';
+  select.append(el(p,'option',lists.length?t('Liste wählen','Choose a list'):t('Keine Liste gefunden','No list found')));select.firstChild.value='';
+  for(const id of lists){const o=el(p,'option',p.hass.states[id]?.attributes?.friendly_name||id);o.value=id;if(id===s.entity)o.selected=true;select.append(o)}
+  select.addEventListener('change',e=>{e.stopPropagation();s.entity=select.value});
+  const go=button(p,s.busy==='todo'?t('Übernehme …','Importing …'):t('Übernehmen','Import'),()=>{if(s.entity)run('todo',{source:'todo',entity:s.entity},r=>t(r.added+' von '+r.found+' Einträgen übernommen.',r.added+' of '+r.found+' items imported.'))});go.disabled=!lists.length||!!s.busy;go.dataset.importTodo='';
+  field.append(select,go);row.append(field,el(p,'small',t('Zum Beispiel Bring!, Mealie, Grocy, Google Tasks oder Microsoft To Do.','For example Bring!, Mealie, Grocy, Google Tasks or Microsoft To Do.')));host.append(row);
+  const paste=el(p,'div',null,'import-block');paste.append(el(p,'h3',t('Liste einfügen','Paste a list')));
+  const area=el(p,'textarea');area.rows=4;area.value=s.text;area.placeholder=t('Eine Zeile pro Artikel, z. B. aus Cozi kopiert','One item per line, e.g. copied from Cozi');area.setAttribute('aria-label',t('Liste einfügen','Paste a list'));area.dataset.importText='';
+  area.addEventListener('input',e=>{e.stopPropagation();s.text=area.value});area.addEventListener('change',e=>e.stopPropagation());
+  const add=button(p,s.busy==='text'?t('Übernehme …','Importing …'):t('Auf die Einkaufsliste','Add to shopping list'),()=>{if(s.text.trim())run('text',{source:'text',text:s.text},r=>t(r.added+' Artikel hinzugefügt.',r.added+' items added.'))});add.disabled=!!s.busy;add.dataset.importPaste='';
+  paste.append(area,add);host.append(paste);
+ }
+ if(prefs(p).recipes_enabled!==false&&p.hass?.user?.is_admin){
+  const box=el(p,'div',null,'import-block');box.append(el(p,'h3',t('Rezepte aus Mealie','Recipes from Mealie')));
+  const url=el(p,'input');url.type='url';url.placeholder='http://mealie.local:9000';url.value=s.url;url.setAttribute('aria-label',t('Mealie-Adresse','Mealie address'));url.dataset.importUrl='';
+  const token=el(p,'input');token.type='password';token.autocomplete='off';token.placeholder=t('API-Token','API token');token.value=s.token;token.setAttribute('aria-label',t('API-Token','API token'));token.dataset.importToken='';
+  for(const [node,key] of [[url,'url'],[token,'token']]){node.addEventListener('input',e=>{e.stopPropagation();s[key]=node.value});node.addEventListener('change',e=>e.stopPropagation())}
+  const go=button(p,s.busy==='mealie'?t('Importiere …','Importing …'):t('Rezepte übernehmen','Import recipes'),()=>{if(s.url&&s.token)run('mealie',{source:'mealie',url:s.url,token:s.token},r=>t(r.added+' Rezepte übernommen, '+r.duplicates+' schon vorhanden.',r.added+' recipes imported, '+r.duplicates+' already there.'))});go.disabled=!!s.busy;go.dataset.importMealie='';
+  box.append(url,token,go,el(p,'small',t('Den Token erstellst du in Mealie unter Profil › API-Tokens. Er wird nicht gespeichert.','Create the token in Mealie under Profile › API tokens. It is not stored.')));host.append(box);
+ }
+ if(!host.childElementCount)host.append(el(p,'p',t('Einkaufsliste und Rezepte sind ausgeschaltet.','Shopping list and recipes are turned off.')));
+}
+function launchButton(p,t){
+ const main=p.shadowRoot.querySelector('main');const intro=main?.querySelector('.pageintro');
+ if(!intro||intro.querySelector('.wall-launch'))return;
+ const b=button(p,'',()=>startWall(p),'wall-launch');b.innerHTML=SCREEN;b.append(el(p,'span',t('Wandmodus','Wall display')));b.title=t('Wandmodus für Tablets','Wall display for tablets');
+ intro.append(b);
+}
+function wantedByUrl(){try{const u=new URL(globalThis.location?.href||'');return u.searchParams.get('wall')==='1'||/(^|[#&])wall(=1)?($|&)/.test(u.hash.slice(1))}catch{return false}}
+
+export function installWallUI(Panel,locale){
+ const t=(de,en)=>locale==='de'?de:en;
+ const render=Panel.prototype.render;
+ Panel.prototype.render=function(...args){
+  const result=render.apply(this,args);
+  try{
+   if(this.data&&!this.demoActive&&!this.wallAutoChecked){this.wallAutoChecked=true;if(wantedByUrl()){this.wallMode=true;keepAwake(this);loadPinStatus(this)}}
+   if(this.wallMode&&this.data&&!this.demoActive)renderWall(this,t,locale);
+   else{
+    this.shadowRoot?.querySelector('.wall')?.remove();
+    const main=this.shadowRoot?.querySelector('main');if(main&&!main.querySelector('style[data-wall-style]')){const st=el(this,'style');st.dataset.wallStyle='';st.textContent=WALL_CSS;main.append(st)}
+    if(this.tab==='settings')bindSettings(this,t);
+    if(this.tab==='dashboard'&&this.data&&!this.demoActive)launchButton(this,t);
+   }
+  }catch(e){console.error('Alltagshub wall',e)}
+  return result;
+ };
+ Panel.prototype.startWall=function(){return startWall(this)};
+}
+
+const WALL_CSS=`
+:host .wall{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(12px,2vw,24px);padding:clamp(16px,2.6vw,36px);background:var(--bg,var(--primary-background-color,#f6f5f2));color:var(--ink,#1d1d1f);font-family:inherit;overflow:hidden;-webkit-user-select:none;user-select:none;transition:filter .6s}
+:host .wall.is-night{filter:brightness(.55)}
+:host .wall-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+:host .wall-when{display:grid;gap:2px}
+:host .wall-top .wall-clock{display:block;font-size:clamp(56px,8vw,112px);line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:host .wall-top .wall-date{display:block;font-size:clamp(18px,2vw,26px);color:var(--muted,#6e6e73);font-weight:500}
+:host .wall-exit{width:52px;height:52px;border-radius:999px;border:1px solid var(--tile-hairline,var(--line,#ddd));background:var(--surface,#fff);color:var(--muted,#6e6e73);display:grid;place-items:center;padding:0;cursor:pointer}
+:host .wall-exit svg{width:24px;height:24px}
+:host .wall-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,30%);gap:clamp(12px,2vw,24px);min-height:0}
+:host .wall-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(12px,1.6vw,20px);align-content:start;overflow:auto;min-height:0}
+:host .wall-person{display:grid;align-content:start;gap:12px;padding:clamp(14px,1.6vw,22px);border-radius:24px;background:var(--surface,#fff);border:1px solid var(--tile-hairline,var(--line,#e5e5e5))}
+:host .wall-person-head{display:flex;align-items:center;gap:12px}
+:host .wall-avatar{width:48px;height:48px;border-radius:999px;display:grid;place-items:center;background:var(--wall-soft,#e8f0ff);color:var(--wall-tone,#2f6bff);font-weight:700;font-size:22px;flex:none}
+:host .wall-person-head>span:last-child{display:grid;gap:1px;min-width:0}
+:host .wall-person-name{display:block;font-size:clamp(20px,1.8vw,26px);font-weight:700;overflow-wrap:anywhere}
+:host .wall-person-count{display:block;font-size:15px;color:var(--muted,#6e6e73)}
+:host .wall-person.is-complete .wall-person-count{color:var(--success,#1f8a4c);font-weight:600}
+:host .wall-free{place-items:center;min-height:200px;font-size:24px;color:var(--muted,#6e6e73)}
+:host .wall-tasks{display:grid;gap:8px}
+:host .wall-task{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 14px;border-radius:18px;border:1px solid var(--tile-hairline,var(--line,#e5e5e5));background:var(--bg,#f6f5f2);color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+:host .wall-task:disabled{cursor:default;opacity:.8}
+:host .wall-check{width:34px;height:34px;border-radius:999px;border:2.5px solid var(--muted,#8e8e93);display:grid;place-items:center;flex:none;color:transparent}
+:host .wall-check svg{width:22px;height:22px}
+:host .wall-task.is-done .wall-check{background:var(--wall-tone,#1f8a4c);border-color:var(--wall-tone,#1f8a4c);color:#fff}
+:host .wall-task-text{display:grid;gap:1px;min-width:0}
+:host .wall-task-name{display:block;font-size:clamp(18px,1.6vw,22px);font-weight:600;overflow-wrap:anywhere}
+:host .wall-task-minutes{display:block;font-size:14px;color:var(--muted,#6e6e73)}
+:host .wall-task.is-done .wall-task-name{text-decoration:line-through;color:var(--muted,#6e6e73)}
+:host .wall-side{display:grid;gap:clamp(12px,1.6vw,20px);align-content:start;overflow:auto;min-height:0}
+:host .wall-card{padding:clamp(14px,1.6vw,22px);border-radius:24px;background:var(--surface,#fff);border:1px solid var(--tile-hairline,var(--line,#e5e5e5))}
+:host .wall-card-title{display:block;margin:0 0 10px;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#6e6e73)}
+:host .wall-list{display:grid;gap:8px}
+:host .wall-row{display:flex;gap:12px;font-size:clamp(17px,1.4vw,20px);line-height:1.3}
+:host .wall-row .wall-meta{flex:none;min-width:64px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+:host .wall-empty{margin:0;font-size:17px;color:var(--muted,#6e6e73)}
+:host .wall-saver{position:absolute;inset:0;z-index:2;background:#000;color:#fff;cursor:pointer}
+:host .wall-saver-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:wallFade 1.2s ease}
+:host .wall-saver-info{color:#fff;position:absolute;left:clamp(20px,4vw,56px);bottom:clamp(20px,4vw,56px);display:grid;gap:4px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+:host .wall-saver .wall-clock{display:block;color:#fff;font-size:clamp(72px,11vw,150px);line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:host .wall-saver .wall-date{display:block;font-size:clamp(20px,2.4vw,32px);font-weight:500;color:#fff}
+:host .wall-saver-info>span:last-child:not(.wall-date){font-size:clamp(16px,1.6vw,22px);color:#fff;opacity:.9}
+@keyframes wallFade{from{opacity:0}to{opacity:1}}
+:host .wall-pin{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}
+:host .wall-pin-panel{width:min(360px,100%);display:grid;gap:16px;justify-items:center;padding:24px;border-radius:28px;background:var(--surface,#fff);color:var(--ink,#1d1d1f)}
+:host .wall-pin-title{font-size:22px;font-weight:700}
+:host .wall-pin-dots{display:flex;gap:12px}
+:host .wall-pin-dots span{width:14px;height:14px;border-radius:999px;border:2px solid var(--muted,#8e8e93)}
+:host .wall-pin-dots span.is-on{background:var(--ink,#1d1d1f);border-color:var(--ink,#1d1d1f)}
+:host .wall-pin-error{margin:0;color:var(--danger,#c62828);font-weight:600;text-align:center}
+:host .wall-pin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+:host .wall-key{min-height:60px;border-radius:18px;border:1px solid var(--tile-hairline,var(--line,#e5e5e5));background:var(--bg,#f6f5f2);color:inherit;font:inherit;font-size:24px;font-weight:600;cursor:pointer}
+:host .wall-key.is-wide{font-size:16px}
+@media (max-width:820px) and (orientation:portrait){:host .wall-body{grid-template-columns:1fr;overflow:auto}:host .wall-people,:host .wall-side{overflow:visible}}
+@media (max-width:560px){:host .wall-body{grid-template-columns:1fr;overflow:auto}:host .wall-people{grid-template-columns:1fr;overflow:visible}:host .wall-side{overflow:visible}}
+:host main .wall-launch{display:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--tile-hairline,var(--line));background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;margin-left:auto}
+:host main .wall-launch svg{width:20px;height:20px}
+@media (min-width:768px){:host main .wall-launch{display:inline-flex}}
+:host main .import-block{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--tile-hairline,var(--line))}
+:host main .import-block:last-child{border-bottom:0}
+:host main .import-block h3{margin:0;font-size:16px}
+:host main .import-block small{color:var(--muted)}
+:host main .import-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+:host main .import-row select,:host main .import-block input,:host main .import-block textarea{min-height:44px;min-width:0;width:100%;box-sizing:border-box}
+:host main .import-block button{min-height:44px;border-radius:999px;padding:0 18px;justify-self:start}
+:host main .wall-settings .wall-pin-row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+:host main .wall-settings .wall-pin-row label{flex:1 1 160px}
+:host main .wall-settings button{min-height:44px;border-radius:999px;padding:0 18px}
+`;
+export const WALL_STYLE=WALL_CSS;

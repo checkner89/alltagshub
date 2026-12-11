@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.54.0
+
+- **Wandmodus:** Vollbild für ein Wandtablet mit großer Uhr, heutigen Aufgaben in einer Spalte pro Person zum Abhaken, Terminen, Essen und Einkaufsliste. Start über „Wandmodus“ auf der Startseite, unter Einstellungen → Wandtablet oder automatisch mit `?wall=1` in der Adresse. Bildschirm bleibt an, nachts wird die Anzeige dunkler. / Wall display for tablets with chores per person, appointments, meals and shopping list.
+- **Fotorahmen:** Nach einstellbarer Zeit ohne Berührung zeigt der Wandmodus Fotos aus einem Medienordner in Home Assistant, mit Uhr und offenen Aufgaben. / Photo frame from a Home Assistant media folder.
+- **Kindersperre:** Optionale PIN (4 bis 8 Ziffern) zum Verlassen des Wandmodus. Home Assistant prüft sie, gespeichert wird nur ein gesalzener Hash, nach fünf Fehlversuchen eine Minute Pause. / Optional child lock PIN, checked by Home Assistant.
+- **Sprachfragen mit Assist:** „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“ und „Müll rausbringen ist erledigt“ funktionieren ohne Einrichtung, auf Deutsch und Englisch. / Assist answers meal, chore and shopping questions and ticks off chores by voice.
+- **Daten übernehmen:** Einkaufslisten aus jeder HA-To-do-Liste (Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do), eingefügte Listen zum Beispiel aus Cozi und Rezepte aus Mealie. / Import from HA to-do lists, pasted lists and Mealie recipes.
+- Home-Assistant-Texte (Einrichtung, Entitäten, Aktionen) jetzt auch auf Französisch und Niederländisch. / French and Dutch Home Assistant translations.
+- Lizenz ab dieser Version: Apache License 2.0 statt MIT. Der Name „Alltagshub“ und das Logo sind davon ausgenommen. Bis 0.53.2 gilt weiter MIT. / License changes to Apache 2.0 from this version on.
+- README auf Englisch als Hauptseite im Marketplace, deutsche Fassung als README.de.md, neue Produktbilder im Stil des Banners. / English README is now the Marketplace page, with new showcase images.
+
 ## 0.53.2
 
 - Der Marketplace installiert Alltagshub jetzt aus der Release-Datei `haushalt_planer.zip`. Inhalt und Funktion sind unverändert; Installationen und Updates werden dadurch als Downloads gezählt. / The Marketplace now installs from the release zip, so downloads are counted.

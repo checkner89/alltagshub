@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.53.2 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.54.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -159,6 +159,17 @@ Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal e
 
 Geschäfte & Listen verwalten sowie Produkte & Favoriten findest du unterhalb der Einkaufsliste als aufklappbare Bereiche.
 
+### Daten übernehmen (ab 0.54.0)
+
+Unter **Einstellungen → Daten übernehmen** holst du Daten aus anderen Werkzeugen:
+
+- **Einkaufsliste aus Home Assistant:** eine beliebige HA-To-do-Liste wählen, zum Beispiel von Bring!, Mealie, Grocy, Google Tasks oder Microsoft To Do, und **Übernehmen** antippen. Offene Einträge kommen einmal dazu, was schon auf der Liste steht, wird übersprungen.
+- **Liste einfügen:** ein Artikel pro Zeile, zum Beispiel aus Cozi oder einer Notiz kopiert. Aus „2 l Milch“, „Eier (10)“ und „- [ ] Brot“ werden Artikel und Menge.
+- **Rezepte aus Mealie (Administratoren):** Mealie-Adresse und einen API-Token eintragen (in Mealie: Profil › API-Tokens). Bis zu 500 Rezepte kommen ohne Fotos dazu, bereits übernommene werden übersprungen. Der Token wird nur für den Import genutzt und nicht gespeichert.
+
+Mela-Dateien importierst du unter **Rezepte**.
+
+
 ### Vorratsverwaltung
 
 Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Bedarf Ablaufdatum erfassen. Warn-, Einkaufs- und Zielbestand getrennt konfigurieren. Beim Verbrauch die Menge explizit abbuchen oder den Bestand korrigieren. Optionales automatisches Ergänzen der Einkaufsliste muss aktiviert werden; bereits offene gleichnamige Artikel werden nicht dupliziert. Wiederhergestellte Vorräte aktivieren die Automatik nicht von selbst.
@@ -310,6 +321,25 @@ Checkboxen, Beschriftungen und Hilfetexte folgen einem gemeinsamen Abstands­ras
 
 In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar. Beim Verlassen mit ungespeicherten Änderungen erscheint eine Rückfrage; „Fertig“ schließt eine unveränderte Ansicht. Bei gesperrtem Zugriff bleibt die Navigation ausgeblendet. KI-Vorschläge werden anhand eines strukturierten Antwortformats geprüft. Bei weiterhin verweigertem Zugriff das angemeldete HA-Konto, die Sitzung und gegebenenfalls Entitätsrechte prüfen.
 
+### Wandmodus
+
+Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große Uhr, die heutigen Aufgaben in einer Spalte pro Person, die heutigen Termine aus den ausgewählten Kalendern, was es mittags und abends gibt, und die Einkaufsliste. Ein Tipp auf eine Aufgabe hakt sie ab, ein zweiter nimmt das zurück.
+
+![Wandmodus mit Beispieldaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall.png)
+
+**Starten:** Auf einem Tablet auf der Startseite **Wandmodus** antippen oder **Einstellungen → Wandtablet → Wandmodus starten** öffnen. Der Browser wechselt in den Vollbildmodus und hält den Bildschirm an, wo er das unterstützt. Für ein festes Wandtablet die Alltagshub-Adresse mit `?wall=1` am Ende öffnen, zum Beispiel `http://homeassistant.local:8123/haushalt_planer?wall=1`. Dann startet der Wandmodus nach jedem Neuladen von selbst.
+
+**Fotorahmen:** Unter **Einstellungen → Wandtablet** festlegen, nach wie vielen Minuten ohne Berührung der Fotorahmen startet (oder nie), und einen Ordner aus **Medien** in Home Assistant eintragen, zum Beispiel `media-source://media_source/local/fotos` für den Ordner `fotos` in den lokalen Medien. Die Fotos wechseln alle 20 Sekunden, darüber stehen Uhr und offene Aufgaben. Eine Berührung führt zurück zur Tagesansicht. Ohne Ordner zeigt der Bildschirmschoner die Uhr.
+
+![Fotorahmen mit Beispielbild](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-photo.png)
+
+**Nachts** (22 bis 6 Uhr) wird die Anzeige dunkler. Das lässt sich unter **Nachts dunkler** ausschalten.
+
+**Kindersperre:** Unter **Kindersperre (PIN)** eine PIN mit 4 bis 8 Ziffern setzen. Wer den Wandmodus verlassen will, muss sie dann eingeben. Home Assistant prüft die PIN, gespeichert wird nur ein gesalzener Hash, und nach fünf Fehlversuchen wartet das Tablet eine Minute. Die PIN hält Kinder in der Wandansicht. Sie ist keine Zugriffskontrolle: Was das Tablet-Konto ändern darf, entscheiden sein Home-Assistant-Konto und seine Alltagshub-Rolle.
+
+**Empfohlenes Konto:** Dem Tablet ein eigenes Home-Assistant-Konto ohne Administratorrechte geben. Unter **Benutzer & Zugriff** erlaubt die Rolle **Mitglied** mit „darf Aufgaben anderer ändern“, dass alle ihre Aufgaben an der Wand abhaken. Die Rollen **Kiosk** oder **Anzeige** zeigen die Ansicht ohne Abhaken.
+
+
 ## 12. Benutzer und Sicherheit
 
 ### Optionales Kinderdashboard (0.41.9)
@@ -362,7 +392,7 @@ Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter 
 
 **Dashboard:** Für Wandtablet und Dashboards nimmst du die eingebauten Karten von Home Assistant, etwa die To-do-Listen-Karte mit `todo.alltagshub_einkaufsliste` oder die Kalenderkarte mit beiden Kalendern. Sie sind schneller und schöner als jede eigene Karte.
 
-**Sprache (Assist):** Gib der Einkaufsliste in den Entitätseinstellungen einen Alias wie „Einkaufsliste“ und stelle sie für Assist bereit. Dann funktionieren die eingebauten Sätze wie „Setze Milch auf die Einkaufsliste“ oder „Was steht auf der Einkaufsliste?“.
+**Sprache (Assist):** Gib der Einkaufsliste in den Entitätseinstellungen einen Alias wie „Einkaufsliste“ und stelle sie für Assist bereit. Dann funktionieren die eingebauten Sätze wie „Setze Milch auf die Einkaufsliste“ oder „Was steht auf der Einkaufsliste?“. Fragen wie „Was gibt es heute zu essen?“ funktionieren ohne Einrichtung, siehe [Sprachfragen mit Assist](#sprachfragen-mit-assist-ab-0540).
 
 **Aktionen für Automationen:**
 
@@ -378,6 +408,21 @@ data:
 **Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten.
 
 Die Entitäten und Aktionen nutzen die Berechtigungen von Home Assistant, nicht die Rollen aus Alltagshub. Wer in HA Entitäten bedienen darf, kann also auch diese Listen ändern.
+
+### Sprachfragen mit Assist (ab 0.54.0)
+
+Alltagshub bringt dem eingebauten Assist-Agenten einige Sätze bei, ohne Einrichtung und ohne Automation. Sie funktionieren auf Deutsch und Englisch, auf Sprachsatelliten, in der Companion App und im Assist-Dialog.
+
+| Frage | Antwort |
+|---|---|
+| „Was gibt es heute zu essen?“ · „Was essen wir heute?“ | Die heute geplanten Mahlzeiten |
+| „Was steht heute an?“ · „Welche Aufgaben sind heute noch offen?“ | Offene Aufgaben von heute mit Person |
+| „Was muss Mia heute machen?“ | Offene Aufgaben dieser Person |
+| „Was steht auf der Einkaufsliste?“ | Bis zu zehn offene Artikel |
+| „Müll rausbringen ist erledigt“ · „Hake Staubsaugen ab“ | Hakt die passende offene Aufgabe dieser Woche ab, heute zuerst |
+
+Abhaken per Sprache löst `haushalt_planer_task_completed` mit `source: voice` aus. Mit einem KI-Gesprächsagenten (OpenAI, Anthropic, Google) die Alltagshub-To-do-Listen und Kalender für Assist freigeben, dann beantwortet der Agent auch freie Fragen.
+
 
 ### Automationsrezepte
 
@@ -441,7 +486,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.53.2` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.54.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

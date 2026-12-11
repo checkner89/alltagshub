@@ -1,0 +1,123 @@
+import unittest
+from datetime import date
+from test_planner import planner
+from household_test.wall import PinGuard,check_pin,clean_pin,hash_pin
+from household_test.importers import add_recipes,clean_base_url,clean_token,mealie_recipe,parse_line,shopping_rows
+from household_test import voice
+from household_test.access_policy import can_endpoint
+
+
+TODAY=date(2026,12,10)
+
+
+def household():
+    return {'people':[{'id':'p1','name':'Alex'},{'id':'p2','name':'Mia'}],
+            'shopping':[{'id':'s1','name':'Milch','quantity':'2 l','done':False},{'id':'s2','name':'Brot','quantity':'','done':True}],
+            'weeks':{'2026-12-07':[{'id':'r1','name':'Müll rausbringen','date':'2026-12-10','person':'p1','person_name':'Alex','done':False},
+                                   {'id':'r2','name':'Zimmer aufräumen','date':'2026-12-10','person':'p2','person_name':'Mia','done':False},
+                                   {'id':'r3','name':'Staubsaugen','date':'2026-12-10','person':'p1','person_name':'Alex','done':True},
+                                   {'id':'r4','name':'Bad putzen','date':'2026-12-12','person':'p2','person_name':'Mia','done':False}]},
+            'meals':[{'id':'m1','date':'2026-12-10','slot':'dinner','title':'Pizza'},{'id':'m2','date':'2026-12-10','slot':'lunch','title':'Nudeln'}]}
+
+
+class WallPinTests(unittest.TestCase):
+    def test_pin_rules_and_hash(self):
+        self.assertEqual(clean_pin(''),'')
+        self.assertEqual(clean_pin(' 1234 '),'1234')
+        for bad in ('123','12a4','123456789',1234):
+            with self.assertRaises(ValueError): clean_pin(bad)
+        stored=hash_pin('2468')
+        self.assertTrue(stored.startswith('pbkdf2$'))
+        self.assertNotIn('2468',stored)
+        self.assertTrue(check_pin('2468',stored))
+        self.assertFalse(check_pin('2469',stored))
+        self.assertFalse(check_pin('2468',''))
+        self.assertFalse(check_pin('abcd',stored))
+
+    def test_guard_locks_after_five_failures(self):
+        now=[100.0]; guard=PinGuard(clock=lambda:now[0])
+        for _ in range(4): guard.record('u',False)
+        self.assertEqual(guard.blocked_for('u'),0)
+        guard.record('u',False)
+        self.assertEqual(guard.blocked_for('u'),60)
+        now[0]+=61
+        self.assertEqual(guard.blocked_for('u'),0)
+        guard.record('u',True)
+        self.assertNotIn('u',guard.state)
+
+    def test_wall_preferences(self):
+        prefs=planner.clean_preferences({'wall_idle':'10','wall_photos':' media-source://media_source/local/fotos ','wall_night':False})
+        self.assertEqual((prefs['wall_idle'],prefs['wall_photos'],prefs['wall_night']),(10,'media-source://media_source/local/fotos',False))
+        self.assertEqual(planner.preferences({})['wall_idle'],5)
+        for bad in ({'wall_idle':7},{'wall_idle':'x'},{'wall_photos':'http://example.com/a.jpg'},{'wall_night':'yes'}):
+            with self.assertRaises(ValueError): planner.clean_preferences(bad)
+
+    def test_restricted_tablet_roles_may_only_check_the_pin(self):
+        kiosk={'role':'kiosk','others':False}
+        self.assertTrue(can_endpoint(kiosk,'wall',{'action':'verify'}))
+        self.assertFalse(can_endpoint(kiosk,'wall',{'action':'set'}))
+        self.assertFalse(can_endpoint(kiosk,'import',{'source':'text'}))
+        self.assertTrue(can_endpoint({'role':'legacy','others':True},'import',{'source':'text'}))
+
+
+class ImportTests(unittest.TestCase):
+    def test_lines_become_shopping_items(self):
+        self.assertEqual(parse_line('2 l Milch'),('Milch','2 l'))
+        self.assertEqual(parse_line('- [ ] Brot'),('Brot',''))
+        self.assertEqual(parse_line('Eier (10 Stück)'),('Eier','10 Stück'))
+        self.assertEqual(parse_line('3x Joghurt'),('Joghurt','3x'))
+        self.assertEqual(parse_line('7Up'),('7Up',''))
+        rows=shopping_rows(['Milch','milch','','• Äpfel',' 500 g Mehl'],'l1')
+        self.assertEqual(rows,[{'name':'Milch','quantity':'','list_id':'l1'},{'name':'Äpfel','quantity':'','list_id':'l1'},{'name':'Mehl','quantity':'500 g','list_id':'l1'}])
+        with self.assertRaises(ValueError): shopping_rows(['',' '])
+
+    def test_mealie_recipe_mapping_and_duplicates(self):
+        raw={'id':'abc','slug':'linsen','name':'Linsensuppe','description':'Warm.','recipeYield':'4 Portionen','prepTime':'15 min','performTime':'30 min',
+             'recipeIngredient':[{'display':'200 g Linsen'},{'quantity':2.0,'unit':{'name':'Stück'},'food':{'name':'Karotten'}},{'note':'Salz'}],
+             'recipeInstructions':[{'title':'','text':'Gemüse schneiden.'},{'title':'Kochen','text':'30 Minuten köcheln.'}],
+             'notes':[{'title':'Tipp','text':'Mit Essig.'}],'orgURL':'https://example.org/linsen','recipeCategory':[{'name':'Suppe'}],'tags':[{'name':'Vegan'},{'name':'Suppe'}]}
+        source,recipe=mealie_recipe(raw)
+        self.assertEqual(source,'mealie:abc')
+        self.assertEqual(recipe['ingredients'],'200 g Linsen\n2 Stück Karotten\nSalz')
+        self.assertEqual(recipe['instructions'],'Gemüse schneiden.\n\nKochen\n30 Minuten köcheln.')
+        self.assertEqual(recipe['cookTime'],'30 min')
+        self.assertEqual(recipe['categories'],['Suppe','Vegan'])
+        self.assertEqual(recipe['notes'],'Tipp: Mit Essig.')
+        data={'recipes':[]}; ids=iter(['n1','n2'])
+        self.assertEqual(add_recipes(data,[(source,recipe)],lambda:next(ids)),{'added':1,'duplicates':0})
+        self.assertEqual(add_recipes(data,[(source,recipe)],lambda:next(ids)),{'added':0,'duplicates':1})
+        with self.assertRaises(ValueError): mealie_recipe({'name':'ohne id'})
+
+    def test_mealie_connection_values(self):
+        self.assertEqual(clean_base_url(' http://mealie.local:9000/ '),'http://mealie.local:9000')
+        for bad in ('ftp://x','mealie.local','http://user:pw@x','http://x/?a=1'):
+            with self.assertRaises(ValueError): clean_base_url(bad)
+        self.assertEqual(clean_token(' abcdefgh12 '),'abcdefgh12')
+        for bad in ('short','with space token'):
+            with self.assertRaises(ValueError): clean_token(bad)
+
+
+class VoiceTests(unittest.TestCase):
+    def test_answers(self):
+        d=household()
+        self.assertEqual(voice.meals_answer(d,TODAY),'Heute gibt es Mittagessen: Nudeln und Abendessen: Pizza.')
+        self.assertEqual(voice.meals_answer(d,date(2026,12,11),german=False),'Nothing is planned to eat today yet.')
+        self.assertEqual(voice.tasks_answer(d,TODAY),'Heute offen: Müll rausbringen (Alex) und Zimmer aufräumen (Mia).')
+        self.assertEqual(voice.person_answer(d,TODAY,'mia'),'Mia hat heute noch: Zimmer aufräumen.')
+        self.assertEqual(voice.person_answer(d,TODAY,'Tom'),'Ich kenne niemanden namens Tom.')
+        self.assertEqual(voice.shopping_answer(d,german=False),'There is 1 item on the shopping list: Milch (2 l).')
+
+    def test_spoken_task_matching(self):
+        d=household()
+        self.assertEqual(voice.find_task(d,TODAY,'den Müll rausbringen')['id'],'r1')
+        self.assertEqual(voice.find_task(d,TODAY,'bad')['id'],'r4')
+        self.assertIsNone(voice.find_task(d,TODAY,'staubsaugen'))
+        self.assertEqual(voice.completed_answer(None,'Fenster'),'Ich habe keine offene Aufgabe „Fenster“ gefunden.')
+        self.assertEqual(voice.completed_answer(d['weeks']['2026-12-07'][0],'müll',german=False),'Done: Müll rausbringen for Alex.')
+
+    def test_sentences_have_no_punctuation(self):
+        for rows in voice.SENTENCES.values():
+            for sentence in rows: self.assertNotRegex(sentence,r"[.,!?]")
+
+
+if __name__=='__main__': unittest.main()

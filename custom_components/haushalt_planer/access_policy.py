@@ -23,7 +23,7 @@ SHARED_ACTIONS=frozenset(("toggle","actual","checklist_toggle","self_assign",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_cancel","timer_ack"))
 ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config"))
-SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","ai_draft"))
+SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","ai_draft","wall","import"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup"))
 LIMITED_ACTIONS={
     "child":frozenset(("toggle","checklist_toggle","self_assign","shopping_add","shopping_toggle")),
@@ -71,7 +71,7 @@ def can_endpoint(profile,endpoint,payload=None):
     if role=="child" and endpoint=="reward":
         return profile.get("child_dashboard") in ("adventure","explorer","teen") and (p.get("action") in ("child_read","child_request","child_cancel") or profile.get("child_wallet") is True and p.get("action") in ("wallet_read","wallet_wish_add","wallet_wish_remove"))
     if role in RESTRICTED:
-        return endpoint in ("get","platform") or (endpoint=="change" and p.get("action") in LIMITED_ACTIONS[role])
+        return endpoint in ("get","platform") or (endpoint=="wall" and p.get("action") in ("status","verify")) or (endpoint=="change" and p.get("action") in LIMITED_ACTIONS[role])
     return endpoint in SHARED_ENDPOINTS
 
 def can_change(profile,action,person_id="",row=None):
@@ -194,7 +194,7 @@ def restricted_snapshot(data,today,profile,person):
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
-    return {**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.53.2","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+    return {**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.54.0","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
                            **({"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True),
                                "child_family_plan_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("family_enabled") is True)} if role=="child" else {})},

@@ -197,7 +197,9 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_blocked_account_cannot_read_or_write_any_endpoint(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"blocked"})
         names=[n for n in self.functions if n.startswith("ws_") and n!="ws_access"]
-        self.assertEqual(len(names),20)
+        self.assertEqual(len(names),22)
+        self.assertIn('ws_wall',names)
+        self.assertIn('ws_import',names)
         self.assertIn('ws_ai_draft',names)
         self.assertIn('ws_recipe_source',names)
         self.assertIn('ws_recipe_document',names)

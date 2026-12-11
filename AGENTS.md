@@ -1,7 +1,9 @@
 # Alltagshub release and documentation contract
 
-For every user-facing change, keep both README files and docs/USER-GUIDE.de.md + docs/USER-GUIDE.en.md current in the same PR. Update actual instructions, names, constraints and screenshots, not just version strings. Keep the Marketplace README an approachable overview with an installation path and full guide links. Put release history in CHANGELOG.md, not the README.
+For every user-facing change, keep both README files and docs/USER-GUIDE.de.md + docs/USER-GUIDE.en.md current in the same PR. Update actual instructions, names, constraints and screenshots, not just version strings. Keep the Marketplace README an approachable overview with an installation path and full guide links. Put release history in CHANGELOG.md, not the README. README.md is English and is the Marketplace page; README.de.md is the German version.
 
 Screenshot files are captured using the real production frontend and fictional fixtures in tests/browser.test.mjs (ALLTAGSHUB_CAPTURE=1). Never use a user's live HA data, tokens, addresses, financial or child records. Use the demo banner for simplified demo views. For new UI/screens, add or revise the capture route and both guides; ensure the automated capture passes.
 
 The quality workflow validates documentation and captures fresh DE/EN screenshots. Stable releases publish them to the documentation-assets branch without creating an extra main commit. Do not manually edit generated screenshots. The branch is a generated snapshot, not an application development branch. README and guides link to its latest screenshot set. The manifest, frontend/backend, guides, README badges, and CHANGELOG version must agree. Publish and install tested versions only.
+
+The banner and showcase images in assets/readme are marketing compositions, not screenshots. Rebuild them with `node tools/readme-showcase.mjs` from a fresh fixture capture (ALLTAGSHUB_CAPTURE=1); never use live data in them.

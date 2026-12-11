@@ -1,7 +1,7 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.53.2';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.53.2';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.53.2';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.53.2';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.54.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.54.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.54.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.54.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){

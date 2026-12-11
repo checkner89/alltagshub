@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|grocery-catalog-off|private-backup-ui|setup-ui|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
@@ -1374,6 +1374,96 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  assert.equal(cfg.length,1);assert.deepEqual(cfg[0].people,['Alex|person.alex','Sam|person.sam','Mia|']);assert.equal(cfg[0].tasks.length,7);assert.ok(cfg[0].tasks.includes('Küche aufräumen|7/1'));assert.equal(cfg[0].prefs.guide_done,true);assert.equal(cfg[0].prefs.holiday_region,'DE-NW');assert.equal(cfg[0].prefs.pantry_enabled,false);
  assert.deepEqual(await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='save').map(c=>c.payload.layout.calendars?.ids).pop()),['calendar.arbeit']);
  assert.deepEqual(errors,[]);
+  await page.close();
+ });
+
+ for(const lang of ['de','en'])await test(lang+' wall display: people columns, photo frame and child lock',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.clock.install({time:new Date('2026-12-11T17:30:00')});
+  await page.goto(url);
+  await page.evaluate(async({fixture,lang})=>{
+   await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');const de=lang==='de',tr=(a,b)=>de?a:b;
+   const day='2026-12-11';
+   const data={...structuredClone(fixture),today:day,week:'2026-12-07',calendar_week:'2026-12-07',people:[{id:'a',name:'Alex'},{id:'s',name:'Sam'},{id:'m',name:'Mia'}],
+    rows:[{id:'w1',name:tr('Müll rausbringen','Take out the trash'),date:day,person:'a',minutes:5,done:false},{id:'w2',name:tr('Spülmaschine ausräumen','Empty the dishwasher'),date:day,person:'a',minutes:10,done:true},{id:'w3',name:tr('Bad putzen','Clean the bathroom'),date:day,person:'s',minutes:30,done:false},{id:'w4',name:tr('Zimmer aufräumen','Tidy your room'),date:day,person:'m',minutes:15,done:false},{id:'w5',name:tr('Pflanzen gießen','Water the plants'),date:day,person:'m',minutes:5,done:false},{id:'w6',name:tr('Staubsaugen','Vacuum'),date:'2026-12-12',person:'s',minutes:30,done:false}],
+    today_meals:{items:[{id:'tm',title:tr('Kürbissuppe','Pumpkin soup'),slot:'lunch'},{id:'tm2',title:tr('Pizza vom Blech','Sheet pan pizza'),slot:'dinner'}],total:2},
+    shopping:[{id:'x1',name:tr('Milch','Milk'),quantity:'2 l',done:false},{id:'x2',name:tr('Äpfel','Apples'),quantity:'1 kg',done:false},{id:'x3',name:tr('Brot','Bread'),quantity:'',done:false}],
+    preferences:{...fixture.preferences,guide_done:true,wall_idle:1,wall_photos:'media-source://media_source/local/fotos',wall_night:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle']}};
+   window.calls=[];window.pinSet=true;
+   const photo='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4a261"/><stop offset="1" stop-color="#264653"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#g)"/><circle cx="1180" cy="300" r="140" fill="#ffe8a3" opacity=".8"/><path d="M0 760 Q400 600 800 760 T1600 720 V1000 H0Z" fill="#1d3a43"/></svg>');
+   h.hass={user:{id:'wall-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Familie'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},hassUrl:u=>u,callWS:async v=>{window.calls.push(v);
+    if(v.type.endsWith('/get'))return structuredClone(data);
+    if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}};
+    if(v.type.endsWith('/calendar_read'))return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};
+    if(v.type.endsWith('/wall')){if(v.payload.action==='status')return {pin:window.pinSet,wait:0};if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0}}
+    if(v.type.endsWith('/change')&&v.payload.action==='toggle'){const r=data.rows.find(x=>x.id===v.payload.id);r.done=v.payload.done;data.revision++;return structuredClone(data)}
+    if(v.type==='media_source/browse_media')return {children:[{media_content_id:'media-source://media_source/local/fotos/a.jpg',media_class:'image',can_expand:false}]};
+    if(v.type==='media_source/resolve_media')return {url:photo};
+    return {items:[],total:0}}};
+   document.getElementById('mount').append(h);window.host=h;
+  },{fixture,lang});
+  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});
+  await page.locator('.wall-launch').click();
+  await page.locator('.wall').waitFor();
+  assert.equal(await page.locator('.wall-person').count(),3);
+  assert.equal(await page.locator('.wall-task').count(),5);
+  await page.locator('.wall-row').filter({hasText:lang==='de'?'Fußballtraining':'Football'}).waitFor();
+  assert.ok((await page.locator('.wall-top .wall-clock').textContent()).includes('17:30'));
+  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall.png',import.meta.url).pathname,animations:'disabled'});
+  await page.locator('.wall-task').filter({hasText:lang==='de'?'Bad putzen':'Clean the bathroom'}).click();
+  await page.waitForFunction(()=>window.calls.some(c=>c.payload?.action==='toggle'&&c.payload.id==='w3'&&c.payload.done===true));
+  await page.locator('.wall-person').nth(1).locator('.wall-task.is-done').waitFor();
+  await page.clock.fastForward(75000);
+  await page.locator('.wall-saver').waitFor();
+  await page.clock.fastForward(16000);
+  await page.locator('.wall-saver-photo').waitFor();
+  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-photo.png',import.meta.url).pathname,animations:'disabled'});
+  await page.locator('.wall-saver').click();
+  await page.locator('.wall-saver').waitFor({state:'detached'});
+  await page.locator('.wall-exit').click();
+  await page.locator('.wall-pin').waitFor();
+  for(const k of '1111')await page.locator('.wall-key',{hasText:new RegExp('^'+k+'$')}).click();
+  await page.locator('.wall-key',{hasText:'OK'}).click();
+  await page.locator('.wall-pin-error').waitFor();
+  for(const k of '2468')await page.locator('.wall-key',{hasText:new RegExp('^'+k+'$')}).click();
+  await page.locator('.wall-key',{hasText:'OK'}).click();
+  await page.locator('.wall').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>window.panel.wallMode),false);
+  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.panel.startWall());await page.locator('.wall').waitFor();
+  assert.ok(await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('.wall-body');return w.scrollWidth<=w.clientWidth+1}));
+  assert.deepEqual(errors,[]);
+  await page.close();
+ });
+
+ await test('import settings send HA lists, pasted lines and Mealie requests',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(url);
+  await page.evaluate(async({fixture})=>{
+   await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');
+   const data={...structuredClone(fixture),preferences:{...fixture.preferences,guide_done:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure']}};
+   window.calls=[];
+   h.hass={user:{id:'import-fixture',is_admin:true},locale:{language:'de'},themes:{darkMode:false},states:{'todo.bring_einkauf':{entity_id:'todo.bring_einkauf',state:'3',attributes:{friendly_name:'Bring Einkauf'}},'todo.alltagshub_einkaufsliste':{entity_id:'todo.alltagshub_einkaufsliste',state:'1',attributes:{friendly_name:'Alltagshub'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);
+    if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};
+    if(v.type.endsWith('/import'))return v.payload.source==='mealie'?{added:12,duplicates:0,failed:0,found:12}:{added:2,found:3};
+    if(v.type.endsWith('/wall'))return {pin:false,wait:0};
+    return {items:[],total:0}}};
+   document.getElementById('mount').append(h);window.host=h;
+  },{fixture});
+  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel;window.panel.openSettings('edit-general')});
+  const group=page.locator('[data-settings-group="import"]');await group.locator('summary').click();
+  assert.equal(await group.locator('[data-import-list] option').count(),2);
+  await group.locator('[data-import-list]').selectOption('todo.bring_einkauf');await group.locator('[data-import-todo]').click();
+  await page.waitForFunction(()=>window.calls.some(c=>c.type.endsWith('/import')&&c.payload.entity==='todo.bring_einkauf'));
+  await page.locator('[data-settings-group="import"] [data-import-text]').fill('2 l Milch\nBrot');await page.locator('[data-settings-group="import"] [data-import-paste]').click();
+  await page.waitForFunction(()=>window.calls.some(c=>c.type.endsWith('/import')&&c.payload.source==='text'&&c.payload.text.includes('Brot')));
+  await page.locator('[data-settings-group="import"] [data-import-url]').fill('http://mealie.local:9000');await page.locator('[data-settings-group="import"] [data-import-token]').fill('abcdefgh123');await page.locator('[data-settings-group="import"] [data-import-mealie]').click();
+  await page.waitForFunction(()=>window.calls.some(c=>c.type.endsWith('/import')&&c.payload.source==='mealie'&&c.payload.token==='abcdefgh123'));
+  const wall=page.locator('[data-settings-group="wall"]');if(await wall.getAttribute('open')===null)await wall.locator('summary').click();
+  assert.ok(await wall.locator('[data-wall-start]').isVisible());assert.ok(await wall.locator('select[data-pref="wall_idle"]').isVisible());
+  await noOverflow(page);
+  assert.deepEqual(errors,[]);
   await page.close();
  });
 

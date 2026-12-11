@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alltagshub",
+        "description": "Alltagshub verschijnt daarna in de zijbalk. Bij de eerste keer openen leidt een korte assistent je langs personen, functies, eerste taken en agenda's. Een wachtwoord voor de instellingen kun je later instellen."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Alltagshub is al ingesteld."
+    },
+    "error": {
+      "invalid_password": "Het wachtwoord moet 8 tot 128 tekens bevatten.",
+      "password_mismatch": "De wachtwoorden komen niet overeen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Alltagshub Open taken"
+      },
+      "tasks_today": {
+        "name": "Alltagshub Taken vandaag"
+      },
+      "overdue_tasks": {
+        "name": "Alltagshub Achterstallige taken"
+      },
+      "shopping_items": {
+        "name": "Alltagshub Boodschappen"
+      },
+      "low_stock": {
+        "name": "Alltagshub Lage voorraad"
+      },
+      "due_maintenance": {
+        "name": "Alltagshub Onderhoud nodig"
+      },
+      "next_meal": {
+        "name": "Alltagshub Volgende geplande maaltijd"
+      },
+      "next_meal_date": {
+        "name": "Alltagshub Datum volgende maaltijd"
+      },
+      "completion_rate": {
+        "name": "Alltagshub Voltooiingsgraad"
+      },
+      "recipes_count": {
+        "name": "Alltagshub Recepten"
+      },
+      "meals_today": {
+        "name": "Alltagshub Maaltijden vandaag"
+      },
+      "expired_stock": {
+        "name": "Alltagshub Verlopen voorraad"
+      },
+      "weekly_xp": {
+        "name": "Alltagshub XP deze week"
+      },
+      "weekly_xp_goal": {
+        "name": "Alltagshub XP-doel deze week"
+      },
+      "challenges_completed": {
+        "name": "Alltagshub Voltooide uitdagingen"
+      },
+      "reminders_due_by_date": {
+        "name": "Alltagshub Open herinneringen tot en met vandaag"
+      },
+      "unassigned_due": {
+        "name": "Alltagshub Niet-toegewezen taken"
+      },
+      "warranties_30d": {
+        "name": "Alltagshub Garanties komende 30 dagen"
+      }
+    },
+    "binary_sensor": {
+      "has_overdue": {
+        "name": "Alltagshub Taken achterstallig"
+      },
+      "has_low_stock": {
+        "name": "Alltagshub Voorraad laag"
+      },
+      "has_due_maintenance": {
+        "name": "Alltagshub Onderhoud nodig"
+      },
+      "has_shopping": {
+        "name": "Alltagshub Boodschappen open"
+      },
+      "has_expired_stock": {
+        "name": "Alltagshub Voorraad verlopen"
+      },
+      "weekly_goal_met": {
+        "name": "Alltagshub Weekdoel gehaald"
+      },
+      "vacation_mode": {
+        "name": "Vakantiemodus"
+      },
+      "meal_plan_gap": {
+        "name": "Alltagshub Geen lunch of diner gepland"
+      }
+    },
+    "todo": {
+      "einkaufsliste": {
+        "name": "Alltagshub Boodschappenlijst"
+      },
+      "aufgaben": {
+        "name": "Alltagshub Huishoudtaken"
+      }
+    },
+    "calendar": {
+      "haushaltsplan": {
+        "name": "Alltagshub Huishoudplanning"
+      },
+      "essensplan": {
+        "name": "Alltagshub Weekmenu"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Taak afronden",
+      "description": "Markeert een open taak van deze week als klaar, eerst die van vandaag.",
+      "fields": {
+        "task": {
+          "name": "Taak",
+          "description": "Naam van de taak in Alltagshub."
+        },
+        "person": {
+          "name": "Persoon",
+          "description": "Optioneel: alleen de taak van deze persoon."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Op de boodschappenlijst zetten",
+      "description": "Zet een artikel op de Alltagshub-boodschappenlijst.",
+      "fields": {
+        "name": {
+          "name": "Artikel",
+          "description": "Bijvoorbeeld melk."
+        },
+        "quantity": {
+          "name": "Hoeveelheid",
+          "description": "Optioneel, bijvoorbeeld 2 liter."
+        }
+      }
+    },
+    "log_care": {
+      "name": "Verzorging vastleggen",
+      "description": "Voegt een verzorgingsregel toe aan een gezinsprofiel.",
+      "fields": {
+        "profile_id": {
+          "name": "Profiel",
+          "description": "ID van het gezinsprofiel."
+        },
+        "kind": {
+          "name": "Soort",
+          "description": "Soort invoer."
+        }
+      }
+    }
+  }
+}

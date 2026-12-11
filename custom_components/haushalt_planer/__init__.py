@@ -57,6 +57,9 @@ from .finance_templates import generate_due
 from .sessions import Sessions
 from . import platform_core as platform
 from .private_records import require
+from .wall import PinGuard,check_pin,clean_pin,hash_pin
+from .importers import MAX_MEALIE,add_recipes,clean_base_url,clean_token,mealie_recipe,shopping_rows
+from . import voice
 from .entity import SIGNAL
 from .availability import blocked_days
 from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
@@ -90,7 +93,7 @@ def fire_changes(hass,before,after,source):
 
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import)
     async def log_care(call):
         await async_log_care(hass,call)
     async def complete_task(call):
@@ -135,7 +138,7 @@ async def async_setup_entry(hass,entry):
         raise ValueError('Invalid Alltagshub access store; refusing unsafe fallback')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -343,7 +346,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.53.2',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.54.0',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_timers,second=list(range(0,60,5))))
@@ -353,6 +356,7 @@ async def async_setup_entry(hass,entry):
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
     entry.async_on_unload(async_track_time_change(hass,calendar_sync,minute=[0,30],second=15))
     entry.async_on_unload(async_track_time_change(hass,collection_sync,minute=[0,30],second=45))
+    register_voice(hass,rt,entry)
     rt['collection_sync']=collection_sync
     hass.async_create_task(collection_sync(dt_util.now()))
     rt['calendar_sync']=calendar_sync
@@ -1248,7 +1252,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.53.2')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.54.0')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1268,7 +1272,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.53.2','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.54.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1309,7 +1313,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.53.2 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.54.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()
@@ -1418,3 +1422,140 @@ async def ws_calendar_read(hass,connection,msg):
         if not policy.valid_user(user) or any(not user.permissions.check_entity(entity,POLICY_READ) for entity in ids):
             connection.send_error(msg['id'],'unauthorized','Calendar access denied'); return
         connection.send_result(msg['id'],{'week':start.isoformat(),'events':[row for rows,_ in results for row in rows],'failed':[err for _,err in results if err]})
+
+
+def register_voice(hass,rt,entry):
+    """Assist answers: meals, tasks, shopping list and 'X ist erledigt'. Optional; never blocks setup."""
+    try:
+        from homeassistant.components.conversation.agent_manager import get_agent_manager
+        try: from homeassistant.components.conversation.trigger import TriggerDetails
+        except ImportError: from homeassistant.components.conversation.models import TriggerDetails
+    except ImportError:
+        _LOGGER.debug('Assist not available; voice sentences skipped'); return
+    def german(user_input): return str(getattr(user_input,'language','') or hass.config.language or '').lower().startswith('de')
+    def slot(result,key):
+        entity=getattr(result,'entities',{}).get(key)
+        return str(getattr(entity,'value','') or getattr(entity,'text','') or '').strip()
+    def ready(): return hass.data.get(DOMAIN) is rt
+    async def meals(user_input,result):
+        if not ready(): return None
+        return voice.meals_answer(rt['data'],dt_util.now().date(),german(user_input))
+    async def tasks(user_input,result):
+        if not ready(): return None
+        return voice.tasks_answer(rt['data'],dt_util.now().date(),german(user_input))
+    async def person(user_input,result):
+        if not ready(): return None
+        return voice.person_answer(rt['data'],dt_util.now().date(),slot(result,'name'),german(user_input))
+    async def shopping(user_input,result):
+        if not ready(): return None
+        return voice.shopping_answer(rt['data'],german(user_input))
+    async def complete(user_input,result):
+        if not ready(): return None
+        spoken=slot(result,'task')[:120]
+        def mutate(data,today):
+            row=voice.find_task(data,today,spoken)
+            if row is not None:
+                toggle_done(row,True,dt_util.now()); row['completion_source']='voice'
+            return dict(row) if row else None
+        try: row=await rt['apply'](mutate,'voice')
+        except HomeAssistantError: return None
+        return voice.completed_answer(row,spoken,german(user_input))
+    try:
+        manager=get_agent_manager(hass)
+        for key,handler in (('meals',meals),('tasks',tasks),('person',person),('shopping',shopping),('complete',complete)):
+            entry.async_on_unload(manager.register_trigger(TriggerDetails(sentences=voice.SENTENCES[key],callback=handler)))
+    except Exception:  # noqa: BLE001 - Assist is optional; the integration works without it
+        _LOGGER.debug('Alltagshub voice sentences not registered',exc_info=True)
+
+
+@websocket_api.websocket_command({'type':'haushalt_planer/wall',vol.Optional('session'):str,'payload':dict})
+@websocket_api.async_response
+async def ws_wall(hass,connection,msg):
+    """Wall tablet child lock: status, verify and (admins) set or remove the PIN."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    profile=await authorize(hass,rt,connection,msg,'wall')
+    if profile is None: return
+    p=msg['payload']; action=p.get('action'); user=connection.user.id; guard=rt['pin_guard']
+    stored=rt['data'].get('settings',{}).get('wall_pin_hash','')
+    if action=='status':
+        connection.send_result(msg['id'],{'pin':bool(stored),'wait':guard.blocked_for(user)}); return
+    if action=='verify':
+        if not stored: connection.send_result(msg['id'],{'ok':True}); return
+        wait=guard.blocked_for(user)
+        if wait: connection.send_result(msg['id'],{'ok':False,'wait':wait}); return
+        ok=await hass.async_add_executor_job(check_pin,p.get('pin'),stored)
+        guard.record(user,ok)
+        connection.send_result(msg['id'],{'ok':ok,'wait':guard.blocked_for(user)}); return
+    if action=='set':
+        if not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen die PIN ändern.'); return
+        try: pin=clean_pin(p.get('pin',''))
+        except ValueError as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        value=await hass.async_add_executor_job(hash_pin,pin) if pin else ''
+        def mutate(data,today): data.setdefault('settings',{})['wall_pin_hash']=value
+        await rt['apply'](mutate,'app')
+        connection.send_result(msg['id'],{'pin':bool(value)}); return
+    connection.send_error(msg['id'],'invalid_input','Unbekannte Aktion.')
+
+
+@websocket_api.websocket_command({'type':'haushalt_planer/import',vol.Optional('session'):str,'payload':dict})
+@websocket_api.async_response
+async def ws_import(hass,connection,msg):
+    """Bring data over: HA to-do lists and pasted lines into the shopping list, Mealie recipes into the library."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    profile=await authorize(hass,rt,connection,msg,'import')
+    if profile is None: return
+    p=msg['payload']; source=p.get('source')
+    try:
+        if source in ('todo','text'):
+            if not preferences(rt['data'])['shopping_enabled']: raise ValueError('Einkaufsliste ist deaktiviert.')
+            list_id=p.get('list_id','') if isinstance(p.get('list_id',''),str) else ''
+            if source=='text':
+                text=p.get('text')
+                if not isinstance(text,str) or len(text)>20000: raise ValueError('Text zu lang.')
+                lines=text.splitlines()
+            else:
+                entity=p.get('entity')
+                if not isinstance(entity,str) or not entity.startswith('todo.') or entity.startswith('todo.alltagshub_') or hass.states.get(entity) is None: raise ValueError('Liste nicht verfügbar.')
+                user=await hass.auth.async_get_user(connection.user.id)
+                if not user.permissions.check_entity(entity,POLICY_READ): raise ValueError('Liste nicht verfügbar.')
+                response=await hass.services.async_call('todo','get_items',{'entity_id':entity,'status':'needs_action'},blocking=True,return_response=True,context=Context(user_id=connection.user.id))
+                lines=[x.get('summary','') for x in (response or {}).get(entity,{}).get('items',[]) if isinstance(x,dict)]
+            rows=shopping_rows(lines,list_id)
+            before=len([x for x in rt['data'].get('shopping',[]) if not x.get('done')])
+            def mutate(data,today):
+                change_shopping(data,{'action':'shopping_add_many','items':rows})
+                return len([x for x in data.get('shopping',[]) if not x.get('done')])-before
+            added=await rt['apply'](mutate,'import')
+            connection.send_result(msg['id'],{'added':added,'found':len(rows)}); return
+        if source=='mealie':
+            if not connection.user.is_admin: raise ValueError('Nur Administratoren dürfen Rezepte importieren.')
+            if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
+            base=clean_base_url(p.get('url')); token=clean_token(p.get('token'))
+            from homeassistant.helpers.aiohttp_client import async_get_clientsession
+            session=async_get_clientsession(hass); headers={'Authorization':'Bearer '+token,'Accept':'application/json'}
+            async def fetch(path):
+                async with session.get(base+path,headers=headers,timeout=ClientTimeout(total=20),allow_redirects=False) as res:
+                    if res.status in (401,403): raise ValueError('Mealie hat den Token abgelehnt.')
+                    if res.status!=200: raise ValueError(f'Mealie antwortet mit Status {res.status}.')
+                    return await res.json(content_type=None)
+            slugs=[]; page=1
+            try:
+                while len(slugs)<MAX_MEALIE and page<=20:
+                    listing=await fetch(f'/api/recipes?page={page}&perPage=50')
+                    rows=listing.get('items',[]) if isinstance(listing,dict) else []
+                    slugs+=[x.get('slug') for x in rows if isinstance(x,dict) and isinstance(x.get('slug'),str)]
+                    if not rows or page>=int(listing.get('total_pages') or listing.get('totalPages') or 1): break
+                    page+=1
+                incoming=[]; failed=0
+                for slug in slugs[:MAX_MEALIE]:
+                    try: incoming.append(mealie_recipe(await fetch('/api/recipes/'+slug)))
+                    except ValueError: failed+=1
+            except (ClientError,asyncio.TimeoutError,json.JSONDecodeError) as err: raise ValueError('Mealie ist nicht erreichbar.') from err
+            def mutate(data,today): return add_recipes(data,incoming,lambda:uuid4().hex)
+            report=await rt['apply'](mutate,'import')
+            connection.send_result(msg['id'],{**report,'failed':failed,'found':len(slugs)}); return
+        raise ValueError('Unbekannte Quelle.')
+    except (ValueError,TypeError,HomeAssistantError) as err:
+        connection.send_error(msg['id'],'invalid_input',str(err))
