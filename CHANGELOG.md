@@ -3,6 +3,7 @@
 ## 0.53.2
 
 - Der Marketplace installiert Alltagshub jetzt aus der Release-Datei `haushalt_planer.zip`. Inhalt und Funktion sind unverändert; Installationen und Updates werden dadurch als Downloads gezählt. / The Marketplace now installs from the release zip, so downloads are counted.
+- Marketplace- und GitHub-Seite beginnen mit einem Banner, das zeigt, was Alltagshub ist. / README and Marketplace page open with a banner.
 
 ## 0.53.1
 
