@@ -1,0 +1,27 @@
+name: Idea or wish / Idee oder Wunsch
+description: Suggest something that would help your household. / Was würde deinem Haushalt helfen?
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to get done? / Was möchtest du erledigen?
+      description: Describe the situation in everyday terms, not the solution. / Beschreibe die Alltagssituation, nicht die Lösung.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Deine Idee
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Bereich
+      options:
+        - Today / Heute
+        - Tasks / Aufgaben
+        - Calendar / Kalender
+        - Shopping, meals, recipes, pantry / Einkauf, Essen, Rezepte, Vorräte
+        - Family / Familie
+        - Home Assistant integration / Anbindung an HA
+        - Other / Sonstiges

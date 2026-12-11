@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.53.1
+
+- README neu: kurzer Einstieg mit Nutzen, Ein-Klick-Buttons „Im Marketplace öffnen“ und „Integration hinzufügen“, animierte Vorschau, Abschnitt zur Home-Assistant-Anbindung. Die Versionsgeschichte steht nur noch im CHANGELOG. / New README with one-click buttons, demo animation and HA section.
+- Anleitung: Automationsrezepte zum Kopieren (NFC-Tag, Saugroboter, Lob für Kinder, Einkaufsliste auf dem Heimweg). / Copy-ready automation recipes.
+- GitHub: Vorlagen für Fehlermeldungen und Ideen mit Link zum Forum-Thema. Releases enthalten zusätzlich `haushalt_planer.zip` für künftige Downloadzahlen. / Issue forms; releases ship a zip asset.
+
 ## 0.53.0
 
 - Home Assistant spricht jetzt direkt mit Alltagshub: `todo.alltagshub_einkaufsliste` (hinzufügen, abhaken, umbenennen, löschen), `todo.alltagshub_aufgaben` (Aufgaben dieser Woche abhaken), `calendar.alltagshub_haushaltsplan` und `calendar.alltagshub_essensplan`. Damit funktionieren die eingebauten To-do- und Kalenderkarten und Assist-Sätze wie „Setze Milch auf die Einkaufsliste“. Abschaltbar unter KI & Integrationen. / Native HA to-do lists and calendars for shopping, tasks, household plan and meal plan.

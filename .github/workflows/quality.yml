@@ -109,4 +109,7 @@ jobs:
             git -C "$docsdir" push origin HEAD:refs/heads/documentation-assets
           fi
           git worktree remove "$docsdir"
-          gh release create "$version" --target "$GITHUB_SHA" --title "Alltagshub $version" --notes-file release-notes.md --latest
+          # Integration files at the zip root, as the Marketplace expects for zip releases.
+          (cd custom_components/haushalt_planer && zip -qr -X "$GITHUB_WORKSPACE/haushalt_planer.zip" . -x '*__pycache__*' '*.pyc')
+          unzip -l haushalt_planer.zip | grep -q ' manifest.json$'
+          gh release create "$version" --target "$GITHUB_SHA" --title "Alltagshub $version" --notes-file release-notes.md --latest haushalt_planer.zip

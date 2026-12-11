@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.53.0 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.53.1 · [Übersicht](../README.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -379,7 +379,69 @@ data:
 
 Die Entitäten und Aktionen nutzen die Berechtigungen von Home Assistant, nicht die Rollen aus Alltagshub. Wer in HA Entitäten bedienen darf, kann also auch diese Listen ändern.
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.53.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+### Automationsrezepte
+
+Kopierfertige Beispiele für **Einstellungen → Automatisierungen → Neu → YAML bearbeiten**. Entitäten wie `vacuum.robby` oder `person.alex` durch deine eigenen ersetzen.
+
+**NFC-Tag an der Mülltonne:** antippen, und „Müll rausbringen“ ist erledigt.
+
+```yaml
+triggers:
+  - trigger: tag
+    tag_id: muelltonne
+actions:
+  - action: haushalt_planer.complete_task
+    data:
+      task: Müll rausbringen
+```
+
+**Saugroboter fertig:** Nach einer erfolgreichen Reinigung wird „Staubsaugen“ abgehakt.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: vacuum.robby
+    from: returning
+    to: docked
+actions:
+  - action: haushalt_planer.complete_task
+    data:
+      task: Staubsaugen
+```
+
+**Lob für die Kinder:** Ansage, wenn Mia eine Aufgabe erledigt hat.
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: haushalt_planer_task_completed
+    event_data:
+      person: Mia
+actions:
+  - action: notify.mobile_app_mias_tablet
+    data:
+      message: "Super, {{ trigger.event.data.task }} ist erledigt!"
+```
+
+**Einkaufsliste auf dem Heimweg:** Wer die Arbeit verlässt, bekommt eine Erinnerung, wenn etwas auf der Liste steht. Der Zustand der Liste ist die Zahl offener Artikel.
+
+```yaml
+triggers:
+  - trigger: zone
+    entity_id: person.alex
+    zone: zone.arbeit
+    event: leave
+conditions:
+  - condition: numeric_state
+    entity_id: todo.alltagshub_einkaufsliste
+    above: 0
+actions:
+  - action: notify.mobile_app_alex
+    data:
+      message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
+```
+
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.53.1` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
