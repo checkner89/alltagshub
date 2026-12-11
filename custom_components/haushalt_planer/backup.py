@@ -94,7 +94,7 @@ def validated(data,scope,current,today):
         for t in tt:
             if 'device' in t: t['device']={}
         out.update(people=pp,tasks=tt)
-        out['settings']={**clean_preferences(data['settings']),'password_hash':current.get('settings',{}).get('password_hash','')}
+        out['settings']={**clean_preferences(data['settings']),'password_hash':current.get('settings',{}).get('password_hash',''),'wall_pin_hash':current.get('settings',{}).get('wall_pin_hash','')}
         if current.get('settings',{}).get('meal_calendar'): out['settings']['meal_calendar']=current['settings']['meal_calendar']
         check(isinstance(data['weeks'],dict) and len(data['weeks'])<=600)
         seen=set()

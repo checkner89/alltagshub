@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.53.2 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.54.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -157,6 +157,17 @@ Enter a barcode manually or use local photo detection where supported. Optional 
 
 Manage stores & lists and Products & favourites are collapsible areas below the shopping list.
 
+### Import data (from 0.54.0)
+
+Under **Settings → Import data** you can bring data over from other tools:
+
+- **Shopping list from Home Assistant:** choose any HA to-do list, for example from Bring!, Mealie, Grocy, Google Tasks or Microsoft To Do, and tap **Import**. Open items are added once; items already on the list are skipped.
+- **Paste a list:** one item per line, for example copied out of Cozi or a note. “2 l milk”, “Eggs (10)” and “- [ ] Bread” become item and quantity.
+- **Recipes from Mealie (administrators):** enter the Mealie address and an API token (Mealie: Profile › API tokens). Up to 500 recipes are imported without photos; recipes imported before are skipped. The token is used once and not stored.
+
+Mela files are imported under **Recipes**.
+
+
 ### Pantry
 
 Under Shopping → Pantry, enter product, quantity, unit, storage location and optional expiry. Configure separate warning, reorder and target stock levels. Record consumption explicitly or correct the quantity. Automatic shopping list replenishment is opt-in and avoids duplicate open items with the same name. Restoring pantry data does not re-enable automation automatically.
@@ -308,6 +319,25 @@ Checkboxes, labels and supporting text share a consistent spacing scale; phone a
 
 The phone dock remains visible in regular settings. Leaving with unsaved edits requires confirmation; Done closes an unchanged view. Navigation stays hidden in locked access views. AI suggestions are validated against a structured response format. If access remains denied, check the signed-in HA account, session and relevant entity permissions.
 
+### Wall display
+
+The wall display turns any tablet into a family display. It shows a large clock, today's chores in one column per person, today's appointments from the calendars you selected, what's for lunch and dinner, and the shopping list. Tap a chore to tick it off; tap again to undo.
+
+![Wall display with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall.png)
+
+**Start:** On a tablet, tap **Wall display** on the Today page, or open **Settings → Wall tablet → Start wall display**. The browser switches to fullscreen and keeps the screen on where it supports that. For a fixed wall tablet, open the Alltagshub address with `?wall=1` at the end, for example `http://homeassistant.local:8123/haushalt_planer?wall=1`; the wall display then starts by itself after every reload.
+
+**Photo frame:** Under **Settings → Wall tablet**, choose after how many minutes without a touch the photo frame starts (or never) and enter a folder from **Media** in Home Assistant, for example `media-source://media_source/local/fotos` for the folder `fotos` in your local media. Photos change every 20 seconds, with clock and open tasks on top. A touch returns to the day view. Without a folder the screensaver shows the clock.
+
+![Photo frame with a sample picture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-photo.png)
+
+**At night** (10 pm to 6 am) the display gets dimmer; switch that off under **Dimmer at night**.
+
+**Child lock:** Set a PIN of 4 to 8 digits under **Child lock (PIN)**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role.
+
+**Recommended account:** Give the tablet its own non-admin Home Assistant account. Under **Users & access**, role **Member** with “may change other people's tasks” lets everyone tick off their chores on the wall. Role **Kiosk** or **Display** shows the view without ticking off.
+
+
 ## 12. Users and security
 
 ### Optional child dashboard (0.41.9)
@@ -360,7 +390,7 @@ Alltagshub provides four native entities. Switch them off under **Settings → A
 
 **Dashboards:** For wall tablets and dashboards use Home Assistant's built-in cards, such as the to-do list card with `todo.alltagshub_einkaufsliste` or the calendar card with both calendars.
 
-**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work.
+**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work. Questions such as “What's for dinner today?” work without setup, see [Voice questions with Assist](#voice-questions-with-assist-from-0540).
 
 **Actions for automations:**
 
@@ -376,6 +406,21 @@ data:
 **Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included.
 
 The entities and actions follow Home Assistant permissions, not Alltagshub roles. Anyone allowed to control entities in HA can change these lists.
+
+### Voice questions with Assist (from 0.54.0)
+
+Alltagshub teaches the built-in Assist agent a few sentences, with no setup and no automation. They work in German and English, on voice satellites, in the Companion App and in the Assist dialog.
+
+| Ask | Answer |
+|---|---|
+| “What's for dinner today?” · “What are we eating today?” | Today's planned meals |
+| “What chores are left today?” | Open tasks of today with person |
+| “What does Mia have to do today?” | Open tasks of that person |
+| “What's on the shopping list?” | Up to ten open items |
+| “Take out the trash is done” · “Mark vacuuming as done” | Ticks off the matching open task of this week, today first |
+
+German examples: „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“, „Müll rausbringen ist erledigt“. Ticking off by voice fires `haushalt_planer_task_completed` with `source: voice`. With an AI conversation agent (OpenAI, Anthropic, Google), expose the Alltagshub to-do lists and calendars to Assist; the agent can then answer free questions as well.
+
 
 ### Automation recipes
 
@@ -439,7 +484,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.53.2` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.54.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

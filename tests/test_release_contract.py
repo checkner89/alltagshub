@@ -23,7 +23,7 @@ class ReleaseContractTests(unittest.TestCase):
         tag=re.search(r"webcomponent_name='([^']+)'",backend).group(1)
         self.assertIn("customElements.define('"+tag+"'",host)
         self.assertIn('Version-'+version+'-',(ROOT/'README.md').read_text(encoding='utf-8'))
-        self.assertIn('Version '+version,(ROOT/'README.en.md').read_text(encoding='utf-8'))
+        self.assertIn('Version-'+version+'-',(ROOT/'README.de.md').read_text(encoding='utf-8'))
         self.assertIn('## '+version,(ROOT/'CHANGELOG.md').read_text(encoding='utf-8').splitlines())
 
     def test_all_versioned_frontend_imports_match_manifest(self):

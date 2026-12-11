@@ -1,0 +1,95 @@
+// Builds the marketing images for README and Marketplace in the style of the banner.
+// Input: fixture screenshots from `ALLTAGSHUB_CAPTURE=1 node --test tests/browser.test.mjs`
+// (fictional data only). Output: assets/readme/showcase-<key>-<lang>.jpg, 1280×720 @2x.
+// Usage: PLAYWRIGHT_BROWSERS_PATH=... node tools/readme-showcase.mjs
+import {chromium} from 'playwright';
+import {readFile,mkdir} from 'node:fs/promises';
+
+const root=new URL('../',import.meta.url);
+const shots=new URL('assets/screenshots/',root);
+const out=new URL('assets/readme/',root);
+const img=async name=>'data:image/png;base64,'+(await readFile(new URL(name,shots))).toString('base64');
+
+const COPY={
+ today:{de:['Der ganze Haushalt auf einen Blick','Aufgaben, Termine, Essen und Einkauf auf einer Seite. Abhaken direkt auf der Startseite.',['Heute','Fair verteilt']],
+        en:['Your whole household at a glance','Tasks, appointments, meals and shopping on one page. Tick things off right on the start page.',['Today','Shared fairly']]},
+ wall:{de:['Das Familien-Display, das du schon hast','Ein altes Tablet an der Wand: Aufgaben pro Person, Termine, Essen und ein Fotorahmen. Ohne Abo.',['Wandmodus','Fotorahmen','Kindersperre']],
+       en:['The family display you already own','An old tablet on the wall: chores per person, appointments, meals and a photo frame. No subscription.',['Wall mode','Photo frame','Child lock']]},
+ kitchen:{de:['Vom Rezept auf die Einkaufsliste','Woche planen, Portionen umrechnen und fehlende Zutaten mit einem Tipp auf die gemeinsame Liste.',['Essensplan','Rezepte','Einkauf']],
+          en:['From recipe to shopping list','Plan the week, scale servings and send missing ingredients to the shared list with one tap.',['Meal plan','Recipes','Shopping']]},
+ calendar:{de:['Ein Kalender für die ganze Familie','Eure HA-Kalender, Essensplan und Aufgaben, dazu Schulferien und Feiertage für alle 16 Bundesländer.',['Termine','Ferien','Feiertage']],
+           en:['One calendar for the whole family','Your HA calendars, meal plan and tasks in one week view, plus school holidays and public holidays.',['Appointments','Holidays','Meals']]},
+ family:{de:['Kinder machen mit','Eigene Ansichten für Kinder und Teens, mit kleinen Schritten, Punkten und Zielen.',['Abenteuer','Teen','Belohnungen']],
+         en:['Kids join in','Views for children and teens, with small steps, points and goals.',['Adventure','Teen','Rewards']]},
+ ha:{de:['Gemacht für Home Assistant','Native To-do-Listen und Kalender, Aktionen, Ereignisse und Sprachbefehle über Assist.',['Assist','NFC','Automationen']],
+     en:['Made for Home Assistant','Native to-do lists and calendars, actions, events and voice questions through Assist.',['Assist','NFC','Automations']]},
+};
+
+const CSS=`
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:720px;overflow:hidden;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#f2efe8;color:#2b2620}
+.slide{position:relative;width:1280px;height:720px;display:grid;grid-template-columns:470px 1fr;align-items:center;padding:0 0 0 72px}
+.copy{display:grid;gap:22px;z-index:2}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;color:#5d4a2c}
+.logo i{width:40px;height:40px;border-radius:11px;background:#155e52;display:grid;place-items:center}
+.logo svg{width:26px;height:26px}
+h1{font-size:50px;line-height:1.06;letter-spacing:-.02em;font-weight:800}
+p{font-size:21px;line-height:1.45;color:#6b6157}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{padding:9px 18px;border-radius:999px;border:1.5px solid #ddd5c6;background:#fbf9f4;color:#7a5a1e;font-weight:700;font-size:17px}
+.stage{position:relative;height:720px}
+.phone{position:absolute;width:258px;height:540px;border-radius:40px;background:#fbf9f4;padding:9px;box-shadow:0 30px 60px -20px rgba(60,45,20,.35),0 0 0 1px rgba(0,0,0,.06)}
+.phone>div{width:100%;height:100%;border-radius:32px;overflow:hidden;background:#fff}
+.phone img{width:100%;display:block}
+.laptop{position:absolute;border-radius:16px;background:#fff;box-shadow:0 30px 70px -24px rgba(60,45,20,.38),0 0 0 1px rgba(0,0,0,.07);overflow:hidden}
+.laptop .bar{height:30px;background:#ece7dd;display:flex;align-items:center;gap:7px;padding:0 14px}
+.laptop .bar i{width:11px;height:11px;border-radius:50%;background:#d6cdbd}
+.laptop img{display:block;width:100%}
+.tablet{position:absolute;border-radius:30px;background:#26221d;padding:14px;box-shadow:0 34px 70px -24px rgba(40,30,15,.45)}
+.tablet>div{border-radius:18px;overflow:hidden}
+.tablet img{display:block;width:100%}
+.card{position:absolute;border-radius:22px;background:#fbf9f4;box-shadow:0 24px 50px -22px rgba(60,45,20,.35),0 0 0 1px rgba(0,0,0,.06);padding:22px 24px}
+.bubble{max-width:320px;padding:13px 18px;border-radius:20px;font-size:18px;line-height:1.35}
+.bubble.me{background:#155e52;color:#fff;justify-self:end;border-bottom-right-radius:6px}
+.bubble.ai{background:#efe9dd;color:#2b2620;border-bottom-left-radius:6px}
+.assist{display:grid;gap:10px}
+.assist b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8a7d6c}
+pre{font:500 15.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,monospace;color:#2b2620;white-space:pre}
+pre .k{color:#155e52;font-weight:700}pre .c{color:#9b8f7e}
+.entities{display:grid;gap:8px}
+.entities span{font:600 12.5px ui-monospace,Menlo,monospace;padding:9px 14px;border-radius:12px;background:#efe9dd;color:#4d4135}
+`;
+const LOGO='<i><svg viewBox="0 0 64 64"><path d="M12 30 32 12l20 18v22H12z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="23" y="31" width="8" height="8" rx="2" fill="#8fd3b8"/><rect x="33" y="31" width="8" height="8" rx="2" fill="#8fd3b8"/><rect x="23" y="41" width="8" height="8" rx="2" fill="#8fd3b8"/><rect x="33" y="41" width="8" height="8" rx="2" fill="#f2c27b"/></svg></i>Alltagshub';
+const phone=(src,x,y,r=0,crop=0,scale=1)=>`<div class="phone" style="left:${x}px;top:${y}px;transform:rotate(${r}deg) scale(${scale})"><div><img src="${src}" style="margin-top:-${crop}px"></div></div>`;
+const laptop=(src,x,y,w,h=430)=>`<div class="laptop" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i></i><i></i><i></i></div><img src="${src}" style="width:124%;margin-left:-23.5%"></div>`;
+const tablet=(src,x,y,w,r=0)=>`<div class="tablet" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg)"><div><img src="${src}"></div></div>`;
+
+async function stage(key,lang){
+ const L=lang;
+ if(key==='today')return laptop(await img(L+'-today-overview-desktop.png'),0,130,600,440)+phone(await img(L+'-today-overview-mobile.png'),450,110,0,0,0.96);
+ if(key==='wall')return tablet(await img(L+'-wall-photo.png'),350,110,320,5)+tablet(await img(L+'-wall.png'),0,200,580,-2);
+ if(key==='kitchen')return phone(await img(L+'-meal-plan-mobile.png'),10,120,-5)+phone(await img(L+'-shopping-mobile.png'),450,120,5)+phone(await img(L+'-recipe-mobile.png'),230,90,0,138);
+ if(key==='calendar')return laptop(await img(L+'-calendar-live.png'),0,130,600,440)+phone(await img(L+'-calendar-agenda-mobile.png'),450,110,0,0,0.96);
+ if(key==='family')return phone(await img(L+'-child-teen-mobile.png'),10,120,-5)+phone(await img(L+'-child-adventure-mobile.png'),230,90,0)+phone(await img(L+'-child-explorer-mobile.png'),450,120,5);
+ if(key==='ha'){
+  const de=lang==='de';
+  const chat=de?[['me','Was gibt es heute zu essen?'],['ai','Heute gibt es Mittagessen: Kürbissuppe und Abendessen: Pizza.'],['me','Zimmer aufräumen ist erledigt'],['ai','Erledigt: Zimmer aufräumen von Mia.']]:[['me','What’s for dinner today?'],['ai','Today: Sheet pan pizza.'],['me','Tidy your room is done'],['ai','Done: Tidy your room for Mia.']];
+  const yaml=de?`<span class="c"># NFC-Tag an der Mülltonne</span>\n<span class="k">triggers:</span>\n  - trigger: tag\n    tag_id: muelltonne\n<span class="k">actions:</span>\n  - action: haushalt_planer.complete_task\n    data:\n      task: Müll rausbringen`:`<span class="c"># NFC tag on the bin</span>\n<span class="k">triggers:</span>\n  - trigger: tag\n    tag_id: bin\n<span class="k">actions:</span>\n  - action: haushalt_planer.complete_task\n    data:\n      task: Take out the trash`;
+  return `<div class="card assist" style="left:0;top:80px;width:400px"><b>Assist</b>${chat.map(([w,t])=>`<div class="bubble ${w}">${t}</div>`).join('')}</div>`+
+   `<div class="card" style="left:260px;top:390px"><pre>${yaml}</pre></div>`+
+   `<div class="card entities" style="left:420px;top:80px;padding:16px;width:296px"><span>todo.alltagshub_einkaufsliste</span><span>todo.alltagshub_aufgaben</span><span>calendar.alltagshub_haushaltsplan</span><span>calendar.alltagshub_essensplan</span></div>`;
+ }
+ throw Error(key);
+}
+
+const browser=await chromium.launch();
+await mkdir(out,{recursive:true});
+const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:2});
+for(const lang of ['de','en'])for(const key of Object.keys(COPY)){
+ const [title,text,chips]=COPY[key][lang];
+ const html=`<!doctype html><meta charset="utf-8"><style>${CSS}</style><div class="slide"><div class="copy"><div class="logo">${LOGO}</div><h1>${title}</h1><p>${text}</p><div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div></div><div class="stage">${await stage(key,lang)}</div></div>`;
+ await page.setContent(html,{waitUntil:'load'});
+ await page.screenshot({path:new URL(`showcase-${key}-${lang}.jpg`,out).pathname,type:'jpeg',quality:86});
+ console.log('showcase',key,lang);
+}
+await browser.close();

@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 
 root=Path(__file__).resolve().parents[1]
-docs=['README.md','README.en.md','docs/USER-GUIDE.de.md','docs/USER-GUIDE.en.md']
+docs=['README.md','README.de.md','docs/USER-GUIDE.de.md','docs/USER-GUIDE.en.md']
 pattern=re.compile(r'documentation-assets/assets/screenshots/([a-z0-9-]+\.png)')
 sets=[]
 for doc in docs:
@@ -24,4 +24,7 @@ de={n[3:] for n in sets[2] if n.startswith('de-')}
 en={n[3:] for n in sets[3] if n.startswith('en-')}
 if de!=en or len(de)<15:
     raise SystemExit('Guide screenshot sets must match in both languages')
+for doc in ('README.md','README.de.md'):
+    for name in re.findall(r'main/assets/readme/([a-z0-9-]+\.(?:png|jpg))',(root/doc).read_text(encoding='utf-8')):
+        if not (root/'assets'/'readme'/name).is_file(): raise SystemExit(f'Missing README image: {name}')
 print(f'Validated {len(de)*2} guide screenshots and all README references')
