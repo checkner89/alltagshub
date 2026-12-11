@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.51.1';
+import {displayDate} from './design-system.js?v=0.52.0';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -115,13 +115,26 @@ export function specialCalendarDays(rows,days,zone,kinds){
 function key(p){return p.hass?.user?.id||null}
 function record(p){
  const id=key(p),old=states.get(p);
- if(old?.id===id)return old;
+ if(old?.id===id){syncAccount(p,old);return old}
  let ids=[],dashboard=false,migrate=false,view='week',kinds={};
  if(id)try{const data=JSON.parse(globalThis.localStorage.getItem('alltagshub:calendars:v1:'+id));ids=cleanSelection(data?.ids);dashboard=data?.dashboard===true;view=['week','agenda','sources'].includes(data?.view)?data.view:'week';kinds=cleanCalendarKinds(data?.kinds,ids);migrate=!!data&&data.version!==4}catch{}
- const s={id,ids,dashboard,view,kinds,accessEpoch:p.accessEpoch,epoch:0,week:null,events:null,failed:[],busy:false,error:false,loaded:false,visible:CALENDAR_PAGE_SIZE,open:null,expires:0,sourceKey:'',stale:false};
- states.set(p,s);if(migrate)persist(s);return s;
+ const s={id,p,ids,dashboard,view,kinds,accessEpoch:p.accessEpoch,epoch:0,week:null,events:null,failed:[],busy:false,error:false,loaded:false,visible:CALENDAR_PAGE_SIZE,open:null,expires:0,sourceKey:'',stale:false,accountSynced:false};
+ states.set(p,s);if(migrate)writeLocal(s);syncAccount(p,s);return s;
 }
-function persist(s){if(s.id)try{globalThis.localStorage.setItem('alltagshub:calendars:v1:'+s.id,JSON.stringify({version:4,ids:s.ids,dashboard:s.dashboard,view:s.view,kinds:cleanCalendarKinds(s.kinds,s.ids)}))}catch{}}
+// The account layout is the source of truth; localStorage is only a fast first paint and a fallback.
+function syncAccount(p,s){
+ if(s.accountSynced||!p.dashboardLoaded||p.demoActive||!p.dashboardLayout||!s.id)return;
+ s.accountSynced=true;const c=p.dashboardLayout.calendars;
+ if(c&&Array.isArray(c.ids)){const ids=cleanSelection(c.ids),kinds=cleanCalendarKinds(c.kinds,ids),dashboard=c.dashboard===true;if(JSON.stringify([ids,kinds,dashboard])!==JSON.stringify([s.ids,cleanCalendarKinds(s.kinds,s.ids),s.dashboard])){s.ids=ids;s.kinds=kinds;s.dashboard=dashboard;clear(s);writeLocal(s)}}
+ else if(s.ids.length)saveAccount(s);
+}
+function saveAccount(s){
+ const p=s.p;if(!p||p.demoActive||!p.dashboardLoaded||!p.dashboardLayout||key(p)!==s.id)return;
+ const layout={...p.dashboardLayout,calendars:{ids:[...s.ids],kinds:cleanCalendarKinds(s.kinds,s.ids),dashboard:s.dashboard}};p.dashboardLayout=layout;
+ Promise.resolve().then(()=>p.request('dashboard',{action:'save',layout})).then(r=>{if(r&&typeof r==='object'&&key(p)===s.id&&p.dashboardLayout===layout)p.dashboardLayout=r}).catch(()=>{});
+}
+function writeLocal(s){if(s.id)try{globalThis.localStorage.setItem('alltagshub:calendars:v1:'+s.id,JSON.stringify({version:4,ids:s.ids,dashboard:s.dashboard,view:s.view,kinds:cleanCalendarKinds(s.kinds,s.ids)}))}catch{}}
+function persist(s){writeLocal(s);saveAccount(s)}
 function clear(s){s.epoch++;s.week=null;s.events=null;s.failed=[];s.busy=false;s.error=false;s.loaded=false;s.visible=CALENDAR_PAGE_SIZE;s.expires=0;s.lastSync=0;s.stale=false}
 function safeScope(p){return !!(key(p)&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard&&!p.ownerDocument?.hidden)}
 function dashboardAllowed(p,s=record(p)){return p.tab==='dashboard'&&s.dashboard&&p.getAttribute('data-device-mode')!=='kiosk'}

@@ -14,7 +14,20 @@ def clean_layout(value,people):
     if not isinstance(visible,list) or any(not isinstance(x,str) for x in visible) or len(set(visible))!=len(visible) or not set(visible)<=set(WIDGETS): raise ValueError('Ungültige Dashboard-Auswahl.')
     person=value.get('person',''); start=value.get('start','dashboard')
     if not isinstance(person,str) or person not in {'',*(p['id'] for p in people)} or start not in ('dashboard','week'): raise ValueError('Ungültige Dashboard-Einstellung.')
-    return {'order':list(order),'visible':[x for x in order if x in visible],'person':person,'start':start}
+    result={'order':list(order),'visible':[x for x in order if x in visible],'person':person,'start':start}
+    if 'calendars' in value: result['calendars']=clean_calendars(value['calendars'])
+    return result
+
+CALENDAR_KINDS=('holiday','break','birthday','absence')
+
+def clean_calendars(value):
+    """Account-wide calendar view choice: up to five entity ids, optional kind per id."""
+    import re
+    if not isinstance(value,dict): raise ValueError('Ungültige Kalenderauswahl.')
+    ids=value.get('ids',[]); kinds=value.get('kinds',{}); dashboard=value.get('dashboard',False)
+    if not isinstance(ids,list) or len(ids)>5 or any(not isinstance(x,str) or not re.fullmatch(r'calendar\.[a-z0-9_]{1,200}',x) for x in ids) or len(set(ids))!=len(ids): raise ValueError('Ungültige Kalenderauswahl.')
+    if not isinstance(kinds,dict) or any(k not in ids or v not in CALENDAR_KINDS for k,v in kinds.items()) or type(dashboard) is not bool: raise ValueError('Ungültige Kalenderauswahl.')
+    return {'ids':list(ids),'kinds':{k:kinds[k] for k in ids if k in kinds},'dashboard':dashboard}
 
 def user_layout(layouts,user,people):
     value=deepcopy(layouts.get(user,default_layout()))

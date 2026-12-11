@@ -278,7 +278,7 @@ export const TILE_CSS = `
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
-/* 0.51.1 — the tile language on every page. */
+/* 0.52.0 — the tile language on every page. */
 /* Large titles on the canvas instead of a header card. */
 :host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
 :host main .pageintro .eyebrow{display:none}
@@ -488,6 +488,17 @@ export const TILE_CSS = `
  :host main .appearance-samples{display:none!important}
  :host main .appearance-logo{width:30px!important;height:30px!important}
  :host main .appearance-choice span{font-size:13px}
+ :host main .experience-today-calendar .experience-agenda-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:start;padding:10px 12px;margin:0 0 6px;border:0;border-radius:12px;background:var(--soft)}
+ :host main .experience-today-calendar .experience-agenda-row .event-copy strong{font-size:15px}
+ :host main .today-calendar-more{min-height:40px;border-radius:999px;font-size:14px}
+ :host main .workspace-week-strip{display:none}
+ :host main .meal-day .head h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:17px;font-weight:700;margin:0}
+ :host main .meal-day .head h2 small{font-size:14px;font-weight:400;color:var(--muted)}
+ :host main .meal-day.meal-today .head h2{color:var(--accent)}
+ :host main .meal-day.meal-day-empty{padding-block:8px!important;min-height:0!important}
+ :host main .meal-day.meal-day-empty .head{margin:0}
+ :host main .meal-day.meal-day-empty .head h2{font-size:15px;font-weight:600;color:var(--muted)}
+ :host main .meal-day.meal-day-empty .head button{min-height:40px;min-width:40px}
  :host main .family-progress-item.is-link{display:grid;gap:4px;align-content:start;justify-items:start;text-align:left;width:100%;min-height:0;padding:14px 16px;border-radius:14px;font:inherit;color:inherit;cursor:pointer}
  :host main .family-progress-item.is-link>span{font-size:14px;font-weight:600;color:var(--muted)}
  :host main .family-progress-item.is-link>strong{font-size:24px;line-height:1.2}
