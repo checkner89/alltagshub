@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alltagshub",
+        "description": "Alltagshub pojawi się na pasku bocznym. Przy pierwszym otwarciu krótki asystent przeprowadzi cię przez osoby, funkcje, pierwsze zadania i kalendarze. Hasło ustawień możesz ustawić później."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Alltagshub jest już skonfigurowany."
+    },
+    "error": {
+      "invalid_password": "Hasło musi mieć 8–128 znaków.",
+      "password_mismatch": "Hasła nie są zgodne."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Alltagshub Otwarte zadania"
+      },
+      "tasks_today": {
+        "name": "Alltagshub Zadania na dziś"
+      },
+      "overdue_tasks": {
+        "name": "Alltagshub Zaległe zadania"
+      },
+      "shopping_items": {
+        "name": "Alltagshub Pozycje zakupów"
+      },
+      "low_stock": {
+        "name": "Alltagshub Niski zapas"
+      },
+      "due_maintenance": {
+        "name": "Alltagshub Należna konserwacja"
+      },
+      "next_meal": {
+        "name": "Alltagshub Następny zaplanowany posiłek"
+      },
+      "next_meal_date": {
+        "name": "Alltagshub Data następnego posiłku"
+      },
+      "completion_rate": {
+        "name": "Alltagshub Wskaźnik ukończenia"
+      },
+      "recipes_count": {
+        "name": "Alltagshub Przepisy"
+      },
+      "meals_today": {
+        "name": "Alltagshub Posiłki na dziś"
+      },
+      "expired_stock": {
+        "name": "Alltagshub Przeterminowane zapasy"
+      },
+      "weekly_xp": {
+        "name": "Alltagshub Tygodniowe XP"
+      },
+      "weekly_xp_goal": {
+        "name": "Alltagshub Tygodniowy cel XP"
+      },
+      "challenges_completed": {
+        "name": "Alltagshub Ukończone wyzwania"
+      },
+      "reminders_due_by_date": {
+        "name": "Alltagshub Otwarte przypomnienia do dziś"
+      },
+      "unassigned_due": {
+        "name": "Alltagshub Należne nieprzypisane zadania"
+      },
+      "warranties_30d": {
+        "name": "Alltagshub Gwarancje w ciągu 30 dni"
+      }
+    },
+    "binary_sensor": {
+      "has_overdue": {
+        "name": "Alltagshub Zadania zaległe"
+      },
+      "has_low_stock": {
+        "name": "Alltagshub Zapas niski"
+      },
+      "has_due_maintenance": {
+        "name": "Alltagshub Konserwacja należna"
+      },
+      "has_shopping": {
+        "name": "Alltagshub Zakupy do zrobienia"
+      },
+      "has_expired_stock": {
+        "name": "Alltagshub Zapas przeterminowany"
+      },
+      "weekly_goal_met": {
+        "name": "Alltagshub Cel tygodniowy osiągnięty"
+      },
+      "vacation_mode": {
+        "name": "Tryb urlopowy"
+      },
+      "meal_plan_gap": {
+        "name": "Alltagshub Brak zaplanowanego obiadu lub kolacji"
+      }
+    },
+    "todo": {
+      "einkaufsliste": {
+        "name": "Alltagshub Lista zakupów"
+      },
+      "aufgaben": {
+        "name": "Alltagshub Zadania domowe"
+      }
+    },
+    "calendar": {
+      "haushaltsplan": {
+        "name": "Alltagshub Plan domowy"
+      },
+      "essensplan": {
+        "name": "Alltagshub Plan posiłków"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Ukończ zadanie",
+      "description": "Oznacza otwarte zadanie z tego tygodnia jako wykonane, najpierw dzisiejsze.",
+      "fields": {
+        "task": {
+          "name": "Zadanie",
+          "description": "Nazwa zadania jak w Alltagshub."
+        },
+        "person": {
+          "name": "Osoba",
+          "description": "Opcjonalnie: tylko zadanie tej osoby."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Dodaj do listy zakupów",
+      "description": "Dodaje pozycję do listy zakupów Alltagshub.",
+      "fields": {
+        "name": {
+          "name": "Pozycja",
+          "description": "Na przykład mleko."
+        },
+        "quantity": {
+          "name": "Ilość",
+          "description": "Opcjonalnie, na przykład 2 litry."
+        }
+      }
+    },
+    "log_care": {
+      "name": "Zapisz opiekę",
+      "description": "Dodaje wpis opieki do profilu rodzinnego.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "ID profilu rodzinnego."
+        },
+        "kind": {
+          "name": "Rodzaj",
+          "description": "Typ wpisu."
+        }
+      }
+    }
+  }
+}

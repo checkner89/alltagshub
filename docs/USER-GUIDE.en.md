@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.55.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.56.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -321,7 +321,11 @@ The phone dock remains visible in regular settings. Leaving with unsaved edits r
 
 ### Languages (from 0.55.0)
 
-Alltagshub follows the language of your Home Assistant profile (Profile → Language): German, English, French or Dutch. Every account can use its own language; shared data stays the same. Task names, recipes and other entries you type yourself are not translated. Assist answers and push reminders are available in German and English.
+Alltagshub follows the language of your Home Assistant profile (Profile → Language): German, English, French, Dutch, Polish, Danish, Spanish, Italian or Swedish (the last five from 0.56.0). Every account can use its own language; shared data stays the same. Task names, recipes and other entries you type yourself are not translated. From 0.56.0, Assist answers and push reminders are available in all nine languages. Push reminders follow the HA language by default; each member can pick a fixed language in their push reminder settings under Settings → Members.
+
+### Supporting Alltagshub (from 0.56.0)
+
+Alltagshub is free and stays free. Under Settings → General → Support Alltagshub you find Buy Me a Coffee and GitHub Sponsors. Support does not unlock anything; every feature is available to everyone.
 
 ### Wall display
 
@@ -413,7 +417,7 @@ The entities and actions follow Home Assistant permissions, not Alltagshub roles
 
 ### Voice questions with Assist (from 0.54.0)
 
-Alltagshub teaches the built-in Assist agent a few sentences, with no setup and no automation. They work in German and English, on voice satellites, in the Companion App and in the Assist dialog.
+Alltagshub teaches the built-in Assist agent a few sentences, with no setup and no automation. From 0.56.0 they work in German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, on voice satellites, in the Companion App and in the Assist dialog.
 
 | Ask | Answer |
 |---|---|
@@ -488,7 +492,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.55.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.56.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

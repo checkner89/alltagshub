@@ -2,6 +2,7 @@ from datetime import date,timedelta
 from calendar import monthrange
 from uuid import uuid4
 from .availability import clean_calendar
+from .push_texts import PUSH_LANGUAGES, push_language, tx
 import re
 DAYS=list(range(7))
 def monday(day): return day-timedelta(days=day.weekday())
@@ -68,7 +69,7 @@ def clean_reminder(value):
     if type(enabled) is not bool or type(overdue) is not bool: raise ValueError('Ungültige Erinnerung.')
     if not isinstance(service,str) or (service and not re.fullmatch(r'mobile_app_[a-z0-9_]{1,120}',service)): raise ValueError('Ungültiger Benachrichtigungsdienst.')
     if enabled and not service: raise ValueError('Bitte ein Benachrichtigungsgerät auswählen.')
-    if language not in ('auto','de','en'): raise ValueError('Ungültige Sprache.')
+    if language not in ('auto',)+PUSH_LANGUAGES: raise ValueError('Ungültige Sprache.')
     def clock(v):
         if not isinstance(v,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',v): raise ValueError('Ungültige Erinnerungszeit.')
         return v
@@ -84,43 +85,43 @@ def quiet_at(cfg,clock):
     return start<=clock<end if start<end else clock>=start or clock<end
 
 def reminder_summary(data, cfg, today, own, lang, clock='23:59'):
-    stamp=today.isoformat(); p=preferences(data); de=lang=='de'
+    stamp=today.isoformat(); p=preferences(data)
     lines=[]
     def group(title,items):
         if not items: return
         lines.append(title+': '+str(len(items)))
         lines.extend('• '+str(x)[:100] for x in items[:5])
-        if len(items)>5: lines.append('+'+str(len(items)-5)+(' weitere' if de else ' more'))
+        if len(items)>5: lines.append('+'+str(len(items)-5)+(tx(lang,' weitere',' more')))
     if cfg['daily_tasks']:
-        group('Aufgaben heute' if de else 'Tasks today',[r['name'] for r in own if r['date']==stamp])
+        group(tx(lang,'Aufgaben heute','Tasks today'),[r['name'] for r in own if r['date']==stamp])
     if cfg['maintenance'] and p['maintenance_enabled']:
-        group('Fällige Wartungen' if de else 'Due maintenance',[r['name'] for r in data.get('maintenance',[]) if not r['archived'] and not r['completed'] and r['due']<=stamp])
+        group(tx(lang,'Fällige Wartungen','Due maintenance'),[r['name'] for r in data.get('maintenance',[]) if not r['archived'] and not r['completed'] and r['due']<=stamp])
     if p['pantry_enabled']:
-        if cfg['low_stock']: group('Niedrige Vorräte' if de else 'Low stock',[x['name'] for x in data.get('pantry',[]) if x['quantity']<x['minimum']])
+        if cfg['low_stock']: group(tx(lang,'Niedrige Vorräte','Low stock'),[x['name'] for x in data.get('pantry',[]) if x['quantity']<x['minimum']])
         if cfg['expiry']:
             cutoff=(today+timedelta(days=3)).isoformat()
-            group('MHD prüfen (bis +3 Tage)' if de else 'Check best-before (within 3 days)',[x['name']+' · '+x['expiry'] for x in data.get('pantry',[]) if x['quantity']>0 and x.get('expiry') and x['expiry']<=cutoff])
+            group(tx(lang,'MHD prüfen (bis +3 Tage)','Check best-before (within 3 days)'),[x['name']+' · '+x['expiry'] for x in data.get('pantry',[]) if x['quantity']>0 and x.get('expiry') and x['expiry']<=cutoff])
     # New cross-module rules are explicit opt-ins. Push only aggregate counts, never titles or notes.
     def count_line(title,count):
         if count: lines.append(title+': '+str(count))
     if cfg.get('manual_reminders'):
-        count_line('Fällige gemeinsame Erinnerungen' if de else 'Due shared reminders',
+        count_line(tx(lang,'Fällige gemeinsame Erinnerungen','Due shared reminders'),
             sum(not x.get('done') and (max(x['date'],x.get('snooze_date',''))<stamp or max(x['date'],x.get('snooze_date',''))==stamp and (not x.get('time') or x['time']<=clock)) for x in data.get('household_reminders',[])))
     if cfg.get('warranty') and p['maintenance_enabled']:
         cutoff=(today+timedelta(days=30)).isoformat()
-        count_line('Garantien laufen in 30 Tagen ab' if de else 'Warranties expiring within 30 days',
+        count_line(tx(lang,'Garantien laufen in 30 Tagen ab','Warranties expiring within 30 days'),
             sum(stamp<=x.get('warranty_until','')<=cutoff for x in data.get('inventory',[])))
     if cfg.get('meal_gap') and p['meals_enabled'] and not any(x['date']==stamp and x['slot'] in ('lunch','dinner') for x in data.get('meals',[])):
-        lines.append('Kein Mittag- oder Abendessen geplant' if de else 'No lunch or dinner planned')
+        lines.append(tx(lang,'Kein Mittag- oder Abendessen geplant','No lunch or dinner planned'))
     if cfg.get('unassigned'):
-        count_line('Fällige Aufgaben ohne Zuweisung' if de else 'Due unassigned tasks',
+        count_line(tx(lang,'Fällige Aufgaben ohne Zuweisung','Due unassigned tasks'),
             sum(not closed(r) and not r.get('person') and r['date']<=stamp for rows in data['weeks'].values() for r in rows))
     if cfg.get('shopping_pending') and p['shopping_enabled'] and not cfg['digest']:
-        count_line('Offene Einkaufsartikel' if de else 'Open shopping items',sum(not x['done'] for x in data.get('shopping',[])))
+        count_line(tx(lang,'Offene Einkaufsartikel','Open shopping items'),sum(not x['done'] for x in data.get('shopping',[])))
     if cfg['digest']:
-        counts=[('Offene eigene Aufgaben' if de else 'Own open tasks',sum(r['date']<=stamp for r in own))]
-        if p['shopping_enabled']: counts.append(('Einkaufsartikel' if de else 'Shopping items',sum(not x['done'] for x in data.get('shopping',[]))))
-        if p['meals_enabled']: counts.append(('Mahlzeiten heute' if de else 'Meals today',sum(x['date']==stamp for x in data.get('meals',[]))))
+        counts=[(tx(lang,'Offene eigene Aufgaben','Own open tasks'),sum(r['date']<=stamp for r in own))]
+        if p['shopping_enabled']: counts.append((tx(lang,'Einkaufsartikel','Shopping items'),sum(not x['done'] for x in data.get('shopping',[]))))
+        if p['meals_enabled']: counts.append((tx(lang,'Mahlzeiten heute','Meals today'),sum(x['date']==stamp for x in data.get('meals',[]))))
         lines.extend(k+': '+str(v) for k,v in counts)
     return '\n'.join(lines)
 
@@ -146,7 +147,7 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
         if not cfg['enabled'] or quiet_at(cfg,clock): continue
         if cfg.get('home_only') and presence_status(person,presence)!='home': continue
         if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
-        lang=cfg['language'] if cfg['language']!='auto' else ('de' if str(language).lower().startswith('de') else 'en')
+        lang=cfg['language'] if cfg['language']!='auto' else push_language(language)
         own=[r for r in rows if r['person']==person['id']]
         extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
         if extra and clock==cfg['time']:
@@ -156,19 +157,19 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
                 from .challenges import challenge_summary
                 progress=challenge_summary(data,today,person['id'])
                 own_progress=progress['personal']; team=progress['household']
-                line=('Challenges: '+str(sum(g['complete'] for g in progress['goals']))+'/3 · '+('Mein Wochenfortschritt' if lang=='de' else 'My weekly progress')+': '+str(own_progress['points'])+'/'+str(own_progress['target'])+' XP · '+('Team' if lang=='de' else 'Team')+': '+str(team['points'])+'/'+str(team['target'])+' XP')
+                line=('Challenges: '+str(sum(g['complete'] for g in progress['goals']))+'/3 · '+(tx(lang,'Mein Wochenfortschritt','My weekly progress'))+': '+str(own_progress['points'])+'/'+str(own_progress['target'])+' XP · '+'Team'+': '+str(team['points'])+'/'+str(team['target'])+' XP')
                 message='\n'.join(filter(None,[message,line]))
             if message and sent.get(key)!=stamp:
-                jobs.append({'key':key,'service':cfg['service'],'title':'Alltagshub – Tagesübersicht' if lang=='de' else 'Alltagshub – daily overview','message':message})
+                jobs.append({'key':key,'service':cfg['service'],'title':tx(lang,'Alltagshub – Tagesübersicht','Alltagshub – daily overview'),'message':message})
         for kind,when,selected in (
             ('daily',cfg['time'],[r for r in own if r['date']==stamp] if cfg['daily_tasks'] and not extra else []),
             ('overdue',cfg['overdue_time'],[r for r in own if r['date']<=stamp] if cfg['overdue'] else [])):
             key=person['id']+':'+kind
             if clock!=when or not selected or sent.get(key)==stamp: continue
-            title=('Haushalt – heute' if kind=='daily' else 'Haushalt – noch offen') if lang=='de' else ('Household – today' if kind=='daily' else 'Household – still open')
+            title=tx(lang,'Haushalt – heute','Household – today') if kind=='daily' else tx(lang,'Haushalt – noch offen','Household – still open')
             ordered=sorted(selected,key=lambda r:(r['date'],r['name']))
             message='\n'.join('• '+r['name'][:100] for r in ordered[:10])
-            if len(ordered)>10: message+='\n+'+str(len(ordered)-10)+(' weitere' if lang=='de' else ' more')
+            if len(ordered)>10: message+='\n+'+str(len(ordered)-10)+(tx(lang,' weitere',' more'))
             jobs.append({'key':key,'service':cfg['service'],'title':title,'message':message})
     combined={}
     for job in jobs:

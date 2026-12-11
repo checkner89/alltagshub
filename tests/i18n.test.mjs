@@ -3,13 +3,23 @@ import assert from 'node:assert/strict';
 import {compile,uiLanguage} from '../custom_components/haushalt_planer/static/i18n.js';
 import fr from '../custom_components/haushalt_planer/static/i18n-fr.js';
 import nl from '../custom_components/haushalt_planer/static/i18n-nl.js';
+import pl from '../custom_components/haushalt_planer/static/i18n-pl.js';
+import da from '../custom_components/haushalt_planer/static/i18n-da.js';
+import es from '../custom_components/haushalt_planer/static/i18n-es.js';
+import it from '../custom_components/haushalt_planer/static/i18n-it.js';
+import sv from '../custom_components/haushalt_planer/static/i18n-sv.js';
 import {readFileSync} from 'node:fs';
 
 test('language detection picks the build and the extra language',()=>{
  assert.equal(uiLanguage({locale:{language:'de-AT'}}),'de');
  assert.equal(uiLanguage({locale:{language:'fr-CA'}}),'fr');
  assert.equal(uiLanguage({language:'nl-BE'}),'nl');
- assert.equal(uiLanguage({locale:{language:'es'}}),'en');
+ assert.equal(uiLanguage({locale:{language:'es'}}),'es');
+ assert.equal(uiLanguage({locale:{language:'pl-PL'}}),'pl');
+ assert.equal(uiLanguage({language:'da'}),'da');
+ assert.equal(uiLanguage({locale:{language:'it-CH'}}),'it');
+ assert.equal(uiLanguage({locale:{language:'sv-FI'}}),'sv');
+ assert.equal(uiLanguage({locale:{language:'ja'}}),'en');
 });
 
 test('phrases, separators, numbers and dates are translated',()=>{
@@ -35,4 +45,26 @@ test('both dictionaries cover the same phrases and keep placeholders',()=>{
   for(const mark of ['$','?wall=1','RESTORE','generate_data'])if(r[0].includes(mark)){assert.ok(r[1].includes(mark),'fr '+r[0]);assert.ok(r[2].includes(mark),'nl '+r[0])}
  }
  assert.deepEqual(Object.keys(fr.strings).sort(),Object.keys(nl.strings).sort());
+});
+
+test('new languages translate phrases, dates and numbers',()=>{
+ assert.equal(compile(pl).translate('My tasks'),'Moje zadania');
+ assert.equal(compile(da).translate('Tasks today · 2'),compile(da).translate('Tasks today')+' · 2');
+ assert.equal(compile(es).translate('Add meal · Friday 11 Dec'),compile(es).translate('Add meal')+' · viernes 11 dic.');
+ assert.equal(compile(it).translate('Shopping list'),it.strings['Shopping list']);
+ assert.equal(compile(sv).translate('Milchreis mit Zimt'),null);
+});
+
+test('second dictionary file has five languages, same keys and placeholders',()=>{
+ const keys=readFileSync(new URL('../tools/i18n/ui.tsv',import.meta.url),'utf8').split('\n').filter(Boolean).map(l=>l.split('\t')[0]);
+ const rows=readFileSync(new URL('../tools/i18n/ui2.tsv',import.meta.url),'utf8').split('\n').filter(Boolean).map(l=>l.split('\t'));
+ assert.deepEqual(rows.map(r=>r[0]),keys);
+ for(const r of rows){
+  assert.equal(r.length,6,r[0]);
+  for(let i=1;i<6;i++){
+   assert.ok(r[i].trim(),r[0]);
+   for(const mark of ['$','?wall=1','RESTORE','generate_data','Schema.org','HTTPS'])if(r[0].includes(mark))assert.ok(r[i].includes(mark),i+' '+r[0]);
+  }
+ }
+ for(const d of [pl,da,es,it,sv])assert.deepEqual(Object.keys(d.strings).sort(),Object.keys(fr.strings).sort());
 });

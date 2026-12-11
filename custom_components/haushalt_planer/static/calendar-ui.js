@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.55.0';
+import {displayDate} from './design-system.js?v=0.56.0';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;

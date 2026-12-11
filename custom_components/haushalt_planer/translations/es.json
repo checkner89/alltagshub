@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alltagshub",
+        "description": "Alltagshub aparecerá en la barra lateral. Al abrirlo por primera vez, un breve asistente te guía por personas, funciones, primeras tareas y calendarios. La contraseña de ajustes puedes ponerla más tarde."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Alltagshub ya está configurado."
+    },
+    "error": {
+      "invalid_password": "La contraseña debe tener entre 8 y 128 caracteres.",
+      "password_mismatch": "Las contraseñas no coinciden."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Alltagshub Tareas pendientes"
+      },
+      "tasks_today": {
+        "name": "Alltagshub Tareas de hoy"
+      },
+      "overdue_tasks": {
+        "name": "Alltagshub Tareas atrasadas"
+      },
+      "shopping_items": {
+        "name": "Alltagshub Artículos de compra"
+      },
+      "low_stock": {
+        "name": "Alltagshub Existencias bajas"
+      },
+      "due_maintenance": {
+        "name": "Alltagshub Mantenimiento pendiente"
+      },
+      "next_meal": {
+        "name": "Alltagshub Próxima comida planificada"
+      },
+      "next_meal_date": {
+        "name": "Alltagshub Fecha de la próxima comida"
+      },
+      "completion_rate": {
+        "name": "Alltagshub Tasa de finalización"
+      },
+      "recipes_count": {
+        "name": "Alltagshub Recetas"
+      },
+      "meals_today": {
+        "name": "Alltagshub Comidas de hoy"
+      },
+      "expired_stock": {
+        "name": "Alltagshub Existencias caducadas"
+      },
+      "weekly_xp": {
+        "name": "Alltagshub XP semanal"
+      },
+      "weekly_xp_goal": {
+        "name": "Alltagshub Objetivo semanal de XP"
+      },
+      "challenges_completed": {
+        "name": "Alltagshub Retos completados"
+      },
+      "reminders_due_by_date": {
+        "name": "Alltagshub Recordatorios pendientes hasta hoy"
+      },
+      "unassigned_due": {
+        "name": "Alltagshub Tareas pendientes sin asignar"
+      },
+      "warranties_30d": {
+        "name": "Alltagshub Garantías próximos 30 días"
+      }
+    },
+    "binary_sensor": {
+      "has_overdue": {
+        "name": "Alltagshub Tareas atrasadas"
+      },
+      "has_low_stock": {
+        "name": "Alltagshub Existencias bajas"
+      },
+      "has_due_maintenance": {
+        "name": "Alltagshub Mantenimiento pendiente"
+      },
+      "has_shopping": {
+        "name": "Alltagshub Compra pendiente"
+      },
+      "has_expired_stock": {
+        "name": "Alltagshub Existencias caducadas"
+      },
+      "weekly_goal_met": {
+        "name": "Alltagshub Objetivo semanal alcanzado"
+      },
+      "vacation_mode": {
+        "name": "Modo vacaciones"
+      },
+      "meal_plan_gap": {
+        "name": "Alltagshub Sin comida ni cena planificada"
+      }
+    },
+    "todo": {
+      "einkaufsliste": {
+        "name": "Alltagshub Lista de la compra"
+      },
+      "aufgaben": {
+        "name": "Alltagshub Tareas del hogar"
+      }
+    },
+    "calendar": {
+      "haushaltsplan": {
+        "name": "Alltagshub Plan del hogar"
+      },
+      "essensplan": {
+        "name": "Alltagshub Plan de comidas"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Completar tarea",
+      "description": "Marca como hecha una tarea pendiente de esta semana, primero las de hoy.",
+      "fields": {
+        "task": {
+          "name": "Tarea",
+          "description": "Nombre de la tarea como en Alltagshub."
+        },
+        "person": {
+          "name": "Persona",
+          "description": "Opcional: solo la tarea de esta persona."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Añadir a la lista de la compra",
+      "description": "Añade un artículo a la lista de la compra de Alltagshub.",
+      "fields": {
+        "name": {
+          "name": "Artículo",
+          "description": "Por ejemplo leche."
+        },
+        "quantity": {
+          "name": "Cantidad",
+          "description": "Opcional, por ejemplo 2 litros."
+        }
+      }
+    },
+    "log_care": {
+      "name": "Registrar cuidado",
+      "description": "Añade una entrada de cuidado a un perfil familiar.",
+      "fields": {
+        "profile_id": {
+          "name": "Perfil",
+          "description": "ID del perfil familiar."
+        },
+        "kind": {
+          "name": "Tipo",
+          "description": "Tipo de entrada."
+        }
+      }
+    }
+  }
+}

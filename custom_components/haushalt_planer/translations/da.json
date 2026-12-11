@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alltagshub",
+        "description": "Alltagshub vises derefter i sidepanelet. Første gang du åbner den, guider en kort assistent dig gennem personer, funktioner, første opgaver og kalendere. Du kan angive en adgangskode til indstillinger senere."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Alltagshub er allerede konfigureret."
+    },
+    "error": {
+      "invalid_password": "Adgangskoden skal have 8–128 tegn.",
+      "password_mismatch": "Adgangskoderne er ikke ens."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Alltagshub Åbne opgaver"
+      },
+      "tasks_today": {
+        "name": "Alltagshub Opgaver i dag"
+      },
+      "overdue_tasks": {
+        "name": "Alltagshub Forsinkede opgaver"
+      },
+      "shopping_items": {
+        "name": "Alltagshub Indkøbsvarer"
+      },
+      "low_stock": {
+        "name": "Alltagshub Lavt lager"
+      },
+      "due_maintenance": {
+        "name": "Alltagshub Forfalden vedligeholdelse"
+      },
+      "next_meal": {
+        "name": "Alltagshub Næste planlagte måltid"
+      },
+      "next_meal_date": {
+        "name": "Alltagshub Dato for næste måltid"
+      },
+      "completion_rate": {
+        "name": "Alltagshub Fuldførelsesgrad"
+      },
+      "recipes_count": {
+        "name": "Alltagshub Opskrifter"
+      },
+      "meals_today": {
+        "name": "Alltagshub Måltider i dag"
+      },
+      "expired_stock": {
+        "name": "Alltagshub Udløbet lager"
+      },
+      "weekly_xp": {
+        "name": "Alltagshub Ugentlige XP"
+      },
+      "weekly_xp_goal": {
+        "name": "Alltagshub Ugentligt XP-mål"
+      },
+      "challenges_completed": {
+        "name": "Alltagshub Fuldførte udfordringer"
+      },
+      "reminders_due_by_date": {
+        "name": "Alltagshub Åbne påmindelser til og med i dag"
+      },
+      "unassigned_due": {
+        "name": "Alltagshub Forfaldne ikke-tildelte opgaver"
+      },
+      "warranties_30d": {
+        "name": "Alltagshub Garantier de næste 30 dage"
+      }
+    },
+    "binary_sensor": {
+      "has_overdue": {
+        "name": "Alltagshub Opgaver forsinket"
+      },
+      "has_low_stock": {
+        "name": "Alltagshub Lager lavt"
+      },
+      "has_due_maintenance": {
+        "name": "Alltagshub Vedligeholdelse forfalden"
+      },
+      "has_shopping": {
+        "name": "Alltagshub Indkøb afventer"
+      },
+      "has_expired_stock": {
+        "name": "Alltagshub Lager udløbet"
+      },
+      "weekly_goal_met": {
+        "name": "Alltagshub Ugemål nået"
+      },
+      "vacation_mode": {
+        "name": "Ferietilstand"
+      },
+      "meal_plan_gap": {
+        "name": "Alltagshub Ingen frokost eller aftensmad planlagt"
+      }
+    },
+    "todo": {
+      "einkaufsliste": {
+        "name": "Alltagshub Indkøbsliste"
+      },
+      "aufgaben": {
+        "name": "Alltagshub Husholdningsopgaver"
+      }
+    },
+    "calendar": {
+      "haushaltsplan": {
+        "name": "Alltagshub Husstandsplan"
+      },
+      "essensplan": {
+        "name": "Alltagshub Madplan"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Fuldfør opgave",
+      "description": "Markerer en åben opgave i denne uge som udført, dagens først.",
+      "fields": {
+        "task": {
+          "name": "Opgave",
+          "description": "Opgavens navn som i Alltagshub."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Valgfrit: kun denne persons opgave."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Føj til indkøbsliste",
+      "description": "Tilføjer en vare til Alltagshub-indkøbslisten.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "For eksempel mælk."
+        },
+        "quantity": {
+          "name": "Mængde",
+          "description": "Valgfrit, for eksempel 2 liter."
+        }
+      }
+    },
+    "log_care": {
+      "name": "Registrér pasning",
+      "description": "Tilføjer en pasningspost til en familieprofil.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "Familieprofil-ID."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "Posttype."
+        }
+      }
+    }
+  }
+}

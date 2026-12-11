@@ -40,6 +40,13 @@ async def test_assist_answers_and_completes(hass):
     assert await ask(hass,'Was steht auf der Einkaufsliste','de')=='Auf der Einkaufsliste steht 1 Sache: Milch (2 l).'
     assert await ask(hass,'Was muss Mia heute machen','de')=='Mia hat heute noch: Zimmer aufräumen.'
     assert await ask(hass,"What's for dinner today",'en')=='Today: Pizza.'
+    assert await ask(hass,"Qu'est-ce qu'on mange ce soir ?",'fr')=="Aujourd'hui : Pizza."
+    assert await ask(hass,'Wat moeten we kopen','nl')=='Er staat 1 item op de boodschappenlijst: Milch (2 l).'
+    assert await ask(hass,'Co Mia ma dziś do zrobienia','pl')=='Mia ma jeszcze: Zimmer aufräumen.'
+    assert await ask(hass,'Hvad skal vi købe','da')=='Der er 1 vare på indkøbslisten: Milch (2 l).'
+    assert await ask(hass,'¿Qué cenamos hoy?','es')=='Hoy: Pizza.'
+    assert await ask(hass,'Cosa mangiamo stasera','it')=='Oggi: Pizza.'
+    assert await ask(hass,'Vad står på inköpslistan','sv')=='Det finns 1 vara på inköpslistan: Milch (2 l).'
     assert await ask(hass,'Zimmer aufräumen ist erledigt','de')=='Erledigt: Zimmer aufräumen von Mia.'
     from homeassistant.util import dt as dt_util
     today=dt_util.now().date().isoformat()

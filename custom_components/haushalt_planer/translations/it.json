@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alltagshub",
+        "description": "Alltagshub comparirà nella barra laterale. Alla prima apertura un breve assistente ti guida tra persone, funzioni, prime attività e calendari. La password delle impostazioni puoi impostarla dopo."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Alltagshub è già configurato."
+    },
+    "error": {
+      "invalid_password": "La password deve avere 8–128 caratteri.",
+      "password_mismatch": "Le password non coincidono."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Alltagshub Attività aperte"
+      },
+      "tasks_today": {
+        "name": "Alltagshub Attività di oggi"
+      },
+      "overdue_tasks": {
+        "name": "Alltagshub Attività in ritardo"
+      },
+      "shopping_items": {
+        "name": "Alltagshub Articoli della spesa"
+      },
+      "low_stock": {
+        "name": "Alltagshub Scorte basse"
+      },
+      "due_maintenance": {
+        "name": "Alltagshub Manutenzione in scadenza"
+      },
+      "next_meal": {
+        "name": "Alltagshub Prossimo pasto pianificato"
+      },
+      "next_meal_date": {
+        "name": "Alltagshub Data del prossimo pasto"
+      },
+      "completion_rate": {
+        "name": "Alltagshub Tasso di completamento"
+      },
+      "recipes_count": {
+        "name": "Alltagshub Ricette"
+      },
+      "meals_today": {
+        "name": "Alltagshub Pasti di oggi"
+      },
+      "expired_stock": {
+        "name": "Alltagshub Scorte scadute"
+      },
+      "weekly_xp": {
+        "name": "Alltagshub XP settimanali"
+      },
+      "weekly_xp_goal": {
+        "name": "Alltagshub Obiettivo XP settimanale"
+      },
+      "challenges_completed": {
+        "name": "Alltagshub Sfide completate"
+      },
+      "reminders_due_by_date": {
+        "name": "Alltagshub Promemoria aperti fino a oggi"
+      },
+      "unassigned_due": {
+        "name": "Alltagshub Attività in scadenza non assegnate"
+      },
+      "warranties_30d": {
+        "name": "Alltagshub Garanzie nei prossimi 30 giorni"
+      }
+    },
+    "binary_sensor": {
+      "has_overdue": {
+        "name": "Alltagshub Attività in ritardo"
+      },
+      "has_low_stock": {
+        "name": "Alltagshub Scorte basse"
+      },
+      "has_due_maintenance": {
+        "name": "Alltagshub Manutenzione in scadenza"
+      },
+      "has_shopping": {
+        "name": "Alltagshub Spesa da fare"
+      },
+      "has_expired_stock": {
+        "name": "Alltagshub Scorte scadute"
+      },
+      "weekly_goal_met": {
+        "name": "Alltagshub Obiettivo settimanale raggiunto"
+      },
+      "vacation_mode": {
+        "name": "Modalità vacanza"
+      },
+      "meal_plan_gap": {
+        "name": "Alltagshub Nessun pranzo o cena pianificati"
+      }
+    },
+    "todo": {
+      "einkaufsliste": {
+        "name": "Alltagshub Lista della spesa"
+      },
+      "aufgaben": {
+        "name": "Alltagshub Attività domestiche"
+      }
+    },
+    "calendar": {
+      "haushaltsplan": {
+        "name": "Alltagshub Piano della casa"
+      },
+      "essensplan": {
+        "name": "Alltagshub Piano pasti"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Completa attività",
+      "description": "Segna come fatta un'attività aperta di questa settimana, prima quelle di oggi.",
+      "fields": {
+        "task": {
+          "name": "Attività",
+          "description": "Nome dell'attività come in Alltagshub."
+        },
+        "person": {
+          "name": "Persona",
+          "description": "Facoltativo: solo l'attività di questa persona."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Aggiungi alla lista della spesa",
+      "description": "Aggiunge un articolo alla lista della spesa di Alltagshub.",
+      "fields": {
+        "name": {
+          "name": "Articolo",
+          "description": "Ad esempio latte."
+        },
+        "quantity": {
+          "name": "Quantità",
+          "description": "Facoltativo, ad esempio 2 litri."
+        }
+      }
+    },
+    "log_care": {
+      "name": "Registra assistenza",
+      "description": "Aggiunge una voce di assistenza a un profilo familiare.",
+      "fields": {
+        "profile_id": {
+          "name": "Profilo",
+          "description": "ID del profilo familiare."
+        },
+        "kind": {
+          "name": "Tipo",
+          "description": "Tipo di voce."
+        }
+      }
+    }
+  }
+}

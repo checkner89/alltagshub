@@ -60,6 +60,7 @@ from .private_records import require
 from .wall import PinGuard,check_pin,clean_pin,hash_pin
 from .importers import MAX_MEALIE,add_recipes,clean_base_url,clean_token,mealie_recipe,shopping_rows
 from . import voice
+from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days
 from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
@@ -238,7 +239,7 @@ async def async_setup_entry(hass,entry):
                 person_id=linked_person(hass,rt['data'],user)
                 person=next((p for p in rt['data']['people'] if p['id']==person_id),None)
                 if not person or not person.get('reminder',{}).get('enabled') or person['reminder'].get('service')!=service: continue
-                await hass.services.async_call('notify',service,{'title':'Alltagshub','message':'Alltagshub: '+('Bitte prüfe deine privaten Erinnerungen.' if hass.config.language=='de' else 'Please check your private reminders.')},blocking=True)
+                await hass.services.async_call('notify',service,{'title':'Alltagshub','message':'Alltagshub: '+tx(push_language(hass.config.language),'Bitte prüfe deine privaten Erinnerungen.','Please check your private reminders.')},blocking=True)
             except Exception:
                 _LOGGER.warning('Private reminder delivery failed')
     async def recurring_finance(now):
@@ -346,7 +347,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.55.0',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.56.0',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_timers,second=list(range(0,60,5))))
@@ -1252,7 +1253,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.55.0')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.56.0')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1272,7 +1273,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.55.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.56.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1313,7 +1314,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.55.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.56.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()
@@ -1432,7 +1433,7 @@ def register_voice(hass,rt,entry):
         except ImportError: from homeassistant.components.conversation.models import TriggerDetails
     except ImportError:
         _LOGGER.debug('Assist not available; voice sentences skipped'); return
-    def german(user_input): return str(getattr(user_input,'language','') or hass.config.language or '').lower().startswith('de')
+    def german(user_input): return voice.language(getattr(user_input,'language','') or hass.config.language or 'en')
     def slot(result,key):
         entity=getattr(result,'entities',{}).get(key)
         return str(getattr(entity,'value','') or getattr(entity,'text','') or '').strip()

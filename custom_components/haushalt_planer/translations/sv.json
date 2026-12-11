@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alltagshub",
+        "description": "Alltagshub visas sedan i sidofältet. När du öppnar den första gången guidar en kort assistent dig genom personer, funktioner, första uppgifter och kalendrar. Ett lösenord för inställningar kan du ange senare."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Alltagshub är redan konfigurerad."
+    },
+    "error": {
+      "invalid_password": "Lösenordet måste ha 8–128 tecken.",
+      "password_mismatch": "Lösenorden matchar inte."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Alltagshub Öppna uppgifter"
+      },
+      "tasks_today": {
+        "name": "Alltagshub Uppgifter i dag"
+      },
+      "overdue_tasks": {
+        "name": "Alltagshub Försenade uppgifter"
+      },
+      "shopping_items": {
+        "name": "Alltagshub Inköpsvaror"
+      },
+      "low_stock": {
+        "name": "Alltagshub Lågt lager"
+      },
+      "due_maintenance": {
+        "name": "Alltagshub Förfallet underhåll"
+      },
+      "next_meal": {
+        "name": "Alltagshub Nästa planerade måltid"
+      },
+      "next_meal_date": {
+        "name": "Alltagshub Datum för nästa måltid"
+      },
+      "completion_rate": {
+        "name": "Alltagshub Slutförandegrad"
+      },
+      "recipes_count": {
+        "name": "Alltagshub Recept"
+      },
+      "meals_today": {
+        "name": "Alltagshub Måltider i dag"
+      },
+      "expired_stock": {
+        "name": "Alltagshub Utgånget lager"
+      },
+      "weekly_xp": {
+        "name": "Alltagshub Vecko-XP"
+      },
+      "weekly_xp_goal": {
+        "name": "Alltagshub Veckomål för XP"
+      },
+      "challenges_completed": {
+        "name": "Alltagshub Slutförda utmaningar"
+      },
+      "reminders_due_by_date": {
+        "name": "Alltagshub Öppna påminnelser till och med i dag"
+      },
+      "unassigned_due": {
+        "name": "Alltagshub Förfallna otilldelade uppgifter"
+      },
+      "warranties_30d": {
+        "name": "Alltagshub Garantier kommande 30 dagar"
+      }
+    },
+    "binary_sensor": {
+      "has_overdue": {
+        "name": "Alltagshub Uppgifter försenade"
+      },
+      "has_low_stock": {
+        "name": "Alltagshub Lager lågt"
+      },
+      "has_due_maintenance": {
+        "name": "Alltagshub Underhåll förfallet"
+      },
+      "has_shopping": {
+        "name": "Alltagshub Inköp väntar"
+      },
+      "has_expired_stock": {
+        "name": "Alltagshub Lager utgånget"
+      },
+      "weekly_goal_met": {
+        "name": "Alltagshub Veckomål uppnått"
+      },
+      "vacation_mode": {
+        "name": "Semesterläge"
+      },
+      "meal_plan_gap": {
+        "name": "Alltagshub Ingen lunch eller middag planerad"
+      }
+    },
+    "todo": {
+      "einkaufsliste": {
+        "name": "Alltagshub Inköpslista"
+      },
+      "aufgaben": {
+        "name": "Alltagshub Hushållsuppgifter"
+      }
+    },
+    "calendar": {
+      "haushaltsplan": {
+        "name": "Alltagshub Hushållsplan"
+      },
+      "essensplan": {
+        "name": "Alltagshub Matsedel"
+      }
+    }
+  },
+  "services": {
+    "complete_task": {
+      "name": "Slutför uppgift",
+      "description": "Markerar en öppen uppgift denna vecka som klar, dagens först.",
+      "fields": {
+        "task": {
+          "name": "Uppgift",
+          "description": "Uppgiftens namn som i Alltagshub."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Valfritt: bara denna persons uppgift."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Lägg till i inköpslistan",
+      "description": "Lägger till en vara i Alltagshubs inköpslista.",
+      "fields": {
+        "name": {
+          "name": "Vara",
+          "description": "Till exempel mjölk."
+        },
+        "quantity": {
+          "name": "Mängd",
+          "description": "Valfritt, till exempel 2 liter."
+        }
+      }
+    },
+    "log_care": {
+      "name": "Registrera omsorg",
+      "description": "Lägger till en omsorgspost i en familjeprofil.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "Familjeprofilens ID."
+        },
+        "kind": {
+          "name": "Typ",
+          "description": "Posttyp."
+        }
+      }
+    }
+  }
+}

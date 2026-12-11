@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.56.0
+
+- **Fünf neue Sprachen:** Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, jeweils mit der kompletten Oberfläche (über 2.300 Texte), Datumsangaben und Home-Assistant-Texten. Alltagshub spricht damit neun Sprachen. / Polish, Danish, Spanish, Italian and Swedish interface and HA translations; nine languages in total.
+- **Assist in allen Sprachen:** Fragen nach Essen, Aufgaben und Einkaufsliste sowie Abhaken per Stimme funktionieren jetzt in allen neun Sprachen, die Antwort kommt in der Sprache der Frage. / Assist sentences and answers in all nine languages.
+- **Push-Erinnerungen in allen Sprachen:** automatisch passend zur HA-Sprache oder pro Mitglied fest eingestellt. / Push reminders in all nine languages, automatic or fixed per member.
+- **Alltagshub unterstützen:** ruhiger Bereich in den Einstellungen mit Buy Me a Coffee und GitHub Sponsors. Es wird nichts freigeschaltet, alle Funktionen bleiben frei. / Optional support section with Buy Me a Coffee and GitHub Sponsors; nothing is locked.
+
 ## 0.55.0
 
 - **Französisch und Niederländisch:** Die komplette Oberfläche gibt es jetzt auch auf Französisch und Niederländisch, mit über 2.300 übersetzten Texten bis hin zu Aufgabenvorlagen, Fehlermeldungen und Datumsangaben. Alltagshub folgt der Sprache im Home-Assistant-Profil. / Full French and Dutch interface, following the Home Assistant profile language.
