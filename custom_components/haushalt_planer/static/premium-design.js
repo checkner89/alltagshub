@@ -278,7 +278,7 @@ export const TILE_CSS = `
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
-/* 0.54.0 — the tile language on every page. */
+/* 0.55.0 — the tile language on every page. */
 /* Large titles on the canvas instead of a header card. */
 :host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
 :host main .pageintro .eyebrow{display:none}
@@ -505,6 +505,35 @@ export const TILE_CSS = `
  :host main .family-progress-item.is-link>span{font-size:14px;font-weight:600;color:var(--muted)}
  :host main .family-progress-item.is-link>strong{font-size:24px;line-height:1.2}
  :host main .family-progress-item.is-link>progress{width:100%}
+
+/* 0.55: page-level disclosures look like cards */
+:host main.workspace-main>details.experience-disclosure{background:var(--surface);border:1px solid var(--tile-hairline,var(--line));border-radius:var(--tile-radius,20px);padding:4px 16px;margin:12px 0}
+:host main.workspace-main>details.experience-disclosure[open]{padding-bottom:16px}
+:host main.workspace-main>details.experience-disclosure>section{margin:0;padding:0;border:0;background:none;box-shadow:none}
+/* 0.55: task filters as one segmented control */
+:host main .my-task-filters{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;margin:12px 0;border-radius:14px;background:var(--soft);overflow-x:auto;scrollbar-width:none}
+:host main .my-task-filters::-webkit-scrollbar{display:none}
+:host main .my-task-filters button{flex:1 0 auto;min-height:44px;min-width:0;margin:0;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;box-shadow:none;white-space:nowrap}
+:host main .my-task-filters button.active,:host main .my-task-filters button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 14%,transparent)}
+/* 0.55: floating tab bar */
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{left:calc(var(--mobile-left,0px) + 12px);right:calc(var(--mobile-right,0px) + 12px);bottom:max(10px,env(safe-area-inset-bottom,0px));gap:0;padding:6px;border:1px solid var(--tile-hairline,var(--line));border-radius:28px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);box-shadow:0 12px 32px -10px color-mix(in srgb,var(--ink) 30%,transparent),0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent)}
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button{min-height:54px;grid-template-rows:30px auto;gap:2px;padding:4px 0;border-radius:22px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.01em}
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button svg{width:22px;height:22px;padding:4px 16px;box-sizing:content-box;border-radius:999px;transition:background-color .2s,color .2s}
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button[aria-current=page]{background:transparent;color:var(--accent);font-weight:700}
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button span{font-size:clamp(9.5px,2.6vw,11px);letter-spacing:-.01em;padding:0 1px}
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button[aria-current=page] svg{background:var(--accent-soft)}
+:host([data-mobile-dock=on][data-mobile-layout]) main{padding-bottom:calc(var(--mobile-bar-height) + max(10px,env(safe-area-inset-bottom,0px)) + 40px)}
+:host([data-mobile-dock=on][data-mobile-layout=landscape]) .mobile-dock button{min-height:44px;padding:0}
+:host([data-mobile-dock=on][data-mobile-layout=landscape]) .mobile-dock button svg{padding:3px 8px}
+
+/* 0.55: compact task rows on phones */
+:host([data-mobile-layout]) main .task .draghandle{display:none}
+:host([data-mobile-layout]) main .task{gap:8px}
+:host([data-mobile-layout]) main .task .claim-button{min-height:36px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--soft);border:0;color:var(--ink);align-self:center}
+:host([data-mobile-layout]) main .task .task-options>summary{min-width:40px;min-height:40px;border:0;background:var(--soft);border-radius:999px;display:grid;place-items:center}
+:host{min-height:100dvh}
+
+:host main .recipe-import-card>summary{white-space:nowrap;hyphens:manual;-webkit-hyphens:manual}
 `;
 
 export const PREMIUM_VISUAL_CSS = `

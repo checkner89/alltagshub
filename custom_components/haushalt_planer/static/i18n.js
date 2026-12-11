@@ -1,0 +1,101 @@
+// Additional interface languages (French, Dutch) on top of the English build.
+// The panel renders in English; this layer replaces every known English text in the
+// shadow DOM (text nodes and placeholder/title/aria-label) with the target language,
+// including texts that are added later by modules. Dictionaries live in i18n-<lang>.js.
+// User content stays untouched unless it is exactly a known interface phrase.
+
+export const EXTRA_LANGUAGES=['fr','nl'];
+
+export function uiLanguage(hass){
+ const l=String(hass?.locale?.language||hass?.language||globalThis.navigator?.language||'en').toLowerCase();
+ if(l.startsWith('de'))return 'de';
+ for(const x of EXTRA_LANGUAGES)if(l.startsWith(x))return x;
+ return 'en';
+}
+
+const loaded=new Map();
+export function loadDictionary(lang,version=''){
+ if(!EXTRA_LANGUAGES.includes(lang))return Promise.resolve(null);
+ if(!loaded.has(lang))loaded.set(lang,import('./i18n-'+lang+'.js'+(version?'?v='+version:'')).then(m=>compile(m.default)));
+ return loaded.get(lang);
+}
+
+const SPLIT=/(\s+·\s+|\s+\/\s+|\s+–\s+|\s+—\s+|:\s+|\s+\(|\)\s*|\n+)/;
+const NUMBER=/([+\-−]?\d+(?:[.,:]\d+)*\s*%?)/;
+const SKIP=new Set(['STYLE','SCRIPT','TEXTAREA','CODE','PRE']);
+const ATTRS=['placeholder','title','aria-label'];
+
+export function compile(raw){
+ const strings=new Map(Object.entries(raw.strings||{}));
+ const words=raw.words||{};
+ const wordRe=Object.keys(words).length?new RegExp('\\b('+Object.keys(words).sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu'):null;
+ const exact=core=>{
+  if(strings.has(core))return strings.get(core);
+  const plus=core.match(/^([+\-−]\s*)(.+)$/);if(plus&&strings.has(plus[2]))return plus[1]+strings.get(plus[2]);
+  const stripped=core.replace(/[\s:·…]+$/,'');if(stripped!==core&&strings.has(stripped))return strings.get(stripped)+core.slice(stripped.length);
+  const lower=core.charAt(0).toLowerCase()+core.slice(1),upper=core.charAt(0).toUpperCase()+core.slice(1);
+  if(lower!==core&&strings.has(lower)){const v=strings.get(lower);return v.charAt(0).toUpperCase()+v.slice(1)}
+  if(upper!==core&&strings.has(upper)){const v=strings.get(upper);return v.charAt(0).toLowerCase()+v.slice(1)}
+  return undefined;
+ };
+ const piece=(text,loose)=>{
+  const core=text.trim();if(!core)return null;
+  const at=text.indexOf(core),wrap=v=>text.slice(0,at)+v+text.slice(at+core.length);
+  const hit=exact(core);if(hit!==undefined)return wrap(hit);
+  if(!loose)return null;
+  if(/\d/.test(core)){
+   let changed=false;
+   const out=core.split(NUMBER).map(p=>{const t=p.trim();if(!t||/^[+\-−]?\d/.test(t))return p;const v=exact(t);if(v!==undefined){changed=true;return p.replace(t,v)}if(wordRe){const w=p.replace(wordRe,m=>words[m]);if(w!==p){changed=true;return w}}return p});
+   if(changed)return wrap(out.join(''));
+  }
+  if(words[core])return wrap(words[core]);
+  return null;
+ };
+ const translate=text=>{
+  if(typeof text!=='string'||!/[A-Za-z]/.test(text))return null;
+  const whole=piece(text,false);if(whole!==null)return whole;
+  if(SPLIT.test(text)){
+   let changed=false;
+   const out=text.split(SPLIT).map((p,i)=>{if(i%2===1||!p)return p;const v=piece(p,true);if(v!==null){changed=true;return v}return p});
+   if(changed)return out.join('');
+  }
+  return piece(text,true);
+ };
+ return {translate,size:strings.size};
+}
+
+function skipped(node){
+ for(let el=node.nodeType===1?node:node.parentElement;el;el=el.parentElement){
+  if(SKIP.has(el.tagName)||el.isContentEditable||el.hasAttribute?.('data-no-i18n'))return true;
+ }
+ return false;
+}
+
+export function attachTranslator(root,dict){
+ if(!root||!dict)return ()=>{};
+ const set=new WeakMap();
+ const text=node=>{
+  const v=node.nodeValue;if(!v||set.get(node)===v||skipped(node))return;
+  const t=dict.translate(v);if(t!==null&&t!==v){set.set(node,t);node.nodeValue=t}
+ };
+ const attrs=el=>{
+  for(const a of ATTRS){const v=el.getAttribute?.(a);if(!v)continue;if(el.__i18n?.[a]===v)continue;const t=dict.translate(v);if(t!==null&&t!==v){(el.__i18n||(el.__i18n={}))[a]=t;el.setAttribute(a,t)}}
+ };
+ const walk=start=>{
+  if(start.nodeType===3){text(start);return}
+  if(start.nodeType!==1&&start.nodeType!==11)return;
+  if(start.nodeType===1){if(SKIP.has(start.tagName)){if(start.tagName==='TEXTAREA')attrs(start);return}attrs(start)}
+  const w=document.createTreeWalker(start,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>{if(n.nodeType===1&&SKIP.has(n.tagName)){if(n.tagName==='TEXTAREA')attrs(n);return NodeFilter.FILTER_REJECT}return NodeFilter.FILTER_ACCEPT}});
+  for(let n=w.nextNode();n;n=w.nextNode()){if(n.nodeType===3)text(n);else attrs(n)}
+ };
+ const obs=new MutationObserver(list=>{
+  for(const m of list){
+   if(m.type==='characterData')text(m.target);
+   else if(m.type==='attributes')attrs(m.target);
+   else for(const n of m.addedNodes)walk(n);
+  }
+ });
+ walk(root);
+ obs.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+ return ()=>obs.disconnect();
+}

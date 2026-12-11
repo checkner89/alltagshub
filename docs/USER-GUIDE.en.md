@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.54.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.55.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -319,6 +319,10 @@ Checkboxes, labels and supporting text share a consistent spacing scale; phone a
 
 The phone dock remains visible in regular settings. Leaving with unsaved edits requires confirmation; Done closes an unchanged view. Navigation stays hidden in locked access views. AI suggestions are validated against a structured response format. If access remains denied, check the signed-in HA account, session and relevant entity permissions.
 
+### Languages (from 0.55.0)
+
+Alltagshub follows the language of your Home Assistant profile (Profile → Language): German, English, French or Dutch. Every account can use its own language; shared data stays the same. Task names, recipes and other entries you type yourself are not translated. Assist answers and push reminders are available in German and English.
+
 ### Wall display
 
 The wall display turns any tablet into a family display. It shows a large clock, today's chores in one column per person, today's appointments from the calendars you selected, what's for lunch and dinner, and the shopping list. Tap a chore to tick it off; tap again to undo.
@@ -484,7 +488,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.54.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.55.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
