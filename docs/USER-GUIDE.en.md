@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.56.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.56.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -492,7 +492,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.56.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.56.1` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

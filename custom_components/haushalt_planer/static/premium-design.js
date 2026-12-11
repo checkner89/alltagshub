@@ -278,7 +278,7 @@ export const TILE_CSS = `
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
-/* 0.56.0 — the tile language on every page. */
+/* 0.56.1 — the tile language on every page. */
 /* Large titles on the canvas instead of a header card. */
 :host main .pageintro{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 4px!important;margin-block-end:12px}
 :host main .pageintro .eyebrow{display:none}
@@ -533,7 +533,7 @@ export const TILE_CSS = `
 :host([data-mobile-layout]) main .task .task-options>summary{min-width:40px;min-height:40px;border:0;background:var(--soft);border-radius:999px;display:grid;place-items:center}
 :host{min-height:100dvh}
 
-:host main .recipe-import-card>summary{white-space:nowrap;hyphens:manual;-webkit-hyphens:manual}.support-block p{margin:0 0 12px;color:var(--ink)}.support-block small{display:block;margin-top:10px;color:var(--muted)}.support-actions{display:flex;flex-wrap:wrap;gap:8px}.support-action{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--surface,transparent);font-weight:600;text-decoration:none}.support-action:hover{border-color:var(--accent);color:var(--accent)}
+:host main .recipe-import-card>summary{white-space:nowrap;hyphens:manual;-webkit-hyphens:manual}.support-block p{margin:0 0 12px;color:var(--ink)}.support-block small{display:block;margin-top:10px;color:var(--muted)}.support-actions{display:flex;flex-wrap:wrap;gap:8px}.support-action{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--surface,transparent);font-weight:600;text-decoration:none}.support-action:hover{border-color:var(--accent);color:var(--accent)}:host main .metrics section,:host main .metrics section:first-child,:host main .metrics section:nth-child(2),:host main .metrics section:nth-child(3){background:var(--surface)}:host main .metrics section b,:host main .metrics section:first-child b,:host main .metrics section:nth-child(2) b{color:var(--ink)}:host main .segmented:not(:has(> :nth-child(4))) button{flex:1 1 0;min-width:0;padding-inline:8px}@media (max-width:600px){:host main .catalog-row{flex-wrap:wrap}:host main .catalog-row>.catalog-main{flex:1 1 calc(100% - 50px);min-width:0}:host main .catalog-row>.catalog-edit-action{order:3;margin-left:50px;min-height:40px}}
 `;
 
 export const PREMIUM_VISUAL_CSS = `

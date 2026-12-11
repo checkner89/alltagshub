@@ -68,3 +68,13 @@ test('second dictionary file has five languages, same keys and placeholders',()=
  }
  for(const d of [pl,da,es,it,sv])assert.deepEqual(Object.keys(d.strings).sort(),Object.keys(fr.strings).sort());
 });
+
+test('Polish count forms follow the number',()=>{
+ const t=compile(pl);
+ assert.equal(t.translate('1 open items'),'1 pozycja do kupienia');
+ assert.equal(t.translate('3 open items'),'3 pozycje do kupienia');
+ assert.equal(t.translate('5 open items'),'5 pozycji do kupienia');
+ assert.equal(t.translate('12 tasks'),'12 zadań');
+ assert.equal(t.translate('22 tasks'),'22 zadania');
+ for(const [k,v] of Object.entries(pl.plurals)){assert.ok(k in pl.strings,k);assert.equal(v.length,3,k)}
+});

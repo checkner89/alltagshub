@@ -28,6 +28,9 @@ const ATTRS=['placeholder','title','aria-label'];
 export function compile(raw){
  const strings=new Map(Object.entries(raw.strings||{}));
  const words=raw.words||{};
+ const plurals=raw.plurals||{};
+ // Polish: 1 → one, 2-4 (not 12-14) → few, else many.
+ const form=n=>n===1?0:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?1:2;
  const wordRe=Object.keys(words).length?new RegExp('\\b('+Object.keys(words).sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu'):null;
  const exact=core=>{
   if(strings.has(core))return strings.get(core);
@@ -45,7 +48,7 @@ export function compile(raw){
   if(!loose)return null;
   if(/\d/.test(core)){
    let changed=false;
-   const out=core.split(NUMBER).map(p=>{const t=p.trim();if(!t||/^[+\-−]?\d/.test(t))return p;const v=exact(t);if(v!==undefined){changed=true;return p.replace(t,v)}if(wordRe){const w=p.replace(wordRe,m=>words[m]);if(w!==p){changed=true;return w}}return p});
+   let last=null;const out=core.split(NUMBER).map(p=>{const t=p.trim();if(!t)return p;if(/^[+\-−]?\d/.test(t)){last=/^\d+$/.test(t)?Number(t):null;return p}const n=last;last=null;if(n!==null&&plurals[t]){changed=true;return p.replace(t,plurals[t][form(n)])}const v=exact(t);if(v!==undefined){changed=true;return p.replace(t,v)}if(wordRe){const w=p.replace(wordRe,m=>words[m]);if(w!==p){changed=true;return w}}return p});
    if(changed)return wrap(out.join(''));
   }
   if(words[core])return wrap(words[core]);
