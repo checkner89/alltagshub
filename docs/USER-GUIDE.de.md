@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.54.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.55.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -321,6 +321,10 @@ Checkboxen, Beschriftungen und Hilfetexte folgen einem gemeinsamen Abstands­ras
 
 In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar. Beim Verlassen mit ungespeicherten Änderungen erscheint eine Rückfrage; „Fertig“ schließt eine unveränderte Ansicht. Bei gesperrtem Zugriff bleibt die Navigation ausgeblendet. KI-Vorschläge werden anhand eines strukturierten Antwortformats geprüft. Bei weiterhin verweigertem Zugriff das angemeldete HA-Konto, die Sitzung und gegebenenfalls Entitätsrechte prüfen.
 
+### Sprachen (ab 0.55.0)
+
+Alltagshub folgt der Sprache deines Home-Assistant-Profils (Profil → Sprache): Deutsch, Englisch, Französisch oder Niederländisch. Jedes Konto kann seine eigene Sprache nutzen, die gemeinsamen Daten bleiben gleich. Aufgabennamen, Rezepte und andere selbst eingegebene Einträge werden nicht übersetzt. Antworten von Assist und Push-Erinnerungen gibt es auf Deutsch und Englisch.
+
 ### Wandmodus
 
 Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große Uhr, die heutigen Aufgaben in einer Spalte pro Person, die heutigen Termine aus den ausgewählten Kalendern, was es mittags und abends gibt, und die Einkaufsliste. Ein Tipp auf eine Aufgabe hakt sie ab, ein zweiter nimmt das zurück.
@@ -486,7 +490,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.54.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.55.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

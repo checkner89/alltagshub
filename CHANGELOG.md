@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.55.0
+
+- **Französisch und Niederländisch:** Die komplette Oberfläche gibt es jetzt auch auf Französisch und Niederländisch, mit über 2.300 übersetzten Texten bis hin zu Aufgabenvorlagen, Fehlermeldungen und Datumsangaben. Alltagshub folgt der Sprache im Home-Assistant-Profil. / Full French and Dutch interface, following the Home Assistant profile language.
+- **Neues Menü unten auf dem Handy:** schwebende Leiste mit Abstand zum Rand, ruhigerer Hintergrund und aktive Seite als farbiges Symbol statt großer Fläche. / New floating phone tab bar.
+- **Meine Aufgaben:** Filter als eine Leiste statt zwei Zeilen Knöpfe, leere Gruppen werden ausgeblendet, kompaktere Zeilen ohne Ziehgriff auf dem Handy. / One-line segmented task filters, empty groups hidden, compact rows.
+- **Familie:** „Punkte & Ziele“ steht als Karte wie die anderen Bereiche statt lose auf der Seite. / Points & goals shown as a card on the family page.
+- Kleinere Texte: Vorräte zeigen „Bald ablaufend“, der Rezeptimport-Knopf bricht nicht mehr um. / Shorter pantry label, recipe import button no longer wraps.
+
 ## 0.54.0
 
 - **Wandmodus:** Vollbild für ein Wandtablet mit großer Uhr, heutigen Aufgaben in einer Spalte pro Person zum Abhaken, Terminen, Essen und Einkaufsliste. Start über „Wandmodus“ auf der Startseite, unter Einstellungen → Wandtablet oder automatisch mit `?wall=1` in der Adresse. Bildschirm bleibt an, nachts wird die Anzeige dunkler. / Wall display for tablets with chores per person, appointments, meals and shopping list.

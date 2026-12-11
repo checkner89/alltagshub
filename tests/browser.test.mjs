@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|i18n|i18n-fr|i18n-nl|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
@@ -1463,6 +1463,31 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   const wall=page.locator('[data-settings-group="wall"]');if(await wall.getAttribute('open')===null)await wall.locator('summary').click();
   assert.ok(await wall.locator('[data-wall-start]').isVisible());assert.ok(await wall.locator('select[data-pref="wall_idle"]').isVisible());
   await noOverflow(page);
+  assert.deepEqual(errors,[]);
+  await page.close();
+ });
+
+ for(const [lang,expect] of [['fr',{dock:'Accueil',tasks:'Mes tâches',filter:'En retard',settings:'Réglages'}],['nl',{dock:'Start',tasks:'Mijn taken',filter:'Te laat',settings:'Instellingen'}]])await test(lang+' interface is fully translated, including late module content',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(url);
+  await page.evaluate(async({fixture,lang})=>{
+   await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');
+   const data={...structuredClone(fixture),self_person:'p',rows:[{id:'r1',task:'t',name:'Test task',date:fixture.today,person:'p',person_name:'Alex',minutes:10,done:false}],preferences:{...fixture.preferences,guide_done:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['configure','toggle']}};
+   h.hass={user:{id:'i18n-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/calendar_read'))return {events:[],failed:[]};return {items:[],total:0}}};
+   document.getElementById('mount').append(h);window.host=h;
+  },{fixture,lang});
+  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
+  const panel=()=>page.locator('haushalt-planer-panel-v049');
+  await page.waitForFunction(t=>window.host.innerPanel.shadowRoot.textContent.includes(t),expect.dock);
+  await page.evaluate(()=>{const p=window.host.innerPanel;p.tab='my-tasks';p.render()});
+  await page.waitForFunction(t=>window.host.innerPanel.shadowRoot.textContent.includes(t),expect.tasks);
+  await page.waitForFunction(t=>[...window.host.innerPanel.shadowRoot.querySelectorAll('[data-action="my-filter"]')].some(b=>b.textContent===t),expect.filter);
+  await page.evaluate(()=>window.host.innerPanel.openSettings('edit-general'));
+  await page.waitForFunction(t=>window.host.innerPanel.shadowRoot.textContent.includes(t),expect.settings);
+  const leftovers=await page.evaluate(()=>{const out=[];const w=document.createTreeWalker(window.host.innerPanel.shadowRoot,NodeFilter.SHOW_TEXT);for(let n=w.nextNode();n;n=w.nextNode()){if(['STYLE','SCRIPT'].includes(n.parentElement?.tagName))continue;const v=n.nodeValue.trim();if(/^(Settings|My tasks|Overdue|Today|Shopping list|Save|Cancel|Calendar|Tasks|Meal plan|Household members)$/.test(v))out.push(v)}return out});
+  assert.deepEqual(leftovers,[]);
+  assert.equal(await page.evaluate(()=>window.host.innerPanel.constructor.name.length>0),true);
   assert.deepEqual(errors,[]);
   await page.close();
  });

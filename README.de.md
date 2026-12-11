@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub: Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.54.0-115e55" alt="Version 0.54.0">
+<img src="https://img.shields.io/badge/Version-0.55.0-115e55" alt="Version 0.55.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -50,6 +50,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 - **Vom Rezept zur Einkaufsliste:** Woche planen, Portionen umrechnen, fehlende Zutaten auf die gemeinsame Liste. Rezepte aus Mela oder Mealie übernehmen.
 - **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer.
 - **Einfach umziehen:** Listen aus Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do oder jeder anderen HA-To-do-Liste übernehmen, oder eine aus Cozi kopierte Liste einfügen.
+- **In deiner Sprache:** Deutsch, Englisch, Französisch und Niederländisch, passend zur Sprache in Home Assistant.
 - **In zwei Minuten eingerichtet:** Ein Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender.
 - **Optional:** Vorräte, Hauswartung, Familienbereich mit Kinderansicht, Challenges und Belohnungen, Finanzen.
 
