@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.53.0 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.53.1 · [Overview](../README.en.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -377,7 +377,69 @@ data:
 
 The entities and actions follow Home Assistant permissions, not Alltagshub roles. Anyone allowed to control entities in HA can change these lists.
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.53.0` in HA. Configure a manual card:
+### Automation recipes
+
+Ready to paste into **Settings → Automations → New → Edit in YAML**. Replace entities such as `vacuum.robby` or `person.alex` with your own.
+
+**NFC tag on the bin:** tap it and “Take out the trash” is done.
+
+```yaml
+triggers:
+  - trigger: tag
+    tag_id: trash_bin
+actions:
+  - action: haushalt_planer.complete_task
+    data:
+      task: Take out the trash
+```
+
+**Robot vacuum finished:** a successful run checks off “Vacuuming”.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: vacuum.robby
+    from: returning
+    to: docked
+actions:
+  - action: haushalt_planer.complete_task
+    data:
+      task: Vacuuming
+```
+
+**Praise for the kids:** a message when Mia completes a task.
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: haushalt_planer_task_completed
+    event_data:
+      person: Mia
+actions:
+  - action: notify.mobile_app_mias_tablet
+    data:
+      message: "Great, {{ trigger.event.data.task }} is done!"
+```
+
+**Shopping list on the way home:** a reminder when leaving work and the list is not empty. The list's state is the number of open items.
+
+```yaml
+triggers:
+  - trigger: zone
+    entity_id: person.alex
+    zone: zone.work
+    event: leave
+conditions:
+  - condition: numeric_state
+    entity_id: todo.alltagshub_einkaufsliste
+    above: 0
+actions:
+  - action: notify.mobile_app_alex
+    data:
+      message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
+```
+
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.53.1` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

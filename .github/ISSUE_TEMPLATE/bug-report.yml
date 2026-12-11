@@ -1,0 +1,47 @@
+name: Bug report / Fehler melden
+description: Something does not work as expected. / Etwas funktioniert nicht wie erwartet.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please never post personal data, tokens or real family or finance details. / Danke! Bitte keine persönlichen Daten, Tokens oder echten Familien- oder Finanzdaten posten.
+  - type: input
+    id: version
+    attributes:
+      label: Alltagshub version / Version
+      description: Settings → Marketplace → Alltagshub, e.g. 0.53.1
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+      placeholder: 2026.12.2
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Where does it happen? / Wo tritt es auf?
+      multiple: true
+      options:
+        - Browser on computer / Browser am Rechner
+        - HA Companion App iPhone/iPad
+        - HA Companion App Android
+        - Wall tablet / Wandtablet
+        - Automations, to-do lists or calendars in HA
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Was ist passiert, was hast du erwartet?
+      description: Steps to reproduce help a lot. / Schritte zum Nachstellen helfen sehr.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or log lines / Screenshots oder Logzeilen
+      description: Settings → System → Logs, filter for haushalt_planer.

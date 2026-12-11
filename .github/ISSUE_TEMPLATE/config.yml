@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and show & tell / Fragen und Erfahrungen
+    url: https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085
+    about: Ask questions and share how you use Alltagshub in the Home Assistant community thread.
+  - name: User guide / Anleitung
+    url: https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md
+    about: Setup, features, automations and troubleshooting.
