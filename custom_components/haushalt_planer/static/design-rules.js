@@ -1,0 +1,105 @@
+// Alltagshub design rules (0.58.0). One place for type, buttons, fields, surfaces and progress.
+// Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
+
+export const RULES_CSS = String.raw`
+:host{
+ --fs-display:28px;--fs-headline:20px;--fs-title:17px;--fs-body:15px;--fs-label:13px;--fs-caption:13px;--fs-micro:12px;--fs-input:16px;
+ --btn-h:44px;--btn-radius:999px;--field-radius:12px;--card-radius:20px;
+ --tonal:color-mix(in srgb,var(--ink) 6%,var(--surface));
+ --tonal-strong:color-mix(in srgb,var(--ink) 11%,var(--surface));
+ --line-strong:color-mix(in srgb,var(--ink) 20%,transparent);
+ --danger-soft:color-mix(in srgb,var(--danger) 10%,var(--surface));
+ --elev-1:0 1px 2px color-mix(in srgb,var(--ink) 5%,transparent),0 8px 24px -12px color-mix(in srgb,var(--ink) 18%,transparent);
+}
+/* Type scale */
+:host :is(main,dialog) :is(h1,.workspace-title,.page-title){font-size:var(--fs-display);line-height:1.15;font-weight:720;letter-spacing:-.02em}
+:host :is(main,dialog) h2{font-size:var(--fs-headline);line-height:1.25;font-weight:680;letter-spacing:-.01em}
+:host :is(main,dialog) h3{font-size:var(--fs-title);line-height:1.3;font-weight:650;letter-spacing:-.005em}
+:host :is(main,dialog) label{font-size:var(--fs-label);line-height:1.35;font-weight:600;color:var(--ink)}
+:host :is(main,dialog) label:has(>input[type=checkbox],>input[type=radio]){font-size:var(--fs-body);font-weight:500}
+:host :is(main,dialog) :is(small,.hint,.meta){font-size:var(--fs-caption);line-height:1.4}
+:host :is(main,dialog) :is(button,summary,a,label,h1,h2,h3){hyphens:manual;-webkit-hyphens:manual}
+
+/* Buttons: tonal by default, filled accent for the one main action, no outlines */
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary){min-height:var(--btn-h);border-radius:var(--btn-radius);padding:10px 18px;font-size:var(--fs-body);font-weight:600;line-height:1.25;letter-spacing:0;border:1px solid transparent;background:var(--tonal);color:var(--ink);box-shadow:none;text-wrap:balance;transition:background-color .14s ease,transform .14s ease,box-shadow .14s ease}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary):hover:not([disabled]){background:var(--tonal-strong)}
+:host :is(main,dialog) button.active{background:var(--accent);color:var(--onaccent);box-shadow:0 1px 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+:host :is(main,dialog) button.active:hover:not([disabled]){background:color-mix(in srgb,var(--accent) 88%,var(--ink))}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary):active:not([disabled]){transform:scale(.98)}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary)[disabled]{opacity:.45;cursor:not-allowed}
+:host :is(main,dialog) :is(button,a,summary,input,select,textarea):focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+:host :is(main,dialog) :is(button[data-action$="delete"],button[data-action$="remove"],button.danger){color:var(--danger)}
+:host :is(main,dialog) :is(button[data-action$="delete"],button[data-action$="remove"],button.danger):is(:not([class]),[class=""],.danger){background:var(--danger-soft);border-color:transparent}
+
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary,button.danger,.workspace-add,.experience-shopping-mode,.catalog-edit-action){border-radius:var(--btn-radius)!important}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([data-action$="delete"]):not([data-action$="remove"]){background:var(--tonal)!important;border-color:transparent!important;color:var(--ink)}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([disabled]):hover{background:var(--tonal-strong)!important}
+:host :is(main,dialog) button.danger{background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}
+/* Fields */
+:host :is(main,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),select,textarea){min-height:var(--btn-h);border-radius:var(--field-radius);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:var(--fs-input);line-height:1.35;padding:10px 12px;box-sizing:border-box;max-width:100%}
+:host :is(main,dialog) textarea{min-height:96px;resize:vertical}
+:host :is(main,dialog) select:not([multiple]):not(#x){-webkit-appearance:none;appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;text-overflow:ellipsis}
+:host :is(main,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),select,textarea){background-color:var(--surface)!important;border:1px solid var(--line-strong)!important}
+:host :is(main,dialog) [class*="search-field"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]):not(#x){border:0!important;box-shadow:none!important;min-height:40px}
+:host :is(main,dialog) .calendar-filters select:not([multiple]):not(#x){font-size:14px;padding:8px 26px 8px 10px;min-height:40px;background-position:right 8px center;background-size:14px}
+:host :is(main,dialog) .recipe-import-card>summary{white-space:nowrap;justify-content:center;gap:8px}
+:host :is(main,dialog) .recipe-import-card>summary::before,:host :is(main,dialog) .recipe-import-card>summary::after{display:none!important}
+:host :is(main,dialog) :is(input,select,textarea):focus{border-color:var(--accent)}
+:host :is(main,dialog) ::placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+:host :is(main,dialog) label>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){display:block;width:100%;margin-top:6px;margin-bottom:0}
+
+/* Surfaces */
+:host :is(main,dialog) :is(section,.card,details.experience-disclosure){border-radius:var(--card-radius)}
+@media (max-width:600px){:host :is(main,dialog) :is(section,.card,details.experience-disclosure){border-radius:16px}}
+
+/* Progress */
+:host :is(main,dialog) progress{-webkit-appearance:none;appearance:none;width:100%;height:8px;border:0;border-radius:999px;background:var(--tonal);overflow:hidden;accent-color:var(--accent)}
+:host :is(main,dialog) progress::-webkit-progress-bar{background:var(--tonal);border-radius:999px}
+:host :is(main,dialog) progress::-webkit-progress-value{background:var(--accent);border-radius:999px;transition:width .3s ease}
+:host :is(main,dialog) progress::-moz-progress-bar{background:var(--accent);border-radius:999px}
+`;
+
+// Child dashboards: playful, colourful and big for young kids, calmer for teens.
+export const KIDS_CSS = String.raw`
+:host .child-dashboard{--kid-a:#ff8a3d;--kid-b:#ff5d8f;--kid-c:#ffd23f;--kid-ink:#2b2340;--kid-card:#ffffff;--kid-bg:linear-gradient(180deg,#e8f6ff 0%,#fff6e9 100%);font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;color:var(--kid-ink);background:var(--kid-bg);border-radius:28px}
+:host .child-dashboard[data-child-dashboard="explorer"]{--kid-a:#2bb3a3;--kid-b:#5b6cff;--kid-c:#ffc94d;--kid-bg:linear-gradient(180deg,#e9f7f4 0%,#eef0ff 100%)}
+:host .child-dashboard[data-child-dashboard="teen"]{--kid-a:#6d5efc;--kid-b:#c04dff;--kid-c:#ffd166;--kid-ink:#1f1d2b;--kid-bg:linear-gradient(180deg,#f3f2fb 0%,#f7f7fa 100%);font-family:inherit}
+:host .child-dashboard .child-hero{background:linear-gradient(135deg,var(--kid-a),var(--kid-b));color:#fff;border:0;border-radius:28px;box-shadow:0 18px 40px -18px color-mix(in srgb,var(--kid-b) 70%,transparent);grid-template-columns:minmax(0,1fr)}
+:host .child-dashboard .child-hero :is(h2,p,small,strong){color:#fff}
+:host .child-dashboard .child-hero-art{background:rgba(255,255,255,.22);width:72px;height:72px;border-radius:24px;font-size:40px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+:host .child-dashboard .child-greeting h2{font-size:clamp(26px,6vw,34px);font-weight:800;letter-spacing:-.01em}
+:host .child-dashboard .child-greeting p{font-size:16px;opacity:.95}
+:host .child-dashboard .child-progress strong{font-size:40px;font-weight:800;color:#fff}
+:host .child-dashboard progress{height:16px;background:rgba(255,255,255,.3);accent-color:var(--kid-c)}
+:host .child-dashboard progress::-webkit-progress-bar{background:rgba(255,255,255,.3);border-radius:999px}
+:host .child-dashboard progress::-webkit-progress-value{background:var(--kid-c);border-radius:999px}
+:host .child-dashboard progress::-moz-progress-bar{background:var(--kid-c);border-radius:999px}
+:host .child-dashboard .child-star-trail{color:var(--kid-c);font-size:32px;gap:6px;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+:host .child-dashboard .child-all-done{margin:4px 0 0;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.22);font-weight:800;font-size:18px}
+:host .child-dashboard .child-tasks{background:transparent;border:0;box-shadow:none;padding:0}
+:host .child-dashboard .child-tasks>h2,:host .child-dashboard .child-week-card>h2,:host .child-dashboard .child-week-card>h3{font-size:22px;font-weight:800;color:var(--kid-ink)}
+:host .child-dashboard .child-task-card{background:var(--kid-card);border:0;border-radius:24px;padding:16px;box-shadow:0 10px 28px -16px color-mix(in srgb,var(--kid-ink) 45%,transparent)}
+:host .child-dashboard .child-task-card>span:not(.child-task-icon){font-size:19px;font-weight:750;color:var(--kid-ink)}
+:host .child-dashboard .child-task-icon{width:56px;height:56px;border-radius:18px;font-size:30px;background:color-mix(in srgb,var(--kid-c) 35%,#fff)}
+:host .child-dashboard .child-task-card[data-completed="true"]{background:color-mix(in srgb,#2ecc71 14%,#fff);border:0}
+:host .child-dashboard .child-task-card[data-completed="true"] .child-task-icon{background:#2ecc71;color:#fff;font-weight:800}
+:host .child-dashboard .child-task-card[data-completed="true"]>span:not(.child-task-icon){text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
+:host .child-dashboard :is(.child-task-card,.access-routine-step) button{min-height:52px;border-radius:999px;border:0;font-size:17px;font-weight:800;background:linear-gradient(135deg,var(--kid-a),var(--kid-b));color:#fff;box-shadow:0 8px 18px -10px var(--kid-b);transition:transform .12s ease}
+:host .child-dashboard :is(.child-task-card,.access-routine-step) button:active{transform:scale(.96)}
+:host .child-dashboard .child-task-card[data-completed="true"]>button{background:#fff;color:#1f8f50;box-shadow:inset 0 0 0 2px #2ecc71}
+:host .child-dashboard .access-routine-step{background:color-mix(in srgb,var(--kid-c) 22%,#fff);border-radius:20px}
+:host .child-dashboard .access-routine-step progress{background:rgba(0,0,0,.08)}
+:host .child-dashboard .access-routine-step progress::-webkit-progress-bar{background:rgba(0,0,0,.08)}
+:host .child-dashboard .access-routine-step progress::-webkit-progress-value{background:linear-gradient(90deg,var(--kid-a),var(--kid-b))}
+:host .child-dashboard .child-week-card{background:var(--kid-card);border:0;border-radius:24px;padding:18px;box-shadow:0 10px 28px -16px color-mix(in srgb,var(--kid-ink) 45%,transparent)}
+:host .child-dashboard .child-week-card>strong{color:var(--kid-b);font-size:36px;font-weight:800}
+:host .child-dashboard .child-week-card progress{background:color-mix(in srgb,var(--kid-ink) 8%,#fff)}
+:host .child-dashboard .child-week-card progress::-webkit-progress-bar{background:color-mix(in srgb,var(--kid-ink) 8%,#fff)}
+:host .child-dashboard .child-week-card progress::-webkit-progress-value{background:linear-gradient(90deg,var(--kid-a),var(--kid-b))}
+:host .child-dashboard .child-week-card progress::-moz-progress-bar{background:var(--kid-b)}
+:host .child-dashboard .child-shopping{background:var(--kid-card);border:0;border-radius:22px;box-shadow:0 10px 28px -16px color-mix(in srgb,var(--kid-ink) 45%,transparent)}
+:host main.child-dashboard[data-child-dashboard="teen"] .child-hero.child-hero{border-radius:22px;background:linear-gradient(135deg,var(--kid-a),var(--kid-b));color:#fff}
+:host .child-dashboard[data-child-dashboard="teen"] :is(.child-task-card,.access-routine-step) button{font-size:15px;font-weight:700;min-height:44px}
+:host .child-dashboard[data-child-dashboard="teen"] .child-task-card{border-radius:18px}
+@media (prefers-reduced-motion:reduce){:host .child-dashboard *{transition:none!important}}
+`;

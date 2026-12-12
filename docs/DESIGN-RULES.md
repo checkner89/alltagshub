@@ -1,0 +1,52 @@
+# Alltagshub design rules
+
+Version 0.58.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
+
+Every new screen follows these rules. If something does not fit, change the rule here first, not a single screen.
+
+## Type scale
+
+| Role | Size | Weight | Use |
+| --- | --- | --- | --- |
+| Display | 28 px | 720, letter-spacing −0.02 em | Page title (h1) |
+| Headline | 20 px | 680 | Section title (h2) |
+| Title | 17 px | 650 | Card title (h3) |
+| Body | 15 px | 400 | Running text, buttons |
+| Label | 13 px | 600, ink colour | Field labels |
+| Caption | 13 px | 400, muted | Meta text, hints |
+| Micro | 12 px | 600 | Badges, counters |
+| Input | 16 px | 400 | Text in fields (prevents iOS zoom) |
+
+No other sizes. No hyphenation in buttons, labels or headings.
+
+## Spacing
+
+4-point grid: 4, 8, 12, 16, 24, 32. Label to field 6 px, field to next field 12 px, inside a card 16 px, between cards 12 px (phone) or 16 px.
+
+## Buttons
+
+- Height 44 px, padding 10 × 18 px, 15 px / 600, pill shape.
+- **Primary** (`button.active`): filled accent, white text. One per area.
+- **Secondary** (default): tonal background (ink at 6 %), no border.
+- **Danger** (`button.danger`, delete/remove actions): tonal red background, red text.
+- Icon buttons: 44 × 44 px.
+- Text stays on one line where possible. Long labels wrap balanced, never with hyphens. Action rows wrap so each button keeps its full label.
+
+## Fields
+
+44 px minimum height, 12 px radius, 1 px border (ink at 20 %), surface background, custom chevron for selects. Focus: accent border plus a 3 px accent ring. Textareas start at 96 px.
+
+## Surfaces and colours
+
+- Page: `--bg`. Cards: `--surface`, 20 px radius (16 px on phones), hairline border.
+- Accent only for the primary action, the active state and links.
+- Success, warning and danger only for status, always with text, never colour alone.
+- No coloured side or top stripes on cards.
+
+## Progress
+
+8 px pill bar, tonal track, accent fill.
+
+## Child dashboards
+
+Own playful layer (`KIDS_CSS`): gradient hero per mode (Adventure orange/pink, Explorer teal/blue, Teens violet), big rounded cards, emoji per task, 52 px pill buttons, gold star trail, a "done" state with a green check, and a celebration line when everything is done. Teens keep the colours but use the normal type and 44 px buttons. Motion respects "reduce motion".

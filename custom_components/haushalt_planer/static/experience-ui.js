@@ -1,7 +1,8 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.57.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.57.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.57.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.57.0';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.58.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.58.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.58.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.58.0';
+import {KIDS_CSS} from './design-rules.js?v=0.58.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -276,8 +277,8 @@ export function childDashboardSummary(data){
 }
 function childTaskIcon(title){
  const value=String(title||'').toLowerCase();
- for(const [re,emoji] of [[/zahn|teeth|tooth/,'🪥'],[/anzieh|dress|kleidung/,'👕'],[/hund|dog|pet|katze|cat/,'🐾'],[/bett|bed/,'🛏️'],[/schul|school|rucksack|backpack/,'🎒'],[/tisch|table|spuel|spül|dish/,'🍽️'],[/zimmer|room|aufraeum|aufräum|tidy/,'🧺'],[/pflanz|plant|garten|garden/,'🌱'],[/müll|muell|trash|rubbish/,'♻️']])if(re.test(value))return emoji;
- return '✦';
+ for(const [re,emoji] of [[/zahn|zähn|zaehn|teeth|tooth/,'🪥'],[/blume|gieß|giess|flower|water/,'🌷'],[/hausaufgab|homework|lesen|read|lern|learn/,'📚'],[/wäsche|waesche|laundry|socken|socks/,'🧦'],[/koch|cook|back|bake/,'🍳'],[/anzieh|dress|kleidung/,'👕'],[/hund|dog|pet|katze|cat/,'🐾'],[/bett|bed/,'🛏️'],[/schul|school|rucksack|backpack/,'🎒'],[/tisch|table|spuel|spül|dish/,'🍽️'],[/zimmer|room|aufraeum|aufräum|tidy/,'🧺'],[/pflanz|plant|garten|garden/,'🌱'],[/müll|muell|trash|rubbish/,'♻️']])if(re.test(value))return emoji;
+ return '⭐';
 }
 function childDashboardUI(p,t){
  if(p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.demoActive||!p.isConnected||!p.hass?.user?.id)return;
@@ -295,6 +296,7 @@ function childDashboardUI(p,t){
  const status=el(p,'div');status.className='child-progress';
  status.append(el(p,'strong',String(done)+' / '+String(total)),el(p,'small',t('Heute erledigt','Completed today')));
  if(total){const progress=el(p,'progress');progress.max=total;progress.value=done;progress.setAttribute('aria-label',t('Meine Aufgaben heute','My tasks today'));status.append(progress)}
+ if(total>0&&done>=total){const party=el(p,'p',young?t('Alles geschafft! 🎉','All done! 🎉'):t('Alles erledigt für heute 🎉','All done for today 🎉'));party.className='child-all-done';status.append(party)}
  if(young&&total>0&&total<=12){const trail=el(p,'div');trail.className='child-star-trail';trail.setAttribute('aria-hidden','true');for(let i=0;i<total;i++)trail.append(el(p,'span',i<done?'★':'☆'));status.append(trail)}
  hero.append(status);oldSummary.before(hero);oldSummary.hidden=true;
  const taskSection=grid.querySelector(':scope > section');if(taskSection){
@@ -313,7 +315,7 @@ function childDashboardUI(p,t){
  if(weekly){const week=el(p,'section');week.className='child-week-card';week.append(el(p,'h2',young?t('Meine Sterne diese Woche','My stars this week'):t('Meine Woche','My week')),el(p,'strong',weekly.done+' / '+weekly.total),el(p,'small',t('Eigene Aufgaben erledigt','My completed tasks')));if(weekly.total){const bar=el(p,'progress');bar.max=weekly.total;bar.value=weekly.done;bar.setAttribute('aria-label',t('Mein Wochenfortschritt','My weekly progress'));week.append(bar)}grid.after(week)}
  const shop=grid.querySelector(':scope > section:nth-child(2)');
  if(shop){const details=el(p,'details');details.className='child-shopping';details.open=record(p).disclosures?.['child-shopping']??false;details.dataset.experienceDisclosure='child-shopping';const summary=el(p,'summary',(playful?'🛒  ':'')+t('Beim Einkauf helfen','Help with shopping'));const h=shop.querySelector(':scope > h2');h?.remove();details.append(summary,...shop.children);shop.replaceWith(details)}
- if(p.data.preferences?.child_rewards_enabled===true&&linked)childRewardPanel(p,t,main);if(p.data.access.child_wallet===true&&linked)childWalletPanel(p,t,main);if(linked)sharedFamilyPlanUI(p,t,main,true);p.shadowRoot.append(el(p,'style',childDashboardCSS));
+ if(p.data.preferences?.child_rewards_enabled===true&&linked)childRewardPanel(p,t,main);if(p.data.access.child_wallet===true&&linked)childWalletPanel(p,t,main);if(linked)sharedFamilyPlanUI(p,t,main,true);p.shadowRoot.append(el(p,'style',childDashboardCSS),el(p,'style',KIDS_CSS));
 }
 // Explicit load only. Responses are scoped to this panel, session and currently connected account.
 // Pocket money is an offline record of real-world cash, not a payment system.

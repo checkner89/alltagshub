@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.57.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.58.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -352,6 +352,8 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 ### Optional child dashboard (0.41.9)
 
+From 0.58.0 the child views are much more colourful: Adventure in orange and pink, Explorer in teal and blue, Teens in violet, with big cards, an emoji per task and a small celebration when everything is done.
+
 An administrator can assign the Child role to a non-admin HA account in **Manage → Users & devices**, link the account to a household person and choose a presentation: Standard (off), Adventure (approx. ages 4–7), Explorer (approx. ages 8–12), or Teens (approx. ages 13+). Age bands are guidance; no birth date is needed. The child signs in using their own HA account and sees their own tasks today, checklist steps and weekly progress. Stars indicate completed tasks, not a balance. When shopping is enabled, the existing shared shopping list remains optionally expandable. No new permissions to private profiles, finance, direct reward redemption or HA devices. Restrictions apply within Alltagshub, not the rest of Home Assistant.
 
 Under task management → task templates → Children & family routines there are eight editable routine checklists. They are added as unscheduled drafts; an adult adjusts, assigns and explicitly saves them. The personal reward shop includes 22 editable ideas for different age groups and shared activities. Basic needs or affection must not depend on points.
@@ -494,7 +496,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.57.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.58.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

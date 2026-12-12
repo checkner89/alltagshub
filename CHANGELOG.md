@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.58.0
+
+- **Klare Designregeln:** Eine feste Schriftskala, einheitliche Abstände, Knöpfe als ruhige Pillen (Hauptaktion farbig, sonst dezent getönt, Löschen rot getönt), Felder mit gleicher Höhe, gleichem Rahmen und eigenem Auswahlpfeil, schlanke Fortschrittsbalken. Festgehalten in docs/DESIGN-RULES.md. / Clear design rules for type, spacing, buttons, fields and progress (docs/DESIGN-RULES.md).
+- **Formulare aufgeräumt:** Feldbeschriftungen stehen überall gleich weit über dem Feld, zwischen Feldern und vor leeren Zuständen ist wieder Abstand, Knopftexte werden nicht mehr getrennt („spei-chern“), Aktionsleisten umbrechen sauber. / Consistent field spacing, no hyphenated button labels.
+- **Kinderdashboards:** Bunter Kopfbereich je Stufe, große runde Karten, passende Emojis pro Aufgabe, große Pillenknöpfe, goldene Sterne und eine kleine Feier, wenn alles erledigt ist. Teens bleiben ruhiger. / Much more colourful child dashboards.
+
 ## 0.57.0
 
 - **Essensideen mit deinen Rezepten:** Die KI-Karte im Essensplan bekommt die Titel deiner gespeicherten und importierten Rezepte mit (abschaltbar). Passende Ideen sind als „Aus deinen Rezepten“ markiert und verknüpfen beim Übernehmen dein vorhandenes Rezept. / AI meal ideas can include your own recipes and link them.
