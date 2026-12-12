@@ -12,6 +12,14 @@ class AIAssistantTests(unittest.TestCase):
     def setUp(self):
         self.payload={"mode":"recipe","entity":"ai_task.example","text":"Pasta for 2","language":"en","consent":True}
 
+    def test_answers_in_the_interface_language(self):
+        for code,name in (("pl","Polish"),("sv","Swedish"),("it","Italian")):
+            _,_,data=ai.request_data({**self.payload,"language":code})
+            self.assertIn("Respond in "+name+".",data["instructions"])
+        _,_,data=ai.request_data({**self.payload,"mode":"meal_recipes"})
+        self.assertIn("seasonal",data["instructions"])
+        self.assertIn("own recipe",data["instructions"])
+
     def test_request_contains_only_explicit_text_and_fixed_task(self):
         mode,entity,data=ai.request_data(self.payload)
         self.assertEqual(mode,"recipe")

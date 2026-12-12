@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Alltagshub version / Version
-      description: Settings → Marketplace → Alltagshub, e.g. 0.56.0
+      description: Settings → Marketplace → Alltagshub, e.g. 0.57.0
     validations:
       required: true
   - type: input

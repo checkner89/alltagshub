@@ -1,7 +1,7 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.56.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.56.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.56.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.56.0';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.57.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.57.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.57.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.57.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -709,7 +709,8 @@ function contentFirst(p,t,main){
  }
  if(p.tab==='meals'){
   const sugg=kids('section.weekly-suggestions'),ws=kids('.meal-workspace');
-  if(sugg&&ws){const wrap=el(p,'details');wrap.className='weekly-suggestions-disclosure';wrap.dataset.experienceDisclosure='weekly-suggestions';const sum=el(p,'summary',t('Woche automatisch vorschlagen','Suggest the week automatically'));wrap.append(sum);sugg.before(wrap);wrap.append(sugg);wrap.open=r.disclosures?.['weekly-suggestions']===true||!!sugg.querySelector('.weekly-results');ws.after(wrap);const h=sugg.querySelector(':scope>.head');if(h)h.hidden=true}
+  // Meal ideas come from the AI card (with the household's own recipes); the rule-based week generator duplicated it.
+  if(sugg)sugg.remove();void ws;
  }
  if(p.tab==='pantry'){
   const w=kids('.pantry-workspace'),inv=w?.querySelector(':scope>.pantry-inventory'),ed=w?.querySelector(':scope>.shopping-editor');

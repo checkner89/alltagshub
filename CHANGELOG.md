@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.57.0
+
+- **Essensideen mit deinen Rezepten:** Die KI-Karte im Essensplan bekommt die Titel deiner gespeicherten und importierten Rezepte mit (abschaltbar). Passende Ideen sind als „Aus deinen Rezepten“ markiert und verknüpfen beim Übernehmen dein vorhandenes Rezept. / AI meal ideas can include your own recipes and link them.
+- **Jahreszeit:** Die Anfrage nennt die aktuelle Jahreszeit, die Ideen nutzen saisonale Zutaten. Die KI antwortet in der Oberflächensprache. / Season-aware ideas, answers in the interface language.
+- **Bilder:** Neue KI-Gerichte können ein Bild erzeugen, das beim Speichern mit dem Rezept abgelegt wird. Beim Rezeptimport per Website-Adresse wird das Rezeptbild der Seite mitgeladen. / Images for AI dishes and for recipes imported from a URL.
+- **Ohne KI ausgegraut:** Ist keine KI eingerichtet, zeigt der Essensplan die Karte ausgegraut mit Hinweis und „KI einrichten“. Der regelbasierte Bereich „Woche automatisch vorschlagen“ entfällt, weil er sich mit der KI-Karte doppelte. / Greyed-out AI card until AI is set up; duplicate rule-based week generator removed.
+
+## 0.56.1
+
+- **Polnisch:** Mengenangaben richten sich jetzt nach der Zahl (1 pozycja, 3 pozycje, 5 pozycji). / Polish count words follow the number.
+- **Handy-Ansicht:** In „Alle Aufgaben“ steht „Bearbeiten“ unter der Aufgabe, dadurch haben Titel und Wochentage die volle Breite. Kennzahl-Kacheln (Meine Aufgaben, Vorräte, Wartung, Statistik) sehen einheitlich aus. Umschalter mit bis zu drei Optionen passen in die Breite. Der Raumfilter im Kalender heißt kurz „Räume“ und wird nicht mehr abgeschnitten. / Mobile layout fixes for the task library, metric tiles, segmented controls and the calendar room filter.
+- **Fehler behoben:** Nach einer Aktualisierung im Hintergrund konnten Knöpfe wie „+“ oder „+ Belohnung“ ausgegraut bleiben, bis man die Seite wechselte. / Buttons no longer stay disabled after a background refresh.
+
 ## 0.56.0
 
 - **Fünf neue Sprachen:** Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, jeweils mit der kompletten Oberfläche (über 2.300 Texte), Datumsangaben und Home-Assistant-Texten. Alltagshub spricht damit neun Sprachen. / Polish, Danish, Spanish, Italian and Swedish interface and HA translations; nine languages in total.
