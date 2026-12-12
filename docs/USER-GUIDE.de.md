@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.57.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.58.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -354,6 +354,8 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 ### Optionales Kinderdashboard (0.41.9)
 
+Ab 0.58.0 sind die Kinderansichten deutlich farbiger: Abenteuer in Orange und Pink, Entdecker in Türkis und Blau, Teens in Violett, mit großen Karten, einem Emoji pro Aufgabe und einer kleinen Feier, wenn alles erledigt ist.
+
 Ein Administrator kann unter **Verwaltung → Benutzer & Geräte** ein nicht-administratives HA-Konto mit der Rolle Kind versehen, es mit einer Haushaltsperson verknüpfen und die Darstellung auswählen: Standard (aus), Abenteuer (ca. 4–7 Jahre), Entdecker (ca. 8–12 Jahre) oder Teens (ab ca. 13 Jahren). Die Altersbereiche sind Orientierung; es wird kein Geburtsdatum benötigt. Das Kind meldet sich mit seinem eigenen HA-Konto an und sieht seine eigenen heutigen Aufgaben, Checklisten-Schritte und den persönlichen Wochenfortschritt. Sterne stehen nur für erledigte Aufgaben, nicht für ein Guthaben. Bei freigegebenem Einkaufsmodul bleibt die bestehende gemeinsame Einkaufsliste optional aufklappbar. Keine zusätzlichen Berechtigungen für private Profile, Finanzen, direkte Belohnungseinlösung oder HA-Geräte. Die Einschränkungen gelten in Alltagshub, nicht für die restliche Home-Assistant-Oberfläche.
 
 Unter Aufgabenverwaltung → Aufgabenvorlagen → Kinder & Familienroutinen stehen acht bearbeitbare Routinen mit Checklisten bereit. Sie werden als unplanter Entwurf übernommen; eine erwachsene Person passt sie an, weist sie zu und speichert bewusst. Im persönlichen Belohnungsshop gibt es 22 bearbeitbare Ideen für unterschiedliche Altersgruppen und gemeinsame Aktivitäten. Grundbedürfnisse oder Zuwendung sind nicht an Punkte zu knüpfen.
@@ -496,7 +498,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.57.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.58.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
