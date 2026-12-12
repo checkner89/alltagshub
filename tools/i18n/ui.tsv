@@ -2318,3 +2318,16 @@ evening	soir	avond
 Support Alltagshub	Soutenir Alltagshub	Alltagshub steunen
 Alltagshub is free and stays free. If it saves you time, you can support further development.	Alltagshub est gratuit et le restera. S'il vous fait gagner du temps, vous pouvez soutenir son développement.	Alltagshub is gratis en blijft dat. Bespaart het je tijd, dan kun je de verdere ontwikkeling steunen.
 All features stay free for everyone. Support does not unlock anything.	Toutes les fonctions restent gratuites pour tous. Le soutien ne débloque rien.	Alle functies blijven gratis voor iedereen. Steun ontgrendelt niets.
+From your recipes	De vos recettes	Uit je recepten
+Unable to generate image. Check the image provider in AI settings and its model in Home Assistant.	Impossible de créer l'image. Vérifie le fournisseur d'images dans les réglages IA et son modèle dans Home Assistant.	Afbeelding kon niet worden gemaakt. Controleer de beeldaanbieder in de AI-instellingen en het model in Home Assistant.
+Include my recipes (titles are sent)	Inclure mes recettes (les titres sont envoyés)	Mijn recepten meenemen (titels worden verstuurd)
+Suggest meals (AI)	Proposer des repas (IA)	Maaltijden voorstellen (AI)
+AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → AI.	L'IA doit d'abord être configurée : ajoute un fournisseur d'IA dans Home Assistant et choisis-le dans Réglages → IA.	Eerst moet AI worden ingesteld: voeg een AI-aanbieder toe in Home Assistant en kies die onder Instellingen → AI.
+Set up AI	Configurer l'IA	AI instellen
+Season	Saison	Seizoen
+prefer seasonal ingredients	privilégier les ingrédients de saison	bij voorkeur seizoensgebonden ingrediënten
+The household's own recipes (prefer fitting ones, copy the title exactly)	Recettes du foyer (privilégier celles qui conviennent, reprendre le titre exactement)	Eigen recepten van het huishouden (passende voorkeur geven, titel exact overnemen)
+winter	hiver	winter
+spring	printemps	lente
+summer	été	zomer
+autumn	automne	herfst

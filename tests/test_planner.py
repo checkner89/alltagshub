@@ -1501,6 +1501,15 @@ class GeneratedMealTests(unittest.TestCase):
         self.assertEqual(len(self.data["recipes"]),2)
         self.assertEqual(self.data["meals"][1]["recipe_id"],linked)
 
+    def test_generated_image_is_attached_to_the_new_recipe(self):
+        from household_test.meals import save_generated_meal
+        save_generated_meal(self.data,{**self.payload,"generated_image":"ignored-here"},self.today,"0"*64+".jpg")
+        recipe=next(r for r in self.data["recipes"] if r["id"]==self.data["meals"][0]["recipe_id"])
+        self.assertEqual(recipe["images"],["0"*64+".jpg"])
+        save_generated_meal(self.data,{**self.payload,"date":"2026-12-01"},self.today,"1"*64+".jpg")
+        self.assertEqual(len(self.data["recipes"]),1)
+        self.assertEqual(self.data["recipes"][0]["images"],["1"*64+".jpg","0"*64+".jpg"])
+
     def test_failed_write_leaves_both_collections_unchanged(self):
         from household_test.meals import save_generated_meal
         from copy import deepcopy

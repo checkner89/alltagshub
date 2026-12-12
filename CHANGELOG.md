@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.57.0
+
+- **Essensideen mit deinen Rezepten:** Die KI-Karte im Essensplan bekommt die Titel deiner gespeicherten und importierten Rezepte mit (abschaltbar). Passende Ideen sind als „Aus deinen Rezepten“ markiert und verknüpfen beim Übernehmen dein vorhandenes Rezept. / AI meal ideas can include your own recipes and link them.
+- **Jahreszeit:** Die Anfrage nennt die aktuelle Jahreszeit, die Ideen nutzen saisonale Zutaten. Die KI antwortet in der Oberflächensprache. / Season-aware ideas, answers in the interface language.
+- **Bilder:** Neue KI-Gerichte können ein Bild erzeugen, das beim Speichern mit dem Rezept abgelegt wird. Beim Rezeptimport per Website-Adresse wird das Rezeptbild der Seite mitgeladen. / Images for AI dishes and for recipes imported from a URL.
+- **Ohne KI ausgegraut:** Ist keine KI eingerichtet, zeigt der Essensplan die Karte ausgegraut mit Hinweis und „KI einrichten“. Der regelbasierte Bereich „Woche automatisch vorschlagen“ entfällt, weil er sich mit der KI-Karte doppelte. / Greyed-out AI card until AI is set up; duplicate rule-based week generator removed.
+
 ## 0.56.1
 
 - **Polnisch:** Mengenangaben richten sich jetzt nach der Zahl (1 pozycja, 3 pozycje, 5 pozycji). / Polish count words follow the number.

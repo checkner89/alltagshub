@@ -96,12 +96,18 @@ function renderSettings(p,t,locale){
  area.append(el(p,'small',''));
 }
 export function recipeInput(d){return [d?.title,d?.yield?'Servings: '+d.yield:'',d?.ingredients,d?.instructions,d?.notes].filter(Boolean).join('\n\n')}
-export function composeMealRequest(text,plan,foodRules,locale){
+export function mealSeason(date,latitude,locale){
+ const t=(de,en)=>locale==='de'?de:en,month=Number(String(date||'').slice(5,7))||1,south=Number(latitude)<0,index=Math.floor(((south?month+6:month)%12)/3);
+ return [t('Winter','winter'),t('Frühling','spring'),t('Sommer','summer'),t('Herbst','autumn')][index];
+}
+export function composeMealRequest(text,plan,foodRules,locale,extra={}){
  const t=(de,en)=>locale==='de'?de:en,rows=[];
  for(const [key,label] of [['count',t('Mahlzeiten','Meals')],['minutes',t('Maximale Kochzeit (Min.)','Maximum cooking time (min)')],['budget',t('Budget','Budget')],['stock',t('Vorhandene Zutaten','Available ingredients')]]){
   const value=String(plan?.[key]??'').trim();if(value)rows.push(label+': '+value);
  }
  if(foodRules)rows.push(foodRules);
+ if(extra.season)rows.push(t('Jahreszeit','Season')+': '+extra.season+' – '+t('bevorzugt saisonale Zutaten','prefer seasonal ingredients'));
+ if(extra.library?.length)rows.push(t('Eigene Rezepte des Haushalts (passende bevorzugen, Titel exakt übernehmen)','The household\'s own recipes (prefer fitting ones, copy the title exactly)')+': '+extra.library.join('; '));
  return [String(text||'').trim()||(rows.length?t('Schlage passende Mahlzeiten oder Rezepte vor.','Suggest suitable meals or recipes.'):''),rows.join('\n')].filter(Boolean).join('\n\n');
 }
 function selectedFoodRules(p,s,t){
@@ -109,8 +115,21 @@ function selectedFoodRules(p,s,t){
  const people=(p.data.people||[]).filter(x=>s.foodIds.has(x.id)&&x.food);
  return [['avoid',t('Zwingend ausschließen','Strictly exclude')],['dislike',t('Nicht bevorzugt','Disliked')],['prefer',t('Bevorzugt','Preferred')],['style',t('Ernährungsweise','Dietary style')]].map(([key,title])=>{const values=[...new Set(people.map(x=>String(x.food[key]||'').trim()).filter(Boolean))];return values.length?title+': '+values.join('; '):''}).filter(Boolean).join('\n');
 }
-function effectiveRequest(p,s,t,locale){return composeMealRequest(s.text,s.plan,selectedFoodRules(p,s,t),locale)}
+function effectiveRequest(p,s,t,locale){if(modes[p.tab]!=='meals')return composeMealRequest(s.text,s.plan,selectedFoodRules(p,s,t),locale);return composeMealRequest(s.text,s.plan,selectedFoodRules(p,s,t),locale,{season:mealSeason(p.data?.today,p.hass?.config?.latitude,locale),library:s.useLibrary!==false?(s.library||[]).map(r=>r.title):[]})}
+function aiLanguage(p,locale){const code=String(p.hass?.locale?.language||p.hass?.language||'').toLowerCase().slice(0,2);return ['de','en','fr','nl','pl','da','es','it','sv'].includes(code)?code:locale}
+const titleKey=x=>String(x||'').toLocaleLowerCase().replace(/\s+/g,' ').trim();
+async function loadLibrary(p,s){
+ if(s.library||p.data.preferences?.recipes_enabled===false)return;
+ const seen=new Map();
+ for(const [favorites,page] of [[true,0],[false,0],[false,1],[false,2],[false,3]]){
+  const result=await p.request('recipe_read',{action:'list',query:'',favorites,page,thumbnails:false});
+  for(const row of result?.items||[]){const title=String(row.title||'').replace(/[;\n]+/g,' ').trim().slice(0,80);if(title&&!seen.has(titleKey(title)))seen.set(titleKey(title),{id:row.id,title,servings:p.recipeBase?.(row)||2})}
+  if(seen.size>=80||!favorites&&(page+1)*(result?.page_size||24)>=(result?.total||0))break;
+ }
+ s.library=[...seen.values()].slice(0,80);
+}
 async function generate(p,s,t,locale){
+ if(modes[p.tab]==='meals'&&s.useLibrary!==false&&!s.library){try{await loadLibrary(p,s)}catch{s.library=[]}if(!permitted(p)||states.get(p)!==s)return}
  const source=effectiveRequest(p,s,t,locale);
  if(!permitted(p)||p.busy||s.busy||p.activeDialog||!source.trim()||source.length>12000||!s.entity||s.entity!==defaultEntity(p))return;
  const epoch=++s.epoch,mode=modes[p.tab],entity=s.entity;
@@ -118,7 +137,7 @@ async function generate(p,s,t,locale){
  s.busy=true;s.error='';s.result=null;p.render();
  try{
   const wireMode=mode==='meals'&&p.data.preferences?.recipes_enabled!==false?'meal_recipes':mode;
-  const result=await p.request('ai_draft',{mode:wireMode,entity,text:source,language:locale,consent:true});
+  const result=await p.request('ai_draft',{mode:wireMode,entity,text:source,language:aiLanguage(p,locale),consent:true});
   if(!current(p,s,epoch)||result?.mode!==wireMode||!result.draft)return;
   s.result=result.draft;s.resultWeek=p.mealWeek||p.data.week;s.resultRevision=p.data.revision;
  }catch(e){if(current(p,s,epoch))s.error=errorText(t,aiErrorKey(e))}
@@ -127,6 +146,32 @@ async function generate(p,s,t,locale){
 export function availableMealDates(week,today,rows,events,slot='dinner'){
  return Array.from({length:7},(_,i)=>addDays(week,i)).filter(day=>day>=today&&!rows.some(r=>r.date===day&&r.slot===slot)&&!events.some(r=>r.date===day));
 }
+function renderSuggestionImage(p,s,row,result,t,locale){
+ const entity=defaultImageEntity(p);if(!entity||p.hass?.user?.is_admin!==true||p.data.preferences?.recipes_enabled===false)return;
+ if(row.image){const img=el(p,'img');img.className='ai-suggestion-image';img.src='data:image/jpeg;base64,'+row.image;img.alt=t('KI-Illustration des Gerichts','AI illustration of the dish');result.append(img);return}
+ const make=button(p,row.imageBusy?t('Bild wird erstellt …','Generating image …'):t('Bild erzeugen','Generate image'),async()=>{
+  const title=String(row.title||'').trim().slice(0,160),epoch=s.epoch;if(!title||row.imageBusy||s.busy||p.busy||p.activeDialog||defaultImageEntity(p)!==entity)return;
+  if(!await p.confirmDialog(t('Nur diesen Gerichtstitel an den gewählten Bildanbieter senden? Es können Kosten entstehen: ','Send only this dish title to the selected image provider? Charges may apply: ')+title)||!current(p,s,epoch))return;
+  row.imageBusy=true;row.imageError='';p.render();
+  try{const response=await p.request('ai_draft',{mode:'recipe_image',entity,text:title,language:aiLanguage(p,locale),consent:true});if(!current(p,s,epoch)||response?.mode!=='recipe_image')return;const data=await downloadGeneratedImage(p,response.draft?.url);if(current(p,s,epoch))row.image=data}
+  catch{if(current(p,s,epoch))row.imageError=t('Bild konnte nicht erstellt werden. Prüfe in den KI-Einstellungen den Bildanbieter und in Home Assistant dessen Modell.','Unable to generate image. Check the image provider in AI settings and its model in Home Assistant.')}
+  finally{row.imageBusy=false;if(current(p,s,epoch))p.render()}
+ });make.dataset.aiSuggestionImage='true';make.disabled=!!row.imageBusy||s.busy||p.busy;result.append(make);
+ if(row.imageError){const note=el(p,'p',row.imageError);note.setAttribute('role','alert');result.append(note)}
+}
+// Meals page without AI: show the feature greyed out with a pointer to the AI settings.
+function renderLocked(p,t){
+ if(p.tab!=='meals'||!p.data?.access||p.data.access.restricted||p.data.preferences?.meals_enabled===false||p.data.preferences?.ai_enabled===true||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.wizard||p.hasActiveEditor?.())return;
+ const main=p.shadowRoot.querySelector('main');if(!main||main.querySelector('.ai-locked'))return;
+ const section=el(p,'section');section.className='alltagshub-ai ai-locked';section.setAttribute('aria-disabled','true');
+ section.append(el(p,'style','.ai-locked>h3,.ai-locked textarea,.ai-locked button[disabled]{opacity:.55}.ai-locked h3{margin:0 0 8px;font-size:var(--font-heading)}.ai-locked p{margin:0 0 12px;color:var(--muted)}.ai-locked textarea{width:100%;min-height:72px;box-sizing:border-box}.ai-locked .ai-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'));
+ section.append(el(p,'h3',t('Mahlzeiten vorschlagen (KI)','Suggest meals (AI)')),el(p,'p',t('Dafür muss zuerst KI eingerichtet werden: einen KI-Anbieter in Home Assistant hinzufügen und unter Einstellungen → KI auswählen.','AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → AI.')));
+ const area=el(p,'textarea');area.disabled=true;area.placeholder=t('z. B. Drei schnelle Abendessen …','e.g. Three quick dinners …');section.append(area);
+ const controls=el(p,'div');controls.className='ai-controls';const run=button(p,t('Vorschläge prüfen','Review suggestions'),()=>{});run.disabled=true;controls.append(run);
+ if(p.hass?.user?.is_admin){const setup=button(p,t('KI einrichten','Set up AI'),()=>p.openSettings('edit-ai'));setup.dataset.aiLockedSetup='true';controls.append(setup)}
+ section.append(controls);main.append(section);
+}
+function libraryMatch(s,row){return s.useLibrary===false?null:(s.library||[]).find(r=>titleKey(r.title)===titleKey(row.title))||null}
 async function adopt(p,s,row,t,target){
  if(!permitted(p)||p.busy||s.busy||p.activeDialog||!s.result)return;
  const epoch=s.epoch,mode=modes[p.tab];
@@ -143,7 +188,9 @@ async function adopt(p,s,row,t,target){
   if(mode==='meals'){
    const week=p.mealWeek||p.data.week,slot=target?.slot||'dinner',days=availableMealDates(week,p.data.today,p.mealRows||[],p.mealEvents||[],slot),day=target?.day||days[0];
    if(p.mealError||p.mealExternalError||!days.includes(day)||s.resultWeek!==week||s.resultRevision!==p.data.revision){p.notice=t('Bitte freie Mahlzeiten und aktuellen Plan erneut prüfen.','Review free meal slots and refresh the plan.');p.render();return}
-   p.mealDraft={...p.mealBlank(day),slot,title:row.title,note:row.note,weekly_revision:p.data.revision,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(row),revision:p.data.revision}: {})};p.mealPickerOpen=false;p.mealQuery=row.title.slice(0,200);p.mealRecipes=[];void p.mealRecipeSearch?.();
+   const own=libraryMatch(s,row);
+   if(own)p.mealDraft={...p.mealBlank(day),slot,title:own.title,recipe_id:own.id,servings:own.servings||2,base_servings:0,weekly_revision:p.data.revision};
+   else{const {image,...recipe}=row;p.mealDraft={...p.mealBlank(day),slot,title:row.title,note:row.note,weekly_revision:p.data.revision,...(row.ingredients&&row.instructions?{servings:Number(row.servings),generated_recipe:structuredClone(recipe),revision:p.data.revision,...(image?{generated_image:image}:{})}: {})}}p.mealPickerOpen=false;p.mealQuery=row.title.slice(0,200);p.mealRecipes=[];void p.mealRecipeSearch?.();
   }else if(mode==='shopping'){
    p.shoppingDraft={...p.blankShopping(),name:row.name,quantity:row.quantity};
   }else if(mode==='todos'){
@@ -215,6 +262,7 @@ function render(p,s,t,locale){
     const label=el(p,'label',title),field=el(p,'input');field.type=key==='count'||key==='minutes'?'number':'text';if(field.type==='number'){field.min='1';field.max=key==='count'?'7':'1440';field.step='1'}field.maxLength=key==='stock'?500:100;field.placeholder=placeholder;field.value=s.plan[key]||'';field.disabled=s.busy;field.addEventListener('input',()=>{s.plan[key]=field.value;s.result=null;sync()});label.append(field);fields.append(label);
    }
    details.append(fields);
+   if(p.data.preferences?.recipes_enabled!==false){const own=el(p,'label');own.className='checkline ai-own-recipes';const check=el(p,'input');check.type='checkbox';check.dataset.aiOwnRecipes='true';check.checked=s.useLibrary!==false;check.disabled=s.busy;check.addEventListener('change',()=>{s.useLibrary=check.checked;s.result=null;sync()});own.append(check,el(p,'span',t('Eigene Rezepte einbeziehen (Titel werden mitgesendet)','Include my recipes (titles are sent)')));details.append(own)}
   }
   const presets=el(p,'div');presets.className='ai-controls ai-prompt-presets';presets.setAttribute('role','group');presets.setAttribute('aria-label',t('Optionale Textvorlagen','Optional prompt templates'));const templates=aiPromptTemplates(mode,locale);if(recipe&&p.recipeCurrent?.()&&!p.recipeEditing)templates.push(['alternative',t('Vegetarische Alternative','Vegetarian alternative'),t('Schlage eine vegetarische Alternative zu folgendem Gericht vor: ','Suggest a vegetarian alternative to this dish: ')+String(p.recipeCurrent()?.title||'').slice(0,200)+t('. Gib Zutatenmengen und Zubereitungsschritte an.','. Include ingredient quantities and cooking steps.')]);for(const [id,title,prompt] of templates){const preset=button(p,title,()=>{if(!permitted(p)||states.get(p)!==s||s.busy||p.busy||p.activeDialog||s.text.trim())return;s.text=prompt;s.result=null;s.error='';input.value=prompt;sync();input.focus()});preset.dataset.aiPreset=id;preset.disabled=s.busy||p.busy||!!s.text.trim();presets.append(preset)}inputLabel.after(presets);
   const controls=el(p,'div');controls.className='ai-controls';const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Vorschläge prüfen','Review suggestions'),()=>generate(p,s,t,locale),'active');run.dataset.aiGenerate='true';
@@ -228,7 +276,7 @@ function render(p,s,t,locale){
  if(s.result){
   details.append(el(p,'h3',t('KI-Vorschläge · bitte prüfen','AI suggestions · review required')),el(p,'small',t('KI kann Fehler machen. Prüfe Mengen, Inhalte, Termine und Eignung. Es wird nichts automatisch gespeichert.','AI may make mistakes. Check amounts, content, dates and suitability. Nothing is saved automatically.')));
   const rows=recipe?[s.result]:mode==='meals'?s.result.suggestions:s.result.items;
-  for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));if(recipe||mode==='meals'&&row.ingredients){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')],['description',t('Beschreibung','Description')],['prep_time',t('Vorbereitung (geschätzt)','Prep (estimated)')],['cook_time',t('Kochzeit (geschätzt)','Cook time (estimated)')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));let target;let dateSelect,slotSelect;
+  for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));const own=mode==='meals'?libraryMatch(s,row):null;if(own){const badge=el(p,'p',t('Aus deinen Rezepten','From your recipes'));badge.className='ai-own-recipe';result.append(badge)}else if(mode==='meals'&&row.ingredients)renderSuggestionImage(p,s,row,result,t,locale);if(!own&&(recipe||mode==='meals'&&row.ingredients)){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')],['description',t('Beschreibung','Description')],['prep_time',t('Vorbereitung (geschätzt)','Prep (estimated)')],['cook_time',t('Kochzeit (geschätzt)','Cook time (estimated)')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));let target;let dateSelect,slotSelect;
   if(mode==='meals'){
    const slotLabel=el(p,'label',t('Mahlzeit','Meal')),dayLabel=el(p,'label',t('Freier Tag','Free day'));slotSelect=el(p,'select');dateSelect=el(p,'select');slotSelect.dataset.aiMealSlot='true';dateSelect.dataset.aiMealDate='true';
    for(const [value,name] of [['dinner',t('Abendessen','Dinner')],['lunch',t('Mittagessen','Lunch')]]){const opt=el(p,'option',name);opt.value=value;slotSelect.append(opt)}
@@ -335,5 +383,5 @@ export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);dailyStates.delete(this);if(!this.activeDialog)this.render()}else if((permitted(this)||dailyAllowed(this))&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);dailyStates.delete(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(!this.activeDialog)renderDailyBrief(this,t,locale);if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
+ Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(!this.activeDialog)renderDailyBrief(this,t,locale);if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);if(!this.activeDialog)renderLocked(this,t);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
 }

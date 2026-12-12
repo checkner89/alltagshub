@@ -82,7 +82,7 @@ def meal_week(data,start):
             rows.append(row)
     return sorted(rows,key=lambda x:(x['date'],SLOTS.index(x['slot']),x['id']))
 
-def save_generated_meal(data,payload,today):
+def save_generated_meal(data,payload,today,image_ref=''):
     """Validate both records before publishing either. Caller holds the revision lock."""
     from .ai_assistant import meal_recipe_fields
     from .recipes import clean_recipe, MAX_LIBRARY
@@ -102,6 +102,9 @@ def save_generated_meal(data,payload,today):
         raise ValueError("Recipe library full")
     uid=uuid4().hex
     recipe=existing or {"id":uid,"mela_id":uid,**value}
-    proposed={"recipes":[*recipes] if existing else [*recipes,recipe],"meals":[*data.get("meals",[])],"people":data.get("people",[])}
+    if image_ref:
+        recipe=dict(recipe); recipe["images"]=[image_ref,*[x for x in recipe.get("images") or [] if x!=image_ref]][:10]
+        if existing: existing=recipe
+    proposed={"recipes":[recipe if r.get("id")==recipe["id"] else r for r in recipes] if existing else [*recipes,recipe],"meals":[*data.get("meals",[])],"people":data.get("people",[])}
     change_meals(proposed,{**payload,"action":"meal_add","recipe_id":recipe["id"],"base_servings":0},today)
     data["recipes"],data["meals"]=proposed["recipes"],proposed["meals"]

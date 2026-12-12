@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.56.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.57.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -192,7 +192,7 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 
 **Mela:** Select a `.melarecipe` or `.melarecipes` file under Import → Mela file. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
 
-**Import website file:** Save a recipe page as HTML (or export its Schema.org Recipe data as JSON-LD). Select the file under Kitchen → Recipes → Import → Website. The limit is 2 MiB and exactly one structured recipe per file. Title, ingredients, instructions, original yield, times, category and source link if available become an editable draft. Review all fields, especially servings, before saving. Images are not downloaded automatically. Alternatively select Import website URL under Website and confirm retrieval of a public HTTPS address. Home Assistant retrieves the page without cookies or sign-in. Redirects, private network addresses, non-standard ports and pages over 2 MiB are rejected; use the final URL or a local HTML file if needed. File import is processed locally in the browser. 
+**Import website file:** Save a recipe page as HTML (or export its Schema.org Recipe data as JSON-LD). Select the file under Kitchen → Recipes → Import → Website. The limit is 2 MiB and exactly one structured recipe per file. Title, ingredients, instructions, original yield, times, category and source link if available become an editable draft. Review all fields, especially servings, before saving. A local file brings no picture. Alternatively select Import website URL under Website and confirm retrieval of a public HTTPS address. Home Assistant retrieves the page without cookies or sign-in. From 0.57.0 it also downloads the recipe picture named in the page (public HTTPS, JPEG, PNG or WebP up to 8 MiB, stored as JPEG); if that fails, the text import still works. Redirects, private network addresses, non-standard ports and pages over 2 MiB are rejected; use the final URL or a local HTML file if needed. File import is processed locally in the browser. 
 
 **Import → PDF or photo:** Select a PDF, JPEG or PNG file up to 1.5 MiB and confirm local processing on the Home Assistant system. PDFs must contain a text layer, be unencrypted and have at most ten pages. Photo OCR requires Tesseract with the German and English language data to be available in the Home Assistant runtime; this is not guaranteed on Home Assistant OS. Scanned PDFs without a text layer are not supported. Recognized ingredient and instruction headings separate the fields; unstructured text is put into the instructions field for manual editing. Original servings stay blank if not unambiguously recognized. Review and correct all fields before saving. No external AI request is made.
 
@@ -218,6 +218,8 @@ The assistant is disabled by default. Configure an `ai_task.*` entity in Home As
 
 Use the contextual AI action in recipes, meal planning or shopping. The saved provider is used directly, with no provider selection per request. Meal planning can include meal count, cooking time, budget, available ingredients and explicitly selected dietary profiles. Review the exact request before sending (maximum 12,000 characters). Manual entry remains available without a suitable provider. HA entity permissions still apply.
 
+**Meal ideas (from 0.57.0):** The meal plan always shows the AI card. Until AI is set up it stays greyed out with a short note and, for administrators, a **Set up AI** button. The request names the current season so the ideas use seasonal ingredients, and the answer comes in your interface language. **Include my recipes** (on by default) sends the titles of up to 80 saved or imported recipes, favourites first. If an idea matches one of them, it is marked **From your recipes** and adopting it links your existing recipe instead of creating a copy. For new ideas, administrators with an image provider can select **Generate image**; after confirmation only the dish title is sent, and the picture is saved with the new recipe when you save the meal. The rule-based **Suggest the week automatically** section has been removed because it duplicated this card. If images fail, check in Home Assistant that the selected AI Task uses a current model.
+
 | View | AI suggestion | Adoption |
 | --- | --- | --- |
 | Recipes | Structure one recipe from entered text or create a recipe idea. Text from an open new recipe draft can be explicitly copied into the input. | Copy title, ingredients, instructions, notes and original servings into the recipe draft. Review and supply missing original servings. |
@@ -227,7 +229,7 @@ Use the contextual AI action in recipes, meal planning or shopping. The saved pr
 
 AI output is not verified. Check ingredients, amounts, allergies, dates and task descriptions. Only saving in the normal editor changes data. The integration uses only `ai_task.generate_data`, not Assist conversations, and does not execute device actions or write commands from AI responses.
 
-**Privacy:** Alltagshub sends only confirmed text and fixed task instructions, never automatically includes private profiles, calendars, pantry stock, finances or health records, and does not attach files, cameras or media automatically. Inputs and results are transient in the browser and cleared when switching profiles, navigating or hiding the view. AI providers and Home Assistant may have their own logging or retention. Do not enter confidential or personal data. Restricted roles and demo mode cannot make AI calls. The demo offers fixed fictional suggestions for recipes, meal planning, shopping and family organization. Other suggestions remain temporarily available after adopting an individual dish, shopping item or task. One concurrent request, at least ten seconds between requests, and a 45-second timeout. No background AI, automatic saving or guaranteed availability of individual AI providers.
+**Privacy:** Alltagshub sends only confirmed text and fixed task instructions (in the meal plan also the season and, if enabled, your recipe titles, both visible in the preview), never automatically includes private profiles, calendars, pantry stock, finances or health records, and does not attach files, cameras or media automatically. Inputs and results are transient in the browser and cleared when switching profiles, navigating or hiding the view. AI providers and Home Assistant may have their own logging or retention. Do not enter confidential or personal data. Restricted roles and demo mode cannot make AI calls. The demo offers fixed fictional suggestions for recipes, meal planning, shopping and family organization. Other suggestions remain temporarily available after adopting an individual dish, shopping item or task. One concurrent request, at least ten seconds between requests, and a 45-second timeout. No background AI, automatic saving or guaranteed availability of individual AI providers.
 
 ![AI recipe preview, fictional test result](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-ai-recipe-mobile.png)
 
@@ -492,7 +494,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.56.1` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.57.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -628,9 +630,9 @@ When using a keyboard, phone shortcut focus survives refresh. If a module is dis
 
 Open a meal, choose servings, then select **Suggest recipes from pantry** in the recipe library picker. Counts refer to matched ingredient entries, not guaranteed availability. Review uncertain ingredients and allergens yourself. Selecting a recipe only updates the draft; use Save to persist it.
 
-### Intelligent weekly suggestions
+### Intelligent weekly suggestions (until 0.56)
 
-In Meal plan, choose lunch or dinner and servings under **Weekly suggestions**. The preview skips occupied slots, past dates and loaded external calendar dates. Known upcoming meal requirements are deducted from pantry stock in the calculation. Suggestions use distinct recipes and may leave days empty. Open, review and save each proposal individually; recalculate after saving. No actual stock reservation occurs. Unknown ingredients or external meals may make requirements incomplete; review allergens yourself.
+Replaced in 0.57.0 by the AI meal ideas with your own recipes. Previously: in Meal plan, choose lunch or dinner and servings under **Weekly suggestions**. The preview skips occupied slots, past dates and loaded external calendar dates. Known upcoming meal requirements are deducted from pantry stock in the calculation. Suggestions use distinct recipes and may leave days empty. Open, review and save each proposal individually; recalculate after saving. No actual stock reservation occurs. Unknown ingredients or external meals may make requirements incomplete; review allergens yourself.
 
 ### Intelligent household (0.24.9)
 
@@ -662,7 +664,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 ## Intelligent planning (0.42.9)
 
-- **Meal plan → Weekly suggestions:** Choose lunch/dinner, servings, days and optional food profiles. Enable meals requiring grocery shopping if desired. Past days, existing meals and loaded external calendar entries remain untouched. Food matching is a text check, not an allergy guarantee.
+- **Meal plan → Weekly suggestions (until 0.56, now AI meal ideas):** Choose lunch/dinner, servings, days and optional food profiles. Enable meals requiring grocery shopping if desired. Past days, existing meals and loaded external calendar entries remain untouched. Food matching is a text check, not an allergy guarantee.
 - **Calendar:** When all selected calendars are current and successfully loaded, an expandable section flags possible overlapping timed appointments. All-day and identical mirrored events are excluded; conflicts do not identify which person is affected.
 - **Task focus:** Administrators with unlocked settings can review the before/after workload of suggested reassignments. Explicit confirmation is required.
 - **Today:** Review unassigned work and the day with the most known open planned minutes. Optional AI briefing uses the configured HA AI Task provider and sends only the displayed aggregate counts after consent. No names, task/event titles or private notes. Provider charges may apply; suggestions are advisory.
