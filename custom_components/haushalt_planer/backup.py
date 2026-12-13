@@ -20,7 +20,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('shopping_lists','shopping_products','pantry_history','meal_templates','inventory','household_reminders'),'shopping':('shopping_lists','shopping_products'),'pantry':('pantry_history',),'kitchen':('meal_templates',),'maintenance':()}
+EXTRA={'all':('shopping_lists','shopping_products','pantry_history','pantry_monthly','meal_templates','inventory','household_reminders'),'shopping':('shopping_lists','shopping_products'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates',),'maintenance':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
 def check(ok):
@@ -143,6 +143,12 @@ def validated(data,scope,current,today):
         for rid,x in identified(data['pantry_history'],1000):
             check(x['unit'] in UNITS); day(x['date'])
             out['pantry_history'].append({'id':rid,'stock_id':txt(x['stock_id'],100,True),'date':x['date'],'before':amount(x['before']),'after':amount(x['after']),'unit':x['unit'],**({'kind':x['kind']} if x.get('kind') in ('consume','discard') else {})})
+    if 'pantry_monthly' in data:
+        months=data['pantry_monthly']; check(isinstance(months,dict) and len(months)<=60)
+        out['pantry_monthly']={}
+        for month,units in months.items():
+            check(isinstance(month,str) and len(month)==7 and isinstance(units,dict) and set(units)<={'g','ml','piece','pack'}); day(month+'-01')
+            out['pantry_monthly'][month]={u:{k:float(amount(v.get(k,0))) for k in ('consume','discard')} for u,v in units.items() if isinstance(v,dict)}
     if 'meal_templates' in data:
         out['meal_templates']=[]
         for rid,x in identified(data['meal_templates'],30):

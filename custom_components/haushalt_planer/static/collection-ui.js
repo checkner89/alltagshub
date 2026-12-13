@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.58.1';
+import {displayDate} from './design-system.js?v=0.59.0';
 // Explicit administrator opt-in for converting collection-calendar titles into household tasks.
 const drafts=new WeakMap();
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
@@ -80,7 +80,8 @@ function render(p,t){
   report.append(el(p,'p',t('Gefunden: ','Found: ')+result.found+' · '+t('Neu angelegt: ','Created: ')+result.created+' · '+t('Bereits verarbeitet: ','Already processed: ')+result.existing));
   if(result.limited)report.append(el(p,'p',t('Aufgabenlimit erreicht. Nicht angelegt: ','Task limit reached. Not created: ')+result.limited));
   if(result.preview?.length){const preview=el(p,'details');preview.className='collection-preview';preview.append(el(p,'summary',t('Abholtermine anzeigen','Show pickup dates')));for(const row of result.preview){const item=el(p,'div');item.className='collection-pickup';const status={created:t('Aufgabe angelegt','Task created'),existing:t('Bereits verarbeitet','Already processed'),limit:t('Limit erreicht','Limit reached')};item.append(el(p,'strong',row.title),el(p,'small',displayDate(row.date)+' · '+t('Bereitstellen: ','Prepare: ')+displayDate(row.due)+' · '+(status[row.status]||'')));preview.append(item)}report.append(preview)}
- }else if(result?.status&&info[result.status])report.append(el(p,'p',info[result.status]));
+ }else if(result?.status&&info[result.status]){const why={timeout:t('Der Kalender hat nicht rechtzeitig geantwortet.','The calendar did not answer in time.'),unavailable:t('Der Kalender ist gerade nicht erreichbar.','The calendar is currently unavailable.'),invalid:t('Die Antwort des Kalenders war nicht lesbar.','The calendar answer could not be read.')};if(result.status==='calendar_error'&&why[result.reason])report.append(el(p,'p',why[result.reason]),el(p,'p',t('Neuer Versuch automatisch in 30 Minuten oder mit „Jetzt prüfen“. Doppelte Aufgaben entstehen dabei nicht.','Next try in 30 minutes or with “Check now”. No duplicate tasks are created.')));else report.append(el(p,'p',info[result.status]))}
+ if(result?.status&&result.status!=='ok'&&result.last_success)report.append(el(p,'small',t('Letzter erfolgreicher Abruf: ','Last successful sync: ')+new Date(result.last_success).toLocaleString(t('de-DE','en-GB'))));
  if(report.childNodes.length)box.append(report);
  main.append(outer);
 }

@@ -31,6 +31,11 @@ class PolicyTests(unittest.TestCase):
         self.assertTrue(p.can_change(legacy,"recipe_delete"))
         self.assertTrue(p.can_change(legacy,"toggle","",None))
         self.assertFalse(p.can_change(legacy,"configure"))
+        self.assertTrue(p.can_change(legacy,"task_add"))
+        self.assertTrue(p.can_change(self.role("member"),"task_add"))
+        self.assertFalse(p.can_change(self.role("child"),"task_add"))
+        self.assertFalse(p.can_change(self.role("guest"),"task_add"))
+        legacy=p.profile_for(p.initial_policy(),self.user)
         self.assertFalse(p.can_change(legacy,["toggle"]))
         self.assertFalse(p.can_endpoint(legacy,"change",{"action":[]}))
         self.assertTrue(p.can_change(p.profile_for(self.policy,self.admin),"configure"))
@@ -400,3 +405,20 @@ def capability_view(profile,prefs):
         "calendar":can_endpoint(profile,"calendar_read"),
         "areas":can_endpoint(profile,"room_catalog"),
     }
+
+class RoleMatrixTests(unittest.TestCase):
+    """Role × action matrix: restricted roles get exactly their short list, nobody but admins gets admin actions."""
+    def test_every_role_against_every_action(self):
+        policy=p.initial_policy(); member=user("matrix")
+        admin=p.profile_for(policy,user("boss",True))
+        for action in sorted(p.SHARED_ACTIONS|p.ADMIN_ACTIONS):
+            self.assertTrue(p.can_change(admin,action,"x",{"person":"x"}),action)
+        for role in p.ROLES:
+            kw={"guest_until":(datetime.now(timezone.utc)+timedelta(days=1)).isoformat()} if role=="guest" else {}
+            p.set_profile(policy,member,{"revision":policy["revision"],"role":role,**kw})
+            profile=p.profile_for(policy,member)
+            for action in sorted(p.SHARED_ACTIONS|p.ADMIN_ACTIONS):
+                allowed=p.can_change(profile,action,"x",{"person":"x"})
+                if action in p.ADMIN_ACTIONS: self.assertFalse(allowed,(role,action))
+                elif role in p.RESTRICTED: self.assertEqual(allowed,action in p.LIMITED_ACTIONS[role],(role,action))
+                else: self.assertTrue(allowed,(role,action))

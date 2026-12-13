@@ -1,8 +1,8 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.58.1';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.58.1';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.58.1';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.58.1';
-import {KIDS_CSS} from './design-rules.js?v=0.58.1';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.59.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.59.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.59.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.59.0';
+import {KIDS_CSS,suggestModeSwitch} from './design-rules.js?v=0.59.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -711,9 +711,14 @@ function contentFirst(p,t,main){
   const rooms=main.querySelector('.calendar-filters select:not([data-filter]):not([data-focus-filter]) option[value=""]');if(rooms)rooms.textContent=t('Räume','Rooms');
  }
  if(p.tab==='meals'){
-  const sugg=kids('section.weekly-suggestions'),ws=kids('.meal-workspace');
-  // Meal ideas come from the AI card (with the household's own recipes); the rule-based week generator duplicated it.
-  if(sugg)sugg.remove();void ws;
+  // One "Suggest week" card: own recipes always work offline; once AI is set up it opens with AI and one tap switches back.
+  const sugg=kids('section.weekly-suggestions'),aiReady=p.data?.preferences?.ai_enabled===true;
+  if(sugg){
+   const mode=aiReady&&p.mealSuggestMode!=='local'?'ai':'local';main.dataset.mealSuggest=mode;
+   const h=sugg.querySelector('.head h2');if(h)h.textContent=t('Woche vorschlagen','Suggest week');
+   for(const n of sugg.querySelectorAll(':scope>p,:scope>small'))if(!n.textContent.trim())n.remove();
+   if(!sugg.querySelector('.meal-suggest-mode'))sugg.querySelector('.head')?.after(suggestModeSwitch(p,t,'local',aiReady));
+  }
  }
  if(p.tab==='pantry'){
   const w=kids('.pantry-workspace'),inv=w?.querySelector(':scope>.pantry-inventory'),ed=w?.querySelector(':scope>.shopping-editor');
@@ -859,7 +864,7 @@ function workspaceDashboard(p,t,main,summary){
  }
  const addQuick=(key,caption,target)=>{if(!p.quickOptions?.().some(([k])=>k===key))return;const b=btn(p,caption,()=>{if(permitted(p)&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.())p.quickCreate(key)});b.className='workspace-add';b.disabled=p.busy;target.append(b)};
  addQuick('task',t('+ Aufgabe hinzufügen','+ Add task'),tasks);
- const shop=secondary.querySelector('.experience-today-shopping');if(shop){const head=shop.querySelector('.head'),n=(data.shopping||[]).filter(x=>!x.done).length;if(head)head.replaceWith(workspaceHead(p,'shopping',t('Einkaufsliste','Shopping list'),String(n)+' '+t('Artikel offen','open items'),workspaceArrow(p,t('Liste öffnen','Open list'),()=>go(p,'shopping'))));addQuick('shopping',t('+ Artikel hinzufügen','+ Add item'),shop);const footer=shop.querySelector(':scope > small');if(n&&footer)footer.remove()}
+ const shop=secondary.querySelector('.experience-today-shopping');if(shop){const head=shop.querySelector('.head'),n=(data.shopping||[]).filter(x=>!x.done).length;if(head)head.replaceWith(workspaceHead(p,'shopping',t('Einkaufsliste','Shopping list'),(p.shoppingSource&&p.shoppingSource!=='local'?t('Alltagshub-Liste','Alltagshub list')+' · ':'')+String(n)+' '+t('Artikel offen','open items'),workspaceArrow(p,t('Liste öffnen','Open list'),()=>go(p,'shopping'))));addQuick('shopping',t('+ Artikel hinzufügen','+ Add item'),shop);const footer=shop.querySelector(':scope > small');if(n&&footer)footer.remove()}
  const meals=secondary.querySelector('.experience-today-meals');if(meals){const head=meals.querySelector('.head');if(head)head.replaceWith(workspaceHead(p,'meals',t('Heute auf dem Speiseplan','On today’s menu'),'',workspaceArrow(p,t('Essensplan öffnen','Open meal plan'),()=>go(p,'meals'))))}
  const hints=secondary.querySelector('.intelligent-today');if(hints){const h=hints.querySelector('h3');h?.replaceWith(workspaceHead(p,'bell',t('Hinweise','Reminders'),''))}
  secondary.hidden=!secondary.children.length;column.hidden=!column.children.length;grid.dataset.hasSecondary=String(!secondary.hidden);grid.dataset.activeColumns=String(1+Number(!column.hidden)+Number(!secondary.hidden));todayCardsSettings(p,t,section,available);

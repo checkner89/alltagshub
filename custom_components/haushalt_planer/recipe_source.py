@@ -6,7 +6,7 @@ import ipaddress
 import json
 import re
 import socket
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import urldefrag, urljoin, urlsplit, urlunsplit
 from aiohttp import ClientSession, ClientTimeout, DummyCookieJar, TCPConnector
 from aiohttp.abc import AbstractResolver
 
@@ -82,11 +82,12 @@ def normalize_image(raw):
     except Exception:
         return ''
 
-async def _get(client,url,accept,limit,types):
+async def _get(client,url,accept,limit,types,final=False):
+    """GET with up to three redirects; every hop is re-validated (public HTTPS only)."""
     for _ in range(4):
         async with client.get(url,allow_redirects=False,headers={'Accept':accept,'Accept-Encoding':'identity','User-Agent':'Alltagshub recipe import'}) as response:
             if response.status in (301,302,303,307,308) and response.headers.get('Location'):
-                url=validate_url(urljoin(url,response.headers['Location'])); continue
+                url=validate_url(urldefrag(urljoin(url,response.headers['Location']))[0]); continue
             if response.status!=200 or response.content_type not in types or response.headers.get('Content-Encoding','identity').lower()!='identity':
                 raise ValueError("Unsupported response")
             if response.content_length is not None and response.content_length>limit: raise ValueError("Response too large")
@@ -94,22 +95,18 @@ async def _get(client,url,accept,limit,types):
             async for chunk in response.content.iter_chunked(16384):
                 raw.extend(chunk)
                 if len(raw)>limit: raise ValueError("Response too large")
-            return bytes(raw)
+            return (bytes(raw),url) if final else bytes(raw)
     raise ValueError("Too many redirects")
 
 async def fetch_recipe_source(url,with_image=True):
     url=validate_url(url)
     connector=TCPConnector(resolver=PublicResolver(),family=socket.AF_INET,use_dns_cache=False,limit=1)
     async with ClientSession(connector=connector,cookie_jar=DummyCookieJar(),trust_env=False,auto_decompress=False,timeout=ClientTimeout(total=10)) as client:
-        async with client.get(url,allow_redirects=False,headers={'Accept':'text/html, application/ld+json, application/json','Accept-Encoding':'identity','User-Agent':'Alltagshub recipe import'}) as response:
-            if response.status!=200 or response.content_type not in ('text/html','application/xhtml+xml','application/ld+json','application/json') or response.headers.get('Content-Encoding','identity').lower()!='identity':
-                raise ValueError("Unsupported page; use final HTTPS URL or local HTML file")
-            if response.content_length is not None and response.content_length>MAX_BYTES:
-                raise ValueError("Recipe page too large")
-            raw=bytearray()
-            async for chunk in response.content.iter_chunked(16384):
-                raw.extend(chunk)
-                if len(raw)>MAX_BYTES: raise ValueError("Recipe page too large")
+        try:
+            raw,url=await _get(client,url,'text/html, application/ld+json, application/json',MAX_BYTES,('text/html','application/xhtml+xml','application/ld+json','application/json'),final=True)
+        except ValueError as err:
+            if str(err)=='Response too large': raise ValueError("Recipe page too large") from None
+            raise ValueError("Unsupported page; use final HTTPS URL or local HTML file") from None
         source=raw.decode('utf-8-sig',errors='replace')
         result={'source':source}
         image_url=recipe_image_url(source,url) if with_image else ''

@@ -1,9 +1,16 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.58.1';
+import {PREMIUM_CSS} from './premium-design.js?v=0.59.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 export function displayDate(value){
  const s=String(value??''),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return s;
  const date=new Date(s+'T12:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==s)return s;
  return m[3]+'.'+m[2]+'.'+m[1];
+}
+// Reads dates the way people type them (12.06.2027, 12/06/2027 or 2027-06-12) and returns ISO, or '' if the day does not exist.
+export function parseUserDate(value){
+ const s=String(value??'').trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s),y,mo,d;
+ if(m)[y,mo,d]=[m[1],m[2],m[3]];else{m=/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(s);if(!m)return '';[d,mo,y]=[m[1],m[2],m[3]]}
+ const iso=y+'-'+mo.padStart(2,'0')+'-'+d.padStart(2,'0'),date=new Date(iso+'T12:00:00Z');
+ return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===iso?iso:'';
 }
 export function displayDates(value){return String(value??'').replace(/\b\d{4}-\d{2}-\d{2}\b/g,displayDate)}
 export function formatVisibleDates(root){

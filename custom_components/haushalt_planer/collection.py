@@ -2,7 +2,7 @@
 from datetime import date,datetime,timedelta
 from hashlib import sha256
 from .meals import clean_calendar_entity
-from .planner import configure
+from .planner import MAX_TASKS, configure
 
 def clean_collection(value,owner):
     if not isinstance(value,dict) or not isinstance(owner,str) or not owner:
@@ -44,11 +44,11 @@ def collection_plan(data,events,cfg,today,tz):
         if identity in unique: continue
         unique.add(identity)
         due=max(today,day-timedelta(days=cfg["lead_days"]))
-        status="existing" if identity in existing or identity in seen else "limit" if len(data["tasks"])+len(new)>=100 or len(seen)>=1000 else "new"
+        status="existing" if identity in existing or identity in seen else "limit" if len(data["tasks"])+len(new)>=MAX_TASKS or len(seen)>=1000 else "new"
         preview.append({"title":summary[:250],"date":day.isoformat(),"due":due.isoformat(),"status":status})
         if status!="new": continue
         de=cfg["language"]=="de"
-        new.append({"id":identity,"name":(("Müll bereitstellen: " if de else "Prepare waste: ")+summary)[:100],"description":("Abholtermin: " if de else "Collection date: ")+day.isoformat(),"planned":True,"mode":"once","due_date":due.isoformat(),"minutes":cfg["minutes"],"fixed":"","priority":"normal","checklist":[]})
+        new.append({"id":identity,"name":(("Müll bereitstellen: " if de else "Prepare waste: ")+summary)[:100],"description":("Abholtermin: " if de else "Collection date: ")+day.strftime("%d.%m.%Y"),"planned":True,"mode":"once","due_date":due.isoformat(),"minutes":cfg["minutes"],"fixed":"","priority":"normal","checklist":[]})
         seen[identity]=day.isoformat();existing.add(identity)
     preview.sort(key=lambda row:(row["date"],row["title"]))
     return new,seen,preview

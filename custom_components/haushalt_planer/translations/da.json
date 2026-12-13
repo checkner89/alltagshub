@@ -157,5 +157,10 @@
         }
       }
     }
+  },
+  "options": {
+    "abort": {
+      "configure_in_panel": "Alle indstillinger findes i Alltagshub-panelet: [åbn Alltagshub](/haushalt_planer) og vælg Indstillinger i sidepanelet."
+    }
   }
 }

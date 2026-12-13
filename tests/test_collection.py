@@ -39,8 +39,9 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(len(new),1)
         self.assertEqual(preview,[{'title':'Paper','date':'2026-12-03','due':'2026-12-02','status':'new'}])
         self.assertEqual(collection_tasks(data,[self.event],self.cfg,self.today,timezone.utc),1)
+        self.assertEqual(data['tasks'][-1]['description'],'Abholtermin: 03.12.2026')
         self.assertEqual(collection_plan(data,[self.event],self.cfg,self.today,timezone.utc)[2][0]['status'],'existing')
-        full=initial(); full['tasks']=[{'id':str(i)} for i in range(100)]
+        full=initial(); full['tasks']=[{'id':str(i)} for i in range(500)]
         before=deepcopy(full)
         self.assertEqual(collection_plan(full,[self.event],self.cfg,self.today,timezone.utc)[2][0]['status'],'limit')
         self.assertEqual(collection_tasks(full,[self.event],self.cfg,self.today,timezone.utc),0)

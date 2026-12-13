@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub: chores, meals, shopping and family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.58.1-115e55" alt="Version 0.58.1">
+<img src="https://img.shields.io/badge/Version-0.59.0-115e55" alt="Version 0.59.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -47,7 +47,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list. Photo frame from your Home Assistant media folder, dimmer at night, child lock with a PIN.
 - **Fair chores:** recurring tasks are shared by availability, absences and a weekly time budget.
-- **From recipe to shopping list:** plan the week, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie.
+- **From recipe to shopping list:** plan the week or let it be suggested from your own recipes, no AI needed, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie.
 - **One calendar:** your HA calendars, meal plan, tasks, and school holidays and public holidays for all 16 German states.
 - **Move in easily:** take over lists from Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do or any other HA to-do list, or paste a list copied out of Cozi.
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.

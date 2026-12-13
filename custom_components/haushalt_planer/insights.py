@@ -58,10 +58,12 @@ def _kitchen(data,today):
             if not unit or kind not in ('consume','discard') or not start<=row.get('date','')<=end: continue
             delta=Decimal(str(row['before']))-Decimal(str(row['after']))
             if delta>0:totals[unit[0]][kind]+=delta*unit[1]
+        for unit,v in data.get('pantry_monthly',{}).get(today.strftime('%Y-%m'),{}).items():
+            for kind in ('consume','discard'): totals[unit][kind]+=Decimal(str(v.get(kind,0)))
         cutoff=(today+timedelta(days=7)).isoformat()
         risk=[x for x in data.get('pantry',[]) if x.get('quantity',0)>0 and x.get('expiry') and x['expiry']<=cutoff]
         result['pantry']={'monthly_flows':[dict(unit=unit,consumed=float(v['consume']),discarded=float(v['discard'])) for unit,v in sorted(totals.items())],
-            'history_count':len(data.get('pantry_history',[])),'expiry_risk':len(risk),
+            'history_count':len(data.get('pantry_history',[])),'archived_months':len(data.get('pantry_monthly',{})),'expiry_risk':len(risk),
             'expiry_items':[{'name':x['name'],'date':x['expiry']} for x in sorted(risk,key=lambda x:(x['expiry'],x['name']))[:10]],
             'low_stock':sum(x['quantity']<x['minimum'] for x in data.get('pantry',[]))}
     if prefs['meals_enabled']:

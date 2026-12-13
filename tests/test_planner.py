@@ -313,6 +313,27 @@ class PlannerTests(unittest.TestCase):
         planner.toggle_done(row,True,datetime(2026,11,30,12)); planner.toggle_done(row,False,datetime(2026,11,30,13))
         self.assertEqual(row['checklist_done'],['A'])
 
+    def test_member_task_add_keeps_content_and_drops_admin_fields(self):
+        self.data['rooms']=[{'id':'k','name':'Küche'}]
+        new=planner.add_task(self.data,{'id':'chosen','name':'Fenster putzen','description':'innen','room_id':'k','planned':True,'mode':'once','due_date':'2026-12-04','minutes':30,'device':{'entity':'sensor.washer','before':'on','after':'off'}},self.week)
+        task=next(t for t in self.data['tasks'] if t['id']==new)
+        self.assertNotEqual(new,'chosen')
+        self.assertEqual((task['name'],task['room_name'],task['due_date']),('Fenster putzen','Küche','2026-12-04'))
+        self.assertFalse(task.get('device',{}).get('entity'))
+        self.assertEqual(len(self.data['tasks']),2)
+        with self.assertRaises(ValueError): planner.add_task(self.data,{'name':''},self.week)
+        with self.assertRaises(ValueError): planner.add_task(self.data,{'name':'X','room_id':'nope'},self.week)
+        with self.assertRaises(ValueError): planner.add_task(self.data,['x'],self.week)
+
+    def test_absence_from_private_entry_copies_only_dates(self):
+        self.assertTrue(planner.add_absence(self.data,'a','2026-12-02','2026-12-04',self.week))
+        person=next(p for p in self.data['people'] if p['id']=='a')
+        self.assertEqual(person['absences'],[{'start':'2026-12-02','end':'2026-12-04'}])
+        self.assertFalse(planner.add_absence(self.data,'a','2026-12-02','2026-12-04',self.week))
+        with self.assertRaises(ValueError): planner.add_absence(self.data,'','2026-12-02','2026-12-04',self.week)
+        with self.assertRaises(ValueError): planner.add_absence(self.data,'a','2026-12-05','2026-12-04',self.week)
+        with self.assertRaises(ValueError): planner.add_absence(self.data,'zz','2026-12-02','2026-12-04',self.week)
+
     def test_missing_actual_not_inferred(self):
         planner.ensure(self.data,self.week)
         self.data['weeks'][self.week.isoformat()][0]['done']=True

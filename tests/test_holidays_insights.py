@@ -88,3 +88,16 @@ class InsightTests(unittest.TestCase):
         with self.assertRaises(ValueError):change_pantry(data,{'action':'pantry_discard','id':item['id'],'amount':401},False,today)
         self.assertEqual(item['quantity'],400)
         self.assertFalse(can_change({'role':'child'},'pantry_discard'))
+
+class PantryArchiveTests(unittest.TestCase):
+    def test_trimmed_bookings_stay_in_monthly_totals(self):
+        from household_test.pantry import trim_history
+        old=[{'date':'2026-12-01','unit':'kg','before':2,'after':1,'kind':'consume'},{'date':'2026-11-03','unit':'g','before':300,'after':50,'kind':'discard'}]
+        recent=[{'date':'2026-12-05','unit':'piece','before':1,'after':1,'kind':'consume'}]*1000
+        data={'people':[],'weeks':{},'pantry':[],'pantry_history':old+recent}
+        trim_history(data)
+        self.assertEqual(len(data['pantry_history']),1000)
+        self.assertEqual(data['pantry_monthly'],{'2026-12':{'g':{'consume':1000.0,'discard':0.0}},'2026-11':{'g':{'consume':0.0,'discard':250.0}}})
+        flows=household_insights(data,date(2026,12,10),'p')['kitchen']['pantry']
+        self.assertEqual(flows['monthly_flows'],[{'unit':'g','consumed':1000.0,'discarded':0.0}])
+        self.assertEqual(flows['archived_months'],2)

@@ -1,5 +1,6 @@
 from datetime import date,timedelta
 from calendar import monthrange
+from copy import deepcopy
 from uuid import uuid4
 from .availability import clean_calendar
 from .push_texts import PUSH_LANGUAGES, push_language, tx
@@ -7,6 +8,9 @@ import re
 DAYS=list(range(7))
 def monday(day): return day-timedelta(days=day.weekday())
 def initial(): return {'people':[],'tasks':[],'weeks':{},'revision':0}
+
+MAX_TASKS=500
+MAX_PEOPLE=30
 
 def reset_household(data,confirmation):
     """Clear household content while retaining the administrator's password."""
@@ -269,7 +273,7 @@ def clean_food(value):
 
 def clean(people,tasks,today=None):
     today=today or date.today()
-    if not isinstance(people,list) or not isinstance(tasks,list) or len(people)>30 or len(tasks)>100: raise ValueError('Maximal 30 Personen und 100 Aufgaben.')
+    if not isinstance(people,list) or not isinstance(tasks,list) or len(people)>MAX_PEOPLE or len(tasks)>MAX_TASKS: raise ValueError(f'Maximal {MAX_PEOPLE} Personen und {MAX_TASKS} Aufgaben.')
     def label(v):
         if not isinstance(v,str) or not v.strip() or len(v.strip())>100: raise ValueError('Bitte gültige Namen eingeben.')
         return v.strip()
@@ -498,6 +502,38 @@ def generate(data,week,existing=None,start=None):
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name='Nicht zugeteilt'
             prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
+MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','days','count','fixed','mode','every','monthday','due_date','minutes')
+
+def add_task(data,task,today):
+    """Add one task for household members without settings rights.
+
+    Only content and scheduling fields are taken over; device links and other
+    administrator-only settings are dropped. The server chooses the id.
+    """
+    if not isinstance(task,dict): raise ValueError('Ungültige Aufgabe.')
+    row={k:task[k] for k in MEMBER_TASK_FIELDS if k in task}
+    row['id']=uuid4().hex
+    room=next((r for r in data.get('rooms',[]) if r.get('id')==row.get('room_id')),None) if row.get('room_id') else None
+    if row.get('room_id') and not room: raise ValueError('Raum nicht gefunden.')
+    if room: row['room_name']=room.get('name','')
+    configure(data,data['people'],data['tasks']+[row],today)
+    return row['id']
+
+def add_absence(data,person_id,start,end,today):
+    """Copy only a confirmed date range into the linked person's planning absences."""
+    if not isinstance(person_id,str) or not person_id: raise ValueError('Kein Haushaltsmitglied verknüpft.')
+    try: a,b=date.fromisoformat(start),date.fromisoformat(end)
+    except (ValueError,TypeError): raise ValueError('Ungültiges Abwesenheitsdatum.')
+    if b<a or (b-a).days>366: raise ValueError('Ungültiger Zeitraum.')
+    people=deepcopy(data['people'])
+    person=next((x for x in people if x['id']==person_id),None)
+    if person is None: raise ValueError('Kein Haushaltsmitglied verknüpft.')
+    period={'start':a.isoformat(),'end':b.isoformat()}
+    if period in person.get('absences',[]): return False
+    person['absences']=person.get('absences',[])+[period]
+    configure(data,people,data['tasks'],today)
+    return True
+
 def configure(data,people,tasks,today):
     """Update the catalog without reshuffling the plan for catalog-only changes."""
     old_people,old_tasks=clean(data['people'],data['tasks'],today)

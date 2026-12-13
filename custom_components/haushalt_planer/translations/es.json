@@ -157,5 +157,10 @@
         }
       }
     }
+  },
+  "options": {
+    "abort": {
+      "configure_in_panel": "Todos los ajustes están en el panel de Alltagshub: [abrir Alltagshub](/haushalt_planer) y luego Ajustes en la barra lateral."
+    }
   }
 }

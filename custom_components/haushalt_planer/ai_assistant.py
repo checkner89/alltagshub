@@ -1,4 +1,12 @@
-"""Opt-in AI Task adapter. Only explicitly entered text leaves the integration."""
+"""Opt-in AI Task adapter.
+
+What leaves the integration, always after an explicit confirmation that shows the exact text:
+- the text the user typed or confirmed;
+- for meal ideas also the current season and, only if "include my recipes" is switched on
+  (off by default), up to 80 recipe titles;
+- for recipe images only the dish title.
+Nothing else (names, profiles, calendars, private notes) is added here. The configured
+Home Assistant AI Task entity decides the provider."""
 import json
 import re
 

@@ -8,6 +8,27 @@ from .shopping import CATEGORIES, change_shopping
 UNITS=('piece','g','kg','ml','l','pack')
 UNIT_LABELS={'piece':'Stk.','g':'g','kg':'kg','ml':'ml','l':'l','pack':'Pack.'}
 
+HISTORY_LIMIT=1000
+ARCHIVE_UNITS={'g':('g',1),'kg':('g',1000),'ml':('ml',1),'l':('ml',1000),'piece':('piece',1),'pack':('pack',1)}
+
+def trim_history(data):
+    """Keep the newest 1,000 bookings and fold older consume/discard amounts into monthly totals."""
+    history=data.setdefault('pantry_history',[])
+    old=history[:-HISTORY_LIMIT]
+    if not old: return
+    archive=data.setdefault('pantry_monthly',{})
+    for row in old:
+        unit=ARCHIVE_UNITS.get(row.get('unit')); kind=row.get('kind')
+        if not unit or kind not in ('consume','discard'): continue
+        try: delta=Decimal(str(row['before']))-Decimal(str(row['after']))
+        except (KeyError,ArithmeticError,ValueError): continue
+        if delta<=0: continue
+        month=str(row.get('date',''))[:7]
+        bucket=archive.setdefault(month,{}).setdefault(unit[0],{'consume':0.0,'discard':0.0})
+        bucket[kind]=float(Decimal(str(bucket[kind]))+delta*unit[1])
+    for month in sorted(archive)[:-60]: del archive[month]
+    del history[:-HISTORY_LIMIT]
+
 def ingredient_key(name):
     return ' '.join(unicodedata.normalize('NFKC',name).casefold().split())
 
@@ -61,7 +82,7 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
         if old_unit==item['unit'] and old!=item['quantity']:
             history=data.setdefault('pantry_history',[])
             history.append({'id':uuid4().hex,'stock_id':item['id'],'date':(today or date.today()).isoformat(),'before':old,'after':item['quantity'],'unit':item['unit']})
-            del history[:-1000]
+            trim_history(data)
         if shopping_enabled: auto_restock(data,item)
     elif action in ('pantry_consume','pantry_discard'):
         consumed=amount(payload.get('amount'))
@@ -69,7 +90,7 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
         old=item['quantity']; item['quantity']=amount(str(Decimal(str(old))-Decimal(str(consumed))))
         history=data.setdefault('pantry_history',[])
         history.append({'id':uuid4().hex,'stock_id':item['id'],'date':(today or date.today()).isoformat(),'before':old,'after':item['quantity'],'unit':item['unit'],'kind':'discard' if action=='pantry_discard' else 'consume'})
-        del history[:-1000]
+        trim_history(data)
         if shopping_enabled: auto_restock(data,item)
     elif action=='pantry_delete': items.remove(item)
     elif action=='pantry_restock':

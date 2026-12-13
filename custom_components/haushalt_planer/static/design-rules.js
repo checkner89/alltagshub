@@ -1,4 +1,4 @@
-// Alltagshub design rules (0.58.1). One place for type, buttons, fields, surfaces and progress.
+// Alltagshub design rules (0.59.0). One place for type, buttons, fields, surfaces and progress.
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
@@ -77,7 +77,15 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) progress::-webkit-progress-bar{background:var(--tonal);border-radius:999px}
 :host :is(main,dialog) progress::-webkit-progress-value{background:var(--accent);border-radius:999px;transition:width .3s ease}
 :host :is(main,dialog) progress::-moz-progress-bar{background:var(--accent);border-radius:999px}
+:host main[data-meal-suggest="ai"] section.weekly-suggestions{display:none!important}
+:host main[data-meal-suggest="local"] section.alltagshub-ai:not(.ai-locked){display:none!important}
+:host section.weekly-suggestions>.head{flex-wrap:wrap;gap:var(--space-2,8px)}
+:host .meal-suggest-mode{margin:0 0 var(--space-3,12px)}
+:host .meal-suggest-mode button[disabled]{opacity:.5}
+:host section.weekly-suggestions .ai-locked{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:var(--fs-small,13px)}
+:host section.weekly-suggestions .ai-locked p{margin:0;flex:1 1 220px}
 `;
+
 
 // Child dashboards: playful, colourful and big for young kids, calmer for teens.
 export const KIDS_CSS = String.raw`
@@ -123,3 +131,14 @@ export const KIDS_CSS = String.raw`
 :host .child-dashboard[data-child-dashboard="teen"] .child-task-card{border-radius:18px}
 @media (prefers-reduced-motion:reduce){:host .child-dashboard *{transition:none!important}}
 `;
+
+// One "Suggest week" card with two sources: own recipes (local, always available) and AI (only when set up).
+export function suggestModeSwitch(p,t,current,aiReady){
+ const d=p.ownerDocument||document,wrap=d.createElement('div');wrap.className='segmented meal-suggest-mode';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',t('Vorschläge aus','Suggestions from'));
+ for(const [key,de,en] of [['local','Meine Rezepte','My recipes'],['ai','Mit KI','With AI']]){
+  const b=d.createElement('button');b.type='button';b.textContent=t(de,en);b.dataset.mealSuggestMode=key;b.setAttribute('aria-pressed',String(current===key));if(current===key)b.classList.add('active');
+  if(key==='ai'&&!aiReady){b.disabled=true;b.setAttribute('aria-disabled','true')}
+  b.addEventListener('click',e=>{e.stopPropagation();if(b.disabled||current===key)return;p.mealSuggestMode=key;if(key==='ai')p.mealSuggestOpenAI=true;p.render()});wrap.append(b)
+ }
+ return wrap
+}

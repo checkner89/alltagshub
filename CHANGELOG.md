@@ -1,5 +1,22 @@
 # Änderungen
 
+## 0.59.0
+
+Aus dem Produkt-Audit zu 0.58.0 (AH-001 bis AH-024). / From the 0.58.0 product audit.
+
+- **Woche vorschlagen ohne KI:** Der Essensplan hat wieder einen Wochenvorschlag aus deinen eigenen Rezepten, der ohne KI und ohne Internet funktioniert. Mit eingerichteter KI startet die Karte mit KI, „Meine Rezepte“ ist einen Tipp entfernt; ohne KI ist der KI-Knopf ausgegraut. / Suggest week from your own recipes again, in one card with AI.
+- **Datenschutz bei KI:** „Eigene Rezepte einbeziehen“ ist jetzt standardmäßig aus. Der Code beschreibt genau, was an den KI-Anbieter geht. / Own recipe titles are no longer sent to AI unless you switch it on.
+- **Mitglieder legen Aufgaben an:** Haushaltsmitglieder ohne HA-Adminrechte können neue Aufgaben anlegen. Geräteverknüpfungen und Einstellungen bleiben Admins vorbehalten, Kinder, Gäste und Anzeigen können keine Aufgaben anlegen. / Household members can create tasks without HA admin rights.
+- **Mehr Platz:** Bis zu 500 statt 100 Aufgaben. Abholtermine aus dem Müllkalender konkurrieren dadurch kaum noch mit eigenen Aufgaben. / Up to 500 tasks.
+- **Müllkalender:** Antwortet der Kalender nicht, steht da warum, wann der letzte erfolgreiche Abruf war und dass es in 30 Minuten erneut versucht wird. Abholtermine in Aufgaben stehen als 12.06.2027. / Clear collection calendar status and local date format.
+- **Abwesenheit übernehmen:** Ein privater Urlaub lässt sich nach Bestätigung als Abwesenheit in die Aufgabenplanung übernehmen. Nur die Daten wandern, Titel und Notiz bleiben privat. / Copy a private absence into task planning, dates only.
+- **Ferien:** Unterricht mit „In Schulferien entfällt der Unterricht“ löst an bestätigten Ferientagen keine private Erinnerung mehr aus. / No lesson reminders on confirmed school-holiday days.
+- **Einzelausfälle:** Datumsangaben wie 12.06.2027 statt 2027-06-12, unmögliche Tage werden abgelehnt. / Local date input for lesson cancellations.
+- **Rezeptimport:** Kurzlinks und Weiterleitungen funktionieren, jede Zwischenadresse wird erneut geprüft. / Recipe import follows safe redirects.
+- **Vorratsverlauf:** Ältere Buchungen gehen nicht mehr verloren, sondern bleiben als Monatssummen in Auswertung und Backup. / Older pantry bookings kept as monthly totals.
+- **Inventar:** Dokumentenlinks (https, /media, /local) sind direkt klickbar, Links mit Zugangstoken werden abgelehnt. / Clickable document links, token links refused.
+- **Kleinigkeiten:** Heute nennt „Alltagshub-Liste“, wenn auf der Einkaufsseite eine andere Liste gewählt ist. Sprachwechsel wartet bei allen Sprachen, bis offene Entwürfe gespeichert sind. Löschknöpfe in der Demo und bei Rezeptfotos haben verständliche Namen für Screenreader. „Konfigurieren“ bei der Integration in HA verlinkt ins Panel. / Today list label, safer language switch, accessible names, HA Configure link.
+
 ## 0.58.1
 
 - **Menü:** Die Seitenleiste ist ruhiger, nur der aktive Bereich ist hinterlegt. „Seitenleiste einklappen“ hat ein klares Symbol und keinen irreführenden Pfeil mehr. / Calmer sidebar, clear collapse control.
