@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.60.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.61.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -71,7 +71,7 @@ Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im A
 | Alltag | Heute, Meine Aufgaben, Alle Aufgaben, Kalender, Suche, Benachrichtigungen |
 | Küche & Einkauf | Einkaufsliste, Essensplan, Rezepte, Vorräte |
 | Zuhause | Hauswartung, Projekte, Inventar, Finanzen (falls aktiv) |
-| Familie | Familienorganisation (falls aktiv), Haushaltsmitglieder, Challenges und Belohnungen (falls aktiv), Statistiken |
+| Familie | Familie (falls aktiv), Haushaltsmitglieder, Challenges und Belohnungen (falls aktiv), Statistiken |
 | Verwaltung | KI & Integrationen, Einstellungen |
 
 **Meine Aufgaben** zeigt die Aufgaben der mit deinem HA-Konto verknüpften Person, **Alle Aufgaben** die gesamte Aufgabenbibliothek mit Filtern.
@@ -96,7 +96,7 @@ Auf Smartphones öffnet **Mehr** eine gruppierte, scrollbare Liste mit feststehe
 
 ![Neue Smartphone-Navigation](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-navigation-mobile.png)
 
-Auf Smartphones mit aktivierter unterer Leiste ist diese die primäre Navigation; alle übrigen freigegebenen Bereiche stehen unter **Mehr**. Wird die Leiste deaktiviert oder auf größeren Bildschirmen gearbeitet, bleibt die gruppierte Navigation sichtbar. Die gruppierte Navigation trennt **Haushalt**, **Einkauf**, **Küche** und **Verwaltung**. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
+Auf Smartphones mit aktivierter unterer Leiste ist diese die primäre Navigation; alle übrigen freigegebenen Bereiche stehen unter **Mehr**. Wird die Leiste deaktiviert oder auf größeren Bildschirmen gearbeitet, bleibt die gruppierte Navigation sichtbar. Die gruppierte Navigation trennt **Haushalt**, **Einkauf**, **Küche** und **Verwaltung**. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen, ab 0.61.0 auch im Inventar (Name, Hersteller, Modell, Seriennummer), und hebt den geöffneten Treffer kurz hervor; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
 
 Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person oder, falls keine Person verknüpft ist, des freigegebenen Haushalts. Direkte Schnellaktionen öffnen die bestehenden Editoren ohne automatisches Speichern. Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisation. Passe die persönliche Dashboard-Konfiguration an und öffne die Detailbereiche aus der jeweiligen Kachel.
 
@@ -145,6 +145,8 @@ In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der
 ### Einkaufsliste
 
 Offene Artikel stehen in einer zusammenhängenden Liste nach Kategorien. Mengen und Notizen sind direkt sichtbar; Bearbeiten und Löschen bleiben über die Symbolaktionen erreichbar. Erledigte Artikel stehen separat unter der offenen Liste.
+
+**Schnell hinzufügen (0.61.0):** Enter im Artikelfeld legt den Artikel direkt an. Die Menge bleibt leer, bis du sie selbst setzt; der Stepper zeigt den Startwert nur als Platzhalter. Tippst du einen Namen aus dem Katalog vollständig, übernimmt Alltagshub dessen Kategorie. Im Einkaufsmodus ist „Erledigte entfernen“ ausgeblendet, damit ein Tipp nach dem Abhaken nicht versehentlich die Liste leert.
 
 **Artikelsuche (0.41.9):** Tippe mindestens zwei Zeichen in das Artikelfeld der internen Einkaufsliste. Der lokale Katalog enthält 5.000 deutsch/englische Lebensmittel- und Einkaufsbezeichnungen in zehn Kategorien: 819 eigene Einträge und 4.181 aus den [Open-Food-Facts-Taxonomien](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) abgeleitete Einträge ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Quellenhinweise im separaten Datenmodul). Es handelt sich nicht um 5.000 verifizierte Markenprodukte. Kategorien und Einheiten sind regelbasierte Vorschläge, keine verbindlichen Packungsgrößen. Wähle einen Artikel, um Name, Kategorie und eine typische Menge zu übernehmen. Der farblich zum Theme passende Mengen-Stepper erscheint direkt unter dem Artikelfeld; im Dropdown kannst du die Einheit ändern. Gramm/Kilogramm und Milliliter/Liter werden beim Wechsel umgerechnet. In den optionalen Feldern bleibt die exakte Freitexteingabe möglich. Eigene gespeicherte Produkte und noch vorhandene abgehakte Artikel der gewählten Liste werden bei gleich guten Treffern bevorzugt; gespeicherte Mengen werden übernommen, manuelle Eingaben nicht überschrieben. Erst „Hinzufügen“ speichert. Die Suche sendet keine Daten an externe Dienste; die separate Barcodeabfrage bleibt freiwillig.
 
@@ -251,15 +253,15 @@ Fehlt ein Rezeptbild, bleibt die Rezeptkarte benutzbar. Auch eine ausgewählte s
 
 ## 7. Inventar und Hauswartung
 
-**Haushalt → Inventar:** Gegenstand hinzufügen. Bezeichnung, Kategorie, Raum, Hersteller, Modell, Seriennummer, Kaufdatum und Garantie bis erfassen. Dokumentenverweise sind Name und Ablageort (kein Datei-Upload). Ab 0.59.0 erscheint ein https-Link oder ein HA-Medienpfad (/media/…, /local/…) als „Öffnen“-Link; Links mit Zugangstoken werden abgelehnt, damit sie nicht in Backups landen; berechtigte Haushaltsmitglieder können sie sehen. Die Suche findet Gegenstände nach Name, Hersteller, Modell oder Raum. Über Wartung anlegen eine Vorlage für z. B. Filterwechsel, Entkalkung oder Jahreswartung auswählen und erste Fälligkeit festlegen.
+**Haushalt → Inventar:** Gegenstand hinzufügen. Bezeichnung, Kategorie, Raum, Hersteller, Modell, Seriennummer, Kaufdatum und Garantie bis erfassen. Dokumentenverweise sind Name und Ablageort (kein Datei-Upload). Ab 0.59.0 erscheint ein https-Link oder ein HA-Medienpfad (/media/…, /local/…) als „Öffnen“-Link; Links mit Zugangstoken werden abgelehnt, damit sie nicht in Backups landen, und die Meldung sagt das ab 0.61.0 auch so; berechtigte Haushaltsmitglieder können sie sehen. Die Suche findet Gegenstände nach Name, Hersteller, Modell oder Raum. Über Wartung anlegen eine Vorlage für z. B. Filterwechsel, Entkalkung oder Jahreswartung auswählen und erste Fälligkeit festlegen.
 
 ![Inventar mit Beispieldaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-inventory.png)
 
-**Haushalt → Hauswartung:** Wartungsaufgaben mit Intervall, Fälligkeit und Raum anlegen. Erledigung erfassen; Verlauf und nächste Fälligkeit prüfen. Die Wartungsfunktion muss aktiviert sein, damit Inventar verfügbar ist.
+**Haushalt → Hauswartung:** Wartungsaufgaben mit Intervall, Fälligkeit und Raum anlegen. Erledigung erfassen; Verlauf und nächste Fälligkeit prüfen. Die Wartungsfunktion muss aktiviert sein, damit Inventar verfügbar ist. Das Intervall steht als „Jeden Monat“ oder „Alle 3 Wochen“ in der Liste, eine heute fällige Wartung als „Heute fällig“. Die HA-Entität suchst du per Name oder Entitäts-ID im Eingabefeld, statt sie aus einer langen Liste zu wählen. Archivierte Wartungen kannst du ab 0.61.0 endgültig löschen; dabei wird auch ihre Historie gelöscht.
 
 ![Hauswartung – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-maintenance.png)
 
-**Wartung nach Zählerstand (ab 0.60.0):** Ist eine Wartung mit einer HA-Entität verknüpft, etwa Betriebsstunden einer Wärmepumpe oder Spülgänge, trägst du zusätzlich „fällig alle … Einheiten“ ein. Der erste Wert gilt als Startpunkt. Ist die Schwelle erreicht, wird die Wartung einmal auf heute fällig. Ein kleinerer Wert gilt als Zurücksetzen. Beim Erledigen merkt sich Alltagshub den aktuellen Zählerstand; die Liste zeigt „Zähler seit letzter Wartung: 87 / 100“. Das Datum kannst du jederzeit selbst ändern.
+**Wartung nach Zählerstand (ab 0.60.0):** Ist eine Wartung mit einer HA-Entität verknüpft, etwa Betriebsstunden einer Wärmepumpe oder Spülgänge, trägst du zusätzlich „fällig alle … Einheiten“ ein. Das Feld erscheint, sobald eine Entität gewählt ist. Ab 0.61.0 gilt der Wert beim Speichern als Startpunkt, sofern die Entität eine Zahl liefert; sonst der erste spätere Wert. Wechselst du die Entität, beginnt die Zählung neu. Ist die Schwelle erreicht, wird die Wartung einmal auf heute fällig. Ein kleinerer Wert gilt als Zurücksetzen. Beim Erledigen merkt sich Alltagshub den aktuellen Zählerstand; die Liste zeigt „Zähler seit letzter Wartung: 87 / 100“. Das Datum kannst du jederzeit selbst ändern.
 
 ## 8. Erinnerungen und Benachrichtigungen
 
@@ -524,7 +526,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.60.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.61.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

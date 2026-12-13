@@ -2,6 +2,24 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.61.0
+
+Korrekturen aus einem Live-Audit von 0.60.0 im Browser auf einer echten Installation.
+
+- **Einkauf:** Enter im Artikelfeld legt den Artikel an. Die Menge bleibt leer, bis du sie setzt, statt 1 Stück anzuzeigen und nichts zu speichern. Ein vollständiger Katalogname bekommt seine Kategorie. Im Einkaufsmodus ist „Erledigte entfernen“ ausgeblendet, damit ein Tipp nach dem Abhaken nicht die Liste leert. Der erledigte Bereich heißt wie der Zähler „Im Einkaufswagen“.
+- **Dialoge:** Dialoge mit Eingabefeld setzen den Cursor ins Feld statt auf Abbrechen. „Termin aus Text“ liest den Text mit „Erkennen“.
+- **Aufgaben:** Nach dem Speichern geht es dorthin zurück, wo du angefangen hast (Meine Aufgaben, Kalender, Heute, Projekte), statt zu Alle Aufgaben. Eine Bestätigung statt Dialog plus Hinweis. Der Planungsbereich im Editor zeigt nach der Namenseingabe nicht mehr „Neue Aufgabe“.
+- **Hauswartung:** Der Startwert des Zählers wird beim Speichern übernommen, wenn die Entität eine Zahl liefert. Ein Wechsel der Entität startet die Zählung neu. Die Entität wählst du über ein Suchfeld statt aus einer Liste mit über tausend Einträgen. Das Zählerfeld erscheint nur mit Entität und hat ein kurzes Label. „Jeden Monat“ statt „1 Monate“, „Heute fällig“ für heute fällige Wartungen. Archivierte Wartungen lassen sich endgültig löschen.
+- **Inventar:** Ein abgelehnter Dokumentlink sagt, warum (Zugangsschlüssel oder Token im Link). Fehler erscheinen als rote Meldung.
+- **Suche:** Findet auch Inventar, zeigt Daten im deutschen Format und hebt den geöffneten Treffer kurz hervor.
+- **Essensplan:** Die KI-Vorschlagskarte bleibt an der Stelle der Karte „Meine Rezepte“. Ist kein Vorschlag möglich, sagt die Karte warum. „Originalportionen des Rezepts“ erscheint nur, wenn das Rezept keine hat.
+- **Vorräte:** „Haltbar bis“ statt „Datum“, kein „Warnung: 0 · Ziel: 0“ bei nicht gesetzten Regeln, der Verbrauchsdialog fragt nach „Menge (g)“.
+- **Statistiken:** Monate als „Dez. 2026“ statt „2026-12“, Zeiten in Minuten oder Stunden, Verbrauchszeilen nennen die Menge statt nur die Einheit.
+- **Familie:** Ein Name überall („Familie“). Haustierprofile bieten keine Packliste und keinen Urlaub mehr an, nur „Gefüttert“ ist Hauptbutton.
+- **Rezepte:** „Bild generieren“ sagt, dass zuerst ein Rezeptname nötig ist.
+- **Design:** Ältere Buttons (Kalenderauswahl, Übernehmen und Freigeben, Zutaten zur Einkaufsliste, Ist-Zeit, Zeilenmenüs) folgen den Pill-Buttons. Löschen-Buttons sehen überall gleich aus, die Löschbestätigung ist im Dunkelmodus lesbar. Das gewählte Erscheinungsbild (System, Hell, Dunkel) ist sichtbar. „Diese Woche speichern“ ist kein zweiter Hauptbutton mehr. Inventarlinks sind nicht mehr browserblau. Der Wandmodus zeigt ohne PIN ein Verlassen-Symbol statt eines Schlosses. Timerfelder haben sichtbare Labels.
+- **Logo-Doku:** docs/BRANDS.md erklärt, dass seit HA 2026.3 kein PR im brands-Repo nötig ist.
+
 ## 0.60.0
 
 Rest der Roadmap 0.58 bis 0.61 und die Ideen AH-025 bis AH-036 aus dem Produkt-Audit.
@@ -19,7 +37,7 @@ Rest der Roadmap 0.58 bis 0.61 und die Ideen AH-025 bis AH-036 aus dem Produkt-A
 - **Automations-Vorlagen:** Fertiges YAML für NFC-Tag, Waschmaschine, Saugroboter und Taster zum Kopieren, mit Auslöser, Wirkung und Rückgängig.
 - **Diagnose und Reparaturen in HA:** Diagnose-Download ohne persönliche Inhalte, Reparaturhinweise bei fehlendem KI-Anbieter, Müllkalender oder Gerät.
 - **Barrierefreiheit:** deutlicher Tastaturfokus, höhere Akzentkontraste (Linen, Mist), reduzierte Bewegung wird beachtet.
-- **Logo:** Logos für hellen und dunklen Hintergrund, vorbereitet für den HA-Brands-Katalog.
+- **Logo:** Logos für hellen und dunklen Hintergrund, direkt in der Integration, damit Home Assistant sie anzeigt.
 - **Qualität:** Test für Sicherung und Wiederherstellung eines kompletten Haushalts, Migration älterer Backups, Lasttest mit 500 Aufgaben und 2.000 Rezepten. Dabei gefunden und behoben: Die Wiederherstellung von Einkaufsbuchungen scheiterte.
 - **Englisches Änderungsprotokoll:** Die Release-Notizen auf GitHub sind jetzt englisch (CHANGELOG.md), das deutsche Protokoll steht in CHANGELOG.de.md.
 
