@@ -24,5 +24,6 @@ class HaushaltOptionsFlow(config_entries.OptionsFlow):
     """All household settings live in the panel; this only points there so nothing is configured twice."""
 
     async def async_step_init(self,user_input=None):
-        return self.async_abort(reason="configure_in_panel")
+        if user_input is not None: return self.async_create_entry(data={})
+        return self.async_show_form(step_id="init",data_schema=vol.Schema({}))
 
