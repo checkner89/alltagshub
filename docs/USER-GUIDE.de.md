@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.58.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.58.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -110,7 +110,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 **Räume:** Einstellungen → Allgemein → Räume & HA-Bereiche. Räume anlegen und optional zu HA-Bereichen zuordnen. Damit lassen sich Aufgaben und Inventargegenstände strukturiert zuweisen.
 
-**Aufgaben:** Haushalt → Aufgaben. Neue Aufgabe anlegen, Titel, Beschreibung, Raum, Priorität und optionale Checkliste eintragen. Entscheide zwischen einmaliger Aufgabe und wiederkehrender Planung; Wochentage, Dauer und Zuständigkeit nach Bedarf einstellen. Die automatische Verteilung berücksichtigt die gepflegten Verfügbarkeiten und Zeitbudgets. In Kalender und Meine Aufgaben kannst du erledigen, umplanen oder die zuständige Person ändern, sofern deine Rolle dies erlaubt. Geplante und tatsächliche Zeit lassen sich getrennt erfassen.
+**Aufgaben:** Haushalt → Aufgaben. Neue Aufgabe anlegen, Titel, Beschreibung, Raum, Priorität und optionale Checkliste eintragen. Wird eine Aufgabe mit offenen Checklistenpunkten erledigt, fragt Alltagshub nach und hakt die Punkte mit ab; beim Zurücknehmen sind sie wieder offen (ab 0.58.1). Entscheide zwischen einmaliger Aufgabe und wiederkehrender Planung; Wochentage, Dauer und Zuständigkeit nach Bedarf einstellen. Die automatische Verteilung berücksichtigt die gepflegten Verfügbarkeiten und Zeitbudgets. In Kalender und Meine Aufgaben kannst du erledigen, umplanen oder die zuständige Person ändern, sofern deine Rolle dies erlaubt. Geplante und tatsächliche Zeit lassen sich getrennt erfassen.
 
 ![Aufgaben – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks.png)
 ![Wochenplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar.png)
@@ -498,7 +498,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.58.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.58.1` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

@@ -1,4 +1,4 @@
-// Alltagshub design rules (0.58.0). One place for type, buttons, fields, surfaces and progress.
+// Alltagshub design rules (0.58.1). One place for type, buttons, fields, surfaces and progress.
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
@@ -28,13 +28,33 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary):active:not([disabled]){transform:scale(.98)}
 :host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary)[disabled]{opacity:.45;cursor:not-allowed}
 :host :is(main,dialog) :is(button,a,summary,input,select,textarea):focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
-:host :is(main,dialog) :is(button[data-action$="delete"],button[data-action$="remove"],button.danger){color:var(--danger)}
-:host :is(main,dialog) :is(button[data-action$="delete"],button[data-action$="remove"],button.danger):is(:not([class]),[class=""],.danger){background:var(--danger-soft);border-color:transparent}
+:host :is(main,dialog) :is(button[data-action*="delete"],button[data-action*="remove"],button.danger){color:var(--danger)}
+:host :is(main,dialog) :is(button[data-action*="delete"],button[data-action*="remove"],button.danger):is(:not([class]),[class=""],.danger):not(#x){background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}
 
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary,button.danger,.workspace-add,.experience-shopping-mode,.catalog-edit-action){border-radius:var(--btn-radius)!important}
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([data-action$="delete"]):not([data-action$="remove"]){background:var(--tonal)!important;border-color:transparent!important;color:var(--ink)}
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([disabled]):hover{background:var(--tonal-strong)!important}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary,button.danger,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *){border-radius:var(--btn-radius)!important}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([data-action*="delete"]):not([data-action*="remove"]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *){background:var(--tonal)!important;border-color:transparent!important;color:var(--ink)}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([disabled]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *):hover{background:var(--tonal-strong)!important}
 :host :is(main,dialog) button.danger{background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}
+:host :is(main,dialog) :is(.segmented,.my-task-filters,[role=tablist]){background:var(--tonal);border:0;border-radius:999px;padding:4px;gap:4px;box-shadow:none}
+:host :is(main,dialog) :is(.segmented,.my-task-filters,[role=tablist])>button:not(#x){min-height:44px;border-radius:999px!important;background:transparent!important;border:0!important;color:var(--muted);font-size:14px;font-weight:600;padding:6px 12px;box-shadow:none;white-space:nowrap}
+:host :is(main,dialog) :is(.segmented,.my-task-filters,[role=tablist])>button:is(.active,[aria-selected="true"],[aria-pressed="true"]):not(#x){background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 12%,transparent),0 2px 8px -4px color-mix(in srgb,var(--ink) 25%,transparent)}
+:host :is(main,dialog) .settings-tabs:not(#x){display:flex;flex-wrap:wrap;border-radius:20px}
+:host :is(main,dialog) .settings-tabs>button:not(#x){flex:1 1 auto}
+:host :is(main,dialog) .my-task-filters:not(#x){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+:host :is(main,dialog) .my-task-filters>button:not(#x){padding:6px 4px;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:359px){:host :is(main,dialog) .my-task-filters:not(#x){display:flex;overflow-x:auto;scrollbar-width:none}:host :is(main,dialog) .my-task-filters>button:not(#x){flex:0 0 auto;padding:6px 12px}}
+:host main .workspace-sidebar button:not(#x){background:transparent!important;border:0!important;border-radius:10px!important;min-height:40px;padding:8px 12px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:none}
+:host main .workspace-sidebar button:not(#x):hover{background:var(--tonal)!important}
+:host main .workspace-sidebar button[aria-current=page]:not(#x){background:var(--accent-soft)!important;color:var(--ink);font-weight:650}
+:host main .workspace-sidebar .workspace-sidebar-label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin:14px 12px 4px}
+:host main .workspace-sidebar .sidebar-compact-toggle:not(#x){color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)!important;border-radius:0!important;margin-bottom:6px}
+:host main .workspace-sidebar button.sidebar-compact-toggle[aria-expanded]::after{display:none!important}:host main .workspace-sidebar .sidebar-compact-toggle>span{white-space:nowrap}
+:host main .experience-shopping-mode:not(#x){background:var(--accent)!important;color:var(--onaccent)!important;gap:8px;min-height:var(--btn-h);align-self:center}
+:host :is(main,dialog) .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+:host :is(main,dialog) .head>:is(h2,h3,strong){flex:1 1 auto;min-width:0}
+:host :is(main,dialog) .head>button:not(#x){flex:0 0 auto;white-space:nowrap;min-width:max-content}
+:host :is(main,dialog) .fields>div:has(>label>[data-field="mode"]){grid-column:1/-1;order:3;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+@media (max-width:600px){:host :is(main,dialog) .catalog-filters :is(select,input):not(#x){min-height:40px;font-size:15px;padding-top:8px;padding-bottom:8px}}
 /* Fields */
 :host :is(main,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),select,textarea){min-height:var(--btn-h);border-radius:var(--field-radius);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:var(--fs-input);line-height:1.35;padding:10px 12px;box-sizing:border-box;max-width:100%}
 :host :is(main,dialog) textarea{min-height:96px;resize:vertical}

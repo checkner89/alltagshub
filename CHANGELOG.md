@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.58.1
+
+- **Menü:** Die Seitenleiste ist ruhiger, nur der aktive Bereich ist hinterlegt. „Seitenleiste einklappen“ hat ein klares Symbol und keinen irreführenden Pfeil mehr. / Calmer sidebar, clear collapse control.
+- **Lesbarkeit:** Der aktive Reiter in den Einstellungen ist wieder lesbar, Umschalter wie „Alle / Überfällig / Heute / Woche / Erledigt“ passen auf das Handy. / Readable active settings tab, filters fit on phones.
+- **Aufgaben:** „Bearbeiten“ nach einer Suche reagiert beim ersten Tippen. Ein unberührter neuer Entwurf schließt ohne Rückfrage. „Löschen“ bleibt einzeilig und ist rot abgesetzt. Wer eine Aufgabe mit offenen Checklistenpunkten erledigt, wird gefragt; die Punkte werden mit abgehakt und beim Zurücknehmen wiederhergestellt. / One-tap edit after search, no false discard prompt, clear delete button, checklist handling on completion.
+- **Kleinigkeiten:** Neues Rezept heißt jetzt „Neues Rezept“, geöffnete Rezepte springen in den sichtbaren Bereich, Filter in „Alle Aufgaben“ zeigen kurze Standardwerte, die Planung nutzt auf dem Tablet die volle Breite, „Einkaufen“ ist als Hauptaktion erkennbar. / New recipe title, recipe scrolls into view, shorter filter defaults, tablet planning layout, clearer shopping mode button.
+
 ## 0.58.0
 
 - **Klare Designregeln:** Eine feste Schriftskala, einheitliche Abstände, Knöpfe als ruhige Pillen (Hauptaktion farbig, sonst dezent getönt, Löschen rot getönt), Felder mit gleicher Höhe, gleichem Rahmen und eigenem Auswahlpfeil, schlanke Fortschrittsbalken. Festgehalten in docs/DESIGN-RULES.md. / Clear design rules for type, spacing, buttons, fields and progress (docs/DESIGN-RULES.md).

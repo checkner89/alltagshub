@@ -410,7 +410,17 @@ def set_actual(row,minutes):
 
 def toggle_done(row,done,now):
     if type(done) is not bool or row.get('skipped'): raise ValueError('Ungültiger Status.')
-    if done and not row.get('done'): row['completed_at']=now.isoformat()
+    if done and not row.get('done'):
+        row['completed_at']=now.isoformat()
+        # A finished task has no open points; remember which ones were closed with it so undo restores them.
+        checklist=row.get('checklist') or []
+        missing=[x for x in checklist if x not in (row.get('checklist_done') or [])]
+        if missing:
+            row['checklist_done']=list(checklist)
+            row['checklist_auto']=missing
+    if not done and row.get('done'):
+        auto=set(row.pop('checklist_auto',[]) or [])
+        if auto: row['checklist_done']=[x for x in row.get('checklist_done',[]) if x not in auto]
     if not done:
         row.pop('completed_at',None)
         row.pop('actual_minutes',None)
