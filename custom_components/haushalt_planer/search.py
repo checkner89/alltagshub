@@ -3,7 +3,7 @@ from datetime import timedelta
 import unicodedata
 from .planner import preferences,monday
 
-KINDS=('tasks','projects','shopping','pantry','recipes','meals','maintenance')
+KINDS=('tasks','projects','shopping','pantry','recipes','meals','maintenance','inventory')
 LIMIT=12
 
 def norm(value):
@@ -20,7 +20,7 @@ def search_household(data,query,today,kind='all'):
     rooms={r['id']:r['name'] for r in data.get('rooms',[])}
     groups=[]
     def group(key,source,fields):
-        if kind not in ('all',key) or (key!='tasks' and not p[key+'_enabled']): return
+        if kind not in ('all',key) or (key!='tasks' and not p[{'inventory':'maintenance'}.get(key,key)+'_enabled']): return
         total=0; best=[]
         for item in source:
             ident,title,detail,extra,date=fields(item)
@@ -51,4 +51,5 @@ def search_household(data,query,today,kind='all'):
     low=monday(today-timedelta(days=365)).isoformat(); high=(monday(today+timedelta(days=365))+timedelta(days=6)).isoformat()
     group('meals',(m for m in data.get('meals',[]) if low<=m['date']<=high),lambda t:(t['id'],t['title'],t['date'],t.get('note',''),t['date']))
     group('maintenance',data.get('maintenance',[]),lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),''),t.get('note',''),t.get('due','')))
+    group('inventory',data.get('inventory',[]),lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),''),' '.join(str(t.get(k) or '') for k in ('brand','model','serial','note')),''))
     return {'groups':groups}

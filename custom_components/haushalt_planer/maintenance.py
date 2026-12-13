@@ -72,6 +72,18 @@ def counter_update(data,entity,state,today):
             changed=True
     return changed
 
+def counter_baselines(data,lookup):
+    """Set a missing counter baseline from the current entity state (AH-037).
+
+    lookup(entity) returns the current state string or None. Without a numeric state nothing
+    changes; the first later reading then becomes the baseline as before. Returns True if set."""
+    changed=False
+    for item in data.get('maintenance',[]):
+        if not item.get('counter_every') or not item.get('entity') or item.get('counter_last') is not None or item.get('archived') or item.get('completed'): continue
+        value=counter_number(lookup(item['entity']))
+        if value is not None: item['counter_last']=value; changed=True
+    return changed
+
 def item_by_id(data,rid):
     item=next((x for x in data.get('maintenance',[]) if x['id']==rid),None)
     if item is None: raise ValueError('Wartung nicht gefunden.')
@@ -89,7 +101,10 @@ def change_maintenance(data,payload,today,actor=''):
     if type(payload.get('version')) is not int or payload['version']!=item['version']: raise ValueError('Wartung wurde geändert. Bitte neu laden.')
     if action=='maintenance_edit':
         if item['archived'] or item['completed']: raise ValueError('Wartung ist abgeschlossen oder archiviert.')
-        item.update(clean_entry(data,payload))
+        value=clean_entry(data,payload)
+        if value['entity']!=item.get('entity') or not value['counter_every']:
+            item.pop('counter_last',None); item.pop('counter_triggered',None)
+        item.update(value)
     elif action=='maintenance_complete':
         if item['archived'] or item['completed']: raise ValueError('Wartung ist abgeschlossen oder archiviert.')
         done=day(payload.get('completed_on',today.isoformat()))
@@ -106,6 +121,10 @@ def change_maintenance(data,payload,today,actor=''):
         item['history_count']+=1
         if due: item['due']=due
         else: item['completed']=True
+    elif action=='maintenance_delete':
+        if payload.get('confirmation')!='DELETE': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
+        items.remove(item)
+        return
     elif action=='maintenance_archive':
         if type(payload.get('archived')) is not bool: raise ValueError('Ungültiger Wartungsstatus.')
         item['archived']=payload['archived']

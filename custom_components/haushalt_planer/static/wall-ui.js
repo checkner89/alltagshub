@@ -8,6 +8,7 @@ const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const SCREEN='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const TONES=[['#e8efff','#3563d8'],['#fdebd8','#c2611a'],['#e3f4e8','#1f8a4c'],['#f6e3f1','#a63d8c'],['#e2f3f5','#13808c'],['#f4eedb','#8a6a12']];
+const EXIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PHOTO_MS=20000,PHOTO_TTL=30*60*1000,CALENDAR_TTL=10*60*1000;
 
 function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
@@ -162,7 +163,7 @@ function renderWall(p,t,locale){
  const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','application');root.setAttribute('aria-label',t('Wandmodus','Wall display'));
  const style=el(p,'style');style.textContent=WALL_CSS;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
- const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');
+ const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin?LOCK:EXIT;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');
  top.append(when,exit);root.append(top);
  const body=el(p,'div',null,'wall-body');
  const people=el(p,'div',null,'wall-people');const cols=columns(p,t);

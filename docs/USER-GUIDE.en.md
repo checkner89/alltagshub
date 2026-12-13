@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.60.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.61.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -71,7 +71,7 @@ Setup requires HA administrator rights. All settings live in the Alltagshub pane
 | Everyday | Today, My tasks, All tasks, Calendar, Search, Notifications |
 | Kitchen & shopping | Shopping list, Meal plan, Recipes, Pantry |
 | Home | Maintenance, Projects, Inventory, Finances (if enabled) |
-| Family | Family organization (if enabled), Household members, Challenges and Rewards (if enabled), Statistics |
+| Family | Family (if enabled), Household members, Challenges and Rewards (if enabled), Statistics |
 | Manage | AI & integrations, Settings |
 
 **My tasks** shows the tasks of the person linked to your HA account, **All tasks** the full task library with filters.
@@ -96,7 +96,7 @@ On phones, **More** opens a grouped, scrolling list with a fixed heading. Close 
 
 ![New phone navigation](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-navigation-mobile.png)
 
-On phones with bottom navigation enabled, the dock is the primary navigation; all other authorized areas are available under **More**. With the dock disabled or on larger screens, the grouped navigation remains available. The grouped navigation separates **Home**, **Shopping**, **Kitchen** and **Manage**. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules; private data is not projected into shared results.
+On phones with bottom navigation enabled, the dock is the primary navigation; all other authorized areas are available under **More**. With the dock disabled or on larger screens, the grouped navigation remains available. The grouped navigation separates **Home**, **Shopping**, **Kitchen** and **Manage**. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules, from 0.61.0 also inventory (name, brand, model, serial number), and briefly highlights the opened result; private data is not projected into shared results.
 
 The dashboard shows selected tiles for the day and household organization. Adjust your personal dashboard configuration and open detailed views from the relevant tiles.
 
@@ -145,6 +145,8 @@ In the pantry view, **Open shopping list** returns to the local list. This short
 ### Shopping list
 
 Open items appear in one grouped list with category headings. Quantities and notes are visible; edit and delete remain available through icon actions. Completed items are shown separately below the open list.
+
+**Quick add (0.61.0):** Enter in the item field adds the item straight away. The quantity stays empty until you set it; the stepper shows the start value only as a placeholder. If you type a catalog name in full, Alltagshub takes its category. In shopping mode “Remove completed” is hidden, so a tap after ticking an item cannot clear the list by mistake.
 
 **Item search (0.41.9):** Enter at least two characters in the local shopping list item field. The offline catalog contains 5,000 German/English grocery terms across ten categories: 819 original entries and 4,181 derived from [Open Food Facts taxonomies](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), source notes in the separate data module). These are not 5,000 verified branded products. Categories and units are rule-based suggestions, not verified pack sizes. Choosing an item fills its name, category and suggested amount. A theme-aware quantity stepper appears directly below the item field, with a unit dropdown. Switching between grams/kilograms or millilitres/litres converts the amount. Precise free text remains available in the optional fields. Saved products and retained completed items in the selected list are preferred for equally relevant matches; stored amounts are reused without overwriting manually edited amounts. Only Add saves. Search does not transmit data to external services; the separate barcode lookup remains optional.
 
@@ -249,15 +251,15 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 
 ## 7. Inventory and maintenance
 
-**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads). From 0.59.0 an https link or an HA media path (/media/…, /local/…) shows as an “Open” link; links containing access tokens are refused so they never end up in backups; authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
+**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads). From 0.59.0 an https link or an HA media path (/media/…, /local/…) shows as an “Open” link; links containing access tokens are refused so they never end up in backups, and from 0.61.0 the message says so; authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
 
 ![Inventory with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-inventory.png)
 
-**Home → Maintenance:** Create maintenance tasks with interval, due date and room. Record completion and review history and next due dates. Maintenance must be enabled for inventory to be available.
+**Home → Maintenance:** Create maintenance tasks with interval, due date and room. Record completion and review history and next due dates. Maintenance must be enabled for inventory to be available. The list shows the interval as “Every month” or “Every 3 weeks”, and an item due today as “Due today”. Search for the HA entity by name or entity ID in the input field instead of picking it from a long list. From 0.61.0 you can delete archived maintenance items permanently; this deletes their history too.
 
 ![Maintenance – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-maintenance.png)
 
-**Maintenance by counter (from 0.60.0):** If a maintenance item is linked to an HA entity, such as heat pump operating hours or dishwasher cycles, also enter “due every … units”. The first reading is the starting point. When the threshold is reached, the item becomes due today, once. A lower reading counts as a reset. Completing it stores the current reading; the list shows “Counter since last maintenance: 87 / 100”. You can always change the date yourself.
+**Maintenance by counter (from 0.60.0):** If a maintenance item is linked to an HA entity, such as heat pump operating hours or dishwasher cycles, also enter “due every … units”. The field appears once an entity is chosen. From 0.61.0 the value at saving is the starting point if the entity reports a number; otherwise the first later reading. Changing the entity starts counting again. When the threshold is reached, the item becomes due today, once. A lower reading counts as a reset. Completing it stores the current reading; the list shows “Counter since last maintenance: 87 / 100”. You can always change the date yourself.
 
 ## 8. Reminders and notifications
 
@@ -522,7 +524,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.60.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.61.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

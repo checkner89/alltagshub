@@ -1,4 +1,4 @@
-import {suggestModeSwitch} from './design-rules.js?v=0.60.0';
+import {suggestModeSwitch} from './design-rules.js?v=0.61.0';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
@@ -296,7 +296,7 @@ function render(p,s,t,locale){
   const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t,slotSelect?{slot:slotSelect.value,day:dateSelect.value}:undefined));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy||!!dateSelect&&!dateSelect.value;result.append(use);details.append(result)}
  }
  section.append(details);
- main.append(section);
+ if(weekly)weekly.after(section);else main.append(section);
 }
 function renderDemo(p,t){
  const mode=modes[p.demoPage];if(!mode||!p.demoState)return;
@@ -332,7 +332,7 @@ function renderImageDraft(p,t,locale){
  const imageEntity=defaultImageEntity(p);
  let state=imageDrafts.get(p);const scope=JSON.stringify([p.hass.user.id,p.accessEpoch]);if(state?.draft!==draft||state.scope!==scope||state.entity!==imageEntity){state={draft,scope,entity:imageEntity,busy:false,error:'',preview:''};imageDrafts.set(p,state)}
  const valid=()=>imageDraftAllowed(p)&&p.isConnected&&p.recipeDraft===draft&&imageDrafts.get(p)===state&&defaultImageEntity(p)===state.entity&&JSON.stringify([p.hass.user.id,p.accessEpoch])===scope;
- const section=el(p,'section');section.className='ai-image-draft';section.append(el(p,'h3',t('Optionales KI-Rezeptbild','Optional AI recipe image')),el(p,'small',''));
+ const section=el(p,'section');section.className='ai-image-draft';const hint=el(p,'small','');section.append(el(p,'h3',t('Optionales KI-Rezeptbild','Optional AI recipe image')),hint);
  if(!imageEntity)return;
  
  const generate=button(p,state.busy?t('Bild wird erstellt …','Generating image …'):t('Bild generieren','Generate image'),async()=>{
@@ -343,7 +343,7 @@ function renderImageDraft(p,t,locale){
   catch{if(valid())state.error=t('Bild konnte nicht erstellt oder geladen werden. Prüfe den Anbieter in Home Assistant.','Unable to generate or load image. Check the provider in Home Assistant.')}
   finally{state.busy=false;if(valid())p.render()}
  },'active');generate.dataset.aiImageGenerate='true';
- const sync=()=>{generate.disabled=state.busy||p.busy||!state.entity||!String(draft.title||'').trim()};main.querySelector('[data-recipe-field="title"]')?.addEventListener('input',()=>{queueMicrotask(sync);state.preview='';section.querySelector('.ai-image-preview')?.remove()});sync();section.append(generate);
+ const sync=()=>{const named=!!String(draft.title||'').trim();generate.disabled=state.busy||p.busy||!state.entity||!named;hint.textContent=named?'':t('Gib zuerst einen Rezeptnamen ein.','Enter a recipe name first.')};main.querySelector('[data-recipe-field="title"]')?.addEventListener('input',()=>{queueMicrotask(sync);state.preview='';section.querySelector('.ai-image-preview')?.remove()});sync();section.append(generate);
  if(state.error){const note=el(p,'p',state.error);note.setAttribute('role','alert');section.append(note)}
  if(state.preview){const preview=el(p,'div');preview.className='ai-image-preview';const img=el(p,'img');img.src='data:image/jpeg;base64,'+state.preview;img.alt=t('KI-Illustration des Gerichts','AI illustration of the dish');preview.append(img,button(p,t('Bild zum Entwurf hinzufügen','Add image to draft'),()=>{if(!valid()||state.busy||!state.preview||draft.images.length>=10)return;draft.images.push(state.preview);state.preview='';p.notice=t('KI-Bild zum Entwurf hinzugefügt. Erst Speichern übernimmt das Rezeptbild.','AI image added to draft. Save the recipe to keep the image.');p.render()}),button(p,t('Verwerfen','Discard'),()=>{state.preview='';p.render()}));section.append(preview)}
  main.append(section)

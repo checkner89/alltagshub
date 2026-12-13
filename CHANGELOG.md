@@ -2,6 +2,24 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.61.0
+
+Fixes from a live browser audit of 0.60.0 on a real installation.
+
+- **Shopping:** Enter in the item field adds the item. The quantity stays empty until you set it, instead of showing 1 piece and saving nothing. A full catalog name gets its category. In shopping mode "Remove completed" is hidden, so a tap after ticking off cannot clear the list. The completed section is called "In cart", like the counter.
+- **Dialogs:** dialogs with an input field put the cursor in the field, not on Cancel. "Appointment from text" reads the text with "Read text".
+- **Tasks:** after saving, the app goes back to where you started (My tasks, Calendar, Today, Projects) instead of All tasks. One confirmation instead of a dialog plus a notice. The scheduling area of the editor no longer shows "New task" after you typed a name.
+- **Maintenance:** the counter start value is taken when you save, if the entity reports a number. Changing the entity starts counting again. The entity is chosen through a search field instead of a list with over a thousand entries. The counter field only appears with an entity and has a short label. "Every month" instead of "1 months", "Due today" for items due today. Archived items can be deleted for good.
+- **Inventory:** a refused document link says why (access key or token in the link). Errors show as a red message.
+- **Search:** finds inventory items too, shows dates in your format and briefly highlights the opened result.
+- **Meal plan:** the AI suggestion card stays where the "My recipes" card was. When no suggestion is possible, the card says why. "Original recipe servings" only appears if the recipe has none.
+- **Pantry:** "Best before" instead of "Date", no "Warning: 0 · Target: 0" for unset rules, the consumption dialog asks for "Quantity (g)".
+- **Statistics:** months as "Dec 2026" instead of "2026-12", times in minutes or hours, consumption rows name the amount instead of only the unit.
+- **Family:** one name everywhere ("Family"). Pet profiles no longer offer packing list or vacation, and only "Fed" is the main button.
+- **Recipes:** "Generate image" says that a recipe name is needed first.
+- **Design:** older buttons (calendar selection, claim and release, add ingredients, actual time, row menus) follow the pill buttons. Delete buttons look the same everywhere; the delete confirmation is readable in dark mode. The selected appearance (System, Light, Dark) is visible. "Save this week" is no longer a second main button. Inventory links are no longer browser blue. The wall display shows an exit icon instead of a lock when no PIN is set. Timer fields have visible labels.
+- **Logo docs:** docs/BRANDS.md explains that no PR in the brands repo is needed since HA 2026.3.
+
 ## 0.60.0
 
 The rest of the 0.58 to 0.61 roadmap and ideas AH-025 to AH-036 from the product audit.

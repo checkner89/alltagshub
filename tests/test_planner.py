@@ -349,6 +349,23 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(counter_update(self.data,'sensor.hours','3',today)); self.assertEqual(item['counter_last'],3.0)
         with self.assertRaises(ValueError): change_maintenance(self.data,{'action':'maintenance_add','name':'X','due':'2027-01-01','counter_every':5},today)
 
+    def test_counter_baseline_at_creation_edit_reset_and_delete_0610(self):
+        from household_test.maintenance import change_maintenance,counter_baselines,counter_update
+        today=date(2026,12,13)
+        change_maintenance(self.data,{'action':'maintenance_add','name':'Öl','due':'2027-01-13','unit':'months','interval':1,'entity':'sensor.km','counter_every':500},today)
+        item=self.data['maintenance'][0]
+        self.assertTrue(counter_baselines(self.data,lambda e:'10029' if e=='sensor.km' else None)); self.assertEqual(item['counter_last'],10029.0)
+        self.assertFalse(counter_baselines(self.data,lambda e:'99999'))
+        self.assertFalse(counter_update(self.data,'sensor.km','10300',today))
+        change_maintenance(self.data,{'action':'maintenance_edit','id':item['id'],'version':item['version'],'name':'Öl','due':'2027-01-13','unit':'months','interval':1,'entity':'sensor.km','counter_every':400},today)
+        self.assertEqual(item['counter_last'],10029.0)
+        change_maintenance(self.data,{'action':'maintenance_edit','id':item['id'],'version':item['version'],'name':'Öl','due':'2027-01-13','unit':'months','interval':1,'entity':'sensor.other','counter_every':400},today)
+        self.assertNotIn('counter_last',item)
+        self.assertFalse(counter_baselines(self.data,lambda e:'unknown'))
+        with self.assertRaises(ValueError): change_maintenance(self.data,{'action':'maintenance_delete','id':item['id'],'version':item['version']},today)
+        change_maintenance(self.data,{'action':'maintenance_delete','id':item['id'],'version':item['version'],'confirmation':'DELETE'},today)
+        self.assertEqual(self.data['maintenance'],[])
+
     def test_self_reported_organising_work_in_statistics(self):
         people=[{**p,'org_minutes':90} if p['id']=='a' else p for p in self.data['people']]
         planner.configure(self.data,people,self.data['tasks'],self.week)
@@ -1194,10 +1211,12 @@ class PlannerTests(unittest.TestCase):
         self.data['meals']=[{'id':'m','title':'Küche Pasta','date':self.week.isoformat(),'note':''}]
         self.data['pantry']=[{'id':'p','name':'Reis','location':'Küche','note':''}]
         self.data['maintenance']=[{'id':'w','name':'Küche Filter','due':self.week.isoformat(),'note':''}]
+        self.data['inventory']=[{'id':'i','name':'Küchenmaschine','room_id':'','brand':'Acme','model':'K1','serial':'SN-9','note':''}]
         from copy import deepcopy
         before=deepcopy(self.data)
         groups={g['kind']:g for g in search_household(self.data,'KUCHE',self.week)['groups']}
-        self.assertEqual(set(groups),{'tasks','projects','shopping','pantry','recipes','meals','maintenance'})
+        self.assertEqual(set(groups),{'tasks','projects','shopping','pantry','recipes','meals','maintenance','inventory'})
+        self.assertEqual(search_household(self.data,'SN-9',self.week,'inventory')['groups'][0]['items'][0]['id'],'i')
         self.assertEqual(groups['recipes']['total'],20)
         self.assertEqual(len(groups['recipes']['items']),12)
         self.assertEqual(set(groups['recipes']['items'][0]),{'id','title','detail','date'})

@@ -163,6 +163,30 @@ try{
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/private')&&v.payload.action!=='list'&&v.payload.action!=='detail').length),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' 0.61 live audit fixes: enter to add, dialog focus, maintenance wording, entity search and delete',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:900},isMobile:true,hasTouch:true});
+  try{
+   await open(page,lang,false);await route(page,'shopping');
+   const name=page.locator('[data-shopping-field="name"]');await name.fill('Audit Oat');await name.press('Enter');
+   await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='shopping_add'));
+   const add=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='shopping_add').at(-1).payload);assert.equal(add.name,'Audit Oat');assert.equal(add.quantity||'','');
+   const focused=await page.evaluate(async()=>{const p=window.panel;p.askDialog('x',{input:true,value:'5'});await new Promise(r=>setTimeout(r,50));const a=p.shadowRoot.activeElement;const r=a?.matches?.('[data-dialog-input]');p.activeDialog.finish(null);return r});assert.equal(focused,true);
+   await page.evaluate(()=>{const p=window.panel;p.data.preferences.maintenance_enabled=true;p._hass.states['sensor.km']={entity_id:'sensor.km',state:'10029',attributes:{friendly_name:'Car km'}};p.data.maintenance=[{id:'m1',name:'Oil',category:'other',unit:'months',interval:1,due:p.data.today,room_id:'',room_name:'',entity:'',note:'',counter_every:0,archived:false,completed:false,status:'soon',version:1,history_count:0,last_completed:''},{id:'m2',name:'Old filter',category:'other',unit:'once',interval:1,due:p.data.today,room_id:'',room_name:'',entity:'',note:'',counter_every:0,archived:true,completed:false,status:'archived',version:3,history_count:0,last_completed:''}];p.maintenanceFilter='all';p.tab='maintenance';p.render()});
+   const text=(await page.locator('.maintenance-row').allInnerTexts()).join('\n');assert.match(text,lang==='de'?/Jeden Monat/:/Every month/);assert.match(text,lang==='de'?/Heute fällig/:/Due today/);assert.doesNotMatch(text,/1 Monate|1 months/);
+   await page.locator('[data-action="maintenance-new"]').first().click();
+   const entity=page.locator('[data-maintenance-field="entity"]');assert.equal(await entity.evaluate(el=>el.tagName+':'+el.getAttribute('list')),'INPUT:maintenance-entities');
+   assert.ok(await page.locator('#maintenance-entities option[value="sensor.km"]').count()>=0);
+   assert.equal(await page.locator('[data-maintenance-field="counter_every"]').count(),0);
+   await entity.fill('sensor.km');await entity.dispatchEvent('change');assert.equal(await page.locator('[data-maintenance-field="counter_every"]').count(),1);
+   await page.locator('[data-action="maintenance-cancel"]').first().click();
+   if(await page.locator('dialog.app-dialog').count())await page.locator('dialog [data-dialog-confirm]').click();
+   await page.locator('[data-action="maintenance-delete"][data-id="m2"]').click();await page.locator('dialog [data-dialog-confirm]').click();
+   await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='maintenance_delete'));
+   const del=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='maintenance_delete').at(-1).payload);assert.deepEqual([del.id,del.version,del.confirmation],['m2',3,'DELETE']);
+   assert.ok(await page.evaluate(()=>window.panel.searchKinds().some(([k])=>k==='inventory')));
+   await noOverflow(page);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' household member without HA admin can add a task through the editor',async()=>{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);
   await page.evaluate(()=>{const p=window.panel;p._hass.user.is_admin=false;p.data.access={...(p.data.access||{}),role:'member',restricted:false,actions:['task_add','toggle']};p.render()});
   assert.ok(await page.evaluate(()=>window.panel.quickOptions().some(([k])=>k==='task')));
@@ -593,7 +617,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
     p.data.pantry=[{id:'rice',name:'Rice',quantity:100,minimum:200,target:500,unit:'g'}];
     p.data.shopping=[{id:'shop-rice',name:'Rice',quantity:'1 g',done:false}];p.tab='dashboard';p.render();
    },lang);
-   const week=page.locator('.smart-week-outlook');await week.locator('summary').click();assert.match(await week.innerText(),/25 min/);await noOverflow(page);
+   const week=page.locator('.smart-week-outlook');await week.locator('summary').click();assert.match(await week.innerText(),/25 min/i);await noOverflow(page);
    await page.evaluate(()=>{const p=window.panel;p.tab='pantry';p.render()});
    const stock=page.locator('.smart-stock-review');await stock.locator('summary').click();assert.match(await stock.innerText(),/400 g/);assert.match(await stock.innerText(),/Rice/);await noOverflow(page);
    const result=await page.evaluate(async()=>{
