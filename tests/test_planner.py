@@ -366,6 +366,10 @@ class PlannerTests(unittest.TestCase):
         change_maintenance(self.data,{'action':'maintenance_delete','id':item['id'],'version':item['version'],'confirmation':'DELETE'},today)
         self.assertEqual(self.data['maintenance'],[])
 
+    def test_deleted_tasks_leave_day_views_but_keep_history_0620(self):
+        rows=[{'id':'1','task':self.data['tasks'][0]['id'],'done':True},{'id':'2','task':'gone','done':True},{'id':'3','task':'gone-once','one_time':True,'done':True}]
+        self.assertEqual([r['id'] for r in planner.visible_rows(self.data,rows)],['1','3'])
+
     def test_self_reported_organising_work_in_statistics(self):
         people=[{**p,'org_minutes':90} if p['id']=='a' else p for p in self.data['people']]
         planner.configure(self.data,people,self.data['tasks'],self.week)

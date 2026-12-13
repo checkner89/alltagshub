@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.61.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.62.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -63,6 +63,10 @@ In **Settings → Design & colours** or **Device settings**, choose Linen, Sage,
 Setup requires HA administrator rights. All settings live in the Alltagshub panel; from 0.59.0 **Configure** on the integration in HA settings links straight there. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**. It shows a sample household with three people (Alex, Sam and child Mia), 18 tasks across the week, eight shopping items, nine pantry items, five recipes, six planned meals, four maintenance items and four rewards. Below the demo banner each page shows a short hint on what to try. ↻ resets the demo.
 
 ## 2. Navigation and dashboard
+
+**Today (from 0.62.0):** Today greets you by name depending on the time of day and sums up the day in one line: date, open tasks and what is for dinner. Hints such as low stock are collected in one card.
+
+**Date format (from 0.62.0):** One format everywhere: this year "Fri 18 Dec", other years "18 Dec 2027", months as "Dec 2026", durations as "25 min" or "1 h 30 min".
 
 **Navigation from 0.49.0:** The sidebar (desktop) and **More** (phone) use the same groups and names:
 
@@ -146,7 +150,7 @@ In the pantry view, **Open shopping list** returns to the local list. This short
 
 Open items appear in one grouped list with category headings. Quantities and notes are visible; edit and delete remain available through icon actions. Completed items are shown separately below the open list.
 
-**Quick add (0.61.0):** Enter in the item field adds the item straight away. The quantity stays empty until you set it; the stepper shows the start value only as a placeholder. If you type a catalog name in full, Alltagshub takes its category. In shopping mode “Remove completed” is hidden, so a tap after ticking an item cannot clear the list by mistake.
+**Quick add (0.62.0):** Enter in the item field adds the item straight away. The quantity stays empty until you set it; the stepper shows the start value only as a placeholder. If you type a catalog name in full, Alltagshub takes its category. In shopping mode “Remove completed” is hidden, so a tap after ticking an item cannot clear the list by mistake.
 
 **Item search (0.41.9):** Enter at least two characters in the local shopping list item field. The offline catalog contains 5,000 German/English grocery terms across ten categories: 819 original entries and 4,181 derived from [Open Food Facts taxonomies](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), source notes in the separate data module). These are not 5,000 verified branded products. Categories and units are rule-based suggestions, not verified pack sizes. Choosing an item fills its name, category and suggested amount. A theme-aware quantity stepper appears directly below the item field, with a unit dropdown. Switching between grams/kilograms or millilitres/litres converts the amount. Precise free text remains available in the optional fields. Saved products and retained completed items in the selected list are preferred for equally relevant matches; stored amounts are reused without overwriting manually edited amounts. Only Add saves. Search does not transmit data to external services; the separate barcode lookup remains optional.
 
@@ -219,6 +223,10 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 ### Meal plan
 
 Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appear in the ingredient checklist as kitchen fractions; other quantities remain decimals. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Then use **Open selected shopping list** and **Update pantry after shopping** to continue. Shopping does not automatically alter stock. Save weeks as templates and append them without overwriting existing meals.
+
+**Week view (from 0.62.0):** Each day is one row with fixed places for lunch and dinner. An empty place reads "+ Lunch" or "+ Dinner"; tapping it adds exactly that meal. Tapping a planned meal opens it for editing, "Recipe" opens the linked recipe, the bin deletes it. From Saturday the meal plan shows next week; "Today" jumps back. Past days without meals are hidden.
+
+**Ingredients to the shopping list (from 0.62.0):** "1 courgette" becomes item "courgette" with quantity "1", the category comes from the catalogue. Ingredients with enough stock are left out; the dialog says how many.
 
 ![Meal plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meals.png)
 
@@ -322,6 +330,10 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 Manage → Finances. Create a ledger, select a month and record income/expenses with date, category, amount and planned/booked status. Manage budgets, savings goals and contracts. Enter provider, reference, interval, next due date and optional cancellation deadline. Advance a contract due date without creating an entry.
 
 Apply booking templates once or repeat monthly, quarterly or yearly. Only the owner can enable automatic planned recurrence. The app creates local planned entries, not bank transactions. Annual reports separate planned and booked totals. Store private JSON/CSV exports securely. Importing a private area does not restore sharing permissions and automation remains off initially.
+
+**Import a bank statement (from 0.62.0):** Under "Statements & bank" choose a CSV export or a CAMT file (XML) from your bank. Alltagshub reads the file in Home Assistant, shows a preview with new and already existing bookings and imports only after you confirm. Importing the same or an overlapping file again adds nothing twice. The file never leaves Home Assistant.
+
+**Automatic fetch through Enable Banking (optional, from 0.62.0):** Enable Banking offers a free mode for personal use with your own accounts. An HA admin sets it up once: register at enablebanking.com, create an application, enter the redirect address shown in Alltagshub, link your own accounts in the Enable Banking portal and save the app ID and private key in Alltagshub. Then the owner of a finance book connects an account with "Connect bank"; login and TAN happen on the bank's pages. "Fetch now" gets booked transactions of up to the last 90 days. Alltagshub only reads, never starts payments and stores no bank login data. Access expires under the bank's rules, usually after 90 to 180 days, and is then granted again. Home Assistant needs an external HTTPS address for this.
 
 ![Finance – simplified demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-finance.png)
 
@@ -524,7 +536,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.61.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.62.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

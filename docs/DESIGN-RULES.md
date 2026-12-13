@@ -1,6 +1,6 @@
 # Alltagshub design rules
 
-Version 0.58.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
+Version 0.62.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
 
 Every new screen follows these rules. If something does not fit, change the rule here first, not a single screen.
 
@@ -44,6 +44,21 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - Accent only for the primary action, the active state and links.
 - Success, warning and danger only for status, always with text, never colour alone.
 - No coloured side or top stripes on cards.
+
+## Dates and durations
+
+One format, made by `displayDate`, `displayMonth`, `displayDateTime` and `formatDuration` in design-system.js. This year "Fr., 18. Dez." / "Fri 18 Dec", other years "18. Dez. 2027", months "Dez. 2026", date with time "Fr., 18. Dez., 19:00", durations "25 Min." / "1 Std. 30 Min.". Never put a weekday in front of a date; the date already has it. No ISO dates or months in visible text.
+
+## Lists and separators
+
+- One separator between two rows, never two: a row's bottom line and the next block's top line must not meet.
+- Disclosures inside cards (`details > summary`) use label size, weight 600 and ink colour, never accent colour or heading size.
+- Hints on Today sit in one card with one row per hint.
+- Empty states inside a card are one muted caption line, left aligned.
+
+## Meal plan
+
+One row per day with fixed places for lunch and dinner (breakfast and snack only when planned). An empty place is a dashed button "+ Lunch". A planned meal is one tonal tile: tapping it edits, "Recipe" opens the recipe, a bin button deletes. On phones the day label sits above the places.
 
 ## Accessibility
 

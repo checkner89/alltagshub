@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.61.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.62.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -63,6 +63,10 @@ Unter **Einstellungen → Design & Farben** oder im Menü **Geräteeinstellungen
 Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im Alltagshub-Panel; ab 0.59.0 führt **Konfigurieren** bei der Integration in den HA-Einstellungen mit einem Link direkt dorthin. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen. Sie zeigt einen Beispielhaushalt mit drei Personen (Alex, Sam und Kind Mia), 18 Aufgaben über die Woche, acht Einkaufsartikeln, neun Vorräten, fünf Rezepten, sechs geplanten Mahlzeiten, vier Wartungen und vier Belohnungen. Unter dem Demo-Banner steht auf jeder Seite ein kurzer Hinweis, was du dort ausprobieren kannst. Mit ↻ setzt du die Demo zurück.
 
 ## 2. Navigation und Startseite
+
+**Startseite (ab 0.62.0):** Heute begrüßt dich je nach Tageszeit mit deinem Namen und fasst den Tag in einer Zeile zusammen: Datum, offene Aufgaben und was es zum Essen gibt. Hinweise wie niedrige Vorräte stehen gesammelt in einer Karte.
+
+**Datumsformat (ab 0.62.0):** Überall gilt dieselbe Schreibweise: im laufenden Jahr „Fr., 18. Dez.“, in anderen Jahren „18. Dez. 2027“, Monate als „Dez. 2026“, Dauern als „25 Min.“ oder „1 Std. 30 Min.“.
 
 **Navigation ab 0.49.0:** Seitenleiste (Desktop) und **Mehr** (Smartphone) nutzen dieselben Gruppen und Namen:
 
@@ -146,7 +150,7 @@ In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der
 
 Offene Artikel stehen in einer zusammenhängenden Liste nach Kategorien. Mengen und Notizen sind direkt sichtbar; Bearbeiten und Löschen bleiben über die Symbolaktionen erreichbar. Erledigte Artikel stehen separat unter der offenen Liste.
 
-**Schnell hinzufügen (0.61.0):** Enter im Artikelfeld legt den Artikel direkt an. Die Menge bleibt leer, bis du sie selbst setzt; der Stepper zeigt den Startwert nur als Platzhalter. Tippst du einen Namen aus dem Katalog vollständig, übernimmt Alltagshub dessen Kategorie. Im Einkaufsmodus ist „Erledigte entfernen“ ausgeblendet, damit ein Tipp nach dem Abhaken nicht versehentlich die Liste leert.
+**Schnell hinzufügen (0.62.0):** Enter im Artikelfeld legt den Artikel direkt an. Die Menge bleibt leer, bis du sie selbst setzt; der Stepper zeigt den Startwert nur als Platzhalter. Tippst du einen Namen aus dem Katalog vollständig, übernimmt Alltagshub dessen Kategorie. Im Einkaufsmodus ist „Erledigte entfernen“ ausgeblendet, damit ein Tipp nach dem Abhaken nicht versehentlich die Liste leert.
 
 **Artikelsuche (0.41.9):** Tippe mindestens zwei Zeichen in das Artikelfeld der internen Einkaufsliste. Der lokale Katalog enthält 5.000 deutsch/englische Lebensmittel- und Einkaufsbezeichnungen in zehn Kategorien: 819 eigene Einträge und 4.181 aus den [Open-Food-Facts-Taxonomien](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) abgeleitete Einträge ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Quellenhinweise im separaten Datenmodul). Es handelt sich nicht um 5.000 verifizierte Markenprodukte. Kategorien und Einheiten sind regelbasierte Vorschläge, keine verbindlichen Packungsgrößen. Wähle einen Artikel, um Name, Kategorie und eine typische Menge zu übernehmen. Der farblich zum Theme passende Mengen-Stepper erscheint direkt unter dem Artikelfeld; im Dropdown kannst du die Einheit ändern. Gramm/Kilogramm und Milliliter/Liter werden beim Wechsel umgerechnet. In den optionalen Feldern bleibt die exakte Freitexteingabe möglich. Eigene gespeicherte Produkte und noch vorhandene abgehakte Artikel der gewählten Liste werden bei gleich guten Treffern bevorzugt; gespeicherte Mengen werden übernommen, manuelle Eingaben nicht überschrieben. Erst „Hinzufügen“ speichert. Die Suche sendet keine Daten an externe Dienste; die separate Barcodeabfrage bleibt freiwillig.
 
@@ -221,6 +225,10 @@ Der Button **Importieren** öffnet einen begrenzten Dialog; schließen über Sch
 ### Essensplan
 
 Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhandenes Rezept oder eine freie Bezeichnung wählen, Portionen und optional die zuständige Kochperson hinterlegen. Fehlende Zutaten prüfen und gezielt zur gewünschten Einkaufsliste hinzufügen. Anschließend **Gewählte Einkaufsliste öffnen** wählen und beim Einkauf über **Vorräte nach dem Einkauf aktualisieren** weiterarbeiten. Es werden keine Bestände automatisch aufgrund eines Einkaufs verändert. Wochen als Vorlagen speichern und ergänzen, ohne bereits geplante Mahlzeiten zu überschreiben.
+
+**Wochenansicht (ab 0.62.0):** Jeder Tag ist eine Zeile mit festen Plätzen für Mittag- und Abendessen. Ein leerer Platz heißt „+ Mittagessen“ oder „+ Abendessen“; ein Tipp darauf legt genau diese Mahlzeit an. Ein Tipp auf eine geplante Mahlzeit öffnet sie zum Bearbeiten, „Rezept“ öffnet das verknüpfte Rezept, der Papierkorb löscht. Ab Samstag zeigt der Essensplan die nächste Woche, mit „Heute“ springst du zurück. Vergangene Tage ohne Essen werden ausgeblendet.
+
+**Zutaten zur Einkaufsliste (ab 0.62.0):** „1 Zucchini“ wird zu Artikel „Zucchini“ mit Menge „1“, die Kategorie kommt aus dem Katalog. Zutaten, die in ausreichender Menge im Vorrat sind, bleiben weg; der Dialog sagt, wie viele.
 
 ![Essensplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meals.png)
 
@@ -322,6 +330,10 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 ### Finanzen
 
 Verwaltung → Finanzen. Finanzbuch anlegen, Monat wählen und Einnahmen/Ausgaben mit Datum, Kategorie, Betrag und geplantem oder gebuchtem Status erfassen. Budgets, Sparziele und Verträge verwalten. Für Verträge Anbieter, Referenz, Intervall, nächste Fälligkeit und optionale Kündigungsfrist erfassen; Fälligkeit kann ohne Buchung weitergesetzt werden.
+
+**Kontoauszug importieren (ab 0.62.0):** Unter „Kontoauszug & Bank“ wählst du einen CSV-Export oder eine CAMT-Datei (XML) deiner Bank. Alltagshub liest die Datei in Home Assistant, zeigt eine Vorschau mit neuen und schon vorhandenen Buchungen und übernimmt erst nach deiner Bestätigung. Dieselbe oder eine überlappende Datei erneut zu importieren, legt nichts doppelt an. Die Datei verlässt Home Assistant nicht.
+
+**Automatischer Abruf über Enable Banking (optional, ab 0.62.0):** Enable Banking bietet einen kostenlosen Modus für die private Nutzung mit eigenen Konten. Einmalig richtet ein HA-Admin das ein: auf enablebanking.com registrieren, eine Anwendung anlegen, die in Alltagshub angezeigte Weiterleitungsadresse eintragen, die eigenen Konten im Enable-Banking-Portal verknüpfen und App-ID und privaten Schlüssel in Alltagshub speichern. Danach verbindet die Eigentümerin oder der Eigentümer eines Finanzbuchs mit „Bank verbinden“ ein Konto; die Anmeldung und TAN laufen auf den Seiten der Bank. „Jetzt abrufen“ holt gebuchte Umsätze der letzten bis zu 90 Tage. Alltagshub liest nur, löst nie Zahlungen aus und speichert keine Bankzugangsdaten. Die Freigabe läuft nach den Regeln der Bank ab, meist nach 90 bis 180 Tagen, und wird dann neu erteilt. Für den Abruf braucht Home Assistant eine externe HTTPS-Adresse.
 
 Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise oder jährlich wiederholen. Nur der Eigentümer kann automatische geplante Wiederholungen aktivieren. Die App erzeugt lokale geplante Buchungen, keine Banktransaktionen. Jahresübersichten trennen geplant und gebucht. Private JSON-/CSV-Exporte und Sicherungen geschützt aufbewahren. Beim Import eines privaten Bereichs werden Freigaben nicht übernommen und die Automatik bleibt zunächst aus.
 
@@ -526,7 +538,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.61.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.62.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

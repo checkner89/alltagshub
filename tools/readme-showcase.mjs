@@ -21,6 +21,14 @@ const COPY={
            en:['One calendar for the whole family','Your HA calendars, meal plan and tasks in one week view, plus school holidays and public holidays.',['Appointments','Holidays','Meals']]},
  family:{de:['Kinder machen mit','Eigene Ansichten für Kinder und Teens, mit kleinen Schritten, Punkten und Zielen.',['Abenteuer','Teen','Belohnungen']],
          en:['Kids join in','Views for children and teens, with small steps, points and goals.',['Adventure','Teen','Rewards']]},
+ shopping:{de:['Einkaufen ohne Zettel','Eine gemeinsame Liste nach Gängen sortiert, mit Einkaufsmodus für den Laden, offline nutzbar und mit Vorräten im Blick.',['Einkaufsliste','Vorräte','Offline']],
+           en:['Shopping without paper notes','One shared list sorted by aisle, with a shopping mode for the store, works offline and keeps the pantry in view.',['Shopping list','Pantry','Offline']]},
+ home:{de:['Haus und Wartung im Griff','Filter, Heizung und Rauchmelder rechtzeitig dran, Projekte mit Schritten und ein Inventar mit Garantien.',['Wartung','Projekte','Inventar']],
+       en:['House and upkeep under control','Filters, heating and smoke alarms on time, projects with steps and an inventory with warranties.',['Maintenance','Projects','Inventory']]},
+ finance:{de:['Haushaltsgeld im Blick','Budgets, feste Kosten und Kontoauszüge als CSV oder CAMT. Privat für jede Person, ohne Bankdaten in der App.',['Budget','Kontoauszug','Privat']],
+          en:['Household money in view','Budgets, fixed costs and bank statements as CSV or CAMT. Private per person, no bank logins in the app.',['Budget','Statements','Private']]},
+ design:{de:['Sieht aus, wie ihr wollt','Farben, Schrift und Hell oder Dunkel einstellen. Neun Sprachen, passend zu deinem Home Assistant.',['Design','Dunkelmodus','9 Sprachen']],
+         en:['Looks the way you like','Pick colours, type and light or dark. Nine languages, following your Home Assistant.',['Design','Dark mode','9 languages']]},
  ha:{de:['Gemacht für Home Assistant','Native To-do-Listen und Kalender, Aktionen, Ereignisse und Sprachbefehle über Assist.',['Assist','NFC','Automationen']],
      en:['Made for Home Assistant','Native to-do lists and calendars, actions, events and voice questions through Assist.',['Assist','NFC','Automations']]},
 };
@@ -62,6 +70,7 @@ pre .k{color:#155e52;font-weight:700}pre .c{color:#9b8f7e}
 const LOGO='<i><svg viewBox="0 0 64 64"><path d="M12 30 32 12l20 18v22H12z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="23" y="31" width="8" height="8" rx="2" fill="#8fd3b8"/><rect x="33" y="31" width="8" height="8" rx="2" fill="#8fd3b8"/><rect x="23" y="41" width="8" height="8" rx="2" fill="#8fd3b8"/><rect x="33" y="41" width="8" height="8" rx="2" fill="#f2c27b"/></svg></i>Alltagshub';
 const phone=(src,x,y,r=0,crop=0,scale=1)=>`<div class="phone" style="left:${x}px;top:${y}px;transform:rotate(${r}deg) scale(${scale})"><div><img src="${src}" style="margin-top:-${crop}px"></div></div>`;
 const laptop=(src,x,y,w,h=430)=>`<div class="laptop" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i></i><i></i><i></i></div><img src="${src}" style="width:124%;margin-left:-23.5%"></div>`;
+const laptopFull=(src,x,y,w,h=430)=>`<div class="laptop" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i></i><i></i><i></i></div><img src="${src}"></div>`;
 const tablet=(src,x,y,w,r=0)=>`<div class="tablet" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg)"><div><img src="${src}"></div></div>`;
 
 async function stage(key,lang){
@@ -71,6 +80,11 @@ async function stage(key,lang){
  if(key==='kitchen')return phone(await img(L+'-meal-plan-mobile.png'),10,120,-5)+phone(await img(L+'-shopping-mobile.png'),450,120,5)+phone(await img(L+'-recipe-mobile.png'),230,90,0,138);
  if(key==='calendar')return laptop(await img(L+'-calendar-live.png'),0,130,600,440)+phone(await img(L+'-calendar-agenda-mobile.png'),450,110,0,0,0.96);
  if(key==='family')return phone(await img(L+'-child-teen-mobile.png'),10,120,-5)+phone(await img(L+'-child-adventure-mobile.png'),230,90,0)+phone(await img(L+'-child-explorer-mobile.png'),450,120,5);
+ if(key==='shopping')return laptop(await img(L+'-shopping-desktop.png'),0,130,600,440)+phone(await img(L+'-shopping-focus-mobile.png'),450,110,0,0,0.96);
+ if(key==='home')return laptopFull(await img(L+'-projects.png'),150,70,560,330)+laptopFull(await img(L+'-maintenance.png'),0,260,620,420);
+ if(key==='finance'){const de=lang==='de';const rows=de?[['Kontoauszug','CSV · CAMT'],['Doppelte','werden erkannt'],['Bankabruf','optional, nur lesend']]:[['Statement','CSV · CAMT'],['Duplicates','are skipped'],['Bank sync','optional, read only']];
+  return laptopFull(await img(L+'-finance.png'),0,110,640,470)+`<div class="card entities" style="left:430px;top:430px;width:290px">${rows.map(([a,b])=>`<span><b>${a}</b> · ${b}</span>`).join('')}</div>`;}
+ if(key==='design')return laptop(await img(L+'-designstudio-desktop.png'),0,130,600,440)+phone(await img(L+'-designstudio-dark-mobile.png'),450,110,0,0,0.96);
  if(key==='ha'){
   const de=lang==='de';
   const chat=de?[['me','Was gibt es heute zu essen?'],['ai','Heute gibt es Mittagessen: Kürbissuppe und Abendessen: Pizza.'],['me','Zimmer aufräumen ist erledigt'],['ai','Erledigt: Zimmer aufräumen von Mia.']]:[['me','What’s for dinner today?'],['ai','Today: Sheet pan pizza.'],['me','Tidy your room is done'],['ai','Done: Tidy your room for Mia.']];

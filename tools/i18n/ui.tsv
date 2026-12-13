@@ -2450,3 +2450,52 @@ Add your first stock item with the form.	Ajoute ton premier article en stock ave
 Enter a recipe name first.	Saisis d'abord un nom de recette.	Voer eerst een receptnaam in.
 h	h	u
 days this month with planned lunch or dinner	jours ce mois-ci avec déjeuner ou dîner prévu	dagen deze maand met gepland middag- of avondeten
+1 open task	1 tâche ouverte	1 open taak
+open tasks	tâches ouvertes	open taken
+No open tasks	Aucune tâche ouverte	Geen open taken
+Good morning	Bonjour	Goedemorgen
+Hello	Bonjour	Hallo
+Good evening	Bonsoir	Goedenavond
+AI daily briefing	Briefing quotidien IA	AI-dagoverzicht
+Goal reached	Objectif atteint	Doel bereikt
+Wk	Sem.	Wk
+expired	expiré	verlopen
+soon	bientôt	binnenkort
+Maintenance deleted.	Entretien supprimé.	Onderhoud verwijderd.
+All ingredients are in stock.	Tous les ingrédients sont en stock.	Alle ingrediënten zijn op voorraad.
+Balance incl. planned	Solde avec prévisions	Saldo incl. gepland
+serving	portion	portie
+One third serving more	Un tiers de portion en plus	Een derde portie meer
+Half a serving more	Une demi-portion en plus	Een halve portie meer
+edit	modifier	bewerken
+Statements & bank	Relevés et banque	Afschriften & bank
+Import statement	Importer un relevé	Afschrift importeren
+new bookings	nouvelles écritures	nieuwe boekingen
+already there	déjà présentes	al aanwezig
+All bookings are already there.	Toutes les écritures sont déjà présentes.	Alle boekingen zijn al aanwezig.
+Import bookings	Importer les écritures	Boekingen importeren
+No text	Sans texte	Geen tekst
+Access until	Accès jusqu'au	Toegang tot
+Last fetched	Dernière récupération	Laatst opgehaald
+Unlink	Dissocier	Ontkoppelen
+Fetch now	Récupérer maintenant	Nu ophalen
+Connect	Connecter	Verbinden
+Connect bank	Connecter une banque	Bank verbinden
+Automatic fetch through Enable Banking (optional)	Récupération automatique via Enable Banking (facultatif)	Automatisch ophalen via Enable Banking (optioneel)
+Register for free at enablebanking.com and create an application.	Inscris-toi gratuitement sur enablebanking.com et crée une application.	Registreer je gratis op enablebanking.com en maak een applicatie aan.
+Enter this redirect address:	Saisis cette adresse de redirection :	Voer dit doorstuuradres in:
+External HTTPS address missing in HA	Adresse HTTPS externe manquante dans HA	Externe HTTPS-adres ontbreekt in HA
+Link your own accounts in the Enable Banking portal, then enter the app ID and private key here.	Associe tes propres comptes dans le portail Enable Banking, puis saisis ici l'ID de l'application et la clé privée.	Koppel je eigen rekeningen in het Enable Banking-portaal en voer hier de app-ID en de privésleutel in.
+App ID	ID de l'application	App-ID
+Private key (PEM)	Clé privée (PEM)	Privésleutel (PEM)
+Bank link set up.	Lien bancaire configuré.	Bankkoppeling ingesteld.
+new bookings imported.	nouvelles écritures importées.	nieuwe boekingen geïmporteerd.
+No new bookings.	Aucune nouvelle écriture.	Geen nieuwe boekingen.
+Unlink bank account from this finance book?	Dissocier le compte bancaire de ce livre de comptes ?	Bankrekening loskoppelen van dit huishoudboek?
+Bank service not reachable. Try again later.	Service bancaire injoignable. Réessaie plus tard.	Bankdienst niet bereikbaar. Probeer het later opnieuw.
+No bookings found in the file. Supported: CSV export and CAMT (XML).	Aucune écriture trouvée dans le fichier. Pris en charge : export CSV et CAMT (XML).	Geen boekingen in het bestand gevonden. Ondersteund: CSV-export en CAMT (XML).
+That did not work. Check the inputs.	Cela n'a pas fonctionné. Vérifie les saisies.	Dat is niet gelukt. Controleer de invoer.
+File too large (max. 2 MB).	Fichier trop volumineux (2 Mo max.).	Bestand te groot (max. 2 MB).
+Bank account linked. Use “Fetch now” to get the bookings.	Compte bancaire connecté. Utilise « Récupérer maintenant » pour obtenir les écritures.	Bankrekening gekoppeld. Gebruik ‘Nu ophalen’ om de boekingen te laden.
+Bank link cancelled.	Connexion bancaire annulée.	Bankkoppeling geannuleerd.
+Bank link failed. Please try again.	Échec de la connexion bancaire. Réessaie.	Bankkoppeling mislukt. Probeer het opnieuw.

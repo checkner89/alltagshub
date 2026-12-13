@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub: Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.61.0-115e55" alt="Version 0.61.0">
+<img src="https://img.shields.io/badge/Version-0.62.0-115e55" alt="Version 0.62.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -19,19 +19,35 @@
 
 Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen?“. Alltagshub holt Aufgaben, Essen, Einkauf und Familienkalender dorthin, wo euer Zuhause sowieso läuft: in Home Assistant. Jeder sieht, was heute ansteht, Aufgaben werden fair verteilt, und die Einkaufsliste füllt sich aus dem Essensplan.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/forum-assets/media/demo-de.gif" width="320" alt="Einrichtungsassistent, Heute, Einkaufsliste und Kalender mit Beispieldaten"></p>
-
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-de.jpg" width="900" alt="Startseite mit Aufgaben, Terminen, Essen und Einkauf"></p>
+<p align="center"><b>Heute.</b> Du öffnest Alltagshub und siehst, was gerade zählt: wer welche Aufgabe hat, was im Kalender steht, was es zum Abendessen gibt und was fehlt. Abhaken geht direkt dort.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="900" alt="Wandmodus auf einem Tablet mit Aufgaben pro Person und Fotorahmen"></p>
+<p align="center"><b>Wandmodus.</b> Aus einem alten Tablet wird ein Familien-Display: eine Spalte pro Person, Termine, Essen und Einkauf, ein Fotorahmen aus deinen HA-Medien und eine Kindersperre. Kein Extragerät, kein Abo.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-de.jpg" width="900" alt="Essensplan, Rezept und Einkaufsliste auf Smartphones"></p>
+<p align="center"><b>Küche.</b> Plane die Woche mit Mittag- und Abendessen pro Tag, importiere Rezepte, rechne Portionen um und schick nur die fehlenden Zutaten auf die gemeinsame Liste.</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-de.jpg" width="900" alt="Einkaufsliste am Laptop und im Einkaufsmodus auf dem Smartphone"></p>
+<p align="center"><b>Einkauf.</b> Eine Liste für alle, nach Gängen sortiert, mit Einkaufsmodus für den Laden. Sie funktioniert auch ohne WLAN und weiß, was schon im Vorrat ist.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="900" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
+<p align="center"><b>Kalender.</b> Deine Home-Assistant-Kalender, Aufgaben und Essen in einer Wochenansicht, dazu Schulferien und Feiertage für alle 16 Bundesländer.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-de.jpg" width="900" alt="Ansichten für Kinder und Teens"></p>
+<p align="center"><b>Kinder.</b> Kinder bekommen Bildroutinen und kleine Schritte, Teens ihre eigene Liste. Punkte, Ziele und Belohnungen halten alle bei der Sache.</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="900" alt="Wartungsliste und Projekte"></p>
+<p align="center"><b>Haus.</b> Filter, Heizungswartung und Rauchmelder-Test kommen rechtzeitig dran, auch nach Betriebsstunden. Projekte haben Schritte, das Inventar hält Belege und Garantien fest.</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-de.jpg" width="900" alt="Finanzseite mit Budget, Sparziel und Kontoauszug-Import"></p>
+<p align="center"><b>Geld.</b> Budgets, feste Kosten und Sparziele, privat für jede Person. Kontoauszüge als CSV oder CAMT importieren oder nur lesend über Enable Banking abrufen.</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-de.jpg" width="900" alt="Designstudio im hellen und dunklen Modus"></p>
+<p align="center"><b>Dein Look.</b> Farben, Schrift, Hell oder Dunkel und neun Sprachen, passend zu deinem Home Assistant.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-de.jpg" width="900" alt="Antworten von Assist, native Entitäten und eine NFC-Automation"></p>
+<p align="center"><b>Gemacht für Home Assistant.</b> Native To-do-Listen und Kalender, Aktionen und Ereignisse für Automationen und Fragen per Sprache über Assist.</p>
 
 ## Warum Alltagshub
 
@@ -53,7 +69,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In zwei Minuten eingerichtet:** Ein Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender.
 - **Auch ohne WLAN:** Im Laden ohne Verbindung weiter Artikel hinzufügen und abhaken, sie werden gesendet, sobald die Verbindung zurück ist. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Challenges und Belohnungen, Finanzen.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Challenges und Belohnungen, Finanzen mit Kontoauszug-Import und optionalem Bankabruf.
 
 ## Gemacht für Home Assistant
 

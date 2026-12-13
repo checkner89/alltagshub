@@ -2,6 +2,19 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.62.0
+
+Second live audit on a real installation, a new meal plan and bank statements for finances.
+
+- **Today:** greets you by name depending on the time of day ("Good evening, Christoph") and sums up the day in one line: date, open tasks and dinner. Hints sit in one compact card. Shared goals show "Goal reached" instead of "5 / 4". The reward points tile looks like the others.
+- **One date format:** this year "Fri 18 Dec", other years "18 Dec 2027", months "Dec 2026" (also in challenges and finances), weeks "Wk 50", durations "1 h 30 min". No more "Sunday · Sun 13 Dec" doubles.
+- **Meal plan:** one row per day with fixed places for lunch and dinner. Empty places read "+ Lunch"; planned meals have "Recipe" and a bin button with labels instead of ↗, pen and ×. From Saturday the plan opens next week; past empty days are hidden. The AI card opens directly below the switch. Clear arrow icons.
+- **Recipe to shopping list:** "1 courgette" becomes item "courgette" with quantity 1, ingredients get their catalogue category, and ingredients with enough stock are left out.
+- **Finances:** import bank statements as CSV or CAMT (XML) with preview; repeated imports add nothing twice. Optional read-only fetch through Enable Banking with your own free account: login and TAN at your bank, no payments, no bank login data in Alltagshub. Months without bookings are hidden in the charts, "Balance incl. planned" adds booked and planned, fewer main buttons, no explanation text.
+- **README:** four new pictures (shopping, house, money, design), a short text under every picture, and the animated demo at the top is gone.
+- **Fixes:** deleted tasks no longer show up in the calendar and Today (history and points stay). Expired stock says "expired" and the tile reads "Check dates". Saving settings stays in settings. Deleting maintenance says "Maintenance deleted." and confirmation buttons read "Delete".
+- **Display:** no double lines in the family card, shopping list and challenges. Disclosures look the same everywhere. Pantry form without a useless Cancel, full width category; maintenance buttons in one row; family quick actions with the plus in line; new profile form titled "Add profile"; timers without explanation text; reminder delete in red; "+ ⅓ serving" instead of "+ ⅓".
+
 ## 0.61.0
 
 Fixes from a live browser audit of 0.60.0 on a real installation.
