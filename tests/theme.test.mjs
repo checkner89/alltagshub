@@ -6,12 +6,12 @@ const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 const luminance=hex=>rgb(hex).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
 const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 test('eight curated palettes are validated; unsupported stored values fall back',()=>{assert.equal(PALETTE_KEYS.length,8);for(const key of PALETTE_KEYS)assert.equal(cleanDevice({accent:key}).accent,key);assert.equal(cleanDevice({accent:'<script>'}).accent,'linen');assert.match(PALETTE_CSS,/prefers-color-scheme:dark/);});
-test('theme contrast for normal and accented text in light and dark mode',()=>{for(const [key,p] of Object.entries(PALETTES))for(const variant of ['light','dark']){const c=p[variant];if(!c)continue;for(const [a,b] of [[3,0],[3,1],[4,0],[4,1],[7,8]])assert.ok(ratio(c[a],c[b])>=4.5,key+' '+variant+' '+a+'/'+b+' = '+ratio(c[a],c[b]))}});
+test('theme contrast for normal and accented text in light and dark mode',()=>{for(const [key,p] of Object.entries(PALETTES))for(const variant of ['light','dark']){const c=p[variant];if(!c)continue;for(const [a,b] of [[3,0],[3,1],[4,0],[4,1],[7,8],[7,0],[7,1],[7,9],[3,9]])assert.ok(ratio(c[a],c[b])>=4.5,key+' '+variant+' '+a+'/'+b+' = '+ratio(c[a],c[b]));assert.ok(ratio(c[6],c[1])>=3,key+' '+variant+' control border')}});
 
-import {DESIGN_CSS,parseUserDate} from '../custom_components/haushalt_planer/static/design-system.js';
+import {DESIGN_CSS,parseUserDate,parseAppointmentText} from '../custom_components/haushalt_planer/static/design-system.js';
 import {PREMIUM_CSS, PREMIUM_VISUAL_CSS, UNSLOP_CSS} from '../custom_components/haushalt_planer/static/premium-design.js';
 test('default linen palette keeps WCAG normal text and accent contrast',()=>{
- for(const colors of [['#30291c','#6c624e','#eeebe3','#fffefa','#88672d','#ffffff'],['#f1ede2','#b9b3a5','#222421','#2e302c','#d3b575','#2c2415']]){
+ for(const colors of [['#30291c','#6c624e','#eeebe3','#fffefa','#7f6029','#ffffff'],['#f1ede2','#b9b3a5','#222421','#2e302c','#d3b575','#2c2415']]){
   const [ink,muted,bg,surface,accent,onaccent]=colors;
   for(const [a,b] of [[ink,bg],[ink,surface],[muted,bg],[muted,surface],[accent,onaccent]])assert.ok(ratio(a,b)>=4.5,a+' on '+b);
  }
@@ -39,4 +39,13 @@ test('typed dates accept local and ISO forms and reject impossible days',()=>{
  assert.equal(parseUserDate('2027-06-12'),'2027-06-12');
  assert.equal(parseUserDate('1/2/2027'),'2027-02-01');
  assert.equal(parseUserDate('morgen'),'');
+});
+
+test('appointment text import reads title, date and time locally',()=>{
+ const t='2026-12-13';
+ assert.deepEqual(parseAppointmentText('Elternabend Klasse 3b\nam Donnerstag, 15.01.2027 um 19:30 Uhr in Raum 12',t),{title:'Elternabend Klasse 3b',date:'2027-01-15',start:'19:30',end:'',ambiguous:[]});
+ assert.deepEqual(parseAppointmentText('Sommerfest am 12. Juni von 15–18 Uhr',t),{title:'Sommerfest',date:'2027-06-12',start:'15:00',end:'18:00',ambiguous:[]});
+ assert.equal(parseAppointmentText('Parent evening\nJanuary 22, 2027 at 6:30 pm',t).start,'18:30');
+ assert.deepEqual(parseAppointmentText('Zahnarzt 3.2. 9 Uhr, alternativ 10.2.',t).ambiguous,['2027-02-10']);
+ assert.equal(parseAppointmentText('Kein Termin hier',t).date,'');
 });

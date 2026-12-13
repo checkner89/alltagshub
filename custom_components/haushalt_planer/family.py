@@ -2,7 +2,7 @@
 from copy import deepcopy
 from .private_records import text, identifier, day, user_id, members, can_access, require, expected_revision
 
-PROFILE_TYPES=frozenset(("baby","child","adult","senior","family","personal"))
+PROFILE_TYPES=frozenset(("baby","child","adult","senior","family","personal","pet"))
 
 def profile_type(value):
     if not isinstance(value,str) or value not in PROFILE_TYPES: raise ValueError("Invalid family profile type")

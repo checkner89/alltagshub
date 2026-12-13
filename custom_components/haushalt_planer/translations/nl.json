@@ -165,5 +165,23 @@
         "description": "Alle instellingen staan in het Alltagshub-paneel: [Alltagshub openen](/haushalt_planer) en kies daar Instellingen in de zijbalk."
       }
     }
+  },
+  "issues": {
+    "ai_entity_missing_text": {
+      "title": "AI-aanbieder voor tekst niet gevonden",
+      "description": "Alltagshub gebruikt {entity} voor AI-voorstellen, maar Home Assistant kent deze entiteit niet meer. Kies in Alltagshub onder Instellingen → AI een andere AI Task-entiteit of zet AI daar uit."
+    },
+    "ai_entity_missing_image": {
+      "title": "AI-aanbieder voor afbeeldingen niet gevonden",
+      "description": "Alltagshub gebruikt {entity} voor afbeeldingen van gerechten, maar Home Assistant kent deze entiteit niet meer. Kies in Alltagshub onder Instellingen → AI een andere AI Task-entiteit."
+    },
+    "collection_calendar_missing": {
+      "title": "Afvalkalender niet gevonden",
+      "description": "Alltagshub maakt ophaaltaken aan uit {entity}, maar Home Assistant kent deze agenda niet meer. Kies in Alltagshub onder Instellingen → Algemeen → Agenda → Afvalinzameling een andere agenda of zet de automatisering uit."
+    },
+    "device_link_missing": {
+      "title": "Apparaat voor een taak niet gevonden",
+      "description": "{count} apparaatkoppeling(en) in Alltagshub-taken verwijzen naar entiteiten die Home Assistant niet meer kent: {entity}. Bewerk de taken in Alltagshub en kies een ander apparaat, anders worden ze niet meer automatisch afgerond."
+    }
   }
 }

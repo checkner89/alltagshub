@@ -165,5 +165,23 @@
         "description": "Wszystkie ustawienia są w panelu Alltagshub: [otwórz Alltagshub](/haushalt_planer), a następnie Ustawienia na pasku bocznym."
       }
     }
+  },
+  "issues": {
+    "ai_entity_missing_text": {
+      "title": "Nie znaleziono dostawcy AI dla tekstu",
+      "description": "Alltagshub używa {entity} do propozycji AI, ale Home Assistant nie zna już tej encji. Wybierz w Alltagshub w Ustawienia → AI inną encję AI Task albo wyłącz tam AI."
+    },
+    "ai_entity_missing_image": {
+      "title": "Nie znaleziono dostawcy AI dla obrazów",
+      "description": "Alltagshub używa {entity} do zdjęć potraw, ale Home Assistant nie zna już tej encji. Wybierz w Alltagshub w Ustawienia → AI inną encję AI Task."
+    },
+    "collection_calendar_missing": {
+      "title": "Nie znaleziono kalendarza wywozu śmieci",
+      "description": "Alltagshub tworzy zadania odbioru z {entity}, ale Home Assistant nie zna już tego kalendarza. Wybierz w Alltagshub w Ustawienia → Ogólne → Kalendarz → Wywóz śmieci inny kalendarz albo wyłącz automatykę."
+    },
+    "device_link_missing": {
+      "title": "Nie znaleziono urządzenia zadania",
+      "description": "Powiązania urządzeń w zadaniach Alltagshub ({count}) wskazują na encje, których Home Assistant już nie zna: {entity}. Edytuj zadania w Alltagshub i wybierz inne urządzenie, inaczej nie będą już kończone automatycznie."
+    }
   }
 }

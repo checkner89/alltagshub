@@ -165,5 +165,23 @@
         "description": "Tous les réglages se trouvent dans le panneau Alltagshub : [ouvrir Alltagshub](/haushalt_planer), puis Paramètres dans la barre latérale."
       }
     }
+  },
+  "issues": {
+    "ai_entity_missing_text": {
+      "title": "Fournisseur d’IA pour le texte introuvable",
+      "description": "Alltagshub utilise {entity} pour les suggestions par IA, mais Home Assistant ne connaît plus cette entité. Choisis une autre entité AI Task dans Alltagshub sous Paramètres → IA, ou désactive l’IA."
+    },
+    "ai_entity_missing_image": {
+      "title": "Fournisseur d’IA pour les images introuvable",
+      "description": "Alltagshub utilise {entity} pour les images de plats, mais Home Assistant ne connaît plus cette entité. Choisis une autre entité AI Task dans Alltagshub sous Paramètres → IA."
+    },
+    "collection_calendar_missing": {
+      "title": "Calendrier des déchets introuvable",
+      "description": "Alltagshub crée des tâches de collecte à partir de {entity}, mais Home Assistant ne connaît plus ce calendrier. Choisis un autre calendrier dans Alltagshub sous Paramètres → Général → Calendrier → Collecte des déchets, ou désactive l’automatisme."
+    },
+    "device_link_missing": {
+      "title": "Appareil d’une tâche introuvable",
+      "description": "{count} lien(s) d’appareil dans des tâches Alltagshub pointent vers des entités que Home Assistant ne connaît plus : {entity}. Modifie ces tâches dans Alltagshub et choisis un autre appareil, sinon elles ne seront plus terminées automatiquement."
+    }
   }
 }

@@ -165,5 +165,23 @@
         "description": "All settings are in the Alltagshub panel: [open Alltagshub](/haushalt_planer), then Settings in the sidebar."
       }
     }
+  },
+  "issues": {
+    "ai_entity_missing_text": {
+      "title": "AI provider for text not found",
+      "description": "Alltagshub is set to use {entity} for AI suggestions, but Home Assistant no longer has this entity. Choose another AI Task entity in Alltagshub under Settings → AI, or switch AI off there."
+    },
+    "ai_entity_missing_image": {
+      "title": "AI provider for images not found",
+      "description": "Alltagshub is set to use {entity} for dish images, but Home Assistant no longer has this entity. Choose another AI Task entity in Alltagshub under Settings → AI."
+    },
+    "collection_calendar_missing": {
+      "title": "Waste collection calendar not found",
+      "description": "Alltagshub creates pickup tasks from {entity}, but Home Assistant no longer has this calendar. Choose another calendar in Alltagshub under Settings → General → Calendar → Waste collection, or switch the automation off."
+    },
+    "device_link_missing": {
+      "title": "Device for a task not found",
+      "description": "{count} device link(s) in Alltagshub tasks point to entities Home Assistant no longer has: {entity}. Edit the tasks in Alltagshub and choose another device, otherwise they are no longer completed automatically."
+    }
   }
 }

@@ -165,5 +165,23 @@
         "description": "Todos los ajustes están en el panel de Alltagshub: [abrir Alltagshub](/haushalt_planer) y luego Ajustes en la barra lateral."
       }
     }
+  },
+  "issues": {
+    "ai_entity_missing_text": {
+      "title": "No se encuentra el proveedor de IA para texto",
+      "description": "Alltagshub usa {entity} para sugerencias con IA, pero Home Assistant ya no conoce esta entidad. Elige otra entidad AI Task en Alltagshub en Ajustes → IA o desactiva la IA allí."
+    },
+    "ai_entity_missing_image": {
+      "title": "No se encuentra el proveedor de IA para imágenes",
+      "description": "Alltagshub usa {entity} para imágenes de platos, pero Home Assistant ya no conoce esta entidad. Elige otra entidad AI Task en Alltagshub en Ajustes → IA."
+    },
+    "collection_calendar_missing": {
+      "title": "No se encuentra el calendario de recogida de basura",
+      "description": "Alltagshub crea tareas de recogida desde {entity}, pero Home Assistant ya no conoce este calendario. Elige otro calendario en Alltagshub en Ajustes → General → Calendario → Recogida de basura o desactiva la automatización."
+    },
+    "device_link_missing": {
+      "title": "No se encuentra el dispositivo de una tarea",
+      "description": "{count} vínculo(s) de dispositivo en tareas de Alltagshub apuntan a entidades que Home Assistant ya no conoce: {entity}. Edita las tareas en Alltagshub y elige otro dispositivo; si no, ya no se completarán automáticamente."
+    }
   }
 }

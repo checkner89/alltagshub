@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.59.0';
+import {PREMIUM_CSS} from './premium-design.js?v=0.60.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 export function displayDate(value){
  const s=String(value??''),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return s;
@@ -53,7 +53,7 @@ export function navIconPath(key){const name=Object.hasOwn(NAV_ICON_ALIASES,key)?
 export function navIconMarkup(key){return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+navIconPath(key)+'"/></svg>'}
 export function navIconSvg(doc,key){const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');for(const [a,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(a,v);path.setAttribute('d',navIconPath(key));svg.append(path);return svg}
 // Shared, trusted stylesheet for both localizations. Keep theme tokens here.
-export const DESIGN_CSS = `:host{--radius-control:12px;--radius-field:12px;--radius-card:20px;--radius-card-mobile:16px;--touch-target:44px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-20:20px;--checkbox-size:20px;--font-label:13px;--font-body:15px;--font-heading:18px;display:block;min-height:100%;font:400 var(--font-body)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--bg:#eeebe3;--surface:#fffefa;--soft:#eeebe3;--ink:#30291c;--muted:#6c624e;--line:#e4dfd3;--control:#8a806c;--accent:#88672d;--onaccent:#ffffff;--accent-soft:#f3e8cd;--danger:#a42e38;--success:#176b46;--gold:#785414;--gold-soft:#f8f0db;--hero:#f3e8cd;--shadow:rgba(81,70,45,.055);color:var(--ink);background:var(--bg);color-scheme:light}
+export const DESIGN_CSS = `:host{--radius-control:12px;--radius-field:12px;--radius-card:20px;--radius-card-mobile:16px;--touch-target:44px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-20:20px;--checkbox-size:20px;--font-label:13px;--font-body:15px;--font-heading:18px;display:block;min-height:100%;font:400 var(--font-body)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--bg:#eeebe3;--surface:#fffefa;--soft:#eeebe3;--ink:#30291c;--muted:#6c624e;--line:#e4dfd3;--control:#8a806c;--accent:#7f6029;--onaccent:#ffffff;--accent-soft:#f3e8cd;--danger:#a42e38;--success:#176b46;--gold:#785414;--gold-soft:#f8f0db;--hero:#f3e8cd;--shadow:rgba(81,70,45,.055);color:var(--ink);background:var(--bg);color-scheme:light}
 :host([data-theme=dark]){--bg:#222421;--surface:#2e302c;--soft:#3b3e36;--ink:#f1ede2;--muted:#b9b3a5;--line:#42443b;--control:#9c9b8d;--accent:#d3b575;--onaccent:#2c2415;--accent-soft:#4c422f;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#3b382e;--shadow:rgba(0,0,0,.16);color-scheme:dark}
 @media(prefers-color-scheme:dark){:host(:not([data-theme])){--bg:#222421;--surface:#2e302c;--soft:#3b3e36;--ink:#f1ede2;--muted:#b9b3a5;--line:#42443b;--control:#9c9b8d;--accent:#d3b575;--onaccent:#2c2415;--accent-soft:#4c422f;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#3b382e;--shadow:rgba(0,0,0,.16);color-scheme:dark}}
 *{box-sizing:border-box}[hidden]{display:none!important}header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:12px clamp(14px,3vw,30px);background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink)}header h1{font-size:20px;letter-spacing:-.03em;flex:1;margin:0}header button{border:0;background:var(--soft);min-width:42px}
@@ -704,3 +704,27 @@ ${PREMIUM_CSS}
 :host main .collection-pickup{display:grid;gap:3px;border-top:1px solid var(--line);padding-block:8px}
 @media(max-width:600px){:host main .collection-actions>button{flex:1 1 120px}}
 `;
+
+// Reads an appointment from pasted text (school mail, message). Local only, nothing is saved here.
+// Returns {title,date,start,end,ambiguous}: date ISO, start/end 'HH:MM' or ''. ambiguous lists other dates found.
+const MONTHS={jan:1,januar:1,january:1,feb:2,februar:2,february:2,'mär':3,mar:3,maerz:3,'märz':3,march:3,apr:4,april:4,mai:5,may:5,jun:6,juni:6,june:6,jul:7,juli:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,okt:10,oct:10,oktober:10,october:10,nov:11,november:11,dez:12,dec:12,dezember:12,december:12};
+export function parseAppointmentText(text,today){
+ const src=String(text||'').slice(0,4000),base=parseUserDate(today)||new Date().toISOString().slice(0,10),year=Number(base.slice(0,4));
+ const found=[];const push=(y,m,d,at)=>{const iso=parseUserDate(`${String(d)}.${String(m)}.${String(y)}`);if(iso&&!found.some(f=>f.iso===iso))found.push({iso,at})};
+ const nextYear=(m,d)=>{const iso=parseUserDate(`${d}.${m}.${year}`);return iso&&iso<base?year+1:year};
+ let m;const re1=/\b(\d{1,2})\.(\d{1,2})\.(\d{2,4})?(?!\d)/g;
+ while((m=re1.exec(src))){const y=m[3]?(m[3].length===2?2000+Number(m[3]):Number(m[3])):nextYear(m[2],m[1]);push(y,m[2],m[1],m.index)}
+ const re2=/\b(\d{4})-(\d{2})-(\d{2})\b/g;while((m=re2.exec(src)))push(m[1],m[2],m[3],m.index);
+ const re3=/\b(\d{1,2})\.?\s+([A-Za-zÄÖÜäöü]{3,9})\.?(?:\s+(\d{4}))?/g;while((m=re3.exec(src))){const mo=MONTHS[m[2].toLowerCase()];if(mo)push(m[3]?Number(m[3]):nextYear(mo,m[1]),mo,m[1],m.index)}
+ const re4=/\b([A-Za-z]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?,?(?:\s+(\d{4}))?/g;while((m=re4.exec(src))){const mo=MONTHS[m[1].toLowerCase()];if(mo)push(m[3]?Number(m[3]):nextYear(mo,m[2]),mo,m[2],m.index)}
+ found.sort((a,b)=>a.at-b.at);
+ const DATES=[/\b\d{1,2}\.\d{1,2}\.(?:\d{2,4})?(?!\d)/g,/\b\d{4}-\d{2}-\d{2}\b/g,/\b\d{1,2}\.?\s+[A-Za-zÄÖÜäöü]{3,9}\.?(?:\s+\d{4})?/g,/\b[A-Za-z]{3,9}\s+\d{1,2}(?:st|nd|rd|th)?,?(?:\s+\d{4})?/g];
+ const strip=x=>DATES.reduce((v,r)=>v.replace(r,w=>/\d/.test(w)&&(r!==DATES[2]&&r!==DATES[3]||MONTHS[(w.match(/[A-Za-zÄÖÜäöü]{3,9}/)||[''])[0].toLowerCase()])?' ':w),x);const rest=strip(src);
+ const clock=(h,mi,ap)=>{h=Number(h);mi=Number(mi||0);if(ap){const pm=/p/i.test(ap);if(h===12)h=pm?12:0;else if(pm)h+=12}return h<24&&mi<60?String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'):''};
+ let start='',end='';const range=/\b(\d{1,2})(?:[:.](\d{2}))?\s*(?:Uhr\s*)?(?:-|–|bis|to)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(Uhr|am|pm)?/i.exec(rest);
+ if(range&&(range[2]||range[4]||range[5])){const ap=/am|pm/i.test(range[5]||'')?range[5]:'';start=clock(range[1],range[2],ap);end=clock(range[3],range[4],ap)}
+ if(!start){const t=/\b(\d{1,2})[:.](\d{2})\s*(am|pm|Uhr)?\b|\b(\d{1,2})\s*(Uhr|am|pm)\b/i.exec(rest);if(t)start=t[1]?clock(t[1],t[2],/am|pm/i.test(t[3]||'')?t[3]:''):clock(t[4],0,/am|pm/i.test(t[5])?t[5]:'')}
+ const first=src.split(/\r?\n/).map(x=>x.trim()).find(x=>x&&!/^(hallo|hi|liebe|lieber|dear|sehr geehrte)/i.test(x))||'';
+ const title=strip(first).replace(/\b\d{1,2}([:.]\d{2})?\s*(-|–|bis|to)\s*\d{1,2}([:.]\d{2})?\s*(Uhr|am|pm)\b/gi,' ').replace(/\b\d{1,2}(?:[:.]\d{2}\s*(?:Uhr|am|pm)?|\s*(?:Uhr|am|pm))(?![\w])/gi,' ').replace(/\b(am|on|um|at|von|from|bis|ab)\b(?=\s*(,|$|\s{2,}|\s*(am|um|von|bis)\b))/gi,' ').replace(/\s+/g,' ').replace(/\s+,/g,',').replace(/^[\s,:;–-]+|[\s,:;–-]+$/g,'').replace(/\s+(am|on|um|at|von|from)$/i,'').slice(0,120);
+ return {title,date:found[0]?.iso||'',start,end,ambiguous:found.slice(1).map(f=>f.iso)};
+}

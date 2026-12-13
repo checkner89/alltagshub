@@ -334,6 +334,31 @@ class PlannerTests(unittest.TestCase):
         with self.assertRaises(ValueError): planner.add_absence(self.data,'a','2026-12-05','2026-12-04',self.week)
         with self.assertRaises(ValueError): planner.add_absence(self.data,'zz','2026-12-02','2026-12-04',self.week)
 
+    def test_counter_maintenance_due_once_per_threshold(self):
+        from household_test.maintenance import change_maintenance,counter_update
+        today=date(2026,12,1)
+        change_maintenance(self.data,{'action':'maintenance_add','name':'Filter','due':'2027-06-01','unit':'months','interval':6,'entity':'sensor.hours','counter_every':100},today)
+        item=self.data['maintenance'][0]
+        self.assertTrue(counter_update(self.data,'sensor.hours','40',today)); self.assertEqual(item['counter_last'],40.0)
+        self.assertFalse(counter_update(self.data,'sensor.hours','unknown',today))
+        self.assertFalse(counter_update(self.data,'sensor.hours','139',today)); self.assertEqual(item['due'],'2027-06-01')
+        self.assertTrue(counter_update(self.data,'sensor.hours','140',today)); self.assertEqual(item['due'],'2026-12-01')
+        self.assertFalse(counter_update(self.data,'sensor.hours','150',today))
+        change_maintenance(self.data,{'action':'maintenance_complete','id':item['id'],'version':item['version'],'completed_on':'2026-12-01','counter_value':'150'},today)
+        self.assertEqual((item['counter_last'],'counter_triggered' in item),(150.0,False))
+        self.assertTrue(counter_update(self.data,'sensor.hours','3',today)); self.assertEqual(item['counter_last'],3.0)
+        with self.assertRaises(ValueError): change_maintenance(self.data,{'action':'maintenance_add','name':'X','due':'2027-01-01','counter_every':5},today)
+
+    def test_self_reported_organising_work_in_statistics(self):
+        people=[{**p,'org_minutes':90} if p['id']=='a' else p for p in self.data['people']]
+        planner.configure(self.data,people,self.data['tasks'],self.week)
+        planner.ensure(self.data,self.week)
+        stats=planner.statistics(self.data,self.week)
+        rows={p['id']:p for p in stats['4']['people']}
+        self.assertEqual(rows['a']['organisation'],360)
+        self.assertNotIn('organisation',rows['b'])
+        with self.assertRaises(ValueError): planner.clean([{**people[0],'org_minutes':5000}],[],self.week)
+
     def test_missing_actual_not_inferred(self):
         planner.ensure(self.data,self.week)
         self.data['weeks'][self.week.isoformat()][0]['done']=True
@@ -373,7 +398,11 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(planner.device_complete(self.data,'vacuum.test','unknown','docked',self.week,datetime.now()),0)
         self.assertEqual(planner.device_complete(self.data,'vacuum.test','cleaning','docked',self.week,datetime.now()),1)
         self.assertEqual(planner.device_complete(self.data,'vacuum.test','cleaning','docked',self.week,datetime.now()),0)
-        self.assertTrue(self.data['weeks'][self.week.isoformat()][0]['done'])
+        row=self.data['weeks'][self.week.isoformat()][0]
+        self.assertTrue(row['done'])
+        self.assertEqual((row['completion_source'],row['completion_entity']),('device','vacuum.test'))
+        planner.toggle_done(row,False,datetime.now())
+        self.assertNotIn('completion_entity',row)
 
     def test_calendar_overlap_and_all_day(self):
         from household_test.availability import blocked_days

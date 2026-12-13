@@ -45,6 +45,13 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - Success, warning and danger only for status, always with text, never colour alone.
 - No coloured side or top stripes on cards.
 
+## Accessibility
+
+- Keyboard focus: a solid 3 px accent outline with 2 px offset on every control, never only a shadow. Search fields show it on the wrapper.
+- Contrast: text, muted text and accent text reach 4.5:1 on background, surface and accent-soft in every palette, light and dark; field borders reach 3:1. `tests/theme.test.mjs` checks this.
+- Motion: with “reduce motion” switched on in the system, animations and transitions are off.
+- Every icon-only button has an `aria-label` that names its object.
+
 ## Progress
 
 8 px pill bar, tonal track, accent fill.

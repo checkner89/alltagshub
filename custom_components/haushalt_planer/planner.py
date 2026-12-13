@@ -62,7 +62,7 @@ def device_complete(data,entity,before,after,today,now):
     count=0
     for r in data['weeks'].get(monday(today).isoformat(),[]):
         if r['task'] in ids and r['date']==today.isoformat() and not closed(r):
-            toggle_done(r,True,now); r['completion_source']='device'; count+=1
+            toggle_done(r,True,now); r['completion_source']='device'; r['completion_entity']=entity; count+=1
     return count
 def clean_reminder(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Erinnerung.')
@@ -297,7 +297,7 @@ def clean(people,tasks,today=None):
             periods.append({'start':start,'end':end})
         entity=x.get('entity','')
         if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
-        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'food':clean_food(x['food'])} if 'food' in x else {})}
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
     p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
@@ -428,7 +428,7 @@ def toggle_done(row,done,now):
     if not done:
         row.pop('completed_at',None)
         row.pop('actual_minutes',None)
-        row.pop('completion_source',None)
+        row.pop('completion_source',None); row.pop('completion_entity',None)
     row['done']=done
 
 def statistics(data,today):
@@ -442,6 +442,9 @@ def statistics(data,today):
         selected=[r for r in rows if start.isoformat()<=r['date']<=end.isoformat()]
         total={'planned':0,'actual':0,'recorded':0,'done':0,'open':0,'skipped':0}
         people={p['id']:{'id':p['id'],'name':p['name'],**total} for p in data['people']}
+        # Planning and organising work is only what each person states (AH-026). No scores, no ranking.
+        for p in data['people']:
+            if p.get('org_minutes'): people[p['id']]['organisation']=p['org_minutes']*period
         def add(bucket,r):
             if r.get('skipped'):
                 bucket['skipped']+=1

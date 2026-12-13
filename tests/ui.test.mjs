@@ -89,7 +89,7 @@ for(const lang of ['de','en']){
   test(lang+' grouped demo navigation and reward redemption are isolated',()=>{const p=make(),before=JSON.stringify(p.data);p.startDemo();assert.equal(p.demoNavigationGroups().length,4);assert.ok(p.demoView().includes('group-nav demo-nav'));p.demoClick('demo-page','challenges');assert.ok(p.demoView().includes(lang==='de'?'Stufe 2':'Level 2'));p.demoClick('demo-page','rewards');const balance=p.demoRewardBalance();p.demoClick('demo-redeem','coffee');assert.equal(p.demoRewardBalance(),balance-25);p.demoClick('demo-redeem','day');assert.equal(p.demoRewardBalance(),balance-25);p.demoClick('demo-reset');assert.equal(p.demoRewardBalance(),balance);p.endDemo();assert.equal(JSON.stringify(p.data),before)});
   test(lang+' gamification dashboard is optional and shows personal progress',()=>{const p=make();assert.equal(p.dashboardEnabled('challenges'),false);p.data.preferences.challenges_enabled=true;assert.equal(p.dashboardEnabled('challenges'),true);p.data.challenges={household:{points:8,target:10},goals:[{complete:true},{complete:false}],profile:{level:2,xp:104}};assert.equal(p.dashboardModel('challenges').count,1);assert.ok(p.dashboardView().includes(lang==='de'?'104 Punkte':'104 points'));p.openSettings('edit-general');assert.ok(p.reminder({...p.draft.people[0],reminder:{enabled:true}}).includes('data-reminder="gamification"'))});
   test(lang+' demo analytics remain isolated and future weeks do not earn XP',()=>{const p=make(),before=JSON.stringify(p.data);p.startDemo();const initial=p.demoChallengeData().profile.xp;p.demoClick('demo-next');p.demoChange({dataset:{demoToggle:'1:0-0'},checked:true});assert.equal(p.demoChallengeData().profile.xp,initial);p.demoClick('demo-today');const a=p.demoAnalytics();assert.equal(a.weeks.length,12);assert.ok(p.challengeAnalyticsView(a).includes('challenge-analysis'));p.demoClick('demo-page','rewards');assert.ok(p.demoRewardsView().includes(lang==='de'?'40 Punkte':'40 points'));p.endDemo();assert.equal(JSON.stringify(p.data),before)});
-  test(lang+' Alltagshub brand and palette',()=>{const p=make();p.render();assert.ok(p.shadowRoot.innerHTML.includes('<h1>Alltagshub</h1>'));assert.ok(p.shadowRoot.innerHTML.includes('--accent:#88672d'));assert.ok(p.shadowRoot.innerHTML.includes('--accent:#d3b575'));});
+  test(lang+' Alltagshub brand and palette',()=>{const p=make();p.render();assert.ok(p.shadowRoot.innerHTML.includes('<h1>Alltagshub</h1>'));assert.ok(p.shadowRoot.innerHTML.includes('--accent:#7f6029'));assert.ok(p.shadowRoot.innerHTML.includes('--accent:#d3b575'));});
   test(lang+' demo isolated',async()=>{const p=make();p.openSettings('edit-general');const before=JSON.stringify(p.data),draft=JSON.stringify(p.draft);p.startDemo();assert.ok(p.demoActive);assert.ok(p.demoView().includes(lang==='de'?'Demo-Modus':'Demo mode'));await assert.rejects(p.request('change',{}));p.demoClick('demo-next');assert.equal(p.demoWeek,1);p.change({target:{dataset:{demoToggle:'1:0-0'},checked:true}});assert.ok(p.demoDone.includes('1:0-0'));p.endDemo();assert.equal(JSON.stringify(p.data),before);assert.equal(JSON.stringify(p.draft),draft);});
   test(lang+' templates search and adoption',()=>{const p=make();p.openSettings('edit-tasks');p.templateQuery='hund';assert.ok(p.templateMatches().some(t=>t.id==='3-1'));p.templateQuery='rasen';assert.ok(p.templateMatches().some(t=>t.id==='4-0'));p.templateSelected='3-1';assert.equal(p.addTemplate(),true);assert.equal(p.draft.tasks.at(-1).planned,false);assert.ok(p.draft.tasks.at(-1).description);p.templateSelected='3-1';assert.equal(p.addTemplate(),false);assert.equal(p.data.tasks.length,1);});
   test(lang+' shopping view and escaped content',()=>{const p=make();p.data.shopping=[{id:'m',name:'<Milch>',quantity:'2 l',note:'',category:'dairy',done:false}];p.tab='shopping';p.render();assert.ok(p.shadowRoot.innerHTML.includes('&lt;Milch&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('2 l'));p.data.preferences.shopping_enabled=false;assert.equal(p.shoppingNav(),'');});
@@ -175,6 +175,7 @@ test('phone shortcuts are deduplicated and limited, invalid keys and hidden modu
 test('wake lock releases immediately on hidden document and ignores obsolete acquisition',async()=>{let releases=0,resolve;const sentinel={released:false,release:async()=>{releases++},addEventListener(){}};const p={isConnected:true,hass:{user:{id:'x'}},data:{access:{restricted:false}},tab:'dashboard',getAttribute:()=> 'tablet',ownerDocument:{hidden:false,defaultView:{navigator:{wakeLock:{request:()=>new Promise(r=>resolve=r)}}}}};const r={pref:{awake:true},generation:0,pending:false,sentinel:null};const pending=syncWake(p,r,true);p.ownerDocument.hidden=true;await syncWake(p,r,true);resolve(sentinel);await pending;assert.equal(releases,1);assert.equal(r.sentinel,null)});
 
 import {householdSuggestions} from '../custom_components/haushalt_planer/static/experience-ui.js';
+import {automationRecipe} from '../custom_components/haushalt_planer/static/experience-ui.js';
 import {aiPromptTemplates} from '../custom_components/haushalt_planer/static/ai-ui.js';
 test('intelligent household suggestions are bounded, local, role and module aware',()=>{
  const data={today:'2026-12-03',access:{restricted:false},preferences:{},self_person:'p',people:[{id:'p',name:'Alex'}],overdue:[{id:'a',person:'p',date:'2026-12-01'},{id:'a',person:'p',date:'2026-12-01'},{id:'b',person:'other',date:'2026-12-01'}],maintenance:[{status:'overdue'},{status:'archived'}],pantry:[{quantity:1,minimum:2,expiry:'2026-12-10',name:'PRIVATE_SAMPLE'},{quantity:3,warning:4,minimum:2,expiry:'2026-12-11'},{quantity:4,minimum:2,expiry:'2026-11-30'}],today_meals:{items:[]},shopping:[{done:false},{done:true}],private:{name:'PRIVATE_PROFILE'}};
@@ -616,3 +617,33 @@ test('ISO date presentation preserves invalid dates and does not change original
 });
 test('0.47.21 write actions send backend action names, not hyphenated UI action names (#141)',()=>{for(const name of ['panel_de.js','panel_en.js']){const source=readFileSync(new URL('../custom_components/haushalt_planer/static/'+name,import.meta.url),'utf8');assert.doesNotMatch(source,/[A-Za-z]Write\(a[,)]/);assert.match(source,/this\.mealWrite\('meal_delete',\{id:k\}\)/);assert.match(source,/this\.recipeWrite\('recipe_delete',\{id:k\}\)/);assert.match(source,/this\.maintenanceWrite\('maintenance_archive',\{id:x\.id,version/)}});
 test('0.47.21 external meal calendar entries suppress the empty-meal hint on Today (#142)',()=>{const data={today:'2026-12-09',week:'2026-12-07',preferences:{},rows:[],today_meals:{items:[],total:0}},allowed=new Set(['meals']);assert.deepEqual(householdSuggestions(data,allowed).map(x=>x.key),['meal']);assert.deepEqual(householdSuggestions(data,allowed,1),[]);assert.deepEqual(householdSuggestions(data,allowed,0).map(x=>x.key),['meal'])});
+
+test('offline shopping changes are queued in memory and sent once with request ids',async()=>{
+ const sent=[];let online=false;
+ const panel={isConnected:true,demoActive:false,accessEpoch:1,accessSession:'',token:'',hass:{user:{id:'u',is_admin:false}},data:{revision:3,access:{role:'member'},shopping:[{id:'milk',name:'Milk',done:false}]},loads:0,async load(){this.loads++}};
+ const adapter={send:async msg=>{sent.push(msg);return {}},connection:()=>({connected:online})};
+ const client=new PlatformClient(panel,adapter);
+ const a=await client.request('change',{action:'shopping_add',name:'Bread',quantity:'',category:'other',note:''});
+ assert.equal(a.shopping.at(-1).pending,true);panel.data=a;
+ const b=await client.request('change',{action:'shopping_toggle',id:'milk',done:true});
+ assert.equal(b.shopping[0].done,true);panel.data=b;
+ const temp=b.shopping.at(-1).id;const c=await client.request('change',{action:'shopping_toggle',id:'milk',done:true});panel.data=c;
+ assert.equal(client.pendingCount(),2);
+ await assert.rejects(client.request('change',{action:'recipe_add',title:'x'}),/Offline/);
+ const d=await client.request('change',{action:'shopping_toggle',id:temp,done:true});panel.data=d;
+ assert.equal(client.pendingCount(),1);assert.equal(d.shopping.some(x=>x.id===temp),false);
+ assert.equal(sent.length,0);
+ online=true;await client.drain();
+ assert.equal(sent.length,1);assert.equal(sent[0].payload.action,'shopping_toggle');assert.match(sent[0].payload.request_id,/^[0-9a-f]{32}$/);assert.equal(sent[0].payload.expected_revision,undefined);
+ assert.equal(client.pendingCount(),0);assert.equal(panel.loads,1);
+});
+
+test('automation recipes are previews with trigger, effect and undo, quoting user text',()=>{
+ const t=(de,en)=>en;
+ const nfc=automationRecipe('nfc','tag.door','Bins: "out"',t);
+ assert.match(nfc.yaml,/action: haushalt_planer\.complete_task/);assert.match(nfc.yaml,/task: "Bins: \\"out\\""/);assert.match(nfc.yaml,/tag_id: "tag\.door"/);
+ assert.ok(nfc.trigger&&nfc.effect&&nfc.undo);
+ assert.match(automationRecipe('washer','sensor.washer_power','Hang laundry',t).yaml,/below: 5/);
+ assert.match(automationRecipe('vacuum','','Vacuum',t).yaml,/entity_id: vacuum\.saugroboter/);
+ assert.match(automationRecipe('button','event.kitchen','',t).yaml,/haushalt_planer\.add_shopping_item[\s\S]*name: "Milk"/);
+});

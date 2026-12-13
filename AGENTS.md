@@ -9,3 +9,5 @@ The quality workflow validates documentation and captures fresh DE/EN screenshot
 The banner and showcase images in assets/readme are marketing compositions, not screenshots. Rebuild them with `node tools/readme-showcase.mjs` from a fresh fixture capture (ALLTAGSHUB_CAPTURE=1); never use live data in them.
 
 UI changes follow docs/DESIGN-RULES.md (type scale, spacing, buttons, fields, surfaces, child dashboards). Add new styling to design-rules.js instead of one-off sizes, and update that document when a rule changes.
+
+CHANGELOG.md is English and is the source of GitHub release notes; CHANGELOG.de.md is the German log. Add every release to both in the same PR, with plain wording and no thought dashes.
