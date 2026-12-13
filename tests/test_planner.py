@@ -301,6 +301,18 @@ class PlannerTests(unittest.TestCase):
         self.assertNotIn('actual_minutes',first)
         with self.assertRaises(ValueError): planner.set_actual(first,10)
 
+    def test_completing_closes_open_checklist_and_undo_restores(self):
+        from datetime import datetime
+        row={'id':'r','done':False,'checklist':['A','B','C'],'checklist_done':['A']}
+        planner.toggle_done(row,True,datetime(2026,11,30,12))
+        self.assertEqual(row['checklist_done'],['A','B','C'])
+        planner.toggle_done(row,False,datetime(2026,11,30,13))
+        self.assertEqual(row['checklist_done'],['A'])
+        self.assertNotIn('checklist_auto',row)
+        row={'id':'s','done':False,'checklist':['A'],'checklist_done':['A']}
+        planner.toggle_done(row,True,datetime(2026,11,30,12)); planner.toggle_done(row,False,datetime(2026,11,30,13))
+        self.assertEqual(row['checklist_done'],['A'])
+
     def test_missing_actual_not_inferred(self):
         planner.ensure(self.data,self.week)
         self.data['weeks'][self.week.isoformat()][0]['done']=True

@@ -1,8 +1,8 @@
-import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.58.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.58.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.58.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.58.0';
-import {KIDS_CSS} from './design-rules.js?v=0.58.0';
+import {navIconSvg,formatVisibleDates,displayDate} from './design-system.js?v=0.58.1';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.58.1';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.58.1';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.58.1';
+import {KIDS_CSS} from './design-rules.js?v=0.58.1';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -11,6 +11,7 @@ export function coalescedRead(owner,key,read){
  const promise=Promise.resolve().then(read).finally(()=>{if(pending.get(key)===promise)pending.delete(key)});
  pending.set(key,promise);return promise;
 }
+function sidebarToggleIcon(p,compact){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(ns,'path');path.setAttribute('d','M4 5h16v14H4zM9 5v14'+(compact?'M13 10l2 2-2 2':'M16 10l-2 2 2 2'));svg.append(path);return svg}
 function record(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let r=states.get(p);if(!r||r.scope!==scope){if(r)clearInterval(r.timer);r={scope,deadline:0,recipe:'',minutes:5,timer:null,finished:false,offline:false};states.set(p,r)}return r}
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function btn(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
@@ -823,7 +824,7 @@ function workspaceSidebar(p,t,main,demo=false){
  const aside=el(p,'aside'),inner=el(p,'div');aside.className='workspace-sidebar';inner.className='workspace-sidebar-inner';aside.setAttribute('role','navigation');aside.setAttribute('aria-label',t('Bereiche','Areas'));
  const storageKey='alltagshub:sidebar:v1:'+String(p.hass?.user?.id||'demo'),r=record(p);if(r.sidebarCompact===undefined){try{r.sidebarCompact=localStorage.getItem(storageKey)==='true'}catch{r.sidebarCompact=false}}
  const toggle=btn(p,'',()=>{r.sidebarCompact=!r.sidebarCompact;try{localStorage.setItem(storageKey,String(r.sidebarCompact))}catch{}applyCompact()});toggle.dataset.sidebarToggle='true';toggle.className='sidebar-compact-toggle';inner.append(toggle);
- function applyCompact(){main.dataset.sidebarCompact=String(r.sidebarCompact);const caption=r.sidebarCompact?t('Menü ausklappen','Expand menu'):t('Menü einklappen','Collapse menu');toggle.replaceChildren(workspaceSvg(p,'menu'),el(p,'span',caption));toggle.title=caption;toggle.setAttribute('aria-label',caption);toggle.setAttribute('aria-expanded',String(!r.sidebarCompact))}
+ function applyCompact(){main.dataset.sidebarCompact=String(r.sidebarCompact);const caption=r.sidebarCompact?t('Seitenleiste ausklappen','Expand sidebar'):t('Seitenleiste einklappen','Collapse sidebar');toggle.replaceChildren(sidebarToggleIcon(p,r.sidebarCompact),el(p,'span',caption));toggle.title=caption;toggle.setAttribute('aria-label',caption);toggle.setAttribute('aria-expanded',String(!r.sidebarCompact))}
  applyCompact();
  const item=(key)=>{if(!items.has(key)||used.has(key))return null;used.add(key);const b=btn(p,'',()=>{if(p.busy||p.activeDialog)return;const target=[...nav.querySelectorAll('button[data-action]')].find(x=>demo?x.dataset.id===key:x.dataset.action===key);target?.click()});b.dataset.workspaceRoute=key;const label=aliases[key]||items.get(key);b.title=label;b.setAttribute('aria-label',label);b.append(workspaceSvg(p,key),el(p,'span',label));if(current===key)b.setAttribute('aria-current','page');b.disabled=p.busy;return b};
  const group=(title,keys)=>{const buttons=keys.map(item).filter(Boolean);if(buttons.length){const h=el(p,'div',title);h.className='workspace-sidebar-label';inner.append(h,...buttons)}};
