@@ -25,6 +25,8 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('Version-'+version+'-',(ROOT/'README.md').read_text(encoding='utf-8'))
         self.assertIn('Version-'+version+'-',(ROOT/'README.de.md').read_text(encoding='utf-8'))
         self.assertIn('## '+version,(ROOT/'CHANGELOG.md').read_text(encoding='utf-8').splitlines())
+        self.assertIn('## '+version,(ROOT/'CHANGELOG.de.md').read_text(encoding='utf-8').splitlines())
+        self.assertTrue((ROOT/'CHANGELOG.md').read_text(encoding='utf-8').startswith('# Changelog'))
 
     def test_all_versioned_frontend_imports_match_manifest(self):
         version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']

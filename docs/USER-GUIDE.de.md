@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.59.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.60.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -115,6 +115,10 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 ![Aufgaben – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks.png)
 ![Wochenplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar.png)
 
+**Automatisch erledigt (ab 0.60.0):** Erledigt ein verknüpftes Gerät eine Aufgabe, steht in der Aufgabe „Automatisch erledigt durch …“ mit dem Gerätenamen. Pro Termin passiert das nur einmal; mit dem Haken nimmst du es zurück.
+
+**Planung & Organisation (ab 0.60.0):** In der Karte eines Haushaltsmitglieds kann jede Person freiwillig eintragen, wie viele Minuten pro Woche sie mit Planen und Organisieren verbringt, etwa Termine abstimmen oder an Geburtstage denken. Die Statistik zeigt diese Zeit getrennt neben den geplanten Aufgaben. Es gibt keine Rangliste und keine Bewertung.
+
 ## 4. Kalender und Abholtermine
 
 **Gemeinsame Tagesagenda:** Termine stehen direkt in den jeweiligen Tageskarten, zusammen mit Mahlzeiten aus dem lokalen Essensplan und den vorhandenen Haushaltsaufgaben. Ganztägige und mehrtägige Termine werden für die zutreffenden Tage angezeigt; Uhrzeiten werden in der HA-Zeitzone formatiert und stehen links neben dem Titel. Bei mehreren Kalendern steht der Kalendername unter dem Titel. Nicht zeitgebundene Aufgaben und Mahlzeiten werden als eigene Gruppen angezeigt, ohne Uhrzeiten zu erfinden. Die Tagesauswahl filtert auch externe Termine. Abholkonfiguration ist eingeklappt; automatisch angelegte Abholaufgaben bleiben normale Aufgaben. Ein Punkt unter dem Datum zeigt Aufgaben (Akzentfarbe) und Termine (blau). Hinweise erscheinen nur bei Problemen, etwa offline oder bei einem fehlgeschlagenen Abruf. Bei aktivierter Startseiten-Vorschau und Automatik wird zusätzlich die aktuelle Woche auf der Startseite lesend aktualisiert.
@@ -158,6 +162,10 @@ Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal e
 ![Einkaufsliste auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-mobile.png)
 
 Geschäfte & Listen verwalten sowie Produkte & Favoriten findest du unterhalb der Einkaufsliste als aufklappbare Bereiche.
+
+**Ohne Verbindung einkaufen (ab 0.60.0):** Bricht im Laden die Verbindung ab, kannst du Artikel weiter hinzufügen und abhaken. Oben steht dann, wie viele Änderungen warten. Sobald die Verbindung zurück ist, sendet Alltagshub sie einmal, auch wenn sie mehrfach versucht wurden. Die Warteschlange liegt nur im Arbeitsspeicher: Lass die Seite bis dahin offen.
+
+**Einkaufsbudget (ab 0.60.0):** Unten auf der Einkaufsseite trägst du nach dem Einkauf den Betrag ein, auf Wunsch auch Rückerstattungen. Alltagshub zeigt die Summe des Monats und, wenn du ein Monatsbudget festlegst, wie viel noch übrig ist. Es gibt keine Bankanbindung und keine Schätzung aus Artikelpreisen. Kinder, Gäste und Anzeigen sehen das Budget nicht.
 
 ### Daten übernehmen (ab 0.54.0)
 
@@ -214,6 +222,8 @@ Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhanden
 
 ![Essensplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meals.png)
 
+**Bald Ablaufendes zuerst (ab 0.60.0):** „Woche vorschlagen → Meine Rezepte“ bevorzugt Rezepte, die Vorräte mit einem Datum in den nächsten fünf Tagen verbrauchen, und nennt sie im Vorschlag („Verbraucht bald Ablaufendes: Spinat“). Maßgeblich ist nur das eingetragene Datum; ob etwas noch gut ist, beurteilst du selbst.
+
 ### KI-Assistent (Beta)
 
 Der Assistent ist standardmäßig deaktiviert. Richte eine `ai_task.*`-Entität in Home Assistant ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Öffne als Administrator **Mehr → KI & Integrationen** (Desktop: Verwaltung → KI & Integrationen). Aktiviere den Assistenten, wähle den Standard-Textanbieter und optional einen bildfähigen Anbieter. Wähle **KI-Einstellungen speichern** und bestätige das Speichern der offenen allgemeinen Einstellungen. Die Anbieter gelten haushaltsweit auf allen Geräten. Teste anschließend die Verbindung; der Test sendet erst nach Bestätigung eine feste Nachricht ohne Haushaltsdaten. API-Schlüssel und Modelle werden in HA verwaltet. Anbieter können Kosten berechnen.
@@ -248,6 +258,8 @@ Fehlt ein Rezeptbild, bleibt die Rezeptkarte benutzbar. Auch eine ausgewählte s
 **Haushalt → Hauswartung:** Wartungsaufgaben mit Intervall, Fälligkeit und Raum anlegen. Erledigung erfassen; Verlauf und nächste Fälligkeit prüfen. Die Wartungsfunktion muss aktiviert sein, damit Inventar verfügbar ist.
 
 ![Hauswartung – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-maintenance.png)
+
+**Wartung nach Zählerstand (ab 0.60.0):** Ist eine Wartung mit einer HA-Entität verknüpft, etwa Betriebsstunden einer Wärmepumpe oder Spülgänge, trägst du zusätzlich „fällig alle … Einheiten“ ein. Der erste Wert gilt als Startpunkt. Ist die Schwelle erreicht, wird die Wartung einmal auf heute fällig. Ein kleinerer Wert gilt als Zurücksetzen. Beim Erledigen merkt sich Alltagshub den aktuellen Zählerstand; die Liste zeigt „Zähler seit letzter Wartung: 87 / 100“. Das Datum kannst du jederzeit selbst ändern.
 
 ## 8. Erinnerungen und Benachrichtigungen
 
@@ -299,6 +311,12 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 ![Familie & Baby – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-family.png)
 
+**Haustiere (ab 0.60.0):** Ein Familienbereich kann vom Typ „Haustier“ sein. Dort gibt es „Gefüttert“, „Gassi / Auslauf“, „Tierarzt“ und „Betreuung übergeben“ sowie die Übersicht „Heute versorgt“. Trägt jemand innerhalb von drei Stunden ein zweites Mal „Gefüttert“ ein, fragt Alltagshub nach. Es gibt keine medizinischen Hinweise.
+
+**Termin aus Text (ab 0.60.0):** Mit „Termin aus Text“ fügst du eine Nachricht ein, etwa aus einer Schul-E-Mail. Alltagshub liest Titel, Datum und Uhrzeit nur im Browser aus und öffnet einen Entwurf, den du prüfst und speicherst. Fehlt die Uhrzeit oder stehen mehrere Daten im Text, steht das als Hinweis über dem Entwurf. Ohne Speichern wird nichts angelegt.
+
+**Vorbereitung als Aufgabe (ab 0.60.0):** Beim Bearbeiten eines Termins legt „Vorbereitung als Aufgabe anlegen“ nach Bestätigung eine gemeinsame Aufgabe „Vorbereiten: …“ für den Vortag an. Der Titel wird dabei für den Haushalt sichtbar, Notizen bleiben privat. Gibt es die Aufgabe schon, wird keine zweite angelegt.
+
 ### Finanzen
 
 Verwaltung → Finanzen. Finanzbuch anlegen, Monat wählen und Einnahmen/Ausgaben mit Datum, Kategorie, Betrag und geplantem oder gebuchtem Status erfassen. Budgets, Sparziele und Verträge verwalten. Für Verträge Anbieter, Referenz, Intervall, nächste Fälligkeit und optionale Kündigungsfrist erfassen; Fälligkeit kann ohne Buchung weitergesetzt werden.
@@ -324,6 +342,8 @@ In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgr
 Checkboxen, Beschriftungen und Hilfetexte folgen einem gemeinsamen Abstands­raster; die Smartphone- und Wandtablet-Optionen sind klar getrennt. Lange Beschriftungen dürfen umbrechen.
 
 In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar. Beim Verlassen mit ungespeicherten Änderungen erscheint eine Rückfrage; „Fertig“ schließt eine unveränderte Ansicht. Bei gesperrtem Zugriff bleibt die Navigation ausgeblendet. KI-Vorschläge werden anhand eines strukturierten Antwortformats geprüft. Bei weiterhin verweigertem Zugriff das angemeldete HA-Konto, die Sitzung und gegebenenfalls Entitätsrechte prüfen.
+
+**Barrierefreiheit (ab 0.60.0):** Jedes Bedienelement zeigt beim Arbeiten mit der Tastatur einen deutlichen Rahmen. Texte und Akzentfarbe erreichen in allen Farbschemata, hell und dunkel, mindestens das Kontrastverhältnis 4,5:1. Ist „Bewegung reduzieren“ im System aktiv, laufen keine Animationen.
 
 ### Sprachen (ab 0.55.0)
 
@@ -363,6 +383,8 @@ Ein Administrator kann unter **Verwaltung → Benutzer & Geräte** ein nicht-adm
 Unter Aufgabenverwaltung → Aufgabenvorlagen → Kinder & Familienroutinen stehen acht bearbeitbare Routinen mit Checklisten bereit. Sie werden als unplanter Entwurf übernommen; eine erwachsene Person passt sie an, weist sie zu und speichert bewusst. Im persönlichen Belohnungsshop gibt es 22 bearbeitbare Ideen für unterschiedliche Altersgruppen und gemeinsame Aktivitäten. Grundbedürfnisse oder Zuwendung sind nicht an Punkte zu knüpfen.
 
 **Kindershop mit Elternfreigabe:** Aktiviere Challenges und Belohnungen sowie das Kinderdashboard. Unter Benutzer & Geräte → Kinderkonto → Kinder-Belohnungsshop verwalten → Belohnungen laden kann ein entsperrter HA-Administrator Angebote anlegen, bearbeiten oder ausdrücklich löschen und Anfragen freigeben oder ablehnen. Altersgerechte Ideen sind auswählbar. Im Kinderkonto unter Meine Belohnungen → Belohnungen laden sind verfügbare Alltagspunkte, eigene Angebote und Anfragestatus sichtbar. Anfragen können zurückgezogen werden. Punkte werden ausschließlich bei ausdrücklicher Freigabe und ausreichendem aktuellem Guthaben einmalig in der vorhandenen Punktehistorie abgezogen. Nach Änderungen des Angebots muss eine offene Anfrage abgelehnt und neu gestellt werden. Es erfolgen keine realen Käufe, Zahlungen oder Geräteaktionen. Anfragen bleiben lokal im laufenden Haushalt; sie sind nicht Bestandteil des regulären Belohnungs-Backups und gehen bei einer vollständigen Wiederherstellung verloren. Die bereits verbuchten Einlösungen folgen weiterhin der vorhandenen Backup-Logik.
+
+**Routinen mit Bildern (ab 0.60.0):** Hat eine Kinderaufgabe eine Checkliste, zeigen die bunten Kinderdashboards den aktuellen Schritt mit einem großen Bild und darunter alle Schritte als kleine Bilder. Erledigte Schritte bekommen einen Haken. Die Bilder kommen aus dem Schrittnamen, zum Beispiel „Zähne putzen“ 🪥, „Schuhe anziehen“ 👟 oder „Schlafanzug“ 🌙.
 
 ### Taschengeld, Wünsche und gemeinsame Aktivitäten (0.41.9)
 
@@ -440,6 +462,8 @@ Abhaken per Sprache löst `haushalt_planer_task_completed` mit `source: voice` a
 
 ### Automationsrezepte
 
+**Vorlagen in der App (ab 0.60.0):** Unter Einstellungen → KI & Integrationen → Automations-Vorlagen wählst du eine Vorlage (NFC-Tag, Waschmaschine, Saugroboter, Taster), den Auslöser und die Aufgabe. Alltagshub zeigt Auslöser, Wirkung und wie du es rückgängig machst und erzeugt das passende YAML zum Kopieren. In Home Assistant fügst du es unter Einstellungen → Automationen → neu → In YAML bearbeiten ein. Alltagshub legt selbst nichts an.
+
 Kopierfertige Beispiele für **Einstellungen → Automatisierungen → Neu → YAML bearbeiten**. Entitäten wie `vacuum.robby` oder `person.alex` durch deine eigenen ersetzen.
 
 **NFC-Tag an der Mülltonne:** antippen, und „Müll rausbringen“ ist erledigt.
@@ -500,7 +524,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.59.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.60.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -514,6 +538,8 @@ Alternativen: `shopping` oder `calendar` (Datum der nächsten geplanten Mahlzeit
 Systemdiagnose & Verlauf unter Einstellungen → Allgemein → Home-Assistant-Integration: Verbindungsstatus, Backend-/Frontend-Version und bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen. Nur unveränderte Einkaufslistenstatus sind rückgängig machbar. Keine automatische Offline-Warteschlange.
 
 ## 14. Datensicherung und Fehlerbehebung
+
+**Diagnose und Reparaturen (ab 0.60.0):** Unter Einstellungen → Geräte & Dienste → Alltagshub → Diagnose herunterladen bekommst du Anzahlen, Version und Modulstatus ohne Namen, Notizen oder private Einträge. Zeigt eine Einstellung auf eine Entität, die HA nicht mehr kennt (KI-Anbieter, Müllkalender, Gerät einer Aufgabe), erscheint unter Einstellungen → Reparaturen ein Hinweis mit dem nächsten Schritt. Er verschwindet von selbst, sobald es wieder passt.
 
 Wenn die Verbindung fehlt, weist die Oberfläche auf möglicherweise veraltete Daten hin. Änderungen werden nicht zur späteren Übertragung gespeichert. Nach Wiederverbindung wechselt die Statusanzeige zurück auf Live, wenn das bestehende Live-Abonnement wieder verbunden ist. Der gemeinsame Datenstand wird im Hintergrund aktualisiert, sobald kein offener Entwurf, Dialog oder geschützter Bereich die Aktualisierung blockiert. Der Tablet-/Kiosk-Modus ist eine Darstellungs- bzw. Rollenoption; für einen Benutzerwechsel wechsle weiterhin das HA-Konto. Die eingeschränkte Kiosk-Ansicht zeigt nur zulässige Aufgaben und Einkaufsartikel.
 

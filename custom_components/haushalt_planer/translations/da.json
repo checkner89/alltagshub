@@ -165,5 +165,23 @@
         "description": "Alle indstillinger findes i Alltagshub-panelet: [åbn Alltagshub](/haushalt_planer) og vælg Indstillinger i sidepanelet."
       }
     }
+  },
+  "issues": {
+    "ai_entity_missing_text": {
+      "title": "AI-udbyder til tekst ikke fundet",
+      "description": "Alltagshub bruger {entity} til AI-forslag, men Home Assistant kender ikke længere denne entitet. Vælg en anden AI Task-entitet i Alltagshub under Indstillinger → AI, eller slå AI fra der."
+    },
+    "ai_entity_missing_image": {
+      "title": "AI-udbyder til billeder ikke fundet",
+      "description": "Alltagshub bruger {entity} til billeder af retter, men Home Assistant kender ikke længere denne entitet. Vælg en anden AI Task-entitet i Alltagshub under Indstillinger → AI."
+    },
+    "collection_calendar_missing": {
+      "title": "Affaldskalender ikke fundet",
+      "description": "Alltagshub opretter afhentningsopgaver fra {entity}, men Home Assistant kender ikke længere denne kalender. Vælg en anden kalender i Alltagshub under Indstillinger → Generelt → Kalender → Affaldsafhentning, eller slå automatikken fra."
+    },
+    "device_link_missing": {
+      "title": "Enhed til en opgave ikke fundet",
+      "description": "{count} enhedskobling(er) i Alltagshub-opgaver peger på entiteter, som Home Assistant ikke længere kender: {entity}. Rediger opgaverne i Alltagshub og vælg en anden enhed, ellers afsluttes de ikke længere automatisk."
+    }
   }
 }

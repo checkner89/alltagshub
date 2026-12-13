@@ -7,7 +7,7 @@ AMOUNT_TYPES={"bottle","pump"}
 TASK_TYPES={"todo","homework"}
 TITLE_TYPES=TASK_TYPES|{"exam","parent_meeting","school_event","care_appointment","family_event","lesson","regular_activity","holiday_care","absence"}
 SCHOOL_TYPES={"grade","exam","homework","lesson"}
-EVENT_TYPES=TIMER_TYPES|AMOUNT_TYPES|TITLE_TYPES|{"grade"}|{"supply","solid_food","diaper_wet","diaper_dirty","diaper_mixed","care","note","routine","weight","height","head","milestone","appointment","handover","caregiver","packing"}
+EVENT_TYPES=TIMER_TYPES|AMOUNT_TYPES|TITLE_TYPES|{"grade"}|{"supply","solid_food","diaper_wet","diaper_dirty","diaper_mixed","care","note","routine","weight","height","head","milestone","appointment","handover","caregiver","packing","feeding","walk"}
 MEASUREMENTS={"weight":(1,100000),"height":(1,3000),"head":(1,1500)}
 def change_baby(data,payload,user,now):
     profile=require(data.get("profiles",{}),payload.get("profile_id"),user)

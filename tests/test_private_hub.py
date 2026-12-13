@@ -203,6 +203,14 @@ class FamilyLifePrivateTests(PrivateHubTests):
         ended=[{"start":(today-timedelta(days=5)).isoformat(),"end":today.isoformat()}]
         self.assertEqual(len(hub.due_reminders(self.data,self.now,["family"],ended)),1)
 
+    def test_pet_profile_logs_feeding_and_walks(self):
+        self.m("family",action="edit",id=self.child,name="Bello",profile_type="pet",revision=0)
+        self.event("feeding",start=self.now.isoformat(),note="Morning")
+        self.event("walk",start=self.now.isoformat())
+        rows=self.detail("family",self.child)["rows"]
+        self.assertEqual(sorted(r["kind"] for r in rows),["feeding","walk"])
+        self.assertEqual(self.detail("family",self.child)["profile_type"],"pet")
+
     def test_individual_lesson_cancellation_keeps_series(self):
         day=self.now.date().isoformat()
         self.event("lesson",title="Math",repeat="daily",cancelled_dates=[day,day])

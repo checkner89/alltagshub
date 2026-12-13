@@ -44,7 +44,33 @@ def clean_entry(data,payload):
     if room and room not in rooms: raise ValueError('Wartungsraum nicht gefunden.')
     entity=txt(payload.get('entity',''),255)
     if entity and not re.fullmatch(r'[a-z0-9_]+\.[a-z0-9_]+',entity): raise ValueError('Ungültige Geräteverknüpfung.')
-    return {'name':name,'category':category,'unit':unit,'interval':interval,'due':due,'room_id':room,'room_name':rooms.get(room,''),'entity':entity,'note':txt(payload.get('note',''),1000)}
+    every=payload.get('counter_every',0)
+    if isinstance(every,bool) or not isinstance(every,(int,float)) or not 0<=every<=1000000: raise ValueError('Ungültiger Zählerwert.')
+    if every and not entity: raise ValueError('Für die Zählerwartung bitte eine Entität wählen.')
+    return {'name':name,'category':category,'unit':unit,'interval':interval,'due':due,'room_id':room,'room_name':rooms.get(room,''),'entity':entity,'note':txt(payload.get('note',''),1000),'counter_every':every}
+
+def counter_number(value):
+    try: number=float(value)
+    except (TypeError,ValueError): return None
+    return number if number==number and abs(number)<1e12 else None
+
+def counter_update(data,entity,state,today):
+    """Counter-based maintenance (operating hours, cycles): due once per threshold.
+
+    The first reading becomes the baseline. A lower reading counts as a reset and becomes the
+    new baseline. Unknown or non-numeric states change nothing. Returns True if anything changed."""
+    value=counter_number(state); changed=False
+    if value is None: return False
+    for item in data.get('maintenance',[]):
+        if item.get('entity')!=entity or not item.get('counter_every') or item.get('archived') or item.get('completed'): continue
+        last=item.get('counter_last')
+        if last is None or value<last:
+            item['counter_last']=value; item.pop('counter_triggered',None); changed=True; continue
+        if value-last>=item['counter_every'] and item.get('counter_triggered')!=last:
+            item['counter_triggered']=last
+            if item['due']>today.isoformat(): item['due']=today.isoformat()
+            changed=True
+    return changed
 
 def item_by_id(data,rid):
     item=next((x for x in data.get('maintenance',[]) if x['id']==rid),None)
@@ -72,6 +98,10 @@ def change_maintenance(data,payload,today,actor=''):
         due=next_due(done,item['unit'],item['interval'])
         rooms={r['id']:r['name'] for r in data.get('rooms',[])}
         history={'completed_on':done.isoformat(),'scheduled_due':item['due'],'name':item['name'],'room_name':rooms.get(item['room_id'],''),'entity':item['entity'],'note':note,'actor':txt(actor,200)}
+        if item.get('counter_every'):
+            reading=counter_number(payload.get('counter_value'))
+            if reading is not None: item['counter_last']=reading; history['counter']=reading
+            item.pop('counter_triggered',None)
         item['history']=(item['history']+[history])[-MAX_HISTORY:]
         item['history_count']+=1
         if due: item['due']=due

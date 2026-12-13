@@ -165,5 +165,23 @@
         "description": "Tutte le impostazioni sono nel pannello Alltagshub: [apri Alltagshub](/haushalt_planer), poi Impostazioni nella barra laterale."
       }
     }
+  },
+  "issues": {
+    "ai_entity_missing_text": {
+      "title": "Provider IA per il testo non trovato",
+      "description": "Alltagshub usa {entity} per i suggerimenti con IA, ma Home Assistant non conosce più questa entità. Scegli un’altra entità AI Task in Alltagshub in Impostazioni → IA oppure disattiva lì l’IA."
+    },
+    "ai_entity_missing_image": {
+      "title": "Provider IA per le immagini non trovato",
+      "description": "Alltagshub usa {entity} per le immagini dei piatti, ma Home Assistant non conosce più questa entità. Scegli un’altra entità AI Task in Alltagshub in Impostazioni → IA."
+    },
+    "collection_calendar_missing": {
+      "title": "Calendario della raccolta rifiuti non trovato",
+      "description": "Alltagshub crea attività di raccolta da {entity}, ma Home Assistant non conosce più questo calendario. Scegli un altro calendario in Alltagshub in Impostazioni → Generale → Calendario → Raccolta rifiuti oppure disattiva l’automatismo."
+    },
+    "device_link_missing": {
+      "title": "Dispositivo di un’attività non trovato",
+      "description": "{count} collegamento/i a dispositivi nelle attività di Alltagshub puntano a entità che Home Assistant non conosce più: {entity}. Modifica le attività in Alltagshub e scegli un altro dispositivo, altrimenti non verranno più completate automaticamente."
+    }
   }
 }

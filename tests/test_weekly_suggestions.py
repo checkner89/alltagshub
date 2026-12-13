@@ -24,6 +24,15 @@ class WeeklySuggestionsTests(unittest.TestCase):
         self.assertEqual(result["unfilled"], ["2026-12-11","2026-12-12","2026-12-13"])
         self.assertEqual(result["unresolved_meals"],1)
         self.assertEqual(data,before)
+    def test_soon_expiring_stock_is_used_first(self):
+        spinach={**stock("Spinach",200),"expiry":"2026-12-09"}
+        data={"recipes":[recipe("A","100 g Rice"),recipe("Z","100 g Spinach")],"pantry":[stock("Rice",500),spinach],"meals":[]}
+        first=suggest_week(data,START,START,2)["items"][0]
+        self.assertEqual((first["recipe_id"],first["uses_expiring"]),("Z",["Spinach"]))
+        far={**spinach,"expiry":"2027-01-30"}
+        data["pantry"]=[stock("Rice",500),far]
+        first=suggest_week(data,START,START,2)["items"][0]
+        self.assertEqual((first["recipe_id"],first["uses_expiring"]),("A",[]))
     def test_no_past_slots_or_double_allocation(self):
         data={"recipes":[recipe("A"),recipe("B"),recipe("C")],
               "pantry":[stock("Rice",200)],"meals":[meal("A",slot="dinner")]}

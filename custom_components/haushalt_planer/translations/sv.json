@@ -165,5 +165,23 @@
         "description": "Alla inställningar finns i Alltagshub-panelen: [öppna Alltagshub](/haushalt_planer) och välj Inställningar i sidofältet."
       }
     }
+  },
+  "issues": {
+    "ai_entity_missing_text": {
+      "title": "AI-leverantör för text hittades inte",
+      "description": "Alltagshub använder {entity} för AI-förslag, men Home Assistant känner inte längre till den här entiteten. Välj en annan AI Task-entitet i Alltagshub under Inställningar → AI eller stäng av AI där."
+    },
+    "ai_entity_missing_image": {
+      "title": "AI-leverantör för bilder hittades inte",
+      "description": "Alltagshub använder {entity} för bilder på maträtter, men Home Assistant känner inte längre till den här entiteten. Välj en annan AI Task-entitet i Alltagshub under Inställningar → AI."
+    },
+    "collection_calendar_missing": {
+      "title": "Sopkalender hittades inte",
+      "description": "Alltagshub skapar hämtningsuppgifter från {entity}, men Home Assistant känner inte längre till den här kalendern. Välj en annan kalender i Alltagshub under Inställningar → Allmänt → Kalender → Sophämtning eller stäng av automatiken."
+    },
+    "device_link_missing": {
+      "title": "Enhet för en uppgift hittades inte",
+      "description": "{count} enhetskoppling(ar) i Alltagshub-uppgifter pekar på entiteter som Home Assistant inte längre känner till: {entity}. Redigera uppgifterna i Alltagshub och välj en annan enhet, annars slutförs de inte längre automatiskt."
+    }
   }
 }

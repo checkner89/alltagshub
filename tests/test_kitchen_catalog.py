@@ -93,3 +93,20 @@ class KitchenTests(unittest.TestCase):
             self.assertFalse(access_policy.can_endpoint(profile,"product_lookup"))
             for action in ("list_add","product_add","product_shop","template_apply","pantry_consume"):
                 self.assertFalse(access_policy.can_change(profile,action))
+
+class ShoppingBudgetTests(unittest.TestCase):
+    def test_confirmed_totals_refunds_and_month_view(self):
+        from datetime import date
+        from household_test.shopping_budget import change_budget, budget_view
+        data={}; today=date(2026,12,13)
+        change_budget(data,{'action':'shopping_budget_set','monthly_cents':40000},today)
+        change_budget(data,{'action':'shopping_spend_add','cents':8550,'note':'Wocheneinkauf'},today,'A')
+        change_budget(data,{'action':'shopping_spend_add','cents':-450,'date':'2026-12-10'},today)
+        change_budget(data,{'action':'shopping_spend_add','cents':1000,'date':'2026-11-30'},today)
+        view=budget_view(data,today)
+        self.assertEqual((view['spent_cents'],view['remaining_cents'],view['count']),(8100,31900,2))
+        for bad in ({'cents':0},{'cents':12.5},{'cents':100,'date':'2026-12-14'},{'cents':100,'note':'x'*200}):
+            with self.assertRaises(ValueError): change_budget(data,{'action':'shopping_spend_add',**bad},today)
+        change_budget(data,{'action':'shopping_spend_delete','id':view['entries'][0]['id']},today)
+        self.assertEqual(budget_view(data,today)['count'],1)
+        self.assertIsNone(budget_view({},today)['remaining_cents'])

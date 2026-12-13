@@ -2355,3 +2355,70 @@ Mark as away for task planning	Marquer comme absent pour la planification	Als af
 Only the dates are copied; title and note stay private.	Seules les dates sont reprises ; le titre et la note restent privés.	Alleen de data worden overgenomen; titel en notitie blijven privé.
 Enter start and end.	Indique le début et la fin.	Vul begin en einde in.
 Away time added to task planning.	Absence ajoutée à la planification des tâches.	Afwezigheid toegevoegd aan de taakplanning.
+Saved offline, sent once the connection is back	Enregistré hors ligne, envoyé dès le retour de la connexion	Offline opgeslagen, wordt verzonden zodra de verbinding terug is
+NFC tag is scanned	Un tag NFC est scanné	NFC-tag wordt gescand
+Today's task is completed	La tâche du jour est terminée	De taak van vandaag wordt afgerond
+Reopen the task in Alltagshub; delete the automation in HA	Rouvrir la tâche dans Alltagshub ; supprimer l’automatisation dans HA	Taak in Alltagshub heropenen; automatisering in HA verwijderen
+Washing machine power below 5 W for 5 minutes	Puissance du lave-linge sous 5 W pendant 5 minutes	Vermogen wasmachine 5 minuten onder 5 W
+Robot vacuum returns to its dock after cleaning	L’aspirateur robot retourne à sa base après le nettoyage	Robotstofzuiger keert na het zuigen terug naar het dock
+Reopen the task in Alltagshub; delete the automation in HA. Tip: the device link in the task does this without an automation.	Rouvrir la tâche dans Alltagshub ; supprimer l’automatisation dans HA. Astuce : le lien d’appareil de la tâche le fait sans automatisation.	Taak in Alltagshub heropenen; automatisering in HA verwijderen. Tip: de apparaatkoppeling in de taak doet dit zonder automatisering.
+Button is pressed	Le bouton est pressé	Knop wordt ingedrukt
+Item is added to the shopping list	L’article est ajouté à la liste de courses	Artikel komt op de boodschappenlijst
+Delete the item from the list; delete the automation in HA	Supprimer l’article de la liste ; supprimer l’automatisation dans HA	Artikel van de lijst verwijderen; automatisering in HA verwijderen
+NFC tag completes a task	Un tag NFC termine une tâche	NFC-tag rondt een taak af
+Washing machine finished	Lave-linge terminé	Wasmachine klaar
+Robot vacuum finished	Aspirateur robot terminé	Robotstofzuiger klaar
+Button adds an item to the list	Un bouton ajoute un article à la liste	Knop zet een artikel op de lijst
+Pick a recipe. Alltagshub shows the finished automation and you copy it into Home Assistant (Settings → Automations → new → Edit in YAML). Nothing is created here.	Choisis un modèle. Alltagshub affiche l’automatisation prête et tu la copies dans Home Assistant (Paramètres → Automatisations → nouvelle → Modifier en YAML). Rien n’est créé ici.	Kies een recept. Alltagshub toont de kant-en-klare automatisering en jij kopieert die naar Home Assistant (Instellingen → Automatiseringen → nieuw → Bewerken in YAML). Hier wordt niets aangemaakt.
+Trigger in HA	Déclencheur dans HA	Trigger in HA
+Fill in tag ID later	Saisir l’ID du tag plus tard	Tag-ID later invullen
+Trigger	Déclencheur	Trigger
+Effect	Effet	Effect
+Copy YAML	Copier le YAML	YAML kopiëren
+Copied	Copié	Gekopieerd
+Please select it by hand	Sélectionne-le à la main	Selecteer het handmatig
+Shopping budget	Budget courses	Boodschappenbudget
+Budget used	Budget utilisé	Budget gebruikt
+Over budget by	Budget dépassé de	Budget overschreden met
+Amount after shopping (€)	Montant après les courses (€)	Bedrag na het boodschappen doen (€)
+Refund	Remboursement	Terugbetaling
+Log shopping	Enregistrer les courses	Boodschappen vastleggen
+Enter an amount like 85.50.	Saisis un montant comme 85,50.	Vul een bedrag in zoals 85,50.
+Delete booking	Supprimer l’écriture	Boeking verwijderen
+Delete this booking?	Supprimer cette écriture ?	Deze boeking verwijderen?
+Monthly budget (€, 0 = none)	Budget mensuel (€, 0 = aucun)	Maandbudget (€, 0 = geen)
+Save budget	Enregistrer le budget	Budget opslaan
+Enter an amount like 400.	Saisis un montant comme 400.	Vul een bedrag in zoals 400.
+Only amounts you type in yourselves. No bank connection. Children and guests do not see the budget.	Uniquement les montants que vous saisissez vous-mêmes. Pas de connexion bancaire. Les enfants et les invités ne voient pas le budget.	Alleen bedragen die jullie zelf invullen. Geen bankkoppeling. Kinderen en gasten zien het budget niet.
+Paste the message, for example from a school email. Alltagshub reads title, date and time only here in your browser and shows a draft. Nothing is saved until you save it.	Colle le message, par exemple d’un e-mail de l’école. Alltagshub lit le titre, la date et l’heure uniquement dans ton navigateur et affiche un brouillon. Rien n’est enregistré avant que tu l’enregistres.	Plak het bericht, bijvoorbeeld uit een e-mail van school. Alltagshub leest titel, datum en tijd alleen hier in je browser en toont een concept. Er wordt niets opgeslagen tot jij het opslaat.
+Appointment from text	Rendez-vous depuis un texte	Afspraak uit tekst
+Text	Texte	Tekst
+No date found. Please add the appointment by hand.	Aucune date trouvée. Ajoute le rendez-vous à la main.	Geen datum gevonden. Voeg de afspraak handmatig toe.
+Check appointment from text	Vérifier le rendez-vous du texte	Afspraak uit tekst controleren
+No time found, 9:00 used.	Aucune heure trouvée, 9:00 utilisé.	Geen tijd gevonden, 9:00 gebruikt.
+More dates in the text	Autres dates dans le texte	Meer data in de tekst
+Enter a title and start.	Indique un titre et un début.	Vul een titel en begin in.
+This preparation task already exists.	Cette tâche de préparation existe déjà.	Deze voorbereidingstaak bestaat al.
+Create shared task	Créer une tâche commune	Gedeelde taak aanmaken
+The title becomes visible to the whole household; notes stay private.	Le titre devient visible pour tout le foyer ; les notes restent privées.	De titel wordt zichtbaar voor het hele huishouden; notities blijven privé.
+Appointment on	Rendez-vous le	Afspraak op
+Preparation task created.	Tâche de préparation créée.	Voorbereidingstaak aangemaakt.
+Uses items expiring soon	Utilise des produits qui expirent bientôt	Gebruikt binnenkort verlopende producten
+Also due by counter, every … units (optional, e.g. operating hours)	Aussi dû selon le compteur, toutes les … unités (facultatif, p. ex. heures de fonctionnement)	Ook vervallen per teller, elke … eenheden (optioneel, bijv. bedrijfsuren)
+Counter since last maintenance	Compteur depuis le dernier entretien	Teller sinds laatste onderhoud
+Automation recipes	Modèles d’automatisation	Automatiseringsrecepten
+Planning & organising per week in minutes (optional, e.g. appointments, keeping track)	Planification et organisation par semaine en minutes (facultatif, p. ex. rendez-vous, penser aux choses)	Plannen & organiseren per week in minuten (optioneel, bijv. afspraken, dingen onthouden)
+Planning & organising (self-reported)	Planification et organisation (déclarée)	Plannen & organiseren (zelf opgegeven)
+together	au total	samen
+Invisible work like planning appointments or keeping track only counts here when each person states it. There is no ranking.	Le travail invisible, comme planifier des rendez-vous ou penser aux choses, ne compte ici que si chaque personne l’indique. Il n’y a pas de classement.	Onzichtbaar werk zoals afspraken plannen of dingen onthouden telt hier alleen als iedereen het zelf opgeeft. Er is geen ranglijst.
+Completed automatically by	Terminé automatiquement par	Automatisch afgerond door
+Pet	Animal	Huisdier
+Cared for today	Soigné aujourd’hui	Vandaag verzorgd
+Nothing logged today yet.	Rien de noté aujourd’hui.	Vandaag nog niets vastgelegd.
+Fed	Nourri	Gevoerd
+Walk / exercise	Promenade / sortie	Uitlaten / beweging
+Vet	Vétérinaire	Dierenarts
+Hand over care	Passer le relais	Verzorging overdragen
+Add preparation task	Ajouter une tâche de préparation	Voorbereidingstaak toevoegen
+Already fed	Déjà nourri	Al gevoerd
+Log it anyway?	L’enregistrer quand même ?	Toch vastleggen?

@@ -138,6 +138,31 @@ try{
   assert.equal(await page.evaluate(()=>window.panel.taskFocusId),null);assert.equal(await page.locator('dialog[open]').count(),0);
   await page.evaluate(()=>{const p=window.panel;p.tab='recipes';p.recipeDraft={...p.recipeBlank()};p.recipeEditing=true;p.render()});assert.match(await page.locator('.shopping-editor h2').first().innerText(),lang==='de'?/Neues Rezept/:/New recipe/);
  }finally{await page.close()}});
+ for(const lang of ['de','en'])await test(lang+' 0.60 features: budget, automation recipes, pet care and text import',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:900},isMobile:true,hasTouch:true});
+  try{
+   await openAI(page,lang,'shopping');
+   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.shopping_budget={month:'2026-12',spent_cents:8550,budget_cents:40000,remaining_cents:31450,entries:[{id:'e1',date:p.data.today,cents:8550,note:'',actor:'Alex'}],count:1};const orig=p.hass.callWS;p.hass.callWS=async v=>{if(v.type.endsWith('/change')){window.calls.push(v);return {...structuredClone(p.data),shopping_budget:{...p.data.shopping_budget,spent_cents:9550,entries:[]}}}return orig(v)};p.render()},lang);
+   const budget=page.locator('.shopping-budget');await budget.waitFor();await budget.locator('summary').click();
+   await budget.locator('[data-budget-amount]').fill('10,00');await budget.locator('button.active').first().click();
+   await page.waitForFunction(()=>window.calls.some(v=>v.type.endsWith('/change')));
+   const call=await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).at(-1).payload);assert.deepEqual([call.action,call.cents],['shopping_spend_add',1000]);
+   await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p._hass.states['tag.door']={entity_id:'tag.door',state:'x',attributes:{friendly_name:'Door'}};p.data.tasks=[{id:'t1',name:'Bins out',planned:false}];p.openSettings('edit-ai');p.render()});
+   const box=page.locator('[data-automation-recipes]');await box.locator('[data-settings-group]').count();await page.evaluate(()=>{for(const d of window.panel.shadowRoot.querySelectorAll('[data-settings-group="automations"]'))d.open=true});
+   await box.locator('select').nth(1).selectOption('tag.door');await box.locator('select').nth(2).selectOption('Bins out');
+   const yaml=await box.locator('.automation-yaml').innerText();assert.match(yaml,/tag_id: "tag\.door"/);assert.match(yaml,/task: "Bins out"/);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),1);
+   await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p.settingsReturnTab='dashboard';p.draft=null;p.tab='family';p.privateId='pet';p.privateRecord={id:'pet',name:'Bello',profile_type:'pet',can_manage:true,revision:0,rows:[{id:'f1',kind:'feeding',start:p.data.today+'T08:00:00',note:''}],upcoming:[],organization:{},page:0,page_size:40,total:1};p.render()});
+   await page.locator('.pet-today').waitFor();assert.match(await page.locator('.pet-today').innerText(),lang==='de'?/Gefüttert/:/Fed/);
+   await page.locator('[data-action="private-text-import"]').click();
+   await page.locator('dialog [data-dialog-input]').fill(lang==='de'?'Tierarzt Impfung\nam 12.06.2027 um 10:30 Uhr':'Vet vaccination\nJune 12, 2027 at 10:30');
+   await page.locator('dialog [data-dialog-confirm]').click();
+   const draft=await page.evaluate(()=>window.panel.privateDraft);assert.equal(draft.start,'2027-06-12T10:30');assert.match(draft.title,lang==='de'?/Tierarzt Impfung/:/Vet vaccination/);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/private')&&v.payload.action!=='list'&&v.payload.action!=='detail').length),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' household member without HA admin can add a task through the editor',async()=>{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);
   await page.evaluate(()=>{const p=window.panel;p._hass.user.is_admin=false;p.data.access={...(p.data.access||{}),role:'member',restricted:false,actions:['task_add','toggle']};p.render()});
   assert.ok(await page.evaluate(()=>window.panel.quickOptions().some(([k])=>k==='task')));

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.59.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.60.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -115,6 +115,10 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 ![Tasks – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks.png)
 ![Weekly plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar.png)
 
+**Completed automatically (from 0.60.0):** When a linked device completes a task, the task shows “Completed automatically by …” with the device name. This happens once per occurrence; untick to undo.
+
+**Planning & organising (from 0.60.0):** In a household member's card, each person can optionally enter how many minutes per week they spend planning and organising, such as coordinating appointments or remembering birthdays. Statistics show this time separately next to planned tasks. There is no ranking and no rating.
+
 ## 4. Calendar and collection events
 
 **Shared daily agenda:** Appointments appear directly in their day cards together with local meal plans and existing household tasks. All-day and multi-day events appear on their applicable dates; clock times use the HA time zone and sit left of the title. With several calendars, the calendar name appears below the title. Untimed tasks and meal slots are separate groups rather than invented times. Selecting a day filters external appointments as well. Collection settings are collapsed; generated pickup tasks remain ordinary tasks. A dot below a date marks tasks (accent colour) and events (blue). Messages appear only when something is wrong, such as offline or a failed refresh. With dashboard preview and auto refresh enabled, the current week is also read on the dashboard.
@@ -156,6 +160,10 @@ Enter a barcode manually or use local photo detection where supported. Optional 
 ![Shopping list on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-mobile.png)
 
 Manage stores & lists and Products & favourites are collapsible areas below the shopping list.
+
+**Shopping without a connection (from 0.60.0):** If the connection drops in the shop, you can keep adding and ticking off items. The page shows how many changes are waiting. Once the connection is back, Alltagshub sends them exactly once, even if they were retried. The queue lives in memory only: keep the page open until then.
+
+**Shopping budget (from 0.60.0):** At the bottom of the shopping page, enter the amount after shopping, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. There is no bank connection and no estimate from item prices. Children, guests and displays do not see the budget.
 
 ### Import data (from 0.54.0)
 
@@ -212,6 +220,8 @@ Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appe
 
 ![Meal plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meals.png)
 
+**Items expiring soon first (from 0.60.0):** “Suggest week → My recipes” prefers recipes that use stock with a date within the next five days and names them in the suggestion (“Uses items expiring soon: Spinach”). Only the entered date counts; you judge whether food is still good.
+
 ### AI assistant (beta)
 
 The assistant is disabled by default. Configure an `ai_task.*` entity in Home Assistant (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, open **More → AI & integrations** (desktop: Manage → AI & integrations). Enable the assistant, choose the default text provider and optionally an image-capable provider. Select **Save AI settings** and confirm saving pending general settings. Provider selection is household-wide across devices. Then test the connection: only a fixed message without household data is sent after confirmation. Manage API keys and models in HA. Providers may charge fees.
@@ -246,6 +256,8 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 **Home → Maintenance:** Create maintenance tasks with interval, due date and room. Record completion and review history and next due dates. Maintenance must be enabled for inventory to be available.
 
 ![Maintenance – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-maintenance.png)
+
+**Maintenance by counter (from 0.60.0):** If a maintenance item is linked to an HA entity, such as heat pump operating hours or dishwasher cycles, also enter “due every … units”. The first reading is the starting point. When the threshold is reached, the item becomes due today, once. A lower reading counts as a reset. Completing it stores the current reading; the list shows “Counter since last maintenance: 87 / 100”. You can always change the date yourself.
 
 ## 8. Reminders and notifications
 
@@ -297,6 +309,12 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 ![Family & baby – simplified demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-family.png)
 
+**Pets (from 0.60.0):** A family space can be of type “Pet”. It offers “Fed”, “Walk / exercise”, “Vet” and “Hand over care” plus a “Cared for today” overview. If someone logs “Fed” a second time within three hours, Alltagshub asks first. There is no medical advice.
+
+**Appointment from text (from 0.60.0):** With “Appointment from text” you paste a message, for example from a school email. Alltagshub reads title, date and time only in your browser and opens a draft that you check and save. If the time is missing or the text has several dates, a note above the draft says so. Nothing is created until you save.
+
+**Preparation task (from 0.60.0):** While editing an appointment, “Add preparation task” creates a shared task “Prepare: …” for the day before, after you confirm. The title becomes visible to the household; notes stay private. If the task already exists, no second one is created.
+
 ### Finance
 
 Manage → Finances. Create a ledger, select a month and record income/expenses with date, category, amount and planned/booked status. Manage budgets, savings goals and contracts. Enter provider, reference, interval, next due date and optional cancellation deadline. Advance a contract due date without creating an entry.
@@ -322,6 +340,8 @@ Under **Device settings**, choose standard, tablet or kiosk presentation, text s
 Checkboxes, labels and supporting text share a consistent spacing scale; phone and wall tablet settings are separated. Long labels can wrap.
 
 The phone dock remains visible in regular settings. Leaving with unsaved edits requires confirmation; Done closes an unchanged view. Navigation stays hidden in locked access views. AI suggestions are validated against a structured response format. If access remains denied, check the signed-in HA account, session and relevant entity permissions.
+
+**Accessibility (from 0.60.0):** Every control shows a clear outline when you use the keyboard. Text and the accent colour reach at least a 4.5:1 contrast ratio in every colour scheme, light and dark. With “reduce motion” on in your system, there are no animations.
 
 ### Languages (from 0.55.0)
 
@@ -361,6 +381,8 @@ An administrator can assign the Child role to a non-admin HA account in **Manage
 Under task management → task templates → Children & family routines there are eight editable routine checklists. They are added as unscheduled drafts; an adult adjusts, assigns and explicitly saves them. The personal reward shop includes 22 editable ideas for different age groups and shared activities. Basic needs or affection must not depend on points.
 
 **Child shop with parent approval:** Enable challenges and rewards as well as the child dashboard. Under Users & devices → child account → Manage child reward shop → Load rewards, an unlocked HA administrator can add, edit or explicitly delete offers and approve or reject requests. Age-appropriate suggestions are available. In the child account, My rewards → Load rewards shows available points, own offers and request status. Requests can be withdrawn. Points are debited exactly once from the existing ledger only on explicit approval and sufficient current balance. If an offer changes, a pending request must be rejected and requested again. No real purchases, payments or device actions occur. Requests are local operational household state; they are not included in the standard reward backup and are lost on a full restore. Recorded redemptions retain the existing backup behavior.
+
+**Picture routines (from 0.60.0):** When a child's task has a checklist, the colourful child dashboards show the current step with a large picture and all steps as small pictures below. Done steps get a tick. Pictures come from the step name, for example “Brush teeth” 🪥, “Put on shoes” 👟 or “Pyjamas” 🌙.
 
 ### Pocket money, wishes and shared activities (0.41.9)
 
@@ -438,6 +460,8 @@ German examples: „Was gibt es heute zu essen?“, „Was muss Mia heute machen
 
 ### Automation recipes
 
+**Recipes in the app (from 0.60.0):** Under Settings → AI & integrations → Automation recipes, pick a recipe (NFC tag, washing machine, robot vacuum, button), the trigger and the task. Alltagshub shows the trigger, the effect and how to undo it, and builds the YAML to copy. In Home Assistant, paste it under Settings → Automations → new → Edit in YAML. Alltagshub creates nothing itself.
+
 Ready to paste into **Settings → Automations → New → Edit in YAML**. Replace entities such as `vacuum.robby` or `person.alex` with your own.
 
 **NFC tag on the bin:** tap it and “Take out the trash” is done.
@@ -498,7 +522,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.59.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.60.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -512,6 +536,8 @@ Alternatives: `shopping` or `calendar` (date of the next planned meal, not exter
 System diagnostics & history under Settings → General → Home Assistant integration: connection status, backend/frontend version, and up to 300 shared writes over 30 days. Only unchanged shopping status actions can be undone. No automatic offline queue. After the existing live subscription reconnects, the connection indicator returns to live and shared data refreshes as soon as no active draft, dialog or protected view blocks the refresh.
 
 ## 14. Backup and troubleshooting
+
+**Diagnostics and repairs (from 0.60.0):** Settings → Devices & services → Alltagshub → Download diagnostics gives counts, version and module status without names, notes or private entries. If a setting points to an entity HA no longer has (AI provider, waste calendar, device of a task), Settings → Repairs shows a note with the next step. It disappears by itself once things match again.
 
 The Today overview uses the linked HA person or the accessible household when no person is linked. Quick actions open existing editors without automatically saving. Recipe categories filter the entire library; the cooking timer uses an absolute deadline, survives step changes, and stops when leaving cooking mode. Background notifications are not guaranteed. Family profile cards only show accessible profiles. The wall-tablet overview respects HA roles. Offline mode warns about potentially stale data and does not queue writes.
 

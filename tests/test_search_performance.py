@@ -49,3 +49,21 @@ class SearchPerformanceTests(unittest.TestCase):
             actual=[x["id"] for x in groups[0]["items"]] if groups else []
             self.assertEqual(actual,expected,q)
             self.assertEqual(groups[0]["total"] if groups else 0,len(matches))
+
+class ScaleTests(unittest.TestCase):
+    """Roadmap 0.59: a large household (500 tasks, 30 people, 2,000 recipes) stays fast on a server."""
+    def test_large_household_snapshot_and_search(self):
+        import time
+        from household_test.snapshot import snapshot
+        today=date(2026,12,4)
+        data=planner.initial()
+        people=[{'id':f'p{i}','name':f'Person {i}','days':list(range(7)),'budget':600} for i in range(30)]
+        tasks=[{'id':f't{i}','name':f'Task {i}','minutes':5+i%60,'count':1+i%3,'days':list(range(7)),'fixed':''} for i in range(500)]
+        data['people'],data['tasks']=planner.clean(people,tasks,today)
+        data['recipes']=[{"id":f"{i:04d}","title":f"Rezept {i:04d}","categories":["Abendessen"],"ingredients":"200 g Pasta\n2 Tomaten","text":"Kochen."} for i in range(2000)]
+        start=time.perf_counter();planner.ensure(data,today);ensure_s=time.perf_counter()-start
+        start=time.perf_counter();view=snapshot(data,today);snap_s=time.perf_counter()-start
+        start=time.perf_counter();search.search_household(data,"task 4",today,"tasks");search_s=time.perf_counter()-start
+        self.assertEqual(len(view['tasks']),500)
+        # Generous limits for slow CI machines; a regression to quadratic behaviour fails clearly.
+        self.assertLess(ensure_s,5.0);self.assertLess(snap_s,3.0);self.assertLess(search_s,1.0)

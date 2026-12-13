@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub: chores, meals, shopping and family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.59.0-115e55" alt="Version 0.59.0">
+<img src="https://img.shields.io/badge/Version-0.60.0-115e55" alt="Version 0.60.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -52,7 +52,8 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 - **Move in easily:** take over lists from Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do or any other HA to-do list, or paste a list copied out of Cozi.
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
 - **Set up in two minutes:** a four-step assistant picks up your HA persons, features, starter chores and calendars.
-- **Optional:** pantry, home maintenance, family area with child views, challenges and rewards, finances.
+- **Works when the Wi-Fi doesn't:** keep adding and ticking off shopping items without a connection; they are sent once it is back. A monthly shopping budget from amounts you type in, no bank link.
+- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, challenges and rewards, finances.
 
 ## Made for Home Assistant
 

@@ -1,4 +1,4 @@
-// Alltagshub design rules (0.59.0). One place for type, buttons, fields, surfaces and progress.
+// Alltagshub design rules (0.60.0). One place for type, buttons, fields, surfaces and progress.
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
@@ -27,7 +27,9 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) button.active:hover:not([disabled]){background:color-mix(in srgb,var(--accent) 88%,var(--ink))}
 :host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary):active:not([disabled]){transform:scale(.98)}
 :host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary)[disabled]{opacity:.45;cursor:not-allowed}
-:host :is(main,dialog) :is(button,a,summary,input,select,textarea):focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+:host :is(main,dialog,nav,aside,header) :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px;box-shadow:none}
+:host .recipe-search-field:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){:host *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 :host :is(main,dialog) :is(button[data-action*="delete"],button[data-action*="remove"],button.danger){color:var(--danger)}
 :host :is(main,dialog) :is(button[data-action*="delete"],button[data-action*="remove"],button.danger):is(:not([class]),[class=""],.danger):not(#x){background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}
 
@@ -84,6 +86,16 @@ export const RULES_CSS = String.raw`
 :host .meal-suggest-mode button[disabled]{opacity:.5}
 :host section.weekly-suggestions .ai-locked{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:var(--fs-small,13px)}
 :host section.weekly-suggestions .ai-locked p{margin:0;flex:1 1 220px}
+:host main .offline-queue{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--tonal);color:var(--ink);font-size:var(--fs-small,13px)}
+:host .automation-yaml{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-width:100%;padding:12px;border-radius:12px;background:var(--tonal);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+:host .automation-facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:12px 0;font-size:var(--fs-small,13px)}
+:host .automation-facts dt{font-weight:600}
+:host .automation-facts dd{margin:0;color:var(--muted)}
+:host main .shopping-budget{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:12px;display:grid;gap:10px}
+:host main .shopping-budget>summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+:host main .shopping-budget .advice-row{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+:host main .shopping-budget .advice-row small{flex:1}
+:host main .shopping-budget .advice-row button{flex:none;margin-left:auto}
 `;
 
 
@@ -130,6 +142,10 @@ export const KIDS_CSS = String.raw`
 :host .child-dashboard[data-child-dashboard="teen"] :is(.child-task-card,.access-routine-step) button{font-size:15px;font-weight:700;min-height:44px}
 :host .child-dashboard[data-child-dashboard="teen"] .child-task-card{border-radius:18px}
 @media (prefers-reduced-motion:reduce){:host .child-dashboard *{transition:none!important}}
+:host .child-dashboard .child-step-icon{display:block;font-size:56px;line-height:1.1;text-align:center;margin:8px 0}
+:host .child-dashboard .child-step-strip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;font-size:22px}
+:host .child-dashboard .child-step-strip span{min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:999px;background:rgba(255,255,255,.7)}
+:host .child-dashboard .child-step-strip span[data-done="true"]{background:#fde68a;font-weight:700}
 `;
 
 // One "Suggest week" card with two sources: own recipes (local, always available) and AI (only when set up).

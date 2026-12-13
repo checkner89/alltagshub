@@ -1,4 +1,6 @@
-// Shared transport for both localizations. No offline writes or persistent secrets.
+// Shared transport for both localizations. No persistent secrets.
+// Offline: only shopping adds and check-offs are queued, in memory, and sent with request ids once the
+// connection is back, so a retry never applies twice. Nothing is written to browser storage.
 // An injected adapter is a transport seam, not an authorization boundary.
 export class HAPlatformAdapter {
     constructor(panel){this.panel=panel;}
@@ -46,7 +48,7 @@ export class PlatformClient {
         if(p.demoActive)throw Error('Demo is isolated');
         // Never submit a new request to a known-disconnected transport. In particular,
         // do not let an HA websocket library queue a private mutation until reconnect.
-        if(!this.isOnline()){this.setStatus('offline');throw Object.assign(Error(offlineMessage||'Offline. Request not sent.'),{code:'offline'});}
+        if(!this.isOnline()){this.setStatus('offline');const queued=type==='change'&&this.enqueue(payload);if(queued)return queued;throw Object.assign(Error(offlineMessage||'Offline. Request not sent.'),{code:'offline'});}
         const scope=this.requestScope(),token=p.token||'';
         const current=()=>scope===this.requestScope()&&token===(p.token||'');
         const mutation=type==='change'&&payload?this.mutation(payload):{key:null,payload};
@@ -113,6 +115,7 @@ export class PlatformClient {
         const p=this.panel,conn=this.adapter.connection?.();
         if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate)return;
         if(globalThis.navigator?.onLine===false||conn?.connected===false){this.setStatus('offline');return;}
+        if(this.queue?.length)void this.drain();
         // HA's websocket client restores its existing subscription after reconnect.
         this.setStatus(this.connection===conn&&this.unsubscribe?'live':'polling');
         this.start();this.dirty=true;this.schedule();
@@ -129,6 +132,41 @@ export class PlatformClient {
         if(['family','finance'].includes(p.tab))return;
         if(p.tab==='shopping'&&p.shoppingSource!=='local')return;
         this.dirty=false;p.load(true);
+    }
+    // Offline queue for the shopping list (AH-027).
+    enqueue(payload){
+        const p=this.panel,scope=this.requestScope();
+        if(!payload||!['shopping_add','shopping_toggle'].includes(payload.action)||!p.data?.access||!Array.isArray(p.data.shopping)||!globalThis.crypto?.getRandomValues)return null;
+        if(this.queueScope!==scope){this.queue=[];this.queueScope=scope;}
+        this.queue=this.queue||[];
+        if(this.queue.length>=100)return null;
+        const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+        const data={...p.data,shopping:p.data.shopping.map(x=>({...x}))};
+        if(payload.action==='shopping_add'){
+            data.shopping.push({id:'pending-'+id,name:String(payload.name||''),quantity:String(payload.quantity||''),category:payload.category||'other',note:payload.note||'',done:false,pending:true});
+            this.queue.push({payload:{...payload,request_id:id},temp:'pending-'+id});
+        }else{
+            const item=data.shopping.find(x=>x.id===payload.id);if(!item)return null;
+            item.done=payload.done===true;
+            const added=this.queue.findIndex(q=>q.temp===payload.id);
+            // Added and checked off before the connection came back: nothing to send.
+            if(added>=0&&item.done){this.queue.splice(added,1);data.shopping=data.shopping.filter(x=>x.id!==payload.id);}
+            else if(added<0){this.queue=this.queue.filter(q=>!(q.payload.action==='shopping_toggle'&&q.payload.id===payload.id));this.queue.push({payload:{action:'shopping_toggle',id:payload.id,done:item.done,request_id:id}});}
+        }
+        return data;
+    }
+    pendingCount(){return this.queueScope===this.requestScope()?(this.queue||[]).length:0;}
+    async drain(){
+        const p=this.panel;if(this.draining||!this.queue?.length||!this.isOnline()||this.queueScope!==this.requestScope())return;
+        this.draining=true;let sent=0;
+        try{
+            while(this.queue.length&&this.isOnline()&&this.queueScope===this.requestScope()){
+                const next=this.queue[0];
+                try{await this.adapter.send({type:'haushalt_planer/change',...(p.accessSession?{session:p.accessSession}:{}),payload:next.payload});sent++}
+                catch(e){if(!this.isOnline()||!e?.code)break;/* rejected for good (e.g. item deleted meanwhile): drop it */}
+                this.queue.shift();
+            }
+        }finally{this.draining=false;if(sent||!this.queue.length){p.notice=p.notice||'';try{await p.load(true)}catch(_){}}}
     }
     requestScope(){const p=this.panel;return JSON.stringify([p.accessEpoch,p.hass?.user?.id,p.hass?.user?.is_admin===true,p.accessSession||'']);}
     mutation(payload) {

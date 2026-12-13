@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub: Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.59.0-115e55" alt="Version 0.59.0">
+<img src="https://img.shields.io/badge/Version-0.60.0-115e55" alt="Version 0.60.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -52,7 +52,8 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 - **Einfach umziehen:** Listen aus Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do oder jeder anderen HA-To-do-Liste übernehmen, oder eine aus Cozi kopierte Liste einfügen.
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In zwei Minuten eingerichtet:** Ein Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender.
-- **Optional:** Vorräte, Hauswartung, Familienbereich mit Kinderansicht, Challenges und Belohnungen, Finanzen.
+- **Auch ohne WLAN:** Im Laden ohne Verbindung weiter Artikel hinzufügen und abhaken, sie werden gesendet, sobald die Verbindung zurück ist. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Challenges und Belohnungen, Finanzen.
 
 ## Gemacht für Home Assistant
 
@@ -96,7 +97,7 @@ Weitere Beispiele stehen in der [Anleitung](https://github.com/checkner89/alltag
 </p>
 </details>
 
-Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest (Mealie, Produktsuche), kontaktieren diese Dienste. Screenshots und Animation zeigen Beispieldaten. Was sich in welcher Version geändert hat: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.md).
+Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest (Mealie, Produktsuche), kontaktieren diese Dienste. Screenshots und Animation zeigen Beispieldaten. Was sich in welcher Version geändert hat: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.de.md).
 
 ## Hilfe und Unterstützung
 

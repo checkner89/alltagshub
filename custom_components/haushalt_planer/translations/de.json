@@ -165,5 +165,23 @@
         "description": "Alle Einstellungen findest du im Alltagshub-Panel: [Alltagshub öffnen](/haushalt_planer) und dort in der Seitenleiste Einstellungen wählen."
       }
     }
+  },
+  "issues": {
+    "ai_entity_missing_text": {
+      "title": "KI-Anbieter für Text nicht gefunden",
+      "description": "Alltagshub nutzt {entity} für KI-Vorschläge, aber Home Assistant kennt diese Entität nicht mehr. Wähle in Alltagshub unter Einstellungen → KI eine andere AI-Task-Entität oder schalte KI dort aus."
+    },
+    "ai_entity_missing_image": {
+      "title": "KI-Anbieter für Bilder nicht gefunden",
+      "description": "Alltagshub nutzt {entity} für Bilder zu Gerichten, aber Home Assistant kennt diese Entität nicht mehr. Wähle in Alltagshub unter Einstellungen → KI eine andere AI-Task-Entität."
+    },
+    "collection_calendar_missing": {
+      "title": "Müllkalender nicht gefunden",
+      "description": "Alltagshub legt Abholaufgaben aus {entity} an, aber Home Assistant kennt diesen Kalender nicht mehr. Wähle in Alltagshub unter Einstellungen → Allgemein → Kalender → Müllabfuhr einen anderen Kalender oder schalte die Automatik aus."
+    },
+    "device_link_missing": {
+      "title": "Gerät für eine Aufgabe nicht gefunden",
+      "description": "{count} Geräteverknüpfung(en) in Alltagshub-Aufgaben zeigen auf Entitäten, die Home Assistant nicht mehr kennt: {entity}. Bearbeite die Aufgaben in Alltagshub und wähle ein anderes Gerät, sonst werden sie nicht mehr automatisch erledigt."
+    }
   }
 }

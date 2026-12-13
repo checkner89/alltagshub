@@ -12,7 +12,7 @@ from .pantry import clean_stock, amount, UNITS
 from .kitchen_catalog import clean_list, barcode
 from .recipes import clean_recipe
 from .meals import clean_diners,clean_servings, SLOTS
-from .maintenance import clean_entry
+from .maintenance import clean_entry, counter_number
 from .organization import clean_inventory,clean_reminder
 from .rewards import clean_reward_shop
 from .recipe_media import REF
@@ -20,7 +20,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('shopping_lists','shopping_products','pantry_history','pantry_monthly','meal_templates','inventory','household_reminders'),'shopping':('shopping_lists','shopping_products'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates',),'maintenance':()}
+EXTRA={'all':('shopping_lists','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','inventory','household_reminders'),'shopping':('shopping_lists','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates',),'maintenance':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
 def check(ok):
@@ -114,6 +114,7 @@ def validated(data,scope,current,today):
                 if 'completed_at' in x:
                     v=txt(x['completed_at'],100); datetime.fromisoformat(v); row['completed_at']=v
                 if 'completion_source' in x: row['completion_source']=txt(x['completion_source'],100)
+                if 'completion_entity' in x: row['completion_entity']=txt(x['completion_entity'],150)
                 cleanrows.append(row)
             out['weeks'][week]=cleanrows
     if 'shopping' in data: out['shopping']=[shopping_row(rid,x) for rid,x in identified(data['shopping'],500)]
@@ -143,6 +144,13 @@ def validated(data,scope,current,today):
         for rid,x in identified(data['pantry_history'],1000):
             check(x['unit'] in UNITS); day(x['date'])
             out['pantry_history'].append({'id':rid,'stock_id':txt(x['stock_id'],100,True),'date':x['date'],'before':amount(x['before']),'after':amount(x['after']),'unit':x['unit'],**({'kind':x['kind']} if x.get('kind') in ('consume','discard') else {})})
+    if 'shopping_budget' in data:
+        b=data['shopping_budget']; check(isinstance(b,dict)); out['shopping_budget']={'monthly_cents':integer(b.get('monthly_cents',0),0,100000000)}
+    if 'shopping_spend' in data:
+        out['shopping_spend']=[]
+        for rid,x in identified(data['shopping_spend'],2000):
+            day(x['date']); spent=integer(x['cents'],-10000000,10000000); check(spent!=0)
+            out['shopping_spend'].append({'id':rid,'date':x['date'],'cents':spent,'note':txt(x.get('note',''),120),'actor':txt(x.get('actor',''),100)})
     if 'pantry_monthly' in data:
         months=data['pantry_monthly']; check(isinstance(months,dict) and len(months)<=60)
         out['pantry_monthly']={}
@@ -171,7 +179,7 @@ def validated(data,scope,current,today):
                 day(h['completed_on']); day(h['scheduled_due'])
                 hist.append({k:txt(h[k],1000 if k=='note' else 255) for k in ('completed_on','scheduled_due','name','room_name','entity','note','actor')})
             count=integer(x['history_count'],len(hist),10**9)
-            out['maintenance'].append({'id':rid,**value,'archived':flag(x['archived']),'completed':flag(x['completed']),'history':hist,'history_count':count,'version':integer(x['version'],1,10**9)+1})
+            out['maintenance'].append({'id':rid,**value,'archived':flag(x['archived']),'completed':flag(x['completed']),'history':hist,'history_count':count,'version':integer(x['version'],1,10**9)+1,**({'counter_last':counter_number(x['counter_last'])} if counter_number(x.get('counter_last')) is not None else {})})
     if 'inventory' in data:
         roomids={r['id'] for r in out.get('rooms',[])}
         out['inventory']=[{'id':rid,**clean_inventory(out,{**x,'room_id':x.get('room_id','') if x.get('room_id') in roomids else ''}),'version':integer(x['version'],1,10**9)+1} for rid,x in identified(data['inventory'],300)]

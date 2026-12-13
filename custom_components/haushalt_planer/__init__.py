@@ -13,7 +13,7 @@ from aiohttp import ClientSession, DummyCookieJar
 from aiohttp import ClientError, ClientTimeout
 from time import monotonic
 import json
-from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.event import async_call_later, async_track_time_change
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
 from homeassistant.core import Context,SupportsResponse
@@ -40,7 +40,11 @@ from .ingredients import ingredient_report,add_missing,meal_change_preview
 from .meal_suggestions import suggest_recipes
 from .weekly_suggestions import suggest_week
 from .intelligent_household import filtered_recipes, shopping_preview, task_advice, device_signals
-from .maintenance import change_maintenance,item_by_id,unlink_rooms
+from .shopping_budget import change_budget
+from .health import problems as health_problems
+from homeassistant.helpers import issue_registry as ir
+ISSUE_KEYS=('ai_entity_missing_text','ai_entity_missing_image','collection_calendar_missing','device_link_missing')
+from .maintenance import change_maintenance,counter_update,item_by_id,unlink_rooms
 from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms,elapsed_timers
 from .backup import Backup,create_archive,read_archive,install_media
 from .dashboard import clean_layout,user_layout
@@ -342,6 +346,12 @@ async def async_setup_entry(hass,entry):
         old=event.data.get('old_state'); new=event.data.get('new_state')
         if old is None or new is None or old.state==new.state: return
         entity=event.data.get('entity_id')
+        if any(m.get('entity')==entity and m.get('counter_every') for m in rt['data'].get('maintenance',[])):
+            async with rt['lock']:
+                if hass.data.get(DOMAIN) is not rt: return
+                candidate=deepcopy(rt['data'])
+                if counter_update(candidate,entity,new.state,dt_util.now().date()):
+                    candidate['revision']+=1; await store.async_save(candidate); rt['data']=candidate; publish_metrics(hass,rt)
         if not any(t.get('device',{}).get('entity')==entity for t in rt['data']['tasks']): return
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
@@ -354,7 +364,17 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.59.0',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.60.0',require_admin=False)
+    async def refresh_issues(now=None):
+        # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
+        if hass.data.get(DOMAIN) is not rt: return
+        found=health_problems(hass.states.get,rt['data'])
+        for key in ISSUE_KEYS:
+            if key in found: ir.async_create_issue(hass,DOMAIN,key,is_fixable=False,severity=ir.IssueSeverity.WARNING,translation_key=key,translation_placeholders=found[key])
+            else: ir.async_delete_issue(hass,DOMAIN,key)
+    entry.async_on_unload(async_track_time_change(hass,refresh_issues,minute=10,second=0))
+    entry.async_on_unload(async_call_later(hass,120,refresh_issues))
+    rt['refresh_issues']=refresh_issues
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_timers,second=list(range(0,60,5))))
@@ -458,8 +478,9 @@ async def ws_change(hass,connection,msg):
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add')
     catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
+    budget_actions=('shopping_budget_set','shopping_spend_add','shopping_spend_delete')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
-    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add',*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -559,6 +580,9 @@ async def ws_change(hass,connection,msg):
                 user=await hass.auth.async_get_user(connection.user.id)
                 if cfg['enabled'] and (not policy.valid_user(user) or not user.is_admin or not user.permissions.check_entity(cfg['calendar'],POLICY_READ) or hass.states.get(cfg['calendar']) is None): raise ValueError('Calendar not available')
                 data.setdefault('settings',{})['collection']=cfg
+            elif action in budget_actions:
+                if not preferences(data)['shopping_enabled']: raise ValueError('Module disabled')
+                change_budget(data,payload,today,connection.user.name or '')
             elif action=='absence_add':
                 add_absence(data,linked_person(hass,data,connection.user),payload.get('start'),payload.get('end'),today)
             elif action=='task_add':
@@ -1271,7 +1295,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.59.0')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.60.0')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1291,7 +1315,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.59.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.60.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1332,7 +1356,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.59.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.60.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()

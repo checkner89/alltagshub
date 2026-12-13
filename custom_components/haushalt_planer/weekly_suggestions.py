@@ -53,6 +53,13 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         stock_units[name].add(canonical)
         if unit in UNITS:
             stock[name, canonical] += Fraction(str(item["quantity"])) * factor
+    # Stock with a date label within five days is used first (AH-028). Only the label date counts, no spoilage claims.
+    soon = (today + timedelta(days=5)).isoformat()
+    expiring = {}
+    for item in data.get("pantry", []):
+        expiry = item.get("expiry") or ""
+        if isinstance(expiry, str) and expiry and expiry <= soon and Fraction(str(item.get("quantity", 0))) > 0:
+            expiring.setdefault(ingredient_key(item["name"]), item["name"])
     recipes = {r["id"]: r for r in data.get("recipes", [])}
     rows = meal_week(data, start)
     occupied = {r["date"] for r in rows if r["slot"] == slot}
@@ -106,14 +113,15 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
             if not covered and (not allow_shopping or not missing):
                 continue
             review = reviews.get(rid,{})
-            score = (bool(review.get("disliked")), -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
+            uses = sorted({expiring[name] for name, _ in req if name in expiring and stock[name, _] > 0})
+            score = (bool(review.get("disliked")), -len(uses), -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
                      missing, -covered, recipe["title"].casefold(), rid)
             if best is None or score < best[0]:
-                best = (score, rid, recipe, req, units, covered, missing, uncertain)
+                best = (score, rid, recipe, req, units, covered, missing, uncertain, uses)
         if best is None:
             unfilled.append(day)
             continue
-        _, rid, recipe, req, units, covered, missing, uncertain = best
+        _, rid, recipe, req, units, covered, missing, uncertain, uses = best
         used.add(rid)
         for key, quantity in req.items():
             stock[key] = max(Fraction(0), stock[key] - quantity)
@@ -125,6 +133,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                             "diet_review": bool(reviews.get(rid,{}).get("review")),
                             "disliked": bool(reviews.get(rid,{}).get("disliked")),
                             "shopping_only": covered == 0,
-                            "preference_matches": reviews.get(rid,{}).get("preferred",0)})
+                            "preference_matches": reviews.get(rid,{}).get("preferred",0),
+                            "uses_expiring": uses[:5]})
     return {"items": suggestions, "unfilled": unfilled, "unresolved_meals": unresolved,
             "week": start.isoformat()}
