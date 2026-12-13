@@ -19,7 +19,7 @@ The rest of the 0.58 to 0.61 roadmap and ideas AH-025 to AH-036 from the product
 - **Automation recipes:** ready-to-copy YAML for NFC tag, washing machine, robot vacuum and button, with trigger, effect and undo.
 - **Diagnostics and repairs in HA:** diagnostics download without personal content; repair notes when an AI provider, waste calendar or device is missing.
 - **Accessibility:** clear keyboard focus, higher accent contrast (Linen, Mist), reduced motion respected.
-- **Logo:** logos for light and dark backgrounds, prepared for the HA brands catalog.
+- **Logo:** logos for light and dark backgrounds, shipped with the integration so Home Assistant shows them.
 - **Quality:** full-household backup and restore test, migration of older backups, load test with 500 tasks and 2,000 recipes. Found and fixed along the way: restoring shopping bookings failed.
 - **English changelog:** GitHub release notes are now in English (this file); the German log is in CHANGELOG.de.md.
 

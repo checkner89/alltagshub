@@ -19,7 +19,7 @@ Rest der Roadmap 0.58 bis 0.61 und die Ideen AH-025 bis AH-036 aus dem Produkt-A
 - **Automations-Vorlagen:** Fertiges YAML für NFC-Tag, Waschmaschine, Saugroboter und Taster zum Kopieren, mit Auslöser, Wirkung und Rückgängig.
 - **Diagnose und Reparaturen in HA:** Diagnose-Download ohne persönliche Inhalte, Reparaturhinweise bei fehlendem KI-Anbieter, Müllkalender oder Gerät.
 - **Barrierefreiheit:** deutlicher Tastaturfokus, höhere Akzentkontraste (Linen, Mist), reduzierte Bewegung wird beachtet.
-- **Logo:** Logos für hellen und dunklen Hintergrund, vorbereitet für den HA-Brands-Katalog.
+- **Logo:** Logos für hellen und dunklen Hintergrund, direkt in der Integration, damit Home Assistant sie anzeigt.
 - **Qualität:** Test für Sicherung und Wiederherstellung eines kompletten Haushalts, Migration älterer Backups, Lasttest mit 500 Aufgaben und 2.000 Rezepten. Dabei gefunden und behoben: Die Wiederherstellung von Einkaufsbuchungen scheiterte.
 - **Englisches Änderungsprotokoll:** Die Release-Notizen auf GitHub sind jetzt englisch (CHANGELOG.md), das deutsche Protokoll steht in CHANGELOG.de.md.
 
