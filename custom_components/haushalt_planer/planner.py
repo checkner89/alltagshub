@@ -571,6 +571,13 @@ def configure(data,people,tasks,today):
             if r.get('one_time') and t and t.get('mode')=='once' and not closed(r):
                 r.update(name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),**checklist_fields(t,r))
 
+def visible_rows(data,rows):
+    """Rows of tasks deleted from the catalog stay in history and statistics but leave the day views (0.62.0).
+
+    One-time tasks keep their rows, since a finished one-time task may be gone from the catalog."""
+    ids={t['id'] for t in data.get('tasks',[])}
+    return [r for r in rows if r.get('task') in ids or r.get('one_time')]
+
 def calendar_view(data,today,requested=None):
     """Read-only calendar navigation, at most 12 weeks in either direction."""
     current=monday(today)

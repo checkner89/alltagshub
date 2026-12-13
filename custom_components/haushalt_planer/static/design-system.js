@@ -1,9 +1,40 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.61.0';
+import {PREMIUM_CSS} from './premium-design.js?v=0.62.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
+// 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
+const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
+let dateLanguage='de',formatCache=null,weekdayPattern=null;
+export function setDateLanguage(lang){const next=DATE_LOCALES[lang]?lang:'en';if(next!==dateLanguage){dateLanguage=next;formatCache=null;weekdayPattern=null}}
+function formats(){
+ if(formatCache)return formatCache;const locale=DATE_LOCALES[dateLanguage],utc={timeZone:'UTC'};
+ formatCache={day:new Intl.DateTimeFormat(locale,{...utc,weekday:'short',day:'numeric',month:'short'}),year:new Intl.DateTimeFormat(locale,{...utc,day:'numeric',month:'short',year:'numeric'}),month:new Intl.DateTimeFormat(locale,{...utc,month:'short',year:'numeric'})};
+ return formatCache;
+}
+function weekdayNames(){
+ if(weekdayPattern)return weekdayPattern;const names=new Set();
+ for(const locale of Object.values(DATE_LOCALES))for(const style of ['long','short'])for(let i=0;i<7;i++){const n=new Intl.DateTimeFormat(locale,{weekday:style,timeZone:'UTC'}).format(new Date(Date.UTC(2026,10,30+i)));names.add(n.replace(/\.$/,''));names.add(n.charAt(0).toUpperCase()+n.slice(1).replace(/\.$/,''))}
+ for(const n of ['Mo','Di','Mi','Do','Fr','Sa','So','Mon','Tue','Wed','Thu','Fri','Sat','Sun'])names.add(n);
+ const list=[...names].filter(Boolean).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ weekdayPattern=new RegExp('(?:(?<![\\p{L}])(?:'+list.join('|')+')\\.?\\s*[·,]\\s*)?\\b(\\d{4}-\\d{2}-\\d{2})\\b','gu');
+ return weekdayPattern;
+}
+function validIso(s){const date=new Date(s+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===s?date:null}
 export function displayDate(value){
- const s=String(value??''),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return s;
- const date=new Date(s+'T12:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==s)return s;
- return m[3]+'.'+m[2]+'.'+m[1];
+ const s=String(value??'');if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const date=validIso(s);if(!date)return s;
+ const f=formats();return Number(s.slice(0,4))===new Date().getFullYear()?f.day.format(date):f.year.format(date);
+}
+export function displayMonth(value){
+ const m=/^(\d{4})-(\d{2})$/.exec(String(value??''));if(!m||Number(m[2])<1||Number(m[2])>12)return String(value??'');
+ return formats().month.format(new Date(Date.UTC(Number(m[1]),Number(m[2])-1,1,12)));
+}
+// Date and time from an ISO timestamp in the browser's time zone: "Fr., 18. Dez., 19:00".
+export function displayDateTime(value){
+ const d=new Date(value);if(!value||!Number.isFinite(d.getTime()))return '';const pad=n=>String(n).padStart(2,'0');
+ return displayDate(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()))+', '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+// Durations in whole minutes: "25 Min.", "1 Std. 30 Min." / "25 min", "1 h 30 min".
+export function formatDuration(minutes){
+ const total=Math.max(0,Math.round(Number(minutes)||0)),h=Math.floor(total/60),m=total%60,de=dateLanguage==='de';
+ const hours=h?h+(de?' Std.':' h'):'',mins=m||!h?m+(de?' Min.':' min'):'';return [hours,mins].filter(Boolean).join(' ');
 }
 // Reads dates the way people type them (12.06.2027, 12/06/2027 or 2027-06-12) and returns ISO, or '' if the day does not exist.
 export function parseUserDate(value){
@@ -12,7 +43,7 @@ export function parseUserDate(value){
  const iso=y+'-'+mo.padStart(2,'0')+'-'+d.padStart(2,'0'),date=new Date(iso+'T12:00:00Z');
  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===iso?iso:'';
 }
-export function displayDates(value){return String(value??'').replace(/\b\d{4}-\d{2}-\d{2}\b/g,displayDate)}
+export function displayDates(value){return String(value??'').replace(weekdayNames(),(_,iso)=>displayDate(iso)).replace(/(?<![\d.-])((?:19|20)\d{2})-(0[1-9]|1[0-2])(?![\d-])/g,(m,y,mo)=>displayMonth(y+'-'+mo))}
 export function formatVisibleDates(root){
  if(!root?.ownerDocument)return;
  const walker=root.ownerDocument.createTreeWalker(root,4);let node;

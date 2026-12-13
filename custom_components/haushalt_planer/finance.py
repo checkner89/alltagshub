@@ -61,6 +61,9 @@ def change_entry(data,payload,user):
         status=payload.get("status","booked")
         if direction not in ("income","expense") or status not in ("booked","planned"): raise ValueError("Invalid entry type")
         row={"id":rid,"amount":integer(payload.get("amount"),1,10**11),"direction":direction,"status":status,"date":day(payload.get("date")),"category":text(payload.get("category"),80,True),"note":text(payload.get("note",""),1000),"author":old["author"] if old else user}
+        source=old or payload
+        if source.get("import_key"):
+            row["import_key"]=text(source["import_key"],64,True); row["source"]=source.get("source") if source.get("source") in ("file","bank") else "file"
         if old==row: return False
         entries[rid]=row
     else: raise ValueError("Unknown entry action")

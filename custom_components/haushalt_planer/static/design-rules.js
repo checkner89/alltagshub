@@ -1,4 +1,4 @@
-// Alltagshub design rules (0.61.0). One place for type, buttons, fields, surfaces and progress.
+// Alltagshub design rules (0.62.0). One place for type, buttons, fields, surfaces and progress.
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
@@ -37,7 +37,7 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([data-action*="delete"]):not([data-action*="remove"]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *){background:var(--tonal)!important;border-color:transparent!important;color:var(--ink)}
 :host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([disabled]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *):hover{background:var(--tonal-strong)!important}
 :host :is(main,dialog) button.danger{background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}
-/* Older controls follow the same pills (0.61.0) */
+/* Older controls follow the same pills (0.62.0) */
 :host :is(main,dialog) :is(.calendar-setup-edit,.claim-button,.recipe-shop-button,.ai-reset,.actual-button:not(.icon-button),.org-related-link):not(#x){min-height:var(--btn-h);border-radius:var(--btn-radius)!important;padding:10px 18px;font-size:var(--fs-body);font-weight:600;line-height:1.25;border:1px solid transparent!important;background:var(--tonal)!important;color:var(--ink);box-shadow:none}
 :host :is(main,dialog) :is(.calendar-setup-edit,.claim-button,.recipe-shop-button,.ai-reset,.actual-button,.org-related-link):not([disabled]):not(#x):hover{background:var(--tonal-strong)!important}
 :host :is(main,dialog) .actual-button.icon-button:not(#x){min-width:44px;min-height:44px;border-radius:999px!important;border:0!important;background:var(--tonal)!important;color:var(--ink)}
@@ -49,6 +49,71 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) .organization-view a:not([class]){color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 :host :is(main,dialog) .search-hit{outline:3px solid var(--accent);outline-offset:4px;border-radius:12px;transition:outline-color .6s ease}
 :host main.experience-shopping-focus [data-action="shopping-clear"]{display:none}
+:host main .family-progress-item:not(#x){display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px;border:0!important;border-radius:16px!important;background:var(--tonal)!important;box-shadow:none;color:var(--ink);text-align:left;font:inherit;min-height:auto}
+:host main .family-progress-item>:first-child:not(#x){margin:0;font-size:var(--fs-body);font-weight:650;color:var(--ink)}
+:host main .family-progress-item>strong:not(#x){font-size:var(--fs-headline);font-weight:700}
+:host main .family-progress-item.is-link:hover:not(#x){background:var(--tonal-strong)!important}
+/* 0.62.0: no double separators */
+:host main .workspace-family .workspace-family-row:has(+ .family-plan-shortcut):not(#x),:host main .workspace-family .workspace-family-row:last-of-type:not(#x){border-bottom:0}
+:host main .shopping-quick .shopping-more-details:not(#x){border-top:0}
+:host main :is(.challenge-analysis) .challenge-goal:not(#x){border-bottom:1px solid var(--line);padding-bottom:10px}
+:host main .challenge-analysis .challenge-goal:last-child:not(#x){border-bottom:0}
+:host main .challenge-analysis .challenge-goal progress:not(#x){margin:6px 0 2px}
+/* 0.62.0: meal plan as one row per day with fixed lunch and dinner places */
+:host main .meal-grid.meal-list:not(#x){display:flex;flex-direction:column;gap:8px;grid-template-columns:none}
+:host main .meal-list .meal-day:not(#x){display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:16px;min-height:0;grid-column:auto}
+:host main .meal-list .meal-day-date:not(#x){display:flex;flex-direction:column;gap:2px;padding-top:8px;min-width:0}
+:host main .meal-list .meal-day-date strong:not(#x){font-size:var(--fs-body);font-weight:650;color:var(--ink)}
+:host main .meal-list .meal-day-date span:not(#x){font-size:var(--fs-caption);color:var(--muted)}
+:host main .meal-list .meal-day-date small:not(#x){font-size:var(--fs-micro);font-weight:650;color:var(--accent)}
+:host main .meal-list .meal-today .meal-day-date strong:not(#x){color:var(--accent)}
+:host main .meal-list .meal-day-past:not(#x){opacity:.72}
+:host main .meal-list .meal-day-slots:not(#x){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+:host main .meal-list .meal-slot-add:not(#x){min-height:56px;width:100%;justify-content:flex-start;text-align:left;padding:8px 14px;border:1px dashed var(--line-strong)!important;border-radius:12px!important;background:transparent!important;color:var(--muted);font-size:var(--fs-label);font-weight:600}
+:host main .meal-list .meal-slot-add:hover:not(#x){background:var(--tonal)!important;color:var(--ink)}
+:host main .meal-list .meal-entry:not(#x){display:flex;align-items:center;gap:6px;min-height:56px;padding:4px 6px 4px 0;border:0;border-radius:12px;background:var(--tonal);min-width:0}
+:host main .meal-list .meal-entry-main:not(#x){flex:1 1 auto;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:6px 12px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--ink);text-align:left;font-weight:400}
+:host main .meal-list .meal-entry-main strong:not(#x){font-size:var(--fs-body);font-weight:650;overflow-wrap:anywhere}
+:host main .meal-list .meal-entry-main small:not(#x){font-size:var(--fs-micro);color:var(--muted);font-weight:400}
+:host main .meal-list .meal-entry-main .meal-slot-name:not(#x){font-weight:650}
+:host main .meal-list .meal-actions:not(#x){display:flex;gap:4px;flex:none;align-items:center}
+:host main .meal-list .meal-entry:not(#x),:host main .meal-list .meal-actions:not(#x){flex-wrap:nowrap}
+:host main .meal-list .week-meal-picture:not(#x){width:40px;height:40px;flex:0 0 40px;margin-left:8px;font-size:18px;border-radius:10px;overflow:hidden}
+:host main .meal-list .week-meal-picture img:not(#x){width:100%;height:100%;object-fit:cover}
+@media (max-width:1100px) and (min-width:601px){:host main .meal-list .meal-recipe-link span:not(#x){display:none}:host main .meal-list .meal-recipe-link:not(#x){width:40px;padding:0!important;justify-content:center}}
+:host main .meal-list .meal-recipe-link:not(#x){min-height:40px;padding:6px 12px!important;display:inline-flex;align-items:center;gap:6px;border:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink);font-size:var(--fs-label);font-weight:600}
+:host main .meal-list .meal-delete:not(#x){width:40px;height:40px;min-width:40px;min-height:40px;padding:0!important;display:grid;place-items:center;border:0!important;border-radius:999px!important;background:var(--danger-soft)!important;color:var(--danger)}
+:host main .meal-list .action-icon:not(#x),:host main .week-controls .action-icon:not(#x){width:20px;height:20px}
+:host main .week-controls>button:not(#x){min-width:44px;min-height:44px}
+:host main .meal-templates .private-row:not(#x){border:0;padding:0;background:transparent;box-shadow:none}
+:host main .alltagshub-ai:has(.meal-suggest-mode) .ai-main>summary:not(#x){display:none}
+@media (max-width:600px){:host main .meal-list .meal-day:not(#x){grid-template-columns:minmax(0,1fr);gap:8px}:host main .meal-list .meal-day-date:not(#x){flex-direction:row;align-items:baseline;gap:8px;padding:0}:host main .meal-list .meal-entry:not(#x){grid-column:1/-1}:host main .meal-list .meal-slot-add:not(#x){min-height:44px}}
+:host main .meal-impact-preview:not(#x){border:0;padding:0;margin-block:8px}
+:host main .meal-editor-actions:not(#x){justify-content:flex-start;border-top:0;padding-top:0}
+/* 0.62.0: one look for disclosures inside cards */
+:host main :is(section,.settings-group,.shopping-quick,.pantry-workspace,.alltagshub-ai) details:not(.nav-group,.header-more,.task-options,.focused-row-actions,.recipe-tools,.ai-main)>summary:not(#x){color:var(--ink);font-size:var(--fs-label);font-weight:600}
+/* 0.62.0: smaller layout fixes from the second live audit */
+:host main .shopping-editor label:has(>select[data-pantry-field="category"]):not(#x){grid-column:1/-1}:host main .shopping-editor select[data-pantry-field="category"]:not(#x){width:100%}
+:host main .pantry-actions:not(#x){display:flex;flex-wrap:wrap;gap:6px}
+:host main .pantry-actions>button:not(#x){padding-inline:14px}
+:host main .maintenance-row:not(#x){display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+:host main .maintenance-row .maintenance-actions:not(#x){display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:100%}
+:host main .maintenance-row .catalog-main:not(#x){flex:1 1 260px;min-width:0}
+:host main .family-quick-actions>button:not(#x){display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px}
+:host main .org-shared-timers .org-fields>button:not(#x){align-self:end;height:auto;min-height:44px}
+:host main p.empty:not(#x),:host main .private-row~p.empty:not(#x){margin:4px 0;padding:0;text-align:left;color:var(--muted);font-size:var(--fs-caption)}
+:host main .org-card .org-detail:not(#x){margin:2px 0;font-size:var(--fs-caption);color:var(--muted)}
+:host main .bank-preview:not(#x){display:grid;gap:8px;margin:8px 0;padding:12px 14px;border-radius:12px;background:var(--tonal)}
+:host main .bank-preview p:not(#x){margin:0}
+:host main .bank-setup ol:not(#x){margin:8px 0;padding-left:20px;display:grid;gap:6px}
+:host main .bank-setup code:not(#x){word-break:break-all;font-size:var(--fs-caption)}
+/* 0.62.0: hints on Today as one compact card */
+:host main .today-attention .intelligent-today:not(#x){display:block;padding:4px 16px;background:var(--surface);border:1px solid var(--tile-hairline,var(--line));border-radius:16px}
+:host main .today-attention .intelligent-today>h3:not(#x){margin:10px 0 2px;font-size:var(--fs-caption);font-weight:600;color:var(--muted)}
+:host main .today-attention .intelligent-row:not(#x){min-height:52px;padding:8px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+:host main .today-attention .intelligent-row:last-child:not(#x){border-bottom:0}
+:host main .today-attention .intelligent-row strong:not(#x){font-size:var(--fs-body)}
+@media (max-width:600px){:host main .today-attention .intelligent-row button:not(#x){font-size:0;width:44px;min-width:44px;max-width:44px;padding:0}:host main .today-attention .intelligent-row button:not(#x)::after{content:"›";font-size:22px;line-height:1}}
 :host :is(main,dialog) p.field-label{font-size:var(--fs-label);font-weight:600;color:var(--ink);margin:12px 0 6px}
 :host :is(main,dialog) .appearance-modes>button[aria-pressed="true"]:not(#x){background:var(--surface)!important;color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--accent)}
 :host :is(main,dialog) fieldset:is(.weekly-food,.meal-diners):not(#x){border:1px solid var(--line);border-radius:var(--field-radius);padding:12px 14px;margin:12px 0;min-width:0}

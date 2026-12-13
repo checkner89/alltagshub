@@ -41,6 +41,9 @@ from .meal_suggestions import suggest_recipes
 from .weekly_suggestions import suggest_week
 from .intelligent_household import filtered_recipes, shopping_preview, task_advice, device_signals
 from .shopping_budget import change_budget
+from . import enable_banking as eb
+from .bank_import import add_rows as bank_add_rows
+from homeassistant.components.http import HomeAssistantView
 from .health import problems as health_problems
 from homeassistant.helpers import issue_registry as ir
 ISSUE_KEYS=('ai_entity_missing_text','ai_entity_missing_image','collection_calendar_missing','device_link_missing')
@@ -98,7 +101,7 @@ def fire_changes(hass,before,after,source):
 
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import)
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     async def log_care(call):
         await async_log_care(hass,call)
     async def complete_task(call):
@@ -141,9 +144,12 @@ async def async_setup_entry(hass,entry):
     if access_data is None: access_data=policy.initial_policy()
     if not isinstance(access_data,dict) or access_data.get('schema')!=1 or not isinstance(access_data.get('profiles'),dict) or not isinstance(access_data.get('devices'),dict) or type(access_data.get('revision')) is not int:
         raise ValueError('Invalid Alltagshub access store; refusing unsafe fallback')
+    bank_store=Store(hass,1,DOMAIN+'_bank')
+    bank_data=await bank_store.async_load()
+    if not eb.valid_store(bank_data): bank_data=eb.initial()
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -364,7 +370,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.61.0',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.62.0',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -1107,6 +1113,7 @@ async def ws_private(hass,connection,msg):
                 users=await hass.auth.async_get_users()
                 result=[{'id':u.id,'name':u.name or u.id} for u in users if policy.valid_user(u) and policy.profile_for(rt['policy'],u)['role'] not in policy.RESTRICTED and u.id!=user.id]
             elif action=='export': result=private_hub.export_record(private,module,user.id,p.get('id'))
+            elif action=='bank_preview' and module=='finance': result=private_hub.bank_import.preview(private,user.id,p)
             else:
                 active={user.id}
                 if action=='share':
@@ -1128,6 +1135,141 @@ async def ws_private(hass,connection,msg):
             connection.send_error(msg['id'],'unauthorized','Record not accessible')
         except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
             connection.send_error(msg['id'],'invalid_input','Invalid input or outdated revision; refresh and check values')
+
+def bank_redirect_url(hass):
+    from homeassistant.helpers.network import get_url,NoURLAvailableError
+    try: return get_url(hass,allow_internal=False,prefer_external=True,require_ssl=True)+eb.CALLBACK_PATH
+    except NoURLAvailableError: return ''
+
+async def bank_api(hass,rt,method,path,payload=None,params=None):
+    """One call to Enable Banking with a fresh JWT; never logs keys or bank data."""
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+    cfg=rt['bank']
+    if not cfg.get('app_id') or not cfg.get('key'): raise ValueError('Bank sync is not set up')
+    jwt_token=await hass.async_add_executor_job(eb.token,cfg['app_id'],cfg['key'])
+    session=async_get_clientsession(hass)
+    try:
+        async with session.request(method,eb.API+path,json=payload,params=params,headers={'Authorization':'Bearer '+jwt_token,'Accept':'application/json'},timeout=ClientTimeout(total=20),allow_redirects=False) as response:
+            body=await response.json(content_type=None) if response.status!=204 else {}
+            if response.status>=400:
+                message=(body or {}).get('message') if isinstance(body,dict) else ''
+                raise ValueError('Bank service error: '+str(message or response.status)[:160])
+            return body if isinstance(body,dict) else {'items':body}
+    except (ClientError,asyncio.TimeoutError) as err:
+        raise ValueError('Bank service not reachable') from err
+
+def bank_book(rt,user_id,book_id,owner=True):
+    return private_hub.require(private_hub.collection(rt['private_data'],'finance'),book_id,user_id,owner)
+
+@websocket_api.websocket_command({'type':'haushalt_planer/bank','payload':dict,vol.Optional('session'):str})
+@websocket_api.async_response
+async def ws_bank(hass,connection,msg):
+    """Optional Enable Banking link for finance books. Network calls run outside the data lock."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
+    p=msg['payload']; action=p.get('action'); user=connection.user
+    profile=await authorize(hass,rt,connection,msg,'bank')
+    if profile is None: return
+    if profile['role'] in policy.RESTRICTED or not preferences(rt['data']).get('finance_enabled'):
+        connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+    cfg=rt['bank']; now=dt_util.utcnow()
+    try:
+        if action=='status':
+            book=p.get('book_id')
+            links=[]
+            if book:
+                bank_book(rt,user.id,book,False)
+                links=[{k:v for k,v in x.items() if k not in ('session','owner')} for x in eb.links_for(cfg,book)]
+            result={'configured':bool(cfg.get('app_id') and cfg.get('key')),'admin':user.is_admin,'redirect_url':bank_redirect_url(hass),'links':links}
+        elif action=='configure':
+            if not user.is_admin: raise PermissionError()
+            app_id=eb.clean_app_id(p.get('app_id')); key=eb.clean_key(p.get('private_key'))
+            try: await hass.async_add_executor_job(eb.token,app_id,key)
+            except Exception as err: raise ValueError('Invalid private key') from err
+            async with rt['lock']:
+                cfg.update(app_id=app_id,key=key); await rt['bank_store'].async_save(cfg)
+            result={'configured':True}
+        elif action=='clear':
+            if not user.is_admin: raise PermissionError()
+            if p.get('confirmation')!='DELETE': raise ValueError('Confirmation required')
+            async with rt['lock']:
+                rt['bank']=eb.initial(); await rt['bank_store'].async_save(rt['bank'])
+            result={'configured':False}
+        elif action=='banks':
+            country=str(p.get('country','DE')).upper()[:2]
+            if not country.isalpha(): raise ValueError('Invalid country')
+            body=await bank_api(hass,rt,'GET','/aspsps',params={'country':country,'psu_type':'personal'})
+            result={'banks':sorted({str(x.get('name',''))[:120] for x in body.get('aspsps',[]) if x.get('name')})[:2000]}
+        elif action=='connect':
+            book=p.get('book_id'); bank_book(rt,user.id,book)
+            name=str(p.get('bank','')).strip()[:120]; country=str(p.get('country','DE')).upper()[:2]
+            redirect=bank_redirect_url(hass)
+            if not name or not redirect: raise ValueError('Bank or external HTTPS address missing')
+            async with rt['lock']:
+                state=eb.new_pending(cfg,user.id,book,now); await rt['bank_store'].async_save(cfg)
+            body=await bank_api(hass,rt,'POST','/auth',payload={'access':{'valid_until':(now+timedelta(days=eb.CONSENT_DAYS)).isoformat()},'aspsp':{'name':name,'country':country},'state':state,'redirect_url':redirect,'psu_type':'personal'})
+            url=str(body.get('url',''))
+            if not url.startswith('https://'): raise ValueError('Bank service error')
+            result={'url':url}
+        elif action=='sync':
+            book_id=p.get('book_id'); bank_book(rt,user.id,book_id)
+            today=dt_util.now().date(); rows=[]; synced=[]
+            for link in eb.links_for(cfg,book_id):
+                page=None; params={'date_from':eb.sync_start(link,today)}
+                for _ in range(eb.MAX_PAGES):
+                    body=await bank_api(hass,rt,'GET','/accounts/'+link['uid']+'/transactions',params={**params,**({'continuation_key':page} if page else {})})
+                    rows+=eb.transaction_rows(link['uid'],body.get('transactions',[]))
+                    page=body.get('continuation_key')
+                    if not page: break
+                synced.append(link['uid'])
+            async with rt['lock']:
+                store=deepcopy(rt['private_data']); book=private_hub.require(private_hub.collection(store,'finance'),book_id,user.id,True)
+                added=bank_add_rows(book,rows,user.id,'bank')
+                if added:
+                    await rt['private_store'].async_save(store); rt['private_data']=store
+                for link in cfg.get('links',{}).get(book_id,[]):
+                    if link['uid'] in synced: link['last_sync']=now.isoformat()
+                await rt['bank_store'].async_save(cfg)
+            result={'added':added,'accounts':len(synced)}
+        elif action=='unlink':
+            book_id=p.get('book_id'); bank_book(rt,user.id,book_id)
+            async with rt['lock']:
+                links=cfg.get('links',{}).get(book_id,[])
+                cfg.setdefault('links',{})[book_id]=[x for x in links if x['uid']!=p.get('uid')]
+                if not cfg['links'][book_id]: cfg['links'].pop(book_id,None)
+                await rt['bank_store'].async_save(cfg)
+            result={'removed':True}
+        else: raise ValueError('Unknown bank action')
+        connection.send_result(msg['id'],result)
+    except PermissionError:
+        connection.send_error(msg['id'],'unauthorized','Not authorized')
+    except (ValueError,TypeError,KeyError) as err:
+        connection.send_error(msg['id'],'invalid_input',str(err)[:200])
+
+class BankCallbackView(HomeAssistantView):
+    """The bank sends the browser back here after login. Only a valid, unexpired state is accepted."""
+    url=eb.CALLBACK_PATH
+    name='api:haushalt_planer:bank_callback'
+    requires_auth=False
+    async def get(self,request):
+        from aiohttp import web
+        hass=request.app['hass']; rt=hass.data.get(DOMAIN)
+        target='/haushalt_planer?bank='
+        if not rt: raise web.HTTPFound(target+'error')
+        query=request.query; now=dt_util.utcnow()
+        async with rt['lock']:
+            pending=eb.take_pending(rt['bank'],query.get('state'),now)
+            await rt['bank_store'].async_save(rt['bank'])
+        if not pending or query.get('error') or not query.get('code'): raise web.HTTPFound(target+'cancelled')
+        try:
+            session=await bank_api(hass,rt,'POST','/sessions',payload={'code':str(query.get('code'))[:500]})
+            async with rt['lock']:
+                bank_book(rt,pending['user'],pending['book'])
+                eb.add_session(rt['bank'],pending['book'],pending['user'],session,now)
+                await rt['bank_store'].async_save(rt['bank'])
+        except (ValueError,PermissionError,KeyError):
+            raise web.HTTPFound(target+'error')
+        raise web.HTTPFound(target+'linked')
 
 async def async_log_care(hass,call):
     """Authenticated, explicit opt-in only. Anonymous automations cannot write."""
@@ -1296,7 +1438,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.61.0')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.62.0')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1316,7 +1458,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.61.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.62.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1357,7 +1499,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.61.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.62.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()

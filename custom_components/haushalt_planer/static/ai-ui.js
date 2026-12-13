@@ -1,4 +1,4 @@
-import {suggestModeSwitch} from './design-rules.js?v=0.61.0';
+import {suggestModeSwitch} from './design-rules.js?v=0.62.0';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
@@ -140,7 +140,7 @@ async function generate(p,s,t,locale){
   const wireMode=mode==='meals'&&p.data.preferences?.recipes_enabled!==false?'meal_recipes':mode;
   const result=await p.request('ai_draft',{mode:wireMode,entity,text:source,language:aiLanguage(p,locale),consent:true});
   if(!current(p,s,epoch)||result?.mode!==wireMode||!result.draft)return;
-  s.result=result.draft;s.resultWeek=p.mealWeek||p.data.week;s.resultRevision=p.data.revision;
+  s.result=result.draft;s.resultWeek=p.mealWeek||(p.mealDefaultWeek?.()||p.data.week);s.resultRevision=p.data.revision;
  }catch(e){if(current(p,s,epoch))s.error=errorText(t,aiErrorKey(e))}
  finally{if(current(p,s,epoch)){s.busy=false;p.render()}}
 }
@@ -194,7 +194,7 @@ async function adopt(p,s,row,t,target){
  }else{
   if(p.hasActiveEditor?.())return;
   if(mode==='meals'){
-   const week=p.mealWeek||p.data.week,slot=target?.slot||'dinner',days=availableMealDates(week,p.data.today,p.mealRows||[],p.mealEvents||[],slot),day=target?.day||days[0];
+   const week=p.mealWeek||(p.mealDefaultWeek?.()||p.data.week),slot=target?.slot||'dinner',days=availableMealDates(week,p.data.today,p.mealRows||[],p.mealEvents||[],slot),day=target?.day||days[0];
    if(p.mealError||p.mealExternalError||!days.includes(day)||s.resultWeek!==week||s.resultRevision!==p.data.revision){p.notice=t('Bitte freie Mahlzeiten und aktuellen Plan erneut prüfen.','Review free meal slots and refresh the plan.');p.render();return}
    const own=libraryMatch(s,row);
    if(own)p.mealDraft={...p.mealBlank(day),slot,title:own.title,recipe_id:own.id,servings:own.servings||2,base_servings:0,weekly_revision:p.data.revision};
@@ -229,7 +229,7 @@ function render(p,s,t,locale){
  section.append(el(p,'style','.alltagshub-ai{min-width:0;overflow-wrap:anywhere;scroll-margin-top:80px}.ai-context-trigger{min-height:44px;white-space:normal;flex-shrink:0;color:var(--accent);border-color:var(--line)}@media(max-width:600px){.pageintro:has(.ai-context-trigger){flex-wrap:wrap}.ai-context-trigger{max-width:100%}}.alltagshub-ai summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}.alltagshub-ai .ai-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.alltagshub-ai textarea{width:100%;min-height:120px;resize:vertical;box-sizing:border-box}.alltagshub-ai .ai-result{border:1px solid var(--line);border-radius:var(--radius-card-mobile);padding:var(--space-3);margin:var(--space-2) 0;white-space:pre-wrap;overflow-wrap:anywhere}.ai-result h4{margin:0 0 var(--space-3);font-size:var(--font-heading)}.ai-result-field h5{font-size:var(--font-label);margin:0 0 var(--space-1);color:var(--muted)}.ai-result-field p{margin:0 0 var(--space-3)}.ai-collapse{margin-top:var(--space-2);min-height:44px}.ai-setup-steps{padding-inline-start:24px;line-height:1.55}.ai-setup-steps li+li{margin-top:var(--space-2)}[data-ai-settings] a{display:block;color:var(--accent);padding-block:var(--space-2);overflow-wrap:anywhere} .alltagshub-ai .ai-main>summary{font-size:var(--font-heading);gap:10px;color:var(--accent);list-style:none}.alltagshub-ai .ai-main>summary::-webkit-details-marker{display:none}.alltagshub-ai .ai-main>summary::before{content:"›";font-size:24px}.alltagshub-ai .ai-main[open]>summary::before{transform:rotate(90deg)}.alltagshub-ai .ai-main>p{margin:8px 0 16px}.alltagshub-ai .ai-main>label{display:grid;gap:6px;margin:12px 0}.alltagshub-ai .ai-main>details{border:1px solid var(--line);border-radius:var(--radius-control);padding:4px 12px;margin:12px 0;min-width:0}.alltagshub-ai .ai-main>details>summary{color:var(--ink);font-weight:600;white-space:normal}.alltagshub-ai .ai-main>details input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}.alltagshub-ai .ai-main>details>button{margin:8px 0 12px;max-width:100%;white-space:normal}.alltagshub-ai .ai-controls>button{flex:1 1 130px;min-height:44px;min-width:0;white-space:normal}.alltagshub-ai .ai-result button{white-space:normal}.alltagshub-ai .ai-reset{border-color:transparent;color:var(--muted);background:transparent}.alltagshub-ai label{margin-block-start:var(--space-3)}.alltagshub-ai .ai-result{box-shadow:none}.alltagshub-ai .ai-result [data-ai-adopt]{background:var(--accent-soft);border-color:transparent;color:var(--ink)}.alltagshub-ai small{display:block;line-height:1.5}.alltagshub-ai fieldset{min-width:0;min-inline-size:0;box-sizing:border-box}.alltagshub-ai .ai-local-recipes,.alltagshub-ai .ai-food-profiles{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:var(--radius-control);padding:12px;margin:12px 0}.alltagshub-ai .ai-local-recipes input{width:100%;min-width:0}.alltagshub-ai .ai-food-profiles button,.alltagshub-ai .ai-local-recipes button{max-width:100%;white-space:normal;min-height:44px}'));
  const weekly=mode==='meals'?main.querySelector('section.weekly-suggestions'):null;
  if(weekly){section.append(suggestModeSwitch(p,t,'ai',true));if(p.mealSuggestOpenAI){p.mealSuggestOpenAI=false;s.open=true}}
- const details=el(p,'details'),summary=el(p,'summary',({recipe:p.recipeCurrent?.()?t('Rezeptvarianten erstellen','Create recipe variations'):t('Rezept erstellen mit KI','Create recipe with AI'),meals:t('Mahlzeiten vorschlagen','Suggest meals'),shopping:t('Einkaufsartikel aus Text','Shopping items from text')})[mode]);details.className='ai-main';details.open=s.open;details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});details.append(summary);
+ const details=el(p,'details'),summary=el(p,'summary',({recipe:p.recipeCurrent?.()?t('Rezeptvarianten erstellen','Create recipe variations'):t('Rezept erstellen mit KI','Create recipe with AI'),meals:t('Mahlzeiten vorschlagen','Suggest meals'),shopping:t('Einkaufsartikel aus Text','Shopping items from text')})[mode]);details.className='ai-main';details.open=s.open||!!weekly;details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});details.append(summary);
  details.append(el(p,'p',({recipe:'',meals:'',shopping:'',todos:t('Aus einer Beschreibung konkrete Aufgaben ableiten.','Turn a description into concrete tasks.')})[mode]));
  
  if(mode==='meals'&&p.data.preferences?.recipes_enabled!==false){
@@ -246,7 +246,7 @@ function render(p,s,t,locale){
     if(!rows.length)list.append(el(p,'small',t('Keine passenden Rezepte. Unten kannst du ein neues Rezept vorschlagen lassen.','No matching recipes. Generate a new suggestion below.')));
     for(const row of rows){const use=button(p,row.title,()=>{
      if(!current(p,s,epoch)||p.hasActiveEditor?.()||p.busy||p.activeDialog)return;
-     const week=p.mealWeek||p.data.week,day=p.data.today>=week&&p.data.today<=addDays(week,6)?p.data.today:week;
+     const week=p.mealWeek||(p.mealDefaultWeek?.()||p.data.week),day=p.data.today>=week&&p.data.today<=addDays(week,6)?p.data.today:week;
      p.mealDraft={...p.mealBlank(day),title:row.title,recipe_id:row.id,servings:p.recipeBase(row)||2};p.mealPickerOpen=false;p.mealQuery='';p.mealRecipes=[];p.render();
     });list.append(use)}
     if(result.total>rows.length)list.append(el(p,'small',t('Weitere Treffer: Suche verfeinern.','More matches: refine your search.')));
@@ -290,7 +290,7 @@ function render(p,s,t,locale){
   if(mode==='meals'){
    const slotLabel=el(p,'label',t('Mahlzeit','Meal')),dayLabel=el(p,'label',t('Freier Tag','Free day'));slotSelect=el(p,'select');dateSelect=el(p,'select');slotSelect.dataset.aiMealSlot='true';dateSelect.dataset.aiMealDate='true';
    for(const [value,name] of [['dinner',t('Abendessen','Dinner')],['lunch',t('Mittagessen','Lunch')]]){const opt=el(p,'option',name);opt.value=value;slotSelect.append(opt)}
-   const sync=()=>{dateSelect.replaceChildren();for(const day of availableMealDates(p.mealWeek||p.data.week,p.data.today,p.mealRows||[],p.mealEvents||[],slotSelect.value)){const opt=el(p,'option',day);opt.value=day;dateSelect.append(opt)}if(!dateSelect.options.length){const opt=el(p,'option',t('Kein freier Tag','No free day'));opt.value='';dateSelect.append(opt)}};
+   const sync=()=>{dateSelect.replaceChildren();for(const day of availableMealDates(p.mealWeek||(p.mealDefaultWeek?.()||p.data.week),p.data.today,p.mealRows||[],p.mealEvents||[],slotSelect.value)){const opt=el(p,'option',day);opt.value=day;dateSelect.append(opt)}if(!dateSelect.options.length){const opt=el(p,'option',t('Kein freier Tag','No free day'));opt.value='';dateSelect.append(opt)}};
    sync();slotSelect.addEventListener('change',()=>{sync();use.disabled=!dateSelect.value||s.busy||p.busy});slotLabel.append(slotSelect);dayLabel.append(dateSelect);result.append(slotLabel,dayLabel);
   }
   const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t,slotSelect?{slot:slotSelect.value,day:dateSelect.value}:undefined));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy||!!dateSelect&&!dateSelect.value;result.append(use);details.append(result)}
@@ -372,7 +372,7 @@ function renderDailyBrief(p,t,locale){
  let s=dailyStates.get(p);if(s?.scope!==scope){s={scope,busy:false,error:'',result:null,open:false};dailyStates.set(p,s)}
  const valid=()=>dailyAllowed(p)&&dailyStates.get(p)===s&&JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,defaultEntity(p),JSON.stringify(dailyBriefCounts(p.data))])===scope;
  const section=el(p,'section');section.className='ai-daily-brief';
- const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('KI-Tagesbriefing (optional)','AI daily briefing (optional)')),el(p,'p',t('Drei kurze Planungsideen aus zusammengefassten Anzahlen. Keine Namen, Aufgabentitel, Kalendertexte oder privaten Notizen werden übertragen.','Up to three planning ideas from aggregate counts. No names, task titles, calendar text or private notes are sent.')));
+ const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('KI-Tagesbriefing','AI daily briefing')),el(p,'p',t('Drei kurze Planungsideen aus zusammengefassten Anzahlen. Keine Namen, Aufgabentitel, Kalendertexte oder privaten Notizen werden übertragen.','Up to three planning ideas from aggregate counts. No names, task titles, calendar text or private notes are sent.')));
  details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
  const labels={open_tasks:t('Heute offene Aufgaben','Open tasks today'),overdue_tasks:t('Überfällige Aufgaben','Overdue tasks'),completed_tasks:t('Heute erledigt','Completed today'),known_task_minutes:t('Bekannte offene Minuten','Known open minutes'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),planned_meals:t('Geplante Mahlzeiten','Planned meals'),overdue_maintenance:t('Überfällige Wartung','Overdue maintenance')};
  const summary=Object.entries(counts).map(([k,v])=>labels[k]+': '+v).join(' · ');

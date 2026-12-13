@@ -2450,3 +2450,52 @@ Add your first stock item with the form.	Dodaj pierwszy artykuł zapasu za pomoc
 Enter a recipe name first.	Najpierw wpisz nazwę przepisu.	Indtast først et opskriftsnavn.	Introduce primero un nombre de receta.	Inserisci prima il nome della ricetta.	Ange först ett receptnamn.
 h	godz.	t	h	h	h
 days this month with planned lunch or dinner	dni w tym miesiącu z zaplanowanym obiadem lub kolacją	dage denne måned med planlagt frokost eller aftensmad	días de este mes con almuerzo o cena planificados	giorni questo mese con pranzo o cena pianificati	dagar denna månad med planerad lunch eller middag
+1 open task	1 otwarte zadanie	1 åben opgave	1 tarea pendiente	1 attività aperta	1 öppen uppgift
+open tasks	otwarte zadania	åbne opgaver	tareas pendientes	attività aperte	öppna uppgifter
+No open tasks	Brak otwartych zadań	Ingen åbne opgaver	Sin tareas pendientes	Nessuna attività aperta	Inga öppna uppgifter
+Good morning	Dzień dobry	Godmorgen	Buenos días	Buongiorno	God morgon
+Hello	Cześć	Hej	Hola	Ciao	Hej
+Good evening	Dobry wieczór	Godaften	Buenas tardes	Buonasera	God kväll
+AI daily briefing	Codzienne podsumowanie AI	AI-dagsoverblik	Resumen diario con IA	Briefing giornaliero IA	AI-dagsöversikt
+Goal reached	Cel osiągnięty	Mål nået	Objetivo alcanzado	Obiettivo raggiunto	Målet nått
+Wk	Tydz.	Uge	Sem.	Sett.	V.
+expired	przeterminowane	udløbet	caducado	scaduto	utgånget
+soon	wkrótce	snart	pronto	presto	snart
+Maintenance deleted.	Konserwacja usunięta.	Vedligeholdelse slettet.	Mantenimiento eliminado.	Manutenzione eliminata.	Underhållet raderat.
+All ingredients are in stock.	Wszystkie składniki są w zapasie.	Alle ingredienser er på lager.	Todos los ingredientes están en la despensa.	Tutti gli ingredienti sono in dispensa.	Alla ingredienser finns i förrådet.
+Balance incl. planned	Saldo z planowanymi	Saldo inkl. planlagt	Saldo con lo previsto	Saldo incluso il previsto	Saldo inkl. planerat
+serving	porcja	portion	ración	porzione	portion
+One third serving more	Jedna trzecia porcji więcej	En tredjedel portion mere	Un tercio de ración más	Un terzo di porzione in più	En tredjedels portion till
+Half a serving more	Pół porcji więcej	En halv portion mere	Media ración más	Mezza porzione in più	En halv portion till
+edit	edytuj	rediger	editar	modifica	redigera
+Statements & bank	Wyciągi i bank	Kontoudtog & bank	Extractos y banco	Estratti conto e banca	Kontoutdrag & bank
+Import statement	Importuj wyciąg	Importér kontoudtog	Importar extracto	Importa estratto conto	Importera kontoutdrag
+new bookings	nowe księgowania	nye posteringer	movimientos nuevos	nuovi movimenti	nya transaktioner
+already there	już są	findes allerede	ya existen	già presenti	finns redan
+All bookings are already there.	Wszystkie księgowania już są.	Alle posteringer findes allerede.	Todos los movimientos ya existen.	Tutti i movimenti sono già presenti.	Alla transaktioner finns redan.
+Import bookings	Importuj księgowania	Importér posteringer	Importar movimientos	Importa movimenti	Importera transaktioner
+No text	Bez opisu	Ingen tekst	Sin texto	Nessun testo	Ingen text
+Access until	Dostęp do	Adgang til	Acceso hasta	Accesso fino al	Åtkomst till
+Last fetched	Ostatnie pobranie	Sidst hentet	Última consulta	Ultimo recupero	Senast hämtat
+Unlink	Odłącz	Fjern forbindelse	Desvincular	Scollega	Koppla från
+Fetch now	Pobierz teraz	Hent nu	Consultar ahora	Recupera ora	Hämta nu
+Connect	Połącz	Forbind	Conectar	Collega	Anslut
+Connect bank	Połącz bank	Forbind bank	Conectar banco	Collega banca	Anslut bank
+Automatic fetch through Enable Banking (optional)	Automatyczne pobieranie przez Enable Banking (opcjonalnie)	Automatisk hentning via Enable Banking (valgfrit)	Consulta automática mediante Enable Banking (opcional)	Recupero automatico tramite Enable Banking (facoltativo)	Automatisk hämtning via Enable Banking (valfritt)
+Register for free at enablebanking.com and create an application.	Zarejestruj się bezpłatnie na enablebanking.com i utwórz aplikację.	Registrér dig gratis på enablebanking.com og opret en applikation.	Regístrate gratis en enablebanking.com y crea una aplicación.	Registrati gratis su enablebanking.com e crea un'applicazione.	Registrera dig gratis på enablebanking.com och skapa en applikation.
+Enter this redirect address:	Wpisz ten adres przekierowania:	Indtast denne omdirigeringsadresse:	Introduce esta dirección de redirección:	Inserisci questo indirizzo di reindirizzamento:	Ange denna omdirigeringsadress:
+External HTTPS address missing in HA	Brak zewnętrznego adresu HTTPS w HA	Ekstern HTTPS-adresse mangler i HA	Falta la dirección HTTPS externa en HA	Indirizzo HTTPS esterno mancante in HA	Extern HTTPS-adress saknas i HA
+Link your own accounts in the Enable Banking portal, then enter the app ID and private key here.	Połącz własne konta w portalu Enable Banking, a następnie wpisz tutaj ID aplikacji i klucz prywatny.	Forbind dine egne konti i Enable Banking-portalen, og indtast derefter app-ID og privat nøgle her.	Vincula tus propias cuentas en el portal de Enable Banking y después introduce aquí el ID de la aplicación y la clave privada.	Collega i tuoi conti nel portale Enable Banking, poi inserisci qui l'ID dell'app e la chiave privata.	Koppla dina egna konton i Enable Banking-portalen och ange sedan app-ID och privat nyckel här.
+App ID	ID aplikacji	App-ID	ID de la aplicación	ID app	App-ID
+Private key (PEM)	Klucz prywatny (PEM)	Privat nøgle (PEM)	Clave privada (PEM)	Chiave privata (PEM)	Privat nyckel (PEM)
+Bank link set up.	Połączenie z bankiem skonfigurowane.	Bankforbindelse oprettet.	Conexión bancaria configurada.	Collegamento bancario configurato.	Bankkoppling inställd.
+new bookings imported.	nowych księgowań zaimportowano.	nye posteringer importeret.	movimientos nuevos importados.	nuovi movimenti importati.	nya transaktioner importerade.
+No new bookings.	Brak nowych księgowań.	Ingen nye posteringer.	No hay movimientos nuevos.	Nessun nuovo movimento.	Inga nya transaktioner.
+Unlink bank account from this finance book?	Odłączyć konto bankowe od tej księgi finansowej?	Fjern bankkontoen fra denne regnskabsbog?	¿Desvincular la cuenta bancaria de este libro de cuentas?	Scollegare il conto bancario da questo libro contabile?	Koppla bort bankkontot från denna kassabok?
+Bank service not reachable. Try again later.	Usługa bankowa jest niedostępna. Spróbuj później.	Banktjenesten kan ikke nås. Prøv igen senere.	Servicio bancario no disponible. Inténtalo más tarde.	Servizio bancario non raggiungibile. Riprova più tardi.	Banktjänsten nås inte. Försök igen senare.
+No bookings found in the file. Supported: CSV export and CAMT (XML).	Nie znaleziono księgowań w pliku. Obsługiwane: eksport CSV i CAMT (XML).	Ingen posteringer fundet i filen. Understøttet: CSV-eksport og CAMT (XML).	No se encontraron movimientos en el archivo. Compatibles: exportación CSV y CAMT (XML).	Nessun movimento trovato nel file. Supportati: esportazione CSV e CAMT (XML).	Inga transaktioner hittades i filen. Stöds: CSV-export och CAMT (XML).
+That did not work. Check the inputs.	Nie udało się. Sprawdź dane.	Det lykkedes ikke. Kontrollér indtastningerne.	No ha funcionado. Revisa los datos.	Non ha funzionato. Controlla i dati inseriti.	Det fungerade inte. Kontrollera uppgifterna.
+File too large (max. 2 MB).	Plik jest za duży (maks. 2 MB).	Filen er for stor (maks. 2 MB).	Archivo demasiado grande (máx. 2 MB).	File troppo grande (max 2 MB).	Filen är för stor (max 2 MB).
+Bank account linked. Use “Fetch now” to get the bookings.	Konto bankowe połączone. Użyj „Pobierz teraz”, aby pobrać księgowania.	Bankkonto forbundet. Brug ”Hent nu” for at hente posteringerne.	Cuenta bancaria conectada. Usa «Consultar ahora» para obtener los movimientos.	Conto bancario collegato. Usa «Recupera ora» per ottenere i movimenti.	Bankkontot är anslutet. Använd ”Hämta nu” för att hämta transaktionerna.
+Bank link cancelled.	Połączenie z bankiem anulowane.	Bankforbindelse annulleret.	Conexión bancaria cancelada.	Collegamento bancario annullato.	Bankkopplingen avbröts.
+Bank link failed. Please try again.	Połączenie z bankiem nie powiodło się. Spróbuj ponownie.	Bankforbindelsen mislykkedes. Prøv igen.	La conexión bancaria falló. Inténtalo de nuevo.	Collegamento bancario non riuscito. Riprova.	Bankkopplingen misslyckades. Försök igen.

@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.61.0';
+import {displayDate,displayDateTime} from './design-system.js?v=0.62.0';
 // Explicit administrator opt-in for converting collection-calendar titles into household tasks.
 const drafts=new WeakMap();
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
@@ -74,14 +74,14 @@ function render(p,t){
  const info={inactive:t('Automatische Aufgaben sind deaktiviert.','Automatic tasks are off.'),not_checked:t('Noch keine Prüfung in dieser Sitzung.','No check in this session yet.'),busy:t('Automatische Prüfung läuft.','Automatic check in progress.'),calendar_error:t('Kalender nicht erreichbar oder keine gültige Antwort.','Calendar unavailable or invalid response.'),permission:t('Kein Zugriff auf den Kalender. Bitte die Verbindung prüfen.','Calendar access denied. Check the connection.'),invalid:t('Ungültige Einstellungen.','Invalid settings.'),generation_error:t('Aufgaben konnten nicht angelegt werden.','Tasks could not be created.'),changed:t('Einstellungen geändert. Bitte erneut prüfen.','Settings changed. Check again.')};
  if(state.working)report.append(el(p,'strong',t('Bitte warten …','Working …')));
  else if(state.message)report.append(el(p,'p',state.message));
- if(result?.checked_at)report.append(el(p,'small',t('Letzte Prüfung: ','Last check: ')+new Date(result.checked_at).toLocaleString(t('de-DE','en-GB'))));
+ if(result?.checked_at)report.append(el(p,'small',t('Letzte Prüfung: ','Last check: ')+displayDateTime(result.checked_at)));
  if(result?.status==='ok'){
   report.append(el(p,'strong',result.found?t('Kalender geprüft','Calendar checked'):t('Keine Abholtermine in den nächsten 14 Tagen','No pickup dates in the next 14 days')));
   report.append(el(p,'p',t('Gefunden: ','Found: ')+result.found+' · '+t('Neu angelegt: ','Created: ')+result.created+' · '+t('Bereits verarbeitet: ','Already processed: ')+result.existing));
   if(result.limited)report.append(el(p,'p',t('Aufgabenlimit erreicht. Nicht angelegt: ','Task limit reached. Not created: ')+result.limited));
   if(result.preview?.length){const preview=el(p,'details');preview.className='collection-preview';preview.append(el(p,'summary',t('Abholtermine anzeigen','Show pickup dates')));for(const row of result.preview){const item=el(p,'div');item.className='collection-pickup';const status={created:t('Aufgabe angelegt','Task created'),existing:t('Bereits verarbeitet','Already processed'),limit:t('Limit erreicht','Limit reached')};item.append(el(p,'strong',row.title),el(p,'small',displayDate(row.date)+' · '+t('Bereitstellen: ','Prepare: ')+displayDate(row.due)+' · '+(status[row.status]||'')));preview.append(item)}report.append(preview)}
  }else if(result?.status&&info[result.status]){const why={timeout:t('Der Kalender hat nicht rechtzeitig geantwortet.','The calendar did not answer in time.'),unavailable:t('Der Kalender ist gerade nicht erreichbar.','The calendar is currently unavailable.'),invalid:t('Die Antwort des Kalenders war nicht lesbar.','The calendar answer could not be read.')};if(result.status==='calendar_error'&&why[result.reason])report.append(el(p,'p',why[result.reason]),el(p,'p',t('Neuer Versuch automatisch in 30 Minuten oder mit „Jetzt prüfen“. Doppelte Aufgaben entstehen dabei nicht.','Next try in 30 minutes or with “Check now”. No duplicate tasks are created.')));else report.append(el(p,'p',info[result.status]))}
- if(result?.status&&result.status!=='ok'&&result.last_success)report.append(el(p,'small',t('Letzter erfolgreicher Abruf: ','Last successful sync: ')+new Date(result.last_success).toLocaleString(t('de-DE','en-GB'))));
+ if(result?.status&&result.status!=='ok'&&result.last_success)report.append(el(p,'small',t('Letzter erfolgreicher Abruf: ','Last successful sync: ')+displayDateTime(result.last_success)));
  if(report.childNodes.length)box.append(report);
  main.append(outer);
 }

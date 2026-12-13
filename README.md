@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub: chores, meals, shopping and family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.61.0-115e55" alt="Version 0.61.0">
+<img src="https://img.shields.io/badge/Version-0.62.0-115e55" alt="Version 0.62.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -19,19 +19,35 @@
 
 Your household runs on five apps and a lot of “who was supposed to do that?”. Alltagshub puts chores, meals, shopping and the family calendar where your home already is: in Home Assistant. Everyone sees what is due today, chores are shared fairly, and the shopping list fills itself from the meal plan.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/forum-assets/media/demo-en.gif" width="320" alt="Setup assistant, Today, shopping list and calendar with sample data"></p>
-
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="900" alt="Today page with tasks, appointments, meals and shopping"></p>
+<p align="center"><b>Today.</b> Open Alltagshub and you see what matters right now: who does which chore, what is on the calendar, what is for dinner and what is missing. Tick things off right there.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="900" alt="Wall display on a tablet with chores per person and a photo frame"></p>
+<p align="center"><b>Wall display.</b> Turn an old tablet into a family display: one column per person, appointments, meals and shopping, a photo frame from your HA media and a child lock. No extra device, no subscription.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-en.jpg" width="900" alt="Meal plan, recipe and shopping list on phones"></p>
+<p align="center"><b>Kitchen.</b> Plan the week with lunch and dinner per day, import recipes, scale servings and send only the missing ingredients to the shared list.</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="900" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
+<p align="center"><b>Shopping.</b> One list for everyone, sorted by aisle, with a shopping mode for the store. It keeps working without Wi-Fi and knows what is already in the pantry.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="900" alt="Family calendar with appointments, meals and holidays"></p>
+<p align="center"><b>Calendar.</b> Your Home Assistant calendars, tasks and meals in one week view, with school holidays and public holidays for all 16 German states.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-en.jpg" width="900" alt="Child and teen views"></p>
+<p align="center"><b>Kids.</b> Children get picture routines and small steps, teens get their own list. Points, goals and rewards keep everyone on board.</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="900" alt="Maintenance list and projects"></p>
+<p align="center"><b>House.</b> Filters, heating service and smoke alarm tests come up on time, also by operating hours. Projects have steps, the inventory keeps receipts and warranties.</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="900" alt="Finance page with budget, savings goal and statement import"></p>
+<p align="center"><b>Money.</b> Budgets, fixed costs and savings goals, private per person. Import bank statements as CSV or CAMT, or fetch them read only through Enable Banking.</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-en.jpg" width="900" alt="Design studio in light and dark mode"></p>
+<p align="center"><b>Your look.</b> Colours, type, light or dark mode and nine languages that follow your Home Assistant.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-en.jpg" width="900" alt="Assist answers, native entities and an NFC automation"></p>
+<p align="center"><b>Made for Home Assistant.</b> Native to-do lists and calendars, actions and events for automations, and questions by voice through Assist.</p>
 
 ## Why Alltagshub
 
@@ -53,7 +69,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
 - **Set up in two minutes:** a four-step assistant picks up your HA persons, features, starter chores and calendars.
 - **Works when the Wi-Fi doesn't:** keep adding and ticking off shopping items without a connection; they are sent once it is back. A monthly shopping budget from amounts you type in, no bank link.
-- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, challenges and rewards, finances.
+- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, challenges and rewards, finances with bank statement import and optional bank sync.
 
 ## Made for Home Assistant
 

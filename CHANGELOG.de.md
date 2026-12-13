@@ -2,6 +2,19 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.62.0
+
+Zweites Live-Audit auf einer echten Installation, neuer Essensplan und Kontoauszüge für Finanzen.
+
+- **Heute:** begrüßt dich je nach Tageszeit mit Namen („Guten Abend, Christoph“) und fasst den Tag in einer Zeile zusammen: Datum, offene Aufgaben und Abendessen. Hinweise stehen in einer kompakten Karte. Gemeinsame Ziele zeigen „Ziel erreicht“ statt „5 / 4“. Die Kachel mit den Belohnungspunkten sieht aus wie die anderen.
+- **Ein Datumsformat:** im laufenden Jahr „Fr., 18. Dez.“, sonst „18. Dez. 2027“, Monate „Dez. 2026“ (auch in Challenges und Finanzen), Wochen „KW 50“, Dauern „1 Std. 30 Min.“. Keine Dopplungen wie „Sonntag · So., 13. Dez.“ mehr.
+- **Essensplan:** eine Zeile pro Tag mit festen Plätzen für Mittag- und Abendessen. Leere Plätze heißen „+ Mittagessen“, geplante Essen haben „Rezept“ und einen Papierkorb mit Beschriftung statt ↗, Stift und ×. Ab Samstag öffnet die nächste Woche, vergangene leere Tage sind ausgeblendet. Die KI-Karte öffnet direkt unter dem Umschalter. Klare Pfeil-Icons.
+- **Rezept zur Einkaufsliste:** „1 Zucchini“ wird Artikel „Zucchini“ mit Menge 1, Zutaten bekommen ihre Katalog-Kategorie, und was ausreichend im Vorrat ist, bleibt weg.
+- **Finanzen:** Kontoauszüge als CSV oder CAMT (XML) mit Vorschau importieren, wiederholte Importe legen nichts doppelt an. Optionaler Abruf nur lesend über Enable Banking mit eigenem kostenlosem Konto: Anmeldung und TAN bei deiner Bank, keine Zahlungen, keine Bankzugangsdaten in Alltagshub. Monate ohne Buchungen sind in den Diagrammen ausgeblendet, „Saldo mit Geplantem“ rechnet gebucht und geplant zusammen, weniger Hauptbuttons, kein Erklärtext.
+- **README:** vier neue Bilder (Einkauf, Haus, Geld, Design), ein kurzer Text unter jedem Bild, und die animierte Demo oben ist raus.
+- **Korrekturen:** Gelöschte Aufgaben erscheinen nicht mehr im Kalender und auf Heute (Verlauf und Punkte bleiben). Abgelaufene Vorräte sind als „abgelaufen“ markiert, die Kachel heißt „Ablauf prüfen“. Speichern in den Einstellungen bleibt in den Einstellungen. Wartung löschen meldet „Wartung gelöscht.“, Bestätigungsbuttons heißen „Löschen“.
+- **Anzeige:** keine doppelten Linien mehr in der Familienkarte, der Einkaufsliste und den Challenges. Aufklapper sehen überall gleich aus. Vorratsformular ohne sinnloses Abbrechen und mit voller Kategoriebreite, Wartungsbuttons in einer Zeile, Familien-Schnellaktionen mit Plus in der Zeile, neues Profilformular heißt „Profil anlegen“, Timer ohne Erklärtext, Erinnerung löschen in Rot, „+ ⅓ Portion“ statt „+ ⅓“.
+
 ## 0.61.0
 
 Korrekturen aus einem Live-Audit von 0.60.0 im Browser auf einer echten Installation.

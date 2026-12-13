@@ -6,6 +6,7 @@ import json
 from .private_records import identifier, integer, text, day, timestamp, user_id, require, can_access, expected_revision
 from .family import change_family
 from .baby import change_baby, TIMER_TYPES, TASK_TYPES
+from . import bank_import
 from .finance import change_finance, change_entry, change_plan, totals, budget_progress
 from .finance_templates import change_templates, annual_report, advance_contract
 
@@ -188,6 +189,7 @@ def mutate(data,module,payload,user,active_users,now):
                 return True
             return change_finance(data,payload,user,active_users)
         if area=="entry": return change_entry(data,payload,user)
+        if area=="import": return bank_import.commit(data,user,payload)
         if area=="plan": return advance_contract(data,payload,user) if payload.get("action")=="advance" else change_plan(data,payload,user)
         if area=="template": return change_templates(data,payload,user,now.date())
     raise ValueError("Invalid action")
