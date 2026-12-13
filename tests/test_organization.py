@@ -65,3 +65,12 @@ class OrganizationTests(unittest.TestCase):
         with self.assertRaises(ValueError): clean_reminder({'title':'Bad','date':'2026-12-01','repeat':'arbitrary'})
         for role in ('child','guest','kiosk','display','blocked'):
             self.assertFalse(can_change({'role':role},'reminder_snooze'))
+
+class DocumentLinkTests(unittest.TestCase):
+    def test_links_with_sign_in_tokens_are_refused(self):
+        from organization_test_package.organization import doc_reference
+        self.assertEqual(doc_reference('Ordner Keller'),'Ordner Keller')
+        self.assertEqual(doc_reference('https://example.org/manual.pdf'),'https://example.org/manual.pdf')
+        self.assertEqual(doc_reference('/media/local/manual.pdf'),'/media/local/manual.pdf')
+        for bad in ('https://ha.example/api/x?token=abc','/media/local/x.pdf?authSig=1','https://d.example/f#access_token=z'):
+            with self.assertRaises(ValueError): doc_reference(bad)

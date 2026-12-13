@@ -233,8 +233,17 @@ def restore_record(data,module,user,active_users,doc,now):
             else: mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
     return rid
 
-def due_reminders(data,now,enabled_modules):
-    """Owner-only generic reminder hints; no private content in the message."""
+def in_school_break(day,breaks):
+    """True only for a confirmed school-break day (end exclusive); unknown status (no data) never suppresses."""
+    key=day.isoformat()
+    return any(isinstance(b,dict) and str(b.get("start",""))<=key<str(b.get("end","")) for b in breaks or ())
+
+def due_reminders(data,now,enabled_modules,breaks=()):
+    """Owner-only generic reminder hints; no private content in the message.
+
+    Lessons set to "cancel during school holidays" do not trigger a reminder on a
+    confirmed school-break day. Without confirmed holiday data the reminder stays.
+    """
     day_key=now.date().isoformat()
     result=[]
     for module in enabled_modules:
@@ -242,7 +251,7 @@ def due_reminders(data,now,enabled_modules):
             if not record.get("reminders",False) or record.get("reminder_sent")==day_key: continue
             if module=="family":
                 summary=family_detail(record,{},now)
-                due=any(not row.get("manually_cancelled",False) and datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() for row in summary["upcoming"]) or any(datetime.fromisoformat(row["start"]).astimezone(now.tzinfo).date()<=now.date() for row in summary["organization"]["open_todos"])
+                due=any(not row.get("manually_cancelled",False) and datetime.fromisoformat(row["occurrence"]).astimezone(now.tzinfo).date()==now.date() and not (row.get("kind")=="lesson" and row.get("school_break_pause") is True and in_school_break(now.date(),breaks)) for row in summary["upcoming"]) or any(datetime.fromisoformat(row["start"]).astimezone(now.tzinfo).date()<=now.date() for row in summary["organization"]["open_todos"])
             else:
                 due=any(row["next_date"]<=day_key or bool(row.get("cancellation_date") and row["cancellation_date"]<=day_key) for row in record["contracts"].values())
             if due: result.append((module,record["id"],record["owner"]))

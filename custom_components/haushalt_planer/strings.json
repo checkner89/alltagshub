@@ -157,5 +157,13 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alltagshub",
+        "description": "All settings are in the Alltagshub panel: [open Alltagshub](/haushalt_planer), then Settings in the sidebar."
+      }
+    }
   }
 }

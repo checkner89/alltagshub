@@ -8,7 +8,7 @@ const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.0
 test('eight curated palettes are validated; unsupported stored values fall back',()=>{assert.equal(PALETTE_KEYS.length,8);for(const key of PALETTE_KEYS)assert.equal(cleanDevice({accent:key}).accent,key);assert.equal(cleanDevice({accent:'<script>'}).accent,'linen');assert.match(PALETTE_CSS,/prefers-color-scheme:dark/);});
 test('theme contrast for normal and accented text in light and dark mode',()=>{for(const [key,p] of Object.entries(PALETTES))for(const variant of ['light','dark']){const c=p[variant];if(!c)continue;for(const [a,b] of [[3,0],[3,1],[4,0],[4,1],[7,8]])assert.ok(ratio(c[a],c[b])>=4.5,key+' '+variant+' '+a+'/'+b+' = '+ratio(c[a],c[b]))}});
 
-import {DESIGN_CSS} from '../custom_components/haushalt_planer/static/design-system.js';
+import {DESIGN_CSS,parseUserDate} from '../custom_components/haushalt_planer/static/design-system.js';
 import {PREMIUM_CSS, PREMIUM_VISUAL_CSS, UNSLOP_CSS} from '../custom_components/haushalt_planer/static/premium-design.js';
 test('default linen palette keeps WCAG normal text and accent contrast',()=>{
  for(const colors of [['#30291c','#6c624e','#eeebe3','#fffefa','#88672d','#ffffff'],['#f1ede2','#b9b3a5','#222421','#2e302c','#d3b575','#2c2415']]){
@@ -30,4 +30,13 @@ test('0.47 design stages are shared by base and experience styles',()=>{
  assert.ok(PREMIUM_CSS.includes(UNSLOP_CSS));assert.ok(PREMIUM_VISUAL_CSS.includes(UNSLOP_CSS));
  assert.match(UNSLOP_CSS,/--radius-control:8px/);assert.match(UNSLOP_CSS,/--radius-field:8px/);
  assert.match(UNSLOP_CSS,/min-height:44px/);assert.match(UNSLOP_CSS,/prefers-reduced-motion:reduce/);
+});
+
+test('typed dates accept local and ISO forms and reject impossible days',()=>{
+ assert.equal(parseUserDate('12.06.2027'),'2027-06-12');
+ assert.equal(parseUserDate('29.02.2028'),'2028-02-29');
+ assert.equal(parseUserDate('31.02.2027'),'');
+ assert.equal(parseUserDate('2027-06-12'),'2027-06-12');
+ assert.equal(parseUserDate('1/2/2027'),'2027-02-01');
+ assert.equal(parseUserDate('morgen'),'');
 });

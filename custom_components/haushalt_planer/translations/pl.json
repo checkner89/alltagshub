@@ -157,5 +157,13 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alltagshub",
+        "description": "Wszystkie ustawienia są w panelu Alltagshub: [otwórz Alltagshub](/haushalt_planer), a następnie Ustawienia na pasku bocznym."
+      }
+    }
   }
 }

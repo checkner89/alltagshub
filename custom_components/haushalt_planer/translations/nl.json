@@ -157,5 +157,13 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alltagshub",
+        "description": "Alle instellingen staan in het Alltagshub-paneel: [Alltagshub openen](/haushalt_planer) en kies daar Instellingen in de zijbalk."
+      }
+    }
   }
 }

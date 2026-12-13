@@ -31,6 +31,8 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - **Danger** (`button.danger`, delete/remove actions): tonal red background, red text.
 - Icon buttons: 44 × 44 px.
 - Text stays on one line where possible. Long labels wrap balanced, never with hyphens. Action rows wrap so each button keeps its full label.
+- **Segmented switch** (`.segmented`): tonal track, the selected option is a white pill with ink text. Use it to switch between sources of the same thing, for example **My recipes / With AI** in Suggest week (`suggestModeSwitch` in design-rules.js). An option that is not available yet stays visible but disabled, with one short hint below.
+- Icon-only buttons always carry an `aria-label` that names the object, for example “Remove room: Kitchen”.
 
 ## Fields
 

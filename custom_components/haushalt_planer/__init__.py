@@ -63,7 +63,7 @@ from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
+from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -214,7 +214,7 @@ async def async_setup_entry(hass,entry):
         local=dt_util.now(); deliveries=[]
         async with rt['lock']:
             enabled=[m for m in ('family','finance') if preferences(rt['data'])[m+'_enabled']]
-            due=private_hub.due_reminders(rt['private_data'],local,enabled)
+            due=private_hub.due_reminders(rt['private_data'],local,enabled,rt.get('school_breaks',()))
             if not due: return
             candidate=deepcopy(rt['private_data']); delivered=set()
             for module,rid,owner in due:
@@ -297,7 +297,10 @@ async def async_setup_entry(hass,entry):
                 if raw.get('enabled') is not True: return {'status':'inactive'}
                 if manual and not await manual(raw): return {'status':'unauthorized'}
                 def report(status,**details):
-                    result={'status':status,'checked_at':dt_util.now().isoformat(),**details}
+                    # Keep the last successful run so the panel can show how old the pickup data is.
+                    previous=rt.get('collection_report'); last_ok=previous[1].get('last_success') if previous and previous[0]==raw else None
+                    now=dt_util.now().isoformat()
+                    result={'status':status,'checked_at':now,'last_success':now if status=='ok' else last_ok,**details}
                     if hass.data.get(DOMAIN) is rt and rt['data'].get('settings',{}).get('collection',{})==raw:
                         rt['collection_report']=(raw,result)
                     return result
@@ -311,8 +314,12 @@ async def async_setup_entry(hass,entry):
                 async with asyncio.timeout(12):
                     response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':cfg['calendar']},blocking=True,return_response=True,context=Context(user_id=cfg['owner']))
                 events=calendar_events(response,cfg['calendar'],allow_instant=True)
-            except (HomeAssistantError,TimeoutError,ValueError,TypeError):
-                _LOGGER.warning('Alltagshub collection calendar unavailable'); return report('calendar_error')
+            except TimeoutError:
+                _LOGGER.warning('Alltagshub collection calendar timed out; next automatic try in 30 minutes'); return report('calendar_error',reason='timeout')
+            except HomeAssistantError as err:
+                _LOGGER.warning('Alltagshub collection calendar unavailable (%s); next automatic try in 30 minutes',type(err).__name__); return report('calendar_error',reason='unavailable')
+            except (ValueError,TypeError):
+                _LOGGER.warning('Alltagshub collection calendar returned an unreadable answer'); return report('calendar_error',reason='invalid')
             async with rt['lock']:
                 if hass.data.get(DOMAIN) is not rt or rt['data'].get('settings',{}).get('collection',{})!=raw: return {'status':'changed'}
                 if manual and not await manual(raw): return {'status':'unauthorized'}
@@ -347,7 +354,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.58.1',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.59.0',require_admin=False)
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_timers,second=list(range(0,60,5))))
@@ -452,7 +459,7 @@ async def ws_change(hass,connection,msg):
     catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
-    if action not in ('toggle','actual','checklist_toggle','self_assign',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add',*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -552,6 +559,10 @@ async def ws_change(hass,connection,msg):
                 user=await hass.auth.async_get_user(connection.user.id)
                 if cfg['enabled'] and (not policy.valid_user(user) or not user.is_admin or not user.permissions.check_entity(cfg['calendar'],POLICY_READ) or hass.states.get(cfg['calendar']) is None): raise ValueError('Calendar not available')
                 data.setdefault('settings',{})['collection']=cfg
+            elif action=='absence_add':
+                add_absence(data,linked_person(hass,data,connection.user),payload.get('start'),payload.get('end'),today)
+            elif action=='task_add':
+                add_task(data,payload.get('task'),today)
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 previous_reminders={p['id']:p.get('reminder',{}) for p in data['people']}
@@ -1260,7 +1271,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.58.1')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.59.0')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1280,7 +1291,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.58.1','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.59.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1321,7 +1332,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.58.1 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.59.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()
@@ -1361,6 +1372,7 @@ async def async_regional_holidays(hass,connection,msg,rt):
         cache=rt['holiday_cache']; now=monotonic()
         cached=cache.get(key,now)
         if cached is not None:
+            if key[1]=='school': rt['school_breaks']=[{'start':r['start'],'end':r['end']} for r in cached if isinstance(r,dict)][:200]
             week,upcoming=holiday_view(cached,start)
             connection.send_result(msg['id'],{'week':start.isoformat(),'region':key[0],'kind':key[1],'events':week,'upcoming':upcoming,'source':'OpenHolidays API'});return
         if not cache.acquire(key,connection.user.id,now):
@@ -1374,6 +1386,8 @@ async def async_regional_holidays(hass,connection,msg,rt):
                 if len(chunks)>524288: raise ValueError('Holiday response limit')
             rows=holiday_all(json.loads(chunks),payload['kind'])
         cache.put(key,rows,monotonic())
+        # Public school-break dates (no household data) let lesson reminders pause on confirmed break days.
+        if payload['kind']=='school': rt['school_breaks']=[{'start':r['start'],'end':r['end']} for r in rows if isinstance(r,dict)][:200]
     except (ValueError,TypeError,KeyError,OverflowError,ClientError,asyncio.TimeoutError):
         connection.send_error(msg['id'],'unavailable','Regional holidays unavailable');return
     finally:

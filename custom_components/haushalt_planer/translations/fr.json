@@ -157,5 +157,13 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alltagshub",
+        "description": "Tous les réglages se trouvent dans le panneau Alltagshub : [ouvrir Alltagshub](/haushalt_planer), puis Paramètres dans la barre latérale."
+      }
+    }
   }
 }

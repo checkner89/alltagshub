@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.58.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.59.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -60,7 +60,7 @@ In **Settings → Design & colours** or **Device settings**, choose Linen, Sage,
    Only **Done** saves, all at once. **Later** closes the assistant without changes, **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**.
 5. Change everything else, such as rooms, time tracking or single tasks, later in Settings.
 
-Setup requires HA administrator rights. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**. It shows a sample household with three people (Alex, Sam and child Mia), 18 tasks across the week, eight shopping items, nine pantry items, five recipes, six planned meals, four maintenance items and four rewards. Below the demo banner each page shows a short hint on what to try. ↻ resets the demo.
+Setup requires HA administrator rights. All settings live in the Alltagshub panel; from 0.59.0 **Configure** on the integration in HA settings links straight there. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**. It shows a sample household with three people (Alex, Sam and child Mia), 18 tasks across the week, eight shopping items, nine pantry items, five recipes, six planned meals, four maintenance items and four rewards. Below the demo banner each page shows a short hint on what to try. ↻ resets the demo.
 
 ## 2. Navigation and dashboard
 
@@ -80,7 +80,7 @@ Setup requires HA administrator rights. Before updates, back up data; install vi
 
 **Customize view** opens **Customize Today** right below the page title with the Today card selection; tap again to close it. Inside it, **Show tasks for** sets whose tasks Today shows and **Open on start** whether Alltagshub opens on Today or Calendar. Both save immediately and apply to your HA account on every device; the former "My dashboard" editor is gone.
 
-The **Shopping list** card on Today lets you tick items off even when a Home Assistant list is selected on the shopping page; the card always shows the Alltagshub list.
+The **Shopping list** card on Today lets you tick items off even when a Home Assistant list is selected on the shopping page; the card always shows the Alltagshub list. From 0.59.0 the card header then says “Alltagshub list” so it is clear which list you are ticking off.
 
 The Today view shows three metrics for open, completed and overdue tasks. The progress bar covers accessible tasks scheduled for today only. Overdue tasks are counted separately.
 
@@ -110,7 +110,7 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 
 **Rooms:** Settings → General → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms.
 
-**Tasks:** Home → Tasks. Create a task with title, description, room, priority and optional checklist. Completing a task with open checklist points asks first and checks them too; undoing reopens them (from 0.58.1). Choose a one-off or recurring task; set days, duration and assignment as needed. Automatic allocation considers configured availability and time budgets. In Calendar or My tasks, mark tasks complete, reschedule or reassign if your role permits. Planned and actual time can be tracked separately.
+**Tasks:** Home → Tasks. Create a task (from 0.59.0 also as a household member without HA admin rights; children, guests and displays cannot create tasks, device links stay with admins) with title, description, room, priority and optional checklist. Completing a task with open checklist points asks first and checks them too; undoing reopens them (from 0.58.1). Choose a one-off or recurring task; set days, duration and assignment as needed. Automatic allocation considers configured availability and time budgets. In Calendar or My tasks, mark tasks complete, reschedule or reassign if your role permits. Planned and actual time can be tracked separately.
 
 ![Tasks – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks.png)
 ![Weekly plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar.png)
@@ -124,7 +124,7 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 **Everyday → Calendar** (from 0.51.0) shows the week as a date strip with arrows and **Today**, then the week's school breaks and holidays (or the next ones), then the days with events, meals and tasks, and the week summary at the end. Tap a date to show only that day; **Whole week** shows all days again.
 
 - At the bottom under **Manage calendars** (without connected calendars: **Connect calendars**), select up to five HA calendars and set each calendar's type (events, holidays, school breaks, birthdays, absences). **Show on Today**, **Refresh now** and the school break and holiday status live there too. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh now** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. From 0.52.0, calendar selection, calendar types and the Today preview apply to your HA account on every device; event contents are not saved. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
-- Under **Settings → General → Calendar → Waste collection & pickup dates** (from 0.51.1, previously in Calendar), an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. The 100-task limit still applies.
+- Under **Settings → General → Calendar → Waste collection & pickup dates** (from 0.51.1, previously in Calendar), an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. From 0.59.0 the general limit is 500 tasks (previously 100); when it is reached, the preview lists the skipped dates. If the calendar does not answer, the check names the reason from 0.59.0 (no answer, unavailable, unreadable answer) and the last successful sync. Alltagshub retries every 30 minutes without creating duplicate tasks. Pickup dates in the task description read 12.06.2027 instead of 2027-06-12 from 0.59.0.
 
 ![Calendar with fictional native calendar events](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-live.png)
 
@@ -192,7 +192,7 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 
 **Mela:** Select a `.melarecipe` or `.melarecipes` file under Import → Mela file. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
 
-**Import website file:** Save a recipe page as HTML (or export its Schema.org Recipe data as JSON-LD). Select the file under Kitchen → Recipes → Import → Website. The limit is 2 MiB and exactly one structured recipe per file. Title, ingredients, instructions, original yield, times, category and source link if available become an editable draft. Review all fields, especially servings, before saving. A local file brings no picture. Alternatively select Import website URL under Website and confirm retrieval of a public HTTPS address. Home Assistant retrieves the page without cookies or sign-in. From 0.57.0 it also downloads the recipe picture named in the page (public HTTPS, JPEG, PNG or WebP up to 8 MiB, stored as JPEG); if that fails, the text import still works. Redirects, private network addresses, non-standard ports and pages over 2 MiB are rejected; use the final URL or a local HTML file if needed. File import is processed locally in the browser. 
+**Import website file:** Save a recipe page as HTML (or export its Schema.org Recipe data as JSON-LD). Select the file under Kitchen → Recipes → Import → Website. The limit is 2 MiB and exactly one structured recipe per file. Title, ingredients, instructions, original yield, times, category and source link if available become an editable draft. Review all fields, especially servings, before saving. A local file brings no picture. Alternatively select Import website URL under Website and confirm retrieval of a public HTTPS address. Home Assistant retrieves the page without cookies or sign-in. From 0.57.0 it also downloads the recipe picture named in the page (public HTTPS, JPEG, PNG or WebP up to 8 MiB, stored as JPEG); if that fails, the text import still works. From 0.59.0 the import follows up to three redirects, for example from shared short links; every hop is checked again. Private network addresses, http, non-standard ports, redirect loops and pages over 2 MiB are rejected; use the final URL or a local HTML file if needed. File import is processed locally in the browser. 
 
 **Import → PDF or photo:** Select a PDF, JPEG or PNG file up to 1.5 MiB and confirm local processing on the Home Assistant system. PDFs must contain a text layer, be unencrypted and have at most ten pages. Photo OCR requires Tesseract with the German and English language data to be available in the Home Assistant runtime; this is not guaranteed on Home Assistant OS. Scanned PDFs without a text layer are not supported. Recognized ingredient and instruction headings separate the fields; unstructured text is put into the instructions field for manual editing. Original servings stay blank if not unambiguously recognized. Review and correct all fields before saving. No external AI request is made.
 
@@ -218,7 +218,9 @@ The assistant is disabled by default. Configure an `ai_task.*` entity in Home As
 
 Use the contextual AI action in recipes, meal planning or shopping. The saved provider is used directly, with no provider selection per request. Meal planning can include meal count, cooking time, budget, available ingredients and explicitly selected dietary profiles. Review the exact request before sending (maximum 12,000 characters). Manual entry remains available without a suitable provider. HA entity permissions still apply.
 
-**Meal ideas (from 0.57.0):** The meal plan always shows the AI card. Until AI is set up it stays greyed out with a short note and, for administrators, a **Set up AI** button. The request names the current season so the ideas use seasonal ingredients, and the answer comes in your interface language. **Include my recipes** (on by default) sends the titles of up to 80 saved or imported recipes, favourites first. If an idea matches one of them, it is marked **From your recipes** and adopting it links your existing recipe instead of creating a copy. For new ideas, administrators with an image provider can select **Generate image**; after confirmation only the dish title is sent, and the picture is saved with the new recipe when you save the meal. The rule-based **Suggest the week automatically** section has been removed because it duplicated this card. If images fail, check in Home Assistant that the selected AI Task uses a current model.
+**Suggest week (from 0.59.0):** The meal plan has one **Suggest week** card with two sources. **My recipes** fills free days from your saved recipes and works without AI and without internet. **With AI** becomes the default view once AI is set up, with **My recipes** one tap away; until then **With AI** is greyed out with a short note and, for administrators, **Set up AI**.
+
+**AI meal ideas (from 0.57.0):** The request names the current season so the ideas use seasonal ingredients, and the answer comes in your interface language. **Include my recipes** (off by default from 0.59.0) sends the titles of up to 80 saved or imported recipes, favourites first. If an idea matches one of them, it is marked **From your recipes** and adopting it links your existing recipe instead of creating a copy. For new ideas, administrators with an image provider can select **Generate image**; after confirmation only the dish title is sent, and the picture is saved with the new recipe when you save the meal. From 0.59.0 the rule-based suggestion is back as **My recipes** in the same card. If images fail, check in Home Assistant that the selected AI Task uses a current model.
 
 | View | AI suggestion | Adoption |
 | --- | --- | --- |
@@ -237,7 +239,7 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 
 ## 7. Inventory and maintenance
 
-**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads); authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
+**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads). From 0.59.0 an https link or an HA media path (/media/…, /local/…) shows as an “Open” link; links containing access tokens are refused so they never end up in backups; authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
 
 ![Inventory with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-inventory.png)
 
@@ -496,7 +498,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.58.1` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.59.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -632,9 +634,9 @@ When using a keyboard, phone shortcut focus survives refresh. If a module is dis
 
 Open a meal, choose servings, then select **Suggest recipes from pantry** in the recipe library picker. Counts refer to matched ingredient entries, not guaranteed availability. Review uncertain ingredients and allergens yourself. Selecting a recipe only updates the draft; use Save to persist it.
 
-### Intelligent weekly suggestions (until 0.56)
+### Suggest week from your own recipes
 
-Replaced in 0.57.0 by the AI meal ideas with your own recipes. Previously: in Meal plan, choose lunch or dinner and servings under **Weekly suggestions**. The preview skips occupied slots, past dates and loaded external calendar dates. Known upcoming meal requirements are deducted from pantry stock in the calculation. Suggestions use distinct recipes and may leave days empty. Open, review and save each proposal individually; recalculate after saving. No actual stock reservation occurs. Unknown ingredients or external meals may make requirements incomplete; review allergens yourself.
+Replaced by the AI card in 0.57 and 0.58, back from 0.59.0 as the **My recipes** source in the **Suggest week** card. In Meal plan, choose lunch or dinner and servings under **Suggest week**. The preview skips occupied slots, past dates and loaded external calendar dates. Known upcoming meal requirements are deducted from pantry stock in the calculation. Suggestions use distinct recipes and may leave days empty. Open, review and save each proposal individually; recalculate after saving. No actual stock reservation occurs. Unknown ingredients or external meals may make requirements incomplete; review allergens yourself.
 
 ### Intelligent household (0.24.9)
 
@@ -666,7 +668,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 ## Intelligent planning (0.42.9)
 
-- **Meal plan → Weekly suggestions (until 0.56, now AI meal ideas):** Choose lunch/dinner, servings, days and optional food profiles. Enable meals requiring grocery shopping if desired. Past days, existing meals and loaded external calendar entries remain untouched. Food matching is a text check, not an allergy guarantee.
+- **Meal plan → Suggest week → My recipes (back from 0.59.0, not available in 0.57 and 0.58):** Choose lunch/dinner, servings, days and optional food profiles. Enable meals requiring grocery shopping if desired. Past days, existing meals and loaded external calendar entries remain untouched. Food matching is a text check, not an allergy guarantee.
 - **Calendar:** When all selected calendars are current and successfully loaded, an expandable section flags possible overlapping timed appointments. All-day and identical mirrored events are excluded; conflicts do not identify which person is affected.
 - **Task focus:** Administrators with unlocked settings can review the before/after workload of suggested reassignments. Explicit confirmation is required.
 - **Today:** Review unassigned work and the day with the most known open planned minutes. Optional AI briefing uses the configured HA AI Task provider and sends only the displayed aggregate counts after consent. No names, task/event titles or private notes. Provider charges may apply; suggestions are advisory.
@@ -685,7 +687,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 - **Settings → General → Calendar** (from 0.51.0): select a German state, then switch on school breaks and/or public holidays. The setting applies to the whole household on every device. The calendar tints those days in the date strip, shows them in the day cards and names the next break and holiday when the week has none. Both are independent of the five HA calendars. Only state, holiday type, year and fixed language are sent to [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0). No personal events, coordinates or account details. Home Assistant requests the current and the next year once per state and type and keeps the result in memory for up to 24 hours. An unavailable source is not proof of no holidays. Local or school-specific discretionary days may be missing; check official local dates. No automatic task or calendar changes. Germany is the initial supported country.
 - **Statistics → Household insights:** current month through today plus three prior months, based on retained task records. Personal views require a linked person; household views require authorization. Planned/actual differences only compare completed tasks with recorded actual time. No measured app time savings, fairness judgement or invisible mental-work score.
 - **Shopping overview:** currently retained open and checked list items by category, not full purchase history or spending.
-- **Inventory → Discard:** explicitly record actual disposal separately from consumption and adjustments. Monthly analysis includes only documented records, converts kg/g and l/ml, and keeps pieces and packs separate. Only the last 1,000 history entries are retained. Passing a best-before date does not automatically mean spoiled food.
+- **Inventory → Discard:** explicitly record actual disposal separately from consumption and adjustments. Monthly analysis includes only documented records, converts kg/g and l/ml, and keeps pieces and packs separate. The last 1,000 history entries are kept individually. From 0.59.0 older consumed and discarded amounts are kept as monthly totals (up to five years) and count in the monthly summary and in backups. Passing a best-before date does not automatically mean spoiled food.
 - **Customize insights:** show/hide workload, kitchen and advice, optionally show a monthly dashboard card. Preferences are per account and browser. Android uses the same connected HA browser UI.
 
 ## Family life (0.45.9)
@@ -705,13 +707,13 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 3. **Family week:** the next seven days are automatically compared with the authorized regional OpenHolidays API source (ODbL 1.0). Confirmed occurrences during school breaks are struck through and explicitly marked cancelled; upcoming events and the authorized cross-profile preview show the same status. Lessons return to their normal display after the break.
 4. With no consent, offline connection, provider failure or dates outside the confirmed seven-day interval, the status stays unknown. Only state, calendar type and date range are sent externally; no profile names, lesson subjects or private events. Responses are cached temporarily and not stored permanently.
 
-This is a local read-only planning view, not an automatic cancellation in HA calendars or modification of stored recurrence. Generic private background reminders are not yet suppressed by school holidays. School-specific movable days and public holidays not included in school breaks are not detected automatically. The opt-in is preserved in private JSON backups.
+This is a local read-only planning view, not an automatic cancellation in HA calendars or modification of stored recurrence. From 0.59.0 a lesson set to “Cancel during school holidays” does not trigger a private reminder on confirmed school-holiday days. Confirmed means the school holidays for the state were loaded once in the calendar since the last restart. Without that data the reminder stays. Holiday childcare and other entries are not affected. School-specific movable days and public holidays not included in school breaks are not detected automatically. The opt-in is preserved in private JSON backups.
 
 
 ## Smart Family & Home (0.46.9)
 
-- Timetable: choose Every two weeks (from start) for alternating weeks. Enter individual cancellations as comma-separated YYYY-MM-DD dates; the series remains intact. Add replacement appointments as one-off entries.
-- Authorized family profile: enter personal vacation/absence with start and end. This private appointment does not automatically alter household task-planning absences.
+- Timetable: choose Every two weeks (from start) for alternating weeks. Enter individual cancellations as comma-separated dates such as 12.06.2027 or 12/06/2027 (from 0.59.0; ISO dates like 2027-06-12 still work, impossible days such as 31 February are rejected); the series remains intact. Add replacement appointments as one-off entries.
+- Authorized family profile: enter personal vacation/absence with start and end. This private appointment does not automatically alter household task-planning absences. From 0.59.0 the editor has a **Mark as away for task planning** button: after you confirm, only the date range is added to the household member linked to your account. Title and note stay private.
 - Settings → Notifications: for a linked HA person, optionally deliver only when confirmed home. Unknown or unavailable states block delivery, no location history or delayed delivery.
 - Settings → Modules & time tracking: manually switch on vacation mode to pause household push, then switch it off after returning. Tasks, deadlines, calendars and private reminders remain unchanged. The Today view shows the mode.
 - Shared family plan → Holidays & packing lists: select Departure & return or add custom items to packing, departure and return sections. No automatic device action.

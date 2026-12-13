@@ -157,5 +157,13 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alltagshub",
+        "description": "Alle Einstellungen findest du im Alltagshub-Panel: [Alltagshub öffnen](/haushalt_planer) und dort in der Seitenleiste Einstellungen wählen."
+      }
+    }
   }
 }

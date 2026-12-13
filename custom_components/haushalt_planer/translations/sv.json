@@ -157,5 +157,13 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alltagshub",
+        "description": "Alla inställningar finns i Alltagshub-panelen: [öppna Alltagshub](/haushalt_planer) och välj Inställningar i sidofältet."
+      }
+    }
   }
 }

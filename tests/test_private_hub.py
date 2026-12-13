@@ -190,6 +190,19 @@ class FamilyLifePrivateTests(PrivateHubTests):
         with self.assertRaises(ValueError):
             self.event("lesson",title="Invalid",start=start.isoformat(),end=(start+timedelta(days=14)).isoformat(),repeat="biweekly")
 
+    def test_lesson_reminder_pauses_only_on_confirmed_school_break(self):
+        start=self.now.replace(hour=14)
+        self.event("lesson",title="Math",subject="Math",start=start.isoformat(),end=(start+timedelta(hours=1)).isoformat(),repeat="daily",school_break_pause=True)
+        hub.collection(self.data,"family")[self.child]["reminders"]=True
+        today=self.now.date()
+        self.assertEqual(len(hub.due_reminders(self.data,self.now,["family"])),1)
+        holidays=[{"start":today.isoformat(),"end":(today+timedelta(days=5)).isoformat()}]
+        self.assertEqual(hub.due_reminders(self.data,self.now,["family"],holidays),[])
+        later=[{"start":(today+timedelta(days=1)).isoformat(),"end":(today+timedelta(days=5)).isoformat()}]
+        self.assertEqual(len(hub.due_reminders(self.data,self.now,["family"],later)),1)
+        ended=[{"start":(today-timedelta(days=5)).isoformat(),"end":today.isoformat()}]
+        self.assertEqual(len(hub.due_reminders(self.data,self.now,["family"],ended)),1)
+
     def test_individual_lesson_cancellation_keeps_series(self):
         day=self.now.date().isoformat()
         self.event("lesson",title="Math",repeat="daily",cancelled_dates=[day,day])

@@ -9,6 +9,14 @@ MAX_REMINDERS=300
 TEMPLATES={'filter':('filter','months',3),'descale':('appliance','months',3),'annual':('appliance','years',1),'battery':('safety','months',6)}
 CATEGORIES=('appliance','electronics','furniture','tools','vehicle','other')
 ACTIONS=('inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done','reminder_snooze','timer_start','timer_cancel','timer_ack')
+SECRET_IN_LINK=re.compile(r'(?i)[?&#](?:access_token|token|authsig|api[_-]?key|key|password|sig|signature)=')
+
+def doc_reference(value):
+    """Plain location text or a link; links carrying sign-in tokens are refused so they never end up in backups."""
+    ref=txt(value,500)
+    if SECRET_IN_LINK.search(ref): raise ValueError('Document links must not contain access tokens')
+    return ref
+
 def txt(v,n,required=False):
     if not isinstance(v,str) or len(v)>n or required and not v.strip(): raise ValueError('Invalid household organization text')
     return v.strip()
@@ -33,7 +41,7 @@ def clean_inventory(data,p):
     if bought and warranty and warranty<bought: raise ValueError('Warranty before purchase')
     docs=p.get('documents',[])
     if not isinstance(docs,list) or len(docs)>10 or not all(isinstance(x,dict) for x in docs): raise ValueError('Invalid document references')
-    return {'name':txt(p.get('name'),120,True),'category':category,'room_id':room,'brand':txt(p.get('brand',''),100),'model':txt(p.get('model',''),100),'serial':txt(p.get('serial',''),120),'purchase_date':bought,'warranty_until':warranty,'note':txt(p.get('note',''),1500),'documents':[{'name':txt(x.get('name'),120,True),'reference':txt(x.get('reference',''),500)} for x in docs]}
+    return {'name':txt(p.get('name'),120,True),'category':category,'room_id':room,'brand':txt(p.get('brand',''),100),'model':txt(p.get('model',''),100),'serial':txt(p.get('serial',''),120),'purchase_date':bought,'warranty_until':warranty,'note':txt(p.get('note',''),1500),'documents':[{'name':txt(x.get('name'),120,True),'reference':doc_reference(x.get('reference',''))} for x in docs]}
 REPEAT_DAYS={'none':0,'daily':1,'weekly':7,'fortnightly':14}
 def clean_reminder(p):
     clock=txt(p.get('time',''),5)

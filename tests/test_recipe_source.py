@@ -27,4 +27,36 @@ class RecipeImageTests(unittest.TestCase):
             self.assertEqual(im.format,'JPEG'); self.assertEqual(im.size,(1600,533))
         self.assertEqual(source.normalize_image(b'not an image'),'')
 
+class _Resp:
+    def __init__(self,status,location=None,body=b'',ctype='text/html'):
+        self.status=status; self.headers={'Location':location} if location else {}; self.content_type=ctype; self.content_length=len(body); self._b=body
+        class C:
+            def __init__(s,b): s.b=b
+            async def iter_chunked(s,n):
+                yield s.b
+        self.content=C(body)
+    async def __aenter__(self): return self
+    async def __aexit__(self,*a): return False
+
+class _Client:
+    def __init__(self,routes): self.routes=routes; self.seen=[]
+    def get(self,url,**kw): self.seen.append(url); return self.routes[url]
+
+class RedirectTests(unittest.TestCase):
+    def run_get(self,routes,url):
+        import asyncio
+        client=_Client(routes)
+        return asyncio.run(source._get(client,url,'text/html',1000,('text/html',),final=True)),client.seen
+
+    def test_follows_public_https_redirects(self):
+        (body,final),seen=self.run_get({'https://share.example.org/r':_Resp(301,'https://www.example.org/recipe#top'),'https://www.example.org/recipe':_Resp(200,body=b'ok')},'https://share.example.org/r')
+        self.assertEqual((body,final),(b'ok','https://www.example.org/recipe'))
+        self.assertEqual(len(seen),2)
+
+    def test_rejects_unsafe_or_endless_redirects(self):
+        with self.assertRaises(ValueError): self.run_get({'https://a.example.org/':_Resp(302,'http://a.example.org/x')},'https://a.example.org/')
+        with self.assertRaises(ValueError): self.run_get({'https://a.example.org/':_Resp(302,'https://intranet.local/x')},'https://a.example.org/')
+        loop={'https://a.example.org/':_Resp(302,'https://b.example.org/'),'https://b.example.org/':_Resp(302,'https://a.example.org/')}
+        with self.assertRaises(ValueError): self.run_get(loop,'https://a.example.org/')
+
 if __name__=='__main__': unittest.main()
