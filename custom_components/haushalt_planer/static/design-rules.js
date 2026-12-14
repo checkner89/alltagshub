@@ -276,6 +276,12 @@ export const STUDIO_CSS = String.raw`
 :host .studio-compact strong{font-size:var(--fs-display);line-height:1.15}
 :host .studio-compact button{max-width:100%;white-space:normal}
 :host .studio-empty{grid-column:1/-1}
+:host .studio-transfer{flex-basis:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface)}
+:host .studio-transfer>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
+:host .studio-transfer>p{margin:8px 0 12px;color:var(--muted)}
+:host .studio-transfer-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:8px;min-width:0}
+:host .studio-transfer-row select,:host .studio-transfer-row input{min-width:0;max-width:100%;flex:1 1 160px;box-sizing:border-box}
+:host .studio-transfer-row button{min-height:44px;white-space:normal;max-width:100%}
 :host .studio-presets{flex-basis:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface)}
 :host .studio-presets>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
 :host .studio-presets>p{margin:8px 0 12px;color:var(--muted)}
