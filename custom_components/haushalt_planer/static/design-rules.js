@@ -263,6 +263,11 @@ export const STUDIO_CSS = String.raw`
 :host .studio-widget[data-studio-size=xl]{grid-column:1/-1}
 :host .studio-widget>div:not(.studio-controls){min-width:0;max-width:100%;width:100%;margin:0;box-sizing:border-box}
 :host .studio-widget:has(.studio-controls){padding:8px;border:1px dashed var(--line-strong);border-radius:var(--card-radius)}
+:host .studio-grid[data-studio-editing=false] .studio-widget:not([data-studio-compact=true]){background:var(--surface);border:1px solid var(--line);border-radius:var(--card-radius);padding:12px;box-sizing:border-box}
+:host .studio-grid[data-studio-editing=false] .studio-widget>.studio-empty-widget{padding:0;background:transparent;border:0}
+:host .studio-grid[data-studio-editing=true] .studio-widget{background:var(--surface)}
+@container (max-width:520px){:host .studio-controls{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 52px 44px;gap:4px}:host .studio-controls button{box-sizing:border-box;padding-inline:4px;max-width:100%;min-width:0}:host .studio-controls [data-studio-grip]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:44px}:host .studio-controls select{width:52px;min-width:0;padding-inline:4px}:host .studio-controls [data-studio-grip]{font-size:12px}}
+@container (max-width:265px){:host .studio-controls{grid-template-columns:repeat(4,minmax(0,1fr))}:host .studio-controls [data-studio-grip]{grid-column:1/-1}:host .studio-controls select{width:100%}}
 :host .studio-controls button{min-width:44px;min-height:44px}
 :host .studio-controls button[draggable=true]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 :host .studio-widget.studio-drop-target{outline:2px solid var(--accent);outline-offset:3px}
