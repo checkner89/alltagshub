@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {quickTaskValues,filterProjects,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
+const data={today:'2026-12-14',people:[{id:'p',name:'Alex'}],self_person:'p',tasks:[],access:{actions:['task_add']},projects:[]};
+test('quick task uses a one-time date, linked person and bounded project',()=>{
+ assert.deepEqual(quickTaskValues(data,' Kitchen '),{planned:true,mode:'once',due_date:data.today,minutes:15,days:[],count:1,fixed:'p',project:'Kitchen'});
+ assert.equal(quickTaskValues({...data,self_person:'missing'}).fixed,'');
+ assert.equal(quickTaskValues(data,'x'.repeat(101)).project.length,100);
+ assert.throws(()=>quickTaskValues({}));
+});
+test('project filters include unfinished unscheduled tasks and search task names',()=>{
+ const groups=[{name:'Kitchen',total:2,done:0,open:0,unscheduled:2,tasks:[{name:'Clean oven'}]},{name:'Garden',total:1,done:1,open:0,unscheduled:0,tasks:[]}];
+ assert.deepEqual(filterProjects(groups,'OVEN','open'),[groups[0]]);
+ assert.deepEqual(filterProjects(groups,'','unscheduled'),[groups[0]]);
+ assert.deepEqual(filterProjects(groups,'','done'),[groups[1]]);
+ assert.deepEqual(filterProjects(groups,'missing'),[]);
+ assert.equal(filterProjects([{name:'<script>',total:0,done:0}],'','done').length,0);
+});
+class Panel{
+ constructor(){this._hass={user:{id:'u',is_admin:true}};this.data=structuredClone(data);this.tab='dashboard';this.accessEpoch=1;this.shadowRoot={querySelector(){return null}}}
+ get hass(){return this._hass}
+ canAddTask(){return this.data.access.actions.includes('task_add')}
+ hasActiveEditor(){return !!this.taskFocusId}
+ editorNotice(){this.blocked=true}
+ async openTaskEditor(){if(this.data.protected&&!this.data.settings_unlocked){this.tab='locked';return}this.startTaskEditor('',this.tab);this.render()}
+ startTaskEditor(id='',returnTab){this.taskFocusReturn=returnTab;this.taskFocusId=id||'new';this.draft={tasks:[{id:this.taskFocusId,name:'',planned:false}]};this.tab='my-tasks'}
+ closeTaskEditor(){this.taskFocusId=null;this.draft=null;this.tab='dashboard'}
+ render(){}
+ singleTaskView(){return 'full editor'}
+ myTasksView(){return ''}
+ catalog(){return '<p></p>'}
+ click(){}
+ input(){}
+ quickOptions(){return [['task','Task']]}
+ quickCreate(){}
+ field(task){return '<input data-field="name" value="'+task.name+'">'}
+}
+installTaskWorkspace(Panel,'en');
+test('quick editor expands without losing content or planning',async()=>{
+ const p=new Panel();await p.openQuickTask('Kitchen');p.draft.tasks[0].name='Clean oven';
+ assert.match(p.singleTaskView(),/quick-task-editor/);assert.equal(p.draft.tasks[0].due_date,data.today);
+ const button={dataset:{action:'quick-task-details'}};await p.click({composedPath:()=>[button]});
+ assert.equal(p.singleTaskView(),'full editor');assert.equal(p.draft.tasks[0].name,'Clean oven');assert.equal(p.draft.tasks[0].project,'Kitchen');
+});
+test('locked settings retain quick task intent and project until unlock',async()=>{
+ const p=new Panel();p.data.protected=true;await p.openQuickTask('Garden');assert.equal(p.tab,'locked');
+ p.data.settings_unlocked=true;p.startTaskEditor('','dashboard');assert.equal(p.draft.tasks[0].project,'Garden');assert.equal(p.draft.tasks[0].mode,'once');
+});
+test('active editors, restricted users and changed accounts cannot inherit quick task intent',async()=>{
+ const p=new Panel();p.taskFocusId='existing';await p.openQuickTask();assert.ok(p.blocked);assert.equal(p.draft,undefined);
+ const restricted=new Panel();restricted.data.access.restricted=true;await restricted.openQuickTask();assert.equal(restricted.draft,undefined);
+ const changed=new Panel();changed.data.protected=true;await changed.openQuickTask('Private project');changed._hass.user.id='other';changed.data.settings_unlocked=true;changed.startTaskEditor('','dashboard');assert.equal(changed.draft.tasks[0].project,undefined);
+});
+test('member quick tasks and full project drafts reuse existing creation rights',async()=>{
+ const p=new Panel();p._hass.user.is_admin=false;await p.openQuickTask();assert.equal(p.draft.tasks[0].fixed,'p');
+ const denied=new Panel();denied._hass.user.is_admin=false;denied.data.access.actions=[];await denied.openQuickTask();assert.equal(denied.draft,undefined);
+ const full=new Panel();await full.openQuickTask('Kitchen',false);assert.equal(full.draft.tasks[0].project,'Kitchen');assert.equal(full.draft.tasks[0].planned,false);assert.equal(full.singleTaskView(),'full editor');
+});

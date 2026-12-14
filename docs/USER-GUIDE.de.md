@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.70.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.71.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -562,7 +562,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.70.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.71.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -795,3 +795,15 @@ Die Artikelsuche öffnet eine zusammenhängende, bei Bedarf scrollbare Vorschlag
 Speichere oder verwirf den offenen Startseitenentwurf, bevor du zu einem anderen Bereich wechselst. Nach einem Größenwechsel zeigt der Editor, welches Gerätelayout du weiterhin bearbeitest. Bei Kalenderfehlern kannst du mit Erneut versuchen neu laden. Neue Kalenderwidgets zeigen die Wochenleiste. Bereits gespeicherte Widgets behalten ihre Größe.
 
 Im Projektstart kannst du eine neue Aufgabe wählen. Eine Aufgabe ohne Planung steht unter Alle Aufgaben. Die Einkaufsvorschau benennt unklare Zutaten einzeln. Prüfe diese vor der Übernahme. Einfache Zusatzmengen in Klammern werden mit den Portionen skaliert. Angaben wie „je 180 g“ bleiben Angaben pro Stück.
+
+## Aufgaben für heute und Projekte
+
+Wähle im Plus-Menü Aufgabe für heute oder in Meine Aufgaben die Schaltfläche + Für heute. Gib einen Titel ein und speichere mit Enter oder Für heute speichern. Die Aufgabe ist einmalig für heute geplant und dauert standardmäßig 15 Minuten. Deine verknüpfte Haushaltsperson ist voreingestellt. Ohne eindeutige Verknüpfung übernimmt die automatische Zuteilung.
+
+Über Datum, Zuständigkeit und weitere Details gelangst du in den vollständigen Aufgabeneditor. Der Titel und die Planung bleiben erhalten. Du kannst dort auch eine andere Dauer wählen. Vorlagen legst du weiterhin über Aufgabe im Plus-Menü oder in der Aufgabenbibliothek an. Ohne aktive Planung erscheinen diese nicht im Tagesplan.
+
+In Projekte durchsucht das Suchfeld Projekt- und Aufgabennamen. Die Filter Offene, Ohne Termin und Erledigte helfen bei großen Listen. Jede Karte zeigt den Fortschritt und höchstens fünf Aufgaben. Alle Aufgaben anzeigen öffnet die vollständige gefilterte Aufgabenbibliothek. Über + Aufgabe für heute oder + Aufgabe mit Details erhält ein neuer Entwurf automatisch dieses Projekt. Bearbeiten öffnet eine vorhandene Aufgabe. Die Bearbeitung setzt weiterhin die bestehenden Rechte voraus.
+
+![Schnellaufgabe für heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-quick-light.png)
+
+![Projektübersicht mit Suche und Filtern](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-projects-light.png)

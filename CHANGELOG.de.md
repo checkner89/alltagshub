@@ -2,6 +2,17 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.71.0
+
+Aufgaben schneller anlegen und Projekte besser überblicken.
+
+- Über Neu erstellen oder Meine Aufgaben lässt sich eine einmalige Aufgabe für heute mit einem Titelfeld anlegen. Die Aufgabe wird der verknüpften Haushaltsperson zugeteilt, soweit eine eindeutige Verknüpfung besteht. Die Standarddauer beträgt 15 Minuten.
+- Enter speichert die Schnellaufgabe. Über die Details lassen sich Datum, Zuständigkeit, Dauer und weitere Angaben im bestehenden Editor ändern. Eingaben bleiben beim Wechsel erhalten.
+- Projekte bieten Suche nach Projekt- und Aufgabennamen sowie Filter für offene, abgeschlossene und noch nicht eingeplante Arbeit. Pro Karte werden höchstens fünf Aufgaben angezeigt.
+- Neue Aufgaben für heute und ausführliche Aufgabenentwürfe können direkt im Projekt angelegt werden. Das Projekt bleibt auch beim Entsperren geschützter Einstellungen erhalten.
+- Die Aufgabenbibliothek erklärt, weshalb Vorlagen ohne aktive Planung nicht im Tagesplan erscheinen.
+- Rechte, Konfliktprüfung und der bestehende Speicherweg gelten auch für die Schnellanlage.
+
 ## 0.70.0
 
 Korrekturen aus dem Live-Audit.

@@ -1,3 +1,4 @@
+import './task-workspace.test.mjs';
 import {NAV_ICON_PATHS,navIconPath,navIconMarkup,displayDate,displayDates,formatVisibleDates} from '../custom_components/haushalt_planer/static/design-system.js';
 import './theme.test.mjs';
 import './organization-ui.test.mjs';

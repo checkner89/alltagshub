@@ -2,6 +2,17 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.71.0
+
+Faster task creation and clearer projects.
+
+- Create a one-time task for today with one title field from Create new or My tasks. It is assigned to the linked household member when a unique link exists, with a default duration of 15 minutes.
+- Enter saves the quick task. Open details to change the date, assignment, duration and other fields in the existing editor without losing input.
+- Projects support search across project and task names and filters for unfinished, completed and unscheduled work. Each card previews at most five tasks.
+- Add a task for today or a detailed task draft directly from a project. Its project is retained while protected settings are unlocked.
+- The task library explains why templates without active scheduling do not appear in the daily plan.
+- Quick creation uses the existing permissions, conflict checks and save path.
+
 ## 0.70.0
 
 Corrections from the live audit.

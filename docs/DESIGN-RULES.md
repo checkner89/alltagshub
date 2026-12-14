@@ -1,6 +1,6 @@
 # Alltagshub design rules
 
-Version 0.70.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
+Version 0.71.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
 
 Every new screen follows these rules. If something does not fit, change the rule here first, not a single screen.
 
@@ -98,3 +98,7 @@ Own playful layer (`KIDS_CSS`): gradient hero per mode (Adventure orange/pink, E
 - Family calendar filters reuse the native calendar filter controls and stay scoped to the current account and profile. Disabled copy actions must not create drafts from stale or unauthorized data; read-only previews remain visible when appropriate.
 
 Narrow calendar filter rows use a single column below 420 px. Dashboard editor tools use two columns so labels retain their padding. The open Start options disclosure uses the external toggle as its visible heading. Device layout changes keep the current editing target and identify it explicitly.
+
+## Task and project workspace
+
+Quick task creation exposes one title input and a visible one-time scheduling explanation. The full editor retains all draft fields. Project cards preview at most five tasks and link to the complete library. Search and status filters remain above the card grid. Actions wrap on phones and use the shared button treatments.
