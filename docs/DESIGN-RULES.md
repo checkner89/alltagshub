@@ -112,3 +112,7 @@ Show five matching tasks initially; reveal five more at a time and collapse back
 Sort only the visible task projection, not saved tasks. Default preserves the original order; due and priority sorts place completed tasks last. Keep the sort control focused and collapse expanded previews when sort changes.
 
 Expanded project previews always offer a collapse action, even before the full list is visible. After revealing the final batch, focus moves to Collapse; after collapsing, focus returns to Show more. Status filters retain focus across render.
+
+### Project deadlines (0.74.0)
+
+Deadline filters and indicators use the household date from the current authorized snapshot. Count only unfinished scheduled tasks with a due date; labels convey status without relying on color. Project totals describe the full project, while the preview respects the active query and filter.
