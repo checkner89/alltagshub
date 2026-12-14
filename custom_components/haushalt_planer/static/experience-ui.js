@@ -983,8 +983,10 @@ function dashboardStudio(p,t,main){
   const copyRow=el(p,'div');copyRow.className='studio-transfer-row';copyRow.append(source,copy);transfer.append(copyRow);
   const exportButton=btn(p,t('JSON exportieren','Export JSON'),()=>{if(!live())return;try{const w=p.ownerDocument.defaultView,blob=new w.Blob([studioTransferExport(edit.items)],{type:'application/json'}),url=w.URL.createObjectURL(blob),link=el(p,'a');link.href=url;link.download='alltagshub-dashboard-layout.json';p.ownerDocument.body.append(link);link.click();link.remove();w.setTimeout(()=>w.URL.revokeObjectURL(url),1000)}catch{edit.transferMessage=t('Export fehlgeschlagen.','Export failed.');edit.transferOpen=true;redraw()}});exportButton.dataset.studioTransferExport='true';
   const file=el(p,'input');file.type='file';file.accept='.json,application/json';file.dataset.studioTransferFile='true';file.setAttribute('aria-label',t('Layout-Datei importieren','Import layout file'));
+  file.className='studio-transfer-file';file.id='studio-layout-import-file';
+  const fileLabel=el(p,'label',t('JSON importieren','Import JSON'));fileLabel.className='studio-file-trigger';fileLabel.htmlFor=file.id;
   file.addEventListener('change',async()=>{const selected=file.files?.[0];if(!selected||!live())return;try{if(selected.size>16384)throw Error('invalid-layout');const raw=await selected.text();if(!live()||record(p).studioDraft!==edit)return;const next=studioTransferImport(raw,allowedIds);edit.items=next;edit.transferMessage=t('Layout importiert. Prüfe den Entwurf vor dem Speichern.','Layout imported. Review the draft before saving.')}catch{if(!live()||record(p).studioDraft!==edit)return;edit.transferMessage=t('Ungültige Layout-Datei. Der Entwurf bleibt unverändert.','Invalid layout file. Your draft is unchanged.')}edit.transferOpen=true;redraw()});
-  const files=el(p,'div');files.className='studio-transfer-row';files.append(exportButton,file);transfer.append(files);
+  const files=el(p,'div');files.className='studio-transfer-row';files.append(exportButton,fileLabel,file);transfer.append(files);
   if(edit.transferMessage){const status=el(p,'p',edit.transferMessage);status.setAttribute('role','status');status.dataset.studioTransferStatus='true';transfer.append(status)}
   transfer.addEventListener('toggle',()=>{if(transfer.isConnected)edit.transferOpen=transfer.open});toolbar.append(transfer);
   const library=el(p,'details');library.className='studio-library';library.open=edit.libraryOpen===true;
@@ -1050,7 +1052,14 @@ function dashboardStudio(p,t,main){
  grid.replaceWith(studio);
  // With an active Studio layout, the wall header supplies time and weather only.
  // Do not duplicate the task, meal or shopping content or override the discreet view.
- if(['tablet','kiosk'].includes(device)){const wall=main.querySelector('.experience-tablet');if(wall){wall.querySelector('.experience-wall-grid')?.remove();wall.classList.add('studio-wall-header');}}
+ if(['tablet','kiosk'].includes(device)){const wall=main.querySelector('.experience-tablet');if(wall){wall.querySelector('.experience-wall-grid')?.remove();wall.classList.add('studio-wall-header');hero.after(wall);updateWallClock(p)}}
+ // Pair consecutive narrow widgets in document order. A lone narrow tile uses the
+ // whole row on phones, rather than leaving a large empty area beside it.
+ const tiles=[...studio.querySelectorAll(':scope>.studio-widget')];
+ for(const landscape of [false,true]){
+  const fits=node=>node&&(node.dataset.studioCompact==='true'||landscape&&node.dataset.studioSize==='m');
+  for(let i=0;i<tiles.length;i++){if(fits(tiles[i])&&fits(tiles[i+1])){const key=landscape?'studioLandscapePair':'studioPhonePair';tiles[i].dataset[key]='true';tiles[i+1].dataset[key]='true';i++}}
+ }
  if(!studio.children.length){const note=el(p,'p',t('Keine Widgets ausgewählt.','No widgets selected.'));note.setAttribute('role','status');note.className='studio-empty';studio.append(note)}
 }
 
