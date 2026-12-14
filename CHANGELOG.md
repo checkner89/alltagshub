@@ -2,6 +2,11 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.62.1
+
+- **Brand and sidebar:** on desktop the logo now sits at the top of the sidebar, so logo and sidebar form one column instead of two separate surfaces. Collapsed, the sidebar keeps the logo. "Collapse sidebar" moved to the bottom of the sidebar. With the Home Assistant sidebar docked, the extra menu button is gone.
+- **Rewards:** a new reward is titled "Add reward" instead of "Edit reward".
+
 ## 0.62.0
 
 Second live audit on a real installation, a new meal plan and bank statements for finances.

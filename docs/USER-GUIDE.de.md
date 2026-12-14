@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.62.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.62.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -16,7 +16,7 @@ Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Dre
 [Kartenauswahl auf Heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-card-settings-mobile.png)
 
 
-**Heute:** Über „Kalender einrichten“ bis zu fünf verfügbare Home-Assistant-Kalender auswählen und „Vorschau aktivieren“ wählen. „Kalenderauswahl ändern“ öffnet dieselbe Auswahl; dort lässt sich die Vorschau deaktivieren. Regionale Feiertage/Ferien erscheinen nur bei einem heutigen Termin; alle Quellen und Einstellungen bleiben im Kalender. Die Desktop-Seitenleiste lässt sich mit „Menü einklappen“ auf Symbole reduzieren und wieder ausklappen. Die Auswahl wird lokal für das Konto gespeichert.
+**Heute:** Über „Kalender einrichten“ bis zu fünf verfügbare Home-Assistant-Kalender auswählen und „Vorschau aktivieren“ wählen. „Kalenderauswahl ändern“ öffnet dieselbe Auswahl; dort lässt sich die Vorschau deaktivieren. Regionale Feiertage/Ferien erscheinen nur bei einem heutigen Termin; alle Quellen und Einstellungen bleiben im Kalender. Am Desktop steht das Alltagshub-Logo oben in der Seitenleiste, Seitenleiste und Logo bilden eine Spalte. „Seitenleiste einklappen“ ganz unten in der Seitenleiste reduziert sie auf Symbole, das Logo bleibt sichtbar. Die Auswahl wird lokal für das Konto gespeichert. Ist die Home-Assistant-Seitenleiste angedockt, blendet Alltagshub seinen eigenen Menübutton aus (ab 0.62.1).
 
 Auf Heute führt der Familienplan in den Familienbereich. Neue Anlässe, Reisen, Ziele und Aktivitäten werden über aufklappbare Formulare erfasst. Oben und unten stehen Schließen und die Rückkehr zur Startseite zur Verfügung. Beim Abhaken von Einkaufsartikeln bleibt die bisherige Scrollposition im gleichen Listenkontext erhalten.
 
@@ -538,7 +538,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.62.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.62.1` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

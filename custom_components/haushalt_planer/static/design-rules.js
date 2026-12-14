@@ -1,4 +1,4 @@
-// Alltagshub design rules (0.62.0). One place for type, buttons, fields, surfaces and progress.
+// Alltagshub design rules (0.62.1). One place for type, buttons, fields, surfaces and progress.
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
@@ -178,6 +178,16 @@ export const RULES_CSS = String.raw`
 :host main .shopping-budget .advice-row{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
 :host main .shopping-budget .advice-row small{flex:1}
 :host main .shopping-budget .advice-row button{flex:none;margin-left:auto}
+/* 0.62.1: the brand sits on top of the sidebar column, one surface from top to bottom */
+@container ah-workspace (min-width:1100px){
+:host(:not([data-mobile-layout])) header:has(+main.workspace-main):not(#x){padding-block:0;padding-inline-start:0;min-height:64px}
+:host(:not([data-mobile-layout])) header:has(+main.workspace-main)>.brand:not(#x){order:-1;flex:0 0 240px;box-sizing:border-box;align-self:stretch;margin-block-end:-1px;padding-inline:20px 12px;background:var(--surface);border-inline-end:1px solid var(--line);transition:flex-basis .15s ease}
+:host(:not([data-mobile-layout])) header:has(+main.workspace-main[data-sidebar-compact=true])>.brand:not(#x){flex-basis:64px;padding-inline:0;justify-content:center}
+:host(:not([data-mobile-layout])) header:has(+main.workspace-main[data-sidebar-compact=true])>.brand>div{display:none}
+:host([data-ha-docked]:not([data-mobile-layout])) header:has(+main.workspace-main)>button[data-action=menu]{display:none}
+:host(:not([data-mobile-layout])) header:has(+main.workspace-main)>.brand+*{margin-inline-start:auto}
+}
+:host main .workspace-sidebar .sidebar-compact-toggle:not(#x){border-bottom:0!important;border-top:1px solid var(--line)!important;margin:8px 0 0;padding-top:12px}
 `;
 
 

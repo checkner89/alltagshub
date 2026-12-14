@@ -1,6 +1,6 @@
 # Alltagshub design rules
 
-Version 0.62.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
+Version 0.62.1 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
 
 Every new screen follows these rules. If something does not fit, change the rule here first, not a single screen.
 
@@ -55,6 +55,10 @@ One format, made by `displayDate`, `displayMonth`, `displayDateTime` and `format
 - Disclosures inside cards (`details > summary`) use label size, weight 600 and ink colour, never accent colour or heading size.
 - Hints on Today sit in one card with one row per hint.
 - Empty states inside a card are one muted caption line, left aligned.
+
+## App frame (desktop)
+
+The brand sits at the top of the sidebar: logo and name on the sidebar surface, the same width as the sidebar and divided from the content by the same line. The top bar belongs to the content and holds only page actions (+, light or dark, more). Collapsed, the sidebar is 64px wide and shows the logo alone, so the brand stays visible. The collapse toggle sits at the bottom of the sidebar, not as the first list entry. Phones keep the top bar with logo and the menu drawer. With the Home Assistant sidebar docked, the panel's own menu button is hidden.
 
 ## Meal plan
 

@@ -1,8 +1,8 @@
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.62.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.62.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.62.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.62.0';
-import {KIDS_CSS,suggestModeSwitch} from './design-rules.js?v=0.62.0';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.62.1';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.62.1';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.62.1';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.62.1';
+import {KIDS_CSS,suggestModeSwitch} from './design-rules.js?v=0.62.1';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -831,7 +831,7 @@ function workspaceSidebar(p,t,main,demo=false){
  const current=demo?p.demoPage:p.tab==='locked'&&(p.pendingEdit==='new-task'||p.pendingEdit?.startsWith('task-unlock:'))?'my-tasks':p.tab==='settings'?(p.editTab==='ai'?'edit-ai':'edit-general'):p.tab;
  const aside=el(p,'aside'),inner=el(p,'div');aside.className='workspace-sidebar';inner.className='workspace-sidebar-inner';aside.setAttribute('role','navigation');aside.setAttribute('aria-label',t('Bereiche','Areas'));
  const storageKey='alltagshub:sidebar:v1:'+String(p.hass?.user?.id||'demo'),r=record(p);if(r.sidebarCompact===undefined){try{r.sidebarCompact=localStorage.getItem(storageKey)==='true'}catch{r.sidebarCompact=false}}
- const toggle=btn(p,'',()=>{r.sidebarCompact=!r.sidebarCompact;try{localStorage.setItem(storageKey,String(r.sidebarCompact))}catch{}applyCompact()});toggle.dataset.sidebarToggle='true';toggle.className='sidebar-compact-toggle';inner.append(toggle);
+ const toggle=btn(p,'',()=>{r.sidebarCompact=!r.sidebarCompact;try{localStorage.setItem(storageKey,String(r.sidebarCompact))}catch{}applyCompact()});toggle.dataset.sidebarToggle='true';toggle.className='sidebar-compact-toggle';
  function applyCompact(){main.dataset.sidebarCompact=String(r.sidebarCompact);const caption=r.sidebarCompact?t('Seitenleiste ausklappen','Expand sidebar'):t('Seitenleiste einklappen','Collapse sidebar');toggle.replaceChildren(sidebarToggleIcon(p,r.sidebarCompact),el(p,'span',caption));toggle.title=caption;toggle.setAttribute('aria-label',caption);toggle.setAttribute('aria-expanded',String(!r.sidebarCompact))}
  applyCompact();
  const item=(key)=>{if(!items.has(key)||used.has(key))return null;used.add(key);const b=btn(p,'',()=>{if(p.busy||p.activeDialog)return;const target=[...nav.querySelectorAll('button[data-action]')].find(x=>demo?x.dataset.id===key:x.dataset.action===key);target?.click()});b.dataset.workspaceRoute=key;const label=aliases[key]||items.get(key);b.title=label;b.setAttribute('aria-label',label);b.append(workspaceSvg(p,key),el(p,'span',label));if(current===key)b.setAttribute('aria-current','page');b.disabled=p.busy;return b};
@@ -844,6 +844,7 @@ function workspaceSidebar(p,t,main,demo=false){
  const rest=[...items.keys()].filter(k=>!used.has(k)&&!['edit-general','settings'].includes(k));
  if(rest.length){const details=el(p,'details');const more=el(p,'summary');more.title=t('Weitere Bereiche','More areas');more.setAttribute('aria-label',more.title);more.append(el(p,'span',more.title));details.append(more);for(const k of rest){const b=item(k);if(b)details.append(b)}details.open=rest.includes(current)||record(p).sidebarMore===true;details.addEventListener('toggle',()=>{if(details.isConnected)record(p).sidebarMore=details.open});inner.append(details)}
  const settings=item(demo?'settings':'edit-general');if(settings)inner.append(settings);
+ inner.append(toggle);
  if(!demo&&p.hass?.user?.name){const user=el(p,'div'),avatar=el(p,'span',String(p.hass.user.name).trim().slice(0,1).toUpperCase());user.className='workspace-sidebar-user';avatar.className='workspace-avatar';const name=el(p,'span',p.hass.user.name);name.title=p.hass.user.name;user.append(avatar,name);inner.append(user)}
  aside.append(inner);main.prepend(aside);main.dataset.workspaceComplete=String([...nav.querySelectorAll('button[data-action]')].every(b=>used.has(demo?b.dataset.id:b.dataset.action)))
 }
