@@ -2,6 +2,11 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.62.1
+
+- **Marke und Seitenleiste:** Am Desktop steht das Logo jetzt oben in der Seitenleiste, Logo und Seitenleiste bilden eine Spalte statt zwei getrennter Flächen. Eingeklappt bleibt das Logo sichtbar. „Seitenleiste einklappen“ steht jetzt ganz unten in der Seitenleiste. Ist die Home-Assistant-Seitenleiste angedockt, fällt der zusätzliche Menübutton weg.
+- **Belohnungen:** Eine neue Belohnung heißt „Belohnung anlegen“ statt „Belohnung bearbeiten“.
+
 ## 0.62.0
 
 Zweites Live-Audit auf einer echten Installation, neuer Essensplan und Kontoauszüge für Finanzen.

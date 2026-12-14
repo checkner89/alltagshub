@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.62.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.62.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -27,7 +27,7 @@ The Today shortcut opens the family area. New occasions, trips, goals and activi
 
 The Today view uses household progress as its focal point. Metrics and quick actions are understated. Existing actions and data in chores, kitchen, calendar, family, finance and settings are retained with more consistent spacing and controls. Labeled disclosures retain a visible chevron; icon menus and direct destinations omit redundant arrows.
 
-In **Settings → Design & colours** or **Device settings**, choose Linen, Sage, Mist, Ocean, Lavender, Sand, Terracotta or Graphite. Light, dark and system modes take effect immediately and persist per HA account and browser. The moon/sun button in the wide header switches directly between light and dark. Select System again for automatic switching. The desktop sidebar uses authorized areas, and smaller devices keep the phone navigation. The task dial shows completed / all visible tasks scheduled today, not an estimate. Calendar counts require an enabled calendar preview. The calendar strip displays the actual week.
+In **Settings → Design & colours** or **Device settings**, choose Linen, Sage, Mist, Ocean, Lavender, Sand, Terracotta or Graphite. Light, dark and system modes take effect immediately and persist per HA account and browser. The moon/sun button in the wide header switches directly between light and dark. Select System again for automatic switching. The desktop sidebar uses authorized areas, and smaller devices keep the phone navigation. On desktop the Alltagshub logo sits at the top of the sidebar, so logo and sidebar form one column. **Collapse sidebar** at the bottom of the sidebar shrinks it to icons; the logo stays visible. The choice is stored locally for the account. When the Home Assistant sidebar is docked, Alltagshub hides its own menu button (from 0.62.1). The task dial shows completed / all visible tasks scheduled today, not an estimate. Calendar counts require an enabled calendar preview. The calendar strip displays the actual week.
 
 
 ## Contents
@@ -536,7 +536,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.62.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.62.1` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
