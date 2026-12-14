@@ -75,6 +75,12 @@ One row per day with fixed places for lunch and dinner (breakfast and snack only
 
 8 px pill bar, tonal track, accent fill.
 
+## Dashboard Studio
+
+- Desktop and tablet use the shared responsive grid. Compact phone tiles use two columns when space permits; narrow containers and phone editing use one column.
+- Touch and pen dragging starts only on the dedicated grip. The remaining card is scrollable and the drop target is indicated. Arrow controls remain available for keyboard and assistive use.
+- Size S provides a meaningful count and route for supported widgets; other sizes retain existing content. Use shared surface, typography and touch-target tokens.
+
 ## Child dashboards
 
 Own playful layer (`KIDS_CSS`): gradient hero per mode (Adventure orange/pink, Explorer teal/blue, Teens violet), big rounded cards, emoji per task, 52 px pill buttons, gold star trail, a "done" state with a green check, and a celebration line when everything is done. Teens keep the colours but use the normal type and 44 px buttons. Motion respects "reduce motion".
