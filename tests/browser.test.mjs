@@ -1101,7 +1101,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  await page.locator('[data-calendar-filter-reset]').click();
  await page.locator('[data-calendar-more]').click();
  assert.equal(await page.locator('.calendar-event').count(),37);
- await page.locator('.calendar-settings>summary').click();
+ await page.locator('.calendar-settings').evaluate(d=>{d.open=true});
  await page.locator('[data-calendar-kind="calendar.home"]').selectOption('holiday');
  await page.locator('[data-calendar-filter-reset]').click();
  assert.equal(await page.locator('.calendar-special-days [data-kind="holiday"]').count(),1);
