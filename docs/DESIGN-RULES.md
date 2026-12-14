@@ -116,3 +116,7 @@ Expanded project previews always offer a collapse action, even before the full l
 ### Project deadlines (0.74.0)
 
 Deadline filters and indicators use the household date from the current authorized snapshot. Count only unfinished scheduled tasks with a due date; labels convey status without relying on color. Project totals describe the full project, while the preview respects the active query and filter.
+
+### Quick task dates (0.75.0)
+
+Today remains the default. Offer optional Today and Tomorrow buttons with explicit pressed state and show the actual due date. Date selection changes only the existing draft, preserves title/project/assignment and retains keyboard focus. Use the household date and calendar-safe arithmetic.
