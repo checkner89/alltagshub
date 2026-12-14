@@ -28,6 +28,35 @@ async function openAI(page,lang,tab='recipes'){await page.goto(url);await page.e
 async function generateAI(page,source){await page.locator('.alltagshub-ai .ai-main').evaluate(d=>{d.open=true});await page.locator('[data-ai-text]').fill(source);await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().waitFor()}
 async function noOverflow(page){const result=await page.evaluate(()=>{const p=window.panel,s=p.shadowRoot,main=s.querySelector('main'),nav=s.querySelector('nav');return {page:document.documentElement.scrollWidth-window.innerWidth,main:main.scrollWidth-main.clientWidth,nav:nav?nav.scrollWidth-nav.clientWidth:0,navDetails:nav&&nav.scrollWidth>nav.clientWidth+2?{width:nav.clientWidth,display:getComputedStyle(nav).display,viewport:innerWidth,children:[...nav.children].map(e=>({label:e.querySelector('summary')?.textContent||e.textContent?.slice(0,40),width:e.clientWidth,scroll:e.scrollWidth,open:e.open,rect:e.getBoundingClientRect().toJSON()}))}:null,offenders:main.scrollWidth>main.clientWidth+2?[...main.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>main.getBoundingClientRect().right+2&&!(e.parentElement&&e.parentElement.getBoundingClientRect().right>main.getBoundingClientRect().right+2)).slice(0,5).map(e=>e.tagName+'.'+String(e.className||'').trim().replace(/\s+/g,'.')+'['+(e.dataset?.action||'')+'] w='+Math.round(e.getBoundingClientRect().width)+' minW='+getComputedStyle(e).minWidth+' parent='+String(e.parentElement?.className||'')+' text='+(e.textContent||'').trim().slice(0,30)+' css='+(()=>{const c=getComputedStyle(e),q=getComputedStyle(e.parentElement);return JSON.stringify({d:c.display,w:c.width,ml:c.marginLeft,mr:c.marginRight,pos:c.position,gc:c.gridColumn,bs:c.boxSizing,pd:q.display,pw:q.width,ppl:q.paddingLeft,pgtc:q.gridTemplateColumns,pct:q.containerType,left:Math.round(e.getBoundingClientRect().left),pleft:Math.round(e.parentElement.getBoundingClientRect().left)})})()):[],viewport:innerWidth}});assert.ok(result.page<=2&&result.main<=2&&result.nav<=2,JSON.stringify(result))}
 try{
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio mobile and desktop regression '+(dark?'dark':'light'),async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:920},colorScheme:dark?'dark':'light'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.dashboardLayout=p.dashboardDefault();const request=p.request.bind(p);p.request=async (type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.savedStudio=structuredClone(payload.layout);return window.savedStudio}return request(type,payload)};p.render()},lang);
+   const toolbar=page.locator('.studio-toolbar');
+   await toolbar.waitFor();await toolbar.locator('button').first().click();
+   const tasks=page.locator('.studio-widget[data-studio-id="tasks"]');
+   await tasks.waitFor();await tasks.locator('select').selectOption('xl');
+   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
+   await noOverflow(page);
+   const folder=new URL('../assets/screenshots/',import.meta.url);
+   await mkdir(folder,{recursive:true});
+   const shot=async name=>{if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-studio-'+name+'-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'})};
+   await shot('desktop-edit');
+   await toolbar.locator('button').first().click();
+   await page.waitForFunction(()=>window.savedStudio?.studio?.desktop?.some(x=>x.id==='tasks'&&x.size==='xl'));
+   assert.equal(await page.locator('.studio-controls').count(),0);
+   await page.setViewportSize({width:390,height:844});await settledNavigation(page);
+   await page.evaluate(()=>window.panel.render());await toolbar.locator('button').first().click();
+   await tasks.waitFor();await noOverflow(page);await shot('mobile-edit');
+   await tasks.locator('select').selectOption('s');await toolbar.locator('button').first().click();
+   await page.waitForFunction(()=>window.savedStudio?.studio?.mobile?.some(x=>x.id==='tasks'&&x.size==='s'));
+   await page.setViewportSize({width:844,height:390});await settledNavigation(page);await noOverflow(page);await shot('landscape');
+   await page.setViewportSize({width:390,height:844});await settledNavigation(page);await noOverflow(page);await shot('mobile');
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
  if(process.env.ALLTAGSHUB_CAPTURE==='1')await test('marketplace screenshots',async()=>{
    const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
    for(const lang of ['de','en']){
