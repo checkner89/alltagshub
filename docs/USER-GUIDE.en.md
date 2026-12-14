@@ -64,7 +64,7 @@ Setup requires HA administrator rights. All settings live in the Alltagshub pane
 
 ## 2. Navigation and dashboard
 
-**Dashboard Studio:** Select **Customize widgets** to enter the additional editor. Move widgets using the grip (including touch) or arrow controls, select S, M, L or XL, remove widgets or add available widgets again. Small task, calendar, family and shopping tiles show a compact metric. Phones use two columns when enough space is available. **Done** saves the layout for the current device class to your HA account; **Cancel** discards the draft, and **Defaults** resets the draft. The phone layout is retained when rotating the device. Existing task-person and start-area preferences remain separately available.
+**Dashboard Studio:** Select **Customize widgets** to enter the additional editor. Move widgets using the grip (including touch) or arrow controls, select S, M, L or XL, remove widgets or add available widgets again. Small task, calendar, family and shopping tiles show a compact metric. Phones use two columns when enough space is available. **Done** saves the layout for the current device class to your HA account; **Cancel** discards the draft, and **Defaults** resets the draft. The phone layout is retained when rotating the device. Existing task-person and start-area preferences remain separately available. Use the **Widget library** to search and add widgets. Existing widgets are marked as added. A selected meal plan or reminders widget remains visible when empty. Modules you cannot access are not offered. With a custom layout, adding and removing widgets replaces the previous local visibility switches.
 
 
 
