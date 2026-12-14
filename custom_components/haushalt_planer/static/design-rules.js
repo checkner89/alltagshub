@@ -250,3 +250,28 @@ export function suggestModeSwitch(p,t,current,aiReady){
  }
  return wrap
 }
+
+// Dashboard Studio uses the shared theme tokens and the panel's available width.
+export const STUDIO_CSS = String.raw`
+:host .studio-toolbar,:host .studio-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+:host .studio-toolbar{margin-block:12px 16px}
+:host .studio-toolbar select,:host .studio-controls select{max-inline-size:100%;min-block-size:var(--btn-h,44px)}
+:host .studio-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start;min-width:0;container-type:inline-size}
+:host .studio-widget{grid-column:span 6;min-width:0;max-width:100%;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+:host .studio-widget[data-studio-size=s]{grid-column:span 3}
+:host .studio-widget[data-studio-size=l]{grid-column:span 8}
+:host .studio-widget[data-studio-size=xl]{grid-column:1/-1}
+:host .studio-widget>div:not(.studio-controls){min-width:0;max-width:100%;width:100%;margin:0;box-sizing:border-box}
+:host .studio-widget:has(.studio-controls){padding:8px;border:1px dashed var(--line-strong);border-radius:var(--card-radius)}
+:host .studio-controls button{min-width:44px;min-height:44px}
+:host .studio-controls button[draggable=true]{cursor:grab}
+:host .studio-grid[data-studio-device=tablet]{grid-template-columns:repeat(6,minmax(0,1fr))}
+:host .studio-grid[data-studio-device=tablet] .studio-widget{grid-column:span 3}
+:host .studio-grid[data-studio-device=tablet] .studio-widget[data-studio-size=s]{grid-column:span 2}
+:host .studio-grid[data-studio-device=tablet] .studio-widget[data-studio-size=l]{grid-column:span 4}
+:host .studio-grid[data-studio-device=tablet] .studio-widget[data-studio-size=xl]{grid-column:1/-1}
+:host .studio-grid[data-studio-device=mobile]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:host .studio-grid[data-studio-device=mobile] .studio-widget{grid-column:1/-1}
+@container (max-width:520px){:host .studio-widget[data-studio-size]{grid-column:1/-1}}
+:host .studio-widget[data-studio-size=s] :is(.experience-next,.premium-today-progress,.experience-agenda-row,.workspace-family-row){display:none}
+`;
