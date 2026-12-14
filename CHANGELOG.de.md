@@ -2,6 +2,11 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.74.0
+
+- Projektfilter für überfällige und heute fällige Aufgaben, kombinierbar mit Suche und Sortierung.
+- Projektkarten zeigen Fälligkeitszähler und Kennzeichnungen für offene eingeplante Aufgaben. Grundlage ist das Haushaltsdatum; erledigte oder nicht eingeplante Aufgaben zählen nicht.
+
 ## 0.73.0
 
 - Projektaufgaben nach Fälligkeit, Priorität oder Name sortieren, ohne gespeicherte Aufgaben zu verändern. Bei Dringlichkeitssortierung stehen offene Aufgaben vor erledigten; bei Datumssortierung stehen undatierte Aufgaben hinter datierten.

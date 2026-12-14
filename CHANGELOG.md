@@ -2,6 +2,11 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.74.0
+
+- Project filters for overdue tasks and tasks due today, combined with search and existing sorting.
+- Project cards show deadline counts and task labels for unfinished scheduled work. The household date is used; completed or unscheduled tasks do not count.
+
 ## 0.73.0
 
 - Sort project tasks by due date, priority or name, without changing stored tasks. Completed items follow open items in urgency sorts; undated items follow dated items in date order.
