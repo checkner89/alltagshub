@@ -282,6 +282,9 @@ export const STUDIO_CSS = String.raw`
 :host .studio-transfer-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:8px;min-width:0}
 :host .studio-transfer-row select,:host .studio-transfer-row input{min-width:0;max-width:100%;flex:1 1 160px;box-sizing:border-box}
 :host .studio-transfer-row button{min-height:44px;white-space:normal;max-width:100%}
+:host .studio-transfer-row .studio-transfer-file{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%);overflow:hidden;pointer-events:none}
+:host .studio-file-trigger{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--soft);color:var(--text);cursor:pointer;font-weight:650}
+:host .studio-transfer-row:has(.studio-transfer-file:focus-visible) .studio-file-trigger{outline:2px solid var(--accent);outline-offset:3px}
 :host .studio-presets{flex-basis:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface)}
 :host .studio-presets>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
 :host .studio-presets>p{margin:8px 0 12px;color:var(--muted)}
@@ -304,7 +307,7 @@ export const STUDIO_CSS = String.raw`
 :host .studio-empty-widget h3{margin:0 0 8px}
 :host .studio-empty-widget p{margin:0 0 12px}
 :host .today-card-options label[hidden],:host [data-today-card-reset][hidden]{display:none!important}
-:host .studio-wall-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+:host main .studio-wall-header{display:flex!important;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0;padding:16px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:var(--card-radius)}
 :host .studio-wall-header h2{flex:1 1 200px;margin:0}
 :host .studio-wall-header .experience-quick{flex-basis:100%}
 :host .studio-grid[data-studio-device=kiosk] .studio-widget{min-height:0}
@@ -318,13 +321,14 @@ export const STUDIO_CSS = String.raw`
 :host .studio-grid[data-studio-device=mobile]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 :host .studio-grid[data-studio-device=mobile] .studio-widget{grid-column:1/-1}
 @container (max-width:520px){:host .studio-widget[data-studio-size]{grid-column:1/-1}}
-:host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-compact=true]{grid-column:span 1}
-@container (max-width:300px){:host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-compact=true]{grid-column:1/-1}}
+:host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-phone-pair=true]{grid-column:span 1}
+@container (max-width:300px){:host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-phone-pair=true]{grid-column:1/-1}}
 :host .studio-grid[data-studio-device=mobile][data-studio-editing=true] .studio-widget{grid-column:1/-1}
 @container (max-width:520px){:host .studio-grid[data-studio-editing=true] .studio-widget{grid-column:1/-1}}
 /* Keep DOM and visual order aligned; resize only adjacent compact cards in phone landscape. */
 @container (min-width:560px){
- :host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-size=m]{grid-column:span 1}
+ :host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-phone-pair=true]{grid-column:1/-1}
+ :host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-landscape-pair=true]{grid-column:span 1}
 }
 :host .studio-widget[data-studio-size=s] :is(.experience-next,.premium-today-progress,.experience-agenda-row,.workspace-family-row){display:none}
 `;
