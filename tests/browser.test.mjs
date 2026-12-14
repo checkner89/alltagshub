@@ -1667,7 +1667,13 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('.wall-pin').waitFor();
   await page.locator('[data-wall-focus="pin-1"]').waitFor();
   assert.equal(await page.locator('.wall-pin').getAttribute('aria-labelledby'),'wall-pin-heading');
-  await page.keyboard.press('Escape');
+  // Escape is reserved by browsers for leaving native fullscreen first.
+  // Leaving fullscreen must not itself unlock or dismiss the wall.
+  await page.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen()});
+  assert.ok(await page.locator('.wall').isVisible());
+  assert.ok(await page.locator('.wall-pin').isVisible());
+  await page.locator('[data-wall-focus="pin-1"]').focus();
+  await page.locator('[data-wall-focus="pin-1"]').press('Escape');
   await page.locator('.wall-pin').waitFor({state:'detached'});
   assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.wallFocus),'exit');
   await page.locator('.wall-exit').click();
