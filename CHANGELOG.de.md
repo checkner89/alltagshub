@@ -2,6 +2,18 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.70.0
+
+Korrekturen aus dem Live-Audit.
+
+- Der Startseiteneditor schützt offene Entwürfe beim Navigieren. Beim Größenwechsel wird die weiterhin bearbeitete Geräteart genannt.
+- Kalenderfehler zeigen einen Wiederholen-Button. Neue Kalenderwidgets beginnen mit einer Wochenleiste.
+- Rezeptmengen in einfachen Klammerangaben werden mitgerechnet. Größere Mengen werden in der Anzeige auf ganze Zahlen gerundet.
+- Die Einkaufsvorschau nennt manuell zu prüfende Zutaten und fehlende Rezepte einzeln.
+- Beim Einheitenwechsel bleibt eine bereits eingegebene Einkaufsmenge erhalten.
+- Projekte können unmittelbar mit einer neuen Aufgabe beginnen. Speicherhinweise erklären die Aufgabenbibliothek.
+- Löschdialoge nennen Aufgabe, Artikel, Mahlzeit oder Inventargegenstand. Kauf- und Garantiedaten bleiben vollständig sichtbar.
+
 ## 0.69.0
 
 Qualität vor dem Release.
@@ -9,7 +21,7 @@ Qualität vor dem Release.
 - **Barrierefreiheits-Prüfung:** Jeder Build prüft jetzt die wichtigsten Seiten und den Startseiten-Editor auf Desktop und Smartphone, hell und dunkel, mit axe-core gegen WCAG 2 A und AA. Es wurden keine Verstöße gefunden.
 - **Startseiten-Editor:** Ist Bibliothek, Vorlagen oder Übertragen geöffnet, bleibt die Bearbeitungsleiste nicht mehr oben kleben. So bleiben die Widgets darunter auf dem Smartphone erreichbar.
 - **Ladezeit:** Gemessen braucht jede Seite mit Testdaten 10 bis 30 ms zum Aufbauen, hier war nichts zu ändern.
-- Kompletter Produkttest von 0.63.0 bis 0.69.0 mit allen automatischen Tests und Screenshots auf Deutsch und Englisch, hell und dunkel.
+- Kompletter Produkttest von 0.63.0 bis 0.70.0 mit allen automatischen Tests und Screenshots auf Deutsch und Englisch, hell und dunkel.
 
 ## 0.68.0
 

@@ -461,3 +461,6 @@ export const CALENDAR_FILTER_CSS=String.raw`
 @media(max-width:360px){:host .calendar-event-list-row{grid-template-columns:1fr;gap:4px}}
 
 `;
+
+// Audit 0.70.0: retain labels at narrow widths.
+export const AUDIT070_CSS=`@media(max-width:420px){.calendar-filters{display:grid;grid-template-columns:1fr!important}.studio-editbar-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important}.studio-editbar-tools button{min-width:0;padding:10px 12px!important}.studio-device-chip{white-space:normal}}`;

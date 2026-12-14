@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.69.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.70.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -560,7 +560,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.69.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.70.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -787,3 +787,9 @@ This is a local read-only planning view, not an automatic cancellation in HA cal
 ### Shopping – quantity controls (0.46.11)
 
 Item search opens a unified dropdown that scrolls when necessary. Each result shows its name, category and suggested amount. Tap a suggestion or select it with the arrow keys and Enter; Escape closes the list. Adjust quantity with minus/plus, direct numeric input and unit selection. Quantity, category and shopping destination are grouped as primary fields. More details contains the custom category, note and free-text quantity. Selecting the custom unit opens this section directly. Select Add to save the item.
+
+## Drafts, calendars and quantities
+
+Save or cancel the open start page draft before navigating to another area. After resizing, the editor identifies the device layout still being edited. Use Retry to reload calendar data after an error. New calendar widgets show the week strip. Existing widgets retain their saved size.
+
+Choose New task when starting a project. An unscheduled task appears under All tasks. The shopping preview names ambiguous ingredients individually for review before adding them. Simple additional amounts in parentheses scale with servings. Explicit per-item amounts such as „each 180 g“ remain unchanged.

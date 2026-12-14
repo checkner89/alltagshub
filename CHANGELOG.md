@@ -2,6 +2,18 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.70.0
+
+Corrections from the live audit.
+
+- The start page editor protects open drafts during navigation and identifies the layout still being edited after resizing.
+- Calendar errors offer Retry. New calendar widgets start with a week strip.
+- Simple ingredient amounts in parentheses scale with servings. Larger display amounts round to whole numbers.
+- Shopping impact previews list ingredients requiring manual review and missing recipes individually.
+- Changing a shopping unit preserves an amount already entered.
+- Projects can start with a new task. Save messages explain the task library.
+- Delete dialogs identify tasks, shopping items, meals and inventory objects. Purchase and warranty dates retain their year.
+
 ## 0.69.0
 
 Quality before release.
@@ -9,7 +21,7 @@ Quality before release.
 - **Accessibility check:** every build now tests the main pages and the start page editor on desktop and phone, light and dark, against WCAG 2 A and AA with axe-core. No violations were found.
 - **Start page editor:** while the widget library, templates or transfer panel is open, the edit bar no longer sticks to the top, so the widgets below stay reachable on phones.
 - **Load time:** measured render times stay between 10 and 30 ms per page with test data; nothing needed changing.
-- Complete product test of 0.63.0 to 0.69.0 with all automated tests, screenshots in German and English, light and dark.
+- Complete product test of 0.63.0 to 0.70.0 with all automated tests, screenshots in German and English, light and dark.
 
 ## 0.68.0
 

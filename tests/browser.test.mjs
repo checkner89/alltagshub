@@ -76,6 +76,10 @@ try{
    await page.locator('.studio-widget[data-studio-key="calendar"] [data-studio-grip]').focus();await page.keyboard.press('ArrowUp');
    const after=await ids();assert.equal(after.indexOf('calendar'),before.indexOf('calendar')-1);
    await page.waitForFunction(()=>/osition \d/.test(window.panel.shadowRoot.querySelector('[data-studio-live]')?.textContent||''));
+   // Audit 0.70: navigation must preserve the open layout draft.
+   await page.evaluate(()=>window.panel.shadowRoot.querySelector('nav [data-action="shopping"]').click());
+   assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');
+   assert.deepEqual(await ids(),after);
    // Presets are offered but only replace the draft.
    await page.locator('[data-studio-panel="presets"]').click();assert.ok(await page.locator('[data-studio-preset]').count()>=5);await page.locator('[data-studio-panel="presets"]').click();
    await noOverflow(page);await shot('desktop-edit');
@@ -1917,4 +1921,3 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  });
 
 await browser.close();await new Promise(r=>server.close(r))}
-

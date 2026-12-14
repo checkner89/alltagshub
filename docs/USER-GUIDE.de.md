@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.69.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.70.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -562,7 +562,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.69.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.70.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -789,3 +789,9 @@ Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische A
 ### Einkauf – Mengensteuerung (0.46.11)
 
 Die Artikelsuche öffnet eine zusammenhängende, bei Bedarf scrollbare Vorschlagsliste. Name und Kategorie mit Mengenhinweis sind pro Treffer sichtbar. Artikelvorschlag antippen oder per Pfeiltasten und Enter auswählen; Escape schließt die Liste. Menge über −/+, direktes Zahlenfeld und Einheitenwahl anpassen. Menge, Kategorie und Einkaufsziel sind als Hauptangaben gruppiert. Unter „Weitere Angaben“ findest du die eigene Kategorie, Notiz und die Freitextmenge. Die Auswahl der Freitexteinheit öffnet diesen Bereich direkt. Artikel erst mit Hinzufügen speichern.
+
+## Entwürfe, Kalender und Mengen
+
+Speichere oder verwirf den offenen Startseitenentwurf, bevor du zu einem anderen Bereich wechselst. Nach einem Größenwechsel zeigt der Editor, welches Gerätelayout du weiterhin bearbeitest. Bei Kalenderfehlern kannst du mit Erneut versuchen neu laden. Neue Kalenderwidgets zeigen die Wochenleiste. Bereits gespeicherte Widgets behalten ihre Größe.
+
+Im Projektstart kannst du eine neue Aufgabe wählen. Eine Aufgabe ohne Planung steht unter Alle Aufgaben. Die Einkaufsvorschau benennt unklare Zutaten einzeln. Prüfe diese vor der Übernahme. Einfache Zusatzmengen in Klammern werden mit den Portionen skaliert. Angaben wie „je 180 g“ bleiben Angaben pro Stück.
