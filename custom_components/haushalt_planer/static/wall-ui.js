@@ -25,6 +25,7 @@ function clearWall(p){
  try{old?.wake?.release?.()?.catch?.(()=>{})}catch{}
  if(was&&p.ownerDocument?.fullscreenElement===p)try{p.ownerDocument.exitFullscreen()?.catch?.(()=>{})}catch{}
  p.shadowRoot?.querySelector('.wall')?.remove();
+ for(const node of p.shadowRoot?.querySelectorAll('[data-wall-inert]')||[]){node.inert=false;delete node.dataset.wallInert}
 }
 function state(p){
  const scope=wallScope(p);
@@ -161,7 +162,7 @@ function night(p){const h=new Date().getHours();return prefs(p).wall_night!==fal
 function taskButton(p,t,r){
  const allowed=typeof p.accessAllowed==='function'?p.accessAllowed('toggle',r):true;
  const b=button(p,'',()=>{if(!allowed||p.busy)return;state(p).lastInput=Date.now();p.mutate({action:'toggle',id:r.id,done:!r.done})},'wall-task'+(r.done?' is-done':''));
- b.setAttribute('aria-pressed',String(!!r.done));b.disabled=!allowed;
+ b.setAttribute('aria-pressed',String(!!r.done));b.dataset.wallFocus='task-'+r.id;b.disabled=!allowed;
  const mark=el(p,'span',null,'wall-check');mark.innerHTML=CHECK;
  const text=el(p,'span',null,'wall-task-text');text.append(el(p,'span',r.name,'wall-task-name'));
  if(r.minutes)text.append(el(p,'span',r.minutes+' '+t('Min.','min'),'wall-task-minutes'));
@@ -183,30 +184,30 @@ function sideCard(p,title,rows,empty){
  const list=el(p,'div',null,'wall-list');for(const [a,b] of rows){const li=el(p,'div',null,'wall-row');if(a)li.append(el(p,'span',a,'wall-meta'));li.append(el(p,'span',b));list.append(li)}card.append(list);return card;
 }
 function renderPin(p,t,root){
- const s=state(p);const box=el(p,'div',null,'wall-pin');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
- const panel=el(p,'div',null,'wall-pin-panel');panel.append(el(p,'div',s.pin===null?t('Sperre prüfen','Check lock'):t('PIN eingeben','Enter PIN'),'wall-pin-title'));
+ const s=state(p);const box=el(p,'div',null,'wall-pin');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','wall-pin-heading');
+ const panel=el(p,'div',null,'wall-pin-panel');const heading=el(p,'div',s.pin===null?t('Sperre prüfen','Check lock'):t('PIN eingeben','Enter PIN'),'wall-pin-title');heading.id='wall-pin-heading';panel.append(heading);
  if(s.pin===null){
   const status=el(p,'p',s.pinStatusFailed?t('Sperrstatus nicht verfügbar. Der Wandmodus bleibt aktiv.','Lock status unavailable. Wall display stays active.'):t('Sperrstatus wird geprüft …','Checking lock status …'),'wall-pin-status');status.setAttribute('role','status');panel.append(status);
-  if(s.pinStatusFailed){const retry=button(p,t('Erneut versuchen','Try again'),()=>requestExit(p),'wall-key');retry.dataset.wallPinRetry='true';panel.append(retry)}
-  panel.append(button(p,t('Abbrechen','Cancel'),()=>{s.pinOpen=false;s.pinValue='';s.pinError='';p.render()},'wall-key'));
+  if(s.pinStatusFailed){const retry=button(p,t('Erneut versuchen','Try again'),()=>requestExit(p),'wall-key');retry.dataset.wallPinRetry='true';retry.dataset.wallFocus='retry';panel.append(retry)}
+  const cancel=button(p,t('Abbrechen','Cancel'),()=>{s.pinOpen=false;s.pinValue='';s.pinError='';s.focusAfter='exit';p.render()},'wall-key');cancel.dataset.wallFocus='cancel';panel.append(cancel);
   box.append(panel);root.append(box);return;
  }
- const dots=el(p,'div',null,'wall-pin-dots');for(let i=0;i<Math.max(4,s.pinValue.length);i++)dots.append(el(p,'span',null,i<s.pinValue.length?'is-on':''));panel.append(dots);
- if(s.pinError)panel.append(el(p,'div',s.pinError,'wall-pin-error'));
+ const dots=el(p,'div',null,'wall-pin-dots');dots.setAttribute('aria-label',s.pinValue.length+' '+t('Ziffern eingegeben','digits entered'));for(let i=0;i<Math.max(4,s.pinValue.length);i++)dots.append(el(p,'span',null,i<s.pinValue.length?'is-on':''));panel.append(dots);
+ if(s.pinError){const error=el(p,'div',s.pinError,'wall-pin-error');error.setAttribute('role','alert');panel.append(error)}
  const keys=el(p,'div',null,'wall-pin-keys');
  for(const k of ['1','2','3','4','5','6','7','8','9','x','0','ok']){
   const label=k==='x'?t('Abbrechen','Cancel'):k==='ok'?'OK':k;
-  const key=button(p,label,()=>{if(s.verifying)return;if(k==='x'){s.pinOpen=false;s.pinValue='';s.pinError='';p.render();return}if(k==='ok'){if(s.pinValue.length>=4)submitPin(p,t);return}if(s.pinValue.length<8){s.pinValue+=k;s.pinError='';p.render()}},'wall-key'+(k.length>1?' is-wide':''));key.disabled=s.verifying||(k==='ok'&&s.pinValue.length<4);keys.append(key);
+  const key=button(p,label,()=>{if(s.verifying)return;if(k==='x'){s.pinOpen=false;s.pinValue='';s.pinError='';s.focusAfter='exit';p.render();return}if(k==='ok'){if(s.pinValue.length>=4)submitPin(p,t);return}if(s.pinValue.length<8){s.pinValue+=k;s.pinError='';p.render()}},'wall-key'+(k.length>1?' is-wide':''));key.dataset.wallFocus='pin-'+k;key.disabled=s.verifying||(k==='ok'&&s.pinValue.length<4);keys.append(key);
  }
  panel.append(keys);box.append(panel);root.append(box);
 }
 function renderSaver(p,t,root,locale){
- const s=state(p);const saver=el(p,'div',null,'wall-saver');
+ const s=state(p);const saver=el(p,'div',null,'wall-saver');saver.tabIndex=0;saver.dataset.wallFocus='saver';saver.setAttribute('role','button');saver.setAttribute('aria-label',t('Bildschirmschoner beenden','Dismiss screensaver'));
  if(s.photoUrl){const img=el(p,'img',null,'wall-saver-photo');img.alt='';img.src=s.photoUrl;saver.append(img)}
  const info=el(p,'div',null,'wall-saver-info');info.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
  const open=todayRows(p).filter(r=>!r.done).length;if(open)info.append(el(p,'span',open+' '+t(open===1?'Aufgabe offen':'Aufgaben offen',open===1?'task open':'tasks open')));
  saver.append(info);
- saver.addEventListener('pointerdown',e=>{e.preventDefault();s.saver=false;s.lastInput=Date.now();p.render()});
+ const wake=e=>{e.preventDefault();s.saver=false;s.lastInput=Date.now();s.focusAfter='exit';p.render()};saver.addEventListener('pointerdown',wake);saver.addEventListener('keydown',e=>{if(['Enter',' ','Escape'].includes(e.key))wake(e)});
  root.append(saver);
 }
 function renderWall(p,t,locale){
@@ -215,10 +216,10 @@ function renderWall(p,t,locale){
  if(s.eventsKey!==JSON.stringify([calendarIds(p),today(p)])){s.events=null;s.eventsError=false}
  if(s.photosFolder!==prefs(p).wall_photos)s.photoUrl='';
  sr.querySelector('.wall')?.remove();
- const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','application');root.setAttribute('aria-label',t('Wandmodus','Wall display'));
+ const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));
  const style=el(p,'style');style.textContent=WALL_CSS;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
- const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');
+ const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
  top.append(when,exit);root.append(top);
  const body=el(p,'div',null,'wall-body');
  const people=el(p,'div',null,'wall-people');const cols=columns(p,t);
@@ -232,7 +233,28 @@ function renderWall(p,t,locale){
  if(s.saver)renderSaver(p,t,root,locale);
  if(s.pinOpen)renderPin(p,t,root);
  root.addEventListener('pointerdown',()=>{s.lastInput=Date.now()},true);
+ root.addEventListener('keydown',e=>{
+  s.lastInput=Date.now();
+  if(s.pinOpen&&!s.verifying){
+   if(e.key==='Escape'){e.preventDefault();s.pinOpen=false;s.pinValue='';s.pinError='';s.focusAfter='exit';p.render();return}
+   if(s.pin===true&&/^\d$/.test(e.key)){e.preventDefault();if(s.pinValue.length<8){s.pinValue+=e.key;s.pinError='';p.render()}return}
+   if(s.pin===true&&e.key==='Backspace'){e.preventDefault();s.pinValue=s.pinValue.slice(0,-1);s.pinError='';p.render();return}
+   if(s.pin===true&&e.key==='Enter'&&e.target?.dataset?.wallFocus!=='pin-x'&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(s.pinValue.length>=4)submitPin(p,t);return}
+  }
+  if(e.key==='Tab'){
+   const scope=s.pinOpen?root.querySelector('.wall-pin'):s.saver?root.querySelector('.wall-saver'):root;
+   const targets=[...(scope?.matches('[tabindex="0"]')?[scope]:[]),...(scope?.querySelectorAll('button:not(:disabled),[tabindex="0"]')||[])].filter(n=>n.getClientRects().length);
+   if(targets.length){const i=targets.indexOf(sr.activeElement);if(i<0||(!e.shiftKey&&i===targets.length-1)||(e.shiftKey&&i===0)){e.preventDefault();targets[e.shiftKey?targets.length-1:0].focus()}}
+  }
+ });
+ for(const node of [...sr.children]){if(node.tagName==='STYLE'||node.inert)continue;node.inert=true;node.dataset.wallInert='true'}
+ if(s.saver||s.pinOpen){top.inert=true;body.inert=true}
+ if(s.pinOpen){const saver=root.querySelector('.wall-saver');if(saver)saver.inert=true}
  sr.append(root);
+ const scope=s.pinOpen?root.querySelector('.wall-pin'):s.saver?root.querySelector('.wall-saver'):root;
+ const focusKey=s.focusAfter||s.lastFocus;s.focusAfter=null;
+ const candidates=[...(scope?.matches('[data-wall-focus]')?[scope]:[]),...(scope?.querySelectorAll('[data-wall-focus]')||[])].filter(n=>!n.disabled&&!n.closest('[inert]'));
+ const next=candidates.find(n=>n.dataset.wallFocus===focusKey)||candidates[0];if(next)next.focus({preventScroll:true});
  if(!p.wallTimer)p.wallTimer=setInterval(()=>tick(p,t,locale),15000);
  loadEvents(p);
 }
@@ -301,6 +323,7 @@ export function installWallUI(Panel,locale){
  const render=Panel.prototype.render,disconnect=Panel.prototype.disconnectedCallback;
  Panel.prototype.disconnectedCallback=function(...args){clearWall(this);return disconnect?.apply(this,args)};
  Panel.prototype.render=function(...args){
+  const active=this.shadowRoot?.activeElement;if(this.wallState&&active?.dataset?.wallFocus)this.wallState.lastFocus=active.dataset.wallFocus;
   const result=render.apply(this,args);
   try{
    if(this.wallState&&(this.wallState.scope!==wallScope(this)||!canWall(this)))clearWall(this);
