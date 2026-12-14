@@ -77,7 +77,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 - `calendar.alltagshub_haushaltsplan` und `calendar.alltagshub_essensplan` für jede Kalenderkarte.
 - **Assist antwortet ohne Einrichtung:** „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“, „Müll rausbringen ist erledigt“. Auch auf Englisch.
 - Aktionen `haushalt_planer.complete_task` und `haushalt_planer.add_shopping_item`, Ereignisse `haushalt_planer_task_completed` und `haushalt_planer_shopping_item_added`: NFC-Tag an der Mülltonne, Taster an der Tür, „Saugroboter fertig“.
-- **Dashboard Studio:** verfügbare Heute-Widgets anordnen, Größen S/M/L/XL auswählen und getrennte Smartphone-, Tablet- und Desktop-Layouts im HA-Konto speichern. Änderungen werden erst nach Bestätigung übernommen. Die durchsuchbare Widget-Bibliothek enthält auch Karten ohne aktuelle Inhalte für aktivierte Module. Fünf Layout-Vorlagen bieten einen Einstieg, ohne Änderungen automatisch zu speichern.
+- **Dashboard Studio:** verfügbare Heute-Widgets anordnen, Größen S/M/L/XL auswählen und getrennte Smartphone-, Tablet- und Desktop-Layouts im HA-Konto speichern. Änderungen werden erst nach Bestätigung übernommen. Die durchsuchbare Widget-Bibliothek enthält auch Karten ohne aktuelle Inhalte für aktivierte Module. Fünf Layout-Vorlagen bieten einen Einstieg, ohne Änderungen automatisch zu speichern. Gespeicherte Gerätelayouts lassen sich übernehmen sowie als reine Layout-JSON-Dateien importieren und exportieren.
 - Nutzt eure HA-Benutzer, Personen, Kalender, Bereiche und Medien, Sensoren für eigene Dashboards, Erinnerungen über die Companion App.
 
 ```yaml
