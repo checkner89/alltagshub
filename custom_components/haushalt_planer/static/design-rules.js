@@ -462,6 +462,6 @@ export const CALENDAR_FILTER_CSS=String.raw`
 
 `;
 
-// Audit 0.72.0: retain labels at narrow widths.
+// Audit 0.73.0: retain labels at narrow widths.
 export const AUDIT070_CSS=`#today-card-settings[open]>summary{display:none}@media(max-width:420px){.calendar-filters{display:grid;grid-template-columns:1fr!important}.studio-editbar-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important}.studio-editbar-tools button{min-width:0;padding:10px 12px!important}.studio-device-chip{white-space:normal}}`;
 export const TASK_WORKSPACE_CSS=`.project-toolbar{display:grid;gap:12px}.project-toolbar label{display:grid;gap:6px;min-width:0}.project-filters,.project-card-actions{display:flex;flex-wrap:wrap;gap:8px}.project-card .project-item{display:flex;align-items:center;justify-content:space-between;gap:12px}.project-card .project-item>div{display:grid;min-width:0;gap:4px}.project-card .project-item strong,.project-card h3{overflow-wrap:anywhere}.project-card .project-item button{flex-shrink:0}.quick-task-editor .task-editor-card{display:grid;gap:12px}.quick-task-context{color:var(--muted);overflow-wrap:anywhere}@media(max-width:420px){.project-card-actions{display:grid;grid-template-columns:1fr}.project-card .project-item{flex-wrap:wrap}.quick-task-editor .task-editor-actions{display:flex;flex-wrap:wrap;gap:8px}}`;

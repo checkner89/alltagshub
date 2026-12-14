@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {quickTaskValues,filterProjects,projectPreviewTasks,projectVisibleCount,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
+import {quickTaskValues,filterProjects,projectPreviewTasks,sortProjectTasks,projectVisibleCount,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
 const data={today:'2026-12-14',people:[{id:'p',name:'Alex'}],self_person:'p',tasks:[],access:{actions:['task_add']},projects:[]};
 test('quick task uses a one-time date, linked person and bounded project',()=>{
  assert.deepEqual(quickTaskValues(data,' Kitchen '),{planned:true,mode:'once',due_date:data.today,minutes:15,days:[],count:1,fixed:'p',project:'Kitchen'});
@@ -80,4 +80,14 @@ test('project previews grow by five and never exceed available tasks',()=>{
  assert.equal(projectVisibleCount(10,7),7);
  assert.equal(projectVisibleCount(-1,3),3);
  assert.equal(projectVisibleCount(10,0),0);
+});
+
+test('project task sorting is stable, non-mutating and keeps completed tasks last for urgency',()=>{
+ const rows=[{name:'Task 10',priority:'high'},{name:'Task 2',priority:'low',due_date:'2027-01-02'},{name:'Done',priority:'high',due_date:'2026-01-01',done:true},{name:'Task 1',priority:'high',due_date:'2027-01-02'}];
+ const names=sort=>sortProjectTasks(rows,sort,'en').map(t=>t.name);
+ assert.deepEqual(names('due'),['Task 1','Task 2','Task 10','Done']);
+ assert.deepEqual(names('priority'),['Task 1','Task 10','Task 2','Done']);
+ assert.deepEqual(names('name'),['Done','Task 1','Task 2','Task 10']);
+ assert.deepEqual(names('invalid'),rows.map(t=>t.name));
+ assert.deepEqual(rows.map(t=>t.name),['Task 10','Task 2','Done','Task 1']);
 });
