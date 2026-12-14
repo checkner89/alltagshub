@@ -28,7 +28,7 @@ async function openAI(page,lang,tab='recipes'){await page.goto(url);await page.e
 async function generateAI(page,source){await page.locator('.alltagshub-ai .ai-main').evaluate(d=>{d.open=true});await page.locator('[data-ai-text]').fill(source);await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().waitFor()}
 async function noOverflow(page){const result=await page.evaluate(()=>{const p=window.panel,s=p.shadowRoot,main=s.querySelector('main'),nav=s.querySelector('nav');return {page:document.documentElement.scrollWidth-window.innerWidth,main:main.scrollWidth-main.clientWidth,nav:nav?nav.scrollWidth-nav.clientWidth:0,navDetails:nav&&nav.scrollWidth>nav.clientWidth+2?{width:nav.clientWidth,display:getComputedStyle(nav).display,viewport:innerWidth,children:[...nav.children].map(e=>({label:e.querySelector('summary')?.textContent||e.textContent?.slice(0,40),width:e.clientWidth,scroll:e.scrollWidth,open:e.open,rect:e.getBoundingClientRect().toJSON()}))}:null,offenders:main.scrollWidth>main.clientWidth+2?[...main.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>main.getBoundingClientRect().right+2&&!(e.parentElement&&e.parentElement.getBoundingClientRect().right>main.getBoundingClientRect().right+2)).slice(0,5).map(e=>e.tagName+'.'+String(e.className||'').trim().replace(/\s+/g,'.')+'['+(e.dataset?.action||'')+'] w='+Math.round(e.getBoundingClientRect().width)+' minW='+getComputedStyle(e).minWidth+' parent='+String(e.parentElement?.className||'')+' text='+(e.textContent||'').trim().slice(0,30)+' css='+(()=>{const c=getComputedStyle(e),q=getComputedStyle(e.parentElement);return JSON.stringify({d:c.display,w:c.width,ml:c.marginLeft,mr:c.marginRight,pos:c.position,gc:c.gridColumn,bs:c.boxSizing,pd:q.display,pw:q.width,ppl:q.paddingLeft,pgtc:q.gridTemplateColumns,pct:q.containerType,left:Math.round(e.getBoundingClientRect().left),pleft:Math.round(e.parentElement.getBoundingClientRect().left)})})()):[],viewport:innerWidth}});assert.ok(result.page<=2&&result.main<=2&&result.nav<=2,JSON.stringify(result))}
 try{
- for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' single task workspace 074 quick today and project search '+(dark?'dark':'light'),async()=>{
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' single task workspace 075 quick date and project search '+(dark?'dark':'light'),async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,colorScheme:dark?'dark':'light'});
   try{
    await openAI(page,lang,'projects');
@@ -79,12 +79,16 @@ try{
    const form=page.locator('.quick-task-editor');await form.waitFor();assert.equal(await form.locator('input').count(),1);
    await form.locator('[data-action="save"]').click();assert.equal(await page.evaluate(()=>window.savedQuick),undefined);
    const name=form.locator('[data-field="name"]');await name.fill('Clean worktop');
+   const tomorrow=form.locator('[data-action="quick-task-date"][data-id="tomorrow"]'),today=form.locator('[data-action="quick-task-date"][data-id="today"]');
+   await tomorrow.click();assert.equal(await tomorrow.getAttribute('aria-pressed'),'true');assert.equal(await name.inputValue(),'Clean worktop');
+   await today.click();assert.equal(await today.getAttribute('aria-pressed'),'true');assert.equal(await name.inputValue(),'Clean worktop');
+   if(dark)await tomorrow.click();
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
    await page.setViewportSize({width:390,height:844});
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-tasks-quick-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'});
    await name.press('Enter');await page.waitForFunction(()=>!!window.savedQuick);
    const payload=await page.evaluate(()=>window.savedQuick),task=payload.tasks.at(-1);
-   assert.equal(payload.tasks.length,100);assert.equal(task.name,'Clean worktop');assert.equal(task.project,'Kitchen');assert.equal(task.mode,'once');assert.equal(task.due_date,'2026-12-14');assert.equal(task.fixed,'p');assert.equal(task.minutes,15);
+   assert.equal(payload.tasks.length,100);assert.equal(task.name,'Clean worktop');assert.equal(task.project,'Kitchen');assert.equal(task.mode,'once');assert.equal(task.due_date,dark?'2026-12-15':'2026-12-14');assert.equal(task.fixed,'p');assert.equal(task.minutes,15);
    assert.deepEqual(payload.tasks.slice(0,99).map(t=>t.id),Array.from({length:99},(_,i)=>'task-'+i));
   }finally{await page.close()}
  });

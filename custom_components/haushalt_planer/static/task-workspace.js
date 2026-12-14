@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.74.0';
+import {displayDate} from './design-system.js?v=0.75.0';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6,10 +6,19 @@ const count=value=>Number.isSafeInteger(value)&&value>=0?value:0;
 function state(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let s=states.get(p);if(!s||s.scope!==scope){s={scope,quickId:'',pending:null,query:'',filter:'all',sort:'default',visible:new Map()};states.set(p,s)}return s}
 function allowed(p){return !!p.data&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.data.access?.restricted}
 function canCreate(p){return allowed(p)&&(p.hass?.user?.is_admin||p.canAddTask?.())}
+export function quickTaskDate(today,when='today'){
+ if(typeof today!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(today)||!['today','tomorrow'].includes(when))throw Error('Invalid quick task date');
+ const date=new Date(today+'T00:00:00Z');
+ if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==today)throw Error('Invalid quick task date');
+ if(when==='tomorrow')date.setUTCDate(date.getUTCDate()+1);
+ const result=date.toISOString().slice(0,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(result))throw Error('Invalid quick task date');
+ return result;
+}
 export function quickTaskValues(data,project=''){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(data?.today||''))throw Error('Missing current date');
+ const due_date=quickTaskDate(data?.today);
  const self=(data.people||[]).some(x=>x.id===data.self_person)?data.self_person:'';
- return {planned:true,mode:'once',due_date:data.today,minutes:15,days:[],count:1,fixed:self,project:String(project||'').trim().slice(0,100)};
+ return {planned:true,mode:'once',due_date,minutes:15,days:[],count:1,fixed:self,project:String(project||'').trim().slice(0,100)};
 }
 const searchText=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ß/g,'ss').trim();
 const searchTerms=query=>searchText(query).split(/\s+/).filter(Boolean);
@@ -77,7 +86,9 @@ export function installTaskWorkspace(Panel,locale){
  Panel.prototype.singleTaskView=function(){
   const s=state(this),task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);
   if(!task||s.quickId!==task.id)return originalSingle.call(this);
-  return `<div class="pageintro"><div><h2>${t('Aufgabe für heute','Task for today')}</h2><p>${t('Einmalig. Standarddauer 15 Minuten.','One time. Default duration 15 minutes.')}</p></div></div><form class="single-task-editor quick-task-editor"><article class="task-editor-card task-library-card"><h3>${t('Was steht an?','What needs doing?')}</h3>${this.field(task,'tasks','name',t('Aufgabe','Task'),'text','maxlength="100"')}<p class="quick-task-context">${esc(task.project?task.project+' · ':'')}${esc(task.fixed?(this.data.people||[]).find(x=>x.id===task.fixed)?.name||'':t('Automatische Zuteilung','Automatic assignment'))}</p><button type="button" data-action="quick-task-details">${t('Datum, Zuständigkeit und weitere Details','Date, assignment and more details')}</button></article><div class="head task-editor-actions"><button type="button" data-action="task-cancel-single">${t('Abbrechen','Cancel')}</button><button type="button" class="active" data-action="save" ${this.busy||this.conflict?'disabled':''}>${t('Für heute speichern','Save for today')}</button></div></form>`;
+  const today=quickTaskDate(this.data.today),tomorrow=quickTaskDate(today,'tomorrow');
+  const selected=task.due_date===today?'today':task.due_date===tomorrow?'tomorrow':'';
+  return `<div class="pageintro"><div><h2>${t('Schnelle Aufgabe','Quick task')}</h2><p>${t('Einmalig. Standarddauer 15 Minuten.','One time. Default duration 15 minutes.')}</p></div></div><form class="single-task-editor quick-task-editor"><article class="task-editor-card task-library-card"><h3>${t('Was steht an?','What needs doing?')}</h3>${this.field(task,'tasks','name',t('Aufgabe','Task'),'text','maxlength="100"')}<div class="quick-task-date" role="group" aria-label="${t('Fälligkeit','Due date')}"><span>${t('Fällig am','Due on')} · ${esc(displayDate(task.due_date))}</span><div class="quick-task-date-actions">${[['today',t('Heute','Today')],['tomorrow',t('Morgen','Tomorrow')]].map(([key,title])=>`<button type="button" data-action="quick-task-date" data-id="${key}" aria-pressed="${selected===key}" class="${selected===key?'active':''}" ${this.busy||this.conflict?'disabled':''}>${title}</button>`).join('')}</div></div><p class="quick-task-context">${esc(task.project?task.project+' · ':'')}${esc(task.fixed?(this.data.people||[]).find(x=>x.id===task.fixed)?.name||'':t('Automatische Zuteilung','Automatic assignment'))}</p><button type="button" data-action="quick-task-details">${t('Datum, Zuständigkeit und weitere Details','Date, assignment and more details')}</button></article><div class="head task-editor-actions"><button type="button" data-action="task-cancel-single">${t('Abbrechen','Cancel')}</button><button type="button" class="active" data-action="save" ${this.busy||this.conflict?'disabled':''}>${selected==='today'?t('Für heute speichern','Save for today'):selected==='tomorrow'?t('Für morgen speichern','Save for tomorrow'):t('Aufgabe speichern','Save task')}</button></div></form>`;
  };
  Panel.prototype.myTasksView=function(){
   let html=originalMy.call(this);if(this.taskFocusId||!canCreate(this))return html;
@@ -95,6 +106,12 @@ export function installTaskWorkspace(Panel,locale){
   const b=e.composedPath?.().find(x=>x?.dataset?.action)||e.target?.closest?.('[data-action]'),action=b?.dataset?.action;
   if(!allowed(this)||this.activeDialog||this.busy)return originalClick.call(this,e);
   if(action==='quick-task-today'||action==='project-quick-task'){if(action==='project-quick-task'&&(this.tab!=='projects'||!this.data.projects?.some(g=>g.name===b.dataset.id)))return;await this.openQuickTask(action==='project-quick-task'?b.dataset.id:'');return}
+  if(action==='quick-task-date'){
+   const s=state(this),task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);
+   if(!canCreate(this)||this.conflict||!task||s.quickId!==task.id||!['today','tomorrow'].includes(b.dataset.id))return;
+   task.due_date=quickTaskDate(this.data.today,b.dataset.id);this.render();
+   this.shadowRoot.querySelector('[data-action="quick-task-date"][data-id="'+b.dataset.id+'"]')?.focus();return;
+  }
   if(action==='quick-task-details'){if(state(this).quickId===this.taskFocusId){state(this).quickId='';this.render()}return}
   if(['project-preview-toggle','project-preview-collapse'].includes(action)&&this.tab==='projects'){
    const s=state(this),g=filterProjects(this.data.projects,s.query,s.filter,this.data.today).find(g=>g.name===b.dataset.id);if(!g)return;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {quickTaskValues,filterProjects,projectPreviewTasks,projectDeadline,projectDeadlineCounts,sortProjectTasks,projectVisibleCount,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
+import {quickTaskDate,quickTaskValues,filterProjects,projectPreviewTasks,projectDeadline,projectDeadlineCounts,sortProjectTasks,projectVisibleCount,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
 const data={today:'2026-12-14',people:[{id:'p',name:'Alex'}],self_person:'p',tasks:[],access:{actions:['task_add']},projects:[]};
 test('quick task uses a one-time date, linked person and bounded project',()=>{
  assert.deepEqual(quickTaskValues(data,' Kitchen '),{planned:true,mode:'once',due_date:data.today,minutes:15,days:[],count:1,fixed:'p',project:'Kitchen'});
@@ -102,4 +102,21 @@ test('project deadlines use household date and exclude completed or unscheduled 
  assert.deepEqual(filterProjects([g],'Late','today',today),[]);
  assert.deepEqual(filterProjects([g],'','overdue',''),[]);
  assert.deepEqual(projectDeadlineCounts(g,'2026-12-15'),{overdue:2,today:1});
+});
+
+test('quick dates follow the household date across month, year and leap-day boundaries',()=>{
+ assert.equal(quickTaskDate('2026-12-31','tomorrow'),'2027-01-01');
+ assert.equal(quickTaskDate('2028-02-28','tomorrow'),'2028-02-29');
+ assert.equal(quickTaskDate('2028-02-29','tomorrow'),'2028-03-01');
+ assert.equal(quickTaskDate('2026-03-29','tomorrow'),'2026-03-30');
+ assert.throws(()=>quickTaskDate('2026-02-30','tomorrow'));
+ assert.throws(()=>quickTaskDate('2026-12-31','next-week'));
+});
+test('quick date switch preserves task title, project and original cancellation baseline',async()=>{
+ const p=new Panel();await p.openQuickTask('Kitchen');const task=p.draft.tasks[0];task.name='Clean oven';const baseline=p.taskEditorBaseline;
+ const click=key=>p.click({composedPath:()=>[{dataset:{action:'quick-task-date',id:key}}]});
+ await click('tomorrow');assert.equal(task.due_date,'2026-12-15');assert.equal(task.name,'Clean oven');assert.equal(task.project,'Kitchen');assert.equal(p.taskEditorBaseline,baseline);assert.match(p.singleTaskView(),/Save for tomorrow/);
+ p.conflict=true;await click('today');assert.equal(task.due_date,'2026-12-15');p.conflict=false;
+ await click('today');assert.equal(task.due_date,data.today);await click('tomorrow');
+ await p.click({composedPath:()=>[{dataset:{action:'quick-task-details'}}]});assert.equal(task.due_date,'2026-12-15');assert.equal(p.singleTaskView(),'full editor');
 });
