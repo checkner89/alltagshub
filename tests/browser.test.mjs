@@ -1727,7 +1727,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
   }finally{await page.close()}
  });
 
- for(const lang of ['de','en'])await test(lang+' premium design viewport actual host layout and eight colour themes',async()=>{
+ for(const lang of ['de','en'])await test(lang+' premium design viewport actual host layout and seasonal themes 076',async()=>{
   const page=await browser.newPage({viewport:{width:1440,height:950},colorScheme:'light'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto(url);await page.evaluate(async({fixture,lang})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');const user={id:'designstudio-'+lang,name:'Alex',is_admin:true};const data={...structuredClone(fixture),access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle','shopping_toggle']}};data.preferences={...data.preferences,shopping_enabled:true,family_enabled:true};data.rows=[{id:'sample',name:'Sample task',date:data.today,person:'p',minutes:15,done:false}];h.hass={user,locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/change'))throw Error('Unexpected change during design preview');throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(h);window.host=h},{fixture,lang});
@@ -1757,6 +1757,22 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.locator('.workspace-header-theme').click();assert.equal(await p.getAttribute('data-theme'),'dark');
    await page.locator('[data-workspace-route="edit-general"]').click();await page.locator('[data-color-choice="linen"]').waitFor();assert.equal(await page.locator('[data-color-choice]').count(),11);
    for(const mode of ['light','dark']){await page.locator('[data-theme-choice="'+mode+'"]').click();for(const key of ['linen','green','mist','blue','purple','sand','clay','graphite','christmas','newyear','winter']){await page.locator('[data-color-choice="'+key+'"]').click();assert.equal(await p.getAttribute('data-device-accent'),key);assert.equal(await p.getAttribute('data-theme'),mode)}}
+   const {PALETTES,SEASONAL_PALETTE_KEYS}=await import('../custom_components/haushalt_planer/static/appearance.js');
+   const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
+   for(const mode of ['light','dark']){
+    await page.locator('[data-theme-choice="'+mode+'"]').click();
+    for(const key of SEASONAL_PALETTE_KEYS){
+     await page.locator('[data-color-choice="'+key+'"]').click();assert.equal(await page.locator('[data-color-choice="'+key+'"]').getAttribute('aria-pressed'),'true');
+     assert.equal(await p.evaluate(e=>getComputedStyle(e).getPropertyValue('--accent').trim()),PALETTES[key][mode][7]);
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:device:v1:designstudio-'+window.host.locale)).accent),key);
+     await route(page,'dashboard');
+     for(const [width,height] of [[1440,950],[390,844]]){
+      await page.setViewportSize({width,height});await settledNavigation(page);await noOverflow(page);
+      if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-seasonal-'+key+'-'+mode+'-'+width+'.png',folder).pathname,animations:'disabled'});
+     }
+     await page.setViewportSize({width:1440,height:950});await settledNavigation(page);await route(page,'edit-general');await page.locator('[data-color-choice="'+key+'"]').waitFor();assert.equal(await page.locator('[data-color-choice="'+key+'"]').getAttribute('aria-pressed'),'true');
+    }
+   }
    await page.locator('[data-theme-choice="system"]').click();assert.equal(await p.getAttribute('data-theme'),'light');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:device:v1:designstudio-'+window.host.locale)).theme),'system');
    await page.locator('[data-color-choice="linen"]').click();assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),false);
    for(const [width,height] of [[1440,950],[900,950],[390,844],[844,390],[390,844],[320,760]]){await page.setViewportSize({width,height});await settledNavigation(page);await noOverflow(page);if(width<=900)assert.equal(await page.locator('.workspace-sidebar').isVisible(),false)}

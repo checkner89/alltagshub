@@ -22,7 +22,7 @@ export const PALETTE_CSS=Object.entries(PALETTES).filter(([,p])=>p.light).map(([
 export const SEASONAL_CSS=SEASONAL_PALETTE_KEYS.map(key=>{
  const p=PALETTES[key],selector=':host([data-device-accent="'+key+'"])';
  const light='--seasonal-detail:'+p.detail[0],dark='--seasonal-detail:'+p.detail[1];
- return selector+'{'+light+'}'+selector.replace('])','][data-theme="dark"])')+'{'+dark+'}@media(prefers-color-scheme:dark){'+selector.replace('])',']:not([data-theme]))')+'{'+dark+'}}'+selector+' .workspace-greeting{background:linear-gradient(115deg,var(--surface) 55%,var(--hero));border-color:var(--line)}'+selector+' .workspace-greeting-date{color:var(--seasonal-detail)}';
+ return selector+'{'+light+'}'+selector.replace('])','][data-theme="dark"])')+'{'+dark+'}@media(prefers-color-scheme:dark){'+selector.replace('])',']:not([data-theme]))')+'{'+dark+'}}'+selector+' main :is(.dashboard-hero,.workspace-greeting){background:linear-gradient(115deg,var(--surface) 55%,var(--hero));border-color:var(--line)}'+selector+' main :is(.dashboard-hero h2,.workspace-greeting-date){color:var(--seasonal-detail)}';
 }).join('')+'.appearance-description{font-size:12px;font-weight:400;color:var(--muted);line-height:1.4}.appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}';
 // The preview uses the same silhouette and tonal windows as the header.
 function previewLogo(doc,key){
