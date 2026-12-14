@@ -143,7 +143,7 @@ export function renderStudio(p,t,main,h){
  const generated=!storedHere&&other?studioAdapt(safe(stored[other])||defaults(),device):null;
  const edit=r.studioDraft?.device===device?r.studioDraft:null;
  const layout=edit?edit.items:storedHere||generated;
- const live=()=>permitted(p)&&record(p)===r&&p.tab==='dashboard'&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.()&&!p.shadowRoot.querySelector('.device-settings');
+ const live=()=>permitted(p)&&record(p)===r&&p.tab==='dashboard'&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.(true)&&!p.shadowRoot.querySelector('.device-settings');
  const OWN={waste:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',note:'M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h6',undo:'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',templates:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'};
  const icon=key=>{let svg;if(OWN[key]){svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',OWN[key]);svg.append(path)}else svg=navIconSvg(doc,key);svg.classList.add('studio-icon');return svg};
  const focusAfter=key=>{if(!key)return;const node=[...p.shadowRoot.querySelectorAll('[data-studio-focus]')].find(x=>x.dataset.studioFocus===key);if(node&&!node.disabled)node.focus({preventScroll:true})};

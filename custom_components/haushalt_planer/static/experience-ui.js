@@ -2011,7 +2011,7 @@ function renderBudget(p,t){
 }
 export function installExperienceUI(Panel,locale){
  const originalEditor=Panel.prototype.hasActiveEditor;
- Panel.prototype.hasActiveEditor=function(){return !!record(this).studioDraft||originalEditor.call(this)};
+ Panel.prototype.hasActiveEditor=function(ignoreStudio=false){return !ignoreStudio&&!!record(this).studioDraft||originalEditor.call(this)};
  
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  const originalPictures=Panel.prototype.loadRecipePictures;if(typeof originalPictures==='function')Panel.prototype.loadRecipePictures=function(id){const key=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.pictureEpoch,id,this.recipeCurrent()?.images||[]]);return coalescedRead(this,key,()=>originalPictures.call(this,id))};
