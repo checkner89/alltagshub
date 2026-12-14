@@ -23,7 +23,7 @@ def clean_studio(value):
             if not isinstance(widget,dict):
                 raise ValueError('Ungültiges Dashboard-Widget.')
             key=widget.get('id'); size=widget.get('size','m')
-            if not isinstance(key,str) or key not in STUDIO_WIDGETS or key in seen or size not in STUDIO_SIZES:
+            if not isinstance(key,str) or key not in STUDIO_WIDGETS or key in seen or not isinstance(size,str) or size not in STUDIO_SIZES:
                 raise ValueError('Ungültiges Dashboard-Widget.')
             seen.add(key)
             result[device].append({'id':key,'size':size})
