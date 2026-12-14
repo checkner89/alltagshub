@@ -1665,6 +1665,16 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('.wall-saver').waitFor({state:'detached'});
   await page.locator('.wall-exit').click();
   await page.locator('.wall-pin').waitFor();
+  await page.locator('[data-wall-focus="pin-1"]').waitFor();
+  assert.equal(await page.locator('.wall-pin').getAttribute('aria-labelledby'),'wall-pin-heading');
+  await page.keyboard.press('Escape');
+  await page.locator('.wall-pin').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.wallFocus),'exit');
+  await page.locator('.wall-exit').click();
+  await page.locator('[data-wall-focus="pin-1"]').waitFor();
+  await page.keyboard.press('1');await page.keyboard.press('2');await page.keyboard.press('Backspace');
+  assert.match(await page.locator('.wall-pin-dots').getAttribute('aria-label'),/^1 /);
+  await page.keyboard.press('Backspace');
   for(const k of '1111')await page.locator('.wall-key',{hasText:new RegExp('^'+k+'$')}).click();
   await page.locator('.wall-key',{hasText:'OK'}).click();
   await page.locator('.wall-pin-error').waitFor();
@@ -1680,6 +1690,9 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('[data-wall-pin-retry]').waitFor();
   assert.ok(await page.locator('.wall').isVisible());
   assert.equal(await page.locator('.wall-key').filter({hasText:/^OK$/}).count(),0);
+  await page.setViewportSize({width:844,height:390});
+  assert.ok(await page.evaluate(()=>{const modal=window.panel.shadowRoot.querySelector('.wall-pin');return modal.scrollWidth<=modal.clientWidth+1}));
+  await page.setViewportSize({width:390,height:844});
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-lock-offline.png',import.meta.url).pathname,animations:'disabled'});
   // Recover by querying the server again, not from stale state.
   await page.evaluate(()=>{window.failWallStatus=false;window.pinSet=false});
