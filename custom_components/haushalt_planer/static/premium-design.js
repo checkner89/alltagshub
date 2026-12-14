@@ -1,9 +1,9 @@
-import {RULES_CSS} from './design-rules.js?v=0.75.0';
+import {RULES_CSS} from './design-rules.js?v=0.76.0';
 /* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
    https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
    Existing routes, palette values, permission checks and native controls are retained. */
 export const UNSLOP_CSS = `
-/* 0.47.0 — spacing, neutral chrome, legible type; keep all eight palette definitions. */
+/* 0.47.0 — spacing, neutral chrome, legible type; keep all existing palette definitions. */
 :host{--radius-control:8px;--radius-field:8px;--radius-card:16px;--radius-card-mobile:12px;--premium-card-radius:16px;--premium-card-gap:16px;--premium-elevation:none;--premium-duration:140ms;--ah-density:16px;--ah-label:13px;--ah-icon:18px}
 :host main :is(h2,h3),:host header .brand h1{font-weight:600;letter-spacing:normal}
 :host main h2{line-height:1.3}

@@ -120,3 +120,7 @@ Deadline filters and indicators use the household date from the current authoriz
 ### Quick task dates (0.75.0)
 
 Today remains the default. Offer optional Today and Tomorrow buttons with explicit pressed state and show the actual due date. Date selection changes only the existing draft, preserves title/project/assignment and retains keyboard focus. Use the household date and calendar-safe arithmetic.
+
+### Seasonal themes (0.76.0)
+
+Christmas, New Year's Eve and Winter are optional device-local palettes, selectable independently of light/dark/system mode. Preserve the existing eight palettes, typography, geometry and semantic status colours. No automatic date switching, animation or external images. Use accessible contrast and a restrained dashboard hero accent; verify actual desktop and phone layouts in both languages and both modes.

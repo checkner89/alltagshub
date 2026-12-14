@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PALETTES,PALETTE_KEYS,PALETTE_CSS} from '../custom_components/haushalt_planer/static/appearance.js';
+import {PALETTES,PALETTE_KEYS,PALETTE_CSS,SEASONAL_PALETTE_KEYS,SEASONAL_CSS} from '../custom_components/haushalt_planer/static/appearance.js';
 import {cleanDevice} from '../custom_components/haushalt_planer/static/device-ui.js';
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 const luminance=hex=>rgb(hex).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
 const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-test('eight curated palettes are validated; unsupported stored values fall back',()=>{assert.equal(PALETTE_KEYS.length,8);for(const key of PALETTE_KEYS)assert.equal(cleanDevice({accent:key}).accent,key);assert.equal(cleanDevice({accent:'<script>'}).accent,'linen');assert.match(PALETTE_CSS,/prefers-color-scheme:dark/);});
+test('eleven curated palettes are validated; unsupported stored values fall back',()=>{assert.equal(PALETTE_KEYS.length,11);for(const key of PALETTE_KEYS)assert.equal(cleanDevice({accent:key}).accent,key);assert.equal(cleanDevice({accent:'<script>'}).accent,'linen');assert.match(PALETTE_CSS,/prefers-color-scheme:dark/);});
 test('theme contrast for normal and accented text in light and dark mode',()=>{for(const [key,p] of Object.entries(PALETTES))for(const variant of ['light','dark']){const c=p[variant];if(!c)continue;for(const [a,b] of [[3,0],[3,1],[4,0],[4,1],[7,8],[7,0],[7,1],[7,9],[3,9]])assert.ok(ratio(c[a],c[b])>=4.5,key+' '+variant+' '+a+'/'+b+' = '+ratio(c[a],c[b]));assert.ok(ratio(c[6],c[1])>=3,key+' '+variant+' control border')}});
 
 import {DESIGN_CSS,parseUserDate,parseAppointmentText} from '../custom_components/haushalt_planer/static/design-system.js';
@@ -48,4 +48,11 @@ test('appointment text import reads title, date and time locally',()=>{
  assert.equal(parseAppointmentText('Parent evening\nJanuary 22, 2027 at 6:30 pm',t).start,'18:30');
  assert.deepEqual(parseAppointmentText('Zahnarzt 3.2. 9 Uhr, alternativ 10.2.',t).ambiguous,['2027-02-10']);
  assert.equal(parseAppointmentText('Kein Termin hier',t).date,'');
+});
+
+test('seasonal palettes are optional, distinct, bilingual and support all appearance modes',()=>{
+ assert.deepEqual(SEASONAL_PALETTE_KEYS,['christmas','newyear','winter']);
+ for(const key of SEASONAL_PALETTE_KEYS){const p=PALETTES[key];assert.equal(p.label.length,2);assert.equal(p.description.length,2);assert.equal(p.light.length,11);assert.equal(p.dark.length,11);assert.equal(cleanDevice({accent:key,theme:'system'}).theme,'system');assert.ok(SEASONAL_CSS.includes('data-device-accent="'+key+'"'));for(const [i,mode] of ['light','dark'].entries())for(const bg of [1,10])assert.ok(ratio(p.detail[i],p[mode][bg])>=4.5);}
+ assert.equal(new Set(SEASONAL_PALETTE_KEYS.map(key=>PALETTES[key].light[7])).size,3);
+ assert.doesNotMatch(SEASONAL_CSS,/animation:|@keyframes|url\(/);
 });

@@ -1,4 +1,4 @@
-import {PALETTE_KEYS,PALETTE_CSS,renderAppearance} from './appearance.js?v=0.75.0';
+import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,renderAppearance} from './appearance.js?v=0.76.0';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:''});
@@ -53,7 +53,7 @@ export function installDeviceUI(Panel,locale){
  Panel.prototype.render=function(){
   original.call(this);if(this.activeDialog)return;const r=record(this);
   if(!canAppearance(this)){r.open=false;this.removeAttribute('data-device-mode');this.removeAttribute('data-device-accent');this.style.removeProperty('--device-scale');if(typeof this.hass?.themes?.darkMode==='boolean')this.setAttribute('data-theme',this.hass.themes.darkMode?'dark':'light');else this.removeAttribute('data-theme');return}
-  apply(this,r);const root=this.shadowRoot,main=root.querySelector('main'),more=root.querySelector('.header-more-menu');root.append(el(this,'style',css+PALETTE_CSS));
+  apply(this,r);const root=this.shadowRoot,main=root.querySelector('main'),more=root.querySelector('.header-more-menu');root.append(el(this,'style',css+PALETTE_CSS+SEASONAL_CSS));
   const header=root.querySelector('header'),menu=root.querySelector('.header-more');
   if(header&&menu){const dark=this.getAttribute('data-theme')==='dark'||!this.hasAttribute('data-theme')&&this.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches;
    const toggle=button(this,'',()=>{const currentlyDark=this.getAttribute('data-theme')==='dark'||!this.hasAttribute('data-theme')&&this.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches;setAppearance(this,r,'theme',currentlyDark?'light':'dark');this.render();this.shadowRoot.querySelector('.workspace-header-theme')?.focus({preventScroll:true})});toggle.className='workspace-header-theme';const title=dark?t('Helles Design','Light mode'):t('Dunkles Design','Dark mode');toggle.setAttribute('aria-label',title);toggle.title=title;

@@ -2,6 +2,12 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.76.0
+
+- Drei optionale saisonale Designs: Weihnachten (Tannengrün, Cranberry, Elfenbein), Silvester (Mitternacht, Champagner, Gold) und Winter (Eisblau, Schnee, Schiefer). Alle unterstützen Hell, Dunkel und System.
+- Eigener saisonaler Auswahlbereich, dezente Akzente im Begrüßungsbereich und lokal gespeicherte Geräteeinstellungen. Keine Animationen, externen Bilder oder automatischen Designwechsel.
+- Kontrast-, Wechsel- und responsive Screenshot-Tests.
+
 ## 0.75.0
 
 - Schnelle Aufgaben direkt für heute oder morgen erfassen, ohne die vollständige Eingabemaske zu öffnen. Datum und Speichern-Aktion folgen der Auswahl; Titel, Projekt und Zuständigkeit bleiben erhalten.
