@@ -35,6 +35,12 @@ class DashboardStudioTests(unittest.TestCase):
                     {'desktop':[{'id':'shopping','size':'m'}]*25}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 dashboard.clean_studio(bad)
+    def test_new_widgets_and_options(self):
+        clean=dashboard.clean_studio({'desktop':[{'id':'weather','size':'s','settings':{'entity':'weather.home'}},{'id':'waste','size':'s','settings':{'entity':'calendar.abfall'}},{'id':'budget','size':'m'},{'id':'notes','size':'m','settings':{'text':'Hallo'}},{'id':'notes','key':'notes-2','size':'s'}]})
+        self.assertEqual(len(clean['desktop']),5)
+        for bad in ({'desktop':[{'id':'weather','settings':{'entity':'calendar.x'}}]},{'desktop':[{'id':'waste','settings':{'entity':'weather.x'}}]},{'desktop':[{'id':'notes','settings':{'text':'x'*501}}]},{'desktop':[{'id':'budget','key':'budget-2'}]}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                dashboard.clean_studio(bad)
     def test_normalization_and_empty_layout(self):
         self.assertEqual(dashboard.clean_studio({'mobile':[{'id':'tasks','extra':1}]}),
                          {'mobile':[{'id':'tasks','size':'m'}]})

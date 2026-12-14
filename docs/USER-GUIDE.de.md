@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.65.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.66.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -68,7 +68,10 @@ Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im A
 
 Über **Startseite anpassen** neben den Startoptionen stellst du dir die Startseite selbst zusammen. Im normalen Alltag siehst du nur deine Karten, die Bearbeitungselemente erscheinen erst im Bearbeitungsmodus.
 
-- **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Vorräte, Hauswartung, Hinweise, Wochenziele und Schnellaktionen. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
+- **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Einkaufsbudget, Vorräte, Hauswartung, Hinweise, Wetter, Abfuhr, Wochenziele, Schnellaktionen und Notiz. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
+- **Wetter, Abfuhr, Budget und Notiz (ab 0.66.0):** Wetter zeigt eine Wetter-Entität aus Home Assistant, ohne Auswahl die des Wandmodus oder die erste vorhandene. Abfuhr zeigt die nächste Abholung aus einem Kalender, ohne Auswahl aus dem Kalender der Müllabfuhr-Einstellung, und am Vortag den Hinweis zum Rausstellen. Einkaufsbudget zeigt, was im Monat übrig ist. Notiz zeigt deinen eigenen Text, den du über das Zahnrad einträgst; Notizen kannst du mehrfach anlegen. Notiztexte werden nicht mit exportiert.
+
+Screenshot: [Widgets für Wetter, Abfuhr, Budget und Notiz](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-widgets.png)
 - **Größen:** S zeigt eine Kennzahl, M eine Kennzahl mit dem Nächsten, L eine Liste zum Abhaken, XL die Liste über die volle Breite. Am Desktop wählst du die Größe über S, M, L, XL oder ziehst an der Ecke unten rechts, auf dem Smartphone über die Auswahl.
 - **Optionen:** Über das Zahnrad legst du je Widget fest, wessen Aufgaben es zeigt, ob heute oder die ganze Woche und wie viele Einträge höchstens.
 - **Verschieben:** am Griff ⋮⋮ mit Maus oder Finger, auf Touchgeräten auch durch langes Drücken auf eine Karte, oder mit den Pfeiltasten, wenn der Griff fokussiert ist. Die anderen Karten rücken nach, nichts überlappt.
@@ -555,7 +558,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.65.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.66.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

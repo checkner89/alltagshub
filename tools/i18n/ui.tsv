@@ -2628,3 +2628,38 @@ digits entered	chiffres saisis	cijfers ingevoerd
 Dismiss screensaver	Fermer l'économiseur d'écran	Schermbeveiliging sluiten
 Calendar unavailable	Calendrier indisponible	Agenda niet beschikbaar
 Lock status unavailable	État du verrou indisponible	Vergrendelingsstatus niet beschikbaar
+Weather	Météo	Weer
+Collection	Collecte	Ophaling
+Current weather from Home Assistant	Météo actuelle de Home Assistant	Actueel weer uit Home Assistant
+Next pickup from a calendar	Prochaine collecte depuis un calendrier	Volgende ophaling uit een agenda
+Spent and left this month	Dépensé et restant ce mois	Uitgegeven en over deze maand
+Your own text, also several	Votre propre texte, plusieurs possibles	Eigen tekst, ook meerdere
+No weather available. Pick a weather entity with the gear.	Pas de météo disponible. Choisissez une entité météo avec la roue dentée.	Geen weer beschikbaar. Kies een weer-entiteit via het tandwiel.
+Cloudy	Nuageux	Bewolkt
+Severe weather	Intempéries	Noodweer
+Fog	Brouillard	Mist
+Hail	Grêle	Hagel
+Thunderstorm	Orage	Onweer
+Thunder and rain	Orage et pluie	Onweer met regen
+Partly cloudy	Partiellement nuageux	Half bewolkt
+Heavy rain	Fortes pluies	Zware regen
+Rain	Pluie	Regen
+Snow	Neige	Sneeuw
+Sleet	Neige fondue	Natte sneeuw
+Sunny	Ensoleillé	Zonnig
+Windy	Venteux	Winderig
+Windy and cloudy	Venteux et nuageux	Winderig en bewolkt
+Humidity	Humidité	Luchtvochtigheid
+Wind	Vent	Wind
+Feels like	Ressenti	Voelt als
+Pick the collection calendar with the gear.	Choisissez le calendrier de collecte avec la roue dentée.	Kies de ophaalagenda via het tandwiel.
+No pickup planned.	Aucune collecte prévue.	Geen ophaling gepland.
+In 	Dans 	Over 
+Put it out tonight.	À sortir ce soir.	Vanavond buiten zetten.
+spent this month	dépensé ce mois	uitgegeven deze maand
+No monthly budget set.	Aucun budget mensuel défini.	Geen maandbudget ingesteld.
+over budget	au-dessus du budget	boven budget
+left this month	restant ce mois	over deze maand
+spent	dépensé	uitgegeven
+No note yet. Add text with the gear.	Pas encore de note. Ajoutez du texte avec la roue dentée.	Nog geen notitie. Voeg tekst toe via het tandwiel.
+Weather entity	Entité météo	Weer-entiteit

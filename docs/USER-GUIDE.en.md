@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.65.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.66.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -68,7 +68,10 @@ Setup requires HA administrator rights. All settings live in the Alltagshub pane
 
 Use **Customize start page** next to the start options to put your start page together. In everyday use you only see your cards; edit controls appear only in edit mode.
 
-- **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, pantry, maintenance, reminders, weekly goals and quick actions. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
+- **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, shopping budget, pantry, maintenance, reminders, weather, collection, weekly goals, quick actions and note. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
+- **Weather, collection, budget and note (from 0.66.0):** Weather shows a Home Assistant weather entity, by default the wall display one or the first available. Collection shows the next pickup from a calendar, by default the calendar from the waste collection setting, and a reminder the day before. Shopping budget shows what is left this month. Note shows your own text, entered with the gear; you can add several notes. Note texts are never exported.
+
+Screenshot: [Weather, collection, budget and note widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-widgets.png)
 - **Sizes:** S shows a number, M a number with what comes next, L a list to tick off, XL the list across the full width. On desktop pick S, M, L, XL or drag the corner at the bottom right; on phones use the picker.
 - **Options:** the gear sets per widget whose tasks it shows, today or the whole week, and the most entries it lists.
 - **Moving:** use the ⋮⋮ grip with mouse or finger, on touch devices also a long press on a card, or the arrow keys when the grip has focus. Other cards move along; nothing overlaps.
@@ -553,7 +556,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.65.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.66.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

@@ -2628,3 +2628,38 @@ digits entered	wprowadzone cyfry	cifre indtastet	dígitos introducidos	cifre ins
 Dismiss screensaver	Zamknij wygaszacz	Luk pauseskærm	Cerrar salvapantallas	Chiudi salvaschermo	Stäng skärmsläckare
 Calendar unavailable	Kalendarz niedostępny	Kalender ikke tilgængelig	Calendario no disponible	Calendario non disponibile	Kalender inte tillgänglig
 Lock status unavailable	Stan blokady niedostępny	Låsestatus ikke tilgængelig	Estado del bloqueo no disponible	Stato del blocco non disponibile	Låsstatus inte tillgänglig
+Weather	Pogoda	Vejr	Tiempo	Meteo	Väder
+Collection	Wywóz	Afhentning	Recogida	Raccolta	Hämtning
+Current weather from Home Assistant	Aktualna pogoda z Home Assistant	Aktuelt vejr fra Home Assistant	Tiempo actual de Home Assistant	Meteo attuale da Home Assistant	Aktuellt väder från Home Assistant
+Next pickup from a calendar	Następny wywóz z kalendarza	Næste afhentning fra en kalender	Próxima recogida desde un calendario	Prossima raccolta da un calendario	Nästa hämtning från en kalender
+Spent and left this month	Wydane i pozostałe w tym miesiącu	Brugt og tilbage denne måned	Gastado y restante este mes	Speso e rimasto questo mese	Använt och kvar denna månad
+Your own text, also several	Własny tekst, także kilka	Din egen tekst, også flere	Tu propio texto, también varios	Testo tuo, anche più di uno	Egen text, även flera
+No weather available. Pick a weather entity with the gear.	Brak pogody. Wybierz encję pogody kołem zębatym.	Intet vejr tilgængeligt. Vælg en vejrentitet med tandhjulet.	No hay tiempo disponible. Elige una entidad del tiempo con el engranaje.	Meteo non disponibile. Scegli un'entità meteo con l'ingranaggio.	Inget väder tillgängligt. Välj en väderentitet med kugghjulet.
+Cloudy	Pochmurno	Overskyet	Nublado	Nuvoloso	Mulet
+Severe weather	Burza	Uvejr	Temporal	Maltempo	Oväder
+Fog	Mgła	Tåge	Niebla	Nebbia	Dimma
+Hail	Grad	Hagl	Granizo	Grandine	Hagel
+Thunderstorm	Burza z piorunami	Tordenvejr	Tormenta	Temporale	Åska
+Thunder and rain	Burza z deszczem	Torden og regn	Tormenta con lluvia	Temporale con pioggia	Åska och regn
+Partly cloudy	Częściowe zachmurzenie	Delvis skyet	Parcialmente nublado	Parzialmente nuvoloso	Delvis molnigt
+Heavy rain	Ulewa	Skybrud	Lluvia intensa	Pioggia forte	Kraftigt regn
+Rain	Deszcz	Regn	Lluvia	Pioggia	Regn
+Snow	Śnieg	Sne	Nieve	Neve	Snö
+Sleet	Deszcz ze śniegiem	Slud	Aguanieve	Nevischio	Snöblandat regn
+Sunny	Słonecznie	Solrigt	Soleado	Soleggiato	Soligt
+Windy	Wietrznie	Blæsende	Ventoso	Ventoso	Blåsigt
+Windy and cloudy	Wietrznie i pochmurno	Blæsende og skyet	Ventoso y nublado	Ventoso e nuvoloso	Blåsigt och mulet
+Humidity	Wilgotność	Luftfugtighed	Humedad	Umidità	Luftfuktighet
+Wind	Wiatr	Vind	Viento	Vento	Vind
+Feels like	Odczuwalna	Føles som	Sensación	Percepita	Känns som
+Pick the collection calendar with the gear.	Wybierz kalendarz wywozu kołem zębatym.	Vælg affaldskalenderen med tandhjulet.	Elige el calendario de recogida con el engranaje.	Scegli il calendario della raccolta con l'ingranaggio.	Välj hämtningskalendern med kugghjulet.
+No pickup planned.	Brak zaplanowanego wywozu.	Ingen afhentning planlagt.	No hay recogida prevista.	Nessuna raccolta prevista.	Ingen hämtning planerad.
+In 	Za 	Om 	En 	Tra 	Om 
+Put it out tonight.	Wystaw dziś wieczorem.	Stil den ud i aften.	Sácalo esta noche.	Da mettere fuori stasera.	Ställ ut i kväll.
+spent this month	wydane w tym miesiącu	brugt denne måned	gastado este mes	speso questo mese	använt denna månad
+No monthly budget set.	Nie ustawiono budżetu miesięcznego.	Intet månedsbudget sat.	No hay presupuesto mensual.	Nessun budget mensile impostato.	Ingen månadsbudget angiven.
+over budget	ponad budżet	over budget	por encima del presupuesto	oltre il budget	över budget
+left this month	zostało w tym miesiącu	tilbage denne måned	restante este mes	rimasto questo mese	kvar denna månad
+spent	wydane	brugt	gastado	speso	använt
+No note yet. Add text with the gear.	Brak notatki. Dodaj tekst kołem zębatym.	Ingen note endnu. Tilføj tekst med tandhjulet.	Aún no hay nota. Añade texto con el engranaje.	Nessuna nota. Aggiungi testo con l'ingranaggio.	Ingen anteckning än. Lägg till text med kugghjulet.
+Weather entity	Encja pogody	Vejrentitet	Entidad del tiempo	Entità meteo	Väderentitet

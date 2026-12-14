@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub: chores, meals, shopping and family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.65.0-115e55" alt="Version 0.65.0">
+<img src="https://img.shields.io/badge/Version-0.66.0-115e55" alt="Version 0.66.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -60,7 +60,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 ## What you get
 
-- **Your start page:** put it together from twelve widgets in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
+- **Your start page:** put it together from sixteen widgets including weather, waste collection and notes in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list. Photo frame from your Home Assistant media folder, dimmer at night, child lock with a PIN.
 - **Fair chores:** recurring tasks are shared by availability, absences and a weekly time budget.

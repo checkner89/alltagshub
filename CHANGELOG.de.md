@@ -2,6 +2,15 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.66.0
+
+Vier neue Widgets für die Startseite mit echten Daten.
+
+- **Wetter:** Zustand und Temperatur aus einer Wetter-Entität in Home Assistant, ab Größe M mit Luftfeuchte und Wind. Standard ist die Entität des Wandmodus oder die erste vorhandene, eine andere wählst du über das Zahnrad.
+- **Abfuhr:** die nächste Abholung aus einem Kalender, zum Beispiel „Morgen · Papiertonne“, am Vortag mit Hinweis zum Rausstellen. Standard ist der Kalender aus der Müllabfuhr-Einstellung.
+- **Einkaufsbudget:** was im Monat übrig ist, ab Größe M mit Ausgaben und Budget.
+- **Notiz:** dein eigener Text mit bis zu 500 Zeichen, auch mehrere Notizen. Notiztexte landen nicht in exportierten Layout-Dateien.
+
 ## 0.65.0
 
 Kalender und Familie.

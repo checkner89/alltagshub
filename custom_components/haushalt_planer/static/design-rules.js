@@ -359,6 +359,9 @@ export const STUDIO_CSS = String.raw`
 :host .studio-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 :host .studio-quick-action:not(#x){display:grid;justify-items:center;gap:6px;min-height:76px;padding:10px 6px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);font-size:var(--fs-label,13px);font-weight:600}
 :host .studio-hints{display:grid;gap:2px}
+:host .studio-note{margin:0;white-space:pre-wrap;font-size:var(--fs-body,15px);line-height:1.45}
+:host .studio-options-wide .studio-option:has(textarea){grid-column:1/-1}
+:host .studio-option textarea{width:100%;box-sizing:border-box;min-height:88px;resize:vertical;font:inherit}
 :host main .studio-hints .intelligent-row:not(#x){border:0;padding-inline:0}
 :host .studio-empty{grid-column:1/-1;margin:0;padding:24px;border:1px dashed var(--line);border-radius:var(--card-radius,20px);color:var(--muted);text-align:center}
 /* Edit mode */

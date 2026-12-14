@@ -2,6 +2,15 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.66.0
+
+Four new start page widgets with real data.
+
+- **Weather:** current condition and temperature from a Home Assistant weather entity, with humidity and wind from size M. By default the wall display entity or the first one found; pick another with the gear.
+- **Collection:** the next pickup from a calendar, for example "Tomorrow · Paper bin", with a reminder the day before. By default the calendar from the waste collection setting.
+- **Shopping budget:** what is left this month, with spent and budget from size M.
+- **Note:** your own text up to 500 characters, also several notes. Note texts stay out of exported layout files.
+
 ## 0.65.0
 
 Calendar and family.

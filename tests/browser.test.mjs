@@ -128,6 +128,38 @@ try{
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' Dashboard Studio weather, collection, budget and note widgets',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:920}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+    const de=lang==='de',tomorrow=new Date(p.data.today+'T12:00:00');tomorrow.setDate(tomorrow.getDate()+1);const day=tomorrow.toISOString().slice(0,10);
+    p.hass.states={...(p.hass.states||{}),'weather.home':{entity_id:'weather.home',state:'partlycloudy',attributes:{friendly_name:de?'Zuhause':'Home',temperature:7.4,temperature_unit:'°C',humidity:81,wind_speed:12,wind_speed_unit:'km/h'}},'calendar.waste':{entity_id:'calendar.waste',state:'off',attributes:{friendly_name:de?'Abfall':'Waste',message:de?'Papiertonne':'Paper bin',start_time:day+' 06:00:00'}}};
+    p.data.shopping_budget={month:'2026-11',spent_cents:21450,budget_cents:40000,remaining_cents:18550,entries:[],count:3};
+    p.dashboardLayout={...p.dashboardDefault(),studio:{desktop:[{id:'weather',size:'s'},{id:'waste',size:'s',settings:{entity:'calendar.waste'}},{id:'budget',size:'m'},{id:'notes',size:'m',settings:{text:de?'Oma Geburtstag am Samstag':'Grandma birthday on Saturday'}}]}};
+    const request=p.request.bind(p);p.request=async(type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.saved=structuredClone(payload.layout);return window.saved}return request(type,payload)};p.render()},lang);
+   const grid=page.locator('.studio-grid');await grid.waitFor();
+   const weather=page.locator('[data-studio-key="weather"]');assert.match(await weather.textContent(),/7 °C/);assert.match(await weather.textContent(),lang==='de'?/Teils bewölkt/:/Partly cloudy/);
+   assert.match(await page.locator('[data-studio-key="waste"]').textContent(),lang==='de'?/Morgen.*Papiertonne/:/Tomorrow.*Paper bin/);
+   assert.match(await page.locator('[data-studio-key="budget"]').textContent(),/185/);
+   assert.match(await page.locator('[data-studio-key="notes"]').textContent(),lang==='de'?/Oma/:/Grandma/);
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-studio-widgets.png',import.meta.url).pathname,animations:'disabled'});
+   // A second note with its own text, edited through the gear; exported files never contain note text.
+   await page.locator('[data-studio-edit]').click();await page.locator('[data-studio-panel="library"]').click();
+   await page.locator('[data-studio-add="notes"]').click();await page.locator('.studio-panel-close').click();
+   const second=page.locator('[data-studio-key="notes-2"]');await second.locator('[data-studio-settings]').click();
+   await second.locator('textarea').fill('Milch holen');await second.locator('textarea').blur();
+   await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('[data-studio-key="notes-2"] .studio-note')?.textContent==='Milch holen');
+   await page.locator('[data-studio-panel="more"]').click();
+   const download=page.waitForEvent('download');await page.locator('[data-studio-transfer-export]').click();
+   const text=await (await download).createReadStream().then(s=>new Promise(r=>{let d='';s.on('data',c=>d+=c);s.on('end',()=>r(d))}));
+   assert.doesNotMatch(text,/Milch|Oma|Grandma/);assert.match(text,/calendar\.waste/);
+   await page.locator('[data-studio-done]').click();await page.waitForFunction(()=>window.saved?.studio?.desktop?.some(x=>x.key==='notes-2'&&x.settings?.text==='Milch holen'));
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio wall tablet template '+(dark?'dark':'light'),async()=>{
   const page=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true,colorScheme:dark?'dark':'light'});
   try{

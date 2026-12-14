@@ -2,7 +2,7 @@
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.65.0';
+import {navIconSvg} from './design-system.js?v=0.66.0';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -22,6 +22,10 @@ export const STUDIO_WIDGETS=Object.freeze({
  pantry:{group:'kitchen',icon:'pantry',size:'m',route:'pantry',module:'pantry',settings:['limit']},
  maintenance:{group:'home',icon:'maintenance',size:'m',route:'maintenance',module:'maintenance',settings:['limit']},
  hints:{group:'home',icon:'notifications',size:'m',route:null,settings:[]},
+ weather:{group:'home',icon:'sun',size:'s',route:null,module:'weather',settings:['weather']},
+ waste:{group:'home',icon:'waste',size:'s',route:null,module:'waste',settings:['waste']},
+ budget:{group:'kitchen',icon:'finance',size:'s',route:'shopping',module:'budget',settings:[]},
+ notes:{group:'motivation',icon:'note',size:'m',route:null,multi:true,settings:['text']},
  challenges:{group:'motivation',icon:'challenges',size:'m',route:'challenges',module:'challenges',settings:[]},
  quick:{group:'motivation',icon:'plus',size:'m',route:null,settings:[]}
 });
@@ -47,6 +51,9 @@ function cleanSettings(id,value,{personal=true}={}){
  if(spec.includes('person')&&personal&&typeof value.person==='string'&&value.person.length<=64)out.person=value.person;
  if(spec.includes('range')&&['today','week'].includes(value.range))out.range=value.range;
  if(spec.includes('limit')&&LIMITS.includes(value.limit))out.limit=value.limit;
+ if(spec.includes('weather')&&typeof value.entity==='string'&&/^weather\.[a-z0-9_]{1,200}$/.test(value.entity))out.entity=value.entity;
+ if(spec.includes('waste')&&typeof value.entity==='string'&&/^calendar\.[a-z0-9_]{1,200}$/.test(value.entity))out.entity=value.entity;
+ if(spec.includes('text')&&personal&&typeof value.text==='string'&&value.text.length<=500)out.text=value.text;
  return out;
 }
 // Validates and normalises one device layout. Unknown entries make the document invalid.
@@ -118,11 +125,12 @@ export function renderStudio(p,t,main,h){
  const data=p.data,doc=p.ownerDocument,device=r.studioDraft?.device||studioDevice(p,phoneViewport);
  const routes=new Set(p.navigationGroups().flatMap(g=>g[3]).map(([key])=>key));
  const prefs=data.preferences||{};
- const enabled={week:routes.has('week'),projects:routes.has('projects')||(data.projects||[]).length>0,meals:routes.has('meals'),shopping:routes.has('shopping'),pantry:routes.has('pantry'),maintenance:routes.has('maintenance'),challenges:!!data.challenges&&prefs.challenges_enabled!==false};
+ const weatherStates=p.platformClient?.entityStates?.('weather')||{},calendarStates=p.platformClient?.entityStates?.('calendar')||{};
+ const enabled={weather:Object.keys(weatherStates).length>0,waste:Object.keys(calendarStates).length>0,budget:!!data.shopping_budget&&routes.has('shopping'),week:routes.has('week'),projects:routes.has('projects')||(data.projects||[]).length>0,meals:routes.has('meals'),shopping:routes.has('shopping'),pantry:routes.has('pantry'),maintenance:routes.has('maintenance'),challenges:!!data.challenges&&prefs.challenges_enabled!==false};
  const allowed=new Set(Object.entries(STUDIO_WIDGETS).filter(([,w])=>!w.module||enabled[w.module]).map(([id])=>id));
  const familyRoute=routes.has('family')?'family':routes.has('people-view')?'people-view':null;
- const label=id=>({tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions')})[id];
- const describe=id=>({tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap')})[id];
+ const label=id=>({tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note')})[id];
+ const describe=id=>({tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several')})[id];
  const groups=[['organize',t('Organisation','Organisation')],['kitchen',t('Küche & Einkauf','Kitchen & shopping')],['home',t('Zuhause','Home')],['motivation',t('Motivation & Schnellzugriff','Motivation & shortcuts')]];
  const deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet','Wall tablet')};
  const legacy=todayCards(p);
@@ -136,7 +144,7 @@ export function renderStudio(p,t,main,h){
  const edit=r.studioDraft?.device===device?r.studioDraft:null;
  const layout=edit?edit.items:storedHere||generated;
  const live=()=>permitted(p)&&record(p)===r&&p.tab==='dashboard'&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.()&&!p.shadowRoot.querySelector('.device-settings');
- const OWN={undo:'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',templates:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'};
+ const OWN={waste:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',note:'M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h6',undo:'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',templates:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'};
  const icon=key=>{let svg;if(OWN[key]){svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',OWN[key]);svg.append(path)}else svg=navIconSvg(doc,key);svg.classList.add('studio-icon');return svg};
  const focusAfter=key=>{if(!key)return;const node=[...p.shadowRoot.querySelectorAll('[data-studio-focus]')].find(x=>x.dataset.studioFocus===key);if(node&&!node.disabled)node.focus({preventScroll:true})};
  const redraw=key=>{p.render();focusAfter(key)};
@@ -356,6 +364,40 @@ export function renderStudio(p,t,main,h){
    if(!rows.length){body.append(empty(t('Aktuell gibt es keine Hinweise.','No reminders right now.')));return}
    const box=el(p,'div');box.className='studio-hints';for(const row of rows.slice(0,size==='m'?3:8))box.append(row);body.append(box);
   },
+  weather(size,s,body){
+   const id=s.entity||p.wallPreferences?.().weather||Object.keys(weatherStates)[0],state=id?weatherStates[id]:null;
+   if(!state||['unknown','unavailable'].includes(state.state)){body.append(empty(t('Kein Wetter verfügbar. Wähle eine Wetter-Entität über das Zahnrad.','No weather available. Pick a weather entity with the gear.')));return}
+   const a=state.attributes||{},names={'clear-night':t('Klar','Clear'),cloudy:t('Bewölkt','Cloudy'),exceptional:t('Unwetter','Severe weather'),fog:t('Nebel','Fog'),hail:t('Hagel','Hail'),lightning:t('Gewitter','Thunderstorm'),'lightning-rainy':t('Gewitter mit Regen','Thunder and rain'),partlycloudy:t('Teils bewölkt','Partly cloudy'),pouring:t('Starkregen','Heavy rain'),rainy:t('Regen','Rain'),snowy:t('Schnee','Snow'),'snowy-rainy':t('Schneeregen','Sleet'),sunny:t('Sonnig','Sunny'),windy:t('Windig','Windy'),'windy-variant':t('Windig und bewölkt','Windy and cloudy')};
+   const temp=Number.isFinite(a.temperature)?Math.round(a.temperature)+' '+(a.temperature_unit||'°C'):'–';
+   body.append(metric(temp,names[state.state]||state.state));
+   if(size==='s')return;
+   const facts=[Number.isFinite(a.humidity)?t('Luftfeuchte','Humidity')+' '+Math.round(a.humidity)+' %':'',Number.isFinite(a.wind_speed)?t('Wind','Wind')+' '+Math.round(a.wind_speed)+' '+(a.wind_speed_unit||'km/h'):'',size!=='m'&&Number.isFinite(a.apparent_temperature)?t('Gefühlt','Feels like')+' '+Math.round(a.apparent_temperature)+' '+(a.temperature_unit||'°C'):'',size!=='m'&&Number.isFinite(a.pressure)?Math.round(a.pressure)+' '+(a.pressure_unit||'hPa'):''].filter(Boolean);
+   if(facts.length){const meta=el(p,'p',facts.join(' · '));meta.className='studio-meta';body.append(meta)}
+  },
+  waste(size,s,body){
+   const id=s.entity||data.collection?.calendar||'',state=id?calendarStates[id]:null,a=state?.attributes||{};
+   if(!id||!state){body.append(empty(t('Wähle über das Zahnrad den Abfallkalender.','Pick the collection calendar with the gear.')));return}
+   const start=String(a.start_time||'').slice(0,10);
+   if(!a.message||!start){body.append(empty(t('Keine Abholung geplant.','No pickup planned.')));return}
+   const diff=Math.round((new Date(start+'T12:00:00')-new Date(String(data.today)+'T12:00:00'))/86400000);
+   const when=diff<=0?t('Heute','Today'):diff===1?t('Morgen','Tomorrow'):t('In ','In ')+diff+' '+t('Tagen','days');
+   if(size==='s'){body.append(metric(when,String(a.message)));body.querySelector('.studio-metric')?.classList.add('studio-metric-text');return}
+   const ul=list();ul.append(textRow(String(a.message),[when,start].filter(Boolean).join(' · ')));body.append(ul);
+   if(diff===1){const tip=el(p,'p',t('Heute Abend rausstellen.','Put it out tonight.'));tip.className='studio-next';body.append(tip)}
+  },
+  budget(size,s,body){
+   const b=data.shopping_budget||{},money=c=>{try{return new Intl.NumberFormat(t('de-DE','en-GB'),{style:'currency',currency:'EUR'}).format((Number(c)||0)/100)}catch{return ((Number(c)||0)/100).toFixed(2)+' €'}};
+   if(!b.budget_cents){body.append(metric(money(b.spent_cents),t('ausgegeben diesen Monat','spent this month')));if(size!=='s')body.append(empty(t('Kein Monatsbudget gesetzt.','No monthly budget set.')));return}
+   const left=b.remaining_cents??(b.budget_cents-b.spent_cents);
+   body.append(metric(money(left),left<0?t('über dem Budget','over budget'):t('übrig diesen Monat','left this month')));
+   if(size==='s')return;
+   const row=textRow(money(b.spent_cents)+' / '+money(b.budget_cents),t('ausgegeben','spent'));row.append(bar(b.spent_cents,b.budget_cents));const ul=list();ul.append(row);body.append(ul);
+  },
+  notes(size,s,body){
+   const text=String(s.text||'').trim();
+   if(!text){body.append(empty(t('Noch keine Notiz. Text über das Zahnrad eintragen.','No note yet. Add text with the gear.')));return}
+   const note=el(p,'p',size==='s'&&text.length>90?text.slice(0,88)+' …':text);note.className='studio-note';body.append(note);
+  },
   challenges(size,s,body){
    const c=data.challenges;const points=c?.personal?.points??c?.household?.points??0;
    if(size==='s'){body.append(metric(points,t('Punkte','points')));return}
@@ -449,6 +491,8 @@ export function renderStudio(p,t,main,h){
   if(spec.includes('person')){const s=el(p,'select');for(const [v,text] of [['',t('Ich','Me')],['all',t('Alle','Everyone')],...(data.access?.others===true?(data.people||[]).map(x=>[x.id,x.name]):[])]){const o=el(p,'option',text);o.value=v;o.selected=(item.settings?.person||'')===v;s.append(o)}s.addEventListener('change',()=>set('person',s.value));field(t('Person','Person'),s,'person')}
   if(spec.includes('range')){const s=el(p,'select');for(const [v,text] of [['today',t('Heute','Today')],['week',t('Diese Woche','This week')]]){const o=el(p,'option',text);o.value=v;o.selected=(item.settings?.range||'today')===v;s.append(o)}s.addEventListener('change',()=>set('range',s.value==='today'?'':s.value));field(t('Zeitraum','Period'),s,'range')}
   if(spec.includes('limit')){const s=el(p,'select');const auto=el(p,'option',t('Automatisch','Automatic'));auto.value='';s.append(auto);for(const n of LIMITS){const o=el(p,'option',String(n));o.value=String(n);o.selected=item.settings?.limit===n;s.append(o)}s.addEventListener('change',()=>set('limit',s.value?Number(s.value):''));field(t('Höchstens','At most'),s,'limit')}
+  for(const [kind,states,labelText] of [['weather',weatherStates,t('Wetter-Entität','Weather entity')],['waste',calendarStates,t('Abfallkalender','Collection calendar')]]){if(!spec.includes(kind))continue;const s=el(p,'select');const auto=el(p,'option',t('Automatisch','Automatic'));auto.value='';s.append(auto);for(const [id,st] of Object.entries(states)){const o=el(p,'option',String(st?.attributes?.friendly_name||id));o.value=id;o.selected=item.settings?.entity===id;s.append(o)}s.addEventListener('change',()=>set('entity',s.value));field(labelText,s,'entity')}
+  if(spec.includes('text')){const area=el(p,'textarea');area.maxLength=500;area.rows=4;area.value=item.settings?.text||'';area.addEventListener('change',()=>set('text',area.value.trim()));field(t('Text','Text'),area,'text');box.classList.add('studio-options-wide')}
   const hint=el(p,'small',t('Die Anzahl zeigt sich ab Größe L.','The number applies from size L.'));if(spec.includes('limit'))box.append(hint);
   return box;
  }
