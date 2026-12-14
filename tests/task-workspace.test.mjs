@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {quickTaskValues,filterProjects,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
+import {quickTaskValues,filterProjects,projectPreviewTasks,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
 const data={today:'2026-12-14',people:[{id:'p',name:'Alex'}],self_person:'p',tasks:[],access:{actions:['task_add']},projects:[]};
 test('quick task uses a one-time date, linked person and bounded project',()=>{
  assert.deepEqual(quickTaskValues(data,' Kitchen '),{planned:true,mode:'once',due_date:data.today,minutes:15,days:[],count:1,fixed:'p',project:'Kitchen'});
@@ -15,6 +15,13 @@ test('project filters include unfinished unscheduled tasks and search task names
  assert.deepEqual(filterProjects(groups,'','done'),[groups[1]]);
  assert.deepEqual(filterProjects(groups,'missing'),[]);
  assert.equal(filterProjects([{name:'<script>',total:0,done:0}],'','done').length,0);
+});
+test('project search reveals matches beyond the first five tasks',()=>{
+ const group={name:'Kitchen',tasks:Array.from({length:20},(_,i)=>({name:'Task '+i,done:i===19,scheduled:i===19}))};
+ assert.deepEqual(projectPreviewTasks(group,'task 18').map(x=>x.name),['Task 18']);
+ assert.equal(projectPreviewTasks(group,'Kitchen','open').length,19);
+ assert.equal(projectPreviewTasks(group,'','done')[0].name,'Task 19');
+ assert.equal(projectPreviewTasks(group,'','unscheduled').length,19);
 });
 class Panel{
  constructor(){this._hass={user:{id:'u',is_admin:true}};this.data=structuredClone(data);this.tab='dashboard';this.accessEpoch=1;this.shadowRoot={querySelector(){return null}}}

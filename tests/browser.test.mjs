@@ -41,6 +41,7 @@ try{
    },{lang,dark});
    assert.equal(await page.locator('.project-card').count(),2);assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),5);
    await page.locator('[data-project-search]').fill('OVEN');assert.equal(await page.locator('.project-card').count(),1);
+   await page.locator('[data-project-search]').fill('task 6');assert.ok(await page.locator('.project-item').getByText('Kitchen task 6',{exact:true}).isVisible());
    await page.locator('[data-action="project-reset"]').click();
    await page.locator('[data-action="project-filter"][data-id="done"]').click();assert.equal(await page.locator('.project-card').count(),1);assert.ok(await page.locator('.project-card').getByText('Garden',{exact:true}).isVisible());
    await page.locator('[data-action="project-reset"]').click();
