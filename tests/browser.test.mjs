@@ -1629,13 +1629,13 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     today_meals:{items:[{id:'tm',title:tr('Kürbissuppe','Pumpkin soup'),slot:'lunch'},{id:'tm2',title:tr('Pizza vom Blech','Sheet pan pizza'),slot:'dinner'}],total:2},
     shopping:[{id:'x1',name:tr('Milch','Milk'),quantity:'2 l',done:false},{id:'x2',name:tr('Äpfel','Apples'),quantity:'1 kg',done:false},{id:'x3',name:tr('Brot','Bread'),quantity:'',done:false}],
     preferences:{...fixture.preferences,guide_done:true,wall_idle:1,wall_photos:'media-source://media_source/local/fotos',wall_night:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle']}};
-   window.calls=[];window.pinSet=true;
+   window.calls=[];window.pinSet=true;window.failWallStatus=false;window.deferWallCalendar=false;
    const photo='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4a261"/><stop offset="1" stop-color="#264653"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#g)"/><circle cx="1180" cy="300" r="140" fill="#ffe8a3" opacity=".8"/><path d="M0 760 Q400 600 800 760 T1600 720 V1000 H0Z" fill="#1d3a43"/></svg>');
    h.hass={user:{id:'wall-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Familie'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},hassUrl:u=>u,callWS:async v=>{window.calls.push(v);
     if(v.type.endsWith('/get'))return structuredClone(data);
     if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}};
-    if(v.type.endsWith('/calendar_read'))return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};
-    if(v.type.endsWith('/wall')){if(v.payload.action==='status')return {pin:window.pinSet,wait:0};if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0}}
+    if(v.type.endsWith('/calendar_read')){if(window.deferWallCalendar)return new Promise(resolve=>{window.resolveOldWallCalendar=resolve});return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};}
+    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0}}
     if(v.type.endsWith('/change')&&v.payload.action==='toggle'){const r=data.rows.find(x=>x.id===v.payload.id);r.done=v.payload.done;data.revision++;return structuredClone(data)}
     if(v.type==='media_source/browse_media')return {children:[{media_content_id:'media-source://media_source/local/fotos/a.jpg',media_class:'image',can_expand:false}]};
     if(v.type==='media_source/resolve_media')return {url:photo};
@@ -1671,6 +1671,26 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   assert.equal(await page.evaluate(()=>window.panel.wallMode),false);
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.panel.startWall());await page.locator('.wall').waitFor();
   assert.ok(await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('.wall-body');return w.scrollWidth<=w.clientWidth+1}));
+  // A failed status request must not be interpreted as "no PIN".
+  await page.evaluate(()=>{window.failWallStatus=true});
+  await page.locator('.wall-exit').click();
+  await page.locator('[data-wall-pin-retry]').waitFor();
+  assert.ok(await page.locator('.wall').isVisible());
+  assert.equal(await page.locator('.wall-key').filter({hasText:/^OK$/}).count(),0);
+  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-lock-offline.png',import.meta.url).pathname,animations:'disabled'});
+  // Recover by querying the server again, not from stale state.
+  await page.evaluate(()=>{window.failWallStatus=false;window.pinSet=false});
+  await page.locator('[data-wall-pin-retry]').click();
+  await page.locator('.wall').waitFor({state:'detached'});
+  // A response from a previous access epoch must not reopen the wall or
+  // display calendar content after an access change.
+  await page.evaluate(()=>{window.deferWallCalendar=true;window.panel.startWall()});
+  await page.locator('.wall').waitFor();
+  await page.waitForFunction(()=>typeof window.resolveOldWallCalendar==='function');
+  await page.evaluate(()=>{const p=window.panel;p.accessEpoch++;p.render();window.resolveOldWallCalendar({events:[{calendar:'calendar.home',summary:'obsolete-private-fixture',start:'2026-12-11T19:00:00+01:00',end:'2026-12-11T20:00:00+01:00'}],failed:[]})});
+  await page.locator('.wall').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>!!window.panel.wallMode),false);
+  assert.equal(await page.getByText('obsolete-private-fixture',{exact:true}).count(),0);
   assert.deepEqual(errors,[]);
   await page.close();
  });
