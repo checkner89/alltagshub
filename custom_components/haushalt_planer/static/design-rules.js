@@ -271,6 +271,17 @@ export const STUDIO_CSS = String.raw`
 :host .studio-compact strong{font-size:var(--fs-display);line-height:1.15}
 :host .studio-compact button{max-width:100%;white-space:normal}
 :host .studio-empty{grid-column:1/-1}
+:host .studio-library{flex-basis:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface)}
+:host .studio-library>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
+:host .studio-library>input{width:100%;box-sizing:border-box;margin:8px 0}
+:host .studio-library-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+:host .studio-library-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid var(--line);border-radius:12px;min-width:0}
+:host .studio-library-item>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+:host .studio-library-item>button{flex:none;min-height:44px}
+:host .studio-empty-widget{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--card-radius)}
+:host .studio-empty-widget h3{margin:0 0 8px}
+:host .studio-empty-widget p{margin:0 0 12px}
+:host .today-card-options label[hidden],:host [data-today-card-reset][hidden]{display:none!important}
 :host .studio-grid[data-studio-device=tablet]{grid-template-columns:repeat(6,minmax(0,1fr))}
 :host .studio-grid[data-studio-device=tablet] .studio-widget{grid-column:span 3}
 :host .studio-grid[data-studio-device=tablet] .studio-widget[data-studio-size=s]{grid-column:span 2}
