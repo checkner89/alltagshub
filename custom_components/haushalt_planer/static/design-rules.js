@@ -304,6 +304,12 @@ export const STUDIO_CSS = String.raw`
 :host .studio-empty-widget h3{margin:0 0 8px}
 :host .studio-empty-widget p{margin:0 0 12px}
 :host .today-card-options label[hidden],:host [data-today-card-reset][hidden]{display:none!important}
+:host .studio-wall-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+:host .studio-wall-header h2{flex:1 1 200px;margin:0}
+:host .studio-wall-header .experience-quick{flex-basis:100%}
+:host .studio-grid[data-studio-device=kiosk] .studio-widget{min-height:0}
+:host .studio-grid[data-studio-device=kiosk] .studio-widget button,:host .studio-grid[data-studio-device=kiosk] .studio-widget select{min-height:52px}
+:host .studio-toolbar :is(button,select,input,summary):focus-visible,:host .studio-controls :is(button,select):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 :host .studio-grid[data-studio-device=tablet]{grid-template-columns:repeat(6,minmax(0,1fr))}
 :host .studio-grid[data-studio-device=tablet] .studio-widget{grid-column:span 3}
 :host .studio-grid[data-studio-device=tablet] .studio-widget[data-studio-size=s]{grid-column:span 2}
@@ -316,5 +322,9 @@ export const STUDIO_CSS = String.raw`
 @container (max-width:300px){:host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-compact=true]{grid-column:1/-1}}
 :host .studio-grid[data-studio-device=mobile][data-studio-editing=true] .studio-widget{grid-column:1/-1}
 @container (max-width:520px){:host .studio-grid[data-studio-editing=true] .studio-widget{grid-column:1/-1}}
+/* Keep DOM and visual order aligned; resize only adjacent compact cards in phone landscape. */
+@container (min-width:560px){
+ :host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-size=m]{grid-column:span 1}
+}
 :host .studio-widget[data-studio-size=s] :is(.experience-next,.premium-today-progress,.experience-agenda-row,.workspace-family-row){display:none}
 `;
