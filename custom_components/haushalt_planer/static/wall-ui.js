@@ -24,6 +24,7 @@ function canWall(p){return !!(p.hass?.user?.id&&p.data&&!p.demoActive&&!p.data.a
 function clearWall(p){
  const old=p.wallState,was=p.wallMode;p.wallState=null;p.wallMode=false;
  clearInterval(p.wallTimer);p.wallTimer=null;
+ if(old?.fullscreenListener)p.ownerDocument?.removeEventListener('fullscreenchange',old.fullscreenListener,true);
  try{old?.wake?.release?.()?.catch?.(()=>{})}catch{}
  if(was&&p.ownerDocument?.fullscreenElement===p)try{p.ownerDocument.exitFullscreen()?.catch?.(()=>{})}catch{}
  p.shadowRoot?.querySelector('.wall')?.remove();
@@ -186,7 +187,7 @@ function sideCard(p,title,rows,empty){
  const list=el(p,'div',null,'wall-list');for(const [a,b] of rows){const li=el(p,'div',null,'wall-row');if(a)li.append(el(p,'span',a,'wall-meta'));li.append(el(p,'span',b));list.append(li)}card.append(list);return card;
 }
 function renderPin(p,t,root){
- const s=state(p);const box=el(p,'div',null,'wall-pin');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','wall-pin-heading');
+ const s=state(p);const box=el(p,'div',null,'wall-pin');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','wall-pin-heading');box.tabIndex=-1;
  const panel=el(p,'div',null,'wall-pin-panel');const heading=el(p,'div',s.pin===null?t('Sperre prüfen','Check lock'):t('PIN eingeben','Enter PIN'),'wall-pin-title');heading.id='wall-pin-heading';panel.append(heading);
  if(s.pin===null){
   const status=el(p,'p',s.pinStatusFailed?t('Sperrstatus nicht verfügbar. Der Wandmodus bleibt aktiv.','Lock status unavailable. Wall display stays active.'):t('Sperrstatus wird geprüft …','Checking lock status …'),'wall-pin-status');status.setAttribute('role','status');panel.append(status);
@@ -218,7 +219,7 @@ function renderWall(p,t,locale){
  if(s.eventsKey!==JSON.stringify([calendarIds(p),today(p)])){s.events=null;s.eventsError=false}
  if(s.photosFolder!==prefs(p).wall_photos)s.photoUrl='';
  sr.querySelector('.wall')?.remove();
- const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));
+ const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));root.tabIndex=-1;
  const style=el(p,'style');style.textContent=WALL_CSS+WALL_ACCESS_CSS;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
@@ -256,7 +257,20 @@ function renderWall(p,t,locale){
  const scope=s.pinOpen?root.querySelector('.wall-pin'):s.saver?root.querySelector('.wall-saver'):root;
  const focusKey=s.focusAfter||s.lastFocus;s.focusAfter=null;
  const candidates=[...(scope?.matches('[data-wall-focus]')?[scope]:[]),...(scope?.querySelectorAll('[data-wall-focus]')||[])].filter(n=>!n.disabled&&!n.closest('[inert]'));
- const next=candidates.find(n=>n.dataset.wallFocus===focusKey)||candidates[0];if(next)next.focus({preventScroll:true});
+ const next=candidates.find(n=>n.dataset.wallFocus===focusKey)||candidates[0]||scope;
+ if(next)next.focus({preventScroll:true});
+ // Native fullscreen can be dismissed independently of the PIN lock. Keep
+ // the active wall surface and recover focus if the browser moved it away.
+ if(!s.fullscreenListener){
+  s.fullscreenListener=()=>{
+   if(!current(p,s)||!p.wallMode)return;
+   const wall=sr.querySelector('.wall'),surface=s.pinOpen?wall?.querySelector('.wall-pin'):s.saver?wall?.querySelector('.wall-saver'):wall;
+   if(!surface||surface.contains(sr.activeElement)||surface===sr.activeElement)return;
+   const target=surface.querySelector('button:not(:disabled),[tabindex="0"]')||surface;
+   target.focus({preventScroll:true});
+  };
+  p.ownerDocument?.addEventListener('fullscreenchange',s.fullscreenListener,true)
+ }
  if(!p.wallTimer)p.wallTimer=setInterval(()=>tick(p,t,locale),15000);
  loadEvents(p);
 }
