@@ -2,6 +2,20 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.63.0
+
+Anpassbare Startseite. Die Roadmap-Schritte 0.63.0 bis 0.63.9 erscheinen gemeinsam in dieser Version.
+
+- **Bearbeitungsmodus:** „Startseite anpassen“ öffnet eine Leiste mit Widget, Vorlagen, Rückgängig und Mehr. Gespeichert wird erst mit Fertig, Abbrechen verwirft den Entwurf. Im normalen Alltag sind keine Bearbeitungselemente zu sehen.
+- **Zwölf Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Vorräte, Hauswartung, Hinweise, Wochenziele und Schnellaktionen in einer durchsuchbaren Bibliothek mit Gruppen. Angeboten wird nur, was eingeschaltet und für dich freigegeben ist.
+- **Vier Größen mit eigenem Inhalt:** S zeigt eine Kennzahl, M die Kennzahl mit dem Nächsten, L eine Liste zum Abhaken, XL die Liste über die volle Breite. Die Größe änderst du über S M L XL, am Desktop durch Ziehen an der Ecke, auf dem Smartphone über die Auswahl.
+- **Optionen je Widget:** wessen Aufgaben, heute oder diese Woche und wie viele Einträge. Das Aufgaben-Widget kannst du mehrfach hinzufügen.
+- **Verschieben:** am Griff mit Maus, Finger oder Stift, durch langes Drücken auf Touchgeräten oder mit den Pfeiltasten. Die anderen Karten rücken nach, nichts überlappt. Rückgängig geht auch mit Strg+Z.
+- **Layouts je Gerät:** Desktop, Tablet, Smartphone und Wandtablet haben jeweils ein eigenes Layout im HA-Konto. Eine neue Geräteart bekommt automatisch ein passendes Layout aus einem vorhandenen.
+- **Vorlagen:** Alltag, Mein Tag, Familienzentrale, Küche & Einkauf, Minimalistisch und Wandtablet. Das Wandtablet behält Uhr, Wetter und die diskrete Ansicht über den Widgets.
+- **Import und Export:** Layout von einem anderen Gerät übernehmen oder als Datei übertragen. Die Datei enthält nur Widgets, Größen und Optionen, keine Personen und keine Haushaltsdaten.
+- **Barrierefreiheit:** Verschieben per Tastatur mit Ansage, der Fokus bleibt am bearbeiteten Element, 44 px Bedienflächen (52 px am Wandtablet), reduzierte Bewegung wird beachtet.
+
 ## 0.62.1
 
 - **Marke und Seitenleiste:** Am Desktop steht das Logo jetzt oben in der Seitenleiste, Logo und Seitenleiste bilden eine Spalte statt zwei getrennter Flächen. Eingeklappt bleibt das Logo sichtbar. „Seitenleiste einklappen“ steht jetzt ganz unten in der Seitenleiste. Ist die Home-Assistant-Seitenleiste angedockt, fällt der zusätzliche Menübutton weg.

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.62.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.63.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -64,9 +64,20 @@ Setup requires HA administrator rights. All settings live in the Alltagshub pane
 
 ## 2. Navigation and dashboard
 
-**Dashboard Studio:** Select **Customize widgets** to enter the additional editor. Move widgets using the grip (including touch) or arrow controls, select S, M, L or XL, remove widgets or add available widgets again. Small task, calendar, family and shopping tiles show a compact metric. Phones use two columns when enough space is available. **Done** saves the layout for the current device class to your HA account; **Cancel** discards the draft, and **Defaults** resets the draft. The phone layout is retained when rotating the device. Existing task-person and start-area preferences remain separately available. Use the **Widget library** to search and add widgets. Existing widgets are marked as added. A selected meal plan or reminders widget remains visible when empty. Modules you cannot access are not offered. With a custom layout, adding and removing widgets replaces the previous local visibility switches. Under **Layout presets**, choose At a glance, My day, Family organization, Kitchen & shopping or Compact. Miniature previews show the tile sizes. Selection replaces the current draft only; Cancel restores the saved layout. Presets exclude unavailable modules. Under **Transfer layout**, copy a saved layout from another device class into the current draft or export the draft as a JSON file. Imported files are validated and unavailable widgets are filtered out. Invalid files leave the draft unchanged. Files contain only widget IDs and sizes, not tasks, names or other household data. Done saves the draft only for the device class being edited. Tablet and kiosk also offer a **Wall display** preset. Custom layouts retain the clock, weather and discreet-view control without duplicate overview cards. Discreet view continues to display counts only instead of custom widgets. Keyboard focus stays with the edited widget after resizing or reordering. The clock and weather appear above the custom wall dashboard. Consecutive small cards pair on phones; a single small card fills the row without reordering. Medium cards can also pair in landscape when space permits. Select **Import JSON** to open a layout file.
+### Customize the start page (from 0.63.0)
 
+Use **Customize start page** next to the start options to put your start page together. In everyday use you only see your cards; edit controls appear only in edit mode.
 
+- **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, pantry, maintenance, reminders, weekly goals and quick actions. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
+- **Sizes:** S shows a number, M a number with what comes next, L a list to tick off, XL the list across the full width. On desktop pick S, M, L, XL or drag the corner at the bottom right; on phones use the picker.
+- **Options:** the gear sets per widget whose tasks it shows, today or the whole week, and the most entries it lists.
+- **Moving:** use the ⋮⋮ grip with mouse or finger, on touch devices also a long press on a card, or the arrow keys when the grip has focus. Other cards move along; nothing overlaps.
+- **Undo** reverts the last step (also Ctrl+Z or Cmd+Z). **Templates** offers Everyday, My day, Family hub, Kitchen & shopping, Minimal and Wall tablet. **More** copies the layout of another device, exports or imports it as a file, or restores the default. The file only holds widgets, sizes and options, no people and no household data.
+- **Saving:** only **Done** saves, **Cancel** discards the draft. The layout is stored in your Home Assistant account and applies to the current device type only: desktop, tablet, phone or wall tablet. On a new device type a fitting layout is generated from an existing one, which you then adjust independently. Every family member has their own start page with their own account.
+- **Wall tablet:** in kiosk mode the clock, weather and discreet view stay above the widgets, with larger type and touch targets.
+- Until you customize it, the familiar start page stays as it is.
+
+Screenshots: [Start page (desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-desktop-light.png) · [Edit mode (desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-desktop-edit-light.png) · [Start page (phone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-mobile-light.png) · [Editing (phone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-mobile-edit-light.png) · [Wall tablet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-kiosk-light.png)
 
 **Today (from 0.62.0):** Today greets you by name depending on the time of day and sums up the day in one line: date, open tasks and what is for dinner. Hints such as low stock are collected in one card.
 
@@ -540,7 +551,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.62.1` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.63.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

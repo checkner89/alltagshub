@@ -20,6 +20,21 @@ class DashboardStudioTests(unittest.TestCase):
                       {'mobile':[{'id':'tasks'},{'id':'tasks'}]}):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 dashboard.clean_studio(value)
+    def test_instances_options_and_retired_ids(self):
+        value={'desktop':[{'id':'tasks','size':'l','settings':{'person':'all','range':'week','limit':8}},
+                          {'id':'tasks','key':'tasks-2','size':'s','settings':{'person':'p1'}},
+                          {'id':'today','size':'m'},{'id':'pantry','size':'m'}]}
+        clean=dashboard.clean_studio(value)
+        self.assertEqual([x.get('key',x['id']) for x in clean['desktop']],['tasks','tasks-2','pantry'])
+        self.assertEqual(clean['desktop'][0]['settings'],{'person':'all','range':'week','limit':8})
+        for bad in ({'desktop':[{'id':'calendar','key':'calendar-2'}]},
+                    {'desktop':[{'id':'tasks','key':'shopping-2'}]},
+                    {'desktop':[{'id':'tasks','settings':{'limit':7}}]},
+                    {'desktop':[{'id':'tasks','settings':{'limit':True}}]},
+                    {'desktop':[{'id':'calendar','settings':{'person':'x'}}]},
+                    {'desktop':[{'id':'shopping','size':'m'}]*25}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                dashboard.clean_studio(bad)
     def test_normalization_and_empty_layout(self):
         self.assertEqual(dashboard.clean_studio({'mobile':[{'id':'tasks','extra':1}]}),
                          {'mobile':[{'id':'tasks','size':'m'}]})
