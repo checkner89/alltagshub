@@ -22,5 +22,5 @@
   "requirements": [
     "pypdf==7.2.0"
   ],
-  "version": "0.68.0"
+  "version": "0.69.0"
 }

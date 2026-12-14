@@ -1,6 +1,6 @@
 # Alltagshub design rules
 
-Version 0.68.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
+Version 0.69.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
 
 Every new screen follows these rules. If something does not fit, change the rule here first, not a single screen.
 
@@ -83,6 +83,8 @@ One row per day with fixed places for lunch and dinner (breakfast and snack only
 - Sizes change content, not just width: S one number, M number plus next item, L a list to act on, XL the list in two columns.
 - Widgets in edit mode: dashed border, grip, size switch (select on phones), gear for options, remove. Content stays visible but inert and slightly faded. A resize corner snaps to the four sizes.
 - Lists in widgets use spacing, no separator lines. Touch targets 44px, 52px on wall tablets.
+- While a panel (library, templates, transfer) is open, the edit bar is not sticky.
+- Accessibility is tested automatically with axe-core (WCAG 2 A/AA) on the main pages and the editor; new UI must pass it.
 - Never use `aria-expanded` on studio buttons, the global chevron rule would add arrows; use `aria-pressed`.
 
 ## Child dashboards

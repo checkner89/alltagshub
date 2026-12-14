@@ -618,7 +618,7 @@ test('ISO date presentation preserves invalid dates and does not change original
  assert.equal(displayDates(original),'Abholtermin: 10. Dez. 2031');
  assert.equal(original,'Abholtermin: 2031-12-10');
  assert.equal(displayDates('Mittwoch · 2031-12-10'),'10. Dez. 2031');
- assert.equal(displayDates('Monat 2031-12 und Version 0.68.0'),'Monat Dez. 2031 und Version 0.68.0');
+ assert.equal(displayDates('Monat 2031-12 und Version 0.69.0'),'Monat Dez. 2031 und Version 0.69.0');
  assert.equal(displayMonth('2031-13'),'2031-13');
  assert.deepEqual([formatDuration(25),formatDuration(90),formatDuration(120)],['25 Min.','1 Std. 30 Min.','2 Std.']);
  setDateLanguage('en');

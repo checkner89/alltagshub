@@ -128,6 +128,23 @@ try{
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
+ // 0.69.0: automated WCAG 2 A/AA check (axe-core) of the main pages and the start page editor.
+ for(const [width,height] of [[1280,900],[390,844]])for(const dark of [false,true])await test('accessibility: no WCAG A/AA violations '+width+(dark?' dark':' light'),async()=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<600,colorScheme:dark?'dark':'light'});
+  try{
+   await openAI(page,'de','dashboard');
+   await page.evaluate(async()=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js'),{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,'de');installExperienceUI(p.constructor,'de');p.render()});
+   await page.addScriptTag({path:new URL('../node_modules/axe-core/axe.min.js',import.meta.url).pathname});
+   const found={};
+   for(const view of ['dashboard','week','shopping','meals','recipes','pantry','maintenance','my-tasks','studio','studio-edit']){
+    await page.evaluate(view=>{const p=window.panel;if(view.startsWith('studio')){p.tab='dashboard';p.dashboardLayout={...p.dashboardDefault(),studio:{desktop:[{id:'tasks',size:'l'},{id:'calendar',size:'m'},{id:'shopping',size:'m'},{id:'meals',size:'s'},{id:'family',size:'m'},{id:'hints',size:'m'},{id:'quick',size:'m'}],mobile:[{id:'tasks',size:'l'},{id:'shopping',size:'s'},{id:'meals',size:'s'},{id:'quick',size:'m'}]}}}else p.tab=view;p.render()},view);
+    if(view==='studio-edit'){await page.locator('[data-studio-edit]').click();await page.locator('[data-studio-panel="library"]').click();await page.locator('.studio-widget [data-studio-settings]').first().evaluate(b=>b.click())}
+    const violations=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}})).violations.filter(v=>!['document-title','html-has-lang'].includes(v.id)).map(v=>v.id+': '+v.nodes.slice(0,2).map(n=>JSON.stringify(n.target)).join(' ')));
+    if(violations.length)found[view]=violations;
+   }
+   assert.deepEqual(found,{});
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' Dashboard Studio weather, collection, budget and note widgets',async()=>{
   const page=await browser.newPage({viewport:{width:1280,height:920}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));

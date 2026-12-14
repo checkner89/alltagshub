@@ -275,6 +275,7 @@ export const STUDIO_CSS = String.raw`
 :host .studio-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :host .studio-toolbar[hidden]{display:block!important;height:0;margin:0;overflow:hidden}
 :host .studio-toolbar[data-studio-editing=true]:not(#x){position:sticky;top:64px;z-index:6;display:grid;gap:8px;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--card-radius,20px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.06)}
+:host .studio-toolbar[data-studio-editing=true]:has(.studio-panel):not(#x){position:relative;top:auto}
 :host .studio-editbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
 :host .studio-editbar-title{display:flex;align-items:center;gap:8px;min-width:0}
 :host .studio-editbar-title strong{font-size:var(--fs-title,17px)}

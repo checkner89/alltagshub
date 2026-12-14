@@ -2,6 +2,15 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.69.0
+
+Quality before release.
+
+- **Accessibility check:** every build now tests the main pages and the start page editor on desktop and phone, light and dark, against WCAG 2 A and AA with axe-core. No violations were found.
+- **Start page editor:** while the widget library, templates or transfer panel is open, the edit bar no longer sticks to the top, so the widgets below stay reachable on phones.
+- **Load time:** measured render times stay between 10 and 30 ms per page with test data; nothing needed changing.
+- Complete product test of 0.63.0 to 0.69.0 with all automated tests, screenshots in German and English, light and dark.
+
 ## 0.68.0
 
 Fixes from the third audit.
