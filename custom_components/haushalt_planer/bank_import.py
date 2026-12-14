@@ -14,6 +14,7 @@ from uuid import uuid4
 from xml.etree import ElementTree
 
 from .private_records import require, expected_revision, text
+from .finance import categorize
 
 MAX_BYTES = 2 * 1024 * 1024
 MAX_ROWS = 5000
@@ -215,6 +216,8 @@ def preview(data, user, payload):
         if r["import_key"] not in seen:
             seen.add(r["import_key"])
             unique.append(r)
+    for r in unique:
+        r["category"] = categorize(book, r["direction"], r.get("note", "")) or r.get("category") or DEFAULT_CATEGORY
     income = sum(r["amount"] for r in unique if r["direction"] == "income")
     expense = sum(r["amount"] for r in unique if r["direction"] == "expense")
     return {"total": len(rows), "new": len(unique), "duplicates": len(rows) - len(unique), "income": income, "expense": expense, "first": min((r["date"] for r in unique), default=""), "last": max((r["date"] for r in unique), default=""), "rows": unique[:20]}
@@ -230,7 +233,7 @@ def add_rows(book, rows, user, source):
         if len(book["entries"]) >= 10000:
             raise ValueError("Entry limit")
         rid = uuid4().hex
-        book["entries"][rid] = {"id": rid, "amount": int(r["amount"]), "direction": r["direction"], "status": "booked", "date": r["date"], "category": text(r.get("category") or DEFAULT_CATEGORY, 80, True), "note": text(r.get("note", ""), 1000), "author": user, "import_key": r["import_key"], "source": source}
+        book["entries"][rid] = {"id": rid, "amount": int(r["amount"]), "direction": r["direction"], "status": "booked", "date": r["date"], "category": text(categorize(book, r["direction"], r.get("note", "")) or r.get("category") or DEFAULT_CATEGORY, 80, True), "note": text(r.get("note", ""), 1000), "author": user, "import_key": r["import_key"], "source": source}
         known.add(r["import_key"])
         added += 1
     if added:

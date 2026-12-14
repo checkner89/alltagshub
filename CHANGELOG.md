@@ -2,6 +2,15 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.67.0
+
+Finances: category rules.
+
+- **Category rules:** decide which category an imported booking gets, for example "REWE" → Groceries, optionally for expenses or income only. New statement imports and the bank fetch use them right away, and the import preview already shows the category.
+- **Apply to earlier bookings:** imported bookings that still have the category "Bank" get their category afterwards. Categories you changed yourself stay as they are.
+- **Monthly overview:** shows how expenses changed compared with the previous month.
+- Rules are part of the finance book backup and restore.
+
 ## 0.66.0
 
 Four new start page widgets with real data.

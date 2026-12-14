@@ -2,6 +2,15 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.67.0
+
+Finanzen: Kategorieregeln.
+
+- **Kategorieregeln:** Du legst fest, welche Kategorie eine importierte Buchung bekommt, zum Beispiel „REWE“ → Lebensmittel, wahlweise nur für Ausgaben oder Einnahmen. Neue Kontoauszüge und der Bankabruf nutzen sie sofort, die Importvorschau zeigt die Kategorie schon an.
+- **Auf bisherige Buchungen anwenden:** Importierte Buchungen, die noch die Kategorie „Bank“ haben, bekommen ihre Kategorie nachträglich. Selbst geänderte Kategorien bleiben unberührt.
+- **Monatsübersicht:** zeigt, wie sich die Ausgaben gegenüber dem Vormonat verändert haben.
+- Regeln sind Teil der Sicherung und Wiederherstellung eines Finanzbuchs.
+
 ## 0.66.0
 
 Vier neue Widgets für die Startseite mit echten Daten.

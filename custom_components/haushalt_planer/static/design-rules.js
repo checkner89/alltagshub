@@ -188,6 +188,18 @@ export const RULES_CSS = String.raw`
 :host(:not([data-mobile-layout])) header:has(+main.workspace-main)>.brand+*{margin-inline-start:auto}
 }
 :host main .workspace-sidebar .sidebar-compact-toggle:not(#x){border-bottom:0!important;border-top:1px solid var(--line)!important;margin:8px 0 0;padding-top:12px}
+/* 0.67.0 finance category rules */
+:host main .bank-rules:not(#x){margin-top:12px;padding:4px 12px 12px;border:0;border-radius:14px;background:var(--soft)}
+:host main .bank-rules>summary:not(#x){font-weight:600;min-height:44px;align-content:center;cursor:pointer}
+:host main .bank-rules .private-row:not(#x){display:flex;flex-direction:row;align-items:center;gap:8px;border:0;padding:6px 0;background:transparent}
+:host main .bank-rules .private-row-actions:not(#x){flex:none;width:auto;margin:0}
+:host main .bank-rules .private-row-actions button:not(#x){width:auto;min-height:36px;padding:0 12px}
+:host main .bank-rules .private-actions:not(#x){display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+:host main .bank-rules .private-actions button:not(#x){flex:1 1 220px;white-space:normal}
+:host .bank-rule-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:8px}
+:host .bank-rule-form label{display:grid;gap:4px;font-size:var(--fs-label,13px);font-weight:600}
+:host .bank-rule-form :is(input,select){width:100%;box-sizing:border-box}
+:host .finance-compare{display:block;margin-top:8px;color:var(--muted);font-size:var(--fs-caption,13px)}
 `;
 
 

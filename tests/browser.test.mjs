@@ -372,6 +372,26 @@ try{
    await noOverflow(page);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' 0.67 finance category rules and month comparison',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+   await open(page,lang,false);
+   await page.evaluate(async lang=>{const p=window.panel,{installFinanceUI}=await import('/finance-phase5-ui.js');installFinanceUI(p.constructor,lang);const {installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.preferences.finance_enabled=true;const send=p._hass.callWS;p._hass.callWS=async v=>{window.calls.push(v);if(v.type.endsWith('/bank'))return {configured:false,admin:false,links:[]};if(v.type.endsWith('/private'))return {id:'book',changed:true};return send(v)};p.privateItems=[{id:'book',name:'Book'}];p.privateId='book';p.privateRecord={id:'book',name:'Book',currency:'EUR',can_manage:true,revision:5,rows:[],budgets:[],contracts:[],goals:[],templates:[],totals:{booked:{income:0,expense:20000,balance:-20000},planned:{income:0,expense:0,balance:0}},history:[{month:'2026-10',income:0,expense:15000},{month:'2026-11',income:0,expense:20000}],categories:[{name:'Lebensmittel',amount:12000}],rules:[{id:'r1',match:'REWE',category:'Lebensmittel',direction:'expense'}],month:'2026-11',page:0,page_size:40,total:0};p.privateFetch=async()=>{};p.tab='finance';p.render()},lang);
+   const rules=page.locator('.bank-rules');await rules.waitFor();
+   assert.match(await page.locator('[data-finance-compare]').textContent(),/\+.*50/);
+   await rules.locator('summary').click();
+   assert.match(await rules.textContent(),/REWE.*Lebensmittel/);
+   await rules.locator('[data-rule-field="match"]').fill('Stadtwerke');await rules.locator('[data-rule-field="category"]').fill(lang==='de'?'Wohnen':'Housing');await rules.locator('[data-rule-field="direction"]').selectOption('expense');
+   await rules.locator('[data-action="private-rule-add"]').click();
+   await page.waitForFunction(()=>window.calls.some(v=>v.payload?.area==='rule'&&v.payload.action==='add'));
+   const add=await page.evaluate(()=>window.calls.find(v=>v.payload?.area==='rule'&&v.payload.action==='add').payload);
+   assert.deepEqual([add.book_id,add.revision,add.match,add.direction],['book',5,'Stadtwerke','expense']);assert.match(add.id,/^[0-9a-f]{32}$/);
+   await page.locator('.bank-rules [data-action="private-rule-apply"]').click();
+   await page.waitForFunction(()=>window.calls.some(v=>v.payload?.area==='rule'&&v.payload.action==='apply'));
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.locator('.bank-import').screenshot({path:new URL('../assets/screenshots/'+lang+'-finance-rules.png',import.meta.url).pathname,animations:'disabled'});
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' household member without HA admin can add a task through the editor',async()=>{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);
   await page.evaluate(()=>{const p=window.panel;p._hass.user.is_admin=false;p.data.access={...(p.data.access||{}),role:'member',restricted:false,actions:['task_add','toggle']};p.render()});
   assert.ok(await page.evaluate(()=>window.panel.quickOptions().some(([k])=>k==='task')));

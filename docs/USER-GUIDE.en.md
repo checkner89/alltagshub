@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.66.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.67.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -353,6 +353,10 @@ Apply booking templates once or repeat monthly, quarterly or yearly. Only the ow
 
 **Import a bank statement (from 0.62.0):** Under "Statements & bank" choose a CSV export or a CAMT file (XML) from your bank. Alltagshub reads the file in Home Assistant, shows a preview with new and already existing bookings and imports only after you confirm. Importing the same or an overlapping file again adds nothing twice. The file never leaves Home Assistant.
 
+**Category rules (from 0.67.0):** under "Statements & bank" → **Category rules** you decide which category an imported booking gets, for example "REWE" → Groceries, optionally for expenses or income only. New imports and the bank fetch use the rules right away, and the preview already shows the category. **Apply to earlier bank bookings** assigns all imported bookings that still have the category "Bank". Categories you changed yourself stay as they are. The monthly overview also shows how expenses changed compared with the previous month.
+
+Screenshot: [Category rules](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-finance-rules.png)
+
 **Automatic fetch through Enable Banking (optional, from 0.62.0):** Enable Banking offers a free mode for personal use with your own accounts. An HA admin sets it up once: register at enablebanking.com, create an application, enter the redirect address shown in Alltagshub, link your own accounts in the Enable Banking portal and save the app ID and private key in Alltagshub. Then the owner of a finance book connects an account with "Connect bank"; login and TAN happen on the bank's pages. "Fetch now" gets booked transactions of up to the last 90 days. Alltagshub only reads, never starts payments and stores no bank login data. Access expires under the bank's rules, usually after 90 to 180 days, and is then granted again. Home Assistant needs an external HTTPS address for this.
 
 ![Finance – simplified demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-finance.png)
@@ -556,7 +560,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.66.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.67.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

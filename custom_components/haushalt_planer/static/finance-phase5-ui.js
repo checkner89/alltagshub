@@ -1,5 +1,5 @@
 // Private finance enhancements; all writes use the existing scoped finance API.
-import {displayMonth} from './design-system.js?v=0.66.0';
+import {displayMonth} from './design-system.js?v=0.67.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function installFinanceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,originalView=Panel.prototype.privateFinanceView,form=Panel.prototype.privateForm,act=Panel.prototype.privateAct,save=Panel.prototype.privateSave,rows=Panel.prototype.privateRows;
@@ -22,7 +22,24 @@ export function installFinanceUI(Panel,locale){
   }else if(st.admin){
    html+='<details class="bank-setup"><summary>'+t('Automatischer Abruf über Enable Banking (optional)','Automatic fetch through Enable Banking (optional)')+'</summary><ol><li>'+t('Auf enablebanking.com kostenlos registrieren und eine Anwendung anlegen.','Register for free at enablebanking.com and create an application.')+'</li><li>'+t('Diese Weiterleitungsadresse eintragen:','Enter this redirect address:')+' <code>'+esc(st.redirect_url||t('Externe HTTPS-Adresse in HA fehlt','External HTTPS address missing in HA'))+'</code></li><li>'+t('Eigene Konten im Enable-Banking-Portal verknüpfen, dann App-ID und privaten Schlüssel hier eintragen.','Link your own accounts in the Enable Banking portal, then enter the app ID and private key here.')+'</li></ol><label>'+t('App-ID','App ID')+'<input data-bank-field="app_id" autocomplete="off" maxlength="80"></label><label>'+t('Privater Schlüssel (PEM)','Private key (PEM)')+'<textarea data-bank-field="private_key" rows="4" autocomplete="off" spellcheck="false"></textarea></label><div class="private-actions">'+button('private-bank-setup',t('Speichern','Save'))+'</div></details>'
   }
+  html+=rulesBlock(p,r);
   return html+'</section>';
+ }
+ // Category rules for imported bookings (0.67.0).
+ function rulesBlock(p,r){
+  const rules=r.rules||[],dir={any:t('Alle','All'),expense:t('Ausgaben','Expenses'),income:t('Einnahmen','Income')},button=(a,l,id='',cls='')=>p.privateButton(a,l,id,cls);
+  const cats=[...new Set((r.categories||[]).map(x=>x.name).concat(rules.map(x=>x.category)).filter(x=>x&&x!=='Bank'))];
+  let html='<details class="bank-rules"'+(bankState(p).rulesOpen?' open':'')+'><summary>'+t('Kategorieregeln','Category rules')+(rules.length?' · '+rules.length:'')+'</summary>';
+  for(const x of rules)html+='<div class="private-row"><div class="private-row-main"><strong>„'+esc(x.match)+'“ → '+esc(x.category)+'</strong><small>'+esc(dir[x.direction]||dir.any)+'</small></div><div class="private-row-actions">'+button('private-rule-delete',t('Löschen','Delete'),x.id,'danger-button')+'</div></div>';
+  html+='<div class="bank-rule-form"><label>'+t('Text enthält','Text contains')+'<input data-rule-field="match" maxlength="60" autocomplete="off"></label><label>'+t('Kategorie','Category')+'<input data-rule-field="category" maxlength="80" list="bank-rule-categories" autocomplete="off"></label><datalist id="bank-rule-categories">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist><label>'+t('Gilt für','Applies to')+'<select data-rule-field="direction"><option value="any">'+dir.any+'</option><option value="expense">'+dir.expense+'</option><option value="income">'+dir.income+'</option></select></label></div>';
+  html+='<div class="private-actions">'+button('private-rule-add',t('Regel hinzufügen','Add rule'),'','active')+(rules.length?button('private-rule-apply',t('Auf bisherige Bankbuchungen anwenden','Apply to earlier bank bookings')):'')+'</div></details>';
+  return html;
+ }
+ async function ruleAct(p,a,k,r){
+  if(!r||p.busy)return;const s=bankState(p);s.rulesOpen=true;
+  if(a==='private-rule-add'){const root=p.shadowRoot,match=(root.querySelector('[data-rule-field="match"]')?.value||'').trim(),category=(root.querySelector('[data-rule-field="category"]')?.value||'').trim(),direction=root.querySelector('[data-rule-field="direction"]')?.value||'any';if(match.length<2||!category){s.error=t('Text (mindestens 2 Zeichen) und Kategorie angeben.','Enter a text (at least 2 characters) and a category.');p.render();return}s.error='';const id=(p.ownerDocument?.defaultView?.crypto||crypto).randomUUID().replace(/-/g,'');await p.privateWrite({area:'rule',action:'add',book_id:r.id,revision:r.revision,id,match,category,direction},false);return}
+  if(a==='private-rule-delete'){await p.privateWrite({area:'rule',action:'delete',book_id:r.id,revision:r.revision,id:k},false);return}
+  if(a==='private-rule-apply'){await p.privateWrite({area:'rule',action:'apply',book_id:r.id,revision:r.revision},false);return}
  }
  async function bankAct(p,a,k,r){
   const s=bankState(p);if(!r||p.busy)return;s.error='';
@@ -47,7 +64,10 @@ export function installFinanceUI(Panel,locale){
   if(r.templates?.some(x=>x.frequency!=='once'))extra+=button('private-fin-generate',t('Fällige Wiederholungen einplanen','Schedule due recurrences'));
   extra+='</section>';
   if(year){const tile=(n,l)=>'<div class="private-metric"><small>'+esc(l)+'</small><strong>'+money(n)+'</strong></div>';extra+='<section><h2>'+t('Jahresübersicht','Annual overview')+' · '+esc(year.year)+'</h2><div class="private-metrics">'+tile(year.booked_income,t('Einnahmen gebucht','Booked income'))+tile(year.booked_expense,t('Ausgaben gebucht','Booked expenses'))+tile(year.planned_income,t('Einnahmen geplant','Planned income'))+tile(year.planned_expense,t('Ausgaben geplant','Planned expenses'))+'</div>'+this.privateChart(year.months||[],x=>displayMonth(x.month),x=>x.booked_expense,x=>this.privateMoney(x),t('Monatliche gebuchte Ausgaben','Monthly booked expenses'),true)+this.privateChart(year.months||[],x=>displayMonth(x.month),x=>x.booked_income,x=>this.privateMoney(x),t('Monatliche gebuchte Einnahmen','Monthly booked income'),true)+'</section>'}
-  return originalView.call(this,r)+bankSection(this,r)+extra;
+  let base=originalView.call(this,r);
+  const hist=r.history||[],now=hist.find(x=>x.month===r.month),prev=hist[hist.findIndex(x=>x.month===r.month)-1];
+  if(now&&prev&&(prev.expense||prev.income)){const d=now.expense-prev.expense,line=t('Ausgaben gegenüber ','Expenses compared with ')+displayMonth(prev.month)+': '+(d>0?'+':d<0?'−':'±')+this.privateMoney(Math.abs(d));base=base.replace('<small></small></section>','<small class="finance-compare" data-finance-compare>'+esc(line)+'</small></section>')}
+  return base+bankSection(this,r)+extra;
  };
  Panel.prototype.privateRows=function(items,kind){
   if(kind!=='contracts')return rows.call(this,items,kind);
@@ -66,6 +86,7 @@ export function installFinanceUI(Panel,locale){
   if(this.tab!=='finance'||!this.privateEnabled()||this.demoActive)return act.call(this,a,k);
   const r=this.privateRecord;
   if(a.startsWith('private-bank-')){await bankAct(this,a,k,r);return}
+  if(a.startsWith('private-rule-')){await ruleAct(this,a,k,r);return}
   if(a==='private-edit-contracts'&&!this.privateDraft&&r){const row=r.contracts?.find(x=>x.id===k);if(!row)return;this.privateOpenDraft('plan',{edit:true,id:row.id,collection:'contracts',title:row.title,amount:(row.amount/100).toFixed(2),interval:row.interval,next_date:row.next_date,originalDate:row.next_date,anchor_day:row.anchor_day,provider:row.provider||'',reference:row.reference||'',cancellation_date:row.cancellation_date||'',note:row.note||''});return}
   if(!a.startsWith('private-fin-'))return act.call(this,a,k);
   if(!r||this.busy)return;

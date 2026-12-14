@@ -23,7 +23,7 @@ def change_finance(data,payload,user,active_users):
             if old["name"]==name and old["currency"]==currency: return False
             raise ValueError("ID already exists")
         if len(books)>=100: raise ValueError("Book limit")
-        books[rid]={"id":rid,"owner":user,"members":[],"name":name,"currency":currency,"revision":0,"entries":{},"budgets":{},"contracts":{},"goals":{},"templates":{}}
+        books[rid]={"id":rid,"owner":user,"members":[],"name":name,"currency":currency,"revision":0,"entries":{},"budgets":{},"contracts":{},"goals":{},"templates":{},"rules":{}}
         return True
     book=require(books,rid,user,True)
     expected_revision(book,payload)
@@ -122,3 +122,51 @@ def budget_progress(book,month):
         spent=sum(x["amount"] for x in book["entries"].values() if x["status"]=="booked" and x["direction"]=="expense" and x["date"][:7]==month and x["category"].casefold()==row["category"].casefold())
         result.append({**row,"spent":spent,"remaining":row["amount"]-spent})
     return result
+
+
+# Category rules for imported bookings (0.67.0). A rule matches a text in the booking note.
+MAX_RULES=100
+RULE_DIRECTIONS=("any","income","expense")
+IMPORT_CATEGORY="Bank"
+
+def categorize(book,direction,note):
+    """Category of the first matching rule, or None."""
+    haystack=str(note or "").casefold()
+    for rule in book.get("rules",{}).values():
+        if rule["direction"] in ("any",direction) and rule["match"].casefold() in haystack:
+            return rule["category"]
+    return None
+
+def change_rule(data,payload,user):
+    book=require(data.get("books",{}),payload.get("book_id"),user)
+    expected_revision(book,payload)
+    rules=book.setdefault("rules",{})
+    action=payload.get("action")
+    if action=="apply":
+        changed=0
+        for row in book["entries"].values():
+            if not row.get("import_key") or row["category"]!=IMPORT_CATEGORY: continue
+            category=categorize(book,row["direction"],row["note"])
+            if category and category!=row["category"]:
+                row["category"]=category; changed+=1
+        if not changed: return False
+        book["revision"]+=1
+        return True
+    rid=identifier(payload.get("id"))
+    if action=="delete":
+        if rid not in rules: raise ValueError("Unknown rule")
+        del rules[rid]
+    elif action in ("add","edit"):
+        if action=="edit" and rid not in rules: raise ValueError("Unknown rule")
+        if action=="add" and rid not in rules and len(rules)>=MAX_RULES: raise ValueError("Rule limit")
+        match=text(payload.get("match"),60,True)
+        if len(match)<2: raise ValueError("Invalid text")
+        direction=payload.get("direction","any")
+        if direction not in RULE_DIRECTIONS: raise ValueError("Invalid rule")
+        row={"id":rid,"match":match,"category":text(payload.get("category"),80,True),"direction":direction}
+        if rules.get(rid)==row: return False
+        if any(x["id"]!=rid and x["match"].casefold()==match.casefold() and x["direction"]==direction for x in rules.values()): raise ValueError("Duplicate rule")
+        rules[rid]=row
+    else: raise ValueError("Unknown rule action")
+    book["revision"]+=1
+    return True

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.66.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.67.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -353,6 +353,10 @@ Verwaltung → Finanzen. Finanzbuch anlegen, Monat wählen und Einnahmen/Ausgabe
 
 **Kontoauszug importieren (ab 0.62.0):** Unter „Kontoauszug & Bank“ wählst du einen CSV-Export oder eine CAMT-Datei (XML) deiner Bank. Alltagshub liest die Datei in Home Assistant, zeigt eine Vorschau mit neuen und schon vorhandenen Buchungen und übernimmt erst nach deiner Bestätigung. Dieselbe oder eine überlappende Datei erneut zu importieren, legt nichts doppelt an. Die Datei verlässt Home Assistant nicht.
 
+**Kategorieregeln (ab 0.67.0):** Unter „Kontoauszug & Bank“ → **Kategorieregeln** legst du fest, welche Kategorie eine importierte Buchung bekommt, zum Beispiel „REWE“ → Lebensmittel, wahlweise nur für Ausgaben oder Einnahmen. Neue Importe und der Bankabruf nutzen die Regeln sofort, in der Vorschau steht die Kategorie schon dabei. **Auf bisherige Bankbuchungen anwenden** ordnet alle importierten Buchungen mit der Kategorie „Bank“ nachträglich zu. Selbst geänderte Kategorien bleiben unberührt. In der Monatsübersicht steht außerdem, wie sich die Ausgaben gegenüber dem Vormonat verändert haben.
+
+Screenshot: [Kategorieregeln](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-finance-rules.png)
+
 **Automatischer Abruf über Enable Banking (optional, ab 0.62.0):** Enable Banking bietet einen kostenlosen Modus für die private Nutzung mit eigenen Konten. Einmalig richtet ein HA-Admin das ein: auf enablebanking.com registrieren, eine Anwendung anlegen, die in Alltagshub angezeigte Weiterleitungsadresse eintragen, die eigenen Konten im Enable-Banking-Portal verknüpfen und App-ID und privaten Schlüssel in Alltagshub speichern. Danach verbindet die Eigentümerin oder der Eigentümer eines Finanzbuchs mit „Bank verbinden“ ein Konto; die Anmeldung und TAN laufen auf den Seiten der Bank. „Jetzt abrufen“ holt gebuchte Umsätze der letzten bis zu 90 Tage. Alltagshub liest nur, löst nie Zahlungen aus und speichert keine Bankzugangsdaten. Die Freigabe läuft nach den Regeln der Bank ab, meist nach 90 bis 180 Tagen, und wird dann neu erteilt. Für den Abruf braucht Home Assistant eine externe HTTPS-Adresse.
 
 Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise oder jährlich wiederholen. Nur der Eigentümer kann automatische geplante Wiederholungen aktivieren. Die App erzeugt lokale geplante Buchungen, keine Banktransaktionen. Jahresübersichten trennen geplant und gebucht. Private JSON-/CSV-Exporte und Sicherungen geschützt aufbewahren. Beim Import eines privaten Bereichs werden Freigaben nicht übernommen und die Automatik bleibt zunächst aus.
@@ -558,7 +562,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.66.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.67.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
