@@ -29,7 +29,7 @@ async function generateAI(page,source){await page.locator('.alltagshub-ai .ai-ma
 async function noOverflow(page){const result=await page.evaluate(()=>{const p=window.panel,s=p.shadowRoot,main=s.querySelector('main'),nav=s.querySelector('nav');return {page:document.documentElement.scrollWidth-window.innerWidth,main:main.scrollWidth-main.clientWidth,nav:nav?nav.scrollWidth-nav.clientWidth:0,navDetails:nav&&nav.scrollWidth>nav.clientWidth+2?{width:nav.clientWidth,display:getComputedStyle(nav).display,viewport:innerWidth,children:[...nav.children].map(e=>({label:e.querySelector('summary')?.textContent||e.textContent?.slice(0,40),width:e.clientWidth,scroll:e.scrollWidth,open:e.open,rect:e.getBoundingClientRect().toJSON()}))}:null,offenders:main.scrollWidth>main.clientWidth+2?[...main.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>main.getBoundingClientRect().right+2&&!(e.parentElement&&e.parentElement.getBoundingClientRect().right>main.getBoundingClientRect().right+2)).slice(0,5).map(e=>e.tagName+'.'+String(e.className||'').trim().replace(/\s+/g,'.')+'['+(e.dataset?.action||'')+'] w='+Math.round(e.getBoundingClientRect().width)+' minW='+getComputedStyle(e).minWidth+' parent='+String(e.parentElement?.className||'')+' text='+(e.textContent||'').trim().slice(0,30)+' css='+(()=>{const c=getComputedStyle(e),q=getComputedStyle(e.parentElement);return JSON.stringify({d:c.display,w:c.width,ml:c.marginLeft,mr:c.marginRight,pos:c.position,gc:c.gridColumn,bs:c.boxSizing,pd:q.display,pw:q.width,ppl:q.paddingLeft,pgtc:q.gridTemplateColumns,pct:q.containerType,left:Math.round(e.getBoundingClientRect().left),pleft:Math.round(e.parentElement.getBoundingClientRect().left)})})()):[],viewport:innerWidth}});assert.ok(result.page<=2&&result.main<=2&&result.nav<=2,JSON.stringify(result))}
 try{
  for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio mobile and desktop regression '+(dark?'dark':'light'),async()=>{
-  const page=await browser.newPage({viewport:{width:1280,height:920},colorScheme:dark?'dark':'light'});
+  const page=await browser.newPage({viewport:{width:1280,height:920},screen:{width:390,height:844},hasTouch:true,colorScheme:dark?'dark':'light'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await openAI(page,lang,'dashboard');
@@ -50,10 +50,29 @@ try{
    await page.setViewportSize({width:390,height:844});await settledNavigation(page);
    await page.evaluate(()=>window.panel.render());await toolbar.locator('button').first().click();
    await tasks.waitFor();await noOverflow(page);await shot('mobile-edit');
-   await tasks.locator('select').selectOption('s');await toolbar.locator('button').first().click();
+   await tasks.locator('select').selectOption('s');
+   const shopping=page.locator('.studio-widget[data-studio-id="shopping"]');
+   await shopping.locator('select').selectOption('s');
+   const before=await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId));
+   // Exercise grip pointer handlers through the actual shadow DOM. Capture is shimmed for
+   // synthetic events (the browser reserves native capture for active hardware pointers).
+   await page.evaluate(()=>{
+    const root=window.panel.shadowRoot,source=root.querySelector('[data-studio-id="tasks"] [data-studio-grip]'),widgets=[...root.querySelectorAll('.studio-widget')],target=widgets[1];
+    let captured=false;source.setPointerCapture=()=>{captured=true};source.hasPointerCapture=()=>captured;source.releasePointerCapture=()=>{captured=false};
+    const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),send=(type,x,y)=>source.dispatchEvent(new PointerEvent(type,{bubbles:true,composed:true,pointerType:'touch',pointerId:7,isPrimary:true,clientX:x,clientY:y,cancelable:true}));
+    send('pointerdown',a.left+5,a.top+5);send('pointermove',b.left+b.width/2,b.top+b.height/2);send('pointercancel',b.left+b.width/2,b.top+b.height/2);
+    send('pointerdown',a.left+5,a.top+5);send('pointermove',b.left+b.width/2,b.top+b.height/2);send('pointerup',b.left+b.width/2,b.top+b.height/2);
+   });
+   const after=await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId));
+   assert.deepEqual(after,[before[1],before[0],...before.slice(2)]);
+   await noOverflow(page);await shot('mobile-reordered');
+   await toolbar.locator('button').first().click();
    await page.waitForFunction(()=>window.savedStudio?.studio?.mobile?.some(x=>x.id==='tasks'&&x.size==='s'));
-   await page.setViewportSize({width:844,height:390});await settledNavigation(page);await noOverflow(page);await shot('landscape');
-   await page.setViewportSize({width:390,height:844});await settledNavigation(page);await noOverflow(page);await shot('mobile');
+   assert.deepEqual(await page.evaluate(()=>window.savedStudio.studio.mobile.map(x=>x.id)),after);
+   assert.equal(await page.locator('.studio-compact').count(),2);
+   await noOverflow(page);
+   await page.setViewportSize({width:844,height:390});await settledNavigation(page);await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');assert.equal(await page.locator('.studio-compact').count(),2);await shot('landscape');
+   await page.setViewportSize({width:390,height:844});await settledNavigation(page);await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');await shot('mobile');
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
