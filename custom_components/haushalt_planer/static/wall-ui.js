@@ -100,40 +100,57 @@ function columns(p,t){
 }
 function calendarIds(p){return (p.dashboardLayout?.calendars?.ids||[]).filter(id=>p.hass?.states?.[id])}
 async function loadEvents(p){
- const s=state(p);const ids=calendarIds(p);const key=JSON.stringify([ids,today(p)]);
- if(!ids.length){s.events=[];s.eventsKey=key;return}
- if(s.eventsKey===key&&Date.now()-s.eventsAt<CALENDAR_TTL)return;
- s.eventsKey=key;s.eventsAt=Date.now();
+ const s=state(p),ids=calendarIds(p),key=JSON.stringify([ids,today(p)]);
+ if(!current(p,s)||!p.wallMode)return;
+ if(s.eventsKey!==key){s.events=null;s.eventsError=false;s.eventsKey=key;s.eventsAt=0;s.eventsPending=null}
+ if(!ids.length){s.events=[];return}
+ if(s.eventsPending||s.eventsAt&&Date.now()-s.eventsAt<CALENDAR_TTL)return;
+ const token={};s.eventsPending=token;s.eventsAt=Date.now();
+ const valid=()=>current(p,s)&&p.wallMode&&s.eventsPending===token&&key===JSON.stringify([calendarIds(p),today(p)]);
  try{
-  const r=await p.request('calendar_read',{calendars:ids,week:p.data.week});
-  const day=today(p);
-  s.events=(Array.isArray(r?.events)?r.events:[]).filter(e=>{const a=String(e?.start||'').slice(0,10),b=String(e?.end||e?.start||'').slice(0,10);const allDay=String(e?.start||'').length<=10;return allDay?a<=day&&day<b||a===day:a<=day&&day<=b}).slice(0,12);
- }catch{s.events=s.events||[]}
- if(p.wallMode)p.render();
+  const day=today(p),r=await p.request('calendar_read',{calendars:ids,week:p.data.week});
+  if(!valid())return;
+  s.events=(Array.isArray(r?.events)?r.events:[]).filter(e=>{if(!ids.includes(e?.calendar))return false;const a=String(e.start||'').slice(0,10),b=String(e.end||e.start||'').slice(0,10);const allDay=String(e.start||'').length<=10;return allDay?a<=day&&day<b||a===day:a<=day&&day<=b}).slice(0,12);
+  s.eventsError=!!r?.failed?.length;
+ }catch{if(valid()){s.events=[];s.eventsError=true}}
+ finally{const refresh=valid();if(s.eventsPending===token)s.eventsPending=null;if(refresh)p.render()}
 }
 function eventTime(e,t){
  const start=String(e.start||'');if(start.length<=10)return t('Ganztägig','All day');
  const d=new Date(start);return isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes());
 }
 async function loadPhotos(p){
- const s=state(p);const folder=prefs(p).wall_photos;
+ const s=state(p),folder=prefs(p).wall_photos;
+ if(!current(p,s)||!p.wallMode)return;
+ if(s.photosFolder!==folder){s.photosFolder=folder;s.photos=null;s.photosAt=0;s.photoIndex=0;s.photoUrl='';s.photosPending=null}
  if(!folder||!p.hass?.callWS){s.photos=[];return}
- if(s.photos&&Date.now()-s.photosAt<PHOTO_TTL&&s.photosFolder===folder)return;
- s.photosAt=Date.now();s.photosFolder=folder;
- try{
-  const tree=await p.hass.callWS({type:'media_source/browse_media',media_content_id:folder});
-  s.photos=(tree?.children||[]).filter(c=>c&&!c.can_expand&&(c.media_class==='image'||/^image\//.test(c.media_content_type||''))).map(c=>c.media_content_id).slice(0,300);
-  for(let i=s.photos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s.photos[i],s.photos[j]]=[s.photos[j],s.photos[i]]}
- }catch{s.photos=[]}
+ if(s.photos&&Date.now()-s.photosAt<PHOTO_TTL)return;
+ if(s.photosPending)return s.photosPending;
+ const valid=()=>current(p,s)&&p.wallMode&&prefs(p).wall_photos===folder;
+ const run=(async()=>{
+  try{
+   const tree=await p.hass.callWS({type:'media_source/browse_media',media_content_id:folder});
+   if(!valid())return;
+   s.photos=(tree?.children||[]).filter(c=>c&&!c.can_expand&&(c.media_class==='image'||/^image\//.test(c.media_content_type||''))).map(c=>c.media_content_id).slice(0,300);
+   for(let i=s.photos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s.photos[i],s.photos[j]]=[s.photos[j],s.photos[i]]}
+  }catch{if(valid())s.photos=[]}
+  finally{if(valid())s.photosAt=Date.now()}
+ })();
+ s.photosPending=run;try{await run}finally{if(s.photosPending===run)s.photosPending=null}
 }
 async function nextPhoto(p){
- const s=state(p);await loadPhotos(p);
+ const s=state(p),folder=prefs(p).wall_photos;
+ const valid=()=>current(p,s)&&p.wallMode&&s.saver&&prefs(p).wall_photos===folder;
+ if(!valid())return;await loadPhotos(p);if(!valid())return;
  if(!s.photos?.length){s.photoUrl='';return}
  const id=s.photos[s.photoIndex++%s.photos.length];
- try{const r=await p.hass.callWS({type:'media_source/resolve_media',media_content_id:id});s.photoUrl=p.hass.hassUrl?p.hass.hassUrl(r.url):r.url}catch{s.photoUrl=''}
- const saver=p.shadowRoot?.querySelector('.wall-saver');if(!saver||!s.photoUrl)return;
- const img=saver.querySelector('.wall-saver-photo');const next=el(p,'img',null,'wall-saver-photo');next.alt='';
- next.addEventListener('load',()=>{if(img)img.replaceWith(next);else saver.prepend(next)},{once:true});next.src=s.photoUrl;
+ try{
+  const r=await p.hass.callWS({type:'media_source/resolve_media',media_content_id:id});
+  if(!valid())return;s.photoUrl=p.hass.hassUrl?p.hass.hassUrl(r.url):r.url;
+ }catch{if(valid())s.photoUrl=''}
+ const saver=p.shadowRoot?.querySelector('.wall-saver');if(!valid()||!saver||!s.photoUrl)return;
+ const img=saver.querySelector('.wall-saver-photo'),next=el(p,'img',null,'wall-saver-photo');next.alt='';
+ next.addEventListener('load',()=>{if(!valid()||!saver.isConnected)return;if(img?.isConnected)img.replaceWith(next);else saver.prepend(next)},{once:true});next.src=s.photoUrl;
 }
 
 // ---- rendering --------------------------------------------------------------
@@ -193,7 +210,10 @@ function renderSaver(p,t,root,locale){
  root.append(saver);
 }
 function renderWall(p,t,locale){
- const s=state(p);const sr=p.shadowRoot;if(!sr)return;
+ const s=state(p);const sr=p.shadowRoot;if(!sr||!current(p,s))return;
+ // Never render cached content from a previous calendar selection or media folder.
+ if(s.eventsKey!==JSON.stringify([calendarIds(p),today(p)])){s.events=null;s.eventsError=false}
+ if(s.photosFolder!==prefs(p).wall_photos)s.photoUrl='';
  sr.querySelector('.wall')?.remove();
  const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','application');root.setAttribute('aria-label',t('Wandmodus','Wall display'));
  const style=el(p,'style');style.textContent=WALL_CSS;root.append(style);
@@ -205,7 +225,7 @@ function renderWall(p,t,locale){
  if(cols.length)cols.forEach((c,i)=>people.append(personColumn(p,t,c,i)));
  else{const done=el(p,'div',null,'wall-person wall-free');done.append(el(p,'span',t('Heute steht nichts an','Nothing planned today')));people.append(done)}
  const side=el(p,'div',null,'wall-side');
- if(calendarIds(p).length)side.append(sideCard(p,t('Termine','Appointments'),(s.events||[]).map(e=>[eventTime(e,t),String(e.summary||'')]),s.events?t('Heute keine Termine','No appointments today'):t('Lädt …','Loading …')));
+ if(calendarIds(p).length)side.append(sideCard(p,t('Termine','Appointments'),(s.events||[]).map(e=>[eventTime(e,t),String(e.summary||'')]),s.eventsError?t('Kalender nicht verfügbar','Calendar unavailable'):s.events?t('Heute keine Termine','No appointments today'):t('Lädt …','Loading …')));
  if(prefs(p).meals_enabled!==false){const slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittag','Lunch'),dinner:t('Abend','Dinner'),snack:'Snack'};side.append(sideCard(p,t('Essen','Meals'),(p.data?.today_meals?.items||[]).map(m=>[slots[m.slot]||'',m.title]),t('Noch nichts geplant','Nothing planned yet')))}
  if(prefs(p).shopping_enabled!==false){const items=(p.data?.shopping||[]).filter(x=>!x.done);const card=sideCard(p,t('Einkaufsliste','Shopping list')+(items.length?' · '+items.length:''),items.slice(0,8).map(x=>[x.quantity||'',x.name]),t('Alles da','All stocked'));side.append(card)}
  body.append(people,side);root.append(body);
