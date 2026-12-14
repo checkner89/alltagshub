@@ -106,3 +106,7 @@ Quick task creation exposes one title input and a visible one-time scheduling ex
 ### Project previews (0.72.0)
 
 Show five matching tasks initially; reveal five more at a time and collapse back to five. Keep focus on the named project control after rendering. Search and status filters must not display unrelated matching tasks. Expansion state stays local to the current account and filter.
+
+### Project urgency sorting (0.73.0)
+
+Sort only the visible task projection, not saved tasks. Default preserves the original order; due and priority sorts place completed tasks last. Keep the sort control focused and collapse expanded previews when sort changes.
