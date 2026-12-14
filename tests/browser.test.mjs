@@ -33,7 +33,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await openAI(page,lang,'dashboard');
-   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.dashboardLayout=p.dashboardDefault();const request=p.request.bind(p);p.request=async (type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.savedStudio=structuredClone(payload.layout);return window.savedStudio}return request(type,payload)};p.render()},lang);
+   await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js'),{installExperienceUI}=await import('/experience-ui.js');installMobileUI(p.constructor,lang);installExperienceUI(p.constructor,lang);p.dashboardLayout=p.dashboardDefault();const request=p.request.bind(p);p.request=async (type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.savedStudio=structuredClone(payload.layout);return window.savedStudio}return request(type,payload)};p.render()},lang);
    const toolbar=page.locator('.studio-toolbar');
    await toolbar.waitFor();await toolbar.locator('button').first().click();
    const tasks=page.locator('.studio-widget[data-studio-id="tasks"]');
@@ -48,7 +48,7 @@ try{
    await page.waitForFunction(()=>window.savedStudio?.studio?.desktop?.some(x=>x.id==='tasks'&&x.size==='xl'));
    assert.equal(await page.locator('.studio-controls').count(),0);
    await page.setViewportSize({width:390,height:844});await settledNavigation(page);
-   await page.evaluate(()=>window.panel.render());await toolbar.locator('button').first().click();
+   await page.evaluate(()=>{window.panel.notice='';window.panel.render()});await page.locator('.mobile-dock').waitFor({state:'visible'});await toolbar.locator('button').first().click();
    await tasks.waitFor();await noOverflow(page);await shot('mobile-edit');
    await tasks.locator('select').selectOption('s');
    const shopping=page.locator('.studio-widget[data-studio-id="shopping"]');
@@ -74,6 +74,8 @@ try{
    await library.locator('[data-studio-add="meals"]').click();
    const meal=page.locator('.studio-widget[data-studio-id="meals"]');
    await meal.locator('.studio-empty-widget').waitFor();
+   assert.equal(await library.locator('input').inputValue(),lang==='de'?'Speiseplan':'Meal plan');
+   assert.ok(await library.locator('[data-studio-add="meals"]').isDisabled());
    assert.equal(await meal.count(),1);
    await library.locator('input').fill('zz-no-match');
    assert.equal(await library.locator('.studio-library-item').count(),0);
@@ -86,7 +88,7 @@ try{
    assert.deepEqual(await page.evaluate(()=>window.savedStudio.studio.mobile.map(x=>x.id)),after);
    assert.equal(await page.locator('.studio-compact').count(),2);
    await noOverflow(page);
-   await page.setViewportSize({width:844,height:390});await settledNavigation(page);await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');assert.equal(await page.locator('.studio-compact').count(),2);await shot('landscape');
+   await page.evaluate(()=>{window.panel.notice='';window.panel.render()});await page.setViewportSize({width:844,height:390});await settledNavigation(page);await page.locator('.mobile-dock').waitFor({state:'visible'});await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');assert.equal(await page.locator('.studio-compact').count(),2);await shot('landscape');
    await page.setViewportSize({width:390,height:844});await settledNavigation(page);await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');await shot('mobile');
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
