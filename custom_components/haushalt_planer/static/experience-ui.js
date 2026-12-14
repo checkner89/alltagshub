@@ -852,7 +852,7 @@ function workspaceSidebar(p,t,main,demo=false){
 function workspaceDashboard(p,t,main,summary){
  const section=main.querySelector('.experience-today'),grid=section?.querySelector('.experience-today-grid');if(!grid)return;
  const primary=grid.querySelector('.today-primary'),secondary=grid.querySelector('.today-secondary'),tasks=primary?.querySelector('.experience-today-tasks');if(!primary||!secondary||!tasks)return;
- const data=p.data,cards=todayCards(p),available=new Map(p.navigationGroups().flatMap(g=>g[3])),column=el(p,'div');column.className='today-summary-column';grid.prepend(column);grid.dataset.layout='designstudio';
+ const data=p.data,cards=studioCards(p),available=new Map(p.navigationGroups().flatMap(g=>g[3])),column=el(p,'div');column.className='today-summary-column';grid.prepend(column);grid.dataset.layout='designstudio';
  const date=String(data.today||'');
  if(data.preferences?.vacation_mode===true&&!p.demoActive){const notice=el(p,'small',t('Urlaubsmodus aktiv · Haushalts-Push pausiert','Vacation mode active · household push paused'));notice.setAttribute('role','status');main.querySelector('.dashboard-hero>div')?.append(notice)}
  grid.prepend(primary);
@@ -882,24 +882,31 @@ export function studioDevice(p){
  if(phoneViewport(p))return 'mobile';
  return mode==='tablet'||p.getBoundingClientRect().width<1000?'tablet':'desktop';
 }
+// Custom layouts override only the legacy local visibility switches, never module access.
+function studioCards(p){
+ const legacy=todayCards(p),items=record(p).studioDraft?.items??p.dashboardLayout?.studio?.[studioDevice(p)];
+ return Array.isArray(items)?Object.fromEntries(['shopping','meals','family','hints','quick'].map(id=>[id,items.some(x=>x.id===id)])):legacy;
+}
 function dashboardStudio(p,t,main){
  const grid=main.querySelector('.experience-today-grid'),hero=main.querySelector('.dashboard-hero'),r=record(p);
  if(p.tab!=='dashboard'||!grid||!hero||p.demoActive||!permitted(p))return;
  const device=r.studioDraft?.device||studioDevice(p);
+ const available=new Set(p.navigationGroups().flatMap(g=>g[3]).map(([key])=>key)),familyRoute=available.has('family')?'family':'people-view';
  const definitions=[
- ['tasks','.experience-today-tasks',t('Aufgaben','Tasks'),'l'],
- ['calendar','.experience-today-calendar',t('Kalender','Calendar'),'m'],
- ['family','.workspace-family',t('Familie','Family'),'m'],
- ['meals','.experience-today-meals',t('Speiseplan','Meal plan'),'m'],
- ['shopping','.experience-today-shopping',t('Einkaufsliste','Shopping list'),'m'],
- ['quick','.experience-today-quick',t('Schnell erfassen','Quick add'),'m'],
- ['hints','.today-attention',t('Hinweise','Reminders'),'m']
- ].map(([id,selector,label,size])=>({id,node:main.querySelector(selector),label,size})).filter(x=>x.node);
+ ['tasks','.experience-today-tasks',t('Aufgaben','Tasks'),'l','my-tasks',true,t('Keine offenen Aufgaben.','No open tasks.')],
+ ['calendar','.experience-today-calendar',t('Kalender','Calendar'),'m','week',available.has('week'),t('Keine Termine verfügbar.','No appointments available.')],
+ ['family','.workspace-family',t('Familie','Family'),'m',familyRoute,available.has(familyRoute),t('Keine Personen verfügbar.','No people available.')],
+ ['meals','.experience-today-meals',t('Speiseplan','Meal plan'),'m','meals',available.has('meals'),t('Heute ist noch kein Essen geplant.','No meals planned today.')],
+ ['shopping','.experience-today-shopping',t('Einkaufsliste','Shopping list'),'m','shopping',available.has('shopping'),t('Keine offenen Artikel.','No open items.')],
+ ['hints','.today-attention',t('Hinweise','Reminders'),'m',null,true,t('Aktuell gibt es keine Hinweise.','No reminders right now.')]
+ ].filter(x=>x[5]).map(([id,selector,label,size,route,allowed,empty])=>({id,node:main.querySelector(selector),label,size,route,empty}));
  if(!definitions.length)return;
- const defaults=()=>definitions.map(({id,size})=>({id,size}));
+ const legacy=todayCards(p);
+ const initial=()=>definitions.filter(x=>x.node).map(({id,size})=>({id,size}));
+ const defaults=()=>definitions.filter(x=>['tasks','calendar'].includes(x.id)||legacy[x.id]).map(({id,size})=>({id,size}));
  const stored=p.dashboardLayout?.studio?.[device];
  const edit=r.studioDraft?.device===device?r.studioDraft:null;
- const layout=edit?edit.items:Array.isArray(stored)?stored:defaults();
+ const layout=edit?edit.items:Array.isArray(stored)?stored:initial();
  const live=()=>permitted(p)&&record(p)===r&&p.tab==='dashboard'&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.()&&!p.shadowRoot.querySelector('.device-settings');
  const toolbar=el(p,'div');toolbar.className='studio-toolbar';toolbar.dataset.studioDevice=device;
  const redraw=()=>p.render();
@@ -913,16 +920,32 @@ function dashboardStudio(p,t,main){
   const select=el(p,'select');select.setAttribute('aria-label',t('Widget hinzufügen','Add widget'));const placeholder=el(p,'option',t('Widget hinzufügen …','Add widget …'));placeholder.value='';select.append(placeholder);
   for(const d of definitions.filter(x=>!layout.some(y=>y.id===x.id))){const option=el(p,'option',d.label);option.value=d.id;select.append(option)}
   select.addEventListener('change',()=>{const d=definitions.find(x=>x.id===select.value);if(d&&live()){edit.items.push({id:d.id,size:d.size});redraw()}});
+  select.disabled=select.options.length===1;
   toolbar.append(select);
+  const library=el(p,'details');library.className='studio-library';library.open=edit.libraryOpen===true;
+  library.append(el(p,'summary',t('Widget-Bibliothek','Widget library')));
+  const search=el(p,'input');search.type='search';search.placeholder=t('Widgets suchen','Search widgets');search.setAttribute('aria-label',search.placeholder);
+  const list=el(p,'div');list.className='studio-library-list';library.append(search,list);
+  const populate=()=>{list.replaceChildren();let matches=0;const query=search.value.trim().toLocaleLowerCase();
+   for(const d of definitions){if(query&&!d.label.toLocaleLowerCase().includes(query))continue;matches++;
+    const card=el(p,'div');card.className='studio-library-item';const copy=el(p,'div');copy.append(el(p,'strong',d.label),el(p,'small',d.size.toUpperCase()));const present=edit.items.some(x=>x.id===d.id);
+    const add=btn(p,present?t('Hinzugefügt','Added'):t('Hinzufügen','Add'),()=>{if(!live()||edit.items.some(x=>x.id===d.id))return;edit.items.push({id:d.id,size:d.size});redraw()});add.disabled=present;add.dataset.studioAdd=d.id;card.append(copy,add);list.append(card)}
+   if(!matches)list.append(el(p,'p',t('Keine passenden Widgets.','No matching widgets.')));
+  };search.addEventListener('input',populate);library.addEventListener('toggle',()=>{if(library.isConnected)edit.libraryOpen=library.open});populate();toolbar.append(library);
  }
  const legacySettings=main.querySelector('.today-card-settings');
  (legacySettings||hero).after(toolbar);
  // Preserve the established layout until a user opts into studio.
  if(!edit&&!Array.isArray(stored))return;
+ // Personal layout is the single source of truth for these cards when Studio is active.
+ // Keep person/start preferences, but suppress the older browser-only visibility controls.
+ for(const input of legacySettings?.querySelectorAll('[data-today-card-toggle]')||[])input.closest('label').hidden=true;
+ const legacyReset=legacySettings?.querySelector('[data-today-card-reset]');if(legacyReset)legacyReset.hidden=true;
  const studio=el(p,'div');studio.className='studio-grid';studio.dataset.studioDevice=device;studio.dataset.studioEditing=String(!!edit);
  const move=(id,target)=>{if(!live()||!edit)return;const from=edit.items.findIndex(x=>x.id===id);if(from<0||target<0||target>=edit.items.length)return;const [item]=edit.items.splice(from,1);edit.items.splice(target,0,item);redraw()};
  for(const [index,item] of layout.entries()){
   const d=definitions.find(x=>x.id===item.id);if(!d)continue;
+  if(!d.node){d.node=el(p,'div');d.node.className='studio-empty-widget';d.node.append(el(p,'h3',d.label),el(p,'p',d.empty));if(d.route&&available.has(d.route))d.node.append(btn(p,t('Öffnen','Open'),()=>go(p,d.route)));}
   const wrap=el(p,'div');wrap.className='studio-widget';wrap.dataset.studioSize=item.size;wrap.dataset.studioId=item.id;wrap.dataset.studioIndex=String(index);
   if(edit){
    const controls=el(p,'div');controls.className='studio-controls';
@@ -964,7 +987,7 @@ function dashboardStudio(p,t,main){
 
 function dashboard(p,t,main){
  if(p.tab!=='dashboard'||p.dashboardDraft)return;
- const data=p.data,cards=todayCards(p),summary=todaySummary(data,data.access?.others===true?(p.dashboardLayout?.person||''):data.self_person),section=el(p,'section');section.className='experience-today';
+ const data=p.data,cards=studioCards(p),summary=todaySummary(data,data.access?.others===true?(p.dashboardLayout?.person||''):data.self_person),section=el(p,'section');section.className='experience-today';
  const head=el(p,'div');head.className='head';const name=el(p,'div');name.append(el(p,'h2',summary.person?t('Heute für ','Today for ')+summary.person:t('Heute im Haushalt','Today at home')),el(p,'small',summary.person?t('Deine verknüpften Haushaltsaufgaben','Your linked household tasks'):t('Alle freigegebenen Haushaltsaufgaben','All accessible household tasks')));head.append(name,btn(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person&&(!p.dashboardLayout?.person||p.dashboardLayout.person===data.self_person)?'my-tasks':'week')));head.classList.add('experience-today-heading');section.append(head);
  const grid=el(p,'div');grid.className='experience-today-grid';const tasks=el(p,'div');tasks.className='experience-today-tasks';tasks.append(el(p,'h3',t('Aufgaben heute','Today’s tasks')));grid.append(tasks);section.append(grid);
  const stats=el(p,'div');stats.className='experience-today-counts';
