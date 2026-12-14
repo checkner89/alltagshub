@@ -1102,6 +1102,17 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  await page.locator('[data-calendar-filter-reset]').click();
  await page.locator('[data-calendar-more]').click();
  assert.equal(await page.locator('.calendar-event').count(),37);
+ await page.locator('.calendar-settings>summary').click();
+ await page.locator('[data-calendar-kind="calendar.home"]').selectOption('holiday');
+ await page.locator('[data-calendar-filter-reset]').click();
+ assert.equal(await page.locator('.calendar-special-days [data-kind="holiday"]').count(),1);
+ assert.equal(await page.locator('.calendar-event').count(),30);
+ assert.match(await page.locator('[data-calendar-more]').innerText(),/30\/36/);
+ await page.locator('[data-calendar-more]').click();
+ assert.equal(await page.locator('.calendar-event').count(),36);
+ assert.equal(await page.locator('[data-calendar-more]').count(),0);
+ await page.locator('[data-calendar-kind="calendar.home"]').selectOption('normal');
+ await page.locator('.calendar-settings>summary').click();
  await page.locator('.calendar-event-filter>summary').click();await route(page,'dashboard');await route(page,'week');assert.equal(await page.locator('.calendar-event').count(),37);assert.equal(await page.locator('.calendar-settings').getAttribute('open'),null);await page.evaluate(()=>{const p=window.panel;p.hass={...p.hass,states:{'calendar.home':p.hass.states['calendar.home']}};p.render()});await page.waitForFunction(()=>window.calendarCalls.at(-1)?.payload.calendars.length===1);await page.getByText('<Home event>',{exact:true}).waitFor();assert.equal(await page.getByText('Work event',{exact:true}).count(),0);assert.equal(await page.locator('.calendar-event').count(),1);assert.equal(await page.locator('[data-native-calendar="calendar.work"]').count(),1);assert.deepEqual(await page.evaluate(()=>window.calendarCalls[0].payload.calendars),['calendar.home','calendar.work']);assert.deepEqual(await page.evaluate(()=>window.calendarCalls.at(-1).payload.calendars),['calendar.home']);await page.evaluate(()=>window.host.innerPanel.accessPurge({role:'blocked'}));assert.equal(await page.getByText('<Home event>',{exact:true}).count(),0);assert.equal(await page.locator('.native-calendar-overlay').count(),0)}finally{await page.close()}});
 
 
