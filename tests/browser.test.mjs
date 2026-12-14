@@ -36,7 +36,7 @@ try{
     const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
     p.hass.themes={darkMode:dark};p.data.today='2026-12-14';p.data.week='2026-12-14';p.data.calendar_week='2026-12-14';p.data.self_person='p';
     p.data.tasks=Array.from({length:99},(_,i)=>({id:'task-'+i,name:'Fixture task '+i,planned:false,priority:'normal',project:'',checklist:[]}));
-    p.data.projects=[{name:'Kitchen',total:7,done:1,open:2,unscheduled:4,tasks:Array.from({length:7},(_,i)=>({id:'task-'+i,name:i===0?'Clean oven':'Kitchen task '+i,done:i===1,scheduled:i<3,priority:i===6?'high':'normal',due_date:i===2?'2026-12-15':''}))},{name:'Garden',total:1,done:1,open:0,unscheduled:0,tasks:[{id:'task-8',name:'Plant herbs',done:true,scheduled:true}]}];
+    p.data.projects=[{name:'Kitchen',total:12,done:1,open:2,unscheduled:9,tasks:Array.from({length:12},(_,i)=>({id:'task-'+i,name:i===0?'Clean oven':i===1?'Finished task only':'Kitchen task '+i,done:i===1,scheduled:i<3,priority:i===6?'high':'normal',due_date:i===2?'2026-12-15':''}))},{name:'Garden',total:1,done:1,open:0,unscheduled:0,tasks:[{id:'task-20',name:'Plant herbs',done:true,scheduled:true}]}];
     const request=p.request.bind(p);p.request=async(type,payload)=>{if(type==='change'&&payload.action==='configure'){window.savedQuick=structuredClone(payload);return {...structuredClone(p.data),tasks:payload.tasks,revision:p.data.revision+1}}return request(type,payload)};p.tab='projects';p.render();
    },{lang,dark});
    assert.equal(await page.locator('.project-card').count(),2);assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),5);
@@ -45,11 +45,18 @@ try{
    await sort.selectOption('due');assert.ok(await page.locator('.project-card').first().locator('.project-item').first().getByText('Kitchen task 2',{exact:true}).isVisible());
    await sort.selectOption('default');
    const more=page.locator('[data-action="project-preview-toggle"][data-id="Kitchen"]');
-   await more.click();assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),7);
+   const less=page.locator('[data-action="project-preview-collapse"][data-id="Kitchen"]');
+   await more.click();assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),10);
    assert.equal(await more.evaluate(el=>el.getRootNode().activeElement===el),true);
-   await more.click();assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),5);
-   await page.locator('[data-project-search]').fill('task 1');
-   await page.locator('[data-action="project-filter"][data-id="open"]').click();assert.equal(await page.locator('.project-card').count(),0);
+   assert.ok(await less.isVisible());await less.click();assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),5);
+   assert.equal(await more.evaluate(el=>el.getRootNode().activeElement===el),true);
+   await more.click();await more.click();assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),12);
+   assert.equal(await more.count(),0);assert.equal(await less.evaluate(el=>el.getRootNode().activeElement===el),true);
+   await less.click();assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),5);
+   for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
+   await page.setViewportSize({width:390,height:844});
+   await page.locator('[data-project-search]').fill('finished task only');
+   const openFilter=page.locator('[data-action="project-filter"][data-id="open"]');await openFilter.click();assert.equal(await page.locator('.project-card').count(),0);assert.equal(await openFilter.evaluate(el=>el.getRootNode().activeElement===el),true);
    await page.locator('[data-action="project-reset"]').click();
    await page.locator('[data-project-search]').fill('OVEN');assert.equal(await page.locator('.project-card').count(),1);
    await page.locator('[data-project-search]').fill('task 6');assert.ok(await page.locator('.project-item').getByText('Kitchen task 6',{exact:true}).isVisible());

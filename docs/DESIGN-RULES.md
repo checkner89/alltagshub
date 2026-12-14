@@ -110,3 +110,5 @@ Show five matching tasks initially; reveal five more at a time and collapse back
 ### Project urgency sorting (0.73.0)
 
 Sort only the visible task projection, not saved tasks. Default preserves the original order; due and priority sorts place completed tasks last. Keep the sort control focused and collapse expanded previews when sort changes.
+
+Expanded project previews always offer a collapse action, even before the full list is visible. After revealing the final batch, focus moves to Collapse; after collapsing, focus returns to Show more. Status filters retain focus across render.

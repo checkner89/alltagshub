@@ -6,6 +6,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 - Sort project tasks by due date, priority or name, without changing stored tasks. Completed items follow open items in urgency sorts; undated items follow dated items in date order.
 - Reset filters restores the original order; empty task previews explain the selection.
+- Collapse a long project preview at any point. Keyboard focus remains on the available preview control or selected status filter.
 
 ## 0.72.0
 
