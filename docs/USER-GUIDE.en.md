@@ -64,6 +64,10 @@ Setup requires HA administrator rights. All settings live in the Alltagshub pane
 
 ## 2. Navigation and dashboard
 
+**Dashboard Studio:** Select **Customize widgets** to enter the additional editor. Move widgets using the grip (including touch) or arrow controls, select S, M, L or XL, remove widgets or add available widgets again. Small task, calendar, family and shopping tiles show a compact metric. Phones use two columns when enough space is available. **Done** saves the layout for the current device class to your HA account; **Cancel** discards the draft, and **Defaults** resets the draft. The phone layout is retained when rotating the device. Existing task-person and start-area preferences remain separately available.
+
+
+
 **Today (from 0.62.0):** Today greets you by name depending on the time of day and sums up the day in one line: date, open tasks and what is for dinner. Hints such as low stock are collected in one card.
 
 **Date format (from 0.62.0):** One format everywhere: this year "Fri 18 Dec", other years "18 Dec 2027", months as "Dec 2026", durations as "25 min" or "1 h 30 min".
