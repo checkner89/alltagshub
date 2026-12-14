@@ -917,21 +917,16 @@ function dashboardStudio(p,t,main){
  }else{
   const save=async()=>{if(!live())return;p.busy=true;try{const base=p.dashboardLayout||p.dashboardDefault();p.dashboardLayout=await p.request('dashboard',{action:'save',layout:{...base,studio:{...base.studio,[device]:edit.items}}});delete r.studioDraft;p.notice=t('Startseite gespeichert.','Dashboard saved.')}catch(e){p.error=e.message||String(e)}finally{p.busy=false;redraw()}};
   toolbar.append(el(p,'strong',t('Startseite bearbeiten','Edit dashboard')),btn(p,t('Fertig','Done'),save),btn(p,t('Abbrechen','Cancel'),()=>{delete r.studioDraft;redraw()}),btn(p,t('Standard','Defaults'),()=>{edit.items=defaults();redraw()}));
-  const select=el(p,'select');select.setAttribute('aria-label',t('Widget hinzufügen','Add widget'));const placeholder=el(p,'option',t('Widget hinzufügen …','Add widget …'));placeholder.value='';select.append(placeholder);
-  for(const d of definitions.filter(x=>!layout.some(y=>y.id===x.id))){const option=el(p,'option',d.label);option.value=d.id;select.append(option)}
-  select.addEventListener('change',()=>{const d=definitions.find(x=>x.id===select.value);if(d&&live()){edit.items.push({id:d.id,size:d.size});redraw()}});
-  select.disabled=select.options.length===1;
-  toolbar.append(select);
   const library=el(p,'details');library.className='studio-library';library.open=edit.libraryOpen===true;
   library.append(el(p,'summary',t('Widget-Bibliothek','Widget library')));
-  const search=el(p,'input');search.type='search';search.placeholder=t('Widgets suchen','Search widgets');search.setAttribute('aria-label',search.placeholder);
+  const search=el(p,'input');search.type='search';search.value=edit.libraryQuery||'';search.placeholder=t('Widgets suchen','Search widgets');search.setAttribute('aria-label',search.placeholder);
   const list=el(p,'div');list.className='studio-library-list';library.append(search,list);
   const populate=()=>{list.replaceChildren();let matches=0;const query=search.value.trim().toLocaleLowerCase();
    for(const d of definitions){if(query&&!d.label.toLocaleLowerCase().includes(query))continue;matches++;
     const card=el(p,'div');card.className='studio-library-item';const copy=el(p,'div');copy.append(el(p,'strong',d.label),el(p,'small',d.size.toUpperCase()));const present=edit.items.some(x=>x.id===d.id);
-    const add=btn(p,present?t('Hinzugefügt','Added'):t('Hinzufügen','Add'),()=>{if(!live()||edit.items.some(x=>x.id===d.id))return;edit.items.push({id:d.id,size:d.size});redraw()});add.disabled=present;add.dataset.studioAdd=d.id;card.append(copy,add);list.append(card)}
+    const add=btn(p,present?t('Hinzugefügt','Added'):t('Hinzufügen','Add'),()=>{if(!live()||edit.items.some(x=>x.id===d.id))return;edit.items.push({id:d.id,size:d.size});edit.libraryOpen=true;edit.libraryQuery=search.value;redraw()});add.disabled=present;add.dataset.studioAdd=d.id;card.append(copy,add);list.append(card)}
    if(!matches)list.append(el(p,'p',t('Keine passenden Widgets.','No matching widgets.')));
-  };search.addEventListener('input',populate);library.addEventListener('toggle',()=>{if(library.isConnected)edit.libraryOpen=library.open});populate();toolbar.append(library);
+  };search.addEventListener('input',()=>{edit.libraryQuery=search.value;populate()});library.addEventListener('toggle',()=>{if(library.isConnected)edit.libraryOpen=library.open});populate();toolbar.append(library);
  }
  const legacySettings=main.querySelector('.today-card-settings');
  (legacySettings||hero).after(toolbar);
@@ -941,6 +936,7 @@ function dashboardStudio(p,t,main){
  // Keep person/start preferences, but suppress the older browser-only visibility controls.
  for(const input of legacySettings?.querySelectorAll('[data-today-card-toggle]')||[])input.closest('label').hidden=true;
  const legacyReset=legacySettings?.querySelector('[data-today-card-reset]');if(legacyReset)legacyReset.hidden=true;
+ const startOptions=hero.querySelector('[data-today-customize]');if(startOptions)startOptions.textContent=t('Startoptionen','Start options');
  const studio=el(p,'div');studio.className='studio-grid';studio.dataset.studioDevice=device;studio.dataset.studioEditing=String(!!edit);
  const move=(id,target)=>{if(!live()||!edit)return;const from=edit.items.findIndex(x=>x.id===id);if(from<0||target<0||target>=edit.items.length)return;const [item]=edit.items.splice(from,1);edit.items.splice(target,0,item);redraw()};
  for(const [index,item] of layout.entries()){
@@ -949,7 +945,7 @@ function dashboardStudio(p,t,main){
   const wrap=el(p,'div');wrap.className='studio-widget';wrap.dataset.studioSize=item.size;wrap.dataset.studioId=item.id;wrap.dataset.studioIndex=String(index);
   if(edit){
    const controls=el(p,'div');controls.className='studio-controls';
-   const handle=btn(p,'↕ '+d.label,()=>{});handle.draggable=true;handle.dataset.studioGrip='true';handle.setAttribute('aria-label',t('Widget verschieben: ','Move widget: ')+d.label);
+   const handle=btn(p,'↕ '+d.label,()=>{});handle.title=d.label;handle.draggable=true;handle.dataset.studioGrip='true';handle.setAttribute('aria-label',t('Widget verschieben: ','Move widget: ')+d.label);
    // Grip-only touch/pen drag, with explicit cancellation and a drop indicator.
    let pointer=null,target=-1;
    const highlight=(next)=>{target=next;for(const child of studio.children)child.classList.toggle('studio-drop-target',Number(child.dataset.studioIndex)===next)};
