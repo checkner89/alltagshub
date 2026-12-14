@@ -88,6 +88,7 @@ try{
    await page.waitForFunction(()=>window.savedStudio?.studio?.mobile?.some(x=>x.id==='tasks'&&x.size==='s'));
    assert.deepEqual(await page.evaluate(()=>window.savedStudio.studio.mobile.map(x=>x.id)),after);
    assert.equal(await page.locator('.studio-compact').count(),2);
+   const paired=await page.locator('.studio-widget').evaluateAll(nodes=>{const out=[];for(let i=0;i<nodes.length;i++){if(nodes[i].dataset.studioPhonePair==='true'){out.push([i,nodes[i].dataset.studioCompact,nodes[i+1]?.dataset.studioPhonePair]);i++}}return out});assert.ok(paired.every(([,compact,next])=>compact==='true'&&next==='true'));
    await noOverflow(page);
    await page.evaluate(()=>{window.panel.notice='';window.panel.render()});await page.setViewportSize({width:844,height:390});await settledNavigation(page);await page.locator('.mobile-dock').waitFor({state:'visible'});await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');assert.equal(await page.locator('.studio-compact').count(),2);await shot('landscape');
    await page.setViewportSize({width:390,height:844});await settledNavigation(page);await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');await shot('mobile');
@@ -114,7 +115,7 @@ try{
    await toolbar.locator('[data-studio-transfer-export]').click();
    const download=await downloadPromise;
    assert.equal(download.suggestedFilename(),'alltagshub-dashboard-layout.json');
-   const file=toolbar.locator('[data-studio-transfer-file]');
+   const file=toolbar.locator('[data-studio-transfer-file]');assert.equal(await toolbar.locator('.studio-file-trigger').textContent(),lang==='de'?'JSON importieren':'Import JSON');
    await file.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"version":99}')});
    await toolbar.locator('[data-studio-transfer-status]').waitFor();
    assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
@@ -145,6 +146,7 @@ try{
    assert.deepEqual(await page.evaluate(()=>window.savedWall.studio.desktop),[{id:'tasks',size:'xl'}]);
    assert.equal(await page.locator('.experience-tablet .experience-wall-grid').count(),0);
    assert.equal(await page.locator('.studio-wall-header [data-wall-clock]').count(),1);
+   const clock=page.locator('.studio-wall-header [data-wall-clock]');assert.ok(await clock.isVisible());assert.match(await clock.textContent(),/\d{2}:\d{2}/);const clockBox=await clock.boundingBox(),gridBox=await page.locator('.studio-grid').boundingBox();assert.ok(clockBox.y<gridBox.y&&clockBox.y+clockBox.height<=768,'Wall clock must be visible above the grid');
    await noOverflow(page);
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-studio-kiosk-'+(dark?'dark':'light')+'.png',import.meta.url).pathname,animations:'disabled'});
    await page.locator('.studio-wall-header button').filter({hasText:lang==='de'?'Diskrete Ansicht':'Discreet view'}).click();
