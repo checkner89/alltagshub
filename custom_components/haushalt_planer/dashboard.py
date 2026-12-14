@@ -5,7 +5,7 @@ PREVIOUS_WIDGETS=(*LEGACY_WIDGETS,'priority','projects','unassigned')
 WIDGETS=(*PREVIOUS_WIDGETS,'challenges')
 
 # Optional studio layouts are independent of legacy dashboard preferences.
-STUDIO_WIDGETS=('tasks','calendar','meals','shopping','quick','hints',*WIDGETS)
+STUDIO_WIDGETS=tuple(dict.fromkeys(('tasks','calendar','family','quick','hints',*WIDGETS)))
 STUDIO_DEVICES=('desktop','tablet','mobile','kiosk')
 STUDIO_SIZES=('s','m','l','xl')
 
