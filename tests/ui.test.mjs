@@ -658,3 +658,18 @@ test('automation recipes are previews with trigger, effect and undo, quoting use
  assert.match(automationRecipe('vacuum','','Vacuum',t).yaml,/entity_id: vacuum\.saugroboter/);
  assert.match(automationRecipe('button','event.kitchen','',t).yaml,/haushalt_planer\.add_shopping_item[\s\S]*name: "Milk"/);
 });
+
+import {studioTransferItems,studioTransferExport,studioTransferImport,studioPreset} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('dashboard layout transfer excludes personal and household data',()=>{
+ const raw=[{id:'tasks',size:'xl',person:'private-person',data:['private-task']},{id:'shopping',size:'s',name:'private-name'}];
+ const encoded=studioTransferExport(raw);
+ assert.doesNotMatch(encoded,/private|person|data":|name":/);
+ assert.deepEqual(studioTransferImport(encoded),[{id:'tasks',size:'xl'},{id:'shopping',size:'s'}]);
+ assert.deepEqual(studioTransferImport(encoded,new Set(['tasks'])),[{id:'tasks',size:'xl'}]);
+ assert.deepEqual(studioTransferItems([],new Set()),[]);
+ assert.deepEqual(studioPreset('kitchen',new Set(['tasks'])),[{id:'tasks',size:'s'}]);
+});
+test('dashboard layout transfer rejects duplicates, invalid sizes, versions, unknown widgets and oversized payloads',()=>{
+ const wrap=widgets=>JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets});
+ for(const value of ['invalid',' '.repeat(16385),'{}',JSON.stringify({format:'alltagshub-dashboard-layout',version:2,widgets:[]}),wrap([null]),wrap([{id:'unknown',size:'m'}]),wrap([{id:'tasks',size:'huge'}]),wrap([{id:'tasks',size:'s'},{id:'tasks',size:'l'}])])assert.throws(()=>studioTransferImport(value));
+});
