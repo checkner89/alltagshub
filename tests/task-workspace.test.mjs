@@ -45,6 +45,7 @@ class Panel{
 installTaskWorkspace(Panel,'en');
 test('quick editor expands without losing content or planning',async()=>{
  const p=new Panel();await p.openQuickTask('Kitchen');p.draft.tasks[0].name='Clean oven';
+ assert.match(p.taskEditorBaseline,/"mode":"once"/);assert.match(p.taskEditorBaseline,/"name":""/);
  assert.match(p.singleTaskView(),/quick-task-editor/);assert.equal(p.draft.tasks[0].due_date,data.today);
  const button={dataset:{action:'quick-task-details'}};await p.click({composedPath:()=>[button]});
  assert.equal(p.singleTaskView(),'full editor');assert.equal(p.draft.tasks[0].name,'Clean oven');assert.equal(p.draft.tasks[0].project,'Kitchen');
