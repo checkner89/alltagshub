@@ -276,6 +276,17 @@ export const STUDIO_CSS = String.raw`
 :host .studio-compact strong{font-size:var(--fs-display);line-height:1.15}
 :host .studio-compact button{max-width:100%;white-space:normal}
 :host .studio-empty{grid-column:1/-1}
+:host .studio-presets{flex-basis:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface)}
+:host .studio-presets>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
+:host .studio-presets>p{margin:8px 0 12px;color:var(--muted)}
+:host .studio-preset-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+:host .studio-preset{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:10px;text-align:start;white-space:normal;overflow-wrap:anywhere}
+:host .studio-preset small{color:inherit;font-weight:400}
+:host .studio-preset-preview{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%;height:62px;padding:6px;box-sizing:border-box;border-radius:8px;background:var(--soft)}
+:host .studio-preset-preview i{grid-column:span 3;background:var(--accent-soft);border:1px solid var(--line);border-radius:3px}
+:host .studio-preset-preview i[data-size=s]{grid-column:span 2}
+:host .studio-preset-preview i[data-size=l]{grid-column:span 4}
+:host .studio-preset-preview i[data-size=xl]{grid-column:1/-1}
 :host .studio-library{flex-basis:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface)}
 :host .studio-library>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
 :host .studio-library>input{width:100%;box-sizing:border-box;margin:8px 0}
