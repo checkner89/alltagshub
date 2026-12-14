@@ -1,5 +1,5 @@
-import {displayDate} from './design-system.js?v=0.64.0';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.64.0';
+import {displayDate} from './design-system.js?v=0.65.0';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.65.0';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -186,8 +186,7 @@ function renderEventFilter(p,s,t,calendar,ids,rows,name){
  form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(!live())return;s.eventFilter={source:ids.includes(source.value)?source.value:'',query:search.value.trim().slice(0,120)};s.filterDraft={...s.eventFilter};redraw()});
  reset.addEventListener('click',()=>{if(!live())return;s.eventFilter={source:'',query:''};s.filterDraft={...s.eventFilter};redraw()});
  controls.append(apply,reset);form.append(controls);box.append(form);
- if(active){const status=el(p,'small',rows.length+' '+t('passende Termine in dieser Woche','matching events this week'));status.setAttribute('role','status');box.append(status)}
- box.append(el(p,'small',t('Aufgaben, Mahlzeiten und Kalenderverbindungen bleiben unverändert.','Tasks, meals and calendar connections are unchanged.')));
+ if(active){const status=el(p,'small',rows.length===1?t('1 passender Termin in dieser Woche','1 matching event this week'):rows.length+' '+t('passende Termine in dieser Woche','matching events this week'));status.setAttribute('role','status');box.append(status)}
  box.append(el(p,'style',CALENDAR_FILTER_CSS));calendar.append(box)
 }
 // The list modes reuse the same authorized weekly projection as the inline calendar.
@@ -195,7 +194,7 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
  if(!calendar||!Array.isArray(s.events))return;
  const view=['agenda','sources'].includes(s.eventView)?s.eventView:'week';
  const bar=el(p,'div');bar.className='calendar-event-views';bar.setAttribute('role','group');bar.setAttribute('aria-label',t('Terminansicht','Event view'));
- for(const [key,label] of [['week',t('Wochenplan','Week plan')],['agenda',t('Terminliste','Agenda')],['sources',t('Nach Kalender','By calendar')]]){
+ for(const [key,label] of [['week',t('Woche','Week')],['agenda',t('Liste','List')],['sources',t('Je Kalender','By calendar')]]){
   const button=el(p,'button',label);button.type='button';button.dataset.calendarEventView=key;button.setAttribute('aria-pressed',String(key===view));
   button.addEventListener('click',()=>{if(!safeScope(p)||p.tab!=='week'||states.get(p)!==s||p.accessEpoch!==s.accessEpoch)return;s.eventView=key;s.visible=CALENDAR_PAGE_SIZE;p.render();p.shadowRoot.querySelector('[data-calendar-event-view="'+key+'"]')?.focus({preventScroll:true})});bar.append(button)
  }
@@ -209,7 +208,7 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
  for(const [key,items] of groups){
   if(remaining<=0)break;
   const group=el(p,'section');group.className='calendar-event-list-group';
-  const heading=view==='sources'?name(key):new Date(key+'T12:00:00Z').toLocaleDateString(locale,{timeZone:'UTC',weekday:'long',day:'numeric',month:'numeric'});
+  const heading=view==='sources'?name(key):displayDate(key);
   group.append(el(p,'h3',heading));
   for(const {row,day} of items.slice(0,remaining)){
    const item=el(p,'div');item.className='calendar-event-list-row';item.style.setProperty('--calendar-source',sourceColors[Math.max(0,s.ids.indexOf(row.calendar))%sourceColors.length]);
@@ -222,7 +221,6 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
  }
  if(!total){const empty=el(p,'p',t('Keine passenden Termine in dieser Woche.','No matching events this week.'));empty.setAttribute('role','status');list.append(empty)}
  if(total>s.visible){const more=el(p,'button',t('Weitere Termine','More events')+' ('+Math.min(s.visible,total)+'/'+total+')');more.type='button';more.dataset.calendarListMore='true';more.addEventListener('click',()=>{if(!permitted(p)||states.get(p)!==s)return;s.visible+=CALENDAR_PAGE_SIZE;p.render();p.shadowRoot.querySelector('[data-calendar-list-more]')?.focus()});list.append(more)}
- list.append(el(p,'small',t('Aufgaben und Mahlzeiten stehen weiterhin im Wochenplan.','Tasks and meals remain in the week plan.')));
  calendar.append(list);
 }
 function renderCalendar(p,s,t){

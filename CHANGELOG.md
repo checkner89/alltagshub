@@ -2,6 +2,14 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.65.0
+
+Calendar and family.
+
+- **Filter appointments:** above the day agenda, "Filter appointments" narrows the loaded appointments by calendar and title. Apply uses the choice, Reset shows everything again. Tasks, meals, holidays and your saved calendar connections stay as they are, and no extra calendar requests are made.
+- **Three views:** Week, List by date, or By calendar. Multi day appointments appear on each day in the list and once per calendar.
+- **Family profiles:** appointments can be filtered there too. An outdated preview can no longer be taken over as a draft.
+
 ## 0.64.0
 
 Wall display hardening.

@@ -2,6 +2,14 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.65.0
+
+Kalender und Familie.
+
+- **Termine filtern:** Über der Tagesagenda grenzt „Termine filtern“ die geladenen Termine nach Kalender und Titel ein. Anwenden übernimmt die Auswahl, Zurücksetzen zeigt wieder alles. Aufgaben, Essen, Ferien und deine gespeicherten Kalenderverbindungen bleiben unverändert, es gibt keine zusätzlichen Kalenderabfragen.
+- **Drei Ansichten:** Woche, Liste nach Datum oder Je Kalender. Mehrtägige Termine stehen in der Liste an jedem Tag und je Kalender einmal.
+- **Familienprofile:** Auch dort lassen sich Termine filtern. Eine veraltete Vorschau kann nicht mehr als Entwurf übernommen werden.
+
 ## 0.64.0
 
 Wandmodus robuster.

@@ -1,6 +1,6 @@
 // Read-only per-user, per-profile HA calendar overlay. Calendar contents are never stored.
-import {cleanSelection,calendarSources,sortEvents,eventTime,CALENDAR_TTL,CALENDAR_PAGE_SIZE,observeCalendarConnection,calendarRefreshDue,filterCalendarEvents} from './calendar-ui.js?v=0.64.0';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.64.0';
+import {cleanSelection,calendarSources,sortEvents,eventTime,CALENDAR_TTL,CALENDAR_PAGE_SIZE,observeCalendarConnection,calendarRefreshDue,filterCalendarEvents} from './calendar-ui.js?v=0.65.0';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.65.0';
 const states=new WeakMap(),entityPattern=/^calendar\.[a-z0-9_]{1,200}$/;
 const dayAt=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 export function upcomingFamilyEvents(rows,today,now=Date.now()){
@@ -88,7 +88,7 @@ function renderFilter(p,s,t,section,available,rows,name){
  const reset=button(p,t('Zurücksetzen','Reset'),()=>{if(!live())return;s.filter={source:'',query:''};s.filterDraft={...s.filter};redraw()});reset.dataset.familyFilterReset='true';
  form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(!live())return;s.filter={source:available.includes(source.value)?source.value:'',query:query.value.trim().slice(0,120)};s.filterDraft={...s.filter};redraw()});
  controls.append(apply,reset);form.append(controls);box.append(form);
- if(active){const status=el(p,'small',rows.length+' '+t('passende Termine','matching events'));status.setAttribute('role','status');box.append(status)}
+ if(active){const status=el(p,'small',rows.length===1?t('1 passender Termin','1 matching event'):rows.length+' '+t('passende Termine','matching events'));status.setAttribute('role','status');box.append(status)}
  box.append(el(p,'style',CALENDAR_FILTER_CSS));section.append(box);
 }
 function render(p,s,t){

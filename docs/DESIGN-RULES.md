@@ -1,6 +1,6 @@
 # Alltagshub design rules
 
-Version 0.64.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
+Version 0.65.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
 
 Every new screen follows these rules. If something does not fit, change the rule here first, not a single screen.
 

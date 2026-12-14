@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.64.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.65.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -147,7 +147,7 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 **Everyday → Calendar** (from 0.51.0) shows the week as a date strip with arrows and **Today**, then the week's school breaks and holidays (or the next ones), then the days with events, meals and tasks, and the week summary at the end. Tap a date to show only that day; **Whole week** shows all days again.
 
 - Use **Filter events** above the daily agenda to filter loaded native events by calendar and title. **Apply** updates the view; **Reset** shows all events. Tasks, meals, regional school breaks and holidays, and saved calendar connections remain unchanged. No additional calendar data is requested; the filter is held only in the current session's memory. Overlap detection still considers all loaded calendars.
-- Under Event view, select **Week plan**, **Agenda** (grouped by date) or **By calendar**. Both lists reuse the same loaded events for the selected week and the same filters. Multi-day events appear on each relevant day in the agenda and once per calendar in the source list. Tasks, meals and regional holidays remain in the week plan. More events expands the existing in-memory list without another calendar request. The view selection is temporary for the current session.
+- Under Event view, select **Week**, **List** (grouped by date) or **By calendar**. Both lists reuse the same loaded events for the selected week and the same filters. Multi-day events appear on each relevant day in the list and once per calendar in By calendar. Tasks, meals and regional holidays remain in the week plan. More events expands the existing in-memory list without another calendar request. The view selection is temporary for the current session.
 - At the bottom under **Manage calendars** (without connected calendars: **Connect calendars**), select up to five HA calendars and set each calendar's type (events, holidays, school breaks, birthdays, absences). **Show on Today**, **Refresh now** and the school break and holiday status live there too. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh now** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. From 0.52.0, calendar selection, calendar types and the Today preview apply to your HA account on every device; event contents are not saved. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
 - Under **Settings → General → Calendar → Waste collection & pickup dates** (from 0.51.1, previously in Calendar), an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. From 0.59.0 the general limit is 500 tasks (previously 100); when it is reached, the preview lists the skipped dates. If the calendar does not answer, the check names the reason from 0.59.0 (no answer, unavailable, unreadable answer) and the last successful sync. Alltagshub retries every 30 minutes without creating duplicate tasks. Pickup dates in the task description read 12.06.2027 instead of 2027-06-12 from 0.59.0.
 
@@ -553,7 +553,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.64.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.65.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

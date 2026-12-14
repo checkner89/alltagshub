@@ -429,9 +429,9 @@ export const CALENDAR_FILTER_CSS=String.raw`
 :host .calendar-filter-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 :host .calendar-filter-actions button{min-height:44px;white-space:normal}
 :host .calendar-event-filter>small{display:block;overflow-wrap:anywhere;margin-block:6px}
-:host .calendar-event-views{display:flex;flex-wrap:wrap;gap:6px;margin-block:12px;min-width:0}
-:host .calendar-event-views button{flex:1 1 100px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
-:host .calendar-event-views button[aria-pressed=true]{background:var(--accent);color:var(--accent-on,#fff);border-color:var(--accent)}
+:host .calendar-event-views:not(#x){display:flex;gap:3px;margin-block:12px;padding:3px;min-width:0;border-radius:999px;background:var(--soft)}
+:host .calendar-event-views button:not(#x){flex:1 1 0;min-width:0;min-height:40px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:var(--fs-label,13px);font-weight:600;white-space:nowrap;hyphens:none;overflow:hidden;text-overflow:ellipsis}
+:host .calendar-event-views button[aria-pressed=true]:not(#x){background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 :host .calendar-event-list{display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);min-width:0}
 :host .calendar-event-list-group{display:grid;gap:6px;min-width:0;margin:0;padding:0;border:0;background:transparent}
 :host .calendar-event-list-group h3{margin:4px 0;font-size:15px;overflow-wrap:anywhere}

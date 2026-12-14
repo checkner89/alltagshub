@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub: Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.64.0-115e55" alt="Version 0.64.0">
+<img src="https://img.shields.io/badge/Version-0.65.0-115e55" alt="Version 0.65.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -32,7 +32,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 <p align="center"><b>Einkauf.</b> Eine Liste für alle, nach Gängen sortiert, mit Einkaufsmodus für den Laden. Sie funktioniert auch ohne WLAN und weiß, was schon im Vorrat ist.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="900" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
-<p align="center"><b>Kalender.</b> Deine Home-Assistant-Kalender, Aufgaben und Essen in einer Wochenansicht, dazu Schulferien und Feiertage für alle 16 Bundesländer.</p>
+<p align="center"><b>Kalender.</b> Deine Home-Assistant-Kalender, Aufgaben und Essen in einer Wochenansicht, dazu Schulferien und Feiertage für alle 16 Bundesländer. Termine nach Kalender oder Titel filtern, als Wochenplan, Liste oder nach Kalender.</p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-de.jpg" width="900" alt="Ansichten für Kinder und Teens"></p>
 <p align="center"><b>Kinder.</b> Kinder bekommen Bildroutinen und kleine Schritte, Teens ihre eigene Liste. Punkte, Ziele und Belohnungen halten alle bei der Sache.</p>
@@ -64,7 +64,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 - **Wandmodus:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste. Fotorahmen aus deinem Medienordner in Home Assistant, nachts dunkler, Kindersperre mit PIN.
 - **Faire Aufgabenverteilung:** Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt.
 - **Vom Rezept zur Einkaufsliste:** Woche planen oder aus deinen Rezepten vorschlagen lassen, auch ohne KI, Portionen umrechnen, fehlende Zutaten auf die gemeinsame Liste. Rezepte aus Mela oder Mealie übernehmen.
-- **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer. Geladene native Termine nach Kalender oder Titel filtern, ohne Kalenderverbindungen zu ändern. Wähle zwischen Wochenplan, Terminliste nach Datum und einer nach Kalender gruppierten Liste. Auch in Familienprofilen lassen sich Termine temporär filtern; veraltete Vorschauen können nicht als Entwurf übernommen werden.
+- **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer.
 - **Einfach umziehen:** Listen aus Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do oder jeder anderen HA-To-do-Liste übernehmen, oder eine aus Cozi kopierte Liste einfügen.
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In zwei Minuten eingerichtet:** Ein Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender.
