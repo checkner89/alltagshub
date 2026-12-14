@@ -2,6 +2,53 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.75.0
+
+- Schnelle Aufgaben direkt für heute oder morgen erfassen, ohne die vollständige Eingabemaske zu öffnen. Datum und Speichern-Aktion folgen der Auswahl; Titel, Projekt und Zuständigkeit bleiben erhalten.
+- Datumswechsel berücksichtigen den Haushaltskalender und bestehende Berechtigungen, Abbruch- und Validierungsregeln.
+
+## 0.74.0
+
+- Projektfilter für überfällige und heute fällige Aufgaben, kombinierbar mit Suche und Sortierung.
+- Projektkarten zeigen Fälligkeitszähler und Kennzeichnungen für offene eingeplante Aufgaben. Grundlage ist das Haushaltsdatum; erledigte oder nicht eingeplante Aufgaben zählen nicht.
+
+## 0.73.0
+
+- Projektaufgaben nach Fälligkeit, Priorität oder Name sortieren, ohne gespeicherte Aufgaben zu verändern. Bei Dringlichkeitssortierung stehen offene Aufgaben vor erledigten; bei Datumssortierung stehen undatierte Aufgaben hinter datierten.
+- Filter zurücksetzen stellt die ursprüngliche Reihenfolge wieder her. Leere Vorschauen erklären die Auswahl.
+- Lange Projektvorschauen jederzeit wieder einklappen. Der Tastaturfokus bleibt auf dem verfügbaren Vorschau-Button oder ausgewählten Statusfilter.
+
+## 0.72.0
+
+Projektübersicht verbessert.
+
+- Suche und Statusfilter schließen Projekte aus, deren gefundene Aufgaben nicht zum gewählten Status passen.
+- Suche berücksichtigt Umlaute und ß/ss unabhängig von der Schreibweise.
+- Weitere passende Aufgaben in Fünferschritten direkt in der Projektkarte anzeigen und anschließend wieder einklappen. Der Tastaturfokus bleibt erhalten.
+
+## 0.71.0
+
+Aufgaben schneller anlegen und Projekte besser überblicken.
+
+- Über Neu erstellen oder Meine Aufgaben lässt sich eine einmalige Aufgabe für heute mit einem Titelfeld anlegen. Die Aufgabe wird der verknüpften Haushaltsperson zugeteilt, soweit eine eindeutige Verknüpfung besteht. Die Standarddauer beträgt 15 Minuten.
+- Enter speichert die Schnellaufgabe. Über die Details lassen sich Datum, Zuständigkeit, Dauer und weitere Angaben im bestehenden Editor ändern. Eingaben bleiben beim Wechsel erhalten.
+- Projekte bieten Suche nach Projekt- und Aufgabennamen sowie Filter für offene, abgeschlossene und noch nicht eingeplante Arbeit. Pro Karte werden höchstens fünf Aufgaben angezeigt.
+- Neue Aufgaben für heute und ausführliche Aufgabenentwürfe können direkt im Projekt angelegt werden. Das Projekt bleibt auch beim Entsperren geschützter Einstellungen erhalten.
+- Die Aufgabenbibliothek erklärt, weshalb Vorlagen ohne aktive Planung nicht im Tagesplan erscheinen.
+- Rechte, Konfliktprüfung und der bestehende Speicherweg gelten auch für die Schnellanlage.
+
+## 0.70.0
+
+Korrekturen aus dem Live-Audit.
+
+- Der Startseiteneditor schützt offene Entwürfe beim Navigieren. Beim Größenwechsel wird die weiterhin bearbeitete Geräteart genannt.
+- Kalenderfehler zeigen einen Wiederholen-Button. Neue Kalenderwidgets beginnen mit einer Wochenleiste.
+- Rezeptmengen in einfachen Klammerangaben werden mitgerechnet. Größere Mengen werden in der Anzeige auf ganze Zahlen gerundet.
+- Die Einkaufsvorschau nennt manuell zu prüfende Zutaten und fehlende Rezepte einzeln.
+- Beim Einheitenwechsel bleibt eine bereits eingegebene Einkaufsmenge erhalten.
+- Projekte können unmittelbar mit einer neuen Aufgabe beginnen. Speicherhinweise erklären die Aufgabenbibliothek.
+- Löschdialoge nennen Aufgabe, Artikel, Mahlzeit oder Inventargegenstand. Kauf- und Garantiedaten bleiben vollständig sichtbar.
+
 ## 0.69.0
 
 Qualität vor dem Release.
@@ -9,7 +56,7 @@ Qualität vor dem Release.
 - **Barrierefreiheits-Prüfung:** Jeder Build prüft jetzt die wichtigsten Seiten und den Startseiten-Editor auf Desktop und Smartphone, hell und dunkel, mit axe-core gegen WCAG 2 A und AA. Es wurden keine Verstöße gefunden.
 - **Startseiten-Editor:** Ist Bibliothek, Vorlagen oder Übertragen geöffnet, bleibt die Bearbeitungsleiste nicht mehr oben kleben. So bleiben die Widgets darunter auf dem Smartphone erreichbar.
 - **Ladezeit:** Gemessen braucht jede Seite mit Testdaten 10 bis 30 ms zum Aufbauen, hier war nichts zu ändern.
-- Kompletter Produkttest von 0.63.0 bis 0.69.0 mit allen automatischen Tests und Screenshots auf Deutsch und Englisch, hell und dunkel.
+- Kompletter Produkttest von 0.63.0 bis 0.70.0 mit allen automatischen Tests und Screenshots auf Deutsch und Englisch, hell und dunkel.
 
 ## 0.68.0
 

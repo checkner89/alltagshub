@@ -2,7 +2,7 @@
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.69.0';
+import {navIconSvg} from './design-system.js?v=0.75.0';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -13,7 +13,7 @@ const KEY=/^[a-z][a-z0-9-]{0,23}$/;
 // settings: which options the widget offers.
 export const STUDIO_WIDGETS=Object.freeze({
  tasks:{group:'organize',icon:'my-tasks',size:'l',route:'my-tasks',multi:true,settings:['person','range','limit']},
- calendar:{group:'organize',icon:'week',size:'m',route:'week',module:'week',settings:['limit']},
+ calendar:{group:'organize',icon:'week',size:'l',route:'week',module:'week',settings:['limit']},
  family:{group:'organize',icon:'family',size:'m',route:'family',settings:[]},
  overdue:{group:'organize',icon:'notifications',size:'m',route:'week',settings:['person','limit']},
  projects:{group:'organize',icon:'projects',size:'m',route:'projects',module:'projects',settings:['limit']},
@@ -143,7 +143,7 @@ export function renderStudio(p,t,main,h){
  const generated=!storedHere&&other?studioAdapt(safe(stored[other])||defaults(),device):null;
  const edit=r.studioDraft?.device===device?r.studioDraft:null;
  const layout=edit?edit.items:storedHere||generated;
- const live=()=>permitted(p)&&record(p)===r&&p.tab==='dashboard'&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.()&&!p.shadowRoot.querySelector('.device-settings');
+ const live=()=>permitted(p)&&record(p)===r&&p.tab==='dashboard'&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.(true)&&!p.shadowRoot.querySelector('.device-settings');
  const OWN={waste:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',note:'M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h6',undo:'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',templates:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'};
  const icon=key=>{let svg;if(OWN[key]){svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',OWN[key]);svg.append(path)}else svg=navIconSvg(doc,key);svg.classList.add('studio-icon');return svg};
  const focusAfter=key=>{if(!key)return;const node=[...p.shadowRoot.querySelectorAll('[data-studio-focus]')].find(x=>x.dataset.studioFocus===key);if(node&&!node.disabled)node.focus({preventScroll:true})};
@@ -177,7 +177,7 @@ export function renderStudio(p,t,main,h){
  }else{
   const bar=el(p,'div');bar.className='studio-editbar';
   const title=el(p,'div');title.className='studio-editbar-title';
-  const chip=el(p,'span',deviceNames[device]);chip.className='studio-device-chip';chip.title=t('Dieses Layout gilt nur für diese Geräteart.','This layout applies to this device type only.');
+  const chip=el(p,'span',deviceNames[device]);chip.className='studio-device-chip';chip.title=t('Dieses Layout gilt nur für diese Geräteart.','This layout applies to this device type only.');if(studioDevice(p,phoneViewport)!==device)chip.textContent=t('Du bearbeitest weiterhin ','Still editing ')+deviceNames[device];
   title.append(el(p,'strong',t('Startseite bearbeiten','Edit start page')),chip);
   const tools=el(p,'div');tools.className='studio-editbar-tools';
   const panelButton=(key,text,iconKey)=>{const b=btn(p,'',()=>{edit.panel=edit.panel===key?'':key;redraw('panel-'+key)},'studio-tool');b.setAttribute('aria-label',text);b.dataset.studioPanel=key;b.dataset.studioFocus='panel-'+key;b.setAttribute('aria-pressed',String(edit.panel===key));b.append(icon(iconKey),el(p,'span',text));return b};
@@ -310,7 +310,7 @@ export function renderStudio(p,t,main,h){
     for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);const iso=d.toISOString().slice(0,10),cell=el(p,'span');cell.className='studio-day'+(iso===data.today?' today':'');let name='';try{name=new Intl.DateTimeFormat(t('de-DE','en-GB'),{weekday:'short'}).format(d).replace('.','')}catch{}cell.append(el(p,'small',name),el(p,'strong',String(d.getDate())));if(iso===data.today)cell.setAttribute('aria-current','date');strip.append(cell)}
     body.append(strip);
    }
-   if(!preview){const status=p.calendarDashboardStatus?.()||'disabled';if(status==='disabled'){body.append(empty(t('Noch kein Kalender verbunden.','No calendar connected yet.')));if(typeof p.openCalendarSetup==='function'&&!edit&&size!=='s'){const setup=btn(p,t('Kalender einrichten','Set up calendar'),()=>p.openCalendarSetup(),'studio-action');body.append(setup)}}else body.append(empty(status==='offline'?t('Offline · Termine nicht verfügbar','Offline · events unavailable'):t('Termine werden geladen …','Loading events …')));return}
+   if(!preview){const status=p.calendarDashboardStatus?.()||'disabled';if(status==='disabled'){body.append(empty(t('Noch kein Kalender verbunden.','No calendar connected yet.')));if(typeof p.openCalendarSetup==='function'&&!edit&&size!=='s'){const setup=btn(p,t('Kalender einrichten','Set up calendar'),()=>p.openCalendarSetup(),'studio-action');body.append(setup)}}else {body.append(empty(status==='offline'?t('Offline · Termine nicht verfügbar','Offline · events unavailable'):status==='loading'?t('Termine werden geladen …','Loading events …'):t('Kalender vorübergehend nicht verfügbar','Calendar temporarily unavailable')));if(!edit&&status!=='loading'&&status!=='offline')body.append(btn(p,t('Erneut versuchen','Retry'),()=>p.retryCalendar?.()))}return}
    const entries=preview.entries||[];
    if(size==='s'){body.append(metric(preview.count,t('Termine heute','events today')));return}
    if(!entries.length){body.append(empty(t('Heute keine Termine.','No events today.')));return}
@@ -495,6 +495,7 @@ export function renderStudio(p,t,main,h){
   if(spec.includes('limit')){const s=el(p,'select');const auto=el(p,'option',t('Automatisch','Automatic'));auto.value='';s.append(auto);for(const n of LIMITS){const o=el(p,'option',String(n));o.value=String(n);o.selected=item.settings?.limit===n;s.append(o)}s.addEventListener('change',()=>set('limit',s.value?Number(s.value):''));field(t('Höchstens','At most'),s,'limit')}
   for(const [kind,states,labelText] of [['weather',weatherStates,t('Wetter-Entität','Weather entity')],['waste',calendarStates,t('Abfallkalender','Collection calendar')]]){if(!spec.includes(kind))continue;const s=el(p,'select');const auto=el(p,'option',t('Automatisch','Automatic'));auto.value='';s.append(auto);for(const [id,st] of Object.entries(states)){const o=el(p,'option',String(st?.attributes?.friendly_name||id));o.value=id;o.selected=item.settings?.entity===id;s.append(o)}s.addEventListener('change',()=>set('entity',s.value));field(labelText,s,'entity')}
   if(spec.includes('text')){const area=el(p,'textarea');area.maxLength=500;area.rows=4;area.value=item.settings?.text||'';area.addEventListener('change',()=>set('text',area.value.trim()));field(t('Text','Text'),area,'text');box.classList.add('studio-options-wide')}
+  if(item.id==='calendar'&&!['l','xl'].includes(item.size))box.append(btn(p,t('Wochenvorschau anzeigen','Show week preview'),()=>change(()=>{item.size='l'})));
   const hint=el(p,'small',t('Die Anzahl zeigt sich ab Größe L.','The number applies from size L.'));if(spec.includes('limit'))box.append(hint);
   return box;
  }

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.69.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.75.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -562,7 +562,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.69.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.75.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -789,3 +789,25 @@ Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische A
 ### Einkauf – Mengensteuerung (0.46.11)
 
 Die Artikelsuche öffnet eine zusammenhängende, bei Bedarf scrollbare Vorschlagsliste. Name und Kategorie mit Mengenhinweis sind pro Treffer sichtbar. Artikelvorschlag antippen oder per Pfeiltasten und Enter auswählen; Escape schließt die Liste. Menge über −/+, direktes Zahlenfeld und Einheitenwahl anpassen. Menge, Kategorie und Einkaufsziel sind als Hauptangaben gruppiert. Unter „Weitere Angaben“ findest du die eigene Kategorie, Notiz und die Freitextmenge. Die Auswahl der Freitexteinheit öffnet diesen Bereich direkt. Artikel erst mit Hinzufügen speichern.
+
+## Entwürfe, Kalender und Mengen
+
+Speichere oder verwirf den offenen Startseitenentwurf, bevor du zu einem anderen Bereich wechselst. Nach einem Größenwechsel zeigt der Editor, welches Gerätelayout du weiterhin bearbeitest. Bei Kalenderfehlern kannst du mit Erneut versuchen neu laden. Neue Kalenderwidgets zeigen die Wochenleiste. Bereits gespeicherte Widgets behalten ihre Größe.
+
+Im Projektstart kannst du eine neue Aufgabe wählen. Eine Aufgabe ohne Planung steht unter Alle Aufgaben. Die Einkaufsvorschau benennt unklare Zutaten einzeln. Prüfe diese vor der Übernahme. Einfache Zusatzmengen in Klammern werden mit den Portionen skaliert. Angaben wie „je 180 g“ bleiben Angaben pro Stück.
+
+## Aufgaben für heute und Projekte
+
+Wähle im Plus-Menü Aufgabe für heute oder in Meine Aufgaben die Schaltfläche + Für heute. Gib einen Titel ein und speichere mit Enter oder Für heute speichern. Die Aufgabe ist einmalig für heute geplant und dauert standardmäßig 15 Minuten. Deine verknüpfte Haushaltsperson ist voreingestellt. Ohne eindeutige Verknüpfung übernimmt die automatische Zuteilung.
+
+Über Datum, Zuständigkeit und weitere Details gelangst du in den vollständigen Aufgabeneditor. Der Titel und die Planung bleiben erhalten. Du kannst dort auch eine andere Dauer wählen. Vorlagen legst du weiterhin über Aufgabe im Plus-Menü oder in der Aufgabenbibliothek an. Ohne aktive Planung erscheinen diese nicht im Tagesplan.
+
+In Projekte durchsucht das Suchfeld Projekt- und Aufgabennamen. Die Filter Offene, Überfällig, Heute fällig, Ohne Termin und Erledigte helfen bei großen Listen. Fälligkeitskennzeichnungen und Zähler berücksichtigen nur offene eingeplante Aufgaben mit Datum, bezogen auf das Haushaltsdatum. Die Zähler beziehen sich auf das gesamte Projekt. Über Aufgaben sortieren wählst du Standard, Fälligkeit, Priorität oder Name. Bei Fälligkeit und Priorität stehen offene Aufgaben zuerst. Filter zurücksetzen stellt auch die Standardsortierung wieder her. Jede Karte zeigt den Fortschritt und zunächst fünf passende Aufgaben. Weitere anzeigen erweitert die Vorschau um je fünf Aufgaben, Weniger anzeigen klappt sie jederzeit wieder auf fünf Aufgaben ein, auch wenn noch weitere Aufgaben ausgeblendet sind. Suche und Statusfilter wirken gemeinsam; Umlaute und ß/ss werden bei der Suche berücksichtigt. Alle Aufgaben anzeigen öffnet die vollständige gefilterte Aufgabenbibliothek. Über + Aufgabe für heute oder + Aufgabe mit Details erhält ein neuer Entwurf automatisch dieses Projekt. Bearbeiten öffnet eine vorhandene Aufgabe. Die Bearbeitung setzt weiterhin die bestehenden Rechte voraus.
+
+![Schnellaufgabe für heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-quick-light.png)
+
+![Projektübersicht mit Suche und Filtern](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-projects-light.png)
+
+### Schnellaufgaben für heute oder morgen
+
+Öffne **Aufgabe für heute**, gib den Titel ein und wähle bei Bedarf **Morgen**. Das konkrete Fälligkeitsdatum wird angezeigt. Enter oder Speichern übernimmt die Aufgabe mit der ausgewählten Fälligkeit. Projekt, Zuständigkeit und Titel bleiben beim Wechsel erhalten. Weitere Details öffnet weiterhin die vollständige Eingabemaske. Ohne Auswahl bleibt heute voreingestellt.

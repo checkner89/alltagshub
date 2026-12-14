@@ -2,6 +2,53 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.75.0
+
+- Quick tasks can be scheduled for today or tomorrow without opening the full editor. The actual date and save action follow the selection; the title, project and assignment stay intact.
+- Date changes respect the household calendar, existing permissions and cancellation/validation rules.
+
+## 0.74.0
+
+- Project filters for overdue tasks and tasks due today, combined with search and existing sorting.
+- Project cards show deadline counts and task labels for unfinished scheduled work. The household date is used; completed or unscheduled tasks do not count.
+
+## 0.73.0
+
+- Sort project tasks by due date, priority or name, without changing stored tasks. Completed items follow open items in urgency sorts; undated items follow dated items in date order.
+- Reset filters restores the original order; empty task previews explain the selection.
+- Collapse a long project preview at any point. Keyboard focus remains on the available preview control or selected status filter.
+
+## 0.72.0
+
+Project navigation improvements.
+
+- Combine search and status filters without showing projects whose matching tasks have a different status.
+- Find names regardless of accents or ß/ss spelling.
+- Reveal five additional matching tasks at a time without leaving the project overview; collapse back to five after reaching the end. Keyboard focus stays on the control.
+
+## 0.71.0
+
+Faster task creation and clearer projects.
+
+- Create a one-time task for today with one title field from Create new or My tasks. It is assigned to the linked household member when a unique link exists, with a default duration of 15 minutes.
+- Enter saves the quick task. Open details to change the date, assignment, duration and other fields in the existing editor without losing input.
+- Projects support search across project and task names and filters for unfinished, completed and unscheduled work. Each card previews at most five tasks.
+- Add a task for today or a detailed task draft directly from a project. Its project is retained while protected settings are unlocked.
+- The task library explains why templates without active scheduling do not appear in the daily plan.
+- Quick creation uses the existing permissions, conflict checks and save path.
+
+## 0.70.0
+
+Corrections from the live audit.
+
+- The start page editor protects open drafts during navigation and identifies the layout still being edited after resizing.
+- Calendar errors offer Retry. New calendar widgets start with a week strip.
+- Simple ingredient amounts in parentheses scale with servings. Larger display amounts round to whole numbers.
+- Shopping impact previews list ingredients requiring manual review and missing recipes individually.
+- Changing a shopping unit preserves an amount already entered.
+- Projects can start with a new task. Save messages explain the task library.
+- Delete dialogs identify tasks, shopping items, meals and inventory objects. Purchase and warranty dates retain their year.
+
 ## 0.69.0
 
 Quality before release.
@@ -9,7 +56,7 @@ Quality before release.
 - **Accessibility check:** every build now tests the main pages and the start page editor on desktop and phone, light and dark, against WCAG 2 A and AA with axe-core. No violations were found.
 - **Start page editor:** while the widget library, templates or transfer panel is open, the edit bar no longer sticks to the top, so the widgets below stay reachable on phones.
 - **Load time:** measured render times stay between 10 and 30 ms per page with test data; nothing needed changing.
-- Complete product test of 0.63.0 to 0.69.0 with all automated tests, screenshots in German and English, light and dark.
+- Complete product test of 0.63.0 to 0.70.0 with all automated tests, screenshots in German and English, light and dark.
 
 ## 0.68.0
 

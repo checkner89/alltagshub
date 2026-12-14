@@ -1,6 +1,6 @@
 # Alltagshub design rules
 
-Version 0.69.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
+Version 0.71.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
 
 Every new screen follows these rules. If something does not fit, change the rule here first, not a single screen.
 
@@ -96,3 +96,27 @@ Own playful layer (`KIDS_CSS`): gradient hero per mode (Adventure orange/pink, E
 - Native calendar filters use a separate disclosure and responsive labeled fields with 44px touch targets. Filtering changes only the read-only event projection; it never alters connected calendars, household tasks or meals. Keep the existing overlap warning independent of filters. Native event view controls use clear pressed states and 44px targets, responsive date/time rows and pagination. List views move native events out of the inline week grid rather than duplicate them; tasks and meals remain in place.
 
 - Family calendar filters reuse the native calendar filter controls and stay scoped to the current account and profile. Disabled copy actions must not create drafts from stale or unauthorized data; read-only previews remain visible when appropriate.
+
+Narrow calendar filter rows use a single column below 420 px. Dashboard editor tools use two columns so labels retain their padding. The open Start options disclosure uses the external toggle as its visible heading. Device layout changes keep the current editing target and identify it explicitly.
+
+## Task and project workspace
+
+Quick task creation exposes one title input and a visible one-time scheduling explanation. The full editor retains all draft fields. Project cards preview at most five tasks and link to the complete library. Search and status filters remain above the card grid. Actions wrap on phones and use the shared button treatments.
+
+### Project previews (0.72.0)
+
+Show five matching tasks initially; reveal five more at a time and collapse back to five. Keep focus on the named project control after rendering. Search and status filters must not display unrelated matching tasks. Expansion state stays local to the current account and filter.
+
+### Project urgency sorting (0.73.0)
+
+Sort only the visible task projection, not saved tasks. Default preserves the original order; due and priority sorts place completed tasks last. Keep the sort control focused and collapse expanded previews when sort changes.
+
+Expanded project previews always offer a collapse action, even before the full list is visible. After revealing the final batch, focus moves to Collapse; after collapsing, focus returns to Show more. Status filters retain focus across render.
+
+### Project deadlines (0.74.0)
+
+Deadline filters and indicators use the household date from the current authorized snapshot. Count only unfinished scheduled tasks with a due date; labels convey status without relying on color. Project totals describe the full project, while the preview respects the active query and filter.
+
+### Quick task dates (0.75.0)
+
+Today remains the default. Offer optional Today and Tomorrow buttons with explicit pressed state and show the actual due date. Date selection changes only the existing draft, preserves title/project/assignment and retains keyboard focus. Use the household date and calendar-safe arithmetic.

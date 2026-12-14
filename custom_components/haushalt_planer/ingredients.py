@@ -135,4 +135,5 @@ def meal_change_preview(data,start,today,changes):
         return {k:row.get(k) for k in ('date','slot','servings','title','cook_id')} if row else None
     return {'before':summary(previous),'after':summary(updated),'ingredients':deltas[:100],
             'ingredient_count':len(deltas),'manual':after['manual_count']+len(after['missing_recipes']),
+            'manual_items':after['manual'][:100], 'missing_recipes':after['missing_recipes'][:100],
             'revision':data['revision']}

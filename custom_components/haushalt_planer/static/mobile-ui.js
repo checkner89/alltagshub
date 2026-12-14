@@ -1,4 +1,4 @@
-import {navIconSvg} from './design-system.js?v=0.69.0';
+import {navIconSvg} from './design-system.js?v=0.75.0';
 // Optional compact mobile navigation and screen wake lock; never changes authorization.
 export const MOBILE_DEFAULTS=['dashboard','my-tasks','shopping','week'];
 export const MOBILE_KEYS=['dashboard','my-tasks','shopping','week','pantry','meals','recipes','maintenance','inventory','notifications','search'];
@@ -148,8 +148,9 @@ export function installMobileUI(Panel,locale){
  root.append(node(this,'style',css+sheetCSS+landscapeCSS));const settings=root.querySelector('.device-settings');if(settings)mobileSettings(this,r,t,settings);
  if(!r.pref.mobile)return;this.setAttribute('data-mobile-dock','on');
  const avail=available(this),keys=mobileTabs(r.pref,new Set(avail.keys())),dock=node(this,'div');dock.className='mobile-dock';dock.setAttribute('role','navigation');dock.setAttribute('aria-label',t('Smartphone-Schnellnavigation','Phone shortcuts'));dock.style.setProperty('--mobile-columns',String(keys.length+1));
- for(const key of keys){const b=btn(this,'',()=>action(this,r,key));b.dataset.mobileNav=key;b.append(node(this,'span',t(...labels[key])));addIcon(this,b,key);b.disabled=this.busy;if(this.tab===key)b.setAttribute('aria-current','page');dock.append(b)}
- const more=btn(this,'',()=>{r.more=!r.more;this.render();this.shadowRoot.querySelector(r.more?'[data-mobile-close]':'[data-mobile-more]')?.focus({preventScroll:true})});more.dataset.mobileMore='true';more.setAttribute('aria-expanded',String(r.more));more.setAttribute('aria-controls','mobile-more-panel');more.append(node(this,'span',t(...labels.more)));addIcon(this,more,'more');if(!keys.includes(this.tab))more.setAttribute('aria-current','page');dock.append(more);root.append(dock);
+ const currentTab=this.tab==='catalog'&&keys.includes('my-tasks')?'my-tasks':this.tab;
+ for(const key of keys){const b=btn(this,'',()=>action(this,r,key));b.dataset.mobileNav=key;b.append(node(this,'span',t(...labels[key])));addIcon(this,b,key);b.disabled=this.busy;if(currentTab===key)b.setAttribute('aria-current','page');dock.append(b)}
+ const more=btn(this,'',()=>{r.more=!r.more;this.render();this.shadowRoot.querySelector(r.more?'[data-mobile-close]':'[data-mobile-more]')?.focus({preventScroll:true})});more.dataset.mobileMore='true';more.setAttribute('aria-expanded',String(r.more));more.setAttribute('aria-controls','mobile-more-panel');more.append(node(this,'span',t(...labels.more)));addIcon(this,more,'more');if(!keys.includes(currentTab))more.setAttribute('aria-current','page');dock.append(more);root.append(dock);
  if(!r.more&&phoneViewport(this)&&(shortcut||moreFocus||area)&&!root.activeElement){const wanted=[...dock.querySelectorAll('[data-mobile-nav]')].find(x=>x.dataset.mobileNav===(shortcut||area)&&!x.disabled);(wanted||more).focus({preventScroll:true})}
  if(r.more){
   const close=()=>{r.more=false;dismissSheetDOM(this);this.render();this.shadowRoot.querySelector('[data-mobile-more]')?.focus({preventScroll:true})};
