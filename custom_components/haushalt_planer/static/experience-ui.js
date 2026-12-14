@@ -899,6 +899,27 @@ export function studioPreset(key,allowed){
  const entries=Object.hasOwn(STUDIO_PRESETS,key)?STUDIO_PRESETS[key]:[];
  return entries.filter(([id])=>allowed.has(id)).map(([id,size])=>({id,size}));
 }
+// Transfer documents contain only ordered widget identifiers and sizes; never user or household data.
+export const STUDIO_TRANSFER_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
+const STUDIO_TRANSFER_IDS=new Set(['tasks','calendar','family','meals','shopping','hints','quick','today','overdue','maintenance','pantry','priority','projects','unassigned','challenges']);
+export function studioTransferItems(items,allowed=STUDIO_TRANSFER_IDS){
+ if(!Array.isArray(items)||items.length>STUDIO_TRANSFER_IDS.size)throw Error('invalid-layout');
+ const seen=new Set(),result=[];
+ for(const item of items){
+  if(!item||typeof item!=='object'||Array.isArray(item)||!STUDIO_TRANSFER_IDS.has(item.id)||!['s','m','l','xl'].includes(item.size)||seen.has(item.id))throw Error('invalid-layout');
+  seen.add(item.id);if(allowed.has(item.id))result.push({id:item.id,size:item.size});
+ }
+ return result;
+}
+export function studioTransferExport(items){
+ return JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets:studioTransferItems(items)},null,2);
+}
+export function studioTransferImport(text,allowed=STUDIO_TRANSFER_IDS){
+ if(typeof text!=='string'||text.length>16384)throw Error('invalid-layout');
+ let value;try{value=JSON.parse(text)}catch{throw Error('invalid-layout')}
+ if(!value||value.format!=='alltagshub-dashboard-layout'||value.version!==1)throw Error('invalid-layout');
+ return studioTransferItems(value.widgets,allowed);
+}
 function dashboardStudio(p,t,main){
  const grid=main.querySelector('.experience-today-grid'),hero=main.querySelector('.dashboard-hero'),r=record(p);
  if(p.tab!=='dashboard'||!grid||!hero||p.demoActive||!permitted(p))return;
@@ -948,6 +969,22 @@ function dashboardStudio(p,t,main){
    choice.append(preview,el(p,'strong',label),el(p,'small',desc));presetList.append(choice)
   }
   presets.append(presetList);presets.addEventListener('toggle',()=>{if(presets.isConnected)edit.presetsOpen=presets.open});toolbar.append(presets);
+  const transfer=el(p,'details');transfer.className='studio-transfer';transfer.open=edit.transferOpen===true;
+  transfer.append(el(p,'summary',t('Layout übertragen','Transfer layout')));
+  transfer.append(el(p,'p',t('Nur Kachel-Reihenfolge und Größen werden übertragen. Andere Geräte und Haushaltsdaten bleiben unverändert.','Only widget order and sizes are transferred. Other devices and household data remain unchanged.')));
+  const allowedIds=new Set(definitions.map(x=>x.id)),deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet / Kiosk','Wall tablet / kiosk')};
+  const source=el(p,'select');source.dataset.studioTransferSource='true';source.setAttribute('aria-label',t('Layout übernehmen von','Copy layout from'));
+  const placeholder=el(p,'option',t('Gerät auswählen','Choose device'));placeholder.value='';source.append(placeholder);
+  for(const key of STUDIO_TRANSFER_DEVICES){if(key===device||!Array.isArray(p.dashboardLayout?.studio?.[key]))continue;const option=el(p,'option',deviceNames[key]);option.value=key;source.append(option)}
+  const copy=btn(p,t('Layout übernehmen','Copy layout'),()=>{if(!live()||!source.value)return;try{const next=studioTransferItems(p.dashboardLayout.studio[source.value],allowedIds);edit.items=next;edit.transferOpen=true;edit.transferMessage=t('Layout in den Entwurf übernommen.','Layout copied to draft.');redraw()}catch{edit.transferMessage=t('Dieses Layout ist ungültig.','This layout is invalid.');redraw()}});copy.dataset.studioTransferCopy='true';copy.disabled=true;
+  source.disabled=source.options.length===1;source.addEventListener('change',()=>{copy.disabled=!source.value});
+  const copyRow=el(p,'div');copyRow.className='studio-transfer-row';copyRow.append(source,copy);transfer.append(copyRow);
+  const exportButton=btn(p,t('JSON exportieren','Export JSON'),()=>{if(!live())return;try{const w=p.ownerDocument.defaultView,blob=new w.Blob([studioTransferExport(edit.items)],{type:'application/json'}),url=w.URL.createObjectURL(blob),link=el(p,'a');link.href=url;link.download='alltagshub-dashboard-layout.json';p.ownerDocument.body.append(link);link.click();link.remove();w.setTimeout(()=>w.URL.revokeObjectURL(url),1000)}catch{edit.transferMessage=t('Export fehlgeschlagen.','Export failed.');edit.transferOpen=true;redraw()}});exportButton.dataset.studioTransferExport='true';
+  const file=el(p,'input');file.type='file';file.accept='.json,application/json';file.dataset.studioTransferFile='true';file.setAttribute('aria-label',t('Layout-Datei importieren','Import layout file'));
+  file.addEventListener('change',async()=>{const selected=file.files?.[0];if(!selected||!live())return;try{if(selected.size>16384)throw Error('invalid-layout');const raw=await selected.text();if(!live()||record(p).studioDraft!==edit)return;const next=studioTransferImport(raw,allowedIds);edit.items=next;edit.transferMessage=t('Layout importiert. Prüfe den Entwurf vor dem Speichern.','Layout imported. Review the draft before saving.')}catch{if(!live()||record(p).studioDraft!==edit)return;edit.transferMessage=t('Ungültige Layout-Datei. Der Entwurf bleibt unverändert.','Invalid layout file. Your draft is unchanged.')}edit.transferOpen=true;redraw()});
+  const files=el(p,'div');files.className='studio-transfer-row';files.append(exportButton,file);transfer.append(files);
+  if(edit.transferMessage){const status=el(p,'p',edit.transferMessage);status.setAttribute('role','status');status.dataset.studioTransferStatus='true';transfer.append(status)}
+  transfer.addEventListener('toggle',()=>{if(transfer.isConnected)edit.transferOpen=transfer.open});toolbar.append(transfer);
   const library=el(p,'details');library.className='studio-library';library.open=edit.libraryOpen===true;
   library.append(el(p,'summary',t('Widget-Bibliothek','Widget library')));
   const search=el(p,'input');search.type='search';search.value=edit.libraryQuery||'';search.placeholder=t('Widgets suchen','Search widgets');search.setAttribute('aria-label',search.placeholder);
