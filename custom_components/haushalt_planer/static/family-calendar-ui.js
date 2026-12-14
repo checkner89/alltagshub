@@ -1,5 +1,6 @@
 // Read-only per-user, per-profile HA calendar overlay. Calendar contents are never stored.
-import {cleanSelection,calendarSources,sortEvents,eventTime,CALENDAR_TTL,CALENDAR_PAGE_SIZE,observeCalendarConnection,calendarRefreshDue} from './calendar-ui.js?v=0.62.1';
+import {cleanSelection,calendarSources,sortEvents,eventTime,CALENDAR_TTL,CALENDAR_PAGE_SIZE,observeCalendarConnection,calendarRefreshDue,filterCalendarEvents} from './calendar-ui.js?v=0.62.1';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.62.1';
 const states=new WeakMap(),entityPattern=/^calendar\.[a-z0-9_]{1,200}$/;
 const dayAt=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 export function upcomingFamilyEvents(rows,today,now=Date.now()){
@@ -60,13 +61,35 @@ async function load(p,s){
  }catch(error){if(active(p,s,epoch,accessEpoch,week,sourceKey)){if(['unauthorized','session_required','forbidden','invalid_auth','not_ready'].includes(error?.code)){s.events=[];s.visible=CALENDAR_PAGE_SIZE;s.lastSync=0}s.error=true;s.stale=s.events.length>0;s.expires=Date.now()+CALENDAR_TTL}}
  finally{if(s.epoch===epoch){s.busy=false;if(!s.expires)s.loaded=false;if(p.isConnected&&permitted(p)&&scope(p)===s.scope)p.render()}}
 }
+function canCopy(p,s,row){return permitted(p)&&states.get(p)===s&&p.accessEpoch===s.accessEpoch&&!s.busy&&!s.stale&&!s.error&&!s.offline&&p.platformClient.isOnline()&&!s.failed.includes(row.calendar)&&valid(p,s).includes(row.calendar)&&s.events.includes(row)&&p.privateRecord?.can_manage===true}
 async function draft(p,s,row,t){
- if(p.busy||p.activeDialog||!permitted(p)||!s.events.includes(row))return;
+ if(p.busy||p.activeDialog||!canCopy(p,s,row))return;
  const accessEpoch=p.accessEpoch,profile=scope(p),epoch=s.epoch;
  const message=p.privateRecord.profile_type==='personal'?t('Termin als eigenständigen privaten Entwurf übernehmen? Spätere Änderungen im Kalender werden nicht synchronisiert.','Copy event as a separate private draft? Later calendar changes will not sync.'):t('Termin als eigenständigen Entwurf übernehmen? Nach dem Speichern ist er für alle berechtigten Personen dieses Profils sichtbar. Spätere Kalenderänderungen werden nicht synchronisiert.','Copy event as a separate draft? Once saved, all authorized members of this profile can see it. Later calendar changes will not sync.');
- if(!await p.confirmDialog(message)||!permitted(p)||scope(p)!==profile||p.accessEpoch!==accessEpoch||s.epoch!==epoch||!s.events.includes(row))return;
+ if(!await p.confirmDialog(message)||!permitted(p)||scope(p)!==profile||p.accessEpoch!==accessEpoch||s.epoch!==epoch||!canCopy(p,s,row))return;
  const allDay=row.start.length===10,type=p.privateRecord.profile_type;
  p.privateOpenDraft('event',{kind:type==='child'?'school_event':type==='senior'?'care_appointment':'family_event',title:(row.summary||t('Kalendertermin','Calendar event')).slice(0,120),start:allDay?row.start+'T00:00':p.privateLocalTime(row.start),end:allDay?row.end+'T00:00':p.privateLocalTime(row.end),originalStart:allDay?undefined:row.start,originalEnd:allDay?undefined:row.end,note:allDay?t('Ganztägiger Kalendertermin; Datum und Uhrzeit prüfen.','All-day calendar event; review date and time.'):'',heading:t('Kalendertermin übernehmen','Copy calendar event')});
+}
+function renderFilter(p,s,t,section,available,rows,name){
+ if(!s.loaded||!available.length)return;
+ const filter=s.filter||{source:'',query:''},draft=s.filterDraft||(s.filterDraft={...filter});
+ const active=!!(filter.source||filter.query),box=el(p,'details');box.className='calendar-event-filter family-calendar-filter';box.open=s.filterOpen===true;
+ box.append(el(p,'summary',t('Termine filtern','Filter events')+(active?' · '+t('Aktiv','Active'):'')));
+ box.addEventListener('toggle',()=>{if(box.isConnected)s.filterOpen=box.open});
+ const form=el(p,'form'),fields=el(p,'div');fields.className='calendar-filter-fields';
+ const label=el(p,'label',t('Kalender','Calendar')),source=el(p,'select');source.dataset.familyFilterSource='true';
+ for(const [id,title] of [['',t('Alle Kalender','All calendars')],...available.map(id=>[id,name(id)])]){const opt=el(p,'option',title);opt.value=id;source.append(opt)}
+ source.value=available.includes(draft.source)?draft.source:'';source.addEventListener('change',()=>{draft.source=source.value});label.append(source);
+ const searchLabel=el(p,'label',t('Termin suchen','Search events')),query=el(p,'input');query.type='search';query.maxLength=120;query.dataset.familyFilterQuery='true';query.value=draft.query||'';query.addEventListener('input',()=>{draft.query=query.value});searchLabel.append(query);fields.append(label,searchLabel);form.append(fields);
+ const controls=el(p,'div');controls.className='calendar-filter-actions';
+ const live=()=>permitted(p)&&states.get(p)===s&&scope(p)===s.scope&&p.accessEpoch===s.accessEpoch;
+ const redraw=()=>{s.visible=CALENDAR_PAGE_SIZE;s.filterOpen=true;p.render();p.shadowRoot.querySelector('[data-family-filter-query]')?.focus({preventScroll:true})};
+ const apply=el(p,'button',t('Anwenden','Apply'));apply.type='submit';apply.dataset.familyFilterApply='true';
+ const reset=button(p,t('Zurücksetzen','Reset'),()=>{if(!live())return;s.filter={source:'',query:''};s.filterDraft={...s.filter};redraw()});reset.dataset.familyFilterReset='true';
+ form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(!live())return;s.filter={source:available.includes(source.value)?source.value:'',query:query.value.trim().slice(0,120)};s.filterDraft={...s.filter};redraw()});
+ controls.append(apply,reset);form.append(controls);box.append(form);
+ if(active){const status=el(p,'small',rows.length+' '+t('passende Termine','matching events'));status.setAttribute('role','status');box.append(status)}
+ box.append(el(p,'style',CALENDAR_FILTER_CSS));section.append(box);
 }
 function render(p,s,t){
  const main=p.shadowRoot.querySelector('main'),week=p.data.week;if(!main||!week)return;
@@ -84,8 +107,12 @@ function render(p,s,t){
   const controls=el(p,'div');controls.className='family-calendar-controls';const reload=button(p,s.busy?t('Wird aktualisiert …','Refreshing …'):t('Jetzt aktualisieren','Refresh now'),()=>load(p,s));reload.dataset.familyCalendarLoad='true';reload.disabled=s.offline||s.busy||!available.length;controls.append(reload);if(s.ids.length)section.append(controls);
  }else section.append(el(p,'small',t('Keine HA-Kalender verfügbar.','No HA calendars available.')));
  const status=el(p,'p');status.setAttribute('role','status');if(s.offline)status.textContent=s.events.length?t('Keine Verbindung. Zuletzt geladene Termine werden angezeigt.','Offline. Showing previously loaded events.'):t('Keine Verbindung. Kalender können gerade nicht geladen werden.','Offline. Calendars cannot be loaded right now.');else if(s.error)status.textContent=s.events.length?t('Aktualisierung fehlgeschlagen. Zuletzt geladene Termine werden angezeigt.','Refresh failed. Showing previously loaded events.'):t('Kalender konnten nicht geladen werden.','Unable to load calendars.');else if(s.stale)status.textContent=s.busy?t('Termine werden aktualisiert …','Refreshing events …'):t('Aktualisierung ausstehend','Refresh pending');else if(s.failed.length)status.textContent=t('Nicht verfügbar: ','Unavailable: ')+s.failed.map(name).join(', ');else if(s.busy)status.textContent=t('Termine werden geladen …','Loading events …');else if(s.ids.length&&!available.length)status.textContent=t('Ausgewählte Kalender nicht verfügbar.','Selected calendars unavailable.');else if(s.loaded&&!s.busy&&!s.events.length)status.textContent=t('Keine anstehenden Termine im Zeitraum.','No upcoming events in this period.');if(status.textContent)section.append(status);
- for(const row of s.events.slice(0,s.visible)){const item=el(p,'div');item.className='family-calendar-row';const info=el(p,'div');info.append(el(p,'strong',row.summary||t('Termin','Event')),el(p,'small',eventTime(row,p.hass?.locale?.language||undefined,p.platformClient.timeZone())+' · '+name(row.calendar)));if(!s.offline&&!s.stale&&!s.busy&&!s.error&&!s.failed.length){const timing=familyEventTiming(row,p.data.today);if(timing){const label=el(p,'small',timing.kind==='now'?t('Läuft gerade','In progress'):timing.kind==='today'?t('Heute','Today'):new Intl.RelativeTimeFormat(t('de-DE','en-GB'),{numeric:'always'}).format(timing.value,timing.unit));label.className='family-event-timing';info.append(label)}}const copy=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>draft(p,s,row,t));copy.dataset.familyCalendarCopy='true';item.append(info,copy);section.append(item)}
- if(s.events.length>s.visible)section.append(button(p,t('Weitere Termine','More events'),()=>{s.visible+=CALENDAR_PAGE_SIZE;p.render()}));
+ if(s.filter?.source&&!available.includes(s.filter.source)){s.filter={...s.filter,source:''};s.filterDraft={...s.filter}}
+ const visible=filterCalendarEvents(upcomingFamilyEvents(s.events,p.data.today),s.filter,available);
+ renderFilter(p,s,t,section,available,visible,name);
+ if(s.loaded&&!s.busy&&!visible.length&&s.events.length){const empty=el(p,'p',t('Keine passenden anstehenden Termine.','No matching upcoming events.'));empty.setAttribute('role','status');section.append(empty)}
+ for(const row of visible.slice(0,s.visible)){const item=el(p,'div');item.className='family-calendar-row';const info=el(p,'div');info.append(el(p,'strong',row.summary||t('Termin','Event')),el(p,'small',eventTime(row,p.hass?.locale?.language||undefined,p.platformClient.timeZone())+' · '+name(row.calendar)));if(!s.offline&&!s.stale&&!s.busy&&!s.error&&!s.failed.length){const timing=familyEventTiming(row,p.data.today);if(timing){const label=el(p,'small',timing.kind==='now'?t('Läuft gerade','In progress'):timing.kind==='today'?t('Heute','Today'):new Intl.RelativeTimeFormat(t('de-DE','en-GB'),{numeric:'always'}).format(timing.value,timing.unit));label.className='family-event-timing';info.append(label)}}const copy=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>draft(p,s,row,t));copy.dataset.familyCalendarCopy='true';copy.disabled=!canCopy(p,s,row);if(copy.disabled)copy.title=t('Aktuelle Kalenderdaten und Bearbeitungsrecht erforderlich.','Current calendar data and edit permission required.');item.append(info,copy);section.append(item)}
+ if(visible.length>s.visible)section.append(button(p,t('Weitere Termine','More events'),()=>{if(!permitted(p)||states.get(p)!==s)return;s.visible+=CALENDAR_PAGE_SIZE;p.render()}));
  const anchor=main.querySelector('.private-form');if(anchor)anchor.before(section);else{const sections=main.querySelectorAll(':scope > section');if(sections.length>1)sections[1].after(section);else main.append(section)}
  if(!p.busy&&!p.hasActiveEditor()&&available.length&&calendarRefreshDue(s))queueMicrotask(()=>{if(p.isConnected&&permitted(p)&&states.get(p)===s&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor()&&calendarRefreshDue(s))load(p,s)});
 }
@@ -94,5 +121,5 @@ export function installFamilyCalendarUI(Panel,locale){
  Panel.prototype.connectedCallback=function(){this._familyCalendarVisibility=()=>{if(this.ownerDocument.hidden){clear(record(this));if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._familyCalendarVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._familyCalendarVisibility);clear(states.get(this));states.delete(this);disconnect.call(this)};
  Panel.prototype.refreshTick=function(hidden){const s=record(this);if(!hidden&&permitted(this)&&!this.busy&&!this.activeDialog&&!this.hasActiveEditor()&&observeCalendarConnection(s,this.platformClient)&&valid(this,s).length&&calendarRefreshDue(s)){load(this,s);return}return tick.call(this,hidden)};
- Panel.prototype.render=function(){original.call(this);const s=record(this);if(!permitted(this)){clear(s);return}if(this.activeDialog)return;render(this,s,t)};
+ Panel.prototype.render=function(){original.call(this);const s=record(this);if(!permitted(this)){clear(s);delete s.filter;delete s.filterDraft;s.filterOpen=false;return}if(this.activeDialog)return;render(this,s,t)};
 }
