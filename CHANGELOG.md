@@ -2,6 +2,14 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.72.0
+
+Project navigation improvements.
+
+- Combine search and status filters without showing projects whose matching tasks have a different status.
+- Find names regardless of accents or ß/ss spelling.
+- Reveal five additional matching tasks at a time without leaving the project overview; collapse back to five after reaching the end. Keyboard focus stays on the control.
+
 ## 0.71.0
 
 Faster task creation and clearer projects.

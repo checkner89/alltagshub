@@ -2,6 +2,14 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.72.0
+
+Projektübersicht verbessert.
+
+- Suche und Statusfilter schließen Projekte aus, deren gefundene Aufgaben nicht zum gewählten Status passen.
+- Suche berücksichtigt Umlaute und ß/ss unabhängig von der Schreibweise.
+- Weitere passende Aufgaben in Fünferschritten direkt in der Projektkarte anzeigen und anschließend wieder einklappen. Der Tastaturfokus bleibt erhalten.
+
 ## 0.71.0
 
 Aufgaben schneller anlegen und Projekte besser überblicken.
