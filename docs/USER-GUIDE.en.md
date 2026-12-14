@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.67.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.68.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -100,7 +100,7 @@ Screenshots: [Start page (desktop)](https://raw.githubusercontent.com/checkner89
 
 **Page order:** Every page shows content first, then tools and setup. On phones, **Today** runs Appointments, Tasks, Menu, Shopping list, Family. Create new entries with the **+** in the header (task, shopping item, recipe, meal, maintenance) or directly inside each card; since 0.49.1 there is no separate Quick add card. The former "Weekly progress & household status" cards no longer appear on Today; family progress with stars and goals shows as its own card, and the week summary and insights live in **Calendar** and **Statistics**. In **Calendar**, the week selector is followed by the week summary and the days; empty days collapse to a compact row. Calendar connection, holidays and task distribution follow below. In **Meal plan**, the week comes before the collapsed **Suggest the week automatically** section. In **Pantry**, the stock list comes before **Add stock**; while editing an item the form is on top.
 
-**Customize view** opens **Customize Today** right below the page title with the Today card selection; tap again to close it. Inside it, **Show tasks for** sets whose tasks Today shows and **Open on start** whether Alltagshub opens on Today or Calendar. Both save immediately and apply to your HA account on every device; the former "My dashboard" editor is gone.
+**Start options** opens the area of the same name right below the page title with the Today card selection; tap again to close it. Inside it, **Show tasks for** sets whose tasks Today shows and **Open on start** whether Alltagshub opens on Today or Calendar. Both save immediately and apply to your HA account on every device; the former "My dashboard" editor is gone.
 
 The **Shopping list** card on Today lets you tick items off even when a Home Assistant list is selected on the shopping page; the card always shows the Alltagshub list. From 0.59.0 the card header then says “Alltagshub list” so it is clear which list you are ticking off.
 
@@ -560,7 +560,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.67.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.68.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card

@@ -2,6 +2,14 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.68.0
+
+Korrekturen aus dem dritten Audit.
+
+- **Startseite:** Der ältere Optionen-Button und sein Bereich heißen jetzt beide „Startoptionen“ und werden nicht mehr mit „Startseite anpassen“ verwechselt.
+- **Rezepte:** „+ ⅓ Portion“ und „+ ½ Portion“ bleiben auf dem Smartphone in einer Zeile.
+- **KI-Einstellungen:** „Verbindung testen“ und „KI-Einstellungen speichern“ kleben nicht mehr aneinander.
+
 ## 0.67.0
 
 Finanzen: Kategorieregeln.

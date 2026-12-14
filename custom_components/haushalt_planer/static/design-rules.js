@@ -200,6 +200,9 @@ export const RULES_CSS = String.raw`
 :host .bank-rule-form label{display:grid;gap:4px;font-size:var(--fs-label,13px);font-weight:600}
 :host .bank-rule-form :is(input,select){width:100%;box-sizing:border-box}
 :host .finance-compare{display:block;margin-top:8px;color:var(--muted);font-size:var(--fs-caption,13px)}
+/* 0.68.0 audit fixes */
+:host [data-ai-test]:not(#x),:host [data-ai-save-activation]:not(#x){margin:4px 8px 4px 0}
+:host .portion-shortcuts button:not(#x){white-space:nowrap;font-size:var(--fs-label,13px);padding-inline:10px}
 `;
 
 

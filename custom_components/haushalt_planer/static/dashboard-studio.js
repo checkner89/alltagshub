@@ -2,7 +2,7 @@
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.67.0';
+import {navIconSvg} from './design-system.js?v=0.68.0';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -264,13 +264,15 @@ export function renderStudio(p,t,main,h){
  }
 
  (main.querySelector('.today-card-settings')||hero).after(entry);
+ // One name for the older options so they are not confused with the studio entry.
+ const optionsButton=hero.querySelector('[data-today-customize]');if(optionsButton&&!optionsButton.querySelector('svg'))optionsButton.textContent=t('Startoptionen','Start options');
+ const optionsSummary=main.querySelector('.today-card-settings>summary');if(optionsSummary)optionsSummary.textContent=t('Startoptionen','Start options');
  if(!layout)return; // Classic start page until the person customizes it.
 
  // Hide the older browser-only card switches while a personal layout is active.
  const legacySettings=main.querySelector('.today-card-settings');
  for(const input of legacySettings?.querySelectorAll('[data-today-card-toggle]')||[])input.closest('label').hidden=true;
  const legacyReset=legacySettings?.querySelector('[data-today-card-reset]');if(legacyReset)legacyReset.hidden=true;
- const startOptions=hero.querySelector('[data-today-customize]');if(startOptions&&!startOptions.querySelector('svg'))startOptions.textContent=t('Startoptionen','Start options');
 
  const hints=main.querySelector('.today-attention');
  const studio=el(p,'div');studio.className='studio-grid';studio.dataset.studioDevice=device;studio.dataset.studioEditing=String(!!edit);studio.setAttribute('role','list');studio.setAttribute('aria-label',t('Widgets der Startseite','Start page widgets'));

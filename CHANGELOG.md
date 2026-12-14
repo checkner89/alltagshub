@@ -2,6 +2,14 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.68.0
+
+Fixes from the third audit.
+
+- **Start page:** the older options button and its section are now both called "Start options", so they are no longer confused with "Customize start page".
+- **Recipes:** "+ ⅓ serving" and "+ ½ serving" stay on one line on phones.
+- **AI settings:** "Test connection" and "Save AI settings" no longer touch each other.
+
 ## 0.67.0
 
 Finances: category rules.

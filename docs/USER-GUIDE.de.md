@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.67.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.68.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -100,7 +100,7 @@ Screenshots: [Startseite (Desktop)](https://raw.githubusercontent.com/checkner89
 
 **Reihenfolge der Seiten:** Jede Seite zeigt zuerst den Inhalt, danach Werkzeuge und Einrichtung. Auf dem Smartphone steht auf **Heute** die Reihenfolge Termine, Aufgaben, Speiseplan, Einkaufsliste, Familie. Neue Einträge legst du über das **+** in der Kopfzeile an (Aufgabe, Einkaufsartikel, Rezept, Mahlzeit, Wartungstermin) oder direkt in der jeweiligen Karte; seit 0.49.1 gibt es dafür keine eigene Karte „Schnell erfassen“ mehr. Die früheren Karten „Wochenfortschritt & Haushaltsstatus“ entfallen auf Heute; der Familienfortschritt mit Sternen und Zielen erscheint als eigene Karte, Wochenbilanz und Auswertungen findest du im **Kalender** und unter **Statistiken**. Im **Kalender** folgen auf die Wochenauswahl die Wochenbilanz und die Tage; leere Tage erscheinen als kompakte Zeile. Kalenderverbindung, Ferien und Aufgabenverteilung stehen darunter. Im **Essensplan** steht die Woche vor dem eingeklappten Bereich **Woche automatisch vorschlagen**. In den **Vorräten** steht die Bestandsliste vor dem Formular **Vorrat hinzufügen**; beim Bearbeiten eines Artikels steht das Formular oben.
 
-**Ansicht anpassen** öffnet direkt unter dem Seitentitel den Bereich **Startseite anpassen** mit der Auswahl der Heute-Karten; ein zweiter Tipp schließt ihn wieder. Darin legst du mit **Aufgaben anzeigen für** fest, wessen Aufgaben Heute zeigt, und mit **Beim Öffnen zeigen**, ob Alltagshub mit Heute oder dem Kalender startet. Beide Einstellungen speichern sofort und gelten für dein HA-Konto auf allen Geräten; der frühere Editor „Meine Startseite“ entfällt.
+**Startoptionen** öffnet direkt unter dem Seitentitel den gleichnamigen Bereich mit der Auswahl der Heute-Karten; ein zweiter Tipp schließt ihn wieder. Darin legst du mit **Aufgaben anzeigen für** fest, wessen Aufgaben Heute zeigt, und mit **Beim Öffnen zeigen**, ob Alltagshub mit Heute oder dem Kalender startet. Beide Einstellungen speichern sofort und gelten für dein HA-Konto auf allen Geräten; der frühere Editor „Meine Startseite“ entfällt.
 
 In der Karte **Einkaufsliste** auf Heute kannst du Artikel abhaken, auch wenn auf der Einkaufsseite gerade eine Home-Assistant-Liste ausgewählt ist; die Karte zeigt immer die Alltagshub-Liste. Ab 0.59.0 steht in diesem Fall „Alltagshub-Liste“ im Kartenkopf, damit klar ist, welche Liste du abhakst.
 
@@ -562,7 +562,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.67.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.68.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
