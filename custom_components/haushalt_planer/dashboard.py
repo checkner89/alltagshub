@@ -4,6 +4,31 @@ LEGACY_WIDGETS=('today','overdue','meals','maintenance','shopping','pantry')
 PREVIOUS_WIDGETS=(*LEGACY_WIDGETS,'priority','projects','unassigned')
 WIDGETS=(*PREVIOUS_WIDGETS,'challenges')
 
+# Optional studio layouts are independent of legacy dashboard preferences.
+STUDIO_WIDGETS=('tasks','calendar','meals','shopping','quick','hints',*WIDGETS)
+STUDIO_DEVICES=('desktop','tablet','mobile','kiosk')
+STUDIO_SIZES=('s','m','l','xl')
+
+def clean_studio(value):
+    """Validate device-specific ordered widgets; old accounts need no migration."""
+    if not isinstance(value,dict) or any(k not in STUDIO_DEVICES for k in value):
+        raise ValueError('Ungültiges Dashboard-Gerät.')
+    result={}
+    for device, widgets in value.items():
+        if not isinstance(widgets,list) or len(widgets)>len(set(STUDIO_WIDGETS)):
+            raise ValueError('Ungültige Dashboard-Widgets.')
+        seen=set()
+        result[device]=[]
+        for widget in widgets:
+            if not isinstance(widget,dict):
+                raise ValueError('Ungültiges Dashboard-Widget.')
+            key=widget.get('id'); size=widget.get('size','m')
+            if not isinstance(key,str) or key not in STUDIO_WIDGETS or key in seen or size not in STUDIO_SIZES:
+                raise ValueError('Ungültiges Dashboard-Widget.')
+            seen.add(key)
+            result[device].append({'id':key,'size':size})
+    return result
+
 def default_layout():
     return {'order':list(WIDGETS),'visible':list(WIDGETS),'person':'','start':'dashboard'}
 
@@ -16,6 +41,7 @@ def clean_layout(value,people):
     if not isinstance(person,str) or person not in {'',*(p['id'] for p in people)} or start not in ('dashboard','week'): raise ValueError('Ungültige Dashboard-Einstellung.')
     result={'order':list(order),'visible':[x for x in order if x in visible],'person':person,'start':start}
     if 'calendars' in value: result['calendars']=clean_calendars(value['calendars'])
+    if 'studio' in value: result['studio']=clean_studio(value['studio'])
     return result
 
 CALENDAR_KINDS=('holiday','break','birthday','absence')
