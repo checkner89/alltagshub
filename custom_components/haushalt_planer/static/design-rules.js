@@ -264,7 +264,13 @@ export const STUDIO_CSS = String.raw`
 :host .studio-widget>div:not(.studio-controls){min-width:0;max-width:100%;width:100%;margin:0;box-sizing:border-box}
 :host .studio-widget:has(.studio-controls){padding:8px;border:1px dashed var(--line-strong);border-radius:var(--card-radius)}
 :host .studio-controls button{min-width:44px;min-height:44px}
-:host .studio-controls button[draggable=true]{cursor:grab}
+:host .studio-controls button[draggable=true]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+:host .studio-widget.studio-drop-target{outline:2px solid var(--accent);outline-offset:3px}
+:host .studio-compact{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--card-radius)}
+:host .studio-compact h3{margin:0;overflow-wrap:anywhere}
+:host .studio-compact strong{font-size:var(--fs-display);line-height:1.15}
+:host .studio-compact button{max-width:100%;white-space:normal}
+:host .studio-empty{grid-column:1/-1}
 :host .studio-grid[data-studio-device=tablet]{grid-template-columns:repeat(6,minmax(0,1fr))}
 :host .studio-grid[data-studio-device=tablet] .studio-widget{grid-column:span 3}
 :host .studio-grid[data-studio-device=tablet] .studio-widget[data-studio-size=s]{grid-column:span 2}
@@ -273,5 +279,8 @@ export const STUDIO_CSS = String.raw`
 :host .studio-grid[data-studio-device=mobile]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 :host .studio-grid[data-studio-device=mobile] .studio-widget{grid-column:1/-1}
 @container (max-width:520px){:host .studio-widget[data-studio-size]{grid-column:1/-1}}
+:host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-compact=true]{grid-column:span 1}
+@container (max-width:300px){:host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-compact=true]{grid-column:1/-1}}
+:host .studio-grid[data-studio-editing=true] .studio-widget{grid-column:1/-1}
 :host .studio-widget[data-studio-size=s] :is(.experience-next,.premium-today-progress,.experience-agenda-row,.workspace-family-row){display:none}
 `;
