@@ -28,7 +28,7 @@ async function openAI(page,lang,tab='recipes'){await page.goto(url);await page.e
 async function generateAI(page,source){await page.locator('.alltagshub-ai .ai-main').evaluate(d=>{d.open=true});await page.locator('[data-ai-text]').fill(source);await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().waitFor()}
 async function noOverflow(page){const result=await page.evaluate(()=>{const p=window.panel,s=p.shadowRoot,main=s.querySelector('main'),nav=s.querySelector('nav');return {page:document.documentElement.scrollWidth-window.innerWidth,main:main.scrollWidth-main.clientWidth,nav:nav?nav.scrollWidth-nav.clientWidth:0,navDetails:nav&&nav.scrollWidth>nav.clientWidth+2?{width:nav.clientWidth,display:getComputedStyle(nav).display,viewport:innerWidth,children:[...nav.children].map(e=>({label:e.querySelector('summary')?.textContent||e.textContent?.slice(0,40),width:e.clientWidth,scroll:e.scrollWidth,open:e.open,rect:e.getBoundingClientRect().toJSON()}))}:null,offenders:main.scrollWidth>main.clientWidth+2?[...main.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>main.getBoundingClientRect().right+2&&!(e.parentElement&&e.parentElement.getBoundingClientRect().right>main.getBoundingClientRect().right+2)).slice(0,5).map(e=>e.tagName+'.'+String(e.className||'').trim().replace(/\s+/g,'.')+'['+(e.dataset?.action||'')+'] w='+Math.round(e.getBoundingClientRect().width)+' minW='+getComputedStyle(e).minWidth+' parent='+String(e.parentElement?.className||'')+' text='+(e.textContent||'').trim().slice(0,30)+' css='+(()=>{const c=getComputedStyle(e),q=getComputedStyle(e.parentElement);return JSON.stringify({d:c.display,w:c.width,ml:c.marginLeft,mr:c.marginRight,pos:c.position,gc:c.gridColumn,bs:c.boxSizing,pd:q.display,pw:q.width,ppl:q.paddingLeft,pgtc:q.gridTemplateColumns,pct:q.containerType,left:Math.round(e.getBoundingClientRect().left),pleft:Math.round(e.parentElement.getBoundingClientRect().left)})})()):[],viewport:innerWidth}});assert.ok(result.page<=2&&result.main<=2&&result.nav<=2,JSON.stringify(result))}
 try{
- for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' single task workspace 073 quick today and project search '+(dark?'dark':'light'),async()=>{
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' single task workspace 074 quick today and project search '+(dark?'dark':'light'),async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,colorScheme:dark?'dark':'light'});
   try{
    await openAI(page,lang,'projects');
@@ -36,7 +36,7 @@ try{
     const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
     p.hass.themes={darkMode:dark};p.data.today='2026-12-14';p.data.week='2026-12-14';p.data.calendar_week='2026-12-14';p.data.self_person='p';
     p.data.tasks=Array.from({length:99},(_,i)=>({id:'task-'+i,name:'Fixture task '+i,planned:false,priority:'normal',project:'',checklist:[]}));
-    p.data.projects=[{name:'Kitchen',total:12,done:1,open:2,unscheduled:9,tasks:Array.from({length:12},(_,i)=>({id:'task-'+i,name:i===0?'Clean oven':i===1?'Finished task only':'Kitchen task '+i,done:i===1,scheduled:i<3,priority:i===6?'high':'normal',due_date:i===2?'2026-12-15':''}))},{name:'Garden',total:1,done:1,open:0,unscheduled:0,tasks:[{id:'task-20',name:'Plant herbs',done:true,scheduled:true}]}];
+    p.data.projects=[{name:'Kitchen',total:12,done:1,open:2,unscheduled:9,tasks:Array.from({length:12},(_,i)=>({id:'task-'+i,name:i===0?'Clean oven':i===1?'Finished task only':'Kitchen task '+i,done:i===1,scheduled:i<3,priority:i===6?'high':'normal',due_date:i===2?'2026-12-13':i===0?'2026-12-14':''}))},{name:'Garden',total:1,done:1,open:0,unscheduled:0,tasks:[{id:'task-20',name:'Plant herbs',done:true,scheduled:true}]}];
     const request=p.request.bind(p);p.request=async(type,payload)=>{if(type==='change'&&payload.action==='configure'){window.savedQuick=structuredClone(payload);return {...structuredClone(p.data),tasks:payload.tasks,revision:p.data.revision+1}}return request(type,payload)};p.tab='projects';p.render();
    },{lang,dark});
    assert.equal(await page.locator('.project-card').count(),2);assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),5);
@@ -44,6 +44,16 @@ try{
    await sort.selectOption('priority');assert.ok(await page.locator('.project-card').first().locator('.project-item').first().getByText('Kitchen task 6',{exact:true}).isVisible());
    await sort.selectOption('due');assert.ok(await page.locator('.project-card').first().locator('.project-item').first().getByText('Kitchen task 2',{exact:true}).isVisible());
    await sort.selectOption('default');
+   const kitchen=page.locator('.project-card').first();
+   assert.equal(await kitchen.locator('.project-deadline-summary .overdue').count(),1);
+   assert.equal(await kitchen.locator('.project-deadline-summary .today').count(),1);
+   await page.locator('[data-action="project-filter"][data-id="overdue"]').click();
+   assert.equal(await page.locator('.project-card').count(),1);assert.equal(await page.locator('.project-item').count(),1);
+   assert.ok(await page.locator('.project-item').getByText('Kitchen task 2',{exact:true}).isVisible());
+   await page.locator('[data-action="project-filter"][data-id="today"]').click();
+   assert.equal(await page.locator('.project-item').count(),1);assert.ok(await page.locator('.project-item').getByText('Clean oven',{exact:true}).isVisible());
+   await page.locator('[data-project-search]').fill('task 2');assert.equal(await page.locator('.project-card').count(),0);
+   await page.locator('[data-action="project-reset"]').click();
    const more=page.locator('[data-action="project-preview-toggle"][data-id="Kitchen"]');
    const less=page.locator('[data-action="project-preview-collapse"][data-id="Kitchen"]');
    await more.click();assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),10);

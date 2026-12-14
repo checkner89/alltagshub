@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {quickTaskValues,filterProjects,projectPreviewTasks,sortProjectTasks,projectVisibleCount,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
+import {quickTaskValues,filterProjects,projectPreviewTasks,projectDeadline,projectDeadlineCounts,sortProjectTasks,projectVisibleCount,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
 const data={today:'2026-12-14',people:[{id:'p',name:'Alex'}],self_person:'p',tasks:[],access:{actions:['task_add']},projects:[]};
 test('quick task uses a one-time date, linked person and bounded project',()=>{
  assert.deepEqual(quickTaskValues(data,' Kitchen '),{planned:true,mode:'once',due_date:data.today,minutes:15,days:[],count:1,fixed:'p',project:'Kitchen'});
@@ -90,4 +90,16 @@ test('project task sorting is stable, non-mutating and keeps completed tasks las
  assert.deepEqual(names('name'),['Done','Task 1','Task 2','Task 10']);
  assert.deepEqual(names('invalid'),rows.map(t=>t.name));
  assert.deepEqual(rows.map(t=>t.name),['Task 10','Task 2','Done','Task 1']);
+});
+
+test('project deadlines use household date and exclude completed or unscheduled tasks',()=>{
+ const today='2026-12-14',g={name:'Kitchen',total:6,done:1,unscheduled:2,tasks:[{name:'Late',scheduled:true,due_date:'2026-12-13'},{name:'Now',scheduled:true,due_date:today},{name:'Next',scheduled:true,due_date:'2026-12-15'},{name:'Done',scheduled:true,done:true,due_date:'2026-12-12'},{name:'Unscheduled',scheduled:false,due_date:'2026-12-12'},{name:'No date',scheduled:true}]};
+ assert.deepEqual(projectDeadlineCounts(g,today),{overdue:1,today:1});
+ assert.equal(projectDeadline(g.tasks[2],today),'upcoming');
+ assert.deepEqual(projectPreviewTasks(g,'','overdue',today).map(t=>t.name),['Late']);
+ assert.deepEqual(projectPreviewTasks(g,'','today',today).map(t=>t.name),['Now']);
+ assert.deepEqual(filterProjects([g],'Kitchen','today',today),[g]);
+ assert.deepEqual(filterProjects([g],'Late','today',today),[]);
+ assert.deepEqual(filterProjects([g],'','overdue',''),[]);
+ assert.deepEqual(projectDeadlineCounts(g,'2026-12-15'),{overdue:2,today:1});
 });
