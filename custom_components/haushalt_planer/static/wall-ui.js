@@ -16,44 +16,73 @@ function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='b
 const pad=n=>String(n).padStart(2,'0');
 const isoDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 
-function state(p){return p.wallState||(p.wallState={saver:false,lastInput:Date.now(),photos:null,photosAt:0,photoIndex:0,photoUrl:'',events:null,eventsKey:'',eventsAt:0,pin:null,pinOpen:false,pinValue:'',pinError:'',wake:null})}
+// Wall data is ephemeral and scoped to the currently authorized HA account/session.
+function wallScope(p){return JSON.stringify([p.hass?.user?.id||'',p.hass?.user?.is_admin===true,p.accessEpoch||0,p.accessSession||''])}
+function canWall(p){return !!(p.hass?.user?.id&&p.data&&!p.demoActive&&!p.data.access?.restricted&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard)}
+function clearWall(p){
+ const old=p.wallState,was=p.wallMode;p.wallState=null;p.wallMode=false;
+ clearInterval(p.wallTimer);p.wallTimer=null;
+ try{old?.wake?.release?.()?.catch?.(()=>{})}catch{}
+ if(was&&p.ownerDocument?.fullscreenElement===p)try{p.ownerDocument.exitFullscreen()?.catch?.(()=>{})}catch{}
+ p.shadowRoot?.querySelector('.wall')?.remove();
+}
+function state(p){
+ const scope=wallScope(p);
+ if(p.wallState&&p.wallState.scope!==scope)clearWall(p);
+ return p.wallState||(p.wallState={scope,saver:false,lastInput:Date.now(),photos:null,photosAt:0,photoIndex:0,photoUrl:'',events:null,eventsKey:'',eventsAt:0,pin:null,pinOpen:false,pinValue:'',pinError:'',pinStatusFailed:false,pinPending:null,verifying:false,wake:null});
+}
+function current(p,s){return p.wallState===s&&s.scope===wallScope(p)&&canWall(p)&&p.isConnected!==false}
 function prefs(p){return p.data?.preferences||{}}
 function today(p){return p.data?.today||isoDay(new Date())}
 
 // ---- entering and leaving -------------------------------------------------
 export async function startWall(p,fromClick=true){
+ if(!canWall(p))return;
+ if(!p.wallMode)clearWall(p);
  const s=state(p);p.wallMode=true;s.saver=false;s.lastInput=Date.now();s.pinOpen=false;
  if(fromClick){try{if(!p.ownerDocument?.fullscreenElement&&p.requestFullscreen)await p.requestFullscreen({navigationUI:'hide'})}catch{}}
- keepAwake(p);loadPinStatus(p);p.render();
+ if(!current(p,s)||!p.wallMode)return;
+ keepAwake(p);p.render();
+ loadPinStatus(p).then(()=>{if(current(p,s)&&p.wallMode)p.render()});
 }
-function stopWall(p){
- const s=state(p);p.wallMode=false;s.pinOpen=false;s.pinValue='';s.pinError='';s.saver=false;
- try{s.wake?.release?.()}catch{}s.wake=null;
- try{if(p.ownerDocument?.fullscreenElement)p.ownerDocument.exitFullscreen()}catch{}
- clearInterval(p.wallTimer);p.wallTimer=null;p.render();
-}
+function stopWall(p){clearWall(p);p.render()}
 async function keepAwake(p){
- const s=state(p);if(s.wake||typeof navigator==='undefined'||!navigator.wakeLock)return;
- try{s.wake=await navigator.wakeLock.request('screen');s.wake.addEventListener?.('release',()=>{s.wake=null})}catch{s.wake=null}
+ const s=state(p);if(!current(p,s)||!p.wallMode||s.wake||s.wakePending||typeof navigator==='undefined'||!navigator.wakeLock)return;
+ s.wakePending=true;
+ try{
+  const lock=await navigator.wakeLock.request('screen');
+  if(!current(p,s)||!p.wallMode){await lock.release();return}
+  s.wake=lock;lock.addEventListener?.('release',()=>{if(s.wake===lock)s.wake=null});
+ }catch{}finally{s.wakePending=false}
 }
-async function loadPinStatus(p){
- const s=state(p);
- try{const r=await p.request('wall',{action:'status'});s.pin=!!r?.pin}catch{s.pin=false}
+function loadPinStatus(p){
+ const s=state(p);if(!current(p,s))return Promise.resolve(null);
+ if(s.pinPending)return s.pinPending;
+ s.pinStatusFailed=false;
+ const run=Promise.resolve().then(()=>p.request('wall',{action:'status'})).then(r=>{
+  if(!current(p,s))return null;
+  if(typeof r?.pin!=='boolean')throw Error('Invalid PIN status');
+  s.pin=r.pin;return s.pin;
+ }).catch(()=>{if(current(p,s)){s.pin=null;s.pinStatusFailed=true}return null}).finally(()=>{if(s.pinPending===run)s.pinPending=null});
+ s.pinPending=run;return run;
 }
 function requestExit(p){
- const s=state(p);
- if(s.pin===false){stopWall(p);return}
- s.pinOpen=true;s.pinValue='';s.pinError='';p.render();
- if(s.pin===null)loadPinStatus(p).then(()=>{if(s.pin===false&&s.pinOpen)stopWall(p)});
+ const s=state(p);if(!current(p,s)||!p.wallMode||s.verifying)return;
+ // A cached "no PIN" or a failed status request must never unlock the wall.
+ s.pinOpen=true;s.pinValue='';s.pinError='';s.pin=null;
+ const check=loadPinStatus(p);p.render();
+ check.then(pin=>{if(!current(p,s)||!p.wallMode||!s.pinOpen)return;if(pin===false){stopWall(p);return}p.render()});
 }
 async function submitPin(p,t){
- const s=state(p);const pin=s.pinValue;s.pinValue='';
+ const s=state(p);if(!current(p,s)||!p.wallMode||!s.pinOpen||s.pin!==true||s.verifying)return;
+ const pin=s.pinValue;s.pinValue='';s.verifying=true;s.pinError='';p.render();
  try{
   const r=await p.request('wall',{action:'verify',pin});
-  if(r?.ok){stopWall(p);return}
+  if(!current(p,s)||!p.wallMode||!s.pinOpen)return;
+  if(r?.ok===true){stopWall(p);return}
   s.pinError=r?.wait?t('Zu viele Versuche. Bitte '+r.wait+' Sekunden warten.','Too many attempts. Wait '+r.wait+' seconds.'):t('Falsche PIN','Wrong PIN');
- }catch(e){s.pinError=String(e?.message||e)}
- p.render();
+ }catch{if(current(p,s)&&p.wallMode)s.pinError=t('PIN konnte nicht geprüft werden. Bitte erneut versuchen.','Unable to verify PIN. Please try again.')}
+ finally{s.verifying=false;if(current(p,s)&&p.wallMode)p.render()}
 }
 
 // ---- data -------------------------------------------------------------------
@@ -138,13 +167,19 @@ function sideCard(p,title,rows,empty){
 }
 function renderPin(p,t,root){
  const s=state(p);const box=el(p,'div',null,'wall-pin');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
- const panel=el(p,'div',null,'wall-pin-panel');panel.append(el(p,'div',t('PIN eingeben','Enter PIN'),'wall-pin-title'));
+ const panel=el(p,'div',null,'wall-pin-panel');panel.append(el(p,'div',s.pin===null?t('Sperre prüfen','Check lock'):t('PIN eingeben','Enter PIN'),'wall-pin-title'));
+ if(s.pin===null){
+  const status=el(p,'p',s.pinStatusFailed?t('Sperrstatus nicht verfügbar. Der Wandmodus bleibt aktiv.','Lock status unavailable. Wall display stays active.'):t('Sperrstatus wird geprüft …','Checking lock status …'),'wall-pin-status');status.setAttribute('role','status');panel.append(status);
+  if(s.pinStatusFailed){const retry=button(p,t('Erneut versuchen','Try again'),()=>requestExit(p),'wall-key');retry.dataset.wallPinRetry='true';panel.append(retry)}
+  panel.append(button(p,t('Abbrechen','Cancel'),()=>{s.pinOpen=false;s.pinValue='';s.pinError='';p.render()},'wall-key'));
+  box.append(panel);root.append(box);return;
+ }
  const dots=el(p,'div',null,'wall-pin-dots');for(let i=0;i<Math.max(4,s.pinValue.length);i++)dots.append(el(p,'span',null,i<s.pinValue.length?'is-on':''));panel.append(dots);
  if(s.pinError)panel.append(el(p,'div',s.pinError,'wall-pin-error'));
  const keys=el(p,'div',null,'wall-pin-keys');
  for(const k of ['1','2','3','4','5','6','7','8','9','x','0','ok']){
   const label=k==='x'?t('Abbrechen','Cancel'):k==='ok'?'OK':k;
-  keys.append(button(p,label,()=>{if(k==='x'){s.pinOpen=false;s.pinValue='';s.pinError='';p.render();return}if(k==='ok'){if(s.pinValue.length>=4)submitPin(p,t);return}if(s.pinValue.length<8){s.pinValue+=k;s.pinError='';p.render()}},'wall-key'+(k.length>1?' is-wide':'')));
+  const key=button(p,label,()=>{if(s.verifying)return;if(k==='x'){s.pinOpen=false;s.pinValue='';s.pinError='';p.render();return}if(k==='ok'){if(s.pinValue.length>=4)submitPin(p,t);return}if(s.pinValue.length<8){s.pinValue+=k;s.pinError='';p.render()}},'wall-key'+(k.length>1?' is-wide':''));key.disabled=s.verifying||(k==='ok'&&s.pinValue.length<4);keys.append(key);
  }
  panel.append(keys);box.append(panel);root.append(box);
 }
@@ -163,7 +198,7 @@ function renderWall(p,t,locale){
  const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','application');root.setAttribute('aria-label',t('Wandmodus','Wall display'));
  const style=el(p,'style');style.textContent=WALL_CSS;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
- const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin?LOCK:EXIT;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');
+ const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');
  top.append(when,exit);root.append(top);
  const body=el(p,'div',null,'wall-body');
  const people=el(p,'div',null,'wall-people');const cols=columns(p,t);
@@ -182,7 +217,7 @@ function renderWall(p,t,locale){
  loadEvents(p);
 }
 function tick(p,t,locale){
- if(!p.wallMode||!p.isConnected){clearInterval(p.wallTimer);p.wallTimer=null;return}
+ if(!p.wallMode||!p.isConnected||!canWall(p)){clearWall(p);return}
  const s=state(p);const idle=Number(prefs(p).wall_idle??5);
  for(const n of p.shadowRoot.querySelectorAll('.wall-clock'))n.textContent=clockText(locale);
  for(const n of p.shadowRoot.querySelectorAll('.wall-date'))n.textContent=dateText(locale);
@@ -197,9 +232,10 @@ function bindSettings(p,t){
  const sr=p.shadowRoot;
  const start=sr.querySelector('[data-wall-start]');if(start&&!start.dataset.bound){start.dataset.bound='1';start.addEventListener('click',e=>{e.preventDefault();startWall(p)})}
  const status=sr.querySelector('[data-wall-pin-status]');const s=state(p);
- if(status){if(s.pin===null)loadPinStatus(p).then(()=>{if(status.isConnected)status.textContent=s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set')});else status.textContent=s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set')}
+ const pinLabel=()=>s.pin===null?t('Sperrstatus nicht verfügbar','Lock status unavailable'):s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set');
+ if(status){if(s.pin===null){status.textContent=t('Sperrstatus wird geprüft …','Checking lock status …');loadPinStatus(p).then(()=>{if(status.isConnected&&current(p,s))status.textContent=pinLabel()})}else status.textContent=pinLabel()}
  const save=sr.querySelector('[data-wall-pin-save]'),clear=sr.querySelector('[data-wall-pin-clear]'),input=sr.querySelector('[data-wall-pin]');
- const setPin=async pin=>{try{const r=await p.request('wall',{action:'set',pin});s.pin=!!r?.pin;p.notice=s.pin?t('PIN gespeichert.','PIN saved.'):t('PIN entfernt.','PIN removed.');p.error=''}catch(e){p.error=String(e?.message||e)}p.render()};
+ const setPin=async pin=>{if(!current(p,s))return;try{const r=await p.request('wall',{action:'set',pin});if(!current(p,s))return;if(typeof r?.pin!=='boolean')throw Error('Invalid PIN status');s.pin=r.pin;p.notice=s.pin?t('PIN gespeichert.','PIN saved.'):t('PIN entfernt.','PIN removed.');p.error=''}catch(e){if(!current(p,s))return;p.error=String(e?.message||e)}p.render()};
  if(save&&!save.dataset.bound){save.dataset.bound='1';save.addEventListener('click',e=>{e.preventDefault();setPin(input?.value||'')})}
  if(clear&&!clear.dataset.bound){clear.dataset.bound='1';clear.addEventListener('click',e=>{e.preventDefault();setPin('')})}
  const host=sr.querySelector('[data-import-ui]');if(host&&!host.childElementCount)renderImport(p,t,host);
@@ -242,17 +278,19 @@ function wantedByUrl(){try{const u=new URL(globalThis.location?.href||'');return
 
 export function installWallUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en;
- const render=Panel.prototype.render;
+ const render=Panel.prototype.render,disconnect=Panel.prototype.disconnectedCallback;
+ Panel.prototype.disconnectedCallback=function(...args){clearWall(this);return disconnect?.apply(this,args)};
  Panel.prototype.render=function(...args){
   const result=render.apply(this,args);
   try{
-   if(this.data&&!this.demoActive&&!this.wallAutoChecked){this.wallAutoChecked=true;if(wantedByUrl()){this.wallMode=true;keepAwake(this);loadPinStatus(this)}}
-   if(this.wallMode&&this.data&&!this.demoActive)renderWall(this,t,locale);
+   if(this.wallState&&(this.wallState.scope!==wallScope(this)||!canWall(this)))clearWall(this);
+   if(canWall(this)&&!this.wallAutoChecked){this.wallAutoChecked=true;if(wantedByUrl()){this.wallMode=true;const s=state(this);keepAwake(this);loadPinStatus(this).then(()=>{if(current(this,s)&&this.wallMode)this.render()})}}
+   if(this.wallMode&&canWall(this))renderWall(this,t,locale);
    else{
     this.shadowRoot?.querySelector('.wall')?.remove();
     const main=this.shadowRoot?.querySelector('main');if(main&&!main.querySelector('style[data-wall-style]')){const st=el(this,'style');st.dataset.wallStyle='';st.textContent=WALL_CSS;main.append(st)}
-    if(this.tab==='settings')bindSettings(this,t);
-    if(this.tab==='dashboard'&&this.data&&!this.demoActive)launchButton(this,t);
+    if(canWall(this)&&this.tab==='settings')bindSettings(this,t);
+    if(canWall(this)&&this.tab==='dashboard')launchButton(this,t);
    }
   }catch(e){console.error('Alltagshub wall',e)}
   return result;
