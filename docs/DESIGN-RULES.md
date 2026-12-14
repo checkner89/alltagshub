@@ -96,3 +96,5 @@ Own playful layer (`KIDS_CSS`): gradient hero per mode (Adventure orange/pink, E
 - Native calendar filters use a separate disclosure and responsive labeled fields with 44px touch targets. Filtering changes only the read-only event projection; it never alters connected calendars, household tasks or meals. Keep the existing overlap warning independent of filters. Native event view controls use clear pressed states and 44px targets, responsive date/time rows and pagination. List views move native events out of the inline week grid rather than duplicate them; tasks and meals remain in place.
 
 - Family calendar filters reuse the native calendar filter controls and stay scoped to the current account and profile. Disabled copy actions must not create drafts from stale or unauthorized data; read-only previews remain visible when appropriate.
+
+Narrow calendar filter rows use a single column below 420 px. Dashboard editor tools use two columns so labels retain their padding. The open Start options disclosure uses the external toggle as its visible heading. Device layout changes keep the current editing target and identify it explicitly.
