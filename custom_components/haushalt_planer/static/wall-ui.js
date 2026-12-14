@@ -4,6 +4,8 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
+import {WALL_ACCESS_CSS} from './design-rules.js?v=0.62.1';
+
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const SCREEN='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -217,7 +219,7 @@ function renderWall(p,t,locale){
  if(s.photosFolder!==prefs(p).wall_photos)s.photoUrl='';
  sr.querySelector('.wall')?.remove();
  const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));
- const style=el(p,'style');style.textContent=WALL_CSS;root.append(style);
+ const style=el(p,'style');style.textContent=WALL_CSS+WALL_ACCESS_CSS;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
  top.append(when,exit);root.append(top);
@@ -331,7 +333,7 @@ export function installWallUI(Panel,locale){
    if(this.wallMode&&canWall(this))renderWall(this,t,locale);
    else{
     this.shadowRoot?.querySelector('.wall')?.remove();
-    const main=this.shadowRoot?.querySelector('main');if(main&&!main.querySelector('style[data-wall-style]')){const st=el(this,'style');st.dataset.wallStyle='';st.textContent=WALL_CSS;main.append(st)}
+    const main=this.shadowRoot?.querySelector('main');if(main&&!main.querySelector('style[data-wall-style]')){const st=el(this,'style');st.dataset.wallStyle='';st.textContent=WALL_CSS+WALL_ACCESS_CSS;main.append(st)}
     if(canWall(this)&&this.tab==='settings')bindSettings(this,t);
     if(canWall(this)&&this.tab==='dashboard')launchButton(this,t);
    }
@@ -410,4 +412,4 @@ const WALL_CSS=`
 :host main .wall-settings .wall-pin-row label{flex:1 1 160px}
 :host main .wall-settings button{min-height:44px;border-radius:999px;padding:0 18px}
 `;
-export const WALL_STYLE=WALL_CSS;
+export const WALL_STYLE=WALL_CSS+WALL_ACCESS_CSS;
