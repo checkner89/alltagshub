@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
@@ -28,108 +28,107 @@ async function openAI(page,lang,tab='recipes'){await page.goto(url);await page.e
 async function generateAI(page,source){await page.locator('.alltagshub-ai .ai-main').evaluate(d=>{d.open=true});await page.locator('[data-ai-text]').fill(source);await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().waitFor()}
 async function noOverflow(page){const result=await page.evaluate(()=>{const p=window.panel,s=p.shadowRoot,main=s.querySelector('main'),nav=s.querySelector('nav');return {page:document.documentElement.scrollWidth-window.innerWidth,main:main.scrollWidth-main.clientWidth,nav:nav?nav.scrollWidth-nav.clientWidth:0,navDetails:nav&&nav.scrollWidth>nav.clientWidth+2?{width:nav.clientWidth,display:getComputedStyle(nav).display,viewport:innerWidth,children:[...nav.children].map(e=>({label:e.querySelector('summary')?.textContent||e.textContent?.slice(0,40),width:e.clientWidth,scroll:e.scrollWidth,open:e.open,rect:e.getBoundingClientRect().toJSON()}))}:null,offenders:main.scrollWidth>main.clientWidth+2?[...main.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>main.getBoundingClientRect().right+2&&!(e.parentElement&&e.parentElement.getBoundingClientRect().right>main.getBoundingClientRect().right+2)).slice(0,5).map(e=>e.tagName+'.'+String(e.className||'').trim().replace(/\s+/g,'.')+'['+(e.dataset?.action||'')+'] w='+Math.round(e.getBoundingClientRect().width)+' minW='+getComputedStyle(e).minWidth+' parent='+String(e.parentElement?.className||'')+' text='+(e.textContent||'').trim().slice(0,30)+' css='+(()=>{const c=getComputedStyle(e),q=getComputedStyle(e.parentElement);return JSON.stringify({d:c.display,w:c.width,ml:c.marginLeft,mr:c.marginRight,pos:c.position,gc:c.gridColumn,bs:c.boxSizing,pd:q.display,pw:q.width,ppl:q.paddingLeft,pgtc:q.gridTemplateColumns,pct:q.containerType,left:Math.round(e.getBoundingClientRect().left),pleft:Math.round(e.parentElement.getBoundingClientRect().left)})})()):[],viewport:innerWidth}});assert.ok(result.page<=2&&result.main<=2&&result.nav<=2,JSON.stringify(result))}
 try{
- for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio mobile and desktop regression '+(dark?'dark':'light'),async()=>{
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio edit, sizes, options, undo and device layouts '+(dark?'dark':'light'),async()=>{
   const page=await browser.newPage({viewport:{width:1280,height:920},screen:{width:390,height:844},hasTouch:true,colorScheme:dark?'dark':'light'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await openAI(page,lang,'dashboard');
-   await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js'),{installExperienceUI}=await import('/experience-ui.js');installMobileUI(p.constructor,lang);installExperienceUI(p.constructor,lang);p.dashboardLayout=p.dashboardDefault();const request=p.request.bind(p);p.request=async (type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.savedStudio=structuredClone(payload.layout);return window.savedStudio}return request(type,payload)};p.render()},lang);
-   const toolbar=page.locator('.studio-toolbar');
-   await toolbar.waitFor();await toolbar.locator('button').first().click();
-   const tasks=page.locator('.studio-widget[data-studio-id="tasks"]');
-   await tasks.waitFor();await tasks.locator('select').selectOption('xl');
-   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
-   assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.studioFocus),'size-tasks');
-   await noOverflow(page);
-   const folder=new URL('../assets/screenshots/',import.meta.url);
-   await mkdir(folder,{recursive:true});
+   await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js'),{installExperienceUI}=await import('/experience-ui.js');installMobileUI(p.constructor,lang);installExperienceUI(p.constructor,lang);
+    const d=p.data,de=lang==='de';d.people=[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}},{id:'q',name:'Mia',days:[0,1,2,3,4,5,6],budget:60,absences:[],reminder:{enabled:false}}];
+    d.rows=[{id:'r1',task:'t',name:de?'Wäsche waschen':'Do the laundry',person:'p',date:d.today,done:false},{id:'r2',task:'t',name:de?'Pflanzen gießen':'Water the plants',person:'q',date:d.today,done:false},{id:'r3',task:'t',name:de?'Spülmaschine ausräumen':'Empty the dishwasher',person:'p',date:d.today,done:true},{id:'r4',task:'t',name:de?'Bad putzen':'Clean the bathroom',person:'p',date:'2026-11-30',done:false}];
+    d.overdue=[{id:'r5',task:'t',name:de?'Altpapier rausbringen':'Take out the paper',person:'q',date:'2026-11-27',done:false}];
+    d.shopping=[{id:'s1',name:de?'Milch':'Milk',done:false},{id:'s2',name:de?'Äpfel':'Apples',quantity:'1 kg',done:false},{id:'s3',name:'Brot',done:true}];
+    d.today_meals={items:[{id:'m1',title:de?'Kürbissuppe':'Pumpkin soup',slot:'lunch',servings:2},{id:'m2',title:de?'Ofengemüse':'Roast vegetables',slot:'dinner',servings:4}],total:2};
+    p.dashboardLayout=p.dashboardDefault();const request=p.request.bind(p);p.request=async (type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.savedStudio=structuredClone(payload.layout);return window.savedStudio}return request(type,payload)};p.render()},lang);
+   const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
    const shot=async name=>{if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-studio-'+name+'-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'})};
-   await shot('desktop-edit');
-   await toolbar.locator('button').first().click();
-   await page.waitForFunction(()=>window.savedStudio?.studio?.desktop?.some(x=>x.id==='tasks'&&x.size==='xl'));
-   assert.equal(await page.locator('.studio-controls').count(),0);
-   await page.setViewportSize({width:390,height:844});await settledNavigation(page);
-   await page.evaluate(()=>{window.panel.notice='';window.panel.render()});await page.locator('.mobile-dock').waitFor({state:'visible'});await toolbar.locator('button').first().click();
-   await tasks.waitFor();await noOverflow(page);await shot('mobile-edit');
-   await tasks.locator('select').selectOption('s');
-   const shopping=page.locator('.studio-widget[data-studio-id="shopping"]');
-   await shopping.locator('select').selectOption('s');
-   const before=await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId));
-   // Exercise grip pointer handlers through the actual shadow DOM. Capture is shimmed for
-   // synthetic events (the browser reserves native capture for active hardware pointers).
+   const ids=()=>page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioKey));
+   // Normal mode: classic start page and a single quiet entry point.
+   const customize=page.locator('[data-studio-edit]');await customize.waitFor();
+   assert.equal(await page.locator('.studio-grid').count(),0);assert.equal(await page.locator('.studio-editbar').count(),0);
+   await customize.click();
+   await page.locator('.studio-editbar').waitFor();assert.equal(await page.locator('.studio-grid[data-studio-editing="true"]').count(),1);
+   const tasks=page.locator('.studio-widget[data-studio-key="tasks"]');
+   await tasks.locator('[data-studio-size-option="xl"]').click();
+   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
+   assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.studioFocus),'size-tasks-xl');
+   await page.locator('[data-studio-undo]').click();assert.equal(await tasks.getAttribute('data-studio-size'),'l');
+   await tasks.locator('[data-studio-size-option="xl"]').click();
+   // Library: grouped, searchable, a second task widget with its own options.
+   await page.locator('[data-studio-panel="library"]').click();
+   const panel=page.locator('.studio-panel');await panel.waitFor();
+   assert.ok(await panel.locator('.studio-library-group').count()>=3);
+   await panel.locator('[data-studio-search]').fill(lang==='de'?'Vorräte':'Pantry');
+   assert.equal(await panel.locator('.studio-library-item').count(),1);
+   await panel.locator('[data-studio-search]').fill('');
+   await panel.locator('[data-studio-add="tasks"]').click();
+   assert.ok(!(await panel.locator('[data-studio-add="tasks"]').isDisabled()),'tasks can be added more than once');
+   assert.ok(await panel.locator('[data-studio-add="calendar"]').isDisabled());
+   const second=page.locator('.studio-widget[data-studio-key="tasks-2"]');await second.waitFor();
+   await page.locator('.studio-panel-close').click();
+   await second.locator('[data-studio-settings]').click();
+   const options=second.locator('.studio-options');await options.waitFor();
+   await options.locator('select').first().selectOption('all');
+   await second.locator('.studio-options select').nth(2).selectOption('3');
+   assert.match(await second.getAttribute('aria-label'),lang==='de'?/Aufgaben/:/Tasks/);
+   // Keyboard reordering on the grip.
+   const before=await ids();
+   await page.locator('.studio-widget[data-studio-key="calendar"] [data-studio-grip]').focus();await page.keyboard.press('ArrowUp');
+   const after=await ids();assert.equal(after.indexOf('calendar'),before.indexOf('calendar')-1);
+   await page.waitForFunction(()=>/osition \d/.test(window.panel.shadowRoot.querySelector('[data-studio-live]')?.textContent||''));
+   // Presets are offered but only replace the draft.
+   await page.locator('[data-studio-panel="presets"]').click();assert.ok(await page.locator('[data-studio-preset]').count()>=5);await page.locator('[data-studio-panel="presets"]').click();
+   await noOverflow(page);await shot('desktop-edit');
+   await page.locator('[data-studio-done]').click();
+   await page.waitForFunction(()=>window.savedStudio?.studio?.desktop?.length>0);
+   const desktop=await page.evaluate(()=>window.savedStudio.studio.desktop);
+   assert.deepEqual(desktop.find(x=>x.key==='tasks-2').settings,{person:'all',limit:3});
+   assert.equal(desktop.find(x=>x.id==='tasks'&&!x.key).size,'xl');
+   assert.equal(await page.locator('.studio-controls,.studio-editbar').count(),0);
+   assert.ok(await page.locator('.studio-widget[data-studio-key="tasks"] input[data-toggle="r1"]').count()===1);
+   assert.equal(await page.locator('.studio-widget[data-studio-key="tasks-2"] .studio-row').count(),3);
+   await noOverflow(page);await shot('desktop');
+   // Phone: generated from the desktop layout until it is customized, XL becomes L.
+   await page.setViewportSize({width:390,height:844});await settledNavigation(page);await page.evaluate(()=>{window.panel.notice='';window.panel.render()});
+   await page.locator('.studio-grid[data-studio-device="mobile"]').waitFor();
+   assert.equal(await page.locator('.studio-widget[data-studio-key="tasks"]').getAttribute('data-studio-size'),'l');
+   assert.equal(await page.evaluate(()=>window.savedStudio.studio.mobile),undefined);
+   await noOverflow(page);await shot('mobile');
+   await page.locator('[data-studio-edit]').click();await page.locator('.studio-editbar').waitFor();
+   const sel=page.locator('.studio-widget[data-studio-key="shopping"] .studio-size-select');assert.ok(await sel.isVisible());await sel.selectOption('s');
+   await page.locator('.studio-widget[data-studio-key="calendar"] .studio-size-select').selectOption('s');
+   const order=await ids();
    await page.evaluate(()=>{
-    const root=window.panel.shadowRoot,source=root.querySelector('[data-studio-id="tasks"] [data-studio-grip]'),widgets=[...root.querySelectorAll('.studio-widget')],target=widgets[1];
+    const root=window.panel.shadowRoot,source=root.querySelectorAll('.studio-widget')[0].querySelector('[data-studio-grip]'),target=root.querySelectorAll('.studio-widget')[1];
     let captured=false;source.setPointerCapture=()=>{captured=true};source.hasPointerCapture=()=>captured;source.releasePointerCapture=()=>{captured=false};
     const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),send=(type,x,y)=>source.dispatchEvent(new PointerEvent(type,{bubbles:true,composed:true,pointerType:'touch',pointerId:7,isPrimary:true,clientX:x,clientY:y,cancelable:true}));
     send('pointerdown',a.left+5,a.top+5);send('pointermove',b.left+b.width/2,b.top+b.height/2);send('pointercancel',b.left+b.width/2,b.top+b.height/2);
     send('pointerdown',a.left+5,a.top+5);send('pointermove',b.left+b.width/2,b.top+b.height/2);send('pointerup',b.left+b.width/2,b.top+b.height/2);
    });
-   const after=await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId));
-   assert.deepEqual(after,[before[1],before[0],...before.slice(2)]);
-   await noOverflow(page);await shot('mobile-reordered');
-   // Empty modules are available and do not duplicate or disappear when saved.
-   await toolbar.locator('.studio-library>summary').click();
-   const library=toolbar.locator('.studio-library');
-   await library.locator('input').fill(lang==='de'?'Speiseplan':'Meal plan');
-   assert.equal(await library.locator('.studio-library-item').count(),1);
-   await library.locator('[data-studio-add="meals"]').click();
-   const meal=page.locator('.studio-widget[data-studio-id="meals"]');
-   await meal.locator('.studio-empty-widget').waitFor();
-   assert.equal(await library.locator('input').inputValue(),lang==='de'?'Speiseplan':'Meal plan');
-   assert.ok(await library.locator('[data-studio-add="meals"]').isDisabled());
-   assert.equal(await meal.count(),1);
-   await library.locator('input').fill('zz-no-match');
-   assert.equal(await library.locator('.studio-library-item').count(),0);
-   await library.locator('input').fill('');
-   await noOverflow(page);await shot('mobile-library');
-   await meal.locator('.studio-controls button').last().click();
-   assert.equal(await meal.count(),0);
-   await toolbar.locator('button').first().click();
-   await page.waitForFunction(()=>window.savedStudio?.studio?.mobile?.some(x=>x.id==='tasks'&&x.size==='s'));
-   assert.deepEqual(await page.evaluate(()=>window.savedStudio.studio.mobile.map(x=>x.id)),after);
-   assert.equal(await page.locator('.studio-compact').count(),2);
-   const paired=await page.locator('.studio-widget').evaluateAll(nodes=>{const out=[];for(let i=0;i<nodes.length;i++){if(nodes[i].dataset.studioPhonePair==='true'){out.push([i,nodes[i].dataset.studioCompact,nodes[i+1]?.dataset.studioPhonePair]);i++}}return out});assert.ok(paired.every(([,compact,next])=>compact==='true'&&next==='true'));
-   await noOverflow(page);
-   await page.evaluate(()=>{window.panel.notice='';window.panel.render()});await page.setViewportSize({width:844,height:390});await settledNavigation(page);await page.locator('.mobile-dock').waitFor({state:'visible'});await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');assert.equal(await page.locator('.studio-compact').count(),2);await shot('landscape');
-   await page.setViewportSize({width:390,height:844});await settledNavigation(page);await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');await shot('mobile');
-   const saved=await page.evaluate(()=>JSON.stringify(window.savedStudio));
-   await toolbar.locator('button').first().click();
-   await toolbar.locator('.studio-presets>summary').click();
-   assert.equal(await toolbar.locator('[data-studio-preset]').count(),5);
-   await noOverflow(page);await shot('mobile-presets');
-   await toolbar.locator('[data-studio-preset="focus"]').click();
-   assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),['tasks','calendar','hints']);
-   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
-   assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
-   await noOverflow(page);await shot('mobile-focus-preset');
-   await toolbar.locator('button').nth(1).click();
-   assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),after);
-   assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
-   await toolbar.locator('button').first().click();
-   await toolbar.locator('.studio-transfer>summary').click();
-   await toolbar.locator('[data-studio-transfer-source]').selectOption('desktop');
-   await toolbar.locator('[data-studio-transfer-copy]').click();
-   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
-   assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
-   const downloadPromise=page.waitForEvent('download');
-   await toolbar.locator('[data-studio-transfer-export]').click();
-   const download=await downloadPromise;
-   assert.equal(download.suggestedFilename(),'alltagshub-dashboard-layout.json');
-   const file=toolbar.locator('[data-studio-transfer-file]');assert.equal(await toolbar.locator('.studio-file-trigger').textContent(),lang==='de'?'JSON importieren':'Import JSON');
+   assert.deepEqual(await ids(),[order[1],order[0],...order.slice(2)]);
+   await noOverflow(page);await shot('mobile-edit');
+   // Transfer: copy, export, invalid and valid import, all inside the draft.
+   await page.locator('[data-studio-panel="more"]').click();
+   await page.locator('[data-studio-transfer-source]').selectOption('desktop');await page.locator('[data-studio-transfer-copy]').click();
+   assert.equal(await page.locator('.studio-widget[data-studio-key="tasks"]').getAttribute('data-studio-size'),'l');
+   const download=page.waitForEvent('download');await page.locator('[data-studio-transfer-export]').click();assert.equal((await download).suggestedFilename(),'alltagshub-dashboard-layout.json');
+   const file=page.locator('[data-studio-transfer-file]');
    await file.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"version":99}')});
-   await toolbar.locator('[data-studio-transfer-status]').waitFor();
-   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
-   await file.setInputFiles({name:'layout.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets:[{id:'tasks',size:'m'},{id:'calendar',size:'l'}]}))});
-   await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('[data-studio-id="tasks"]')?.dataset.studioSize==='m');
-   assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),['tasks','calendar']);
+   await page.locator('[data-studio-transfer-status]').waitFor();
+   await file.setInputFiles({name:'layout.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets:[{id:'tasks',size:'m'},{id:'shopping',size:'s'}]}))});
+   await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('[data-studio-key="tasks"]')?.dataset.studioSize==='m');
+   assert.deepEqual(await ids(),['tasks','shopping']);
    await noOverflow(page);await shot('mobile-transfer');
-   await toolbar.locator('button').nth(1).click();
-   assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),after);
-   assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
+   await page.locator('[data-studio-cancel]').click();
+   assert.equal(await page.evaluate(()=>window.savedStudio.studio.mobile),undefined);
+   await page.locator('[data-studio-edit]').click();await page.locator('.studio-widget[data-studio-key="calendar"] .studio-size-select').selectOption('s');await page.locator('[data-studio-done]').click();
+   await page.waitForFunction(()=>Array.isArray(window.savedStudio?.studio?.mobile));
+   assert.deepEqual(await page.evaluate(()=>window.savedStudio.studio.desktop),desktop);
+   await noOverflow(page);
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
- for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio mobile and desktop regression wall '+(dark?'dark':'light'),async()=>{
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio wall tablet template '+(dark?'dark':'light'),async()=>{
   const page=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true,colorScheme:dark?'dark':'light'});
   try{
    await openAI(page,lang,'dashboard');
@@ -139,9 +138,9 @@ try{
     const request=p.request.bind(p);p.request=async(type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.savedWall=structuredClone(payload.layout);return window.savedWall}return request(type,payload)};p.render()},lang);
    const toolbar=page.locator('.studio-toolbar');
    assert.equal(await toolbar.getAttribute('data-studio-device'),'kiosk');
-   await toolbar.locator('button').first().click();await toolbar.locator('.studio-presets>summary').click();
-   await toolbar.locator('[data-studio-preset="wall"]').click();
-   await toolbar.locator('button').first().click();
+   await page.locator('[data-studio-edit]').click();await page.locator('[data-studio-panel="presets"]').click();
+   await page.locator('[data-studio-preset="wall"]').click();
+   await page.locator('[data-studio-done]').click();
    await page.waitForFunction(()=>window.savedWall?.studio?.kiosk?.length>0);
    assert.deepEqual(await page.evaluate(()=>window.savedWall.studio.desktop),[{id:'tasks',size:'xl'}]);
    assert.equal(await page.locator('.experience-tablet .experience-wall-grid').count(),0);
