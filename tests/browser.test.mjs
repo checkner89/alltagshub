@@ -103,6 +103,27 @@ try{
    await toolbar.locator('button').nth(1).click();
    assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),after);
    assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
+   await toolbar.locator('button').first().click();
+   await toolbar.locator('.studio-transfer>summary').click();
+   await toolbar.locator('[data-studio-transfer-source]').selectOption('desktop');
+   await toolbar.locator('[data-studio-transfer-copy]').click();
+   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
+   assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
+   const downloadPromise=page.waitForEvent('download');
+   await toolbar.locator('[data-studio-transfer-export]').click();
+   const download=await downloadPromise;
+   assert.equal(download.suggestedFilename(),'alltagshub-dashboard-layout.json');
+   const file=toolbar.locator('[data-studio-transfer-file]');
+   await file.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"version":99}')});
+   await toolbar.locator('[data-studio-transfer-status]').waitFor();
+   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
+   await file.setInputFiles({name:'layout.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets:[{id:'tasks',size:'m'},{id:'calendar',size:'l'}]}))});
+   await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('[data-studio-id="tasks"]')?.dataset.studioSize==='m');
+   assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),['tasks','calendar']);
+   await noOverflow(page);await shot('mobile-transfer');
+   await toolbar.locator('button').nth(1).click();
+   assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),after);
+   assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
