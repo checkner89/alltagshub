@@ -332,3 +332,16 @@ export const STUDIO_CSS = String.raw`
 }
 :host .studio-widget[data-studio-size=s] :is(.experience-next,.premium-today-progress,.experience-agenda-row,.workspace-family-row){display:none}
 `;
+
+// Fullscreen wall display: maintain keyboard visibility and usable PIN controls on small screens.
+export const WALL_ACCESS_CSS=String.raw`
+:host .wall :is(button,[tabindex="0"]):focus-visible{outline:3px solid var(--accent,#3563d8);outline-offset:3px}
+:host .wall-pin{overflow:auto;box-sizing:border-box;overscroll-behavior:contain}
+:host .wall-pin-panel{box-sizing:border-box;max-width:100%;margin:auto}
+:host .wall-pin-status{margin:0;text-align:center;overflow-wrap:anywhere;line-height:1.45}
+:host .wall-pin-panel>.wall-key{width:100%;white-space:normal;overflow-wrap:anywhere}
+:host .wall-pin-keys{min-width:0}
+:host .wall-key:disabled{opacity:.55;cursor:default}
+@media (max-height:520px){:host .wall-pin-panel{padding:12px;gap:8px}:host .wall-pin-keys{gap:6px}:host .wall-key{min-height:44px;font-size:20px}:host .wall-pin-dots{gap:8px}}
+@media(prefers-reduced-motion:reduce){:host .wall,:host .wall-saver-photo{transition:none;animation:none}}
+`;
