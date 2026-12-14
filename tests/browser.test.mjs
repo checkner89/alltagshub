@@ -66,6 +66,21 @@ try{
    const after=await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId));
    assert.deepEqual(after,[before[1],before[0],...before.slice(2)]);
    await noOverflow(page);await shot('mobile-reordered');
+   // Empty modules are available and do not duplicate or disappear when saved.
+   await toolbar.locator('.studio-library>summary').click();
+   const library=toolbar.locator('.studio-library');
+   await library.locator('input').fill(lang==='de'?'Speiseplan':'Meal plan');
+   assert.equal(await library.locator('.studio-library-item').count(),1);
+   await library.locator('[data-studio-add="meals"]').click();
+   const meal=page.locator('.studio-widget[data-studio-id="meals"]');
+   await meal.locator('.studio-empty-widget').waitFor();
+   assert.equal(await meal.count(),1);
+   await library.locator('input').fill('zz-no-match');
+   assert.equal(await library.locator('.studio-library-item').count(),0);
+   await library.locator('input').fill('');
+   await noOverflow(page);await shot('mobile-library');
+   await meal.locator('.studio-controls button').last().click();
+   assert.equal(await meal.count(),0);
    await toolbar.locator('button').first().click();
    await page.waitForFunction(()=>window.savedStudio?.studio?.mobile?.some(x=>x.id==='tasks'&&x.size==='s'));
    assert.deepEqual(await page.evaluate(()=>window.savedStudio.studio.mobile.map(x=>x.id)),after);
