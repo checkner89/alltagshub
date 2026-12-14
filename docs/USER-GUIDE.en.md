@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.72.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.73.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -560,7 +560,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.72.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.73.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -800,7 +800,7 @@ Choose Task for today from Create new or + For today in My tasks. Enter a title 
 
 Choose Date, assignment and more details to open the full task editor. Your title and scheduling remain intact. You can also change the duration there. Create library templates with Task in Create new or through the task library. Without active scheduling they do not appear in the daily plan.
 
-In Projects, search project and task names and use Open, Unscheduled or Completed to narrow the list. Each card shows progress and initially five matching tasks. Show more reveals five additional tasks at a time; Show fewer collapses the preview. Search and status filters work together and search ignores accents and ß/ss spelling. Show all tasks opens the complete filtered task library. + Task for today and + Task with details carry this project into the new draft. Edit opens an existing task. Existing editing permissions still apply.
+In Projects, search project and task names and use Open, Unscheduled or Completed to narrow the list. Sort tasks by Default, Due date, Priority or Name. Due date and Priority put open tasks first. Reset filters also restores the default order. Each card shows progress and initially five matching tasks. Show more reveals five additional tasks at a time; Show fewer collapses the preview. Search and status filters work together and search ignores accents and ß/ss spelling. Show all tasks opens the complete filtered task library. + Task for today and + Task with details carry this project into the new draft. Edit opens an existing task. Existing editing permissions still apply.
 
 ![Quick task for today](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-quick-light.png)
 

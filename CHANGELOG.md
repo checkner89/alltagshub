@@ -2,6 +2,11 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.73.0
+
+- Sort project tasks by due date, priority or name, without changing stored tasks. Completed items follow open items in urgency sorts; undated items follow dated items in date order.
+- Reset filters restores the original order; empty task previews explain the selection.
+
 ## 0.72.0
 
 Project navigation improvements.

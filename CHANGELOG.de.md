@@ -2,6 +2,11 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.73.0
+
+- Projektaufgaben nach Fälligkeit, Priorität oder Name sortieren, ohne gespeicherte Aufgaben zu verändern. Bei Dringlichkeitssortierung stehen offene Aufgaben vor erledigten; bei Datumssortierung stehen undatierte Aufgaben hinter datierten.
+- Filter zurücksetzen stellt die ursprüngliche Reihenfolge wieder her. Leere Vorschauen erklären die Auswahl.
+
 ## 0.72.0
 
 Projektübersicht verbessert.

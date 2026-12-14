@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.72.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.73.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -562,7 +562,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.72.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.73.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -802,7 +802,7 @@ Wähle im Plus-Menü Aufgabe für heute oder in Meine Aufgaben die Schaltfläche
 
 Über Datum, Zuständigkeit und weitere Details gelangst du in den vollständigen Aufgabeneditor. Der Titel und die Planung bleiben erhalten. Du kannst dort auch eine andere Dauer wählen. Vorlagen legst du weiterhin über Aufgabe im Plus-Menü oder in der Aufgabenbibliothek an. Ohne aktive Planung erscheinen diese nicht im Tagesplan.
 
-In Projekte durchsucht das Suchfeld Projekt- und Aufgabennamen. Die Filter Offene, Ohne Termin und Erledigte helfen bei großen Listen. Jede Karte zeigt den Fortschritt und zunächst fünf passende Aufgaben. Weitere anzeigen erweitert die Vorschau um je fünf Aufgaben, Weniger anzeigen klappt sie wieder ein. Suche und Statusfilter wirken gemeinsam; Umlaute und ß/ss werden bei der Suche berücksichtigt. Alle Aufgaben anzeigen öffnet die vollständige gefilterte Aufgabenbibliothek. Über + Aufgabe für heute oder + Aufgabe mit Details erhält ein neuer Entwurf automatisch dieses Projekt. Bearbeiten öffnet eine vorhandene Aufgabe. Die Bearbeitung setzt weiterhin die bestehenden Rechte voraus.
+In Projekte durchsucht das Suchfeld Projekt- und Aufgabennamen. Die Filter Offene, Ohne Termin und Erledigte helfen bei großen Listen. Über Aufgaben sortieren wählst du Standard, Fälligkeit, Priorität oder Name. Bei Fälligkeit und Priorität stehen offene Aufgaben zuerst. Filter zurücksetzen stellt auch die Standardsortierung wieder her. Jede Karte zeigt den Fortschritt und zunächst fünf passende Aufgaben. Weitere anzeigen erweitert die Vorschau um je fünf Aufgaben, Weniger anzeigen klappt sie wieder ein. Suche und Statusfilter wirken gemeinsam; Umlaute und ß/ss werden bei der Suche berücksichtigt. Alle Aufgaben anzeigen öffnet die vollständige gefilterte Aufgabenbibliothek. Über + Aufgabe für heute oder + Aufgabe mit Details erhält ein neuer Entwurf automatisch dieses Projekt. Bearbeiten öffnet eine vorhandene Aufgabe. Die Bearbeitung setzt weiterhin die bestehenden Rechte voraus.
 
 ![Schnellaufgabe für heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-quick-light.png)
 
