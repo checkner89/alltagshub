@@ -2,6 +2,15 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.64.0
+
+Wall display hardening.
+
+- **Child lock:** leaving the wall display always asks Home Assistant whether a PIN is set. A connection error or an unclear answer never unlocks it; you get a retry instead. Exiting the browser fullscreen does not unlock it either.
+- **PIN dialog:** works with the keyboard, keeps the focus inside, restores it on cancel and scrolls on small landscape screens. Buttons are at least 44px.
+- **Separate sessions:** appointments, photos and lock state belong to the signed in account. When the account or access changes, the wall display clears them and loads them again.
+- **No outdated data:** late calendar or photo answers from an earlier day, folder or calendar choice are ignored.
+
 ## 0.63.0
 
 Customizable start page. The roadmap steps 0.63.0 to 0.63.9 are released together in this version.

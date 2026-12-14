@@ -4,7 +4,7 @@ Only counts, versions and entity ids that the household configured. No titles, n
 amounts or private records leave this module.
 """
 
-VERSION = "0.63.0"
+VERSION = "0.64.0"
 
 
 def _missing(states, entity):

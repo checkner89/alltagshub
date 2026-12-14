@@ -2,6 +2,15 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.64.0
+
+Wandmodus robuster.
+
+- **Kindersperre:** Beim Verlassen fragt das Tablet jedes Mal bei Home Assistant nach, ob eine PIN gesetzt ist. Ein Verbindungsfehler oder eine unklare Antwort hebt die Sperre nie auf, stattdessen gibt es „Erneut versuchen“. Auch das Beenden des Browser-Vollbilds entsperrt nicht.
+- **PIN-Dialog:** funktioniert mit der Tastatur, hält den Fokus im Dialog, stellt ihn beim Abbrechen wieder her und scrollt auf kleinen Querformat-Bildschirmen. Tasten sind mindestens 44 px groß.
+- **Getrennte Sitzungen:** Termine, Fotos und Sperrstatus gehören zum angemeldeten Konto. Wechselt das Konto oder die Freigabe, leert der Wandmodus sie und lädt neu.
+- **Keine veralteten Daten:** Späte Antworten für Kalender oder Fotos zu einem anderen Tag, Ordner oder einer anderen Kalenderauswahl werden verworfen.
+
 ## 0.63.0
 
 Anpassbare Startseite. Die Roadmap-Schritte 0.63.0 bis 0.63.9 erscheinen gemeinsam in dieser Version.
