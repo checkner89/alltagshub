@@ -356,4 +356,16 @@ export const CALENDAR_FILTER_CSS=String.raw`
 :host .calendar-filter-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 :host .calendar-filter-actions button{min-height:44px;white-space:normal}
 :host .calendar-event-filter>small{display:block;overflow-wrap:anywhere;margin-block:6px}
+:host .calendar-event-views{display:flex;flex-wrap:wrap;gap:6px;margin-block:12px;min-width:0}
+:host .calendar-event-views button{flex:1 1 100px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+:host .calendar-event-views button[aria-pressed=true]{background:var(--accent);color:var(--accent-on,#fff);border-color:var(--accent)}
+:host .calendar-event-list{display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);min-width:0}
+:host .calendar-event-list-group{display:grid;gap:6px;min-width:0;margin:0;padding:0;border:0;background:transparent}
+:host .calendar-event-list-group h3{margin:4px 0;font-size:15px;overflow-wrap:anywhere}
+:host .calendar-event-list-row{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);align-items:start;gap:10px;padding:10px 12px;border-inline-start:3px solid var(--calendar-source);border-radius:8px;background:var(--soft);min-width:0}
+:host .calendar-event-list-row :is(strong,small){display:block;overflow-wrap:anywhere}
+:host .calendar-list-time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+:host .calendar-event-list>button{min-height:44px;justify-self:start}
+@media(max-width:360px){:host .calendar-event-list-row{grid-template-columns:1fr;gap:4px}}
+
 `;
