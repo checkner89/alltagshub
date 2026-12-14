@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.74.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.75.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -562,7 +562,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.74.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.75.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -807,3 +807,7 @@ In Projekte durchsucht das Suchfeld Projekt- und Aufgabennamen. Die Filter Offen
 ![Schnellaufgabe für heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-quick-light.png)
 
 ![Projektübersicht mit Suche und Filtern](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-projects-light.png)
+
+### Schnellaufgaben für heute oder morgen
+
+Öffne **Aufgabe für heute**, gib den Titel ein und wähle bei Bedarf **Morgen**. Das konkrete Fälligkeitsdatum wird angezeigt. Enter oder Speichern übernimmt die Aufgabe mit der ausgewählten Fälligkeit. Projekt, Zuständigkeit und Titel bleiben beim Wechsel erhalten. Weitere Details öffnet weiterhin die vollständige Eingabemaske. Ohne Auswahl bleibt heute voreingestellt.

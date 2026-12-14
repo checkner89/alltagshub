@@ -2,6 +2,11 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.75.0
+
+- Quick tasks can be scheduled for today or tomorrow without opening the full editor. The actual date and save action follow the selection; the title, project and assignment stay intact.
+- Date changes respect the household calendar, existing permissions and cancellation/validation rules.
+
 ## 0.74.0
 
 - Project filters for overdue tasks and tasks due today, combined with search and existing sorting.

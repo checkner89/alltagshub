@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.74.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.75.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -560,7 +560,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.74.0` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.75.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -805,3 +805,7 @@ In Projects, search project and task names and use Open, Overdue, Due today, Uns
 ![Quick task for today](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-quick-light.png)
 
 ![Projects with search and filters](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-projects-light.png)
+
+### Quick tasks for today or tomorrow
+
+Open **Task for today**, enter a title, and select **Tomorrow** if needed. The actual due date is displayed. Enter or Save submits the task for the selected date. Project, assignment and title remain intact when switching dates. More details still opens the full editor. Today remains the default.

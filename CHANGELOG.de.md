@@ -2,6 +2,11 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.75.0
+
+- Schnelle Aufgaben direkt für heute oder morgen erfassen, ohne die vollständige Eingabemaske zu öffnen. Datum und Speichern-Aktion folgen der Auswahl; Titel, Projekt und Zuständigkeit bleiben erhalten.
+- Datumswechsel berücksichtigen den Haushaltskalender und bestehende Berechtigungen, Abbruch- und Validierungsregeln.
+
 ## 0.74.0
 
 - Projektfilter für überfällige und heute fällige Aufgaben, kombinierbar mit Suche und Sortierung.
