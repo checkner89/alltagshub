@@ -414,7 +414,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
  assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/calendar_read')).length),2);
  assert.equal(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('alltagshub:family-calendars:')))),familySelection);
  await noOverflow(page);
- if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-family-calendar-filter-mobile.png',import.meta.url).pathname,animations:'disabled'});
+ if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-family-calendar-filter-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
  await page.locator('[data-family-filter-reset]').click();await page.locator('.family-calendar-filter>summary').click();
 
  await page.evaluate(()=>{const p=window.panel,old=p._hass.callWS;window.familyConnection={connected:false};p.platformClient.adapter.connection=()=>window.familyConnection;p._hass.callWS=async v=>{if(v.type.endsWith('/calendar_read')&&!window.familyReleased){window.familyBlocked=true;await new Promise(r=>window.familyRelease=r)}return old(v)};p.render()});
@@ -1442,18 +1442,18 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.locator('.calendar-event-filter>summary').click();
    await page.locator('[data-calendar-filter-query]').fill('not found');
    await page.locator('[data-calendar-filter-apply]').click();assert.equal(await page.locator('.calendar-event').count(),0);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-filter-mobile.png',import.meta.url).pathname,animations:'disabled'});
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-filter-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
    await page.locator('[data-calendar-filter-reset]').click();assert.equal(await page.locator('.calendar-event').count(),1);
    await page.locator('.calendar-event-filter>summary').click();
    await page.locator('[data-calendar-event-view="agenda"]').click();
    assert.equal(await page.locator('.calendar-event-list-row').count(),1);
    assert.equal(await page.locator('.calendar-event').count(),0);
    await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-agenda-mobile.png',import.meta.url).pathname,animations:'disabled'});
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-agenda-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
    await page.locator('[data-calendar-event-view="sources"]').click();
    assert.equal(await page.locator('.calendar-event-list-group h3').textContent(),'Home events');
    await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-sources-mobile.png',import.meta.url).pathname,animations:'disabled'});
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-sources-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
    await page.locator('[data-calendar-event-view="week"]').click();
    assert.equal(await page.locator('.calendar-event-list').count(),0);
    assert.equal(await page.locator('.calendar-event').count(),1);
