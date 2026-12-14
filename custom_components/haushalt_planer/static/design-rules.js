@@ -345,3 +345,15 @@ export const WALL_ACCESS_CSS=String.raw`
 @media (max-height:520px){:host .wall-pin-panel{padding:12px;gap:8px}:host .wall-pin-keys{gap:6px}:host .wall-key{min-height:44px;font-size:20px}:host .wall-pin-dots{gap:8px}}
 @media(prefers-reduced-motion:reduce){:host .wall,:host .wall-saver-photo{transition:none;animation:none}}
 `;
+
+// Native calendar view filters are deliberately independent of saved calendar connections.
+export const CALENDAR_FILTER_CSS=String.raw`
+:host .calendar-event-filter{min-width:0;margin:12px 0 0;padding:0 12px 8px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface)}
+:host .calendar-event-filter>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+:host .calendar-filter-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+:host .calendar-filter-fields label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:13px}
+:host .calendar-filter-fields :is(input,select){min-width:0;max-width:100%;width:100%;min-height:44px;box-sizing:border-box;font-size:16px}
+:host .calendar-filter-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+:host .calendar-filter-actions button{min-height:44px;white-space:normal}
+:host .calendar-event-filter>small{display:block;overflow-wrap:anywhere;margin-block:6px}
+`;
