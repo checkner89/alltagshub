@@ -60,7 +60,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 ## What you get
 
-- **Dashboard Studio:** optionally arrange the available Today widgets, choose S/M/L/XL sizes and save separate phone, tablet and desktop layouts to your HA account. Changes require confirmation. The searchable widget library includes empty states for enabled modules. Five optional layout presets give you a starting point without saving changes automatically.
+- **Dashboard Studio:** optionally arrange the available Today widgets, choose S/M/L/XL sizes and save separate phone, tablet and desktop layouts to your HA account. Changes require confirmation. The searchable widget library includes empty states for enabled modules. Five optional layout presets give you a starting point without saving changes automatically. Copy saved device layouts or import and export layout-only JSON files.
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list. Photo frame from your Home Assistant media folder, dimmer at night, child lock with a PIN.
 - **Fair chores:** recurring tasks are shared by availability, absences and a weekly time budget.
