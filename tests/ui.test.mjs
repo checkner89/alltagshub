@@ -618,7 +618,7 @@ test('ISO date presentation preserves invalid dates and does not change original
  assert.equal(displayDates(original),'Abholtermin: 10. Dez. 2031');
  assert.equal(original,'Abholtermin: 2031-12-10');
  assert.equal(displayDates('Mittwoch · 2031-12-10'),'10. Dez. 2031');
- assert.equal(displayDates('Monat 2031-12 und Version 0.62.1'),'Monat Dez. 2031 und Version 0.62.1');
+ assert.equal(displayDates('Monat 2031-12 und Version 0.64.0'),'Monat Dez. 2031 und Version 0.64.0');
  assert.equal(displayMonth('2031-13'),'2031-13');
  assert.deepEqual([formatDuration(25),formatDuration(90),formatDuration(120)],['25 Min.','1 Std. 30 Min.','2 Std.']);
  setDateLanguage('en');
@@ -661,17 +661,27 @@ test('automation recipes are previews with trigger, effect and undo, quoting use
 
 import {studioTransferItems,studioTransferExport,studioTransferImport,studioPreset} from '../custom_components/haushalt_planer/static/experience-ui.js';
 test('dashboard layout transfer excludes personal and household data',()=>{
- const raw=[{id:'tasks',size:'xl',person:'private-person',data:['private-task']},{id:'shopping',size:'s',name:'private-name'}];
+ const raw=[{id:'tasks',size:'xl',settings:{person:'private-person',limit:5,range:'week'},data:['private-task']},{id:'tasks',key:'tasks-2',size:'s'},{id:'shopping',size:'s',name:'private-name'}];
  const encoded=studioTransferExport(raw);
  assert.doesNotMatch(encoded,/private|person|data":|name":/);
- assert.deepEqual(studioTransferImport(encoded),[{id:'tasks',size:'xl'},{id:'shopping',size:'s'}]);
- assert.deepEqual(studioTransferImport(encoded,new Set(['tasks'])),[{id:'tasks',size:'xl'}]);
+ assert.deepEqual(studioTransferImport(encoded),[{id:'tasks',size:'xl',settings:{range:'week',limit:5}},{id:'tasks',key:'tasks-2',size:'s'},{id:'shopping',size:'s'}]);
+ assert.deepEqual(studioTransferImport(encoded,new Set(['tasks'])).map(x=>x.key||x.id),['tasks','tasks-2']);
  assert.deepEqual(studioTransferItems([],new Set()),[]);
- assert.deepEqual(studioPreset('kitchen',new Set(['tasks'])),[{id:'tasks',size:'s'}]);
+ assert.deepEqual(studioPreset('kitchen',new Set(['tasks'])),[{id:'tasks',size:'m'}]);
+ assert.deepEqual(studioTransferImport(JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets:[{id:'calendar',size:'l'}]})),[{id:'calendar',size:'l'}]);
 });
 test('dashboard layout transfer rejects duplicates, invalid sizes, versions, unknown widgets and oversized payloads',()=>{
- const wrap=widgets=>JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets});
- for(const value of ['invalid',' '.repeat(16385),'{}',JSON.stringify({format:'alltagshub-dashboard-layout',version:2,widgets:[]}),wrap([null]),wrap([{id:'unknown',size:'m'}]),wrap([{id:'tasks',size:'huge'}]),wrap([{id:'tasks',size:'s'},{id:'tasks',size:'l'}])])assert.throws(()=>studioTransferImport(value));
+ const wrap=widgets=>JSON.stringify({format:'alltagshub-dashboard-layout',version:2,widgets});
+ for(const value of ['invalid',' '.repeat(16385),'{}',JSON.stringify({format:'alltagshub-dashboard-layout',version:3,widgets:[]}),wrap([null]),wrap([{id:'unknown',size:'m'}]),wrap([{id:'tasks',size:'huge'}]),wrap([{id:'tasks',size:'s'},{id:'tasks',size:'l'}]),wrap([{id:'calendar',key:'calendar-2',size:'m'}]),wrap([{id:'tasks',key:'shopping-2',size:'m'}]),wrap(Array.from({length:25},(_,i)=>({id:'tasks',key:'tasks-'+(i+2),size:'s'})))])assert.throws(()=>studioTransferImport(value));
+});
+test('dashboard studio adapts layouts per device and filters task rows',async()=>{
+ const {studioAdapt,studioTaskRows}=await import('../custom_components/haushalt_planer/static/dashboard-studio.js');
+ assert.deepEqual(studioAdapt([{id:'tasks',size:'xl'},{id:'shopping',size:'s'}],'mobile'),[{id:'tasks',size:'l'},{id:'shopping',size:'s'}]);
+ assert.deepEqual(studioAdapt([{id:'shopping',size:'s'}],'kiosk'),[{id:'shopping',size:'m'}]);
+ const data={today:'2026-11-29',rows:[{id:'a',person:'p',date:'2026-11-29',done:false,name:'A'},{id:'b',person:'q',date:'2026-11-30',done:false,name:'B'},{id:'c',person:'p',date:'2026-11-29',done:true,name:'C'}],overdue:[{id:'d',person:'p',date:'2026-11-27',done:false,name:'D'}]};
+ assert.deepEqual(studioTaskRows(data,{person:'p'}).map(x=>x.id),['d','a','c']);
+ assert.deepEqual(studioTaskRows(data,{range:'week'}).map(x=>x.id),['d','a','b','c']);
+ assert.deepEqual(studioTaskRows(data,{overdueOnly:true}).map(x=>x.id),['d']);
 });
 
  test('calendar filters are a temporary projection of allowed sources with accent-insensitive search',async()=>{

@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub: Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.62.1-115e55" alt="Version 0.62.1">
+<img src="https://img.shields.io/badge/Version-0.64.0-115e55" alt="Version 0.64.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -61,7 +61,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 ## Was du bekommst
 
 - **Heute auf einen Blick:** deine Aufgaben, heutige Termine, was es zu essen gibt und was fehlt. Abhaken direkt dort.
-- **Wandmodus:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste. Fotorahmen aus deinem Medienordner in Home Assistant, nachts dunkler, Kindersperre mit PIN. Beim Verlassen wird der Sperrstatus erneut geprüft; ein Verbindungsfehler hebt die Sperre nicht auf. Der PIN-Dialog unterstützt Tastatureingaben und kleine Querformat-Bildschirme. Das Verlassen des Browser-Vollbilds hebt die Sperre nicht auf.
+- **Wandmodus:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste. Fotorahmen aus deinem Medienordner in Home Assistant, nachts dunkler, Kindersperre mit PIN.
 - **Faire Aufgabenverteilung:** Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt.
 - **Vom Rezept zur Einkaufsliste:** Woche planen oder aus deinen Rezepten vorschlagen lassen, auch ohne KI, Portionen umrechnen, fehlende Zutaten auf die gemeinsame Liste. Rezepte aus Mela oder Mealie übernehmen.
 - **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer. Geladene native Termine nach Kalender oder Titel filtern, ohne Kalenderverbindungen zu ändern. Wähle zwischen Wochenplan, Terminliste nach Datum und einer nach Kalender gruppierten Liste. Auch in Familienprofilen lassen sich Termine temporär filtern; veraltete Vorschauen können nicht als Entwurf übernommen werden.
@@ -77,7 +77,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 - `calendar.alltagshub_haushaltsplan` und `calendar.alltagshub_essensplan` für jede Kalenderkarte.
 - **Assist antwortet ohne Einrichtung:** „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“, „Müll rausbringen ist erledigt“. Auch auf Englisch.
 - Aktionen `haushalt_planer.complete_task` und `haushalt_planer.add_shopping_item`, Ereignisse `haushalt_planer_task_completed` und `haushalt_planer_shopping_item_added`: NFC-Tag an der Mülltonne, Taster an der Tür, „Saugroboter fertig“.
-- **Dashboard Studio:** verfügbare Heute-Widgets anordnen, Größen S/M/L/XL auswählen und getrennte Smartphone-, Tablet- und Desktop-Layouts im HA-Konto speichern. Änderungen werden erst nach Bestätigung übernommen. Die durchsuchbare Widget-Bibliothek enthält auch Karten ohne aktuelle Inhalte für aktivierte Module. Fünf Layout-Vorlagen bieten einen Einstieg, ohne Änderungen automatisch zu speichern. Gespeicherte Gerätelayouts lassen sich übernehmen sowie als reine Layout-JSON-Dateien importieren und exportieren. Eine Wanddisplay-Vorlage behält die Kiosk-Uhr bei und vermeidet doppelte Übersichtskarten. Einzelne kleine Smartphone-Widgets nutzen die ganze Zeile; die Import-Schaltfläche verwendet die gewählte Sprache.
+- **Deine Startseite:** aus zwölf Widgets in vier Größen zusammenstellen, mit Optionen je Widget, Vorlagen, Rückgängig und eigenem Layout für Desktop, Tablet, Smartphone und Wandtablet, gespeichert im HA-Konto.
 - Nutzt eure HA-Benutzer, Personen, Kalender, Bereiche und Medien, Sensoren für eigene Dashboards, Erinnerungen über die Companion App.
 
 ```yaml

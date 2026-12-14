@@ -1,9 +1,10 @@
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.62.1';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.62.1';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.62.1';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.62.1';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS} from './design-rules.js?v=0.62.1';
-import {phoneViewport} from './mobile-ui.js?v=0.62.1';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.64.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.64.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.64.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.64.0';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS} from './design-rules.js?v=0.64.0';
+import {phoneViewport} from './mobile-ui.js?v=0.64.0';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.64.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -875,193 +876,15 @@ function workspaceDashboard(p,t,main,summary){
  secondary.hidden=!secondary.children.length;column.hidden=!column.children.length;grid.dataset.hasSecondary=String(!secondary.hidden);grid.dataset.activeColumns=String(1+Number(!column.hidden)+Number(!secondary.hidden));todayCardsSettings(p,t,section,available);
 }
 
-// Dashboard studio: reuse existing permission-filtered widgets and account storage.
-export function studioDevice(p){
- const mode=p.getAttribute('data-device-mode');
- if(mode==='kiosk')return 'kiosk';
- if(phoneViewport(p))return 'mobile';
- return mode==='tablet'||p.getBoundingClientRect().width<1000?'tablet':'desktop';
-}
+// Dashboard Studio lives in dashboard-studio.js; this file only wires it into the render pass.
+export {STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport};
+export function studioDevice(p){return studioDeviceOf(p,phoneViewport)}
 // Custom layouts override only the legacy local visibility switches, never module access.
 function studioCards(p){
  const legacy=todayCards(p),items=record(p).studioDraft?.items??p.dashboardLayout?.studio?.[studioDevice(p)];
  return Array.isArray(items)?Object.fromEntries(['shopping','meals','family','hints','quick'].map(id=>[id,items.some(x=>x.id===id)])):legacy;
 }
-// Presets contain layout metadata only and are filtered against the current access projection.
-export const STUDIO_PRESETS=Object.freeze({
- overview:[['tasks','l'],['calendar','m'],['family','m'],['meals','m'],['shopping','m'],['hints','m']],
- focus:[['tasks','xl'],['calendar','l'],['hints','s']],
- family:[['calendar','l'],['family','l'],['tasks','m'],['meals','m'],['shopping','s']],
- kitchen:[['meals','xl'],['shopping','l'],['tasks','s'],['calendar','s']],
- compact:[['tasks','s'],['calendar','s'],['shopping','s'],['family','s'],['meals','m'],['hints','m']],
- wall:[['calendar','l'],['tasks','m'],['meals','m'],['shopping','m'],['family','m'],['hints','xl']]
-});
-export function studioPreset(key,allowed){
- const entries=Object.hasOwn(STUDIO_PRESETS,key)?STUDIO_PRESETS[key]:[];
- return entries.filter(([id])=>allowed.has(id)).map(([id,size])=>({id,size}));
-}
-// Transfer documents contain only ordered widget identifiers and sizes; never user or household data.
-export const STUDIO_TRANSFER_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
-const STUDIO_TRANSFER_IDS=new Set(['tasks','calendar','family','meals','shopping','hints','quick','today','overdue','maintenance','pantry','priority','projects','unassigned','challenges']);
-export function studioTransferItems(items,allowed=STUDIO_TRANSFER_IDS){
- if(!Array.isArray(items)||items.length>STUDIO_TRANSFER_IDS.size)throw Error('invalid-layout');
- const seen=new Set(),result=[];
- for(const item of items){
-  if(!item||typeof item!=='object'||Array.isArray(item)||!STUDIO_TRANSFER_IDS.has(item.id)||!['s','m','l','xl'].includes(item.size)||seen.has(item.id))throw Error('invalid-layout');
-  seen.add(item.id);if(allowed.has(item.id))result.push({id:item.id,size:item.size});
- }
- return result;
-}
-export function studioTransferExport(items){
- return JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets:studioTransferItems(items)},null,2);
-}
-export function studioTransferImport(text,allowed=STUDIO_TRANSFER_IDS){
- if(typeof text!=='string'||text.length>16384)throw Error('invalid-layout');
- let value;try{value=JSON.parse(text)}catch{throw Error('invalid-layout')}
- if(!value||value.format!=='alltagshub-dashboard-layout'||value.version!==1)throw Error('invalid-layout');
- return studioTransferItems(value.widgets,allowed);
-}
-function dashboardStudio(p,t,main){
- const grid=main.querySelector('.experience-today-grid'),hero=main.querySelector('.dashboard-hero'),r=record(p);
- if(p.tab!=='dashboard'||!grid||!hero||p.demoActive||!permitted(p))return;
- const device=r.studioDraft?.device||studioDevice(p);
- const available=new Set(p.navigationGroups().flatMap(g=>g[3]).map(([key])=>key)),familyRoute=available.has('family')?'family':'people-view';
- const definitions=[
- ['tasks','.experience-today-tasks',t('Aufgaben','Tasks'),'l','my-tasks',true,t('Keine offenen Aufgaben.','No open tasks.')],
- ['calendar','.experience-today-calendar',t('Kalender','Calendar'),'m','week',available.has('week'),t('Keine Termine verfügbar.','No appointments available.')],
- ['family','.workspace-family',t('Familie','Family'),'m',familyRoute,available.has(familyRoute),t('Keine Personen verfügbar.','No people available.')],
- ['meals','.experience-today-meals',t('Speiseplan','Meal plan'),'m','meals',available.has('meals'),t('Heute ist noch kein Essen geplant.','No meals planned today.')],
- ['shopping','.experience-today-shopping',t('Einkaufsliste','Shopping list'),'m','shopping',available.has('shopping'),t('Keine offenen Artikel.','No open items.')],
- ['hints','.today-attention',t('Hinweise','Reminders'),'m',null,true,t('Aktuell gibt es keine Hinweise.','No reminders right now.')]
- ].filter(x=>x[5]).map(([id,selector,label,size,route,allowed,empty])=>({id,node:main.querySelector(selector),label,size,route,empty}));
- if(!definitions.length)return;
- const legacy=todayCards(p);
- const initial=()=>definitions.filter(x=>x.node).map(({id,size})=>({id,size}));
- const defaults=()=>definitions.filter(x=>['tasks','calendar'].includes(x.id)||legacy[x.id]).map(({id,size})=>({id,size}));
- const stored=p.dashboardLayout?.studio?.[device];
- const edit=r.studioDraft?.device===device?r.studioDraft:null;
- const layout=edit?edit.items:Array.isArray(stored)?stored:initial();
- const live=()=>permitted(p)&&record(p)===r&&p.tab==='dashboard'&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.()&&!p.shadowRoot.querySelector('.device-settings');
- const toolbar=el(p,'div');toolbar.className='studio-toolbar';toolbar.dataset.studioDevice=device;
- const redraw=(focusKey=null)=>{p.render();if(focusKey){const node=[...p.shadowRoot.querySelectorAll('[data-studio-focus]')].find(x=>x.dataset.studioFocus===focusKey);if(node&&!node.disabled)node.focus({preventScroll:true})}};
- const start=()=>{if(!live())return;const current=studioDevice(p);const selected=p.dashboardLayout?.studio?.[current];r.studioDraft={device:current,items:(current===device?layout:Array.isArray(selected)?selected:defaults()).map(x=>({...x}))};redraw()};
- if(!edit){
-  const customize=btn(p,t('Widgets anpassen','Customize widgets'),start);
-  customize.dataset.studioFocus='edit';toolbar.append(customize);
- }else{
-  const save=async()=>{if(!live())return;p.busy=true;let saved=false;try{const base=p.dashboardLayout||p.dashboardDefault();const result=await p.request('dashboard',{action:'save',layout:{...base,studio:{...base.studio,[device]:edit.items}}});if(record(p)!==r)return;p.dashboardLayout=result;p.dashboardLoaded=true;delete r.studioDraft;p.notice=t('Startseite gespeichert.','Dashboard saved.');saved=true}catch(e){if(record(p)===r)p.error=e.message||String(e)}finally{p.busy=false;redraw(saved?'edit':null);if(saved&&['tablet','kiosk'].includes(device)&&p.tab==='dashboard'&&record(p)===r){const header=p.shadowRoot.querySelector('.studio-wall-header');if(header){const top=p.shadowRoot.querySelector('header')?.getBoundingClientRect().bottom||0;const offset=Math.max(0,top-header.getBoundingClientRect().top+12);if(offset>0){header.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})}}}}};
-  toolbar.append(el(p,'strong',t('Startseite bearbeiten','Edit dashboard')),btn(p,t('Fertig','Done'),save),btn(p,t('Abbrechen','Cancel'),()=>{delete r.studioDraft;redraw('edit')}),btn(p,t('Standard','Defaults'),()=>{edit.items=defaults();redraw()}));
-  const presets=el(p,'details');presets.className='studio-presets';presets.open=edit.presetsOpen===true;
-  presets.append(el(p,'summary',t('Layout-Vorlagen','Layout presets')));
-  presets.append(el(p,'p',t('Eine Vorlage ersetzt nur deinen aktuellen Entwurf. Speichern oder abbrechen kannst du danach.','A preset replaces only your current draft. Save or cancel afterwards.')));
-  const presetList=el(p,'div');presetList.className='studio-preset-list';
-  for(const [key,label,desc] of [
-   ['overview',t('Alles im Blick','At a glance'),t('Ausgewogene Übersicht','Balanced overview')],
-   ['focus',t('Mein Tag','My day'),t('Aufgaben und Termine zuerst','Tasks and appointments first')],
-   ['family',t('Familienorganisation','Family organization'),t('Familie und Kalender im Mittelpunkt','Family and calendar first')],
-   ['kitchen',t('Küche & Einkauf','Kitchen & shopping'),t('Mahlzeiten und Einkauf planen','Plan meals and shopping')],
-   ['compact',t('Kompakt','Compact'),t('Kleine Karten für schnelle Übersicht','Small tiles for a quick overview')]
-   ,...(['tablet','kiosk'].includes(device)?[['wall',t('Wanddisplay','Wall display'),t('Große, gut lesbare Karten','Large, readable cards')]]:[])
-  ]){
-   const items=studioPreset(key,new Set(definitions.map(x=>x.id)));if(!items.length)continue;
-   const choice=btn(p,'',()=>{if(!live())return;edit.items=items.map(x=>({...x}));edit.presetsOpen=false;redraw()});
-   choice.className='studio-preset';choice.dataset.studioPreset=key;
-   const preview=el(p,'span');preview.className='studio-preset-preview';preview.setAttribute('aria-hidden','true');
-   for(const item of items){const tile=el(p,'i');tile.dataset.size=item.size;preview.append(tile)}
-   choice.append(preview,el(p,'strong',label),el(p,'small',desc));presetList.append(choice)
-  }
-  presets.append(presetList);presets.addEventListener('toggle',()=>{if(presets.isConnected)edit.presetsOpen=presets.open});toolbar.append(presets);
-  const transfer=el(p,'details');transfer.className='studio-transfer';transfer.open=edit.transferOpen===true;
-  transfer.append(el(p,'summary',t('Layout übertragen','Transfer layout')));
-  transfer.append(el(p,'p',t('Nur Kachel-Reihenfolge und Größen werden übertragen. Andere Geräte und Haushaltsdaten bleiben unverändert.','Only widget order and sizes are transferred. Other devices and household data remain unchanged.')));
-  const allowedIds=new Set(definitions.map(x=>x.id)),deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet / Kiosk','Wall tablet / kiosk')};
-  const source=el(p,'select');source.dataset.studioTransferSource='true';source.setAttribute('aria-label',t('Layout übernehmen von','Copy layout from'));
-  const placeholder=el(p,'option',t('Gerät auswählen','Choose device'));placeholder.value='';source.append(placeholder);
-  for(const key of STUDIO_TRANSFER_DEVICES){if(key===device||!Array.isArray(p.dashboardLayout?.studio?.[key]))continue;const option=el(p,'option',deviceNames[key]);option.value=key;source.append(option)}
-  const copy=btn(p,t('Layout übernehmen','Copy layout'),()=>{if(!live()||!source.value)return;try{const next=studioTransferItems(p.dashboardLayout.studio[source.value],allowedIds);edit.items=next;edit.transferOpen=true;edit.transferMessage=t('Layout in den Entwurf übernommen.','Layout copied to draft.');redraw()}catch{edit.transferMessage=t('Dieses Layout ist ungültig.','This layout is invalid.');redraw()}});copy.dataset.studioTransferCopy='true';copy.disabled=true;
-  source.disabled=source.options.length===1;source.addEventListener('change',()=>{copy.disabled=!source.value});
-  const copyRow=el(p,'div');copyRow.className='studio-transfer-row';copyRow.append(source,copy);transfer.append(copyRow);
-  const exportButton=btn(p,t('JSON exportieren','Export JSON'),()=>{if(!live())return;try{const w=p.ownerDocument.defaultView,blob=new w.Blob([studioTransferExport(edit.items)],{type:'application/json'}),url=w.URL.createObjectURL(blob),link=el(p,'a');link.href=url;link.download='alltagshub-dashboard-layout.json';p.ownerDocument.body.append(link);link.click();link.remove();w.setTimeout(()=>w.URL.revokeObjectURL(url),1000)}catch{edit.transferMessage=t('Export fehlgeschlagen.','Export failed.');edit.transferOpen=true;redraw()}});exportButton.dataset.studioTransferExport='true';
-  const file=el(p,'input');file.type='file';file.accept='.json,application/json';file.dataset.studioTransferFile='true';file.setAttribute('aria-label',t('Layout-Datei importieren','Import layout file'));
-  file.className='studio-transfer-file';file.id='studio-layout-import-file';
-  const fileLabel=el(p,'label',t('JSON importieren','Import JSON'));fileLabel.className='studio-file-trigger';fileLabel.htmlFor=file.id;
-  file.addEventListener('change',async()=>{const selected=file.files?.[0];if(!selected||!live())return;try{if(selected.size>16384)throw Error('invalid-layout');const raw=await selected.text();if(!live()||record(p).studioDraft!==edit)return;const next=studioTransferImport(raw,allowedIds);edit.items=next;edit.transferMessage=t('Layout importiert. Prüfe den Entwurf vor dem Speichern.','Layout imported. Review the draft before saving.')}catch{if(!live()||record(p).studioDraft!==edit)return;edit.transferMessage=t('Ungültige Layout-Datei. Der Entwurf bleibt unverändert.','Invalid layout file. Your draft is unchanged.')}edit.transferOpen=true;redraw()});
-  const files=el(p,'div');files.className='studio-transfer-row';files.append(exportButton,fileLabel,file);transfer.append(files);
-  if(edit.transferMessage){const status=el(p,'p',edit.transferMessage);status.setAttribute('role','status');status.dataset.studioTransferStatus='true';transfer.append(status)}
-  transfer.addEventListener('toggle',()=>{if(transfer.isConnected)edit.transferOpen=transfer.open});toolbar.append(transfer);
-  const library=el(p,'details');library.className='studio-library';library.open=edit.libraryOpen===true;
-  library.append(el(p,'summary',t('Widget-Bibliothek','Widget library')));
-  const search=el(p,'input');search.type='search';search.value=edit.libraryQuery||'';search.placeholder=t('Widgets suchen','Search widgets');search.setAttribute('aria-label',search.placeholder);
-  const list=el(p,'div');list.className='studio-library-list';library.append(search,list);
-  const populate=()=>{list.replaceChildren();let matches=0;const query=search.value.trim().toLocaleLowerCase();
-   for(const d of definitions){if(query&&!d.label.toLocaleLowerCase().includes(query))continue;matches++;
-    const card=el(p,'div');card.className='studio-library-item';const copy=el(p,'div');copy.append(el(p,'strong',d.label),el(p,'small',d.size.toUpperCase()));const present=edit.items.some(x=>x.id===d.id);
-    const add=btn(p,present?t('Hinzugefügt','Added'):t('Hinzufügen','Add'),()=>{if(!live()||edit.items.some(x=>x.id===d.id))return;edit.items.push({id:d.id,size:d.size});edit.libraryOpen=true;edit.libraryQuery=search.value;redraw()});add.disabled=present;add.dataset.studioAdd=d.id;card.append(copy,add);list.append(card)}
-   if(!matches)list.append(el(p,'p',t('Keine passenden Widgets.','No matching widgets.')));
-  };search.addEventListener('input',()=>{edit.libraryQuery=search.value;populate()});library.addEventListener('toggle',()=>{if(library.isConnected)edit.libraryOpen=library.open});populate();toolbar.append(library);
- }
- const legacySettings=main.querySelector('.today-card-settings');
- (legacySettings||hero).after(toolbar);
- // Preserve the established layout until a user opts into studio.
- if(!edit&&!Array.isArray(stored))return;
- // Personal layout is the single source of truth for these cards when Studio is active.
- // Keep person/start preferences, but suppress the older browser-only visibility controls.
- for(const input of legacySettings?.querySelectorAll('[data-today-card-toggle]')||[])input.closest('label').hidden=true;
- const legacyReset=legacySettings?.querySelector('[data-today-card-reset]');if(legacyReset)legacyReset.hidden=true;
- const startOptions=hero.querySelector('[data-today-customize]');if(startOptions)startOptions.textContent=t('Startoptionen','Start options');
- const studio=el(p,'div');studio.className='studio-grid';studio.dataset.studioDevice=device;studio.dataset.studioEditing=String(!!edit);
- const move=(id,target)=>{if(!live()||!edit)return;const from=edit.items.findIndex(x=>x.id===id);if(from<0||target<0||target>=edit.items.length)return;const [item]=edit.items.splice(from,1);edit.items.splice(target,0,item);redraw('grip-'+id)};
- for(const [index,item] of layout.entries()){
-  const d=definitions.find(x=>x.id===item.id);if(!d)continue;
-  if(!d.node){d.node=el(p,'div');d.node.className='studio-empty-widget';d.node.append(el(p,'h3',d.label),el(p,'p',d.empty));if(d.route&&available.has(d.route))d.node.append(btn(p,t('Öffnen','Open'),()=>go(p,d.route)));}
-  const wrap=el(p,'div');wrap.className='studio-widget';wrap.dataset.studioSize=item.size;wrap.dataset.studioId=item.id;wrap.dataset.studioIndex=String(index);
-  if(edit){
-   const controls=el(p,'div');controls.className='studio-controls';
-   const handle=btn(p,'↕ '+d.label,()=>{});handle.title=d.label;handle.draggable=true;handle.dataset.studioGrip='true';handle.dataset.studioFocus='grip-'+item.id;handle.setAttribute('aria-label',t('Widget verschieben: ','Move widget: ')+d.label);
-   // Grip-only touch/pen drag, with explicit cancellation and a drop indicator.
-   let pointer=null,target=-1;
-   const highlight=(next)=>{target=next;for(const child of studio.children)child.classList.toggle('studio-drop-target',Number(child.dataset.studioIndex)===next)};
-   const hit=(e)=>[...studio.children].find(child=>{const b=child.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom});
-   handle.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!live()||!e.isPrimary)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,active:false};handle.setPointerCapture(e.pointerId)});
-   handle.addEventListener('pointermove',e=>{if(pointer?.id!==e.pointerId)return;if(!pointer.active&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<8)return;pointer.active=true;e.preventDefault();const node=hit(e);highlight(node?Number(node.dataset.studioIndex):-1)});
-   const finish=(e,commit)=>{if(pointer?.id!==e.pointerId)return;const next=target,active=pointer.active;pointer=null;highlight(-1);if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);if(commit&&active&&next>=0&&next!==index)move(item.id,next)};
-   handle.addEventListener('pointerup',e=>finish(e,true));handle.addEventListener('pointercancel',e=>finish(e,false));handle.addEventListener('lostpointercapture',e=>finish(e,false));
-   handle.addEventListener('dragstart',e=>{if(pointer){e.preventDefault();return}e.dataTransfer.setData('text/plain',item.id);e.dataTransfer.effectAllowed='move'});
-   wrap.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});
-   wrap.addEventListener('drop',e=>{e.preventDefault();move(e.dataTransfer.getData('text/plain'),index)});
-   const up=btn(p,'↑',()=>move(item.id,index-1)),down=btn(p,'↓',()=>move(item.id,index+1));up.disabled=index===0;down.disabled=index===layout.length-1;up.setAttribute('aria-label',t('Nach oben','Move up'));down.setAttribute('aria-label',t('Nach unten','Move down'));
-   const sizes=el(p,'select');sizes.setAttribute('aria-label',t('Widget-Größe','Widget size')+' · '+d.label);
-   for(const size of ['s','m','l','xl']){const option=el(p,'option',size.toUpperCase());option.value=size;option.selected=size===item.size;sizes.append(option)}
-   sizes.dataset.studioFocus='size-'+item.id;sizes.addEventListener('change',()=>{item.size=sizes.value;redraw('size-'+item.id)});
-   const remove=btn(p,'×',()=>{edit.items=edit.items.filter(x=>x.id!==item.id);redraw()});remove.setAttribute('aria-label',t('Entfernen','Remove')+' · '+d.label);
-   controls.append(handle,up,down,sizes,remove);wrap.append(controls);d.node.inert=true;
-  }
-  if(item.size==='s'&&['tasks','shopping','family','calendar'].includes(item.id)){
-   const compact=el(p,'div');compact.className='studio-compact';
-   const heading=el(p,'h3',d.label),value=el(p,'strong');
-   const data=p.data,summary=todaySummary(data,data.access?.others===true?(p.dashboardLayout?.person||''):data.self_person);
-   let count,label,route;
-   if(item.id==='tasks'){count=summary.open;label=t('heute offen','open today');route='my-tasks'}
-   if(item.id==='shopping'){count=(data.shopping||[]).filter(x=>!x.done).length;label=t('Artikel offen','open items');route='shopping'}
-   if(item.id==='family'){count=(data.people||[]).filter(x=>!data.self_person||x.id===data.self_person||data.access?.others===true).length;label=t('Personen','people');route=p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key==='family')?'family':'people-view'}
-   if(item.id==='calendar'){count=p.calendarTodayPreview?.()?.count??'—';label=t('Termine heute','events today');route='week'}
-   value.textContent=String(count);compact.append(heading,value,el(p,'small',label));const open=btn(p,t('Öffnen','Open'),()=>go(p,route));open.setAttribute('aria-label',t('Öffnen','Open')+' · '+d.label);open.disabled=!!edit;compact.append(open);compact.inert=!!edit;wrap.append(compact);wrap.dataset.studioCompact='true';
-  }else wrap.append(d.node);studio.append(wrap);
- }
- const attention=main.querySelector('.today-attention');if(attention&&!studio.contains(attention))attention.hidden=true;
- grid.replaceWith(studio);
- // With an active Studio layout, the wall header supplies time and weather only.
- // Do not duplicate the task, meal or shopping content or override the discreet view.
- if(['tablet','kiosk'].includes(device)){const wall=main.querySelector('.experience-tablet');if(wall){wall.querySelector('.experience-wall-grid')?.remove();wall.classList.add('studio-wall-header');hero.after(wall);updateWallClock(p)}}
- // Pair consecutive narrow widgets in document order. A lone narrow tile uses the
- // whole row on phones, rather than leaving a large empty area beside it.
- const tiles=[...studio.querySelectorAll(':scope>.studio-widget')];
- for(const landscape of [false,true]){
-  const fits=node=>node&&(node.dataset.studioCompact==='true'||landscape&&node.dataset.studioSize==='m');
-  for(let i=0;i<tiles.length;i++){if(fits(tiles[i])&&fits(tiles[i+1])){const key=landscape?'studioLandscapePair':'studioPhonePair';tiles[i].dataset[key]='true';tiles[i+1].dataset[key]='true';i++}}
- }
- if(!studio.children.length){const note=el(p,'p',t('Keine Widgets ausgewählt.','No widgets selected.'));note.setAttribute('role','status');note.className='studio-empty';studio.append(note)}
-}
+function dashboardStudio(p,t,main){renderStudio(p,t,main,{el,btn,go,record,permitted,todayCards,phoneViewport,updateWallClock})}
 
 function dashboard(p,t,main){
  if(p.tab!=='dashboard'||p.dashboardDraft)return;

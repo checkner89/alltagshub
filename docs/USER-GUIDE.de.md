@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.62.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.64.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -64,9 +64,20 @@ Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im A
 
 ## 2. Navigation und Startseite
 
-**Dashboard Studio:** Über **Widgets anpassen** öffnest du den zusätzlichen Bearbeitungsmodus. Verschiebe Widgets am Griff (auch per Touch) oder mit den Pfeiltasten. Wähle S, M, L oder XL, entferne Widgets oder füge verfügbare Widgets wieder hinzu. Kleine Aufgaben-, Kalender-, Familien- und Einkaufskacheln zeigen eine kompakte Kennzahl. Auf Smartphones wird bei ausreichend Platz ein zweispaltiges Raster verwendet. **Fertig** speichert das Layout für die aktuelle Geräteklasse in deinem HA-Konto, **Abbrechen** verwirft den Entwurf; **Standard** setzt den Entwurf zurück. Das Smartphone-Layout bleibt beim Drehen des Geräts erhalten. Die bisherigen Einstellungen für Person und Startbereich bleiben separat verfügbar. In der **Widget-Bibliothek** kannst du Widgets suchen und hinzufügen. Bereits hinzugefügte Widgets sind gekennzeichnet. Auch ein leerer Speiseplan oder eine leere Hinweiskarte bleiben sichtbar, wenn du sie ausgewählt hast. Nicht freigegebene Module werden nicht angeboten. Bei einem individuellen Layout ersetzen die Widget-Auswahl und -Entfernung die bisherigen lokalen Sichtbarkeitsschalter. Unter **Layout-Vorlagen** wählst du Alles im Blick, Mein Tag, Familienorganisation, Küche & Einkauf oder Kompakt. Die Vorschau zeigt die Kachelgrößen. Eine Auswahl ersetzt nur den aktuellen Entwurf; Abbrechen stellt die bisher gespeicherte Ansicht wieder her. Nicht freigegebene Module werden aus Vorlagen herausgefiltert. Unter **Layout übertragen** übernimmst du eine bereits gespeicherte Anordnung eines anderen Gerätetyps in den aktuellen Entwurf oder exportierst diesen als JSON-Datei. Eine importierte Datei wird geprüft; nicht freigegebene Widgets werden herausgefiltert. Ungültige Dateien verändern den Entwurf nicht. Die Datei enthält ausschließlich Widget-IDs und Größen, keine Aufgaben, Namen oder anderen Haushaltsdaten. Erst Fertig speichert Änderungen für den bearbeiteten Gerätetyp. Für Tablet und Kiosk gibt es zusätzlich die Vorlage **Wanddisplay**. Bei einem individuellen Layout bleiben Uhr, Wetter und die diskrete Ansicht verfügbar; doppelte Übersichtskarten entfallen. Die diskrete Ansicht zeigt weiterhin nur Kennzahlen statt der individuell gewählten Widgets. Nach dem Ändern der Widget-Größe oder Verschieben bleibt der Tastaturfokus am bearbeiteten Widget. Uhr und Wetter stehen oberhalb des individuellen Wanddashboards. Auf Smartphones werden aufeinanderfolgende kleine Karten paarweise angeordnet; einzelne kleine Karten nutzen die volle Breite, ohne die Reihenfolge zu ändern. Im Querformat können auch passende mittlere Karten paarweise erscheinen. Wähle **JSON importieren**, um eine Layout-Datei zu öffnen.
+### Startseite anpassen (ab 0.63.0)
 
+Über **Startseite anpassen** neben den Startoptionen stellst du dir die Startseite selbst zusammen. Im normalen Alltag siehst du nur deine Karten, die Bearbeitungselemente erscheinen erst im Bearbeitungsmodus.
 
+- **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Vorräte, Hauswartung, Hinweise, Wochenziele und Schnellaktionen. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
+- **Größen:** S zeigt eine Kennzahl, M eine Kennzahl mit dem Nächsten, L eine Liste zum Abhaken, XL die Liste über die volle Breite. Am Desktop wählst du die Größe über S, M, L, XL oder ziehst an der Ecke unten rechts, auf dem Smartphone über die Auswahl.
+- **Optionen:** Über das Zahnrad legst du je Widget fest, wessen Aufgaben es zeigt, ob heute oder die ganze Woche und wie viele Einträge höchstens.
+- **Verschieben:** am Griff ⋮⋮ mit Maus oder Finger, auf Touchgeräten auch durch langes Drücken auf eine Karte, oder mit den Pfeiltasten, wenn der Griff fokussiert ist. Die anderen Karten rücken nach, nichts überlappt.
+- **Rückgängig** nimmt den letzten Schritt zurück (auch mit Strg+Z oder Cmd+Z). **Vorlagen** bietet Alltag, Mein Tag, Familienzentrale, Küche & Einkauf, Minimalistisch und Wandtablet. Unter **Mehr** übernimmst du das Layout eines anderen Geräts, exportierst oder importierst es als Datei oder stellst den Standard wieder her. Die Datei enthält nur Widgets, Größen und Optionen, keine Personen und keine Haushaltsdaten.
+- **Speichern:** Erst **Fertig** speichert, **Abbrechen** verwirft den Entwurf. Das Layout liegt in deinem Home-Assistant-Konto und gilt nur für die aktuelle Geräteart: Desktop, Tablet, Smartphone oder Wandtablet. Öffnest du die Startseite auf einer neuen Geräteart, wird aus einem vorhandenen Layout automatisch ein passendes erzeugt, das du dort unabhängig anpasst. Jedes Familienmitglied hat mit seinem eigenen Konto eine eigene Startseite.
+- **Wandtablet:** Im Kiosk-Modus bleiben Uhr, Wetter und die diskrete Ansicht über den Widgets. Schrift und Bedienflächen sind dort größer.
+- Solange du die Startseite nicht anpasst, bleibt die gewohnte Startseite unverändert.
+
+Screenshots: [Startseite (Desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-desktop-light.png) · [Bearbeitungsmodus (Desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-desktop-edit-light.png) · [Startseite (Smartphone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-mobile-light.png) · [Bearbeiten (Smartphone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-mobile-edit-light.png) · [Wandtablet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-kiosk-light.png)
 
 **Startseite (ab 0.62.0):** Heute begrüßt dich je nach Tageszeit mit deinem Namen und fasst den Tag in einer Zeile zusammen: Datum, offene Aufgaben und was es zum Essen gibt. Hinweise wie niedrige Vorräte stehen gesammelt in einer Karte.
 
@@ -544,7 +555,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} Artikel auf der Einkaufsliste"
 ```
 
-**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.62.1` hinzufügen. Dann eine manuelle Karte konfigurieren:
+**Lovelace:** In HA eine JavaScript-Modul-Ressource `/haushalt_planer_static/overview-card.js?v=0.64.0` hinzufügen. Dann eine manuelle Karte konfigurieren:
 
 ```yaml
 type: custom:alltagshub-overview-card

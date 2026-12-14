@@ -1,6 +1,6 @@
 # Alltagshub design rules
 
-Version 0.62.1 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
+Version 0.64.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
 
 Every new screen follows these rules. If something does not fit, change the rule here first, not a single screen.
 
@@ -75,11 +75,15 @@ One row per day with fixed places for lunch and dinner (breakfast and snack only
 
 8 px pill bar, tonal track, accent fill.
 
-## Dashboard Studio
+## Start page studio (0.63.0)
 
-- Desktop and tablet use the shared responsive grid. Compact phone tiles use two columns when space permits; narrow containers and phone editing use one column.
-- Touch and pen dragging starts only on the dedicated grip. The remaining card is scrollable and the drop target is indicated. Arrow controls remain available for keyboard and assistive use.
-- Size S provides a meaningful count and route for supported widgets; other sizes retain existing content. Use shared surface, typography and touch-target tokens. The searchable library uses wrapping rows with a clear added state. Enabled empty widgets retain their configured position; unavailable modules never appear in the catalog. Preset previews display layout metadata only, use theme tokens and never apply changes without the user's save action. Layout transfer controls wrap on narrow screens, report validation outcomes and modify only the editable draft. Studio wall layouts retain the time and optional weather header but omit duplicate overview tiles. Kiosk widget controls use 52px targets. Phone landscape can place medium tiles side by side where space permits without changing DOM order; keyboard controls retain visible focus. The wall header precedes the widget grid and remains visible. Pair only consecutive eligible phone tiles, with no dense reordering; unpaired tiles fill their row. Localize the import label and expose keyboard focus on its file input.
+- Normal mode is calm: plain cards with icon, title and an open button, no dashed borders, no handles. The only entry is "Customize start page" next to the start options.
+- Edit mode: one sticky bar with title, device chip, Widget, Templates, Undo, More, then Cancel and Done. One panel at a time opens below it. On phones the four tools sit in a row of equal tiles with icon and label.
+- Grid: desktop 12 columns (S 3, M 6, L 9, XL 12), tablet and wall tablet 6 columns (S 2, M 3, L 4, XL 6), phone 2 columns (S 1, everything else 2, no XL). No dense packing, so visual and reading order stay the same.
+- Sizes change content, not just width: S one number, M number plus next item, L a list to act on, XL the list in two columns.
+- Widgets in edit mode: dashed border, grip, size switch (select on phones), gear for options, remove. Content stays visible but inert and slightly faded. A resize corner snaps to the four sizes.
+- Lists in widgets use spacing, no separator lines. Touch targets 44px, 52px on wall tablets.
+- Never use `aria-expanded` on studio buttons, the global chevron rule would add arrows; use `aria-pressed`.
 
 ## Child dashboards
 
