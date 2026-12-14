@@ -281,6 +281,7 @@ export const STUDIO_CSS = String.raw`
 @container (max-width:520px){:host .studio-widget[data-studio-size]{grid-column:1/-1}}
 :host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-compact=true]{grid-column:span 1}
 @container (max-width:300px){:host .studio-grid[data-studio-device=mobile][data-studio-editing=false] .studio-widget[data-studio-compact=true]{grid-column:1/-1}}
-:host .studio-grid[data-studio-editing=true] .studio-widget{grid-column:1/-1}
+:host .studio-grid[data-studio-device=mobile][data-studio-editing=true] .studio-widget{grid-column:1/-1}
+@container (max-width:520px){:host .studio-grid[data-studio-editing=true] .studio-widget{grid-column:1/-1}}
 :host .studio-widget[data-studio-size=s] :is(.experience-next,.premium-today-progress,.experience-agenda-row,.workspace-family-row){display:none}
 `;
