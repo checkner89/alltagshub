@@ -84,3 +84,5 @@ One row per day with fixed places for lunch and dinner (breakfast and snack only
 ## Child dashboards
 
 Own playful layer (`KIDS_CSS`): gradient hero per mode (Adventure orange/pink, Explorer teal/blue, Teens violet), big rounded cards, emoji per task, 52 px pill buttons, gold star trail, a "done" state with a green check, and a celebration line when everything is done. Teens keep the colours but use the normal type and 44 px buttons. Motion respects "reduce motion".
+
+- Fullscreen wall display: keep underlying controls inert while the wall is active, contain keyboard focus within the visible wall/PIN/screensaver surface, restore focus on cancel, and use scrollable PIN dialogs with 44px minimum targets in short landscape viewports. Respect reduced motion.
