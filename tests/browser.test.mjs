@@ -146,7 +146,8 @@ try{
    assert.deepEqual(await page.evaluate(()=>window.savedWall.studio.desktop),[{id:'tasks',size:'xl'}]);
    assert.equal(await page.locator('.experience-tablet .experience-wall-grid').count(),0);
    assert.equal(await page.locator('.studio-wall-header [data-wall-clock]').count(),1);
-   const clock=page.locator('.studio-wall-header [data-wall-clock]');assert.ok(await clock.isVisible());assert.match(await clock.textContent(),/\d{2}:\d{2}/);const clockBox=await clock.boundingBox(),gridBox=await page.locator('.studio-grid').boundingBox();assert.ok(clockBox.y<gridBox.y&&clockBox.y+clockBox.height<=768,'Wall clock must be visible above the grid');
+   const clock=page.locator('.studio-wall-header [data-wall-clock]');assert.ok(await clock.isVisible());assert.match(await clock.textContent(),/\d{2}:\d{2}/);await page.waitForFunction(()=>{const root=window.panel.shadowRoot,clock=root.querySelector('.studio-wall-header [data-wall-clock]'),header=root.querySelector('header');if(!clock)return false;const b=clock.getBoundingClientRect();return b.top>=(header?.getBoundingClientRect().bottom||0)-1&&b.bottom<=innerHeight});
+   const clockBox=await clock.boundingBox(),gridBox=await page.locator('.studio-grid').boundingBox();assert.ok(clockBox.y<gridBox.y&&clockBox.y+clockBox.height<=768,'Wall clock must be fully visible above the grid and below the sticky header');
    await noOverflow(page);
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-studio-kiosk-'+(dark?'dark':'light')+'.png',import.meta.url).pathname,animations:'disabled'});
    await page.locator('.studio-wall-header button').filter({hasText:lang==='de'?'Diskrete Ansicht':'Discreet view'}).click();
