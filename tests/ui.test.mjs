@@ -673,3 +673,13 @@ test('dashboard layout transfer rejects duplicates, invalid sizes, versions, unk
  const wrap=widgets=>JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets});
  for(const value of ['invalid',' '.repeat(16385),'{}',JSON.stringify({format:'alltagshub-dashboard-layout',version:2,widgets:[]}),wrap([null]),wrap([{id:'unknown',size:'m'}]),wrap([{id:'tasks',size:'huge'}]),wrap([{id:'tasks',size:'s'},{id:'tasks',size:'l'}])])assert.throws(()=>studioTransferImport(value));
 });
+
+ test('calendar filters are a temporary projection of allowed sources with accent-insensitive search',async()=>{
+ const {filterCalendarEvents}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
+ const rows=[{calendar:'calendar.home',summary:'Ärztlicher Termin'},{calendar:'calendar.work',summary:'Team Termin'},{calendar:'calendar.private',summary:'Private Termin'}],allowed=['calendar.home','calendar.work'];
+ assert.deepEqual(filterCalendarEvents(rows,{query:'arztlicher'},allowed),[rows[0]]);
+ assert.deepEqual(filterCalendarEvents(rows,{source:'calendar.work',query:'termin'},allowed),[rows[1]]);
+ assert.deepEqual(filterCalendarEvents(rows,{source:'calendar.private'},allowed),rows.slice(0,2));
+ assert.deepEqual(filterCalendarEvents(rows,{query:'missing'},allowed),[]);
+ assert.equal(rows.length,3);
+ });
