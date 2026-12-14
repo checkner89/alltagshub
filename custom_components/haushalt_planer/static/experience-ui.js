@@ -3,6 +3,7 @@ import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.62.1';
 import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.62.1';
 import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.62.1';
 import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS} from './design-rules.js?v=0.62.1';
+import {phoneViewport} from './mobile-ui.js?v=0.62.1';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -875,12 +876,16 @@ function workspaceDashboard(p,t,main,summary){
 }
 
 // Dashboard studio: reuse existing permission-filtered widgets and account storage.
+export function studioDevice(p){
+ const mode=p.getAttribute('data-device-mode');
+ if(mode==='kiosk')return 'kiosk';
+ if(phoneViewport(p))return 'mobile';
+ return mode==='tablet'||p.getBoundingClientRect().width<1000?'tablet':'desktop';
+}
 function dashboardStudio(p,t,main){
  const grid=main.querySelector('.experience-today-grid'),hero=main.querySelector('.dashboard-hero'),r=record(p);
  if(p.tab!=='dashboard'||!grid||!hero||p.demoActive||!permitted(p))return;
- const mode=p.getAttribute('data-device-mode');
- const width=p.getBoundingClientRect().width;
- const device=mode==='kiosk'?'kiosk':width<600?'mobile':width<1000?'tablet':'desktop';
+ const device=r.studioDraft?.device||studioDevice(p);
  const definitions=[
  ['tasks','.experience-today-tasks',t('Aufgaben','Tasks'),'l'],
  ['calendar','.experience-today-calendar',t('Kalender','Calendar'),'m'],
@@ -896,7 +901,7 @@ function dashboardStudio(p,t,main){
  const edit=r.studioDraft?.device===device?r.studioDraft:null;
  const layout=edit?edit.items:Array.isArray(stored)?stored:defaults();
  const live=()=>permitted(p)&&record(p)===r&&p.tab==='dashboard'&&!p.busy&&!p.activeDialog;
- const toolbar=el(p,'div');toolbar.className='studio-toolbar';
+ const toolbar=el(p,'div');toolbar.className='studio-toolbar';toolbar.dataset.studioDevice=device;
  const redraw=()=>p.render();
  const start=()=>{if(!live())return;r.studioDraft={device,items:layout.map(x=>({...x}))};redraw()};
  if(!edit){
@@ -914,15 +919,23 @@ function dashboardStudio(p,t,main){
  (legacySettings||hero).after(toolbar);
  // Preserve the established layout until a user opts into studio.
  if(!edit&&!Array.isArray(stored))return;
- const studio=el(p,'div');studio.className='studio-grid';studio.dataset.studioDevice=device;
+ const studio=el(p,'div');studio.className='studio-grid';studio.dataset.studioDevice=device;studio.dataset.studioEditing=String(!!edit);
  const move=(id,target)=>{if(!live()||!edit)return;const from=edit.items.findIndex(x=>x.id===id);if(from<0||target<0||target>=edit.items.length)return;const [item]=edit.items.splice(from,1);edit.items.splice(target,0,item);redraw()};
  for(const [index,item] of layout.entries()){
   const d=definitions.find(x=>x.id===item.id);if(!d)continue;
-  const wrap=el(p,'div');wrap.className='studio-widget';wrap.dataset.studioSize=item.size;wrap.dataset.studioId=item.id;
+  const wrap=el(p,'div');wrap.className='studio-widget';wrap.dataset.studioSize=item.size;wrap.dataset.studioId=item.id;wrap.dataset.studioIndex=String(index);
   if(edit){
    const controls=el(p,'div');controls.className='studio-controls';
-   const handle=btn(p,'↕ '+d.label,()=>{});handle.draggable=true;handle.setAttribute('aria-label',t('Widget verschieben: ','Move widget: ')+d.label);
-   handle.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',item.id);e.dataTransfer.effectAllowed='move'});
+   const handle=btn(p,'↕ '+d.label,()=>{});handle.draggable=true;handle.dataset.studioGrip='true';handle.setAttribute('aria-label',t('Widget verschieben: ','Move widget: ')+d.label);
+   // Grip-only touch/pen drag, with explicit cancellation and a drop indicator.
+   let pointer=null,target=-1;
+   const highlight=(next)=>{target=next;for(const child of studio.children)child.classList.toggle('studio-drop-target',Number(child.dataset.studioIndex)===next)};
+   const hit=(e)=>[...studio.children].find(child=>{const b=child.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom});
+   handle.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!live()||!e.isPrimary)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,active:false};handle.setPointerCapture(e.pointerId)});
+   handle.addEventListener('pointermove',e=>{if(pointer?.id!==e.pointerId)return;if(!pointer.active&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<8)return;pointer.active=true;e.preventDefault();const node=hit(e);highlight(node?Number(node.dataset.studioIndex):-1)});
+   const finish=(e,commit)=>{if(pointer?.id!==e.pointerId)return;const next=target,active=pointer.active;pointer=null;highlight(-1);if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);if(commit&&active&&next>=0&&next!==index)move(item.id,next)};
+   handle.addEventListener('pointerup',e=>finish(e,true));handle.addEventListener('pointercancel',e=>finish(e,false));handle.addEventListener('lostpointercapture',e=>finish(e,false));
+   handle.addEventListener('dragstart',e=>{if(pointer){e.preventDefault();return}e.dataTransfer.setData('text/plain',item.id);e.dataTransfer.effectAllowed='move'});
    wrap.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});
    wrap.addEventListener('drop',e=>{e.preventDefault();move(e.dataTransfer.getData('text/plain'),index)});
    const up=btn(p,'↑',()=>move(item.id,index-1)),down=btn(p,'↓',()=>move(item.id,index+1));up.disabled=index===0;down.disabled=index===layout.length-1;up.setAttribute('aria-label',t('Nach oben','Move up'));down.setAttribute('aria-label',t('Nach unten','Move down'));
@@ -932,10 +945,21 @@ function dashboardStudio(p,t,main){
    const remove=btn(p,'×',()=>{edit.items=edit.items.filter(x=>x.id!==item.id);redraw()});remove.setAttribute('aria-label',t('Entfernen','Remove')+' · '+d.label);
    controls.append(handle,up,down,sizes,remove);wrap.append(controls);d.node.inert=true;
   }
-  wrap.append(d.node);studio.append(wrap);
+  if(item.size==='s'&&['tasks','shopping','family','calendar'].includes(item.id)){
+   const compact=el(p,'div');compact.className='studio-compact';
+   const heading=el(p,'h3',d.label),value=el(p,'strong');
+   const data=p.data,summary=todaySummary(data,data.access?.others===true?(p.dashboardLayout?.person||''):data.self_person);
+   let count,label,route;
+   if(item.id==='tasks'){count=summary.open;label=t('heute offen','open today');route='my-tasks'}
+   if(item.id==='shopping'){count=(data.shopping||[]).filter(x=>!x.done).length;label=t('Artikel offen','open items');route='shopping'}
+   if(item.id==='family'){count=(data.people||[]).filter(x=>!data.self_person||x.id===data.self_person||data.access?.others===true).length;label=t('Personen','people');route=p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key==='family')?'family':'people-view'}
+   if(item.id==='calendar'){count=p.calendarTodayPreview?.()?.count??'—';label=t('Termine heute','events today');route='week'}
+   value.textContent=String(count);compact.append(heading,value,el(p,'small',label));const open=btn(p,t('Öffnen','Open'),()=>go(p,route));open.setAttribute('aria-label',t('Öffnen','Open')+' · '+d.label);open.disabled=!!edit;compact.append(open);compact.inert=!!edit;wrap.append(compact);wrap.dataset.studioCompact='true';
+  }else wrap.append(d.node);studio.append(wrap);
  }
  const attention=main.querySelector('.today-attention');if(attention&&!studio.contains(attention))attention.hidden=true;
  grid.replaceWith(studio);
+ if(!studio.children.length){const note=el(p,'p',t('Keine Widgets ausgewählt.','No widgets selected.'));note.setAttribute('role','status');note.className='studio-empty';studio.append(note)}
 }
 
 function dashboard(p,t,main){
@@ -2066,8 +2090,8 @@ export function installExperienceUI(Panel,locale){
  Panel.prototype.familyHolidayLabel=function(event){return schoolBreakLabel(this,t,event)};
  // Ingredients sent from a recipe get the catalogue category of their name (0.62.0).
  const originalRecipeRows=Panel.prototype.recipeShoppingRows;if(typeof originalRecipeRows==='function')Panel.prototype.recipeShoppingRows=function(...args){const rows=originalRecipeRows.apply(this,args),known=new Set((this.shoppingCategories?.()||[]).map(x=>x[0]));return rows.map(row=>{if(row.category&&row.category!=='other')return row;const hit=grocerySearch(row.name,locale==='de'?'de':'en',this.data?.shopping_products||[],3).find(x=>known.has(x.category));return hit?{...row,category:hit.category}:row})};
- Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this)};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);const r=states.get(this);if(r)stopTimer(r);states.delete(this);insightPrefs.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){if(this.getAttribute('lang')!==(locale==='en'?'en':'de'))this.setAttribute('lang',locale==='en'?'en':'de');const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;if(!schoolBreakScope(this))delete r.schoolBreak;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(this.accessAdmin){childRewardAdminUI(this,t);for(const profile of this.accessAdmin.profiles||[]){if(profile.role==='child'&&profile.child_wallet===true&&['adventure','explorer','teen'].includes(profile.child_dashboard)){const section=[...this.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section&&this.hass?.user?.is_admin&&this.data?.settings_unlocked)childWalletPanel(this,t,section,profile.id)}}return}if(!childDashboardSummary(this.data)||this.data?.access?.child_wallet!==true)delete r.walletViews;if(!(childDashboardSummary(this.data)&&this.data?.preferences?.child_family_plan_enabled===true)&&!(permitted(this)&&['dashboard','family'].includes(this.tab)&&this.data?.preferences?.family_enabled===true))delete r.sharedPlan;if(r.childRewardAdmin||!childDashboardSummary(this.data)||this.data?.preferences?.child_rewards_enabled!==true){delete r.childRewardAdmin;delete r.childRewardViews}if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);childRewardAdminUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}const today=dashboard(this,t,main);familyProgressUI(this,t,main);sharedFamilyPlanUI(this,t,main);familyRewardExamples(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFormPolish(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main,today);insightView(this,t,main);contentFirst(this,t,main);dashboardStudio(this,t,main);this.shadowRoot.append(el(this,'style',STUDIO_CSS));formatVisibleDates(main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
+ Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this);const w=this.ownerDocument.defaultView;if(w?.ResizeObserver){this._studioObserver=new w.ResizeObserver(()=>{const toolbar=this.shadowRoot?.querySelector('.studio-toolbar');if(toolbar&&this.tab==='dashboard'&&!this.busy&&!this.activeDialog&&!record(this).studioDraft&&toolbar.dataset.studioDevice!==studioDevice(this))this.render()});this._studioObserver.observe(this)}};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);this._studioObserver?.disconnect();const r=states.get(this);if(r)stopTimer(r);states.delete(this);insightPrefs.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
+ Panel.prototype.render=function(){if(this.getAttribute('lang')!==(locale==='en'?'en':'de'))this.setAttribute('lang',locale==='en'?'en':'de');const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='dashboard')delete r.studioDraft;if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;if(!schoolBreakScope(this))delete r.schoolBreak;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(this.accessAdmin){childRewardAdminUI(this,t);for(const profile of this.accessAdmin.profiles||[]){if(profile.role==='child'&&profile.child_wallet===true&&['adventure','explorer','teen'].includes(profile.child_dashboard)){const section=[...this.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section&&this.hass?.user?.is_admin&&this.data?.settings_unlocked)childWalletPanel(this,t,section,profile.id)}}return}if(!childDashboardSummary(this.data)||this.data?.access?.child_wallet!==true)delete r.walletViews;if(!(childDashboardSummary(this.data)&&this.data?.preferences?.child_family_plan_enabled===true)&&!(permitted(this)&&['dashboard','family'].includes(this.tab)&&this.data?.preferences?.family_enabled===true))delete r.sharedPlan;if(r.childRewardAdmin||!childDashboardSummary(this.data)||this.data?.preferences?.child_rewards_enabled!==true){delete r.childRewardAdmin;delete r.childRewardViews}if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);childRewardAdminUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}const today=dashboard(this,t,main);familyProgressUI(this,t,main);sharedFamilyPlanUI(this,t,main);familyRewardExamples(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFormPolish(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main,today);insightView(this,t,main);contentFirst(this,t,main);dashboardStudio(this,t,main);this.shadowRoot.append(el(this,'style',STUDIO_CSS));formatVisibleDates(main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
  {const rendered=Panel.prototype.render;Panel.prototype.render=function(){rendered.call(this);if(!this.activeDialog){renderAutomationRecipes(this,t);renderBudget(this,t)}}}
 }
