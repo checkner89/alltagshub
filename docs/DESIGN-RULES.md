@@ -87,4 +87,4 @@ Own playful layer (`KIDS_CSS`): gradient hero per mode (Adventure orange/pink, E
 
 - Fullscreen wall display: keep underlying controls inert while the wall is active, contain keyboard focus within the visible wall/PIN/screensaver surface, restore focus on cancel, and use scrollable PIN dialogs with 44px minimum targets in short landscape viewports. Respect reduced motion.
 
-- Native calendar filters use a separate disclosure and responsive labeled fields with 44px touch targets. Filtering changes only the read-only event projection; it never alters connected calendars, household tasks or meals. Keep the existing overlap warning independent of filters.
+- Native calendar filters use a separate disclosure and responsive labeled fields with 44px touch targets. Filtering changes only the read-only event projection; it never alters connected calendars, household tasks or meals. Keep the existing overlap warning independent of filters. Native event view controls use clear pressed states and 44px targets, responsive date/time rows and pagination. List views move native events out of the inline week grid rather than duplicate them; tasks and meals remain in place.
