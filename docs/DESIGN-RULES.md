@@ -102,3 +102,7 @@ Narrow calendar filter rows use a single column below 420 px. Dashboard editor t
 ## Task and project workspace
 
 Quick task creation exposes one title input and a visible one-time scheduling explanation. The full editor retains all draft fields. Project cards preview at most five tasks and link to the complete library. Search and status filters remain above the card grid. Actions wrap on phones and use the shared button treatments.
+
+### Project previews (0.72.0)
+
+Show five matching tasks initially; reveal five more at a time and collapse back to five. Keep focus on the named project control after rendering. Search and status filters must not display unrelated matching tasks. Expansion state stays local to the current account and filter.
