@@ -90,6 +90,19 @@ try{
    await noOverflow(page);
    await page.evaluate(()=>{window.panel.notice='';window.panel.render()});await page.setViewportSize({width:844,height:390});await settledNavigation(page);await page.locator('.mobile-dock').waitFor({state:'visible'});await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');assert.equal(await page.locator('.studio-compact').count(),2);await shot('landscape');
    await page.setViewportSize({width:390,height:844});await settledNavigation(page);await noOverflow(page);assert.equal(await toolbar.getAttribute('data-studio-device'),'mobile');await shot('mobile');
+   const saved=await page.evaluate(()=>JSON.stringify(window.savedStudio));
+   await toolbar.locator('button').first().click();
+   await toolbar.locator('.studio-presets>summary').click();
+   assert.equal(await toolbar.locator('[data-studio-preset]').count(),5);
+   await noOverflow(page);await shot('mobile-presets');
+   await toolbar.locator('[data-studio-preset="focus"]').click();
+   assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),['tasks','calendar','hints']);
+   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
+   assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
+   await noOverflow(page);await shot('mobile-focus-preset');
+   await toolbar.locator('button').nth(1).click();
+   assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),after);
+   assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
