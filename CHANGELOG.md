@@ -2,6 +2,72 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.69.0
+
+Quality before release.
+
+- **Accessibility check:** every build now tests the main pages and the start page editor on desktop and phone, light and dark, against WCAG 2 A and AA with axe-core. No violations were found.
+- **Start page editor:** while the widget library, templates or transfer panel is open, the edit bar no longer sticks to the top, so the widgets below stay reachable on phones.
+- **Load time:** measured render times stay between 10 and 30 ms per page with test data; nothing needed changing.
+- Complete product test of 0.63.0 to 0.69.0 with all automated tests, screenshots in German and English, light and dark.
+
+## 0.68.0
+
+Fixes from the third audit.
+
+- **Start page:** the older options button and its section are now both called "Start options", so they are no longer confused with "Customize start page".
+- **Recipes:** "+ ⅓ serving" and "+ ½ serving" stay on one line on phones.
+- **AI settings:** "Test connection" and "Save AI settings" no longer touch each other.
+
+## 0.67.0
+
+Finances: category rules.
+
+- **Category rules:** decide which category an imported booking gets, for example "REWE" → Groceries, optionally for expenses or income only. New statement imports and the bank fetch use them right away, and the import preview already shows the category.
+- **Apply to earlier bookings:** imported bookings that still have the category "Bank" get their category afterwards. Categories you changed yourself stay as they are.
+- **Monthly overview:** shows how expenses changed compared with the previous month.
+- Rules are part of the finance book backup and restore.
+
+## 0.66.0
+
+Four new start page widgets with real data.
+
+- **Weather:** current condition and temperature from a Home Assistant weather entity, with humidity and wind from size M. By default the wall display entity or the first one found; pick another with the gear.
+- **Collection:** the next pickup from a calendar, for example "Tomorrow · Paper bin", with a reminder the day before. By default the calendar from the waste collection setting.
+- **Shopping budget:** what is left this month, with spent and budget from size M.
+- **Note:** your own text up to 500 characters, also several notes. Note texts stay out of exported layout files.
+
+## 0.65.0
+
+Calendar and family.
+
+- **Filter appointments:** above the day agenda, "Filter appointments" narrows the loaded appointments by calendar and title. Apply uses the choice, Reset shows everything again. Tasks, meals, holidays and your saved calendar connections stay as they are, and no extra calendar requests are made.
+- **Three views:** Week, List by date, or By calendar. Multi day appointments appear on each day in the list and once per calendar.
+- **Family profiles:** appointments can be filtered there too. An outdated preview can no longer be taken over as a draft.
+
+## 0.64.0
+
+Wall display hardening.
+
+- **Child lock:** leaving the wall display always asks Home Assistant whether a PIN is set. A connection error or an unclear answer never unlocks it; you get a retry instead. Exiting the browser fullscreen does not unlock it either.
+- **PIN dialog:** works with the keyboard, keeps the focus inside, restores it on cancel and scrolls on small landscape screens. Buttons are at least 44px.
+- **Separate sessions:** appointments, photos and lock state belong to the signed in account. When the account or access changes, the wall display clears them and loads them again.
+- **No outdated data:** late calendar or photo answers from an earlier day, folder or calendar choice are ignored.
+
+## 0.63.0
+
+Customizable start page. The roadmap steps 0.63.0 to 0.63.9 are released together in this version.
+
+- **Edit mode:** "Customize start page" opens an edit bar with Widget, Templates, Undo and More. Nothing is saved before Done; Cancel discards the draft. In normal use no edit controls are visible.
+- **Twelve widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, pantry, maintenance, reminders, weekly goals and quick actions, in a searchable library with groups. Only modules that are enabled and shared with you are offered.
+- **Four sizes with their own content:** S shows a number, M a number with what comes next, L a list you can tick off, XL the list across the full width. Change the size with S M L XL, by dragging the corner on desktop or with the picker on phones.
+- **Options per widget:** whose tasks, today or this week, and how many entries. The task widget can be added more than once.
+- **Moving:** grip with mouse, finger or pen, long press on touch devices, or arrow keys. Other cards move along without overlaps. Undo also works with Ctrl+Z.
+- **Layouts per device:** desktop, tablet, phone and wall tablet each keep their own layout in your HA account. A new device type gets a layout generated from an existing one.
+- **Templates:** Everyday, My day, Family hub, Kitchen & shopping, Minimal and Wall tablet. The wall tablet keeps clock, weather and the discreet view above the widgets.
+- **Import and export:** copy a layout from another device or move it as a file. Files hold only widgets, sizes and options, no people and no household data.
+- **Accessibility:** keyboard moving with announcements, focus stays on the edited control, 44px targets (52px on wall tablets), reduced motion respected.
+
 ## 0.62.1
 
 - **Brand and sidebar:** on desktop the logo now sits at the top of the sidebar, so logo and sidebar form one column instead of two separate surfaces. Collapsed, the sidebar keeps the logo. "Collapse sidebar" moved to the bottom of the sidebar. With the Home Assistant sidebar docked, the extra menu button is gone.

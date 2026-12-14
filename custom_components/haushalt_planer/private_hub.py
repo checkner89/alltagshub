@@ -7,7 +7,7 @@ from .private_records import identifier, integer, text, day, timestamp, user_id,
 from .family import change_family
 from .baby import change_baby, TIMER_TYPES, TASK_TYPES
 from . import bank_import
-from .finance import change_finance, change_entry, change_plan, totals, budget_progress
+from .finance import change_finance, change_entry, change_plan, totals, budget_progress, change_rule
 from .finance_templates import change_templates, annual_report, advance_contract
 
 PAGE=40
@@ -150,7 +150,7 @@ def finance_detail(book,payload,now):
         if key==month and row["direction"]=="expense":
             name=row["category"]
             categories[name]=categories.get(name,0)+row["amount"]
-    return {"month":month,"annual":annual_report(book,int(month[:4])),"templates":deepcopy(list(book.get("templates",{}).values())),"history":list(history.values()),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
+    return {"month":month,"annual":annual_report(book,int(month[:4])),"templates":deepcopy(list(book.get("templates",{}).values())),"history":list(history.values()),"rules":deepcopy(list(book.get("rules",{}).values())),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
 
 def detail(data,module,user,payload,now):
     record=require(collection(data,module),payload.get("id"),user)
@@ -190,6 +190,7 @@ def mutate(data,module,payload,user,active_users,now):
             return change_finance(data,payload,user,active_users)
         if area=="entry": return change_entry(data,payload,user)
         if area=="import": return bank_import.commit(data,user,payload)
+        if area=="rule": return change_rule(data,payload,user)
         if area=="plan": return advance_contract(data,payload,user) if payload.get("action")=="advance" else change_plan(data,payload,user)
         if area=="template": return change_templates(data,payload,user,now.date())
     raise ValueError("Invalid action")
@@ -214,7 +215,7 @@ def restore_record(data,module,user,active_users,doc,now):
     payload={"action":"create","id":rid,"name":source.get("name"),"birth":source.get("birth",""),"profile_type":source.get("profile_type","baby"),"currency":source.get("currency","EUR")}
     mutate(data,module,payload,user,active_users,now)
     record=collection(data,module)[rid]
-    groups=("events",) if module=="family" else ("entries","budgets","contracts","goals","templates")
+    groups=("events",) if module=="family" else ("entries","budgets","contracts","goals","templates","rules")
     for group in groups:
         rows=source.get(group,{})
         if not isinstance(rows,dict) or len(rows)>(10000 if group in ("events","entries") else 1000): raise ValueError("Invalid backup records")
@@ -232,6 +233,7 @@ def restore_record(data,module,user,active_users,doc,now):
                     record["events"][key]["start"]=start
             elif group=="entries": mutate(data,module,{**p,"area":"entry","book_id":rid},user,active_users,now)
             elif group=="templates": mutate(data,module,{**p,"area":"template","book_id":rid,"automatic":False},user,active_users,now)
+            elif group=="rules": mutate(data,module,{**p,"area":"rule","book_id":rid},user,active_users,now)
             else: mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
     return rid
 

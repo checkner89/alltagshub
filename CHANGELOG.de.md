@@ -2,6 +2,72 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.69.0
+
+Qualität vor dem Release.
+
+- **Barrierefreiheits-Prüfung:** Jeder Build prüft jetzt die wichtigsten Seiten und den Startseiten-Editor auf Desktop und Smartphone, hell und dunkel, mit axe-core gegen WCAG 2 A und AA. Es wurden keine Verstöße gefunden.
+- **Startseiten-Editor:** Ist Bibliothek, Vorlagen oder Übertragen geöffnet, bleibt die Bearbeitungsleiste nicht mehr oben kleben. So bleiben die Widgets darunter auf dem Smartphone erreichbar.
+- **Ladezeit:** Gemessen braucht jede Seite mit Testdaten 10 bis 30 ms zum Aufbauen, hier war nichts zu ändern.
+- Kompletter Produkttest von 0.63.0 bis 0.69.0 mit allen automatischen Tests und Screenshots auf Deutsch und Englisch, hell und dunkel.
+
+## 0.68.0
+
+Korrekturen aus dem dritten Audit.
+
+- **Startseite:** Der ältere Optionen-Button und sein Bereich heißen jetzt beide „Startoptionen“ und werden nicht mehr mit „Startseite anpassen“ verwechselt.
+- **Rezepte:** „+ ⅓ Portion“ und „+ ½ Portion“ bleiben auf dem Smartphone in einer Zeile.
+- **KI-Einstellungen:** „Verbindung testen“ und „KI-Einstellungen speichern“ kleben nicht mehr aneinander.
+
+## 0.67.0
+
+Finanzen: Kategorieregeln.
+
+- **Kategorieregeln:** Du legst fest, welche Kategorie eine importierte Buchung bekommt, zum Beispiel „REWE“ → Lebensmittel, wahlweise nur für Ausgaben oder Einnahmen. Neue Kontoauszüge und der Bankabruf nutzen sie sofort, die Importvorschau zeigt die Kategorie schon an.
+- **Auf bisherige Buchungen anwenden:** Importierte Buchungen, die noch die Kategorie „Bank“ haben, bekommen ihre Kategorie nachträglich. Selbst geänderte Kategorien bleiben unberührt.
+- **Monatsübersicht:** zeigt, wie sich die Ausgaben gegenüber dem Vormonat verändert haben.
+- Regeln sind Teil der Sicherung und Wiederherstellung eines Finanzbuchs.
+
+## 0.66.0
+
+Vier neue Widgets für die Startseite mit echten Daten.
+
+- **Wetter:** Zustand und Temperatur aus einer Wetter-Entität in Home Assistant, ab Größe M mit Luftfeuchte und Wind. Standard ist die Entität des Wandmodus oder die erste vorhandene, eine andere wählst du über das Zahnrad.
+- **Abfuhr:** die nächste Abholung aus einem Kalender, zum Beispiel „Morgen · Papiertonne“, am Vortag mit Hinweis zum Rausstellen. Standard ist der Kalender aus der Müllabfuhr-Einstellung.
+- **Einkaufsbudget:** was im Monat übrig ist, ab Größe M mit Ausgaben und Budget.
+- **Notiz:** dein eigener Text mit bis zu 500 Zeichen, auch mehrere Notizen. Notiztexte landen nicht in exportierten Layout-Dateien.
+
+## 0.65.0
+
+Kalender und Familie.
+
+- **Termine filtern:** Über der Tagesagenda grenzt „Termine filtern“ die geladenen Termine nach Kalender und Titel ein. Anwenden übernimmt die Auswahl, Zurücksetzen zeigt wieder alles. Aufgaben, Essen, Ferien und deine gespeicherten Kalenderverbindungen bleiben unverändert, es gibt keine zusätzlichen Kalenderabfragen.
+- **Drei Ansichten:** Woche, Liste nach Datum oder Je Kalender. Mehrtägige Termine stehen in der Liste an jedem Tag und je Kalender einmal.
+- **Familienprofile:** Auch dort lassen sich Termine filtern. Eine veraltete Vorschau kann nicht mehr als Entwurf übernommen werden.
+
+## 0.64.0
+
+Wandmodus robuster.
+
+- **Kindersperre:** Beim Verlassen fragt das Tablet jedes Mal bei Home Assistant nach, ob eine PIN gesetzt ist. Ein Verbindungsfehler oder eine unklare Antwort hebt die Sperre nie auf, stattdessen gibt es „Erneut versuchen“. Auch das Beenden des Browser-Vollbilds entsperrt nicht.
+- **PIN-Dialog:** funktioniert mit der Tastatur, hält den Fokus im Dialog, stellt ihn beim Abbrechen wieder her und scrollt auf kleinen Querformat-Bildschirmen. Tasten sind mindestens 44 px groß.
+- **Getrennte Sitzungen:** Termine, Fotos und Sperrstatus gehören zum angemeldeten Konto. Wechselt das Konto oder die Freigabe, leert der Wandmodus sie und lädt neu.
+- **Keine veralteten Daten:** Späte Antworten für Kalender oder Fotos zu einem anderen Tag, Ordner oder einer anderen Kalenderauswahl werden verworfen.
+
+## 0.63.0
+
+Anpassbare Startseite. Die Roadmap-Schritte 0.63.0 bis 0.63.9 erscheinen gemeinsam in dieser Version.
+
+- **Bearbeitungsmodus:** „Startseite anpassen“ öffnet eine Leiste mit Widget, Vorlagen, Rückgängig und Mehr. Gespeichert wird erst mit Fertig, Abbrechen verwirft den Entwurf. Im normalen Alltag sind keine Bearbeitungselemente zu sehen.
+- **Zwölf Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Vorräte, Hauswartung, Hinweise, Wochenziele und Schnellaktionen in einer durchsuchbaren Bibliothek mit Gruppen. Angeboten wird nur, was eingeschaltet und für dich freigegeben ist.
+- **Vier Größen mit eigenem Inhalt:** S zeigt eine Kennzahl, M die Kennzahl mit dem Nächsten, L eine Liste zum Abhaken, XL die Liste über die volle Breite. Die Größe änderst du über S M L XL, am Desktop durch Ziehen an der Ecke, auf dem Smartphone über die Auswahl.
+- **Optionen je Widget:** wessen Aufgaben, heute oder diese Woche und wie viele Einträge. Das Aufgaben-Widget kannst du mehrfach hinzufügen.
+- **Verschieben:** am Griff mit Maus, Finger oder Stift, durch langes Drücken auf Touchgeräten oder mit den Pfeiltasten. Die anderen Karten rücken nach, nichts überlappt. Rückgängig geht auch mit Strg+Z.
+- **Layouts je Gerät:** Desktop, Tablet, Smartphone und Wandtablet haben jeweils ein eigenes Layout im HA-Konto. Eine neue Geräteart bekommt automatisch ein passendes Layout aus einem vorhandenen.
+- **Vorlagen:** Alltag, Mein Tag, Familienzentrale, Küche & Einkauf, Minimalistisch und Wandtablet. Das Wandtablet behält Uhr, Wetter und die diskrete Ansicht über den Widgets.
+- **Import und Export:** Layout von einem anderen Gerät übernehmen oder als Datei übertragen. Die Datei enthält nur Widgets, Größen und Optionen, keine Personen und keine Haushaltsdaten.
+- **Barrierefreiheit:** Verschieben per Tastatur mit Ansage, der Fokus bleibt am bearbeiteten Element, 44 px Bedienflächen (52 px am Wandtablet), reduzierte Bewegung wird beachtet.
+
 ## 0.62.1
 
 - **Marke und Seitenleiste:** Am Desktop steht das Logo jetzt oben in der Seitenleiste, Logo und Seitenleiste bilden eine Spalte statt zwei getrennter Flächen. Eingeklappt bleibt das Logo sichtbar. „Seitenleiste einklappen“ steht jetzt ganz unten in der Seitenleiste. Ist die Home-Assistant-Seitenleiste angedockt, fällt der zusätzliche Menübutton weg.

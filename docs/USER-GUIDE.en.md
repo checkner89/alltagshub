@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.62.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.69.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -64,6 +64,24 @@ Setup requires HA administrator rights. All settings live in the Alltagshub pane
 
 ## 2. Navigation and dashboard
 
+### Customize the start page (from 0.63.0)
+
+Use **Customize start page** next to the start options to put your start page together. In everyday use you only see your cards; edit controls appear only in edit mode.
+
+- **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, shopping budget, pantry, maintenance, reminders, weather, collection, weekly goals, quick actions and note. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
+- **Weather, collection, budget and note (from 0.66.0):** Weather shows a Home Assistant weather entity, by default the wall display one or the first available. Collection shows the next pickup from a calendar, by default the calendar from the waste collection setting, and a reminder the day before. Shopping budget shows what is left this month. Note shows your own text, entered with the gear; you can add several notes. Note texts are never exported.
+
+Screenshot: [Weather, collection, budget and note widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-widgets.png)
+- **Sizes:** S shows a number, M a number with what comes next, L a list to tick off, XL the list across the full width. On desktop pick S, M, L, XL or drag the corner at the bottom right; on phones use the picker.
+- **Options:** the gear sets per widget whose tasks it shows, today or the whole week, and the most entries it lists.
+- **Moving:** use the ⋮⋮ grip with mouse or finger, on touch devices also a long press on a card, or the arrow keys when the grip has focus. Other cards move along; nothing overlaps.
+- **Undo** reverts the last step (also Ctrl+Z or Cmd+Z). **Templates** offers Everyday, My day, Family hub, Kitchen & shopping, Minimal and Wall tablet. **More** copies the layout of another device, exports or imports it as a file, or restores the default. The file only holds widgets, sizes and options, no people and no household data.
+- **Saving:** only **Done** saves, **Cancel** discards the draft. The layout is stored in your Home Assistant account and applies to the current device type only: desktop, tablet, phone or wall tablet. On a new device type a fitting layout is generated from an existing one, which you then adjust independently. Every family member has their own start page with their own account.
+- **Wall tablet:** in kiosk mode the clock, weather and discreet view stay above the widgets, with larger type and touch targets.
+- Until you customize it, the familiar start page stays as it is.
+
+Screenshots: [Start page (desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-desktop-light.png) · [Edit mode (desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-desktop-edit-light.png) · [Start page (phone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-mobile-light.png) · [Editing (phone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-mobile-edit-light.png) · [Wall tablet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-kiosk-light.png)
+
 **Today (from 0.62.0):** Today greets you by name depending on the time of day and sums up the day in one line: date, open tasks and what is for dinner. Hints such as low stock are collected in one card.
 
 **Date format (from 0.62.0):** One format everywhere: this year "Fri 18 Dec", other years "18 Dec 2027", months as "Dec 2026", durations as "25 min" or "1 h 30 min".
@@ -82,7 +100,7 @@ Setup requires HA administrator rights. All settings live in the Alltagshub pane
 
 **Page order:** Every page shows content first, then tools and setup. On phones, **Today** runs Appointments, Tasks, Menu, Shopping list, Family. Create new entries with the **+** in the header (task, shopping item, recipe, meal, maintenance) or directly inside each card; since 0.49.1 there is no separate Quick add card. The former "Weekly progress & household status" cards no longer appear on Today; family progress with stars and goals shows as its own card, and the week summary and insights live in **Calendar** and **Statistics**. In **Calendar**, the week selector is followed by the week summary and the days; empty days collapse to a compact row. Calendar connection, holidays and task distribution follow below. In **Meal plan**, the week comes before the collapsed **Suggest the week automatically** section. In **Pantry**, the stock list comes before **Add stock**; while editing an item the form is on top.
 
-**Customize view** opens **Customize Today** right below the page title with the Today card selection; tap again to close it. Inside it, **Show tasks for** sets whose tasks Today shows and **Open on start** whether Alltagshub opens on Today or Calendar. Both save immediately and apply to your HA account on every device; the former "My dashboard" editor is gone.
+**Start options** opens the area of the same name right below the page title with the Today card selection; tap again to close it. Inside it, **Show tasks for** sets whose tasks Today shows and **Open on start** whether Alltagshub opens on Today or Calendar. Both save immediately and apply to your HA account on every device; the former "My dashboard" editor is gone.
 
 The **Shopping list** card on Today lets you tick items off even when a Home Assistant list is selected on the shopping page; the card always shows the Alltagshub list. From 0.59.0 the card header then says “Alltagshub list” so it is clear which list you are ticking off.
 
@@ -131,6 +149,8 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 
 **Everyday → Calendar** (from 0.51.0) shows the week as a date strip with arrows and **Today**, then the week's school breaks and holidays (or the next ones), then the days with events, meals and tasks, and the week summary at the end. Tap a date to show only that day; **Whole week** shows all days again.
 
+- Use **Filter events** above the daily agenda to filter loaded native events by calendar and title. **Apply** updates the view; **Reset** shows all events. Tasks, meals, regional school breaks and holidays, and saved calendar connections remain unchanged. No additional calendar data is requested; the filter is held only in the current session's memory. Overlap detection still considers all loaded calendars.
+- Under Event view, select **Week**, **List** (grouped by date) or **By calendar**. Both lists reuse the same loaded events for the selected week and the same filters. Multi-day events appear on each relevant day in the list and once per calendar in By calendar. Tasks, meals and regional holidays remain in the week plan. More events expands the existing in-memory list without another calendar request. The view selection is temporary for the current session.
 - At the bottom under **Manage calendars** (without connected calendars: **Connect calendars**), select up to five HA calendars and set each calendar's type (events, holidays, school breaks, birthdays, absences). **Show on Today**, **Refresh now** and the school break and holiday status live there too. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh now** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. From 0.52.0, calendar selection, calendar types and the Today preview apply to your HA account on every device; event contents are not saved. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
 - Under **Settings → General → Calendar → Waste collection & pickup dates** (from 0.51.1, previously in Calendar), an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. From 0.59.0 the general limit is 500 tasks (previously 100); when it is reached, the preview lists the skipped dates. If the calendar does not answer, the check names the reason from 0.59.0 (no answer, unavailable, unreadable answer) and the last successful sync. Alltagshub retries every 30 minutes without creating duplicate tasks. Pickup dates in the task description read 12.06.2027 instead of 2027-06-12 from 0.59.0.
 
@@ -333,6 +353,10 @@ Apply booking templates once or repeat monthly, quarterly or yearly. Only the ow
 
 **Import a bank statement (from 0.62.0):** Under "Statements & bank" choose a CSV export or a CAMT file (XML) from your bank. Alltagshub reads the file in Home Assistant, shows a preview with new and already existing bookings and imports only after you confirm. Importing the same or an overlapping file again adds nothing twice. The file never leaves Home Assistant.
 
+**Category rules (from 0.67.0):** under "Statements & bank" → **Category rules** you decide which category an imported booking gets, for example "REWE" → Groceries, optionally for expenses or income only. New imports and the bank fetch use the rules right away, and the preview already shows the category. **Apply to earlier bank bookings** assigns all imported bookings that still have the category "Bank". Categories you changed yourself stay as they are. The monthly overview also shows how expenses changed compared with the previous month.
+
+Screenshot: [Category rules](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-finance-rules.png)
+
 **Automatic fetch through Enable Banking (optional, from 0.62.0):** Enable Banking offers a free mode for personal use with your own accounts. An HA admin sets it up once: register at enablebanking.com, create an application, enter the redirect address shown in Alltagshub, link your own accounts in the Enable Banking portal and save the app ID and private key in Alltagshub. Then the owner of a finance book connects an account with "Connect bank"; login and TAN happen on the bank's pages. "Fetch now" gets booked transactions of up to the last 90 days. Alltagshub only reads, never starts payments and stores no bank login data. Access expires under the bank's rules, usually after 90 to 180 days, and is then granted again. Home Assistant needs an external HTTPS address for this.
 
 ![Finance – simplified demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-finance.png)
@@ -379,7 +403,7 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 **At night** (10 pm to 6 am) the display gets dimmer; switch that off under **Dimmer at night**.
 
-**Child lock:** Set a PIN of 4 to 8 digits under **Child lock (PIN)**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role.
+**Child lock:** Set a PIN of 4 to 8 digits under **Child lock (PIN)**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role. Leaving the wall display always checks the lock status again. If Home Assistant is unavailable, the wall display stays active; select **Try again** after reconnecting. Account or access-session changes clear the wall display, PIN entry and cached calendar and photo data. Delayed responses from a previous session or media selection are discarded. Enter PIN digits using the keyboard, use Backspace to remove a digit, or Escape to cancel the PIN dialog without leaving wall mode. The browser may first use Escape to exit native fullscreen; wall mode and the PIN lock remain active. Tab stays in the active view. The screensaver can also be dismissed using the keyboard.
 
 **Recommended account:** Give the tablet its own non-admin Home Assistant account. Under **Users & access**, role **Member** with “may change other people's tasks” lets everyone tick off their chores on the wall. Role **Kiosk** or **Display** shows the view without ticking off.
 
@@ -536,7 +560,7 @@ actions:
       message: "{{ states('todo.alltagshub_einkaufsliste') }} items on the shopping list"
 ```
 
-**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.62.1` in HA. Configure a manual card:
+**Lovelace:** Add JavaScript module resource `/haushalt_planer_static/overview-card.js?v=0.69.0` in HA. Configure a manual card:
 
 ```yaml
 type: custom:alltagshub-overview-card
@@ -576,7 +600,7 @@ The setup assistant only enables the modules you pick in “What do you want to 
 
 **AI prompt templates (0.13):** Two generic prompts per supported AI mode populate only an empty text field. They contain no household data. Your own text remains intact; each request still requires explicit confirmation.
 
-**Calendars and connectivity interruptions (0.20.9):** Weekly and family calendars suppress requests when offline connectivity is detected. Previously loaded, still authorized events remain visible while refreshing. When automatic refresh is enabled, reconnection triggers a read on the next eligible refresh cycle; manual mode remains manual. Profile, account, week, source or permission changes discard the affected cache. Event content is not persisted.
+**Calendars and connectivity interruptions (0.20.9):** Weekly and family calendars suppress requests when offline connectivity is detected. Previously loaded, still authorized events remain visible while refreshing. When automatic refresh is enabled, reconnection triggers a read on the next eligible refresh cycle; manual mode remains manual. Profile, account, week, source or permission changes discard the affected cache. Event content is not persisted. In family profiles, filter already loaded upcoming calendar events by source and title. Searches are not stored and are discarded on profile or account changes. **Copy as draft** requires current, authorized event data and edit permission. The action is disabled when offline or refreshing.
 
 **Cross-device interaction:** The More sheet retains focus on an available item when rerendered. Screen wake lock is retried after an interrupted request if the view is visible and the feature is enabled; browser support remains required. Kitchen shortcuts link shopping, pantry, meal plan and recipes when enabled, without automatic stock or list writes and without bypassing active drafts. Known offline connections refuse new requests; review and retry unsent changes after reconnection.
 

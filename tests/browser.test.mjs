@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
@@ -28,6 +28,183 @@ async function openAI(page,lang,tab='recipes'){await page.goto(url);await page.e
 async function generateAI(page,source){await page.locator('.alltagshub-ai .ai-main').evaluate(d=>{d.open=true});await page.locator('[data-ai-text]').fill(source);await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().waitFor()}
 async function noOverflow(page){const result=await page.evaluate(()=>{const p=window.panel,s=p.shadowRoot,main=s.querySelector('main'),nav=s.querySelector('nav');return {page:document.documentElement.scrollWidth-window.innerWidth,main:main.scrollWidth-main.clientWidth,nav:nav?nav.scrollWidth-nav.clientWidth:0,navDetails:nav&&nav.scrollWidth>nav.clientWidth+2?{width:nav.clientWidth,display:getComputedStyle(nav).display,viewport:innerWidth,children:[...nav.children].map(e=>({label:e.querySelector('summary')?.textContent||e.textContent?.slice(0,40),width:e.clientWidth,scroll:e.scrollWidth,open:e.open,rect:e.getBoundingClientRect().toJSON()}))}:null,offenders:main.scrollWidth>main.clientWidth+2?[...main.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>main.getBoundingClientRect().right+2&&!(e.parentElement&&e.parentElement.getBoundingClientRect().right>main.getBoundingClientRect().right+2)).slice(0,5).map(e=>e.tagName+'.'+String(e.className||'').trim().replace(/\s+/g,'.')+'['+(e.dataset?.action||'')+'] w='+Math.round(e.getBoundingClientRect().width)+' minW='+getComputedStyle(e).minWidth+' parent='+String(e.parentElement?.className||'')+' text='+(e.textContent||'').trim().slice(0,30)+' css='+(()=>{const c=getComputedStyle(e),q=getComputedStyle(e.parentElement);return JSON.stringify({d:c.display,w:c.width,ml:c.marginLeft,mr:c.marginRight,pos:c.position,gc:c.gridColumn,bs:c.boxSizing,pd:q.display,pw:q.width,ppl:q.paddingLeft,pgtc:q.gridTemplateColumns,pct:q.containerType,left:Math.round(e.getBoundingClientRect().left),pleft:Math.round(e.parentElement.getBoundingClientRect().left)})})()):[],viewport:innerWidth}});assert.ok(result.page<=2&&result.main<=2&&result.nav<=2,JSON.stringify(result))}
 try{
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio edit, sizes, options, undo and device layouts '+(dark?'dark':'light'),async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:920},screen:{width:390,height:844},hasTouch:true,colorScheme:dark?'dark':'light'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js'),{installExperienceUI}=await import('/experience-ui.js');installMobileUI(p.constructor,lang);installExperienceUI(p.constructor,lang);
+    const d=p.data,de=lang==='de';d.people=[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}},{id:'q',name:'Mia',days:[0,1,2,3,4,5,6],budget:60,absences:[],reminder:{enabled:false}}];
+    d.rows=[{id:'r1',task:'t',name:de?'Wäsche waschen':'Do the laundry',person:'p',date:d.today,done:false},{id:'r2',task:'t',name:de?'Pflanzen gießen':'Water the plants',person:'q',date:d.today,done:false},{id:'r3',task:'t',name:de?'Spülmaschine ausräumen':'Empty the dishwasher',person:'p',date:d.today,done:true},{id:'r4',task:'t',name:de?'Bad putzen':'Clean the bathroom',person:'p',date:'2026-11-30',done:false}];
+    d.overdue=[{id:'r5',task:'t',name:de?'Altpapier rausbringen':'Take out the paper',person:'q',date:'2026-11-27',done:false}];
+    d.shopping=[{id:'s1',name:de?'Milch':'Milk',done:false},{id:'s2',name:de?'Äpfel':'Apples',quantity:'1 kg',done:false},{id:'s3',name:'Brot',done:true}];
+    d.today_meals={items:[{id:'m1',title:de?'Kürbissuppe':'Pumpkin soup',slot:'lunch',servings:2},{id:'m2',title:de?'Ofengemüse':'Roast vegetables',slot:'dinner',servings:4}],total:2};
+    p.dashboardLayout=p.dashboardDefault();const request=p.request.bind(p);p.request=async (type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.savedStudio=structuredClone(payload.layout);return window.savedStudio}return request(type,payload)};p.render()},lang);
+   const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
+   const shot=async name=>{if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-studio-'+name+'-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'})};
+   const ids=()=>page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioKey));
+   // Normal mode: classic start page and a single quiet entry point.
+   const customize=page.locator('[data-studio-edit]');await customize.waitFor();
+   assert.equal(await page.locator('.studio-grid').count(),0);assert.equal(await page.locator('.studio-editbar').count(),0);
+   await customize.click();
+   await page.locator('.studio-editbar').waitFor();assert.equal(await page.locator('.studio-grid[data-studio-editing="true"]').count(),1);
+   const tasks=page.locator('.studio-widget[data-studio-key="tasks"]');
+   await tasks.locator('[data-studio-size-option="xl"]').click();
+   assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
+   assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.studioFocus),'size-tasks-xl');
+   await page.locator('[data-studio-undo]').click();assert.equal(await tasks.getAttribute('data-studio-size'),'l');
+   await tasks.locator('[data-studio-size-option="xl"]').click();
+   // Library: grouped, searchable, a second task widget with its own options.
+   await page.locator('[data-studio-panel="library"]').click();
+   const panel=page.locator('.studio-panel');await panel.waitFor();
+   assert.ok(await panel.locator('.studio-library-group').count()>=3);
+   await panel.locator('[data-studio-search]').fill(lang==='de'?'Vorräte':'Pantry');
+   assert.equal(await panel.locator('.studio-library-item').count(),1);
+   await panel.locator('[data-studio-search]').fill('');
+   await panel.locator('[data-studio-add="tasks"]').click();
+   assert.ok(!(await panel.locator('[data-studio-add="tasks"]').isDisabled()),'tasks can be added more than once');
+   assert.ok(await panel.locator('[data-studio-add="calendar"]').isDisabled());
+   const second=page.locator('.studio-widget[data-studio-key="tasks-2"]');await second.waitFor();
+   await page.locator('.studio-panel-close').click();
+   await second.locator('[data-studio-settings]').click();
+   const options=second.locator('.studio-options');await options.waitFor();
+   await options.locator('select').first().selectOption('all');
+   await second.locator('.studio-options select').nth(2).selectOption('3');
+   assert.match(await second.getAttribute('aria-label'),lang==='de'?/Aufgaben/:/Tasks/);
+   // Keyboard reordering on the grip.
+   const before=await ids();
+   await page.locator('.studio-widget[data-studio-key="calendar"] [data-studio-grip]').focus();await page.keyboard.press('ArrowUp');
+   const after=await ids();assert.equal(after.indexOf('calendar'),before.indexOf('calendar')-1);
+   await page.waitForFunction(()=>/osition \d/.test(window.panel.shadowRoot.querySelector('[data-studio-live]')?.textContent||''));
+   // Presets are offered but only replace the draft.
+   await page.locator('[data-studio-panel="presets"]').click();assert.ok(await page.locator('[data-studio-preset]').count()>=5);await page.locator('[data-studio-panel="presets"]').click();
+   await noOverflow(page);await shot('desktop-edit');
+   await page.locator('[data-studio-done]').click();
+   await page.waitForFunction(()=>window.savedStudio?.studio?.desktop?.length>0);
+   const desktop=await page.evaluate(()=>window.savedStudio.studio.desktop);
+   assert.deepEqual(desktop.find(x=>x.key==='tasks-2').settings,{person:'all',limit:3});
+   assert.equal(desktop.find(x=>x.id==='tasks'&&!x.key).size,'xl');
+   assert.equal(await page.locator('.studio-controls,.studio-editbar').count(),0);
+   assert.ok(await page.locator('.studio-widget[data-studio-key="tasks"] input[data-toggle="r1"]').count()===1);
+   assert.equal(await page.locator('.studio-widget[data-studio-key="tasks-2"] .studio-row').count(),3);
+   await noOverflow(page);await shot('desktop');
+   // Phone: generated from the desktop layout until it is customized, XL becomes L.
+   await page.setViewportSize({width:390,height:844});await settledNavigation(page);await page.evaluate(()=>{window.panel.notice='';window.panel.render()});
+   await page.locator('.studio-grid[data-studio-device="mobile"]').waitFor();
+   assert.equal(await page.locator('.studio-widget[data-studio-key="tasks"]').getAttribute('data-studio-size'),'l');
+   assert.equal(await page.evaluate(()=>window.savedStudio.studio.mobile),undefined);
+   await noOverflow(page);await shot('mobile');
+   await page.locator('[data-studio-edit]').click();await page.locator('.studio-editbar').waitFor();
+   const sel=page.locator('.studio-widget[data-studio-key="shopping"] .studio-size-select');assert.ok(await sel.isVisible());await sel.selectOption('s');
+   await page.locator('.studio-widget[data-studio-key="calendar"] .studio-size-select').selectOption('s');
+   const order=await ids();
+   await page.evaluate(()=>{
+    const root=window.panel.shadowRoot,source=root.querySelectorAll('.studio-widget')[0].querySelector('[data-studio-grip]'),target=root.querySelectorAll('.studio-widget')[1];
+    let captured=false;source.setPointerCapture=()=>{captured=true};source.hasPointerCapture=()=>captured;source.releasePointerCapture=()=>{captured=false};
+    const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),send=(type,x,y)=>source.dispatchEvent(new PointerEvent(type,{bubbles:true,composed:true,pointerType:'touch',pointerId:7,isPrimary:true,clientX:x,clientY:y,cancelable:true}));
+    send('pointerdown',a.left+5,a.top+5);send('pointermove',b.left+b.width/2,b.top+b.height/2);send('pointercancel',b.left+b.width/2,b.top+b.height/2);
+    send('pointerdown',a.left+5,a.top+5);send('pointermove',b.left+b.width/2,b.top+b.height/2);send('pointerup',b.left+b.width/2,b.top+b.height/2);
+   });
+   assert.deepEqual(await ids(),[order[1],order[0],...order.slice(2)]);
+   await noOverflow(page);await shot('mobile-edit');
+   // Transfer: copy, export, invalid and valid import, all inside the draft.
+   await page.locator('[data-studio-panel="more"]').click();
+   await page.locator('[data-studio-transfer-source]').selectOption('desktop');await page.locator('[data-studio-transfer-copy]').click();
+   assert.equal(await page.locator('.studio-widget[data-studio-key="tasks"]').getAttribute('data-studio-size'),'l');
+   const download=page.waitForEvent('download');await page.locator('[data-studio-transfer-export]').click();assert.equal((await download).suggestedFilename(),'alltagshub-dashboard-layout.json');
+   const file=page.locator('[data-studio-transfer-file]');
+   await file.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"version":99}')});
+   await page.locator('[data-studio-transfer-status]').waitFor();
+   await file.setInputFiles({name:'layout.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'alltagshub-dashboard-layout',version:1,widgets:[{id:'tasks',size:'m'},{id:'shopping',size:'s'}]}))});
+   await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('[data-studio-key="tasks"]')?.dataset.studioSize==='m');
+   assert.deepEqual(await ids(),['tasks','shopping']);
+   await noOverflow(page);await shot('mobile-transfer');
+   await page.locator('[data-studio-cancel]').click();
+   assert.equal(await page.evaluate(()=>window.savedStudio.studio.mobile),undefined);
+   await page.locator('[data-studio-edit]').click();await page.locator('.studio-widget[data-studio-key="calendar"] .studio-size-select').selectOption('s');await page.locator('[data-studio-done]').click();
+   await page.waitForFunction(()=>Array.isArray(window.savedStudio?.studio?.mobile));
+   assert.deepEqual(await page.evaluate(()=>window.savedStudio.studio.desktop),desktop);
+   await noOverflow(page);
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ // 0.69.0: automated WCAG 2 A/AA check (axe-core) of the main pages and the start page editor.
+ for(const [width,height] of [[1280,900],[390,844]])for(const dark of [false,true])await test('accessibility: no WCAG A/AA violations '+width+(dark?' dark':' light'),async()=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<600,colorScheme:dark?'dark':'light'});
+  try{
+   await openAI(page,'de','dashboard');
+   await page.evaluate(async()=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js'),{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,'de');installExperienceUI(p.constructor,'de');p.render()});
+   await page.addScriptTag({path:new URL('../node_modules/axe-core/axe.min.js',import.meta.url).pathname});
+   const found={};
+   for(const view of ['dashboard','week','shopping','meals','recipes','pantry','maintenance','my-tasks','studio','studio-edit']){
+    await page.evaluate(view=>{const p=window.panel;if(view.startsWith('studio')){p.tab='dashboard';p.dashboardLayout={...p.dashboardDefault(),studio:{desktop:[{id:'tasks',size:'l'},{id:'calendar',size:'m'},{id:'shopping',size:'m'},{id:'meals',size:'s'},{id:'family',size:'m'},{id:'hints',size:'m'},{id:'quick',size:'m'}],mobile:[{id:'tasks',size:'l'},{id:'shopping',size:'s'},{id:'meals',size:'s'},{id:'quick',size:'m'}]}}}else p.tab=view;p.render()},view);
+    if(view==='studio-edit'){await page.locator('[data-studio-edit]').click();await page.locator('[data-studio-panel="library"]').click();await page.locator('.studio-widget [data-studio-settings]').first().evaluate(b=>b.click())}
+    const violations=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}})).violations.filter(v=>!['document-title','html-has-lang'].includes(v.id)).map(v=>v.id+': '+v.nodes.slice(0,2).map(n=>JSON.stringify(n.target)).join(' ')));
+    if(violations.length)found[view]=violations;
+   }
+   assert.deepEqual(found,{});
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' Dashboard Studio weather, collection, budget and note widgets',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:920}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+    const de=lang==='de',tomorrow=new Date(p.data.today+'T12:00:00');tomorrow.setDate(tomorrow.getDate()+1);const day=tomorrow.toISOString().slice(0,10);
+    p.hass.states={...(p.hass.states||{}),'weather.home':{entity_id:'weather.home',state:'partlycloudy',attributes:{friendly_name:de?'Zuhause':'Home',temperature:7.4,temperature_unit:'°C',humidity:81,wind_speed:12,wind_speed_unit:'km/h'}},'calendar.waste':{entity_id:'calendar.waste',state:'off',attributes:{friendly_name:de?'Abfall':'Waste',message:de?'Papiertonne':'Paper bin',start_time:day+' 06:00:00'}}};
+    p.data.shopping_budget={month:'2026-11',spent_cents:21450,budget_cents:40000,remaining_cents:18550,entries:[],count:3};
+    p.dashboardLayout={...p.dashboardDefault(),studio:{desktop:[{id:'weather',size:'s'},{id:'waste',size:'s',settings:{entity:'calendar.waste'}},{id:'budget',size:'m'},{id:'notes',size:'m',settings:{text:de?'Oma Geburtstag am Samstag':'Grandma birthday on Saturday'}}]}};
+    const request=p.request.bind(p);p.request=async(type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.saved=structuredClone(payload.layout);return window.saved}return request(type,payload)};p.render()},lang);
+   const grid=page.locator('.studio-grid');await grid.waitFor();
+   const weather=page.locator('[data-studio-key="weather"]');assert.match(await weather.textContent(),/7 °C/);assert.match(await weather.textContent(),lang==='de'?/Teils bewölkt/:/Partly cloudy/);
+   assert.match(await page.locator('[data-studio-key="waste"]').textContent(),lang==='de'?/Morgen.*Papiertonne/:/Tomorrow.*Paper bin/);
+   assert.match(await page.locator('[data-studio-key="budget"]').textContent(),/185/);
+   assert.match(await page.locator('[data-studio-key="notes"]').textContent(),lang==='de'?/Oma/:/Grandma/);
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-studio-widgets.png',import.meta.url).pathname,animations:'disabled'});
+   // A second note with its own text, edited through the gear; exported files never contain note text.
+   await page.locator('[data-studio-edit]').click();await page.locator('[data-studio-panel="library"]').click();
+   await page.locator('[data-studio-add="notes"]').click();await page.locator('.studio-panel-close').click();
+   const second=page.locator('[data-studio-key="notes-2"]');await second.locator('[data-studio-settings]').click();
+   await second.locator('textarea').fill('Milch holen');await second.locator('textarea').blur();
+   await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('[data-studio-key="notes-2"] .studio-note')?.textContent==='Milch holen');
+   await page.locator('[data-studio-panel="more"]').click();
+   const download=page.waitForEvent('download');await page.locator('[data-studio-transfer-export]').click();
+   const text=await (await download).createReadStream().then(s=>new Promise(r=>{let d='';s.on('data',c=>d+=c);s.on('end',()=>r(d))}));
+   assert.doesNotMatch(text,/Milch|Oma|Grandma/);assert.match(text,/calendar\.waste/);
+   await page.locator('[data-studio-done]').click();await page.waitForFunction(()=>window.saved?.studio?.desktop?.some(x=>x.key==='notes-2'&&x.settings?.text==='Milch holen'));
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio wall tablet template '+(dark?'dark':'light'),async()=>{
+  const page=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true,colorScheme:dark?'dark':'light'});
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{const p=window.panel,{installDeviceUI}=await import('/device-ui.js'),{installExperienceUI}=await import('/experience-ui.js');
+    localStorage.setItem('alltagshub:device:v1:'+p.hass.user.id,JSON.stringify({mode:'kiosk',theme:'system'}));
+    installDeviceUI(p.constructor,lang);installExperienceUI(p.constructor,lang);p.dashboardLayout={...p.dashboardDefault(),studio:{desktop:[{id:'tasks',size:'xl'}]}};
+    const request=p.request.bind(p);p.request=async(type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.savedWall=structuredClone(payload.layout);return window.savedWall}return request(type,payload)};p.render()},lang);
+   const toolbar=page.locator('.studio-toolbar');
+   assert.equal(await toolbar.getAttribute('data-studio-device'),'kiosk');
+   await page.locator('[data-studio-edit]').click();await page.locator('[data-studio-panel="presets"]').click();
+   await page.locator('[data-studio-preset="wall"]').click();
+   await page.locator('[data-studio-done]').click();
+   await page.waitForFunction(()=>window.savedWall?.studio?.kiosk?.length>0);
+   assert.deepEqual(await page.evaluate(()=>window.savedWall.studio.desktop),[{id:'tasks',size:'xl'}]);
+   assert.equal(await page.locator('.experience-tablet .experience-wall-grid').count(),0);
+   assert.equal(await page.locator('.studio-wall-header [data-wall-clock]').count(),1);
+   const clock=page.locator('.studio-wall-header [data-wall-clock]');assert.ok(await clock.isVisible());assert.match(await clock.textContent(),/\d{2}:\d{2}/);await page.waitForFunction(()=>{const root=window.panel.shadowRoot,clock=root.querySelector('.studio-wall-header [data-wall-clock]'),header=root.querySelector('header');if(!clock)return false;const b=clock.getBoundingClientRect();return b.top>=(header?.getBoundingClientRect().bottom||0)-1&&b.bottom<=innerHeight});
+   const clockBox=await clock.boundingBox(),gridBox=await page.locator('.studio-grid').boundingBox();assert.ok(clockBox.y<gridBox.y&&clockBox.y+clockBox.height<=768,'Wall clock must be fully visible above the grid and below the sticky header');
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-studio-kiosk-'+(dark?'dark':'light')+'.png',import.meta.url).pathname,animations:'disabled'});
+   await page.locator('.studio-wall-header button').filter({hasText:lang==='de'?'Diskrete Ansicht':'Discreet view'}).click();
+   await page.locator('.wall-discreet').waitFor();
+   assert.equal(await page.locator('.studio-grid,.experience-today,.studio-toolbar').count(),0);
+   await page.locator('.wall-discreet button').click();
+   await page.locator('.studio-grid[data-studio-device="kiosk"]').waitFor();await noOverflow(page);
+  }finally{await page.close()}
+ });
  if(process.env.ALLTAGSHUB_CAPTURE==='1')await test('marketplace screenshots',async()=>{
    const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
    for(const lang of ['de','en']){
@@ -212,6 +389,26 @@ try{
    await noOverflow(page);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' 0.67 finance category rules and month comparison',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+   await open(page,lang,false);
+   await page.evaluate(async lang=>{const p=window.panel,{installFinanceUI}=await import('/finance-phase5-ui.js');installFinanceUI(p.constructor,lang);const {installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.preferences.finance_enabled=true;const send=p._hass.callWS;p._hass.callWS=async v=>{window.calls.push(v);if(v.type.endsWith('/bank'))return {configured:false,admin:false,links:[]};if(v.type.endsWith('/private'))return {id:'book',changed:true};return send(v)};p.privateItems=[{id:'book',name:'Book'}];p.privateId='book';p.privateRecord={id:'book',name:'Book',currency:'EUR',can_manage:true,revision:5,rows:[],budgets:[],contracts:[],goals:[],templates:[],totals:{booked:{income:0,expense:20000,balance:-20000},planned:{income:0,expense:0,balance:0}},history:[{month:'2026-10',income:0,expense:15000},{month:'2026-11',income:0,expense:20000}],categories:[{name:'Lebensmittel',amount:12000}],rules:[{id:'r1',match:'REWE',category:'Lebensmittel',direction:'expense'}],month:'2026-11',page:0,page_size:40,total:0};p.privateFetch=async()=>{};p.tab='finance';p.render()},lang);
+   const rules=page.locator('.bank-rules');await rules.waitFor();
+   assert.match(await page.locator('[data-finance-compare]').textContent(),/\+.*50/);
+   await rules.locator('summary').click();
+   assert.match(await rules.textContent(),/REWE.*Lebensmittel/);
+   await rules.locator('[data-rule-field="match"]').fill('Stadtwerke');await rules.locator('[data-rule-field="category"]').fill(lang==='de'?'Wohnen':'Housing');await rules.locator('[data-rule-field="direction"]').selectOption('expense');
+   await rules.locator('[data-action="private-rule-add"]').click();
+   await page.waitForFunction(()=>window.calls.some(v=>v.payload?.area==='rule'&&v.payload.action==='add'));
+   const add=await page.evaluate(()=>window.calls.find(v=>v.payload?.area==='rule'&&v.payload.action==='add').payload);
+   assert.deepEqual([add.book_id,add.revision,add.match,add.direction],['book',5,'Stadtwerke','expense']);assert.match(add.id,/^[0-9a-f]{32}$/);
+   await page.locator('.bank-rules [data-action="private-rule-apply"]').click();
+   await page.waitForFunction(()=>window.calls.some(v=>v.payload?.area==='rule'&&v.payload.action==='apply'));
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.locator('.bank-import').screenshot({path:new URL('../assets/screenshots/'+lang+'-finance-rules.png',import.meta.url).pathname,animations:'disabled'});
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' household member without HA admin can add a task through the editor',async()=>{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);
   await page.evaluate(()=>{const p=window.panel;p._hass.user.is_admin=false;p.data.access={...(p.data.access||{}),role:'member',restricted:false,actions:['task_add','toggle']};p.render()});
   assert.ok(await page.evaluate(()=>window.panel.quickOptions().some(([k])=>k==='task')));
@@ -273,12 +470,27 @@ for(const lang of ['de','en'])await test(lang+' audit demo tomorrow across week 
 for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days aligned and checklists collapsed',async()=>{const page=await browser.newPage({viewport:{width:1280,height:920}});try{await open(page,lang,false);await page.evaluate(()=>window.panel.startDemo());await demoRoute(page,'calendar');const cards=page.locator('.week-grid .day-card');assert.equal(await cards.count(),7);assert.equal(await page.locator('.week-grid .demo-checklist[open]').count(),0);const rects=await cards.evaluateAll(els=>els.map(e=>({x:e.offsetLeft,y:e.offsetTop,h:e.offsetHeight})));assert.equal(rects[0].y,rects[1].y);assert.ok(rects[2].y>rects[0].y);await page.setViewportSize({width:320,height:844});await noOverflow(page)}finally{await page.close()}});
  for(const lang of ['de','en'])await test(lang+' school organization profile responsive and private fields visible',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);await page.evaluate(lang=>{const p=window.panel;p.tab='family';p.data.preferences.family_enabled=true;const local=lang==='de',tr=(a,b)=>local?a:b,when='2026-12-01T10:00:00+01:00';const event=(id,kind,fields)=>({id,kind,start:when,end:when,note:'',...fields});p.privateId='school';p.privateItems=[{id:'school',name:'Leo',profile_type:'child'},{id:'parent',name:'Erika',profile_type:'senior'},{id:'personal',name:tr('Meine Aufgaben','My tasks'),profile_type:'personal'}];const grade=event('g1','grade',{subject:tr('Mathematik','Mathematics'),title:tr('Klassenarbeit','Exam'),grade:local?'2+':'B+'}),todo=event('t1','homework',{title:tr('Lesetagebuch fertigstellen','Finish reading journal'),subject:tr('Deutsch','English'),done:false}),meeting=event('e1','parent_meeting',{title:tr('Elternabend','Parent meeting'),occurrence:'2026-12-03T19:00:00+01:00'});p.privateRecord={id:'school',name:'Leo',profile_type:'child',can_manage:true,revision:0,organization:{open_count:1,overdue_count:0,open_todos:[todo],recent_grades:[grade],grade_count:1},rows:[grade,todo,meeting],upcoming:[meeting],page:0,page_size:40,total:3};p.render()},lang);assert.equal(await page.locator('[data-private-select]').inputValue(),'school');assert.ok(await page.getByRole('heading',{name:'Leo',exact:true}).isVisible());assert.ok(await page.locator('[data-action="private-toggle-todo"]').first().isVisible());assert.ok(await page.locator('[data-action="private-new-event"][data-id="grade"]').isVisible());await noOverflow(page)}finally{await page.close()}});
  for(const lang of ['de','en'])await test(lang+' family calendar automatically loads, deduplicates and never copies without review',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});try{await openFamilyCalendar(page,lang);await page.locator('.family-calendar-selection>summary').click();await page.locator('[data-family-calendar="calendar.school"]').check();assert.equal(await page.locator('[data-family-calendar-auto]').count(),0);await page.locator('.family-calendar-row').first().waitFor();assert.equal(await page.locator('.family-calendar-row').count(),1);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/calendar_read')).length),2);
+ const familySelection=await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('alltagshub:family-calendars:'))));
+ await page.locator('.family-calendar-filter>summary').click();
+ await page.locator('[data-family-filter-source]').selectOption('calendar.school');
+ await page.locator('[data-family-filter-query]').fill('no matching fixture');
+ await page.locator('[data-family-filter-apply]').click();
+ assert.equal(await page.locator('.family-calendar-row').count(),0);
+ await page.locator('[data-family-filter-query]').fill(lang==='de'?'elternabend':'parent meeting');
+ await page.locator('[data-family-filter-apply]').click();
+ assert.equal(await page.locator('.family-calendar-row').count(),1);
+ assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/calendar_read')).length),2);
+ assert.equal(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('alltagshub:family-calendars:')))),familySelection);
+ await noOverflow(page);
+ if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-family-calendar-filter-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
+ await page.locator('[data-family-filter-reset]').click();await page.locator('.family-calendar-filter>summary').click();
+
  await page.evaluate(()=>{const p=window.panel,old=p._hass.callWS;window.familyConnection={connected:false};p.platformClient.adapter.connection=()=>window.familyConnection;p._hass.callWS=async v=>{if(v.type.endsWith('/calendar_read')&&!window.familyReleased){window.familyBlocked=true;await new Promise(r=>window.familyRelease=r)}return old(v)};p.render()});
- assert.equal(await page.locator('[data-family-calendar-load]').isDisabled(),true);assert.equal(await page.locator('.family-calendar-row').count(),1);
+ assert.equal(await page.locator('[data-family-calendar-load]').isDisabled(),true);assert.equal(await page.locator('.family-calendar-row').count(),1);assert.equal(await page.locator('[data-family-calendar-copy]').isDisabled(),true);
  await page.evaluate(()=>{window.familyConnection.connected=true;window.panel.render()});await page.waitForFunction(()=>window.familyBlocked);
  assert.equal(await page.locator('.family-calendar-row').count(),1);await page.evaluate(()=>{window.familyReleased=true;window.familyRelease()});
  await page.waitForFunction(()=>window.calls.filter(v=>v.type.endsWith('/calendar_read')).length===4);await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('[data-family-calendar-load]').disabled);
- await noOverflow(page);await page.locator('[data-family-calendar-copy]').click();await page.locator('[data-dialog-confirm]').click();await page.waitForFunction(()=>window.panel.privateDraft?.kind==='school_event');assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/private')&&!['list','detail'].includes(v.payload?.action)).length),0);assert.equal(await page.evaluate(()=>window.panel.privateDraft.title),lang==='de'?'Elternabend · Beispiel':'Parent meeting · sample');await page.evaluate(()=>{const p=window.panel;p.privateDraft=null;p.privateId='other';p.privateRecord={id:'other',name:'Other',profile_type:'personal',rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0};p.render()});assert.equal(await page.locator('.family-calendar-row').count(),0);assert.equal(await page.locator('[data-family-calendar="calendar.school"]').isChecked(),false);assert.equal(await page.evaluate(()=>Object.values(localStorage).some(x=>x.includes('Elternabend · Beispiel')||x.includes('Parent meeting · sample'))),false)}finally{await page.close()}});
+ await noOverflow(page);assert.equal(await page.locator('[data-family-calendar-copy]').isEnabled(),true);await page.locator('[data-family-calendar-copy]').click();await page.locator('[data-dialog-confirm]').click();await page.waitForFunction(()=>window.panel.privateDraft?.kind==='school_event');assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/private')&&!['list','detail'].includes(v.payload?.action)).length),0);assert.equal(await page.evaluate(()=>window.panel.privateDraft.title),lang==='de'?'Elternabend · Beispiel':'Parent meeting · sample');await page.evaluate(()=>{const p=window.panel;p.privateDraft=null;p.privateId='other';p.privateRecord={id:'other',name:'Other',profile_type:'personal',rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0};p.render()});assert.equal(await page.locator('.family-calendar-row').count(),0);assert.equal(await page.locator('[data-family-calendar="calendar.school"]').isChecked(),false);assert.equal(await page.evaluate(()=>Object.values(localStorage).some(x=>x.includes('Elternabend · Beispiel')||x.includes('Parent meeting · sample'))),false)}finally{await page.close()}});
  for(const lang of ['de','en'])for(const tab of ['recipes','meals','shopping'])await test(lang+' AI '+tab+' consent, preview, editable draft only',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});try{await openAI(page,lang,tab);await page.locator('.alltagshub-ai .ai-main').evaluate(d=>{d.open=true});await page.locator('[data-ai-text]').fill('Explicit sample text');await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-cancel]').click();assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/ai_draft')).length),0);await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().waitFor();await noOverflow(page);{const sent=await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/ai_draft'))[0].payload.text);if(tab==='meals'){assert.ok(sent.startsWith('Explicit sample text\n\n'));assert.doesNotMatch(sent,/Eigene Rezepte des Haushalts|own recipes/);assert.match(sent,lang==='de'?/Jahreszeit: (Winter|Frühling|Sommer|Herbst) – bevorzugt saisonale Zutaten/:/Season: (winter|spring|summer|autumn) – prefer seasonal ingredients/)}else assert.equal(sent,'Explicit sample text')}await page.locator('[data-ai-adopt]').first().click();const draft=await page.evaluate(tab=>{const p=window.panel;return ({recipes:p.recipeDraft,meals:p.mealDraft,shopping:p.shoppingDraft,family:p.privateDraft})[tab]},tab);assert.ok(draft);if(tab==='recipes'){assert.equal(draft.yield,'2');assert.match(draft.title,/Pasta|pasta/);assert.equal(draft.id,'')}if(tab==='meals'){assert.equal(draft.recipe_id,'');assert.equal(draft.generated_recipe.ingredients,'200 g Rice');assert.equal(draft.servings,2);assert.ok(await page.locator('.meal-generated-recipe').isVisible())}if(tab==='shopping')assert.equal(draft.quantity,'2');if(tab==='family'){assert.equal(draft.kind,'todo');assert.equal(draft.start,'')}assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')||v.type.endsWith('/private')&&!['list','detail'].includes(v.payload?.action)).length),0);assert.equal(await page.evaluate(()=>Object.values(localStorage).some(x=>x.includes('Explicit sample text'))),false)}finally{await page.close()}});
  for(const lang of ['de','en'])await test(lang+' family view has no generic AI and native date fields stay inside cards',async()=>{
   const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});
@@ -927,7 +1139,49 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await page.locator('.insights-dashboard,.regional-holidays').count(),0)
   }finally{await page.close()}
  });
- await test('multi calendar selection, read-only request and access downgrade',async()=>{const page=await browser.newPage({viewport:{width:768,height:900}});try{const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await page.bringToFront();await page.evaluate(async ({fixture})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');window.calendarCalls=[];h.hass={user:{id:'calendar-test',is_admin:true},locale:{language:'en'},themes:{darkMode:false},states:{'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Home events'}},'calendar.work':{entity_id:'calendar.work',state:'off',attributes:{friendly_name:'Work events'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return {...fixture,access:{role:'admin',managed:false,restricted:false,actions:[]}};if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/calendar_read')){window.calendarCalls.push(v);return {events:[{calendar:'calendar.home',start:'2026-11-25',end:'2026-11-26',summary:'<Home event>'},{calendar:'calendar.work',start:'2026-11-26T08:00:00+01:00',end:'2026-11-26T09:00:00+01:00',summary:'Work event'},...Array.from({length:35},(_,i)=>({calendar:'calendar.work',start:'2026-11-27T08:00:00+01:00',end:'2026-11-27T09:00:00+01:00',summary:'Extra event '+i}))],failed:[]}};throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(h);window.host=h},{fixture});await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});await page.evaluate(()=>{window.panel=window.host.innerPanel});await route(page,'week');const info=await page.evaluate(()=>{const p=window.panel;p.render();return {tab:p.tab,role:p.data?.access?.role,restricted:p.data?.access?.restricted,hidden:document.hidden,user:p.hass?.user?.id,week:p.data?.calendar_week,wizard:p.wizard,accessGate:p.accessGate,accessAdmin:!!p.accessAdmin,accessPersonal:p.accessPersonal,platformPanel:p.platformPanel,render:p.render.toString().slice(0,350),main:!!p.shadowRoot.querySelector('main'),overlay:!!p.shadowRoot.querySelector('.native-calendar-overlay')}});assert.equal(info.overlay,true,JSON.stringify({info,errors}));assert.equal(await page.locator('.calendar-settings').getAttribute('open'),null);await page.locator('.calendar-settings>summary').click();assert.equal(await page.locator('[data-calendar-auto]').count(),0);await page.locator('[data-native-calendar="calendar.home"]').check();assert.ok(await page.locator('[data-native-calendar="calendar.work"]').isVisible());await page.locator('[data-native-calendar="calendar.work"]').check();await page.locator('[data-calendar-load]').click();await page.getByText('<Home event>',{exact:true}).waitFor();assert.equal(await page.getByText('Work event',{exact:true}).count(),1);assert.equal(await page.locator('.calendar-event').count(),30);await page.locator('[data-calendar-more]').click();assert.equal(await page.locator('.calendar-event').count(),37);await page.locator('.calendar-settings>summary').click();await route(page,'dashboard');await route(page,'week');assert.equal(await page.locator('.calendar-event').count(),37);assert.equal(await page.locator('.calendar-settings').getAttribute('open'),null);await page.evaluate(()=>{const p=window.panel;p.hass={...p.hass,states:{'calendar.home':p.hass.states['calendar.home']}};p.render()});await page.waitForFunction(()=>window.calendarCalls.at(-1)?.payload.calendars.length===1);await page.getByText('<Home event>',{exact:true}).waitFor();assert.equal(await page.getByText('Work event',{exact:true}).count(),0);assert.equal(await page.locator('.calendar-event').count(),1);assert.equal(await page.locator('[data-native-calendar="calendar.work"]').count(),1);assert.deepEqual(await page.evaluate(()=>window.calendarCalls[0].payload.calendars),['calendar.home','calendar.work']);assert.deepEqual(await page.evaluate(()=>window.calendarCalls.at(-1).payload.calendars),['calendar.home']);await page.evaluate(()=>window.host.innerPanel.accessPurge({role:'blocked'}));assert.equal(await page.getByText('<Home event>',{exact:true}).count(),0);assert.equal(await page.locator('.native-calendar-overlay').count(),0)}finally{await page.close()}});
+ await test('multi calendar selection, read-only request and access downgrade',async()=>{const page=await browser.newPage({viewport:{width:768,height:900}});try{const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await page.bringToFront();await page.evaluate(async ({fixture})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');window.calendarCalls=[];h.hass={user:{id:'calendar-test',is_admin:true},locale:{language:'en'},themes:{darkMode:false},states:{'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Home events'}},'calendar.work':{entity_id:'calendar.work',state:'off',attributes:{friendly_name:'Work events'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return {...fixture,access:{role:'admin',managed:false,restricted:false,actions:[]}};if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/calendar_read')){window.calendarCalls.push(v);return {events:[{calendar:'calendar.home',start:'2026-11-25',end:'2026-11-26',summary:'<Home event>'},{calendar:'calendar.work',start:'2026-11-26T08:00:00+01:00',end:'2026-11-26T09:00:00+01:00',summary:'Work event'},...Array.from({length:35},(_,i)=>({calendar:'calendar.work',start:'2026-11-27T08:00:00+01:00',end:'2026-11-27T09:00:00+01:00',summary:'Extra event '+i}))],failed:[]}};throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(h);window.host=h},{fixture});await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});await page.evaluate(()=>{window.panel=window.host.innerPanel});await route(page,'week');const info=await page.evaluate(()=>{const p=window.panel;p.render();return {tab:p.tab,role:p.data?.access?.role,restricted:p.data?.access?.restricted,hidden:document.hidden,user:p.hass?.user?.id,week:p.data?.calendar_week,wizard:p.wizard,accessGate:p.accessGate,accessAdmin:!!p.accessAdmin,accessPersonal:p.accessPersonal,platformPanel:p.platformPanel,render:p.render.toString().slice(0,350),main:!!p.shadowRoot.querySelector('main'),overlay:!!p.shadowRoot.querySelector('.native-calendar-overlay')}});assert.equal(info.overlay,true,JSON.stringify({info,errors}));assert.equal(await page.locator('.calendar-settings').getAttribute('open'),null);await page.locator('.calendar-settings>summary').click();assert.equal(await page.locator('[data-calendar-auto]').count(),0);await page.locator('[data-native-calendar="calendar.home"]').check();assert.ok(await page.locator('[data-native-calendar="calendar.work"]').isVisible());await page.locator('[data-native-calendar="calendar.work"]').check();await page.locator('[data-calendar-load]').click();await page.getByText('<Home event>',{exact:true}).waitFor();assert.equal(await page.getByText('Work event',{exact:true}).count(),1);assert.equal(await page.locator('.calendar-event').count(),30);await page.locator('[data-calendar-more]').click();assert.equal(await page.locator('.calendar-event').count(),37);await page.locator('.calendar-settings>summary').click();
+ const savedSelection=await page.evaluate(()=>localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)),requestCount=await page.evaluate(()=>window.calendarCalls.length);
+ await page.locator('.calendar-event-filter>summary').click();
+ await page.locator('[data-calendar-filter-source]').selectOption('calendar.work');
+ await page.locator('[data-calendar-filter-query]').fill('extra event 12');
+ await page.locator('[data-calendar-filter-apply]').click();
+ assert.equal(await page.locator('.calendar-event').count(),1);
+ assert.equal(await page.getByText('Extra event 12',{exact:true}).count(),1);
+ assert.equal(await page.getByText('<Home event>',{exact:true}).count(),0);
+ assert.equal(await page.evaluate(()=>window.calendarCalls.length),requestCount);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)),savedSelection);
+ const cardsBefore=await page.locator('.week-grid [data-agenda-date]').count();
+ await page.locator('[data-calendar-event-view="agenda"]').click();
+ assert.equal(await page.locator('.calendar-event').count(),0);
+ assert.equal(await page.locator('.calendar-event-list-row').count(),1);
+ assert.equal(await page.getByText('Extra event 12',{exact:true}).count(),1);
+ assert.equal(await page.locator('.week-grid [data-agenda-date]').count(),cardsBefore);
+ await page.locator('[data-calendar-filter-reset]').click();
+ assert.equal(await page.locator('.calendar-event-list-row').count(),30);
+ await page.locator('[data-calendar-list-more]').click();
+ assert.equal(await page.locator('.calendar-event-list-row').count(),37);
+ await page.locator('[data-calendar-event-view="sources"]').click();
+ assert.deepEqual(await page.locator('.calendar-event-list-group h3').allTextContents(),['Home events','Work events']);
+ assert.equal(await page.locator('.calendar-event-list-row').count(),30);
+ assert.equal(await page.evaluate(()=>window.calendarCalls.length),requestCount);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)),savedSelection);
+ await page.locator('[data-calendar-event-view="week"]').click();
+ await noOverflow(page);
+ await page.locator('[data-calendar-filter-reset]').click();
+ await page.locator('[data-calendar-more]').click();
+ assert.equal(await page.locator('.calendar-event').count(),37);
+ await page.locator('.calendar-settings').evaluate(d=>{d.open=true});
+ await page.locator('[data-calendar-kind="calendar.home"]').selectOption('holiday');
+ await page.locator('[data-calendar-filter-reset]').click();
+ assert.equal(await page.locator('.calendar-special-days [data-kind="holiday"]').count(),1);
+ assert.equal(await page.locator('.calendar-event').count(),30);
+ assert.match(await page.locator('[data-calendar-more]').innerText(),/30\/36/);
+ await page.locator('[data-calendar-more]').click();
+ assert.equal(await page.locator('.calendar-event').count(),36);
+ assert.equal(await page.locator('[data-calendar-more]').count(),0);
+ await page.locator('[data-calendar-kind="calendar.home"]').selectOption('normal');
+ await page.locator('.calendar-settings>summary').click();
+ await page.locator('.calendar-event-filter>summary').click();await route(page,'dashboard');await route(page,'week');assert.equal(await page.locator('.calendar-event').count(),37);assert.equal(await page.locator('.calendar-settings').getAttribute('open'),null);await page.evaluate(()=>{const p=window.panel;p.hass={...p.hass,states:{'calendar.home':p.hass.states['calendar.home']}};p.render()});await page.waitForFunction(()=>window.calendarCalls.at(-1)?.payload.calendars.length===1);await page.getByText('<Home event>',{exact:true}).waitFor();assert.equal(await page.getByText('Work event',{exact:true}).count(),0);assert.equal(await page.locator('.calendar-event').count(),1);assert.equal(await page.locator('[data-native-calendar="calendar.work"]').count(),1);assert.deepEqual(await page.evaluate(()=>window.calendarCalls[0].payload.calendars),['calendar.home','calendar.work']);assert.deepEqual(await page.evaluate(()=>window.calendarCalls.at(-1).payload.calendars),['calendar.home']);await page.evaluate(()=>window.host.innerPanel.accessPurge({role:'blocked'}));assert.equal(await page.getByText('<Home event>',{exact:true}).count(),0);assert.equal(await page.locator('.native-calendar-overlay').count(),0)}finally{await page.close()}});
 
 
  await test('inventory and notification centre with authorized snapshot and exact reminders',async()=>{const page=await browser.newPage({viewport:{width:390,height:844}});try{await page.goto(url);await page.evaluate(async ({fixture})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');const data={...fixture,inventory:[],household_reminders:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done']}};window.orgCalls=[];h.hass={user:{id:'org-test',is_admin:true},locale:{language:'en'},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/change')){const p=v.payload;window.orgCalls.push(p);if(p.action==='inventory_add')data.inventory.push({...p,id:'item',version:1,room_name:'Kitchen'});if(p.action==='reminder_add')data.household_reminders.push({...p,id:'reminder',version:1});data.revision++;return structuredClone(data)};throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(h);window.host=h},{fixture});await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});await page.evaluate(()=>window.panel=window.host.innerPanel);await route(page,'inventory');const search=page.locator('.org-inventory-search input');assert.ok(await search.evaluate(e=>Math.abs(e.getBoundingClientRect().width-(e.parentElement.clientWidth-24))<3));assert.ok(await page.locator('.org-inventory-empty').isVisible());assert.ok(await page.locator('.org-inventory-empty').evaluate(e=>e.getBoundingClientRect().top-e.parentElement.previousElementSibling.getBoundingClientRect().bottom>=12));await search.fill('missing');await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await search.inputValue(),'');await noOverflow(page);await page.getByRole('button',{name:'Add item',exact:true}).click();await page.locator('[data-org-field="name"]').fill('Coffee machine');await page.locator('[data-org-field="room_id"]').selectOption('r');await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByRole('heading',{name:'Coffee machine'}).waitFor();await route(page,'notifications');await page.getByRole('button',{name:'New reminder',exact:true}).click();await page.locator('[data-org-field="title"]').fill('Pickup');await page.locator('[data-org-field="time"]').fill('08:30');await page.locator('[data-org-field="repeat"]').selectOption('weekly');await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByText('Pickup',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.orgCalls.at(-1).time),'08:30');assert.equal(await page.evaluate(()=>window.orgCalls.at(-1).repeat),'weekly');await page.locator('[data-notification-kind]').selectOption('reminder');assert.ok(await page.getByText('Pickup',{exact:true}).isVisible());for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});await noOverflow(page)}await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await page.locator('.organization-view').count(),0)}finally{await page.close()}});
@@ -1264,6 +1518,24 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.evaluate(()=>window.panel=window.host.innerPanel);
    await route(page,'week');await page.getByText('Event version 1',{exact:true}).waitFor();
    assert.equal(await page.locator('[data-agenda-date="2026-11-25"] .calendar-event').count(),1);assert.equal(await page.locator('.calendar-last-sync').count(),0);assert.equal(await page.locator('.calendar-event-count').count(),1);
+   await page.locator('.calendar-event-filter>summary').click();
+   await page.locator('[data-calendar-filter-query]').fill('not found');
+   await page.locator('[data-calendar-filter-apply]').click();assert.equal(await page.locator('.calendar-event').count(),0);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-filter-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
+   await page.locator('[data-calendar-filter-reset]').click();assert.equal(await page.locator('.calendar-event').count(),1);
+   await page.locator('.calendar-event-filter>summary').click();
+   await page.locator('[data-calendar-event-view="agenda"]').click();
+   assert.equal(await page.locator('.calendar-event-list-row').count(),1);
+   assert.equal(await page.locator('.calendar-event').count(),0);
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-agenda-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
+   await page.locator('[data-calendar-event-view="sources"]').click();
+   assert.equal(await page.locator('.calendar-event-list-group h3').textContent(),'Home events');
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-sources-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
+   await page.locator('[data-calendar-event-view="week"]').click();
+   assert.equal(await page.locator('.calendar-event-list').count(),0);
+   assert.equal(await page.locator('.calendar-event').count(),1);
    assert.equal(await page.locator('.calendar-settings').getAttribute('open'),null);
    assert.equal(await page.locator('[data-native-calendar="calendar.home"]').isVisible(),false);
    assert.ok(await page.evaluate(()=>{const root=window.panel.shadowRoot,grid=root.querySelector('.week-grid'),events=root.querySelector('.native-calendar-overlay');return !!(grid.compareDocumentPosition(events)&4)}));
@@ -1500,13 +1772,14 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     today_meals:{items:[{id:'tm',title:tr('Kürbissuppe','Pumpkin soup'),slot:'lunch'},{id:'tm2',title:tr('Pizza vom Blech','Sheet pan pizza'),slot:'dinner'}],total:2},
     shopping:[{id:'x1',name:tr('Milch','Milk'),quantity:'2 l',done:false},{id:'x2',name:tr('Äpfel','Apples'),quantity:'1 kg',done:false},{id:'x3',name:tr('Brot','Bread'),quantity:'',done:false}],
     preferences:{...fixture.preferences,guide_done:true,wall_idle:1,wall_photos:'media-source://media_source/local/fotos',wall_night:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle']}};
-   window.calls=[];window.pinSet=true;
+   window.calls=[];window.pinSet=true;window.failWallStatus=false;window.deferWallCalendar=false;
    const photo='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4a261"/><stop offset="1" stop-color="#264653"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#g)"/><circle cx="1180" cy="300" r="140" fill="#ffe8a3" opacity=".8"/><path d="M0 760 Q400 600 800 760 T1600 720 V1000 H0Z" fill="#1d3a43"/></svg>');
    h.hass={user:{id:'wall-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Familie'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},hassUrl:u=>u,callWS:async v=>{window.calls.push(v);
     if(v.type.endsWith('/get'))return structuredClone(data);
+    if(v.type.endsWith('/access'))return {...structuredClone(data.access),session_valid:true};
     if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}};
-    if(v.type.endsWith('/calendar_read'))return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};
-    if(v.type.endsWith('/wall')){if(v.payload.action==='status')return {pin:window.pinSet,wait:0};if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0}}
+    if(v.type.endsWith('/calendar_read')){if(window.deferWallCalendar)return new Promise(resolve=>{window.resolveOldWallCalendar=resolve});return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};}
+    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0}}
     if(v.type.endsWith('/change')&&v.payload.action==='toggle'){const r=data.rows.find(x=>x.id===v.payload.id);r.done=v.payload.done;data.revision++;return structuredClone(data)}
     if(v.type==='media_source/browse_media')return {children:[{media_content_id:'media-source://media_source/local/fotos/a.jpg',media_class:'image',can_expand:false}]};
     if(v.type==='media_source/resolve_media')return {url:photo};
@@ -1524,7 +1797,9 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('.wall-task').filter({hasText:lang==='de'?'Bad putzen':'Clean the bathroom'}).click();
   await page.waitForFunction(()=>window.calls.some(c=>c.payload?.action==='toggle'&&c.payload.id==='w3'&&c.payload.done===true));
   await page.locator('.wall-person').nth(1).locator('.wall-task.is-done').waitFor();
+  const wallEpoch=await page.evaluate(()=>window.panel.accessEpoch);
   await page.clock.fastForward(75000);
+  assert.equal(await page.evaluate(()=>window.panel.accessEpoch),wallEpoch,'Valid access polling must not invalidate the wall session');
   await page.locator('.wall-saver').waitFor();
   await page.clock.fastForward(16000);
   await page.locator('.wall-saver-photo').waitFor();
@@ -1533,6 +1808,22 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('.wall-saver').waitFor({state:'detached'});
   await page.locator('.wall-exit').click();
   await page.locator('.wall-pin').waitFor();
+  await page.locator('[data-wall-focus="pin-1"]').waitFor();
+  assert.equal(await page.locator('.wall-pin').getAttribute('aria-labelledby'),'wall-pin-heading');
+  // Escape is reserved by browsers for leaving native fullscreen first.
+  // Leaving fullscreen must not itself unlock or dismiss the wall.
+  await page.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen()});
+  assert.ok(await page.locator('.wall').isVisible());
+  assert.ok(await page.locator('.wall-pin').isVisible());
+  await page.locator('[data-wall-focus="pin-1"]').focus();
+  await page.locator('[data-wall-focus="pin-1"]').press('Escape');
+  await page.locator('.wall-pin').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.wallFocus),'exit');
+  await page.locator('.wall-exit').click();
+  await page.locator('[data-wall-focus="pin-1"]').waitFor();
+  await page.keyboard.press('1');await page.keyboard.press('2');await page.keyboard.press('Backspace');
+  assert.match(await page.locator('.wall-pin-dots').getAttribute('aria-label'),/^1 /);
+  await page.keyboard.press('Backspace');
   for(const k of '1111')await page.locator('.wall-key',{hasText:new RegExp('^'+k+'$')}).click();
   await page.locator('.wall-key',{hasText:'OK'}).click();
   await page.locator('.wall-pin-error').waitFor();
@@ -1542,6 +1833,29 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   assert.equal(await page.evaluate(()=>window.panel.wallMode),false);
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.panel.startWall());await page.locator('.wall').waitFor();
   assert.ok(await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('.wall-body');return w.scrollWidth<=w.clientWidth+1}));
+  // A failed status request must not be interpreted as "no PIN".
+  await page.evaluate(()=>{window.failWallStatus=true});
+  await page.locator('.wall-exit').click();
+  await page.locator('[data-wall-pin-retry]').waitFor();
+  assert.ok(await page.locator('.wall').isVisible());
+  assert.equal(await page.locator('.wall-key').filter({hasText:/^OK$/}).count(),0);
+  await page.setViewportSize({width:844,height:390});
+  assert.ok(await page.evaluate(()=>{const modal=window.panel.shadowRoot.querySelector('.wall-pin');return modal.scrollWidth<=modal.clientWidth+1}));
+  await page.setViewportSize({width:390,height:844});
+  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-lock-offline.png',import.meta.url).pathname,animations:'disabled'});
+  // Recover by querying the server again, not from stale state.
+  await page.evaluate(()=>{window.failWallStatus=false;window.pinSet=false});
+  await page.locator('[data-wall-pin-retry]').click();
+  await page.locator('.wall').waitFor({state:'detached'});
+  // A response from a previous access epoch must not reopen the wall or
+  // display calendar content after an access change.
+  await page.evaluate(()=>{window.deferWallCalendar=true;window.panel.startWall()});
+  await page.locator('.wall').waitFor();
+  await page.waitForFunction(()=>typeof window.resolveOldWallCalendar==='function');
+  await page.evaluate(()=>{const p=window.panel;p.accessEpoch++;p.render();window.resolveOldWallCalendar({events:[{calendar:'calendar.home',summary:'obsolete-private-fixture',start:'2026-12-11T19:00:00+01:00',end:'2026-12-11T20:00:00+01:00'}],failed:[]})});
+  await page.locator('.wall').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>!!window.panel.wallMode),false);
+  assert.equal(await page.getByText('obsolete-private-fixture',{exact:true}).count(),0);
   assert.deepEqual(errors,[]);
   await page.close();
  });

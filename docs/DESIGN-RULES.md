@@ -1,6 +1,6 @@
 # Alltagshub design rules
 
-Version 0.62.1 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
+Version 0.69.0 · Code: `custom_components/haushalt_planer/static/design-rules.js` (loaded last, so these rules win).
 
 Every new screen follows these rules. If something does not fit, change the rule here first, not a single screen.
 
@@ -75,6 +75,24 @@ One row per day with fixed places for lunch and dinner (breakfast and snack only
 
 8 px pill bar, tonal track, accent fill.
 
+## Start page studio (0.63.0)
+
+- Normal mode is calm: plain cards with icon, title and an open button, no dashed borders, no handles. The only entry is "Customize start page" next to the start options.
+- Edit mode: one sticky bar with title, device chip, Widget, Templates, Undo, More, then Cancel and Done. One panel at a time opens below it. On phones the four tools sit in a row of equal tiles with icon and label.
+- Grid: desktop 12 columns (S 3, M 6, L 9, XL 12), tablet and wall tablet 6 columns (S 2, M 3, L 4, XL 6), phone 2 columns (S 1, everything else 2, no XL). No dense packing, so visual and reading order stay the same.
+- Sizes change content, not just width: S one number, M number plus next item, L a list to act on, XL the list in two columns.
+- Widgets in edit mode: dashed border, grip, size switch (select on phones), gear for options, remove. Content stays visible but inert and slightly faded. A resize corner snaps to the four sizes.
+- Lists in widgets use spacing, no separator lines. Touch targets 44px, 52px on wall tablets.
+- While a panel (library, templates, transfer) is open, the edit bar is not sticky.
+- Accessibility is tested automatically with axe-core (WCAG 2 A/AA) on the main pages and the editor; new UI must pass it.
+- Never use `aria-expanded` on studio buttons, the global chevron rule would add arrows; use `aria-pressed`.
+
 ## Child dashboards
 
 Own playful layer (`KIDS_CSS`): gradient hero per mode (Adventure orange/pink, Explorer teal/blue, Teens violet), big rounded cards, emoji per task, 52 px pill buttons, gold star trail, a "done" state with a green check, and a celebration line when everything is done. Teens keep the colours but use the normal type and 44 px buttons. Motion respects "reduce motion".
+
+- Fullscreen wall display: keep underlying controls inert while the wall is active, contain keyboard focus within the visible wall/PIN/screensaver surface, restore focus on cancel, and use scrollable PIN dialogs with 44px minimum targets in short landscape viewports. Respect reduced motion.
+
+- Native calendar filters use a separate disclosure and responsive labeled fields with 44px touch targets. Filtering changes only the read-only event projection; it never alters connected calendars, household tasks or meals. Keep the existing overlap warning independent of filters. Native event view controls use clear pressed states and 44px targets, responsive date/time rows and pagination. List views move native events out of the inline week grid rather than duplicate them; tasks and meals remain in place.
+
+- Family calendar filters reuse the native calendar filter controls and stay scoped to the current account and profile. Disabled copy actions must not create drafts from stale or unauthorized data; read-only previews remain visible when appropriate.
