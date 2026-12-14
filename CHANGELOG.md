@@ -2,6 +2,12 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.76.0
+
+- Three optional seasonal themes: Christmas (evergreen, cranberry and ivory), New Year’s Eve (midnight, champagne and gold) and Winter (ice blue, snow and slate). All support light, dark and system modes.
+- Dedicated seasonal theme selection, subtle greeting accents and locally stored device preferences. No animation, external images or automatic theme changes.
+- Contrast, theme switching and responsive screenshot coverage.
+
 ## 0.75.0
 
 - Quick tasks can be scheduled for today or tomorrow without opening the full editor. The actual date and save action follow the selection; the title, project and assignment stay intact.
