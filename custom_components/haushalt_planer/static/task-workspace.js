@@ -3,7 +3,7 @@ import {displayDate} from './design-system.js?v=0.71.0';
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const count=value=>Number.isSafeInteger(value)&&value>=0?value:0;
-function state(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let s=states.get(p);if(!s||s.scope!==scope){s={scope,quickId:'',pending:null,query:'',filter:'all'};states.set(p,s)}return s}
+function state(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let s=states.get(p);if(!s||s.scope!==scope){s={scope,quickId:'',pending:null,query:'',filter:'all',visible:new Map()};states.set(p,s)}return s}
 function allowed(p){return !!p.data&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.data.access?.restricted}
 function canCreate(p){return allowed(p)&&(p.hass?.user?.is_admin||p.canAddTask?.())}
 export function quickTaskValues(data,project=''){
@@ -11,13 +11,23 @@ export function quickTaskValues(data,project=''){
  const self=(data.people||[]).some(x=>x.id===data.self_person)?data.self_person:'';
  return {planned:true,mode:'once',due_date:data.today,minutes:15,days:[],count:1,fixed:self,project:String(project||'').trim().slice(0,100)};
 }
+const searchText=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ß/g,'ss').trim();
+const searchTerms=query=>searchText(query).split(/\s+/).filter(Boolean);
+const groupMatches=(group,terms)=>terms.every(term=>searchText(group.name).includes(term));
 export function filterProjects(groups,query='',filter='all'){
- const terms=String(query).normalize('NFC').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
- return (groups||[]).filter(g=>(terms.every(term=>String(g.name).normalize('NFC').toLocaleLowerCase().includes(term))||projectPreviewTasks(g,query).length>0)&&(filter==='open'?count(g.total)>count(g.done):filter==='unscheduled'?count(g.unscheduled)>0:filter==='done'?count(g.total)>0&&count(g.done)===count(g.total):true));
+ const terms=searchTerms(query);
+ return (groups||[]).filter(g=>{
+  const status=filter==='open'?count(g.total)>count(g.done):filter==='unscheduled'?count(g.unscheduled)>0:filter==='done'?count(g.total)>0&&count(g.done)===count(g.total):true;
+  return status&&(groupMatches(g,terms)||projectPreviewTasks(g,query,filter).length>0);
+ });
 }
 export function projectPreviewTasks(group,query='',filter='all'){
- const terms=String(query).normalize('NFC').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
- return (group.tasks||[]).filter(task=>terms.every(term=>[group.name,task.name].join(' ').normalize('NFC').toLocaleLowerCase().includes(term))&&(filter==='open'?!task.done:filter==='unscheduled'?!task.scheduled&&!task.done:filter==='done'?task.done:true));
+ const terms=searchTerms(query);
+ return (group.tasks||[]).filter(task=>terms.every(term=>searchText([group.name,task.name].join(' ')).includes(term))&&(filter==='open'?!task.done:filter==='unscheduled'?!task.scheduled&&!task.done:filter==='done'?task.done:true));
+}
+export const PROJECT_PREVIEW_SIZE=5;
+export function projectVisibleCount(requested,total){
+ return Math.min(count(total),Math.max(PROJECT_PREVIEW_SIZE,count(requested)));
 }
 export function installTaskWorkspace(Panel,locale){
  if(installed.has(Panel))return;installed.add(Panel);
@@ -60,22 +70,28 @@ export function installTaskWorkspace(Panel,locale){
  Panel.prototype.catalog=function(){return originalCatalog.call(this).replace('<p></p>',`<p>${t('Hier liegen alle Aufgaben und Vorlagen. Ohne aktive Planung erscheinen sie nicht im Tagesplan.','All tasks and templates live here. They appear in the daily plan only when scheduling is active.')}</p>`)};
  Panel.prototype.projectView=function(){
   const s=state(this),all=this.data.projects||[],groups=filterProjects(all,s.query,s.filter),admin=this.hass?.user?.is_admin;
-  return `<div class="pageintro"><div><h2>${t('Haushaltsprojekte','Household projects')}</h2><p>${t('Aufgaben bündeln und gemeinsam vorankommen.','Group tasks and make progress together.')}</p></div>${admin?`<button data-action="project-create" class="active">${t('Projekt anlegen','Create project')}</button>`:''}</div><section class="project-toolbar"><label>${t('Projekte und Aufgaben suchen','Search projects and tasks')}<input type="search" data-project-search maxlength="120" value="${esc(s.query)}"></label><div class="project-filters">${[['all',t('Alle','All')],['open',t('Offene','Open')],['unscheduled',t('Ohne Termin','Unscheduled')],['done',t('Erledigte','Completed')]].map(([key,title])=>`<button data-action="project-filter" data-id="${key}" aria-pressed="${s.filter===key}" class="${s.filter===key?'active':''}">${title}</button>`).join('')}</div><small role="status">${groups.length} / ${all.length} ${t('Projekte','projects')}</small>${s.query||s.filter!=='all'?`<button data-action="project-reset">${t('Filter zurücksetzen','Reset filters')}</button>`:''}</section><div class="project-grid">${groups.map(g=>`<section class="project-card"><div class="head"><h3>${esc(g.name)}</h3><strong>${count(g.done)}/${count(g.total)}</strong></div><progress max="${Math.max(1,count(g.total))}" value="${Math.min(count(g.done),count(g.total))}" aria-label="${t('Projektfortschritt','Project progress')} · ${esc(g.name)}"></progress><small>${Math.max(0,count(g.total)-count(g.done))} ${t('offen','open')} · ${count(g.unscheduled)} ${t('ohne Termin','unscheduled')}</small><div class="project-items">${projectPreviewTasks(g,s.query,s.filter).slice(0,5).map(task=>`<div class="project-item"><div><strong>${esc(task.name)}</strong><span class="task-badges">${this.priorityBadge?.(task.priority)||''}</span><small>${task.done?t('Erledigt','Completed'):task.due_date?esc(displayDate(task.due_date)):task.scheduled?t('Eingeplant','Scheduled'):t('Noch nicht eingeplant','Not scheduled yet')}</small></div>${admin?`<button data-action="task-edit-single" data-id="${esc(task.id)}" aria-label="${t('Aufgabe bearbeiten','Edit task')} · ${esc(task.name)}">${t('Bearbeiten','Edit')}</button>`:''}</div>`).join('')}</div>${projectPreviewTasks(g,s.query,s.filter).length>5?`<small>${t('Vorschau der ersten 5 Aufgaben','Preview of the first 5 tasks')}</small>`:''}<div class="project-card-actions"><button data-action="project-open" data-id="${esc(g.name)}">${t('Alle Aufgaben anzeigen','Show all tasks')}</button>${admin?`<button data-action="project-quick-task" data-id="${esc(g.name)}">${t('+ Aufgabe für heute','+ Task for today')}</button><button data-action="project-new-template" data-id="${esc(g.name)}">${t('+ Aufgabe mit Details','+ Task with details')}</button>`:''}</div></section>`).join('')||`<section class="info-panel"><p>${all.length?t('Keine passenden Projekte. Passe die Filter an.','No matching projects. Adjust the filters.'):t('Noch keine Projekte. Lege ein Projekt mit seiner ersten Aufgabe an.','No projects yet. Create a project with its first task.')}</p></section>`}</div>`;
+  return `<div class="pageintro"><div><h2>${t('Haushaltsprojekte','Household projects')}</h2><p>${t('Aufgaben bündeln und gemeinsam vorankommen.','Group tasks and make progress together.')}</p></div>${admin?`<button data-action="project-create" class="active">${t('Projekt anlegen','Create project')}</button>`:''}</div><section class="project-toolbar"><label>${t('Projekte und Aufgaben suchen','Search projects and tasks')}<input type="search" data-project-search maxlength="120" value="${esc(s.query)}"></label><div class="project-filters">${[['all',t('Alle','All')],['open',t('Offene','Open')],['unscheduled',t('Ohne Termin','Unscheduled')],['done',t('Erledigte','Completed')]].map(([key,title])=>`<button data-action="project-filter" data-id="${key}" aria-pressed="${s.filter===key}" class="${s.filter===key?'active':''}">${title}</button>`).join('')}</div><small role="status">${groups.length} / ${all.length} ${t('Projekte','projects')}</small>${s.query||s.filter!=='all'?`<button data-action="project-reset">${t('Filter zurücksetzen','Reset filters')}</button>`:''}</section><div class="project-grid">${groups.map(g=>{const tasks=projectPreviewTasks(g,s.query,s.filter),visible=projectVisibleCount(s.visible.get(g.name),tasks.length);return `<section class="project-card"><div class="head"><h3>${esc(g.name)}</h3><strong>${count(g.done)}/${count(g.total)}</strong></div><progress max="${Math.max(1,count(g.total))}" value="${Math.min(count(g.done),count(g.total))}" aria-label="${t('Projektfortschritt','Project progress')} · ${esc(g.name)}"></progress><small>${Math.max(0,count(g.total)-count(g.done))} ${t('offen','open')} · ${count(g.unscheduled)} ${t('ohne Termin','unscheduled')}</small><div class="project-items">${tasks.slice(0,visible).map(task=>`<div class="project-item"><div><strong>${esc(task.name)}</strong><span class="task-badges">${this.priorityBadge?.(task.priority)||''}</span><small>${task.done?t('Erledigt','Completed'):task.due_date?esc(displayDate(task.due_date)):task.scheduled?t('Eingeplant','Scheduled'):t('Noch nicht eingeplant','Not scheduled yet')}</small></div>${admin?`<button data-action="task-edit-single" data-id="${esc(task.id)}" aria-label="${t('Aufgabe bearbeiten','Edit task')} · ${esc(task.name)}">${t('Bearbeiten','Edit')}</button>`:''}</div>`).join('')}</div>${tasks.length>PROJECT_PREVIEW_SIZE?`<div class="head project-preview-controls"><small role="status">${visible} / ${tasks.length} ${t('Aufgaben','tasks')}</small><button data-action="project-preview-toggle" data-id="${esc(g.name)}" aria-label="${visible<tasks.length?t('Weitere Aufgaben anzeigen','Show more tasks'):t('Weniger Aufgaben anzeigen','Show fewer tasks')} · ${esc(g.name)}">${visible<tasks.length?t('Weitere anzeigen','Show more'):t('Weniger anzeigen','Show fewer')}</button></div>`:''}<div class="project-card-actions"><button data-action="project-open" data-id="${esc(g.name)}">${t('Alle Aufgaben anzeigen','Show all tasks')}</button>${admin?`<button data-action="project-quick-task" data-id="${esc(g.name)}">${t('+ Aufgabe für heute','+ Task for today')}</button><button data-action="project-new-template" data-id="${esc(g.name)}">${t('+ Aufgabe mit Details','+ Task with details')}</button>`:''}</div></section>`}).join('')||`<section class="info-panel"><p>${all.length?t('Keine passenden Projekte. Passe die Filter an.','No matching projects. Adjust the filters.'):t('Noch keine Projekte. Lege ein Projekt mit seiner ersten Aufgabe an.','No projects yet. Create a project with its first task.')}</p></section>`}</div>`;
  };
  Panel.prototype.click=async function(e){
   const b=e.composedPath?.().find(x=>x?.dataset?.action)||e.target?.closest?.('[data-action]'),action=b?.dataset?.action;
   if(!allowed(this)||this.activeDialog||this.busy)return originalClick.call(this,e);
   if(action==='quick-task-today'||action==='project-quick-task'){if(action==='project-quick-task'&&(this.tab!=='projects'||!this.data.projects?.some(g=>g.name===b.dataset.id)))return;await this.openQuickTask(action==='project-quick-task'?b.dataset.id:'');return}
   if(action==='quick-task-details'){if(state(this).quickId===this.taskFocusId){state(this).quickId='';this.render()}return}
-  if(action==='project-filter'&&this.tab==='projects'){if(['all','open','unscheduled','done'].includes(b.dataset.id)){state(this).filter=b.dataset.id;this.render()}return}
-  if(action==='project-reset'&&this.tab==='projects'){Object.assign(state(this),{query:'',filter:'all'});this.render();this.shadowRoot.querySelector('[data-project-search]')?.focus();return}
+  if(action==='project-preview-toggle'&&this.tab==='projects'){
+   const s=state(this),g=filterProjects(this.data.projects,s.query,s.filter).find(g=>g.name===b.dataset.id);if(!g)return;
+   const total=projectPreviewTasks(g,s.query,s.filter).length,visible=projectVisibleCount(s.visible.get(g.name),total);if(total<=PROJECT_PREVIEW_SIZE)return;
+   s.visible.set(g.name,visible<total?visible+PROJECT_PREVIEW_SIZE:PROJECT_PREVIEW_SIZE);this.render();
+   Array.from(this.shadowRoot.querySelectorAll('[data-action="project-preview-toggle"]')).find(el=>el.dataset.id===g.name)?.focus();return;
+  }
+  if(action==='project-filter'&&this.tab==='projects'){if(['all','open','unscheduled','done'].includes(b.dataset.id)){state(this).filter=b.dataset.id;state(this).visible.clear();this.render()}return}
+  if(action==='project-reset'&&this.tab==='projects'){Object.assign(state(this),{query:'',filter:'all'});state(this).visible.clear();this.render();this.shadowRoot.querySelector('[data-project-search]')?.focus();return}
   if(action==='project-new-template'&&this.tab==='projects'&&this.hass?.user?.is_admin&&this.data.projects?.some(g=>g.name===b.dataset.id)){
    await this.openQuickTask(b.dataset.id,false);return;
   }
   const result=await originalClick.call(this,e);if(state(this).pending&&this.tab!=='locked')state(this).pending=null;return result;
  };
  Panel.prototype.input=function(e){
-  if(e.target?.dataset?.projectSearch!==undefined&&this.tab==='projects'&&allowed(this)&&!this.activeDialog&&!this.busy){const input=e.target,start=input.selectionStart,end=input.selectionEnd;state(this).query=input.value.slice(0,120);this.render();const next=this.shadowRoot.querySelector('[data-project-search]');next?.focus();next?.setSelectionRange(start,end);return}
+  if(e.target?.dataset?.projectSearch!==undefined&&this.tab==='projects'&&allowed(this)&&!this.activeDialog&&!this.busy){const input=e.target,start=input.selectionStart,end=input.selectionEnd;state(this).query=input.value.slice(0,120);state(this).visible.clear();this.render();const next=this.shadowRoot.querySelector('[data-project-search]');next?.focus();next?.setSelectionRange(start,end);return}
   return originalInput.call(this,e);
  };
 }

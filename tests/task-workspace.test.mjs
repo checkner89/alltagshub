@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {quickTaskValues,filterProjects,projectPreviewTasks,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
+import {quickTaskValues,filterProjects,projectPreviewTasks,projectVisibleCount,installTaskWorkspace} from '../custom_components/haushalt_planer/static/task-workspace.js';
 const data={today:'2026-12-14',people:[{id:'p',name:'Alex'}],self_person:'p',tasks:[],access:{actions:['task_add']},projects:[]};
 test('quick task uses a one-time date, linked person and bounded project',()=>{
  assert.deepEqual(quickTaskValues(data,' Kitchen '),{planned:true,mode:'once',due_date:data.today,minutes:15,days:[],count:1,fixed:'p',project:'Kitchen'});
@@ -63,4 +63,21 @@ test('member quick tasks and full project drafts reuse existing creation rights'
  const p=new Panel();p._hass.user.is_admin=false;await p.openQuickTask();assert.equal(p.draft.tasks[0].fixed,'p');
  const denied=new Panel();denied._hass.user.is_admin=false;denied.data.access.actions=[];await denied.openQuickTask();assert.equal(denied.draft,undefined);
  const full=new Panel();await full.openQuickTask('Kitchen',false);assert.equal(full.draft.tasks[0].project,'Kitchen');assert.equal(full.draft.tasks[0].planned,false);assert.equal(full.singleTaskView(),'full editor');
+});
+
+test('project search intersects task status, handles accents and mixed project/task terms',()=>{
+ const g={name:'Küche',total:3,done:1,unscheduled:1,tasks:[{name:'Öfen putzen',done:true,scheduled:true},{name:'Spüle reinigen',done:false,scheduled:false},{name:'Straße kehren',done:false,scheduled:true}]};
+ assert.deepEqual(filterProjects([g],'ofen','open'),[]);
+ assert.deepEqual(filterProjects([g],'spule','unscheduled'),[g]);
+ assert.deepEqual(filterProjects([g],'kuche strasse','open'),[g]);
+ assert.equal(projectPreviewTasks(g,'kuche strasse','open')[0].name,'Straße kehren');
+ assert.deepEqual(filterProjects([g],'strasse','unscheduled'),[]);
+ assert.deepEqual(filterProjects([g],'kuche','done'),[]);
+});
+test('project previews grow by five and never exceed available tasks',()=>{
+ assert.equal(projectVisibleCount(undefined,99),5);
+ assert.equal(projectVisibleCount(10,99),10);
+ assert.equal(projectVisibleCount(10,7),7);
+ assert.equal(projectVisibleCount(-1,3),3);
+ assert.equal(projectVisibleCount(10,0),0);
 });

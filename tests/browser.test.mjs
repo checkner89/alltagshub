@@ -40,6 +40,13 @@ try{
     const request=p.request.bind(p);p.request=async(type,payload)=>{if(type==='change'&&payload.action==='configure'){window.savedQuick=structuredClone(payload);return {...structuredClone(p.data),tasks:payload.tasks,revision:p.data.revision+1}}return request(type,payload)};p.tab='projects';p.render();
    },{lang,dark});
    assert.equal(await page.locator('.project-card').count(),2);assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),5);
+   const more=page.locator('[data-action="project-preview-toggle"][data-id="Kitchen"]');
+   await more.click();assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),7);
+   assert.equal(await more.evaluate(el=>el.getRootNode().activeElement===el),true);
+   await more.click();assert.equal(await page.locator('.project-card').first().locator('.project-item').count(),5);
+   await page.locator('[data-project-search]').fill('task 1');
+   await page.locator('[data-action="project-filter"][data-id="open"]').click();assert.equal(await page.locator('.project-card').count(),0);
+   await page.locator('[data-action="project-reset"]').click();
    await page.locator('[data-project-search]').fill('OVEN');assert.equal(await page.locator('.project-card').count(),1);
    await page.locator('[data-project-search]').fill('task 6');assert.ok(await page.locator('.project-item').getByText('Kitchen task 6',{exact:true}).isVisible());
    await page.locator('[data-action="project-reset"]').click();
