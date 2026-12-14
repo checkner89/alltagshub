@@ -887,6 +887,18 @@ function studioCards(p){
  const legacy=todayCards(p),items=record(p).studioDraft?.items??p.dashboardLayout?.studio?.[studioDevice(p)];
  return Array.isArray(items)?Object.fromEntries(['shopping','meals','family','hints','quick'].map(id=>[id,items.some(x=>x.id===id)])):legacy;
 }
+// Presets contain layout metadata only and are filtered against the current access projection.
+export const STUDIO_PRESETS=Object.freeze({
+ overview:[['tasks','l'],['calendar','m'],['family','m'],['meals','m'],['shopping','m'],['hints','m']],
+ focus:[['tasks','xl'],['calendar','l'],['hints','s']],
+ family:[['calendar','l'],['family','l'],['tasks','m'],['meals','m'],['shopping','s']],
+ kitchen:[['meals','xl'],['shopping','l'],['tasks','s'],['calendar','s']],
+ compact:[['tasks','s'],['calendar','s'],['shopping','s'],['family','s'],['meals','m'],['hints','m']]
+});
+export function studioPreset(key,allowed){
+ const entries=Object.hasOwn(STUDIO_PRESETS,key)?STUDIO_PRESETS[key]:[];
+ return entries.filter(([id])=>allowed.has(id)).map(([id,size])=>({id,size}));
+}
 function dashboardStudio(p,t,main){
  const grid=main.querySelector('.experience-today-grid'),hero=main.querySelector('.dashboard-hero'),r=record(p);
  if(p.tab!=='dashboard'||!grid||!hero||p.demoActive||!permitted(p))return;
@@ -917,6 +929,25 @@ function dashboardStudio(p,t,main){
  }else{
   const save=async()=>{if(!live())return;p.busy=true;try{const base=p.dashboardLayout||p.dashboardDefault();p.dashboardLayout=await p.request('dashboard',{action:'save',layout:{...base,studio:{...base.studio,[device]:edit.items}}});delete r.studioDraft;p.notice=t('Startseite gespeichert.','Dashboard saved.')}catch(e){p.error=e.message||String(e)}finally{p.busy=false;redraw()}};
   toolbar.append(el(p,'strong',t('Startseite bearbeiten','Edit dashboard')),btn(p,t('Fertig','Done'),save),btn(p,t('Abbrechen','Cancel'),()=>{delete r.studioDraft;redraw()}),btn(p,t('Standard','Defaults'),()=>{edit.items=defaults();redraw()}));
+  const presets=el(p,'details');presets.className='studio-presets';presets.open=edit.presetsOpen===true;
+  presets.append(el(p,'summary',t('Layout-Vorlagen','Layout presets')));
+  presets.append(el(p,'p',t('Eine Vorlage ersetzt nur deinen aktuellen Entwurf. Speichern oder abbrechen kannst du danach.','A preset replaces only your current draft. Save or cancel afterwards.')));
+  const presetList=el(p,'div');presetList.className='studio-preset-list';
+  for(const [key,label,desc] of [
+   ['overview',t('Alles im Blick','At a glance'),t('Ausgewogene Übersicht','Balanced overview')],
+   ['focus',t('Mein Tag','My day'),t('Aufgaben und Termine zuerst','Tasks and appointments first')],
+   ['family',t('Familienorganisation','Family organization'),t('Familie und Kalender im Mittelpunkt','Family and calendar first')],
+   ['kitchen',t('Küche & Einkauf','Kitchen & shopping'),t('Mahlzeiten und Einkauf planen','Plan meals and shopping')],
+   ['compact',t('Kompakt','Compact'),t('Kleine Karten für schnelle Übersicht','Small tiles for a quick overview')]
+  ]){
+   const items=studioPreset(key,new Set(definitions.map(x=>x.id)));if(!items.length)continue;
+   const choice=btn(p,'',()=>{if(!live())return;edit.items=items.map(x=>({...x}));edit.presetsOpen=false;redraw()});
+   choice.className='studio-preset';choice.dataset.studioPreset=key;
+   const preview=el(p,'span');preview.className='studio-preset-preview';preview.setAttribute('aria-hidden','true');
+   for(const item of items){const tile=el(p,'i');tile.dataset.size=item.size;preview.append(tile)}
+   choice.append(preview,el(p,'strong',label),el(p,'small',desc));presetList.append(choice)
+  }
+  presets.append(presetList);presets.addEventListener('toggle',()=>{if(presets.isConnected)edit.presetsOpen=presets.open});toolbar.append(presets);
   const library=el(p,'details');library.className='studio-library';library.open=edit.libraryOpen===true;
   library.append(el(p,'summary',t('Widget-Bibliothek','Widget library')));
   const search=el(p,'input');search.type='search';search.value=edit.libraryQuery||'';search.placeholder=t('Widgets suchen','Search widgets');search.setAttribute('aria-label',search.placeholder);
