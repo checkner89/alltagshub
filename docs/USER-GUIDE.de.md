@@ -64,6 +64,10 @@ Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im A
 
 ## 2. Navigation und Startseite
 
+**Dashboard Studio:** Über **Widgets anpassen** öffnest du den zusätzlichen Bearbeitungsmodus. Verschiebe Widgets am Griff (auch per Touch) oder mit den Pfeiltasten. Wähle S, M, L oder XL, entferne Widgets oder füge verfügbare Widgets wieder hinzu. Kleine Aufgaben-, Kalender-, Familien- und Einkaufskacheln zeigen eine kompakte Kennzahl. Auf Smartphones wird bei ausreichend Platz ein zweispaltiges Raster verwendet. **Fertig** speichert das Layout für die aktuelle Geräteklasse in deinem HA-Konto, **Abbrechen** verwirft den Entwurf; **Standard** setzt den Entwurf zurück. Das Smartphone-Layout bleibt beim Drehen des Geräts erhalten. Die bisherigen Einstellungen für Person und Startbereich bleiben separat verfügbar.
+
+
+
 **Startseite (ab 0.62.0):** Heute begrüßt dich je nach Tageszeit mit deinem Namen und fasst den Tag in einer Zeile zusammen: Datum, offene Aufgaben und was es zum Essen gibt. Hinweise wie niedrige Vorräte stehen gesammelt in einer Karte.
 
 **Datumsformat (ab 0.62.0):** Überall gilt dieselbe Schreibweise: im laufenden Jahr „Fr., 18. Dez.“, in anderen Jahren „18. Dez. 2027“, Monate als „Dez. 2026“, Dauern als „25 Min.“ oder „1 Std. 30 Min.“.
