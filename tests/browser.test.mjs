@@ -39,6 +39,7 @@ try{
    const tasks=page.locator('.studio-widget[data-studio-id="tasks"]');
    await tasks.waitFor();await tasks.locator('select').selectOption('xl');
    assert.equal(await tasks.getAttribute('data-studio-size'),'xl');
+   assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.studioFocus),'size-tasks');
    await noOverflow(page);
    const folder=new URL('../assets/screenshots/',import.meta.url);
    await mkdir(folder,{recursive:true});
@@ -125,6 +126,32 @@ try{
    assert.deepEqual(await page.locator('.studio-widget').evaluateAll(nodes=>nodes.map(x=>x.dataset.studioId)),after);
    assert.equal(await page.evaluate(()=>JSON.stringify(window.savedStudio)),saved);
    assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])for(const dark of [false,true])await test(lang+' Dashboard Studio mobile and desktop regression wall '+(dark?'dark':'light'),async()=>{
+  const page=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true,colorScheme:dark?'dark':'light'});
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{const p=window.panel,{installDeviceUI}=await import('/device-ui.js'),{installExperienceUI}=await import('/experience-ui.js');
+    localStorage.setItem('alltagshub:device:v1:'+p.hass.user.id,JSON.stringify({mode:'kiosk',theme:'system'}));
+    installDeviceUI(p.constructor,lang);installExperienceUI(p.constructor,lang);p.dashboardLayout={...p.dashboardDefault(),studio:{desktop:[{id:'tasks',size:'xl'}]}};
+    const request=p.request.bind(p);p.request=async(type,payload)=>{if(type==='dashboard'&&payload?.action==='save'){window.savedWall=structuredClone(payload.layout);return window.savedWall}return request(type,payload)};p.render()},lang);
+   const toolbar=page.locator('.studio-toolbar');
+   assert.equal(await toolbar.getAttribute('data-studio-device'),'kiosk');
+   await toolbar.locator('button').first().click();await toolbar.locator('.studio-presets>summary').click();
+   await toolbar.locator('[data-studio-preset="wall"]').click();
+   await toolbar.locator('button').first().click();
+   await page.waitForFunction(()=>window.savedWall?.studio?.kiosk?.length>0);
+   assert.deepEqual(await page.evaluate(()=>window.savedWall.studio.desktop),[{id:'tasks',size:'xl'}]);
+   assert.equal(await page.locator('.experience-tablet .experience-wall-grid').count(),0);
+   assert.equal(await page.locator('.studio-wall-header [data-wall-clock]').count(),1);
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-studio-kiosk-'+(dark?'dark':'light')+'.png',import.meta.url).pathname,animations:'disabled'});
+   await page.locator('.studio-wall-header button').filter({hasText:lang==='de'?'Diskrete Ansicht':'Discreet view'}).click();
+   await page.locator('.wall-discreet').waitFor();
+   assert.equal(await page.locator('.studio-grid,.experience-today,.studio-toolbar').count(),0);
+   await page.locator('.wall-discreet button').click();
+   await page.locator('.studio-grid[data-studio-device="kiosk"]').waitFor();await noOverflow(page);
   }finally{await page.close()}
  });
  if(process.env.ALLTAGSHUB_CAPTURE==='1')await test('marketplace screenshots',async()=>{
