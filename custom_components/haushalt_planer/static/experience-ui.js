@@ -910,7 +910,8 @@ function dashboardStudio(p,t,main){
   select.addEventListener('change',()=>{const d=definitions.find(x=>x.id===select.value);if(d&&live()){edit.items.push({id:d.id,size:d.size});redraw()}});
   toolbar.append(select);
  }
- hero.after(toolbar);
+ const legacySettings=main.querySelector('.today-card-settings');
+ (legacySettings||hero).after(toolbar);
  // Preserve the established layout until a user opts into studio.
  if(!edit&&!Array.isArray(stored))return;
  const studio=el(p,'div');studio.className='studio-grid';studio.dataset.studioDevice=device;
