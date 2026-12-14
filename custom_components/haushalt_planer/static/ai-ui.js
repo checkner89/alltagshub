@@ -1,4 +1,4 @@
-import {suggestModeSwitch} from './design-rules.js?v=0.74.0';
+import {suggestModeSwitch} from './design-rules.js?v=0.75.0';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
