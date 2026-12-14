@@ -19,35 +19,50 @@
 
 Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen?“. Alltagshub holt Aufgaben, Essen, Einkauf und Familienkalender dorthin, wo euer Zuhause sowieso läuft: in Home Assistant. Jeder sieht, was heute ansteht, Aufgaben werden fair verteilt, und die Einkaufsliste füllt sich aus dem Essensplan.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-de.jpg" width="900" alt="Startseite mit Aufgaben, Terminen, Essen und Einkauf"></p>
-<p align="center"><b>Heute.</b> Du öffnest Alltagshub und siehst, was gerade zählt: wer welche Aufgabe hat, was im Kalender steht, was es zum Abendessen gibt und was fehlt. Abhaken geht direkt dort.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-de.jpg" width="100%" alt="Startseite mit Aufgaben, Terminen, Essen und Einkauf"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="900" alt="Wandmodus auf einem Tablet mit Aufgaben pro Person und Fotorahmen"></p>
-<p align="center"><b>Wandmodus.</b> Aus einem alten Tablet wird ein Familien-Display: eine Spalte pro Person, Termine, Essen und Einkauf, ein Fotorahmen aus deinen HA-Medien und eine Kindersperre. Kein Extragerät, kein Abo.</p>
+**Heute.** Die Startseite begrüßt dich mit Namen und fasst den Tag in einer Zeile zusammen: Datum, offene Aufgaben und was es zum Abendessen gibt. Darunter hakst du deine Aufgaben direkt ab, siehst die heutigen Termine aus deinen Home-Assistant-Kalendern und was in der Küche noch fehlt. Hinweise wie knappe Vorräte oder ein fälliger Filterwechsel stehen gesammelt in einer ruhigen Karte statt in vielen Bannern. Jede Person sieht zuerst ihre eigenen Aufgaben, und ein Fortschrittsring zeigt, wie weit der Tag schon ist.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-de.jpg" width="900" alt="Essensplan, Rezept und Einkaufsliste auf Smartphones"></p>
-<p align="center"><b>Küche.</b> Plane die Woche mit Mittag- und Abendessen pro Tag, importiere Rezepte, rechne Portionen um und schick nur die fehlenden Zutaten auf die gemeinsame Liste.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-de.jpg" width="100%" alt="Startseite im Bearbeitungsmodus mit Widgets auf Laptop und Smartphone"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-de.jpg" width="900" alt="Einkaufsliste am Laptop und im Einkaufsmodus auf dem Smartphone"></p>
-<p align="center"><b>Einkauf.</b> Eine Liste für alle, nach Gängen sortiert, mit Einkaufsmodus für den Laden. Sie funktioniert auch ohne WLAN und weiß, was schon im Vorrat ist.</p>
+**Deine Startseite.** Die Startseite stellst du dir selbst aus sechzehn Widgets zusammen, von Aufgaben und Kalender bis zu Wetter, Abfuhr, Einkaufsbudget und Notizen. Jedes Widget gibt es in vier Größen, und mit der Größe ändert sich der Inhalt: eine Kennzahl, das Nächste, eine Liste zum Abhaken oder die volle Breite. Desktop, Tablet, Smartphone und Wandtablet haben jeweils ein eigenes Layout in deinem Home-Assistant-Konto, so bleibt das Handy kurz und das Wandtablet zeigt mehr. Geändert wird erst mit Fertig, und Vorlagen wie „Mein Tag“ oder „Familienzentrale“ helfen beim Einstieg.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="900" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
-<p align="center"><b>Kalender.</b> Deine Home-Assistant-Kalender, Aufgaben und Essen in einer Wochenansicht, dazu Schulferien und Feiertage für alle 16 Bundesländer. Termine nach Kalender oder Titel filtern, als Wochenplan, Liste oder nach Kalender.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Wandmodus auf einem Tablet mit Aufgaben pro Person und Fotorahmen"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-de.jpg" width="900" alt="Ansichten für Kinder und Teens"></p>
-<p align="center"><b>Kinder.</b> Kinder bekommen Bildroutinen und kleine Schritte, Teens ihre eigene Liste. Punkte, Ziele und Belohnungen halten alle bei der Sache.</p>
+**Wandmodus.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Jede Person bekommt eine Spalte mit ihren Aufgaben, daneben Termine, Essen und Einkaufsliste, und die Uhr ist auch von weitem lesbar. Schaut niemand hin, wird es zum Fotorahmen aus deinem Home-Assistant-Medienordner und dimmt nachts. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant, und sie geht auch bei einem Verbindungsfehler nicht auf.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="900" alt="Wartungsliste und Projekte"></p>
-<p align="center"><b>Haus.</b> Filter, Heizungswartung und Rauchmelder-Test kommen rechtzeitig dran, auch nach Betriebsstunden. Projekte haben Schritte, das Inventar hält Belege und Garantien fest.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-de.jpg" width="100%" alt="Essensplan, Rezept und Einkaufsliste auf Smartphones"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-de.jpg" width="900" alt="Finanzseite mit Budget, Sparziel und Kontoauszug-Import"></p>
-<p align="center"><b>Geld.</b> Budgets, feste Kosten und Sparziele, privat für jede Person. Kontoauszüge als CSV oder CAMT importieren oder nur lesend über Enable Banking abrufen.</p>
+**Küche.** Die Woche planst du mit einer Zeile pro Tag und festen Plätzen für Mittag- und Abendessen. Rezepte kommen von Webseiten, aus PDFs, Fotos oder Mela-Dateien, lassen sich auf jede Portionenzahl umrechnen und öffnen sich im Kochmodus mit großen Schritten. Mit einem Tipp landen nur die fehlenden Zutaten auf der gemeinsamen Liste, schon im richtigen Gang einsortiert, und was im Vorrat ist, bleibt weg. Wer mag, lässt sich von der optionalen KI eine Woche aus den eigenen Rezepten und der Saison vorschlagen.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-de.jpg" width="900" alt="Designstudio im hellen und dunklen Modus"></p>
-<p align="center"><b>Dein Look.</b> Farben, Schrift, Hell oder Dunkel und neun Sprachen, passend zu deinem Home Assistant.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-de.jpg" width="100%" alt="Einkaufsliste am Laptop und im Einkaufsmodus auf dem Smartphone"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-de.jpg" width="900" alt="Antworten von Assist, native Entitäten und eine NFC-Automation"></p>
-<p align="center"><b>Gemacht für Home Assistant.</b> Native To-do-Listen und Kalender, Aktionen und Ereignisse für Automationen und Fragen per Sprache über Assist.</p>
+**Einkauf.** Es gibt eine Liste für den ganzen Haushalt, nach Gängen sortiert, damit du einmal durch den Laden gehst. Der Einkaufsmodus zeigt große Zeilen und funktioniert auch ohne WLAN, Änderungen gleichen sich an, sobald du wieder online bist. Mengen, mehrere Listen für verschiedene Läden und Favoriten sind dabei, und ein optionales Monatsbudget zeigt, was noch übrig ist. Nach dem Einkauf aktualisierst du die Vorräte in einem Schritt.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="100%" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
+
+**Kalender.** Die Wochenansicht bringt deine Home-Assistant-Kalender, Haushaltsaufgaben und den Essensplan zusammen. Schulferien und Feiertage für alle 16 Bundesländer sind schon eingebaut. Termine lassen sich nach Kalender oder Titel filtern, und du wechselst zwischen Woche, Liste und einer Ansicht je Kalender. Jedes Konto wählt seine eigenen Kalender, und Termine werden nie in Alltagshub kopiert.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-de.jpg" width="100%" alt="Ansichten für Kinder und Teens"></p>
+
+**Kinder.** Kinder bekommen eine eigene, verspielte Ansicht mit Bildroutinen wie Zähneputzen, aufgeteilt in kleine Schritte, die sie allein schaffen. Teens bekommen eine ruhigere Liste mit denselben Punkten. Gemeinsame Wochenziele, Stufen und ein Belohnungsshop, den ihr selbst füllt, halten alle bei der Sache, ohne dass Hausarbeit zum Streit wird. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="100%" alt="Wartungsliste und Projekte"></p>
+
+**Haus.** Wiederkehrende Wartung wie Filter, Heizungsservice oder Rauchmelder-Test kommt rechtzeitig dran, nach Datum oder nach den Betriebsstunden eines Geräts. Größere Vorhaben werden zu Projekten mit Schritten und Fortschritt. Das Inventar hält Belege, Seriennummern und Garantiedaten fest und erinnert, bevor eine Garantie abläuft. Alles hängt an Räumen, so siehst du auf einen Blick, was wohin gehört.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-de.jpg" width="100%" alt="Finanzseite mit Budget, Sparziel und Kontoauszug-Import"></p>
+
+**Geld.** Haushaltsbücher mit Budgets je Kategorie, festen Kosten, Verträgen und Sparzielen, privat für jede Person, solange ihr ein Buch nicht teilt. Kontoauszüge kommen als CSV- oder CAMT-Datei rein, doppelte Buchungen werden erkannt, und Kategorieregeln wie „REWE“ → Lebensmittel sortieren die Buchungen für dich. Wer möchte, ruft Buchungen nur lesend über Enable Banking mit eigenem kostenlosem Konto ab; deine Bankzugangsdaten berühren Alltagshub nie.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-de.jpg" width="100%" alt="Designstudio im hellen und dunklen Modus"></p>
+
+**Dein Look.** Du wählst aus acht Farbthemen, hell, dunkel oder passend zum System, und der Look zieht sich durch jede Seite. Alltagshub spricht neun Sprachen und folgt der Sprache deines Home-Assistant-Benutzers. Die Kinderansichten haben einen eigenen, bunten Stil, und die Oberfläche bleibt mit großer Schrift und klaren Kontrasten gut lesbar.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-de.jpg" width="100%" alt="Antworten von Assist, native Entitäten und eine NFC-Automation"></p>
+
+**Gemacht für Home Assistant.** Alltagshub ist eine echte Home-Assistant-Integration und keine angehängte Webseite. Einkaufsliste, Aufgaben und Essensplan erscheinen als native To-do-Listen und Kalender, und über Aktionen und Ereignisse haken Automationen Aufgaben ab, etwa wenn der Saugroboter fertig ist oder ein NFC-Tag gescannt wird. Assist beantwortet Fragen wie „Was gibt es zum Abendessen?“ per Sprache, und Push-Nachrichten kommen über die Home-Assistant-App. Alle Daten bleiben in deinem Home Assistant, mit Sicherungen zum Herunterladen.
+
 
 ## Warum Alltagshub
 

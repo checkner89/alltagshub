@@ -21,6 +21,8 @@ const COPY={
            en:['One calendar for the whole family','Your HA calendars, meal plan and tasks in one week view, plus school holidays and public holidays.',['Appointments','Holidays','Meals']]},
  family:{de:['Kinder machen mit','Eigene Ansichten für Kinder und Teens, mit kleinen Schritten, Punkten und Zielen.',['Abenteuer','Teen','Belohnungen']],
          en:['Kids join in','Views for children and teens, with small steps, points and goals.',['Adventure','Teen','Rewards']]},
+ studio:{de:['Deine Startseite, dein Aufbau','Widgets in vier Größen, je Gerät ein eigenes Layout. Bearbeiten nur, wenn du willst.',['Widgets','Vorlagen','Je Gerät']],
+         en:['Your start page, your layout','Widgets in four sizes, a layout per device. Editing only when you want it.',['Widgets','Templates','Per device']]},
  shopping:{de:['Einkaufen ohne Zettel','Eine gemeinsame Liste nach Gängen sortiert, mit Einkaufsmodus für den Laden, offline nutzbar und mit Vorräten im Blick.',['Einkaufsliste','Vorräte','Offline']],
            en:['Shopping without paper notes','One shared list sorted by aisle, with a shopping mode for the store, works offline and keeps the pantry in view.',['Shopping list','Pantry','Offline']]},
  home:{de:['Haus und Wartung im Griff','Filter, Heizung und Rauchmelder rechtzeitig dran, Projekte mit Schritten und ein Inventar mit Garantien.',['Wartung','Projekte','Inventar']],
@@ -80,6 +82,7 @@ async function stage(key,lang){
  if(key==='kitchen')return phone(await img(L+'-meal-plan-mobile.png'),10,120,-5)+phone(await img(L+'-shopping-mobile.png'),450,120,5)+phone(await img(L+'-recipe-mobile.png'),230,90,0,138);
  if(key==='calendar')return laptop(await img(L+'-calendar-live.png'),0,130,600,440)+phone(await img(L+'-calendar-agenda-mobile.png'),450,110,0,0,0.96);
  if(key==='family')return phone(await img(L+'-child-teen-mobile.png'),10,120,-5)+phone(await img(L+'-child-adventure-mobile.png'),230,90,0)+phone(await img(L+'-child-explorer-mobile.png'),450,120,5);
+ if(key==='studio')return laptop(await img(L+'-studio-desktop-light.png'),0,130,600,440)+phone(await img(L+'-studio-mobile-edit-light.png'),450,110,0,0,0.96);
  if(key==='shopping')return laptop(await img(L+'-shopping-desktop.png'),0,130,600,440)+phone(await img(L+'-shopping-focus-mobile.png'),450,110,0,0,0.96);
  if(key==='home')return laptopFull(await img(L+'-projects.png'),150,70,560,330)+laptopFull(await img(L+'-maintenance.png'),0,260,620,420);
  if(key==='finance'){const de=lang==='de';const rows=de?[['Kontoauszug','CSV · CAMT'],['Doppelte','werden erkannt'],['Bankabruf','optional, nur lesend']]:[['Statement','CSV · CAMT'],['Duplicates','are skipped'],['Bank sync','optional, read only']];

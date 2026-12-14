@@ -19,35 +19,50 @@
 
 Your household runs on five apps and a lot of “who was supposed to do that?”. Alltagshub puts chores, meals, shopping and the family calendar where your home already is: in Home Assistant. Everyone sees what is due today, chores are shared fairly, and the shopping list fills itself from the meal plan.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="900" alt="Today page with tasks, appointments, meals and shopping"></p>
-<p align="center"><b>Today.</b> Open Alltagshub and you see what matters right now: who does which chore, what is on the calendar, what is for dinner and what is missing. Tick things off right there.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="100%" alt="Today page with tasks, appointments, meals and shopping"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="900" alt="Wall display on a tablet with chores per person and a photo frame"></p>
-<p align="center"><b>Wall display.</b> Turn an old tablet into a family display: one column per person, appointments, meals and shopping, a photo frame from your HA media and a child lock. No extra device, no subscription.</p>
+**Today.** The start page greets you by name and sums up the day in one line: the date, how many tasks are open and what is for dinner. Below it you tick off your chores directly, see today's appointments from your Home Assistant calendars and what is still missing in the kitchen. Hints such as low stock or a due filter change are collected in one quiet card instead of scattered banners. Every household member sees their own tasks first, and a progress ring shows how far the day has come.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-en.jpg" width="900" alt="Meal plan, recipe and shopping list on phones"></p>
-<p align="center"><b>Kitchen.</b> Plan the week with lunch and dinner per day, import recipes, scale servings and send only the missing ingredients to the shared list.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-en.jpg" width="100%" alt="Start page in edit mode with widgets on a laptop and a phone"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="900" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
-<p align="center"><b>Shopping.</b> One list for everyone, sorted by aisle, with a shopping mode for the store. It keeps working without Wi-Fi and knows what is already in the pantry.</p>
+**Your start page.** Put the start page together yourself from sixteen widgets, from tasks and calendar to weather, waste collection, shopping budget and notes. Each widget comes in four sizes and changes its content with it: a single number, the next item, a list to tick off or the full width. Desktop, tablet, phone and wall tablet each keep their own layout in your Home Assistant account, so the phone stays short while the wall tablet shows more. Nothing changes until you tap Done, and templates like "My day" or "Family hub" give you a quick start.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="900" alt="Family calendar with appointments, meals and holidays"></p>
-<p align="center"><b>Calendar.</b> Your Home Assistant calendars, tasks and meals in one week view, with school holidays and public holidays for all 16 German states.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Wall display on a tablet with chores per person and a photo frame"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-en.jpg" width="900" alt="Child and teen views"></p>
-<p align="center"><b>Kids.</b> Children get picture routines and small steps, teens get their own list. Points, goals and rewards keep everyone on board.</p>
+**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Every person gets a column with their chores, next to appointments, meals and the shopping list, and the clock stays readable from across the room. When nobody is looking, it turns into a photo frame from your Home Assistant media folder and dims at night. A PIN child lock keeps the kids in the wall view, checked by Home Assistant, and it never opens on a connection error.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="900" alt="Maintenance list and projects"></p>
-<p align="center"><b>House.</b> Filters, heating service and smoke alarm tests come up on time, also by operating hours. Projects have steps, the inventory keeps receipts and warranties.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-en.jpg" width="100%" alt="Meal plan, recipe and shopping list on phones"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="900" alt="Finance page with budget, savings goal and statement import"></p>
-<p align="center"><b>Money.</b> Budgets, fixed costs and savings goals, private per person. Import bank statements as CSV or CAMT, or fetch them read only through Enable Banking.</p>
+**Kitchen.** Plan the week with a row per day and fixed places for lunch and dinner. Recipes come from websites, PDFs, photos or Mela files, scale to any number of servings and open in a cooking mode with large steps. One tap sends only the missing ingredients to the shared list, already sorted into the right aisle, and skips what is in the pantry. If you like, the optional AI suggests meals for the week from your own recipes and the season.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-en.jpg" width="900" alt="Design studio in light and dark mode"></p>
-<p align="center"><b>Your look.</b> Colours, type, light or dark mode and nine languages that follow your Home Assistant.</p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="100%" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-en.jpg" width="900" alt="Assist answers, native entities and an NFC automation"></p>
-<p align="center"><b>Made for Home Assistant.</b> Native to-do lists and calendars, actions and events for automations, and questions by voice through Assist.</p>
+**Shopping.** There is one list for the whole household, sorted by aisle so you walk through the store once. The shopping mode shows large rows and keeps working without Wi-Fi; changes sync when you are back online. Quantities, several lists for different stores and favourites are included, and an optional monthly budget shows what is left. After shopping, the pantry is updated in one step.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="100%" alt="Family calendar with appointments, meals and holidays"></p>
+
+**Calendar.** The week view brings together your Home Assistant calendars, household tasks and the meal plan. School holidays and public holidays for all 16 German states are already built in. You can filter appointments by calendar or title and switch between week, list and a view per calendar. Every account chooses its own calendars, and appointments are never copied into Alltagshub.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-en.jpg" width="100%" alt="Child and teen views"></p>
+
+**Kids.** Children get their own playful view with picture routines like brushing teeth, split into small steps they can do on their own. Teens get a calmer list with the same points. Shared weekly goals, levels and a reward shop that you fill yourself keep everyone motivated without turning chores into a fight. Parents decide which profiles exist and what each child can see.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Maintenance list and projects"></p>
+
+**House.** Recurring upkeep like filters, heating service or smoke alarm tests comes up on time, by date or by operating hours of a device. Bigger plans become projects with steps and progress. The inventory keeps receipts, serial numbers and warranty dates, and reminds you before a warranty runs out. Everything links to rooms, so you see at a glance what belongs where.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="100%" alt="Finance page with budget, savings goal and statement import"></p>
+
+**Money.** Household books with budgets per category, fixed costs, contracts and savings goals, private for each person unless you share a book. Bank statements come in as CSV or CAMT files, duplicates are recognised, and category rules like "REWE" to groceries sort the bookings for you. If you want, bookings can be fetched read only through Enable Banking with your own free account; your bank login never touches Alltagshub.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-en.jpg" width="100%" alt="Design studio in light and dark mode"></p>
+
+**Your look.** Choose from eight colour themes, light or dark mode or following the system, and the look carries through every page. Alltagshub speaks nine languages and follows the language of your Home Assistant user. Children's views have their own colourful style, and the interface stays readable with large text and clear contrast.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-en.jpg" width="100%" alt="Assist answers, native entities and an NFC automation"></p>
+
+**Made for Home Assistant.** Alltagshub is a real Home Assistant integration, not an add-on website. Shopping list, tasks and meal plan appear as native to-do lists and calendars, and actions and events let automations tick off chores, for example when the robot vacuum finishes or an NFC tag is scanned. Assist answers questions like "What is for dinner?" by voice, and push notifications go to the Home Assistant app. All data stays in your Home Assistant, with backups you can download.
+
 
 ## Why Alltagshub
 
