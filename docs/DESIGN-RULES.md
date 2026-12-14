@@ -79,7 +79,7 @@ One row per day with fixed places for lunch and dinner (breakfast and snack only
 
 - Desktop and tablet use the shared responsive grid. Compact phone tiles use two columns when space permits; narrow containers and phone editing use one column.
 - Touch and pen dragging starts only on the dedicated grip. The remaining card is scrollable and the drop target is indicated. Arrow controls remain available for keyboard and assistive use.
-- Size S provides a meaningful count and route for supported widgets; other sizes retain existing content. Use shared surface, typography and touch-target tokens.
+- Size S provides a meaningful count and route for supported widgets; other sizes retain existing content. Use shared surface, typography and touch-target tokens. The searchable library uses wrapping rows with a clear added state. Enabled empty widgets retain their configured position; unavailable modules never appear in the catalog.
 
 ## Child dashboards
 
