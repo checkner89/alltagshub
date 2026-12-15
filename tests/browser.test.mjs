@@ -2181,6 +2181,13 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     for(const node of ['.season-scene','.season-art'])assert.equal(await page.locator(node).evaluate(e=>getComputedStyle(e).pointerEvents+'/'+e.getAttribute('aria-hidden')),'none/true');
     // The greeting and every hero action stay clickable above the decoration.
     for(const button of await page.locator('.dashboard-hero button').filter({visible:true}).all()){const ok=await button.evaluate(b=>{const r=b.getBoundingClientRect();const top=b.getRootNode().elementFromPoint(r.left+r.width/2,r.top+r.height/2);return top===b||b.contains(top)});assert.ok(ok)}
+    // 0.77.1: greeting text and actions never run under the artwork, wide or narrow.
+    for(const width of [1440,1100,760,390]){await page.setViewportSize({width,height:800});await page.waitForTimeout(60);
+     const overlaps=await page.locator('.dashboard-hero').evaluate(h=>{const a=h.querySelector('.season-art').getBoundingClientRect();return [...h.querySelectorAll('h2,p,button')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.right>a.left+2&&r.left<a.right-2&&r.bottom>a.top+2&&r.top<a.bottom-2}).map(e=>e.textContent.trim())});
+     assert.deepEqual(overlaps,[],'width '+width)}
+    await page.setViewportSize({width:1280,height:800});await settledNavigation(page);
+    assert.equal(await page.evaluate(()=>window.panel.navigationGroups().some(g=>g[0]==='mine')),false,'no extra group without own pages');
+    assert.ok(await page.evaluate(()=>window.panel.navigationGroups().find(g=>g[0]==='admin')[3].some(x=>x[0]==='mypage-new')));
     const animated=await page.locator('.scene-bulb').first().evaluate(e=>e.getAnimations().length);
     assert.equal(animated>0,motion==='no-preference');
     // Theme switch replaces the scene; New Year bursts once per session and continues across re-renders.

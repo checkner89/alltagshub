@@ -2,11 +2,11 @@
 // Decoration only: aria-hidden, no pointer events, no images from the network and nothing
 // over amounts or calendar numbers. Motion runs only when the device allows it and never
 // with reduced motion. Re-renders continue the motion instead of restarting it.
-import {devicePresentation} from './device-ui.js?v=0.77.0';
-import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.77.0';
+import {devicePresentation} from './device-ui.js?v=0.77.1';
+import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.77.1';
 
 export const SCENE_KEYS=Object.freeze([...SEASONAL_PALETTE_KEYS]);
-const BURST_MS=2600;
+const BURST_MS=2600,COMPACT_PX=560;
 const states=new WeakMap();
 
 // Deterministic pseudo random numbers, so every render places particles identically.
@@ -100,13 +100,22 @@ export const SEASONAL_SCENE_CSS=String.raw`
 :host{--scene-snow:#a9c6d8;--scene-wire:#5b6b5f;--scene-spark-a:#b8862a;--scene-spark-b:#6a63b5}
 :host([data-theme=dark]){--scene-snow:#f4f9ff;--scene-wire:#c9d3cc;--scene-spark-a:#f1cd83;--scene-spark-b:#c3c6ed}
 @media(prefers-color-scheme:dark){:host(:not([data-theme])){--scene-snow:#f4f9ff;--scene-wire:#c9d3cc;--scene-spark-a:#f1cd83;--scene-spark-b:#c3c6ed}}
-:host main .dashboard-hero[data-season-stage]:not(#x){position:relative;isolation:isolate;overflow:hidden;align-items:center;gap:12px 16px;padding:26px 24px 20px!important;min-height:150px;border:1px solid var(--line)!important;border-radius:var(--card-radius,20px)!important;background:linear-gradient(115deg,var(--surface) 42%,var(--hero))!important;box-shadow:none!important}
+/* The artwork has its own reserved column on the right, so greeting and actions never run under it (0.77.1). */
+:host main .dashboard-hero[data-season-stage]:not(#x){--art-h:124px;--art-w:calc(var(--art-h) * var(--scene-w,120) / 120);position:relative;isolation:isolate;overflow:hidden;align-items:center;gap:12px 16px;padding:30px calc(var(--art-w) + 36px) 20px 24px!important;min-height:156px;border:1px solid var(--line)!important;border-radius:var(--card-radius,20px)!important;background:linear-gradient(115deg,var(--surface) 42%,var(--hero))!important;box-shadow:none!important}
 :host main .dashboard-hero[data-season-stage]>:not(.season-scene):not(.season-art){position:relative;z-index:2}
+/* Greeting on top, all actions together in one row below it, at every width. */
+:host main .dashboard-hero[data-season-stage]:not(#x){display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;column-gap:10px;row-gap:14px}
+:host main .dashboard-hero[data-season-stage]>.season-scene+div:not(#x){flex:1 0 100%;min-width:0}
+:host main .dashboard-hero[data-season-stage]>button:not(#x){margin:0!important;flex:0 0 auto;font-size:14px;font-weight:650}
 :host main .dashboard-hero[data-season-stage] h2{color:var(--seasonal-detail,var(--ink))}
 :host main .season-scene{position:absolute;inset:0;z-index:0;pointer-events:none;container-type:size;overflow:hidden}
-:host main .season-art{--art-h:124px;position:relative;z-index:1;flex:0 0 auto;display:block;height:var(--art-h);width:calc(var(--art-h) * var(--scene-w,120) / 120);margin:-8px auto -20px;pointer-events:none}
+:host main .season-art{position:absolute;right:20px;bottom:0;z-index:1;display:block;height:var(--art-h);width:var(--art-w);margin:0;pointer-events:none}
 :host main .season-art .scene-art{display:block;width:100%;height:100%;overflow:visible}
-:host main .dashboard-hero[data-season-level=subtle] .season-art{--art-h:92px;margin-bottom:-20px}
+:host main .dashboard-hero[data-season-level=subtle]:not(#x){--art-h:96px}
+/* Narrow greeting, whatever the window: a small motif top right, actions use the full width. */
+:host main .dashboard-hero[data-season-compact]:not(#x){--art-h:clamp(60px,17vw,84px);padding:34px 16px 16px!important;min-height:0}
+:host main .dashboard-hero[data-season-compact]>.season-scene+div{padding-inline-end:calc(var(--art-w) + 10px)}
+:host main .dashboard-hero[data-season-compact] .season-art{top:12px;right:10px;bottom:auto;max-width:46%}
 :host main .scene-particle{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);opacity:.75}
 :host main .scene-flake{border-radius:50%;background:var(--scene-snow);box-shadow:0 0 2px var(--scene-snow)}
 :host main .scene-spark{background:var(--scene-spark-a);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
@@ -123,18 +132,13 @@ export const SEASONAL_SCENE_CSS=String.raw`
 :host main .scene-sea svg{position:absolute;inset:0;width:100%;height:100%}
 :host main .scene-snow-edge{position:absolute;inset:auto 0 0;height:16px;background:radial-gradient(circle at 12px 18px,#fff 12px,transparent 12.5px) 0 0/24px 16px repeat-x;filter:drop-shadow(0 -1px 0 color-mix(in srgb,var(--scene-snow) 70%,transparent))}
 :host([data-theme=dark]) main .scene-snow-edge{filter:none;opacity:.9}
-.season-strip{position:absolute;inset:auto 0 0;height:6px;pointer-events:none;z-index:0}
+.season-strip{position:absolute;inset:auto 0 0;height:5px;pointer-events:none;z-index:0;opacity:.75}
 :host header{position:relative}
 :host([data-device-accent=christmas]) .season-strip{background:radial-gradient(circle,#e0475a 0 2.5px,transparent 3px) 0 0/48px 6px,radial-gradient(circle,#f2c94c 0 2.5px,transparent 3px) 12px 0/48px 6px,radial-gradient(circle,#3f9b6e 0 2.5px,transparent 3px) 24px 0/48px 6px,radial-gradient(circle,#5aa9e6 0 2.5px,transparent 3px) 36px 0/48px 6px}
 :host([data-device-accent=newyear]) .season-strip{background:radial-gradient(circle,var(--scene-spark-a) 0 1.6px,transparent 2px) 0 0/22px 6px,radial-gradient(circle,var(--scene-spark-b) 0 1.4px,transparent 2px) 11px 3px/22px 6px}
 :host([data-device-accent=winter]) .season-strip{height:8px;background:radial-gradient(circle at 8px 10px,var(--scene-snow) 7px,transparent 7.5px) 0 0/16px 8px repeat-x}
 :host([data-device-accent=easter]) .season-strip{background:radial-gradient(ellipse 3px 4px,#dcb8e8 90%,transparent) 0 0/36px 6px,radial-gradient(ellipse 3px 4px,#f7e7a1 90%,transparent) 12px 0/36px 6px,radial-gradient(ellipse 3px 4px,#9ad3b0 90%,transparent) 24px 0/36px 6px}
 :host([data-device-accent=summer]) .season-strip{height:8px;background:radial-gradient(circle at 10px -4px,transparent 9px,#7fd6df 9.5px 11px,transparent 11.5px) 0 0/20px 8px repeat-x}
-@media(max-width:600px){
- :host main .dashboard-hero[data-season-stage]:not(#x){padding:34px 16px 16px!important;min-height:0}
- :host main .dashboard-hero[data-season-stage]>.season-scene+div{padding-inline-end:clamp(64px,26vw,104px)}
- :host main .season-art{--art-h:clamp(64px,21vw,88px);position:absolute;top:10px;right:10px;margin:0;max-width:44%}
-}
 /* Motion, only when allowed. Negative delays from a shared clock keep re-renders seamless. */
 @media(prefers-reduced-motion:no-preference){
  :host([data-scene-motion=on]) main .scene-flake{animation:scene-fall var(--dur) linear infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
@@ -179,7 +183,7 @@ export function installSeasonalScenes(Panel){
   if(!pref||!SCENE_KEYS.includes(key)||this.demoActive)return;
   const level=pref.decor||'festive',doc=this.ownerDocument,now=doc.defaultView?.performance?.now?.()??Date.now();
   const style=doc.createElement('style');style.textContent=SEASONAL_SCENE_CSS;root.append(style);
-  const header=root.querySelector('header');if(header&&level!=='subtle'){const strip=doc.createElement('div');strip.className='season-strip';strip.setAttribute('aria-hidden','true');header.append(strip)}
+  const header=root.querySelector('header');if(header&&level==='playful'){const strip=doc.createElement('div');strip.className='season-strip';strip.setAttribute('aria-hidden','true');header.append(strip)}
   const hero=root.querySelector('main .dashboard-hero');if(!hero)return;
   hero.dataset.seasonStage=key;hero.dataset.seasonLevel=level;
   // Shared clock: every infinite animation continues where it was before this render.
@@ -190,6 +194,10 @@ export function installSeasonalScenes(Panel){
   const markup=sceneMarkup(key,level),template=doc.createElement('template');template.innerHTML=markup;
   const artwork=template.content.querySelector('.scene-art');
   scene.append(...[...template.content.childNodes].filter(n=>n!==artwork));hero.prepend(scene);
-  if(artwork){const holder=doc.createElement('div');holder.className='season-art';holder.style.setProperty('--scene-w',artwork.style.getPropertyValue('--scene-w'));holder.setAttribute('aria-hidden','true');holder.append(artwork);const text=hero.querySelector(':scope>div:not(.season-scene)');if(text)text.after(holder);else hero.append(holder)}
+  if(artwork){const holder=doc.createElement('div');holder.className='season-art';holder.setAttribute('aria-hidden','true');holder.append(artwork);hero.style.setProperty('--scene-w',artwork.style.getPropertyValue('--scene-w'));hero.append(holder)}
+  // Compact layout follows the width of the greeting itself (sidebar, split views, phones).
+  const s=state(this),compact=width=>{const narrow=width<COMPACT_PX;if(narrow===(hero.dataset.seasonCompact==='true'))return;if(narrow)hero.dataset.seasonCompact='true';else delete hero.dataset.seasonCompact};
+  compact(hero.getBoundingClientRect().width);s.observer?.disconnect();
+  const Observer=doc.defaultView?.ResizeObserver;if(Observer){const view=doc.defaultView;s.observer=new Observer(entries=>{const width=entries.at(-1).borderBoxSize?.[0]?.inlineSize??entries.at(-1).target.getBoundingClientRect().width;view.requestAnimationFrame(()=>{if(hero.isConnected)compact(width)})});s.observer.observe(hero,{box:'border-box'})}
  };
 }

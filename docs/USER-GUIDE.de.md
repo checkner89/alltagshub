@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.77.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.77.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -92,7 +92,7 @@ Auf jeder Seite, etwa Einkauf, Kalender, Rezepte, Vorräte, Finanzen oder Famili
 
 ### Eigene Seiten (ab 0.77.0)
 
-Unter **Meine Seiten** legt **Neue Seite** eine eigene Unterseite an. Du gibst einen Namen ein, danach öffnet sich die Widget-Bibliothek. Eine eigene Seite funktioniert wie die Startseite: Widgets hinzufügen, Größe wählen, verschieben, Vorlagen nutzen. Sie erscheint in der Seitenleiste und auf dem Handy unter Mehr. Unter **Seite anpassen → Mehr** änderst du Name und Symbol oder löschst die Seite. Bis zu zwölf eigene Seiten sind möglich. Sie gelten für dein Konto und enthalten keine Haushaltsdaten, nur die Anordnung.
+Unter **Verwaltung** legt **Neue Seite** eine eigene Unterseite an. Sobald es eigene Seiten gibt, stehen sie in der Gruppe **Meine Seiten**. Du gibst einen Namen ein, danach öffnet sich die Widget-Bibliothek. Eine eigene Seite funktioniert wie die Startseite: Widgets hinzufügen, Größe wählen, verschieben, Vorlagen nutzen. Sie erscheint in der Seitenleiste und auf dem Handy unter Mehr. Unter **Seite anpassen → Mehr** änderst du Name und Symbol oder löschst die Seite. Bis zu zwölf eigene Seiten sind möglich. Sie gelten für dein Konto und enthalten keine Haushaltsdaten, nur die Anordnung.
 
 ![Eigene Seite mit Widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-custom-page.png)
 - Solange du die Startseite nicht anpasst, bleibt die gewohnte Startseite unverändert.
@@ -843,7 +843,7 @@ Unter Einstellungen → Allgemein → Design & Farben findest du **Saisonale Des
 - **Ostern (neu):** ein Hase, bemalte Eier, Tulpen und eine Wiese.
 - **Sommer (neu):** Sonne, Meer, Segelboot und Möwen.
 
-Unter **Saisonale Dekoration** wählst du **Dezent** (Farben und ein kleines Motiv), **Festlich** (Motiv, Begrüßungsrahmen und Akzentleiste unter der Kopfzeile) oder **Verspielt** (mehr Motive und Bewegung). **Animationen der saisonalen Designs** schaltest du getrennt ab. Ist im System „Bewegung reduzieren“ aktiv, bleiben alle Motive ruhig. Die Dekoration liegt hinter Text und Schaltflächen und fängt keine Klicks ab. Die Auswahl wird lokal je Gerät gespeichert.
+Unter **Saisonale Dekoration** wählst du **Dezent** (Farben und ein kleines Motiv), **Festlich** (Motiv und Begrüßungsrahmen) oder **Verspielt** (mehr Motive, Bewegung und eine Akzentleiste unter der Kopfzeile). Das Motiv hat rechts einen eigenen Platz, Begrüßung und Schaltflächen laufen nie darunter. Ist die Begrüßung schmal, etwa auf dem Handy oder neben der Seitenleiste, rückt ein kleineres Motiv nach rechts oben. **Animationen der saisonalen Designs** schaltest du getrennt ab. Ist im System „Bewegung reduzieren“ aktiv, bleiben alle Motive ruhig. Die Dekoration liegt hinter Text und Schaltflächen und fängt keine Klicks ab. Die Auswahl wird lokal je Gerät gespeichert.
 
 ![Weihnachten, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-christmas-playful.png)
 

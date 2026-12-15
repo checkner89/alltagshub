@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.77.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.77.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -92,7 +92,7 @@ Every page, for example Shopping, Calendar, Recipes, Pantry, Finances or Family,
 
 ### Own pages (from 0.77.0)
 
-Under **My pages**, **New page** creates a page of your own. Enter a name and the widget library opens. An own page works like the start page: add widgets, choose sizes, move them and use templates. It appears in the sidebar and under More on phones. Under **Customize page → More** you change name and icon or delete the page. Up to twelve own pages are possible. They belong to your account and hold only the arrangement, no household data.
+Under **Manage**, **New page** creates a page of your own. Once you have own pages, they appear in the group **My pages**. Enter a name and the widget library opens. An own page works like the start page: add widgets, choose sizes, move them and use templates. It appears in the sidebar and under More on phones. Under **Customize page → More** you change name and icon or delete the page. Up to twelve own pages are possible. They belong to your account and hold only the arrangement, no household data.
 
 ![Own page with widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-custom-page.png)
 - Until you customize it, the familiar start page stays as it is.
@@ -841,7 +841,7 @@ Under Settings → General → Design & colours you find **Seasonal themes**: Ch
 - **Easter (new):** a bunny, painted eggs, tulips and a meadow.
 - **Summer (new):** sun, sea, sailing boat and gulls.
 
-Under **Seasonal decoration** choose **Subtle** (colours and a small motif), **Festive** (motif, framed greeting and an accent line below the header) or **Playful** (more motifs and motion). Switch off **Animations of seasonal themes** separately. With "Reduce motion" in the system, all motifs stay still. The decoration sits behind text and buttons and never catches clicks. The choice is stored on this device.
+Under **Seasonal decoration** choose **Subtle** (colours and a small motif), **Festive** (motif and framed greeting) or **Playful** (more motifs, motion and an accent line below the header). The motif has its own space on the right, so the greeting and buttons never run under it. When the greeting is narrow, for example on a phone or next to the sidebar, a smaller motif moves to the top right. Switch off **Animations of seasonal themes** separately. With "Reduce motion" in the system, all motifs stay still. The decoration sits behind text and buttons and never catches clicks. The choice is stored on this device.
 
 ![Christmas, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-christmas-playful.png)
 
