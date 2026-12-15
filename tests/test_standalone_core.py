@@ -71,6 +71,8 @@ class StandaloneContractTests(unittest.TestCase):
                          [{k:v for k,v in r.items() if k!="id"} for r in expected["shopping"]])
         self.assertCode("unsupported",lambda:self.platform.request(self.a,"change",{"action":[]}))
         path=Path(self.tmp.name)/"future.sqlite"
-        with sqlite3.connect(path) as db:
+        # AH-095: close the helper connection explicitly; Windows keeps an open SQLite file locked.
+        from contextlib import closing
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute("PRAGMA user_version=999")
         self.assertCode("storage_incompatible",lambda:LocalStore(path))

@@ -19,7 +19,9 @@ class FamilyLifeTests(unittest.TestCase):
         self.assertEqual(result["week"][0]["title"],"Anniversary")
         child=family_plan_view(self.policy,True,self.today)
         self.assertNotIn("date",child["milestones"][0])
-        self.assertNotIn("2000",str(child))
+        # Random ids may contain "2000"; only the visible values must not leak the birth year.
+        self.assertNotIn("2000",str([{k:v for k,v in row.items() if k!="id"} for key in ("milestones","week") for row in child.get(key,[])]))
+        self.assertNotIn("2000-02-29",str(child))
         self.change("family_milestone_edit",id=result["milestones"][1]["id"],title="Other",date="2010-12-11",kind="anniversary")
         self.assertEqual(family_plan_view(self.policy,today=self.today)["week"][0]["date"],"2026-12-11")
     def test_trip_checklist_and_conflicts(self):

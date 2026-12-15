@@ -16,6 +16,13 @@ STUDIO_OPTIONS={'tasks':('person','range','limit'),'overdue':('person','limit'),
 # Older 0.63 drafts used these identifiers; they are dropped without error.
 STUDIO_RETIRED=('today','priority','unassigned')
 KEY=re.compile(r'^[a-z][a-z0-9-]{0,23}$')
+# 0.77: the same studio system on every page. Native page sections are ordered or hidden
+# with "section" items; custom pages hold their own widget layouts.
+PAGE_TABS=('my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards')
+PAGE_MAX=32
+CUSTOM_PAGES_MAX=12
+CUSTOM_PAGE_ID=re.compile(r'^[a-z0-9]{4,16}$')
+CUSTOM_PAGE_ICONS=('star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges')
 
 def clean_studio_settings(widget,value):
     if value is None: return {}
@@ -31,13 +38,13 @@ def clean_studio_settings(widget,value):
         else: raise ValueError('Ungültige Widget-Optionen.')
     return out
 
-def clean_studio(value):
+def clean_studio(value,sections=False,limit=STUDIO_MAX):
     """Validate device-specific ordered widgets; old accounts need no migration."""
     if not isinstance(value,dict) or any(k not in STUDIO_DEVICES for k in value):
         raise ValueError('Ungültiges Dashboard-Gerät.')
     result={}
     for device, widgets in value.items():
-        if not isinstance(widgets,list) or len(widgets)>STUDIO_MAX:
+        if not isinstance(widgets,list) or len(widgets)>limit:
             raise ValueError('Ungültige Dashboard-Widgets.')
         seen=set()
         result[device]=[]
@@ -46,6 +53,13 @@ def clean_studio(value):
                 raise ValueError('Ungültiges Dashboard-Widget.')
             name=widget.get('id'); size=widget.get('size','m'); key=widget.get('key',name)
             if name in STUDIO_RETIRED and 'key' not in widget: continue
+            if sections and name=='section':
+                hidden=(widget.get('settings') or {}).get('hidden',False) if isinstance(widget.get('settings') or {},dict) else None
+                if not isinstance(key,str) or not KEY.match(key) or not key.startswith('section-') or key in seen or size not in STUDIO_SIZES or type(hidden) is not bool or set((widget.get('settings') or {}).keys())-{'hidden'}:
+                    raise ValueError('Ungültiger Seitenbereich.')
+                seen.add(key); row={'id':'section','key':key,'size':size}
+                if hidden: row['settings']={'hidden':True}
+                result[device].append(row); continue
             if not isinstance(name,str) or name not in STUDIO_WIDGETS or not isinstance(size,str) or size not in STUDIO_SIZES:
                 raise ValueError('Ungültiges Dashboard-Widget.')
             if not isinstance(key,str) or not KEY.match(key) or key in seen or (key!=name and (name not in STUDIO_MULTI or not key.startswith(name+'-'))):
@@ -71,6 +85,27 @@ def clean_layout(value,people):
     result={'order':list(order),'visible':[x for x in order if x in visible],'person':person,'start':start}
     if 'calendars' in value: result['calendars']=clean_calendars(value['calendars'])
     if 'studio' in value: result['studio']=clean_studio(value['studio'])
+    if 'pages' in value: result['pages']=clean_page_layouts(value['pages'])
+    if 'custom_pages' in value: result['custom_pages']=clean_custom_pages(value['custom_pages'])
+    return result
+
+def clean_page_layouts(value):
+    """Per page and device: native sections (order, hidden) plus added widgets."""
+    if not isinstance(value,dict) or any(k not in PAGE_TABS for k in value): raise ValueError('Ungültige Seitenanpassung.')
+    return {tab:clean_studio(layout,sections=True,limit=PAGE_MAX) for tab,layout in value.items()}
+
+def clean_custom_pages(value):
+    """Own pages: title, icon and a widget layout per device. No household data."""
+    if not isinstance(value,list) or len(value)>CUSTOM_PAGES_MAX: raise ValueError('Ungültige eigene Seiten.')
+    result=[]; seen=set()
+    for page in value:
+        if not isinstance(page,dict) or set(page)-{'id','title','icon','studio'}: raise ValueError('Ungültige eigene Seite.')
+        pid=page.get('id'); title=page.get('title'); icon=page.get('icon','star')
+        if not isinstance(pid,str) or not CUSTOM_PAGE_ID.match(pid) or pid in seen: raise ValueError('Ungültige eigene Seite.')
+        if not isinstance(title,str) or not title.strip() or len(title.strip())>40 or any(ord(c)<32 for c in title): raise ValueError('Ungültiger Seitenname.')
+        if icon not in CUSTOM_PAGE_ICONS: raise ValueError('Ungültiges Seitensymbol.')
+        seen.add(pid)
+        result.append({'id':pid,'title':title.strip(),'icon':icon,'studio':clean_studio(page.get('studio',{}))})
     return result
 
 CALENDAR_KINDS=('holiday','break','birthday','absence')

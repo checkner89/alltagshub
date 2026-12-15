@@ -45,3 +45,25 @@ class DashboardStudioTests(unittest.TestCase):
         self.assertEqual(dashboard.clean_studio({'mobile':[{'id':'tasks','extra':1}]}),
                          {'mobile':[{'id':'tasks','size':'m'}]})
         self.assertEqual(dashboard.clean_studio({'mobile':[]}),{'mobile':[]})
+    def test_page_layouts_and_custom_pages_077(self):
+        layout=dashboard.default_layout()
+        layout['pages']={'shopping':{'mobile':[{'id':'section','key':'section-ab12','size':'xl','settings':{'hidden':True}},{'id':'notes','key':'notes-2','size':'m','settings':{'text':'Markt'}},{'id':'section','key':'section-cd34','size':'xl'}]}}
+        layout['custom_pages']=[{'id':'garten01','title':' Garten ','icon':'sun','studio':{'desktop':[{'id':'tasks','size':'l'},{'id':'weather','size':'s'}]}}]
+        clean=dashboard.clean_layout(layout,[])
+        self.assertEqual(clean['pages']['shopping']['mobile'][0],{'id':'section','key':'section-ab12','size':'xl','settings':{'hidden':True}})
+        self.assertEqual(clean['pages']['shopping']['mobile'][2],{'id':'section','key':'section-cd34','size':'xl'})
+        self.assertEqual(clean['custom_pages'][0]['title'],'Garten')
+        self.assertEqual(dashboard.user_layout({'a':clean},'a',[]),clean)
+        for bad in ({'dashboard':{}},{'shopping':{'mobile':[{'id':'section','key':'other-1'}]}},
+                    {'shopping':{'mobile':[{'id':'section','key':'section-a','settings':{'hidden':'yes'}}]}},
+                    {'shopping':{'mobile':[{'id':'section','key':'section-a','settings':{'person':'x'}}]}},
+                    {'shopping':{'mobile':[{'id':'section','key':'section-a'}]*2}}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                dashboard.clean_page_layouts(bad)
+        # Sections are only valid on module pages, never on the start page or own pages.
+        with self.assertRaises(ValueError): dashboard.clean_studio({'mobile':[{'id':'section','key':'section-a'}]})
+        for bad in ('x',[{'id':'AB','title':'x'}],[{'id':'abcd','title':''}],[{'id':'abcd','title':'x'*41}],
+                    [{'id':'abcd','title':'x','icon':'rocket'}],[{'id':'abcd','title':'x'},{'id':'abcd','title':'y'}],
+                    [{'id':'abcd','title':'x','owner':'me'}],[{'id':'abcd'+str(i),'title':'x'} for i in range(13)]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                dashboard.clean_custom_pages(bad)

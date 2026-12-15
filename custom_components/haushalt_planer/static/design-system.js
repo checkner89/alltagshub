@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.76.0';
+import {PREMIUM_CSS} from './premium-design.js?v=0.77.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -77,10 +77,15 @@ export const NAV_ICON_PATHS=Object.freeze({
   "arrow": "m9 6 6 6-6 6",
   "sun": "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2",
   "motivation": "M8 3h8v6a4 4 0 0 1-8 0zM8 5H3v2a4 4 0 0 0 5 4m8-6h5v2a4 4 0 0 1-5 4M12 13v5m-4 3h8m-4-3v3",
+  "star": "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
+  "heart": "M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9Z",
+  "note": "M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h6",
   "fallback": "M4 4h16v16H4zM4 12h16M12 4v16"
 });
-const NAV_ICON_ALIASES=Object.freeze({calendar:'week',tasks:'catalog',task:'my-tasks',people:'people-view',settings:'edit-general',admin:'edit-general',home:'dashboard',household:'catalog',kitchen:'meals',bell:'notifications'});
-export function navIconPath(key){const name=Object.hasOwn(NAV_ICON_ALIASES,key)?NAV_ICON_ALIASES[key]:key;return Object.hasOwn(NAV_ICON_PATHS,name)?NAV_ICON_PATHS[name]:NAV_ICON_PATHS.fallback}
+// Own pages (0.77) carry the icon chosen by the person.
+export const customNavIcons=new Map();
+const NAV_ICON_ALIASES=Object.freeze({'mypage-new':'plus',calendar:'week',tasks:'catalog',task:'my-tasks',people:'people-view',settings:'edit-general',admin:'edit-general',home:'dashboard',household:'catalog',kitchen:'meals',bell:'notifications'});
+export function navIconPath(key){if(typeof key==='string'&&key.startsWith('mypage:'))key=customNavIcons.get(key)||'star';const name=Object.hasOwn(NAV_ICON_ALIASES,key)?NAV_ICON_ALIASES[key]:key;return Object.hasOwn(NAV_ICON_PATHS,name)?NAV_ICON_PATHS[name]:NAV_ICON_PATHS.fallback}
 export function navIconMarkup(key){return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+navIconPath(key)+'"/></svg>'}
 export function navIconSvg(doc,key){const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');for(const [a,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(a,v);path.setAttribute('d',navIconPath(key));svg.append(path);return svg}
 // Shared, trusted stylesheet for both localizations. Keep theme tokens here.

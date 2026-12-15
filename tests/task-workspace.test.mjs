@@ -48,7 +48,7 @@ test('quick editor expands without losing content or planning',async()=>{
  assert.match(p.taskEditorBaseline,/"mode":"once"/);assert.match(p.taskEditorBaseline,/"name":""/);
  assert.match(p.singleTaskView(),/quick-task-editor/);assert.equal(p.draft.tasks[0].due_date,data.today);
  const button={dataset:{action:'quick-task-details'}};await p.click({composedPath:()=>[button]});
- assert.equal(p.singleTaskView(),'full editor');assert.equal(p.draft.tasks[0].name,'Clean oven');assert.equal(p.draft.tasks[0].project,'Kitchen');
+ assert.match(p.singleTaskView(),/data-action="quick-task-back".*full editor$/);assert.equal(p.draft.tasks[0].name,'Clean oven');assert.equal(p.draft.tasks[0].project,'Kitchen');
 });
 test('locked settings retain quick task intent and project until unlock',async()=>{
  const p=new Panel();p.data.protected=true;await p.openQuickTask('Garden');assert.equal(p.tab,'locked');
@@ -118,5 +118,7 @@ test('quick date switch preserves task title, project and original cancellation 
  await click('tomorrow');assert.equal(task.due_date,'2026-12-15');assert.equal(task.name,'Clean oven');assert.equal(task.project,'Kitchen');assert.equal(p.taskEditorBaseline,baseline);assert.match(p.singleTaskView(),/Save for tomorrow/);
  p.conflict=true;await click('today');assert.equal(task.due_date,'2026-12-15');p.conflict=false;
  await click('today');assert.equal(task.due_date,data.today);await click('tomorrow');
- await p.click({composedPath:()=>[{dataset:{action:'quick-task-details'}}]});assert.equal(task.due_date,'2026-12-15');assert.equal(p.singleTaskView(),'full editor');
+ await p.click({composedPath:()=>[{dataset:{action:'quick-task-details'}}]});assert.equal(task.due_date,'2026-12-15');assert.match(p.singleTaskView(),/quick-task-back.*full editor$/);
+ // AH-094: back to the quick task keeps title and date.
+ await p.click({composedPath:()=>[{dataset:{action:'quick-task-back'}}]});assert.match(p.singleTaskView(),/quick-task-editor/);assert.equal(task.due_date,'2026-12-15');
 });

@@ -2,6 +2,20 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.77.0
+
+Jede Seite lässt sich wie die Startseite anordnen, eigene Seiten, verspielte saisonale Designs und die Korrekturen aus der Prüfung vom 15. Dezember.
+
+- **Seite anpassen auf allen Seiten:** Einkauf, Kalender, Rezepte, Vorräte, Finanzen, Familie und alle anderen Bereiche haben „Seite anpassen“. Bereiche der Seite verschieben oder ausblenden und Widgets dazwischen einfügen, mit derselben Bearbeitungsleiste wie auf der Startseite: Widget, Rückgängig, Mehr, Abbrechen und Fertig. Die Anordnung wird je Geräteart in deinem HA-Konto gespeichert.
+- **Eigene Seiten:** „Neue Seite“ unter „Meine Seiten“ legt eine Seite mit eigenem Namen und Symbol an. Du füllst sie mit Widgets wie die Startseite. Eigene Seiten stehen in der Seitenleiste und auf dem Handy unter Mehr. Umbenennen, Symbol ändern und Löschen findest du in der Bearbeitungsleiste unter Mehr.
+- **Startseite:** ein Einstieg „Startseite anpassen“. Die Startansicht (wessen Aufgaben, was beim Öffnen erscheint) steht jetzt dort unter Mehr.
+- **Saisonale Designs, jetzt verspielt:** Weihnachten mit winkendem Weihnachtsmann, Lichterkette und Schneeflocken. Silvester mit Feuerwerk und goldenen Funken. Winter mit verschneiten Tannen, Schneekante und ruhigen Flocken. Neu sind Ostern mit Hase, bemalten Eiern und Wiese sowie Sommer mit Sonne, Meer, Segelboot und Möwen. Wähle Dezent, Festlich oder Verspielt und schalte Animationen getrennt ab. Bei reduzierter Bewegung bleibt alles ruhig. Die Vorschauen zeigen das eigene Motiv jedes Designs und markieren das aktive mit „✓ Aktiv“.
+- **Finanzen:** Buchung, Budget, Vertrag und regelmäßige Buchung öffnen sich allein, ohne Sicherung, Export und Zugriffsverwaltung. Jedes Formular hat einen eigenen Titel. Fehler beim Betrag stehen direkt am Feld, der Cursor springt dorthin und alle anderen Angaben bleiben erhalten. Ein unberührtes Formular schließt ohne Rückfrage. „Buchung hinzufügen“ steht auf dem Handy direkt bei der Buchauswahl, ein neues Buch legst du über die Buchauswahl an. Ein leeres Buch zeigt einen Starthinweis statt fünf leerer Auswertungen. Das Vertragsfeld heißt jetzt „Spätestens kündigen am“. Sparziele zeigen den Prozentwert und „Ziel erreicht“, auch über 100 %.
+- **Einkauf:** Wird der Artikelname gelöscht, verschwinden auch Kategorie und Menge, die die Suche eingetragen hat. Du kannst die Liste sofort verlassen. Eine selbst geänderte Menge schützt den Entwurf weiter. „Frucht- und Milchsäfte“ heißt jetzt „Milchmischgetränke mit Frucht“, Fruchtsäfte stehen weiter bei Getränken.
+- **Navigation:** Ein neuer Bereich öffnet immer an seiner Überschrift. Inventar und Finanzen stehen überall in derselben Reihenfolge. Finanzen lässt sich als einer der vier Handy-Schnellzugriffe wählen.
+- **GitHub Sponsors:** Alltagshub lässt sich jetzt monatlich oder einmalig über GitHub Sponsors unterstützen. Links stehen in der README und unter Einstellungen → Allgemein → Alltagshub unterstützen. Es wird nichts freigeschaltet, alle Funktionen bleiben frei.
+- **Kleinere Korrekturen:** Fehlendes Essen und eine leere Aufgabenliste erscheinen auf Heute nicht mehr doppelt. Beim Anlegen einer Wartung verschwinden die übrigen Anlegen-Aktionen. Leere Inventar- und Profilformulare schließen ohne Warnung. Aus der vollständigen Aufgabenmaske geht es zurück zur schnellen Aufgabe. Der Standalone-Test schließt seine Datenbank vor dem Aufräumen.
+
 ## 0.76.0
 
 - Drei optionale saisonale Designs: Weihnachten (Tannengrün, Cranberry, Elfenbein), Silvester (Mitternacht, Champagner, Gold) und Winter (Eisblau, Schnee, Schiefer). Alle unterstützen Hell, Dunkel und System.

@@ -31,6 +31,8 @@ const COPY={
           en:['Household money in view','Budgets, fixed costs and bank statements as CSV or CAMT. Private per person, no bank logins in the app.',['Budget','Statements','Private']]},
  design:{de:['Sieht aus, wie ihr wollt','Farben, Schrift und Hell oder Dunkel einstellen. Neun Sprachen, passend zu deinem Home Assistant.',['Design','Dunkelmodus','9 Sprachen']],
          en:['Looks the way you like','Pick colours, type and light or dark. Nine languages, following your Home Assistant.',['Design','Dark mode','9 languages']]},
+ seasons:{de:['Feiert mit eurem Zuhause','Weihnachten, Silvester, Winter, Ostern und Sommer. Dezent, festlich oder verspielt, mit kleinen Animationen, die bei reduzierter Bewegung ruhig bleiben.',['5 Saisondesigns','Hell & Dunkel','Animation optional']],
+          en:['Celebrate with your home','Christmas, New Year’s Eve, Winter, Easter and Summer. Subtle, festive or playful, with small animations that stay still with reduced motion.',['5 seasonal themes','Light & dark','Optional motion']]},
  ha:{de:['Gemacht für Home Assistant','Native To-do-Listen und Kalender, Aktionen, Ereignisse und Sprachbefehle über Assist.',['Assist','NFC','Automationen']],
      en:['Made for Home Assistant','Native to-do lists and calendars, actions, events and voice questions through Assist.',['Assist','NFC','Automations']]},
 };
@@ -87,6 +89,12 @@ async function stage(key,lang){
  if(key==='home')return laptopFull(await img(L+'-projects.png'),150,70,560,330)+laptopFull(await img(L+'-maintenance.png'),0,260,620,420);
  if(key==='finance'){const de=lang==='de';const rows=de?[['Kontoauszug','CSV · CAMT'],['Doppelte','werden erkannt'],['Bankabruf','optional, nur lesend']]:[['Statement','CSV · CAMT'],['Duplicates','are skipped'],['Bank sync','optional, read only']];
   return laptopFull(await img(L+'-finance.png'),0,110,640,470)+`<div class="card entities" style="left:430px;top:430px;width:290px">${rows.map(([a,b])=>`<span><b>${a}</b> · ${b}</span>`).join('')}</div>`;}
+ if(key==='seasons'){
+  // Five phones side by side; each covers only the greeting text of its right neighbour, so every scene stays visible.
+  const order=[['christmas',0,-5,5,150],['newyear',136,-2.5,4,124],['winter',272,0,3,104],['easter',408,2.5,2,124],['summer',544,5,1,150]];let html='';
+  for(const [theme,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-season-'+theme+'-phone.png')}"></div></div>`;
+  return html;
+ }
  if(key==='design')return laptop(await img(L+'-designstudio-desktop.png'),0,130,600,440)+phone(await img(L+'-designstudio-dark-mobile.png'),450,110,0,0,0.96);
  if(key==='ha'){
   const de=lang==='de';
@@ -102,7 +110,9 @@ async function stage(key,lang){
 const browser=await chromium.launch();
 await mkdir(out,{recursive:true});
 const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:2});
-for(const lang of ['de','en'])for(const key of Object.keys(COPY)){
+// SHOWCASE_KEYS=seasons,studio limits the run to some slides when only their screenshots were captured.
+const only=(process.env.SHOWCASE_KEYS||'').split(',').filter(Boolean);
+for(const lang of ['de','en'])for(const key of Object.keys(COPY).filter(k=>!only.length||only.includes(k))){
  const [title,text,chips]=COPY[key][lang];
  const html=`<!doctype html><meta charset="utf-8"><style>${CSS}</style><div class="slide"><div class="copy"><div class="logo">${LOGO}</div><h1>${title}</h1><p>${text}</p><div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div></div><div class="stage">${await stage(key,lang)}</div></div>`;
  await page.setContent(html,{waitUntil:'load'});

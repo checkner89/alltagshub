@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.76.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.77.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -11,7 +11,7 @@ Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Dre
 **Aufgaben:** In „Aufgaben“ oben „+ Aufgabe“ wählen oder das globale Plus verwenden. Die neue Einzelmaske zeigt ausschließlich die ausgewählte Aufgabe. Beschreibung, Raum, Projekt und Priorität sind optional; die automatische Planung lässt sich bei Bedarf aufklappen. „Aufgabe speichern“ übernimmt die Änderung, „Abbrechen“ verwirft den Entwurf nach Bestätigung. Über „Alle Aufgaben“ erreichst du die Aufgabenbibliothek mit Suche, Filtern und 25 Einträgen je Seite. „Bearbeiten“ öffnet genau die gewählte Aufgabe. Die bestehenden Einrichtungs- und Planungseinstellungen bleiben für die Administration erhalten. Freigaben und Passwortschutz gelten weiterhin. Datumsangaben im sichtbaren Text werden als TT.MM.JJJJ angezeigt; native Datumseingaben folgen der Geräte-/Browsersprache, interne ISO-Werte bleiben unverändert.
 
 
-**Heute-Karten anpassen:** Unterhalb der Tageskarten die gleichnamige Auswahl öffnen. Einkauf, Speiseplan, Familienübersicht, Schnellerfassung und Hinweise lassen sich für freigegebene Module einzeln ein- oder ausblenden. Die Änderung wirkt sofort, wird nur für dein HA-Konto in diesem Browser gespeichert und beeinflusst weder Berechtigungen noch gemeinsame Daten. „Standard wiederherstellen“ blendet alle verfügbaren Karten wieder ein. Aufgaben und Kalender bleiben als Orientierung erhalten. Die Terminkarte zeigt bis zu drei laufende, bevorstehende oder ganztägige Termine mit Zeitspanne. Weitere und bereits vergangene Termine stehen im Kalender; bei veralteten Daten wird kein Termin als aktuell laufend markiert.
+**Heute anpassen (ab 0.77.0):** Es gibt einen Einstieg, **Startseite anpassen**. Welche Karten erscheinen, stellst du dort über Widgets ein. Unter **Mehr** stehen die Startansicht (wessen Aufgaben, was beim Öffnen erscheint) und die Übertragung des Layouts. Fehlt heute ein Essen und zeigt die Seite schon die Essenskarte mit „Essen planen“, entfällt der gleiche Hinweis. Ohne offene Aufgaben nennt die Begrüßung das einmal. Aufgaben und Kalender bleiben als Orientierung erhalten. Die Terminkarte zeigt bis zu drei laufende, bevorstehende oder ganztägige Termine mit Zeitspanne. Weitere und bereits vergangene Termine stehen im Kalender; bei veralteten Daten wird kein Termin als aktuell laufend markiert.
 
 [Kartenauswahl auf Heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-card-settings-mobile.png)
 
@@ -66,7 +66,7 @@ Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im A
 
 ### Startseite anpassen (ab 0.63.0)
 
-Über **Startseite anpassen** neben den Startoptionen stellst du dir die Startseite selbst zusammen. Im normalen Alltag siehst du nur deine Karten, die Bearbeitungselemente erscheinen erst im Bearbeitungsmodus.
+Über **Startseite anpassen** stellst du dir die Startseite selbst zusammen. Die frühere Schaltfläche „Startoptionen“ ist darin aufgegangen, die Startansicht steht unter **Mehr**. Im normalen Alltag siehst du nur deine Karten, die Bearbeitungselemente erscheinen erst im Bearbeitungsmodus.
 
 - **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Einkaufsbudget, Vorräte, Hauswartung, Hinweise, Wetter, Abfuhr, Wochenziele, Schnellaktionen und Notiz. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
 - **Wetter, Abfuhr, Budget und Notiz (ab 0.66.0):** Wetter zeigt eine Wetter-Entität aus Home Assistant, ohne Auswahl die des Wandmodus oder die erste vorhandene. Abfuhr zeigt die nächste Abholung aus einem Kalender, ohne Auswahl aus dem Kalender der Müllabfuhr-Einstellung, und am Vortag den Hinweis zum Rausstellen. Einkaufsbudget zeigt, was im Monat übrig ist. Notiz zeigt deinen eigenen Text, den du über das Zahnrad einträgst; Notizen kannst du mehrfach anlegen. Notiztexte werden nicht mit exportiert.
@@ -78,6 +78,23 @@ Screenshot: [Widgets für Wetter, Abfuhr, Budget und Notiz](https://raw.githubus
 - **Rückgängig** nimmt den letzten Schritt zurück (auch mit Strg+Z oder Cmd+Z). **Vorlagen** bietet Alltag, Mein Tag, Familienzentrale, Küche & Einkauf, Minimalistisch und Wandtablet. Unter **Mehr** übernimmst du das Layout eines anderen Geräts, exportierst oder importierst es als Datei oder stellst den Standard wieder her. Die Datei enthält nur Widgets, Größen und Optionen, keine Personen und keine Haushaltsdaten.
 - **Speichern:** Erst **Fertig** speichert, **Abbrechen** verwirft den Entwurf. Das Layout liegt in deinem Home-Assistant-Konto und gilt nur für die aktuelle Geräteart: Desktop, Tablet, Smartphone oder Wandtablet. Öffnest du die Startseite auf einer neuen Geräteart, wird aus einem vorhandenen Layout automatisch ein passendes erzeugt, das du dort unabhängig anpasst. Jedes Familienmitglied hat mit seinem eigenen Konto eine eigene Startseite.
 - **Wandtablet:** Im Kiosk-Modus bleiben Uhr, Wetter und die diskrete Ansicht über den Widgets. Schrift und Bedienflächen sind dort größer.
+
+### Jede Seite anpassen (ab 0.77.0)
+
+Auf jeder Seite, etwa Einkauf, Kalender, Rezepte, Vorräte, Finanzen oder Familie, steht oben rechts **Seite anpassen**. Es öffnet dieselbe Bearbeitungsleiste wie auf der Startseite.
+
+- **Bereiche der Seite** erscheinen als gestrichelte Karten mit ihrem Namen. Mit ↑ und ↓, dem Griff ⋮⋮ oder den Pfeiltasten verschiebst du sie. Das Auge blendet einen Bereich aus und wieder ein.
+- **Widget** fügt Karten aus der Bibliothek der Startseite hinzu, zum Beispiel eine Notiz über der Einkaufsliste oder Aufgaben neben den Vorräten. Widgets lassen sich wie auf der Startseite in der Größe ändern.
+- **Fertig** speichert die Anordnung für diese Seite und diese Geräteart in deinem HA-Konto, **Abbrechen** verwirft sie. Unter **Mehr** stellst du den Standard wieder her.
+- Neue Bereiche, die eine spätere Version ergänzt, erscheinen automatisch am Ende. Ist ein Formular geöffnet, zeigt die Seite ihre normale Reihenfolge, damit beim Ausfüllen nichts springt.
+
+![Seite anpassen am Beispiel Vorräte](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-page-studio.png)
+
+### Eigene Seiten (ab 0.77.0)
+
+Unter **Meine Seiten** legt **Neue Seite** eine eigene Unterseite an. Du gibst einen Namen ein, danach öffnet sich die Widget-Bibliothek. Eine eigene Seite funktioniert wie die Startseite: Widgets hinzufügen, Größe wählen, verschieben, Vorlagen nutzen. Sie erscheint in der Seitenleiste und auf dem Handy unter Mehr. Unter **Seite anpassen → Mehr** änderst du Name und Symbol oder löschst die Seite. Bis zu zwölf eigene Seiten sind möglich. Sie gelten für dein Konto und enthalten keine Haushaltsdaten, nur die Anordnung.
+
+![Eigene Seite mit Widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-custom-page.png)
 - Solange du die Startseite nicht anpasst, bleibt die gewohnte Startseite unverändert.
 
 Screenshots: [Startseite (Desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-desktop-light.png) · [Bearbeitungsmodus (Desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-desktop-edit-light.png) · [Startseite (Smartphone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-mobile-light.png) · [Bearbeiten (Smartphone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-mobile-edit-light.png) · [Wandtablet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-kiosk-light.png)
@@ -167,6 +184,8 @@ In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der
 ![Einkaufsmodus auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-focus-mobile.png)
 
 ### Einkaufsliste
+
+**Suche löschen (ab 0.77.0):** Löschst du den Artikelnamen nach einer Produktsuche, verschwinden auch Kategorie und Menge, die die Suche eingetragen hat. Du kannst die Liste dann sofort verlassen. Hast du die Menge selbst geändert, bleibt der Entwurf geschützt.
 
 Offene Artikel stehen in einer zusammenhängenden Liste nach Kategorien. Mengen und Notizen sind direkt sichtbar; Bearbeiten und Löschen bleiben über die Symbolaktionen erreichbar. Erledigte Artikel stehen separat unter der offenen Liste.
 
@@ -349,7 +368,9 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 ### Finanzen
 
-Verwaltung → Finanzen. Finanzbuch anlegen, Monat wählen und Einnahmen/Ausgaben mit Datum, Kategorie, Betrag und geplantem oder gebuchtem Status erfassen. Budgets, Sparziele und Verträge verwalten. Für Verträge Anbieter, Referenz, Intervall, nächste Fälligkeit und optionale Kündigungsfrist erfassen; Fälligkeit kann ohne Buchung weitergesetzt werden.
+Verwaltung → Finanzen. Oben stehen das gewählte Finanzbuch und **Buchung hinzufügen**. Ein weiteres Buch legst du über die Buchauswahl mit **+ Neues Finanzbuch anlegen** an. Monat wählen und Einnahmen oder Ausgaben mit Datum, Kategorie, Betrag und geplantem oder gebuchtem Status erfassen. Budgets, Sparziele und Verträge verwalten. Für Verträge Anbieter, Referenz, Intervall, nächste Fälligkeit und optional **Spätestens kündigen am** erfassen. Die Fälligkeit kann ohne Buchung weitergesetzt werden.
+
+**Formulare (ab 0.77.0):** Buchung, Budget, Vertrag und regelmäßige Buchung öffnen sich allein mit eigenem Titel, ohne Sicherung, Export und Zugriffsverwaltung. Der Cursor steht im ersten Feld. Ein ungültiger Betrag wie „12,345“ wird direkt am Feld erklärt, der Cursor springt dorthin, alle anderen Angaben bleiben. Nach der Korrektur verschwindet der Hinweis. Ein unberührtes Formular schließt ohne Rückfrage, danach steht der Fokus wieder auf der Schaltfläche, mit der du es geöffnet hast. Ein leeres Buch zeigt einen Starthinweis statt leerer Diagramme. Sparziele zeigen den Prozentwert und „Ziel erreicht“, auch über 100 %.
 
 **Kontoauszug importieren (ab 0.62.0):** Unter „Kontoauszug & Bank“ wählst du einen CSV-Export oder eine CAMT-Datei (XML) deiner Bank. Alltagshub liest die Datei in Home Assistant, zeigt eine Vorschau mit neuen und schon vorhandenen Buchungen und übernimmt erst nach deiner Bestätigung. Dieselbe oder eine überlappende Datei erneut zu importieren, legt nichts doppelt an. Die Datei verlässt Home Assistant nicht.
 
@@ -371,7 +392,7 @@ Unter Einstellungen → Allgemein → **Design & Farben** oder Weitere Aktionen 
 
 ![Design- und Farbauswahl](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-themes.png)
 
-In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgröße (100–130 %), Startseite und Schnellnavigation konfigurieren. Die Reihenfolge über Ziehen oder Pfeile ändern. Unter **Smartphone & Wandtablet** vier Plätze der unteren Leiste direkt belegen. Die allgemeine Schnellnavigation wird separat unter **Schnellnavigation anpassen** konfiguriert. Wähle beispielsweise Rezepte anstelle von Kalender. Bei Auswahl eines bereits belegten Bereichs werden die Plätze getauscht. Die Vorschau zeigt die Reihenfolge; weitere Bereiche erscheinen unter Mehr. Bei unterstützendem Browser ist optional Vollbild und im Tablet-/Kiosk-Modus Wachhalten des sichtbaren Bildschirms möglich. Einstellungen gelten lokal je HA-Konto und Browser. Kiosk-Darstellung ist keine Sicherheitsrolle; verwende zusätzlich ein separates nicht administratives HA-Konto.
+In **Geräteeinstellungen** Standard-, Tablet- oder Kiosk-Darstellung, Schriftgröße (100–130 %), Startseite und Schnellnavigation konfigurieren. Die Reihenfolge über Ziehen oder Pfeile ändern. Unter **Smartphone & Wandtablet** vier Plätze der unteren Leiste direkt belegen, ab 0.77.0 auch mit Finanzen, wenn du Zugriff darauf hast. Die allgemeine Schnellnavigation wird separat unter **Schnellnavigation anpassen** konfiguriert. Wähle beispielsweise Rezepte anstelle von Kalender. Bei Auswahl eines bereits belegten Bereichs werden die Plätze getauscht. Die Vorschau zeigt die Reihenfolge; weitere Bereiche erscheinen unter Mehr. Bei unterstützendem Browser ist optional Vollbild und im Tablet-/Kiosk-Modus Wachhalten des sichtbaren Bildschirms möglich. Einstellungen gelten lokal je HA-Konto und Browser. Kiosk-Darstellung ist keine Sicherheitsrolle; verwende zusätzlich ein separates nicht administratives HA-Konto.
 
 ![Geräteeinstellungen – Beispielansicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-device.png)
 
@@ -814,4 +835,18 @@ In Projekte durchsucht das Suchfeld Projekt- und Aufgabennamen. Die Filter Offen
 
 ### Saisonale Designs
 
-Unter Einstellungen → Allgemein → Design & Farben findest du **Saisonale Designs** mit Weihnachten, Silvester und Winter. Alle sind mit Hell, Dunkel oder System kombinierbar. Die Auswahl wird lokal je Gerät gespeichert und bleibt aktiv, bis du ein anderes Design wählst. Es gibt keine automatische Kalenderumschaltung oder Animation.
+Unter Einstellungen → Allgemein → Design & Farben findest du **Saisonale Designs**: Weihnachten, Silvester, Winter, Ostern und Sommer. Jede Vorschau zeigt das eigene Motiv in den echten Farben, das gewählte Design ist zusätzlich mit „✓ Aktiv“ markiert. Alle Designs sind mit Hell, Dunkel oder System kombinierbar.
+
+- **Weihnachten:** ein kleiner Weihnachtsmann winkt, eine Lichterkette rahmt die Begrüßung ein, dazu Schneeflocken.
+- **Silvester:** Feuerwerk und goldene Funken. Das Feuerwerk startet einmal beim Öffnen und nicht bei jeder Aktualisierung neu.
+- **Winter:** verschneite Tannen, eine Schneekante und ruhige Flocken, ganz ohne Weihnachtsfiguren.
+- **Ostern (neu):** ein Hase, bemalte Eier, Tulpen und eine Wiese.
+- **Sommer (neu):** Sonne, Meer, Segelboot und Möwen.
+
+Unter **Saisonale Dekoration** wählst du **Dezent** (Farben und ein kleines Motiv), **Festlich** (Motiv, Begrüßungsrahmen und Akzentleiste unter der Kopfzeile) oder **Verspielt** (mehr Motive und Bewegung). **Animationen der saisonalen Designs** schaltest du getrennt ab. Ist im System „Bewegung reduzieren“ aktiv, bleiben alle Motive ruhig. Die Dekoration liegt hinter Text und Schaltflächen und fängt keine Klicks ab. Die Auswahl wird lokal je Gerät gespeichert.
+
+![Weihnachten, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-christmas-playful.png)
+
+![Ostern, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-easter-playful.png)
+
+![Sommer, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-summer-playful.png)

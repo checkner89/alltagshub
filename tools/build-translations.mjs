@@ -14,6 +14,10 @@ let en=de.replace(re,(m,offset,whole)=>{
  if(/[\p{L}\p{N}_]$/u.test(m)&&/[\p{L}\p{N}_]/u.test(right))return m;
  return map[m];
 }).replace("const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];","const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];");
-en="const errors="+JSON.stringify(errors)+";\nconst errorText=e=>{const m=e.message||String(e);return errors[m]||m.replace(/^Wert muss zwischen (\\d+) und (\\d+) liegen\\.$/,'Value must be between $1 and $2.');};\n"+en.replaceAll("e.message||String(e)","errorText(e)");
+// Keep the import declarations first, then the localized error helpers.
+const prelude="const errors="+JSON.stringify(errors)+";\nconst errorText=e=>{const m=e.message||String(e);return errors[m]||m.replace(/^Wert muss zwischen (\\d+) und (\\d+) liegen\\.$/,'Value must be between $1 and $2.');};\n";
+en=en.replaceAll("e.message||String(e)","errorText(e)");
+const importEnd=en.match(/^(?:import [^\n]*\n)*/)[0].length;
+en=en.slice(0,importEnd)+prelude+en.slice(importEnd);
 en=en.replace(/__LOCALIZED_BLOCK_(\d+)__/g,(_,n)=>blocks[Number(n)].replace("templateLanguage='de'","templateLanguage='en'"));
 writeFileSync(file('custom_components/haushalt_planer/static/panel_en.js'),en);

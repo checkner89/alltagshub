@@ -2,7 +2,7 @@
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.76.0';
+import {navIconSvg} from './design-system.js?v=0.77.0';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -27,7 +27,9 @@ export const STUDIO_WIDGETS=Object.freeze({
  budget:{group:'kitchen',icon:'finance',size:'s',route:'shopping',module:'budget',settings:[]},
  notes:{group:'motivation',icon:'note',size:'m',route:null,multi:true,settings:['text']},
  challenges:{group:'motivation',icon:'challenges',size:'m',route:'challenges',module:'challenges',settings:[]},
- quick:{group:'motivation',icon:'plus',size:'m',route:null,settings:[]}
+ quick:{group:'motivation',icon:'plus',size:'m',route:null,settings:[]},
+ // 0.77: a native section of a module page. Never offered in the library.
+ section:{group:'page',icon:'templates',size:'xl',route:null,multi:true,internal:true,settings:['hidden']}
 });
 const LIMITS=[3,5,8,12];
 
@@ -54,11 +56,12 @@ function cleanSettings(id,value,{personal=true}={}){
  if(spec.includes('weather')&&typeof value.entity==='string'&&/^weather\.[a-z0-9_]{1,200}$/.test(value.entity))out.entity=value.entity;
  if(spec.includes('waste')&&typeof value.entity==='string'&&/^calendar\.[a-z0-9_]{1,200}$/.test(value.entity))out.entity=value.entity;
  if(spec.includes('text')&&personal&&typeof value.text==='string'&&value.text.length<=500)out.text=value.text;
+ if(spec.includes('hidden')&&value.hidden===true)out.hidden=true;
  return out;
 }
 // Validates and normalises one device layout. Unknown entries make the document invalid.
-export function studioItems(items,allowed=null,{personal=true}={}){
- if(!Array.isArray(items)||items.length>STUDIO_MAX_WIDGETS)throw Error('invalid-layout');
+export function studioItems(items,allowed=null,{personal=true,max=STUDIO_MAX_WIDGETS}={}){
+ if(!Array.isArray(items)||items.length>max)throw Error('invalid-layout');
  const seen=new Set(),result=[];
  for(const item of items){
   if(!item||typeof item!=='object'||Array.isArray(item)||!Object.hasOwn(STUDIO_WIDGETS,item.id)||!STUDIO_SIZES.includes(item.size??'m'))throw Error('invalid-layout');
@@ -119,32 +122,75 @@ export function studioTaskRows(data,{person='',range='today',overdueOnly=false}=
 }
 
 export function renderStudio(p,t,main,h){
- const {el,btn,go,record,permitted,todayCards,phoneViewport,updateWallClock}=h;
- const grid=main.querySelector('.experience-today-grid'),hero=main.querySelector('.dashboard-hero'),r=record(p);
- if(p.tab!=='dashboard'||!grid||!hero||p.demoActive||!permitted(p))return;
- const data=p.data,doc=p.ownerDocument,device=r.studioDraft?.device||studioDevice(p,phoneViewport);
+ const grid=main.querySelector('.experience-today-grid'),hero=main.querySelector('.dashboard-hero');
+ if(p.tab!=='dashboard'||!grid||!hero||p.demoActive||!h.permitted(p))return;
+ renderStudioScope(p,t,main,h,dashboardScope(p,t,main,h,grid,hero));
+}
+// The start page scope: classic grid until customized, legacy options folded into the studio.
+function dashboardScope(p,t,main,h,grid,hero){
+ return {
+  key:'dashboard',hero,presets:true,
+  active:()=>p.tab==='dashboard',
+  stored:()=>p.dashboardLayout?.studio||{},
+  persist:(base,device,items)=>({...base,studio:{...(base.studio||{}),[device]:items}}),
+  defaults:({allowed,device,legacy})=>{const base=[{id:'tasks',size:device==='mobile'?'l':'l'},{id:'calendar',size:'m'}];for(const id of ['meals','shopping','family','hints'])if(allowed.has(id)&&(legacy[id]!==false))base.push({id,size:'m'});return base.filter(x=>allowed.has(x.id))},
+  text:{customize:t('Startseite anpassen','Customize start page'),edit:t('Startseite bearbeiten','Edit start page'),saved:t('Startseite gespeichert.','Dashboard saved.'),region:t('Widgets der Startseite','Start page widgets')},
+  placeCustomize(button){
+   // One entry point: the older start options live in the studio's More panel (AH-026).
+   const startOptions=hero.querySelector('[data-today-customize]');if(startOptions){startOptions.hidden=true;startOptions.setAttribute('aria-hidden','true')}
+   const settings=main.querySelector('.today-card-settings');if(settings)settings.hidden=true;
+   (hero.querySelector('.today-hero-actions')||hero).append(button);
+  },
+  placeToolbar(entry){(main.querySelector('.today-card-settings')||hero).after(entry)},
+  moreExtras(panel){const fields=h.homeLayoutFields?.(p,t);if(!fields)return;const box=h.el(p,'div');box.className='studio-start-options';box.dataset.studioStartOptions='true';box.append(h.el(p,'h4',t('Startansicht','Start view')),fields);panel.append(box)},
+  beforeMount(){
+   const legacySettings=main.querySelector('.today-card-settings');
+   for(const input of legacySettings?.querySelectorAll('[data-today-card-toggle]')||[])input.closest('label').hidden=true;
+   const legacyReset=legacySettings?.querySelector('[data-today-card-reset]');if(legacyReset)legacyReset.hidden=true;
+  },
+  mount(studio,{device}){
+   const hints=main.querySelector('.today-attention');
+   if(hints&&!studio.contains(hints))hints.hidden=true;
+   grid.replaceWith(studio);
+   main.querySelector('.experience-today')?.setAttribute('data-studio-active','true');
+   // Wall tablets keep the clock and weather header, the widgets replace the classic grid.
+   if(['tablet','kiosk'].includes(device)){const wall=main.querySelector('.experience-tablet');if(wall){wall.querySelector('.experience-wall-grid')?.remove();wall.classList.add('studio-wall-header');hero.after(wall);h.updateWallClock(p)}}
+  }
+ };
+}
+// Generic studio: start page, module pages (with native sections) and own pages.
+export function renderStudioScope(p,t,main,h,scope){
+ const {el,btn,go,record,permitted,todayCards,phoneViewport}=h;
+ const r=record(p),hero=scope.hero;
+ // A draft belongs to one page; another page keeps its own normal view until edited.
+ const draft=r.studioDraft?.scope===scope.key?r.studioDraft:null;
+ const data=p.data,doc=p.ownerDocument,device=draft?.device||studioDevice(p,phoneViewport);
+ const sections=scope.sections||null;
  const routes=new Set(p.navigationGroups().flatMap(g=>g[3]).map(([key])=>key));
  const prefs=data.preferences||{};
  const weatherStates=p.platformClient?.entityStates?.('weather')||{},calendarStates=p.platformClient?.entityStates?.('calendar')||{};
  const enabled={weather:Object.keys(weatherStates).length>0,waste:Object.keys(calendarStates).length>0,budget:!!data.shopping_budget&&routes.has('shopping'),week:routes.has('week'),projects:routes.has('projects')||(data.projects||[]).length>0,meals:routes.has('meals'),shopping:routes.has('shopping'),pantry:routes.has('pantry'),maintenance:routes.has('maintenance'),challenges:!!data.challenges&&prefs.challenges_enabled!==false};
- const allowed=new Set(Object.entries(STUDIO_WIDGETS).filter(([,w])=>!w.module||enabled[w.module]).map(([id])=>id));
+ const allowed=new Set(Object.entries(STUDIO_WIDGETS).filter(([id,w])=>id==='section'?!!sections:!w.module||enabled[w.module]).map(([id])=>id));
  const familyRoute=routes.has('family')?'family':routes.has('people-view')?'people-view':null;
- const label=id=>({tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note')})[id];
+ const label=id=>({tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),section:t('Seitenbereich','Page section')})[id];
  const describe=id=>({tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several')})[id];
  const groups=[['organize',t('Organisation','Organisation')],['kitchen',t('Küche & Einkauf','Kitchen & shopping')],['home',t('Zuhause','Home')],['motivation',t('Motivation & Schnellzugriff','Motivation & shortcuts')]];
  const deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet','Wall tablet')};
  const legacy=todayCards(p);
- const defaults=()=>{const base=[{id:'tasks',size:device==='mobile'?'l':'l'},{id:'calendar',size:'m'}];for(const id of ['meals','shopping','family','hints'])if(allowed.has(id)&&(legacy[id]!==false))base.push({id,size:'m'});return base.filter(x=>allowed.has(x.id))};
- const stored=p.dashboardLayout?.studio||{};
+ const max=sections?32:STUDIO_MAX_WIDGETS;
+ // Module pages: every current native section appears once, new sections join at the end.
+ const withSections=items=>{if(!sections||!items)return items;const known=new Set(items.filter(x=>x.id==='section').map(x=>x.key));const out=items.filter(x=>x.id!=='section'||sections.has(x.key));for(const key of sections.keys())if(!known.has(key))out.push({id:'section',key,size:'xl'});return out};
+ const defaults=()=>withSections(scope.defaults({allowed,device,legacy}));
+ const stored=scope.stored()||{};
  const other=STUDIO_DEVICES.find(d=>d!==device&&Array.isArray(stored[d])&&stored[d].length);
- const safe=items=>{try{return studioItems(items,allowed)}catch{return null}};
+ const safe=items=>{try{return studioItems(items,allowed,{max})}catch{return null}};
  // A device without its own layout gets one generated from another device (adaptive start).
- const storedHere=Array.isArray(stored[device])?safe(stored[device]):null;
- const generated=!storedHere&&other?studioAdapt(safe(stored[other])||defaults(),device):null;
- const edit=r.studioDraft?.device===device?r.studioDraft:null;
+ const storedHere=Array.isArray(stored[device])?withSections(safe(stored[device])):null;
+ const generated=!storedHere&&other?withSections(studioAdapt(safe(stored[other])||defaults(),device)):null;
+ const edit=draft?.device===device?draft:null;
  const layout=edit?edit.items:storedHere||generated;
- const live=()=>permitted(p)&&record(p)===r&&p.tab==='dashboard'&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.(true)&&!p.shadowRoot.querySelector('.device-settings');
- const OWN={waste:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',note:'M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h6',undo:'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',templates:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'};
+ const live=()=>permitted(p)&&record(p)===r&&scope.active()&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.(true)&&!p.shadowRoot.querySelector('.device-settings');
+ const OWN={waste:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',note:'M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h6',undo:'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',templates:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6',eyeoff:'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2'};
  const icon=key=>{let svg;if(OWN[key]){svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',OWN[key]);svg.append(path)}else svg=navIconSvg(doc,key);svg.classList.add('studio-icon');return svg};
  const focusAfter=key=>{if(!key)return;const node=[...p.shadowRoot.querySelectorAll('[data-studio-focus]')].find(x=>x.dataset.studioFocus===key);if(node&&!node.disabled)node.focus({preventScroll:true})};
  const redraw=key=>{p.render();focusAfter(key)};
@@ -152,16 +198,16 @@ export function renderStudio(p,t,main,h){
  const snapshot=()=>JSON.stringify(edit.items);
  const change=(fn,focus)=>{if(!live()||!edit)return;edit.history.push(snapshot());if(edit.history.length>40)edit.history.shift();fn();redraw(focus)};
  const undo=()=>{if(!edit?.history.length||!live())return;edit.items=JSON.parse(edit.history.pop());redraw('undo');announce(t('Rückgängig gemacht.','Undone.'))};
- const start=()=>{if(!live())return;const base=layout||defaults();r.studioDraft={device,items:base.map(x=>({...x,...(x.settings?{settings:{...x.settings}}:{})})),history:[],panel:'',settingsOpen:''};redraw('studio-done');announce(t('Bearbeitungsmodus. Änderungen werden erst mit Fertig gespeichert.','Edit mode. Changes are saved only with Done.'))};
+ const start=()=>{if(!live()){if(permitted(p)&&scope.active()&&!p.busy&&p.hasActiveEditor?.(true))p.editorNotice?.();return}const base=layout||defaults();r.studioDraft={scope:scope.key,device,items:base.map(x=>({...x,...(x.settings?{settings:{...x.settings}}:{})})),history:[],panel:'',settingsOpen:''};redraw('studio-done');announce(t('Bearbeitungsmodus. Änderungen werden erst mit Fertig gespeichert.','Edit mode. Changes are saved only with Done.'))};
  const cancel=()=>{delete r.studioDraft;redraw('studio-edit')};
  const save=async()=>{
   if(!live())return;p.busy=true;let saved=false;
   try{
    const base=p.dashboardLayout||p.dashboardDefault();
-   const result=await p.request('dashboard',{action:'save',layout:{...base,studio:{...(base.studio||{}),[device]:edit.items}}});
-   if(record(p)!==r)return;p.dashboardLayout=result;p.dashboardLoaded=true;delete r.studioDraft;p.notice=t('Startseite gespeichert.','Dashboard saved.');saved=true;
+   const result=await p.request('dashboard',{action:'save',layout:scope.persist(base,device,edit.items)});
+   if(record(p)!==r)return;p.dashboardLayout=result;p.dashboardLoaded=true;delete r.studioDraft;p.notice=scope.text.saved;saved=true;
   }catch(error){if(record(p)===r)p.notice=String(error?.message||t('Speichern fehlgeschlagen.','Saving failed.'))}
-  finally{p.busy=false;if(record(p)===r){p.render();if(saved){focusAfter('studio-edit');p.shadowRoot.querySelector('.dashboard-hero')?.scrollIntoView?.({block:'start'})}}}
+  finally{p.busy=false;if(record(p)===r){p.render();if(saved){focusAfter('studio-edit');(scope.heroSelector?p.shadowRoot.querySelector(scope.heroSelector):p.shadowRoot.querySelector('.dashboard-hero'))?.scrollIntoView?.({block:'start'})}}}
  };
 
  // Normal mode: one quiet entry point next to the start options.
@@ -169,20 +215,18 @@ export function renderStudio(p,t,main,h){
  const live_region=el(p,'p');live_region.className='studio-live';live_region.dataset.studioLive='true';live_region.setAttribute('aria-live','polite');if(edit&&r.studioMessage)live_region.textContent=r.studioMessage;if(!edit)delete r.studioMessage;
  if(!edit){
   const customize=btn(p,'',start,'studio-customize');customize.dataset.studioFocus='studio-edit';customize.dataset.studioEdit='true';
-  customize.append(icon('edit-general'),el(p,'span',t('Startseite anpassen','Customize start page')));
-  const actions=hero.querySelector('.today-hero-actions')||hero;
-  const startOptions=hero.querySelector('[data-today-customize]');
-  if(startOptions?.parentNode)startOptions.after(customize);else actions.append(customize);
+  customize.append(icon('edit-general'),el(p,'span',scope.text.customize));
+  scope.placeCustomize(customize);
   entry.hidden=true;
  }else{
   const bar=el(p,'div');bar.className='studio-editbar';
   const title=el(p,'div');title.className='studio-editbar-title';
   const chip=el(p,'span',deviceNames[device]);chip.className='studio-device-chip';chip.title=t('Dieses Layout gilt nur für diese Geräteart.','This layout applies to this device type only.');if(studioDevice(p,phoneViewport)!==device)chip.textContent=t('Du bearbeitest weiterhin ','Still editing ')+deviceNames[device];
-  title.append(el(p,'strong',t('Startseite bearbeiten','Edit start page')),chip);
+  title.append(el(p,'strong',scope.text.edit),chip);
   const tools=el(p,'div');tools.className='studio-editbar-tools';
   const panelButton=(key,text,iconKey)=>{const b=btn(p,'',()=>{edit.panel=edit.panel===key?'':key;redraw('panel-'+key)},'studio-tool');b.setAttribute('aria-label',text);b.dataset.studioPanel=key;b.dataset.studioFocus='panel-'+key;b.setAttribute('aria-pressed',String(edit.panel===key));b.append(icon(iconKey),el(p,'span',text));return b};
   const undoButton=btn(p,'',undo,'studio-tool');undoButton.dataset.studioUndo='true';undoButton.dataset.studioFocus='undo';undoButton.disabled=!edit.history.length;undoButton.setAttribute('aria-label',t('Rückgängig','Undo'));undoButton.append(icon('undo'),el(p,'span',t('Rückgängig','Undo')));
-  tools.append(panelButton('library',t('Widget','Widget'),'plus'),panelButton('presets',t('Vorlagen','Templates'),'templates'),undoButton,panelButton('more',t('Mehr','More'),'more'));
+  tools.append(panelButton('library',t('Widget','Widget'),'plus'),...(scope.presets?[panelButton('presets',t('Vorlagen','Templates'),'templates')]:[]),undoButton,panelButton('more',t('Mehr','More'),'more'));
   const finish=el(p,'div');finish.className='studio-editbar-finish';
   const cancelButton=btn(p,t('Abbrechen','Cancel'),cancel);cancelButton.dataset.studioCancel='true';
   const done=btn(p,t('Fertig','Done'),save,'active');done.dataset.studioDone='true';done.dataset.studioFocus='studio-done';
@@ -204,14 +248,14 @@ export function renderStudio(p,t,main,h){
    const fill=()=>{
     list.replaceChildren();const q=search.value.trim().toLocaleLowerCase();let count=0;
     for(const [group,groupName] of groups){
-     const ids=Object.keys(STUDIO_WIDGETS).filter(id=>STUDIO_WIDGETS[id].group===group&&allowed.has(id)&&(!q||label(id).toLocaleLowerCase().includes(q)||describe(id).toLocaleLowerCase().includes(q)));
+     const ids=Object.keys(STUDIO_WIDGETS).filter(id=>!STUDIO_WIDGETS[id].internal&&STUDIO_WIDGETS[id].group===group&&allowed.has(id)&&(!q||label(id).toLocaleLowerCase().includes(q)||describe(id).toLocaleLowerCase().includes(q)));
      if(!ids.length)continue;
      const section=el(p,'div');section.className='studio-library-group';section.append(el(p,'h4',groupName));
      for(const id of ids){
       count++;const w=STUDIO_WIDGETS[id],present=edit.items.some(x=>x.id===id),card=el(p,'div');card.className='studio-library-item';card.dataset.studioLibraryItem=id;
       const copy=el(p,'div');copy.append(el(p,'strong',label(id)),el(p,'small',describe(id)));
       const add=btn(p,present&&!w.multi?t('Hinzugefügt','Added'):t('Hinzufügen','Add'),()=>change(()=>{let key=id,n=2;while(edit.items.some(x=>itemKey(x)===key))key=id+'-'+n++;const item={id,size:device==='mobile'&&w.size==='xl'?'l':w.size};if(key!==id)item.key=key;edit.items.push(item);edit.query=search.value;announce(label(id)+' '+t('hinzugefügt','added'))},'add-'+id));
-      add.dataset.studioAdd=id;add.dataset.studioFocus='add-'+id;add.disabled=present&&!w.multi||edit.items.length>=STUDIO_MAX_WIDGETS;
+      add.dataset.studioAdd=id;add.dataset.studioFocus='add-'+id;add.disabled=present&&!w.multi||edit.items.length>=max;
       const art=el(p,'span');art.className='studio-library-icon';art.append(icon(w.icon));
       card.append(art,copy,add);section.append(card);
      }
@@ -240,14 +284,16 @@ export function renderStudio(p,t,main,h){
    }
    panel.append(list);
   }else if(key==='more'){
-   const head=el(p,'div');head.className='studio-panel-head';head.append(el(p,'h3',t('Layout übertragen','Transfer layout')),close);panel.append(head);
+   const head=el(p,'div');head.className='studio-panel-head';head.append(el(p,'h3',t('Mehr','More')),close);panel.append(head);
+   scope.moreExtras?.(panel);
+   panel.append(el(p,'h4',t('Layout übertragen','Transfer layout')));
    panel.append(el(p,'p',t('Übertragen werden nur Widgets, Größen und Optionen, keine Personen und keine Haushaltsdaten.','Only widgets, sizes and options are transferred, no people and no household data.')));
    const row=el(p,'div');row.className='studio-transfer-row';
    const source=el(p,'select');source.dataset.studioTransferSource='true';source.setAttribute('aria-label',t('Layout übernehmen von','Copy layout from'));
    const placeholder=el(p,'option',t('Von Gerät übernehmen …','Copy from device …'));placeholder.value='';source.append(placeholder);
    for(const d of STUDIO_DEVICES){if(d===device||!Array.isArray(stored[d])||!stored[d].length)continue;const o=el(p,'option',deviceNames[d]);o.value=d;source.append(o)}
    source.disabled=source.options.length===1;
-   const copy=btn(p,t('Übernehmen','Copy'),()=>{if(!source.value)return;const next=safe(stored[source.value]);if(!next){edit.message=t('Dieses Layout ist ungültig.','This layout is invalid.');redraw();return}change(()=>{edit.items=studioAdapt(next,device);edit.message=t('Layout in den Entwurf übernommen.','Layout copied to draft.')},'studio-done')});
+   const copy=btn(p,t('Übernehmen','Copy'),()=>{if(!source.value)return;const next=safe(stored[source.value]);if(!next){edit.message=t('Dieses Layout ist ungültig.','This layout is invalid.');redraw();return}change(()=>{edit.items=withSections(studioAdapt(next,device));edit.message=t('Layout in den Entwurf übernommen.','Layout copied to draft.')},'studio-done')});
    copy.dataset.studioTransferCopy='true';copy.disabled=true;source.addEventListener('change',()=>{copy.disabled=!source.value});
    row.append(source,copy);panel.append(row);
    const files=el(p,'div');files.className='studio-transfer-row';
@@ -255,7 +301,7 @@ export function renderStudio(p,t,main,h){
    exportButton.dataset.studioTransferExport='true';
    const file=el(p,'input');file.type='file';file.accept='.json,application/json';file.className='studio-transfer-file';file.id='studio-layout-import-file';file.dataset.studioTransferFile='true';file.setAttribute('aria-label',t('Layout-Datei importieren','Import layout file'));
    const fileLabel=el(p,'label',t('Importieren','Import'));fileLabel.className='studio-file-trigger';fileLabel.htmlFor=file.id;
-   file.addEventListener('change',async()=>{const chosen=file.files?.[0];if(!chosen||!live())return;try{if(chosen.size>16384)throw Error('invalid-layout');const raw=await chosen.text();if(!live()||record(p).studioDraft!==edit)return;const next=studioTransferImport(raw,allowed);change(()=>{edit.items=studioAdapt(next,device);edit.message=t('Layout importiert. Prüfe den Entwurf und tippe auf Fertig.','Layout imported. Check the draft and tap Done.')})}catch{if(record(p).studioDraft!==edit)return;edit.message=t('Diese Datei ist kein gültiges Alltagshub-Layout.','This file is not a valid Alltagshub layout.');redraw()}});
+   file.addEventListener('change',async()=>{const chosen=file.files?.[0];if(!chosen||!live())return;try{if(chosen.size>16384)throw Error('invalid-layout');const raw=await chosen.text();if(!live()||record(p).studioDraft!==edit)return;const next=withSections(studioTransferImport(raw,allowed));change(()=>{edit.items=studioAdapt(next,device);edit.message=t('Layout importiert. Prüfe den Entwurf und tippe auf Fertig.','Layout imported. Check the draft and tap Done.')})}catch{if(record(p).studioDraft!==edit)return;edit.message=t('Diese Datei ist kein gültiges Alltagshub-Layout.','This file is not a valid Alltagshub layout.');redraw()}});
    const reset=btn(p,t('Standard wiederherstellen','Restore default'),()=>change(()=>{edit.items=defaults();edit.message=t('Standard im Entwurf wiederhergestellt.','Default restored in the draft.')},'studio-done'));reset.dataset.studioReset='true';
    files.append(exportButton,fileLabel,file,reset);panel.append(files);
    if(edit.message){const status=el(p,'p',edit.message);status.setAttribute('role','status');status.dataset.studioTransferStatus='true';panel.append(status)}
@@ -263,19 +309,14 @@ export function renderStudio(p,t,main,h){
   return panel;
  }
 
- (main.querySelector('.today-card-settings')||hero).after(entry);
- // One name for the older options so they are not confused with the studio entry.
- const optionsButton=hero.querySelector('[data-today-customize]');if(optionsButton&&!optionsButton.querySelector('svg'))optionsButton.textContent=t('Startoptionen','Start options');
- const optionsSummary=main.querySelector('.today-card-settings>summary');if(optionsSummary)optionsSummary.textContent=t('Startoptionen','Start options');
- if(!layout)return; // Classic start page until the person customizes it.
+ scope.placeToolbar(entry);
+ if(!layout){scope.unchanged?.();return} // Classic page until the person customizes it.
+ scope.beforeMount?.();
 
- // Hide the older browser-only card switches while a personal layout is active.
- const legacySettings=main.querySelector('.today-card-settings');
- for(const input of legacySettings?.querySelectorAll('[data-today-card-toggle]')||[])input.closest('label').hidden=true;
- const legacyReset=legacySettings?.querySelector('[data-today-card-reset]');if(legacyReset)legacyReset.hidden=true;
-
- const hints=main.querySelector('.today-attention');
- const studio=el(p,'div');studio.className='studio-grid';studio.dataset.studioDevice=device;studio.dataset.studioEditing=String(!!edit);studio.setAttribute('role','list');studio.setAttribute('aria-label',t('Widgets der Startseite','Start page widgets'));
+ const hints=main.querySelector('.today-attention')||h.hintsBox?.(p,t);
+ // AH-024: a meals widget on the same page offers planning, so the reminder is not repeated.
+ const mealsShown=layout.some(x=>x.id==='meals'&&allowed.has('meals'));
+ const studio=el(p,'div');studio.className='studio-grid';studio.dataset.studioScope=scope.key;studio.dataset.studioDevice=device;studio.dataset.studioEditing=String(!!edit);studio.setAttribute('role','list');studio.setAttribute('aria-label',scope.text.region);
 
  // Content of one widget at one size.
  const personName=id=>(data.people||[]).find(x=>x.id===id)?.name||'';
@@ -335,7 +376,7 @@ export function renderStudio(p,t,main,h){
   },
   meals(size,s,body){
    const items=data.today_meals?.items||[],slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittagessen','Lunch'),dinner:t('Abendessen','Dinner'),snack:t('Snack','Snack')};
-   if(!items.length){body.append(empty(t('Heute ist noch kein Essen geplant.','No meals planned today.')));return}
+   if(!items.length){body.append(empty(t('Heute ist noch kein Essen geplant.','No meals planned today.')));if(!edit&&size!=='s'&&routes.has('meals'))body.append(btn(p,t('Essen planen','Plan a meal'),()=>{if(!live())return;p.mealWeek=data.week;p.ingredientReport=null;go(p,'meals')},'studio-action'));return}
    if(size==='s'){const main_=items.find(x=>x.slot==='dinner')||items[0];body.append(metric(main_.title,slots[main_.slot]||''));body.querySelector('.studio-metric')?.classList.add('studio-metric-text');return}
    const ul=list();for(const meal of items)ul.append(textRow(meal.title,[slots[meal.slot]||meal.slot,meal.servings?meal.servings+' '+t('Portionen','servings'):''].filter(Boolean).join(' · ')));body.append(ul);
   },
@@ -361,7 +402,7 @@ export function renderStudio(p,t,main,h){
    const ul=list();for(const item of due.slice(0,size==='m'?3:s.limit||5))ul.append(textRow(item.name,[item.status==='overdue'?t('Überfällig','Overdue'):t('Bald fällig','Due soon'),item.due,item.room_name].filter(Boolean).join(' · ')));body.append(ul);
   },
   hints(size,s,body){
-   const rows=[...(hints?.querySelectorAll('.intelligent-row')||[])];
+   const rows=[...(hints?.querySelectorAll('.intelligent-row')||[])].filter(row=>!(mealsShown&&row.dataset.suggestion==='meal'));
    if(size==='s'){body.append(metric(rows.length,t('Hinweise','reminders')));return}
    if(!rows.length){body.append(empty(t('Aktuell gibt es keine Hinweise.','No reminders right now.')));return}
    const box=el(p,'div');box.className='studio-hints';for(const row of rows.slice(0,size==='m'?3:8))box.append(row);body.append(box);
@@ -416,10 +457,18 @@ export function renderStudio(p,t,main,h){
   }
  };
 
- const items=layout.filter(x=>allowed.has(x.id));
+ const items=layout.filter(x=>allowed.has(x.id)&&(x.id!=='section'||sections?.has(x.key)));
  const pointerFine=doc.defaultView?.matchMedia?.('(pointer: fine)').matches;
  for(const [index,item] of items.entries()){
   const w=STUDIO_WIDGETS[item.id],key=itemKey(item),settings=item.settings||{};
+  if(item.id==='section'){
+   const info=sections.get(key);
+   if(!edit){if(!settings.hidden){const slot=el(p,'div');slot.dataset.studioSectionSlot=key;studio.append(slot)}continue}
+   const wrap=el(p,'article');wrap.className='studio-widget studio-section-card';wrap.dataset.studioSize='xl';wrap.dataset.studioId='section';wrap.dataset.studioKey=key;wrap.dataset.studioIndex=String(index);wrap.dataset.studioHidden=String(!!settings.hidden);wrap.setAttribute('role','listitem');wrap.setAttribute('aria-label',info.label);
+   const head=el(p,'div');head.className='studio-widget-head';const badge=el(p,'span');badge.className='studio-widget-icon';badge.append(icon(settings.hidden?'eyeoff':'templates'));head.append(badge,el(p,'h3',info.label));
+   const body=el(p,'div');body.className='studio-widget-body';body.append(empty(settings.hidden?t('Ausgeblendet. Mit dem Auge wieder einblenden.','Hidden. Show it again with the eye.'):t('Bereich dieser Seite','Section of this page')));
+   wrap.append(head,body);decorate(wrap,item,index,info.label,body);studio.append(wrap);continue;
+  }
   const wrap=el(p,'article');wrap.className='studio-widget';wrap.dataset.studioSize=item.size;wrap.dataset.studioId=item.id;wrap.dataset.studioKey=key;wrap.dataset.studioIndex=String(index);wrap.setAttribute('role','listitem');
   const name=label(item.id)+(settings.person&&settings.person!=='self'&&settings.person!=='all'&&personName(settings.person)?' · '+personName(settings.person):'');
   wrap.setAttribute('aria-label',name);
@@ -435,7 +484,7 @@ export function renderStudio(p,t,main,h){
   else if(!pointerFine)longPressToEdit(wrap);
   studio.append(wrap);
  }
- if(!studio.children.length){const note=el(p,'p',t('Keine Widgets ausgewählt. Über Widget fügst du welche hinzu.','No widgets selected. Add some with Widget.'));note.setAttribute('role','status');note.className='studio-empty';studio.append(note)}
+ if(!studio.children.length&&!sections){const note=el(p,'p',t('Keine Widgets ausgewählt. Über Widget fügst du welche hinzu.','No widgets selected. Add some with Widget.'));note.setAttribute('role','status');note.className='studio-empty';studio.append(note)}
 
  // Edit decorations: grip, size steps, options, remove and resize edge.
  function decorate(wrap,item,index,name,body){
@@ -444,6 +493,19 @@ export function renderStudio(p,t,main,h){
   const controls=el(p,'div');controls.className='studio-controls';
   const grip=btn(p,'',()=>{},'studio-grip');grip.dataset.studioGrip='true';grip.dataset.studioFocus='grip-'+key;grip.draggable=true;grip.setAttribute('aria-label',t('Verschieben: ','Move: ')+name+' · '+t('Pfeiltasten verschieben','arrow keys move'));grip.setAttribute('aria-roledescription',t('verschiebbar','draggable'));
   grip.append(el(p,'span','⋮⋮'));
+  if(item.id==='section'){
+   const hidden=!!item.settings?.hidden,eye=btn(p,'',()=>change(()=>{if(hidden)delete item.settings;else item.settings={hidden:true};announce(name+' · '+(hidden?t('eingeblendet','shown'):t('ausgeblendet','hidden')))},'eye-'+key),'studio-eye');
+   eye.dataset.studioSectionToggle=key;eye.dataset.studioFocus='eye-'+key;eye.setAttribute('aria-pressed',String(!hidden));eye.setAttribute('aria-label',(hidden?t('Einblenden','Show'):t('Ausblenden','Hide'))+' · '+name);eye.append(icon(hidden?'eyeoff':'eye'));
+   controls.append(grip,eye);wrap.prepend(controls);
+   grip.addEventListener('keydown',e=>{const delta={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];if(!delta)return;e.preventDefault();move(item,index+delta)});
+   grip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',key);e.dataTransfer.effectAllowed='move';wrap.classList.add('studio-dragging')});
+   grip.addEventListener('dragend',()=>wrap.classList.remove('studio-dragging'));
+   wrap.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';highlight(index)});
+   wrap.addEventListener('dragleave',()=>highlight(-1));
+   wrap.addEventListener('drop',e=>{e.preventDefault();highlight(-1);const from=edit.items.find(x=>itemKey(x)===e.dataTransfer.getData('text/plain'));if(from)move(from,index)});
+   for(const [delta,mark,caption] of [[-1,'↑',t('Nach oben','Move up')],[1,'↓',t('Nach unten','Move down')]]){const b=btn(p,mark,()=>move(item,index+delta),'studio-step');b.dataset.studioFocus='step-'+key+delta;b.setAttribute('aria-label',caption+' · '+name);b.disabled=index+delta<0||index+delta>=items.length;controls.append(b)}
+   return;
+  }
   const sizes=el(p,'div');sizes.className='studio-sizes';sizes.setAttribute('role','group');sizes.setAttribute('aria-label',t('Widget-Größe','Widget size')+' · '+name);
   for(const size of STUDIO_SIZES){if(device==='mobile'&&size==='xl')continue;const b=btn(p,size.toUpperCase(),()=>{if(item.size===size)return;change(()=>{item.size=size;announce(name+' · '+t('Größe','size')+' '+size.toUpperCase())},'size-'+key+'-'+size)},'studio-size');b.dataset.studioSizeOption=size;b.dataset.studioFocus='size-'+key+'-'+size;b.setAttribute('aria-pressed',String(item.size===size));sizes.append(b)}
   const select=el(p,'select');select.className='studio-size-select';select.setAttribute('aria-label',t('Widget-Größe','Widget size')+' · '+name);select.dataset.studioFocus='select-'+key;
@@ -501,7 +563,7 @@ export function renderStudio(p,t,main,h){
  }
  function highlight(next){target=next;for(const child of studio.children)child.classList.toggle('studio-drop-target',Number(child.dataset.studioIndex)===next)}
  let target=-1;
- function move(item,to){if(!edit)return;const from=edit.items.indexOf(item);if(from<0||to<0||to>=edit.items.length||to===from)return;change(()=>{edit.items.splice(from,1);edit.items.splice(to,0,item);announce(label(item.id)+' · '+t('Position','position')+' '+(to+1)+' '+t('von','of')+' '+edit.items.length)},'grip-'+itemKey(item))}
+ function move(item,to){if(!edit)return;const from=edit.items.indexOf(item);if(from<0||to<0||to>=edit.items.length||to===from)return;change(()=>{edit.items.splice(from,1);edit.items.splice(to,0,item);announce((item.id==='section'?sections?.get(item.key)?.label:label(item.id))+' · '+t('Position','position')+' '+(to+1)+' '+t('von','of')+' '+edit.items.length)},'grip-'+itemKey(item))}
  // Phones: long press on a widget opens the edit mode.
  function longPressToEdit(wrap){let timer=0,origin=null;wrap.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary)return;origin={x:e.clientX,y:e.clientY};timer=doc.defaultView.setTimeout(()=>{origin=null;doc.defaultView?.navigator?.vibrate?.(10);start()},650)});const stop=()=>{doc.defaultView.clearTimeout(timer);origin=null};wrap.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>10)stop()});wrap.addEventListener('pointerup',stop);wrap.addEventListener('pointercancel',stop)}
 
@@ -510,11 +572,7 @@ export function renderStudio(p,t,main,h){
   studio.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
   entry.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.matches('input')){e.preventDefault();undo()}else if(e.key==='Escape'&&edit.panel){edit.panel='';redraw('panel-library')}});
  }
- if(hints&&!studio.contains(hints))hints.hidden=true;
- grid.replaceWith(studio);
- main.querySelector('.experience-today')?.setAttribute('data-studio-active','true');
- // Wall tablets keep the clock and weather header, the widgets replace the classic grid.
- if(['tablet','kiosk'].includes(device)){const wall=main.querySelector('.experience-tablet');if(wall){wall.querySelector('.experience-wall-grid')?.remove();wall.classList.add('studio-wall-header');hero.after(wall);updateWallClock(p)}}
+ scope.mount(studio,{device,edit:!!edit});
  // Pair consecutive small widgets on phones, so a lone small tile still uses the row.
  const tiles=[...studio.querySelectorAll(':scope>.studio-widget')];
  for(let i=0;i<tiles.length;i++){if(tiles[i].dataset.studioSize==='s'&&tiles[i+1]?.dataset.studioSize==='s'){tiles[i].dataset.studioPhonePair='true';tiles[i+1].dataset.studioPhonePair='true';i++}}

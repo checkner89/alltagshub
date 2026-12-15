@@ -64,6 +64,6 @@ export function installPrivateBackupUI(Panel,locale){
   catch{if(current(this,key)){this.privateError=t('Sicherung konnte nicht entschlüsselt werden. Passwort oder Datei prüfen.','Could not decrypt backup. Check password or file.');this.render()}}finally{working.delete(this)}
  };
  Panel.prototype.render=function(){original.call(this);if(this.activeDialog||!allowed(this)||!this.privateRecord?.can_manage)return;
-  const actions=this.shadowRoot.querySelector('.private-actions');if(!actions)return;const b=el(this,'button',t('Verschlüsselte Sicherung','Encrypted backup'));b.type='button';b.dataset.privateEncryptedExport='true';b.disabled=!cryptoFor(this)?.subtle||this.busy;if(b.disabled)b.title=t('Sicherer Browserkontext (HTTPS) erforderlich.','Secure browser context (HTTPS) required.');b.addEventListener('click',e=>{e.stopPropagation();exportEncrypted(this,t)});actions.prepend(b)
+  const actions=[...this.shadowRoot.querySelectorAll('.private-actions')].find(x=>!x.closest('.private-form'));if(!actions||this.privateDraft)return;const b=el(this,'button',t('Verschlüsselte Sicherung','Encrypted backup'));b.type='button';b.dataset.privateEncryptedExport='true';b.disabled=!cryptoFor(this)?.subtle||this.busy;if(b.disabled)b.title=t('Sicherer Browserkontext (HTTPS) erforderlich.','Secure browser context (HTTPS) required.');b.addEventListener('click',e=>{e.stopPropagation();exportEncrypted(this,t)});actions.prepend(b)
  };
 }

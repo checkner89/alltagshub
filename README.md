@@ -1,10 +1,11 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub: chores, meals, shopping and family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.76.0-115e55" alt="Version 0.76.0">
+<img src="https://img.shields.io/badge/Version-0.77.0-115e55" alt="Version 0.77.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
+<a href="https://github.com/sponsors/checkner89"><img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white" alt="Support Alltagshub on GitHub Sponsors"></a>
 </p>
 
 <p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md">User guide</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.de.md">Deutsch</a></p>
@@ -59,6 +60,10 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 **Your look.** Choose from eight colour themes, light or dark mode or following the system, and the look carries through every page. Alltagshub speaks nine languages and follows the language of your Home Assistant user. Children's views have their own colourful style, and the interface stays readable with large text and clear contrast.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-seasons-en.jpg" width="100%" alt="Five phones with the Christmas, New Year’s Eve, Winter, Easter and Summer themes"></p>
+
+**Seasonal themes.** Christmas with a waving Santa and a light chain, New Year’s Eve with fireworks, Winter with snowy firs, Easter with a bunny and painted eggs, Summer with sun, sea and a sailing boat. Choose subtle, festive or playful and switch the small animations off if you like. Everything works in light and dark, and with reduced motion the motifs stay still.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-en.jpg" width="100%" alt="Assist answers, native entities and an NFC automation"></p>
 
 **Made for Home Assistant.** Alltagshub is a real Home Assistant integration, not an add-on website. Shopping list, tasks and meal plan appear as native to-do lists and calendars, and actions and events let automations tick off chores, for example when the robot vacuum finishes or an NFC tag is scanned. Assist answers questions like "What is for dinner?" by voice, and push notifications go to the Home Assistant app. All data stays in your Home Assistant, with backups you can download.
@@ -77,6 +82,8 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 - **Your start page:** put it together from sixteen widgets including weather, waste collection and notes in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
+- **Every page your way:** rearrange the start page and every other page with "Customize page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
+- **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter and Summer, subtle, festive or playful with small animations.
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list. Photo frame from your Home Assistant media folder, dimmer at night, child lock with a PIN.
 - **Fair chores:** recurring tasks are shared by availability, absences and a weekly time budget.
 - **From recipe to shopping list:** plan the week or let it be suggested from your own recipes, no AI needed, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie.
@@ -134,6 +141,10 @@ Household data is stored locally in Home Assistant. Optional AI services and imp
 ## Help and support
 
 [Illustrated guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md) · [Report a bug or suggest an idea](https://github.com/checkner89/alltagshub/issues/new/choose) · [Community thread](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
+
+## Support Alltagshub
+
+Alltagshub is free and stays free, with no subscription and no locked features. If it saves you time every day, you can support its development on [GitHub Sponsors](https://github.com/sponsors/checkner89), monthly or once, or [buy me a coffee](https://buymeacoffee.com/christophht). In Home Assistant both links are under Settings → General → Support Alltagshub.
 
 ## License
 

@@ -1,5 +1,5 @@
-import {displayDate} from './design-system.js?v=0.76.0';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.76.0';
+import {displayDate} from './design-system.js?v=0.77.0';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.77.0';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
