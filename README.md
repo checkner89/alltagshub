@@ -5,6 +5,7 @@
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
+<a href="https://github.com/sponsors/checkner89"><img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white" alt="Support Alltagshub on GitHub Sponsors"></a>
 </p>
 
 <p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md">User guide</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.de.md">Deutsch</a></p>
@@ -140,6 +141,10 @@ Household data is stored locally in Home Assistant. Optional AI services and imp
 ## Help and support
 
 [Illustrated guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md) · [Report a bug or suggest an idea](https://github.com/checkner89/alltagshub/issues/new/choose) · [Community thread](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
+
+## Support Alltagshub
+
+Alltagshub is free and stays free, with no subscription and no locked features. If it saves you time every day, you can support its development on [GitHub Sponsors](https://github.com/sponsors/checkner89), monthly or once, or [buy me a coffee](https://buymeacoffee.com/christophht). In Home Assistant both links are under Settings → General → Support Alltagshub.
 
 ## License
 
