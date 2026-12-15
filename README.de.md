@@ -59,6 +59,10 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 **Dein Look.** Du wählst aus acht Farbthemen, hell, dunkel oder passend zum System, und der Look zieht sich durch jede Seite. Alltagshub spricht neun Sprachen und folgt der Sprache deines Home-Assistant-Benutzers. Die Kinderansichten haben einen eigenen, bunten Stil, und die Oberfläche bleibt mit großer Schrift und klaren Kontrasten gut lesbar.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-seasons-de.jpg" width="100%" alt="Fünf Smartphones mit den saisonalen Designs Weihnachten, Silvester, Winter, Ostern und Sommer"></p>
+
+**Saisonale Designs.** Weihnachten mit winkendem Weihnachtsmann und Lichterkette, Silvester mit Feuerwerk, Winter mit verschneiten Tannen, Ostern mit Hase und bemalten Eiern, Sommer mit Sonne, Meer und Segelboot. Du wählst dezent, festlich oder verspielt und schaltest die kleinen Animationen bei Bedarf ab. Alles läuft hell und dunkel, und bei reduzierter Bewegung bleiben die Motive ruhig.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-de.jpg" width="100%" alt="Antworten von Assist, native Entitäten und eine NFC-Automation"></p>
 
 **Gemacht für Home Assistant.** Alltagshub ist eine echte Home-Assistant-Integration und keine angehängte Webseite. Einkaufsliste, Aufgaben und Essensplan erscheinen als native To-do-Listen und Kalender, und über Aktionen und Ereignisse haken Automationen Aufgaben ab, etwa wenn der Saugroboter fertig ist oder ein NFC-Tag gescannt wird. Assist beantwortet Fragen wie „Was gibt es zum Abendessen?“ per Sprache, und Push-Nachrichten kommen über die Home-Assistant-App. Alle Daten bleiben in deinem Home Assistant, mit Sicherungen zum Herunterladen.

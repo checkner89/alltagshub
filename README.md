@@ -59,6 +59,10 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 **Your look.** Choose from eight colour themes, light or dark mode or following the system, and the look carries through every page. Alltagshub speaks nine languages and follows the language of your Home Assistant user. Children's views have their own colourful style, and the interface stays readable with large text and clear contrast.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-seasons-en.jpg" width="100%" alt="Five phones with the Christmas, New Year’s Eve, Winter, Easter and Summer themes"></p>
+
+**Seasonal themes.** Christmas with a waving Santa and a light chain, New Year’s Eve with fireworks, Winter with snowy firs, Easter with a bunny and painted eggs, Summer with sun, sea and a sailing boat. Choose subtle, festive or playful and switch the small animations off if you like. Everything works in light and dark, and with reduced motion the motifs stay still.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-en.jpg" width="100%" alt="Assist answers, native entities and an NFC automation"></p>
 
 **Made for Home Assistant.** Alltagshub is a real Home Assistant integration, not an add-on website. Shopping list, tasks and meal plan appear as native to-do lists and calendars, and actions and events let automations tick off chores, for example when the robot vacuum finishes or an NFC tag is scanned. Assist answers questions like "What is for dinner?" by voice, and push notifications go to the Home Assistant app. All data stays in your Home Assistant, with backups you can download.
