@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.76.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.77.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -11,7 +11,7 @@ This guide describes available features and limitations. The ellipsis menu and d
 **Tasks:** Use + Task in Tasks or global quick add. The dedicated form displays only the selected task. Description, room, project and priority are optional; expand automatic scheduling as needed. Save task commits changes, while Cancel discards the draft after confirmation. All tasks opens the searchable library with filters and 25 entries per page. Edit opens exactly the selected task. Existing setup and scheduling settings remain available for administration. Permissions and password protection still apply. Visible ISO dates use DD.MM.YYYY; native date inputs follow the device/browser locale and internal ISO values remain unchanged.
 
 
-**Customize Today cards:** Open the disclosure below the daily cards. Toggle Shopping, Meal plan, Family overview, Quick add and Reminders for available modules. Changes take effect immediately, are stored only for your HA account in this browser, and do not change permissions or shared data. Restore defaults shows all available cards again. Tasks and Calendar remain available for orientation. The appointments card shows up to three ongoing, upcoming or all-day events with time ranges. Find additional and past events in Calendar; stale data never marks an event as currently in progress.
+**Customize Today (from 0.77.0):** There is one entry, **Customize start page**. Choose the cards there as widgets. Under **More** you find the start view (whose tasks, what opens on start) and layout transfer. When a meal is missing and the page already shows the meal card with "Plan a meal", the same reminder is left out. Without open tasks, the greeting says so once. Tasks and Calendar remain available for orientation. The appointments card shows up to three ongoing, upcoming or all-day events with time ranges. Find additional and past events in Calendar; stale data never marks an event as currently in progress.
 
 [Today card settings](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-card-settings-mobile.png)
 
@@ -66,7 +66,7 @@ Setup requires HA administrator rights. All settings live in the Alltagshub pane
 
 ### Customize the start page (from 0.63.0)
 
-Use **Customize start page** next to the start options to put your start page together. In everyday use you only see your cards; edit controls appear only in edit mode.
+Use **Customize start page** to put your start page together. The former "Start options" button is part of it; the start view is under **More**. In everyday use you only see your cards; edit controls appear only in edit mode.
 
 - **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, shopping budget, pantry, maintenance, reminders, weather, collection, weekly goals, quick actions and note. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
 - **Weather, collection, budget and note (from 0.66.0):** Weather shows a Home Assistant weather entity, by default the wall display one or the first available. Collection shows the next pickup from a calendar, by default the calendar from the waste collection setting, and a reminder the day before. Shopping budget shows what is left this month. Note shows your own text, entered with the gear; you can add several notes. Note texts are never exported.
@@ -78,6 +78,23 @@ Screenshot: [Weather, collection, budget and note widgets](https://raw.githubuse
 - **Undo** reverts the last step (also Ctrl+Z or Cmd+Z). **Templates** offers Everyday, My day, Family hub, Kitchen & shopping, Minimal and Wall tablet. **More** copies the layout of another device, exports or imports it as a file, or restores the default. The file only holds widgets, sizes and options, no people and no household data.
 - **Saving:** only **Done** saves, **Cancel** discards the draft. The layout is stored in your Home Assistant account and applies to the current device type only: desktop, tablet, phone or wall tablet. On a new device type a fitting layout is generated from an existing one, which you then adjust independently. Every family member has their own start page with their own account.
 - **Wall tablet:** in kiosk mode the clock, weather and discreet view stay above the widgets, with larger type and touch targets.
+
+### Customize every page (from 0.77.0)
+
+Every page, for example Shopping, Calendar, Recipes, Pantry, Finances or Family, has **Customize page** in its heading. It opens the same edit bar as the start page.
+
+- **Sections of the page** appear as dashed cards with their name. Move them with ↑ and ↓, the grip ⋮⋮ or the arrow keys. The eye hides a section and shows it again.
+- **Widget** adds cards from the start page library, for example a note above the shopping list or tasks next to the pantry. Widgets can be resized like on the start page.
+- **Done** saves the arrangement for this page and this device type in your HA account, **Cancel** discards it. Under **More** you restore the default.
+- Sections added by a later version appear at the end automatically. While a form is open, the page shows its normal order so nothing moves while you type.
+
+![Customize page, shown on Pantry](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-page-studio.png)
+
+### Own pages (from 0.77.0)
+
+Under **My pages**, **New page** creates a page of your own. Enter a name and the widget library opens. An own page works like the start page: add widgets, choose sizes, move them and use templates. It appears in the sidebar and under More on phones. Under **Customize page → More** you change name and icon or delete the page. Up to twelve own pages are possible. They belong to your account and hold only the arrangement, no household data.
+
+![Own page with widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-custom-page.png)
 - Until you customize it, the familiar start page stays as it is.
 
 Screenshots: [Start page (desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-desktop-light.png) · [Edit mode (desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-desktop-edit-light.png) · [Start page (phone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-mobile-light.png) · [Editing (phone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-mobile-edit-light.png) · [Wall tablet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-kiosk-light.png)
@@ -167,6 +184,8 @@ In the pantry view, **Open shopping list** returns to the local list. This short
 ![Shopping mode on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-focus-mobile.png)
 
 ### Shopping list
+
+**Clearing a search (from 0.77.0):** when you clear the item name after a product search, the category and quantity the search filled in are cleared too, so you can leave the list at once. A quantity you changed yourself keeps the draft protected.
 
 Open items appear in one grouped list with category headings. Quantities and notes are visible; edit and delete remain available through icon actions. Completed items are shown separately below the open list.
 
@@ -347,7 +366,9 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 ### Finance
 
-Manage → Finances. Create a ledger, select a month and record income/expenses with date, category, amount and planned/booked status. Manage budgets, savings goals and contracts. Enter provider, reference, interval, next due date and optional cancellation deadline. Advance a contract due date without creating an entry.
+Manage → Finances. The chosen finance book and **Add booking** come first. Create another book from the book choice with **+ Create new finance book**. Select a month and record income or expenses with date, category, amount and planned or booked status. Manage budgets, savings goals and contracts. Enter provider, reference, interval, next due date and optionally **Cancel by**. Advance a contract due date without creating an entry.
+
+**Forms (from 0.77.0):** a booking, budget, contract or recurring booking opens on its own with its own title, without backup, export and access management. The cursor is in the first field. An invalid amount such as "12.345" is explained right at the field, the cursor moves there and all other input stays. The hint disappears after the correction. An untouched form closes without a question and focus returns to the button that opened it. An empty book shows one start hint instead of empty charts. Savings goals show the percentage and "Goal reached", also above 100 %.
 
 Apply booking templates once or repeat monthly, quarterly or yearly. Only the owner can enable automatic planned recurrence. The app creates local planned entries, not bank transactions. Annual reports separate planned and booked totals. Store private JSON/CSV exports securely. Importing a private area does not restore sharing permissions and automation remains off initially.
 
@@ -369,7 +390,7 @@ Under Settings → General → **Design & colours** or More actions → Device s
 
 ![Design and colour settings](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-themes.png)
 
-Under **Device settings**, choose standard, tablet or kiosk presentation, text size (100–130%), startup page and quick navigation. Reorder shortcuts with drag or arrows. Under **Phone & wall tablet**, assign four bottom navigation slots. General shortcuts are configured separately under **Customize shortcuts**. Choose Recipes instead of Calendar, for example. Selecting an already assigned area swaps the slots. The preview shows the order; More provides access to other areas. Supported browsers offer optional fullscreen and screen wake lock in visible tablet/kiosk mode. Preferences are local per HA account and browser. Kiosk presentation is not an authorization role; use a separate non-admin HA account.
+Under **Device settings**, choose standard, tablet or kiosk presentation, text size (100–130%), startup page and quick navigation. Reorder shortcuts with drag or arrows. Under **Phone & wall tablet**, assign four bottom navigation slots, from 0.77.0 also Finances when you have access. General shortcuts are configured separately under **Customize shortcuts**. Choose Recipes instead of Calendar, for example. Selecting an already assigned area swaps the slots. The preview shows the order; More provides access to other areas. Supported browsers offer optional fullscreen and screen wake lock in visible tablet/kiosk mode. Preferences are local per HA account and browser. Kiosk presentation is not an authorization role; use a separate non-admin HA account.
 
 ![Device settings – sample view](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-device.png)
 
@@ -812,4 +833,18 @@ Open **Task for today**, enter a title, and select **Tomorrow** if needed. The a
 
 ### Seasonal themes
 
-Under Settings → General → Design & colours, choose Christmas, New Year’s Eve or Winter in **Seasonal themes**. Each supports Light, Dark and System appearance. The device-local selection remains active until you choose another theme. No automatic date switching or animation is used.
+Under Settings → General → Design & colours you find **Seasonal themes**: Christmas, New Year’s Eve, Winter, Easter and Summer. Every preview shows the theme's own motif in its real colours, and the chosen one is also marked "✓ Active". All themes work with Light, Dark or System.
+
+- **Christmas:** a small Santa Claus waves, a light chain frames the greeting, with snowflakes.
+- **New Year’s Eve:** fireworks and golden sparks. The fireworks play once when the page opens, not on every update.
+- **Winter:** snowy firs, a snow edge and calm flakes, without any Christmas figures.
+- **Easter (new):** a bunny, painted eggs, tulips and a meadow.
+- **Summer (new):** sun, sea, sailing boat and gulls.
+
+Under **Seasonal decoration** choose **Subtle** (colours and a small motif), **Festive** (motif, framed greeting and an accent line below the header) or **Playful** (more motifs and motion). Switch off **Animations of seasonal themes** separately. With "Reduce motion" in the system, all motifs stay still. The decoration sits behind text and buttons and never catches clicks. The choice is stored on this device.
+
+![Christmas, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-christmas-playful.png)
+
+![Easter, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-easter-playful.png)
+
+![Summer, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-summer-playful.png)

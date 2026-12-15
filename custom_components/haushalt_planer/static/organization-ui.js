@@ -44,9 +44,9 @@ async function submit(p,r,payload,t){
  catch(e){if(id(p)===user&&p.accessEpoch===epoch&&permitted(p)){const known={'Document links must not contain access tokens':t('Der Dokumentlink enthält einen Zugangsschlüssel oder Token. Bitte einen Link ohne Token eintragen.','The document link contains an access key or token. Enter a link without a token.'),'Warranty before purchase':t('Das Garantieende liegt vor dem Kaufdatum.','The warranty ends before the purchase date.'),'Record changed; refresh first':t('Der Eintrag wurde inzwischen geändert. Bitte neu laden.','The entry was changed in the meantime. Please reload.'),'Maintenance already exists':t('Diese Wartung gibt es schon.','This maintenance already exists.'),'Invalid date':t('Bitte ein gültiges Datum eingeben.','Enter a valid date.')};r.error=known[e?.message]||t('Änderung nicht gespeichert. Eingaben oder Datenstand prüfen.','Change not saved. Check input or refresh data.')}}
  finally{if(id(p)===user){p.busy=false;if(p.isConnected)p.render()}}
 }
-function openDraft(p,r,kind,value){r.draft={kind,value:copy(value)};r.error='';p.render()}
+function openDraft(p,r,kind,value){r.draft={kind,value:copy(value),baseline:JSON.stringify(value)};r.error='';p.render()}
 function actions(p,r,section,t,save){
- const a=el(p,'div');a.className='org-actions';a.append(button(p,t('Speichern','Save'),save,'active'),button(p,t('Abbrechen','Cancel'),async()=>{if(await p.confirmDialog(t('Entwurf verwerfen?','Discard draft?'))){r.draft=null;r.error='';p.render()}}));section.append(a)
+ const a=el(p,'div');a.className='org-actions';a.append(button(p,t('Speichern','Save'),save,'active'),button(p,t('Abbrechen','Cancel'),async()=>{if(JSON.stringify(r.draft?.value)===r.draft?.baseline||await p.confirmDialog(t('Entwurf verwerfen?','Discard draft?'))){r.draft=null;r.error='';p.render()}}));section.append(a)
 }
 function inventoryEditor(p,r,t){
  const d=r.draft.value,s=el(p,'section');s.append(el(p,'h2',d.id?t('Inventar bearbeiten','Edit inventory'):t('Inventar hinzufügen','Add inventory')));
@@ -123,7 +123,7 @@ function checkPopup(p,r,t){
 }
 export function installOrganizationUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,groups=Panel.prototype.navigationGroups,click=Panel.prototype.click,editor=Panel.prototype.hasActiveEditor,target=Panel.prototype.editorNavigationTarget,connected=Panel.prototype.connectedCallback,disconnected=Panel.prototype.disconnectedCallback;
- Panel.prototype.navigationGroups=function(){const g=groups.call(this);if(permitted(this)){const home=g.find(x=>x[0]==='home');if(home){const household=g.find(x=>x[0]==='household')||home;if(this.data.preferences?.maintenance_enabled!==false)household[3].push(['inventory',t('Inventar','Inventory')]);home[3].push(['notifications',t('Benachrichtigungen','Notifications')])}}return g};
+ Panel.prototype.navigationGroups=function(){const g=groups.call(this);if(permitted(this)){const home=g.find(x=>x[0]==='home');if(home){const household=g.find(x=>x[0]==='household')||home;if(this.data.preferences?.maintenance_enabled!==false){const finance=household[3].findIndex(x=>x[0]==='finance');household[3].splice(finance<0?household[3].length:finance,0,['inventory',t('Inventar','Inventory')])}home[3].push(['notifications',t('Benachrichtigungen','Notifications')])}}return g};
  Panel.prototype.editorNavigationTarget=function(a){return ['inventory','notifications'].includes(a)?a:target.call(this,a)};
  Panel.prototype.organizationDraftActive=function(){return !!record(this).draft};
  Panel.prototype.hasActiveEditor=function(){return this.organizationDraftActive()||editor.call(this)};

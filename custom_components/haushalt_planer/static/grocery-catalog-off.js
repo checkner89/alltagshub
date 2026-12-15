@@ -4,6 +4,7 @@
 // ingredients.txt Git blob 01fdda2067e4640f0cc1c7da7241d7e3d6a8e298; categories.txt Git blob 03b71235c46e0fdd2db59d89f6d64b9aec3d8614.
 // Modified 2026-12-06: bilingual label extraction, deduplication, exclusion of technical terms,
 // estimated shopping category mapping and prioritization. Not a verified SKU or nutrition database.
+// Modified 2026-12-15: "Frucht- und Milchsäfte" relabelled as fruit milk drinks; fruit juices stay under drinks.
 // The application code is separately licensed. This derived data remains open under ODbL 1.0.
 export const OFF_GROCERY_CATALOG=[
 ["meat","Abalone","Abalone","Abalonen;Haliotis spp."],
@@ -2518,10 +2519,10 @@ export const OFF_GROCERY_CATALOG=[
 ["dairy","Frischmilch","Fresh milks","Frischmilche;Frischmilchen"],
 ["meat","Frösche","Frogs",""],
 ["meat","Froschschenkel","Frog legs",""],
-["drinks","Fruchsäfte","Fruit juices","Fruchtsaft"],
+["drinks","Fruchtsäfte","Fruit juices","Fruchtsaft;Fruchsäfte"],
 ["produce","Frucht Coulis","Fruits coulis",""],
 ["pantry","Frucht- und Fruchtsamenöle","Fruit and fruit seed oils","Öle aus Früchten oder Fruchtsamen"],
-["dairy","Frucht- und Milchsäfte","Fruit and milk beverages","Milch und Fruchtsäfte"],
+["dairy","Milchmischgetränke mit Frucht","Fruit milk drinks","Fruchtmilch;Frucht-Milch-Getränk"],
 ["dairy","Frucht-Soja-Joghurts","Fruit soy yogurts",""],
 ["produce","Fruchtchutneys","Fruit chutneys",""],
 ["pantry","Fruchtdesserts für Babies","Baby fruit desserts",""],

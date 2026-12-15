@@ -462,6 +462,30 @@ export const CALENDAR_FILTER_CSS=String.raw`
 
 `;
 
-// Audit 0.76.0: retain labels at narrow widths.
+// Audit 0.77.0: retain labels at narrow widths.
 export const AUDIT070_CSS=`#today-card-settings[open]>summary{display:none}@media(max-width:420px){.calendar-filters{display:grid;grid-template-columns:1fr!important}.studio-editbar-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important}.studio-editbar-tools button{min-width:0;padding:10px 12px!important}.studio-device-chip{white-space:normal}}`;
 export const TASK_WORKSPACE_CSS=`.project-toolbar{display:grid;gap:12px}.project-toolbar label{display:grid;gap:6px;min-width:0}.project-filters,.project-card-actions,.project-preview-controls{display:flex;flex-wrap:wrap;gap:8px}.project-toolbar select{max-inline-size:100%;min-inline-size:0}.project-preview-controls button{max-inline-size:100%}.project-preview-controls small{flex:1 0 auto}.project-deadline-summary{display:flex;flex-wrap:wrap;gap:6px}.project-deadline{display:inline-flex;align-items:center;font-size:.8rem;border:1px solid currentColor;border-radius:999px;padding:2px 8px;white-space:normal;overflow-wrap:anywhere}.project-deadline.overdue{font-weight:700}.project-deadline.today{font-weight:600}.project-card .project-item{display:flex;align-items:center;justify-content:space-between;gap:12px}.project-card .project-item>div{display:grid;min-width:0;gap:4px}.project-card .project-item strong,.project-card h3{overflow-wrap:anywhere}.project-card .project-item button{flex-shrink:0}.quick-task-editor .task-editor-card{display:grid;gap:12px}.quick-task-context{color:var(--muted);overflow-wrap:anywhere}.quick-task-date{display:grid;gap:6px;min-width:0}.quick-task-date-actions{display:flex;flex-wrap:wrap;gap:8px}.quick-task-date-actions button{min-height:44px;max-inline-size:100%}@media(max-width:420px){.project-card-actions{display:grid;grid-template-columns:1fr}.project-card .project-item{flex-wrap:wrap}.quick-task-editor .task-editor-actions{display:flex;flex-wrap:wrap;gap:8px}}`;
+
+// 0.77.0: page studio on every page, own pages and field errors next to the field.
+export const RELEASE077_CSS=String.raw`
+:host main .field-error{display:block;margin-top:6px;color:var(--danger);font-size:var(--fs-caption,13px);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+:host main :is(input,select,textarea)[aria-invalid=true]:not(#x){border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+:host main .pageintro{scroll-margin-top:80px}
+:host main .pageintro:has(>.page-studio-actions){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+:host main .page-studio-actions{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
+:host main .studio-section-card:not(#x){border-style:dashed;background:var(--surface)}
+:host main .studio-section-card[data-studio-hidden=true]:not(#x){opacity:.62}
+:host main .studio-section-card .studio-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:host .studio-eye:not(#x),:host .studio-step:not(#x){display:grid;place-items:center;width:40px;min-width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink)}
+:host .studio-eye[aria-pressed=false]:not(#x){background:var(--soft);color:var(--muted)}
+:host .studio-eye .studio-icon{width:18px;height:18px}
+:host main .page-studio-widgets{margin-block:0 var(--space-3,16px)}
+:host main .studio-panel h4{margin:16px 0 8px;font-size:var(--fs-label,13px);font-weight:650;color:var(--muted)}
+:host main :is(.studio-page-settings,.studio-start-options){display:grid;gap:10px;margin-bottom:8px}
+:host main :is(.studio-page-settings,.studio-start-options) label{display:grid;gap:6px;min-width:0}
+:host :is(main,dialog) .appearance-decor>button[aria-pressed="true"]:not(#x){background:var(--surface)!important;color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--accent)}
+:host main .quick-task-back:not(#x){flex-basis:100%;justify-self:start;margin:0 0 12px;min-height:44px}
+:host main .finance-start{display:grid;gap:8px;justify-items:start}
+:host main .finance-start p{margin:0;color:var(--muted)}
+@media(max-width:600px){:host main .pageintro:has(>.page-studio-actions){align-items:flex-start}:host main .page-studio-customize span{font-size:13px}}
+`;

@@ -124,3 +124,11 @@ Today remains the default. Offer optional Today and Tomorrow buttons with explic
 ### Seasonal themes (0.76.0)
 
 Christmas, New Year's Eve and Winter are optional device-local palettes, selectable independently of light/dark/system mode. Preserve the existing eight palettes, typography, geometry and semantic status colours. No automatic date switching, animation or external images. Use accessible contrast and a restrained dashboard hero accent; verify actual desktop and phone layouts in both languages and both modes.
+
+### Seasonal scenes (0.77.0)
+
+Replaces the "no animation" rule of 0.76.0 for seasonal themes only. Christmas, New Year's Eve, Winter, Easter and Summer may decorate the start page greeting and add a thin accent line below the header. Scenes are original inline illustrations, never external images. Three device-local levels: Subtle (colours and one small motif), Festive (motif, framed greeting, header line, few particles), Playful (more motifs and particles). Decoration is `aria-hidden`, has `pointer-events:none`, sits behind text and actions and never covers amounts or calendar numbers. Motion is a separate device switch, stays off with `prefers-reduced-motion:reduce`, uses no flashes and slow cycles (at least 2 s). Infinite motion continues across re-renders through a shared negative `animation-delay` clock; one-shot effects such as fireworks play once per theme and session. Theme previews show each theme's own motif and mark the active choice with text, not colour alone. Styles live in `seasonal-scenes.js`; `SEASONAL_CSS` stays animation free.
+
+### Page studio and field errors (0.77.0)
+
+Every module page offers "Customize page" in its heading, with the same edit bar, sizes and widgets as the start page. Native sections are listed as dashed cards with move and show/hide controls; the page keeps its natural order while a form is open, and blocks holding focus are never moved. Field validation errors sit directly below the field (`.field-error`, `aria-invalid`, `aria-describedby`), focus moves to the first invalid field and the message disappears once the value is valid. Styling for both lives in `RELEASE077_CSS` in design-rules.js.

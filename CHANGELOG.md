@@ -2,6 +2,19 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.77.0
+
+Every page can be arranged like the start page, own pages, playful seasonal themes and the fixes from the 15 December audit.
+
+- **Customize page on every page:** shopping, calendar, recipes, pantry, finances, family and all other areas have "Customize page". Move or hide the sections of the page and add widgets in between, with the same edit bar as the start page: Widget, Undo, More, Cancel and Done. Layouts are saved per device type in your HA account.
+- **Own pages:** "New page" under "My pages" creates a page with its own name and icon. Fill it with widgets like the start page. Own pages appear in the sidebar and in More on phones. Rename, change the icon or delete them in the edit bar under More.
+- **Start page:** one entry "Customize start page". The start view (whose tasks, what opens on start) moved into its More panel.
+- **Seasonal themes, now playful:** Christmas with a waving Santa Claus, a light chain and snowflakes. New Year's Eve with fireworks and golden sparks. Winter with snowy firs, a snow edge and calm flakes. New: Easter with a bunny, painted eggs and a meadow, and Summer with sun, sea, sailing boat and gulls. Choose Subtle, Festive or Playful, and switch animations off separately. With reduced motion everything stays still. The previews show each theme's own motif and mark the active one with "✓ Active".
+- **Finances:** a booking, budget, contract or recurring booking opens on its own, without backup, export and access management. Each form has its own title. Amount errors appear right at the field, the cursor jumps there and all other input stays. An untouched form closes without a question. "Add booking" sits next to the book choice on phones; a new book is created from the book choice. An empty book shows one start hint instead of five empty charts. The contract field is now called "Cancel by". Savings goals show the percentage and "Goal reached", also above 100 %.
+- **Shopping:** clearing the product name also clears the category and quantity the search filled in, so you can leave the list at once. A quantity you changed yourself keeps the draft. "Fruit and milk beverages" is now called "Fruit milk drinks"; fruit juices stay under drinks.
+- **Navigation:** a new area always opens at its heading. Inventory and Finances have the same order everywhere. Finances can be one of the four phone shortcuts.
+- **Smaller fixes:** a missing meal and an empty task list are no longer repeated twice on Today. The maintenance form hides the other create actions while open. Empty inventory and profile forms close without a warning. From the full task form you can go back to the quick task. The standalone test closes its database before cleanup.
+
 ## 0.76.0
 
 - Three optional seasonal themes: Christmas (evergreen, cranberry and ivory), New Year’s Eve (midnight, champagne and gold) and Winter (ice blue, snow and slate). All support light, dark and system modes.

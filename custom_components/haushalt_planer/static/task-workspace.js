@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.76.0';
+import {displayDate} from './design-system.js?v=0.77.0';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -80,11 +80,13 @@ export function installTaskWorkspace(Panel,locale){
    if(task){if(pending.quick){Object.assign(task,quickTaskValues(this.data,pending.project));s.quickId=task.id}else task.project=pending.project;this.taskEditorBaseline=JSON.stringify(this.draft)}s.pending=null;
   }
  };
- Panel.prototype.closeTaskEditor=function(...args){const s=state(this);s.pending=null;s.quickId='';return originalClose.apply(this,args)};
+ Panel.prototype.closeTaskEditor=function(...args){const s=state(this);s.pending=null;s.quickId='';s.detailsFrom='';return originalClose.apply(this,args)};
  Panel.prototype.quickOptions=function(){const options=originalOptions.call(this);return canCreate(this)&&options.some(([k])=>k==='task')?[['quick-task',t('Aufgabe für heute','Task for today')],...options]:options};
  Panel.prototype.quickCreate=async function(key){if(key==='quick-task'){if(this.quickOptions().some(([k])=>k===key))await this.openQuickTask();return}return originalQuick.call(this,key)};
  Panel.prototype.singleTaskView=function(){
   const s=state(this),task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);
+  // AH-094: the full form opened from the quick task offers a way back; the draft stays the same.
+  if(task&&s.detailsFrom===task.id&&s.quickId!==task.id){const back=`<button type="button" class="quick-task-back" data-action="quick-task-back">${t('← Zurück zur schnellen Aufgabe','← Back to quick task')}</button>`;const html=originalSingle.call(this);return html.includes('<div class="pageintro">')?html.replace('<div class="pageintro">','<div class="pageintro">'+back):back+html}
   if(!task||s.quickId!==task.id)return originalSingle.call(this);
   const today=quickTaskDate(this.data.today),tomorrow=quickTaskDate(today,'tomorrow');
   const selected=task.due_date===today?'today':task.due_date===tomorrow?'tomorrow':'';
@@ -112,7 +114,8 @@ export function installTaskWorkspace(Panel,locale){
    task.due_date=quickTaskDate(this.data.today,b.dataset.id);this.render();
    this.shadowRoot.querySelector('[data-action="quick-task-date"][data-id="'+b.dataset.id+'"]')?.focus();return;
   }
-  if(action==='quick-task-details'){if(state(this).quickId===this.taskFocusId){state(this).quickId='';this.render()}return}
+  if(action==='quick-task-details'){const s=state(this);if(s.quickId===this.taskFocusId){s.detailsFrom=s.quickId;s.quickId='';this.render();this.shadowRoot.querySelector('[data-action="quick-task-back"]')?.focus({preventScroll:true})}return}
+  if(action==='quick-task-back'){const s=state(this);if(s.detailsFrom&&s.detailsFrom===this.taskFocusId&&this.draft?.tasks?.some(x=>x.id===this.taskFocusId)){s.quickId=s.detailsFrom;s.detailsFrom='';this.render();this.shadowRoot.querySelector('.quick-task-editor [data-field="name"],.quick-task-editor input')?.focus({preventScroll:true})}return}
   if(['project-preview-toggle','project-preview-collapse'].includes(action)&&this.tab==='projects'){
    const s=state(this),g=filterProjects(this.data.projects,s.query,s.filter,this.data.today).find(g=>g.name===b.dataset.id);if(!g)return;
    const total=projectPreviewTasks(g,s.query,s.filter,this.data.today).length,visible=projectVisibleCount(s.visible.get(g.name),total);if(total<=PROJECT_PREVIEW_SIZE)return;
