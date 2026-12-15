@@ -196,8 +196,8 @@ export function installSeasonalScenes(Panel){
   scene.append(...[...template.content.childNodes].filter(n=>n!==artwork));hero.prepend(scene);
   if(artwork){const holder=doc.createElement('div');holder.className='season-art';holder.setAttribute('aria-hidden','true');holder.append(artwork);hero.style.setProperty('--scene-w',artwork.style.getPropertyValue('--scene-w'));hero.append(holder)}
   // Compact layout follows the width of the greeting itself (sidebar, split views, phones).
-  const s=state(this),compact=width=>{if(width<COMPACT_PX)hero.dataset.seasonCompact='true';else delete hero.dataset.seasonCompact};
+  const s=state(this),compact=width=>{const narrow=width<COMPACT_PX;if(narrow===(hero.dataset.seasonCompact==='true'))return;if(narrow)hero.dataset.seasonCompact='true';else delete hero.dataset.seasonCompact};
   compact(hero.getBoundingClientRect().width);s.observer?.disconnect();
-  const Observer=doc.defaultView?.ResizeObserver;if(Observer){s.observer=new Observer(entries=>{for(const entry of entries)compact(entry.target.getBoundingClientRect().width)});s.observer.observe(hero)}
+  const Observer=doc.defaultView?.ResizeObserver;if(Observer){const view=doc.defaultView;s.observer=new Observer(entries=>{const width=entries.at(-1).borderBoxSize?.[0]?.inlineSize??entries.at(-1).target.getBoundingClientRect().width;view.requestAnimationFrame(()=>{if(hero.isConnected)compact(width)})});s.observer.observe(hero,{box:'border-box'})}
  };
 }
