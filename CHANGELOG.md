@@ -2,6 +2,14 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.77.1
+
+Layout fixes for the seasonal themes and the navigation.
+
+- **Seasonal greeting:** the artwork now has its own space on the right. Greeting, "Customize start page" and "Wall mode" sit together below the greeting and never run under Santa Claus, the trees or the fireworks. On a narrow greeting, for example next to the sidebar, a smaller motif moves to the top right.
+- **Header line:** the coloured line below the header only appears with Playful, and it is thinner.
+- **Navigation:** "New page" moved into Manage. The group "My pages" only appears once you have own pages, so the top navigation no longer gets an extra entry.
+
 ## 0.77.0
 
 Every page can be arranged like the start page, own pages, playful seasonal themes and the fixes from the 15 December audit.

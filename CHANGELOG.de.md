@@ -2,6 +2,14 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.77.1
+
+Korrekturen am Layout der saisonalen Designs und der Navigation.
+
+- **Saisonale Begrüßung:** Das Motiv hat jetzt rechts einen eigenen Platz. Begrüßung, „Startseite anpassen“ und „Wandmodus“ stehen gemeinsam unter der Begrüßung und laufen nie unter Weihnachtsmann, Tannen oder Feuerwerk. Ist die Begrüßung schmal, etwa neben der Seitenleiste, rückt ein kleineres Motiv nach rechts oben.
+- **Leiste unter der Kopfzeile:** Die farbige Leiste erscheint nur noch bei Verspielt und ist schmaler.
+- **Navigation:** „Neue Seite“ steht jetzt unter Verwaltung. Die Gruppe „Meine Seiten“ erscheint erst, wenn es eigene Seiten gibt. Die obere Navigation bekommt dadurch keinen zusätzlichen Eintrag mehr.
+
 ## 0.77.0
 
 Jede Seite lässt sich wie die Startseite anordnen, eigene Seiten, verspielte saisonale Designs und die Korrekturen aus der Prüfung vom 15. Dezember.
