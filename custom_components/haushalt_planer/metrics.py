@@ -46,7 +46,7 @@ def metrics(data,today):
             'completion_rate':round(100*sum(bool(r['done']) for r in current)/len(current),1) if current else None}
     # Date-based counts deliberately include today's timed reminders, without claiming their time has arrived.
     result['reminders_due_by_date']=sum(not x.get('done') and max(x['date'],x.get('snooze_date',''))<=day for x in data.get('household_reminders',[]))
-    result['unassigned_due']=sum(not r.get('person') and r['date']<=day for r in active)
+    result['unassigned_due']=sum(not r.get('person') and r.get('assignment_kind')!='device' and r['date']<=day for r in active)
     if p['shopping_enabled']:
         result['shopping_items']=sum(not x['done'] for x in data.get('shopping',[]))
         result['has_shopping']=result['shopping_items']>0
