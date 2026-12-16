@@ -42,6 +42,9 @@ const GULL=`<path class="scene-gull" d="M0 6c4-6 8-6 11 0 3-6 7-6 11 0" stroke="
 const BALL=`<g class="scene-ball"><circle r="10" fill="#fffdf8" stroke="#e2dccf"/><path d="M0-10A10 10 0 0 1 8.7-5L0 0Z" fill="#c2502d"/><path d="M8.7 5A10 10 0 0 1 0 10L0 0Z" fill="#0b6874"/><path d="M-8.7 5A10 10 0 0 1-8.7-5L0 0Z" fill="#f6b04d"/><circle r="2.4" fill="#fffdf8"/></g>`;
 
 // Hero art per theme and decoration level. Width is the SVG viewBox width.
+const LEAF=(x,y,r,color)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><path d="M0 0C-15-16-2-33 20-40 29-19 20 1 0 0Z" fill="'+color+'"/><path d="M-5 8 14-30M4-10-4-18M10-20 19-16" fill="none" stroke="#fff4d8" stroke-width="1.8" stroke-linecap="round"/></g>';
+const PUMPKIN='<g class="scene-pumpkin"><path d="M50 24Q43 10 60 7" stroke="#78915a" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="62" rx="43" ry="34" fill="#d97823"/><ellipse cx="50" cy="62" rx="29" ry="34" fill="#f3a043"/><ellipse cx="50" cy="62" rx="15" ry="34" fill="#ed8a30"/><path d="M23 56l10-13 9 13ZM58 56l9-13 10 13ZM26 69l10 4 7-5 7 8 7-8 7 5 10-4-8 16H34Z" fill="#38272b"/></g>';
+const BAT='<path d="M0 18Q10 1 21 13L27 6l5 8 5-8 6 7Q54 1 64 18 47 15 32 30 17 15 0 18Z" fill="#665071"/>';
 function art(key,level){
  const playful=level==='playful',subtle=level==='subtle';
  if(key==='christmas'){
@@ -62,6 +65,12 @@ function art(key,level){
   if(subtle)return {w:110,svg:eggs};
   return playful?{w:210,svg:`<g transform="translate(96 30)">${BUNNY}</g>${TULIP(10,'#e48aa1')}${TULIP(186,'#f6b04d')}${eggs}${egg(166,102,12,'#f3b8c7','zig','#fff')}`}:{w:170,svg:`<g transform="translate(84 30)">${BUNNY}</g>${eggs}`};
  }
+ if(key==='autumn'){
+  return subtle?{w:95,svg:LEAF(35,90,12,'#b66b29')}:{w:playful?175:130,svg:LEAF(35,100,-25,'#b66b29')+LEAF(85,77,20,'#ca9441')+(playful?LEAF(139,105,-15,'#974d39'):'')};
+ }
+ if(key==='halloween'){
+  return subtle?{w:110,svg:PUMPKIN}:{w:playful?180:125,svg:'<g transform="translate(0 17)">'+PUMPKIN+'</g>'+(playful?'<g transform="translate(105 13)">'+BAT+'</g><g transform="translate(120 72) scale(.7)">'+PUMPKIN+'</g>':'')};
+ }
  if(key==='summer'){
   if(subtle)return {w:110,svg:`<g transform="translate(16 14)">${SUN}</g>`};
   return playful?{w:210,svg:`<g transform="translate(112 8)">${SUN}</g><g transform="translate(18 16)">${GULL}</g><g transform="translate(46 30)">${GULL}</g><g transform="translate(52 84)">${BOAT}</g><g transform="translate(178 101)">${BALL}</g>`}:{w:170,svg:`<g transform="translate(96 8)">${SUN}</g><g transform="translate(30 84)">${BOAT}</g>`};
@@ -72,7 +81,7 @@ function art(key,level){
 // Small particles behind the hero content: snow, sparks, petals or bubbles.
 function particles(key,level){
  const count={subtle:0,festive:10,playful:22}[level]||0;if(!count)return '';
- const random=seeded(key.length*977+count),kind={christmas:'flake',winter:'flake',newyear:'spark',easter:'petal',summer:'bubble'}[key];let html='';
+ const random=seeded(key.length*977+count),kind={christmas:'flake',winter:'flake',newyear:'spark',easter:'petal',summer:'bubble',autumn:'leaf',halloween:'ember'}[key];let html='';
  for(let i=0;i<count;i++){
   const x=fixed(random()*96+2),y=fixed(random()*86+4),size=fixed(kind==='spark'?6+random()*7:kind==='petal'?6+random()*5:3+random()*5),dur=fixed(kind==='spark'?2.6+random()*2.6:9+random()*9),delay=fixed(-random()*18),drift=fixed((random()-.5)*36);
   html+=`<i class="scene-particle scene-${kind}" style="--x:${x}%;--y:${y}%;--s:${size}px;--dur:${dur}s;--d:${delay}s;--drift:${drift}px"></i>`;
@@ -120,6 +129,9 @@ export const SEASONAL_SCENE_CSS=String.raw`
 :host main .scene-flake{border-radius:50%;background:var(--scene-snow);box-shadow:0 0 2px var(--scene-snow)}
 :host main .scene-spark{background:var(--scene-spark-a);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 :host main .scene-spark:nth-child(3n){background:var(--scene-spark-b)}
+:host main .scene-leaf{background:#b66b29;border-radius:70% 0 70% 0;transform:rotate(25deg)}
+:host main .scene-leaf:nth-child(3n){background:#ca9441}
+:host main .scene-ember{background:#ec9a48;border-radius:50%;opacity:.55}
 :host main .scene-petal{width:calc(var(--s) * .7);border-radius:60% 0 60% 0;background:#e9b6d3;opacity:.8}
 :host main .scene-petal:nth-child(3n){background:#f7e7a1}:host main .scene-petal:nth-child(3n+1){background:#b9dfa0}
 :host main .scene-bubble{border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,#fff 40%,transparent);opacity:.7}
@@ -138,11 +150,13 @@ export const SEASONAL_SCENE_CSS=String.raw`
 :host([data-device-accent=newyear]) .season-strip{background:radial-gradient(circle,var(--scene-spark-a) 0 1.6px,transparent 2px) 0 0/22px 6px,radial-gradient(circle,var(--scene-spark-b) 0 1.4px,transparent 2px) 11px 3px/22px 6px}
 :host([data-device-accent=winter]) .season-strip{height:8px;background:radial-gradient(circle at 8px 10px,var(--scene-snow) 7px,transparent 7.5px) 0 0/16px 8px repeat-x}
 :host([data-device-accent=easter]) .season-strip{background:radial-gradient(ellipse 3px 4px,#dcb8e8 90%,transparent) 0 0/36px 6px,radial-gradient(ellipse 3px 4px,#f7e7a1 90%,transparent) 12px 0/36px 6px,radial-gradient(ellipse 3px 4px,#9ad3b0 90%,transparent) 24px 0/36px 6px}
+:host([data-device-accent=autumn]) .season-strip{background:repeating-linear-gradient(110deg,#b66b29 0 12px,#ca9441 12px 24px,transparent 24px 36px)}
+:host([data-device-accent=halloween]) .season-strip{background:repeating-linear-gradient(90deg,#ea8d30 0 12px,#665071 12px 24px,transparent 24px 36px)}
 :host([data-device-accent=summer]) .season-strip{height:8px;background:radial-gradient(circle at 10px -4px,transparent 9px,#7fd6df 9.5px 11px,transparent 11.5px) 0 0/20px 8px repeat-x}
 /* Motion, only when allowed. Negative delays from a shared clock keep re-renders seamless. */
 @media(prefers-reduced-motion:no-preference){
  :host([data-scene-motion=on]) main .scene-flake{animation:scene-fall var(--dur) linear infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
- :host([data-scene-motion=on]) main .scene-petal{animation:scene-fall var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
+ :host([data-scene-motion=on]) main :is(.scene-petal,.scene-leaf,.scene-ember){animation:scene-fall var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
  :host([data-scene-motion=on]) main .scene-bubble{animation:scene-rise var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
  :host([data-scene-motion=on]) main .scene-spark{animation:scene-twinkle var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
  :host([data-scene-motion=on]) main .scene-bulb{animation:scene-glow 2.4s ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
