@@ -325,11 +325,14 @@ def clean(people,tasks,today=None):
         monthday=num(x.get('monthday',1),1,31)
         if not allowed: raise ValueError('Mindestens einen erlaubten Tag auswählen.')
         if mode=='weekly' and count>len(allowed): raise ValueError('Häufigkeit darf Anzahl erlaubter Tage nicht überschreiten.')
-        try: anchor=monday(date.fromisoformat(x.get('anchor') or today.isoformat())).isoformat()
+        try:
+            start_date=date.fromisoformat(x['start_date']) if x.get('start_date') else None
+            if start_date and not 1900<=start_date.year<=2200: raise ValueError()
+            anchor=monday(start_date or date.fromisoformat(x.get('anchor') or today.isoformat())).isoformat()
         except (ValueError,TypeError): raise ValueError('Ungültiger Intervallstart.')
         if mode!='weekly': every=1; count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
-        t.append({**base,'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,'device':clean_device(x.get('device',{}))})
+        t.append({**base,'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'start_date':start_date.isoformat()} if start_date else {}),'device':clean_device(x.get('device',{}))})
     if len({x['id'] for x in t})!=len(t): raise ValueError('Doppelte Aufgaben-ID.')
     return p,t
 
@@ -341,7 +344,9 @@ def schedule(t,week):
     if mode=='once':
         due=date.fromisoformat(t['due_date'])
         return ([due.weekday()],1) if monday(due)==week else ([],0)
-    if mode=='daily': return allowed,len(allowed)
+    start=date.fromisoformat(t['start_date']) if t.get('start_date') else None
+    eligible=[d for d in allowed if not start or week+timedelta(days=d)>=start]
+    if mode=='daily': return eligible,len(eligible)
     if mode=='monthly':
         # Month boundary is never crossed. If no allowed weekday remains after
         # the target, use the last allowed weekday before it.
@@ -353,12 +358,12 @@ def schedule(t,week):
             candidates=[date(year,month,n) for n in range(1,length+1) if date(year,month,n).weekday() in allowed]
             if not candidates: continue
             chosen=next((d for d in candidates if d.day>=target),candidates[-1])
-            if week<=chosen<week+timedelta(days=7): selected.append(chosen.weekday())
+            if week<=chosen<week+timedelta(days=7) and (not start or chosen>=start): selected.append(chosen.weekday())
         return sorted(selected),len(selected)
     anchor=date.fromisoformat(t.get('anchor') or week.isoformat())
     distance=(week-anchor).days//7
     if distance<0 or distance%t.get('every',1): return [],0
-    return allowed,t['count']
+    return eligible,min(t['count'],len(eligible))
 
 def available_on(person,day):
     return day.weekday() in person['days'] and day.isoformat() not in person.get('calendar_blocked',[]) and not any(a['start']<=day.isoformat()<=a['end'] for a in person.get('absences',[]))
@@ -508,7 +513,7 @@ def generate(data,week,existing=None,start=None):
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name='Nicht zugeteilt'
             prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),**({'device_suppressed':True} if (old_by_id.get(rid) or {}).get('device_suppressed') else {}),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
-MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','days','count','fixed','mode','every','monthday','due_date','minutes')
+MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','days','count','fixed','mode','every','monthday','due_date','start_date','minutes')
 
 def add_task(data,task,today):
     """Add one task for household members without settings rights.
