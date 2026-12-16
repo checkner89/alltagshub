@@ -71,7 +71,7 @@ from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
+from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -168,7 +168,7 @@ async def async_setup_entry(hass,entry):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: raise HomeAssistantError('Alltagshub is not ready.')
             previous=rt['data']; updated=deepcopy(previous); today=dt_util.now().date(); ensure(updated,today)
-            result=mutate(updated,today)
+            result=mutate(updated,today); ensure_after(updated,today)
             updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
         fire_changes(hass,previous,updated,source)
         return result
@@ -376,13 +376,14 @@ async def async_setup_entry(hass,entry):
             updated=deepcopy(rt['data']); now=dt_util.now()
             ensure(updated,now.date())
             if device_complete(updated,entity,old.state,new.state,now.date(),now):
+                ensure_after(updated,now.date())
                 before=rt['data']
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
                 fire_changes(hass,before,updated,'device')
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.79.3',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.80.0',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -568,7 +569,7 @@ async def ws_change(hass,connection,msg):
             elif action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None or row.get('skipped') or row.get('backlog_archived') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
-                toggle_done(row,payload['done'],dt_util.now())
+                toggle_done(row,payload['done'],dt_util.now()); ensure_after(data,today)
             elif action=='self_assign':
                 self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
             elif action=='checklist_toggle':
@@ -1462,7 +1463,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.79.3')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.80.0')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1482,7 +1483,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.79.3','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.80.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1523,7 +1524,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.79.3 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.80.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()

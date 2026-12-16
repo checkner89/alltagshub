@@ -2,6 +2,16 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.80.0
+
+Aufgaben können sich nach der Erledigung wiederholen, eine neue Kachel führt zurück zu Home Assistant, und Mahlzeiten aus einem externen Kalender erscheinen jetzt überall.
+
+- **Wiederholung nach Erledigung:** Eine Aufgabe kann eine feste Anzahl Tage, Wochen oder Monate nach der letzten Erledigung wieder fällig werden, zum Beispiel Filter wechseln. Wird sie später erledigt, verschiebt sich die nächste Fälligkeit mit.
+- **Home-Assistant-Kachel:** Ein neues Widget öffnet ein gewähltes Home-Assistant-Dashboard, praktisch für Wandtablets im Kiosk-Modus. Mehrere Kacheln für mehrere Dashboards sind möglich.
+- **Externer Essenskalender:** Mahlzeiten aus einem verknüpften Kalender wie Mela erscheinen jetzt auch im Widget Essensplan und im Wandmodus, und das Widget Hinweise meldet keine fehlende Mahlzeit mehr, wenn der Kalender eine enthält.
+- **Behoben:** Konten, die als Wandanzeige eingerichtet sind, sehen wieder die aktuelle Versionsnummer.
+- **Anleitung:** Beide Anleitungen beschreiben jetzt Geräte als Zuständige, die Wiederholung nach Erledigung und die Home-Assistant-Kachel.
+
 ## 0.79.3
 
 - Das Integrationsmanifest nennt jetzt die Home-Assistant-Kategorie „Produktivität & Information“, damit der Marketplace Alltagshub richtig einordnet.

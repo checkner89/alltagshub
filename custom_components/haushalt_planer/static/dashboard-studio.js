@@ -1,9 +1,9 @@
-import {renderDailyBrief} from './ai-ui.js?v=0.79.3';
+import {renderDailyBrief} from './ai-ui.js?v=0.80.0';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.79.3';
+import {navIconSvg} from './design-system.js?v=0.80.0';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -30,10 +30,17 @@ export const STUDIO_WIDGETS=Object.freeze({
  notes:{group:'motivation',icon:'note',size:'m',route:null,multi:true,settings:['text']},
  challenges:{group:'motivation',icon:'challenges',size:'m',route:'challenges',module:'challenges',settings:[]},
  quick:{group:'motivation',icon:'plus',size:'m',route:null,settings:[]},
+ // 0.80 (#183): opens a Home Assistant dashboard, for example from a wall tablet in kiosk mode.
+ 'ha-link':{group:'home',icon:'home',size:'s',route:null,multi:true,settings:['path']},
  // 0.77: a native section of a module page. Never offered in the library.
  section:{group:'page',icon:'templates',size:'xl',route:null,multi:true,internal:true,settings:['hidden']}
 });
 const LIMITS=[3,5,8,12];
+// Same rule as dashboard.py: an internal Home Assistant path such as /lovelace or /dashboard-wall/kitchen.
+const HA_PATH=/^\/(?:[a-z0-9_-]{1,100}(?:\/[a-z0-9_-]{1,100}){0,3})?$/;
+// Dashboards the signed-in account can open; HA keeps them in hass.panels.
+export function haDashboards(hass,t){return Object.values(hass?.panels||{}).filter(x=>x?.component_name==='lovelace'&&typeof x.url_path==='string'&&HA_PATH.test('/'+x.url_path)).map(x=>['/'+x.url_path,x.url_path==='lovelace'?t('Übersicht','Overview'):String(x.title||x.url_path)])}
+export function openHomeAssistant(win,path){const target=HA_PATH.test(path||'')?path:'/';win.history.pushState(null,'',target);win.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}))}
 
 // Templates hold layout metadata only and are filtered against the current access.
 export const STUDIO_PRESETS=Object.freeze({
@@ -58,6 +65,7 @@ function cleanSettings(id,value,{personal=true}={}){
  if(spec.includes('weather')&&typeof value.entity==='string'&&/^weather\.[a-z0-9_]{1,200}$/.test(value.entity))out.entity=value.entity;
  if(spec.includes('waste')&&typeof value.entity==='string'&&/^calendar\.[a-z0-9_]{1,200}$/.test(value.entity))out.entity=value.entity;
  if(spec.includes('text')&&personal&&typeof value.text==='string'&&value.text.length<=500)out.text=value.text;
+ if(spec.includes('path')&&typeof value.path==='string'&&HA_PATH.test(value.path))out.path=value.path;
  if(spec.includes('hidden')&&value.hidden===true)out.hidden=true;
  return out;
 }
@@ -174,8 +182,8 @@ export function renderStudioScope(p,t,main,h,scope){
  const enabled={aiBrief:scope.key==='dashboard'&&prefs.ai_enabled===true&&!data.access?.restricted,weather:Object.keys(weatherStates).length>0,waste:Object.keys(calendarStates).length>0,budget:!!data.shopping_budget&&routes.has('shopping'),week:routes.has('week'),projects:routes.has('projects')||(data.projects||[]).length>0,meals:routes.has('meals'),shopping:routes.has('shopping'),pantry:routes.has('pantry'),maintenance:routes.has('maintenance'),challenges:!!data.challenges&&prefs.challenges_enabled!==false};
  const allowed=new Set(Object.entries(STUDIO_WIDGETS).filter(([id,w])=>id==='section'?!!sections:!w.module||enabled[w.module]).map(([id])=>id));
  const familyRoute=routes.has('family')?'family':routes.has('people-view')?'people-view':null;
- const label=id=>({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),section:t('Seitenbereich','Page section')})[id];
- const describe=id=>({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several')})[id];
+ const label=id=>({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),'ha-link':t('Home Assistant','Home Assistant'),section:t('Seitenbereich','Page section')})[id];
+ const describe=id=>({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several'),'ha-link':t('Öffnet ein Home-Assistant-Dashboard','Opens a Home Assistant dashboard')})[id];
  const groups=[['organize',t('Organisation','Organisation')],['kitchen',t('Küche & Einkauf','Kitchen & shopping')],['home',t('Zuhause','Home')],['motivation',t('Motivation & Schnellzugriff','Motivation & shortcuts')]];
  const deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet','Wall tablet')};
  const legacy=todayCards(p);
@@ -378,10 +386,14 @@ export function renderStudioScope(p,t,main,h,scope){
    const ul=list();for(const project of items.slice(0,size==='m'?3:s.limit||5)){const li=textRow(project.name,project.done+' / '+project.total+' '+t('erledigt','done'));li.append(bar(project.done,project.total));ul.append(li)}body.append(ul);
   },
   meals(size,s,body){
-   const items=data.today_meals?.items||[],slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittagessen','Lunch'),dinner:t('Abendessen','Dinner'),snack:t('Snack','Snack')};
+   const slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittagessen','Lunch'),dinner:t('Abendessen','Dinner'),snack:t('Snack','Snack')};
+   // Read-only entries of the external meal calendar (e.g. Mela) count as planned meals (#142).
+   const external=routes.has('meals')&&h.externalTodayMeals?h.externalTodayMeals(p,data):{ready:true,items:[]};
+   const items=[...(data.today_meals?.items||[]),...external.items.map(x=>({title:x.title,slot:'',external:true}))];
+   if(!items.length&&!external.ready)return;
    if(!items.length){body.append(empty(t('Heute ist noch kein Essen geplant.','No meals planned today.')));if(!edit&&size!=='s'&&routes.has('meals'))body.append(btn(p,t('Essen planen','Plan a meal'),()=>{if(!live())return;p.mealWeek=data.week;p.ingredientReport=null;go(p,'meals')},'studio-action'));return}
-   if(size==='s'){const main_=items.find(x=>x.slot==='dinner')||items[0];body.append(metric(main_.title,slots[main_.slot]||''));body.querySelector('.studio-metric')?.classList.add('studio-metric-text');return}
-   const ul=list();for(const meal of items)ul.append(textRow(meal.title,[slots[meal.slot]||meal.slot,meal.servings?meal.servings+' '+t('Portionen','servings'):''].filter(Boolean).join(' · ')));body.append(ul);
+   if(size==='s'){const main_=items.find(x=>x.slot==='dinner')||items[0];body.append(metric(main_.title,main_.external?t('Externer Kalender','External calendar'):slots[main_.slot]||''));body.querySelector('.studio-metric')?.classList.add('studio-metric-text');return}
+   const ul=list();for(const meal of items)ul.append(textRow(meal.title,meal.external?t('Externer Kalender','External calendar'):[slots[meal.slot]||meal.slot,meal.servings?meal.servings+' '+t('Portionen','servings'):''].filter(Boolean).join(' · ')));body.append(ul);
   },
   shopping(size,s,body){
    const open=(data.shopping||[]).filter(x=>!x.done);
@@ -450,6 +462,10 @@ export function renderStudioScope(p,t,main,h,scope){
    const goals=c?.goals||[];const names={xp:t('Haushaltspunkte','Household points'),tasks:t('Aufgaben erledigen','Complete tasks'),team:t('Alle machen mit','Everyone joins in')};
    body.append(metric(points,t('Punkte diese Woche','points this week')));
    const ul=list();for(const goal of goals.slice(0,size==='m'?2:3)){const li=textRow(names[goal.id]||goal.id,goal.complete?t('Ziel erreicht','Goal reached'):goal.current+' / '+goal.target);li.append(bar(goal.current,goal.target));ul.append(li)}if(ul.children.length)body.append(ul);
+  },
+  'ha-link'(size,s,body){
+   const name=haDashboards(p.hass,t).find(([path])=>path===s.path)?.[1]||t('Home Assistant','Home Assistant');
+   const wrap=el(p,'div');wrap.className='studio-quick';const b=btn(p,'',()=>{if(live())openHomeAssistant(doc.defaultView||window,s.path||'/')},'studio-quick-action studio-ha-link');b.dataset.studioHaLink=s.path||'/';b.disabled=!!edit;b.append(icon('home'),el(p,'span',name));b.setAttribute('aria-label',t('In Home Assistant öffnen','Open in Home Assistant')+': '+name);wrap.append(b);body.append(wrap);
   },
   quick(size,s,body){
    const wrap=el(p,'div');wrap.className='studio-quick';
@@ -559,6 +575,7 @@ export function renderStudioScope(p,t,main,h,scope){
   if(spec.includes('range')){const s=el(p,'select');for(const [v,text] of [['today',t('Heute','Today')],['week',t('Diese Woche','This week')]]){const o=el(p,'option',text);o.value=v;o.selected=(item.settings?.range||'today')===v;s.append(o)}s.addEventListener('change',()=>set('range',s.value==='today'?'':s.value));field(t('Zeitraum','Period'),s,'range')}
   if(spec.includes('limit')){const s=el(p,'select');const auto=el(p,'option',t('Automatisch','Automatic'));auto.value='';s.append(auto);for(const n of LIMITS){const o=el(p,'option',String(n));o.value=String(n);o.selected=item.settings?.limit===n;s.append(o)}s.addEventListener('change',()=>set('limit',s.value?Number(s.value):''));field(t('Höchstens','At most'),s,'limit')}
   for(const [kind,states,labelText] of [['weather',weatherStates,t('Wetter-Entität','Weather entity')],['waste',calendarStates,t('Abfallkalender','Collection calendar')]]){if(!spec.includes(kind))continue;const s=el(p,'select');const auto=el(p,'option',t('Automatisch','Automatic'));auto.value='';s.append(auto);for(const [id,st] of Object.entries(states)){const o=el(p,'option',String(st?.attributes?.friendly_name||id));o.value=id;o.selected=item.settings?.entity===id;s.append(o)}s.addEventListener('change',()=>set('entity',s.value));field(labelText,s,'entity')}
+  if(spec.includes('path')){const s=el(p,'select'),current=item.settings?.path||'';const def=el(p,'option',t('Standard-Dashboard','Default dashboard'));def.value='';s.append(def);for(const [path,name] of haDashboards(p.hass,t)){const o=el(p,'option',name);o.value=path;o.selected=current===path;s.append(o)}s.addEventListener('change',()=>set('path',s.value));field(t('Dashboard','Dashboard'),s,'path')}
   if(spec.includes('text')){const area=el(p,'textarea');area.maxLength=500;area.rows=4;area.value=item.settings?.text||'';area.addEventListener('change',()=>set('text',area.value.trim()));field(t('Text','Text'),area,'text');box.classList.add('studio-options-wide')}
   if(item.id==='calendar'&&!['l','xl'].includes(item.size))box.append(btn(p,t('Wochenvorschau anzeigen','Show week preview'),()=>change(()=>{item.size='l'})));
   const hint=el(p,'small',t('Die Anzahl zeigt sich ab Größe L.','The number applies from size L.'));if(spec.includes('limit'))box.append(hint);

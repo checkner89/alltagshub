@@ -41,6 +41,12 @@ class DashboardStudioTests(unittest.TestCase):
         for bad in ({'desktop':[{'id':'weather','settings':{'entity':'calendar.x'}}]},{'desktop':[{'id':'waste','settings':{'entity':'weather.x'}}]},{'desktop':[{'id':'notes','settings':{'text':'x'*501}}]},{'desktop':[{'id':'budget','key':'budget-2'}]}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 dashboard.clean_studio(bad)
+    def test_home_assistant_link_widget_183(self):
+        clean=dashboard.clean_studio({'kiosk':[{'id':'ha-link','size':'s','settings':{'path':'/lovelace'}},{'id':'ha-link','key':'ha-link-2','size':'m','settings':{'path':'/dashboard-wall/kitchen'}},{'id':'ha-link','key':'ha-link-3','size':'s','settings':{'path':''}}]})
+        self.assertEqual([x['settings']['path'] for x in clean['kiosk']],['/lovelace','/dashboard-wall/kitchen',''])
+        for path in ('https://example.com','//evil.example','/lovelace?x=1','/a b','javascript:alert(1)','/../config','/A','/a/b/c/d/e'):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                dashboard.clean_studio({'kiosk':[{'id':'ha-link','settings':{'path':path}}]})
     def test_normalization_and_empty_layout(self):
         self.assertEqual(dashboard.clean_studio({'mobile':[{'id':'tasks','extra':1}]}),
                          {'mobile':[{'id':'tasks','size':'m'}]})

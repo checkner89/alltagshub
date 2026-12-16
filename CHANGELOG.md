@@ -2,6 +2,16 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.80.0
+
+Tasks can repeat after they were done, a new start page tile leads back to Home Assistant, and meals from an external calendar now show up everywhere.
+
+- **Repeat after completion:** a task can be due again a set number of days, weeks or months after it was last completed, for example changing a filter. A late completion moves the next due date with it.
+- **Home Assistant tile:** a new widget opens a chosen Home Assistant dashboard, handy for wall tablets in kiosk mode. Several tiles for several dashboards are possible.
+- **External meal calendar:** meals from a linked calendar such as Mela now also appear in the meal plan widget and the wall display, and the reminders widget no longer reports a missing meal when the calendar has one.
+- **Fixed:** accounts set up as wall display see the current version number again.
+- **Guides:** both user guides now describe devices as assignees, repeating after completion and the Home Assistant tile.
+
 ## 0.79.3
 
 - The integration manifest now declares the Home Assistant category Productivity & information, so the Marketplace can sort Alltagshub correctly.

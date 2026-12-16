@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.79.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.80.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
@@ -26,7 +26,7 @@ Zusätzlich gibt es Rundgänge für Küche, Aufgaben und Zuhause, Familie, Finan
 [Kartenauswahl auf Heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-card-settings-mobile.png)
 
 
-**Heute:** Über „Kalender einrichten“ bis zu fünf verfügbare Home-Assistant-Kalender auswählen und „Vorschau aktivieren“ wählen. „Kalenderauswahl ändern“ öffnet dieselbe Auswahl; dort lässt sich die Vorschau deaktivieren. Regionale Feiertage/Ferien erscheinen nur bei einem heutigen Termin; alle Quellen und Einstellungen bleiben im Kalender. Am Desktop steht das Alltagshub-Logo oben in der Seitenleiste, Seitenleiste und Logo bilden eine Spalte. „Seitenleiste einklappen“ ganz unten in der Seitenleiste reduziert sie auf Symbole, das Logo bleibt sichtbar. Die Auswahl wird lokal für das Konto gespeichert. Ist die Home-Assistant-Seitenleiste angedockt, blendet Alltagshub seinen eigenen Menübutton aus (ab 0.62.1).
+**Heute:** Über „Kalender einrichten“ bis zu fünf verfügbare Home-Assistant-Kalender auswählen und „Vorschau aktivieren“ wählen. „Kalenderauswahl ändern“ öffnet dieselbe Auswahl; dort lässt sich die Vorschau deaktivieren. Regionale Feiertage/Ferien erscheinen nur bei einem heutigen Termin; alle Quellen und Einstellungen bleiben im Kalender. Am Desktop steht das Alltagshub-Logo oben in der Seitenleiste, Seitenleiste und Logo bilden eine Spalte. „Seitenleiste einklappen“ ganz unten in der Seitenleiste reduziert sie auf Symbole, das Logo bleibt sichtbar. Die Auswahl wird lokal für das Konto gespeichert. Ist die Home-Assistant-Seitenleiste angedockt, blendet Alltagshub seinen eigenen Menübutton aus (ab 0.62.1). Ab 0.80.0 zeigen auch die Widgets Essensplan und Hinweise auf angepassten Seiten sowie der Wandmodus diese Einträge.
 
 Auf Heute führt der Familienplan in den Familienbereich. Neue Anlässe, Reisen, Ziele und Aktivitäten werden über aufklappbare Formulare erfasst. Oben und unten stehen Schließen und die Rückkehr zur Startseite zur Verfügung. Beim Abhaken von Einkaufsartikeln bleibt die bisherige Scrollposition im gleichen Listenkontext erhalten.
 
@@ -78,8 +78,9 @@ Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im A
 
 Über **Startseite anpassen** stellst du dir die Startseite selbst zusammen. Die frühere Schaltfläche „Startoptionen“ ist darin aufgegangen, die Startansicht steht unter **Mehr**. Im normalen Alltag siehst du nur deine Karten, die Bearbeitungselemente erscheinen erst im Bearbeitungsmodus.
 
-- **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Einkaufsbudget, Vorräte, Hauswartung, Hinweise, Wetter, Abfuhr, Wochenziele, Schnellaktionen und Notiz. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
+- **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Einkaufsbudget, Vorräte, Hauswartung, Hinweise, Wetter, Abfuhr, Wochenziele, Schnellaktionen, Notiz und Home Assistant. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
 - **Wetter, Abfuhr, Budget und Notiz (ab 0.66.0):** Wetter zeigt eine Wetter-Entität aus Home Assistant, ohne Auswahl die des Wandmodus oder die erste vorhandene. Abfuhr zeigt die nächste Abholung aus einem Kalender, ohne Auswahl aus dem Kalender der Müllabfuhr-Einstellung, und am Vortag den Hinweis zum Rausstellen. Einkaufsbudget zeigt, was im Monat übrig ist. Notiz zeigt deinen eigenen Text, den du über das Zahnrad einträgst; Notizen kannst du mehrfach anlegen. Notiztexte werden nicht mit exportiert.
+- **Home-Assistant-Kachel (ab 0.80.0):** öffnet ein Home-Assistant-Dashboard, zum Beispiel um vom Wandtablet im Kiosk-Modus zurückzukommen. Das Dashboard wählst du über das Zahnrad; ohne Auswahl öffnet die Kachel dein Standard-Dashboard. Für mehrere Dashboards legst du mehrere Kacheln an.
 
 Screenshot: [Widgets für Wetter, Abfuhr, Budget und Notiz](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-widgets.png)
 - **Größen:** S zeigt eine Kennzahl, M eine Kennzahl mit dem Nächsten, L eine Liste zum Abhaken, XL die Liste über die volle Breite. Am Desktop wählst du die Größe über S, M, L, XL oder ziehst an der Ecke unten rechts, auf dem Smartphone über die Auswahl.
@@ -163,6 +164,8 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 ![Aufgaben – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks.png)
 ![Wochenplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar.png)
+
+**Wiederholung nach Erledigung (ab 0.80.0):** Unter **Wiederholung** gibt es „Nach Erledigung“. Du legst fest, nach wie vielen Tagen, Wochen oder Monaten die Aufgabe wieder fällig wird, gezählt ab dem Tag, an dem sie zuletzt erledigt wurde. Wird sie später erledigt, verschiebt sich auch die nächste Fälligkeit. **Erster Start (ab Datum)** ist die erste Fälligkeit; geplant wird am ersten erlaubten Wochentag ab der Fälligkeit. Solange eine fällige Aufgabe offen ist, plant Alltagshub keine weitere ein. Nimmst du das Abhaken zurück, verschwindet die schon geplante Folgeaufgabe wieder. Gut geeignet für Dinge wie Filter wechseln oder Pflanzen düngen.
 
 **Gerät als Zuständiger (ab 0.79.1):** Unter **Planungsregeln → Zuständigkeitsart** wählst du statt „Person“ auch „Gerät“, zum Beispiel einen Saugroboter, und darunter das **zuständige Gerät**. **Maschinenlaufzeit (Min.)** hält fest, wie lange das Gerät läuft. **Menschlicher Aufwand (Min.)** ist die Zeit, die trotzdem bei einer Person anfällt, etwa den Boden freiräumen. Bei 0 Minuten bekommt niemand die Aufgabe: Sie zählt bei keinem Zeitbudget, erscheint nicht als „nicht zugeteilt“, und im Plan steht der Gerätename. Mit menschlichem Aufwand verteilt Alltagshub diesen Teil wie gewohnt an eine Person. Ist das Gerät in Home Assistant nicht verfügbar, bleibt die Zuordnung erhalten und die Aufgabe zeigt einen Hinweis. Abgehakt wird die Aufgabe von Hand oder automatisch über die Geräteverknüpfung (siehe unten). Alltagshub startet das Gerät nicht selbst; dafür brauchst du eine eigene Automation in Home Assistant, siehe [Automationsrezepte](#automationsrezepte).
 
