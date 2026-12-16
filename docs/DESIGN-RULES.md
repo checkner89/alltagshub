@@ -132,3 +132,7 @@ Replaces the "no animation" rule of 0.76.0 for seasonal themes only. Christmas, 
 ### Page studio and field errors (0.77.0)
 
 Every module page offers "Customize page" in its heading, with the same edit bar, sizes and widgets as the start page. Native sections are listed as dashed cards with move and show/hide controls; the page keeps its natural order while a form is open, and blocks holding focus are never moved. Field validation errors sit directly below the field (`.field-error`, `aria-invalid`, `aria-describedby`), focus moves to the first invalid field and the message disappears once the value is valid. Styling for both lives in `RELEASE077_CSS` in design-rules.js.
+
+## R5 draft layout rules
+
+Keep the page customization control adjacent to the title with a 44 px target and an accessible name. On narrow screens use compact settings navigation, two-column task actions and a filter disclosure with explicit Apply and Reset. Keep long task labels readable, share metric label/value baselines, and avoid arbitrary word breaking in seasonal theme tiles. Verify each rule at 320–430 px, tablet and desktop in both languages and themes before release.
