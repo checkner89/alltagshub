@@ -113,13 +113,13 @@ const select=(key,label,values,selected)=>'<label>'+e(label)+'<select data-kitch
 export function recipeFilterMarkup(panel,t){
  const f=panel.kitchenRecipeFilters||{},facets=panel.kitchenRecipeFacets||{};
  const labels=(key,label)=>select(key,label,[['',t('Alle','All')],...(facets[key+'s']||[]).map(x=>[x,x])],f[key]);
- return '<details class="kitchen-recipe-filters" '+(Object.keys(f).length?'open':'')+'><summary>'+e(t('Weitere Filter & Kochbücher','More filters & cookbooks'))+'</summary><div class="fields">'+labels('tag',t('Tag','Tag'))+labels('cookbook',t('Kochbuch','Cookbook'))+select('min_rating',t('Bewertung ab','Minimum rating'),[['',t('Alle','All')],...Array.from({length:5},(_,i)=>[String(i+1),(i+1)+' ★'])],f.min_rating)+select('max_minutes',t('Maximale Gesamtzeit','Maximum total time'),[['',t('Alle','All')],...['15','30','45','60','90'].map(x=>[x,x+' min'])],f.max_minutes)+select('sort',t('Sortierung','Sort'),[['',t('Name','Name')],['rating',t('Bewertung','Rating')],['time',t('Kochzeit','Cooking time')],['recent',t('Zuletzt gekocht','Recently cooked')]],f.sort)+select('want_to_cook',t('Merkliste','Want to cook'),[['',t('Alle','All')],['true',t('Möchte ich kochen','Want to cook')]],f.want_to_cook)+'</div><button type="button" data-action="recipe-reset">'+e(t('Filter zurücksetzen','Reset filters'))+'</button></details>';
+ return '<details class="kitchen-recipe-filters" '+(Object.keys(f).length?'open':'')+'><summary>'+e(t('Weitere Filter & Kochbücher','More filters & cookbooks'))+'</summary><div class="fields">'+labels('tag',t('Tag','Tag'))+labels('cookbook',t('Kochbuch','Cookbook'))+select('min_rating',t('Bewertung ab','Minimum rating'),[['',t('Alle','All')],...Array.from({length:5},(_,i)=>[String(i+1),(i+1)+' ★'])],f.min_rating)+select('max_minutes',t('Maximale Gesamtzeit','Maximum total time'),[['',t('Alle','All')],...['15','30','45','60','90'].map(x=>[x,x+' min'])],f.max_minutes)+select('sort',t('Sortierung','Sort'),[['',t('Name','Name')],['rating',t('Bewertung','Rating')],['time',t('Kochzeit','Cooking time')],['recent',t('Zuletzt gekocht','Recently cooked')]],f.sort)+select('want_to_cook',t('Merkliste','Want to cook'),[['',t('Alle','All')],['true',t('Möchte ich kochen','Want to cook')]],f.want_to_cook)+select('duplicates',t('Dubletten','Duplicates'),[['',t('Alle','All')],['true',t('Mögliche Dubletten','Possible duplicates')]],f.duplicates)+'</div><button type="button" data-action="recipe-reset">'+e(t('Filter zurücksetzen','Reset filters'))+'</button></details>';
 }
 export function setKitchenFilter(panel,el){
  const k=el.dataset?.kitchenFilter;
- if(!['tag','cookbook','min_rating','max_minutes','sort','want_to_cook'].includes(k))return false;
+ if(!['tag','cookbook','min_rating','max_minutes','sort','want_to_cook','duplicates'].includes(k))return false;
  const f={...(panel.kitchenRecipeFilters||{})};
- if(!el.value)delete f[k];else f[k]=['min_rating','max_minutes'].includes(k)?Number(el.value):k==='want_to_cook'?el.value==='true':el.value;
+ if(!el.value)delete f[k];else f[k]=['min_rating','max_minutes'].includes(k)?Number(el.value):['want_to_cook','duplicates'].includes(k)?el.value==='true':el.value;
  panel.kitchenRecipeFilters=f;return true;
 }
 export function refreshKitchenFacets(panel,result,t){
@@ -170,4 +170,71 @@ export function bindKitchenMealDrag(panel,t){
   panel.mealDraft={...row,date:day,slot};panel.mealPickerOpen=false;panel.mealQuery='';panel.mealRecipes=[];
   panel.notice=t('Mahlzeit verschoben. Bitte speichern.','Meal moved. Save to confirm.');panel.render();
  });
+}
+
+const collectionStates=new WeakMap();
+function collectionState(p){
+ const scope=String(p.hass?.user?.id||'')+'|'+String(p.accessEpoch||0);
+ let s=collectionStates.get(p);
+ if(!s||s.scope!==scope){s={scope,selected:new Set(),name:'',label:'',field:'tags',open:false};collectionStates.set(p,s)}
+ return s;
+}
+export function cookbookToolbar(p,t){
+ const s=collectionState(p),books=p.data.recipe_cookbooks||[];
+ return '<details class="kitchen-recipe-collections" '+(s.open?'open':'')+'><summary>'+e(t('Dynamische Kochbücher & Mehrfachbearbeitung','Smart cookbooks & bulk editing'))+'</summary><div class="fields">'+textField(t('Neues dynamisches Kochbuch','New smart cookbook'),'data-kitchen-collection="name"',s.name,'maxlength="80"')+'<button type="button" data-action="recipe-book-save">'+e(t('Aktuelle Filter speichern','Save current filters'))+'</button></div><div class="experience-quick">'+books.map(b=>'<button type="button" data-action="recipe-book-open" data-id="'+e(b.id)+'">'+e(b.name)+'</button><button type="button" data-action="recipe-book-delete" data-id="'+e(b.id)+'" aria-label="'+e(t('Kochbuch löschen: ','Delete cookbook: ')+b.name)+'">×</button>').join('')+'</div><button type="button" data-action="recipe-bulk-toggle">'+e(s.selectMode?t('Auswahl beenden','End selection'):t('Rezepte auswählen','Select recipes'))+'</button>'+(s.selectMode?'<div class="fields"><label>'+e(t('Feld','Field'))+'<select data-kitchen-collection="field">'+opt([['tags',t('Tags','Tags')],['categories',t('Kategorien','Categories')],['cookbooks',t('Kochbücher','Cookbooks')]],s.field)+'</select></label>'+textField(t('Hinzufügen (Komma)','Add (comma)'),'data-kitchen-collection="label"',s.label,'maxlength="3100"')+'</div><p>'+s.selected.size+' '+e(t('ausgewählt','selected'))+'</p><div class="experience-quick"><button type="button" data-action="recipe-bulk-page">'+e(t('Diese Seite auswählen','Select this page'))+'</button><button type="button" data-action="recipe-bulk-save" '+(!s.selected.size?'disabled':'')+'>'+e(t('Auswahl bearbeiten','Edit selected'))+'</button><button type="button" data-action="recipe-bulk-print" '+(!s.selected.size?'disabled':'')+'>'+e(t('Kochbuch drucken / PDF','Print cookbook / PDF'))+'</button></div>':'')+'</details>';
+}
+export function collectionCheckbox(p,r,t){
+ const s=collectionState(p);
+ return s.selectMode?'<label class="checkline"><input type="checkbox" data-kitchen-select="'+e(r.id)+'" '+(s.selected.has(r.id)?'checked':'')+' aria-label="'+e(t('Auswählen: ','Select: ')+r.title)+'"></label>':'';
+}
+export function collectionInput(p,el){
+ const k=el.dataset?.kitchenCollection,id=el.dataset?.kitchenSelect;
+ if(k===undefined&&id===undefined)return false;
+ const s=collectionState(p);s.open=true;
+ if(id!==undefined){
+  if(el.checked&&s.selected.size<100)s.selected.add(id);else s.selected.delete(id);
+  p.render();return true
+ }
+ if(['name','field','label'].includes(k))s[k]=el.value;
+ return true
+}
+function printableHtml(recipes,t){
+ const block=(name,body)=>body?'<h2>'+e(name)+'</h2><p>'+e(body).replace(/\n/g,'<br>')+'</p>':'';
+ return '<!doctype html><html><head><meta charset="utf-8"><title>'+e(t('Alltagshub Kochbuch','Alltagshub cookbook'))+'</title><style>body{font:12pt system-ui;max-width:48rem;margin:2rem auto;padding:1rem}article{break-after:page}article:last-child{break-after:auto}h1{font-size:22pt}h2{font-size:14pt}p{overflow-wrap:anywhere;line-height:1.55}</style></head><body>'+recipes.map(r=>'<article><h1>'+e(r.title)+'</h1><p>'+e(r.yield||'')+' '+e(r.totalTime||'')+'</p>'+block(t('Beschreibung','Description'),r.text)+block(t('Zutaten','Ingredients'),r.ingredients)+block(t('Zubereitung','Instructions'),r.instructions)+block(t('Notizen','Notes'),r.notes)+block(t('Nährwerte','Nutrition'),r.nutrition)+'</article>').join('')+'</body></html>';
+}
+function printWindow(w,recipes,t){
+ // User-initiated same-origin blank document; every recipe string is escaped.
+ w.document.open();w.document.write(printableHtml(recipes,t));w.document.close();w.focus();w.print();
+}
+export async function collectionAction(p,a,id,t){
+ if(!['recipe-book-save','recipe-book-open','recipe-book-delete','recipe-bulk-toggle','recipe-bulk-page','recipe-bulk-save','recipe-bulk-print','recipe-print'].includes(a))return false;
+ if(p.busy||p.demoActive||p.data?.access?.restricted||p.recipeEditing)return true;
+ const s=collectionState(p);s.open=true;
+ try{
+  if(a==='recipe-book-open'){
+   const book=(p.data.recipe_cookbooks||[]).find(x=>x.id===id);if(!book)return true;
+   p.kitchenRecipeFilters={...book.filters};p.recipeQuery=book.query;p.recipeCategory=book.category;p.recipeFavorites=book.favorites;
+   await p.recipeSearch(0);p.render();
+  }else if(a==='recipe-book-save'){
+   if(!s.name.trim())throw Error(t('Kochbuchname fehlt.','Cookbook name required.'));
+   if(await p.recipeWrite('recipe_cookbook_add',{name:s.name,filters:p.kitchenRecipeFilters||{},query:p.recipeQuery,category:p.recipeCategory||'',favorites:p.recipeFavorites,revision:p.data.revision})){s.name='';p.render()}
+  }else if(a==='recipe-book-delete'){
+   const revision=p.data.revision,scope=s.scope;
+   if(await p.confirmDialog(t('Dynamisches Kochbuch löschen? Rezepte bleiben erhalten.','Delete smart cookbook? Recipes remain.'))&&collectionState(p).scope===scope&&p.data.revision===revision)await p.recipeWrite('recipe_cookbook_delete',{id,revision});
+  }else if(a==='recipe-bulk-toggle'){s.selectMode=!s.selectMode;s.selected.clear();p.render()}
+  else if(a==='recipe-bulk-page'){for(const r of p.recipeItems)if(s.selected.size<100)s.selected.add(r.id);p.render()}
+  else if(a==='recipe-bulk-save'){
+   const labels=split(s.label),ids=[...s.selected],revision=p.data.revision,scope=s.scope;
+   if(!labels.length||!ids.length)throw Error(t('Rezepte und Werte auswählen.','Select recipes and values.'));
+   if(await p.confirmDialog(ids.length+' '+t('Rezepte bearbeiten? Vorhandene Zuordnungen bleiben erhalten.','recipes? Existing assignments are preserved.'))&&collectionState(p).scope===scope&&p.data.revision===revision){
+    if(await p.recipeWrite('recipe_bulk_edit',{ids,patch:{[s.field]:labels},revision})){s.selected.clear();s.label='';p.render()}
+   }
+  }else{
+   const ids=a==='recipe-print'?[p.recipeCurrent()?.id]:[...s.selected];
+   if(!ids.length||ids.some(x=>!x))return true;
+   const w=p.ownerDocument.defaultView.open('','_blank');if(!w)throw Error(t('Druckfenster konnte nicht geöffnet werden.','Print window blocked.'));
+   try{const scope=s.scope,revision=p.data.revision,recipes=[];for(const rid of ids)recipes.push(await p.request('recipe_read',{action:'detail',id:rid}));if(collectionState(p).scope!==scope||p.data.revision!==revision)throw Error(t('Rezeptbibliothek geändert.','Recipe library changed.'));printWindow(w,recipes,t)}catch(err){w.close();throw err}
+  }
+ }catch(err){p.error=err.message||String(err);p.render()}
+ return true
 }

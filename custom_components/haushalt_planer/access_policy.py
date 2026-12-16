@@ -17,7 +17,7 @@ RESTRICTED=frozenset(("child","guest","kiosk","display","blocked"))
 SHARED_ACTIONS=frozenset(("toggle","task_add","absence_add","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
     "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard",
-    "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield","recipe_cooked",
+    "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield","recipe_cooked","recipe_bulk_edit","recipe_cookbook_add","recipe_cookbook_delete",
     "meal_add","meal_edit","meal_delete","meal_shop","meal_recipe_add","meal_batch_add",
     "list_add","list_edit","list_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",

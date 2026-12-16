@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import date
 from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
 from .recipe_media import REF
-from .kitchen_recipe import preserve_or_clear_rows
+from .kitchen_recipe import preserve_or_clear_rows, _labels
 PAGE=24
 
 def key(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
@@ -36,9 +36,76 @@ def recipe_minutes(recipe):
     prep,cook=minutes(recipe.get('prepTime')),minutes(recipe.get('cookTime'))
     return prep+cook if prep is not None and cook is not None else None
 
+def duplicate_recipe_ids(items):
+    """Flag plausible duplicate titles or identical content; never delete or merge automatically."""
+    titles={}
+    signatures={}
+    for r in items:
+        title=key(' '.join(r['title'].split()))
+        titles.setdefault(title,[]).append(r['id'])
+        ingredients=key(' '.join(r.get('ingredients','').split()))
+        steps=key(' '.join(r.get('instructions','').split()))
+        if ingredients and steps:
+            signatures.setdefault((ingredients,steps),[]).append(r['id'])
+    return {rid for group in [*titles.values(),*signatures.values()] if len(group)>1 for rid in group}
+
+def clean_cookbook(payload):
+    name=payload.get('name')
+    if not isinstance(name,str) or not name.strip() or len(name)>80:
+        raise ValueError('Invalid cookbook name')
+    filters=kitchen_filters(payload.get('filters'))
+    query=payload.get('query','')
+    category=payload.get('category','')
+    favorites=payload.get('favorites',False)
+    if not isinstance(query,str) or len(query)>200 or not isinstance(category,str) or len(category)>100 or type(favorites) is not bool:
+        raise ValueError('Invalid cookbook query')
+    return {'name':name.strip(),'filters':dict(filters),'query':query,'category':category,'favorites':favorites}
+
+def change_recipe_collections(data,payload):
+    action=payload['action']
+    if action=='recipe_bulk_edit':
+        ids=payload.get('ids')
+        if not isinstance(ids,list) or not 1<=len(ids)<=100 or any(not isinstance(x,str) or not x or len(x)>100 for x in ids) or len(set(ids))!=len(ids):
+            raise ValueError('Invalid recipe selection')
+        items=data.get('recipes',[])
+        selected=[r for r in items if r['id'] in ids]
+        if len(selected)!=len(ids):
+            raise ValueError('Recipe selection changed')
+        patch=payload.get('patch')
+        if not isinstance(patch,dict) or not patch or set(patch)-{'tags','categories','cookbooks','favorite','wantToCook','rating'}:
+            raise ValueError('Invalid bulk recipe fields')
+        changes=[]
+        for r in selected:
+            out=dict(r)
+            for k,v in patch.items():
+                if k in ('tags','categories','cookbooks'):
+                    out[k]=_labels([*r.get(k,[]),*_labels(v)])
+                elif k=='rating':
+                    if type(v) is not int or not 0<=v<=5: raise ValueError('Invalid rating')
+                    out[k]=v
+                else:
+                    if type(v) is not bool: raise ValueError('Invalid recipe flag')
+                    out[k]=v
+            changes.append(out)
+        mapping={x['id']:x for x in changes}
+        data['recipes']=[mapping.get(x['id'],x) for x in items]
+        return
+    books=data.setdefault('recipe_cookbooks',[])
+    if action=='recipe_cookbook_add':
+        value=clean_cookbook(payload)
+        if len(books)>=50 or any(key(x['name'])==key(value['name']) for x in books):
+            raise ValueError('Cookbook limit or duplicate name')
+        books.append({'id':uuid4().hex,**value})
+    elif action=='recipe_cookbook_delete':
+        book=next((x for x in books if x['id']==payload.get('id')),None)
+        if book is None: raise ValueError('Cookbook not found')
+        books.remove(book)
+    else:
+        raise ValueError('Invalid collection action')
+
 def kitchen_filters(value):
     if value is None: return {}
-    if not isinstance(value,dict) or set(value)-{'tag','cookbook','min_rating','max_minutes','sort','want_to_cook'}:
+    if not isinstance(value,dict) or set(value)-{'tag','cookbook','min_rating','max_minutes','sort','want_to_cook','duplicates'}:
         raise ValueError('Invalid recipe filters')
     for k in ('tag','cookbook'):
         if k in value and (not isinstance(value[k],str) or len(value[k])>100):
@@ -48,7 +115,7 @@ def kitchen_filters(value):
             raise ValueError('Invalid recipe number filter')
     if value.get('sort','title') not in ('title','rating','time','recent'):
         raise ValueError('Invalid recipe sort')
-    if 'want_to_cook' in value and type(value['want_to_cook']) is not bool:
+    if any(k in value and type(value[k]) is not bool for k in ('want_to_cook','duplicates')):
         raise ValueError('Invalid recipe status filter')
     return value
 
@@ -65,6 +132,9 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
     for field in ('tag','cookbook'):
         if f.get(field):
             matches=[r for r in matches if any(key(x)==key(f[field]) for x in r.get(field+'s',[]))]
+    if f.get('duplicates'):
+        duplicate_ids=duplicate_recipe_ids(items)
+        matches=[r for r in matches if r['id'] in duplicate_ids]
     if f.get('min_rating'): matches=[r for r in matches if r.get('rating',0)>=f['min_rating']]
     if f.get('max_minutes'): matches=[r for r in matches if (m:=recipe_minutes(r)) is not None and m<=f['max_minutes']]
     if f.get('want_to_cook'): matches=[r for r in matches if r.get('wantToCook',False)]

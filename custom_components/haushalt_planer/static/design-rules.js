@@ -591,4 +591,8 @@ export const KITCHEN081_CSS = `
 :host main .meal-entry[draggable=true]{cursor:grab}
 :host main .kitchen-extra-timer{display:grid;gap:8px;margin-block:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
 :host main .kitchen-extra-timer .experience-quick>*{min-width:0}
+:host main .kitchen-recipe-collections{min-width:0;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
+:host main .kitchen-recipe-collections>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+:host main .recipe-row:has([data-kitchen-select]){grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+:host main .kitchen-recipe-collections :is(input,select,button){min-width:0;max-width:100%}
 `;

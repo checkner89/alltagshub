@@ -88,3 +88,25 @@ class KitchenStudioTests(unittest.TestCase):
             self.assertFalse(can_change({'role':'guest'},action))
             self.assertFalse(can_change({'role':'child'},action))
             self.assertTrue(can_change({'role':'admin'},action))
+
+
+class KitchenCollectionsTests(unittest.TestCase):
+    def test_smart_cookbook_and_bulk_updates(self):
+        from household_test.recipe_library import change_recipe_collections
+        data={'recipes':[recipe('r',tags=['Quick']),recipe('s',title='Pasta')]}
+        change_recipe_collections(data,{'action':'recipe_cookbook_add','name':'Fast','filters':{'tag':'Quick'},'query':'','category':'','favorites':False})
+        book=data['recipe_cookbooks'][0]
+        self.assertEqual(recipe_page(data['recipes'],None,filters=book['filters'])['total'],1)
+        change_recipe_collections(data,{'action':'recipe_bulk_edit','ids':['r','s'],'patch':{'tags':['Quick'],'cookbooks':['Family']}})
+        self.assertEqual(recipe_page(data['recipes'],None,filters=book['filters'])['total'],2)
+        original=deepcopy(data)
+        with self.assertRaises(ValueError):
+            change_recipe_collections(data,{'action':'recipe_bulk_edit','ids':['r','unknown'],'patch':{'tags':['Broken']}})
+        self.assertEqual(data,original)
+        change_recipe_collections(data,{'action':'recipe_cookbook_delete','id':book['id']})
+        self.assertEqual(len(data['recipes']),2)
+
+    def test_duplicate_candidates_never_remove_recipes(self):
+        data=[recipe('r'),recipe('s',title='Rice variant'),recipe('u',title='Soup',ingredient_rows=[ingredient('Carrot')],instructions='Cut')]
+        self.assertEqual({x['id'] for x in recipe_page(data,None,filters={'duplicates':True})['items']},{'r','s'})
+        self.assertEqual(len(data),3)

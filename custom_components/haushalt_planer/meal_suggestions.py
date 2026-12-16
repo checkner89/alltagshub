@@ -5,7 +5,7 @@ Unparsed ingredients and incompatible units are explicitly unknown.
 """
 from collections import defaultdict
 from decimal import Decimal
-from .ingredients import UNITS, YIELD, parse_line
+from .ingredients import UNITS, YIELD, recipe_ingredients
 from .pantry import ingredient_key
 from .meals import clean_servings
 
@@ -30,10 +30,7 @@ def suggest_recipes(data, servings, limit=8):
         required = defaultdict(Decimal)
         unknown = 0
         scale = Decimal(round(servings * 6)) / Decimal(int(base[1]) * 6)
-        for line in recipe.get("ingredients", "").splitlines():
-            if not line.strip():
-                continue
-            parsed = parse_line(line)
+        for line, parsed in recipe_ingredients(recipe):
             if not parsed:
                 unknown += 1
                 continue

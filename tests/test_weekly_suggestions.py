@@ -46,7 +46,7 @@ class WeeklySuggestionsTests(unittest.TestCase):
         self.assertEqual(result["items"][0]["recipe_id"],"B")
         self.assertEqual(result["items"][0]["unknown"],1)
     def test_invalid_inputs(self):
-        for kwargs in ({"slot":"snack"},{"excluded_dates":["2026-01-01"]},{"excluded_dates":"2026-12-07"}):
+        for kwargs in ({"slot":"invalid"},{"excluded_dates":["2026-01-01"]},{"excluded_dates":"2026-12-07"}):
             with self.assertRaises(ValueError):
                 suggest_week({},START,START,2,**kwargs)
 

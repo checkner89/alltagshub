@@ -82,7 +82,7 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(recipe['instructions'],'Gemüse schneiden.\n\nKochen\n30 Minuten köcheln.')
         self.assertEqual(recipe['cookTime'],'30 min')
         self.assertEqual(recipe['categories'],['Suppe'])
-        self.assertEqual(recipe['tags'],['Vegan'])
+        self.assertEqual(recipe['tags'],['Vegan','Suppe'])
         self.assertEqual(recipe['notes'],'Tipp: Mit Essig.')
         data={'recipes':[]}; ids=iter(['n1','n2'])
         self.assertEqual(add_recipes(data,[(source,recipe)],lambda:next(ids)),{'added':1,'duplicates':0})
