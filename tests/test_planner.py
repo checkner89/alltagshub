@@ -1691,6 +1691,9 @@ class SmartReminderTests(unittest.TestCase):
         self.assertNotIn('warranties_30d',r)
         self.assertNotIn('meal_plan_gap',r)
 
+class AuditR3Tests(unittest.TestCase):
+    setUp = PlannerTests.setUp
+
     def test_audit_r3_start_date_vacation_and_multi_weekly(self):
         task=dict(self.data['tasks'][0],start_date='2026-12-02',count=3)
         self.data['people'],self.data['tasks']=planner.clean(self.data['people'],[task],self.week)
