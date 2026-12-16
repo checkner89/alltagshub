@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub: chores, meals, shopping and family calendar in one place, built into Home Assistant"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
 <img src="https://img.shields.io/badge/Version-0.79.0-115e55" alt="Version 0.79.0">

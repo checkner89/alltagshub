@@ -6,7 +6,7 @@ Screenshot files are captured using the real production frontend and fictional f
 
 The quality workflow validates documentation and captures fresh DE/EN screenshots. Stable releases publish them to the documentation-assets branch without creating an extra main commit. Do not manually edit generated screenshots. The branch is a generated snapshot, not an application development branch. README and guides link to its latest screenshot set. The manifest, frontend/backend, guides, README badges, and CHANGELOG version must agree. Publish and install tested versions only.
 
-The banner and showcase images in assets/readme are marketing compositions, not screenshots. Rebuild them with `node tools/readme-showcase.mjs` from a fresh fixture capture (ALLTAGSHUB_CAPTURE=1); never use live data in them.
+The banner and showcase images in assets/readme are marketing compositions, not screenshots. Rebuild them with `node tools/readme-showcase.mjs` (showcases) and `node tools/readme-banner.mjs` (banners) from a fresh fixture capture (ALLTAGSHUB_CAPTURE=1); never use live data in them.
 
 UI changes follow docs/DESIGN-RULES.md (type scale, spacing, buttons, fields, surfaces, child dashboards). Add new styling to design-rules.js instead of one-off sizes, and update that document when a rule changes.
 
