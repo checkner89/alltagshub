@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.79.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.79.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
