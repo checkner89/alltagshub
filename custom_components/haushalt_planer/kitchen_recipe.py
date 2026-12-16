@@ -81,6 +81,10 @@ def clean_kitchen_fields(value, out):
     for name in ('tags', 'cookbooks', 'tools'):
         if name in value:
             out[name] = _labels(value[name])
+    if 'estimated_cost_cents' in value:
+        cents=value['estimated_cost_cents']
+        if type(cents) is not int or not 0<=cents<=100000000: raise ValueError('Invalid estimated recipe cost')
+        out['estimated_cost_cents']=cents
     if 'rating' in value:
         rating = value['rating']
         if type(rating) is not int or not 0 <= rating <= 5:

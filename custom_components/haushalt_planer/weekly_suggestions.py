@@ -2,6 +2,7 @@
 from collections import defaultdict, Counter
 from datetime import date,timedelta
 from fractions import Fraction
+from math import ceil
 from .ingredients import UNITS, YIELD, recipe_ingredients
 from .meals import meal_week, clean_servings, SLOTS
 from .planner import on_vacation
@@ -33,11 +34,13 @@ def _units(required):
 
 def clean_rules(value):
     if value is None: return {}
-    if not isinstance(value,dict) or set(value)-{'max_minutes','max_repeats','avoid_recent_days','weekdays'}:
+    if not isinstance(value,dict) or set(value)-{'max_minutes','max_repeats','avoid_recent_days','weekdays','budget_cents','diner_ids'}:
         raise ValueError('Invalid planning rules')
-    for k,low,high in (('max_minutes',0,1440),('max_repeats',1,7),('avoid_recent_days',0,30)):
+    for k,low,high in (('max_minutes',0,1440),('max_repeats',1,7),('avoid_recent_days',0,30),('budget_cents',0,100000000)):
         if k in value and (type(value[k]) is not int or not low<=value[k]<=high):
             raise ValueError('Invalid planning rule')
+    diners=value.get('diner_ids',[])
+    if not isinstance(diners,list) or len(diners)>30 or any(not isinstance(x,str) or not x or len(x)>100 for x in diners): raise ValueError('Invalid diner selection')
     days=value.get('weekdays',{})
     if not isinstance(days,dict) or set(days)-{str(i) for i in range(7)}:
         raise ValueError('Invalid weekday rules')
@@ -49,6 +52,14 @@ def clean_rules(value):
         if 'tag' in row and (not isinstance(row['tag'],str) or len(row['tag'])>100):
             raise ValueError('Invalid weekday tag')
     return value
+
+def recipe_cost(recipe, servings, base_override=0):
+    cents=recipe.get('estimated_cost_cents')
+    if type(cents) is not int or cents<=0: return None
+    base=YIELD.fullmatch(recipe.get('yield',''))
+    original=int(base[1]) if base and 1<=int(base[1])<=100 else base_override
+    if type(original) is not int or not 1<=original<=100: return None
+    return ceil(Fraction(cents*round(servings*6),original*6))
 
 def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=None, reviews=None, allow_shopping=False, rules=None):
     """Preserve existing meals, skip past/external dates, prefer distinct recipes."""
@@ -83,6 +94,16 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
             expiring.setdefault(ingredient_key(resolve(item["name"])), item["name"])
     recipes = {r["id"]: r for r in data.get("recipes", [])}
     rows = meal_week(data, start)
+    people={x['id']:x for x in data.get('people',[])}
+    diner_ids=list(dict.fromkeys(rules.get('diner_ids',[])))
+    if not set(diner_ids)<=people.keys(): raise ValueError('Unknown diner')
+    budget=rules.get('budget_cents',0)
+    existing_cost=0; unknown_cost=0; proposed_cost=0
+    if budget:
+        for row in rows:
+            cost=recipe_cost(recipes.get(row['recipe_id'],{}),row['servings'],row.get('base_servings',0))
+            if cost is None: unknown_cost+=1
+            else: existing_cost+=cost
     occupied = {r["date"] for r in rows if r["slot"] == slot}
     used = Counter(r["recipe_id"] for r in rows if r["recipe_id"])
     repeat_limit=rules.get('max_repeats',1)
@@ -119,13 +140,15 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
             candidates.append((rid, recipe, req, int(unknown), _units(req)))
     suggestions = []
     unfilled = []
-    vacation_days=[]
+    vacation_days=[]; absence_days=[]
     for day in days:
         if day < today.isoformat() or day in occupied or day in excluded_dates:
             continue
         when=date.fromisoformat(day)
         if on_vacation(data,when):
             vacation_days.append(day); continue
+        if any(any(a['start']<=day<=a['end'] for a in people[x].get('absences',[])) for x in diner_ids):
+            absence_days.append(day); continue
         rule=rules.get('weekdays',{}).get(str(when.weekday()),{})
         max_minutes=rule.get('max_minutes') or rules.get('max_minutes',0)
         best = None
@@ -134,6 +157,8 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                 continue
             if max_minutes and ((duration:=recipe_minutes(recipe)) is None or duration>max_minutes): continue
             if rule.get('tag') and not any(label_key(x)==label_key(rule['tag']) for x in recipe.get('tags',[])): continue
+            cost=recipe_cost(recipe,servings)
+            if budget and (cost is None or unknown_cost or existing_cost+proposed_cost+cost>budget): continue
             covered = missing = 0
             uncertain = unknown
             for key, quantity in req.items():
@@ -157,12 +182,14 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
             continue
         _, rid, recipe, req, units, covered, missing, uncertain, uses = best
         used[rid]+=1
+        cost=recipe_cost(recipe,servings)
+        if cost is not None: proposed_cost+=cost
         for key, quantity in req.items():
             stock[key] = max(Fraction(0), stock[key] - quantity)
         for name, unit_set in units.items():
             planned_units[name].update(unit_set)
         suggestions.append({"date": day, "slot": slot, "servings": servings,
-                            "recipe_id": rid, "title": recipe["title"],
+                            "recipe_id": rid, "title": recipe["title"], "estimated_cost_cents":cost, "diners":diner_ids,
                             "covered": covered, "missing": missing, "unknown": uncertain,
                             "diet_review": bool(reviews.get(rid,{}).get("review")),
                             "disliked": bool(reviews.get(rid,{}).get("disliked")),
@@ -170,4 +197,4 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                             "preference_matches": reviews.get(rid,{}).get("preferred",0),
                             "uses_expiring": uses[:5]})
     return {"items": suggestions, "unfilled": unfilled, "unresolved_meals": unresolved,
-            "week": start.isoformat(), "vacation_days":vacation_days}
+            "week": start.isoformat(), "vacation_days":vacation_days, "absence_days":absence_days, "budget_cents":budget, "existing_cost_cents":existing_cost, "proposed_cost_cents":proposed_cost, "unknown_cost_meals":unknown_cost}

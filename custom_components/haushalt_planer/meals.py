@@ -84,7 +84,9 @@ def apply_week_suggestion(data,payload,today):
             raise ValueError('Weekly batch requires linked recipes')
         day=date.fromisoformat(row.get('date',''))
         key=(day.isoformat(),row.get('slot'))
-        if day<today or not start<=day<start+timedelta(days=7) or on_vacation(data,day) or key in occupied:
+        diners=clean_diners(row.get('diners',[]))
+        absent=any(any(a['start']<=day.isoformat()<=a['end'] for a in p.get('absences',[])) for p in data.get('people',[]) if p['id'] in diners)
+        if day<today or not start<=day<start+timedelta(days=7) or on_vacation(data,day) or absent or key in occupied:
             raise ValueError('Meal is unavailable or already planned')
         change_meals(staged,{**row,'action':'meal_add'},today)
         occupied.add(key)

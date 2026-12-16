@@ -144,3 +144,19 @@ class ShoppingAndStepTests(unittest.TestCase):
         self.assertNotIn('recipe_sources',data['shopping'][0])
         self.assertEqual(recipe(step_details=[{'step':2,'note':'Stir gently','image':-1}])['step_details'][0]['note'],'Stir gently')
         with self.assertRaises(ValueError): recipe(step_details=[{'step':3,'note':'Missing step'}])
+
+
+class KitchenPlanningRulesTests(unittest.TestCase):
+    def test_budget_and_individual_absences(self):
+        data={'recipes':[recipe(estimated_cost_cents=500,totalTime='20 min')],'pantry':[],
+              'people':[{'id':'p','absences':[{'start':'2026-12-14','end':'2026-12-15'}]}]}
+        result=suggest_week(data,WEEK,WEEK,4,allow_shopping=True,rules={'budget_cents':1500,'max_repeats':7,'diner_ids':['p']})
+        self.assertEqual(result['absence_days'],['2026-12-14','2026-12-15'])
+        self.assertEqual(len(result['items']),1)
+        self.assertEqual(result['items'][0]['estimated_cost_cents'],1000)
+        self.assertEqual(result['items'][0]['diners'],['p'])
+        self.assertEqual(result['proposed_cost_cents'],1000)
+        data['meals']=[{'id':'m',**meal(rid='')}]
+        blocked=suggest_week(data,WEEK,WEEK,2,allow_shopping=True,rules={'budget_cents':2000})
+        self.assertEqual(blocked['unknown_cost_meals'],1)
+        self.assertEqual(blocked['items'],[])
