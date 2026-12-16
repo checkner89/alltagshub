@@ -209,6 +209,7 @@ def save_recipe(data,payload,media):
         elif REF.fullmatch(img): raise ValueError('Ungültiger Bildverweis.')
         else: ref=media.save(img)
         if ref not in out['images']: out['images'].append(ref)
+    if any(x['image']>=len(out['images']) for x in out.get('step_details',[])): raise ValueError('Cooking step image no longer exists')
     if current:
         preserve_or_clear_rows(current, out)
         current.update(out)

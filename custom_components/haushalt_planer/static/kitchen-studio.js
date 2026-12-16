@@ -99,13 +99,13 @@ export function structuredShopping(panel,r){
  }
  panel.recipeStockSkipped=skipped;return rows;
 }
-export function recipeDetailMetadata(r,t){
+export function recipeDetailMetadata(r,t,base=0,target=base){
  const parts=[['tags','Tags','Tags'],['cookbooks','Kochbücher','Cookbooks'],['tools','Küchengeräte','Kitchen tools']].filter(([k])=>r[k]?.length).map(([k,de,en])=>'<p><strong>'+e(t(de,en))+':</strong> '+e(r[k].join(' · '))+'</p>');
  if(r.rating)parts.push('<p><strong>'+e(t('Haushaltsbewertung','Household rating'))+':</strong> '+r.rating+' / 5 ★</p>');
  if(r.wantToCook)parts.push('<p>'+e(t('Möchte ich kochen','Want to cook'))+'</p>');
  if(r.cooked_dates?.length)parts.push('<p><strong>'+e(t('Zuletzt gekocht','Last cooked'))+':</strong> '+e(r.cooked_dates[0].split('-').reverse().join('.'))+' · '+r.cooked_dates.length+' '+e(t('Kochtage','cooking days'))+'</p>');
  const vals=nutrients.filter(([k])=>r.nutrition_values?.[k]!==undefined);
- if(vals.length)parts.push('<h3>'+e(t('Nährwerte je Originalportion','Nutrition per original serving'))+'</h3><dl>'+vals.map(([k,de,en])=>'<dt>'+e(t(de,en))+'</dt><dd>'+e(r.nutrition_values[k])+'</dd>').join('')+'</dl>');
+ if(vals.length)parts.push('<div data-kitchen-nutrition>'+nutritionMarkup(r,t,base,target)+'</div>');
  return parts.length?'<section class="kitchen-recipe-metadata-view">'+parts.join('')+'</section>':'';
 }
 const opt=(values,selected)=>values.map(([k,n])=>'<option value="'+e(k)+'" '+(String(selected??'')===String(k)?'selected':'')+'>'+e(n)+'</option>').join('');
@@ -269,4 +269,55 @@ export async function foodAction(p,a,t){
   }
  }catch(err){p.error=err.message||String(err);p.render()}
  return true
+}
+
+export function nutritionMarkup(r,t,base,target){
+ const vals=nutrients.filter(([k])=>r.nutrition_values?.[k]!==undefined),fmt=n=>new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(n);
+ return '<h3>'+e(t('Nährwerte','Nutrition'))+'</h3><small>'+e(t('Je Portion · Originalrezept · Gewählte Portionen','Per serving · Original recipe · Selected servings'))+'</small><dl>'+vals.map(([k,de,en])=>'<dt>'+e(t(de,en))+'</dt><dd>'+e(r.nutrition_values[k])+(base>0?' · '+e(fmt(Number(r.nutrition_values[k])*base)):'')+(target>0?' · '+e(fmt(Number(r.nutrition_values[k])*target)):'')+'</dd>').join('')+'</dl>';
+}
+const cookProgress=new WeakMap();
+function progressScope(p,r){return JSON.stringify([p.hass?.user?.id||'',p.accessEpoch||0,r?.id,r?.instructions,r?.ingredients])}
+export function saveCookingProgress(p){
+ const r=p.recipeCurrent?.();if(!p.recipeCooking||!r||p.demoActive)return;
+ let state=cookProgress.get(p);if(!state){state=new Map();cookProgress.set(p,state)}
+ const key=progressScope(p,r);state.set(key,{step:p.recipeCookStep,checked:[...p.recipeChecked],servings:p.recipeServings});
+ while(state.size>20)state.delete(state.keys().next().value);
+}
+export function resumeCookingProgress(p,r){
+ const row=cookProgress.get(p)?.get(progressScope(p,r));if(!row)return 0;
+ p.recipeChecked=[...row.checked];p.recipeServings=row.servings;
+ return Math.max(0,Math.min(row.step,p.recipeCookSteps(r).length-1));
+}
+export function clearCookingProgress(p,r){
+ cookProgress.get(p)?.delete(progressScope(p,r));
+}
+export function recipeStepEditor(d,t){
+ const rows=d.step_details||[];
+ return '<details class="kitchen-step-editor"><summary>'+e(t('Bilder und Hinweise je Kochschritt','Step images and notes'))+'</summary>'+rows.map((row,i)=>'<div class="fields">'+textField(t('Schrittnummer','Step number'),'type="number" min="1" max="200" data-kitchen-step="'+i+'" data-kitchen-step-field="step"',row.step)+textField(t('Hinweis','Note'),'data-kitchen-step="'+i+'" data-kitchen-step-field="note"',row.note,'maxlength="500"')+'<label>'+e(t('Rezeptbild','Recipe image'))+'<select data-kitchen-step="'+i+'" data-kitchen-step-field="image">'+opt([['-1',t('Kein Bild','No image')],...(d.images||[]).map((_,j)=>[String(j),t('Bild ','Image ')+(j+1)])],row.image??-1)+'</select></label><button type="button" data-action="recipe-step-remove" data-id="'+i+'">'+e(t('Entfernen','Remove'))+'</button></div>').join('')+'<button type="button" data-action="recipe-step-add">'+e(t('+ Kochschritt-Hinweis','+ Step detail'))+'</button></details>';
+}
+export function stepDetailsInput(p,el){
+ const k=el.dataset?.kitchenStepField;if(!k||!p.recipeEditing)return false;
+ const row=p.recipeDraft.step_details?.[Number(el.dataset.kitchenStep)];if(row&&['step','image','note'].includes(k))row[k]=k==='note'?el.value:Number(el.value);
+ return true
+}
+export function stepDetailsAction(p,a,id,t){
+ if(!['recipe-step-add','recipe-step-remove'].includes(a))return false;
+ if(!p.recipeEditing||p.busy)return true;
+ const rows=p.recipeDraft.step_details??=[];
+ if(a==='recipe-step-remove'){const i=Number(id);if(Number.isInteger(i)&&i>=0&&i<rows.length)rows.splice(i,1)}
+ else if(rows.length<200){
+  const max=p.recipeCookSteps(p.recipeDraft).length;
+  const step=Array.from({length:max},(_,i)=>i+1).find(n=>!rows.some(x=>x.step===n));
+  if(!step){p.error=t('Zuerst weitere Zubereitungsschritte erfassen.','Add more cooking instructions first.');p.render();return true}
+  rows.push({step,image:-1,note:''});
+ }
+ p.render();return true
+}
+export function stepDetailsMarkup(p,r,i,t){
+ const row=r.step_details?.find(x=>x.step===i+1);if(!row)return '';
+ const image=row.image>=0?r.images?.[row.image]:null;
+ return '<div class="kitchen-step-detail">'+(image?p.recipePhoto(image):'')+(row.note?'<p><strong>'+e(t('Hinweis: ','Note: '))+'</strong>'+e(row.note)+'</p>':'')+'</div>';
+}
+export function recipeImageRemoved(d,n){
+ if(Array.isArray(d.step_details))for(const x of d.step_details)if(x.image===n)x.image=-1;else if(x.image>n)x.image--;
 }

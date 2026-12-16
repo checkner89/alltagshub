@@ -21,7 +21,18 @@ def clean_item(payload):
     row={'name':name,'quantity':quantity,'note':note,'category':category}
     if 'list_id' in payload: row['list_id']=clean_text(payload['list_id'],100)
     if 'custom_category' in payload: row['custom_category']=clean_text(payload['custom_category'],80)
+    if 'recipe_sources' in payload:
+        row['recipe_sources']=clean_recipe_sources(payload['recipe_sources'])
     return row
+
+def clean_recipe_sources(value):
+    if not isinstance(value,list) or len(value)>100 or any(not isinstance(x,dict) for x in value): raise ValueError('Invalid recipe sources')
+    out=[]
+    for x in value:
+        source={'recipe_id':clean_text(x.get('recipe_id',''),100),'title':clean_text(x.get('title',''),160,True)}
+        if 'meal_id' in x: source['meal_id']=clean_text(x['meal_id'],100)
+        if source not in out: out.append(source)
+    return out
 
 def change_shopping(data,payload):
     """Apply one validated mutation; caller holds the storage lock."""
@@ -61,6 +72,7 @@ def change_shopping(data,payload):
             # A user edit takes ownership; later recipe reconciliation must not overwrite it.
             item.pop('ingredient_week',None)
             item.pop('ingredient_unit',None)
+            item.pop('recipe_sources',None)
         elif action=='shopping_toggle':
             if type(payload.get('done')) is not bool: raise ValueError('Ungültiger Status.')
             item['done']=payload['done']

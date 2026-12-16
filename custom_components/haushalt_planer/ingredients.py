@@ -62,10 +62,12 @@ def ingredient_report(data,start,day=None):
                 manual.append({'recipe':r['title'],'line':line[:500]}); continue
             name,unit,qty=parsed; key=(ingredient_key(name),unit)
             if key not in totals and len(totals)>=1000: raise ValueError('Zu viele unterschiedliche Zutaten.')
-            row=totals.setdefault(key,{'name':name,'unit':unit,'needed':Decimal(0),'stock':Decimal(0),'category':'other','sources':[]})
+            row=totals.setdefault(key,{'name':name,'unit':unit,'needed':Decimal(0),'stock':Decimal(0),'category':'other','sources':[],'recipe_sources':[]})
             row['needed']+=qty*scale
             if len(row['sources'])<100:
                 row['sources'].append({'recipe':r['title'],'date':meal['date'],'meal_id':meal['id']})
+                source={'recipe_id':r['id'],'title':r['title'],'meal_id':meal['id']}
+                if source not in row['recipe_sources']: row['recipe_sources'].append(source)
     stock_units={}
     for stock in data.get('pantry',[]):
         unit=stock['unit']
@@ -119,9 +121,10 @@ def add_missing(data,start,list_id=''):
         qty=format(Decimal(str(r['missing'])).normalize(),'f')+' '+r['unit']
         if owned:
             owned[0]['quantity']=qty
+            owned[0]['recipe_sources']=r['recipe_sources']
         else:
             change_shopping(staged,{'action':'shopping_add','name':r['name'],'quantity':qty,'category':r['category'],'list_id':list_id})
-            rows[-1].update(ingredient_week=week,ingredient_unit=key[1])
+            rows[-1].update(ingredient_week=week,ingredient_unit=key[1],recipe_sources=r['recipe_sources'])
             added+=1
     # An unparseable ingredient or missing recipe makes removal unsafe.
     if not report['unresolved_count'] and not report['missing_recipes']:

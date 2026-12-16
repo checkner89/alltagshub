@@ -97,6 +97,21 @@ def clean_kitchen_fields(value, out):
         if not isinstance(raw, dict) or set(raw) - set(NUTRIENTS):
             raise ValueError('Invalid nutrition fields')
         out['nutrition_values'] = {k: quantity(v, allow_zero=True) for k, v in raw.items() if v != ''}
+    if 'step_details' in value:
+        raw=value['step_details']
+        steps=sum(bool(x.strip()) for x in out.get('instructions','').splitlines())
+        if not isinstance(raw,list) or len(raw)>200: raise ValueError('Invalid cooking step details')
+        details=[]; seen=set()
+        for row in raw:
+            if not isinstance(row,dict): raise ValueError('Invalid step detail')
+            step=row.get('step')
+            if type(step) is not int or not 1<=step<=steps or step in seen: raise ValueError('Invalid step number')
+            image=row.get('image',-1)
+            if type(image) is not int or not -1<=image<=9: raise ValueError('Invalid step image')
+            note=_text(row.get('note',''),500)
+            if note or image>=0: details.append({'step':step,'note':note,'image':image})
+            seen.add(step)
+        out['step_details']=details
     if 'cooked_dates' in value:
         raw = value['cooked_dates']
         if not isinstance(raw, list) or len(raw) > 365:

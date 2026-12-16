@@ -131,3 +131,16 @@ class FoodCatalogTests(unittest.TestCase):
         self.assertEqual(data['pantry'],before['pantry'])
         self.assertEqual(food_resolver(data)('Frühlingszwiebel'),'Spring onion')
         self.assertEqual(ingredient_report(data,WEEK)['items'][0]['missing'],0)
+
+
+class ShoppingAndStepTests(unittest.TestCase):
+    def test_recipe_sources_and_step_metadata(self):
+        from household_test.shopping import change_shopping
+        data={'shopping':[]}
+        sources=[{'recipe_id':'r','title':'Rice'}]
+        change_shopping(data,{'action':'shopping_add_many','items':[{'name':'Rice','quantity':'100 g','recipe_sources':sources}]})
+        self.assertEqual(data['shopping'][0]['recipe_sources'],sources)
+        change_shopping(data,{'action':'shopping_edit','id':data['shopping'][0]['id'],'name':'Rice','quantity':'200 g'})
+        self.assertNotIn('recipe_sources',data['shopping'][0])
+        self.assertEqual(recipe(step_details=[{'step':2,'note':'Stir gently','image':-1}])['step_details'][0]['note'],'Stir gently')
+        with self.assertRaises(ValueError): recipe(step_details=[{'step':3,'note':'Missing step'}])
