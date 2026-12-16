@@ -12,7 +12,10 @@ const sheetCSS="\n:host([data-mobile-dock=on][data-mobile-layout]) nav.group-nav
 export function classifyMobileLayout(width,height,touch,screenShort){
  if(!(width>0))return 'wide';
  if(width<=600)return 'portrait';
- if(width<=1100&&touch&&(screenShort>0?screenShort<=600:height<=500))return 'landscape';
+ if(width<=1366&&touch){
+  if(screenShort>600&&screenShort<=1024)return 'tablet';
+  if(width<=1100&&(screenShort>0?screenShort<=600:height<=500))return 'landscape';
+ }
  return 'wide';
 }
 function viewportGeometry(p){
@@ -73,6 +76,13 @@ function startViewport(p){
 function stopViewport(p){observers.get(p)?.();observers.delete(p)}
 
 const landscapeCSS=`
+:host([data-mobile-layout=tablet]) main{padding-inline:clamp(16px,3vw,32px)}
+:host([data-mobile-dock=on][data-mobile-layout]) main{padding-bottom:calc(var(--mobile-bar-height,72px) + env(safe-area-inset-bottom,0px) + 32px);scroll-padding-bottom:calc(var(--mobile-bar-height,72px) + 24px)}
+:host([data-mobile-layout]) :is(input,select,textarea,button){scroll-margin-bottom:calc(var(--mobile-bar-height,72px) + 20px)}
+:host([data-mobile-dock=on][data-mobile-layout=landscape]) header{padding-block:4px}
+:host([data-mobile-dock=on][data-mobile-layout=landscape]) .pageintro{padding-block:6px;margin-block:0 6px}
+:host([data-mobile-dock=on][data-mobile-layout=landscape]) .recipe-library-actions{gap:4px}
+
 :host([data-mobile-layout]) main{width:100%;min-width:0;max-width:100%}
 :host([data-mobile-layout=portrait]) main{padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));padding-block-start:14px}
 :host([data-mobile-layout=portrait]) header{padding-block:9px;min-width:0}
