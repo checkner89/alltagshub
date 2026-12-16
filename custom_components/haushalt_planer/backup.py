@@ -105,7 +105,11 @@ def validated(data,scope,current,today):
                 check(rid not in seen); seen.add(rid)
                 check(start<=day(x['date'])<=start+timedelta(days=6))
                 row={k:txt(x.get(k,''),4000 if k=='description' else 240,k in ('id','task','name')) for k in ('id','task','name','description','room_id','room_name','date','person','person_name')}
-                row['minutes']=integer(x['minutes'],1,480); row['done']=flag(x['done'])
+                row['minutes']=integer(x['minutes'],0 if x.get('assignment_kind')=='device' else 1,480); row['done']=flag(x['done'])
+                if x.get('assignment_kind')=='device':
+                    row['assignment_kind']='device'; row['assigned_device']=txt(x.get('assigned_device'),150)
+                    row['machine_minutes']=integer(x.get('machine_minutes',0),0,1440)
+                if x.get('backlog_archived') is True: row['backlog_archived']=True
                 row['priority']=clean_priority(x.get('priority','normal')); row['project']=clean_project(x.get('project','')); row['checklist']=clean_checklist(x.get('checklist',[])); row['checklist_done']=clean_checklist(x.get('checklist_done',[]))
                 check(set(row['checklist_done'])<=set(row['checklist']))
                 for k in ('manual','skipped','one_time'):
