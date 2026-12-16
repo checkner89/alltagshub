@@ -850,3 +850,7 @@ Unter **Saisonale Dekoration** wählst du **Dezent** (Farben und ein kleines Mot
 ![Ostern, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-easter-playful.png)
 
 ![Sommer, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-summer-playful.png)
+
+## Entwicklungsstand R5 (Ziel 0.78.0, noch nicht veröffentlicht)
+
+Im Entwicklungsbranch werden die Aufgabenformulare und Rückmeldungen überarbeitet: freie Datumsauswahl, eindeutige Anlege- und Löschmeldungen, Rückkehr zur Herkunftsseite und kompaktere mobile Aktionen. Seiteneinstellungen sind über ein Zahnrad am Seitentitel erreichbar; Einstellungen und Kalenderfilter nutzen kompakte Auswahlbereiche. Im Essensplan können leere vergangene Wochentage eingeblendet werden. Mehrdeutige Rezeptmengen werden vor der Skalierung geklärt; Packungsgewichte bleiben erhalten. Die vollständige Abnahme, weitere R5-Stories und die Veröffentlichung stehen aus. Die Versionsangabe bleibt bis zur Abnahme bei 0.77.1.
