@@ -131,3 +131,43 @@ export function refreshKitchenFacets(panel,result,t){
   el.innerHTML=opt([['',t('Alle','All')],...labels.map(x=>[x,x])],value);
  }
 }
+
+export function weeklyRuleMarkup(options,t){
+ const r=options?.rules||{},days=r.weekdays||{};
+ const labels=[['Montag','Monday'],['Dienstag','Tuesday'],['Mittwoch','Wednesday'],['Donnerstag','Thursday'],['Freitag','Friday'],['Samstag','Saturday'],['Sonntag','Sunday']];
+ const number=(label,k,value,min,max)=>textField(label,'type="number" min="'+min+'" max="'+max+'" step="1" data-weekly-rule="'+k+'"',value);
+ return '<details class="kitchen-week-rules"><summary>'+e(t('Planungsregeln','Planning rules'))+'</summary><div class="fields">'+number(t('Max. Kochzeit (Min., 0 = egal)','Max cooking time (min, 0 = any)'),'max_minutes',r.max_minutes||0,0,1440)+number(t('Max. Wiederholungen pro Woche','Max repeats per week'),'max_repeats',r.max_repeats||1,1,7)+number(t('Kürzlich gekocht vermeiden (Tage)','Avoid recently cooked (days)'),'avoid_recent_days',r.avoid_recent_days||0,0,30)+'</div><small>'+e(t('Urlaubstage bleiben frei. Tagesregeln überschreiben die allgemeine Zeitgrenze.','Vacation days stay free. Weekday rules override the general time limit.'))+'</small>'+labels.map(([de,en],i)=>'<details><summary>'+e(t(de,en))+'</summary><div class="fields">'+textField(t('Max. Minuten (0 = Standard)','Max minutes (0 = default)'),'type="number" min="0" max="1440" step="1" data-weekly-day-rule="max_minutes" data-weekly-rule-day="'+i+'"',days[i]?.max_minutes||0)+textField(t('Erforderlicher Tag (optional)','Required tag (optional)'),'data-weekly-day-rule="tag" data-weekly-rule-day="'+i+'" maxlength="100"',days[i]?.tag||'')+'</div></details>').join('')+'</details>';
+}
+export function readWeeklyRules(root){
+ const r={weekdays:{}};
+ for(const x of root.querySelectorAll('[data-weekly-rule]'))r[x.dataset.weeklyRule]=Number(x.value);
+ for(const x of root.querySelectorAll('[data-weekly-day-rule]')){
+  const day=x.dataset.weeklyRuleDay,key=x.dataset.weeklyDayRule;
+  (r.weekdays[day]??={})[key]=key==='max_minutes'?Number(x.value):x.value.trim();
+ }
+ return r;
+}
+export function bindKitchenMealDrag(panel,t){
+ const root=panel.shadowRoot;if(!root||root.__kitchenDragBound)return;
+ root.__kitchenDragBound=true;
+ let source='';
+ const find=(event,selector)=>event.composedPath().find(x=>x?.matches?.(selector));
+ root.addEventListener('dragstart',event=>{
+  const item=find(event,'[data-meal-drag]');
+  if(!item)return;
+  if(panel.tab!=='meals'||panel.busy||panel.activeDialog||panel.demoActive||panel.mealDraft||panel.data?.access?.restricted){event.preventDefault();return}
+  source=item.dataset.mealDrag;
+  event.dataTransfer?.setData('text/plain',source);if(event.dataTransfer)event.dataTransfer.effectAllowed='move';
+ });
+ root.addEventListener('dragend',()=>{source=''});
+ root.addEventListener('dragover',event=>{if(source&&panel.tab==='meals'&&!panel.mealDraft&&find(event,'[data-meal-drop-day]')){event.preventDefault();if(event.dataTransfer)event.dataTransfer.dropEffect='move'}});
+ root.addEventListener('drop',event=>{
+  const target=find(event,'[data-meal-drop-day]'),row=panel.mealRows?.find(x=>x.id===source);
+  if(!source||!target||!row||panel.tab!=='meals'||panel.busy||panel.activeDialog||panel.demoActive||panel.mealDraft||panel.data?.access?.restricted)return;
+  event.preventDefault();source='';
+  const slotTarget=find(event,'[data-meal-drop-slot]'),day=target.dataset.mealDropDay,slot=slotTarget?.dataset.mealDropSlot||row.slot;
+  if(day===row.date&&slot===row.slot)return;
+  panel.mealDraft={...row,date:day,slot};panel.mealPickerOpen=false;panel.mealQuery='';panel.mealRecipes=[];
+  panel.notice=t('Mahlzeit verschoben. Bitte speichern.','Meal moved. Save to confirm.');panel.render();
+ });
+}

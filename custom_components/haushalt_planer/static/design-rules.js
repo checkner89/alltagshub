@@ -574,3 +574,21 @@ export const RELEASE077_CSS=String.raw`
  :host main .family-progress-grid>.family-progress-item:not(#x){padding:12px 10px}
 }
 `;
+
+export const KITCHEN081_CSS = `
+:host main .kitchen-ingredient-editor{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+:host main .kitchen-structured-editor,:host main .kitchen-recipe-metadata,:host main .kitchen-recipe-filters,:host main .kitchen-week-rules{display:grid;gap:12px;min-width:0;margin-block:12px}
+:host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+:host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) :is(input,select){max-width:100%;min-width:0}
+:host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) summary{cursor:pointer;min-height:44px;padding-block:10px}
+:host main .kitchen-ingredient-group{margin:12px 0 4px;color:var(--muted)}
+:host main .ingredient-checkline>span>small{display:block;color:var(--muted);overflow-wrap:anywhere}
+:host main .kitchen-recipe-metadata-view dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+:host main .kitchen-recipe-metadata-view dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+:host main .kitchen-step-ingredients ul{padding-inline-start:20px;margin-block:8px}
+:host main .meal-actions{flex-wrap:wrap}
+:host main .meal-copy{min-height:44px;max-width:100%;white-space:normal}
+:host main .meal-entry[draggable=true]{cursor:grab}
+:host main .kitchen-extra-timer{display:grid;gap:8px;margin-block:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
+:host main .kitchen-extra-timer .experience-quick>*{min-width:0}
+`;

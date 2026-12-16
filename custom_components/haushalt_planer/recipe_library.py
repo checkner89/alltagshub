@@ -2,6 +2,7 @@
 import json, zipfile, unicodedata, re
 from uuid import uuid4
 from collections import Counter
+from datetime import date
 from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
 from .recipe_media import REF
 from .kitchen_recipe import preserve_or_clear_rows
@@ -111,9 +112,15 @@ def save_recipe(data,payload,media):
     if action=='recipe_add':
         current=None
         if len(items)>=MAX_LIBRARY: raise ValueError('Maximal 2000 Rezepte möglich.')
-    elif action in ('recipe_edit','recipe_delete','recipe_favorite','recipe_yield'): current=recipe_detail(items,payload.get('id'))
+    elif action in ('recipe_edit','recipe_delete','recipe_favorite','recipe_yield','recipe_cooked'): current=recipe_detail(items,payload.get('id'))
     else: raise ValueError('Unbekannte Rezeptaktion. Bitte Mela-Dateiimport verwenden.')
     if action=='recipe_delete': items.remove(current); return
+    if action=='recipe_cooked':
+        day=payload.get('date','')
+        if not isinstance(day,str) or len(day)!=10 or date.fromisoformat(day).isoformat()!=day:
+            raise ValueError('Invalid cooking date')
+        current['cooked_dates']=sorted(set([day,*current.get('cooked_dates',[])]),reverse=True)[:365]
+        return
     if action=='recipe_yield':
         value=payload.get('servings')
         if type(value) is not int or not 1<=value<=100: raise ValueError('Ungültige Originalportionen.')

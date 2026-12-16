@@ -1,6 +1,7 @@
 """Shared meal planning. No writes to external calendars."""
 from datetime import date,timedelta
 from uuid import uuid4
+from .planner import on_vacation
 import re
 import math
 SLOTS=('breakfast','lunch','dinner','snack')
@@ -69,6 +70,25 @@ def change_meals(data,payload,today):
         item=next((x for x in items if x['id']==payload.get('id')),None)
         if item is None: raise ValueError('Eintrag nicht gefunden.')
         item.update(row)
+
+def apply_week_suggestion(data,payload,today):
+    """Atomic confirmed batch, never overwrite a plan or change a shopping list."""
+    start=week_start(payload.get('week'),today)
+    rows=payload.get('rows')
+    if not isinstance(rows,list) or not 1<=len(rows)<=7:
+        raise ValueError('Invalid weekly batch')
+    staged={**data,'meals':[dict(x) for x in data.get('meals',[])]}
+    occupied={(x['date'],x['slot']) for x in staged['meals']}
+    for row in rows:
+        if not isinstance(row,dict) or not row.get('recipe_id'):
+            raise ValueError('Weekly batch requires linked recipes')
+        day=date.fromisoformat(row.get('date',''))
+        key=(day.isoformat(),row.get('slot'))
+        if day<today or not start<=day<start+timedelta(days=7) or on_vacation(data,day) or key in occupied:
+            raise ValueError('Meal is unavailable or already planned')
+        change_meals(staged,{**row,'action':'meal_add'},today)
+        occupied.add(key)
+    data['meals']=staged['meals']
 
 def meal_week(data,start):
     end=start+timedelta(days=7)
