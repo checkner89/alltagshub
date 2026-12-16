@@ -71,6 +71,42 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(planner.preferences(restored)['family_enabled'])
         self.assertTrue(planner.preferences(restored)['finance_enabled'])
 
+    def test_repeat_after_completion_186(self):
+        from datetime import datetime
+        people=[{'id':'a','name':'A','days':list(range(7))}]
+        task={'id':'f','name':'Filter','minutes':10,'days':list(range(7)),'fixed':'','mode':'after','after_every':10,'after_unit':'days','start_date':'2026-12-01'}
+        self.data['people'],self.data['tasks']=planner.clean(people,[task],self.week)
+        self.assertEqual(self.data['tasks'][0]['after_unit'],'days')
+        with self.assertRaises(ValueError): planner.clean(people,[{**task,'after_unit':'years'}],self.week)
+        # First occurrence on the start date, exactly one per week.
+        self.data['weeks']={}
+        planner.ensure(self.data,date(2026,11,30))
+        rows=self.data['weeks']['2026-11-30']
+        self.assertEqual([r['date'] for r in rows],['2026-12-01'])
+        # Completed late on 3 December: next one is ten days after the completion, not after the plan date.
+        planner.toggle_done(rows[0],True,datetime(2026,12,3,18,0))
+        self.assertEqual(planner.after_due(self.data,self.data['tasks'][0]),date(2026,12,13))
+        self.assertFalse(planner.ensure_after(self.data,date(2026,12,3)))
+        preview=planner.generate(self.data,date(2026,12,7))
+        self.assertEqual([r['date'] for r in preview],['2026-12-13'])
+        self.assertEqual(planner.generate(self.data,date(2026,12,14)),[])
+        # Short intervals land in the same week right after completion.
+        self.data['tasks'][0]['after_every']=2
+        self.assertTrue(planner.ensure_after(self.data,date(2026,12,3)))
+        follow=[r for r in self.data['weeks']['2026-11-30'] if r.get('after_next')]
+        self.assertEqual([r['date'] for r in follow],['2026-12-05'])
+        # Reopening the completed occurrence removes the planned follow-up again.
+        planner.toggle_done(rows[0],False,datetime(2026,12,3,19,0))
+        self.assertTrue(planner.ensure_after(self.data,date(2026,12,3)))
+        self.assertEqual([r for r in self.data['weeks']['2026-11-30'] if r.get('after_next')],[])
+        # An overdue open occurrence blocks new planning in later weeks.
+        self.assertEqual(planner.generate(self.data,date(2026,12,7),[],date(2026,12,7)),[])
+
+    def test_repeat_after_completion_months_clamp(self):
+        self.assertEqual(planner.add_interval(date(2026,1,31),1,'months'),date(2026,2,28))
+        self.assertEqual(planner.add_interval(date(2026,11,15),3,'months'),date(2027,2,15))
+        self.assertEqual(planner.add_interval(date(2026,12,1),2,'weeks'),date(2026,12,15))
+
     def test_week_created_once(self):
         self.assertTrue(planner.ensure(self.data,self.week))
         self.assertFalse(planner.ensure(self.data,self.week))

@@ -6,16 +6,18 @@ PREVIOUS_WIDGETS=(*LEGACY_WIDGETS,'priority','projects','unassigned')
 WIDGETS=(*PREVIOUS_WIDGETS,'challenges')
 
 # Optional studio layouts are independent of legacy dashboard preferences.
-STUDIO_WIDGETS=('tasks','calendar','family','overdue','projects','meals','shopping','pantry','maintenance','hints','challenges','quick','weather','waste','budget','notes','ai-brief')
-STUDIO_MULTI=('tasks','notes')
+STUDIO_WIDGETS=('tasks','calendar','family','overdue','projects','meals','shopping','pantry','maintenance','hints','challenges','quick','weather','waste','budget','notes','ai-brief','ha-link')
+STUDIO_MULTI=('tasks','notes','ha-link')
 STUDIO_DEVICES=('desktop','tablet','mobile','kiosk')
 STUDIO_SIZES=('s','m','l','xl')
 STUDIO_MAX=24
 STUDIO_LIMITS=(3,5,8,12)
-STUDIO_OPTIONS={'tasks':('person','range','limit'),'overdue':('person','limit'),'calendar':('limit',),'projects':('limit',),'shopping':('limit',),'pantry':('limit',),'maintenance':('limit',),'weather':('entity',),'waste':('entity',),'notes':('text',)}
+STUDIO_OPTIONS={'tasks':('person','range','limit'),'overdue':('person','limit'),'calendar':('limit',),'projects':('limit',),'shopping':('limit',),'pantry':('limit',),'maintenance':('limit',),'weather':('entity',),'waste':('entity',),'notes':('text',),'ha-link':('path',)}
 # Older 0.63 drafts used these identifiers; they are dropped without error.
 STUDIO_RETIRED=('today','priority','unassigned')
 KEY=re.compile(r'^[a-z][a-z0-9-]{0,23}$')
+# Internal Home Assistant path for the ha-link widget, for example /lovelace or /dashboard-wall/kitchen.
+HA_PATH=re.compile(r'^/(?:[a-z0-9_-]{1,100}(?:/[a-z0-9_-]{1,100}){0,3})?$')
 # 0.77: the same studio system on every page. Native page sections are ordered or hidden
 # with "section" items; custom pages hold their own widget layouts.
 PAGE_TABS=('my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards')
@@ -35,6 +37,7 @@ def clean_studio_settings(widget,value):
         elif name=='limit' and type(item) is int and item in STUDIO_LIMITS: out[name]=item
         elif name=='entity' and isinstance(item,str) and re.match(r'^(weather|calendar)\.[a-z0-9_]{1,200}$',item) and item.startswith('weather.' if widget=='weather' else 'calendar.'): out[name]=item
         elif name=='text' and isinstance(item,str) and len(item)<=500: out[name]=item
+        elif name=='path' and isinstance(item,str) and (item=='' or HA_PATH.match(item)): out[name]=item
         else: raise ValueError('Ungültige Widget-Optionen.')
     return out
 

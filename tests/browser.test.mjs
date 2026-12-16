@@ -1001,6 +1001,27 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    const meal=page.locator('.today-meal-external');await meal.first().waitFor();
    assert.match(await meal.innerText(),/Fixture external dish/);assert.doesNotMatch(await page.locator('.experience-today-meals').innerText(),/Old dish/);
    assert.equal(await page.locator('[data-suggestion="meal"]').count(),0);await noOverflow(page);
+   // #142 follow-up: the Reminders widget of customized pages and the wall tile use the same calendar.
+   const reused=await page.evaluate(async()=>{const p=window.panel,{studioHelpers}=await import('/experience-ui.js');const box=studioHelpers.hintsBox(p,(de,en)=>en);const external=studioHelpers.externalTodayMeals(p,p.data);return {hints:[...box.querySelectorAll('[data-intelligent-action],[data-suggestion]')].map(x=>x.dataset.intelligentAction||x.dataset.suggestion),external:external.items.map(x=>x.title)}});
+   assert.ok(!reused.hints.includes('meal'),JSON.stringify(reused));assert.deepEqual(reused.external,['Fixture external dish']);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' 0.80 repeat after completion editor (#186)',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  try{
+   await open(page,lang,false);
+   const out=await page.evaluate(()=>{const p=window.panel,t={id:'x',name:'Filter',planned:true,mode:'after',after_every:3,after_unit:'weeks',days:[0,1,2,3,4,5,6],start_date:p.data.today};const box=document.createElement('div');box.innerHTML=p.interval(t);return {options:[...box.querySelectorAll('[data-field="mode"] option')].map(o=>o.value),every:box.querySelector('[data-field="after_every"]')?.value,unit:box.querySelector('[data-field="after_unit"]')?.value,summary:p.recurrence(t)}});
+   assert.ok(out.options.includes('after'));assert.equal(out.every,'3');assert.equal(out.unit,'weeks');
+   assert.equal(out.summary,lang==='de'?'Nach Erledigung · 3 Wochen':'After completion · 3 weeks');
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' 0.80 Home Assistant dashboard tile (#183)',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  try{
+   await open(page,lang,false);
+   const out=await page.evaluate(async()=>{const {haDashboards,openHomeAssistant}=await import('/dashboard-studio.js');const hass={panels:{lovelace:{component_name:'lovelace',url_path:'lovelace',title:null},wall:{component_name:'lovelace',url_path:'dashboard-wall',title:'Wall'},cfg:{component_name:'config',url_path:'config'},bad:{component_name:'lovelace',url_path:'Bad Path'}}};const list=haDashboards(hass,(de,en)=>en);const events=[];const win={history:{pushState:(a,b,url)=>events.push(url)},dispatchEvent:e=>events.push(e.type)};openHomeAssistant(win,'/dashboard-wall');openHomeAssistant(win,'https://example.com');return {list,events}});
+   assert.deepEqual(out.list,[['/lovelace','Overview'],['/dashboard-wall','Wall']]);
+   assert.deepEqual(out.events,['/dashboard-wall','location-changed','/','location-changed']);
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' intelligent household preview and protected task advice',async()=>{

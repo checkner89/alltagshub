@@ -328,7 +328,7 @@ def clean(people,tasks,today=None):
             continue
         allowed=days(x.get('days',[])); count=num(x.get('count',1),1,7); fixed=x.get('fixed') or ''
         mode=x.get('mode','weekly')
-        if mode not in ('weekly','daily','monthly','once'): raise ValueError('Ungültiges Wiederholungsintervall.')
+        if mode not in ('weekly','daily','monthly','once','after'): raise ValueError('Ungültiges Wiederholungsintervall.')
         assignment=x.get('assignment_kind','person')
         if assignment not in ('person','device'): raise ValueError('Ungültige Zuständigkeitsart.')
         if assignment=='device':
@@ -356,9 +356,14 @@ def clean(people,tasks,today=None):
             if start_date and not 1900<=start_date.year<=2200: raise ValueError()
             anchor=monday(start_date or date.fromisoformat(x.get('anchor') or today.isoformat())).isoformat()
         except (ValueError,TypeError): raise ValueError('Ungültiger Intervallstart.')
+        after={}
+        if mode=='after':
+            unit=x.get('after_unit','days')
+            if unit not in AFTER_UNITS: raise ValueError('Ungültige Einheit für die Wiederholung.')
+            after={'after_every':num(x.get('after_every',1),1,365),'after_unit':unit}
         if mode!='weekly': every=1; count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
-        t.append({**base,'days':allowed,'count':count,'minutes':effort,'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'vacation_keep':True} if vacation_keep else {}),**({'monthly_flexible':True} if monthly_flexible and mode=='monthly' else {}),**({'start_date':start_date.isoformat()} if start_date else {}),'device':clean_device(x.get('device',{}))})
+        t.append({**base,'days':allowed,'count':count,'minutes':effort,'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'vacation_keep':True} if vacation_keep else {}),**({'monthly_flexible':True} if monthly_flexible and mode=='monthly' else {}),**({'start_date':start_date.isoformat()} if start_date else {}),**after,'device':clean_device(x.get('device',{}))})
     if len({x['id'] for x in t})!=len(t): raise ValueError('Doppelte Aufgaben-ID.')
     return p,t
 
@@ -412,6 +417,7 @@ def schedule(t,week):
     if mode=='once':
         due=date.fromisoformat(t['due_date'])
         return ([due.weekday()],1) if monday(due)==week else ([],0)
+    if mode=='after': return [],0
     start=date.fromisoformat(t['start_date']) if t.get('start_date') else None
     eligible=[d for d in allowed if not start or week+timedelta(days=d)>=start]
     if mode=='daily': return eligible,len(eligible)
@@ -432,6 +438,65 @@ def schedule(t,week):
     distance=(week-anchor).days//7
     if distance<0 or distance%t.get('every',1): return [],0
     return eligible,min(t['count'],len(eligible))
+
+AFTER_UNITS=('days','weeks','months')
+
+def add_interval(day,every,unit):
+    if unit=='days': return day+timedelta(days=every)
+    if unit=='weeks': return day+timedelta(weeks=every)
+    month=day.month-1+every; year=day.year+month//12; month=month%12+1
+    return date(year,month,min(day.day,monthrange(year,month)[1]))
+
+def completion_day(row):
+    try: return date.fromisoformat(str(row.get('completed_at') or '')[:10])
+    except ValueError: return date.fromisoformat(row['date'])
+
+def after_due(data,t):
+    """Next due date of a task that repeats a fixed time after its last completion (#186)."""
+    done=[completion_day(r) for rows in data['weeks'].values() for r in rows if r['task']==t['id'] and r.get('done') and not r.get('skipped')]
+    if done: return add_interval(max(done),t.get('after_every',1),t.get('after_unit','days'))
+    return date.fromisoformat(t.get('start_date') or t.get('anchor'))
+
+def after_pending(data,t,before):
+    """An open occurrence before this date is still due; nothing new is planned until it is done."""
+    return any(r['task']==t['id'] and not closed(r) and not r.get('backlog_archived') and r['date']<before for rows in data['weeks'].values() for r in rows)
+
+def after_days(data,t,week,start,preview=False):
+    if after_pending(data,t,week.isoformat()): return [],0
+    due=after_due(data,t)
+    # A preview week only shows an occurrence that falls into it; an earlier one belongs to the current week.
+    if preview and due<week: return [],0
+    target=max(due,start,week)
+    days=[d for d in t['days'] if week+timedelta(days=d)>=target and (not t.get('start_date') or week+timedelta(days=d)>=date.fromisoformat(t['start_date']))]
+    return (days[:1],1) if days else ([],0)
+
+def ensure_after(data,today):
+    """Keep exactly the next occurrence of completion-based tasks in the current week."""
+    week=monday(today); key=week.isoformat(); rows=data['weeks'].get(key)
+    if rows is None: return False
+    changed=False; people={p['id']:p for p in effective_people(data)}
+    for t in data['tasks']:
+        if not is_planned(t) or t.get('mode')!='after': continue
+        own=[r for r in rows if r['task']==t['id'] and not closed(r) and not r.get('backlog_archived')]
+        auto=[r for r in own if r.get('after_next')]
+        if len(own)>len(auto) and auto:
+            # A reopened earlier occurrence wins over the follow-up that its completion had planned.
+            for r in auto: rows.remove(r)
+            changed=True; continue
+        if own or after_pending(data,t,key): continue
+        target=max(after_due(data,t),today)
+        day=next((d for d in sorted(t['days']) if week+timedelta(days=d)>=target),None)
+        if day is None or (t.get('start_date') and week+timedelta(days=day)<date.fromisoformat(t['start_date'])): continue
+        when=week+timedelta(days=day)
+        if not t.get('vacation_keep') and on_vacation(data,when): continue
+        device_only=t.get('assignment_kind')=='device' and not t['minutes']
+        load={i:sum(r['minutes'] for r in rows if r['person']==i and not r.get('skipped')) for i in people}
+        options=[] if device_only else [p for p in people.values() if available_on(p,when) and (not t['fixed'] or t['fixed']==p['id'])]
+        who=min(options,key=lambda p:(load[p['id']],p['id']))['id'] if options else ''
+        rid=f"{t['id']}:{key}:{day}:after:{target.isoformat()}"
+        rows.append({'id':rid,'after_next':True,**checklist_fields(t),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],**device_assignment_fields(t),'date':when.isoformat(),'person':who,'person_name':people[who]['name'] if who else t.get('assigned_device') or 'Nicht zugeteilt','done':False})
+        rows.sort(key=lambda x:(x['date'],x['name'],x['id'])); changed=True
+    return changed
 
 def available_on(person,day):
     return day.weekday() in person['days'] and day.isoformat() not in person.get('calendar_blocked',[]) and not any(a['start']<=day.isoformat()<=a['end'] for a in person.get('absences',[]))
@@ -547,7 +612,7 @@ def device_assignment_fields(t):
     return {k:t[k] for k in ('assignment_kind','assigned_device','machine_minutes') if k in t}
 
 def generate(data,week,existing=None,start=None):
-    start=start or week; people={p['id']:p for p in effective_people(data)}; load={i:0 for i in people}; history=dict(load); daily={}; used={}; rows=[]
+    preview=start is None; start=start or week; people={p['id']:p for p in effective_people(data)}; load={i:0 for i in people}; history=dict(load); daily={}; used={}; rows=[]
     budgets=[p['budget'] for p in people.values() if p.get('budget',0)>0]
     default_budget=sum(budgets)/len(budgets) if budgets else 1
     capacity={k:p.get('budget',0) or default_budget for k,p in people.items()}
@@ -567,7 +632,7 @@ def generate(data,week,existing=None,start=None):
         if t.get('mode')=='monthly':
             days=[d.weekday() for plan in month_plans if (d:=plan.get(t['id'])) and week<=d<week+timedelta(days=7)]
             return sorted(days),len(days)
-        allowed,count=schedule(t,week)
+        allowed,count=after_days(data,t,week,start,preview) if t.get('mode')=='after' else schedule(t,week)
         if t.get('mode')!='once' and not t.get('vacation_keep'):
             allowed=[d for d in allowed if not on_vacation(data,week+timedelta(days=d))]
         return allowed,min(count,len(allowed))
@@ -596,7 +661,7 @@ def generate(data,week,existing=None,start=None):
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name=t.get('assigned_device') or 'Nicht zugeteilt'
             prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),**({'device_suppressed':True} if (old_by_id.get(rid) or {}).get('device_suppressed') else {}),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],**device_assignment_fields(t),'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
-MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes')
+MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit')
 
 def add_task(data,task,today):
     """Add one task for household members without settings rights.
@@ -730,6 +795,7 @@ def ensure(data,today):
     if key not in data['weeks']:
         data['weeks'][key]=generate(data,week,start=today); changed=True
     changed=ensure_once(data,today) or changed
+    changed=ensure_after(data,today) or changed
     once_ids={t['id'] for t in data['tasks'] if t.get('mode')=='once'}
     for old in list(data['weeks']):
         if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) and not (r.get('one_time') and r['task'] in once_ids) for r in data['weeks'][old]):

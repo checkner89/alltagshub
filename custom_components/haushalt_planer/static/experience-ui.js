@@ -1,11 +1,11 @@
-import {installTaskWorkspace} from './task-workspace.js?v=0.79.3';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.79.3';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.79.3';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.79.3';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.79.3';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS} from './design-rules.js?v=0.79.3';
-import {phoneViewport} from './mobile-ui.js?v=0.79.3';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.79.3';
+import {installTaskWorkspace} from './task-workspace.js?v=0.80.0';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.80.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.80.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.80.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.80.0';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS} from './design-rules.js?v=0.80.0';
+import {phoneViewport} from './mobile-ui.js?v=0.80.0';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.80.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -680,10 +680,10 @@ function externalTodayMeals(p,data){
  const base=JSON.stringify([entity,data.today]),previous=r.externalMeals?.base===base?r.externalMeals:null;
  if(r.externalMeals?.key===key)return r.externalMeals;
  if(r.externalMealsPending===key)return previous||{ready:false,items:[]};
- r.externalMealsPending=key;const epoch=p.accessEpoch,user=p.hass.user?.id;
+ r.externalMealsPending=key;const epoch=p.accessEpoch,user=p.hass.user?.id,tab=p.tab;
  coalescedRead(p,JSON.stringify(['today-external-meals',user,epoch,key]),()=>p.request('calendar_read',{calendars:[entity],week:data.week}))
   .then(response=>(Array.isArray(response?.events)?response.events:[]).filter(e=>e?.calendar===entity).map(e=>({title:String(e.summary||'').trim().slice(0,160),date:p.mealDate?.(e.start)||String(e.start||'').slice(0,10)})).filter(e=>e.title&&e.date===data.today).slice(0,5),()=>[])
-  .then(items=>{if(record(p)!==r||r.externalMealsPending!==key)return;r.externalMealsPending='';r.externalMeals={key,base,ready:true,items};if(p.tab==='dashboard'&&permitted(p)&&p.data?.today===data.today)p.render()});
+  .then(items=>{if(record(p)!==r||r.externalMealsPending!==key)return;r.externalMealsPending='';r.externalMeals={key,base,ready:true,items};if(p.tab===tab&&permitted(p)&&p.data?.today===data.today&&!p.activeDialog&&!p.hasActiveEditor?.())p.render()});
  return previous||{ready:false,items:[]};
 }
 // Person filter and start area, saved per HA account through the existing dashboard layout endpoint.
@@ -893,8 +893,8 @@ function studioCards(p){
  return Array.isArray(items)?Object.fromEntries(['shopping','meals','family','hints','quick'].map(id=>[id,items.some(x=>x.id===id)])):legacy;
 }
 // Reminder rows for studio widgets outside the start page.
-function hintsBox(p,t){const box=el(p,'div');box.className='today-attention';intelligentToday(p,t,box,new Map(p.navigationGroups().flatMap(g=>g[3])),0);return box}
-export const studioHelpers={el,btn,go,record,permitted,todayCards,phoneViewport,updateWallClock,homeLayoutFields,hintsBox};
+function hintsBox(p,t){const box=el(p,'div');box.className='today-attention';const available=new Map(p.navigationGroups().flatMap(g=>g[3])),external=available.has('meals')?externalTodayMeals(p,p.data):{ready:true,items:[]};intelligentToday(p,t,box,available,external.ready?external.items.length:1);return box}
+export const studioHelpers={el,btn,go,record,permitted,todayCards,phoneViewport,updateWallClock,homeLayoutFields,hintsBox,externalTodayMeals};
 function dashboardStudio(p,t,main){renderStudio(p,t,main,studioHelpers)}
 
 function dashboard(p,t,main){
@@ -1399,7 +1399,7 @@ function tablet(p,t,main){
  if(p.tab!=='dashboard'||!['tablet','kiosk'].includes(p.getAttribute('data-device-mode'))||p.dashboardDraft)return;
  const bar=el(p,'section');bar.className='experience-tablet';const date=new Date(p.data.today+'T12:00:00');bar.append(el(p,'h2',date.toLocaleDateString(t('de-DE','en-GB'),{weekday:'long',day:'numeric',month:'long'})),el(p,'small',''));wallClock(p,bar,t);const weatherId=p.wallPreferences?.().weather,state=weatherId?p.platformClient.entityStates('weather')[weatherId]:null;if(state&&state.state!=='unknown'&&state.state!=='unavailable'&&Number.isFinite(state.attributes?.temperature)){const weather=el(p,'p',String(state.attributes.temperature)+' '+String(state.attributes.temperature_unit||'')+' · '+String(state.state));weather.className='wall-weather';bar.append(weather)}
  const actions=el(p,'div');actions.className='experience-quick';const available=new Map(p.navigationGroups().flatMap(g=>g[3]));for(const key of ['week','my-tasks','shopping','meals','family'])if(available.has(key))actions.append(btn(p,available.get(key),()=>go(p,key)));
- actions.append(btn(p,t('Diskrete Ansicht','Discreet view'),()=>p.setWallDiscreet?.(true)));bar.append(actions);const overview=el(p,'div');overview.className='experience-wall-grid';const summary=todaySummary(p.data);if(available.has('my-tasks')||available.has('week')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Aufgaben heute','Tasks today')+' · '+summary.open));for(const task of summary.next){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<p.data.today?t('Überfällig','Overdue'):t('Heute','Today')));tile.append(row)}if(!summary.next.length)tile.append(el(p,'small',t('Heute keine offenen Aufgaben.','No open tasks today.')));overview.append(tile)}if(available.has('meals')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Heute essen wir','Today’s meals')));for(const item of (p.data.today_meals?.items||[]).slice(0,4))tile.append(el(p,'p',String(item.title||'')));if(!p.data.today_meals?.items?.length)tile.append(el(p,'small',t('Noch nicht geplant.','Not planned yet.')));overview.append(tile)}if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping experience-wall-tile';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));overview.append(section)}bar.append(overview);main.prepend(bar);updateWallClock(p)
+ actions.append(btn(p,t('Diskrete Ansicht','Discreet view'),()=>p.setWallDiscreet?.(true)));bar.append(actions);const overview=el(p,'div');overview.className='experience-wall-grid';const summary=todaySummary(p.data);if(available.has('my-tasks')||available.has('week')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Aufgaben heute','Tasks today')+' · '+summary.open));for(const task of summary.next){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<p.data.today?t('Überfällig','Overdue'):t('Heute','Today')));tile.append(row)}if(!summary.next.length)tile.append(el(p,'small',t('Heute keine offenen Aufgaben.','No open tasks today.')));overview.append(tile)}if(available.has('meals')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Heute essen wir','Today’s meals')));const own=p.data.today_meals?.items||[],external=externalTodayMeals(p,p.data),titles=[...own.map(x=>String(x.title||'')),...external.items.map(x=>x.title)].filter(Boolean);for(const title of titles.slice(0,4))tile.append(el(p,'p',title));if(!titles.length&&external.ready)tile.append(el(p,'small',t('Noch nicht geplant.','Not planned yet.')));overview.append(tile)}if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping experience-wall-tile';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));overview.append(section)}bar.append(overview);main.prepend(bar);updateWallClock(p)
 }
 const css=String.raw`
 :host main .family-plan-shortcut{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px;margin:0;border:1px solid var(--line);border-radius:16px;box-shadow:none;background:var(--surface);min-width:0}
