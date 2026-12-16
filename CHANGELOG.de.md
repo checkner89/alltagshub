@@ -2,6 +2,13 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.79.1
+
+- Audit R3: sichere Automationsabschlüsse, klarere Tagesübersicht und Kontexthilfe, mobile Formulare und Tablet-Navigation.
+- Aufgaben mit Startdatum, mehreren Terminen pro Woche, flexibler Monatsverteilung und Haushaltsurlaub.
+- Geräte als Zuständige mit getrenntem menschlichem Aufwand und Maschinenlaufzeit; wiederherstellbares Rückstandsarchiv.
+- Demo-Navigation, Schnellanlage und Designvorschau verbessert; Kalenderabstände, Vorräte, Eingabeprüfung und Rezeptsuche überarbeitet.
+
 ## 0.79.0
 
 - Geführte Rundgänge direkt auf der bestehenden Oberfläche: Spotlight, Fortschritt, Zurück, Überspringen und Fortsetzen.
