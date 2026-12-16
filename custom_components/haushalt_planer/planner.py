@@ -21,7 +21,7 @@ def reset_household(data,confirmation):
     return result
 
 def preferences(data):
-    return {'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','vacation_mode','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night')}}
+    return {'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 
@@ -32,6 +32,16 @@ def clean_preferences(value):
         if k in ('ai_text_entity','ai_image_entity'):
             if not isinstance(v,str) or (v and not re.fullmatch(r'ai_task\.[a-z0-9_]{1,200}',v)):
                 raise ValueError('Ungültiger KI-Anbieter.')
+        elif k=='vacations':
+            if not isinstance(v,list) or len(v)>100: raise ValueError('Ungültige Urlaubszeiträume.')
+            periods=[]
+            for item in v:
+                if not isinstance(item,dict): raise ValueError('Ungültiger Urlaub.')
+                try: a,b=date.fromisoformat(item['start']),date.fromisoformat(item['end'])
+                except (ValueError,TypeError,KeyError): raise ValueError('Ungültiger Urlaub.')
+                if b<a or (b-a).days>366: raise ValueError('Ungültiger Urlaubszeitraum.')
+                periods.append({'start':a.isoformat(),'end':b.isoformat()})
+            result[k]=sorted(periods,key=lambda x:(x['start'],x['end']))
         elif k=='holiday_region':
             if not isinstance(v,str) or (v and not re.fullmatch(r'DE-(BW|BY|BE|BB|HB|HH|HE|MV|NI|NW|RP|SL|SN|ST|SH|TH)',v)): raise ValueError('Ungültiges Bundesland.')
         elif k=='wall_idle':
@@ -51,6 +61,10 @@ def clean_device(value):
     if not entity: return {}
     if not isinstance(entity,str) or not re.fullmatch(r'[a-z0-9_]+\.[a-z0-9_]+',entity) or not all(isinstance(v,str) and 0<len(v)<=100 and v not in ('unknown','unavailable') for v in (before,after)) or before==after: raise ValueError('Ungültige Geräteverknüpfung.')
     return {'entity':entity,'from':before,'to':after}
+
+def on_vacation(data,day):
+    stamp=day.isoformat()
+    return any(x['start']<=stamp<=x['end'] for x in preferences(data)['vacations'])
 
 def effective_people(data):
     cache=data.get('calendar_cache',{})
@@ -143,7 +157,7 @@ def presence_status(person, states):
 
 def reminder_jobs(data,today,clock,language='de',presence=None):
     """Pure selection; caller persists daily deduplication before dispatch."""
-    if preferences(data)['vacation_mode']: return []
+    if preferences(data)['vacation_mode'] or on_vacation(data,today): return []
     stamp=today.isoformat()
     sent=data.get('reminder_sent',{})
     jobs=[]
@@ -321,6 +335,9 @@ def clean(people,tasks,today=None):
             if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
             t.append({**base,'days':[due.weekday()],'count':1,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':'once','every':1,'monthday':1,'anchor':monday(due).isoformat(),'due_date':due.isoformat(),'device':clean_device(x.get('device',{}))})
             continue
+        vacation_keep=x.get('vacation_keep',False)
+        monthly_flexible=x.get('monthly_flexible',False)
+        if type(vacation_keep) is not bool or type(monthly_flexible) is not bool: raise ValueError('Ungültige Planungsoption.')
         every=num(x.get('every',1),1,52)
         monthday=num(x.get('monthday',1),1,31)
         if not allowed: raise ValueError('Mindestens einen erlaubten Tag auswählen.')
@@ -332,9 +349,37 @@ def clean(people,tasks,today=None):
         except (ValueError,TypeError): raise ValueError('Ungültiger Intervallstart.')
         if mode!='weekly': every=1; count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
-        t.append({**base,'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'start_date':start_date.isoformat()} if start_date else {}),'device':clean_device(x.get('device',{}))})
+        t.append({**base,'days':allowed,'count':count,'minutes':num(x.get('minutes'),1,480),'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'vacation_keep':True} if vacation_keep else {}),**({'monthly_flexible':True} if monthly_flexible and mode=='monthly' else {}),**({'start_date':start_date.isoformat()} if start_date else {}),'device':clean_device(x.get('device',{}))})
     if len({x['id'] for x in t})!=len(t): raise ValueError('Doppelte Aufgaben-ID.')
     return p,t
+
+def monthly_dates(data,year,month):
+    """Deterministic month-wide balancing; fixed dates retain priority."""
+    length=monthrange(year,month)[1]
+    dates=[date(year,month,n) for n in range(1,length+1)]
+    load={d:0 for d in dates}
+    result={}
+    tasks=sorted((t for t in data['tasks'] if is_planned(t)),key=lambda t:(bool(t.get('monthly_flexible')),-t['minutes'],t['id']))
+    # Estimate non-monthly work per eligible day and preserve fixed monthly dates.
+    for t in tasks:
+        if t.get('mode')=='monthly': continue
+        for d in dates:
+            allowed,count=schedule(t,monday(d))
+            if d.weekday() in allowed and (t.get('mode')=='once' or t.get('vacation_keep') or not on_vacation(data,d)):
+                load[d]+=t['minutes']*count/max(1,len(allowed))
+    for t in tasks:
+        if t.get('mode')!='monthly': continue
+        candidates=[d for d in dates if d.weekday() in t['days'] and d.isoformat()>=t.get('start_date','') and (t.get('vacation_keep') or not on_vacation(data,d))]
+        if not candidates: continue
+        target=min(t.get('monthday',1),length)
+        if t.get('monthly_flexible'):
+            # Balance against all other work and prefer a spread across the month.
+            chosen=min(candidates,key=lambda d:(load[d],abs(d.day-(1+sum(ord(c) for c in t['id'])%length)),d.day))
+        else:
+            chosen=next((d for d in candidates if d.day>=target),candidates[-1])
+        result[t['id']]=chosen
+        load[chosen]+=t['minutes']
+    return result
 
 def schedule(t,week):
     """Return (allowed day indexes in this week, number of occurrences)."""
@@ -488,6 +533,16 @@ def generate(data,week,existing=None,start=None):
         who=r['person']
         if who in load and not r.get('skipped'): load[who]+=r['minutes']; daily[who,day]=daily.get((who,day),0)+r['minutes']
     tasks={t['id']:t for t in data['tasks']}
+    months={(d.year,d.month) for d in (week,week+timedelta(days=6))}
+    month_plans=[monthly_dates(data,y,m) for y,m in sorted(months)]
+    def planned_days(t):
+        if t.get('mode')=='monthly':
+            days=[d.weekday() for plan in month_plans if (d:=plan.get(t['id'])) and week<=d<week+timedelta(days=7)]
+            return sorted(days),len(days)
+        allowed,count=schedule(t,week)
+        if t.get('mode')!='once' and not t.get('vacation_keep'):
+            allowed=[d for d in allowed if not on_vacation(data,week+timedelta(days=d))]
+        return allowed,min(count,len(allowed))
     old_by_id={r['id']:r for r in existing or []}
     completed_once={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time') and closed(r)}
     for r in existing or []:
@@ -495,12 +550,12 @@ def generate(data,week,existing=None,start=None):
     for r in existing or []:
         if closed(r) or r['date']<start.isoformat() or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
-        if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in t['days'] or day in prev or len(prev)>=schedule(t,week)[1] or (who and (who not in people or not available_on(people[who],date.fromisoformat(r['date'])))): continue
+        if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in planned_days(t)[0] or day in prev or len(prev)>=planned_days(t)[1] or (who and (who not in people or not available_on(people[who],date.fromisoformat(r['date'])))): continue
         row=dict(r,name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),minutes=t['minutes'],person_name=people[who]['name'] if who else 'Nicht zugeteilt',**checklist_fields(t,r))
         preserve(row)
     for t in sorted((t for t in data['tasks'] if is_planned(t)),key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
         prev=used.setdefault(t['id'],set())
-        allowed,count=schedule(t,week)
+        allowed,count=planned_days(t)
         if t.get('mode')=='once' and t['id'] in completed_once: continue
         for _ in range(max(0,count-len(prev))):
             available=[d for d in allowed if d not in prev and (t.get('mode')=='once' or week+timedelta(days=d)>=start)]
@@ -513,7 +568,7 @@ def generate(data,week,existing=None,start=None):
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name='Nicht zugeteilt'
             prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),**({'device_suppressed':True} if (old_by_id.get(rid) or {}).get('device_suppressed') else {}),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
-MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','days','count','fixed','mode','every','monthday','due_date','start_date','minutes')
+MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes')
 
 def add_task(data,task,today):
     """Add one task for household members without settings rights.
@@ -545,14 +600,14 @@ def add_absence(data,person_id,start,end,today):
     configure(data,people,data['tasks'],today)
     return True
 
-def configure(data,people,tasks,today):
+def configure(data,people,tasks,today,force_replan=False):
     """Update the catalog without reshuffling the plan for catalog-only changes."""
     old_people,old_tasks=clean(data['people'],data['tasks'],today)
     new_people,new_tasks=clean(people,tasks,today)
     def planning(items):
         return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','priority','checklist','project')} for t in items if is_planned(t)}
     def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity','food')} for x in items]
-    replan=availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
+    replan=force_replan or availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     old_once={t['id']:t for t in old_tasks if t.get('mode')=='once'}
     new_lookup={t['id']:t for t in new_tasks}
     for key,items in data['weeks'].items():
