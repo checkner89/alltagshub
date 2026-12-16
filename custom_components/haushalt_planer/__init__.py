@@ -609,6 +609,7 @@ async def ws_change(hass,connection,msg):
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 previous_reminders={p['id']:p.get('reminder',{}) for p in data['people']}
+                old_vacations=preferences(data)['vacations']
                 prefs=clean_preferences(payload.get('preferences',preferences(data)))
                 data.setdefault('settings',{}).update(prefs)
                 if 'meal_calendar' in payload:
@@ -619,7 +620,7 @@ async def ws_change(hass,connection,msg):
                 rooms=resolve_room_links(rooms,data.get('rooms',[]),area_catalog(hass))
                 data['rooms']=rooms
                 unlink_rooms(data,rooms); unlink_inventory_rooms(data,rooms)
-                configure(data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today)
+                configure(data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today,force_replan=old_vacations!=prefs['vacations'])
                 for person in data['people']:
                     cfg=person['reminder']; old=previous_reminders.get(person['id'],{})
                     if cfg['enabled'] and (not old.get('enabled') or old.get('service')!=cfg['service']) and not hass.services.has_service('notify',cfg['service']): raise ValueError('Benachrichtigungsgerät nicht verfügbar.')
