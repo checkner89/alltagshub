@@ -82,7 +82,10 @@ def mealie_recipe(raw):
         'notes':'\n'.join(x for x in notes if x)[:FIELDS['notes']],
         'nutrition':'',
         'link':_text(raw.get('orgURL'),FIELDS['link']),
-        'categories':list(dict.fromkeys(_names(raw.get('recipeCategory'))+_names(raw.get('tags'))))[:30],
+        'categories':_names(raw.get('recipeCategory'))[:30],
+        'tags':_names(raw.get('tags'))[:30],
+        'tools':_names(raw.get('tools'))[:30],
+        **({'rating':raw['rating']} if type(raw.get('rating')) is int and 0<=raw['rating']<=5 else {}),
         'favorite':False,'wantToCook':False,'images':[],
     }
     return 'mealie:'+source.strip()[:200],clean_recipe(value)

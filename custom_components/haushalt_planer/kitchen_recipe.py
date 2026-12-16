@@ -1,0 +1,114 @@
+"""Validated optional kitchen metadata. Legacy text remains a portable projection."""
+from datetime import date
+from decimal import Decimal, InvalidOperation
+import re
+
+NUTRIENTS = ('calories_kcal', 'protein_g', 'carbohydrate_g', 'fat_g', 'fiber_g', 'sugar_g', 'salt_g')
+MAX_ROWS = 200
+
+def _text(value, limit, required=False):
+    if not isinstance(value, str) or len(value) > limit or any(c in value for c in '\r\n\0'):
+        raise ValueError('Invalid kitchen field')
+    value = value.strip()
+    if required and not value:
+        raise ValueError('Ingredient name required')
+    return value
+
+def _labels(value):
+    if not isinstance(value, list) or len(value) > 30:
+        raise ValueError('Invalid kitchen labels')
+    return list(dict.fromkeys(x for raw in value if (x := _text(raw, 100))))
+
+def quantity(value):
+    """Explicit decimal field, not a heuristic interpretation of free text."""
+    if not isinstance(value, str) or len(value) > 20:
+        raise ValueError('Invalid ingredient quantity')
+    value = value.strip().replace(',', '.')
+    if not value:
+        return ''
+    if not re.fullmatch(r'\d{1,7}(?:\.\d{1,6})?', value):
+        raise ValueError('Use a decimal quantity without grouping')
+    try:
+        n = Decimal(value)
+    except InvalidOperation as err:
+        raise ValueError('Invalid ingredient quantity') from err
+    if not 0 < n <= 1000000:
+        raise ValueError('Ingredient quantity out of range')
+    return format(n.normalize(), 'f')
+
+def clean_rows(value, step_count):
+    if not isinstance(value, list) or len(value) > MAX_ROWS:
+        raise ValueError('Too many structured ingredients')
+    rows = []
+    for row in value:
+        if not isinstance(row, dict):
+            raise ValueError('Invalid ingredient row')
+        name = _text(row.get('name', ''), 120, True)
+        qty = quantity(row.get('quantity', ''))
+        unit = _text(row.get('unit', ''), 30)
+        steps = row.get('steps', [])
+        if not isinstance(steps, list) or len(steps) > 30 or any(type(x) is not int or not 1 <= x <= step_count for x in steps):
+            raise ValueError('Ingredient refers to a missing cooking step')
+        out = {'name': name, 'quantity': qty, 'unit': unit,
+               'group': _text(row.get('group', ''), 100),
+               'note': _text(row.get('note', ''), 300),
+               'alternative': _text(row.get('alternative', ''), 120),
+               'steps': sorted(set(steps))}
+        for flag in ('optional', 'pantry_staple'):
+            v = row.get(flag, False)
+            if type(v) is not bool:
+                raise ValueError('Invalid ingredient flag')
+            out[flag] = v
+        rows.append(out)
+    return rows
+
+def project_ingredients(rows):
+    """Keep human-readable text for old clients and recipe exchange formats."""
+    result = []
+    for row in rows:
+        line = ' '.join(x for x in (row['quantity'], row['unit'], row['name']) if x)
+        extras = [x for x in (row['group'], row['note'], ('Alternative: ' + row['alternative']) if row['alternative'] else '', 'optional' if row['optional'] else '', 'Grundvorrat / staple' if row['pantry_staple'] else '') if x]
+        result.append(line + (' (' + '; '.join(extras) + ')' if extras else ''))
+    text = '\n'.join(result)
+    if len(text) > 16000:
+        raise ValueError('Ingredient text is too long')
+    return text
+
+def clean_kitchen_fields(value, out):
+    """Only add present optional fields, so older backups/imports remain readable."""
+    for name in ('tags', 'cookbooks', 'tools'):
+        if name in value:
+            out[name] = _labels(value[name])
+    if 'rating' in value:
+        rating = value['rating']
+        if type(rating) is not int or not 0 <= rating <= 5:
+            raise ValueError('Rating must be 0–5')
+        out['rating'] = rating
+    if 'ingredient_rows' in value:
+        steps = sum(bool(x.strip()) for x in out.get('instructions', '').splitlines())
+        rows = clean_rows(value['ingredient_rows'], steps)
+        out['ingredient_rows'] = rows
+        if rows:
+            out['ingredients'] = project_ingredients(rows)
+    if 'nutrition_values' in value:
+        raw = value['nutrition_values']
+        if not isinstance(raw, dict) or set(raw) - set(NUTRIENTS):
+            raise ValueError('Invalid nutrition fields')
+        out['nutrition_values'] = {k: quantity(v) for k, v in raw.items() if v != ''}
+    if 'cooked_dates' in value:
+        raw = value['cooked_dates']
+        if not isinstance(raw, list) or len(raw) > 365:
+            raise ValueError('Invalid cooking history')
+        for d in raw:
+            if not isinstance(d, str) or len(d) != 10 or date.fromisoformat(d).isoformat() != d:
+                raise ValueError('Invalid cooking date')
+        out['cooked_dates'] = sorted(set(raw), reverse=True)
+
+def preserve_or_clear_rows(current, out):
+    """A legacy text-only edit must not leave a stale structured ingredient source."""
+    if current and current.get('ingredient_rows') and 'ingredient_rows' not in out:
+        if out.get('ingredients') != current.get('ingredients'):
+            out['ingredient_rows'] = []
+        else:
+            steps = sum(bool(x.strip()) for x in out.get('instructions', '').splitlines())
+            out['ingredient_rows'] = clean_rows(current['ingredient_rows'], steps)

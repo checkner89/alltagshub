@@ -5,6 +5,7 @@ import io
 import json
 import zipfile
 from uuid import uuid4
+from .kitchen_recipe import clean_kitchen_fields, preserve_or_clear_rows
 
 MAX_FILE=8*1024*1024
 MAX_IMAGES=6*1024*1024
@@ -38,6 +39,7 @@ def clean_recipe(value):
         except (ValueError,binascii.Error): raise ValueError('Ungültiges Rezeptbild.')
         if not (raw.startswith(b'\xff\xd8\xff') or raw.startswith(b'\x89PNG\r\n\x1a\n')): raise ValueError('Nur JPEG- und PNG-Rezeptbilder werden unterstützt.')
     out['images']=images
+    clean_kitchen_fields(value, out)
     return out
 
 def parse_mela(encoded):
@@ -81,7 +83,8 @@ def change_recipes(data,payload):
     else:
         item=next((x for x in items if x['id']==payload.get('id')),None)
         if item is None: raise ValueError('Rezept nicht gefunden.')
-        if action=='recipe_edit': item.update(clean_recipe(payload))
+        if action=='recipe_edit':
+            value=clean_recipe(payload); preserve_or_clear_rows(item, value); item.update(value)
         elif action=='recipe_delete': items.remove(item)
         elif action=='recipe_favorite':
             if type(payload.get('favorite')) is not bool: raise ValueError('Ungültiger Rezeptstatus.')

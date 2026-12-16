@@ -2,7 +2,7 @@
 from collections import defaultdict
 from datetime import timedelta
 from fractions import Fraction
-from .ingredients import UNITS, YIELD, parse_line
+from .ingredients import UNITS, YIELD, recipe_ingredients
 from .meals import meal_week, clean_servings
 from .pantry import ingredient_key
 
@@ -14,10 +14,7 @@ def _requirements(recipe, servings, base_override=0):
     scale = Fraction(round(servings * 6), original * 6)
     required = defaultdict(Fraction)
     unknown = 0
-    for line in recipe.get("ingredients", "").splitlines():
-        if not line.strip():
-            continue
-        parsed = parse_line(line)
+    for line, parsed in recipe_ingredients(recipe):
         if parsed is None:
             unknown += 1
             continue

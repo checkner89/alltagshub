@@ -4,6 +4,7 @@ from uuid import uuid4
 from collections import Counter
 from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
 from .recipe_media import REF
+from .kitchen_recipe import preserve_or_clear_rows
 PAGE=24
 
 def key(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
@@ -26,11 +27,13 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
     selected=next((c for c in counts if c==category),None)
     if cat and selected is None: selected=next((c for c in sorted(counts) if key(c)==cat),None)
     if selected and selected not in categories: categories[-1:]=[selected]
-    matches=[r for r in items if (not favorites or r['favorite']) and (not cat or any(key(c)==cat for c in r['categories'])) and (not q or q in key(r['title']) or q in key(' '.join([r['title'],r['ingredients'],*r['categories']])) )]
+    matches=[r for r in items if (not favorites or r['favorite']) and (not cat or any(key(c)==cat for c in r['categories'])) and (not q or q in key(r['title']) or q in key(' '.join([r['title'],r['ingredients'],*r['categories'],*r.get('tags',[]),*r.get('cookbooks',[]),*r.get('tools',[])])) )]
     matches.sort(key=lambda r:r['title'].casefold()); page=min(page,max(0,(len(matches)-1)//PAGE))
     result=[]; previews={}
     for r in matches[page*PAGE:(page+1)*PAGE]:
         row={k:r[k] for k in ('id','title','categories','yield','totalTime','favorite')}; row['images']=[]
+        for field in ('tags','cookbooks','tools','rating','cooked_dates'):
+            if field in r: row[field]=r[field]
         if thumbnails:
             image=_thumbnail(r,media,previews)
             if image: row['images']=[image]
@@ -84,7 +87,9 @@ def save_recipe(data,payload,media):
         elif REF.fullmatch(img): raise ValueError('Ungültiger Bildverweis.')
         else: ref=media.save(img)
         if ref not in out['images']: out['images'].append(ref)
-    if current: current.update(out)
+    if current:
+        preserve_or_clear_rows(current, out)
+        current.update(out)
     else:
         uid=uuid4().hex; items.append({'id':uid,'mela_id':uid,**out})
 

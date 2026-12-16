@@ -19,6 +19,26 @@ def parse_line(line):
     if not 0<qty<=1000000 or not name or len(name)>120 or re.search(r'[/;()\[\]]|\b(?:oder|or|optional)\b',name,re.I): return None
     return name,unit,qty*factor
 
+def recipe_ingredients(recipe):
+    """Yield source labels and exact known quantities, never infer package sizes."""
+    rows = recipe.get('ingredient_rows') or []
+    if not rows:
+        for line in recipe.get('ingredients', '').splitlines():
+            if line.strip():
+                yield line, parse_line(line)
+        return
+    for row in rows:
+        if row.get('optional') or row.get('pantry_staple'):
+            continue
+        name = row['name']
+        unit = UNITS.get(row.get('unit', '').casefold().rstrip('.'))
+        qty = row.get('quantity')
+        if qty and unit:
+            canonical, factor = unit
+            yield name, (name, canonical, Decimal(qty)*factor)
+        else:
+            yield ' '.join(x for x in (qty, row.get('unit'), name) if x), None
+
 def ingredient_report(data,start,day=None):
     recipes={r['id']:r for r in data.get('recipes',[])}
     totals={}; manual=[]; missing_recipes=[]; line_count=0
@@ -32,17 +52,17 @@ def ingredient_report(data,start,day=None):
         if type(original) is not int or not 1<=original<=100:
             manual.append({'recipe':r['title'],'line':'Portionsangabe / servings: '+r.get('yield','')}); continue
         scale=Decimal(round(meal['servings']*6))/Decimal(original*6)
-        for line in r.get('ingredients','').splitlines():
-            if not line.strip(): continue
+        for line, parsed in recipe_ingredients(r):
             line_count+=1
             if line_count>10000: raise ValueError('Zu viele Zutaten für eine Wochenberechnung.')
-            parsed=parse_line(line)
             if not parsed:
                 manual.append({'recipe':r['title'],'line':line[:500]}); continue
             name,unit,qty=parsed; key=(ingredient_key(name),unit)
             if key not in totals and len(totals)>=1000: raise ValueError('Zu viele unterschiedliche Zutaten.')
-            row=totals.setdefault(key,{'name':name,'unit':unit,'needed':Decimal(0),'stock':Decimal(0),'category':'other'})
+            row=totals.setdefault(key,{'name':name,'unit':unit,'needed':Decimal(0),'stock':Decimal(0),'category':'other','sources':[]})
             row['needed']+=qty*scale
+            if len(row['sources'])<100:
+                row['sources'].append({'recipe':r['title'],'date':meal['date'],'meal_id':meal['id']})
     stock_units={}
     for stock in data.get('pantry',[]):
         unit=stock['unit']
