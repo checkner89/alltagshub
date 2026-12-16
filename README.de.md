@@ -153,9 +153,3 @@ Apache License 2.0, siehe [LICENSE](LICENSE). Die Lizenz gilt für den Code, nic
 Der Startseiteneditor schützt offene Entwürfe. Bei Kalenderfehlern hilft die Wiederholen-Funktion. Einkaufsvorschauen nennen unklare Rezeptzutaten einzeln zur Prüfung.
 
 Eine Aufgabe für heute braucht nur einen Titel. Projekte bündeln die Aufgaben mit Suche, Statusfiltern und direkter Anlage im passenden Projekt. Vorlagen bleiben in der Aufgabenbibliothek verfügbar. Die ausführliche Anleitung erklärt Schnellanlage und Planung.
-
-## Alltag: Aufgaben, Essensplan und Designs
-
-Neue Aufgaben lassen sich direkt mit einem beliebigen Fälligkeitsdatum anlegen. Aufgabenmeldungen unterscheiden Anlegen, Löschen, Erledigen und Wiederöffnen; die Rückkehr zur Herkunftsseite bleibt erhalten. Seiteneinstellungen sind über ein Zahnrad am Seitentitel erreichbar. Auf schmalen Geräten werden Einstellungsbereiche und Kalenderfilter kompakt angeboten. Im Essensplan können leere vergangene Wochentage eingeblendet werden. Mehrdeutige Rezeptmengen müssen vor der Skalierung geklärt werden; Packungsgewichte bleiben erhalten.
-
-Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann es über Startseite anpassen → Widget hinzugefügt werden. Es zeigt Planungsideen erst nach ausdrücklicher Zustimmung zur Datenübermittlung. Herbst und Halloween ergänzen die saisonalen Designs mit Laub, Kürbissen und Fledermäusen; die vorhandene Dekorations- und Bewegungssteuerung gilt auch hier. Der Einkaufsabgleich zeigt eine serverseitig berechnete Vorschau über neue, geänderte und wegfallende Positionen für die gewählte Liste (bis zu zwölf Beispiele je Änderungsart, weitere Anzahl). Manuelle und gekaufte Einträge bleiben unverändert. Ziele zeigen die aktuelle Woche und fehlende Punkte.
