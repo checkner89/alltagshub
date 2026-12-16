@@ -153,3 +153,7 @@ Apache License 2.0, see [LICENSE](LICENSE). The license covers the code, not the
 The start page editor protects open drafts. Calendar errors offer Retry. Shopping previews identify ambiguous recipe ingredients for individual review.
 
 A task for today needs only a title. Projects group tasks with search, status filters and task creation in the right project. Templates remain available in the task library. The user guide explains quick creation and scheduling.
+
+## R5 development preview (target 0.78.0, not released)
+
+The development branch revises task editors and feedback: free date selection, explicit create/delete messages, return to the originating page and compact mobile actions. Page settings use a gear beside the title; settings and calendar filters use compact selection controls. Empty past weekdays can be shown in the meal plan. Ambiguous recipe quantities require clarification before scaling, while package weights are preserved. Full acceptance testing, remaining R5 stories and release are outstanding. The version remains 0.77.1 until acceptance.
