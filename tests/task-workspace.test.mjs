@@ -115,7 +115,7 @@ test('quick dates follow the household date across month, year and leap-day boun
 test('quick date switch preserves task title, project and original cancellation baseline',async()=>{
  const p=new Panel();await p.openQuickTask('Kitchen');const task=p.draft.tasks[0];task.name='Clean oven';const baseline=p.taskEditorBaseline;
  const click=key=>p.click({composedPath:()=>[{dataset:{action:'quick-task-date',id:key}}]});
- await click('tomorrow');assert.equal(task.due_date,'2026-12-15');assert.equal(task.name,'Clean oven');assert.equal(task.project,'Kitchen');assert.equal(p.taskEditorBaseline,baseline);assert.match(p.singleTaskView(),/Save for tomorrow/);
+ await click('tomorrow');assert.equal(task.due_date,'2026-12-15');assert.equal(task.name,'Clean oven');assert.equal(task.project,'Kitchen');assert.equal(p.taskEditorBaseline,baseline);const html=p.singleTaskView();assert.match(html,/Save task/);assert.match(html,/data-id="tomorrow" aria-pressed="true"/);assert.match(html,/type="date" data-quick-task-custom-date value="2026-12-15"/);assert.doesNotMatch(html,/Save for tomorrow/);
  p.conflict=true;await click('today');assert.equal(task.due_date,'2026-12-15');p.conflict=false;
  await click('today');assert.equal(task.due_date,data.today);await click('tomorrow');
  await p.click({composedPath:()=>[{dataset:{action:'quick-task-details'}}]});assert.equal(task.due_date,'2026-12-15');assert.match(p.singleTaskView(),/quick-task-back.*full editor$/);

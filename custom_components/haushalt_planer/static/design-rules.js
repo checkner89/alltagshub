@@ -488,4 +488,57 @@ export const RELEASE077_CSS=String.raw`
 :host main .finance-start{display:grid;gap:8px;justify-items:start}
 :host main .finance-start p{margin:0;color:var(--muted)}
 @media(max-width:600px){:host main .pageintro:has(>.page-studio-actions){align-items:flex-start}:host main .page-studio-customize span{font-size:13px}}
+
+/* R5 compact headers, settings, shared metrics and project controls */
+:host main .page-studio-customize:not(#x){display:grid;place-items:center;min-width:44px;width:44px;min-height:44px;height:44px;padding:0!important;flex:none}
+:host main .page-studio-customize .studio-icon{width:22px;height:22px}
+:host main .pageintro:has(>.page-studio-actions)>div:first-child{min-width:0;flex:1}
+:host .r5-settings-nav{container-type:inline-size;min-width:0}
+:host .r5-settings-switcher{display:none;margin:0 0 12px}
+:host .r5-settings-switcher summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-weight:650;cursor:pointer;list-style:none}
+:host .r5-settings-switcher summary::after{content:"⌄";font-size:20px}
+:host .r5-settings-switcher[open] summary::after{content:"⌃"}
+:host .r5-settings-choices{display:grid;gap:4px;padding:6px;margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+:host .r5-settings-choices>button:not(#x){min-height:44px;width:100%;text-align:start;white-space:normal;overflow-wrap:normal;word-break:normal}
+:host .r5-settings-choices>button[aria-pressed=true]:not(#x){background:var(--accent-soft);color:var(--ink);font-weight:700}
+@container(max-width:680px){:host .r5-settings-nav>.settings-tabs:not(#x){display:none!important}:host .r5-settings-switcher{display:block}}
+@media(max-width:680px){:host .r5-settings-nav>.settings-tabs:not(#x){display:none!important}:host .r5-settings-switcher{display:block}}
+:host main .project-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+:host main .project-toolbar>label:first-child,:host main .project-toolbar>small,:host main .project-toolbar>button{grid-column:1/-1}
+:host main .project-toolbar>label{min-width:0}
+:host main .project-toolbar select{width:100%;min-height:44px}
+:host main .quick-task-custom-date{display:grid;gap:6px;min-width:0}
+:host main .quick-task-custom-date input{width:100%;min-height:44px}
+:host main .metrics:not(#x){grid-auto-rows:auto;align-items:stretch}
+:host main .metrics>section:has(>small:first-child+b:last-child){display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:4px;align-items:start;min-width:0}
+:host main .metrics>section>small{overflow-wrap:normal;word-break:normal}
+:host main .metrics>section>b{white-space:normal;overflow-wrap:normal;word-break:normal}
+:host main .settings-pageintro+form,:host main .r5-settings-nav+form{max-inline-size:100%}
+:host main .r5-settings-nav+form section:not(.people-settings)>.checkline{max-inline-size:720px}
+@media(max-width:680px){
+ :host main .pageintro:has(>.page-studio-actions){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 10px}
+ :host main .pageintro:has(>.page-studio-actions)>:first-child{grid-row:1;grid-column:1;min-width:0}
+ :host main .pageintro>.page-studio-actions{grid-row:1;grid-column:2;align-self:start;margin:0}
+ :host main .pageintro:has(>.page-studio-actions)>:not(:first-child):not(.page-studio-actions){grid-column:1/-1}
+ :host main .task-workspace-actions:not(#x){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;margin:0;gap:8px}
+ :host main .task-workspace-actions>button:not(#x){min-width:0;min-height:44px;white-space:normal;overflow-wrap:normal;font-size:13px;padding:8px}
+ :host main .task.r5-task .draghandle{display:none}
+ :host main .task.r5-task .task-options summary{min-width:44px;min-height:44px;display:grid;place-items:center}
+ :host main .task.r5-task .task-options[open] summary{width:44px;margin-inline-start:auto}
+}
+@media(max-width:420px){:host main .metrics.three:not(#x){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){:host main .project-toolbar{grid-template-columns:1fr}}
+
+:host main .r5-calendar-filter{min-width:0;max-width:100%;margin:0}
+:host main .r5-calendar-filter summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;list-style:none;background:var(--surface)}
+:host main .r5-calendar-filter[open]{flex-basis:100%}
+:host main .r5-calendar-filter .calendar-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;padding:8px 0}
+:host main .r5-calendar-filter select{min-width:0;min-height:44px;width:100%}
+:host main .r5-filter-actions{display:flex;gap:8px;grid-column:1/-1}
+:host main .r5-filter-actions button{flex:1;min-height:44px}
+:host main .calendar-event-views{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+:host main .calendar-event-views button:not(#x){flex:1;min-width:0;min-height:44px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;font-size:13px}
+:host main .calendar-event-views button[aria-pressed=true]:not(#x){box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+:host .appearance-choice span{overflow-wrap:normal;word-break:normal;hyphens:auto}
+:host .appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
 `;

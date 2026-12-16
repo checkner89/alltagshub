@@ -2,9 +2,9 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.77.1';
-import {studioHelpers} from './experience-ui.js?v=0.77.1';
-import {customNavIcons} from './design-system.js?v=0.77.1';
+import {renderStudioScope} from './dashboard-studio.js?v=0.78.0';
+import {studioHelpers} from './experience-ui.js?v=0.78.0';
+import {customNavIcons} from './design-system.js?v=0.78.0';
 
 export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
@@ -12,6 +12,13 @@ export const CUSTOM_PAGES_MAX=12;
 const FIXED=':is(aside.workspace-sidebar,nav,.pageintro,.notice,.error,.experience-offline,style,script,template,dialog,.device-tools,.device-settings,.studio-toolbar,.studio-grid,.org-popup)';
 const BLOCK=':is(section,div,details,article,form,ul,ol,table,aside,fieldset)';
 const {el,btn,record,permitted}=studioHelpers;
+function compactCustomize(button,t){
+ button.classList.add('page-studio-customize');
+ button.setAttribute('aria-label',t('Seite anpassen','Customize page'));
+ button.title=t('Seite anpassen','Customize page');
+ button.innerHTML='<svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/></svg>';
+}
+
 
 // FNV-1a, short and stable. Keys must match /^section-[a-z0-9]+$/ and stay below 24 characters.
 export function sectionKey(signature){let h=0x811c9dc5;for(const ch of String(signature)){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return 'section-'+h.toString(36).padStart(7,'0').slice(0,8)}
@@ -56,7 +63,7 @@ export function installPagesUI(Panel,locale){
  Panel.prototype.navigationGroups=function(){
   const g=groups.call(this);if(!eligible(this))return g;
   const pages=customPages(this);for(const page of pages)customNavIcons.set('mypage:'+page.id,CUSTOM_PAGE_ICONS.includes(page.icon)?page.icon:'star');
-  // "New page" lives under Manage; the group "My pages" appears only once there are own pages (0.77.1).
+  // "New page" lives under Manage; the group "My pages" appears only once there are own pages (0.78.0).
   const admin=g.find(x=>x[0]==='admin'),create=pages.length<CUSTOM_PAGES_MAX?[['mypage-new',t('Neue Seite','New page')]]:[];
   if(admin)admin[3].push(...create);
   if(pages.length||!admin){const at=g.findIndex(x=>x[0]==='admin');g.splice(at<0?g.length:at,0,['mine',t('Meine Seiten','My pages'),'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',[...pages.map(x=>['mypage:'+x.id,x.title]),...(admin?[]:create)]])}
@@ -107,7 +114,7 @@ export function installPagesUI(Panel,locale){
    persist:(base,device,items)=>({...base,custom_pages:(base.custom_pages||[]).map(x=>x.id===page.id?{...x,studio:{...(x.studio||{}),[device]:items}}:x)}),
    defaults:({allowed})=>[{id:'tasks',size:'l'},{id:'notes',size:'m'}].filter(x=>allowed.has(x.id)),
    text:{customize:t('Seite anpassen','Customize page'),edit:t('Seite bearbeiten','Edit page'),saved:t('Seite gespeichert.','Page saved.'),region:page.title},
-   placeCustomize:button=>actions.append(button),
+   placeCustomize:button=>{compactCustomize(button,t);actions.append(button)},
    placeToolbar:entry=>intro.after(entry),
    moreExtras:panel=>panel.append(pageSettings(this,page,t)),
    unchanged:()=>{const note=el(this,'p',t('Diese Seite ist auf diesem Gerät noch leer. Mit „Seite anpassen“ fügst du Widgets hinzu.','This page is still empty on this device. Add widgets with “Customize page”.'));note.className='studio-empty';note.setAttribute('role','status');slot.replaceWith(note)},
@@ -156,7 +163,7 @@ export function installPageLayoutUI(Panel,locale){
    persist:(base,device,items)=>({...base,pages:{...(base.pages||{}),[tab]:{...(base.pages?.[tab]||{}),[device]:items}}}),
    defaults:()=>[],
    text:{customize:t('Seite anpassen','Customize page'),edit:t('Seite bearbeiten','Edit page'),saved:t('Seite gespeichert.','Page saved.'),region:t('Bereiche dieser Seite','Sections of this page')},
-   placeCustomize:button=>{button.classList.add('page-studio-customize');if(!actions){actions=el(this,'div');actions.className='page-studio-actions';intro.append(actions)}actions.append(button)},
+   placeCustomize:button=>{compactCustomize(button,t);if(!actions){actions=el(this,'div');actions.className='page-studio-actions';intro.append(actions)}actions.append(button)},
    placeToolbar:entry=>intro.after(entry),
    mount:(studio,{edit})=>{
     const toolbar=root.querySelector(':scope>.studio-toolbar')||intro;

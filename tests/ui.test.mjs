@@ -1,3 +1,5 @@
+import {taskMutationNotice} from '../custom_components/haushalt_planer/static/task-feedback.js';
+import {ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient} from '../custom_components/haushalt_planer/static/recipe-quantity.js';
 import './task-workspace.test.mjs';
 import {NAV_ICON_PATHS,navIconPath,navIconMarkup,displayDate,displayDates,formatVisibleDates} from '../custom_components/haushalt_planer/static/design-system.js';
 import './theme.test.mjs';
@@ -31,8 +33,23 @@ class FakeElement {
 const data={today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[],tasks:[{id:'t',name:'Staubsaugen <test>',description:'Beschreibung',planned:false}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true};
 for(const lang of ['de','en']){
   const src=readFileSync(new URL('../custom_components/haushalt_planer/static/panel_'+lang+'.js',import.meta.url),'utf8');
-  const Panel=new Function('HTMLElement','DESIGN_CSS','PlatformClient','consumeAndroidRoute','navIconMarkup','displayDate','displayDates','formatVisibleDates','displayDateTime','displayMonth','formatDuration','setDateLanguage',src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(FakeElement,DESIGN_CSS,PlatformClient,consumeAndroidRoute,navIconMarkup,displayDate,displayDates,formatVisibleDates,displayDateTime,displayMonth,formatDuration,setDateLanguage);
+  const Panel=new Function('taskMutationNotice','ambiguousRecipeNumbers','normalizeRecipeNumber','isPackagedIngredient','HTMLElement','DESIGN_CSS','PlatformClient','consumeAndroidRoute','navIconMarkup','displayDate','displayDates','formatVisibleDates','displayDateTime','displayMonth','formatDuration','setDateLanguage',src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(taskMutationNotice,ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient,FakeElement,DESIGN_CSS,PlatformClient,consumeAndroidRoute,navIconMarkup,displayDate,displayDates,formatVisibleDates,displayDateTime,displayMonth,formatDuration,setDateLanguage);
   const make=()=>{const p=new Panel();p._hass={user:{is_admin:true},states:{},services:{notify:{}}};p.data=structuredClone(data);return p};
+  test(lang+' R5 task deletion uses correct notice, persists response and never reports failed writes as successful',async()=>{
+    const p=make();p.tab='my-tasks';p.taskFocusId='t';p.taskFocusReturn='catalog';p.draft={tasks:[]};p.render=()=>{};p.askDialog=async()=>{throw new Error('Task success must not block')};
+    p.request=async()=>({...p.data,tasks:[]});await p.mutate({action:'configure',tasks:[]});
+    assert.equal(p.notice,lang==='de'?'Aufgabe gelöscht.':'Task deleted.');assert.equal(p.data.tasks.length,0);assert.equal(p.tab,'catalog');
+    const q=make();q.taskFocusId='t';q.taskFocusReturn='catalog';q.draft={tasks:[]};q.render=()=>{};q.notice='Old success';q.request=async()=>{throw Error('Network failed')};
+    await q.mutate({action:'configure',tasks:[]});assert.equal(q.notice,'');assert.equal(q.error,'Network failed');assert.equal(q.data.tasks.length,1);assert.equal(q.taskFocusId,'t');
+  });
+  test(lang+' R5 explicit numeric interpretation and original packaging weights',()=>{
+    const p=make();assert.deepEqual(ambiguousRecipeNumbers('1.000 g Mehl\n1,234 kg Reis'),['1.000','1,234']);
+    assert.equal(p.recipeScaled('1.000 g Mehl',2,4),'1.000 g Mehl');
+    assert.equal(p.recipeScaled(normalizeRecipeNumber('1.000 g Mehl','1.000','group'),2,4),'2000 g Mehl');
+    assert.equal(normalizeRecipeNumber('1.234 kg Reis','1.234','decimal'),'1.2340 kg Reis');
+    assert.equal(isPackagedIngredient('2 Dosen Tomaten (400 g)'),true);
+    assert.match(p.recipeScaled('2 Dosen Tomaten (400 g)',2,4,true),/^4 Dosen Tomaten \((?:à |each )?400 g\)$/);
+  });
   test(lang+' setup preset is opt-in and changes only the draft',()=>{const p=make();p.wizard=true;p.editTab='general';p.draft={preferences:{family_enabled:false,ai_enabled:false,finance_enabled:false}};p.render=()=>{};p.applySetupPreset('family');assert.equal(p.draft.preferences.family_enabled,true);assert.equal(p.draft.preferences.shopping_enabled,true);assert.equal(p.draft.preferences.ai_enabled,false);assert.equal(p.draft.preferences.finance_enabled,false);assert.equal(p.data.preferences.family_enabled,undefined);p.applySetupPreset('constructor');p._hass.user.is_admin=false;p.applySetupPreset('kitchen');assert.equal(p.draft.preferences.recipes_enabled,undefined)});
   test(lang+' local shopping destinations, custom categories and product editor',async()=>{const p=make();p.tab='shopping';p.data.shopping_lists=[{id:'store',name:'Local store',order:p.shoppingCategories().map(x=>x[0]).reverse()}];p.data.shopping=[{id:'a',name:'Default milk',category:'other',done:false},{id:'b',name:'Store bread',category:'bakery',custom_category:'Breakfast section',list_id:'store',done:false}];p.data.shopping_products=[];assert.match(p.shoppingView(),/Default milk/);assert.doesNotMatch(p.shoppingView(),/Store bread/);p.kitchenList='store';p.shoppingDraft=p.blankShopping();assert.match(p.shoppingView(),/Store bread/);assert.match(p.shoppingView(),/Breakfast section/);assert.doesNotMatch(p.shoppingView(),/Default milk/);assert.equal(p.shoppingDraft.list_id,'store');await p.kitchenAct('kitchen-product-new');assert.ok(p.hasActiveEditor());assert.match(p.shoppingView(),/data-kitchen-product="barcode"/);await p.kitchenAct('kitchen-product-cancel');assert.equal(p.kitchenProductDraft,null);});
   test(lang+' kitchen templates and local stock history are escaped',()=>{const p=make();p.data.meal_templates=[{id:'x',name:'<template>',rows:[{}]}];assert.match(p.kitchenMealTools(),/&lt;template&gt;/);p.data.pantry=[{id:'stock',name:'<stock>'}];p.data.pantry_history=[{stock_id:'stock',date:'2026-11-29',before:3,after:2,unit:'kg',kind:'consume'}];assert.match(p.kitchenHistory(),/&lt;stock&gt;/);assert.match(p.kitchenHistory(),/3 → 2/);assert.equal(p.kitchenRecipes().length,3);});
@@ -695,3 +712,5 @@ test('dashboard studio adapts layouts per device and filters task rows',async()=
  assert.deepEqual(filterCalendarEvents(rows,{query:'missing'},allowed),[]);
  assert.equal(rows.length,3);
  });
+
+test('R5 task feedback distinguishes creation, removal, completion and reopening',()=>{assert.equal(taskMutationNotice({action:'configure'},{focused:true,deleted:true}),'Task deleted.');assert.equal(taskMutationNotice({action:'toggle',done:false}),'Task reopened.');assert.equal(taskMutationNotice({action:'toggle',done:true}),'Task completed.');assert.equal(taskMutationNotice({action:'configure'},{}),'');});
