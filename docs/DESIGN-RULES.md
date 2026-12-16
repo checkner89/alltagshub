@@ -136,3 +136,8 @@ Every module page offers "Customize page" in its heading, with the same edit bar
 ## R5 draft layout rules
 
 Keep the page customization control adjacent to the title with a 44 px target and an accessible name. On narrow screens use compact settings navigation, two-column task actions and a filter disclosure with explicit Apply and Reset. Keep long task labels readable, share metric label/value baselines, and avoid arbitrary word breaking in seasonal theme tiles. Verify each rule at 320–430 px, tablet and desktop in both languages and themes before release.
+
+
+### Mobile refinement (0.78.1)
+
+Keep the light/dark switch visible in the header, with a 44 px target and an accessible name. Each calendar disclosure has exactly one chevron; task and event filters remain distinct. The event view uses one compact segmented control. Metric cards share the same label, value and optional progress tracks within a row, including when a progress bar is missing. Meal plan past-day visibility uses a quiet text control below the date navigation. Verify in both languages and themes at narrow phone widths.

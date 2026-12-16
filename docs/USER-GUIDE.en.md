@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.78.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.78.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
@@ -861,3 +861,15 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 ![Halloween, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-halloween-playful.png)
 
 ![Choose settings section on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-section-mobile.png)
+
+
+### Mobile controls
+
+- Mobile header: light/dark mode stays directly accessible.
+- Calendar: one disclosure indicator per filter, distinct task and event filters, and a compact event view selector.
+- Metrics and points: equal-height cards and aligned values, including cards without progress bars.
+- Meal plan: a quieter past-days toggle, shown only when past days exist.
+
+![Calendar on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-polish-mobile.png)
+
+![Points and goals on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-goals-polish-mobile.png)

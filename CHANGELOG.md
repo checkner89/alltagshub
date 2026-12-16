@@ -2,6 +2,13 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.78.1
+
+- Mobile header: light/dark mode stays directly accessible.
+- Calendar: one disclosure indicator per filter, distinct task and event filters, and a compact event view selector.
+- Metrics and points: equal-height cards and aligned values, including cards without progress bars.
+- Meal plan: a quieter past-days toggle, shown only when past days exist.
+
 ## 0.78.0
 
 New tasks support arbitrary due dates. Feedback distinguishes creation, deletion, completion and reopening, and preserves the originating page. A gear beside page titles opens layout settings. Compact settings navigation and calendar filters support narrow devices. Empty past weekdays can be shown in the meal plan. Ambiguous recipe quantities require clarification before scaling, while package weights are preserved.

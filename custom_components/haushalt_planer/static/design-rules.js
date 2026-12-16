@@ -510,7 +510,7 @@ export const RELEASE077_CSS=String.raw`
 :host main .quick-task-custom-date{display:grid;gap:6px;min-width:0}
 :host main .quick-task-custom-date input{width:100%;min-height:44px}
 :host main .metrics:not(#x){grid-auto-rows:auto;align-items:stretch}
-:host main .metrics>section:has(>small:first-child+b:last-child){display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:4px;align-items:start;min-width:0}
+:host main .metrics>section{min-width:0}
 :host main .metrics>section>small{overflow-wrap:normal;word-break:normal}
 :host main .metrics>section>b{white-space:normal;overflow-wrap:normal;word-break:normal}
 :host main .settings-pageintro+form,:host main .r5-settings-nav+form{max-inline-size:100%}
@@ -526,7 +526,7 @@ export const RELEASE077_CSS=String.raw`
  :host main .task.r5-task .task-options summary{min-width:44px;min-height:44px;display:grid;place-items:center}
  :host main .task.r5-task .task-options[open] summary{width:44px;margin-inline-start:auto}
 }
-@media(max-width:420px){:host main .metrics.three:not(#x){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 @media(max-width:350px){:host main .project-toolbar{grid-template-columns:1fr}}
 
 :host main .r5-calendar-filter{min-width:0;max-width:100%;margin:0}
@@ -541,4 +541,36 @@ export const RELEASE077_CSS=String.raw`
 :host main .calendar-event-views button[aria-pressed=true]:not(#x){box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
 :host .appearance-choice span{overflow-wrap:normal;word-break:normal;hyphens:auto}
 :host .appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
+
+/* 0.78.1: one layout per metric row, one disclosure indicator, and quiet calendar controls. */
+:host main .metrics.three:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px}
+:host main .metrics.three>section:not(#x),:host main .family-progress-grid>.family-progress-item:not(#x){display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:stretch;align-items:start;row-gap:5px;min-width:0;margin:0}
+:host main .metrics.three>section>small:first-child,:host main .family-progress-grid>.family-progress-item>:first-child{grid-row:1;align-self:start;min-width:0;line-height:1.35;overflow-wrap:normal;word-break:normal}
+:host main .metrics.three>section>b,:host main .family-progress-grid>.family-progress-item>strong{grid-row:2;align-self:start;line-height:1.2}
+:host main .metrics.three>section>progress,:host main .metrics.three>section>b+small,:host main .family-progress-grid>.family-progress-item>progress{grid-row:3;align-self:end;margin:0}
+:host main .family-progress-grid{align-items:stretch}
+:host main .metrics.three>section>progress{height:6px}
+:host main .calendar-pageintro>.r5-calendar-filter{justify-self:start;align-self:start;width:auto;max-width:100%}
+:host main .calendar-pageintro>.r5-calendar-filter[open]{width:100%}
+:host main :is(.r5-calendar-filter,.calendar-event-filter)>summary:not(#x){display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600;list-style:none}
+:host main :is(.r5-calendar-filter,.calendar-event-filter)>summary::before{content:none!important;display:none!important}
+:host main :is(.r5-calendar-filter,.calendar-event-filter)>summary::-webkit-details-marker{display:none}
+:host main :is(.r5-calendar-filter,.calendar-event-filter)>summary::after{content:'';display:block;width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 3px 4px;flex:none}
+:host main :is(.r5-calendar-filter,.calendar-event-filter)[open]>summary::after{transform:rotate(225deg);margin-block:4px 0}
+:host main .calendar-event-filter:not(#x){padding:0;margin:8px 0 0;border:0;background:transparent;box-shadow:none}
+:host main .calendar-event-filter:not([open]){width:max-content;max-width:100%}
+:host main .calendar-event-filter[open]{width:100%}
+:host main .calendar-event-filter>form{padding-block:8px}
+:host main .calendar-event-views:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:12px 0 0;padding:3px;border:0;border-radius:12px;background:var(--soft);box-shadow:none}
+:host main .calendar-event-views>button:not(#x){min-height:44px;padding:6px 4px;border:0;border-radius:9px;white-space:normal;line-height:1.2;box-shadow:none}
+:host main .calendar-event-views>button[aria-pressed=true]:not(#x){background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1);font-weight:650}
+:host main .meal-week [data-action=meal-toggle-past]:not(#x){display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:10px 0 0;padding:6px 10px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;box-shadow:none}
+:host main .meal-week [data-action=meal-toggle-past]::before{content:'';width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 2px 4px;flex:none}
+:host main .meal-week [data-action=meal-toggle-past][aria-pressed=true]::before{transform:rotate(225deg);margin-block:4px 0}
+@media(max-width:600px){
+ :host main .metrics.three>section:not(#x){padding:10px 8px;min-width:0}
+ :host main .metrics.three>section>b{font-size:clamp(20px,5vw,25px)}
+ :host main .family-progress-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :host main .family-progress-grid>.family-progress-item:not(#x){padding:12px 10px}
+}
 `;

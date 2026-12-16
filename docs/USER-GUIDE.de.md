@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.78.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.78.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -863,3 +863,15 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 ![Halloween, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-halloween-playful.png)
 
 ![Einstellungsbereich mobil wählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-section-mobile.png)
+
+
+### Mobile Bedienung
+
+- Mobiler Kopfbereich: Hell/Dunkel bleibt direkt erreichbar.
+- Kalender: ein Aufklappindikator pro Filter, getrennte Aufgaben- und Terminfilter und eine ruhige Auswahl der Terminansicht.
+- Kennzahlen und Punkte: gleich hohe Karten und ausgerichtete Werte, unabhängig vom Fortschrittsbalken.
+- Essensplan: dezenter Schalter für vergangene Tage, nur wenn vergangene Tage vorhanden sind.
+
+![Kalender auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar-polish-mobile.png)
+
+![Punkte und Ziele auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-goals-polish-mobile.png)
