@@ -20,7 +20,8 @@ from homeassistant.core import Context,SupportsResponse
 from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
 from .calendar_read import clean_calendar_ids,calendar_events,CalendarReadSlots
 from .bridge_entity import DATA_SIGNAL
-from .ha_bridge import find_open_row,newly_completed,split_summary
+import homeassistant.helpers.config_validation as cv
+from .ha_bridge import find_open_row,find_task_id,newly_completed,split_summary
 from .holidays import HolidayCache, holiday_all, holiday_view, holiday_window, rolling_school_start
 from .collection import clean_collection,collection_tasks,collection_plan
 from homeassistant.util import dt as dt_util
@@ -70,7 +71,7 @@ from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
+from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -108,10 +109,21 @@ async def async_setup(hass,config):
         rt=hass.data.get(DOMAIN)
         if not rt: raise HomeAssistantError('Alltagshub is not set up.')
         def mutate(data,today):
-            row=find_open_row(data,today,call.data['task'],call.data.get('person',''))
-            if row is None: raise ValueError('No open task with this name this week.')
+            task=call.data.get('task_id') or call.data.get('task','')
+            if not task: raise ValueError('Specify task_id or task.')
+            due=call.data.get('date')
+            if due: due=due.isoformat()
+            person=call.data.get('person','')
+            exact=find_task_id(data,task)
+            if exact is not None and exact.get('done'):
+                if (due and exact.get('date')!=due) or (person and exact.get('person')!=person and str(exact.get('person_name','')).casefold()!=person.casefold()):
+                    raise ValueError('Occurrence does not match the requested date or person.')
+                return {'task':exact.get('name',''),'person':exact.get('person_name',''),'date':exact.get('date',''),'id':exact['id'],'already_done':True}
+            if call.data.get('task_id') and exact is None: raise ValueError('Occurrence not found.')
+            row=find_open_row(data,today,task,person,due,call.data.get('strict',False))
+            if row is None: raise ValueError('No unique matching open task.')
             toggle_done(row,True,dt_util.now()); row['completion_source']='action'
-            return {'task':row.get('name',''),'person':row.get('person_name',''),'date':row.get('date','')}
+            return {'task':row.get('name',''),'person':row.get('person_name',''),'date':row.get('date',''),'id':row['id'],'already_done':False}
         try: return await rt['apply'](mutate,'action')
         except ValueError as err: raise HomeAssistantError(str(err)) from err
     async def add_shopping_item(call):
@@ -123,7 +135,7 @@ async def async_setup(hass,config):
             change_shopping(data,{'action':'shopping_add','name':name,'quantity':call.data.get('quantity') or quantity})
         try: await rt['apply'](mutate,'action')
         except ValueError as err: raise HomeAssistantError(str(err)) from err
-    hass.services.async_register(DOMAIN,'complete_task',complete_task,schema=vol.Schema({vol.Required('task'):vol.All(str,vol.Length(min=1,max=120)),vol.Optional('person'):vol.All(str,vol.Length(max=120))}),supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN,'complete_task',complete_task,schema=vol.Schema({vol.Optional('task'):vol.All(str,vol.Length(min=1,max=200)),vol.Optional('task_id'):vol.All(str,vol.Length(min=1,max=200)),vol.Optional('date'):cv.date,vol.Optional('strict',default=False):bool,vol.Optional('person'):vol.All(str,vol.Length(max=120))}),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,'add_shopping_item',add_shopping_item,schema=vol.Schema({vol.Required('name'):vol.All(str,vol.Length(min=1,max=120)),vol.Optional('quantity'):vol.All(str,vol.Length(max=60))}))
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
     return True
@@ -370,7 +382,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.79.0',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.79.1',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -505,7 +517,7 @@ async def ws_change(hass,connection,msg):
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
-            if action in ('configure','password','reset','collection_config') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
+            if action in ('configure','password','reset','collection_config','archive_backlog') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
             if action in organization_actions:
                 if action.startswith('inventory_') and not preferences(data)['maintenance_enabled']: raise ValueError('Maintenance disabled')
                 change_organization(data,payload,today,connection.user.name or '',now=dt_util.now())
@@ -555,7 +567,7 @@ async def ws_change(hass,connection,msg):
                 change_shopping(data,payload)
             elif action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
-                if row is None or row.get('skipped') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
+                if row is None or row.get('skipped') or row.get('backlog_archived') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
                 toggle_done(row,payload['done'],dt_util.now())
             elif action=='self_assign':
                 self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
@@ -597,6 +609,7 @@ async def ws_change(hass,connection,msg):
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 previous_reminders={p['id']:p.get('reminder',{}) for p in data['people']}
+                old_vacations=preferences(data)['vacations']
                 prefs=clean_preferences(payload.get('preferences',preferences(data)))
                 data.setdefault('settings',{}).update(prefs)
                 if 'meal_calendar' in payload:
@@ -607,7 +620,7 @@ async def ws_change(hass,connection,msg):
                 rooms=resolve_room_links(rooms,data.get('rooms',[]),area_catalog(hass))
                 data['rooms']=rooms
                 unlink_rooms(data,rooms); unlink_inventory_rooms(data,rooms)
-                configure(data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today)
+                configure(data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today,force_replan=old_vacations!=prefs['vacations'])
                 for person in data['people']:
                     cfg=person['reminder']; old=previous_reminders.get(person['id'],{})
                     if cfg['enabled'] and (not old.get('enabled') or old.get('service')!=cfg['service']) and not hass.services.has_service('notify',cfg['service']): raise ValueError('Benachrichtigungsgerät nicht verfügbar.')
@@ -617,8 +630,10 @@ async def ws_change(hass,connection,msg):
                     proposed=next((r for r in task_advice(previous,today,30) if r['id']==payload.get('id')),None)
                     if not proposed or not proposed['suggested'] or proposed['suggested']['id']!=payload.get('person'): raise ValueError('Vorschlag nicht mehr verfügbar.')
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in effective_people(data) if p['id']==who),None)
-                if not row or closed(row) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
+                if not row or closed(row) or (row.get('assignment_kind')=='device' and not row['minutes'] and who) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
                 row['person']=who or ''; row['person_name']=person['name'] if person else 'Nicht zugeteilt'; row['manual']=True
+            elif action=='archive_backlog':
+                archive_backlog(data,today,payload.get('month'),payload.get('archived'),payload.get('confirmation'))
             elif action in ('move','swap','skip'):
                 edit_occurrence(data,week,today,payload)
             else: raise ValueError('Unbekannte Aktion.')
@@ -1447,7 +1462,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.79.0')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.79.1')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1467,7 +1482,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.79.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.79.1','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1508,7 +1523,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.79.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.79.1 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()

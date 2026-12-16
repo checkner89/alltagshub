@@ -1,5 +1,6 @@
 """Persistent local shopping list, independent from external HA to-do lists."""
 from uuid import uuid4
+import re
 
 CATEGORIES=('produce','bakery','dairy','meat','pantry','frozen','drinks','household','pets','other')
 
@@ -12,6 +13,8 @@ def clean_text(value,maximum,required=False):
 def clean_item(payload):
     name=clean_text(payload.get('name',''),120,True)
     quantity=clean_text(payload.get('quantity',''),60)
+    if re.fullmatch(r'[-−]\s*\d+(?:[.,]\d+)?\s*(?:mg|g|kg|ml|cl|dl|l|liter|gramm|kilogramm|stück|stk\.?|pcs?)?',quantity,re.IGNORECASE):
+        raise ValueError('Negative Einkaufsmenge ist nicht zulässig. / Negative shopping quantity is not allowed.')
     note=clean_text(payload.get('note',''),500)
     category=payload.get('category','other')
     if category not in CATEGORIES: raise ValueError('Ungültige Einkaufskategorie.')

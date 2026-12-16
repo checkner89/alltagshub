@@ -1389,6 +1389,70 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(planner.reminder_jobs(self.data,today,'08:00'),[])
 
 
+    def test_audit_r3_start_date_vacation_and_multi_weekly(self):
+        task=dict(self.data['tasks'][0],start_date='2026-12-02',count=3)
+        self.data['people'],self.data['tasks']=planner.clean(self.data['people'],[task],self.week)
+        self.data['settings']=planner.clean_preferences({'vacations':[{'start':'2026-12-02','end':'2026-12-04'}]})
+        rows=planner.generate(self.data,self.week)
+        self.assertEqual(len(rows),2)
+        self.assertTrue(all(r['date'] in ('2026-12-05','2026-12-06') for r in rows))
+        self.data['tasks'][0]['vacation_keep']=True
+        self.assertEqual(len(planner.generate(self.data,self.week)),3)
+        self.assertTrue(all(r['date']>='2026-12-02' for r in planner.generate(self.data,self.week)))
+
+    def test_audit_r3_monthly_distribution_and_no_repeat(self):
+        tasks=[dict(self.data['tasks'][0],id=f'm{i}',mode='monthly',monthly_flexible=True,monthday=1,minutes=30) for i in range(12)]
+        self.data['people'],self.data['tasks']=planner.clean(self.data['people'],tasks,self.week)
+        first=planner.monthly_dates(self.data,2026,12,self.week)
+        self.assertEqual(len(first),12)
+        self.assertGreater(len(set(first.values())),1)
+        for offset in range(5):
+            week=self.week+timedelta(weeks=offset)
+            planner.ensure(self.data,week)
+        actual=[r for rows in self.data['weeks'].values() for r in rows if r['date'].startswith('2026-12')]
+        self.assertEqual(len({r['task'] for r in actual}),12)
+        self.assertEqual(len(actual),12)
+
+    def test_audit_r3_device_effort_and_ambiguous_completion(self):
+        from datetime import datetime
+        from household_test.challenges import scored_rows,earned_by_person
+        rule={'entity':'vacuum.test','from':'returning','to':'docked'}
+        tasks=[dict(self.data['tasks'][0],id='machine',assignment_kind='device',assigned_device='vacuum.test',machine_minutes=45,minutes=0,device=rule,count=1),
+               dict(self.data['tasks'][0],id='prep',assignment_kind='device',assigned_device='vacuum.test',machine_minutes=45,minutes=5,device=rule,count=1,fixed='a')]
+        self.data['people'],self.data['tasks']=planner.clean(self.data['people'],tasks,self.week)
+        planner.ensure(self.data,self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        machine=next(r for r in rows if r['task']=='machine')
+        prep=next(r for r in rows if r['task']=='prep')
+        self.assertEqual((machine['person'],machine['minutes'],machine['machine_minutes']),('',0,45))
+        self.assertEqual((prep['person'],prep['minutes']),('a',5))
+        self.assertEqual(planner.device_complete(self.data,'vacuum.test','returning','docked',self.week,datetime.now()),0)
+        self.data['tasks'][0]['device']={}
+        if prep['date']==self.week.isoformat():
+            self.assertEqual(planner.device_complete(self.data,'vacuum.test','returning','docked',self.week,datetime.now()),1)
+            planner.toggle_done(prep,False,datetime.now())
+            self.assertEqual(planner.device_complete(self.data,'vacuum.test','returning','docked',self.week,datetime.now()),0)
+        planner.toggle_done(prep,True,datetime.now())
+        planner.toggle_done(machine,True,datetime.now())
+        self.assertEqual(earned_by_person(scored_rows(rows,self.week.isoformat()))['a']['xp'],1)
+        self.assertEqual(planner.statistics(self.data,self.week)['1']['total']['planned'],5)
+
+    def test_audit_r3_archive_roundtrip(self):
+        from household_test.backup import export_data,validated
+        planner.ensure(self.data,self.week)
+        later=self.week+timedelta(weeks=20)
+        month=self.week.isoformat()[:7]
+        original=[r for r in self.data['weeks'][self.week.isoformat()] if r['date'].startswith(month)]
+        self.assertGreater(len(original),0)
+        with self.assertRaises(ValueError):
+            planner.archive_backlog(self.data,later,month,True,'')
+        self.assertEqual(planner.archive_backlog(self.data,later,month,True,'ARCHIVE_BACKLOG'),len(original))
+        self.assertTrue(all(r.get('backlog_archived') for r in original))
+        self.assertEqual(planner.backlog_groups(self.data,later)[-1]['archived'],len(original))
+        self.assertTrue(all(r not in planner.visible_rows(self.data,original) for r in original))
+        self.assertEqual(planner.archive_backlog(self.data,later,month,False,'ARCHIVE_BACKLOG'),len(original))
+        self.assertTrue(all(not r.get('backlog_archived') for r in original))
+
 class ChallengeTests(unittest.TestCase):
     def test_optional_points_and_undo(self):
         from household_test.challenges import challenge_summary
@@ -1690,3 +1754,6 @@ class SmartReminderTests(unittest.TestCase):
         r=metrics(data,today)
         self.assertNotIn('warranties_30d',r)
         self.assertNotIn('meal_plan_gap',r)
+
+class AuditR3Tests(unittest.TestCase):
+    setUp = PlannerTests.setUp

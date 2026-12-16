@@ -1,6 +1,7 @@
 """Read-only cross-module search, with bounded result summaries."""
 from datetime import timedelta
 import unicodedata
+from functools import lru_cache
 from .planner import preferences,monday
 
 KINDS=('tasks','projects','shopping','pantry','recipes','meals','maintenance','inventory')
@@ -8,6 +9,10 @@ LIMIT=12
 
 def norm(value):
     return ''.join(c for c in unicodedata.normalize('NFKD',str(value or '').casefold()) if not unicodedata.combining(c))
+
+@lru_cache(maxsize=2048)
+def _normalized_recipe_text(value):
+    return norm(value)
 
 def search_household(data,query,today,kind='all'):
     if not isinstance(query,str) or len(query)>200 or kind not in ('all',*KINDS):
@@ -29,7 +34,8 @@ def search_household(data,query,today,kind='all'):
             # If every term is already in the title, normalizing a potentially
             # long recipe body or description cannot change matching or ranking.
             if not title_match:
-                hay=norm(' '.join(str(v or '') for v in (title,detail,extra)))
+                raw=' '.join(str(v or '') for v in (title,detail,extra))
+                hay=_normalized_recipe_text(raw) if key=='recipes' and len(raw)<=16384 else norm(raw)
                 if not all(t in hay for t in terms): continue
             total+=1
             rank=(0 if title_key==query else 1 if title_key.startswith(query) else 2 if title_match else 3,title_key,ident)

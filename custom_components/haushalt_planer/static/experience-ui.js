@@ -1,11 +1,11 @@
-import {installTaskWorkspace} from './task-workspace.js?v=0.79.0';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.79.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.79.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.79.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.79.0';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS} from './design-rules.js?v=0.79.0';
-import {phoneViewport} from './mobile-ui.js?v=0.79.0';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.79.0';
+import {installTaskWorkspace} from './task-workspace.js?v=0.79.1';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.79.1';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.79.1';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.79.1';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.79.1';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS} from './design-rules.js?v=0.79.1';
+import {phoneViewport} from './mobile-ui.js?v=0.79.1';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.79.1';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -234,6 +234,7 @@ function shoppingAmountUI(p,t,main){
  if(p.tab!=='shopping'||p.shoppingSource!=='local'||p.kitchenProductDraft||p.busy||!p.accessAllowed?.(p.shoppingDraft?.id?'shopping_edit':'shopping_add'))return;
  const field=main.querySelector('[data-shopping-field="quantity"]'),extras=field?.closest('.shopping-extra'),line=main.querySelector('.shopping-add-line'),name=line?.querySelector('[data-shopping-field="name"]');if(!field||!extras||!line||!name)return;
  const lang=t('de','en'),wrap=el(p,'div');wrap.className='grocery-amount-control';
+ const counter=el(p,'small');counter.className='shopping-name-limit';counter.setAttribute('role','status');name.parentElement.append(counter);const countName=(truncated=false)=>{const len=name.value.length;counter.hidden=!truncated&&len<100;counter.textContent=(truncated?t('Eingabe wurde auf 120 Zeichen begrenzt.','Input was limited to 120 characters.')+' ':'')+Math.max(0,120-len)+' '+t('Zeichen frei','characters left')};name.addEventListener('input',()=>countName());name.addEventListener('paste',e=>{const pasted=e.clipboardData?.getData('text')||'';const length=name.value.length-(name.selectionEnd-name.selectionStart)+pasted.length;if(length>120)setTimeout(()=>{if(name.isConnected)countName(true)},0)});countName();
  const head=el(p,'div');head.className='grocery-amount-head';const label=el(p,'span',t('Menge','Quantity')),display=el(p,'strong');display.setAttribute('aria-live','polite');head.append(label,display);
  const select=el(p,'select');select.setAttribute('aria-label',t('Einheit','Unit'));for(const [key,def] of Object.entries(GROCERY_UNITS)){const o=el(p,'option',def[lang]);o.value=key;select.append(o)}
  const custom=el(p,'option',t('Freitext / eigene Einheit','Free text / custom unit'));custom.value='custom';select.append(custom);
@@ -241,7 +242,7 @@ function shoppingAmountUI(p,t,main){
  const minus=el(p,'button','−'),plus=el(p,'button','+'),number=el(p,'input');minus.type=plus.type='button';minus.setAttribute('aria-label',t('Menge verringern','Decrease quantity'));plus.setAttribute('aria-label',t('Menge erhöhen','Increase quantity'));number.type='text';number.inputMode='decimal';number.autocomplete='off';number.maxLength=12;number.setAttribute('aria-label',t('Mengenwert','Quantity value'));stepper.append(minus,number,plus);
  const valid=()=>permitted(p)&&p.tab==='shopping'&&p.shoppingSource==='local'&&!p.busy&&!p.activeDialog&&field.isConnected;
  let amount=null;
- const sync=()=>{amount=parseShoppingAmount(field.value);select.value=amount?.unit||(field.value.trim()?'custom':'piece');const def=GROCERY_UNITS[select.value];display.textContent=field.value||t('Optional','Optional');stepper.hidden=!def;number.disabled=minus.disabled=plus.disabled=!def;if(def){const format=v=>new Intl.NumberFormat(lang==='en'?'en-GB':'de-DE',{useGrouping:false,maximumFractionDigits:3}).format(v);number.value=amount?format(amount.value):'';number.placeholder=format(def.start);minus.disabled=!amount||amount.value<=def.step;plus.disabled=!!amount&&amount.value>=1000000;number.removeAttribute('aria-invalid');delete number.dataset.edited}};
+ const sync=()=>{amount=parseShoppingAmount(field.value);select.value=amount?.unit||(field.value.trim()?'custom':'piece');const def=GROCERY_UNITS[select.value];display.textContent=field.value||t('Ohne Menge','No quantity');stepper.hidden=!def;number.disabled=minus.disabled=plus.disabled=!def;if(def){const format=v=>new Intl.NumberFormat(lang==='en'?'en-GB':'de-DE',{useGrouping:false,maximumFractionDigits:3}).format(v);number.value=amount?format(amount.value):'';number.placeholder=t('Keine','None');minus.disabled=!amount||amount.value<=def.step;plus.disabled=!!amount&&amount.value>=1000000;number.removeAttribute('aria-invalid');delete number.dataset.edited}};
  const write=(value,unit)=>{if(!valid())return;const text=shoppingAmountText(value,unit,lang);if(!text)return;field.value=text;p.shoppingDraft.quantity=text;field.dispatchEvent(new Event('input',{bubbles:true,composed:true}));sync()};
  const adjust=direction=>{const def=GROCERY_UNITS[select.value];if(!def)return;if(!amount){if(direction>0)write(def.start,select.value);return}const value=amount.value;write(Math.max(Math.min(value,def.step),Math.min(1000000,Math.round((value+direction*def.step)*1000)/1000)),select.value)};
  minus.addEventListener('click',()=>adjust(-1));plus.addEventListener('click',()=>adjust(1));
@@ -733,7 +734,7 @@ function contentFirst(p,t,main){
  }
  if(p.tab==='pantry'){
   const w=kids('.pantry-workspace'),inv=w?.querySelector(':scope>.pantry-inventory'),ed=w?.querySelector(':scope>.shopping-editor');
-  if(inv&&ed&&!p.pantryDraft?.id){w.prepend(inv);w.classList.add('pantry-list-first')}
+  if(inv&&ed&&!p.pantryDraft?.id&&(p.data.pantry||[]).length){w.prepend(inv);w.classList.add('pantry-list-first')}
  }
 }
 function mealDashboard(p,t,grid,data,available,external=[]){
@@ -1069,6 +1070,7 @@ function pantryWorkspace(p,t,main){
  fields.append(...core);
  const overview=results.closest('section');overview.classList.add('pantry-inventory');
  const search=overview.querySelector('.fields');search?.classList.add('pantry-search-toolbar');
+ if(!(p.data.pantry||[]).length){metrics.hidden=true;if(search)search.hidden=true;overview.hidden=true;}
  overview.prepend(el(p,'h2',t('Bestände ansehen','Browse inventory')));
  const empty=results.querySelector('.module-empty');if(empty&&!(p.data.pantry||[]).length){const b=btn(p,t('Ersten Vorrat anlegen','Add first stock item'),()=>editor.querySelector('[data-pantry-field="name"]')?.focus());empty.append(b)}
  const history=overview.nextElementSibling;
@@ -1397,7 +1399,7 @@ function tablet(p,t,main){
  if(p.tab!=='dashboard'||!['tablet','kiosk'].includes(p.getAttribute('data-device-mode'))||p.dashboardDraft)return;
  const bar=el(p,'section');bar.className='experience-tablet';const date=new Date(p.data.today+'T12:00:00');bar.append(el(p,'h2',date.toLocaleDateString(t('de-DE','en-GB'),{weekday:'long',day:'numeric',month:'long'})),el(p,'small',''));wallClock(p,bar,t);const weatherId=p.wallPreferences?.().weather,state=weatherId?p.platformClient.entityStates('weather')[weatherId]:null;if(state&&state.state!=='unknown'&&state.state!=='unavailable'&&Number.isFinite(state.attributes?.temperature)){const weather=el(p,'p',String(state.attributes.temperature)+' '+String(state.attributes.temperature_unit||'')+' · '+String(state.state));weather.className='wall-weather';bar.append(weather)}
  const actions=el(p,'div');actions.className='experience-quick';const available=new Map(p.navigationGroups().flatMap(g=>g[3]));for(const key of ['week','my-tasks','shopping','meals','family'])if(available.has(key))actions.append(btn(p,available.get(key),()=>go(p,key)));
- actions.append(btn(p,t('Diskrete Ansicht','Discreet view'),()=>p.setWallDiscreet?.(true)));bar.append(actions);const overview=el(p,'div');overview.className='experience-wall-grid';const summary=todaySummary(p.data);if(available.has('my-tasks')||available.has('week')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Aufgaben heute','Tasks today')+' · '+summary.open));for(const task of summary.next){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<p.data.today?t('Überfällig','Overdue'):t('Heute','Today')));tile.append(row)}if(!summary.next.length)tile.append(el(p,'small',t('Keine offenen Aufgaben.','No open tasks.')));overview.append(tile)}if(available.has('meals')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Heute essen wir','Today’s meals')));for(const item of (p.data.today_meals?.items||[]).slice(0,4))tile.append(el(p,'p',String(item.title||'')));if(!p.data.today_meals?.items?.length)tile.append(el(p,'small',t('Noch nicht geplant.','Not planned yet.')));overview.append(tile)}if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping experience-wall-tile';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));overview.append(section)}bar.append(overview);main.prepend(bar);updateWallClock(p)
+ actions.append(btn(p,t('Diskrete Ansicht','Discreet view'),()=>p.setWallDiscreet?.(true)));bar.append(actions);const overview=el(p,'div');overview.className='experience-wall-grid';const summary=todaySummary(p.data);if(available.has('my-tasks')||available.has('week')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Aufgaben heute','Tasks today')+' · '+summary.open));for(const task of summary.next){const row=el(p,'div');row.className='experience-agenda-row';row.append(el(p,'strong',String(task.name||'')),el(p,'small',task.date<p.data.today?t('Überfällig','Overdue'):t('Heute','Today')));tile.append(row)}if(!summary.next.length)tile.append(el(p,'small',t('Heute keine offenen Aufgaben.','No open tasks today.')));overview.append(tile)}if(available.has('meals')){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'h3',t('Heute essen wir','Today’s meals')));for(const item of (p.data.today_meals?.items||[]).slice(0,4))tile.append(el(p,'p',String(item.title||'')));if(!p.data.today_meals?.items?.length)tile.append(el(p,'small',t('Noch nicht geplant.','Not planned yet.')));overview.append(tile)}if(available.has('shopping')){const list=(p.data.shopping||[]).filter(x=>!x.done),section=el(p,'div');section.className='experience-tablet-shopping experience-wall-tile';const h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Offene Einkäufe','Open shopping items')+' · '+list.length),btn(p,t('Einkauf öffnen','Open shopping'),()=>go(p,'shopping')));section.append(h);const items=el(p,'ul');for(const item of list.slice(0,5)){const line=el(p,'li',String(item.name||'')+(item.quantity?' · '+item.quantity:''));items.append(line)}if(items.children.length)section.append(items);else section.append(el(p,'small',t('Keine offenen Artikel.','No open items.')));overview.append(section)}bar.append(overview);main.prepend(bar);updateWallClock(p)
 }
 const css=String.raw`
 :host main .family-plan-shortcut{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px;margin:0;border:1px solid var(--line);border-radius:16px;box-shadow:none;background:var(--surface);min-width:0}
@@ -1669,6 +1671,7 @@ const css=String.raw`
 .pantry-workspace .shopping-editor>.head{margin-bottom:14px;flex-wrap:wrap;gap:10px}
 .pantry-workspace .pantry-core-fields,.pantry-workspace .pantry-advanced-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:0}
 .pantry-workspace .pantry-core-fields>label:first-child{grid-column:1/-1}
+@media(max-width:600px){.pantry-workspace .pantry-advanced-fields>label:has([data-pantry-field=list_id]),.pantry-workspace .pantry-advanced-fields>label:has([data-pantry-field=expiry]),.pantry-workspace .pantry-advanced-fields>label:has([data-pantry-field=location]),.pantry-workspace .pantry-advanced-fields>label:has([data-pantry-field=note]){grid-column:1/-1}.pantry-workspace .pantry-advanced-fields{align-items:end}.pantry-workspace :is(input,select){min-width:0;width:100%;box-sizing:border-box}.pantry-workspace [hidden],main.kitchen-pantry-page .metrics[hidden]{display:none!important}}
 .pantry-workspace label{min-width:0;overflow-wrap:anywhere;margin:0}
 .pantry-workspace input:not([type=checkbox]),.pantry-workspace select{min-width:0;width:100%}
 .pantry-advanced{margin:16px 0;border:1px solid var(--line);border-radius:var(--radius-control);padding:0 12px}

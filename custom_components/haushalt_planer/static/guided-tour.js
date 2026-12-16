@@ -1,8 +1,13 @@
-import {tourText} from './guided-tour-copy.js?v=0.79.0';
+import {tourText} from './guided-tour-copy.js?v=0.79.1';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
-const TOUR_RELEASE='0.79.0';
+const TOUR_RELEASE='0.79.1';
 const steps={
+ dashboardDay:['dashboard','.workspace-greeting,.dashboard-hero,.experience-today-tasks,.pageintro','Dein Tag','Your day','Hier siehst du, was heute fällig ist. Spätere Aufgaben findest du unter Aufgaben.','See what is due today. Find later tasks in Tasks.',''],
+ dashboardOpen:['dashboard','.experience-today-tasks,.studio-card,.dashboard-card','Direkt öffnen','Open directly','Über die Karte öffnest du die passende Liste.','Open the relevant list from its card.',''],
+ dashboardQuick:['dashboard','.experience-today-quick,[data-action="quick-task-today"],[data-action="new-task"]','Schnell hinzufügen','Quick add','Lege Einträge über das Plus an und brich bei Bedarf ab.','Use the plus to add entries; cancel whenever needed.',''],
+ dashboardLayout:['dashboard','[data-action="dashboard-edit"],[data-action="studio-edit"],[data-action="page-customize"]','Deine Startseite','Your home page','Passe Karten und ihre Reihenfolge an dein Gerät an.','Customize cards and their order for this device.',''],
+ dashboardMore:['dashboard','.mobile-dock,nav.group-nav,.header-more','Weitere Bereiche','More areas','Unter Mehr oder in der Navigation findest du weitere Bereiche.','Find more areas under More or in the navigation.',''],
  welcome:['dashboard','.workspace-greeting,.dashboard-hero,.pageintro','Willkommen in Alltagshub','Welcome to Alltagshub','Alles für deinen Haushalt an einem Ort. Probiere die Übungen ohne echte Änderungen aus.','Everything for your household in one place. Try the exercises without making real changes.',''],
  today:['dashboard','.workspace-greeting,.experience-today-tasks,.pageintro','Dein Tag auf einen Blick','Your day at a glance','Hier siehst du Aufgaben, Termine und die nächsten Mahlzeiten.','See your tasks, appointments and upcoming meals here.',''],
  tasks:['my-tasks','.pageintro,.task-workspace-actions','Deine erste Aufgabe','Your first task','Lege eine Übungsaufgabe an und hake sie ab. Das echte Aufgabenbuch bleibt unverändert.','Create and complete a practice task. Your real task list stays unchanged.','task'],
@@ -27,13 +32,14 @@ const steps={
  wall:['dashboard','[data-action="wall-start"],.workspace-greeting','Wanddisplay','Wall display','Die Übersicht kann als Familien-Display dienen. Die Tour aktiviert keinen Kiosk-Modus.','The overview can serve as a family display. The tour does not activate kiosk mode.',''],
  child:['dashboard','.child-hero,.child-task-card','Deine Mission','Your mission','Hallo! Schaffe eine kleine Übungsmission und sammle einen Stern.','Hello! Complete a little practice mission and earn a star.','child'],
  childFinish:['dashboard','.child-hero,.child-task-card','Super gemacht!','Great job!','Schau regelmäßig nach deinen Aufgaben. Deine echten Punkte bleiben unverändert.','Check your tasks regularly. Your real points stay unchanged.',''],
- update:['dashboard','.workspace-header-theme,.workspace-greeting','Neu in 0.79.0','New in 0.79.0','Geführte Rundgänge, sichere Übungen und Hilfe für einzelne Bereiche sind jetzt an einem Ort.','Guided tours, safe exercises and help for individual areas are now in one place.','']
+ update:['dashboard','.workspace-header-theme,.workspace-greeting','Neu in 0.79.1','New in 0.79.1','Geführte Rundgänge, sichere Übungen und Hilfe für einzelne Bereiche sind jetzt an einem Ort.','Guided tours, safe exercises and help for individual areas are now in one place.','']
 };
 export const TOUR_GROUPS=Object.freeze({
+ dashboard:['dashboardDay','dashboardOpen','dashboardQuick','dashboardLayout','dashboardMore'],taskContext:['tasks'],calendarContext:['calendar'],
  core:['welcome','today','tasks','repeat','people','shop','recipes','meals','calendar','goals','rewards','personalize','theme'],
  kitchen:['shop','recipes','meals','pantry'],home:['repeat','maintenance','inventory','projects','notifications'],family:['people','family','goals','rewards'],finance:['finance'],ai:['ai'],wall:['wall'],child:['child','childFinish'],update:['update','theme']
 });
-const groupNames={core:['Geführter Einstieg','Guided introduction'],kitchen:['Küche & Einkauf','Kitchen & shopping'],home:['Aufgaben & Zuhause','Tasks & home'],family:['Familie & Ziele','Family & goals'],finance:['Finanzen','Finances'],ai:['KI-Assistent','AI assistant'],wall:['Wandmodus','Wall display'],child:['Kinder-Mission','Kids mission'],update:['Neu in 0.79.0','New in 0.79.0']};
+const groupNames={dashboard:['Deine Startseite','Your home page'],taskContext:['Meine Aufgaben','My tasks'],calendarContext:['Kalender','Calendar'],core:['Geführter Einstieg','Guided introduction'],kitchen:['Küche & Einkauf','Kitchen & shopping'],home:['Aufgaben & Zuhause','Tasks & home'],family:['Familie & Ziele','Family & goals'],finance:['Finanzen','Finances'],ai:['KI-Assistent','AI assistant'],wall:['Wandmodus','Wall display'],child:['Kinder-Mission','Kids mission'],update:['Neu in 0.79.1','New in 0.79.1']};
 const css=`
 .ah-tour-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)}
 .ah-tour-entry strong{display:block}.ah-tour-entry small{max-width:64ch}.ah-tour-entry-actions{display:flex;flex-wrap:wrap;gap:6px}
@@ -80,7 +86,7 @@ export function eligibleTourSteps(group,allowed,opts={}){
   return true;
  });
 }
-function list(p,group){return eligibleTourSteps(group,routes(p),{child:child(p),ai:p.data?.preferences?.ai_enabled===true,wall:!!p.shadowRoot?.querySelector('[data-action="wall-start"],[data-wall-start],.wall-launch'),finance:p.privateEnabled?.('finance')!==false,family:p.privateEnabled?.('family')!==false})}
+function list(p,group){const ids=eligibleTourSteps(group,routes(p),{child:child(p),ai:p.data?.preferences?.ai_enabled===true,wall:!!p.shadowRoot?.querySelector('[data-action="wall-start"],[data-wall-start],.wall-launch'),finance:p.privateEnabled?.('finance')!==false,family:p.privateEnabled?.('family')!==false});if(group!=='dashboard'||p.tab!=='dashboard')return ids;const visible=id=>steps[id][1].split(',').some(sel=>[...p.shadowRoot.querySelectorAll(sel)].some(e=>e.getClientRects().length&&e.getBoundingClientRect().width>0));const shown=ids.filter(visible);if(!shown.includes('dashboardOpen')&&shown.includes('dashboardLayout'))return ['dashboardLayout',...shown.filter(id=>id!=='dashboardLayout')];return shown}
 function read(p){try{const x=JSON.parse(p.ownerDocument.defaultView.localStorage.getItem('alltagshub:tour:v1:'+scope(p))||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}}
 function record(p){let r=records.get(p);const id=scope(p);if(!r||r.user!==id){if(r)clear(r);r={user:id,store:read(p),active:false,group:'',index:0,practice:{}};records.set(p,r)}return r}
 function save(p,r){try{p.ownerDocument.defaultView.localStorage.setItem('alltagshub:tour:v1:'+r.user,JSON.stringify(r.store))}catch{}}
@@ -162,13 +168,13 @@ export function installGuidedTour(Panel,locale){
   const menu=root.querySelector('.header-more-menu');
   if(menu&&!menu.querySelector('[data-ah-tour-menu]')){
    const help=button(p,t('Hilfe & Tutorials','Help & tutorials'),()=>{const details=menu.closest('details');if(details)details.open=false;openCenter(p,r)});help.dataset.ahTourMenu='';help.dataset.noI18n='';menu.prepend(help);
-   const contextual=Object.keys(groupNames).find(g=>!['core','update','child'].includes(g)&&list(p,g).some(id=>steps[id][0]===p.tab));
-   if(contextual){const context=button(p,t('Diese Seite erklären','Explain this area'),()=>{const details=menu.closest('details');if(details)details.open=false;enter(p,r,contextual,false,list(p,contextual).find(id=>steps[id][0]===p.tab))});context.dataset.ahTourContext='';context.dataset.noI18n='';menu.insertBefore(context,help.nextSibling)}
+   const contextual=({dashboard:'dashboard','my-tasks':'taskContext',week:'calendarContext','edit-ai':'ai'})[p.tab]||Object.keys(groupNames).find(g=>!['core','update','child','ai','wall','dashboard'].includes(g)&&list(p,g).some(id=>steps[id][0]===p.tab));
+   if(contextual&&list(p,contextual).length){const context=button(p,t('Diese Seite erklären','Explain this area'),()=>{const details=menu.closest('details');if(details)details.open=false;enter(p,r,contextual,false,list(p,contextual).find(id=>steps[id][0]===p.tab))});context.dataset.ahTourContext='';context.dataset.noI18n='';menu.insertBefore(context,help.nextSibling)}
   }
   const updateAvailable=!!r.store.version&&r.store.version!==TOUR_RELEASE;
   if(!root.querySelector('[data-ah-tour-entry]')&&(p.tab==='dashboard'&&(!r.store.offered||r.store.progress||updateAvailable)||p.tab==='settings'&&p.editTab==='general'||child(p))){
    const main=root.querySelector('main');if(main){const entry=el(p,'div');entry.dataset.ahTourEntry='';entry.dataset.noI18n='';entry.className='ah-tour-entry';const copy=el(p,'div');copy.append(el(p,'strong',child(p)?t('Deine Mission','Your mission'):r.store.offered?t('Hilfe & Tutorials','Help & tutorials'):t('Willkommen in Alltagshub','Welcome to Alltagshub')),el(p,'small',r.store.offered?t('Rundgänge jederzeit wiederholen.','Repeat tours anytime.'):t('Lerne Alltagshub Schritt für Schritt kennen.','Learn Alltagshub step by step.')));const actions=el(p,'div');actions.className='ah-tour-entry-actions';const open=button(p,r.store.progress?t('Fortsetzen / Tutorials','Resume / tutorials'):t('Tutorials öffnen','Open tutorials'),()=>openCenter(p,r));open.dataset.ahTourOpen='';actions.append(open);
-    if(updateAvailable&&!child(p)){const updates=button(p,t('Neu in 0.79.0','New in 0.79.0'),()=>enter(p,r,'update'),'active');actions.prepend(updates);actions.append(button(p,t('Später','Later'),()=>{r.store.version=TOUR_RELEASE;save(p,r);p.render()},'ah-tour-quiet'))}
+    if(updateAvailable&&!child(p)){const updates=button(p,t('Neu in 0.79.1','New in 0.79.1'),()=>enter(p,r,'update'),'active');actions.prepend(updates);actions.append(button(p,t('Später','Later'),()=>{r.store.version=TOUR_RELEASE;save(p,r);p.render()},'ah-tour-quiet'))}
     if(!r.store.offered){const start=button(p,t('Tour starten','Start tour'),()=>enter(p,r,child(p)?'child':'core'),'active');start.dataset.ahTourStart='';actions.prepend(start);actions.append(button(p,t('Später','Later'),()=>{r.store.offered=true;r.store.version=TOUR_RELEASE;save(p,r);p.render()},'ah-tour-quiet'))}entry.append(copy,actions);const anchor=main.querySelector('.workspace-greeting,.pageintro,.child-hero');if(anchor)(anchor.parentElement===main?anchor.after(entry):main.prepend(entry));else main.prepend(entry)}
   }
   if(r.active)draw(p,r);

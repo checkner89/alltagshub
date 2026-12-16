@@ -2,6 +2,13 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.79.1
+
+- R3 audit: safer automation completion, clearer daily overview and contextual help, mobile forms and tablet navigation.
+- Task start dates, multiple weekly occurrences, flexible monthly distribution and household vacations.
+- Device assignees with separate human effort and machine runtime; reversible backlog archive.
+- Improved demo navigation, quick creation and theme preview; calendar spacing, pantry, validation and recipe search improvements.
+
 ## 0.79.0
 
 - Guided tours on the existing interface with a spotlight, progress, back, skip and resume.

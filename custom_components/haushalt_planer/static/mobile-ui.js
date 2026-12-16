@@ -1,4 +1,4 @@
-import {navIconSvg} from './design-system.js?v=0.79.0';
+import {navIconSvg} from './design-system.js?v=0.79.1';
 // Optional compact mobile navigation and screen wake lock; never changes authorization.
 export const MOBILE_DEFAULTS=['dashboard','my-tasks','shopping','week'];
 export const MOBILE_KEYS=['dashboard','my-tasks','shopping','week','pantry','meals','recipes','maintenance','inventory','finance','notifications','search'];
@@ -12,7 +12,10 @@ const sheetCSS="\n:host([data-mobile-dock=on][data-mobile-layout]) nav.group-nav
 export function classifyMobileLayout(width,height,touch,screenShort){
  if(!(width>0))return 'wide';
  if(width<=600)return 'portrait';
- if(width<=1100&&touch&&(screenShort>0?screenShort<=600:height<=500))return 'landscape';
+ if(width<=1366&&touch){
+  if(screenShort>600&&screenShort<=1024)return 'tablet';
+  if(width<=1100&&(screenShort>0?screenShort<=600:height<=500))return 'landscape';
+ }
  return 'wide';
 }
 function viewportGeometry(p){
@@ -73,6 +76,13 @@ function startViewport(p){
 function stopViewport(p){observers.get(p)?.();observers.delete(p)}
 
 const landscapeCSS=`
+:host([data-mobile-layout=tablet]) main{padding-inline:clamp(16px,3vw,32px)}
+:host([data-mobile-dock=on][data-mobile-layout]) main{padding-bottom:calc(var(--mobile-bar-height,72px) + env(safe-area-inset-bottom,0px) + 32px);scroll-padding-bottom:calc(var(--mobile-bar-height,72px) + 24px)}
+:host([data-mobile-layout]) :is(input,select,textarea,button){scroll-margin-bottom:calc(var(--mobile-bar-height,72px) + 20px)}
+:host([data-mobile-dock=on][data-mobile-layout=landscape]) header{padding-block:4px}
+:host([data-mobile-dock=on][data-mobile-layout=landscape]) .pageintro{padding-block:6px;margin-block:0 6px}
+:host([data-mobile-dock=on][data-mobile-layout=landscape]) .recipe-library-actions{gap:4px}
+
 :host([data-mobile-layout]) main{width:100%;min-width:0;max-width:100%}
 :host([data-mobile-layout=portrait]) main{padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));padding-block-start:14px}
 :host([data-mobile-layout=portrait]) header{padding-block:9px;min-width:0}
@@ -96,13 +106,14 @@ const landscapeCSS=`
 `;
 function node(p,tag,txt){const el=p.ownerDocument.createElement(tag);if(txt!==undefined)el.textContent=txt;return el}
 function btn(p,txt,fn){const b=node(p,'button',txt);b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
-function visible(p){return !!(p.isConnected&&p.hass?.user?.id&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard&&p.tab!=='locked')}
-function available(p){return new Map(p.navigationGroups().flatMap(g=>g[3]))}
+function visible(p){return !!(p.isConnected&&p.hass?.user?.id&&p.data?.access&&!p.data.access.restricted&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard&&p.tab!=='locked')}
+function navGroups(p){return p.demoActive?p.demoNavigationGroups().map(g=>[...g.slice(0,3),g[3].map(([key,label])=>[key==='calendar'?'week':key,label])]):p.navigationGroups()}
+function available(p){return new Map(navGroups(p).flatMap(g=>g[3]))}
 const records=new WeakMap();
 function record(p){const id=p.hass?.user?.id||null,old=records.get(p);if(old&&old.id===id)return old;if(old)release(old);let raw={};if(id)try{raw=JSON.parse(localStorage.getItem('alltagshub:mobile:v1:'+id))||{}}catch{}const r={id,pref:cleanMobile(raw),more:false,sentinel:null,pending:false,generation:0,status:'',enabled:false};records.set(p,r);return r}
 function store(r){if(r.id)try{localStorage.setItem('alltagshub:mobile:v1:'+r.id,JSON.stringify(r.pref))}catch{}}
 function release(r){r.generation++;const s=r.sentinel;r.sentinel=null;if(s&&!s.released)Promise.resolve(s.release()).catch(()=>{})}
-function wakeEligible(p,r){return visible(p)&&r.pref.awake&&p.getAttribute('data-device-mode')!=='standard'&&!p.ownerDocument.hidden}
+function wakeEligible(p,r){return visible(p)&&!p.demoActive&&r.pref.awake&&p.getAttribute('data-device-mode')!=='standard'&&!p.ownerDocument.hidden}
 export async function syncWake(p,r,request=false){
  if(!wakeEligible(p,r)){release(r);r.status='';return}
  if(r.sentinel&&!r.sentinel.released||r.pending||!request)return;
@@ -113,7 +124,7 @@ export async function syncWake(p,r,request=false){
  catch{if(generation===r.generation&&wakeEligible(p,r))r.status='denied'}finally{r.pending=false;if(generation!==r.generation&&wakeEligible(p,r)&&!r.sentinel)void syncWake(p,r,true)}
 }
 function dismissSheetDOM(p){const root=p.shadowRoot;for(const e of root.querySelectorAll('[data-mobile-inert]')){e.inert=false;e.removeAttribute('data-mobile-inert')}root.querySelector('.mobile-more-panel')?.remove();root.querySelector('.mobile-more-backdrop')?.remove();root.querySelector('[data-mobile-more]')?.setAttribute('aria-expanded','false')}
-async function action(p,r,key){if(!visible(p)||p.busy||!available(p).has(key)||p.activeDialog)return;r.more=false;dismissSheetDOM(p);if(p.tab===key){p.render();return}const target=()=>p.shadowRoot.querySelector('nav [data-action="'+key+'"]');if(!target()||target().disabled){p.render();return}if(p.tab==='settings'&&!key.startsWith('edit-')){const scope=p.platformClient.requestScope();if(p.settingsDirty()&&!await p.confirmDialog(p.hass?.locale?.language?.startsWith('de')?'Ungespeicherte Änderungen verwerfen?':'Discard unsaved changes?')){p.render();return}if(!visible(p)||scope!==p.platformClient.requestScope()||p.tab!=='settings'||p.busy||!available(p).has(key)||!target()||target().disabled)return;p.draft=null}target()?.click()}
+async function action(p,r,key){if(!visible(p)||p.busy||!available(p).has(key)||p.activeDialog)return;r.more=false;dismissSheetDOM(p);if(p.demoActive){p.demoClick('demo-page',key==='week'?'calendar':key);return}if(p.tab===key&&!p.taskFocusId){p.closeDeviceSettings?.();p.render();return}const target=()=>p.shadowRoot.querySelector('nav [data-action="'+key+'"]');if(!target()||target().disabled){p.render();return}if(p.tab==='settings'&&!key.startsWith('edit-')){const scope=p.platformClient.requestScope();if(p.settingsDirty()&&!await p.confirmDialog(p.hass?.locale?.language?.startsWith('de')?'Ungespeicherte Änderungen verwerfen?':'Discard unsaved changes?')){p.render();return}if(!visible(p)||scope!==p.platformClient.requestScope()||p.tab!=='settings'||p.busy||!available(p).has(key)||!target()||target().disabled)return;p.draft=null}target()?.click()}
 function addIcon(p,b,key){b.prepend(navIconSvg(p.ownerDocument,key))}
 function mobileSettings(p,r,t,section){
  const box=node(p,'div');box.className='mobile-options';box.append(node(p,'h3',t('Smartphone-Navigation','Phone navigation')));
@@ -148,7 +159,7 @@ export function installMobileUI(Panel,locale){
  root.append(node(this,'style',css+sheetCSS+landscapeCSS));const settings=root.querySelector('.device-settings');if(settings)mobileSettings(this,r,t,settings);
  if(!r.pref.mobile)return;this.setAttribute('data-mobile-dock','on');
  const avail=available(this),keys=mobileTabs(r.pref,new Set(avail.keys())),dock=node(this,'div');dock.className='mobile-dock';dock.setAttribute('role','navigation');dock.setAttribute('aria-label',t('Smartphone-Schnellnavigation','Phone shortcuts'));dock.style.setProperty('--mobile-columns',String(keys.length+1));
- const currentTab=this.tab==='catalog'&&keys.includes('my-tasks')?'my-tasks':this.tab;
+ const currentTab=this.demoActive?(this.demoPage==='calendar'?'week':this.demoPage):this.tab==='catalog'&&keys.includes('my-tasks')?'my-tasks':this.tab;
  for(const key of keys){const b=btn(this,'',()=>action(this,r,key));b.dataset.mobileNav=key;b.append(node(this,'span',t(...labels[key])));addIcon(this,b,key);b.disabled=this.busy;if(currentTab===key)b.setAttribute('aria-current','page');dock.append(b)}
  const more=btn(this,'',()=>{r.more=!r.more;this.render();this.shadowRoot.querySelector(r.more?'[data-mobile-close]':'[data-mobile-more]')?.focus({preventScroll:true})});more.dataset.mobileMore='true';more.setAttribute('aria-expanded',String(r.more));more.setAttribute('aria-controls','mobile-more-panel');more.append(node(this,'span',t(...labels.more)));addIcon(this,more,'more');if(!keys.includes(currentTab))more.setAttribute('aria-current','page');dock.append(more);root.append(dock);
  if(!r.more&&phoneViewport(this)&&(shortcut||moreFocus||area)&&!root.activeElement){const wanted=[...dock.querySelectorAll('[data-mobile-nav]')].find(x=>x.dataset.mobileNav===(shortcut||area)&&!x.disabled);(wanted||more).focus({preventScroll:true})}
@@ -158,10 +169,10 @@ export function installMobileUI(Panel,locale){
   const box=node(this,'section');box.id='mobile-more-panel';box.className='mobile-more-panel';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','mobile-more-title');
   const head=node(this,'div');head.className='mobile-more-head';const title=node(this,'h2',t('Bereiche','Areas'));title.id='mobile-more-title';const cross=btn(this,'×',close);cross.dataset.mobileClose='true';cross.setAttribute('aria-label',t('Schließen','Close'));head.append(title,cross);
   const scroll=node(this,'div');scroll.className='mobile-more-scroll';
-  for(const [group,name,mark,items] of this.navigationGroups()){
+  for(const [group,name,mark,items] of navGroups(this)){
    const rows=items.filter(([key])=>!keys.includes(key));if(!rows.length)continue;
    const section=node(this,'div');section.className='mobile-more-group';const label=node(this,'h3',name);const list=node(this,'div');list.className='mobile-more-list';
-   for(const [key,label] of rows){const b=btn(this,'',()=>action(this,r,key));b.dataset.mobileArea=key;b.disabled=this.busy;b.append(node(this,'span',label));addIcon(this,b,key);const current=this.tab===key||this.tab==='settings'&&key==='edit-'+this.editTab||this.tab==='mypage'&&key==='mypage:'+this.customPageId;if(current){const check=node(this,'span','✓');check.className='mobile-more-chevron';check.setAttribute('aria-hidden','true');b.append(check);b.setAttribute('aria-current','page');}list.append(b)}
+   for(const [key,label] of rows){const b=btn(this,'',()=>action(this,r,key));b.dataset.mobileArea=key;b.disabled=this.busy;b.append(node(this,'span',label));addIcon(this,b,key);const current=currentTab===key||this.tab==='settings'&&key==='edit-'+this.editTab||this.tab==='mypage'&&key==='mypage:'+this.customPageId;if(current){const check=node(this,'span','✓');check.className='mobile-more-chevron';check.setAttribute('aria-hidden','true');b.append(check);b.setAttribute('aria-current','page');}list.append(b)}
    section.append(label,list);scroll.append(section)
   }
   box.append(head,scroll);box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}if(e.key==='Tab'){const focusable=[...box.querySelectorAll('button:not([disabled])')];if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1),active=root.activeElement;if(e.shiftKey&&(active===first||!box.contains(active))){e.preventDefault();last.focus()}else if(!e.shiftKey&&active===last){e.preventDefault();first.focus()}}});

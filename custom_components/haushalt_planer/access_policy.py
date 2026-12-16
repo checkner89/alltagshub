@@ -22,7 +22,7 @@ SHARED_ACTIONS=frozenset(("toggle","task_add","absence_add","shopping_budget_set
     "list_add","list_edit","list_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_cancel","timer_ack"))
-ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config"))
+ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog"))
 SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","ai_draft","wall","import","bank"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup"))
 LIMITED_ACTIONS={
@@ -194,7 +194,7 @@ def restricted_snapshot(data,today,profile,person):
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
-    return {**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.77.1","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+    return {**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.79.1","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
                            **({"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True),
                                "child_family_plan_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("family_enabled") is True)} if role=="child" else {})},
