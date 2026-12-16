@@ -15,8 +15,8 @@
 <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=haushalt_planer"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Integration hinzufügen"></a>
 </p>
 
-<h3 align="center">Der Familien-Hub für Home Assistant</h3>
-<p align="center">Wie ein Familien-Wanddisplay oder eine Familien-App, nur auf dem Tablet, das du schon hast.<br>Privat, lokal und kostenlos.</p>
+<h3 align="center">Ein Zuhause. Ein Plan.</h3>
+<p align="center"><b>Der Familien-Hub für Home Assistant.</b> Wie ein Familien-Wanddisplay oder eine Familien-App, nur auf dem Tablet, das du schon hast.<br>Privat, lokal und kostenlos.</p>
 
 Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen?“. Alltagshub holt Aufgaben, Essen, Einkauf und Familienkalender dorthin, wo euer Zuhause sowieso läuft: in Home Assistant. Jeder sieht, was heute ansteht, Aufgaben werden fair verteilt, und die Einkaufsliste füllt sich aus dem Essensplan.
 
@@ -73,6 +73,8 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 **Guided Tour.** Neu in Alltagshub oder neu im Haushalt? Der Rundgang führt dich Schritt für Schritt durch die echte Oberfläche und zeigt auf jeder Seite, worauf es ankommt. Du legst eine Übungsaufgabe an und hakst sie ab, an euren Listen, Finanzen und Punkten ändert sich dabei nichts. Zurück, Überspringen und Pausieren gehen jederzeit, und beim nächsten Mal geht es dort weiter, wo du aufgehört hast. Weitere Rundgänge gibt es für Küche, Aufgaben und Zuhause, Familie, Finanzen, den Wandmodus und die Neuerungen jeder Version, aber nur für Bereiche, die ihr auch nutzt. Kinder bekommen ihre eigene kleine Übungsmission. Alles lässt sich jederzeit über das Drei-Punkte-Menü → Hilfe & Tutorials wieder öffnen.
 
 ## Warum Alltagshub
+
+Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, ein Plan, und alle wissen, was als Nächstes ansteht.
 
 | | Alltagshub | Familien-Wanddisplays | Familien-Apps |
 |---|---|---|---|

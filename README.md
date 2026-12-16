@@ -15,8 +15,8 @@
 <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=haushalt_planer"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Add integration"></a>
 </p>
 
-<h3 align="center">The family hub for Home Assistant</h3>
-<p align="center">Like a family wall display or a family organizer app, but on the tablet you already own.<br>Private, local and free.</p>
+<h3 align="center">One home. One plan.</h3>
+<p align="center"><b>The family hub for Home Assistant.</b> Like a family wall display or a family organizer app, but on the tablet you already own.<br>Private, local and free.</p>
 
 Your household runs on five apps and a lot of “who was supposed to do that?”. Alltagshub puts chores, meals, shopping and the family calendar where your home already is: in Home Assistant. Everyone sees what is due today, chores are shared fairly, and the shopping list fills itself from the meal plan.
 
@@ -73,6 +73,8 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 **Guided tour.** New to Alltagshub, or someone new in the household? The guided tour walks you through the real interface step by step and highlights what matters on each page. You create and tick off a practice task, and your real lists, finances and points stay exactly as they are. Back, Skip and Pause are always there, and next time the tour picks up where you left off. More tours cover the kitchen, tasks and home, family, finances, the wall display and what is new in each version, and only show up for features you actually use. Kids get their own small practice mission. Open everything again any time through the ellipsis menu → Help & tutorials.
 
 ## Why Alltagshub
+
+*Alltag* is German for everyday life. Alltagshub is the hub for yours: one home, one plan, and everyone knows what is next.
 
 | | Alltagshub | Family wall displays | Family organizer apps |
 |---|---|---|---|
