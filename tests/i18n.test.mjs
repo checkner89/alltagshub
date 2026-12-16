@@ -78,3 +78,28 @@ test('Polish count forms follow the number',()=>{
  assert.equal(t.translate('22 tasks'),'22 zadania');
  for(const [k,v] of Object.entries(pl.plurals)){assert.ok(k in pl.strings,k);assert.equal(v.length,3,k)}
 });
+
+
+import {eligibleTourSteps,TOUR_GROUPS} from '../custom_components/haushalt_planer/static/guided-tour.js';
+import {tourText,tourCopyKeys} from '../custom_components/haushalt_planer/static/guided-tour-copy.js';
+test('guided tours filter disabled modules and isolate child profiles',()=>{
+ const allowed=new Set(['dashboard','my-tasks','catalog','people-view','week','shopping','recipes','meals','challenges','rewards','pantry','maintenance','inventory','projects','notifications','family','finance','edit-ai']);
+ assert.deepEqual(eligibleTourSteps('core',allowed),TOUR_GROUPS.core);
+ assert.deepEqual(eligibleTourSteps('core',new Set(['dashboard'])),['welcome','today','personalize','theme']);
+ assert.deepEqual(eligibleTourSteps('finance',allowed,{finance:false}),[]);
+ assert.deepEqual(eligibleTourSteps('family',new Set(['family']),{family:false}),[]);
+ assert.deepEqual(eligibleTourSteps('ai',allowed,{ai:false}),[]);
+ assert.deepEqual(eligibleTourSteps('ai',allowed,{ai:true}),['ai']);
+ assert.deepEqual(eligibleTourSteps('wall',allowed,{wall:false}),[]);
+ assert.deepEqual(eligibleTourSteps('child',allowed),[]);
+ for(const group of Object.keys(TOUR_GROUPS))assert.deepEqual(eligibleTourSteps(group,allowed,{child:true}),group==='child'?TOUR_GROUPS.child:[]);
+});
+test('guided tour copy covers nine languages and every extra key',()=>{
+ assert.ok(tourCopyKeys.length>=100);
+ assert.equal(tourText('de-DE','Weiter','Next'),'Weiter');
+ assert.equal(tourText('en-GB','Weiter','Next'),'Next');
+ for(const lang of ['fr','nl','pl','da','es','it','sv']){
+  assert.notEqual(tourText(lang,'Deine erste Aufgabe','Your first task'),'Your first task');
+  for(const key of tourCopyKeys)assert.ok(tourText(lang,'',key).trim(),lang+' '+key);
+ }
+});
