@@ -59,9 +59,11 @@ def effective_people(data):
 def device_complete(data,entity,before,after,today,now):
     if before in ('unknown','unavailable',None) or after in ('unknown','unavailable',None) or before==after: return 0
     ids={t['id'] for t in data['tasks'] if is_planned(t) and t.get('device')=={'entity':entity,'from':before,'to':after}}
+    # A shared transition cannot identify which task the device actually ran.
+    if len(ids)!=1: return 0
     count=0
     for r in data['weeks'].get(monday(today).isoformat(),[]):
-        if r['task'] in ids and r['date']==today.isoformat() and not closed(r):
+        if r['task'] in ids and r['date']==today.isoformat() and not closed(r) and not r.get('device_suppressed'):
             toggle_done(r,True,now); r['completion_source']='device'; r['completion_entity']=entity; count+=1
     return count
 def clean_reminder(value):
@@ -423,6 +425,7 @@ def toggle_done(row,done,now):
             row['checklist_done']=list(checklist)
             row['checklist_auto']=missing
     if not done and row.get('done'):
+        if row.get('completion_source')=='device': row['device_suppressed']=True
         auto=set(row.pop('checklist_auto',[]) or [])
         if auto: row['checklist_done']=[x for x in row.get('checklist_done',[]) if x not in auto]
     if not done:
@@ -503,7 +506,7 @@ def generate(data,week,existing=None,start=None):
                 d,p=min(candidates,key=lambda x:((load[x[1]['id']]+t['minutes'])/capacity[x[1]['id']],history[x[1]['id']]/capacity[x[1]['id']],0 if x[0] in x[1].get('homeoffice',[]) else 1,-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),x[0],x[1]['id']))
                 who=p['id']; name=p['name']; load[who]+=t['minutes']; daily[who,d]=daily.get((who,d),0)+t['minutes']
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name='Nicht zugeteilt'
-            prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
+            prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),**({'device_suppressed':True} if (old_by_id.get(rid) or {}).get('device_suppressed') else {}),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
 MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','days','count','fixed','mode','every','monthday','due_date','minutes')
 
