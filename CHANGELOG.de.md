@@ -2,6 +2,10 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## Entwicklungsstand R5 (Ziel 0.78.0, noch nicht veröffentlicht)
+
+Im Entwicklungsbranch werden die Aufgabenformulare und Rückmeldungen überarbeitet: freie Datumsauswahl, eindeutige Anlege- und Löschmeldungen, Rückkehr zur Herkunftsseite und kompaktere mobile Aktionen. Seiteneinstellungen sind über ein Zahnrad am Seitentitel erreichbar; Einstellungen und Kalenderfilter nutzen kompakte Auswahlbereiche. Im Essensplan können leere vergangene Wochentage eingeblendet werden. Mehrdeutige Rezeptmengen werden vor der Skalierung geklärt; Packungsgewichte bleiben erhalten. Die vollständige Abnahme, weitere R5-Stories und die Veröffentlichung stehen aus. Die Versionsangabe bleibt bis zur Abnahme bei 0.77.1.
+
 ## 0.77.1
 
 Korrekturen am Layout der saisonalen Designs und der Navigation.
