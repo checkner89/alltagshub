@@ -2053,7 +2053,10 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    for(const width of [430,390,320]){await page.setViewportSize({width,height:width===430?1000:844});await settledNavigation(page);await aligned('.calendar-metrics>section','b');await noOverflow(page)}
    await filter.click();assert.ok(await page.locator('[data-r5-person-filter]').isVisible());await page.locator('[data-action="calendar-filter-reset"]').click();await noOverflow(page);
    await page.setViewportSize({width:430,height:1000});await settledNavigation(page);await capture('calendar-polish');
-   await route(page,'meals');const past=page.locator('[data-action="meal-toggle-past"]');await past.waitFor();const before=await page.locator('.meal-day').count();await past.click();assert.equal(await past.getAttribute('aria-pressed'),'true');assert.ok(await page.locator('.meal-day').count()>before);await past.click();assert.equal(await page.locator('.meal-day').count(),before);await noOverflow(page);
+   await route(page,'meals');const past=page.locator('[data-action="meal-toggle-past"]');
+   // The Sunday fixture defaults to next week; verify that no past-day toggle appears there.
+   assert.equal(await past.count(),0);await page.locator('[data-action="meal-today"]').click();
+   await past.waitFor();const before=await page.locator('.meal-day').count();await past.click();assert.equal(await past.getAttribute('aria-pressed'),'true');assert.ok(await page.locator('.meal-day').count()>before);await past.click();assert.equal(await page.locator('.meal-day').count(),before);await noOverflow(page);
    assert.deepEqual(page.pageErrors077,[]);
   }finally{await page.close()}
  });
