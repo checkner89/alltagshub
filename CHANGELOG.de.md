@@ -2,6 +2,13 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.78.1
+
+- Mobiler Kopfbereich: Hell/Dunkel bleibt direkt erreichbar.
+- Kalender: ein Aufklappindikator pro Filter, getrennte Aufgaben- und Terminfilter und eine ruhige Auswahl der Terminansicht.
+- Kennzahlen und Punkte: gleich hohe Karten und ausgerichtete Werte, unabhängig vom Fortschrittsbalken.
+- Essensplan: dezenter Schalter für vergangene Tage, nur wenn vergangene Tage vorhanden sind.
+
 ## 0.78.0
 
 Neue Aufgaben lassen sich direkt mit einem beliebigen Fälligkeitsdatum anlegen. Aufgabenmeldungen unterscheiden Anlegen, Löschen, Erledigen und Wiederöffnen; die Rückkehr zur Herkunftsseite bleibt erhalten. Seiteneinstellungen sind über ein Zahnrad am Seitentitel erreichbar. Auf schmalen Geräten werden Einstellungsbereiche und Kalenderfilter kompakt angeboten. Im Essensplan können leere vergangene Wochentage eingeblendet werden. Mehrdeutige Rezeptmengen müssen vor der Skalierung geklärt werden; Packungsgewichte bleiben erhalten.

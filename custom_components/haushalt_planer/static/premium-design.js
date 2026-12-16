@@ -1,4 +1,4 @@
-import {RULES_CSS} from './design-rules.js?v=0.78.0';
+import {RULES_CSS} from './design-rules.js?v=0.78.1';
 /* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
    https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
    Existing routes, palette values, permission checks and native controls are retained. */
@@ -586,8 +586,8 @@ export const PREMIUM_VISUAL_CSS = `
 .workspace-sidebar-user .workspace-avatar{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:650}
 .workspace-header-theme{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink)}
 .workspace-header-theme svg{width:20px;height:20px}
-@media(max-width:440px){header .workspace-header-theme{display:none}}
-@container ah-workspace (max-width:500px){header .workspace-header-theme{display:none}}
+
+
 :host main .workspace-card-heading button svg{width:18px;height:18px;display:block;margin:auto}
 /* Today matches the approved screenshot's three actual card stacks. */
 :host main .experience-today{background:transparent;border:0;box-shadow:none;padding:0;margin-block:0 16px;container:today-overview / inline-size}
@@ -1053,4 +1053,17 @@ ${UNSLOP_CSS}
  :host main .experience-today-grid :is(.workspace-card-heading,.workspace-row-copy){overflow-wrap:anywhere}
 }
 
+
+/* Keep the theme control available on phones without crowding the brand. */
+@media(max-width:600px){
+ :host header:not(.access-header):not(#x){gap:6px;padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+ :host header:not(.access-header)>.brand{flex:1 1 0;min-width:0;gap:6px}
+ :host header:not(.access-header)>.brand>div{min-width:0}
+ :host header:not(.access-header)>.brand svg{width:28px;height:28px;flex:none}
+ :host header:not(.access-header)>.brand h1{font-size:clamp(15px,4vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :host header:not(.access-header)>button:is([data-action=menu],.quick-create,.workspace-header-theme){display:grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
+ :host header:not(.access-header)>.header-more{flex:0 0 44px;min-width:0;margin:0}
+ :host header:not(.access-header)>.header-more>summary{width:44px;min-height:44px;padding:0}
+}
+@media(max-width:350px){:host header:not(.access-header):not(#x){gap:3px;padding-inline:6px}:host header:not(.access-header)>.brand{gap:4px}:host header:not(.access-header)>.brand h1{font-size:14px}}
 `;

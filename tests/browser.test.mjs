@@ -1588,6 +1588,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.evaluate(()=>window.panel=window.host.innerPanel);
    await route(page,'week');await page.getByText('Event version 1',{exact:true}).waitFor();
    assert.equal(await page.locator('[data-agenda-date="2026-11-25"] .calendar-event').count(),1);assert.equal(await page.locator('.calendar-last-sync').count(),0);assert.equal(await page.locator('.calendar-event-count').count(),1);
+   assert.equal(await page.locator('.calendar-event-views button[aria-pressed=true]').count(),1);assert.equal(await page.locator('.calendar-event-filter>summary').evaluate(e=>getComputedStyle(e,'::before').display),'none');
    await page.locator('.calendar-event-filter>summary').click();
    await page.locator('[data-calendar-filter-query]').fill('not found');
    await page.locator('[data-calendar-filter-apply]').click();assert.equal(await page.locator('.calendar-event').count(),0);
@@ -2027,6 +2028,38 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy&&window.host.innerPanel.dashboardLoaded);
   await page.evaluate(()=>{window.panel=window.host.innerPanel});
  }
+
+ for(const lang of ['de','en'])await test(lang+' 0.78.1 mobile polish: header, metric rows and meal controls',async()=>{
+  const page=await browser.newPage({viewport:{width:430,height:1000},isMobile:true,hasTouch:true,colorScheme:'light'});
+  try{
+   const rows=[{id:'one',task:'t',name:'Sample task',date:'2026-11-29',person:'p',person_name:'Alex',minutes:15,done:false},{id:'two',task:'t',name:'Second task',date:'2026-11-29',person:'p',person_name:'Alex',minutes:10,done:true}];
+   await openHost077(page,lang,{device:{theme:'light',accent:'linen'},data:{rows,calendar_rows:rows,preferences:{meals_enabled:true,rewards_enabled:true},family_focus:{personal:{done:1,total:3,reward_points:4},goals:[{id:'xp',current:0,target:4},{id:'tasks',current:0,target:3},{id:'team',current:0,target:2}]}}});
+   const toggle=page.locator('header .workspace-header-theme');
+   const capture=async name=>{if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-'+name+'-mobile.png',folder).pathname,animations:'disabled'})}};
+   const aligned=async(selector,value)=>{const boxes=await page.locator(selector).evaluateAll((nodes,value)=>nodes.map(n=>{const b=n.getBoundingClientRect(),v=n.querySelector(value).getBoundingClientRect();return {x:b.x,y:b.y,bottom:b.bottom,value:v.y}}),value);assert.ok(boxes.length>=2);for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(Math.abs(a.y-b.y)<2){assert.ok(Math.abs(a.bottom-b.bottom)<=2,JSON.stringify(boxes));assert.ok(Math.abs(a.value-b.value)<=2,JSON.stringify(boxes))}}};
+   for(const width of [430,390,375,320]){
+    await page.setViewportSize({width,height:width===430?1000:844});await settledNavigation(page);
+    assert.ok(await toggle.isVisible(),'theme toggle at '+width);
+    assert.ok(await toggle.evaluate(b=>{const r=b.getBoundingClientRect(),h=b.closest('header').getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=h.left&&r.right<=h.right}));
+    await noOverflow(page);await aligned('.family-progress-grid>.family-progress-item','strong');
+   }
+   await toggle.click();assert.equal(await page.evaluate(()=>window.panel.getAttribute('data-theme')),'dark');
+   await aligned('.family-progress-grid>.family-progress-item','strong');await noOverflow(page);
+   await toggle.click();assert.equal(await page.evaluate(()=>window.panel.getAttribute('data-theme')),'light');
+   await page.setViewportSize({width:430,height:1000});await settledNavigation(page);await capture('goals-polish');
+   await route(page,'week');await page.locator('.calendar-metrics').waitFor();
+   const filter=page.locator('.r5-calendar-filter>summary');assert.equal(await filter.locator('span').count(),0);
+   assert.equal(await filter.evaluate(e=>getComputedStyle(e,'::before').display),'none');
+   for(const width of [430,390,320]){await page.setViewportSize({width,height:width===430?1000:844});await settledNavigation(page);await aligned('.calendar-metrics>section','b');await noOverflow(page)}
+   await filter.click();assert.ok(await page.locator('[data-r5-person-filter]').isVisible());await page.locator('[data-action="calendar-filter-reset"]').click();await noOverflow(page);
+   await page.setViewportSize({width:430,height:1000});await settledNavigation(page);await capture('calendar-polish');
+   await route(page,'meals');const past=page.locator('[data-action="meal-toggle-past"]');
+   // The Sunday fixture defaults to next week; verify that no past-day toggle appears there.
+   assert.equal(await past.count(),0);await page.locator('[data-action="meal-today"]').click();
+   await past.waitFor();const before=await page.locator('.meal-day').count();await past.click();assert.equal(await past.getAttribute('aria-pressed'),'true');assert.ok(await page.locator('.meal-day').count()>before);await past.click();assert.equal(await page.locator('.meal-day').count(),before);await noOverflow(page);
+   assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
  async function finance077(page){await route(page,'finance');await page.locator('[data-action="private-new-entry"]').first().waitFor()}
 
  for(const lang of ['de','en'])await test(lang+' 0.77 finance booking opens alone, validates at the field and returns focus',async()=>{

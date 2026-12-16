@@ -1,5 +1,5 @@
-import {displayDate} from './design-system.js?v=0.78.0';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.78.0';
+import {displayDate} from './design-system.js?v=0.78.1';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.78.1';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -271,7 +271,7 @@ function renderCalendar(p,s,t){
  if(s.eventFilter?.source&&!valid.includes(s.eventFilter.source)){s.eventFilter={...s.eventFilter,source:''};s.filterDraft={...s.eventFilter}}
  const filtered=filterCalendarEvents(s.events,s.eventFilter,valid);
  renderEventFilter(p,s,t,calendar,valid,filtered,name);
- const listMode=['agenda','sources'].includes(s.eventView);renderEventViews(p,s,t,calendar,filtered,name,week,zone,locale);
+ const listMode=['agenda','sources'].includes(s.eventView);renderEventViews(p,s,t,calendar,filtered,name,week,zone,locale);const eventFilter=calendar?.querySelector('.calendar-event-filter'),eventViews=calendar?.querySelector('.calendar-event-views');if(eventFilter&&eventViews)eventViews.after(eventFilter);
  const allDays=[...main.querySelectorAll('.calendar-date[data-id]')].map(x=>x.dataset.id),counts=new Map(),visibleDays=new Set(days),mapped=[],projectionDays=[...new Set([...allDays,...days])];
  for(const row of filtered)for(const day of eventAgendaDays(row,projectionDays,zone)){counts.set(day,(counts.get(day)||0)+1);if(visibleDays.has(day))mapped.push({row,day});}
  for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'i');mark.className='date-mark is-event calendar-event-count';mark.dataset.count=String(count);mark.setAttribute('aria-hidden','true');(dateButton.querySelector('.date-marks')||dateButton).append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+(count===1?t('Termin','event'):t('Termine','events')));}
