@@ -9,7 +9,7 @@ const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
-async function demoRoute(page,key){const sidebar=page.locator('.workspace-sidebar');if(await sidebar.isVisible()){const target=sidebar.locator('[data-workspace-route="'+key+'"]');if(await target.count()){if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click();return}}const button=page.locator('.demo-nav [data-action="demo-page"][data-id="'+key+'"]');if(!await button.isVisible())await page.locator('.demo-nav details').filter({has:page.locator('[data-action="demo-page"][data-id="'+key+'"]')}).locator('summary').click();await button.click()}
+async function demoRoute(page,key){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const routeKey=key==='calendar'?'week':key,direct=dock.locator('[data-mobile-nav="'+routeKey+'"]');if(await direct.isVisible())await direct.click();else{await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+routeKey+'"]').click()}assert.equal(await page.evaluate(()=>window.panel.demoPage),key);return}const sidebar=page.locator('.workspace-sidebar');if(await sidebar.isVisible()){const target=sidebar.locator('[data-workspace-route="'+key+'"]');if(await target.count()){if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click();return}}const button=page.locator('.demo-nav [data-action="demo-page"][data-id="'+key+'"]');if(!await button.isVisible())await page.locator('.demo-nav details').filter({has:page.locator('[data-action="demo-page"][data-id="'+key+'"]')}).locator('summary').click();await button.click()}
 async function open(page,lang,dark){await page.goto(url);await page.evaluate(async({fixture,lang,dark})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];p.data=structuredClone(fixture);p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:{is_admin:true},states:{},services:{notify:{}},themes:{darkMode:dark},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(fixture);if(v.type.endsWith('/dashboard'))return p.dashboardDefault();if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/change'))return structuredClone(fixture);throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p)}, {fixture,lang,dark})}
 // Browser resize delivery and ResizeObserver callbacks may arrive after setViewportSize.
 async function settledNavigation(page){
@@ -734,7 +734,8 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.ok(await page.locator('.mobile-more-panel').isVisible());
    await page.locator('[data-mobile-close]').click();
    assert.equal(await page.locator('main#mount main').evaluate(e=>e.inert),false);
-   await page.setViewportSize({width:1280,height:850});await layout('wide');
+   // Touch tablets up to 1366px intentionally use the bottom dock. Test the wide layout beyond that range.
+   await page.setViewportSize({width:1440,height:900});await layout('wide');
    await page.setViewportSize({width:393,height:852});await layout('portrait');
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
   }finally{await page.close()}
@@ -1702,6 +1703,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  for(const lang of ['de','en'])await test(lang+' product flow: observed device state changes draft only',async()=>{
   const page=await browser.newPage({viewport:{width:375,height:844},hasTouch:true});
   try{await openAI(page,lang,'dashboard');await page.evaluate(()=>{const p=window.panel;p._hass.states['sensor.washer']={entity_id:'sensor.washer',state:'running',attributes:{friendly_name:'Washer test'}};p.openSettings('edit-planning');Object.assign(p.draft.tasks[0],{planned:true,mode:'weekly',days:[0,1,2,3,4,5,6],minutes:10,fixed:'',device:{entity:'sensor.washer',from:'',to:''}});p.render()});
+   await page.locator('[data-settings-group="task-device-t"]>summary').click();
    await page.locator('[data-action="device-capture-from"][data-id="t"]').click();assert.equal(await page.evaluate(()=>window.panel.draft.tasks[0].device.from),'running');
    await page.locator('[data-action="device-capture-to"][data-id="t"]').click();assert.equal(await page.evaluate(()=>window.panel.draft.tasks[0].device.to),'');
    await page.evaluate(()=>window.panel._hass.states['sensor.washer'].state='finished');await page.locator('[data-action="device-capture-to"][data-id="t"]').click();assert.equal(await page.evaluate(()=>window.panel.draft.tasks[0].device.to),'finished');
