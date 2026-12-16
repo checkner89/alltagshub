@@ -1,6 +1,8 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.79.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.79.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+
+Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 

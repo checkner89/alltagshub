@@ -2,6 +2,11 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.79.2
+
+- Das globale Plus-Menü öffnet dieselbe Aufgabenerfassung wie der Aufgabenbereich, einschließlich Wiederholung und Details.
+- Der Kalenderfilter unterscheidet wieder korrekt zwischen Personen und Räumen.
+
 ## 0.79.1
 
 - Audit R3: sichere Automationsabschlüsse, klarere Tagesübersicht und Kontexthilfe, mobile Formulare und Tablet-Navigation.
