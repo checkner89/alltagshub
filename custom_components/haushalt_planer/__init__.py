@@ -30,6 +30,7 @@ from .shopping import change_shopping
 from .kitchen_catalog import change_catalog, barcode, week_copy_preview
 from .pantry import change_pantry
 from .recipe_media import Media
+from .kitchen_foods import change_food_catalog
 from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_previews,save_recipe,import_archive,change_recipe_collections
 from .recipe_upload import Upload
 from .recipe_source import fetch_recipe_source,validate_url as validate_recipe_url
@@ -493,7 +494,7 @@ async def ws_change(hass,connection,msg):
     payload=msg['payload']; action=payload.get('action')
     shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard')
-    recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete')
+    recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add','meal_batch_add')
     catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive','maintenance_delete')
@@ -564,7 +565,8 @@ async def ws_change(hass,connection,msg):
                 try:
                     if action in ('recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete'):
                         if type(payload.get('revision')) is not int or payload['revision']!=previous['revision']: raise ValueError('Recipe library changed')
-                        change_recipe_collections(data,payload)
+                        if action.startswith('recipe_food_'): change_food_catalog(data,payload)
+                        else: change_recipe_collections(data,payload)
                     else: await hass.async_add_executor_job(save_recipe,data,{**payload,'date':today.isoformat()} if action=='recipe_cooked' else payload,rt['media'])
                 except (ValueError,OSError):
                     await hass.async_add_executor_job(rt['media'].collect,rt['data'].get('recipes',[])); raise ValueError('Rezept konnte nicht gespeichert werden. Bitte Felder und Speicher prüfen.')

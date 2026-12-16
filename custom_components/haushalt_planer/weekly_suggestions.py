@@ -5,10 +5,11 @@ from fractions import Fraction
 from .ingredients import UNITS, YIELD, recipe_ingredients
 from .meals import meal_week, clean_servings, SLOTS
 from .planner import on_vacation
+from .kitchen_foods import food_resolver
 from .recipe_library import recipe_minutes, key as label_key
 from .pantry import ingredient_key
 
-def _requirements(recipe, servings, base_override=0):
+def _requirements(recipe, servings, base_override=0,resolve=lambda name,food_id='':name):
     base = YIELD.fullmatch(recipe.get("yield", ""))
     original = int(base[1]) if base and 1 <= int(base[1]) <= 100 else base_override
     if type(original) is not int or not 1 <= original <= 100:
@@ -16,7 +17,7 @@ def _requirements(recipe, servings, base_override=0):
     scale = Fraction(round(servings * 6), original * 6)
     required = defaultdict(Fraction)
     unknown = 0
-    for line, parsed in recipe_ingredients(recipe):
+    for line, parsed in recipe_ingredients(recipe,resolve):
         if parsed is None:
             unknown += 1
             continue
@@ -64,10 +65,11 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         not isinstance(d, str) or d not in days for d in excluded_dates
     ):
         raise ValueError("Invalid excluded dates")
+    resolve=food_resolver(data)
     stock = defaultdict(Fraction)
     stock_units = defaultdict(set)
     for item in data.get("pantry", []):
-        name, unit = ingredient_key(item["name"]), item["unit"]
+        name, unit = ingredient_key(resolve(item["name"])), item["unit"]
         canonical, factor = UNITS.get(unit, (unit, 1))
         stock_units[name].add(canonical)
         if unit in UNITS:
@@ -78,7 +80,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
     for item in data.get("pantry", []):
         expiry = item.get("expiry") or ""
         if isinstance(expiry, str) and expiry and expiry <= soon and Fraction(str(item.get("quantity", 0))) > 0:
-            expiring.setdefault(ingredient_key(item["name"]), item["name"])
+            expiring.setdefault(ingredient_key(resolve(item["name"])), item["name"])
     recipes = {r["id"]: r for r in data.get("recipes", [])}
     rows = meal_week(data, start)
     occupied = {r["date"] for r in rows if r["slot"] == slot}
@@ -98,7 +100,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         if recipe is None:
             unresolved += 1
             continue
-        requirements, unknown = _requirements(recipe, row["servings"], row.get("base_servings", 0))
+        requirements, unknown = _requirements(recipe, row["servings"], row.get("base_servings", 0),resolve)
         unresolved += int(bool(unknown))
         for key, quantity in requirements.items():
             planned[key] += quantity
@@ -112,7 +114,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
     for rid, recipe in recipes.items():
         if used[rid]>=repeat_limit or (rules.get("avoid_recent_days") and rid in recent) or reviews.get(rid,{}).get("excluded"):
             continue
-        req, unknown = _requirements(recipe, servings)
+        req, unknown = _requirements(recipe, servings,resolve=resolve)
         if req:
             candidates.append((rid, recipe, req, int(unknown), _units(req)))
     suggestions = []

@@ -8,15 +8,17 @@ from decimal import Decimal
 from .ingredients import UNITS, YIELD, recipe_ingredients
 from .pantry import ingredient_key
 from .meals import clean_servings
+from .kitchen_foods import food_resolver
 
 def suggest_recipes(data, servings, limit=8):
     servings = clean_servings(servings)
     if type(limit) is not int or not 1 <= limit <= 20:
         raise ValueError("Invalid suggestion limit")
+    resolve=food_resolver(data)
     stock = defaultdict(Decimal)
     stock_units = defaultdict(set)
     for item in data.get("pantry", []):
-        name = ingredient_key(item["name"])
+        name = ingredient_key(resolve(item["name"]))
         unit = item["unit"]
         canonical, factor = UNITS.get(unit, (unit, 1))
         stock_units[name].add(canonical)
@@ -30,7 +32,7 @@ def suggest_recipes(data, servings, limit=8):
         required = defaultdict(Decimal)
         unknown = 0
         scale = Decimal(round(servings * 6)) / Decimal(int(base[1]) * 6)
-        for line, parsed in recipe_ingredients(recipe):
+        for line, parsed in recipe_ingredients(recipe,resolve):
             if not parsed:
                 unknown += 1
                 continue

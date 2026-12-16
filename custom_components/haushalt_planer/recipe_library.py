@@ -201,6 +201,8 @@ def save_recipe(data,payload,media):
     photos=payload.get('images',[])
     if not isinstance(photos,list) or len(photos)>10: raise ValueError('Maximal 10 Bilder pro Rezept.')
     out=clean_recipe({**payload,'images':[]})
+    foods={x['id'] for x in data.get('kitchen_foods',[])}
+    if any(x.get('food_id') and x['food_id'] not in foods for x in out.get('ingredient_rows',[])): raise ValueError('Unknown linked food')
     for img in photos:
         if not isinstance(img,str): raise ValueError('Ungültiges Rezeptbild.')
         if current and img in current['images']: ref=img

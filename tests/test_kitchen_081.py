@@ -110,3 +110,24 @@ class KitchenCollectionsTests(unittest.TestCase):
         data=[recipe('r'),recipe('s',title='Rice variant'),recipe('u',title='Soup',ingredient_rows=[ingredient('Carrot')],instructions='Cut')]
         self.assertEqual({x['id'] for x in recipe_page(data,None,filters={'duplicates':True})['items']},{'r','s'})
         self.assertEqual(len(data),3)
+
+
+class FoodCatalogTests(unittest.TestCase):
+    def test_explicit_alias_resolution_and_merge(self):
+        from household_test.kitchen_foods import change_food_catalog,food_resolver
+        data={'recipes':[],'pantry':[{'name':'scallion','unit':'g','quantity':200,'category':'produce','expiry':'2026-12-20'}]}
+        change_food_catalog(data,{'action':'recipe_food_add','name':'Spring onion','aliases':['scallion']})
+        first=data['kitchen_foods'][0]['id']
+        change_food_catalog(data,{'action':'recipe_food_add','name':'Frühlingszwiebel','aliases':[]})
+        second=data['kitchen_foods'][1]['id']
+        data['recipes']=[recipe(ingredient_rows=[ingredient('Frühlingszwiebel','0.2','kg',food_id=second)])]
+        data['meals']=[{'id':'m',**meal(servings=2)}]
+        before=deepcopy(data)
+        with self.assertRaises(ValueError):
+            change_food_catalog(data,{'action':'recipe_food_add','name':'Unrelated','aliases':['scallion']})
+        self.assertEqual(data,before)
+        change_food_catalog(data,{'action':'recipe_food_merge','id':second,'target_id':first})
+        self.assertEqual(data['recipes'][0]['ingredient_rows'][0]['food_id'],first)
+        self.assertEqual(data['pantry'],before['pantry'])
+        self.assertEqual(food_resolver(data)('Frühlingszwiebel'),'Spring onion')
+        self.assertEqual(ingredient_report(data,WEEK)['items'][0]['missing'],0)

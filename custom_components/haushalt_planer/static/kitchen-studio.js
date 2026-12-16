@@ -24,13 +24,13 @@ export function recipeMetadataFields(d,t){
  const nutrition=nutrients.map(([k,de,en])=>textField(t(de,en),'data-kitchen-nutrient="'+k+'"',d.nutrition_values?.[k]||'','inputmode="decimal" maxlength="20"')).join('');
  return '<details class="kitchen-recipe-metadata"><summary>'+e(t('Kochbücher, Tags und Bewertung','Cookbooks, tags and rating'))+'</summary><div class="fields">'+list('tags','Tags (Komma)','Tags (comma)')+list('cookbooks','Kochbücher (Komma)','Cookbooks (comma)')+list('tools','Küchengeräte (Komma)','Kitchen tools (comma)')+rating+'<label class="checkline"><input type="checkbox" data-kitchen-meta="wantToCook" '+(d.wantToCook?'checked':'')+'> '+e(t('Möchte ich kochen','Want to cook'))+'</label>'+textField(t('Gekocht am (JJJJ-MM-TT, Komma)','Cooked on (YYYY-MM-DD, comma)'),'data-kitchen-meta="cooked_dates"',(d.cooked_dates||[]).join(', '),'maxlength="4500"')+'</div><h3>'+e(t('Nährwerte je Originalportion (optional)','Nutrition per original serving (optional)'))+'</h3><div class="fields">'+nutrition+'</div></details>';
 }
-export function recipeIngredientEditor(d,t){
+export function recipeIngredientEditor(d,t,foods=[]){
  if(!hasStructured(d))return '<label>'+e(t('Zutaten (eine pro Zeile)','Ingredients (one per line)'))+'<textarea data-recipe-field="ingredients" rows="5">'+e(d.ingredients)+'</textarea></label><button type="button" data-action="recipe-structure-enable">'+e(t('Zutaten strukturieren','Structure ingredients'))+'</button>';
  const rows=d.ingredient_rows.map((r,i)=>{
   const attr=k=>'data-kitchen-row="'+i+'" data-kitchen-ingredient="'+k+'"';
   const field=(k,de,en,extra='')=>textField(t(de,en),attr(k),r[k],extra);
   const flag=(k,de,en)=>'<label class="checkline"><input type="checkbox" '+attr(k)+' '+(r[k]?'checked':'')+'> '+e(t(de,en))+'</label>';
-  return '<div class="kitchen-ingredient-editor"><div class="head"><strong>'+e(t('Zutat','Ingredient'))+' '+(i+1)+'</strong><button type="button" data-action="recipe-structure-remove" data-id="'+i+'" aria-label="'+e(t('Zutat entfernen','Remove ingredient'))+' '+(i+1)+'">'+e(t('Entfernen','Remove'))+'</button></div><div class="fields">'+field('name','Lebensmittel','Food','maxlength="120"')+field('quantity','Menge','Quantity','inputmode="decimal" maxlength="20"')+field('unit','Einheit','Unit','maxlength="30" list="kitchen-ingredient-units"')+'</div><details><summary>'+e(t('Gruppe, Kochschritte und Optionen','Group, steps and options'))+'</summary><div class="fields">'+field('group','Gruppe (z. B. Teig)','Group (e.g. dough)','maxlength="100"')+field('note','Hinweis','Note','maxlength="300"')+field('alternative','Alternative','Alternative','maxlength="120"')+textField(t('Kochschritte (Nummern, Komma)','Cooking steps (numbers, comma)'),attr('_steps'),r._steps??(r.steps||[]).join(', '),'maxlength="150"')+flag('optional','Optional','Optional')+flag('pantry_staple','Grundvorrat (nicht automatisch einkaufen)','Staple (skip automatic shopping)')+'</div></details></div>';
+  return '<div class="kitchen-ingredient-editor"><div class="head"><strong>'+e(t('Zutat','Ingredient'))+' '+(i+1)+'</strong><button type="button" data-action="recipe-structure-remove" data-id="'+i+'" aria-label="'+e(t('Zutat entfernen','Remove ingredient'))+' '+(i+1)+'">'+e(t('Entfernen','Remove'))+'</button></div><div class="fields">'+field('name','Lebensmittel','Food','maxlength="120"')+'<label>'+e(t('Lebensmittelkatalog','Food catalog'))+'<select '+attr('food_id')+'>'+opt([['',t('Nicht verknüpft','Not linked')],...foods.map(x=>[x.id,x.name]),...(r.food_id&&!foods.some(x=>x.id===r.food_id)?[[r.food_id,t('Verknüpfung nicht verfügbar','Link unavailable')]]:[])],r.food_id)+'</select></label>'+field('quantity','Menge','Quantity','inputmode="decimal" maxlength="20"')+field('unit','Einheit','Unit','maxlength="30" list="kitchen-ingredient-units"')+'</div><details><summary>'+e(t('Gruppe, Kochschritte und Optionen','Group, steps and options'))+'</summary><div class="fields">'+field('group','Gruppe (z. B. Teig)','Group (e.g. dough)','maxlength="100"')+field('note','Hinweis','Note','maxlength="300"')+field('alternative','Alternative','Alternative','maxlength="120"')+textField(t('Kochschritte (Nummern, Komma)','Cooking steps (numbers, comma)'),attr('_steps'),r._steps??(r.steps||[]).join(', '),'maxlength="150"')+flag('optional','Optional','Optional')+flag('pantry_staple','Grundvorrat (nicht automatisch einkaufen)','Staple (skip automatic shopping)')+'</div></details></div>';
  }).join('');
  return '<div class="kitchen-structured-editor"><div class="head"><h3>'+e(t('Strukturierte Zutaten','Structured ingredients'))+'</h3><button type="button" data-action="recipe-structure-disable">'+e(t('Textmodus','Text mode'))+'</button></div><small>'+e(t('Mengen ohne Tausendertrennzeichen. Nur eindeutige Einheiten werden mit Vorräten verrechnet.','Enter amounts without grouping separators. Only unambiguous units are matched to stock.'))+'</small><datalist id="kitchen-ingredient-units">'+['g','kg','ml','l','piece','Stück','EL','TL','pack'].map(x=>'<option value="'+e(x)+'"></option>').join('')+'</datalist>'+rows+'<button type="button" data-action="recipe-structure-add">'+e(t('+ Zutat','+ Ingredient'))+'</button></div>';
 }
@@ -39,7 +39,7 @@ export function kitchenDraftInput(panel,el){
  const d=panel.recipeDraft,k=el.dataset?.kitchenMeta,n=el.dataset?.kitchenNutrient,rowKey=el.dataset?.kitchenIngredient;
  if(['tags','cookbooks','tools','cooked_dates','rating','wantToCook'].includes(k)){d[k]=k==='rating'?Number(el.value):k==='wantToCook'?el.checked:split(el.value);return true}
  if(nutrients.some(x=>x[0]===n)){d.nutrition_values={...(d.nutrition_values||{}),[n]:el.value};return true}
- if(['name','quantity','unit','group','note','alternative','_steps','optional','pantry_staple'].includes(rowKey)){const r=d.ingredient_rows?.[Number(el.dataset.kitchenRow)];if(r)r[rowKey]=el.type==='checkbox'?el.checked:el.value;return true}
+ if(['name','quantity','unit','group','note','alternative','food_id','_steps','optional','pantry_staple'].includes(rowKey)){const r=d.ingredient_rows?.[Number(el.dataset.kitchenRow)];if(r){r[rowKey]=el.type==='checkbox'?el.checked:el.value;if(rowKey==='food_id'&&el.value&&!r.name.trim()){r.name=(panel.data.kitchen_foods||[]).find(x=>x.id===el.value)?.name||'';panel.render()}}return true}
  return false;
 }
 export async function kitchenDraftAction(panel,action,id,t){
@@ -86,16 +86,16 @@ export function stepIngredientMarkup(panel,r,index,t,locale){
  return '<div class="info-panel kitchen-step-ingredients"><strong>'+e(t('Zutaten für diesen Schritt','Ingredients for this step'))+'</strong><ul>'+rows.map(x=>'<li>'+e(display(x,base,target,locale))+(x.note?' · '+e(x.note):'')+'</li>').join('')+'</ul></div>';
 }
 export function structuredShopping(panel,r){
- const base=panel.recipePortionBase(r),target=panel.recipeServings||base,norm=s=>String(s||'').toLocaleLowerCase('de').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ß]+/g,' ').trim(),stock=new Map();
- for(const p of panel.data.pantry||[]){const unit=units[String(p.unit||'').toLowerCase()];if(unit&&Number(p.quantity)>0){const k=norm(p.name)+'|'+unit[0];stock.set(k,(stock.get(k)||0)+Number(p.quantity)*unit[1])}}
+ const base=panel.recipePortionBase(r),target=panel.recipeServings||base,norm=s=>String(s||'').toLocaleLowerCase('de').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ß]+/g,' ').trim(),stock=new Map(),foods=panel.data.kitchen_foods||[],aliases=new Map(foods.flatMap(f=>[f.name,...(f.aliases||[])].map(label=>[norm(label),f.name]))),resolve=(name,id)=>foods.find(x=>x.id===id)?.name||aliases.get(norm(name))||name;
+ for(const p of panel.data.pantry||[]){const unit=units[String(p.unit||'').toLowerCase()];if(unit&&Number(p.quantity)>0){const k=norm(resolve(p.name))+'|'+unit[0];stock.set(k,(stock.get(k)||0)+Number(p.quantity)*unit[1])}}
  let skipped=0;const rows=[];
  for(const [i,row] of r.ingredient_rows.entries()){
   if(panel.recipeChecked.includes(i)||row.optional||row.pantry_staple)continue;
   const amount=scaled(row,base,target),u=units[String(row.unit||'').toLowerCase()];
   let required=amount;
-  if(u&&amount!==null){const key=norm(row.name)+'|'+u[0],available=stock.get(key)||0,used=Math.min(available,amount*u[1]);stock.set(key,available-used);required=(amount*u[1]-used)/u[1];if(required<1e-10){skipped++;continue}}
+  if(u&&amount!==null){const key=norm(resolve(row.name,row.food_id))+'|'+u[0],available=stock.get(key)||0,used=Math.min(available,amount*u[1]);stock.set(key,available-used);required=(amount*u[1]-used)/u[1];if(required<1e-10){skipped++;continue}}
   const qty=required===null?'':String(Math.ceil(required*1000000)/1000000)+(row.unit?' '+row.unit:'');
-  rows.push({name:row.name,quantity:qty,category:'other',note:r.title+(row.note?' · '+row.note:'')});
+  rows.push({name:resolve(row.name,row.food_id),quantity:qty,category:'other',note:r.title+(row.note?' · '+row.note:'')});
  }
  panel.recipeStockSkipped=skipped;return rows;
 }
@@ -234,6 +234,38 @@ export async function collectionAction(p,a,id,t){
    if(!ids.length||ids.some(x=>!x))return true;
    const w=p.ownerDocument.defaultView.open('','_blank');if(!w)throw Error(t('Druckfenster konnte nicht geöffnet werden.','Print window blocked.'));
    try{const scope=s.scope,revision=p.data.revision,recipes=[];for(const rid of ids)recipes.push(await p.request('recipe_read',{action:'detail',id:rid}));if(collectionState(p).scope!==scope||p.data.revision!==revision)throw Error(t('Rezeptbibliothek geändert.','Recipe library changed.'));printWindow(w,recipes,t)}catch(err){w.close();throw err}
+  }
+ }catch(err){p.error=err.message||String(err);p.render()}
+ return true
+}
+
+const foodStates=new WeakMap();
+function foodState(p){
+ const scope=String(p.hass?.user?.id||'')+'|'+String(p.accessEpoch||0);let s=foodStates.get(p);
+ if(!s||s.scope!==scope){s={scope,id:'',name:'',aliases:'',target:'',open:false};foodStates.set(p,s)}
+ return s;
+}
+export function foodCatalogMarkup(p,t){
+ const s=foodState(p),foods=p.data.kitchen_foods||[];
+ return '<details class="kitchen-food-catalog" '+(s.open?'open':'')+'><summary>'+e(t('Lebensmittel & Synonyme','Foods & aliases'))+'</summary><small>'+e(t('Nur tatsächlich gleichartige Lebensmittel verknüpfen. Vorratschargen und Ablaufdaten bleiben erhalten.','Only link genuinely equivalent foods. Stock lots and expiry dates are preserved.'))+'</small><div class="fields"><label>'+e(t('Lebensmittel wählen','Select food'))+'<select data-kitchen-food="id">'+opt([['',t('Neu','New')],...foods.map(x=>[x.id,x.name])],s.id)+'</select></label>'+textField(t('Name','Name'),'data-kitchen-food="name"',s.name,'maxlength="120"')+textField(t('Synonyme (Komma)','Aliases (comma)'),'data-kitchen-food="aliases"',s.aliases,'maxlength="3100"')+'</div><button type="button" data-action="recipe-food-save">'+e(t('Lebensmittel speichern','Save food'))+'</button>'+(s.id?'<div class="fields"><label>'+e(t('Zusammenführen mit','Merge into'))+'<select data-kitchen-food="target">'+opt([['',t('Ziel wählen','Choose target')],...foods.filter(x=>x.id!==s.id).map(x=>[x.id,x.name])],s.target)+'</select></label><button type="button" data-action="recipe-food-merge">'+e(t('Zusammenführen','Merge'))+'</button></div>':'')+'</details>';
+}
+export function foodInput(p,el){
+ const k=el.dataset?.kitchenFood;if(k===undefined)return false;
+ const s=foodState(p);s.open=true;
+ if(k==='id'){const f=(p.data.kitchen_foods||[]).find(x=>x.id===el.value);s.id=f?.id||'';s.name=f?.name||'';s.aliases=(f?.aliases||[]).join(', ');s.target='';p.render()}
+ else if(['name','aliases','target'].includes(k))s[k]=el.value;
+ return true
+}
+export async function foodAction(p,a,t){
+ if(!['recipe-food-save','recipe-food-merge'].includes(a))return false;
+ if(p.busy||p.demoActive||p.data?.access?.restricted||p.recipeEditing)return true;
+ const s=foodState(p),revision=p.data.revision;
+ try{
+  if(a==='recipe-food-save'){
+   if(!s.name.trim())throw Error(t('Name fehlt.','Name required.'));
+   if(await p.recipeWrite(s.id?'recipe_food_edit':'recipe_food_add',{id:s.id,name:s.name,aliases:split(s.aliases),revision})){Object.assign(s,{id:'',name:'',aliases:'',target:''});p.render()}
+  }else if(s.id&&s.target&&await p.confirmDialog(t('Lebensmittel als gleichwertig zusammenführen? Die Zuordnungen werden übernommen, Vorratschargen bleiben erhalten.','Merge equivalent foods? References are remapped; stock lots remain.'))&&foodState(p)===s&&p.data.revision===revision){
+   if(await p.recipeWrite('recipe_food_merge',{id:s.id,target_id:s.target,revision})){Object.assign(s,{id:'',name:'',aliases:'',target:''});p.render()}
   }
  }catch(err){p.error=err.message||String(err);p.render()}
  return true

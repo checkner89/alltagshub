@@ -5,6 +5,7 @@ import re
 from .pantry import ingredient_key
 from .meals import meal_week, change_meals
 from .shopping import change_shopping
+from .kitchen_foods import food_resolver
 
 UNITS={'g':('g',1),'kg':('g',1000),'ml':('ml',1),'l':('ml',1000),'stück':('piece',1),'stk':('piece',1),'piece':('piece',1),'pieces':('piece',1)}
 PATTERN=re.compile(r'^\s*(\d{1,7}(?:[.,]\d{1,6})?)\s+(kg|g|ml|l|stück|stk\.?|pieces?)\s+(.+?)\s*$',re.I)
@@ -19,18 +20,19 @@ def parse_line(line):
     if not 0<qty<=1000000 or not name or len(name)>120 or re.search(r'[/;()\[\]]|\b(?:oder|or|optional)\b',name,re.I): return None
     return name,unit,qty*factor
 
-def recipe_ingredients(recipe):
+def recipe_ingredients(recipe,resolve=lambda name,food_id='':name):
     """Yield source labels and exact known quantities, never infer package sizes."""
     rows = recipe.get('ingredient_rows') or []
     if not rows:
         for line in recipe.get('ingredients', '').splitlines():
             if line.strip():
-                yield line, parse_line(line)
+                parsed=parse_line(line)
+                yield line, (resolve(parsed[0]),parsed[1],parsed[2]) if parsed else None
         return
     for row in rows:
         if row.get('optional') or row.get('pantry_staple'):
             continue
-        name = row['name']
+        name = resolve(row['name'],row.get('food_id',''))
         unit = UNITS.get(row.get('unit', '').casefold().rstrip('.'))
         qty = row.get('quantity')
         if qty and unit:
@@ -40,6 +42,7 @@ def recipe_ingredients(recipe):
             yield ' '.join(x for x in (qty, row.get('unit'), name) if x), None
 
 def ingredient_report(data,start,day=None):
+    resolve=food_resolver(data)
     recipes={r['id']:r for r in data.get('recipes',[])}
     totals={}; manual=[]; missing_recipes=[]; line_count=0
     for meal in meal_week(data,start):
@@ -52,7 +55,7 @@ def ingredient_report(data,start,day=None):
         if type(original) is not int or not 1<=original<=100:
             manual.append({'recipe':r['title'],'line':'Portionsangabe / servings: '+r.get('yield','')}); continue
         scale=Decimal(round(meal['servings']*6))/Decimal(original*6)
-        for line, parsed in recipe_ingredients(r):
+        for line, parsed in recipe_ingredients(r,resolve):
             line_count+=1
             if line_count>10000: raise ValueError('Zu viele Zutaten für eine Wochenberechnung.')
             if not parsed:
@@ -66,14 +69,14 @@ def ingredient_report(data,start,day=None):
     stock_units={}
     for stock in data.get('pantry',[]):
         unit=stock['unit']
-        stock_units.setdefault(ingredient_key(stock['name']),set()).add(UNITS.get(unit,(unit,1))[0])
+        stock_units.setdefault(ingredient_key(resolve(stock['name'])),set()).add(UNITS.get(unit,(unit,1))[0])
         if unit not in UNITS: continue
-        canonical,factor=UNITS[unit]; key=(ingredient_key(stock['name']),canonical)
+        canonical,factor=UNITS[unit]; key=(ingredient_key(resolve(stock['name'])),canonical)
         if key in totals:
             row=totals[key]; row['stock']+=Decimal(str(stock['quantity']))*factor; row['category']=stock['category']
     unresolved_count=len(manual)
     shopping=data.get('shopping',[])
-    open_names={ingredient_key(x['name']) for x in shopping if not x['done']}
+    open_names={ingredient_key(resolve(x['name'])) for x in shopping if not x['done']}
     def number(v): return float(v.quantize(Decimal('.001'),rounding=ROUND_CEILING))
     result=[]
     name_units={}
@@ -84,7 +87,7 @@ def ingredient_report(data,start,day=None):
         if conflict:
             unresolved_count+=1
             manual.append({'recipe':row['name'],'line':'Unterschiedliche Einheiten / incompatible units'})
-        related=[x for x in shopping if ingredient_key(x['name'])==key[0]]
+        related=[x for x in shopping if ingredient_key(resolve(x['name']))==key[0]]
         owned=[x for x in related if x.get('ingredient_week')==start.isoformat() and x.get('ingredient_unit')==key[1]]
         purchased=any(x['done'] for x in owned)
         manual_rows=any(not x['done'] and x not in owned for x in related)
@@ -97,6 +100,7 @@ def ingredient_report(data,start,day=None):
 def add_missing(data,start,list_id=''):
     """Reconcile open, explicitly recipe-managed rows. Never infer legacy provenance."""
     if not isinstance(list_id,str) or list_id and not any(x['id']==list_id for x in data.get('shopping_lists',[])): raise ValueError('Unknown shopping list')
+    resolve=food_resolver(data)
     report=ingredient_report(data,start); added=0
     week=start.isoformat()
     # Stage all writes, so a failed capacity/validation check leaves the list untouched.
@@ -106,7 +110,7 @@ def add_missing(data,start,list_id=''):
     for r in report['items']:
         key=(ingredient_key(r['name']),r['unit'])
         seen.add(key)
-        owned=[x for x in rows if x.get('ingredient_week')==week and x.get('ingredient_unit')==key[1] and ingredient_key(x['name'])==key[0]]
+        owned=[x for x in rows if x.get('ingredient_week')==week and x.get('ingredient_unit')==key[1] and ingredient_key(resolve(x['name']))==key[0]]
         # Do not silently move to another list, merge ambiguous duplicates, or count checked items twice against pantry.
         if r['unit_conflict'] or r['purchased'] or len(owned)>1 or any(x.get('list_id','')!=list_id for x in owned): continue
         if r['missing']<=0:
@@ -121,7 +125,7 @@ def add_missing(data,start,list_id=''):
             added+=1
     # An unparseable ingredient or missing recipe makes removal unsafe.
     if not report['unresolved_count'] and not report['missing_recipes']:
-        rows[:]=[x for x in rows if x['done'] or x.get('ingredient_week')!=week or x.get('list_id','')!=list_id or (ingredient_key(x['name']),x.get('ingredient_unit')) in seen]
+        rows[:]=[x for x in rows if x['done'] or x.get('ingredient_week')!=week or x.get('list_id','')!=list_id or (ingredient_key(resolve(x['name'])),x.get('ingredient_unit')) in seen]
     data['shopping']=rows
     return added
 
@@ -140,8 +144,9 @@ def meal_change_preview(data,start,today,changes):
     change_meals(candidate,changes,today)
     before=ingredient_report(data,start)
     after=ingredient_report(candidate,start)
+    resolve=food_resolver(data)
     def indexed(report):
-        return {(ingredient_key(x['name']),x['unit']):x for x in report['items']}
+        return {(ingredient_key(resolve(x['name'])),x['unit']):x for x in report['items']}
     a,b=indexed(before),indexed(after)
     deltas=[]
     for key in sorted(a.keys()|b.keys()):

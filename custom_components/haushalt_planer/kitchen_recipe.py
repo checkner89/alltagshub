@@ -54,6 +54,8 @@ def clean_rows(value, step_count):
                'note': _text(row.get('note', ''), 300),
                'alternative': _text(row.get('alternative', ''), 120),
                'steps': sorted(set(steps))}
+        if row.get('food_id'):
+            out['food_id']=_text(row['food_id'],100,True)
         for flag in ('optional', 'pantry_staple'):
             v = row.get(flag, False)
             if type(v) is not bool:

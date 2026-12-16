@@ -12,6 +12,7 @@ from .pantry import clean_stock, amount, UNITS
 from .kitchen_catalog import clean_list, barcode
 from .recipes import clean_recipe
 from .recipe_library import clean_cookbook
+from .kitchen_foods import clean_food,validate_foods
 from .meals import clean_diners,clean_servings, SLOTS
 from .maintenance import clean_entry, counter_number
 from .organization import clean_inventory,clean_reminder
@@ -21,7 +22,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('shopping_lists','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','inventory','household_reminders'),'shopping':('shopping_lists','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':()}
+EXTRA={'all':('shopping_lists','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
 def check(ok):
@@ -163,6 +164,9 @@ def validated(data,scope,current,today):
         for month,units in months.items():
             check(isinstance(month,str) and len(month)==7 and isinstance(units,dict) and set(units)<={'g','ml','piece','pack'}); day(month+'-01')
             out['pantry_monthly'][month]={u:{k:float(amount(v.get(k,0))) for k in ('consume','discard')} for u,v in units.items() if isinstance(v,dict)}
+    if 'kitchen_foods' in data:
+        out['kitchen_foods']=[{'id':rid,**clean_food(x)} for rid,x in identified(data['kitchen_foods'],500)]
+        validate_foods(out['kitchen_foods'])
     if 'recipe_cookbooks' in data:
         out['recipe_cookbooks']=[{'id':rid,**clean_cookbook(x)} for rid,x in identified(data['recipe_cookbooks'],50)]
     if 'meal_templates' in data:
