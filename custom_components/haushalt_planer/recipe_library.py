@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import date
 from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
 from .recipe_media import REF
+from .recipe_import_formats import decode_recipe
 from .kitchen_recipe import preserve_or_clear_rows, _labels
 PAGE=24
 
@@ -242,15 +243,15 @@ def import_archive(data,file,media,keep_images,progress):
         report['skipped_recipes']+=1
         if len(report['errors'])<20: report['errors'].append(str(name)[-120:]+': '+str(err)[:160])
     def process(raw,name):
-        try: add(json.loads(raw.decode('utf-8-sig')))
-        except (ValueError,TypeError,UnicodeError,RecursionError) as err: error(name,err)
+        try: add(decode_recipe(raw))
+        except (ValueError,TypeError,UnicodeError,RecursionError,OSError,EOFError) as err: error(name,err)
     def tick(n,total): progress({'processed':n,'total':total,**{k:v for k,v in report.items() if k!='errors'}})
     file.seek(0)
     if file.read(2)==b'PK':
         file.seek(0)
         with zipfile.ZipFile(file) as z:
-            entries=[x for x in z.infolist() if not x.is_dir() and x.filename.lower().endswith('.melarecipe') and not x.filename.startswith('__MACOSX/')]
-            if not entries or len(entries)>MAX_LIBRARY or sum(x.file_size for x in entries)>MAX_EXPANDED: raise ValueError('Mela-Archiv leer oder zu groß (max. 1 GiB entpackt).')
+            entries=[x for x in z.infolist() if not x.is_dir() and x.filename.lower().endswith(('.melarecipe','.paprikarecipe','.json')) and not x.filename.startswith('__MACOSX/')]
+            if not entries or len(entries)>MAX_LIBRARY or sum(x.file_size for x in entries)>MAX_EXPANDED: raise ValueError('Rezeptarchiv leer oder zu groß (max. 1 GiB entpackt).')
             total=len(entries); tick(0,total)
             for n,entry in enumerate(entries,1):
                 try:
