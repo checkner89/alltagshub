@@ -333,11 +333,11 @@ export function renderStudioScope(p,t,main,h,scope){
  const renderers={
   'ai-brief':(size,s,body)=>{if(edit){body.append(empty(t('Tagesbriefing auf Anfrage','Daily briefing on request')));return}renderDailyBrief(p,t,p.templateLanguage|| (t('de','en')),body);if(!body.children.length)body.append(empty(t('Bitte eine KI-Entität in den Einstellungen auswählen.','Choose an AI entity in settings.')))},
   tasks(size,s,body){
-   const person=resolvePerson(s),rows=studioTaskRows(data,{person,range:s.range||'today'}),open=rows.filter(x=>!x.done),done=rows.filter(x=>x.done&&x.date===data.today),late=open.filter(x=>x.date<data.today),limit=s.limit||(size==='xl'?8:5);
-   if(size==='s'){body.append(metric(open.length,s.range==='week'?t('offen diese Woche','open this week'):t('offen heute','open today')));return}
-   if(size==='m'){body.append(metric(open.length,t('offen','open')));const meta=el(p,'p',[done.length+' '+t('erledigt','done'),late.length?late.length+' '+t('überfällig','overdue'):''].filter(Boolean).join(' · '));meta.className='studio-meta';body.append(meta);if(open[0]){const next=el(p,'p');next.className='studio-next';next.append(el(p,'small',t('Als Nächstes','Next')),el(p,'strong',String(open[0].name||'')));body.append(next)}else body.append(empty(t('Heute nichts mehr offen.','Nothing else due today.')));return}
+   const person=resolvePerson(s),rows=studioTaskRows(data,{person,range:s.range||'today'}),open=rows.filter(x=>!x.done),done=rows.filter(x=>x.done&&(s.range==='week'||x.date===data.today)),late=open.filter(x=>x.date<data.today),limit=s.limit||(size==='xl'?8:5);
+   if(size==='s'){body.append(metric(open.length,s.range==='week'?t('offen diese Woche','open this week'):t('heute & überfällig','today & overdue')));return}
+   if(size==='m'){body.append(metric(open.length,t('offen','open')));const meta=el(p,'p',[done.length+' '+t('erledigt','done'),late.length?late.length+' '+t('überfällig','overdue'):''].filter(Boolean).join(' · '));meta.className='studio-meta';body.append(meta);if(open[0]){const next=el(p,'p');next.className='studio-next';next.append(el(p,'small',t('Als Nächstes','Next')),el(p,'strong',String(open[0].name||'')));body.append(next)}else body.append(empty(s.range==='week'?t('Diese Woche nichts mehr offen.','Nothing else due this week.'):t('Heute und überfällig nichts offen.','Nothing due today or overdue.')));return}
    const ul=list();for(const row of [...open,...done].slice(0,limit))ul.append(taskItem(row));
-   if(ul.children.length)body.append(ul);else body.append(empty(t('Heute keine offenen Aufgaben.','No open tasks today.')));
+   if(ul.children.length)body.append(ul);else body.append(empty(s.range==='week'?t('Diese Woche keine offenen Aufgaben.','No open tasks this week.'):t('Heute und überfällig nichts offen.','Nothing due today or overdue.')));
    if(open.length+done.length>limit)body.append(more(open.length+done.length-limit,'my-tasks'));
   },
   overdue(size,s,body){
