@@ -135,7 +135,7 @@ def reminder_summary(data, cfg, today, own, lang, clock='23:59'):
         lines.append(tx(lang,'Kein Mittag- oder Abendessen geplant','No lunch or dinner planned'))
     if cfg.get('unassigned'):
         count_line(tx(lang,'Fällige Aufgaben ohne Zuweisung','Due unassigned tasks'),
-            sum(not closed(r) and not r.get('person') and r['date']<=stamp for rows in data['weeks'].values() for r in rows))
+            sum(not closed(r) and not r.get('backlog_archived') and not r.get('person') and r.get('assignment_kind')!='device' and r['date']<=stamp for rows in data['weeks'].values() for r in rows))
     if cfg.get('shopping_pending') and p['shopping_enabled'] and not cfg['digest']:
         count_line(tx(lang,'Offene Einkaufsartikel','Open shopping items'),sum(not x['done'] for x in data.get('shopping',[])))
     if cfg['digest']:
@@ -482,7 +482,7 @@ def edit_occurrence(data,week,today,payload):
     rows.sort(key=lambda r:(r['date'],r['name'],r['id']))
 
 def set_actual(row,minutes):
-    if not row.get('done') or row.get('skipped'): raise ValueError('Nur erledigte Aufgaben können eine Ist-Zeit erhalten.')
+    if not row.get('done') or row.get('skipped') or (row.get('assignment_kind')=='device' and not row['minutes']): raise ValueError('Nur erledigte Aufgaben mit menschlichem Aufwand können eine Ist-Zeit erhalten.')
     if minutes is None: row.pop('actual_minutes',None)
     elif type(minutes) is not int or not 1<=minutes<=1440: raise ValueError('Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.')
     else: row['actual_minutes']=minutes
