@@ -19,7 +19,7 @@ def _labels(value):
         raise ValueError('Invalid kitchen labels')
     return list(dict.fromkeys(x for raw in value if (x := _text(raw, 100))))
 
-def quantity(value):
+def quantity(value, allow_zero=False):
     """Explicit decimal field, not a heuristic interpretation of free text."""
     if not isinstance(value, str) or len(value) > 20:
         raise ValueError('Invalid ingredient quantity')
@@ -32,7 +32,7 @@ def quantity(value):
         n = Decimal(value)
     except InvalidOperation as err:
         raise ValueError('Invalid ingredient quantity') from err
-    if not 0 < n <= 1000000:
+    if not (0 <= n <= 1000000 if allow_zero else 0 < n <= 1000000):
         raise ValueError('Ingredient quantity out of range')
     return format(n.normalize(), 'f')
 
@@ -94,7 +94,7 @@ def clean_kitchen_fields(value, out):
         raw = value['nutrition_values']
         if not isinstance(raw, dict) or set(raw) - set(NUTRIENTS):
             raise ValueError('Invalid nutrition fields')
-        out['nutrition_values'] = {k: quantity(v) for k, v in raw.items() if v != ''}
+        out['nutrition_values'] = {k: quantity(v, allow_zero=True) for k, v in raw.items() if v != ''}
     if 'cooked_dates' in value:
         raw = value['cooked_dates']
         if not isinstance(raw, list) or len(raw) > 365:

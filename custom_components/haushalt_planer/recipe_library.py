@@ -1,5 +1,5 @@
 """Paged recipe reads and media-backed Mela import."""
-import json, zipfile, unicodedata
+import json, zipfile, unicodedata, re
 from uuid import uuid4
 from collections import Counter
 from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
@@ -19,8 +19,41 @@ def _thumbnail(recipe,media,cache):
         except (ValueError,OSError): cache[ref]=''
     return cache[ref]
 
-def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,category=''):
+def recipe_minutes(recipe):
+    """Only parse an explicit duration, never guess from an unknown string."""
+    def minutes(value):
+        s = str(value or '').strip().casefold()
+        iso = re.fullmatch(r'pt(?:(\d{1,3})h)?(?:(\d{1,4})m)?', s)
+        if iso and any(iso.groups()):
+            return int(iso[1] or 0)*60 + int(iso[2] or 0)
+        simple = re.fullmatch(r'(?:(\d{1,3})\s*(?:h|std\.?|stunden?|hours?)(?:\s*(\d{1,2})\s*(?:m|min\.?|minuten?|minutes?))?|(\d{1,4})\s*(?:m|min\.?|minuten?|minutes?))', s)
+        if simple:
+            return int(simple[1] or 0)*60 + int(simple[2] or simple[3] or 0)
+        return None
+    total=minutes(recipe.get('totalTime'))
+    if total is not None: return total
+    prep,cook=minutes(recipe.get('prepTime')),minutes(recipe.get('cookTime'))
+    return prep+cook if prep is not None and cook is not None else None
+
+def kitchen_filters(value):
+    if value is None: return {}
+    if not isinstance(value,dict) or set(value)-{'tag','cookbook','min_rating','max_minutes','sort','want_to_cook'}:
+        raise ValueError('Invalid recipe filters')
+    for k in ('tag','cookbook'):
+        if k in value and (not isinstance(value[k],str) or len(value[k])>100):
+            raise ValueError('Invalid recipe label filter')
+    for k,maximum in (('min_rating',5),('max_minutes',1440)):
+        if k in value and (type(value[k]) is not int or not 0<=value[k]<=maximum):
+            raise ValueError('Invalid recipe number filter')
+    if value.get('sort','title') not in ('title','rating','time','recent'):
+        raise ValueError('Invalid recipe sort')
+    if 'want_to_cook' in value and type(value['want_to_cook']) is not bool:
+        raise ValueError('Invalid recipe status filter')
+    return value
+
+def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,category='',filters=None):
     if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0 or type(thumbnails) is not bool or not isinstance(category,str) or len(category)>100: raise ValueError('Ungültige Rezeptsuchanfrage.')
+    f=kitchen_filters(filters)
     q=key(query.strip()); cat=key(category.strip())
     counts=Counter(c for r in items for c in r['categories'])
     categories=sorted(counts,key=lambda c:(-counts[c],key(c),c))[:100]
@@ -28,7 +61,17 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
     if cat and selected is None: selected=next((c for c in sorted(counts) if key(c)==cat),None)
     if selected and selected not in categories: categories[-1:]=[selected]
     matches=[r for r in items if (not favorites or r['favorite']) and (not cat or any(key(c)==cat for c in r['categories'])) and (not q or q in key(r['title']) or q in key(' '.join([r['title'],r['ingredients'],*r['categories'],*r.get('tags',[]),*r.get('cookbooks',[]),*r.get('tools',[])])) )]
-    matches.sort(key=lambda r:r['title'].casefold()); page=min(page,max(0,(len(matches)-1)//PAGE))
+    for field in ('tag','cookbook'):
+        if f.get(field):
+            matches=[r for r in matches if any(key(x)==key(f[field]) for x in r.get(field+'s',[]))]
+    if f.get('min_rating'): matches=[r for r in matches if r.get('rating',0)>=f['min_rating']]
+    if f.get('max_minutes'): matches=[r for r in matches if (m:=recipe_minutes(r)) is not None and m<=f['max_minutes']]
+    if f.get('want_to_cook'): matches=[r for r in matches if r.get('wantToCook',False)]
+    matches.sort(key=lambda r:r['title'].casefold())
+    if f.get('sort')=='rating': matches.sort(key=lambda r:r.get('rating',0),reverse=True)
+    if f.get('sort')=='time': matches.sort(key=lambda r:recipe_minutes(r) if recipe_minutes(r) is not None else float('inf'))
+    if f.get('sort')=='recent': matches.sort(key=lambda r:max(r.get('cooked_dates') or ['']),reverse=True)
+    page=min(page,max(0,(len(matches)-1)//PAGE))
     result=[]; previews={}
     for r in matches[page*PAGE:(page+1)*PAGE]:
         row={k:r[k] for k in ('id','title','categories','yield','totalTime','favorite')}; row['images']=[]
@@ -38,7 +81,7 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
             image=_thumbnail(r,media,previews)
             if image: row['images']=[image]
         result.append(row)
-    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE,'categories':categories}
+    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE,'categories':categories, 'tags':sorted({x for r in items for x in r.get('tags',[])},key=key)[:100], 'cookbooks':sorted({x for r in items for x in r.get('cookbooks',[])},key=key)[:100]}
 
 def recipe_card_previews(items,media,ids):
     """Bounded, authenticated local thumbnails; never load external images."""
