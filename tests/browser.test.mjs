@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
@@ -2057,6 +2057,31 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    // The Sunday fixture defaults to next week; verify that no past-day toggle appears there.
    assert.equal(await past.count(),0);await page.locator('[data-action="meal-today"]').click();
    await past.waitFor();const before=await page.locator('.meal-day').count();await past.click();assert.equal(await past.getAttribute('aria-pressed'),'true');assert.ok(await page.locator('.meal-day').count()>before);await past.click();assert.equal(await page.locator('.meal-day').count(),before);await noOverflow(page);
+   assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.79 guided tour: safe practice, responsive spotlight, resume and keyboard',async()=>{
+  const page=await browser.newPage({viewport:{width:430,height:1000},isMobile:true,hasTouch:true});
+  try{
+   await openHost077(page,lang,{device:{theme:'light',accent:'linen'},data:{preferences:{meals_enabled:true,recipes_enabled:true,shopping_enabled:true}}});
+   const open=page.locator('[data-ah-tour-open]');await open.waitFor();await open.click();
+   let dialog=page.locator('.ah-tour-dialog');await dialog.waitFor();
+   await dialog.getByRole('button',{name:lang==='de'?'Geführter Einstieg  ›':'Guided introduction  ›'}).click();
+   await dialog.getByRole('heading',{name:lang==='de'?'Willkommen in Alltagshub':'Welcome to Alltagshub'}).waitFor();
+   const next=()=>dialog.getByRole('button',{name:lang==='de'?'Weiter':'Next',exact:true});
+   await next().click();await next().click();
+   await dialog.getByRole('heading',{name:lang==='de'?'Deine erste Aufgabe':'Your first task'}).waitFor();
+   const input=dialog.getByRole('textbox');await input.fill('Test-only task');await dialog.getByRole('button',{name:lang==='de'?'Hinzufügen':'Add',exact:true}).click();
+   await dialog.getByRole('button',{name:lang==='de'?'✓ Erledigt':'✓ Complete',exact:true}).click();
+   assert.ok(await dialog.locator('output').getByText('✓ Test-only task').isVisible());
+   assert.equal(await page.evaluate(()=>window.panel.data.tasks.some(t=>t.name==='Test-only task')),false);
+   for(const width of [430,375,320]){await page.setViewportSize({width,height:844});await settledNavigation(page);await dialog.waitFor();assert.ok(await dialog.locator('.ah-tour-card').evaluate(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1}));}
+   await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await route(page,'dashboard');await open.click();await dialog.getByRole('button',{name:lang==='de'?'Rundgang fortsetzen':'Resume tour'}).click();
+   await dialog.getByRole('heading',{name:lang==='de'?'Deine erste Aufgabe':'Your first task'}).waitFor();
+   await dialog.getByRole('button',{name:lang==='de'?'Tour pausieren und schließen':'Pause and close tour'}).click();
+   assert.equal(await page.evaluate(()=>window.calls.some(x=>x.type.endsWith('/change')||x.type==='call_service')),false);
    assert.deepEqual(page.pageErrors077,[]);
   }finally{await page.close()}
  });
