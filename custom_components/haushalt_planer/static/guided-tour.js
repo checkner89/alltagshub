@@ -30,7 +30,7 @@ export const TOUR_GROUPS=Object.freeze({
  kitchen:['shop','recipes','meals','pantry'],home:['repeat','maintenance','projects'],family:['people','family','goals','rewards'],finance:['finance'],ai:['ai'],wall:['wall'],child:['child','childFinish'],update:['update','theme']
 });
 const groupNames={core:['Geführter Einstieg','Guided introduction'],kitchen:['Küche & Einkauf','Kitchen & shopping'],home:['Aufgaben & Zuhause','Tasks & home'],family:['Familie & Ziele','Family & goals'],finance:['Finanzen','Finances'],ai:['KI-Assistent','AI assistant'],wall:['Wandmodus','Wall display'],child:['Kinder-Mission','Kids mission'],update:['Neu in 0.79.0','New in 0.79.0']};
-const css=\`
+const css=`
 .ah-tour-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)}
 .ah-tour-entry strong{display:block}.ah-tour-entry small{max-width:64ch}.ah-tour-entry-actions{display:flex;flex-wrap:wrap;gap:6px}
 .ah-tour-entry button,.ah-tour-card button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
@@ -50,7 +50,7 @@ const css=\`
 .ah-tour-child .ah-tour-card{border:2px solid var(--accent);border-radius:24px}.ah-tour-star{font-size:38px;line-height:1;color:var(--accent);text-align:center}
 @media(max-width:600px){.ah-tour-card{padding:16px;gap:10px;border-radius:20px}.ah-tour-entry{padding:12px}.ah-tour-entry-actions{width:100%}.ah-tour-entry-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){.ah-tour-dialog *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-\`;
+`;
 const el=(p,tag,txt)=>{const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n};
 const button=(p,txt,fn,cls='')=>{const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn(b)});return b};
 const user=p=>p.hass?.user?.id||'';
