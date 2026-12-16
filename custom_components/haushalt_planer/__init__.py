@@ -71,7 +71,7 @@ from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign
+from .planner import presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -517,7 +517,7 @@ async def ws_change(hass,connection,msg):
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
-            if action in ('configure','password','reset','collection_config') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
+            if action in ('configure','password','reset','collection_config','archive_backlog') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
             if action in organization_actions:
                 if action.startswith('inventory_') and not preferences(data)['maintenance_enabled']: raise ValueError('Maintenance disabled')
                 change_organization(data,payload,today,connection.user.name or '',now=dt_util.now())
@@ -567,7 +567,7 @@ async def ws_change(hass,connection,msg):
                 change_shopping(data,payload)
             elif action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
-                if row is None or row.get('skipped') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
+                if row is None or row.get('skipped') or row.get('backlog_archived') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
                 toggle_done(row,payload['done'],dt_util.now())
             elif action=='self_assign':
                 self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
@@ -630,8 +630,10 @@ async def ws_change(hass,connection,msg):
                     proposed=next((r for r in task_advice(previous,today,30) if r['id']==payload.get('id')),None)
                     if not proposed or not proposed['suggested'] or proposed['suggested']['id']!=payload.get('person'): raise ValueError('Vorschlag nicht mehr verfügbar.')
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in effective_people(data) if p['id']==who),None)
-                if not row or closed(row) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
+                if not row or closed(row) or (row.get('assignment_kind')=='device' and not row['minutes'] and who) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
                 row['person']=who or ''; row['person_name']=person['name'] if person else 'Nicht zugeteilt'; row['manual']=True
+            elif action=='archive_backlog':
+                archive_backlog(data,today,payload.get('month'),payload.get('archived'),payload.get('confirmation'))
             elif action in ('move','swap','skip'):
                 edit_occurrence(data,week,today,payload)
             else: raise ValueError('Unbekannte Aktion.')
