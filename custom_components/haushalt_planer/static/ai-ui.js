@@ -307,7 +307,7 @@ function renderDemo(p,t){
  details.append(el(p,'small',source));
  const results=({recipe:t('Tomatenpasta · 2 Portionen · 200 g Pasta · 2 Tomaten · Pasta kochen und mit Tomaten vermengen.','Tomato pasta · 2 servings · 200 g pasta · 2 tomatoes · Cook pasta and combine with tomatoes.'),meals:t('Gemüsereis · mit saisonalem Gemüse','Vegetable rice · with seasonal vegetables'),shopping:t('Tomaten · 2 Stück; Reis · 200 g','Tomatoes · 2; rice · 200 g'),todos:t('Unterlagen zusammenstellen · Fälligkeit selbst festlegen','Collect documents · set due date yourself')})[mode];
  if(p.demoState.aiDemoResult===p.demoPage)details.append(el(p,'h3',t('Beispielergebnis','Sample result')),el(p,'p',results));
- const run=button(p,t('Beispielvorschlag anzeigen','Show sample suggestion'),()=>{p.demoState.aiDemoOpen=p.demoPage;p.demoState.aiDemoResult=p.demoPage;p.render()},'active');run.dataset.aiDemo='true';details.append(run);section.append(details);main.append(section)
+ const run=button(p,t('Beispielvorschlag anzeigen','Show sample suggestion'),()=>{p.demoState.aiDemoOpen=p.demoPage;p.demoState.aiDemoResult=p.demoPage;p.render()},'active');run.dataset.aiDemo='true';section.append(details,run);section.append(details);main.append(section)
 }
 export function imageEntityStatus(id,state){return entityPattern.test(id)&&state?.state!=='unavailable'&&Number.isInteger(state?.attributes?.supported_features)&&!!(state.attributes.supported_features&4)}
 const imageDrafts=new WeakMap();
@@ -365,14 +365,14 @@ export function dailyBriefCounts(data){
  return result;
 }
 function dailyAllowed(p){return !!(p.isConnected&&p.hass?.user?.id&&p.tab==='dashboard'&&p.data?.preferences?.ai_enabled===true&&!p.data?.access?.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard&&!p.dashboardDraft&&!p.ownerDocument?.hidden&&defaultEntity(p)&&dailyBriefCounts(p.data))}
-function renderDailyBrief(p,t,locale){
+export function renderDailyBrief(p,t,locale,body){
  if(!dailyAllowed(p)){dailyStates.delete(p);return}
- const main=p.shadowRoot.querySelector('main');if(!main)return;
+ if(!body)return;
  const counts=dailyBriefCounts(p.data),payload=JSON.stringify(counts),entity=defaultEntity(p),scope=JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,entity,payload]);
  let s=dailyStates.get(p);if(s?.scope!==scope){s={scope,busy:false,error:'',result:null,open:false};dailyStates.set(p,s)}
- const valid=()=>dailyAllowed(p)&&dailyStates.get(p)===s&&JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,defaultEntity(p),JSON.stringify(dailyBriefCounts(p.data))])===scope;
- const section=el(p,'section');section.className='ai-daily-brief';
- const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('KI-Tagesbriefing','AI daily briefing')),el(p,'p',t('Drei kurze Planungsideen aus zusammengefassten Anzahlen. Keine Namen, Aufgabentitel, Kalendertexte oder privaten Notizen werden übertragen.','Up to three planning ideas from aggregate counts. No names, task titles, calendar text or private notes are sent.')));
+ const valid=()=>dailyAllowed(p)&&!!p.shadowRoot.querySelector('[data-studio-id="ai-brief"]')&&dailyStates.get(p)===s&&JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,defaultEntity(p),JSON.stringify(dailyBriefCounts(p.data))])===scope;
+ const section=el(p,'div');section.className='ai-daily-brief';
+ const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('Datengrundlage ansehen','View data used')),el(p,'p',t('Nur Anzahlen, keine Namen oder privaten Texte.','Counts only, no names or private text.')));
  details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
  const labels={open_tasks:t('Heute offene Aufgaben','Open tasks today'),overdue_tasks:t('Überfällige Aufgaben','Overdue tasks'),completed_tasks:t('Heute erledigt','Completed today'),known_task_minutes:t('Bekannte offene Minuten','Known open minutes'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),planned_meals:t('Geplante Mahlzeiten','Planned meals'),overdue_maintenance:t('Überfällige Wartung','Overdue maintenance')};
  const summary=Object.entries(counts).map(([k,v])=>labels[k]+': '+v).join(' · ');
@@ -385,13 +385,13 @@ function renderDailyBrief(p,t,locale){
   catch(e){if(valid())s.error=aiErrorKey(e)}
   finally{s.busy=false;if(valid())p.render()}
  },'active');run.dataset.aiDailyBrief='true';run.disabled=p.busy||s.busy;details.append(run);
- if(s.error)details.append(el(p,'p',errorText(t,s.error)));
- if(s.result){details.append(el(p,'small',t('KI-Vorschläge prüfen. Nichts wird automatisch geändert.','Review AI suggestions. Nothing is changed automatically.')));for(const x of s.result){details.append(el(p,'strong',String(x.title||'')),el(p,'p',String(x.note||'')))}}
- section.append(details);main.append(section);
+ if(s.error)section.append(el(p,'p',errorText(t,s.error)));
+ if(s.result){section.append(el(p,'small',t('KI-Vorschläge prüfen. Nichts wird automatisch geändert.','Review AI suggestions. Nothing is changed automatically.')));for(const x of s.result){section.append(el(p,'strong',String(x.title||'')),el(p,'p',String(x.note||'')))}}
+ body.append(section);
 }
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);dailyStates.delete(this);if(!this.activeDialog)this.render()}else if((permitted(this)||dailyAllowed(this))&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);dailyStates.delete(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(!this.activeDialog)renderDailyBrief(this,t,locale);if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);if(!this.activeDialog)renderLocked(this,t);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
+ Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(!dailyAllowed(this))dailyStates.delete(this);if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);if(!this.activeDialog)renderLocked(this,t);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
 }
