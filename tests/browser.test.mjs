@@ -2067,16 +2067,19 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await openHost077(page,lang,{device:{theme:'light',accent:'linen'},data:{preferences:{meals_enabled:true,recipes_enabled:true,shopping_enabled:true}}});
    const open=page.locator('[data-ah-tour-open]');await open.waitFor();await open.click();
    let dialog=page.locator('.ah-tour-dialog');await dialog.waitFor();
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-guided-tour-center-mobile.png',folder).pathname,animations:'disabled'})}
    await dialog.getByRole('button',{name:lang==='de'?'Geführter Einstieg  ›':'Guided introduction  ›'}).click();
    await dialog.getByRole('heading',{name:lang==='de'?'Willkommen in Alltagshub':'Welcome to Alltagshub'}).waitFor();
    const next=()=>dialog.getByRole('button',{name:lang==='de'?'Weiter':'Next',exact:true});
    await next().click();await next().click();
    await dialog.getByRole('heading',{name:lang==='de'?'Deine erste Aufgabe':'Your first task'}).waitFor();
-   const input=dialog.getByRole('textbox');await input.fill('Test-only task');await dialog.getByRole('button',{name:lang==='de'?'Hinzufügen':'Add',exact:true}).click();
+   const practice=lang==='de'?'Wäsche aufhängen':'Hang up the laundry';
+   const input=dialog.getByRole('textbox');await input.fill(practice);await dialog.getByRole('button',{name:lang==='de'?'Hinzufügen':'Add',exact:true}).click();
    await dialog.getByRole('button',{name:lang==='de'?'✓ Erledigt':'✓ Complete',exact:true}).click();
-   assert.equal(await dialog.locator('output').textContent(),'✓ Test-only task');
-   assert.equal(await page.evaluate(()=>window.panel.data.tasks.some(t=>t.name==='Test-only task')),false);
+   assert.equal(await dialog.locator('output').textContent(),'✓ '+practice);
+   assert.equal(await page.evaluate(name=>window.panel.data.tasks.some(t=>t.name===name),practice),false);
    for(const width of [430,375,320,768,1280]){await page.setViewportSize({width,height:844});await settledNavigation(page);await dialog.waitFor();assert.ok(await dialog.locator('.ah-tour-card').evaluate(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1}));}
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:1280,height:800});await settledNavigation(page);await dialog.waitFor();await page.screenshot({path:new URL(lang+'-guided-tour-desktop.png',folder).pathname,animations:'disabled'})}
    await page.setViewportSize({width:430,height:1000});await settledNavigation(page);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-guided-tour-mobile.png',folder).pathname,animations:'disabled'})}
    await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
