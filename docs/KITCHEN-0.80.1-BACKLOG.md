@@ -9,29 +9,29 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | Priorität | Story | Stand |
 |---|---|---|
 | P1 | Separate Tags zusätzlich zu Kategorien | Code |
-| P1 | Eigene und dynamische Kochbücher | Teilweise: manuelle Sammlungen und kombinierbare Livefilter; speicherbare Regeln offen |
+| P1 | Eigene und dynamische Kochbücher | Code: gespeicherte Filterregeln und manuelle Sammlungen |
 | P1 | Filter nach Kochzeit, Bewertung und Zutaten | Code |
 | P2 | 1–5 Sterne | Code: gemeinsame Haushaltsbewertung |
 | P2 | Persönliche Kochnotizen und Erfahrungsberichte | Teilweise: gemeinsame Rezeptnotizen bestehen, persönliche Berichte fehlen |
 | P2 | Kochhistorie und zuletzt gekocht | Code: Kochtage und explizite Markierung |
-| P2 | Mehrere Rezepte gleichzeitig bearbeiten und kategorisieren | Offen |
-| P2 | Ähnliche und doppelte Rezepte erkennen | Offen |
-| P2 | Rezepte und Kochbücher als PDF exportieren | Offen |
-| P3 | Kontrollierter Rezept-Freigabelink | Offen |
+| P2 | Mehrere Rezepte gleichzeitig bearbeiten und kategorisieren | Code: revisionsgeprüfte Stapelbearbeitung |
+| P2 | Ähnliche und doppelte Rezepte erkennen | Code: Titel- und Inhaltsübereinstimmung; keine automatische Löschung |
+| P2 | Rezepte und Kochbücher als PDF exportieren | Code: Druckansicht / Browser-PDF |
+| P3 | Kontrollierter Rezept-Freigabelink | Code: interner authentifizierter Link; kein öffentlicher Zugriff |
 
 ## Zutaten und Lebensmittel (10)
 
 | Priorität | Story | Stand |
 |---|---|---|
-| P1 | Strukturierte Zutaten, Menge, Einheit und Lebensmittel-ID | Teilweise: strukturierte Zeilen, keine stabile Katalog-ID |
-| P1 | Synonyme | Offen |
-| P1 | Doppelte Lebensmittel zusammenführen | Offen |
+| P1 | Strukturierte Zutaten, Menge, Einheit und Lebensmittel-ID | Code: stabile Lebensmittel-ID mit Katalogzuordnung |
+| P1 | Synonyme | Code |
+| P1 | Doppelte Lebensmittel zusammenführen | Code: explizite Zusammenführung ohne Verlust von Vorratschargen |
 | P1 | Kompatible Einheiten umrechnen | Code: g/kg, ml/l, Stück; keine Dichte- oder Packungsannahmen |
 | P1 | Optionale Zutaten | Code |
 | P2 | Zutatengruppen | Code |
 | P2 | Alternativen | Code |
 | P2 | Grundvorräte ausschließen | Code |
-| P2 | Strukturierte Nährwerte | Teilweise: Werte je Originalportion; separate Gesamtrezeptanzeige offen |
+| P2 | Strukturierte Nährwerte | Code: je Portion, Gesamtmenge und gewählte Portionszahl |
 | P3 | Metrische/imperiale Einheiten | Offen |
 
 ## Essensplanung (12)
@@ -42,12 +42,12 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P1 | Mahlzeiten kopieren | Code |
 | P1 | Frühstück und Snacks einblenden | Code |
 | P1 | Regeln pro Wochentag | Code: Zeit und Tag je Wochentag, Sitzungsentwurf |
-| P1 | Urlaub und Abwesenheit | Teilweise: Haushaltsurlaub; individuelle Abwesenheiten offen |
+| P1 | Urlaub und Abwesenheit | Code: Haushaltsurlaub und ausgewählte abwesende Personen |
 | P1 | Ganze vorgeschlagene Woche übernehmen | Code: atomarer, revisionsgeprüfter Batch |
 | P2 | Mahlzeiten fixieren und übrige neu vorschlagen | Teilweise: gespeicherte Mahlzeiten bleiben geschützt; Fixierung von Entwürfen offen |
 | P2 | Wiederholungshäufigkeit | Code |
 | P2 | Resteverwertung und Vorkochen | Offen |
-| P2 | Lokales Wochenbudget | Offen |
+| P2 | Lokales Wochenbudget | Code: selbst gepflegte Rezeptkostenschätzung, unbekannte Kosten blockieren Budgetvorschläge |
 | P2 | Verfügbare Kochzeit | Code |
 | P3 | Monatsansicht | Offen |
 
@@ -58,8 +58,8 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P1 | Zutaten pro Zubereitungsschritt | Code |
 | P1 | Skalierte Mengen pro Schritt | Code |
 | P2 | Parallele Timer | Code: bis zu vier, nur im Kochmodus |
-| P2 | Kochfortschritt wiederherstellen | Offen |
-| P2 | Bilder und Hinweise je Schritt | Teilweise: Zutatenhinweise; Bilder und separate Schritthinweise offen |
+| P2 | Kochfortschritt wiederherstellen | Code: innerhalb der aktuellen Panel-Sitzung |
+| P2 | Bilder und Hinweise je Schritt | Code |
 | P2 | Benötigte Geräte anzeigen | Code: Geräte als Textliste |
 | P2 | Kochen bestätigen, Vorratsverbrauch prüfen | Teilweise: Kochhistorie; keine Abbuchung |
 | P3 | Sprachsteuerung für Schritt und Timer | Offen |
@@ -71,9 +71,9 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P1 | Mealie-Fotos und Metadaten | Teilweise: Tags, Werkzeuge, ganzzahlige Bewertung; Fotos offen |
 | P1 | Mealie-Tags und Kategorien getrennt | Code |
 | P2 | Wiederkehrender Mealie-Abgleich mit Konfliktprüfung | Offen |
-| P2 | Paprika-/Tandoor-Import | Offen |
-| P2 | Mobile Teilen-Funktion | Offen |
-| P2 | Strukturierter Import aus kopiertem Text | Teilweise: bestehende Textfelder, optionale KI und konservative Strukturierung; dedizierter Importworkflow offen |
+| P2 | Paprika-/Tandoor-Import | Teilweise: Einzeldatei und flaches ZIP mit JSON/GZIP-Adaptern; echte Exportarchive und verschachtelte Formate nicht abgenommen |
+| P2 | Mobile Teilen-Funktion | Teilweise: natives Teilen interner Links aus der Weboberfläche; nativer Eingangs-Share-Target offen |
+| P2 | Strukturierter Import aus kopiertem Text | Code: lokaler Entwurf aus Text mit Zutaten-/Anleitungsüberschriften |
 | P3 | Kochvideo-Import | Offen |
 | P3 | Konfigurierbare HA-Aktionen je Rezept | Offen |
 
@@ -81,13 +81,17 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 
 | Priorität | Story | Stand |
 |---|---|---|
-| P1 | Rezept-Herkunft von Einkaufspositionen | Teilweise: Zutatenabgleich und Notiz beim direkten strukturierten Einkauf; vollständige persistente Verknüpfung offen |
-| P1 | Zutaten einzeln auswählen | Teilweise: bestehende Zutaten-Checkboxen; explizite Auswahlvorschau offen |
-| P2 | Einkaufsreihenfolge pro Supermarkt | Offen |
+| P1 | Rezept-Herkunft von Einkaufspositionen | Code: persistente Herkunft für neue und wochenbezogene Positionen; vorhandene manuelle Positionen unverändert |
+| P1 | Zutaten einzeln auswählen | Code: explizite Vorschau mit Auswahl |
+| P2 | Einkaufsreihenfolge pro Supermarkt | Teilweise: bestehende sortierbare Kategorien je Einkaufsliste, separate Supermarkt-Abnahme offen |
 | P2 | Küchengeräte mit HA-Geräten verbinden | Offen |
 | P2 | Vorbereitungsaufgaben und Auftau-Erinnerung | Offen |
 | P2 | Einkaufserinnerung am Supermarkt | Offen |
 | P3 | Einkaufs-/Kochstatistiken | Offen |
+
+## Aktueller Prüfstand
+
+Die neuen Codepfade sind noch nicht vollständig in CI und Live-E2E abgenommen. Importadapter sind bewusst begrenzt; keine native Share-Erweiterung, kein automatischer Mealie-Abgleich und keine Geräteautomatisierungen ohne separate Sicherheits- und Funktionstests. Der Pull Request bleibt Entwurf.
 
 ## Abnahmekriterien vor jeder Freigabe
 

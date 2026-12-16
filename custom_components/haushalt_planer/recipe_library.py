@@ -242,8 +242,9 @@ def import_archive(data,file,media,keep_images,progress):
     def error(name,err):
         report['skipped_recipes']+=1
         if len(report['errors'])<20: report['errors'].append(str(name)[-120:]+': '+str(err)[:160])
+    budget=[MAX_EXPANDED]
     def process(raw,name):
-        try: add(decode_recipe(raw))
+        try: add(decode_recipe(raw,budget))
         except (ValueError,TypeError,UnicodeError,RecursionError,OSError,EOFError) as err: error(name,err)
     def tick(n,total): progress({'processed':n,'total':total,**{k:v for k,v in report.items() if k!='errors'}})
     file.seek(0)

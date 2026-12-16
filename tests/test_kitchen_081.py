@@ -160,3 +160,17 @@ class KitchenPlanningRulesTests(unittest.TestCase):
         blocked=suggest_week(data,WEEK,WEEK,2,allow_shopping=True,rules={'budget_cents':2000})
         self.assertEqual(blocked['unknown_cost_meals'],1)
         self.assertEqual(blocked['items'],[])
+
+class RecipeExportAdapterTests(unittest.TestCase):
+    def test_paprika_gzip_and_tandoor_text(self):
+        import gzip,json
+        from household_test.recipe_import_formats import decode_recipe
+        paprika={'uid':'p1','name':'Pasta','ingredients':'200 g pasta','directions':'Boil','servings':'2','categories':['Dinner']}
+        p=decode_recipe(gzip.compress(json.dumps(paprika).encode()))
+        self.assertEqual(p['id'],'paprika:p1')
+        self.assertEqual(clean_recipe(p)['instructions'],'Boil')
+        t=decode_recipe(json.dumps({'id':5,'name':'Soup','servings':4,'steps':[{'instruction':'Cook','ingredients':[{'amount':2,'unit':{'name':'g'},'food':{'name':'salt'}}]}]}).encode())
+        self.assertEqual(t['id'],'tandoor:5')
+        self.assertEqual(clean_recipe(t)['ingredients'],'2 g salt')
+        with self.assertRaises(ValueError): decode_recipe(b'{"unexpected":1}')
+        with self.assertRaises(ValueError): decode_recipe(gzip.compress(json.dumps(paprika).encode()),[10])

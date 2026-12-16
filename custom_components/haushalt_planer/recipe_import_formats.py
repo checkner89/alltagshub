@@ -5,11 +5,13 @@ import io
 import json
 from .recipes import MAX_ENTRY, FIELDS
 
-def decode_recipe(raw):
+def decode_recipe(raw,budget=None):
+    limit=MAX_ENTRY if budget is None else min(MAX_ENTRY,budget[0])
     if raw.startswith(b'\x1f\x8b'):
         with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
-            raw=stream.read(MAX_ENTRY+1)
-    if len(raw)>MAX_ENTRY: raise ValueError('Recipe export exceeds limit')
+            raw=stream.read(limit+1)
+    if len(raw)>limit: raise ValueError('Recipe export exceeds limit')
+    if budget is not None: budget[0]-=len(raw)
     value=json.loads(raw.decode('utf-8-sig'))
     if not isinstance(value,dict): raise ValueError('Invalid recipe export')
     if 'title' in value and 'id' in value: return value
