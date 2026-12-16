@@ -2,6 +2,10 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.79.3
+
+- The integration manifest now declares the Home Assistant category Productivity & information, so the Marketplace can sort Alltagshub correctly.
+
 ## 0.79.2
 
 - The global add menu opens the same task editor as the Tasks module, including recurrence and details.

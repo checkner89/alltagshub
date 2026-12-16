@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.79.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.79.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 

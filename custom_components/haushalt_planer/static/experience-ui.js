@@ -1,11 +1,11 @@
-import {installTaskWorkspace} from './task-workspace.js?v=0.79.2';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.79.2';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.79.2';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.79.2';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.79.2';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS} from './design-rules.js?v=0.79.2';
-import {phoneViewport} from './mobile-ui.js?v=0.79.2';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.79.2';
+import {installTaskWorkspace} from './task-workspace.js?v=0.79.3';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.79.3';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.79.3';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.79.3';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.79.3';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS} from './design-rules.js?v=0.79.3';
+import {phoneViewport} from './mobile-ui.js?v=0.79.3';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.79.3';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
