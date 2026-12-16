@@ -12,7 +12,7 @@ YIELD=re.compile(r'^\s*(?:(?:für|for|serves)\s+)?(\d{1,3})\s*(?:portion(?:en)?|
 
 def parse_line(line):
     m=PATTERN.fullmatch(line)
-    if not m: return None
+    if not m or re.fullmatch(r'\d{1,3}[.,]\d{3}',m[1]): return None
     qty=Decimal(m[1].replace(',','.'))
     unit,factor=UNITS[m[2].casefold().rstrip('.')]
     name=m[3].strip()
@@ -137,3 +137,16 @@ def meal_change_preview(data,start,today,changes):
             'ingredient_count':len(deltas),'manual':after['manual_count']+len(after['missing_recipes']),
             'manual_items':after['manual'][:100], 'missing_recipes':after['missing_recipes'][:100],
             'revision':data['revision']}
+
+def shopping_sync_preview(data,start,list_id=''):
+    """Reconcile a copy and return the exact shopping changes without saving."""
+    before={x['id']:x for x in data.get('shopping',[])}
+    candidate={**data,'shopping':[dict(x) for x in before.values()]}
+    add_missing(candidate,start,list_id)
+    after={x['id']:x for x in candidate['shopping']}
+    removed=[{'name':x['name'],'quantity':x['quantity']} for k,x in before.items() if k not in after]
+    added=[{'name':x['name'],'quantity':x['quantity']} for k,x in after.items() if k not in before]
+    updated=[{'name':x['name'],'before':before[k]['quantity'],'after':x['quantity']} for k,x in after.items() if k in before and x['quantity']!=before[k]['quantity']]
+    return {'removed':removed[:100], 'added':added[:100], 'updated':updated[:100],
+            'removed_count':len(removed), 'added_count':len(added), 'updated_count':len(updated),
+            'revision':data['revision'], 'week':start.isoformat(), 'list_id':list_id}
