@@ -243,7 +243,7 @@ def self_assign(data,row_id,person_id,release,today):
     people={p['id']:p for p in effective_people(data)}
     person=people.get(person_id)
     row=next((r for rows in data['weeks'].values() for r in rows if r['id']==row_id),None)
-    if not person or not row or closed(row) or row['date']> (monday(today)+timedelta(days=6)).isoformat(): raise ValueError('Offene Aufgabe nicht gefunden.')
+    if not person or not row or closed(row) or row.get('backlog_archived') or (row.get('assignment_kind')=='device' and not row['minutes']) or row['date']> (monday(today)+timedelta(days=6)).isoformat(): raise ValueError('Offene Aufgabe nicht gefunden.')
     task=next((t for t in data['tasks'] if t['id']==row['task']),None)
     if not task or (task.get('fixed') and task['fixed']!=person_id): raise ValueError('Aufgabe ist fest zugeteilt.')
     if release:
@@ -662,12 +662,41 @@ def configure(data,people,tasks,today,force_replan=False):
             if r.get('one_time') and t and t.get('mode')=='once' and not closed(r):
                 r.update(name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),**checklist_fields(t,r))
 
+def backlog_groups(data,today):
+    """Old open occurrences remain in storage; only an explicit archive hides them."""
+    cutoff=(monday(today)-timedelta(weeks=12)).isoformat()
+    result={}
+    for key,rows in data['weeks'].items():
+        if key>=cutoff: continue
+        for row in rows:
+            if closed(row): continue
+            month=row['date'][:7]
+            group=result.setdefault(month,{'month':month,'open':0,'archived':0})
+            group['archived' if row.get('backlog_archived') else 'open']+=1
+    return sorted(result.values(),key=lambda g:g['month'],reverse=True)
+
+def archive_backlog(data,today,month,archived,confirmation):
+    if type(archived) is not bool or confirmation!='ARCHIVE_BACKLOG':
+        raise ValueError('Archivierung ausdrücklich bestätigen.')
+    if not isinstance(month,str) or not re.fullmatch(r'\d{4}-\d{2}',month):
+        raise ValueError('Ungültiger Monat.')
+    cutoff=(monday(today)-timedelta(weeks=12)).isoformat()
+    changed=0
+    for key,rows in data['weeks'].items():
+        if key>=cutoff: continue
+        for row in rows:
+            if closed(row) or not row['date'].startswith(month+'-') or bool(row.get('backlog_archived'))==archived: continue
+            if archived: row['backlog_archived']=True
+            else: row.pop('backlog_archived',None)
+            changed+=1
+    return changed
+
 def visible_rows(data,rows):
     """Rows of tasks deleted from the catalog stay in history and statistics but leave the day views (0.62.0).
 
     One-time tasks keep their rows, since a finished one-time task may be gone from the catalog."""
     ids={t['id'] for t in data.get('tasks',[])}
-    return [r for r in rows if r.get('task') in ids or r.get('one_time')]
+    return [r for r in rows if not r.get('backlog_archived') and (r.get('task') in ids or r.get('one_time'))]
 
 def calendar_view(data,today,requested=None):
     """Read-only calendar navigation, at most 12 weeks in either direction."""
