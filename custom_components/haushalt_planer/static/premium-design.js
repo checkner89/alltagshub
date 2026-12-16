@@ -57,7 +57,7 @@ export const UNSLOP_CSS = `
 :host main :is(.tasktext strong,.catalog-main strong,.taskcheck strong){font-weight:600;letter-spacing:normal}
 :host main label.taskcheck{min-height:44px;gap:8px}
 :host main label.taskcheck input{accent-color:var(--accent)}
-:host main .task-badges{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px 6px;line-height:1.35}
+:host main .task-badges{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 8px;line-height:1.35}
 :host main .task-badges :is(.task-priority,.room-tag,.project-tag){font-size:12px;font-weight:500;background:transparent;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
 :host main .task-editor-card{gap:16px;padding:16px}
 :host main .task-editor-card .fields{gap:12px}
@@ -115,7 +115,12 @@ export const UNSLOP_CSS = `
 :host main .calendar-date :is(b,strong){font-variant-numeric:tabular-nums;letter-spacing:normal}
 :host main .calendar-date.chosen{background:var(--accent);color:var(--onaccent)}
 :host main .calendar-group-card{padding:12px;border:1px solid var(--line);border-radius:12px;box-shadow:none}
-:host main :is(.calendar-event,.family-calendar-row,.experience-family-event){gap:8px;padding-block:8px;min-width:0;border-color:var(--line)}
+:host main :is(.calendar-event,.calendar-event-list-row,.family-calendar-row,.experience-family-event){gap:12px;padding-block:12px;min-width:0;border-color:var(--line);border-inline-start:0!important;border-left:0!important;box-shadow:none!important}
+:host main :is(.calendar-event,.calendar-event-list-row,.family-calendar-row,.experience-family-event)::before{content:none!important;display:none!important}
+:host main .calendar-event-list-group{display:grid;gap:12px}
+:host main :is(.daily-appointments,.calendar-event-list-group) :is(.calendar-event,.calendar-event-list-row){margin-block:4px;padding-inline:12px}
+:host main :is(.calendar-event,.calendar-event-list-row) strong{line-height:1.45}
+:host main :is(.calendar-event,.calendar-event-list-row) small{line-height:1.5;margin-block-start:4px}
 :host main .person-editor-card{padding:16px;gap:12px}
 :host main .person-card-heading{gap:8px;padding-block-end:12px}
 :host main :is(.person-card-body,.family-life-fields,.family-progress-grid,.experience-profile-list){gap:12px}
@@ -434,7 +439,7 @@ export const TILE_CSS = `
  :host main :is(.daily-appointments,.daily-meals,.calendar-special-days){display:grid;gap:6px;margin:0 0 8px}
  :host main .week-grid :is(.calendar-event,.agenda-meal){display:grid;grid-template-columns:84px minmax(0,1fr);align-items:start;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--soft);box-shadow:none}
  :host main .event-time{font-size:13px;font-weight:600;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:normal;hyphens:none;word-break:keep-all}
- :host main .event-copy{display:grid;gap:1px;min-width:0}
+ :host main .event-copy{display:grid;gap:6px;min-width:0}
  :host main .event-copy strong{font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
  :host main .event-copy small{font-size:12px;color:var(--muted)}
  :host main .calendar-special-days>div{display:flex;align-items:baseline;gap:6px;padding:7px 12px;border-radius:10px;font-size:14px;background:color-mix(in srgb,#2f855a 11%,transparent)}
