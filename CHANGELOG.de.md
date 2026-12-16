@@ -2,6 +2,10 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.79.3
+
+- Das Integrationsmanifest nennt jetzt die Home-Assistant-Kategorie „Produktivität & Information“, damit der Marketplace Alltagshub richtig einordnet.
+
 ## 0.79.2
 
 - Das globale Plus-Menü öffnet dieselbe Aufgabenerfassung wie der Aufgabenbereich, einschließlich Wiederholung und Details.
