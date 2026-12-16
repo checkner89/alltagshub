@@ -155,9 +155,3 @@ Apache License 2.0, see [LICENSE](LICENSE). The license covers the code, not the
 The start page editor protects open drafts. Calendar errors offer Retry. Shopping previews identify ambiguous recipe ingredients for individual review.
 
 A task for today needs only a title. Projects group tasks with search, status filters and task creation in the right project. Templates remain available in the task library. The user guide explains quick creation and scheduling.
-
-## Everyday use: tasks, meals and themes
-
-New tasks support arbitrary due dates. Feedback distinguishes creation, deletion, completion and reopening, and preserves the originating page. A gear beside page titles opens layout settings. Compact settings navigation and calendar filters support narrow devices. Empty past weekdays can be shown in the meal plan. Ambiguous recipe quantities require clarification before scaling, while package weights are preserved.
-
-The AI daily briefing is hidden by default. With AI enabled, add it through Customize start page → Widget. It only requests planning ideas after explicit consent to data transfer. Autumn and Halloween themes include leaves, pumpkins and bats and honor existing decoration and motion controls. Shopping reconciliation provides a server-calculated preview of additions, changes and removals for the selected list (up to twelve examples per change category plus the remaining count). Manual and purchased entries remain unchanged. Goals show the current week and remaining points.
