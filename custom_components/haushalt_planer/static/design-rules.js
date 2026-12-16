@@ -543,13 +543,13 @@ export const RELEASE077_CSS=String.raw`
 :host .appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
 
 /* 0.78.1: one layout per metric row, one disclosure indicator, and quiet calendar controls. */
-:host main .metrics.three:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px}
-:host main .metrics.three>section:not(#x),:host main .family-progress-grid>.family-progress-item:not(#x){display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:stretch;align-items:start;row-gap:5px;min-width:0;margin:0}
-:host main .metrics.three>section>small:first-child,:host main .family-progress-grid>.family-progress-item>:first-child{grid-row:1;align-self:start;min-width:0;line-height:1.35;overflow-wrap:normal;word-break:normal}
-:host main .metrics.three>section>b,:host main .family-progress-grid>.family-progress-item>strong{grid-row:2;align-self:start;line-height:1.2}
-:host main .metrics.three>section>progress,:host main .metrics.three>section>b+small,:host main .family-progress-grid>.family-progress-item>progress{grid-row:3;align-self:end;margin:0}
+:host main:not(.kitchen-shopping-page) .metrics.three:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px}
+:host main:not(.kitchen-shopping-page) .metrics.three>section:not(#x),:host main .family-progress-grid>.family-progress-item:not(#x){display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:stretch;align-items:start;row-gap:5px;min-width:0;margin:0}
+:host main:not(.kitchen-shopping-page) .metrics.three>section>small:first-child,:host main .family-progress-grid>.family-progress-item>:first-child{grid-row:1;align-self:start;min-width:0;line-height:1.35;overflow-wrap:normal;word-break:normal}
+:host main:not(.kitchen-shopping-page) .metrics.three>section>b,:host main .family-progress-grid>.family-progress-item>strong{grid-row:2;align-self:start;line-height:1.2}
+:host main:not(.kitchen-shopping-page) .metrics.three>section>progress,:host main:not(.kitchen-shopping-page) .metrics.three>section>b+small,:host main .family-progress-grid>.family-progress-item>progress{grid-row:3;align-self:end;margin:0}
 :host main .family-progress-grid{align-items:stretch}
-:host main .metrics.three>section>progress{height:6px}
+:host main:not(.kitchen-shopping-page) .metrics.three>section>progress{height:6px}
 :host main .calendar-pageintro>.r5-calendar-filter{justify-self:start;align-self:start;width:auto;max-width:100%}
 :host main .calendar-pageintro>.r5-calendar-filter[open]{width:100%}
 :host main :is(.r5-calendar-filter,.calendar-event-filter)>summary:not(#x){display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600;list-style:none}
@@ -568,8 +568,8 @@ export const RELEASE077_CSS=String.raw`
 :host main .meal-week [data-action=meal-toggle-past]::before{content:'';width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 2px 4px;flex:none}
 :host main .meal-week [data-action=meal-toggle-past][aria-pressed=true]::before{transform:rotate(225deg);margin-block:4px 0}
 @media(max-width:600px){
- :host main .metrics.three>section:not(#x){padding:10px 8px;min-width:0}
- :host main .metrics.three>section>b{font-size:clamp(20px,5vw,25px)}
+ :host main:not(.kitchen-shopping-page) .metrics.three>section:not(#x){padding:10px 8px;min-width:0}
+ :host main:not(.kitchen-shopping-page) .metrics.three>section>b{font-size:clamp(20px,5vw,25px)}
  :host main .family-progress-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  :host main .family-progress-grid>.family-progress-item:not(#x){padding:12px 10px}
 }
