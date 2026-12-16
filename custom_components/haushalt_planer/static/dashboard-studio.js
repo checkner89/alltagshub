@@ -335,9 +335,9 @@ export function renderStudioScope(p,t,main,h,scope){
   tasks(size,s,body){
    const person=resolvePerson(s),rows=studioTaskRows(data,{person,range:s.range||'today'}),open=rows.filter(x=>!x.done),done=rows.filter(x=>x.done&&x.date===data.today),late=open.filter(x=>x.date<data.today),limit=s.limit||(size==='xl'?8:5);
    if(size==='s'){body.append(metric(open.length,s.range==='week'?t('offen diese Woche','open this week'):t('offen heute','open today')));return}
-   if(size==='m'){body.append(metric(open.length,t('offen','open')));const meta=el(p,'p',[done.length+' '+t('erledigt','done'),late.length?late.length+' '+t('überfällig','overdue'):''].filter(Boolean).join(' · '));meta.className='studio-meta';body.append(meta);if(open[0]){const next=el(p,'p');next.className='studio-next';next.append(el(p,'small',t('Als Nächstes','Next')),el(p,'strong',String(open[0].name||'')));body.append(next)}else body.append(empty(t('Alles erledigt.','All done.')));return}
+   if(size==='m'){body.append(metric(open.length,t('offen','open')));const meta=el(p,'p',[done.length+' '+t('erledigt','done'),late.length?late.length+' '+t('überfällig','overdue'):''].filter(Boolean).join(' · '));meta.className='studio-meta';body.append(meta);if(open[0]){const next=el(p,'p');next.className='studio-next';next.append(el(p,'small',t('Als Nächstes','Next')),el(p,'strong',String(open[0].name||'')));body.append(next)}else body.append(empty(t('Heute nichts mehr offen.','Nothing else due today.')));return}
    const ul=list();for(const row of [...open,...done].slice(0,limit))ul.append(taskItem(row));
-   if(ul.children.length)body.append(ul);else body.append(empty(t('Keine offenen Aufgaben.','No open tasks.')));
+   if(ul.children.length)body.append(ul);else body.append(empty(t('Heute keine offenen Aufgaben.','No open tasks today.')));
    if(open.length+done.length>limit)body.append(more(open.length+done.length-limit,'my-tasks'));
   },
   overdue(size,s,body){
@@ -368,7 +368,7 @@ export function renderStudioScope(p,t,main,h,scope){
    if(size==='s'){body.append(metric([...counts.values()].reduce((a,b)=>a+b,0),t('offen in der Familie','open in the family')));return}
    if(!people.length){body.append(empty(t('Keine Personen verfügbar.','No people available.')));return}
    const ul=list();ul.classList.add('studio-people');
-   for(const person of people.slice(0,size==='m'?4:12)){const li=el(p,'li');li.className='studio-row studio-person';const avatar=el(p,'span',String(person.name||'?').trim().charAt(0).toLocaleUpperCase());avatar.className='studio-avatar';const n=counts.get(person.id)||0;const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(person.name||'')),el(p,'small',n?n+' '+t('offen heute','open today'):t('Alles erledigt','All done')));li.append(avatar,copy);ul.append(li)}
+   for(const person of people.slice(0,size==='m'?4:12)){const li=el(p,'li');li.className='studio-row studio-person';const avatar=el(p,'span',String(person.name||'?').trim().charAt(0).toLocaleUpperCase());avatar.className='studio-avatar';const n=counts.get(person.id)||0;const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(person.name||'')),el(p,'small',n?n+' '+t('offen heute','open today'):t('Heute nichts mehr offen','Nothing else due today')));li.append(avatar,copy);ul.append(li)}
    body.append(ul);
   },
   projects(size,s,body){
