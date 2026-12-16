@@ -56,7 +56,7 @@ const button=(p,txt,fn,cls='')=>{const b=el(p,'button',txt);b.type='button';b.cl
 const user=p=>p.hass?.user?.id||'';
 const child=p=>p.data?.access?.role==='child';
 function available(p){
- if(!p.data||!user(p)||p.accessGate||p.accessAdmin||p.accessPersonal||p.wizard||p.platformPanel||p.demoActive||p.tab==='locked'||p.recipeCooking||p.hasAttribute('data-access-covered'))return false;
+ if(!p.data||!user(p)||p.accessGate||p.accessAdmin||p.accessPersonal||p.wizard||p.platformPanel||p.demoActive||p.wallState?.active||p.shadowRoot?.querySelector('.wall-display')||p.tab==='locked'||p.recipeCooking||p.hasAttribute('data-access-covered'))return false;
  if(child(p))return !!p.shadowRoot?.querySelector('.child-hero,.child-dashboard');
  return !p.data.access?.restricted;
 }
@@ -150,9 +150,15 @@ export function installGuidedTour(Panel,locale){
   const p=this;if(!available(p)){if(old)old.active=false;return}const r=record(p),root=p.shadowRoot;if(!root||p.activeDialog)return;
   const t=(de,en)=>locale==='de'?de:en;
   if(!root.querySelector('[data-ah-tour-style]')){const style=el(p,'style',css);style.dataset.ahTourStyle='';root.append(style)}
+  const menu=root.querySelector('.header-more-menu');
+  if(menu&&!menu.querySelector('[data-ah-tour-menu]')){
+   const help=button(p,t('Hilfe & Tutorials','Help & tutorials'),()=>{const details=menu.closest('details');if(details)details.open=false;openCenter(p,r)});help.dataset.ahTourMenu='';menu.prepend(help);
+   const contextual=Object.keys(groupNames).find(g=>!['core','update','child'].includes(g)&&list(p,g).some(id=>steps[id][0]===p.tab));
+   if(contextual){const context=button(p,t('Diese Seite erklären','Explain this area'),()=>{const details=menu.closest('details');if(details)details.open=false;enter(p,r,contextual)});context.dataset.ahTourContext='';menu.insertBefore(context,help.nextSibling)}
+  }
   if(!root.querySelector('[data-ah-tour-entry]')&&(p.tab==='dashboard'||p.tab==='settings'&&p.editTab==='general'||child(p))){
    const main=root.querySelector('main');if(main){const entry=el(p,'div');entry.dataset.ahTourEntry='';entry.className='ah-tour-entry';const copy=el(p,'div');copy.append(el(p,'strong',child(p)?t('Deine Mission','Your mission'):t('Hilfe & Tutorials','Help & tutorials')),el(p,'small',r.store.offered?t('Rundgänge jederzeit wiederholen.','Repeat tours anytime.'):t('Lerne Alltagshub Schritt für Schritt kennen.','Learn Alltagshub step by step.')));const actions=el(p,'div');actions.className='ah-tour-entry-actions';const open=button(p,r.store.progress?t('Fortsetzen / Tutorials','Resume / tutorials'):t('Tutorials öffnen','Open tutorials'),()=>openCenter(p,r));open.dataset.ahTourOpen='';actions.append(open);
-    if(!r.store.offered){actions.append(button(p,t('Später','Later'),()=>{r.store.offered=true;save(p,r);p.render()},'ah-tour-quiet'))}entry.append(copy,actions);const anchor=main.querySelector('.workspace-greeting,.pageintro,.child-hero');if(anchor)anchor.after(entry);else main.prepend(entry)}
+    if(!r.store.offered){actions.append(button(p,t('Später','Later'),()=>{r.store.offered=true;save(p,r);p.render()},'ah-tour-quiet'))}entry.append(copy,actions);const anchor=main.querySelector('.workspace-greeting,.pageintro,.child-hero');if(anchor)(anchor.parentElement===main?anchor.after(entry):main.prepend(entry));else main.prepend(entry)}
   }
   if(r.active)draw(p,r);
  };
