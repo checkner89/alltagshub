@@ -2103,6 +2103,28 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.deepEqual(page.pageErrors077,[]);
   }finally{await page.close()}
  });
+
+ for(const lang of ['de','en'])await test(lang+' 0.79 guided tour: child mission stays isolated and adapts to teen mode',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js'),{installGuidedTour}=await import('/guided-tour.js');installExperienceUI(p.constructor,lang);installGuidedTour(p.constructor,lang);
+    p._hass.user={id:'guided-child-fixture',is_admin:false};
+    p.data={today:'2026-12-06',revision:1,access:{role:'child',restricted:true,managed:false,others:false,person_id:'p',display_name:'Mila',actions:['toggle'],child_dashboard:'adventure'},preferences:{shopping_enabled:false},tasks:[{id:'one',name:'Brush teeth',date:'2026-12-06',done:false}],shopping:[],personal_week:{done:0,total:1}};
+    p.render();
+   },lang);
+   const open=page.locator('[data-ah-tour-open]');await open.click();const d=page.locator('.ah-tour-dialog');await d.waitFor();
+   assert.equal(await d.getByRole('button',{name:lang==='de'?'Geführter Einstieg  ›':'Guided introduction  ›'}).count(),0);
+   await d.getByRole('button',{name:lang==='de'?'Kinder-Mission  ›':'Kids mission  ›'}).click();await d.getByRole('heading',{name:lang==='de'?'Deine Mission':'Your mission'}).waitFor();
+   assert.ok(await d.evaluate(x=>x.classList.contains('ah-tour-child')));
+   await d.getByRole('button',{name:lang==='de'?'✓ Mission erledigt':'✓ Mission complete'}).click();assert.match(await d.locator('output').textContent(),/★/);
+   assert.equal(await page.evaluate(()=>window.panel.data.tasks[0].done),false);
+   await page.evaluate(()=>{window.panel.data.access.child_dashboard='teen';window.panel.render()});await d.waitFor();assert.equal(await d.evaluate(x=>x.classList.contains('ah-tour-child')),false);
+   await d.getByRole('button',{name:lang==='de'?'Tour pausieren und schließen':'Pause and close tour'}).click();
+   assert.equal(await page.evaluate(()=>window.calls.some(x=>x.type.endsWith('/change')||x.type==='call_service')),false);
+  }finally{await page.close()}
+ });
  async function finance077(page){await route(page,'finance');await page.locator('[data-action="private-new-entry"]').first().waitFor()}
 
  for(const lang of ['de','en'])await test(lang+' 0.77 finance booking opens alone, validates at the field and returns focus',async()=>{
