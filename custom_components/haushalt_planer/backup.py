@@ -115,6 +115,7 @@ def validated(data,scope,current,today):
                     v=txt(x['completed_at'],100); datetime.fromisoformat(v); row['completed_at']=v
                 if 'completion_source' in x: row['completion_source']=txt(x['completion_source'],100)
                 if 'completion_entity' in x: row['completion_entity']=txt(x['completion_entity'],150)
+                if x.get('device_suppressed') is True: row['device_suppressed']=True
                 cleanrows.append(row)
             out['weeks'][week]=cleanrows
     if 'shopping' in data: out['shopping']=[shopping_row(rid,x) for rid,x in identified(data['shopping'],500)]
