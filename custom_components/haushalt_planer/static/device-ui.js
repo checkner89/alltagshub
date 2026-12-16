@@ -50,6 +50,7 @@ function renderPreferences(p,r,t,main,locale){
 export function installDeviceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,hass=Object.getOwnPropertyDescriptor(Panel.prototype,'hass');
  Object.defineProperty(Panel.prototype,'hass',{...hass,set(h){hass.set.call(this,h);if(this.isConnected&&canAppearance(this))apply(this,record(this))}});
+ Panel.prototype.closeDeviceSettings=function(){record(this).open=false};
  Panel.prototype.wallPreferences=function(){const r=record(this);return {discreet:r.pref.wallDiscreet,weather:r.pref.wallWeather}};
  Panel.prototype.setWallDiscreet=function(value){if(!canAppearance(this)||typeof value!=='boolean')return;const r=record(this);r.pref=cleanDevice({...r.pref,wallDiscreet:value});store(r);this.render()};
  Panel.prototype.render=function(){
