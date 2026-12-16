@@ -1,3 +1,4 @@
+import {tourText} from './guided-tour-copy.js?v=0.79.0';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
 const steps={
@@ -56,6 +57,7 @@ const css=`
 const el=(p,tag,txt)=>{const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n};
 const button=(p,txt,fn,cls='')=>{const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn(b)});return b};
 const user=p=>p.hass?.user?.id||'';
+const language=(p,fallback='en')=>p.hass?.locale?.language||p.hass?.language||fallback;
 const scope=p=>[user(p),p.data?.access?.role||'',p.data?.access?.person_id||''].map(encodeURIComponent).join(':');
 const child=p=>p.data?.access?.role==='child';
 function available(p){
@@ -103,28 +105,29 @@ function openCenter(p,r){if(!safeStart(p))return;r.active=true;r.group='';r.done
 function move(p,r,n){if(r.index+n<0)return;if(r.index+n>=r.ids.length){r.done=true;draw(p,r);return}r.index+=n;go(p,r)}
 function practice(p,r,parent,kind,t){
  const box=el(p,'div');box.className='ah-tour-practice';box.append(el(p,'small',t('Übung · keine echten Daten','Practice · no real data')));
- const out=el(p,'output');out.setAttribute('aria-live','polite');
- const done=txt=>{r.practice.complete=true;out.textContent=txt};
+ const out=el(p,'output',r.practice.output||'');out.setAttribute('aria-live','polite');
+ const done=txt=>{r.practice.complete=true;r.practice.output=txt;out.textContent=txt};
  if(kind==='task'||kind==='shopping'){
-  const input=el(p,'input');input.type='text';input.maxLength=100;input.placeholder=kind==='task'?t('z. B. Pflanzen gießen','e.g. Water plants'):t('z. B. Milch','e.g. Milk');input.setAttribute('aria-label',kind==='task'?t('Übungsaufgabe','Practice task'):t('Beispielartikel','Sample item'));input.value=r.practice.name||'';
-  const add=button(p,t('Hinzufügen','Add'),()=>{const v=input.value.trim();if(!v){input.focus();return}r.practice.name=v;input.disabled=true;add.disabled=true;if(kind==='task'){const check=button(p,'✓ '+t('Erledigt','Complete'),()=>{check.disabled=true;done('✓ '+v)});box.insertBefore(check,out)}else done('✓ '+v)});box.append(input,add);
-  if(r.practice.complete){input.disabled=true;add.disabled=true;out.textContent='✓ '+(r.practice.name||'')}
+  const input=el(p,'input');input.type='text';input.maxLength=100;input.placeholder=kind==='task'?t('z. B. Pflanzen gießen','e.g. Water plants'):t('z. B. Milch','e.g. Milk');input.setAttribute('aria-label',kind==='task'?t('Übungsaufgabe','Practice task'):t('Beispielartikel','Sample item'));input.value=r.practice.name||'';input.addEventListener('input',()=>{r.practice.name=input.value});
+  const check=button(p,'✓ '+t('Erledigt','Complete'),()=>{check.disabled=true;done('✓ '+r.practice.name)});check.hidden=kind!=='task'||!r.practice.added;check.disabled=!!r.practice.complete;
+  const add=button(p,t('Hinzufügen','Add'),()=>{const v=input.value.trim();if(!v){input.focus();return}r.practice.name=v;r.practice.added=true;input.disabled=true;add.disabled=true;if(kind==='task')check.hidden=false;else done('✓ '+v)});box.append(input,add,check);
+  if(r.practice.added||r.practice.complete){input.disabled=true;add.disabled=true;}
  }else if(kind==='portions'){
   const label=el(p,'label',t('Portionen','Servings'));const slider=el(p,'input');slider.type='range';slider.min='1';slider.max='8';slider.value=String(r.practice.servings||2);label.append(slider);const change=()=>{r.practice.servings=Number(slider.value);done(slider.value+' '+t('Portionen','servings')+' · '+Number(slider.value)*100+' g '+t('Nudeln','pasta'))};slider.addEventListener('input',change);box.append(label);out.textContent=slider.value+' '+t('Portionen','servings')+' · '+Number(slider.value)*100+' g';
  }else if(kind==='finance'){
-  const i=el(p,'input');i.type='number';i.min='0';i.max='100000';i.step='0.01';i.placeholder='25';i.setAttribute('aria-label',t('Übungsbetrag in Euro','Practice amount in euros'));box.append(i,button(p,t('Beispiel berechnen','Calculate example'),()=>{if(i.value!==''&&i.checkValidity())done(t('Restbudget','Remaining budget')+': '+(100-Number(i.value)).toFixed(2)+' €')}));
+  const i=el(p,'input');i.type='number';i.min='0';i.max='100000';i.step='0.01';i.placeholder='25';i.value=r.practice.amount||'';i.addEventListener('input',()=>{r.practice.amount=i.value});i.setAttribute('aria-label',t('Übungsbetrag in Euro','Practice amount in euros'));box.append(i,button(p,t('Beispiel berechnen','Calculate example'),()=>{if(i.value!==''&&i.checkValidity())done(t('Restbudget','Remaining budget')+': '+(100-Number(i.value)).toFixed(2)+' €')}));
  }else{
   const opts={repeat:[['Montag','Monday'],['Jeden Tag','Every day'],['Wöchentlich','Weekly']],meal:[['Montag','Monday'],['Mittwoch','Wednesday'],['Freitag','Friday']],calendar:[['Woche','Week'],['Liste','List'],['Je Kalender','By calendar']],layout:[['Kompakt','Compact'],['Breit','Wide']],theme:[['Hell','Light'],['Dunkel','Dark'],['Winter','Winter']],child:[['✓ Mission erledigt','✓ Mission complete']]}[kind]||[];
-  const row=el(p,'div');row.className='ah-tour-options';for(const pair of opts){const b=button(p,t(...pair),()=>{for(const x of row.children)x.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');if(kind==='theme'){out.style.background=pair[1]==='Dark'?'#222421':pair[1]==='Winter'?'#edf3f7':'#fffefa';out.style.color=pair[1]==='Dark'?'#f1ede2':'#30291c';out.style.padding='10px';out.style.borderRadius='8px'}done(kind==='child'?'★ '+t('Ein Übungsstern!','One practice star!'):'✓ '+t(...pair))});b.setAttribute('aria-pressed','false');row.append(b)}box.append(row);
+  const row=el(p,'div');row.className='ah-tour-options';for(const pair of opts){const b=button(p,t(...pair),()=>{for(const x of row.children)x.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');r.practice.choice=pair[1];if(kind==='theme'){out.style.background=pair[1]==='Dark'?'#222421':pair[1]==='Winter'?'#edf3f7':'#fffefa';out.style.color=pair[1]==='Dark'?'#f1ede2':'#30291c';out.style.padding='10px';out.style.borderRadius='8px'}done(kind==='child'?'★ '+t('Ein Übungsstern!','One practice star!'):'✓ '+t(...pair))});b.setAttribute('aria-pressed',String(r.practice.choice===pair[1]));row.append(b)}box.append(row);
  }
  box.append(out);parent.append(box);
 }
 function targetFor(p,r){const s=steps[r.ids?.[r.index]];if(!s||(!child(p)&&p.tab!==s[0]))return null;for(const selector of s[1].split(',')){const e=p.shadowRoot.querySelector(selector);if(e&&e.getClientRects().length&&e.getBoundingClientRect().width>0)return e}return null}
 function draw(p,r){
  clear(r);if(!r.active||!available(p)){r.active=false;return}if(p.activeDialog)return;
- const t=(de,en)=>p.getAttribute('lang')==='de'?de:en,doc=p.ownerDocument,win=doc.defaultView;
+ const t=(de,en)=>tourText(language(p,p.getAttribute('lang')),de,en),doc=p.ownerDocument,win=doc.defaultView;
  if(r.group&&!list(p,r.group).includes(r.ids?.[r.index])){finish(p,r);return}
- const d=el(p,'dialog');if(typeof d.showModal!=='function'){r.active=false;return}d.className='ah-tour-dialog'+(child(p)&&p.data.access.child_dashboard!=='teen'?' ah-tour-child':'');d.setAttribute('aria-label',t('Alltagshub Tutorial','Alltagshub tutorial'));
+ const d=el(p,'dialog');if(typeof d.showModal!=='function'){r.active=false;return}d.className='ah-tour-dialog'+(child(p)&&p.data.access.child_dashboard!=='teen'?' ah-tour-child':'');d.setAttribute('aria-label',t('Alltagshub Tutorial','Alltagshub tutorial'));d.dataset.noI18n='';
  const style=el(p,'style',css);d.append(style);
  const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ah-tour-shade');svg.setAttribute('aria-hidden','true');const path=doc.createElementNS(svg.namespaceURI,'path');path.setAttribute('fill','rgba(12,21,30,.66)');path.setAttribute('fill-rule','evenodd');svg.append(path);const outline=doc.createElementNS(svg.namespaceURI,'rect');outline.setAttribute('fill','none');outline.setAttribute('stroke','var(--accent)');outline.setAttribute('stroke-width','3');outline.setAttribute('rx','10');svg.append(outline);d.append(svg);
  const card=el(p,'div');card.className='ah-tour-card';const heading=el(p,'h2');heading.id='ah-tour-heading';d.setAttribute('aria-labelledby',heading.id);const head=el(p,'div');head.className='ah-tour-head';head.append(el(p,'small',r.group&&!r.done?t('DEIN RUNDGANG','YOUR TOUR')+' · '+(r.index+1)+' / '+r.ids.length:t('HILFE & TUTORIALS','HELP & TUTORIALS')),button(p,'×',()=>finish(p,r),'ah-tour-close'));head.lastChild.setAttribute('aria-label',t('Tour pausieren und schließen','Pause and close tour'));card.append(head);
@@ -143,7 +146,7 @@ function draw(p,r){
  d.append(card);d.addEventListener('cancel',e=>{e.preventDefault();finish(p,r)});d.addEventListener('keydown',e=>e.stopPropagation());d.addEventListener('click',e=>e.stopPropagation());p.shadowRoot.append(d);r.dialog=d;try{d.showModal()}catch{clear(r);r.active=false;return}
  const position=()=>{if(!d.isConnected)return;const w=d.clientWidth,h=d.clientHeight,tar=r.group&&!r.done?targetFor(p,r):null,b=tar?.getBoundingClientRect();const x=b?Math.max(4,b.left-5):0,y=b?Math.max(4,b.top-5):0,right=b?Math.min(w-4,b.right+5):0,bottom=b?Math.min(h-4,b.bottom+5):0,visible=right>x&&bottom>y;svg.setAttribute('viewBox','0 0 '+w+' '+h);path.setAttribute('d','M0 0H'+w+'V'+h+'H0Z'+(visible?' M'+x+' '+y+'H'+right+'V'+bottom+'H'+x+'Z':''));outline.setAttribute('visibility',visible?'visible':'hidden');if(visible){outline.setAttribute('x',x);outline.setAttribute('y',y);outline.setAttribute('width',right-x);outline.setAttribute('height',bottom-y)}
  const cw=card.offsetWidth,ch=card.offsetHeight;let left=(w-cw)/2,top=(h-ch)/2;if(visible){if(h-bottom>=ch+16){top=bottom+8;left=Math.max(12,Math.min(w-cw-12,x))}else if(y>=ch+16){top=y-ch-8;left=Math.max(12,Math.min(w-cw-12,x))}else if(w-right>=cw+16){left=right+8;top=Math.max(12,Math.min(h-ch-12,y))}else if(x>=cw+16){left=x-cw-8;top=Math.max(12,Math.min(h-ch-12,y))}else top=h-ch-12}card.style.left=Math.max(12,left)+'px';card.style.top=Math.max(12,top)+'px'};
- if(r.scroll){r.scroll=false;const tar=targetFor(p,r);if(tar){const b=tar.getBoundingClientRect();if(b.top<0||b.bottom>win.innerHeight)tar.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})}}
+ if(r.scroll&&!p.busy){r.scroll=false;const tar=targetFor(p,r);if(tar){const b=tar.getBoundingClientRect();if(b.top<0||b.bottom>win.innerHeight)tar.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})}}
  const abort=new AbortController();r.abort=abort;win.addEventListener('resize',position,{signal:abort.signal});win.addEventListener('scroll',position,{capture:true,signal:abort.signal});win.visualViewport?.addEventListener('resize',position,{signal:abort.signal});position();heading.tabIndex=-1;heading.focus({preventScroll:true});
 }
 export function installGuidedTour(Panel,locale){
@@ -153,16 +156,16 @@ export function installGuidedTour(Panel,locale){
   const old=records.get(this);if(old?.dialog)clear(old);
   original.call(this);
   const p=this;if(!available(p)){if(old)old.active=false;return}const r=record(p),root=p.shadowRoot;if(!root||p.activeDialog)return;
-  const t=(de,en)=>locale==='de'?de:en;
+  const t=(de,en)=>tourText(language(p,locale),de,en);
   if(!root.querySelector('[data-ah-tour-style]')){const style=el(p,'style',css);style.dataset.ahTourStyle='';root.append(style)}
   const menu=root.querySelector('.header-more-menu');
   if(menu&&!menu.querySelector('[data-ah-tour-menu]')){
-   const help=button(p,t('Hilfe & Tutorials','Help & tutorials'),()=>{const details=menu.closest('details');if(details)details.open=false;openCenter(p,r)});help.dataset.ahTourMenu='';menu.prepend(help);
+   const help=button(p,t('Hilfe & Tutorials','Help & tutorials'),()=>{const details=menu.closest('details');if(details)details.open=false;openCenter(p,r)});help.dataset.ahTourMenu='';help.dataset.noI18n='';menu.prepend(help);
    const contextual=Object.keys(groupNames).find(g=>!['core','update','child'].includes(g)&&list(p,g).some(id=>steps[id][0]===p.tab));
-   if(contextual){const context=button(p,t('Diese Seite erklären','Explain this area'),()=>{const details=menu.closest('details');if(details)details.open=false;enter(p,r,contextual,false,list(p,contextual).find(id=>steps[id][0]===p.tab))});context.dataset.ahTourContext='';menu.insertBefore(context,help.nextSibling)}
+   if(contextual){const context=button(p,t('Diese Seite erklären','Explain this area'),()=>{const details=menu.closest('details');if(details)details.open=false;enter(p,r,contextual,false,list(p,contextual).find(id=>steps[id][0]===p.tab))});context.dataset.ahTourContext='';context.dataset.noI18n='';menu.insertBefore(context,help.nextSibling)}
   }
-  if(!root.querySelector('[data-ah-tour-entry]')&&(p.tab==='dashboard'||p.tab==='settings'&&p.editTab==='general'||child(p))){
-   const main=root.querySelector('main');if(main){const entry=el(p,'div');entry.dataset.ahTourEntry='';entry.className='ah-tour-entry';const copy=el(p,'div');copy.append(el(p,'strong',child(p)?t('Deine Mission','Your mission'):r.store.offered?t('Hilfe & Tutorials','Help & tutorials'):t('Willkommen in Alltagshub','Welcome to Alltagshub')),el(p,'small',r.store.offered?t('Rundgänge jederzeit wiederholen.','Repeat tours anytime.'):t('Lerne Alltagshub Schritt für Schritt kennen.','Learn Alltagshub step by step.')));const actions=el(p,'div');actions.className='ah-tour-entry-actions';const open=button(p,r.store.progress?t('Fortsetzen / Tutorials','Resume / tutorials'):t('Tutorials öffnen','Open tutorials'),()=>openCenter(p,r));open.dataset.ahTourOpen='';actions.append(open);
+  if(!root.querySelector('[data-ah-tour-entry]')&&(p.tab==='dashboard'&&(!r.store.offered||r.store.progress)||p.tab==='settings'&&p.editTab==='general'||child(p))){
+   const main=root.querySelector('main');if(main){const entry=el(p,'div');entry.dataset.ahTourEntry='';entry.dataset.noI18n='';entry.className='ah-tour-entry';const copy=el(p,'div');copy.append(el(p,'strong',child(p)?t('Deine Mission','Your mission'):r.store.offered?t('Hilfe & Tutorials','Help & tutorials'):t('Willkommen in Alltagshub','Welcome to Alltagshub')),el(p,'small',r.store.offered?t('Rundgänge jederzeit wiederholen.','Repeat tours anytime.'):t('Lerne Alltagshub Schritt für Schritt kennen.','Learn Alltagshub step by step.')));const actions=el(p,'div');actions.className='ah-tour-entry-actions';const open=button(p,r.store.progress?t('Fortsetzen / Tutorials','Resume / tutorials'):t('Tutorials öffnen','Open tutorials'),()=>openCenter(p,r));open.dataset.ahTourOpen='';actions.append(open);
     if(!r.store.offered){const start=button(p,t('Tour starten','Start tour'),()=>enter(p,r,child(p)?'child':'core'),'active');start.dataset.ahTourStart='';actions.prepend(start);actions.append(button(p,t('Später','Later'),()=>{r.store.offered=true;save(p,r);p.render()},'ah-tour-quiet'))}entry.append(copy,actions);const anchor=main.querySelector('.workspace-greeting,.pageintro,.child-hero');if(anchor)(anchor.parentElement===main?anchor.after(entry):main.prepend(entry));else main.prepend(entry)}
   }
   if(r.active)draw(p,r);
