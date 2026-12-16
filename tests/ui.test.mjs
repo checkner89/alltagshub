@@ -1,3 +1,4 @@
+import {taskMutationNotice} from '../custom_components/haushalt_planer/static/task-feedback.js';
 import {ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient} from '../custom_components/haushalt_planer/static/recipe-quantity.js';
 import './task-workspace.test.mjs';
 import {NAV_ICON_PATHS,navIconPath,navIconMarkup,displayDate,displayDates,formatVisibleDates} from '../custom_components/haushalt_planer/static/design-system.js';
@@ -32,7 +33,7 @@ class FakeElement {
 const data={today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[],tasks:[{id:'t',name:'Staubsaugen <test>',description:'Beschreibung',planned:false}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true};
 for(const lang of ['de','en']){
   const src=readFileSync(new URL('../custom_components/haushalt_planer/static/panel_'+lang+'.js',import.meta.url),'utf8');
-  const Panel=new Function('ambiguousRecipeNumbers','normalizeRecipeNumber','isPackagedIngredient','HTMLElement','DESIGN_CSS','PlatformClient','consumeAndroidRoute','navIconMarkup','displayDate','displayDates','formatVisibleDates','displayDateTime','displayMonth','formatDuration','setDateLanguage',src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient,FakeElement,DESIGN_CSS,PlatformClient,consumeAndroidRoute,navIconMarkup,displayDate,displayDates,formatVisibleDates,displayDateTime,displayMonth,formatDuration,setDateLanguage);
+  const Panel=new Function('taskMutationNotice','ambiguousRecipeNumbers','normalizeRecipeNumber','isPackagedIngredient','HTMLElement','DESIGN_CSS','PlatformClient','consumeAndroidRoute','navIconMarkup','displayDate','displayDates','formatVisibleDates','displayDateTime','displayMonth','formatDuration','setDateLanguage',src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(taskMutationNotice,ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient,FakeElement,DESIGN_CSS,PlatformClient,consumeAndroidRoute,navIconMarkup,displayDate,displayDates,formatVisibleDates,displayDateTime,displayMonth,formatDuration,setDateLanguage);
   const make=()=>{const p=new Panel();p._hass={user:{is_admin:true},states:{},services:{notify:{}}};p.data=structuredClone(data);return p};
   test(lang+' R5 task deletion uses correct notice, persists response and never reports failed writes as successful',async()=>{
     const p=make();p.tab='my-tasks';p.taskFocusId='t';p.taskFocusReturn='catalog';p.draft={tasks:[]};p.render=()=>{};p.askDialog=async()=>{throw new Error('Task success must not block')};
@@ -711,3 +712,5 @@ test('dashboard studio adapts layouts per device and filters task rows',async()=
  assert.deepEqual(filterCalendarEvents(rows,{query:'missing'},allowed),[]);
  assert.equal(rows.length,3);
  });
+
+test('R5 task feedback distinguishes creation, removal, completion and reopening',()=>{assert.equal(taskMutationNotice({action:'configure'},{focused:true,deleted:true}),'Task deleted.');assert.equal(taskMutationNotice({action:'toggle',done:false}),'Task reopened.');assert.equal(taskMutationNotice({action:'toggle',done:true}),'Task completed.');assert.equal(taskMutationNotice({action:'configure'},{}),'');});
