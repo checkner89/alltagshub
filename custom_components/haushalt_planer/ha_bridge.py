@@ -35,7 +35,7 @@ def split_summary(summary):
 def week_rows(data,today):
     """Rows of the current week that still count: not skipped."""
     key=(today-timedelta(days=today.weekday())).isoformat()
-    return [r for r in data.get('weeks',{}).get(key,[]) if isinstance(r,dict) and not r.get('skipped')]
+    return [r for r in data.get('weeks',{}).get(key,[]) if isinstance(r,dict) and not r.get('skipped') and not r.get('backlog_archived')]
 
 
 def task_todo_items(data,today):
@@ -52,7 +52,7 @@ def task_todo_items(data,today):
 def find_task_id(data, task_id):
     """Match an exact occurrence across retained weeks, including completed rows."""
     return next((r for rows in data.get('weeks', {}).values() for r in rows
-                 if isinstance(r, dict) and r.get('id') == task_id and not r.get('skipped')), None)
+                 if isinstance(r, dict) and r.get('id') == task_id and not r.get('skipped') and not r.get('backlog_archived')), None)
 
 
 def find_open_row(data,today,task,person='',due_date=None,strict=False):
@@ -86,7 +86,7 @@ def plan_events(data,start,end):
     out=[]
     for rows in data.get('weeks',{}).values():
         for r in rows:
-            if not isinstance(r,dict) or r.get('skipped'): continue
+            if not isinstance(r,dict) or r.get('skipped') or r.get('backlog_archived'): continue
             try: day=date.fromisoformat(r.get('date',''))
             except (TypeError,ValueError): continue
             if not start<=day<end: continue
