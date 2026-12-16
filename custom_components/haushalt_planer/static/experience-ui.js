@@ -234,6 +234,7 @@ function shoppingAmountUI(p,t,main){
  if(p.tab!=='shopping'||p.shoppingSource!=='local'||p.kitchenProductDraft||p.busy||!p.accessAllowed?.(p.shoppingDraft?.id?'shopping_edit':'shopping_add'))return;
  const field=main.querySelector('[data-shopping-field="quantity"]'),extras=field?.closest('.shopping-extra'),line=main.querySelector('.shopping-add-line'),name=line?.querySelector('[data-shopping-field="name"]');if(!field||!extras||!line||!name)return;
  const lang=t('de','en'),wrap=el(p,'div');wrap.className='grocery-amount-control';
+ const counter=el(p,'small');counter.className='shopping-name-limit';counter.setAttribute('role','status');name.parentElement.append(counter);const countName=(truncated=false)=>{const len=name.value.length;counter.hidden=!truncated&&len<100;counter.textContent=(truncated?t('Eingabe wurde auf 120 Zeichen begrenzt.','Input was limited to 120 characters.')+' ':'')+Math.max(0,120-len)+' '+t('Zeichen frei','characters left')};name.addEventListener('input',()=>countName());name.addEventListener('paste',e=>{const pasted=e.clipboardData?.getData('text')||'';const length=name.value.length-(name.selectionEnd-name.selectionStart)+pasted.length;if(length>120)setTimeout(()=>{if(name.isConnected)countName(true)},0)});countName();
  const head=el(p,'div');head.className='grocery-amount-head';const label=el(p,'span',t('Menge','Quantity')),display=el(p,'strong');display.setAttribute('aria-live','polite');head.append(label,display);
  const select=el(p,'select');select.setAttribute('aria-label',t('Einheit','Unit'));for(const [key,def] of Object.entries(GROCERY_UNITS)){const o=el(p,'option',def[lang]);o.value=key;select.append(o)}
  const custom=el(p,'option',t('Freitext / eigene Einheit','Free text / custom unit'));custom.value='custom';select.append(custom);
@@ -733,7 +734,7 @@ function contentFirst(p,t,main){
  }
  if(p.tab==='pantry'){
   const w=kids('.pantry-workspace'),inv=w?.querySelector(':scope>.pantry-inventory'),ed=w?.querySelector(':scope>.shopping-editor');
-  if(inv&&ed&&!p.pantryDraft?.id){w.prepend(inv);w.classList.add('pantry-list-first')}
+  if(inv&&ed&&!p.pantryDraft?.id&&(p.data.pantry||[]).length){w.prepend(inv);w.classList.add('pantry-list-first')}
  }
 }
 function mealDashboard(p,t,grid,data,available,external=[]){
@@ -1069,6 +1070,7 @@ function pantryWorkspace(p,t,main){
  fields.append(...core);
  const overview=results.closest('section');overview.classList.add('pantry-inventory');
  const search=overview.querySelector('.fields');search?.classList.add('pantry-search-toolbar');
+ if(!(p.data.pantry||[]).length){metrics.hidden=true;if(search)search.hidden=true;overview.hidden=true;}
  overview.prepend(el(p,'h2',t('Bestände ansehen','Browse inventory')));
  const empty=results.querySelector('.module-empty');if(empty&&!(p.data.pantry||[]).length){const b=btn(p,t('Ersten Vorrat anlegen','Add first stock item'),()=>editor.querySelector('[data-pantry-field="name"]')?.focus());empty.append(b)}
  const history=overview.nextElementSibling;
@@ -1669,6 +1671,7 @@ const css=String.raw`
 .pantry-workspace .shopping-editor>.head{margin-bottom:14px;flex-wrap:wrap;gap:10px}
 .pantry-workspace .pantry-core-fields,.pantry-workspace .pantry-advanced-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:0}
 .pantry-workspace .pantry-core-fields>label:first-child{grid-column:1/-1}
+@media(max-width:600px){.pantry-workspace .pantry-advanced-fields>label:has([data-pantry-field=list_id]),.pantry-workspace .pantry-advanced-fields>label:has([data-pantry-field=expiry]),.pantry-workspace .pantry-advanced-fields>label:has([data-pantry-field=location]),.pantry-workspace .pantry-advanced-fields>label:has([data-pantry-field=note]){grid-column:1/-1}.pantry-workspace .pantry-advanced-fields{align-items:end}.pantry-workspace :is(input,select){min-width:0;width:100%;box-sizing:border-box}.pantry-workspace [hidden],main.kitchen-pantry-page .metrics[hidden]{display:none!important}}
 .pantry-workspace label{min-width:0;overflow-wrap:anywhere;margin:0}
 .pantry-workspace input:not([type=checkbox]),.pantry-workspace select{min-width:0;width:100%}
 .pantry-advanced{margin:16px 0;border:1px solid var(--line);border-radius:var(--radius-control);padding:0 12px}
