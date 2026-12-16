@@ -61,7 +61,7 @@ export function installTaskWorkspace(Panel,locale){
  if(installed.has(Panel))return;installed.add(Panel);
  const t=(de,en)=>locale==='de'?de:en,originalStart=Panel.prototype.startTaskEditor,originalClose=Panel.prototype.closeTaskEditor;
  const originalSingle=Panel.prototype.singleTaskView,originalMy=Panel.prototype.myTasksView,originalCatalog=Panel.prototype.catalog;
- const originalClick=Panel.prototype.click,originalInput=Panel.prototype.input,originalOptions=Panel.prototype.quickOptions,originalQuick=Panel.prototype.quickCreate;
+ const originalClick=Panel.prototype.click,originalInput=Panel.prototype.input,originalQuick=Panel.prototype.quickCreate;
  const originalRender=Panel.prototype.render;
  Panel.prototype.render=function(...args){
   const result=originalRender.apply(this,args),form=this.shadowRoot?.querySelector('.quick-task-editor');
@@ -101,8 +101,8 @@ export function installTaskWorkspace(Panel,locale){
   }
  };
  Panel.prototype.closeTaskEditor=function(...args){const s=state(this);s.pending=null;s.quickId='';s.detailsFrom='';return originalClose.apply(this,args)};
- Panel.prototype.quickOptions=function(){const options=originalOptions.call(this);return canCreate(this)&&options.some(([k])=>k==='task')?[['quick-task',t('Aufgabe anlegen','Create task')],...options]:options};
- Panel.prototype.quickCreate=async function(key){if(key==='quick-task'){if(this.quickOptions().some(([k])=>k===key))await this.openQuickTask();return}return originalQuick.call(this,key)};
+ // The global add menu and the task page use one creation flow; retain the old quick-task key as an internal alias.
+ Panel.prototype.quickCreate=async function(key){if(key==='task'||key==='quick-task'){if(this.quickOptions().some(([k])=>k==='task'))await this.openQuickTask();return}return originalQuick.call(this,key)};
  Panel.prototype.singleTaskView=function(){
   const s=state(this),task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);
   // AH-094: the full form opened from the quick task offers a way back; the draft stays the same.

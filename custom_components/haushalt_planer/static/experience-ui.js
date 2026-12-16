@@ -719,7 +719,7 @@ function contentFirst(p,t,main){
   if(cal&&grid){let anchor=cal;for(const n of [kids('section.info-panel'),kids('section.overdue'),grid,kids('[data-calendar-more]'),kids('.metrics')]){if(n){anchor.after(n);anchor=n}}}
   for(const d of grid?.querySelectorAll(':scope>.day-card')||[]){const content=[...d.children].filter(c=>!c.classList.contains('day-heading')&&!['P','SMALL','H2','H3'].includes(c.tagName));d.classList.toggle('day-card-empty',!content.length)}
   const manage=kids('section.native-calendar-overlay');if(manage)main.append(manage);
-  const rooms=main.querySelector('.calendar-filters select:not([data-filter]):not([data-focus-filter]) option[value=""]');if(rooms)rooms.textContent=t('Räume','Rooms');
+  const rooms=main.querySelector('.calendar-filters :is(select[data-r5-room-filter],select[data-room-filter]) option[value=""]');if(rooms)rooms.textContent=t('Räume','Rooms');
  }
  {const waiting=p.platformClient?.pendingCount?.()||0;if(waiting&&['shopping','dashboard'].includes(p.tab)&&!main.querySelector('.offline-queue')){const note=el(p,'p',t('Offline gespeichert, wird gesendet, sobald die Verbindung zurück ist','Saved offline, sent once the connection is back')+': '+waiting);note.className='offline-queue';note.setAttribute('role','status');main.prepend(note)}}
  if(p.tab==='meals'){
