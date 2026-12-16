@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.80.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.80.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
@@ -26,7 +26,7 @@ Additional tours cover the kitchen, tasks and home, family, finances, AI, wall d
 [Today card settings](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-card-settings-mobile.png)
 
 
-**Today:** Choose up to five available Home Assistant calendars via Set up calendar, then Enable preview. Change calendars opens the same selection and allows disabling the preview. Regional holidays appear only on relevant days; all sources and settings remain in Calendar. Collapse or expand the desktop sidebar using its menu control; the preference is stored locally for the account. From 0.80.0 the meal plan and reminders widgets of customised pages and the wall display show these entries too.
+**Today:** Choose up to five available Home Assistant calendars via Set up calendar, then Enable preview. Change calendars opens the same selection and allows disabling the preview. Regional holidays appear only on relevant days; all sources and settings remain in Calendar. Collapse or expand the desktop sidebar using its menu control; the preference is stored locally for the account. From 0.80.1 the meal plan and reminders widgets of customised pages and the wall display show these entries too.
 
 The Today shortcut opens the family area. New occasions, trips, goals and activities use collapsible forms. Close and return to Today actions are available at the top and bottom. Checking off groceries preserves the scroll position within the same list context.
 
@@ -80,7 +80,7 @@ Use **Customize start page** to put your start page together. The former "Start 
 
 - **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, shopping budget, pantry, maintenance, reminders, weather, collection, weekly goals, quick actions, note and Home Assistant. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
 - **Weather, collection, budget and note (from 0.66.0):** Weather shows a Home Assistant weather entity, by default the wall display one or the first available. Collection shows the next pickup from a calendar, by default the calendar from the waste collection setting, and a reminder the day before. Shopping budget shows what is left this month. Note shows your own text, entered with the gear; you can add several notes. Note texts are never exported.
-- **Home Assistant tile (from 0.80.0):** opens a Home Assistant dashboard, for example to get back from a wall tablet in kiosk mode. Choose the dashboard with the gear; without a choice the tile opens your default dashboard. Add several tiles if you want one per dashboard.
+- **Home Assistant tile (from 0.80.1):** opens a Home Assistant dashboard, for example to get back from a wall tablet in kiosk mode. Choose the dashboard with the gear; without a choice the tile opens your default dashboard. Add several tiles if you want one per dashboard.
 
 Screenshot: [Weather, collection, budget and note widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-widgets.png)
 - **Sizes:** S shows a number, M a number with what comes next, L a list to tick off, XL the list across the full width. On desktop pick S, M, L, XL or drag the corner at the bottom right; on phones use the picker.
@@ -165,7 +165,7 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 ![Tasks – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks.png)
 ![Weekly plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar.png)
 
-**Repeat after completion (from 0.80.0):** Under **Recurrence**, choose "After completion". Set after how many days, weeks or months the task is due again, counted from the day it was last completed. If it is done late, the next due date moves with it. **First start (from date)** is the first due date; the task is planned on the first allowed weekday from its due date. While a due occurrence is still open, Alltagshub plans no further one. If you untick it again, the follow-up that was already planned disappears. Good for things like changing a filter or feeding the plants.
+**Repeat after completion (from 0.80.1):** Under **Recurrence**, choose "After completion". Set after how many days, weeks or months the task is due again, counted from the day it was last completed. If it is done late, the next due date moves with it. **First start (from date)** is the first due date; the task is planned on the first allowed weekday from its due date. While a due occurrence is still open, Alltagshub plans no further one. If you untick it again, the follow-up that was already planned disappears. Good for things like changing a filter or feeding the plants.
 
 **Device as assignee (from 0.79.1):** Under **Scheduling rules → Assignee type**, choose "Device" instead of "Person", for example a robot vacuum, and pick the **Assigned device**. **Machine runtime (min)** records how long the device runs. **Human effort (min)** is the time a person still spends, such as clearing the floor. With 0 minutes nobody gets the task: it counts towards no time budget, does not show up as unassigned, and the plan shows the device name. With human effort, Alltagshub assigns that part to a person as usual. If the device is unavailable in Home Assistant, the assignment is kept and the task shows a note. The task is ticked off by hand or automatically through the device link (see below). Alltagshub does not start the device itself; use your own Home Assistant automation for that, see [Automation recipes](#automation-recipes).
 
@@ -252,6 +252,8 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 ### Recipe library
 
+**Structured ingredients:** In the recipe editor choose Structure ingredients to split text into food, quantity and unit fields. Ambiguous lines stay as text in the food field for review. Expand options to assign groups, alternatives, notes, step numbers and staples. Optional ingredients and staples are excluded from automatic shopping requirements. Text mode retains a human-readable projection but discards structured links. Cookbooks, tags and rating allow manual collections, tags, tools, household rating, cooking dates and nutrition per original serving. Additional filters combine cookbook, tag, duration and rating. Cooking mode shows linked ingredients at each step; up to four timers run while cooking mode stays open. Record as cooked adds today's date to cooking history.
+
 Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action.
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
@@ -275,6 +277,8 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 ![Numbered preparation steps](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-steps-mobile.png)
 
 ### Meal plan
+
+Show breakfast and snacks opens extra slots. Copy meals or drag them to another day or slot on desktop; both open a draft that must be saved explicitly. Local weekly suggestions support maximum cooking time, weekday rules, repetition limits and avoiding recently cooked recipes. Household vacation dates are skipped. Apply all suggestions saves only empty slots after confirmation; the shopping list is unchanged. Ingredient checks show the source recipe names.
 
 Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appear in the ingredient checklist as kitchen fractions; other quantities remain decimals. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Then use **Open selected shopping list** and **Update pantry after shopping** to continue. Shopping does not automatically alter stock. Save weeks as templates and append them without overwriting existing meals.
 

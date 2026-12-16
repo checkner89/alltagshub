@@ -1,4 +1,4 @@
-import {tourText} from './guided-tour-copy.js?v=0.80.0';
+import {tourText} from './guided-tour-copy.js?v=0.80.1';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
 const TOUR_RELEASE='0.79.1';

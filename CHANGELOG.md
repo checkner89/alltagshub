@@ -2,6 +2,13 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.80.1
+
+- Structured recipe ingredients with quantities, units, groups, optional ingredients, staples and cooking-step links.
+- Tags, manual cookbooks, household ratings, nutrition per serving and cooking history. Filters for cooking time, rating and tags.
+- Weekly planning with time and weekday rules, vacation exclusion and confirmed batch adoption. Copy meals or drag and drop into a draft; show breakfast and snacks.
+- Parallel cooking timers, ingredients per cooking step and recipe provenance in ingredient checks. Mealie tags are imported separately from categories.
+
 ## 0.80.0
 
 Tasks can repeat after they were done, a new start page tile leads back to Home Assistant, and meals from an external calendar now show up everywhere.

@@ -2,6 +2,13 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.80.1
+
+- Strukturierte Rezeptzutaten mit Mengen, Einheiten, Gruppen, optionalen Zutaten, Grundvorräten und Kochschritt-Zuordnung.
+- Tags, manuelle Kochbücher, Haushaltsbewertungen, Nährwerte je Portion und Kochhistorie. Neue Filter nach Kochzeit, Bewertung und Tags.
+- Wochenplanung mit Kochzeit- und Tagesregeln, Urlaubsausschluss und bestätigter Sammelübernahme. Mahlzeiten kopieren oder per Drag & Drop als Entwurf verschieben; Frühstück und Snacks einblenden.
+- Mehrere Küchentimer, Zutaten je Kochschritt und Rezeptbezug im Zutatenabgleich. Mealie-Tags werden getrennt von Kategorien übernommen.
+
 ## 0.80.0
 
 Aufgaben können sich nach der Erledigung wiederholen, eine neue Kachel führt zurück zu Home Assistant, und Mahlzeiten aus einem externen Kalender erscheinen jetzt überall.

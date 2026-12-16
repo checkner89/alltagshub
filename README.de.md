@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.80.0-115e55" alt="Version 0.80.0">
+<img src="https://img.shields.io/badge/Version-0.80.1-115e55" alt="Version 0.80.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -34,7 +34,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-de.jpg" width="100%" alt="Essensplan, Rezept und Einkaufsliste auf Smartphones"></p>
 
-**Küche.** Die Woche planst du mit einer Zeile pro Tag und festen Plätzen für Mittag- und Abendessen. Rezepte kommen von Webseiten, aus PDFs, Fotos oder Mela-Dateien, lassen sich auf jede Portionenzahl umrechnen und öffnen sich im Kochmodus mit großen Schritten. Mit einem Tipp landen nur die fehlenden Zutaten auf der gemeinsamen Liste, schon im richtigen Gang einsortiert, und was im Vorrat ist, bleibt weg. Wer mag, lässt sich von der optionalen KI eine Woche aus den eigenen Rezepten und der Saison vorschlagen.
+**Küche.** Die Woche planst du mit einer Zeile pro Tag und festen Plätzen für Mittag- und Abendessen. Rezepte kommen von Webseiten, aus PDFs, Fotos oder Mela-Dateien, lassen sich auf jede Portionenzahl umrechnen und öffnen sich im Kochmodus mit großen Schritten. Mit einem Tipp landen nur die fehlenden Zutaten auf der gemeinsamen Liste, schon im richtigen Gang einsortiert, und was im Vorrat ist, bleibt weg. Wer mag, lässt sich von der optionalen KI eine Woche aus den eigenen Rezepten und der Saison vorschlagen. Zutaten können strukturiert mit Mengen, Gruppen und Kochschritten erfasst werden. Tags, Kochbücher und Bewertungen helfen beim Wiederfinden; Zeit- und Tagesregeln unterstützen die Wochenplanung.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-de.jpg" width="100%" alt="Einkaufsliste am Laptop und im Einkaufsmodus auf dem Smartphone"></p>
 

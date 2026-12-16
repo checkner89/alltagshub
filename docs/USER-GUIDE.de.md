@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.80.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.80.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
@@ -26,7 +26,7 @@ Zusätzlich gibt es Rundgänge für Küche, Aufgaben und Zuhause, Familie, Finan
 [Kartenauswahl auf Heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-card-settings-mobile.png)
 
 
-**Heute:** Über „Kalender einrichten“ bis zu fünf verfügbare Home-Assistant-Kalender auswählen und „Vorschau aktivieren“ wählen. „Kalenderauswahl ändern“ öffnet dieselbe Auswahl; dort lässt sich die Vorschau deaktivieren. Regionale Feiertage/Ferien erscheinen nur bei einem heutigen Termin; alle Quellen und Einstellungen bleiben im Kalender. Am Desktop steht das Alltagshub-Logo oben in der Seitenleiste, Seitenleiste und Logo bilden eine Spalte. „Seitenleiste einklappen“ ganz unten in der Seitenleiste reduziert sie auf Symbole, das Logo bleibt sichtbar. Die Auswahl wird lokal für das Konto gespeichert. Ist die Home-Assistant-Seitenleiste angedockt, blendet Alltagshub seinen eigenen Menübutton aus (ab 0.62.1). Ab 0.80.0 zeigen auch die Widgets Essensplan und Hinweise auf angepassten Seiten sowie der Wandmodus diese Einträge.
+**Heute:** Über „Kalender einrichten“ bis zu fünf verfügbare Home-Assistant-Kalender auswählen und „Vorschau aktivieren“ wählen. „Kalenderauswahl ändern“ öffnet dieselbe Auswahl; dort lässt sich die Vorschau deaktivieren. Regionale Feiertage/Ferien erscheinen nur bei einem heutigen Termin; alle Quellen und Einstellungen bleiben im Kalender. Am Desktop steht das Alltagshub-Logo oben in der Seitenleiste, Seitenleiste und Logo bilden eine Spalte. „Seitenleiste einklappen“ ganz unten in der Seitenleiste reduziert sie auf Symbole, das Logo bleibt sichtbar. Die Auswahl wird lokal für das Konto gespeichert. Ist die Home-Assistant-Seitenleiste angedockt, blendet Alltagshub seinen eigenen Menübutton aus (ab 0.62.1). Ab 0.80.1 zeigen auch die Widgets Essensplan und Hinweise auf angepassten Seiten sowie der Wandmodus diese Einträge.
 
 Auf Heute führt der Familienplan in den Familienbereich. Neue Anlässe, Reisen, Ziele und Aktivitäten werden über aufklappbare Formulare erfasst. Oben und unten stehen Schließen und die Rückkehr zur Startseite zur Verfügung. Beim Abhaken von Einkaufsartikeln bleibt die bisherige Scrollposition im gleichen Listenkontext erhalten.
 
@@ -80,7 +80,7 @@ Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im A
 
 - **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Einkaufsbudget, Vorräte, Hauswartung, Hinweise, Wetter, Abfuhr, Wochenziele, Schnellaktionen, Notiz und Home Assistant. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
 - **Wetter, Abfuhr, Budget und Notiz (ab 0.66.0):** Wetter zeigt eine Wetter-Entität aus Home Assistant, ohne Auswahl die des Wandmodus oder die erste vorhandene. Abfuhr zeigt die nächste Abholung aus einem Kalender, ohne Auswahl aus dem Kalender der Müllabfuhr-Einstellung, und am Vortag den Hinweis zum Rausstellen. Einkaufsbudget zeigt, was im Monat übrig ist. Notiz zeigt deinen eigenen Text, den du über das Zahnrad einträgst; Notizen kannst du mehrfach anlegen. Notiztexte werden nicht mit exportiert.
-- **Home-Assistant-Kachel (ab 0.80.0):** öffnet ein Home-Assistant-Dashboard, zum Beispiel um vom Wandtablet im Kiosk-Modus zurückzukommen. Das Dashboard wählst du über das Zahnrad; ohne Auswahl öffnet die Kachel dein Standard-Dashboard. Für mehrere Dashboards legst du mehrere Kacheln an.
+- **Home-Assistant-Kachel (ab 0.80.1):** öffnet ein Home-Assistant-Dashboard, zum Beispiel um vom Wandtablet im Kiosk-Modus zurückzukommen. Das Dashboard wählst du über das Zahnrad; ohne Auswahl öffnet die Kachel dein Standard-Dashboard. Für mehrere Dashboards legst du mehrere Kacheln an.
 
 Screenshot: [Widgets für Wetter, Abfuhr, Budget und Notiz](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-widgets.png)
 - **Größen:** S zeigt eine Kennzahl, M eine Kennzahl mit dem Nächsten, L eine Liste zum Abhaken, XL die Liste über die volle Breite. Am Desktop wählst du die Größe über S, M, L, XL oder ziehst an der Ecke unten rechts, auf dem Smartphone über die Auswahl.
@@ -165,7 +165,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 ![Aufgaben – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks.png)
 ![Wochenplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar.png)
 
-**Wiederholung nach Erledigung (ab 0.80.0):** Unter **Wiederholung** gibt es „Nach Erledigung“. Du legst fest, nach wie vielen Tagen, Wochen oder Monaten die Aufgabe wieder fällig wird, gezählt ab dem Tag, an dem sie zuletzt erledigt wurde. Wird sie später erledigt, verschiebt sich auch die nächste Fälligkeit. **Erster Start (ab Datum)** ist die erste Fälligkeit; geplant wird am ersten erlaubten Wochentag ab der Fälligkeit. Solange eine fällige Aufgabe offen ist, plant Alltagshub keine weitere ein. Nimmst du das Abhaken zurück, verschwindet die schon geplante Folgeaufgabe wieder. Gut geeignet für Dinge wie Filter wechseln oder Pflanzen düngen.
+**Wiederholung nach Erledigung (ab 0.80.1):** Unter **Wiederholung** gibt es „Nach Erledigung“. Du legst fest, nach wie vielen Tagen, Wochen oder Monaten die Aufgabe wieder fällig wird, gezählt ab dem Tag, an dem sie zuletzt erledigt wurde. Wird sie später erledigt, verschiebt sich auch die nächste Fälligkeit. **Erster Start (ab Datum)** ist die erste Fälligkeit; geplant wird am ersten erlaubten Wochentag ab der Fälligkeit. Solange eine fällige Aufgabe offen ist, plant Alltagshub keine weitere ein. Nimmst du das Abhaken zurück, verschwindet die schon geplante Folgeaufgabe wieder. Gut geeignet für Dinge wie Filter wechseln oder Pflanzen düngen.
 
 **Gerät als Zuständiger (ab 0.79.1):** Unter **Planungsregeln → Zuständigkeitsart** wählst du statt „Person“ auch „Gerät“, zum Beispiel einen Saugroboter, und darunter das **zuständige Gerät**. **Maschinenlaufzeit (Min.)** hält fest, wie lange das Gerät läuft. **Menschlicher Aufwand (Min.)** ist die Zeit, die trotzdem bei einer Person anfällt, etwa den Boden freiräumen. Bei 0 Minuten bekommt niemand die Aufgabe: Sie zählt bei keinem Zeitbudget, erscheint nicht als „nicht zugeteilt“, und im Plan steht der Gerätename. Mit menschlichem Aufwand verteilt Alltagshub diesen Teil wie gewohnt an eine Person. Ist das Gerät in Home Assistant nicht verfügbar, bleibt die Zuordnung erhalten und die Aufgabe zeigt einen Hinweis. Abgehakt wird die Aufgabe von Hand oder automatisch über die Geräteverknüpfung (siehe unten). Alltagshub startet das Gerät nicht selbst; dafür brauchst du eine eigene Automation in Home Assistant, siehe [Automationsrezepte](#automationsrezepte).
 
@@ -254,6 +254,8 @@ Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt K
 
 ### Rezeptbibliothek
 
+**Strukturierte Zutaten:** Im Rezepteditor über Zutaten strukturieren die Textzeilen in einzelne Lebensmittel, Mengen und Einheiten überführen. Nicht eindeutig erkannte Zeilen bleiben als Text im Lebensmittelfeld und müssen geprüft werden. Unter den Optionen Gruppen, Alternativen, Hinweise, Kochschrittnummern und Grundvorräte festlegen. Optionale Zutaten und Grundvorräte werden nicht automatisch zum Einkaufsbedarf gezählt. Über Textmodus bleiben die Angaben als Text erhalten; strukturierte Zuordnungen gehen verloren. Unter Kochbücher, Tags und Bewertung lassen sich Sammlungen, Tags, Geräte, die gemeinsame Haushaltsbewertung, Kochtage und Nährwerte je Originalportion erfassen. Weitere Filter in der Bibliothek kombinieren Kochbuch, Tag, Zeit und Bewertung. Im Kochmodus stehen verknüpfte Zutaten am Schritt; bis zu vier Timer laufen parallel, solange der Kochmodus geöffnet bleibt. Mit Als gekocht speichern wird der heutige Tag in die Kochhistorie aufgenommen.
+
 Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel, Zutaten oder Kategorien suchen, nur Favoriten anzeigen oder die gesamte Bibliothek nach Kategorie filtern. Der Küchentimer im Kochmodus verwendet eine absolute Endzeit; er bleibt beim Schrittwechsel erhalten, endet aber beim Verlassen des Kochmodus. Es gibt keine garantierte Hintergrundbenachrichtigung. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.
 
 ![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
@@ -277,6 +279,8 @@ Der Button **Importieren** öffnet einen begrenzten Dialog; schließen über Sch
 ![Nummerierte Zubereitungsschritte](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-steps-mobile.png)
 
 ### Essensplan
+
+Über Frühstück und Snacks anzeigen lassen sich zusätzliche Plätze öffnen. Mahlzeiten kopieren oder am Desktop auf einen anderen Tag bzw. Platz ziehen; beide Aktionen öffnen einen Entwurf, der ausdrücklich gespeichert werden muss. Die lokalen Wochenvorschläge erlauben eine maximale Kochzeit, Tagesregeln, Wiederholungsgrenzen und den Ausschluss kürzlich gekochter Rezepte. Haushaltsurlaub wird bei Vorschlägen ausgelassen. Alle Vorschläge übernehmen speichert nach Bestätigung nur freie Plätze; die Einkaufsliste bleibt unverändert. Im Zutatenabgleich werden die beteiligten Rezeptnamen angezeigt.
 
 Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhandenes Rezept oder eine freie Bezeichnung wählen, Portionen und optional die zuständige Kochperson hinterlegen. Fehlende Zutaten prüfen und gezielt zur gewünschten Einkaufsliste hinzufügen. Anschließend **Gewählte Einkaufsliste öffnen** wählen und beim Einkauf über **Vorräte nach dem Einkauf aktualisieren** weiterarbeiten. Es werden keine Bestände automatisch aufgrund eines Einkaufs verändert. Wochen als Vorlagen speichern und ergänzen, ohne bereits geplante Mahlzeiten zu überschreiben.
 
