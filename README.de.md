@@ -68,8 +68,9 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 **Gemacht für Home Assistant.** Alltagshub ist eine echte Home-Assistant-Integration und keine angehängte Webseite. Einkaufsliste, Aufgaben und Essensplan erscheinen als native To-do-Listen und Kalender, und über Aktionen und Ereignisse haken Automationen Aufgaben ab, etwa wenn der Saugroboter fertig ist oder ein NFC-Tag gescannt wird. Assist beantwortet Fragen wie „Was gibt es zum Abendessen?“ per Sprache, und Push-Nachrichten kommen über die Home-Assistant-App. Alle Daten bleiben in deinem Home Assistant, mit Sicherungen zum Herunterladen.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-tour-de.jpg" width="100%" alt="Geführter Rundgang mit Übungsaufgabe auf dem Laptop und Tutorial-Zentrale auf dem Handy"></p>
 
-**Guided Tour.** Entdecke die wichtigsten Bereiche Schritt für Schritt, übe ohne echte Datenänderungen und starte einzelne Rundgänge jederzeit über Hilfe & Tutorials.
+**Guided Tour.** Neu in Alltagshub oder neu im Haushalt? Der Rundgang führt dich Schritt für Schritt durch die echte Oberfläche und zeigt auf jeder Seite, worauf es ankommt. Du legst eine Übungsaufgabe an und hakst sie ab, an euren Listen, Finanzen und Punkten ändert sich dabei nichts. Zurück, Überspringen und Pausieren gehen jederzeit, und beim nächsten Mal geht es dort weiter, wo du aufgehört hast. Weitere Rundgänge gibt es für Küche, Aufgaben und Zuhause, Familie, Finanzen, den Wandmodus und die Neuerungen jeder Version, aber nur für Bereiche, die ihr auch nutzt. Kinder bekommen ihre eigene kleine Übungsmission. Alles lässt sich jederzeit über das Drei-Punkte-Menü → Hilfe & Tutorials wieder öffnen.
 
 ## Warum Alltagshub
 

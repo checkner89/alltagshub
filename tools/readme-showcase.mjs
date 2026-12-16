@@ -33,6 +33,8 @@ const COPY={
          en:['Looks the way you like','Pick colours, type and light or dark. Nine languages, following your Home Assistant.',['Design','Dark mode','9 languages']]},
  seasons:{de:['Feiert mit eurem Zuhause','Weihnachten, Silvester, Winter, Ostern und Sommer. Dezent, festlich oder verspielt, mit kleinen Animationen, die bei reduzierter Bewegung ruhig bleiben.',['5 Saisondesigns','Hell & Dunkel','Animation optional']],
           en:['Celebrate with your home','Christmas, New Year’s Eve, Winter, Easter and Summer. Subtle, festive or playful, with small animations that stay still with reduced motion.',['5 seasonal themes','Light & dark','Optional motion']]},
+ tour:{de:['Einfach loslegen, Schritt für Schritt','Ein Rundgang zeigt dir die echte Oberfläche. Du übst mit einer Testaufgabe, eure Daten bleiben unverändert.',['Guided Tour','Üben ohne Risiko','Kindermission']],
+       en:['Get started, one step at a time','A guided tour shows you the real interface. Practice with a test task while your household data stays untouched.',['Guided tour','Safe practice','Kids mission']]},
  ha:{de:['Gemacht für Home Assistant','Native To-do-Listen und Kalender, Aktionen, Ereignisse und Sprachbefehle über Assist.',['Assist','NFC','Automationen']],
      en:['Made for Home Assistant','Native to-do lists and calendars, actions, events and voice questions through Assist.',['Assist','NFC','Automations']]},
 };
@@ -95,6 +97,7 @@ async function stage(key,lang){
   for(const [theme,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-season-'+theme+'-phone.png')}"></div></div>`;
   return html;
  }
+ if(key==='tour')return laptop(await img(L+'-guided-tour-desktop.png'),0,130,600,440)+phone(await img(L+'-guided-tour-center-mobile.png'),450,110,0,0,0.96);
  if(key==='design')return laptop(await img(L+'-designstudio-desktop.png'),0,130,600,440)+phone(await img(L+'-designstudio-dark-mobile.png'),450,110,0,0,0.96);
  if(key==='ha'){
   const de=lang==='de';
