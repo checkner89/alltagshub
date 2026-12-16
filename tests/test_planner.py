@@ -794,6 +794,29 @@ class PlannerTests(unittest.TestCase):
         add_missing(self.data,self.week)
         self.assertEqual([(x['name'],x['quantity']) for x in self.data['shopping']],[('Reis','50 g'),('Nudeln','100 g')])
 
+    def test_r5_shopping_preview_exact_and_read_only(self):
+        from household_test.ingredients import add_missing,shopping_sync_preview,parse_line
+        from household_test.meals import change_meals
+        from household_test.shopping import change_shopping
+        from copy import deepcopy
+        self.data['recipes']=[{'id':'r','title':'Rice','yield':'1','ingredients':'100 g Rice'}]
+        change_meals(self.data,{'action':'meal_add','date':self.week.isoformat(),'slot':'dinner','servings':1,'recipe_id':'r','title':'Rice'},self.week)
+        change_shopping(self.data,{'action':'shopping_add','name':'Rice','quantity':'50 g','category':'pantry'})
+        original=deepcopy(self.data)
+        self.assertEqual(shopping_sync_preview(self.data,self.week)['added'],[{'name':'Rice','quantity':'100 g'}])
+        self.assertEqual(self.data,original)
+        add_missing(self.data,self.week)
+        self.data['meals'][0]['servings']=2
+        original=deepcopy(self.data)
+        self.assertEqual(shopping_sync_preview(self.data,self.week)['updated'],[{'name':'Rice','before':'100 g','after':'200 g'}])
+        self.assertEqual(self.data,original)
+        self.data['meals']=[]
+        original=deepcopy(self.data)
+        self.assertEqual(shopping_sync_preview(self.data,self.week)['removed'],[{'name':'Rice','quantity':'100 g'}])
+        self.assertEqual(self.data,original)
+        self.assertIsNone(parse_line('1.000 g Rice'))
+        self.assertIsNotNone(parse_line('1.2340 kg Rice'))
+
     def test_recipe_shopping_removal_and_manual_takeover(self):
         from household_test.ingredients import add_missing
         from household_test.shopping import change_shopping
