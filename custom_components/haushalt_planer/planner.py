@@ -390,7 +390,7 @@ def edit_occurrence(data,week,today,payload):
     if action=='move':
         target=date.fromisoformat(payload.get('date',''))
         task=tasks.get(row['task'])
-        if not task or not is_planned(task) or not today<=target<week+timedelta(days=7) or target.weekday() not in task['days']:
+        if not task or not is_planned(task) or not today<=target<week+timedelta(days=7) or target.weekday() not in task['days'] or (task.get('start_date') and target.isoformat()<task['start_date']):
             raise ValueError('Nur erlaubte, verbleibende Tage dieser Woche sind möglich.')
         if task.get('mode')=='once' and target.isoformat()!=task['due_date']:
             raise ValueError('Fälligkeit einmaliger Aufgaben bitte in den Einstellungen ändern.')
