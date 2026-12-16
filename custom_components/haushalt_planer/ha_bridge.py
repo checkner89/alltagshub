@@ -49,15 +49,33 @@ def task_todo_items(data,today):
     return out
 
 
-def find_open_row(data,today,task,person=''):
-    """Match an action call to one open row: today first, then earlier this week, then later this week."""
+def find_task_id(data, task_id):
+    """Match an exact occurrence across retained weeks, including completed rows."""
+    return next((r for rows in data.get('weeks', {}).values() for r in rows
+                 if isinstance(r, dict) and r.get('id') == task_id and not r.get('skipped')), None)
+
+
+def find_open_row(data,today,task,person='',due_date=None,strict=False):
+    """Exact ID first; strict titles match one open occurrence on the given day.
+    Legacy title searches prefer today, then earlier, then later this week.
+    """
+    exact=find_task_id(data,task)
+    if exact is not None:
+        if exact.get('done') or (due_date and exact.get('date')!=due_date): return None
+        if person and norm(exact.get('person_name'))!=norm(person) and exact.get('person')!=person: return None
+        return exact
     wanted=norm(task)
     if not wanted: return None
-    candidates=[r for r in week_rows(data,today) if not r.get('done') and (r.get('id')==task or norm(r.get('name'))==wanted)]
+    iso=today.isoformat()
+    target=due_date or (iso if strict else None)
+    candidates=[r for r in week_rows(data,today) if not r.get('done') and norm(r.get('name'))==wanted]
+    if target:
+        candidates=[r for r in candidates if r.get('date')==target]
     if person:
         who=norm(person)
         candidates=[r for r in candidates if norm(r.get('person_name'))==who or r.get('person')==person]
-    iso=today.isoformat()
+    if strict or due_date:
+        return candidates[0] if len(candidates)==1 else None
     order=lambda r:(0 if r.get('date')==iso else 1 if r.get('date','')<iso else 2,r.get('date',''))
     return min(candidates,key=order) if candidates else None
 
