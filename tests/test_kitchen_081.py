@@ -1,0 +1,90 @@
+"""Kitchen 0.80.1: conservative structured quantities and atomic planning."""
+import unittest
+from datetime import date
+from copy import deepcopy
+from test_planner import planner
+from household_test.recipes import clean_recipe
+from household_test.recipe_library import recipe_page, save_recipe, recipe_minutes
+from household_test.ingredients import ingredient_report
+from household_test.meals import apply_week_suggestion
+from household_test.weekly_suggestions import suggest_week
+from household_test.access_policy import can_change
+
+WEEK=date(2026,12,14)
+
+def ingredient(name,quantity='1',unit='kg',**kw):
+    return {'name':name,'quantity':quantity,'unit':unit,**kw}
+
+def recipe(rid='r',**kw):
+    raw={'title':'Rice','yield':'2','instructions':'Wash\nCook','ingredient_rows':[ingredient('Rice','0.2','kg',steps=[2])],**kw}
+    return {'id':rid,'mela_id':rid,**clean_recipe(raw)}
+
+def meal(day='2026-12-14',rid='r',servings=4,slot='dinner'):
+    return {'date':day,'slot':slot,'recipe_id':rid,'title':'Rice','servings':servings,'base_servings':0,'note':''}
+
+class KitchenStudioTests(unittest.TestCase):
+    def test_explicit_decimals_and_step_links(self):
+        r=recipe(ingredient_rows=[ingredient('Rice','0,25','kg',steps=[2,2],group='Base'),ingredient('Salt','1','g',pantry_staple=True)])
+        self.assertEqual(r['ingredient_rows'][0]['quantity'],'0.25')
+        self.assertEqual(r['ingredient_rows'][0]['steps'],[2])
+        self.assertIn('0.25 kg Rice',r['ingredients'])
+        self.assertIn('Grundvorrat',r['ingredients'])
+        self.assertEqual(recipe(nutrition_values={'fat_g':'0'})['nutrition_values'],{'fat_g':'0'})
+        for row in [ingredient('Rice','1,000,2'),ingredient('Rice','0'),ingredient('Rice','1',steps=[3]),ingredient('Rice','1',optional='yes')]:
+            with self.assertRaises(ValueError): recipe(ingredient_rows=[row])
+
+    def test_old_text_preserved_and_stale_rows_cleared(self):
+        old=clean_recipe({'title':'Old','ingredients':'1.000 g Rice\nsalt to taste'})
+        self.assertNotIn('ingredient_rows',old)
+        self.assertEqual(old['ingredients'],'1.000 g Rice\nsalt to taste')
+        data={'recipes':[recipe()]}
+        save_recipe(data,{'action':'recipe_edit','id':'r','title':'Rice','ingredients':'300 g Rice','instructions':'Cook','yield':'2'},None)
+        self.assertEqual(data['recipes'][0]['ingredient_rows'],[])
+        self.assertEqual(data['recipes'][0]['ingredients'],'300 g Rice')
+
+    def test_stock_matching_and_provenance(self):
+        r=recipe(ingredient_rows=[ingredient('Rice','0.2','kg'),ingredient('Salt','1','g',pantry_staple=True),ingredient('Herbs','5','g',optional=True),ingredient('Oil','1','EL')])
+        data={'recipes':[r],'meals':[{'id':'m',**meal()}],'pantry':[{'name':'Rice','unit':'g','quantity':100,'category':'other'}]}
+        report=ingredient_report(data,WEEK)
+        self.assertEqual(len(report['items']),1)
+        item=report['items'][0]
+        self.assertEqual((item['needed'],item['missing']),(400,300))
+        self.assertEqual(item['sources'],[{'recipe':'Rice','date':'2026-12-14','meal_id':'m'}])
+        self.assertEqual(report['unresolved_count'],1)
+
+    def test_recipe_filters_and_cooking_history(self):
+        items=[recipe('r',tags=['Quick'],cookbooks=['Family'],rating=5,totalTime='PT25M'),recipe('s',title='Slow',tags=['Quick'],rating=2,totalTime='1 h 15 min'),recipe('u',title='Unknown',tags=['Quick'])]
+        result=recipe_page(items,None,filters={'tag':'quick','cookbook':'family','min_rating':4,'max_minutes':30,'sort':'rating'})
+        self.assertEqual([x['id'] for x in result['items']],['r'])
+        self.assertEqual(result['tags'],['Quick'])
+        self.assertEqual(recipe_minutes(items[1]),75)
+        self.assertIsNone(recipe_minutes(items[2]))
+        data={'recipes':items}
+        for _ in range(2): save_recipe(data,{'action':'recipe_cooked','id':'r','date':'2026-12-14'},None)
+        self.assertEqual(items[0]['cooked_dates'],['2026-12-14'])
+        with self.assertRaises(ValueError): recipe_page(items,None,filters={'max_minutes':True})
+
+    def test_batch_is_atomic_and_vacation_safe(self):
+        data={'recipes':[recipe()],'meals':[{'id':'existing',**meal('2026-12-15')}],'settings':{'vacations':[{'start':'2026-12-16','end':'2026-12-17'}]}}
+        original=deepcopy(data)
+        for day in ['2026-12-15','2026-12-16']:
+            with self.assertRaises(ValueError): apply_week_suggestion(data,{'week':WEEK.isoformat(),'rows':[meal(),meal(day)]},WEEK)
+            self.assertEqual(data,original)
+        apply_week_suggestion(data,{'week':WEEK.isoformat(),'rows':[meal()]},WEEK)
+        self.assertEqual(len(data['meals']),2)
+        self.assertEqual(data['meals'][0],original['meals'][0])
+
+    def test_week_rules_vacation_and_repetition(self):
+        r=recipe(tags=['Quick'],totalTime='20 min')
+        data={'recipes':[r],'meals':[],'pantry':[],'settings':{'vacations':[{'start':'2026-12-15','end':'2026-12-15'}]}}
+        result=suggest_week(data,WEEK,WEEK,2,allow_shopping=True,rules={'max_minutes':30,'max_repeats':2,'weekdays':{'0':{'tag':'Other'}}})
+        self.assertEqual(result['vacation_days'],['2026-12-15'])
+        self.assertEqual([x['date'] for x in result['items']],['2026-12-16','2026-12-17'])
+        self.assertEqual(suggest_week(data,WEEK,WEEK,2,allow_shopping=True,rules={'max_minutes':10})['items'],[])
+        self.assertEqual(data['meals'],[])
+
+    def test_new_writes_are_not_available_to_restricted_roles(self):
+        for action in ('recipe_cooked','meal_batch_add'):
+            self.assertFalse(can_change({'role':'guest'},action))
+            self.assertFalse(can_change({'role':'child'},action))
+            self.assertTrue(can_change({'role':'admin'},action))

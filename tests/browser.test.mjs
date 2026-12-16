@@ -494,6 +494,36 @@ try{
  for(const lang of ['de','en'])await test(lang+' Chromium one-time task date editor on mobile',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.hass.user.id='r5-settings-fixture';p.data.access={role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['configure','toggle','actual','move','reassign','swap','skip','checklist_toggle']};p.render()},lang);await route(page,'edit-general');await page.locator('.r5-settings-switcher summary').click();await page.locator('.r5-settings-choices [data-action="edit-planning"]').click();await page.locator('[data-action="enable-plan"]').first().click();await page.locator('[data-field="mode"]').first().selectOption('once');const due=page.locator('[data-field="due_date"]').first();assert.ok(await due.isVisible());assert.equal(await page.locator('[data-field="count"]').count(),0);await due.fill('2026-12-10');assert.equal(await page.evaluate(()=>window.panel.draft.tasks[0].due_date),'2026-12-10');assert.ok(await page.locator('[data-action="save"]').isVisible());await noOverflow(page)}finally{await page.close()}});
  for(const lang of ['de','en'])await test(lang+' Chromium project dashboard, filters and task ownership on mobile',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);await page.evaluate(()=>{const p=window.panel;p.data.tasks=[{id:'t',name:'Garden cleanup',project:'Garden',priority:'high',planned:false}];p.data.projects=[{name:'Garden',done:0,total:1,open:1,unscheduled:0,tasks:[{id:'t',name:'Garden cleanup',priority:'high',scheduled:true,done:false,due_date:p.data.today}]}];p.data.self_person='p';const r={id:'r',task:'t',name:'Garden cleanup',project:'Garden',priority:'high',date:p.data.today,person:'',minutes:20,done:false};p.data.rows=[r];p.data.calendar_rows=p.data.rows;p.render();});await route(page,'projects');assert.ok(await page.locator('.project-card').getByText('Garden',{exact:true}).isVisible());await noOverflow(page);await page.locator('[data-action="project-open"]').click();assert.equal(await page.locator('[data-catalog-project]').inputValue(),'Garden');assert.equal(await page.locator('.catalog-row').count(),1);await page.evaluate(()=>{const p=window.panel;p.tab='week';p.mutate=async v=>{window.claim=v;p.data.rows[0].person='p';p.render()};p.render()});await page.locator('[data-action="claim-task"]').first().click();assert.equal(await page.evaluate(()=>window.claim.action),'self_assign');assert.ok(await page.locator('[data-action="release-task"]').first().isVisible());await noOverflow(page)}finally{await page.close()}});
  for(const lang of ['de','en'])await test(lang+' Chromium demo project checklist and reset on mobile',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});try{await open(page,lang,true);const before=await page.evaluate(()=>JSON.stringify(window.panel.data));await page.evaluate(()=>window.panel.startDemo());await demoRoute(page,'projects');const check=page.locator('[data-demo-check="0:4-0"][data-index="0"]');await check.locator('xpath=ancestor::details').locator('summary').click();await check.check();assert.equal(await check.isChecked(),true);await page.locator('[data-demo-toggle="0:4-0"]').check();assert.equal(await check.isDisabled(),true);await noOverflow(page);await demoRoute(page,'calendar');await page.locator('[data-action="demo-next"]').click();assert.equal(await page.locator('[data-demo-toggle="0:once"]').count(),0);assert.equal(await page.locator('[data-demo-check="1:4-0"][data-index="0"]').isChecked(),false);await page.locator('[data-action="demo-today"]').click();assert.equal(await check.isChecked(),true);await page.locator('[data-action="demo-reset"]').click();assert.equal(await check.isChecked(),false);await page.locator('[data-action="demo-exit"]').click();assert.equal(await page.evaluate(()=>JSON.stringify(window.panel.data)),before);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0)}finally{await page.close()}});
+ for(const lang of ['de','en'])await test(lang+' kitchen studio 081 mobile recipe and meal editor',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+   await openAI(page,lang,'recipes');
+   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.tab='recipes';p.render()},lang);
+   await page.locator('[data-action="recipe-new"]').filter({visible:true}).first().click();
+   await page.locator('[data-recipe-field="title"]').fill('Fixture rice');
+   await page.locator('[data-recipe-field="ingredients"]').fill('200 g Rice\nSalt to taste');
+   await page.locator('[data-recipe-field="instructions"]').fill('Wash\nCook');
+   await page.locator('[data-action="recipe-structure-enable"]').click();
+   assert.equal(await page.locator('[data-kitchen-ingredient="name"]').count(),2);
+   assert.equal(await page.locator('[data-kitchen-row="0"][data-kitchen-ingredient="quantity"]').inputValue(),'200');
+   assert.equal(await page.locator('[data-kitchen-row="1"][data-kitchen-ingredient="name"]').inputValue(),'Salt to taste');
+   await page.locator('.kitchen-recipe-metadata>summary').click();
+   await page.locator('[data-kitchen-meta="tags"]').fill('Quick, Family');
+   await page.locator('[data-kitchen-meta="rating"]').selectOption('4');
+   const draft=await page.evaluate(()=>window.panel.recipeDraft);
+   assert.deepEqual(draft.tags,['Quick','Family']);assert.equal(draft.rating,4);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
+   await page.evaluate(()=>{const p=window.panel;p.recipeEditing=false;p.recipeDraft=p.recipeBlank();p.tab='meals';p.mealWeek=p.data.week;p.mealRows=[{...p.mealBlank(p.data.today),id:'copy-fixture',title:'Rice',slot:'dinner',recipe_available:false}];p.mealDraft=null;p.render()});
+   await page.locator('[data-action="meal-toggle-extras"]').click();
+   assert.ok(await page.locator('[data-meal-drop-slot="breakfast"]').count()>0);
+   await page.locator('[data-action="meal-copy"][data-id="copy-fixture"]').click();
+   assert.equal(await page.evaluate(()=>window.panel.mealDraft.id),'');
+   assert.equal(await page.evaluate(()=>window.panel.mealDraft.title),'Rice');
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   await noOverflow(page);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' global quick create matches task page and calendar filter labels',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{

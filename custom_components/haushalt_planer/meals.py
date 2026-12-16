@@ -80,7 +80,7 @@ def apply_week_suggestion(data,payload,today):
     staged={**data,'meals':[dict(x) for x in data.get('meals',[])]}
     occupied={(x['date'],x['slot']) for x in staged['meals']}
     for row in rows:
-        if not isinstance(row,dict) or not row.get('recipe_id'):
+        if not isinstance(row,dict) or not isinstance(row.get('recipe_id'),str) or not row['recipe_id'] or not isinstance(row.get('date'),str) or not isinstance(row.get('slot'),str):
             raise ValueError('Weekly batch requires linked recipes')
         day=date.fromisoformat(row.get('date',''))
         key=(day.isoformat(),row.get('slot'))
