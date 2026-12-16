@@ -67,7 +67,7 @@ export function installTaskWorkspace(Panel,locale){
   const result=originalRender.apply(this,args),form=this.shadowRoot?.querySelector('.quick-task-editor');
   if(form&&!form.dataset.quickBound){form.dataset.quickBound='true';form.querySelector('[data-quick-task-custom-date]')?.addEventListener('change',e=>{const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId),value=e.target.value;if(!this.busy&&!this.conflict&&task&&state(this).quickId===task.id&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&e.target.validity.valid){task.due_date=value;this.render();this.shadowRoot.querySelector('[data-quick-task-custom-date]')?.focus({preventScroll:true})}});const save=()=>{if(!this.busy&&!this.activeDialog&&!this.conflict)form.querySelector('[data-action="save"]')?.click()};form.addEventListener('submit',e=>{e.preventDefault();save()});form.querySelector('[data-field="name"]')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();save()}})}
   if(this.tab==='my-tasks'&&!this.taskFocusId){
-   for(const row of this.shadowRoot?.querySelectorAll('main .task')||[]){
+   for(const row of this.shadowRoot?.querySelectorAll?.('main .task')||[]){
     row.classList.add('r5-task');const claim=row.querySelector(':scope>.claim-button');if(!claim)continue;
     let options=row.querySelector(':scope>.task-options');
     if(!options){options=this.ownerDocument.createElement('details');options.className='task-options';const summary=this.ownerDocument.createElement('summary');summary.textContent='⋯';summary.setAttribute('aria-label',t('Aufgabenaktionen','Task actions'));options.append(summary);row.append(options)}
