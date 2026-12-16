@@ -67,3 +67,9 @@ class DashboardStudioTests(unittest.TestCase):
                     [{'id':'abcd','title':'x','owner':'me'}],[{'id':'abcd'+str(i),'title':'x'} for i in range(13)]):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 dashboard.clean_custom_pages(bad)
+
+    def test_optional_ai_brief_widget_roundtrip(self):
+        layout=dashboard.default_layout()
+        layout['studio']={'mobile':[{'id':'ai-brief','size':'m'}]}
+        self.assertEqual(dashboard.clean_layout(layout,[])['studio'],layout['studio'])
+        self.assertNotIn('studio',dashboard.default_layout())
