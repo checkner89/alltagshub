@@ -528,4 +528,17 @@ export const RELEASE077_CSS=String.raw`
 }
 @media(max-width:420px){:host main .metrics.three:not(#x){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:350px){:host main .project-toolbar{grid-template-columns:1fr}}
+
+:host main .r5-calendar-filter{min-width:0;max-width:100%;margin:0}
+:host main .r5-calendar-filter summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;list-style:none;background:var(--surface)}
+:host main .r5-calendar-filter[open]{flex-basis:100%}
+:host main .r5-calendar-filter .calendar-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;padding:8px 0}
+:host main .r5-calendar-filter select{min-width:0;min-height:44px;width:100%}
+:host main .r5-filter-actions{display:flex;gap:8px;grid-column:1/-1}
+:host main .r5-filter-actions button{flex:1;min-height:44px}
+:host main .calendar-event-views{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+:host main .calendar-event-views button:not(#x){flex:1;min-width:0;min-height:44px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;font-size:13px}
+:host main .calendar-event-views button[aria-pressed=true]:not(#x){box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+:host .appearance-choice span{overflow-wrap:normal;word-break:normal;hyphens:auto}
+:host .appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
 `;
