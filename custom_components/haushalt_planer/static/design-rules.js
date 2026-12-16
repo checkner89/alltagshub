@@ -542,7 +542,7 @@ export const RELEASE077_CSS=String.raw`
 :host .appearance-choice span{overflow-wrap:normal;word-break:normal;hyphens:auto}
 :host .appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
 
-/* 0.78.1: one layout per metric row, one disclosure indicator, and quiet calendar controls. */
+/* 0.79.0: one layout per metric row, one disclosure indicator, and quiet calendar controls. */
 :host main:not(.kitchen-shopping-page) .metrics.three:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px}
 :host main:not(.kitchen-shopping-page) .metrics.three>section:not(#x),:host main .family-progress-grid>.family-progress-item:not(#x){display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:stretch;align-items:start;row-gap:5px;min-width:0;margin:0}
 :host main:not(.kitchen-shopping-page) .metrics.three>section>small:first-child,:host main .family-progress-grid>.family-progress-item>:first-child{grid-row:1;align-self:start;min-width:0;line-height:1.35;overflow-wrap:normal;word-break:normal}
