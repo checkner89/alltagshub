@@ -848,3 +848,7 @@ Under **Seasonal decoration** choose **Subtle** (colours and a small motif), **F
 ![Easter, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-easter-playful.png)
 
 ![Summer, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-summer-playful.png)
+
+## R5 development preview (target 0.78.0, not released)
+
+The development branch revises task editors and feedback: free date selection, explicit create/delete messages, return to the originating page and compact mobile actions. Page settings use a gear beside the title; settings and calendar filters use compact selection controls. Empty past weekdays can be shown in the meal plan. Ambiguous recipe quantities require clarification before scaling, while package weights are preserved. Full acceptance testing, remaining R5 stories and release are outstanding. The version remains 0.77.1 until acceptance.
