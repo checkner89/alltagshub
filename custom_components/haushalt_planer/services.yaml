@@ -16,10 +16,23 @@ log_care:
 complete_task:
   fields:
     task:
-      required: true
+      required: false
       example: Müll rausbringen
       selector:
         text:
+    task_id:
+      required: false
+      selector:
+        text:
+    date:
+      required: false
+      selector:
+        date:
+    strict:
+      required: false
+      default: false
+      selector:
+        boolean:
     person:
       required: false
       example: Alex
