@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.79.1-115e55" alt="Version 0.79.1">
+<img src="https://img.shields.io/badge/Version-0.79.2-115e55" alt="Version 0.79.2">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -157,4 +157,4 @@ Apache License 2.0, siehe [LICENSE](LICENSE). Die Lizenz gilt für den Code, nic
 
 Der Startseiteneditor schützt offene Entwürfe. Bei Kalenderfehlern hilft die Wiederholen-Funktion. Einkaufsvorschauen nennen unklare Rezeptzutaten einzeln zur Prüfung.
 
-Eine Aufgabe für heute braucht nur einen Titel. Projekte bündeln die Aufgaben mit Suche, Statusfiltern und direkter Anlage im passenden Projekt. Vorlagen bleiben in der Aufgabenbibliothek verfügbar. Die ausführliche Anleitung erklärt Schnellanlage und Planung.
+Eine Aufgabe für heute braucht nur einen Titel. Das globale Plus-Menü und der Aufgabenbereich öffnen dieselbe Aufgabenerfassung. Im Kalender unterscheiden die Aufgabenfilter Personen, Räume und Fokus. Projekte bündeln die Aufgaben mit Suche, Statusfiltern und direkter Anlage im passenden Projekt. Vorlagen bleiben in der Aufgabenbibliothek verfügbar. Die ausführliche Anleitung erklärt Schnellanlage und Planung.

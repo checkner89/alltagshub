@@ -2,6 +2,11 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.79.2
+
+- The global add menu opens the same task editor as the Tasks module, including recurrence and details.
+- The calendar filter correctly distinguishes people from rooms.
+
 ## 0.79.1
 
 - R3 audit: safer automation completion, clearer daily overview and contextual help, mobile forms and tablet navigation.
