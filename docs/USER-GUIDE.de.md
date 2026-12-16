@@ -1,8 +1,16 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.78.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.79.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
+
+## Geführter Einstieg & Tutorials
+
+Auf der Startseite kannst du den Rundgang starten oder später über das Drei-Punkte-Menü → Hilfe & Tutorials wieder öffnen. Die Tour hebt Elemente der aktuellen Oberfläche hervor. Übungen laufen isoliert im Tutorial und verändern keine Haushaltsdaten. Zurück, Weiter, Überspringen und Schließen stehen jederzeit zur Verfügung. Beim Schließen wird die aktuelle Station lokal im Browser für das Konto und die Rolle gespeichert. Die Tour kann fortgesetzt oder neu gestartet werden. Abgeschlossene Rundgänge sind in der Zentrale gekennzeichnet; das Abschlussabzeichen verändert keine echten Belohnungspunkte.
+
+Zusätzlich gibt es Rundgänge für Küche, Aufgaben und Zuhause, Familie, Finanzen, KI, Wandmodus und die Neuerungen der Version. Nicht verfügbare Module werden ausgeblendet. In geeigneten Kinderprofilen gibt es eine eigene Übungsmission. Bei einem offenen Entwurf oder während einer geschützten Sitzung wird keine Tour gestartet.
+
+![Geführter Rundgang auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-guided-tour-mobile.png)
 
 ## Design & Farben
 
