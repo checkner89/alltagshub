@@ -2,11 +2,11 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
-## Entwicklungsstand R5 (Ziel 0.78.0, noch nicht veröffentlicht)
+## 0.78.0
 
 Neue Aufgaben lassen sich direkt mit einem beliebigen Fälligkeitsdatum anlegen. Aufgabenmeldungen unterscheiden Anlegen, Löschen, Erledigen und Wiederöffnen; die Rückkehr zur Herkunftsseite bleibt erhalten. Seiteneinstellungen sind über ein Zahnrad am Seitentitel erreichbar. Auf schmalen Geräten werden Einstellungsbereiche und Kalenderfilter kompakt angeboten. Im Essensplan können leere vergangene Wochentage eingeblendet werden. Mehrdeutige Rezeptmengen müssen vor der Skalierung geklärt werden; Packungsgewichte bleiben erhalten.
 
-Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann es über Startseite anpassen → Widget hinzugefügt werden. Es zeigt Planungsideen erst nach ausdrücklicher Zustimmung zur Datenübermittlung. Herbst und Halloween ergänzen die saisonalen Designs mit Laub, Kürbissen und Fledermäusen; die vorhandene Dekorations- und Bewegungssteuerung gilt auch hier. Der Einkaufsabgleich zeigt eine serverseitig berechnete Vorschau über neue, geänderte und wegfallende Positionen für die gewählte Liste (bis zu zwölf Beispiele je Änderungsart, weitere Anzahl). Manuelle und gekaufte Einträge bleiben unverändert. Ziele zeigen die aktuelle Woche und fehlende Punkte. Die vollständige Abnahme und Veröffentlichung stehen aus. Die Versionsangabe bleibt bis zur Abnahme bei 0.77.1.
+Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann es über Startseite anpassen → Widget hinzugefügt werden. Es zeigt Planungsideen erst nach ausdrücklicher Zustimmung zur Datenübermittlung. Herbst und Halloween ergänzen die saisonalen Designs mit Laub, Kürbissen und Fledermäusen; die vorhandene Dekorations- und Bewegungssteuerung gilt auch hier. Der Einkaufsabgleich zeigt eine serverseitig berechnete Vorschau über neue, geänderte und wegfallende Positionen für die gewählte Liste (bis zu zwölf Beispiele je Änderungsart, weitere Anzahl). Manuelle und gekaufte Einträge bleiben unverändert. Ziele zeigen die aktuelle Woche und fehlende Punkte.
 
 ## 0.77.1
 

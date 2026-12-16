@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.77.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.78.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
 
@@ -851,8 +851,15 @@ Unter **Saisonale Dekoration** wählst du **Dezent** (Farben und ein kleines Mot
 
 ![Sommer, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-summer-playful.png)
 
-## Entwicklungsstand R5 (Ziel 0.78.0, noch nicht veröffentlicht)
+## Alltag: Aufgaben, Essensplan und Designs
 
 Neue Aufgaben lassen sich direkt mit einem beliebigen Fälligkeitsdatum anlegen. Aufgabenmeldungen unterscheiden Anlegen, Löschen, Erledigen und Wiederöffnen; die Rückkehr zur Herkunftsseite bleibt erhalten. Seiteneinstellungen sind über ein Zahnrad am Seitentitel erreichbar. Auf schmalen Geräten werden Einstellungsbereiche und Kalenderfilter kompakt angeboten. Im Essensplan können leere vergangene Wochentage eingeblendet werden. Mehrdeutige Rezeptmengen müssen vor der Skalierung geklärt werden; Packungsgewichte bleiben erhalten.
 
-Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann es über Startseite anpassen → Widget hinzugefügt werden. Es zeigt Planungsideen erst nach ausdrücklicher Zustimmung zur Datenübermittlung. Herbst und Halloween ergänzen die saisonalen Designs mit Laub, Kürbissen und Fledermäusen; die vorhandene Dekorations- und Bewegungssteuerung gilt auch hier. Der Einkaufsabgleich zeigt eine serverseitig berechnete Vorschau über neue, geänderte und wegfallende Positionen für die gewählte Liste (bis zu zwölf Beispiele je Änderungsart, weitere Anzahl). Manuelle und gekaufte Einträge bleiben unverändert. Ziele zeigen die aktuelle Woche und fehlende Punkte. Die vollständige Abnahme und Veröffentlichung stehen aus. Die Versionsangabe bleibt bis zur Abnahme bei 0.77.1.
+Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann es über Startseite anpassen → Widget hinzugefügt werden. Es zeigt Planungsideen erst nach ausdrücklicher Zustimmung zur Datenübermittlung. Herbst und Halloween ergänzen die saisonalen Designs mit Laub, Kürbissen und Fledermäusen; die vorhandene Dekorations- und Bewegungssteuerung gilt auch hier. Der Einkaufsabgleich zeigt eine serverseitig berechnete Vorschau über neue, geänderte und wegfallende Positionen für die gewählte Liste (bis zu zwölf Beispiele je Änderungsart, weitere Anzahl). Manuelle und gekaufte Einträge bleiben unverändert. Ziele zeigen die aktuelle Woche und fehlende Punkte.
+
+
+![Herbst, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-autumn-playful.png)
+
+![Halloween, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-halloween-playful.png)
+
+![Einstellungsbereich mobil wählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-section-mobile.png)

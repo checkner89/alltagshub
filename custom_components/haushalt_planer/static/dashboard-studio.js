@@ -1,9 +1,9 @@
-import {renderDailyBrief} from './ai-ui.js?v=0.77.1';
+import {renderDailyBrief} from './ai-ui.js?v=0.78.0';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.77.1';
+import {navIconSvg} from './design-system.js?v=0.78.0';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);

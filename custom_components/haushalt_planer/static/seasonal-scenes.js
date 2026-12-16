@@ -2,8 +2,8 @@
 // Decoration only: aria-hidden, no pointer events, no images from the network and nothing
 // over amounts or calendar numbers. Motion runs only when the device allows it and never
 // with reduced motion. Re-renders continue the motion instead of restarting it.
-import {devicePresentation} from './device-ui.js?v=0.77.1';
-import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.77.1';
+import {devicePresentation} from './device-ui.js?v=0.78.0';
+import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.78.0';
 
 export const SCENE_KEYS=Object.freeze([...SEASONAL_PALETTE_KEYS]);
 const BURST_MS=2600,COMPACT_PX=560;
@@ -109,7 +109,7 @@ export const SEASONAL_SCENE_CSS=String.raw`
 :host{--scene-snow:#a9c6d8;--scene-wire:#5b6b5f;--scene-spark-a:#b8862a;--scene-spark-b:#6a63b5}
 :host([data-theme=dark]){--scene-snow:#f4f9ff;--scene-wire:#c9d3cc;--scene-spark-a:#f1cd83;--scene-spark-b:#c3c6ed}
 @media(prefers-color-scheme:dark){:host(:not([data-theme])){--scene-snow:#f4f9ff;--scene-wire:#c9d3cc;--scene-spark-a:#f1cd83;--scene-spark-b:#c3c6ed}}
-/* The artwork has its own reserved column on the right, so greeting and actions never run under it (0.77.1). */
+/* The artwork has its own reserved column on the right, so greeting and actions never run under it (0.78.0). */
 :host main .dashboard-hero[data-season-stage]:not(#x){--art-h:124px;--art-w:calc(var(--art-h) * var(--scene-w,120) / 120);position:relative;isolation:isolate;overflow:hidden;align-items:center;gap:12px 16px;padding:30px calc(var(--art-w) + 36px) 20px 24px!important;min-height:156px;border:1px solid var(--line)!important;border-radius:var(--card-radius,20px)!important;background:linear-gradient(115deg,var(--surface) 42%,var(--hero))!important;box-shadow:none!important}
 :host main .dashboard-hero[data-season-stage]>:not(.season-scene):not(.season-art){position:relative;z-index:2}
 /* Greeting on top, all actions together in one row below it, at every width. */
