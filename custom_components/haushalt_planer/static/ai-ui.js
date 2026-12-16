@@ -307,7 +307,7 @@ function renderDemo(p,t){
  details.append(el(p,'small',source));
  const results=({recipe:t('Tomatenpasta · 2 Portionen · 200 g Pasta · 2 Tomaten · Pasta kochen und mit Tomaten vermengen.','Tomato pasta · 2 servings · 200 g pasta · 2 tomatoes · Cook pasta and combine with tomatoes.'),meals:t('Gemüsereis · mit saisonalem Gemüse','Vegetable rice · with seasonal vegetables'),shopping:t('Tomaten · 2 Stück; Reis · 200 g','Tomatoes · 2; rice · 200 g'),todos:t('Unterlagen zusammenstellen · Fälligkeit selbst festlegen','Collect documents · set due date yourself')})[mode];
  if(p.demoState.aiDemoResult===p.demoPage)details.append(el(p,'h3',t('Beispielergebnis','Sample result')),el(p,'p',results));
- const run=button(p,t('Beispielvorschlag anzeigen','Show sample suggestion'),()=>{p.demoState.aiDemoOpen=p.demoPage;p.demoState.aiDemoResult=p.demoPage;p.render()},'active');run.dataset.aiDemo='true';section.append(details,run);section.append(details);main.append(section)
+ const run=button(p,t('Beispielvorschlag anzeigen','Show sample suggestion'),()=>{p.demoState.aiDemoOpen=p.demoPage;p.demoState.aiDemoResult=p.demoPage;p.render()},'active');run.dataset.aiDemo='true';details.append(run);section.append(details);main.append(section)
 }
 export function imageEntityStatus(id,state){return entityPattern.test(id)&&state?.state!=='unavailable'&&Number.isInteger(state?.attributes?.supported_features)&&!!(state.attributes.supported_features&4)}
 const imageDrafts=new WeakMap();
@@ -384,7 +384,7 @@ export function renderDailyBrief(p,t,locale,body){
   try{const response=await p.request('ai_draft',{mode:'daily_brief',entity,text:payload,language:locale,consent:true});if(valid()&&response?.mode==='daily_brief'&&Array.isArray(response.draft?.items))s.result=response.draft.items}
   catch(e){if(valid())s.error=aiErrorKey(e)}
   finally{s.busy=false;if(valid())p.render()}
- },'active');run.dataset.aiDailyBrief='true';run.disabled=p.busy||s.busy;details.append(run);
+ },'active');run.dataset.aiDailyBrief='true';run.disabled=p.busy||s.busy;section.append(run,details);
  if(s.error)section.append(el(p,'p',errorText(t,s.error)));
  if(s.result){section.append(el(p,'small',t('KI-Vorschläge prüfen. Nichts wird automatisch geändert.','Review AI suggestions. Nothing is changed automatically.')));for(const x of s.result){section.append(el(p,'strong',String(x.title||'')),el(p,'p',String(x.note||'')))}}
  body.append(section);
