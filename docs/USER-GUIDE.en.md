@@ -1,8 +1,16 @@
 # Alltagshub – User guide
 
-Version 0.78.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.79.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
+
+## Guided introduction and tutorials
+
+Start the guided tour from the dashboard or reopen it through the ellipsis menu → Help & tutorials. The tour highlights elements of the current interface. Practice takes place inside the tutorial and never changes household data. Back, Next, Skip and Close are available throughout. Closing saves the current step locally in the browser for the account and role. Resume or restart at any time. Completed tours are marked in the tutorial center; the achievement does not change real reward points.
+
+Additional tours cover the kitchen, tasks and home, family, finances, AI, wall display and what's new. Unavailable modules are hidden. Eligible child profiles have a separate practice mission. Tours do not start over active drafts or protected sessions.
+
+![Guided tour on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-guided-tour-mobile.png)
 
 ## Design & colors
 

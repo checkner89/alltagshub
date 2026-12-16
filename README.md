@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub: chores, meals, shopping and family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.78.1-115e55" alt="Version 0.78.1">
+<img src="https://img.shields.io/badge/Version-0.79.0-115e55" alt="Version 0.79.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -68,6 +68,8 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 **Made for Home Assistant.** Alltagshub is a real Home Assistant integration, not an add-on website. Shopping list, tasks and meal plan appear as native to-do lists and calendars, and actions and events let automations tick off chores, for example when the robot vacuum finishes or an NFC tag is scanned. Assist answers questions like "What is for dinner?" by voice, and push notifications go to the Home Assistant app. All data stays in your Home Assistant, with backups you can download.
 
+
+**Guided tour.** Explore the key areas step by step, practice without changing real household data, and revisit tours through Help & tutorials.
 
 ## Why Alltagshub
 

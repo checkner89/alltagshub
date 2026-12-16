@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub: Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.78.1-115e55" alt="Version 0.78.1">
+<img src="https://img.shields.io/badge/Version-0.79.0-115e55" alt="Version 0.79.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -68,6 +68,8 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 **Gemacht für Home Assistant.** Alltagshub ist eine echte Home-Assistant-Integration und keine angehängte Webseite. Einkaufsliste, Aufgaben und Essensplan erscheinen als native To-do-Listen und Kalender, und über Aktionen und Ereignisse haken Automationen Aufgaben ab, etwa wenn der Saugroboter fertig ist oder ein NFC-Tag gescannt wird. Assist beantwortet Fragen wie „Was gibt es zum Abendessen?“ per Sprache, und Push-Nachrichten kommen über die Home-Assistant-App. Alle Daten bleiben in deinem Home Assistant, mit Sicherungen zum Herunterladen.
 
+
+**Guided Tour.** Entdecke die wichtigsten Bereiche Schritt für Schritt, übe ohne echte Datenänderungen und starte einzelne Rundgänge jederzeit über Hilfe & Tutorials.
 
 ## Warum Alltagshub
 

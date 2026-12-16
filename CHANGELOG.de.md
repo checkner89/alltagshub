@@ -2,6 +2,13 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.79.0
+
+- Geführte Rundgänge direkt auf der bestehenden Oberfläche: Spotlight, Fortschritt, Zurück, Überspringen und Fortsetzen.
+- Tutorial-Zentrale auf der Startseite, unter Einstellungen und im Drei-Punkte-Menü; kontextbezogene Hilfe und Rundgang für neue Funktionen.
+- Sichere Übungen mit lokalen Beispieldaten, ohne Änderungen an Aufgaben, Einkauf, Finanzen, KI oder Punkten. Fortschritt und Abschlussabzeichen werden pro Konto und Rolle im Browser gespeichert.
+- Modultouren berücksichtigen aktivierte Funktionen und Berechtigungen; eigene Kinder-Mission, angepasste Teen-Darstellung und Texte in neun Sprachen.
+
 ## 0.78.1
 
 - Mobiler Kopfbereich: Hell/Dunkel bleibt direkt erreichbar.

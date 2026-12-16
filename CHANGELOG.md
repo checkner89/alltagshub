@@ -2,6 +2,13 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.79.0
+
+- Guided tours on the existing interface with a spotlight, progress, back, skip and resume.
+- Tutorial center on the dashboard, in Settings and the ellipsis menu; contextual help and a tour for new features.
+- Safe local practice exercises never change real tasks, shopping, finances, AI or points. Progress and the completion badge are stored per account and role in the browser.
+- Module tours respect enabled features and permissions; a separate kids mission, quieter teen presentation and copy in nine languages.
+
 ## 0.78.1
 
 - Mobile header: light/dark mode stays directly accessible.

@@ -2,9 +2,9 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.78.1';
-import {studioHelpers} from './experience-ui.js?v=0.78.1';
-import {customNavIcons} from './design-system.js?v=0.78.1';
+import {renderStudioScope} from './dashboard-studio.js?v=0.79.0';
+import {studioHelpers} from './experience-ui.js?v=0.79.0';
+import {customNavIcons} from './design-system.js?v=0.79.0';
 
 export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
@@ -63,7 +63,7 @@ export function installPagesUI(Panel,locale){
  Panel.prototype.navigationGroups=function(){
   const g=groups.call(this);if(!eligible(this))return g;
   const pages=customPages(this);for(const page of pages)customNavIcons.set('mypage:'+page.id,CUSTOM_PAGE_ICONS.includes(page.icon)?page.icon:'star');
-  // "New page" lives under Manage; the group "My pages" appears only once there are own pages (0.78.1).
+  // "New page" lives under Manage; the group "My pages" appears only once there are own pages (0.79.0).
   const admin=g.find(x=>x[0]==='admin'),create=pages.length<CUSTOM_PAGES_MAX?[['mypage-new',t('Neue Seite','New page')]]:[];
   if(admin)admin[3].push(...create);
   if(pages.length||!admin){const at=g.findIndex(x=>x[0]==='admin');g.splice(at<0?g.length:at,0,['mine',t('Meine Seiten','My pages'),'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',[...pages.map(x=>['mypage:'+x.id,x.title]),...(admin?[]:create)]])}

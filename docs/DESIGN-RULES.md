@@ -141,3 +141,7 @@ Keep the page customization control adjacent to the title with a 44 px target an
 ### Mobile refinement (0.78.1)
 
 Keep the light/dark switch visible in the header, with a 44 px target and an accessible name. Each calendar disclosure has exactly one chevron; task and event filters remain distinct. The event view uses one compact segmented control. Metric cards share the same label, value and optional progress tracks within a row, including when a progress bar is missing. Meal plan past-day visibility uses a quiet text control below the date navigation. Verify in both languages and themes at narrow phone widths.
+
+### Guided learning (0.79.0)
+
+Use the existing theme tokens and 44 px interaction targets. The spotlight highlights a real, authorized page without enabling interactions behind the modal. Exercises use isolated local state, never the HA write APIs. Position the card inside the current viewport, allow scrolling at short heights, use a native modal for keyboard focus and Escape, and avoid animation when reduced motion is requested. Preserve progress per account and role in browser storage, and hide tours for inaccessible modules. Never overlay a wall PIN, access gate, open draft or setup wizard.

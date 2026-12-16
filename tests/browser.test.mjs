@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
@@ -2058,6 +2058,71 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.equal(await past.count(),0);await page.locator('[data-action="meal-today"]').click();
    await past.waitFor();const before=await page.locator('.meal-day').count();await past.click();assert.equal(await past.getAttribute('aria-pressed'),'true');assert.ok(await page.locator('.meal-day').count()>before);await past.click();assert.equal(await page.locator('.meal-day').count(),before);await noOverflow(page);
    assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.79 guided tour: safe practice, responsive spotlight, resume and keyboard',async()=>{
+  const page=await browser.newPage({viewport:{width:430,height:1000},isMobile:true,hasTouch:true});
+  try{
+   await openHost077(page,lang,{device:{theme:'light',accent:'linen'},data:{preferences:{meals_enabled:true,recipes_enabled:true,shopping_enabled:true}}});
+   const open=page.locator('[data-ah-tour-open]');await open.waitFor();await open.click();
+   let dialog=page.locator('.ah-tour-dialog');await dialog.waitFor();
+   await dialog.getByRole('button',{name:lang==='de'?'Geführter Einstieg  ›':'Guided introduction  ›'}).click();
+   await dialog.getByRole('heading',{name:lang==='de'?'Willkommen in Alltagshub':'Welcome to Alltagshub'}).waitFor();
+   const next=()=>dialog.getByRole('button',{name:lang==='de'?'Weiter':'Next',exact:true});
+   await next().click();await next().click();
+   await dialog.getByRole('heading',{name:lang==='de'?'Deine erste Aufgabe':'Your first task'}).waitFor();
+   const input=dialog.getByRole('textbox');await input.fill('Test-only task');await dialog.getByRole('button',{name:lang==='de'?'Hinzufügen':'Add',exact:true}).click();
+   await dialog.getByRole('button',{name:lang==='de'?'✓ Erledigt':'✓ Complete',exact:true}).click();
+   assert.equal(await dialog.locator('output').textContent(),'✓ Test-only task');
+   assert.equal(await page.evaluate(()=>window.panel.data.tasks.some(t=>t.name==='Test-only task')),false);
+   for(const width of [430,375,320,768,1280]){await page.setViewportSize({width,height:844});await settledNavigation(page);await dialog.waitFor();assert.ok(await dialog.locator('.ah-tour-card').evaluate(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1}));}
+   await page.setViewportSize({width:430,height:1000});await settledNavigation(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-guided-tour-mobile.png',folder).pathname,animations:'disabled'})}
+   await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await route(page,'dashboard');await open.click();await dialog.getByRole('button',{name:lang==='de'?'Rundgang fortsetzen':'Resume tour'}).click();
+   await dialog.getByRole('heading',{name:lang==='de'?'Deine erste Aufgabe':'Your first task'}).waitFor();
+   await dialog.getByRole('button',{name:lang==='de'?'Tour pausieren und schließen':'Pause and close tour'}).click();
+   assert.equal(await page.evaluate(()=>window.calls.some(x=>x.type.endsWith('/change')||x.type==='call_service')),false);
+   assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.79 guided tour: complete walkthrough and optional module availability',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  try{
+   await openHost077(page,lang,{data:{preferences:{shopping_enabled:false,recipes_enabled:false,meals_enabled:false,pantry_enabled:false,finance_enabled:false,ai_enabled:false,challenges_enabled:false,rewards_enabled:false}}});
+   await page.locator('[data-ah-tour-open]').click();const dialog=page.locator('.ah-tour-dialog');await dialog.waitFor();
+   assert.equal(await dialog.getByRole('button',{name:lang==='de'?'Küche & Einkauf  ›':'Kitchen & shopping  ›'}).count(),0);
+   assert.equal(await dialog.getByRole('button',{name:lang==='de'?'Finanzen  ›':'Finances  ›'}).count(),0);
+   assert.equal(await dialog.getByRole('button',{name:lang==='de'?'KI-Assistent  ›':'AI assistant  ›'}).count(),0);
+   await dialog.getByRole('button',{name:lang==='de'?'Geführter Einstieg  ›':'Guided introduction  ›'}).click();
+   let done=false;for(let i=0;i<20;i++){await dialog.waitFor();const finished=dialog.getByRole('button',{name:lang==='de'?'Fertig':'Done',exact:true});if(await finished.isVisible()){await finished.click();done=true;break}const skip=dialog.getByRole('button',{name:lang==='de'?'Überspringen':'Skip',exact:true});await skip.click()}
+   assert.ok(done);assert.equal(await dialog.count(),0);assert.equal(await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('alltagshub:tour:v1:'));return JSON.parse(localStorage.getItem(key)).achievement}),true);
+   assert.equal(await page.evaluate(()=>window.calls.some(x=>x.type.endsWith('/change')||x.type==='call_service')),false);
+   assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.79 guided tour: child mission stays isolated and adapts to teen mode',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js'),{installGuidedTour}=await import('/guided-tour.js');installExperienceUI(p.constructor,lang);installGuidedTour(p.constructor,lang);
+    p._hass.user={id:'guided-child-fixture',is_admin:false};
+    p.data={today:'2026-12-06',revision:1,access:{role:'child',restricted:true,managed:false,others:false,person_id:'p',display_name:'Mila',actions:['toggle'],child_dashboard:'adventure'},preferences:{shopping_enabled:false},tasks:[{id:'one',name:'Brush teeth',date:'2026-12-06',done:false}],shopping:[],personal_week:{done:0,total:1}};
+    p.render();
+   },lang);
+   const open=page.locator('[data-ah-tour-open]');await open.click();const d=page.locator('.ah-tour-dialog');await d.waitFor();
+   assert.equal(await d.getByRole('button',{name:lang==='de'?'Geführter Einstieg  ›':'Guided introduction  ›'}).count(),0);
+   await d.getByRole('button',{name:lang==='de'?'Kinder-Mission  ›':'Kids mission  ›'}).click();await d.getByRole('heading',{name:lang==='de'?'Deine Mission':'Your mission'}).waitFor();
+   assert.ok(await d.evaluate(x=>x.classList.contains('ah-tour-child')));
+   await d.getByRole('button',{name:lang==='de'?'✓ Mission erledigt':'✓ Mission complete'}).click();assert.match(await d.locator('output').textContent(),/★/);
+   assert.equal(await page.evaluate(()=>window.panel.data.tasks[0].done),false);
+   await page.evaluate(()=>{window.panel.data.access.child_dashboard='teen';window.panel.render()});await d.waitFor();assert.equal(await d.evaluate(x=>x.classList.contains('ah-tour-child')),false);
+   await d.getByRole('button',{name:lang==='de'?'Tour pausieren und schließen':'Pause and close tour'}).click();
+   assert.equal(await page.evaluate(()=>window.calls.some(x=>x.type.endsWith('/change')||x.type==='call_service')),false);
   }finally{await page.close()}
  });
  async function finance077(page){await route(page,'finance');await page.locator('[data-action="private-new-entry"]').first().waitFor()}
