@@ -57,7 +57,7 @@ export const UNSLOP_CSS = `
 :host main :is(.tasktext strong,.catalog-main strong,.taskcheck strong){font-weight:600;letter-spacing:normal}
 :host main label.taskcheck{min-height:44px;gap:8px}
 :host main label.taskcheck input{accent-color:var(--accent)}
-:host main .task-badges{gap:4px;margin-block:4px}
+:host main .task-badges{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px 6px;line-height:1.35}
 :host main .task-badges :is(.task-priority,.room-tag,.project-tag){font-size:12px;font-weight:500;background:transparent;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
 :host main .task-editor-card{gap:16px;padding:16px}
 :host main .task-editor-card .fields{gap:12px}
