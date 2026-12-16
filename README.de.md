@@ -153,3 +153,7 @@ Apache License 2.0, siehe [LICENSE](LICENSE). Die Lizenz gilt für den Code, nic
 Der Startseiteneditor schützt offene Entwürfe. Bei Kalenderfehlern hilft die Wiederholen-Funktion. Einkaufsvorschauen nennen unklare Rezeptzutaten einzeln zur Prüfung.
 
 Eine Aufgabe für heute braucht nur einen Titel. Projekte bündeln die Aufgaben mit Suche, Statusfiltern und direkter Anlage im passenden Projekt. Vorlagen bleiben in der Aufgabenbibliothek verfügbar. Die ausführliche Anleitung erklärt Schnellanlage und Planung.
+
+## Entwicklungsstand R5 (Ziel 0.78.0, noch nicht veröffentlicht)
+
+Im Entwicklungsbranch werden die Aufgabenformulare und Rückmeldungen überarbeitet: freie Datumsauswahl, eindeutige Anlege- und Löschmeldungen, Rückkehr zur Herkunftsseite und kompaktere mobile Aktionen. Seiteneinstellungen sind über ein Zahnrad am Seitentitel erreichbar; Einstellungen und Kalenderfilter nutzen kompakte Auswahlbereiche. Im Essensplan können leere vergangene Wochentage eingeblendet werden. Mehrdeutige Rezeptmengen werden vor der Skalierung geklärt; Packungsgewichte bleiben erhalten. Die vollständige Abnahme, weitere R5-Stories und die Veröffentlichung stehen aus. Die Versionsangabe bleibt bis zur Abnahme bei 0.77.1.
