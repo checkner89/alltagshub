@@ -68,14 +68,15 @@ def find_open_row(data,today,task,person='',due_date=None,strict=False):
     if not wanted: return None
     iso=today.isoformat()
     target=due_date or (iso if strict else None)
-    candidates=[r for r in week_rows(data,today) if not r.get('done') and norm(r.get('name'))==wanted]
+    source=week_rows(data,date.fromisoformat(target)) if target else week_rows(data,today)
+    candidates=[r for r in source if norm(r.get('name'))==wanted and (strict or due_date or not r.get('done'))]
     if target:
         candidates=[r for r in candidates if r.get('date')==target]
     if person:
         who=norm(person)
         candidates=[r for r in candidates if norm(r.get('person_name'))==who or r.get('person')==person]
     if strict or due_date:
-        return candidates[0] if len(candidates)==1 else None
+        return candidates[0] if len(candidates)==1 and not candidates[0].get('done') else None
     order=lambda r:(0 if r.get('date')==iso else 1 if r.get('date','')<iso else 2,r.get('date',''))
     return min(candidates,key=order) if candidates else None
 
