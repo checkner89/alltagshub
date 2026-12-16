@@ -16,7 +16,9 @@ const steps={
  theme:['dashboard','.workspace-header-theme','Dein Design','Your design','Hell, dunkel und saisonale Farbwelten passen sich deinem Geschmack an. Probiere die Vorschau aus.','Light, dark and seasonal palettes fit your taste. Try the preview.','theme'],
  finance:['finance','.pageintro,.private-metric','Finanzen im Blick','Keep track of finances','Budgets, Buchungen und Sparziele bleiben in den berechtigten Haushaltsbüchern. Übe mit einem fiktiven Betrag.','Budgets, transactions and savings stay in authorized books. Practice with a fictional amount.','finance'],
  pantry:['pantry','.pageintro,.pantry-row','Vorräte verwalten','Manage pantry','Mindestmengen helfen dir, rechtzeitig nachzukaufen.','Minimum quantities help you restock in time.',''],
- maintenance:['maintenance','.pageintro,.maintenance-row','Haus & Inventar','Home & inventory','Verwalte Wartungen, Fristen und Geräte.','Manage maintenance, deadlines and devices.',''],
+ maintenance:['maintenance','.pageintro,.maintenance-row','Hauswartung','Home maintenance','Verwalte wiederkehrende Wartungen und Fristen.','Manage recurring maintenance and deadlines.',''],
+ inventory:['inventory','.pageintro,.inventory-view','Dein Inventar','Your inventory','Behalte Geräte, Belege und Garantien im Blick.','Keep track of devices, receipts and warranties.',''],
+ notifications:['notifications','.pageintro','Benachrichtigungen','Notifications','Hier findest du Hinweise und Erinnerungen, ohne dass die Tour Benachrichtigungen verschickt.','Find notices and reminders here. The tour never sends notifications.',''],
  projects:['projects','.pageintro,.project-card','Projekte in Schritte teilen','Break projects into steps','Behalte größere Vorhaben mit Aufgaben und Fortschritt im Blick.','Track larger plans with tasks and progress.',''],
  family:['family','.pageintro,.family-life-day','Familie organisieren','Organize family life','Profile, Termine und Familienplanung bleiben auf die berechtigten Personen begrenzt.','Profiles, events and family plans are limited to authorized people.',''],
  ai:['dashboard','[data-workspace-route="edit-ai"],.workspace-greeting','KI bewusst nutzen','Use AI deliberately','Optionale KI-Vorschläge erfordern deine Zustimmung zur Datenübermittlung. In dieser Tour wird keine KI angefragt.','Optional AI suggestions require your consent to data transfer. This tour makes no AI requests.',''],
@@ -27,7 +29,7 @@ const steps={
 };
 export const TOUR_GROUPS=Object.freeze({
  core:['welcome','today','tasks','repeat','people','shop','recipes','meals','calendar','goals','rewards','personalize','theme'],
- kitchen:['shop','recipes','meals','pantry'],home:['repeat','maintenance','projects'],family:['people','family','goals','rewards'],finance:['finance'],ai:['ai'],wall:['wall'],child:['child','childFinish'],update:['update','theme']
+ kitchen:['shop','recipes','meals','pantry'],home:['repeat','maintenance','inventory','projects','notifications'],family:['people','family','goals','rewards'],finance:['finance'],ai:['ai'],wall:['wall'],child:['child','childFinish'],update:['update','theme']
 });
 const groupNames={core:['Geführter Einstieg','Guided introduction'],kitchen:['Küche & Einkauf','Kitchen & shopping'],home:['Aufgaben & Zuhause','Tasks & home'],family:['Familie & Ziele','Family & goals'],finance:['Finanzen','Finances'],ai:['KI-Assistent','AI assistant'],wall:['Wandmodus','Wall display'],child:['Kinder-Mission','Kids mission'],update:['Neu in 0.79.0','New in 0.79.0']};
 const css=`
@@ -54,9 +56,10 @@ const css=`
 const el=(p,tag,txt)=>{const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n};
 const button=(p,txt,fn,cls='')=>{const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn(b)});return b};
 const user=p=>p.hass?.user?.id||'';
+const scope=p=>[user(p),p.data?.access?.role||'',p.data?.access?.person_id||''].map(encodeURIComponent).join(':');
 const child=p=>p.data?.access?.role==='child';
 function available(p){
- if(!p.data||!user(p)||p.accessGate||p.accessAdmin||p.accessPersonal||p.wizard||p.platformPanel||p.demoActive||p.wallState?.active||p.shadowRoot?.querySelector('.wall-display')||p.tab==='locked'||p.recipeCooking||p.hasAttribute('data-access-covered'))return false;
+ if(!p.data||!user(p)||p.accessGate||p.accessAdmin||p.accessPersonal||p.wizard||p.platformPanel||p.demoActive||p.wallMode||p.shadowRoot?.querySelector('.wall-display')||p.tab==='locked'||p.recipeCooking||p.hasAttribute('data-access-covered'))return false;
  if(child(p))return !!p.shadowRoot?.querySelector('.child-hero,.child-dashboard');
  return !p.data.access?.restricted;
 }
@@ -75,21 +78,21 @@ export function eligibleTourSteps(group,allowed,opts={}){
  });
 }
 function list(p,group){return eligibleTourSteps(group,routes(p),{child:child(p),ai:p.data?.preferences?.ai_enabled===true,wall:!!p.shadowRoot?.querySelector('[data-action="wall-start"],[data-wall-start],.wall-launch'),finance:p.privateEnabled?.('finance')!==false,family:p.privateEnabled?.('family')!==false})}
-function read(p){try{const x=JSON.parse(p.ownerDocument.defaultView.localStorage.getItem('alltagshub:tour:v1:'+user(p))||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}}
-function record(p){let r=records.get(p);const id=user(p);if(!r||r.user!==id){if(r)clear(r);r={user:id,store:read(p),active:false,group:'',index:0,practice:{}};records.set(p,r)}return r}
+function read(p){try{const x=JSON.parse(p.ownerDocument.defaultView.localStorage.getItem('alltagshub:tour:v1:'+scope(p))||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}}
+function record(p){let r=records.get(p);const id=scope(p);if(!r||r.user!==id){if(r)clear(r);r={user:id,store:read(p),active:false,group:'',index:0,practice:{}};records.set(p,r)}return r}
 function save(p,r){try{p.ownerDocument.defaultView.localStorage.setItem('alltagshub:tour:v1:'+r.user,JSON.stringify(r.store))}catch{}}
 function clear(r){r.abort?.abort();r.abort=null;const d=r.dialog;r.dialog=null;if(d){if(d.open)d.close();d.remove()}}
 function safeStart(p){return available(p)&&!p.busy&&!p.activeDialog&&!p.settingsDirty?.()&&(!p.hasActiveEditor?.()||p.tab==='settings'&&!p.taskFocusId)}
-function enter(p,r,group,resume=false){
+function enter(p,r,group,resume=false,preferred=''){
  if(!safeStart(p))return;
  const ids=list(p,group);if(!ids.length)return;
- r.group=group;r.ids=ids;r.index=resume&&ids.includes(r.store.progress?.step)?ids.indexOf(r.store.progress.step):0;r.active=true;r.done=false;r.practice={};r.focus=p.shadowRoot.activeElement;go(p,r);
+ r.group=group;r.ids=ids;r.index=resume&&ids.includes(r.store.progress?.step)?ids.indexOf(r.store.progress.step):ids.includes(preferred)?ids.indexOf(preferred):0;r.active=true;r.done=false;r.practiceByStep={};r.practice={};r.focus=p.shadowRoot.activeElement;go(p,r);
 }
 function checkpoint(p,r){r.store.progress={group:r.group,step:r.ids[r.index]};r.store.offered=true;save(p,r)}
 function finish(p,r,completed=false){clear(r);if(completed){r.store.completed={...(r.store.completed||{}),[r.group]:true};if(r.group==='core')r.store.achievement=true;delete r.store.progress;r.store.offered=true;save(p,r)}r.active=false;r.group='';r.done=false;p.render();if(r.focus?.isConnected)r.focus.focus({preventScroll:true});else p.shadowRoot.querySelector('[data-ah-tour-open]')?.focus({preventScroll:true})}
 function go(p,r){
  clear(r);if(!available(p)){r.active=false;return}
- const id=r.ids[r.index],step=steps[id];checkpoint(p,r);r.practice={};r.scroll=true;
+ const id=r.ids[r.index],step=steps[id];checkpoint(p,r);r.practice=r.practiceByStep[id]??={};r.scroll=true;
  if(!child(p)&&p.tab!==step[0]){
   const nav=[...p.shadowRoot.querySelectorAll('nav.group-nav button[data-action]')].find(b=>b.dataset.action===step[0]&&!b.disabled);
   if(nav)nav.click();
@@ -118,10 +121,10 @@ function practice(p,r,parent,kind,t){
 }
 function targetFor(p,r){const s=steps[r.ids?.[r.index]];if(!s||(!child(p)&&p.tab!==s[0]))return null;for(const selector of s[1].split(',')){const e=p.shadowRoot.querySelector(selector);if(e&&e.getClientRects().length&&e.getBoundingClientRect().width>0)return e}return null}
 function draw(p,r){
- clear(r);if(!r.active||!available(p)){r.active=false;return}if(p.activeDialog||p.busy)return;
+ clear(r);if(!r.active||!available(p)){r.active=false;return}if(p.activeDialog)return;
  const t=(de,en)=>p.getAttribute('lang')==='de'?de:en,doc=p.ownerDocument,win=doc.defaultView;
  if(r.group&&!list(p,r.group).includes(r.ids?.[r.index])){finish(p,r);return}
- const d=el(p,'dialog');if(typeof d.showModal!=='function'){r.active=false;return}d.className='ah-tour-dialog'+(child(p)?' ah-tour-child':'');d.setAttribute('aria-label',t('Alltagshub Tutorial','Alltagshub tutorial'));
+ const d=el(p,'dialog');if(typeof d.showModal!=='function'){r.active=false;return}d.className='ah-tour-dialog'+(child(p)&&p.data.access.child_dashboard!=='teen'?' ah-tour-child':'');d.setAttribute('aria-label',t('Alltagshub Tutorial','Alltagshub tutorial'));
  const style=el(p,'style',css);d.append(style);
  const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ah-tour-shade');svg.setAttribute('aria-hidden','true');const path=doc.createElementNS(svg.namespaceURI,'path');path.setAttribute('fill','rgba(12,21,30,.66)');path.setAttribute('fill-rule','evenodd');svg.append(path);const outline=doc.createElementNS(svg.namespaceURI,'rect');outline.setAttribute('fill','none');outline.setAttribute('stroke','var(--accent)');outline.setAttribute('stroke-width','3');outline.setAttribute('rx','10');svg.append(outline);d.append(svg);
  const card=el(p,'div');card.className='ah-tour-card';const heading=el(p,'h2');heading.id='ah-tour-heading';d.setAttribute('aria-labelledby',heading.id);const head=el(p,'div');head.className='ah-tour-head';head.append(el(p,'small',r.group&&!r.done?t('DEIN RUNDGANG','YOUR TOUR')+' · '+(r.index+1)+' / '+r.ids.length:t('HILFE & TUTORIALS','HELP & TUTORIALS')),button(p,'×',()=>finish(p,r),'ah-tour-close'));head.lastChild.setAttribute('aria-label',t('Tour pausieren und schließen','Pause and close tour'));card.append(head);
@@ -129,6 +132,7 @@ function draw(p,r){
   heading.textContent=t('Entdecke Alltagshub','Discover Alltagshub');card.append(heading,el(p,'p',t('Wähle einen Rundgang. Übungen verändern keine Haushaltsdaten.','Choose a tour. Practice never changes household data.')));
   const groups=el(p,'div');groups.className='ah-tour-groups';const progress=r.store.progress;if(progress&&list(p,progress.group).includes(progress.step))groups.append(button(p,t('Rundgang fortsetzen','Resume tour'),()=>enter(p,r,progress.group,true),'active'));
   for(const [key,names] of Object.entries(groupNames)){if(!list(p,key).length)continue;const b=button(p,t(...names)+(r.store.completed?.[key]?' ✓':'')+'  ›',()=>enter(p,r,key));groups.append(b)}card.append(groups);
+ }else if(p.busy){heading.textContent=t('Bereich wird geladen …','Loading area …');card.append(heading,el(p,'p',t('Der Rundgang geht gleich weiter.','The tour will continue.')));
  }else if(r.done){
   heading.textContent=t('Rundgang geschafft!','Tour complete!');const star=el(p,'div','★');star.className='ah-tour-star';card.append(star,heading,el(p,'p',r.group==='core'?t('Achievement: Alltagshub entdeckt. Dein Fortschritt wird in diesem Browser gespeichert.','Achievement: Alltagshub discovered. Progress is saved in this browser.'):t('Du kannst jederzeit wieder üben.','You can practice again anytime.')),button(p,t('Fertig','Done'),()=>finish(p,r,true),'active'));
  }else{
@@ -136,14 +140,15 @@ function draw(p,r){
   if(s[6])practice(p,r,card,s[6],t);
   const a=el(p,'div');a.className='ah-tour-actions';const back=button(p,t('Zurück','Back'),()=>move(p,r,-1),'ah-tour-quiet');back.disabled=r.index===0;a.append(back,button(p,t('Überspringen','Skip'),()=>move(p,r,1),'ah-tour-quiet'),button(p,r.index===r.ids.length-1?t('Abschließen','Finish'):t('Weiter','Next'),()=>move(p,r,1),'active'));card.append(a);
  }
- d.append(card);d.addEventListener('cancel',e=>{e.preventDefault();finish(p,r)});d.addEventListener('keydown',e=>e.stopPropagation());d.addEventListener('click',e=>e.stopPropagation());p.shadowRoot.append(d);r.dialog=d;d.showModal();
+ d.append(card);d.addEventListener('cancel',e=>{e.preventDefault();finish(p,r)});d.addEventListener('keydown',e=>e.stopPropagation());d.addEventListener('click',e=>e.stopPropagation());p.shadowRoot.append(d);r.dialog=d;try{d.showModal()}catch{clear(r);r.active=false;return}
  const position=()=>{if(!d.isConnected)return;const w=d.clientWidth,h=d.clientHeight,tar=r.group&&!r.done?targetFor(p,r):null,b=tar?.getBoundingClientRect();const x=b?Math.max(4,b.left-5):0,y=b?Math.max(4,b.top-5):0,right=b?Math.min(w-4,b.right+5):0,bottom=b?Math.min(h-4,b.bottom+5):0,visible=right>x&&bottom>y;svg.setAttribute('viewBox','0 0 '+w+' '+h);path.setAttribute('d','M0 0H'+w+'V'+h+'H0Z'+(visible?' M'+x+' '+y+'H'+right+'V'+bottom+'H'+x+'Z':''));outline.setAttribute('visibility',visible?'visible':'hidden');if(visible){outline.setAttribute('x',x);outline.setAttribute('y',y);outline.setAttribute('width',right-x);outline.setAttribute('height',bottom-y)}
  const cw=card.offsetWidth,ch=card.offsetHeight;let left=(w-cw)/2,top=(h-ch)/2;if(visible){if(h-bottom>=ch+16){top=bottom+8;left=Math.max(12,Math.min(w-cw-12,x))}else if(y>=ch+16){top=y-ch-8;left=Math.max(12,Math.min(w-cw-12,x))}else if(w-right>=cw+16){left=right+8;top=Math.max(12,Math.min(h-ch-12,y))}else if(x>=cw+16){left=x-cw-8;top=Math.max(12,Math.min(h-ch-12,y))}else top=h-ch-12}card.style.left=Math.max(12,left)+'px';card.style.top=Math.max(12,top)+'px'};
  if(r.scroll){r.scroll=false;const tar=targetFor(p,r);if(tar){const b=tar.getBoundingClientRect();if(b.top<0||b.bottom>win.innerHeight)tar.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})}}
  const abort=new AbortController();r.abort=abort;win.addEventListener('resize',position,{signal:abort.signal});win.addEventListener('scroll',position,{capture:true,signal:abort.signal});win.visualViewport?.addEventListener('resize',position,{signal:abort.signal});position();heading.tabIndex=-1;heading.focus({preventScroll:true});
 }
 export function installGuidedTour(Panel,locale){
- const original=Panel.prototype.render;
+ const original=Panel.prototype.render,disconnect=Panel.prototype.disconnectedCallback;
+ Panel.prototype.disconnectedCallback=function(){const r=records.get(this);if(r){clear(r);r.active=false}disconnect?.call(this)};
  Panel.prototype.render=function(){
   const old=records.get(this);if(old?.dialog)clear(old);
   original.call(this);
@@ -154,11 +159,11 @@ export function installGuidedTour(Panel,locale){
   if(menu&&!menu.querySelector('[data-ah-tour-menu]')){
    const help=button(p,t('Hilfe & Tutorials','Help & tutorials'),()=>{const details=menu.closest('details');if(details)details.open=false;openCenter(p,r)});help.dataset.ahTourMenu='';menu.prepend(help);
    const contextual=Object.keys(groupNames).find(g=>!['core','update','child'].includes(g)&&list(p,g).some(id=>steps[id][0]===p.tab));
-   if(contextual){const context=button(p,t('Diese Seite erklären','Explain this area'),()=>{const details=menu.closest('details');if(details)details.open=false;enter(p,r,contextual)});context.dataset.ahTourContext='';menu.insertBefore(context,help.nextSibling)}
+   if(contextual){const context=button(p,t('Diese Seite erklären','Explain this area'),()=>{const details=menu.closest('details');if(details)details.open=false;enter(p,r,contextual,false,list(p,contextual).find(id=>steps[id][0]===p.tab))});context.dataset.ahTourContext='';menu.insertBefore(context,help.nextSibling)}
   }
   if(!root.querySelector('[data-ah-tour-entry]')&&(p.tab==='dashboard'||p.tab==='settings'&&p.editTab==='general'||child(p))){
-   const main=root.querySelector('main');if(main){const entry=el(p,'div');entry.dataset.ahTourEntry='';entry.className='ah-tour-entry';const copy=el(p,'div');copy.append(el(p,'strong',child(p)?t('Deine Mission','Your mission'):t('Hilfe & Tutorials','Help & tutorials')),el(p,'small',r.store.offered?t('Rundgänge jederzeit wiederholen.','Repeat tours anytime.'):t('Lerne Alltagshub Schritt für Schritt kennen.','Learn Alltagshub step by step.')));const actions=el(p,'div');actions.className='ah-tour-entry-actions';const open=button(p,r.store.progress?t('Fortsetzen / Tutorials','Resume / tutorials'):t('Tutorials öffnen','Open tutorials'),()=>openCenter(p,r));open.dataset.ahTourOpen='';actions.append(open);
-    if(!r.store.offered){actions.append(button(p,t('Später','Later'),()=>{r.store.offered=true;save(p,r);p.render()},'ah-tour-quiet'))}entry.append(copy,actions);const anchor=main.querySelector('.workspace-greeting,.pageintro,.child-hero');if(anchor)(anchor.parentElement===main?anchor.after(entry):main.prepend(entry));else main.prepend(entry)}
+   const main=root.querySelector('main');if(main){const entry=el(p,'div');entry.dataset.ahTourEntry='';entry.className='ah-tour-entry';const copy=el(p,'div');copy.append(el(p,'strong',child(p)?t('Deine Mission','Your mission'):r.store.offered?t('Hilfe & Tutorials','Help & tutorials'):t('Willkommen in Alltagshub','Welcome to Alltagshub')),el(p,'small',r.store.offered?t('Rundgänge jederzeit wiederholen.','Repeat tours anytime.'):t('Lerne Alltagshub Schritt für Schritt kennen.','Learn Alltagshub step by step.')));const actions=el(p,'div');actions.className='ah-tour-entry-actions';const open=button(p,r.store.progress?t('Fortsetzen / Tutorials','Resume / tutorials'):t('Tutorials öffnen','Open tutorials'),()=>openCenter(p,r));open.dataset.ahTourOpen='';actions.append(open);
+    if(!r.store.offered){const start=button(p,t('Tour starten','Start tour'),()=>enter(p,r,child(p)?'child':'core'),'active');start.dataset.ahTourStart='';actions.prepend(start);actions.append(button(p,t('Später','Later'),()=>{r.store.offered=true;save(p,r);p.render()},'ah-tour-quiet'))}entry.append(copy,actions);const anchor=main.querySelector('.workspace-greeting,.pageintro,.child-hero');if(anchor)(anchor.parentElement===main?anchor.after(entry):main.prepend(entry));else main.prepend(entry)}
   }
   if(r.active)draw(p,r);
  };
