@@ -250,6 +250,10 @@ Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Be
 
 **Gesamtbestand:** Erfasse unterschiedliche Packungen, Daten und Lagerorte als separate Einträge. Für Nachkaufvorschläge werden gleichnamige Artikel lagerortübergreifend zusammengefasst (g/kg und ml/l werden umgerechnet; Stück und Packungen bleiben getrennt). Einträge nach ihrem erfassten Datum zählen nicht zum Gesamtbestand; dies ist keine Aussage zur Genießbarkeit. Jede konfigurierte Warn-, Einkaufs- und Zielgrenze gilt für den Gesamtbestand in ihrer jeweiligen Einheit; Grenzen werden nicht addiert. Die Zeile zeigt weiterhin ihre Chargenmenge und bei Abweichung den datumsbereinigten Gesamtbestand. Aktivierte Automatik prüft nach Anlegen, Bearbeiten oder Verbrauch den größten kompatiblen Fehlbestand; bei widersprüchlichen Einkaufslisten wird nichts automatisch hinzugefügt. Offene Einkaufsartikel werden nicht überschrieben. Ein Datumswechsel allein löst keinen automatischen Nachkaufvorschlag aus.
 
+**Gefrierschrank und Auftauerinnerungen:** Im Vorratseditor **Lagerart → Gefrierschrank** wählen, optional Einfrierdatum und Lagerort (z. B. Schublade) erfassen und speichern. Mit dem Filter **Gefrierschrank** siehst du diese Chargen. Bei einer Charge mit Bestand **Auftauerinnerung** wählen, Datum, Uhrzeit und optionalen Hinweis eingeben. Die gemeinsame Erinnerung enthält Charge und Menge zum Erstellungszeitpunkt, bleibt separat bearbeitbar und wird bei Bestandsänderungen nicht automatisch aktualisiert. Sie bucht keinen Bestand ab und berechnet keine sichere Auftaudauer. Bestehende Einträge erhalten keine automatisch abgeleitete Lagerart.
+
+![Gefrierschrank – fiktive Testdaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pantry-freezer.png)
+
 ![Vorratsverwaltung – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pantry.png)
 
 ## 6. Rezepte und Essensplan
