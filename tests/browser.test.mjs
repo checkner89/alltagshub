@@ -1089,7 +1089,10 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
         await noOverflow(live);
         const small=await live.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('main button, main select, main summary')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&r.height<40}).map(e=>(e.dataset.action||e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().height)+':'+e.textContent.trim().slice(0,100)));
         assert.deepEqual(small,[],key+' '+width);
-        if(['recipes','pantry'].includes(key)){const disclosure=live.locator('.org-external-import > details > summary');assert.equal(await disclosure.count(),1,key+' import disclosure');assert.ok(await disclosure.evaluate(e=>e.getBoundingClientRect().height>=44),key+' '+width+' external import target below 44px');}
+        if(['recipes','pantry'].includes(key))assert.equal(await live.locator('.org-external-import').count(),0,key+' imports belong in settings');
+        if(key==='edit-ai'){const group=live.locator('[data-settings-group="external-imports"]');assert.equal(await group.count(),1);if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();const disclosures=group.locator('.org-external-import > details > summary');assert.equal(await disclosures.count(),2);for(const d of await disclosures.all())assert.ok(await d.evaluate(e=>e.getBoundingClientRect().height>=44),key+' '+width+' import target below 44px');assert.equal(await live.locator('[data-import-source="tandoor"]').count(),1);assert.equal(await live.locator('[data-import-source="grocy"]').count(),1);await noOverflow(live);}
+        if(key==='dashboard')assert.equal(await live.locator('.org-layout-recovery').count(),0);
+        if(key==='edit-general'){assert.equal(await live.locator('[data-settings-group="backup"] .org-layout-recovery').count(),1);}
        }
    }finally{await live.close()}
   }

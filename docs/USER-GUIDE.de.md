@@ -126,7 +126,7 @@ Screenshots: [Startseite (Desktop)](https://raw.githubusercontent.com/checkner89
 | Küche & Einkauf | Einkaufsliste, Essensplan, Rezepte, Vorräte |
 | Zuhause | Hauswartung, Projekte, Inventar, Finanzen (falls aktiv) |
 | Familie | Familie (falls aktiv), Haushaltsmitglieder, Challenges und Belohnungen (falls aktiv), Statistiken |
-| Verwaltung | KI & Integrationen, Einstellungen |
+| Verwaltung | Integrationen, Einstellungen |
 
 **Meine Aufgaben** zeigt die Aufgaben der mit deinem HA-Konto verknüpften Person, **Alle Aufgaben** die gesamte Aufgabenbibliothek mit Filtern.
 
@@ -316,7 +316,7 @@ Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhanden
 
 ### KI-Assistent (Beta)
 
-Der Assistent ist standardmäßig deaktiviert. Richte eine `ai_task.*`-Entität in Home Assistant ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Öffne als Administrator **Mehr → KI & Integrationen** (Desktop: Verwaltung → KI & Integrationen). Aktiviere den Assistenten, wähle den Standard-Textanbieter und optional einen bildfähigen Anbieter. Wähle **KI-Einstellungen speichern** und bestätige das Speichern der offenen allgemeinen Einstellungen. Die Anbieter gelten haushaltsweit auf allen Geräten. Teste anschließend die Verbindung; der Test sendet erst nach Bestätigung eine feste Nachricht ohne Haushaltsdaten. API-Schlüssel und Modelle werden in HA verwaltet. Anbieter können Kosten berechnen.
+Der Assistent ist standardmäßig deaktiviert. Richte eine `ai_task.*`-Entität in Home Assistant ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Öffne als Administrator **Mehr → Integrationen** (Desktop: Verwaltung → Integrationen). Aktiviere den Assistenten, wähle den Standard-Textanbieter und optional einen bildfähigen Anbieter. Wähle **KI-Einstellungen speichern** und bestätige das Speichern der offenen allgemeinen Einstellungen. Die Anbieter gelten haushaltsweit auf allen Geräten. Teste anschließend die Verbindung; der Test sendet erst nach Bestätigung eine feste Nachricht ohne Haushaltsdaten. API-Schlüssel und Modelle werden in HA verwaltet. Anbieter können Kosten berechnen.
 
 Nutze die jeweilige kontextbezogene KI-Aktion in Rezepten, Essensplan oder Einkauf. Der Anbieter wird aus den gespeicherten Einstellungen übernommen; es gibt keine erneute Auswahl pro Anfrage. Im Essensplan können Mahlzeitenanzahl, Kochzeit, Budget, vorhandene Zutaten und ausdrücklich ausgewählte Ernährungsprofile in die Anfrage übernommen werden. Prüfe den vollständigen Text vor dem Senden (maximal 12.000 Zeichen). Ohne geeigneten Anbieter bleibt die manuelle Eingabe möglich. Die HA-Entitätsberechtigungen gelten unverändert.
 
@@ -533,7 +533,7 @@ Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben,
 
 ### Listen, Kalender, Aktionen und Ereignisse (ab 0.53.0)
 
-Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter **Einstellungen → KI & Integrationen → Home-Assistant-Entitäten**.
+Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter **Einstellungen → Integrationen → Home-Assistant-Entitäten**.
 
 | Entität | Was sie kann |
 |---|---|
@@ -578,7 +578,7 @@ Abhaken per Sprache löst `haushalt_planer_task_completed` mit `source: voice` a
 
 ### Automationsrezepte
 
-**Vorlagen in der App (ab 0.60.0):** Unter Einstellungen → KI & Integrationen → Automations-Vorlagen wählst du eine Vorlage (NFC-Tag, Waschmaschine, Saugroboter, Taster), den Auslöser und die Aufgabe. Alltagshub zeigt Auslöser, Wirkung und wie du es rückgängig machst und erzeugt das passende YAML zum Kopieren. In Home Assistant fügst du es unter Einstellungen → Automationen → neu → In YAML bearbeiten ein. Alltagshub legt selbst nichts an.
+**Vorlagen in der App (ab 0.60.0):** Unter Einstellungen → Integrationen → Automations-Vorlagen wählst du eine Vorlage (NFC-Tag, Waschmaschine, Saugroboter, Taster), den Auslöser und die Aufgabe. Alltagshub zeigt Auslöser, Wirkung und wie du es rückgängig machst und erzeugt das passende YAML zum Kopieren. In Home Assistant fügst du es unter Einstellungen → Automationen → neu → In YAML bearbeiten ein. Alltagshub legt selbst nichts an.
 
 Kopierfertige Beispiele für **Einstellungen → Automatisierungen → Neu → YAML bearbeiten**. Entitäten wie `vacuum.robby` oder `person.alex` durch deine eigenen ersetzen.
 
@@ -739,7 +739,7 @@ Ab 680 CSS-Pixel Inhaltsbreite stehen Aufgaben und direkt sichtbare Schnellaktio
 
 ### Rezepte, Essensplan und KI-Einstellungen (0.20.9)
 
-Die Rezeptdetailseite richtet Zurück und das Aktionsmenü an der Rezeptbreite aus. Auf größeren Inhaltsflächen stehen Bild und Titel sowie Zutaten und Zubereitung nebeneinander. Der Kochmodus und die Portionsberechnung bleiben erhalten. Im Essensplan steht die Woche im Mittelpunkt; Zutatenabgleich, Wochenvorlagen und KI-Hilfe folgen auf schmalen Geräten darunter und stehen auf breiten Geräten daneben. KI-Hilfe erklärt ihren Zweck und bleibt freiwillig. Verwaltung → KI & Integrationen öffnet eine eigene Ansicht mit KI-Konfiguration und HA-Integration. Verwaltung → Einstellungen öffnet die Haushalts- und Systemeinstellungen. Beide verwenden weiterhin den gemeinsamen Einstellungsentwurf und dieselben Zugriffs- und Passwortprüfungen.
+Die Rezeptdetailseite richtet Zurück und das Aktionsmenü an der Rezeptbreite aus. Auf größeren Inhaltsflächen stehen Bild und Titel sowie Zutaten und Zubereitung nebeneinander. Der Kochmodus und die Portionsberechnung bleiben erhalten. Im Essensplan steht die Woche im Mittelpunkt; Zutatenabgleich, Wochenvorlagen und KI-Hilfe folgen auf schmalen Geräten darunter und stehen auf breiten Geräten daneben. KI-Hilfe erklärt ihren Zweck und bleibt freiwillig. Verwaltung → Integrationen öffnet eine eigene Ansicht mit KI-Konfiguration und HA-Integration. Verwaltung → Einstellungen öffnet die Haushalts- und Systemeinstellungen. Beide verwenden weiterhin den gemeinsamen Einstellungsentwurf und dieselben Zugriffs- und Passwortprüfungen.
 
 ![recipe-detail-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-detail-desktop.png)
 
@@ -1019,7 +1019,7 @@ Administratoren öffnen unter Rezepte **Tandoor · Importieren** oder unter Vorr
 
 Alltagshub erstellt beim Einrichten eine lokale Einstellungssicherung und prüft stündlich, ob zwölf Stunden vergangen sind. Standardmäßig bleiben 14 Sicherungen erhalten. Administratoren können 2–60 festlegen. Der Endpunkt `haushalt_planer/backup` unterstützt `settings_history`, `settings_capture` (Bestätigung `BACKUP`), `settings_retention` (Bestätigung `RETENTION`), `settings_download`, `settings_preview` und `settings_restore` (Bestätigung `RESTORE`, Sicherungs-`id` und Vorschau-`ticket`). Die bestehende Admin- und Einstellungsfreigabe gilt weiterhin. Vor der Wiederherstellung ist eine aktuelle Vorschau nötig und es wird zuerst ein Sicherungspunkt erstellt. Passwörter, PINs, KI- und Bankzugangsdaten, private Einträge, persönliche Layouts und Wandprofil-Details sind ausgeschlossen. Dies ist keine vollständige Haushaltssicherung. Eine eigene Oberfläche steht aus.
 
-Unter **Einstellungen → Datensicherung & Wiederherstellung** lädst du den automatischen Sicherungsverlauf, änderst die Aufbewahrung, erstellst Sicherungen, lädst JSON herunter oder prüfst Änderungen vor der Wiederherstellung. Auf deiner Startseite öffnest du **Persönliche Ansicht sichern**, um eine JSON-Datei für dasselbe HA-Konto herunterzuladen und zu prüfen. Sie kann private Widget-Notizen enthalten. Bewahre sie sicher auf. Die Wiederherstellung ersetzt nur dein eigenes Layout nach aktueller Vorschau. Bereits gespeicherte persönliche Layouts werden ebenfalls alle zwölf Stunden lokal gesichert, mit 14 Sicherungen pro Konto. Lade den automatischen Verlauf, um eine frühere Ansicht zu prüfen. Heruntergeladene Einstellungs-JSONs lassen sich im Sicherungsbereich prüfen und wiederherstellen. Wandprofile enthalten Anzeigeeinstellungen, aber keine Medienquellen oder Schnellaktionsinhalte. Bestehende Verknüpfungen passender Profile bleiben erhalten.
+Unter **Einstellungen → Datensicherung & Wiederherstellung** lädst du den automatischen Sicherungsverlauf, änderst die Aufbewahrung, erstellst Sicherungen, lädst JSON herunter oder prüfst Änderungen vor der Wiederherstellung. Unter **Einstellungen → Datensicherung → Persönliche Ansicht sichern** (ohne Administratorrechte in den Geräteeinstellungen), um eine JSON-Datei für dasselbe HA-Konto herunterzuladen und zu prüfen. Sie kann private Widget-Notizen enthalten. Bewahre sie sicher auf. Die Wiederherstellung ersetzt nur dein eigenes Layout nach aktueller Vorschau. Bereits gespeicherte persönliche Layouts werden ebenfalls alle zwölf Stunden lokal gesichert, mit 14 Sicherungen pro Konto. Lade den automatischen Verlauf, um eine frühere Ansicht zu prüfen. Heruntergeladene Einstellungs-JSONs lassen sich im Sicherungsbereich prüfen und wiederherstellen. Wandprofile enthalten Anzeigeeinstellungen, aber keine Medienquellen oder Schnellaktionsinhalte. Bestehende Verknüpfungen passender Profile bleiben erhalten.
 
 **Profilbilder:** Wähle im ZIP-Sicherungsumfang **Profilbilder**, um nur die gespeicherten Bilder der Haushaltsmitglieder zu sichern. Die Wiederherstellung ändert ausschließlich enthaltene Bilder bereits vorhandener Mitglieder mit passender ID. Die vollständige Haushaltssicherung enthält auch Profilbilder und lokale Rezeptbilder; die Küchensicherung enthält Rezeptbilder. Bewahre diese unverschlüsselten Dateien sicher auf. Automatische Einstellungs- und Layoutverläufe enthalten keine Bilddateien oder externen Wanddisplay-Medienquellen.
 

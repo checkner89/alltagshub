@@ -134,7 +134,7 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) .settings-tabs>button:not(#x){flex:1 1 auto}
 :host :is(main,dialog) .my-task-filters:not(#x){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
 :host :is(main,dialog) .my-task-filters>button:not(#x){padding:6px 4px;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:359px){:host :is(main,dialog) .my-task-filters:not(#x){display:flex;overflow-x:auto;scrollbar-width:none}:host :is(main,dialog) .my-task-filters>button:not(#x){flex:0 0 auto;padding:6px 12px}}
+@media (max-width:600px){:host :is(main,dialog) .my-task-filters:not(#x){display:flex;overflow-x:auto;scrollbar-width:thin;max-width:100%;box-sizing:border-box}:host :is(main,dialog) .my-task-filters>button:not(#x){flex:0 0 auto;padding:6px 10px;overflow:visible;text-overflow:clip}}
 :host main .workspace-sidebar button:not(#x){background:transparent!important;border:0!important;border-radius:10px!important;min-height:40px;padding:8px 12px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:none}
 :host main .workspace-sidebar button:not(#x):hover{background:var(--tonal)!important}
 :host main .workspace-sidebar button[aria-current=page]:not(#x){background:var(--accent-soft)!important;color:var(--ink);font-weight:650}
@@ -672,6 +672,12 @@ export const RELEASE077_CSS=String.raw`
 :host .appearance-choice span{overflow-wrap:normal;word-break:normal;hyphens:auto}
 :host .appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
 
+/* 0.81.1: fit native month inputs and show integration imports without nested cards. */
+:host main [data-external-imports] .org-external-import:not(#x){padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+:host main [data-external-imports] .org-external-import+.org-external-import{border-top:1px solid var(--line)}
+:host main [data-page-section=finance-overview] .head>label:not(#x){min-width:0;max-width:100%;box-sizing:border-box}
+:host main [data-private-filter=month]:not(#x){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+@media(max-width:600px){:host main [data-page-section=finance-overview] .head:not(#x){display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}:host main [data-page-section=finance-overview] .head>label:not(#x){width:100%}:host .studio-grid[data-studio-device=mobile] .studio-widget:not(.studio-editing):not(#x){min-height:0;align-content:start}:host .studio-grid[data-studio-device=mobile] .studio-widget-body:not(#x){flex:0 1 auto;justify-content:flex-start}:host .studio-grid[data-studio-device=mobile] .studio-list:not(#x){align-content:start}}
 /* 0.79.1: one layout per metric row, one disclosure indicator, and quiet calendar controls. */
 :host main:not(.kitchen-shopping-page) .metrics.three:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px}
 :host main:not(.kitchen-shopping-page) .metrics.three>section:not(#x),:host main .family-progress-grid>.family-progress-item:not(#x){display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:stretch;align-items:start;row-gap:5px;min-width:0;margin:0}
