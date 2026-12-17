@@ -103,6 +103,39 @@ class WallPinTests(unittest.TestCase):
         for bad in ({'mode':'website','source':'javascript:alert(1)'},{'mode':'website','source':'https://user:pass@example.org/'},{'mode':'website','source':'https://example.org/?token=x'},{'mode':'camera','source':'sensor.x'},{'scale':101},{'overlays':['clock','clock']},{'actions':[{'id':'q','kind':'wifi','title':'QR','content':'WIFI:P:secret;'}]}):
             with self.assertRaises(ValueError): planner.clean_wall_experience(bad)
 
+    def test_protected_wall_actions_are_not_in_exports(self):
+        import json,base64,io
+        from PIL import Image
+        from household_test.wall_actions import action_key,action_lookup,clean_secret,action_response,prune_secrets,wifi_payload
+        from household_test.backup import export_data
+        actions=[{'id':'qr','title':'Guest Wi-Fi','kind':'wifi_local','content':''},{'id':'note','title':'Note','kind':'private','content':''}]
+        cfg=planner.clean_wall_experience({'actions':actions})
+        wifi=clean_secret('wifi_local',{'ssid':'Fixture;Guest','password':'secret-fixture:123','auth':'WPA','hidden':True})
+        self.assertIn(r'S:Fixture\;Guest;',wifi_payload(wifi))
+        self.assertIn(r'P:secret-fixture\:123;',wifi_payload(wifi))
+        qr=action_response('wifi_local',wifi)
+        self.assertEqual(set(qr),{'qr'})
+        with Image.open(io.BytesIO(base64.b64decode(qr['qr']))) as image:
+            self.assertEqual(image.format,'PNG')
+            self.assertEqual(image.width,image.height)
+        data=planner.initial()
+        data['settings']={'wall_experience':cfg,'wall_action_secrets':{action_key('','qr'):{'kind':'wifi_local','value':wifi},action_key('','note'):{'kind':'private','value':'private-fixture'}}}
+        self.assertEqual(action_lookup(data,'','qr')['kind'],'wifi_local')
+        self.assertIsNone(action_lookup(data,'other','qr'))
+        self.assertEqual(action_response('private','private-fixture'),{'text':'private-fixture'})
+        for projection in (planner.preferences(data),export_data(data,'all')):
+            encoded=json.dumps(projection)
+            self.assertNotIn('secret-fixture',encoded)
+            self.assertNotIn('private-fixture',encoded)
+            self.assertNotIn('wall_action_secrets',encoded)
+        self.assertFalse(can_endpoint({'role':'kiosk'},'wall',{'action':'secret_read'}))
+        with self.assertRaises(ValueError): planner.clean_wall_experience({'actions':[dict(actions[0],content='secret-fixture')]})
+        data['settings']['wall_experience']['actions'].pop(0)
+        prune_secrets(data)
+        self.assertNotIn(action_key('','qr'),data['settings']['wall_action_secrets'])
+        for bad in ({'ssid':'','password':'secret'},{'ssid':'x','password':'','auth':'WPA'},{'ssid':'x','password':'a','auth':'unknown'}):
+            with self.assertRaises(ValueError): clean_secret('wifi_local',bad)
+
     def test_wall_profiles_are_bounded_and_display_only(self):
         profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_weather':True,'wall_weather_entity':'weather.home'},
                  'order':['weather','calendar','meals','shopping'],'size':'widgets','people':['p1'],'calendars':['calendar.home']}

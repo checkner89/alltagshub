@@ -22,9 +22,10 @@ const isoDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 function wallScope(p){return JSON.stringify([p.hass?.user?.id||'',p.hass?.user?.is_admin===true,p.accessEpoch||0,p.accessSession||''])}
 function canWall(p){return !!(p.hass?.user?.id&&p.data&&!p.demoActive&&!p.data.access?.restricted&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard)}
 function clearWall(p){
- const old=p.wallState,was=p.wallMode;p.wallState=null;p.wallMode=false;
+ const old=p.wallState,was=p.wallMode;if(old)clearAction(old);p.wallState=null;p.wallMode=false;
  clearInterval(p.wallTimer);p.wallTimer=null;
  if(old?.fullscreenListener)p.ownerDocument?.removeEventListener('fullscreenchange',old.fullscreenListener,true);
+ if(old?.visibilityListener)p.ownerDocument?.removeEventListener('visibilitychange',old.visibilityListener,true);
  try{old?.wake?.release?.()?.catch?.(()=>{})}catch{}
  if(was&&p.ownerDocument?.fullscreenElement===p)try{p.ownerDocument.exitFullscreen()?.catch?.(()=>{})}catch{}
  p.shadowRoot?.querySelector('.wall')?.remove();
@@ -54,7 +55,7 @@ function safeHttps(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!
 function localMedia(p,raw){try{const base=p.ownerDocument.defaultView.location.origin,u=new URL(raw,base);return u.origin===base&&['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}}
 function entityMedia(p,id,domain){if(typeof id!=='string'||!id.startsWith(domain+'.'))return '';const entity=p.hass?.states?.[id],raw=entity?.attributes?.entity_picture;if(!entity||['unknown','unavailable'].includes(entity.state)||typeof raw!=='string'||!/^\/(?:api\/(?:camera_proxy\/|image_proxy\/|image\/serve\/)|local\/)[^\s\\]+$/.test(raw))return '';return localMedia(p,raw)}
 function actionScope(p){const profile=activeProfile(p);return profile?.experience?profile.id:''}
-function clearAction(s){s.actionId='';s.actionResult=null;s.actionPending=null;s.actionError='';s.actionExpires=0}
+function clearAction(s){clearTimeout(s.actionTimer);s.actionTimer=null;s.actionId='';s.actionResult=null;s.actionPending=null;s.actionError='';s.actionExpires=0}
 function isProtected(action){return ['private','wifi_local'].includes(action.kind)}
 function liveCamera(p,t,saver,cfg,appendMedia,fallback){
  const entity=p.hass?.states?.[cfg.source],src=entityMedia(p,cfg.source,'camera');
@@ -289,7 +290,7 @@ function renderQuickAction(p,t,root,action){
  const s=state(p),overlay=el(p,'div',null,'wall-action-overlay');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','wall-action-title');
  const card=el(p,'div',null,'wall-action-panel'),title=el(p,'h2',action.title);title.id='wall-action-title';card.append(title);
  if(isProtected(action)){
-  const result=s.actionResult,validResult=result?.id===action.id&&result.scope===actionScope(p)&&Date.now()<s.actionExpires;
+  const result=s.actionResult,validResult=result?.id===action.id&&result.kind===action.kind&&result.scope===actionScope(p)&&Date.now()<s.actionExpires;
   if(validResult){
    if(action.kind==='wifi_local'&&typeof result.qr==='string'&&result.qr.length<=250000&&/^[A-Za-z0-9+/]+={0,2}$/.test(result.qr)){const img=el(p,'img',null,'wall-qr-image');img.alt=t('Gäste-WLAN QR-Code','Guest Wi-Fi QR code');img.src='data:image/png;base64,'+result.qr;card.append(img)}
    else if(action.kind==='private'&&typeof result.text==='string')card.append(el(p,'p',result.text,'wall-action-text'));
@@ -297,7 +298,7 @@ function renderQuickAction(p,t,root,action){
   }else{
    const label=el(p,'label',t('PIN zur Anzeige eingeben','Enter PIN to reveal'),'settings-field'),input=el(p,'input');input.type='password';input.inputMode='numeric';input.autocomplete='off';input.maxLength=8;input.dataset.wallFocus='action-pin';label.append(input);card.append(label);
    const unlock=button(p,t('Anzeigen','Reveal'),async()=>{if(s.actionPending)return;const pin=input.value;input.value='';if(!/^\d{4,8}$/.test(pin)){s.actionError=t('Bitte eine gültige PIN eingeben.','Enter a valid PIN.');p.render();return}const token={};s.actionPending=token;s.actionError='';const scope=actionScope(p),valid=()=>current(p,s)&&p.wallMode&&s.actionId===action.id&&s.actionPending===token&&actionScope(p)===scope;unlock.disabled=true;
-    try{const r=await p.request('wall',{action:'secret_read',profile:scope,id:action.id,pin});if(!valid())return;if(r?.ok){s.actionResult={id:action.id,scope,qr:r.qr,text:r.text};s.actionExpires=Date.now()+60000;s.focusAfter='action-close'}else s.actionError=r?.wait?t('Bitte '+r.wait+' Sekunden warten.','Wait '+r.wait+' seconds.'):t('Falsche PIN.','Wrong PIN.')}
+    try{const r=await p.request('wall',{action:'secret_read',profile:scope,id:action.id,pin});if(!valid())return;if(r?.ok){s.actionResult={id:action.id,kind:action.kind,scope,qr:r.qr,text:r.text};s.actionExpires=Date.now()+60000;clearTimeout(s.actionTimer);s.actionTimer=setTimeout(()=>{if(current(p,s)&&p.wallMode&&s.actionId===action.id){s.actionResult=null;s.actionExpires=0;s.focusAfter='action-pin';p.render()}},60000);s.focusAfter='action-close'}else s.actionError=r?.wait?t('Bitte '+r.wait+' Sekunden warten.','Wait '+r.wait+' seconds.'):t('Falsche PIN.','Wrong PIN.')}
     catch{if(valid())s.actionError=t('Geschützter Inhalt nicht verfügbar. PIN, Berechtigung und Konfiguration prüfen.','Protected content unavailable. Check PIN, permissions and configuration.')}
     finally{if(valid()){s.actionPending=null;p.render()}}},'wall-action-button');unlock.disabled=!!s.actionPending;card.append(unlock);
    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();unlock.click()}});
@@ -399,6 +400,7 @@ function renderWall(p,t,locale){
   };
   p.ownerDocument?.addEventListener('fullscreenchange',s.fullscreenListener,true)
  }
+ if(!s.visibilityListener){s.visibilityListener=()=>{if(current(p,s)&&p.wallMode&&p.ownerDocument.hidden){clearAction(s);s.videoUrl='';s.videoPending=null;s.saver=false;p.render()}};p.ownerDocument.addEventListener('visibilitychange',s.visibilityListener,true)}
  if(!p.wallTimer)p.wallTimer=setInterval(()=>tick(p,t,locale),15000);
  loadEvents(p);loadForecast(p,t);if(s.saver&&experience(p).mode==='video')loadSaverVideo(p,t);
 }

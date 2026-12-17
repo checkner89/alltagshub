@@ -1870,6 +1870,8 @@ async def ws_wall(hass,connection,msg):
             item=rt['data'].get('settings',{}).get('wall_action_secrets',{}).get(key)
             if not item or item.get('kind')!=entry['kind']: raise ValueError('Inhalt nicht hinterlegt.')
             response=await hass.async_add_executor_job(action_response,entry['kind'],item['value'])
+            if await authorize(hass,rt,connection,msg,'wall') is None: return
+            if rt['data'].get('settings',{}).get('wall_pin_hash','')!=stored or rt['data'].get('settings',{}).get('wall_action_secrets',{}).get(key)!=item or action_lookup(rt['data'],scope,aid)!=current: raise PermissionError('Not authorized')
             connection.send_result(msg['id'],{'ok':True,**response}); return
         except PermissionError: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
         except (ValueError,TypeError,KeyError): connection.send_error(msg['id'],'invalid_input','Geschützte Aktion nicht verfügbar.'); return

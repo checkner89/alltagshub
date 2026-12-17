@@ -87,6 +87,7 @@ export const RULES_CSS = String.raw`
 :host main .week-controls>button:not(#x){min-width:44px;min-height:44px}
 :host main .meal-templates .private-row:not(#x){border:0;padding:0;background:transparent;box-shadow:none}
 :host main .alltagshub-ai:has(.meal-suggest-mode) .ai-main>summary:not(#x){display:none}
+@media(max-width:900px){:host main .meal-list .meal-entry:not(#x){flex-wrap:wrap;align-items:flex-start}:host main .meal-list .meal-entry-main:not(#x){flex:1 1 100%;width:100%;box-sizing:border-box}:host main .meal-list .meal-actions:not(#x){flex:1 1 100%;flex-wrap:wrap;min-width:0;padding:0 6px 6px;box-sizing:border-box}:host main .meal-list .meal-actions button:not(#x){max-width:100%;white-space:normal;overflow-wrap:anywhere}}
 @media (max-width:600px){:host main .meal-list .meal-day:not(#x){grid-template-columns:minmax(0,1fr);gap:8px}:host main .meal-list .meal-day-date:not(#x){flex-direction:row;align-items:baseline;gap:8px;padding:0}:host main .meal-list .meal-entry:not(#x){grid-column:1/-1}:host main .meal-list .meal-slot-add:not(#x){min-height:44px}}
 :host main .meal-impact-preview:not(#x){border:0;padding:0;margin-block:8px}
 :host main .meal-editor-actions:not(#x){justify-content:flex-start;border-top:0;padding-top:0}
