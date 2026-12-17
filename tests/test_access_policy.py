@@ -384,6 +384,8 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.results[-1][1]["balance_cents"],0)
         await call(kid,"ws_reward","wallet_wish_add",user_id=other.id,revision=1,title="Book",cents=1000)
         self.assertEqual(self.results[-1][1]["wishes"][0]["title"],"Book")
+        await call(kid,"ws_platform","family_notice_add",revision=0,title="Unauthorized",message="No")
+        self.assertEqual(self.errors[-1][1],"unauthorized")
         await call(kid,"ws_platform","family_goal_add",revision=0,title="Walk",target=4)
         self.assertEqual(self.errors[-1][1],"unauthorized")
         await call(admin,"ws_platform","family_activity_add",revision=0,title="Walk",date="2026-12-07",kind="walk",route="https://www.komoot.com/tour/123",token="unlocked")
