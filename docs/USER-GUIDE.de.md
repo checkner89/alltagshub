@@ -244,7 +244,7 @@ Mela-Dateien importierst du unter **Rezepte**.
 
 ### Vorratsverwaltung
 
-Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Bedarf Ablaufdatum erfassen. Warn-, Einkaufs- und Zielbestand getrennt konfigurieren. Beim Verbrauch die Menge explizit abbuchen oder den Bestand korrigieren. Optionales automatisches Ergänzen der Einkaufsliste muss aktiviert werden; bereits offene gleichnamige Artikel werden nicht dupliziert. Wiederhergestellte Vorräte aktivieren die Automatik nicht von selbst.
+Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Bedarf Ablaufdatum erfassen. Warn-, Einkaufs- und Zielbestand getrennt konfigurieren. Beim Verbrauch die Menge explizit abbuchen oder den Bestand korrigieren. Optionales automatisches Ergänzen der Einkaufsliste muss aktiviert werden; bereits offene gleichnamige Artikel werden nicht dupliziert. Wiederhergestellte Vorräte aktivieren die Automatik nicht von selbst. Wochenvorschläge reservieren jede Charge nur einmal und berücksichtigen dabei den geplanten Kochtag. Geeignete Chargen mit dem frühesten eingetragenen Datum werden zuerst verwendet. Die Verbrauchsvorschau beim Kochen schließt Chargen nach ihrem erfassten Datum aus; beim Bestätigen wird dies erneut geprüft. Manuelle Bestandsbuchungen bleiben möglich. Das Datum allein sagt nichts über die Genießbarkeit aus.
 
 ![Vorratsverwaltung – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pantry.png)
 
