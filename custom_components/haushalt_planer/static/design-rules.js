@@ -845,4 +845,31 @@ export const KITCHEN081_CSS = `
 :host main .finance-month-metrics strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 :host main .finance-secondary-add:not(#x){min-height:44px}
 @media(max-width:420px){:host main .finance-filter-disclosure .private-filter{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}}
+
+/* 0.81.1: compact everyday shopping, meal rows, and goal values. */
+:host main .shopping-store-choice{min-width:0;max-width:100%;flex:1 1 160px}
+:host main .shopping-store-choice label{margin:0}
+:host main .shopping-store-choice select{width:100%;min-width:0;max-width:100%}
+:host main .shopping-profile-settings:not(#x){width:100%;min-height:44px;margin-top:8px;white-space:normal;text-align:start}
+:host main .store-management{display:grid;gap:8px;min-width:0}
+:host main .store-management label{margin:0}
+:host main .store-management :is(button,select){min-height:44px;max-width:100%;white-space:normal}
+:host main .store-management .kitchen-order{min-width:0;gap:6px}
+:host main .family-progress-grid>.family-progress-item:not(#x){grid-row:span 4;grid-template-rows:subgrid;row-gap:4px}
+:host main .family-progress-grid>.family-progress-item>strong:not(#x){font-size:clamp(20px,5vw,25px)}
+:host main .family-progress-grid>.family-progress-item>.family-goal-status{grid-row:3;color:var(--muted);font-size:var(--fs-caption,13px);line-height:1.2}
+:host main .family-progress-grid>.family-progress-item>progress{grid-row:4;height:6px}
+:host main .meal-week [data-action=meal-toggle-past]:not(#x),:host main .meal-week [data-action=meal-toggle-extras]:not(#x),:host main .meal-week [data-action=meal-month-open]:not(#x){min-height:44px;font-size:var(--fs-caption,13px);white-space:normal;padding:6px 12px;margin:6px 4px 0 0}
+:host main .meal-list .meal-day-past:not(#x){opacity:1}
+:host main .meal-list .meal-day-past .meal-day-date{color:var(--muted)}
+:host main .meal-list .meal-actions .meal-copy:not(#x){border:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink);font-size:var(--fs-label);padding:6px 12px!important;min-height:44px}
+@media(max-width:600px){
+ :host main .meal-list .meal-entry:not(#x){display:grid;grid-template-columns: minmax(0,1fr);align-items:start;padding:8px;gap:6px}
+ :host main .meal-list .meal-entry:has(.week-meal-picture):not(#x){grid-template-columns:40px minmax(0,1fr)}
+ :host main .meal-list .week-meal-picture:not(#x){margin:0}
+ :host main .meal-list .meal-entry-main:not(#x){padding:4px!important;width:100%;min-width:0}
+ :host main .meal-list .meal-actions:not(#x){grid-column:1/-1;width:100%;padding:0;justify-content:flex-end}
+ :host main .meal-list .meal-actions button:not(#x){min-height:44px;min-width:44px}
+ :host main .family-progress-grid>.family-progress-item>:first-child:not(#x){font-size:var(--fs-label,13px)}
+}
 `;

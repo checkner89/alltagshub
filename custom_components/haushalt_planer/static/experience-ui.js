@@ -885,11 +885,11 @@ function familyProgressUI(p,t,main){
  const personal=focus.personal,goals=Array.isArray(focus.goals)?focus.goals:[];if(!personal&&!goals.length)return;
  const section=el(p,'section');section.className='family-progress';section.append(el(p,'h2',t('Punkte & Ziele','Points & goals')));
  const grid=el(p,'div');grid.className='family-progress-grid';
- const progress=(title,done,total)=>{const card=el(p,'div');card.className='family-progress-item';card.append(el(p,'h3',title),el(p,'strong',total>0&&done>=total?t('Ziel erreicht','Goal reached')+' · '+done:String(done)+' / '+String(total)));if(total>0){const bar=el(p,'progress');bar.max=total;bar.value=Math.min(total,done);bar.setAttribute('aria-label',title);card.append(bar)}return card};
+ const progress=(title,done,total)=>{const card=el(p,'div');card.className='family-progress-item';card.append(el(p,'h3',title),el(p,'strong',String(done)+' / '+String(total)));if(total>0&&done>=total){const status=el(p,'small',t('Ziel erreicht','Goal reached'));status.className='family-goal-status';card.append(status)}if(total>0){const bar=el(p,'progress');bar.max=total;bar.value=Math.min(total,done);bar.setAttribute('aria-label',title);card.append(bar)}return card};
  const tile=(title,value,target)=>{const b=el(p,'button');b.type='button';b.className='family-progress-item is-link';b.append(el(p,'span',title),el(p,'strong',value));b.addEventListener('click',()=>go(p,target));return b};
  if(personal){if(p.tab!=='dashboard'){const own=tile(t('Meine Aufgaben diese Woche','My tasks this week'),String(personal.done)+' / '+String(personal.total),'my-tasks');if(personal.total>0){const bar=el(p,'progress');bar.max=personal.total;bar.value=Math.min(personal.total,personal.done);bar.setAttribute('aria-hidden','true');own.append(bar)}grid.append(own)}
- if(Number.isInteger(personal.reward_points)&&p.data?.preferences?.rewards_enabled===true)grid.append(tile(t('Meine Belohnungspunkte','My reward points'),String(personal.reward_points),'rewards'))}
- const labels={xp:t('Gemeinsame Punkte','Shared points'),tasks:t('Gemeinsame Aufgaben','Shared tasks'),team:t('Gemeinsame Beteiligung','Shared participation')};
+ if(Number.isInteger(personal.reward_points)&&p.data?.preferences?.rewards_enabled===true)grid.append(tile(t('Meine Punkte','My points'),String(personal.reward_points),'rewards'))}
+ const labels={xp:t('Gemeinsame Punkte','Shared points'),tasks:t('Gemeinsame Aufgaben','Shared tasks'),team:t('Beteiligung','Participation')};
  for(const goal of goals){if(labels[goal.id]&&goal.target>0)grid.append(progress(labels[goal.id],goal.current,goal.target))}
  if(!grid.children.length)return;
  section.append(grid);const intro=main.querySelector('.pageintro');if(intro)intro.after(section);else main.prepend(section);
@@ -1079,7 +1079,7 @@ function shoppingWorkspace(p,t,main){
  if(!source||!editor||!counts)return;
  main.classList.add('kitchen-shopping-page');
  const heading=main.querySelector('.pageintro h2');if(heading)heading.textContent=t('Einkaufsliste','Shopping list');
- const toolbar=el(p,'div');toolbar.className='shopping-workflow-toolbar';source.before(toolbar);toolbar.append(source);
+ const toolbar=el(p,'div');toolbar.className='shopping-workflow-toolbar';source.before(toolbar);toolbar.append(source);const order=main.querySelector('.shopping-store-choice');if(order)toolbar.append(order);
  const hint=el(p,'small','');hint.className='shopping-workflow-hint';toolbar.after(hint);
  const layout=el(p,'div'),primary=el(p,'div'),side=el(p,'aside');layout.className='shopping-workspace';primary.className='shopping-workspace-main';side.className='shopping-workspace-side';side.setAttribute('aria-label',t('Weitere Einkaufsfunktionen','Additional shopping tools'));
  editor.before(layout);layout.append(primary,side);
@@ -1113,6 +1113,7 @@ function shoppingWorkspace(p,t,main){
  }
  const ai=main.querySelector('.alltagshub-ai');if(ai)side.append(ai);
  const management=main.querySelector('.shopping-management');if(management){const h=el(p,'h2',t('Listen & Produkte','Lists & products'));management.prepend(h);side.append(management)}
+ if(p.hass?.user?.is_admin&&p.shoppingSource==='local'){const settings=btn(p,t('Supermarktprofile verwalten','Manage supermarket profiles'),()=>{if(p.busy||p.activeDialog||p.hasActiveEditor?.()||p.shoppingDraft?.id||p.shoppingDraft?.name?.trim())return;p.settingOpen=[...new Set([...(p.settingOpen||[]),'shopping'])];p.openSettings('edit-general');p.shadowRoot.querySelector('[data-settings-group="shopping"]')?.scrollIntoView({block:'nearest'})});settings.className='shopping-profile-settings';settings.dataset.storeSettings='true';if(management)management.append(settings);else side.append(settings)}
  if(!side.children.length)side.hidden=true;
 }
 function pantryWorkspace(p,t,main){
