@@ -6,7 +6,11 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 Prüfe einen lokalen Haushaltsüberblick und bestätige Aufgabenerledigungen ausdrücklich über Home Assistant.
 
+### Handlungsbedarf
+- **Assist:** Nutze ein authentifiziertes Konto und bestätige Aufgabenerledigungen im selben Gespräch. Anonyme Sprachzugriffe entfallen.
+
 ### Neu
+- **Assist:** Frage den lokalen Wochenüberblick in neun Sprachen ab.
 - **KI-Assistent:** Prüfe Planungsvorschläge für sieben Tage anhand aggregierter Anzahlen nach ausdrücklicher Zustimmung.
 - **Home Assistant:** Rufe aggregierte Planungszahlen für sieben Tage ab und prüfe eine Aufgabe vor der Bestätigung.
 

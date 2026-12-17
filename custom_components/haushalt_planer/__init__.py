@@ -1903,32 +1903,73 @@ def register_voice(hass,rt,entry):
         entity=getattr(result,'entities',{}).get(key)
         return str(getattr(entity,'value','') or getattr(entity,'text','') or '').strip()
     def ready(): return hass.data.get(DOMAIN) is rt
+    async def voice_identity(user_input):
+        if not ready(): return None
+        context=getattr(user_input,'context',None)
+        uid=getattr(context,'user_id',None)
+        user=await hass.auth.async_get_user(uid) if uid else None
+        if not policy.valid_user(user): return None
+        role=policy.profile_for(rt['policy'],user)
+        if role['role'] in policy.RESTRICTED or role['managed'] or not role['others'] or rt['data'].get('settings',{}).get('password_hash'): return None
+        return user
+    def denied(user_input):
+        return voice.connected_answer('denied',german(user_input))
     async def meals(user_input,result):
-        if not ready(): return None
-        return voice.meals_answer(rt['data'],dt_util.now().date(),german(user_input))
+        async with rt['lock']:
+            if not await voice_identity(user_input) or not preferences(rt['data'])['meals_enabled']: return denied(user_input)
+            return voice.meals_answer(rt['data'],dt_util.now().date(),german(user_input))
     async def tasks(user_input,result):
-        if not ready(): return None
-        return voice.tasks_answer(rt['data'],dt_util.now().date(),german(user_input))
+        async with rt['lock']:
+            if not await voice_identity(user_input): return denied(user_input)
+            return voice.tasks_answer(rt['data'],dt_util.now().date(),german(user_input))
     async def person(user_input,result):
-        if not ready(): return None
-        return voice.person_answer(rt['data'],dt_util.now().date(),slot(result,'name'),german(user_input))
+        async with rt['lock']:
+            if not await voice_identity(user_input): return denied(user_input)
+            return voice.person_answer(rt['data'],dt_util.now().date(),slot(result,'name'),german(user_input))
     async def shopping(user_input,result):
-        if not ready(): return None
-        return voice.shopping_answer(rt['data'],german(user_input))
+        async with rt['lock']:
+            if not await voice_identity(user_input) or not preferences(rt['data'])['shopping_enabled']: return denied(user_input)
+            return voice.shopping_answer(rt['data'],german(user_input))
+    async def overview(user_input,result):
+        async with rt['lock']:
+            if not await voice_identity(user_input): return denied(user_input)
+            report=connected_household.week_overview(rt['data'],dt_util.now().date())
+            return voice.connected_answer('overview',german(user_input),n=sum(x['open_tasks'] for x in report['days']))
     async def complete(user_input,result):
-        if not ready(): return None
+        conversation_id=getattr(user_input,'conversation_id',None)
         spoken=slot(result,'task')[:120]
-        def mutate(data,today):
-            row=voice.find_task(data,today,spoken)
-            if row is not None:
-                complete_checked(data,row,True,dt_util.now()); row['completion_source']='voice'
-            return dict(row) if row else None
-        try: row=await rt['apply'](mutate,'voice')
-        except HomeAssistantError: return None
-        return voice.completed_answer(row,spoken,german(user_input))
+        async with rt['lock']:
+            user=await voice_identity(user_input)
+            if not user or not isinstance(conversation_id,str) or not conversation_id: return denied(user_input)
+            row=voice.unique_today_task(rt['data'],dt_util.now().date(),spoken)
+            if not row: return voice.connected_answer('stale',german(user_input))
+            rid=row['id']
+        try:
+            preview=await hass.services.async_call(DOMAIN,'connected_preview',{'task_id':rid},blocking=True,return_response=True,context=user_input.context)
+        except HomeAssistantError: return voice.connected_answer('stale',german(user_input))
+        async with rt['lock']:
+            if not await voice_identity(user_input): return denied(user_input)
+            pending=rt.setdefault('voice_previews',{})
+            now=monotonic()
+            for key in list(pending):
+                if pending[key][0]<=now: del pending[key]
+            if len(pending)>=100: return voice.connected_answer('stale',german(user_input))
+            pending[(user.id,conversation_id)]=(now+120,preview['confirmation_token'],preview['name'],preview['date'])
+        return voice.connected_answer('preview',german(user_input),name=preview['name'],date=preview['date'])
+    async def confirm(user_input,result):
+        conversation_id=getattr(user_input,'conversation_id',None)
+        async with rt['lock']:
+            user=await voice_identity(user_input)
+            if not user or not isinstance(conversation_id,str) or not conversation_id: return denied(user_input)
+            record=rt.get('voice_previews',{}).pop((user.id,conversation_id),None)
+            if not record or record[0]<=monotonic(): return voice.connected_answer('stale',german(user_input))
+        try:
+            await hass.services.async_call(DOMAIN,'connected_confirm',{'confirmation_token':record[1],'confirmed':True},blocking=True,return_response=True,context=user_input.context)
+        except HomeAssistantError: return voice.connected_answer('stale',german(user_input))
+        return voice.completed_answer({'name':record[2]},record[2],german(user_input))
     try:
         manager=get_agent_manager(hass)
-        for key,handler in (('meals',meals),('tasks',tasks),('person',person),('shopping',shopping),('complete',complete)):
+        for key,handler in (('meals',meals),('tasks',tasks),('person',person),('shopping',shopping),('overview',overview),('confirm',confirm),('complete',complete)):
             entry.async_on_unload(manager.register_trigger(TriggerDetails(sentences=voice.SENTENCES[key],callback=handler)))
     except Exception:  # noqa: BLE001 - Assist is optional; the integration works without it
         _LOGGER.debug('Alltagshub voice sentences not registered',exc_info=True)

@@ -187,3 +187,5 @@ School calendars can be connected through supported HA calendar integrations and
 Connected household services provide a local aggregate overview and explicit task completion previews for authorized HA accounts.
 
 Optional AI weekly suggestions use aggregate counts only, with your explicit consent.
+
+Authenticated Assist requests support local weekly counts and explicit task confirmation.

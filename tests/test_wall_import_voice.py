@@ -294,3 +294,10 @@ class VoiceTests(unittest.TestCase):
 
 
 if __name__=='__main__': unittest.main()
+
+
+class ConnectedVoiceTests(unittest.TestCase):
+    def test_confirm_and_overview_sentences_in_all_languages(self):
+        self.assertEqual(set(voice.CONNECTED_TEXT),set(voice.LANGUAGES))
+        self.assertIn('alltagshub confirm task',voice.SENTENCES['confirm'])
+        self.assertIn('3 open tasks',voice.connected_answer('overview','en',n=3))

@@ -12,6 +12,19 @@ from .ha_bridge import SLOT_ORDER, norm, week_rows
 LANGUAGES=('de','en','fr','nl','pl','da','es','it','sv')
 
 SENTENCES={
+ 'overview':[
+  'wie sieht die nächste woche im haushalt aus','alltagshub wochenüberblick',
+  'alltagshub weekly overview','how does our household week look',
+  'alltagshub aperçu de la semaine','alltagshub weekoverzicht',
+  'alltagshub plan tygodnia','alltagshub ugeoversigt',
+  'alltagshub resumen semanal','alltagshub riepilogo settimanale','alltagshub veckoöversikt',
+ ],
+ 'confirm':[
+  'alltagshub aufgabe bestätigen','alltagshub confirm task',
+  'alltagshub confirmer la tâche','alltagshub taak bevestigen',
+  'alltagshub potwierdź zadanie','alltagshub bekræft opgave',
+  'alltagshub confirmar tarea','alltagshub conferma attività','alltagshub bekräfta uppgift',
+ ],
  'meals':[
   # de
   'was (gibt es|essen wir|gibts) heute [zu essen|zum essen]',
@@ -285,3 +298,26 @@ def completed_answer(row,spoken,german=True):
     if row is None: return t['not_found'].format(task=spoken)
     who=row.get('person_name') or ''
     return (t['done_by'] if who else t['done']).format(task=row.get('name',''),who=who)
+
+# Spoken completion is deliberately exact and unique, never fuzzy.
+def unique_today_task(data,today,spoken):
+    from .planner import visible_rows
+    wanted=norm(spoken)
+    if not wanted: return None
+    rows=[r for r in visible_rows(data,week_rows(data,today)) if r.get("date")==today.isoformat() and not r.get("done") and norm(r.get("name"))==wanted]
+    return rows[0] if len(rows)==1 else None
+
+CONNECTED_TEXT={
+ 'de':('Bitte nutze ein berechtigtes Konto in Alltagshub.','Aufgabe {name} am {date} erledigen? Sage: Alltagshub Aufgabe bestätigen.','Keine gültige Vorschau. Bitte frage erneut.','Nächste sieben Tage: {n} offene Aufgaben in gespeicherten Wochen. Zukünftige Wochen können fehlen.'),
+ 'en':('Use an authorized account in Alltagshub.','Complete {name} on {date}? Say: Alltagshub confirm task.','No valid preview. Please ask again.','Next seven days: {n} open tasks in recorded weeks. Future weeks may be missing.'),
+ 'fr':('Utilisez un compte autorisé dans Alltagshub.','Terminer {name} le {date} ? Dites : Alltagshub confirmer la tâche.','Aucun aperçu valide. Réessayez.','Sept prochains jours : {n} tâches ouvertes dans les semaines enregistrées. Des semaines futures peuvent manquer.'),
+ 'nl':('Gebruik een bevoegd account in Alltagshub.','{name} op {date} voltooien? Zeg: Alltagshub taak bevestigen.','Geen geldig voorbeeld. Vraag opnieuw.','Komende zeven dagen: {n} open taken in opgeslagen weken. Toekomstige weken kunnen ontbreken.'),
+ 'pl':('Użyj uprawnionego konta w Alltagshub.','Ukończyć {name} dnia {date}? Powiedz: Alltagshub potwierdź zadanie.','Brak ważnego podglądu. Zapytaj ponownie.','Najbliższe siedem dni: {n} otwartych zadań w zapisanych tygodniach. Może brakować przyszłych tygodni.'),
+ 'da':('Brug en autoriseret konto i Alltagshub.','Udfør {name} den {date}? Sig: Alltagshub bekræft opgave.','Ingen gyldig forhåndsvisning. Spørg igen.','Næste syv dage: {n} åbne opgaver i gemte uger. Fremtidige uger kan mangle.'),
+ 'es':('Usa una cuenta autorizada en Alltagshub.','¿Completar {name} el {date}? Di: Alltagshub confirmar tarea.','No hay una vista previa válida. Pregunta de nuevo.','Próximos siete días: {n} tareas pendientes en semanas guardadas. Pueden faltar semanas futuras.'),
+ 'it':('Usa un account autorizzato in Alltagshub.','Completare {name} il {date}? Di: Alltagshub conferma attività.','Nessuna anteprima valida. Chiedi di nuovo.','Prossimi sette giorni: {n} attività aperte nelle settimane salvate. Potrebbero mancare settimane future.'),
+ 'sv':('Använd ett behörigt konto i Alltagshub.','Slutföra {name} den {date}? Säg: Alltagshub bekräfta uppgift.','Ingen giltig förhandsvisning. Fråga igen.','Kommande sju dagar: {n} öppna uppgifter i sparade veckor. Framtida veckor kan saknas.'),
+}
+
+def connected_answer(kind,lang,**values):
+    return CONNECTED_TEXT[language(lang)][{"denied":0,"preview":1,"stale":2,"overview":3}[kind]].format(**values)

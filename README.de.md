@@ -187,3 +187,5 @@ Schulkalender können über unterstützte HA-Kalenderintegrationen eingebunden u
 Vernetzte Haushaltsdienste bieten einen lokalen aggregierten Überblick und eine ausdrückliche Vorschau vor der Aufgabenerledigung für berechtigte HA-Konten.
 
 Optionale KI-Wochenvorschläge nutzen nur aggregierte Anzahlen nach deiner ausdrücklichen Zustimmung.
+
+Authentifizierte Assist-Anfragen unterstützen lokale Wochenanzahlen und ausdrückliche Aufgabenerledigung.

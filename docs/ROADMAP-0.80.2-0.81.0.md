@@ -208,3 +208,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.11 follow-up: weekly AI briefing
 - Added opt-in seven-day aggregate suggestions to existing AI dashboard widget. No names, titles, IDs, private records or automatic writes. Explicit consent with displayed counts; backend strict schema, whole-household access, response length limits and regression fixtures. Current/next week counts are provisional where marked. Local connected overview and stale preview fixture added. CI and mobile/brand acceptance pending. No release.
+
+### 0.80.11 follow-up: authenticated Assist
+- Extend existing nine-language Assist sentences with a local recorded-week overview and explicit task confirmation. Require authenticated whole-household, unmanaged access and no household password for voice; anonymous or restricted calls cannot read or write. Exact unique task on today's plan only, same conversation and account, reuse two-minute revision-bound service preview, no token spoken. Existing fuzzy immediate voice completion is intentionally retired. Some voice devices lack a user or conversation ID and must use the panel. Added runtime permission regression and documentation; end-to-end voice confirmation and current HA runtime not yet verified. No release.
