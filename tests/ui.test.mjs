@@ -1,3 +1,4 @@
+import {findFaq} from '../custom_components/haushalt_planer/static/faq-center.js';
 import * as kitchenStudio from '../custom_components/haushalt_planer/static/kitchen-studio.js';
 import {taskMutationNotice} from '../custom_components/haushalt_planer/static/task-feedback.js';
 import {ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient} from '../custom_components/haushalt_planer/static/recipe-quantity.js';
@@ -724,4 +725,15 @@ test('kitchen 081 explicit imperial conversion preserves source and matches stoc
  const markup=kitchenStudio.structuredIngredientMarkup(panel,r,(a,b)=>b,'en');
  assert.match(markup,/1 lb Flour/);assert.match(markup,/453\.5924 g/);assert.match(markup,/59\.1471 ml/);
  const missing=kitchenStudio.structuredShopping(panel,r);assert.deepEqual(missing.map(x=>x.name),['Milk','Oil']);assert.equal(missing[1].quantity,'1 cup');assert.equal(r.ingredient_rows[0].unit,'lb');
+});
+
+
+test('FAQ accent-insensitive search, topics, permission filter and language fallback',()=>{
+ const groups=new Set(['kitchen','finance']);const allowed=new Set(['recipes']);
+ const query={groups,allowed,language:'de'};
+ assert.ok(findFaq({...query,query:'portionszahl'}).some(x=>x.question.includes('Portionszahl')));
+ assert.ok(findFaq({...query,query:'kuche'}).length>0);
+ assert.equal(findFaq({...query,group:'finance'}).length,0);
+ assert.equal(findFaq({...query,query:'zzzzz'}).length,0);
+ assert.ok(findFaq({...query,language:'fr',query:'servings'}).some(x=>x.question.includes('servings')));
 });

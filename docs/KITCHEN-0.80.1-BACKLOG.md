@@ -105,3 +105,5 @@ Die neuen Codepfade sind noch nicht vollständig in CI und Live-E2E abgenommen. 
 ## Zusatzumfang: Hilfe-Center
 
 - Code: lokal durchsuchbares FAQ in Hilfe & Tutorials (19 Fragen, DE/EN, Themenfilter, Verfügbarkeitsfilter, aufklappbare Antworten). Weitere Sprachen verwenden englische FAQ-Inhalte. Browserprüfung und Screenshot-Capture ergänzt; Ausführung und Live-Abnahme offen.
+
+CI-Fix: Browser-Testserver liefert die beiden neuen Module kitchen-studio.js und faq-center.js explizit aus. Der vorherige Browserlauf scheiterte beim dynamischen Import; erneute Ausführung erforderlich.
