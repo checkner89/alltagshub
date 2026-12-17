@@ -1,6 +1,6 @@
 # Alltagshub release and documentation contract
 
-For every user-facing change, keep both README files and docs/USER-GUIDE.de.md + docs/USER-GUIDE.en.md current in the same PR. Update actual instructions, names, constraints and screenshots, not just version strings. Keep the Marketplace README an approachable overview with an installation path and full guide links. Put release history in CHANGELOG.md, not the README. README.md is English and is the Marketplace page; README.de.md is the German version.
+For every user-facing change, keep both README files and docs/USER-GUIDE.de.md + docs/USER-GUIDE.en.md current in the same PR. Update actual instructions, names, constraints and screenshots, not just version strings. Keep the Marketplace README an approachable overview with an installation path and full guide links. Put release history in CHANGELOG.md, not the README. Both READMEs must end with their License / Lizenz section and its license notice. Never append feature notes after it; keep detailed changes in the changelogs and guides. README.md is English and is the Marketplace page; README.de.md is the German version.
 
 Screenshot files are captured using the real production frontend and fictional fixtures in tests/browser.test.mjs (ALLTAGSHUB_CAPTURE=1). Never use a user's live HA data, tokens, addresses, financial or child records. Use the demo banner for simplified demo views. For new UI/screens, add or revise the capture route and both guides; ensure the automated capture passes.
 
