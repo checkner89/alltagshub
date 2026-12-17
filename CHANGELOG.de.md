@@ -4,6 +4,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.80.1
 
+- Hilfe & Tutorials mit lokal durchsuchbarem FAQ, Themenfilter und aufklappbaren Antworten (Deutsch und Englisch).
 - Strukturierte Rezeptzutaten mit Mengen, Einheiten, Gruppen, optionalen Zutaten, Grundvorräten und Kochschritt-Zuordnung.
 - Tags, manuelle Kochbücher, Haushaltsbewertungen, Nährwerte je Portion und Kochhistorie. Neue Filter nach Kochzeit, Bewertung und Tags.
 - Wochenplanung mit Kochzeit- und Tagesregeln, Urlaubsausschluss und bestätigter Sammelübernahme. Mahlzeiten kopieren oder per Drag & Drop als Entwurf verschieben; Frühstück und Snacks einblenden.

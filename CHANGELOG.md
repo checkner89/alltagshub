@@ -4,6 +4,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.80.1
 
+- Help & tutorials includes a locally searchable FAQ, topic filters and expandable answers (German and English).
 - Structured recipe ingredients with quantities, units, groups, optional ingredients, staples and cooking-step links.
 - Tags, manual cookbooks, household ratings, nutrition per serving and cooking history. Filters for cooking time, rating and tags.
 - Weekly planning with time and weekday rules, vacation exclusion and confirmed batch adoption. Copy meals or drag and drop into a draft; show breakfast and snacks.

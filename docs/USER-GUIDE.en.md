@@ -12,6 +12,10 @@ Start the guided tour from the dashboard or reopen it through the ellipsis menu 
 
 Additional tours cover the kitchen, tasks and home, family, finances, AI, wall display and what's new. Unavailable modules are hidden. Eligible child profiles have a separate practice mission. Tours do not start over active drafts or protected sessions.
 
+**FAQ:** Open the ellipsis menu → Help & tutorials → Search FAQ. Search by question or keyword, or choose a topic. Expand an answer to read it. Search runs locally and never changes household data; unavailable areas are hidden. German and English, with English fallback for other languages.
+
+![FAQ on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-faq-mobile.png)
+
 ![Guided tour on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-guided-tour-mobile.png)
 
 ## Design & colors

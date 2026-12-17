@@ -1,3 +1,4 @@
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.80.1';
 import {tourText} from './guided-tour-copy.js?v=0.80.1';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
@@ -108,7 +109,7 @@ function go(p,r){
  }
  draw(p,r);
 }
-function openCenter(p,r){if(!safeStart(p)){if(available(p)&&!p.busy&&!p.activeDialog)p.editorNotice?.();return}r.active=true;r.group='';r.done=false;r.focus=p.shadowRoot.activeElement;draw(p,r)}
+function openCenter(p,r){if(!safeStart(p)){if(available(p)&&!p.busy&&!p.activeDialog)p.editorNotice?.();return}r.active=true;r.group='';r.faq=false;r.done=false;r.focus=p.shadowRoot.activeElement;draw(p,r)}
 function move(p,r,n){if(r.index+n<0)return;if(r.index+n>=r.ids.length){r.done=true;draw(p,r);return}r.index+=n;go(p,r)}
 function practice(p,r,parent,kind,t){
  const box=el(p,'div');box.className='ah-tour-practice';box.append(el(p,'small',t('Übung · keine echten Daten','Practice · no real data')));
@@ -130,6 +131,17 @@ function practice(p,r,parent,kind,t){
  box.append(out);parent.append(box);
 }
 function targetFor(p,r){const s=steps[r.ids?.[r.index]];if(!s||(!child(p)&&p.tab!==s[0]))return null;for(const selector of s[1].split(',')){const e=p.shadowRoot.querySelector(selector);if(e&&e.getClientRects().length&&e.getBoundingClientRect().width>0)return e}return null}
+function renderFaq(p,r,card){
+ const lang=language(p,p.getAttribute('lang')),de=String(lang).toLowerCase().split(/[-_]/)[0]==='de',t=(a,b)=>de?a:b,allowed=routes(p),groups=new Set(Object.keys(FAQ_GROUPS).filter(g=>g==='home'?allowed.has('my-tasks')||list(p,g).length:list(p,g).length));
+ const form=el(p,'div');form.className='ah-faq';
+ const sl=el(p,'label',t('Frage oder Stichwort','Question or keyword')),search=el(p,'input');search.type='search';search.placeholder=t('z. B. Urlaub, Rezepte','e.g. recipes, tasks');search.maxLength=160;search.value=r.faqQuery||'';sl.append(search);
+ const cl=el(p,'label',t('Thema','Topic')),category=el(p,'select'),all=el(p,'option',t('Alle Themen','All topics'));all.value='';category.append(all);
+ for(const [key,names] of Object.entries(FAQ_GROUPS)){if(!findFaq({group:key,allowed,groups,language:lang}).length)continue;const o=el(p,'option',names[de?0:1]);o.value=key;category.append(o)}
+ category.value=r.faqGroup||'';if(category.selectedIndex<0)category.value='';cl.append(category);
+ const status=el(p,'p');status.setAttribute('role','status');const results=el(p,'div');results.className='ah-faq-results';
+ const refresh=()=>{r.faqQuery=search.value;r.faqGroup=category.value;const hits=findFaq({query:search.value,group:category.value,allowed,groups,language:lang});results.replaceChildren();status.textContent=hits.length?hits.length+' '+t(hits.length===1?'Antwort':'Antworten',hits.length===1?'answer':'answers'):t('Keine passenden Antworten. Probiere einen kürzeren Suchbegriff oder ein anderes Thema.','No matching answers. Try a shorter keyword or a different topic.');for(const hit of hits){const item=el(p,'details'),summary=el(p,'summary',hit.question);item.append(summary,el(p,'p',hit.answer));results.append(item)}};
+ search.addEventListener('input',refresh);category.addEventListener('change',refresh);form.append(sl,cl,status,results);card.append(form);refresh();
+}
 function draw(p,r){
  clear(r);if(!r.active||!available(p)){r.active=false;return}if(p.activeDialog)return;
  const t=(de,en)=>tourText(language(p,p.getAttribute('lang')),de,en),doc=p.ownerDocument,win=doc.defaultView;
@@ -138,9 +150,9 @@ function draw(p,r){
  const style=el(p,'style',css);d.append(style);
  const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ah-tour-shade');svg.setAttribute('aria-hidden','true');const path=doc.createElementNS(svg.namespaceURI,'path');path.setAttribute('fill','rgba(12,21,30,.66)');path.setAttribute('fill-rule','evenodd');svg.append(path);const outline=doc.createElementNS(svg.namespaceURI,'rect');outline.setAttribute('fill','none');outline.setAttribute('stroke','var(--accent)');outline.setAttribute('stroke-width','3');outline.setAttribute('rx','10');svg.append(outline);d.append(svg);
  const card=el(p,'div');card.className='ah-tour-card';const heading=el(p,'h2');heading.id='ah-tour-heading';d.setAttribute('aria-labelledby',heading.id);const head=el(p,'div');head.className='ah-tour-head';head.append(el(p,'small',r.group&&!r.done?t('DEIN RUNDGANG','YOUR TOUR')+' · '+(r.index+1)+' / '+r.ids.length:t('HILFE & TUTORIALS','HELP & TUTORIALS')),button(p,'×',()=>finish(p,r),'ah-tour-close'));head.lastChild.setAttribute('aria-label',t('Tour pausieren und schließen','Pause and close tour'));card.append(head);
- if(!r.group){
+ if(!r.group&&r.faq&&!child(p)){heading.textContent=t('Häufige Fragen','Frequently asked questions');card.append(heading,button(p,t('Zurück zu Tutorials','Back to tutorials'),()=>{r.faq=false;draw(p,r)},'ah-tour-quiet'));renderFaq(p,r,card)}else if(!r.group){
   heading.textContent=t('Entdecke Alltagshub','Discover Alltagshub');card.append(heading,el(p,'p',t('Wähle einen Rundgang. Übungen verändern keine Haushaltsdaten.','Choose a tour. Practice never changes household data.')));
-  const groups=el(p,'div');groups.className='ah-tour-groups';const progress=r.store.progress;if(progress&&list(p,progress.group).includes(progress.step))groups.append(button(p,t('Rundgang fortsetzen','Resume tour'),()=>enter(p,r,progress.group,true),'active'));
+  const groups=el(p,'div');groups.className='ah-tour-groups';if(!child(p)){const faq=button(p,t('FAQ durchsuchen','Search FAQ')+'  ›',()=>{r.faq=true;r.faqQuery='';r.faqGroup='';draw(p,r)});faq.dataset.ahFaqOpen='';groups.append(faq)}const progress=r.store.progress;if(progress&&list(p,progress.group).includes(progress.step))groups.append(button(p,t('Rundgang fortsetzen','Resume tour'),()=>enter(p,r,progress.group,true),'active'));
   for(const [key,names] of Object.entries(groupNames)){if(!list(p,key).length)continue;const b=button(p,t(...names)+(r.store.completed?.[key]?' ✓':'')+'  ›',()=>enter(p,r,key));groups.append(b)}card.append(groups);
  }else if(p.busy){heading.textContent=t('Bereich wird geladen …','Loading area …');card.append(heading,el(p,'p',t('Der Rundgang geht gleich weiter.','The tour will continue.')));
  }else if(r.done){

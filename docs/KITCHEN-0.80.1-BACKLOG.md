@@ -101,3 +101,7 @@ Die neuen Codepfade sind noch nicht vollständig in CI und Live-E2E abgenommen. 
 - Revisions- und Berechtigungsprüfungen, keine Änderungen fremder Haushalte.
 - Vollständige Quality-, Android- und Marketplace-Checks; mobile DE/EN-Regressionen, weitere sieben Sprachen, responsive Desktop-/Tablet-/Telefonansichten und Screenshots.
 - Live-/E2E-Abnahme mit synthetischen Testdaten. Kein Home-Assistant-Neustart und keine Veröffentlichung ohne ausdrückliche Freigabe.
+
+## Zusatzumfang: Hilfe-Center
+
+- Code: lokal durchsuchbares FAQ in Hilfe & Tutorials (19 Fragen, DE/EN, Themenfilter, Verfügbarkeitsfilter, aufklappbare Antworten). Weitere Sprachen verwenden englische FAQ-Inhalte. Browserprüfung und Screenshot-Capture ergänzt; Ausführung und Live-Abnahme offen.

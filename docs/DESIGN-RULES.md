@@ -145,3 +145,7 @@ Keep the light/dark switch visible in the header, with a 44 px target and an acc
 ### Guided learning (0.79.0)
 
 Use the existing theme tokens and 44 px interaction targets. The spotlight highlights a real, authorized page without enabling interactions behind the modal. Exercises use isolated local state, never the HA write APIs. Position the card inside the current viewport, allow scrolling at short heights, use a native modal for keyboard focus and Escape, and avoid animation when reduced motion is requested. Preserve progress per account and role in browser storage, and hide tours for inaccessible modules. Never overlay a wall PIN, access gate, open draft or setup wizard.
+
+## Searchable help
+
+The FAQ uses the existing modal tour surface and shared field, typography and focus tokens. Search and topic controls occupy available width; answer summaries have a 44 px minimum target and wrap on narrow screens. Results use a polite status and native expandable details.

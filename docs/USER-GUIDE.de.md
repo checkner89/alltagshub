@@ -12,6 +12,10 @@ Auf der Startseite kannst du den Rundgang starten oder später über das Drei-Pu
 
 Zusätzlich gibt es Rundgänge für Küche, Aufgaben und Zuhause, Familie, Finanzen, KI, Wandmodus und die Neuerungen der Version. Nicht verfügbare Module werden ausgeblendet. In geeigneten Kinderprofilen gibt es eine eigene Übungsmission. Bei einem offenen Entwurf oder während einer geschützten Sitzung wird keine Tour gestartet.
 
+**FAQ:** Öffne das Drei-Punkte-Menü → Hilfe & Tutorials → FAQ durchsuchen. Suche nach Fragen oder Stichworten (auch ohne Umlaute) oder filtere nach einem Thema. Klappe eine Antwort auf. Die Suche läuft lokal und ändert keine Haushaltsdaten; nicht verfügbare Bereiche werden ausgeblendet. Deutsch und Englisch, sonst englische FAQ-Inhalte.
+
+![FAQ auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-faq-mobile.png)
+
 ![Geführter Rundgang auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-guided-tour-mobile.png)
 
 ## Design & Farben

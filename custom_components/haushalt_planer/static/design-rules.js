@@ -595,4 +595,11 @@ export const KITCHEN081_CSS = `
 :host main .kitchen-recipe-collections>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 :host main .recipe-row:has([data-kitchen-select]){grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
 :host main .kitchen-recipe-collections :is(input,select,button){min-width:0;max-width:100%}
+
+:host .ah-faq,:host .ah-faq label,:host .ah-faq-results{display:grid;gap:8px;min-width:0}
+:host .ah-faq input,:host .ah-faq select{box-sizing:border-box;width:100%;min-width:0;min-height:var(--btn-h);font-size:var(--fs-input);border:1px solid var(--line);border-radius:var(--field-radius);background:var(--surface);color:var(--ink);padding:8px 12px}
+:host .ah-faq details{border:1px solid var(--line);border-radius:var(--field-radius);padding:0 12px;min-width:0}
+:host .ah-faq summary{cursor:pointer;min-height:var(--btn-h);padding-block:10px;box-sizing:border-box;overflow-wrap:anywhere;font-weight:650}
+:host .ah-faq details p{padding:0 0 12px;line-height:1.5}
+:host .ah-faq :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 `;
