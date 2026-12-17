@@ -96,13 +96,13 @@ function todayRows(p){
 }
 function columns(p,t){
  const rows=todayRows(p);const people=p.data?.people||[];
- const cols=people.map(x=>({id:x.id,name:x.name,rows:rows.filter(r=>r.person===x.id)})).filter(c=>c.rows.length);
+ const cols=people.map(x=>({id:x.id,name:x.name,rows:rows.filter(r=>r.person===x.id)})).filter(c=>c.rows.length||prefs(p).wall_empty_people===true);
  const rest=rows.filter(r=>!people.some(x=>x.id===r.person));
  if(rest.length)cols.push({id:'',name:t('Für alle','Everyone'),rows:rest});
  for(const c of cols)c.rows.sort((a,b)=>Number(!!a.done)-Number(!!b.done)||String(a.name).localeCompare(String(b.name)));
  return cols;
 }
-function calendarIds(p){return (p.dashboardLayout?.calendars?.ids||[]).filter(id=>p.hass?.states?.[id])}
+function calendarIds(p){if(prefs(p).wall_calendar===false)return [];return (p.dashboardLayout?.calendars?.ids||[]).filter(id=>p.hass?.states?.[id])}
 async function loadEvents(p){
  const s=state(p),ids=calendarIds(p),key=JSON.stringify([ids,today(p)]);
  if(!current(p,s)||!p.wallMode)return;
@@ -186,6 +186,22 @@ function sideCard(p,title,rows,empty){
  if(!rows.length){card.append(el(p,'div',empty,'wall-empty'));return card}
  const list=el(p,'div',null,'wall-list');for(const [a,b] of rows){const li=el(p,'div',null,'wall-row');if(a)li.append(el(p,'span',a,'wall-meta'));li.append(el(p,'span',b));list.append(li)}card.append(list);return card;
 }
+// The weather card uses only entities visible to the authenticated HA account.
+function weatherCard(p,t){
+ const card=el(p,'div',null,'wall-card wall-weather');card.dataset.wallWeather='';
+ card.append(el(p,'div',t('Wetter','Weather'),'wall-card-title'));
+ const id=prefs(p).wall_weather_entity||'',w=p.hass?.states?.[id];
+ if(!id||!w||['unknown','unavailable'].includes(w.state)){card.append(el(p,'div',id?t('Wetter nicht verfügbar','Weather unavailable'):t('Wetterentität auswählen','Choose a weather entity'),'wall-empty'));return card}
+ const attrs=w.attributes||{},condition={
+ 'clear-night':['Klare Nacht','Clear night','☾'],cloudy:['Bewölkt','Cloudy','☁'],fog:['Nebel','Fog','≋'],hail:['Hagel','Hail','❄'],lightning:['Gewitter','Lightning','ϟ'],'lightning-rainy':['Gewitter mit Regen','Thunderstorm','ϟ'],partlycloudy:['Teilweise bewölkt','Partly cloudy','⛅'],pouring:['Starkregen','Heavy rain','☔'],rainy:['Regen','Rain','☔'],snowy:['Schnee','Snow','❄'],'snowy-rainy':['Schneeregen','Sleet','❄'],sunny:['Sonnig','Sunny','☀'],windy:['Windig','Windy','≋'],'windy-variant':['Windig, bewölkt','Windy, cloudy','≋'],exceptional:['Außergewöhnlich','Exceptional','!']
+ }[w.state]||[w.state,w.state,''];
+ const summary=el(p,'div',null,'wall-weather-summary'),symbol=el(p,'span',condition[2],'wall-weather-symbol');symbol.setAttribute('aria-hidden','true');
+ const value=typeof attrs.temperature==='number'&&Number.isFinite(attrs.temperature)?String(attrs.temperature)+' '+(attrs.temperature_unit||p.hass?.config?.unit_system?.temperature||''):'—';
+ const info=el(p,'div');info.append(el(p,'div',value,'wall-weather-temp'),el(p,'div',t(condition[0],condition[1]),'wall-weather-condition'));
+ summary.append(symbol,info);card.append(summary);
+ if(attrs.friendly_name)card.append(el(p,'div',attrs.friendly_name,'wall-weather-source'));
+ return card;
+}
 function renderPin(p,t,root){
  const s=state(p);const box=el(p,'div',null,'wall-pin');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','wall-pin-heading');box.tabIndex=-1;
  const panel=el(p,'div',null,'wall-pin-panel');const heading=el(p,'div',s.pin===null?t('Sperre prüfen','Check lock'):t('PIN eingeben','Enter PIN'),'wall-pin-title');heading.id='wall-pin-heading';panel.append(heading);
@@ -208,7 +224,7 @@ function renderSaver(p,t,root,locale){
  const s=state(p);const saver=el(p,'div',null,'wall-saver');saver.tabIndex=0;saver.dataset.wallFocus='saver';saver.setAttribute('role','button');saver.setAttribute('aria-label',t('Bildschirmschoner beenden','Dismiss screensaver'));
  if(s.photoUrl){const img=el(p,'img',null,'wall-saver-photo');img.alt='';img.src=s.photoUrl;saver.append(img)}
  const info=el(p,'div',null,'wall-saver-info');info.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
- const open=todayRows(p).filter(r=>!r.done).length;if(open)info.append(el(p,'span',open+' '+t(open===1?'Aufgabe offen':'Aufgaben offen',open===1?'task open':'tasks open')));
+ const open=prefs(p).wall_tasks===false?0:todayRows(p).filter(r=>!r.done).length;if(open)info.append(el(p,'span',open+' '+t(open===1?'Aufgabe offen':'Aufgaben offen',open===1?'task open':'tasks open')));
  saver.append(info);
  const wake=e=>{e.preventDefault();s.saver=false;s.lastInput=Date.now();s.focusAfter='exit';p.render()};saver.addEventListener('pointerdown',wake);saver.addEventListener('keydown',e=>{if(['Enter',' ','Escape'].includes(e.key))wake(e)});
  root.append(saver);
@@ -225,14 +241,19 @@ function renderWall(p,t,locale){
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
  top.append(when,exit);root.append(top);
  const body=el(p,'div',null,'wall-body');
- const people=el(p,'div',null,'wall-people');const cols=columns(p,t);
+ const people=el(p,'div',null,'wall-people');const cols=prefs(p).wall_tasks===false?[]:columns(p,t);
  if(cols.length)cols.forEach((c,i)=>people.append(personColumn(p,t,c,i)));
- else{const done=el(p,'div',null,'wall-person wall-free');done.append(el(p,'span',t('Heute steht nichts an','Nothing planned today')));people.append(done)}
+ else if(prefs(p).wall_tasks!==false){const done=el(p,'div',null,'wall-person wall-free');done.append(el(p,'span',t('Heute steht nichts an','Nothing planned today')));people.append(done)}
  const side=el(p,'div',null,'wall-side');
  if(calendarIds(p).length)side.append(sideCard(p,t('Termine','Appointments'),(s.events||[]).map(e=>[eventTime(e,t),String(e.summary||'')]),s.eventsError?t('Kalender nicht verfügbar','Calendar unavailable'):s.events?t('Heute keine Termine','No appointments today'):t('Lädt …','Loading …')));
- if(prefs(p).meals_enabled!==false){const slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittag','Lunch'),dinner:t('Abend','Dinner'),snack:'Snack'};side.append(sideCard(p,t('Essen','Meals'),(p.data?.today_meals?.items||[]).map(m=>[slots[m.slot]||'',m.title]),t('Noch nichts geplant','Nothing planned yet')))}
- if(prefs(p).shopping_enabled!==false){const items=(p.data?.shopping||[]).filter(x=>!x.done);const card=sideCard(p,t('Einkaufsliste','Shopping list')+(items.length?' · '+items.length:''),items.slice(0,8).map(x=>[x.quantity||'',x.name]),t('Alles da','All stocked'));side.append(card)}
- body.append(people,side);root.append(body);
+ if(prefs(p).wall_meals!==false&&prefs(p).meals_enabled!==false){const slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittag','Lunch'),dinner:t('Abend','Dinner'),snack:'Snack'};side.append(sideCard(p,t('Essen','Meals'),(p.data?.today_meals?.items||[]).map(m=>[slots[m.slot]||'',m.title]),t('Noch nichts geplant','Nothing planned yet')))}
+ if(prefs(p).wall_shopping!==false&&prefs(p).shopping_enabled!==false){const items=(p.data?.shopping||[]).filter(x=>!x.done);const card=sideCard(p,t('Einkaufsliste','Shopping list')+(items.length?' · '+items.length:''),items.slice(0,8).map(x=>[x.quantity||'',x.name]),t('Alles da','All stocked'));side.append(card)}
+ if(prefs(p).wall_weather===true)side.append(weatherCard(p,t));
+ if(people.childElementCount)body.append(people);
+ if(side.childElementCount)body.append(side);
+ if(body.childElementCount<2)body.classList.add('wall-single');
+ if(!body.childElementCount)body.append(el(p,'div',t('Keine Widgets ausgewählt','No widgets selected'),'wall-empty'));
+ root.append(body);
  if(s.saver)renderSaver(p,t,root,locale);
  if(s.pinOpen)renderPin(p,t,root);
  root.addEventListener('pointerdown',()=>{s.lastInput=Date.now()},true);
@@ -282,12 +303,33 @@ function tick(p,t,locale){
  p.shadowRoot.querySelector('.wall')?.classList.toggle('is-night',night(p));
  if(!s.saver&&!s.pinOpen&&idle>0&&Date.now()-s.lastInput>=idle*60000){s.saver=true;s.photoAt=Date.now();p.render();nextPhoto(p);return}
  if(s.saver&&Date.now()-(s.photoAt||0)>=PHOTO_MS){s.photoAt=Date.now();nextPhoto(p)}
+ const weather=p.shadowRoot.querySelector('[data-wall-weather]');if(weather&&!s.saver&&!s.pinOpen)weather.replaceWith(weatherCard(p,t));
  loadEvents(p);keepAwake(p);
 }
 
 // ---- settings: wall group and import group ---------------------------------
 function bindSettings(p,t){
  const sr=p.shadowRoot;
+ const hostSettings=sr.querySelector('.wall-settings'),draft=p.draft?.preferences;
+ if(hostSettings&&draft&&!hostSettings.querySelector('[data-wall-content-settings]')){
+  const group=el(p,'div',null,'wall-content-settings');group.dataset.wallContentSettings='';
+  group.append(el(p,'h3',t('Angezeigte Inhalte','Displayed content')));
+  const items=[['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben anzeigen','Show people without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false]];
+  for(const [key,de,en,defaultValue] of items){
+   const label=el(p,'label',null,'checkline'),input=el(p,'input');input.type='checkbox';input.dataset.pref=key;input.checked=draft[key]??defaultValue;
+   label.append(input,p.ownerDocument.createTextNode(' '+t(de,en)));group.append(label);
+  }
+  if(draft.wall_weather===true){
+   const label=el(p,'label',t('Wetterentität','Weather entity'),'settings-field'),select=el(p,'select');select.dataset.pref='wall_weather_entity';
+   const empty=el(p,'option',t('Entität auswählen','Choose entity'));empty.value='';select.append(empty);
+   const ids=Object.keys(p.hass?.states||{}).filter(id=>id.startsWith('weather.')).sort();
+   if(draft.wall_weather_entity&&!ids.includes(draft.wall_weather_entity))ids.push(draft.wall_weather_entity);
+   for(const id of ids){const option=el(p,'option',p.hass?.states?.[id]?.attributes?.friendly_name||id);option.value=id;select.append(option)}
+   select.value=draft.wall_weather_entity||'';label.append(select);group.append(label);
+   if(!ids.length)group.append(el(p,'small',t('Richte zuerst eine Wetterintegration in Home Assistant ein.','Set up a weather integration in Home Assistant first.')));
+  }
+  hostSettings.append(group);
+ }
  const start=sr.querySelector('[data-wall-start]');if(start&&!start.dataset.bound){start.dataset.bound='1';start.addEventListener('click',e=>{e.preventDefault();startWall(p)})}
  const status=sr.querySelector('[data-wall-pin-status]');const s=state(p);
  const pinLabel=()=>s.pin===null?t('Sperrstatus nicht verfügbar','Lock status unavailable'):s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set');
@@ -370,6 +412,14 @@ const WALL_CSS=`
 :host .wall-exit{width:52px;height:52px;border-radius:999px;border:1px solid var(--tile-hairline,var(--line,#ddd));background:var(--surface,#fff);color:var(--muted,#6e6e73);display:grid;place-items:center;padding:0;cursor:pointer}
 :host .wall-exit svg{width:24px;height:24px}
 :host .wall-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,30%);gap:clamp(12px,2vw,24px);min-height:0}
+:host .wall-body.wall-single{grid-template-columns:minmax(0,1fr)}
+:host .wall-weather-summary{display:flex;align-items:center;gap:14px}
+:host .wall-weather-symbol{font-size:clamp(34px,5vw,58px);line-height:1;flex:none}
+:host .wall-weather-temp{font-size:clamp(26px,3vw,42px);font-weight:700;font-variant-numeric:tabular-nums}
+:host .wall-weather-condition{font-size:18px}
+:host .wall-weather-source{font-size:13px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+:host .wall-content-settings{display:grid;gap:8px;border-top:1px solid var(--tile-hairline,var(--line));padding-top:12px}
+:host .wall-content-settings h3{margin:0;font-size:16px}
 :host .wall-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(12px,1.6vw,20px);align-content:start;overflow:auto;min-height:0}
 :host .wall-person{display:grid;align-content:start;gap:12px;padding:clamp(14px,1.6vw,22px);border-radius:24px;background:var(--surface,#fff);border:1px solid var(--tile-hairline,var(--line,#e5e5e5))}
 :host .wall-person-head{display:flex;align-items:center;gap:12px}

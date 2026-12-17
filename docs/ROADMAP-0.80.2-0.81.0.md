@@ -1,0 +1,19 @@
+# Roadmap 0.80.2–0.81.0 / Wall display and household experience
+
+Base: develop/0.80.1-smart-kitchen, commit d89c0e018e9777c9840fbc8a5e17a247daf49c77. Reconcile with the final 0.80.1 release before merging. Do not publish intermediate work without the release contract, automated tests and live HA verification.
+
+| Version | Scope | Acceptance criteria |
+|---|---|---|
+| 0.80.2 | Wall display contents and weather | Toggle tasks, empty person columns, appointments, meal plan, shopping and separate weather card; choose a visible weather entity; weather state, temperature, unavailable and empty states; responsive layouts. Preserve current defaults. |
+| 0.80.3 | Household and HA user avatars | Authorized upload, replacement, removal; validate and re-encode JPEG/PNG/WebP, bounded image size, strip metadata, reject SVG; local protected storage; round avatar with initial fallback on wall, profile and relevant person views; distinguish household person, child profile and HA account; test backup/restore and deletion. |
+| 0.80.4 | Wall display profiles and layout studio | Named profiles for multiple tablets; per-profile selected people, calendars, widgets, ordering, sizes, density, portrait/landscape, preview and reset; profile selection by non-secret identifier, no privilege escalation; retain existing household defaults. Weather card optionally adds forecast with HA-supported APIs and no unsupported assumptions. |
+| 0.80.5 | Custom buttons and information | Guest Wi-Fi QR shown locally on demand, editable informational popup, babysitter guide, emergency contacts and safe links; choose per profile, hide sensitive content behind appropriate authorization, no credentials in URLs/logs or unrestricted snapshots. |
+| 0.80.6 | Screensaver studio | Local photo album, video, authorized HA camera feed, opt-in HTTPS framed website with sandbox/no token forwarding, blocked-frame fallback; nine overlay positions, clock/weather/next event widgets, contain/cover and size controls, night dimming, touch/keyboard wake, reduced-motion fallback. |
+| 0.80.7 | Visual accessibility and e-ink | Adjustable card opacity, compatible background where available, e-ink mode, contrast, patterns and shapes, font and text-size controls, reduced motion, larger targets; test contrast against backgrounds, preserve legibility, avoid video/animations on e-ink. |
+| 0.80.8 | Privacy, discreet mode and shared kiosk identity | Discreet times/colors only; privacy lock without revealing event titles, DOM/cache/notifications reviewed; explicit PIN login/logout with individual hashed PINs, rate limit, idle lock, scoped actions and audit attribution. Kiosk identity cannot expand HA permissions. Existing exit PIN remains separate. |
+| 0.80.9 | Scheduled settings backups and recovery | Every 12 hours, bounded local rotation (default proposed 7 days/14 snapshots), download, preview and restore; atomic validation, role checks, secrets excluded, user/profile/widget settings included; clear distinction from full/manual and private backups, no silent data rollback. |
+| 0.81.0 | Consolidation and quality release | Merge all preceding work; migrations, integration tests, permission/privacy audit, DE/EN and other supported locales, 320–2560px responsive matrix, tablet portrait/landscape, wall/kiosk, keyboard/accessibility, clean install and update from 0.80.1, restore, version contract, HA/HACS checks; release only after verification. |
+
+Existing: photo frame from HA media, exit/child-lock PIN, night dimming, manual ZIP backup, fixed wall task columns and side cards. These are extended rather than reimplemented. The wall display remains a real HA integration; shared PIN is not a replacement for HA authentication.
+
+Status: 0.80.2 initial content/widget implementation in development; 0.80.3–0.81.0 planned. This is a scoped roadmap for the requested wall/profile features, not an assertion that the entire competition backlog has been implemented.

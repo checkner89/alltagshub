@@ -21,7 +21,7 @@ def reset_household(data,confirmation):
     return result
 
 def preferences(data):
-    return {'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night')}}
+    return {'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_weather_entity':'','wall_empty_people':False,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_weather_entity','wall_empty_people')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 
@@ -47,6 +47,8 @@ def clean_preferences(value):
         elif k=='wall_idle':
             if isinstance(v,str) and v.isdigit(): v=result[k]=int(v)
             if type(v) is not int or v not in WALL_IDLE: raise ValueError('Ungültige Einstellungen.')
+        elif k=='wall_weather_entity':
+            if not isinstance(v,str) or (v and not re.fullmatch(r'weather\.[a-z0-9_]{1,150}',v)): raise ValueError('Ungültige Wetterentität.')
         elif k=='wall_photos':
             if not isinstance(v,str): raise ValueError('Ungültiger Fotoordner.')
             v=result[k]=v.strip()

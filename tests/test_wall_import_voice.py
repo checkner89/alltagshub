@@ -52,6 +52,24 @@ class WallPinTests(unittest.TestCase):
         for bad in ({'wall_idle':7},{'wall_idle':'x'},{'wall_photos':'http://example.com/a.jpg'},{'wall_night':'yes'}):
             with self.assertRaises(ValueError): planner.clean_preferences(bad)
 
+    def test_wall_display_content_and_weather(self):
+        defaults=planner.clean_preferences({})
+        self.assertTrue(defaults['wall_tasks'])
+        self.assertTrue(defaults['wall_calendar'])
+        self.assertFalse(defaults['wall_weather'])
+        self.assertFalse(defaults['wall_empty_people'])
+        result=planner.clean_preferences({'wall_tasks':False,'wall_calendar':False,
+            'wall_meals':False,'wall_shopping':False,'wall_weather':True,
+            'wall_weather_entity':'weather.home','wall_empty_people':True})
+        self.assertEqual(result['wall_weather_entity'],'weather.home')
+        self.assertFalse(result['wall_tasks'])
+        self.assertTrue(result['wall_weather'])
+        self.assertEqual(planner.preferences({'settings':result}),result)
+        for bad in ({'wall_weather':'true'},{'wall_tasks':1},
+                    {'wall_weather_entity':'sensor.temperature'},
+                    {'wall_weather_entity':'https://example.com'},{'wall_weather_entity':None}):
+            with self.assertRaises(ValueError): planner.clean_preferences(bad)
+
     def test_restricted_tablet_roles_may_only_check_the_pin(self):
         kiosk={'role':'kiosk','others':False}
         self.assertTrue(can_endpoint(kiosk,'wall',{'action':'verify'}))
