@@ -18,6 +18,34 @@ def barcode(value):
         raise ValueError("Invalid GTIN checksum")
     return value
 
+PRICE_HISTORY_LIMIT = 40
+
+def clean_price_history(value):
+    """Bounded, validated catalog price observations, not purchase records."""
+    if not isinstance(value,list) or len(value)>PRICE_HISTORY_LIMIT:
+        raise ValueError("Invalid price history")
+    rows=[]
+    for row in value:
+        if not isinstance(row,dict): raise ValueError("Invalid price history")
+        day=row.get("date")
+        try:
+            if date.fromisoformat(day).isoformat()!=day: raise ValueError()
+        except (ValueError,TypeError):
+            raise ValueError("Invalid price history date")
+        cents=row.get("price_cents")
+        if type(cents) is not int or not 1<=cents<=100000000: raise ValueError("Invalid price history amount")
+        rows.append({"date":day,"price_cents":cents,"quantity":clean_text(row.get("quantity",""),60),"list_name":clean_text(row.get("list_name",""),80)})
+    return rows
+
+def record_price(data,row,previous,today):
+    history=clean_price_history(previous.get("price_history",[]))
+    # A legacy catalog price has no observation date; never invent one.
+    if row["price_cents"] and (not history or any(row.get(k)!=previous.get(k) for k in ("price_cents","quantity","list_id"))):
+        list_name=next((x["name"] for x in data.get("shopping_lists",[]) if x["id"]==row.get("list_id")),"")
+        observation={"date":today.isoformat(),"price_cents":row["price_cents"],"quantity":row["quantity"],"list_name":list_name}
+        if not history or history[-1]!=observation: history.append(observation)
+    if history: row["price_history"]=history[-PRICE_HISTORY_LIMIT:]
+
 def clean_list(payload):
     name=clean_text(payload.get("name",""),80,True)
     order=payload.get("order",list(CATEGORIES))
@@ -121,8 +149,12 @@ def change_catalog(data,p,today):
         if row["barcode"] and any(x.get("barcode")==row["barcode"] and x["id"]!=p.get("id") for x in products): raise ValueError("Duplicate barcode")
         if action=="product_add":
             if len(products)>=500: raise ValueError("Product limit")
+            record_price(data,row,{},today)
             products.append({"id":uuid4().hex,**row})
-        else: lookup(products,p.get("id")).update(row)
+        else:
+            previous=lookup(products,p.get("id"))
+            record_price(data,row,previous,today)
+            previous.update(row)
     elif action=="product_delete":
         if p.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         products.remove(lookup(products,p.get("id")))
