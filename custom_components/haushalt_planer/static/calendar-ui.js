@@ -170,7 +170,7 @@ function renderEventFilter(p,s,t,calendar,ids,rows,name){
  const draft=s.filterDraft||(s.filterDraft={...filter});
  if(!ids.includes(draft.source))draft.source='';
  const active=!!(filter.source||filter.query),box=el(p,'details');box.className='calendar-event-filter';box.open=s.filterOpen===true;
- box.append(el(p,'summary',t('Termine filtern','Filter events')+(active?' · '+t('Aktiv','Active'):'')));
+ const summary=el(p,'summary',t('Filter','Filters')+(active?' · '+(Number(!!filter.source)+Number(!!filter.query)):''));summary.setAttribute('aria-label',t('Termine filtern','Filter events')+(active?' · '+t('Aktiv','Active'):''));box.append(summary);
  box.addEventListener('toggle',()=>{if(box.isConnected)s.filterOpen=box.open});
  const form=el(p,'form'),fields=el(p,'div');fields.className='calendar-filter-fields';
  const sourceLabel=el(p,'label',t('Kalender','Calendar')),source=el(p,'select');source.dataset.calendarFilterSource='true';
@@ -271,7 +271,7 @@ function renderCalendar(p,s,t){
  if(s.eventFilter?.source&&!valid.includes(s.eventFilter.source)){s.eventFilter={...s.eventFilter,source:''};s.filterDraft={...s.eventFilter}}
  const filtered=filterCalendarEvents(s.events,s.eventFilter,valid);
  renderEventFilter(p,s,t,calendar,valid,filtered,name);
- const listMode=['agenda','sources'].includes(s.eventView);renderEventViews(p,s,t,calendar,filtered,name,week,zone,locale);const eventFilter=calendar?.querySelector('.calendar-event-filter'),eventViews=calendar?.querySelector('.calendar-event-views');if(eventFilter&&eventViews)eventViews.after(eventFilter);
+ const listMode=['agenda','sources'].includes(s.eventView);renderEventViews(p,s,t,calendar,filtered,name,week,zone,locale);const eventFilter=calendar?.querySelector('.calendar-event-filter'),eventViews=calendar?.querySelector('.calendar-event-views');if(eventFilter&&eventViews){const toolbar=el(p,'div');toolbar.className='calendar-view-toolbar';eventViews.before(toolbar);toolbar.append(eventViews,eventFilter);}
  const allDays=[...main.querySelectorAll('.calendar-date[data-id]')].map(x=>x.dataset.id),counts=new Map(),visibleDays=new Set(days),mapped=[],projectionDays=[...new Set([...allDays,...days])];
  for(const row of filtered)for(const day of eventAgendaDays(row,projectionDays,zone)){counts.set(day,(counts.get(day)||0)+1);if(visibleDays.has(day))mapped.push({row,day});}
  for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'i');mark.className='date-mark is-event calendar-event-count';mark.dataset.count=String(count);mark.setAttribute('aria-hidden','true');(dateButton.querySelector('.date-marks')||dateButton).append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+(count===1?t('Termin','event'):t('Termine','events')));}

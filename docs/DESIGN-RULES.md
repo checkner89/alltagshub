@@ -167,3 +167,6 @@ Quick task creation places the assignee directly after the due date. Use the exi
 
 
 Detailed task editor: keep due/start date, assignee and effort in the visible core fields. Group existing recurrence, description/checklist, metadata and automatic completion controls in labelled disclosures. Preserve draft bindings and expanded state across renders.
+
+
+Calendar view toolbar: place Week/List/By calendar and the event filter in one grid row when collapsed. Expand filters across the full width; show the number of active event-filter criteria. Preserve the existing authorized calendar projection and 44 px controls.

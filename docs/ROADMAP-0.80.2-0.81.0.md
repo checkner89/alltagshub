@@ -250,3 +250,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.13 checkpoint: detailed task editor
 - Reordered existing bound controls into visible core and labelled disclosures, without backend schema changes. Added browser assertions for visible assignment and due date plus expandable description. Exact-head test and screenshot acceptance pending; no release.
+
+### 0.80.13 checkpoint: calendar toolbar
+- Combined event views and filter disclosure, count active criteria, expand filter form across full width. Existing event projection and filter semantics preserved; browser assertions updated. Existing calendar screenshot routes cover new toolbar. Exact-head tests pending; no release.

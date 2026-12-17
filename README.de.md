@@ -201,3 +201,5 @@ Die Tagesübersicht nutzt einen kompakten Fortschrittsbalken. Lageroptionen für
 Bei der schnellen Aufgabenanlage kannst du die Zuständigkeit direkt nach der Fälligkeit wählen, ohne Weitere Details zu öffnen.
 
 Der vollständige Aufgabeneditor zeigt Fälligkeit bzw. Startdatum, Zuständigkeit und Aufwand direkt. Wiederholung und Planung, Beschreibung und Checkliste, Raum/Projekt/Priorität sowie automatische Erledigung sind aufklappbar.
+
+Kalenderansichten und Filter stehen in einer kompakten Leiste. Öffne Filter, um Termine zu suchen oder einen Kalender auszuwählen. Die Zahl zeigt aktive Filterkriterien.

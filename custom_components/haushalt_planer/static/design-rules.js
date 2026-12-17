@@ -791,4 +791,15 @@ export const KITCHEN081_CSS = `
 :host main .kitchen-ha button{min-height:44px;margin-block:4px}
 :host main .kitchen-store .kitchen-actions{display:flex;flex-wrap:wrap;gap:6px}
 :host main .kitchen-store .kitchen-actions button{min-width:44px;min-height:44px}
+
+/* 0.80.13: one compact calendar toolbar, expandable filters keep their own row. */
+:host main .calendar-view-toolbar:not(#x){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;margin-block:12px;min-width:0}
+:host main .calendar-view-toolbar>.calendar-event-views:not(#x){margin:0;min-width:0}
+:host main .calendar-view-toolbar>.calendar-event-filter:not(#x){margin:0;min-width:0}
+:host main .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:50px;padding-inline:10px;white-space:nowrap;gap:6px}
+:host main .calendar-view-toolbar>.calendar-event-filter[open]{grid-column:1/-1;width:100%}
+:host main .calendar-view-toolbar:has(>.calendar-event-filter[open])>.calendar-event-views{grid-column:1/-1}
+:host main .calendar-view-toolbar>.calendar-event-filter:not([open])>small{display:none}
+:host main .calendar-view-toolbar .calendar-event-views>button:not(#x){overflow-wrap:anywhere}
+@media(max-width:360px){:host main .calendar-view-toolbar:not(#x){gap:4px}:host main .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){padding-inline:6px;font-size:12px}:host main .calendar-view-toolbar .calendar-event-views>button:not(#x){font-size:12px;padding-inline:2px}}
 `;

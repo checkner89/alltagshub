@@ -16,6 +16,8 @@ Lies die Navigation auf Smartphones und Tablets leichter.
 
 - **Aufgaben:** Zusatzfelder im Detailformular gruppieren; Datum, Zuständigkeit und Aufwand bleiben sichtbar.
 
+- **Kalender:** Ansichten und Filter in einer kompakten Leiste mit Anzahl aktiver Filter bündeln.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.

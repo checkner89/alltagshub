@@ -201,3 +201,5 @@ The daily task overview uses a compact progress bar. Pantry storage options are 
 Quick task creation lets you choose the assignee directly after the due date, without opening More details.
 
 The detailed task editor keeps due/start date, assignee and effort visible. Open the labelled sections for recurrence and scheduling, description and checklist, room/project/priority, and automatic completion.
+
+Calendar event views and Filters share a compact toolbar. Expand Filters to search events or choose a calendar; the number shows how many criteria are active.

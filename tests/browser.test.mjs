@@ -1736,10 +1736,10 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.evaluate(()=>window.panel=window.host.innerPanel);
    await route(page,'week');await page.getByText('Event version 1',{exact:true}).waitFor();
    assert.equal(await page.locator('[data-agenda-date="2026-11-25"] .calendar-event').count(),1);assert.equal(await page.locator('.calendar-last-sync').count(),0);assert.equal(await page.locator('.calendar-event-count').count(),1);
-   assert.equal(await page.locator('.calendar-event-views button[aria-pressed=true]').count(),1);assert.equal(await page.locator('.calendar-event-filter>summary').evaluate(e=>getComputedStyle(e,'::before').display),'none');
+   assert.equal(await page.locator('.calendar-event-views button[aria-pressed=true]').count(),1);assert.equal(await page.locator('.calendar-view-toolbar > .calendar-event-views').count(),1);assert.equal(await page.locator('.calendar-view-toolbar > .calendar-event-filter').count(),1);await noOverflow(page);assert.equal(await page.locator('.calendar-event-filter>summary').evaluate(e=>getComputedStyle(e,'::before').display),'none');
    await page.locator('.calendar-event-filter>summary').click();
    await page.locator('[data-calendar-filter-query]').fill('not found');
-   await page.locator('[data-calendar-filter-apply]').click();assert.equal(await page.locator('.calendar-event').count(),0);
+   await page.locator('[data-calendar-filter-apply]').click();assert.equal(await page.locator('.calendar-event').count(),0);assert.match(await page.locator('.calendar-event-filter>summary').textContent(),/1$/);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-filter-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
    await page.locator('[data-calendar-filter-reset]').click();assert.equal(await page.locator('.calendar-event').count(),1);
    await page.locator('.calendar-event-filter>summary').click();
