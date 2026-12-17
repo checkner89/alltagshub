@@ -79,7 +79,7 @@ from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
+from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -130,7 +130,7 @@ async def async_setup(hass,config):
             if call.data.get('task_id') and exact is None: raise ValueError('Occurrence not found.')
             row=find_open_row(data,today,task,person,due,call.data.get('strict',False))
             if row is None: raise ValueError('No unique matching open task.')
-            toggle_done(row,True,dt_util.now()); row['completion_source']='action'
+            complete_checked(data,row,True,dt_util.now()); row['completion_source']='action'
             return {'task':row.get('name',''),'person':row.get('person_name',''),'date':row.get('date',''),'id':row['id'],'already_done':False}
         try: return await rt['apply'](mutate,'action')
         except ValueError as err: raise HomeAssistantError(str(err)) from err
@@ -442,12 +442,14 @@ async def async_setup_entry(hass,entry):
                 candidate=deepcopy(rt['data'])
                 if counter_update(candidate,entity,new.state,dt_util.now().date()):
                     candidate['revision']+=1; await store.async_save(candidate); rt['data']=candidate; publish_metrics(hass,rt)
-        if not any(t.get('device',{}).get('entity')==entity for t in rt['data']['tasks']): return
+        if not any(t.get('device',{}).get('entity')==entity or t.get('create_trigger',{}).get('entity')==entity for t in rt['data']['tasks']): return
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
             updated=deepcopy(rt['data']); now=dt_util.now()
             ensure(updated,now.date())
-            if device_complete(updated,entity,old.state,new.state,now.date(),now):
+            completed=device_complete(updated,entity,old.state,new.state,now.date(),now)
+            created=device_create(updated,entity,old.state,new.state,now.date())
+            if completed or created:
                 ensure_after(updated,now.date())
                 before=rt['data']
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
@@ -683,7 +685,7 @@ async def ws_change(hass,connection,msg):
                         actor=rt['wall_sessions'].valid(payload.get('wall_kiosk_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'kiosk',previous)
                         if not actor: raise ValueError('Kiosk-Anmeldung erforderlich.')
                 changed=bool(row.get('done'))!=payload['done']
-                toggle_done(row,payload['done'],dt_util.now()); ensure_after(data,today)
+                complete_checked(data,row,payload['done'],dt_util.now()); ensure_after(data,today)
                 if actor and changed: append_wall_audit(data,actor,connection.user.id,row['id'],payload['done'],dt_util.now())
             elif action=='self_assign':
                 self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
@@ -1830,7 +1832,7 @@ def register_voice(hass,rt,entry):
         def mutate(data,today):
             row=voice.find_task(data,today,spoken)
             if row is not None:
-                toggle_done(row,True,dt_util.now()); row['completion_source']='voice'
+                complete_checked(data,row,True,dt_util.now()); row['completion_source']='voice'
             return dict(row) if row else None
         try: row=await rt['apply'](mutate,'voice')
         except HomeAssistantError: return None

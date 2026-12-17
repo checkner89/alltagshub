@@ -95,6 +95,7 @@ def validated(data,scope,current,today):
         for p in pp: p['reminder']['enabled']=False; p['calendar']={}
         for t in tt:
             if 'device' in t: t['device']={}
+            if 'create_trigger' in t: t['create_trigger']={}
         out.update(people=pp,tasks=tt)
         out['settings']={**clean_preferences(data['settings']),'password_hash':current.get('settings',{}).get('password_hash',''),'wall_pin_hash':current.get('settings',{}).get('wall_pin_hash','')}
         if current.get('settings',{}).get('meal_calendar'): out['settings']['meal_calendar']=current['settings']['meal_calendar']
@@ -114,7 +115,7 @@ def validated(data,scope,current,today):
                 if x.get('backlog_archived') is True: row['backlog_archived']=True
                 row['priority']=clean_priority(x.get('priority','normal')); row['project']=clean_project(x.get('project','')); row['checklist']=clean_checklist(x.get('checklist',[])); row['checklist_done']=clean_checklist(x.get('checklist_done',[]))
                 check(set(row['checklist_done'])<=set(row['checklist']))
-                for k in ('manual','skipped','one_time'):
+                for k in ('manual','skipped','one_time','event_created'):
                     if k in x: row[k]=flag(x[k])
                 if 'actual_minutes' in x: row['actual_minutes']=integer(x['actual_minutes'],1,1440)
                 if 'completed_at' in x:
