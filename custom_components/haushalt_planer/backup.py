@@ -210,7 +210,7 @@ def validated(data,scope,current,today):
             for person,value in people.items():
                 check(isinstance(value,dict) and set(value)=={'xp','completed'})
                 count=integer(value['completed'],1,700)
-                out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],count,count*96),'completed':count}
+                out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],0,count*1000),'completed':count}
     elif legacy:
         out['xp_archive']=deepcopy(current.get('xp_archive',{}))
     if 'reward_shop' in data:
