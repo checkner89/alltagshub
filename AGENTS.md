@@ -11,3 +11,23 @@ The banner and showcase images in assets/readme are marketing compositions, not 
 UI changes follow docs/DESIGN-RULES.md (type scale, spacing, buttons, fields, surfaces, child dashboards). Add new styling to design-rules.js instead of one-off sizes, and update that document when a rule changes.
 
 CHANGELOG.md is English and is the source of GitHub release notes; CHANGELOG.de.md is the German log. Add every release to both in the same PR, with plain wording and no thought dashes.
+
+Structure every release entry the same way (from 0.80.1 on; older entries stay as they are). The quality workflow publishes everything between `## x.y.z` and the next `## ` heading, so `###` subheadings reach GitHub unchanged:
+
+```markdown
+## x.y.z
+
+One or two sentences on what this version brings for households.
+
+### Action needed
+### New
+### Improved
+### Fixed
+### Under the hood
+```
+
+- Keep this order and leave out empty sections. "Action needed" only when users must do something (for example a new minimum Home Assistant version), and then first.
+- One bullet per change, written as `- **Area:** what changes for you.` Use area names from the UI (Meal plan, Wall display, Shopping list), plain words, no thought dashes.
+- End a bullet with the issue number in brackets when there is one, for example `(#186)`.
+- "Under the hood" is for changes users do not see: tests, translations, manifest, build.
+- CHANGELOG.de.md uses the same structure with the headings Handlungsbedarf, Neu, Verbessert, Behoben and Technisches.
