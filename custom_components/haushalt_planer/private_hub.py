@@ -50,6 +50,34 @@ def upcoming_occurrences(event,now,days=7,include_future=False):
 def manually_cancelled(event, occurrence):
     return event.get("kind")=="lesson" and occurrence.date().isoformat() in event.get("cancelled_dates",[])
 
+def availability_week(profiles,now):
+    """Date-level schedule evidence only, not a presence or free-time guarantee."""
+    today=now.date()
+    days=[today+timedelta(days=i) for i in range(7)]
+    result=[]
+    for profile in profiles:
+        buckets=[{"date":d.isoformat(),"scheduled":0,"away":False,"holiday_uncertain":False} for d in days]
+        for event in profile.get("events",{}).values():
+            if event.get("kind") not in AGENDA_KINDS: continue
+            start=datetime.fromisoformat(event["start"]).astimezone(now.tzinfo)
+            end=datetime.fromisoformat(event.get("end") or event["start"]).astimezone(now.tzinfo)
+            step={"daily":1,"weekly":7,"biweekly":14}.get(event.get("repeat"),0)
+            for d,bucket in zip(days,buckets):
+                # Include occurrences overlapping the day; midnight at the end is exclusive.
+                index=max(0,(d-start.date()).days//step) if step else 0
+                for n in {index,max(0,index-1)} if step else {0}:
+                    begin=start+timedelta(days=n*step); stop=end+timedelta(days=n*step)
+                    lo=datetime.combine(d,datetime.min.time(),now.tzinfo)
+                    hi=datetime.combine(d+timedelta(days=1),datetime.min.time(),now.tzinfo)
+                    if begin>=hi or (stop<=lo if stop>begin else begin<lo): continue
+                    if manually_cancelled(event,begin): continue
+                    if event["kind"]=="absence": bucket["away"]=True
+                    else:
+                        bucket["scheduled"]+=1
+                        if event["kind"]=="lesson" and event.get("school_break_pause") is True: bucket["holiday_uncertain"]=True
+        result.append({"profileId":profile["id"],"profileName":profile["name"],"days":buckets})
+    return result
+
 def shared_agenda(data,user,now):
     """Minimal seven-day overview, authorized at the source, without private detail records."""
     kinds=AGENDA_KINDS
@@ -65,7 +93,7 @@ def shared_agenda(data,user,now):
                              "profileName":record["name"],"title":event.get("title",""),
                              "kind":event["kind"],"occurrence":start.isoformat(),**({"end":event["end"]} if event["kind"]=="absence" else {}),**({"manually_cancelled":True} if manually_cancelled(event,start) else {}),**({"school_break_pause":True} if event.get("kind")=="lesson" and event.get("school_break_pause") is True else {})})
     rows.sort(key=lambda r:(r["day"],r["occurrence"],r["profileId"],r["id"]))
-    return {"items":rows[:40],"loaded":len(profiles)}
+    return {"items":rows[:40],"loaded":len(profiles),"availability":availability_week(profiles,now)}
     
 def paginate(rows,payload):
     page=integer(payload.get("page",0),0,10000)
@@ -123,7 +151,9 @@ def family_detail(profile,payload,now):
     upcoming=sorted(upcoming,key=lambda e:datetime.fromisoformat(e["occurrence"]))[:12]
     todos=sorted((e for e in events if e["kind"] in TASK_TYPES and not e.get("done",False)),key=lambda e:(e["start"],e["id"]))
     grades=sorted((e for e in events if e["kind"]=="grade"),key=lambda e:(e["start"],e["id"]),reverse=True)
-    organization={"open_count":len(todos),"overdue_count":sum(local(e["start"]).date()<today for e in todos),"open_todos":deepcopy(todos[:20]),"recent_grades":deepcopy(grades[:20]),"grade_count":len(grades)}
+    homework=sorted((e for e in events if e["kind"]=="homework" and not e.get("done",False)),key=lambda e:(e.get("study_day") or local(e["start"]).date().isoformat(),e["start"],e["id"]))
+    homework_plan={"total":len(homework),"overdue":sum(local(e["start"]).date()<today for e in homework),"items":[{**deepcopy(e),"due_day":local(e["start"]).date().isoformat()} for e in homework[:40]],"planned_minutes":sum(e.get("study_minutes",0) for e in homework if e.get("study_day")==today.isoformat())}
+    organization={"homework_plan":homework_plan,"open_count":len(todos),"overdue_count":sum(local(e["start"]).date()<today for e in todos),"open_todos":deepcopy(todos[:20]),"recent_grades":deepcopy(grades[:20]),"grade_count":len(grades)}
     return {"daily":daily,"history":history,"measurements":measurements,"running":running,"upcoming":deepcopy(upcoming),"week_agenda":deepcopy(week_agenda[:100]),"week_total":week_total,"organization":organization,**paginate(matching,payload)}
 
 def finance_detail(book,payload,now):
