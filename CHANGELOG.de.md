@@ -4,6 +4,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.80.1
 
+- Kochstatistik aus erfassten Kochtagen sowie Einkaufsstatistik der aktuellen lokalen Liste mit Rezeptbezug und Kategorien.
 - Strukturierte Zutaten unterstützen auch lb, oz und ausdrücklich gekennzeichnete US-/UK-Volumeneinheiten. Alternative Mengen werden angezeigt, unbekannte Einheiten bleiben unverändert.
 - Hilfe & Tutorials mit lokal durchsuchbarem FAQ, Themenfilter und aufklappbaren Antworten (Deutsch und Englisch).
 - Strukturierte Rezeptzutaten mit Mengen, Einheiten, Gruppen, optionalen Zutaten, Grundvorräten und Kochschritt-Zuordnung.

@@ -737,3 +737,9 @@ test('FAQ accent-insensitive search, topics, permission filter and language fall
  assert.equal(findFaq({...query,query:'zzzzz'}).length,0);
  assert.ok(findFaq({...query,language:'fr',query:'servings'}).some(x=>x.question.includes('servings')));
 });
+
+
+test('kitchen statistics escape labels and use only current shopping rows',()=>{
+ const html=kitchenStudio.shoppingStatisticsMarkup([{category:'dairy',done:false,recipe_sources:[{title:'Soup'}]},{category:'dairy',done:true},{custom_category:'<script>',done:false}],[['dairy','Dairy']],(a,b)=>b);
+ assert.match(html,/1 open · 1 in cart/);assert.match(html,/&lt;script&gt;/);assert.match(html,/<strong>1<\/strong> items linked to recipes/);assert.doesNotMatch(html,/<script>/);
+});

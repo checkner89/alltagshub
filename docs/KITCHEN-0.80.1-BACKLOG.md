@@ -87,7 +87,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P2 | Küchengeräte mit HA-Geräten verbinden | Offen |
 | P2 | Vorbereitungsaufgaben und Auftau-Erinnerung | Offen |
 | P2 | Einkaufserinnerung am Supermarkt | Offen |
-| P3 | Einkaufs-/Kochstatistiken | Offen |
+| P3 | Einkaufs-/Kochstatistiken | Code: Kochhäufigkeit und erfasste Rezept-Kochtage über die gesamte Rezeptbibliothek, Einkaufsstatus und Rezeptbezug je aktiver lokaler Liste; keine unbelegten Ausgaben oder gelöschten Historien |
 
 ## Aktueller Prüfstand
 

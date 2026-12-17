@@ -80,6 +80,12 @@ class KitchenStudioTests(unittest.TestCase):
         self.assertEqual(items[0]['cooked_dates'],['2026-12-14'])
         with self.assertRaises(ValueError): recipe_page(items,None,filters={'max_minutes':True})
 
+    def test_cooking_statistics_ignore_recipe_filter_and_count_recorded_days(self):
+        items=[recipe('r',cooked_dates=['2026-12-14','2026-12-15']),recipe('s',title='Soup',cooked_dates=['2026-12-15']),recipe('u',title='Uncooked')]
+        result=recipe_page(items,None,query='Soup',thumbnails=False)
+        self.assertEqual(result['total'],1)
+        self.assertEqual(result['statistics'],{'recipes':3,'cooked_recipes':2,'recipe_days':3,'top':[{'title':'Rice','days':2},{'title':'Soup','days':1}]})
+
     def test_batch_is_atomic_and_vacation_safe(self):
         data={'recipes':[recipe()],'meals':[{'id':'existing',**meal('2026-12-15')}],'settings':{'vacations':[{'start':'2026-12-16','end':'2026-12-17'}]}}
         original=deepcopy(data)

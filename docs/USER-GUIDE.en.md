@@ -260,6 +260,8 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 **Units:** Structured ingredients can use g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp and US tsp. Amounts also display an approximate alternative unit, without modifying the original. Pantry matching uses explicit conversions, never inferred density or ambiguous cups/fl oz.
 
+**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or Shopping statistics on a local list. Cooking days come only from recorded history of existing recipes across the whole library. Shopping statistics count open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
+
 Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action.
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)

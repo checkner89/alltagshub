@@ -120,6 +120,13 @@ def kitchen_filters(value):
         raise ValueError('Invalid recipe status filter')
     return value
 
+def cooking_statistics(items):
+    """Aggregate only recorded cooking dates, independent of filters or pagination."""
+    cooked=[(r['title'],len(set(r.get('cooked_dates',[])))) for r in items if r.get('cooked_dates')]
+    cooked.sort(key=lambda x:(-x[1],x[0].casefold(),x[0]))
+    return {'recipes':len(items),'cooked_recipes':len(cooked),'recipe_days':sum(n for _,n in cooked),
+            'top':[{'title':title,'days':n} for title,n in cooked[:5]]}
+
 def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,category='',filters=None):
     if not isinstance(query,str) or len(query)>200 or type(favorites) is not bool or type(page) is not int or page<0 or type(thumbnails) is not bool or not isinstance(category,str) or len(category)>100: raise ValueError('Ungültige Rezeptsuchanfrage.')
     f=kitchen_filters(filters)
@@ -153,7 +160,7 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
             image=_thumbnail(r,media,previews)
             if image: row['images']=[image]
         result.append(row)
-    return {'items':result,'total':len(matches),'page':page,'page_size':PAGE,'categories':categories, 'tags':sorted({x for r in items for x in r.get('tags',[])},key=key)[:100], 'cookbooks':sorted({x for r in items for x in r.get('cookbooks',[])},key=key)[:100]}
+    return {'items':result,'statistics':cooking_statistics(items),'total':len(matches),'page':page,'page_size':PAGE,'categories':categories, 'tags':sorted({x for r in items for x in r.get('tags',[])},key=key)[:100], 'cookbooks':sorted({x for r in items for x in r.get('cookbooks',[])},key=key)[:100]}
 
 def recipe_card_previews(items,media,ids):
     """Bounded, authenticated local thumbnails; never load external images."""

@@ -262,6 +262,8 @@ Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt K
 
 **Einheiten:** Strukturierte Zutaten können g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp und US tsp verwenden. Die Mengenanzeige ergänzt eine ungefähre alternative Einheit. Die Originalangabe bleibt erhalten. Der Vorratsabgleich verwendet eindeutige Umrechnungen, keine Dichteannahmen oder unbestimmten cups/fl oz.
 
+**Koch- und Einkaufsstatistik:** Öffne Kochstatistik in der Rezeptbibliothek oder Einkaufsstatistik in einer lokalen Einkaufsliste. Kochtage stammen ausschließlich aus der erfassten Kochhistorie vorhandener Rezepte und berücksichtigen die gesamte Bibliothek. Die Einkaufsstatistik zählt offene und abgehakte Positionen, Kategorien und Rezeptbezug der ausgewählten Liste. Gelöschte Positionen und tatsächliche Kosten werden nicht erfasst.
+
 Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel, Zutaten oder Kategorien suchen, nur Favoriten anzeigen oder die gesamte Bibliothek nach Kategorie filtern. Der Küchentimer im Kochmodus verwendet eine absolute Endzeit; er bleibt beim Schrittwechsel erhalten, endet aber beim Verlassen des Kochmodus. Es gibt keine garantierte Hintergrundbenachrichtigung. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.
 
 ![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)

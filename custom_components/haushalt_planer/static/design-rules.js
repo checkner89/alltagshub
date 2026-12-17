@@ -602,4 +602,11 @@ export const KITCHEN081_CSS = `
 :host .ah-faq summary{cursor:pointer;min-height:var(--btn-h);padding-block:10px;box-sizing:border-box;overflow-wrap:anywhere;font-weight:650}
 :host .ah-faq details p{padding:0 0 12px;line-height:1.5}
 :host .ah-faq :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+:host .kitchen-statistics{min-width:0;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:var(--field-radius)}
+:host .kitchen-statistics summary{min-height:var(--btn-h);padding-block:10px;cursor:pointer;font-weight:650;box-sizing:border-box}
+:host .kitchen-stats-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-block:8px}
+:host .kitchen-stats-metrics>div{background:var(--soft);border-radius:var(--field-radius);padding:12px;min-width:0}
+:host .kitchen-stats-metrics dd{margin:4px 0 0;font-size:var(--fs-headline);font-weight:680}
+:host .kitchen-stats-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;padding-block:8px;border-block-start:1px solid var(--line);overflow-wrap:anywhere}
 `;
