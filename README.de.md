@@ -213,3 +213,5 @@ Die allgemeinen Einstellungen sind nach Alltag, Haushalt einrichten, Daten und S
 Durchsuche die lokale FAQ unter Hilfe & Tutorials. Ausgewählte Antworten enthalten konkrete Schritt-für-Schritt-Anleitungen und, sofern verfügbar, ein passendes Tutorial.
 
 Die Finanzübersicht unterscheidet gebuchten und geplanten Saldo visuell. Unter Buchungen filtern kannst du nach Text, Art und Status eingrenzen; aktive Kriterien werden gezählt. Buchung hinzufügen bleibt die primäre Aktion.
+
+Im Demo-Modus kannst du Beispielaufgaben Alex, Sam oder Mia zuweisen und die Aufgaben auf der Startseite sowie den Aufgabenseiten nach Personen filtern. Änderungen bleiben in der Demo und werden beim Zurücksetzen verworfen.

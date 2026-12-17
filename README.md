@@ -213,3 +213,5 @@ General settings are grouped by everyday life, household setup, data and securit
 Search the local FAQ from Help & tutorials. Selected answers now include step-by-step instructions and a related tutorial when available.
 
 The finance overview distinguishes booked and projected balances. Open Filter bookings to search or filter by direction and status; active criteria are counted. The top Add booking action remains primary.
+
+In demo mode, assign sample tasks to Alex, Sam or Mia and filter tasks by person on the dashboard and task views. Changes stay in the demo and are discarded on reset.

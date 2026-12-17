@@ -28,6 +28,8 @@ Make navigation easier to read on phones and tablets.
 
 - **Finance:** distinguish booked and projected balances and simplify booking filters.
 
+- **Demo:** choose an assignee for sample tasks and share the person filter across dashboard and task views.
+
 ## 0.80.12
 
 Recover selected household settings from local automatic snapshots without replacing household records.

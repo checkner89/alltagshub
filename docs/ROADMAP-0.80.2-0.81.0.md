@@ -268,3 +268,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.13 checkpoint: finance overview
 - Collapsible booking filters with active-criteria count, booked versus projected balance styling, secondary duplicate booking action. Original bound controls and authorized ledger scope preserved. Browser assertions added. Marketplace and Android passed for 79f67d4; exact-head quality acceptance pending. No release.
+
+### 0.80.13 checkpoint: demo task parity
+- Demo task creation now supports fictional assignees and a shared person filter across dashboard and task views. Quick creation uses the same local draft from all three entry points; reset clears filter and tasks. Added DE/EN regression coverage; exact-head tests and browser acceptance pending. No release.

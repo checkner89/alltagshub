@@ -28,6 +28,8 @@ Lies die Navigation auf Smartphones und Tablets leichter.
 
 - **Finanzen:** gebuchten und geplanten Saldo unterscheiden und Buchungsfilter vereinfachen.
 
+- **Demo:** Zuständigkeit bei Beispielaufgaben auswählen und Personenfilter auf Startseite und Aufgabenseiten verwenden.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.
