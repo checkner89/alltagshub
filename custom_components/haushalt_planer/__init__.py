@@ -680,7 +680,7 @@ async def ws_change(hass,connection,msg):
                     options=wall_options(previous,payload.get('wall_profile',''))
                     if options['privacy']=='locked' and not rt['wall_sessions'].valid(payload.get('wall_privacy_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'privacy',previous): raise ValueError('Wanddisplay gesperrt.')
                     if options['kiosk']:
-                        actor=rt['wall_sessions'].valid(payload.get('wall_kiosk_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'kiosk',previous,touch=True)
+                        actor=rt['wall_sessions'].valid(payload.get('wall_kiosk_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'kiosk',previous)
                         if not actor: raise ValueError('Kiosk-Anmeldung erforderlich.')
                 changed=bool(row.get('done'))!=payload['done']
                 toggle_done(row,payload['done'],dt_util.now()); ensure_after(data,today)
