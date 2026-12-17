@@ -5,6 +5,8 @@ from uuid import uuid4
 from .availability import clean_calendar
 from .push_texts import PUSH_LANGUAGES, push_language, tx
 import re
+import base64, io
+from PIL import Image, ImageOps
 DAYS=list(range(7))
 def monday(day): return day-timedelta(days=day.weekday())
 def initial(): return {'people':[],'tasks':[],'weeks':{},'revision':0}
@@ -26,6 +28,23 @@ def preferences(data):
 WALL_IDLE=(0,1,2,5,10,30)
 WALL_WIDGETS=('calendar','meals','shopping','weather')
 WALL_SWITCHES=('wall_tasks','wall_empty_people','wall_calendar','wall_meals','wall_shopping','wall_weather')
+
+def clean_avatar(value):
+    """Small, metadata-free local profile photo; never retain an original upload."""
+    if value=='': return ''
+    if not isinstance(value,str) or len(value)>180000: raise ValueError('Profilbild zu groß oder ungültig.')
+    try:
+        raw=base64.b64decode(value,validate=True)
+        if len(raw)>128*1024: raise ValueError()
+        with Image.open(io.BytesIO(raw)) as im:
+            if im.format not in ('JPEG','PNG','WEBP') or im.width<1 or im.height<1 or im.width*im.height>512*512 or getattr(im,'is_animated',False): raise ValueError()
+            photo=ImageOps.fit(ImageOps.exif_transpose(im).convert('RGB'),(128,128),method=Image.Resampling.LANCZOS)
+            clean=Image.new('RGB',(128,128)); clean.paste(photo)
+            out=io.BytesIO(); clean.save(out,format='PNG')
+            if out.tell()>64*1024: raise ValueError()
+        return base64.b64encode(out.getvalue()).decode('ascii')
+    except (ValueError,TypeError,OSError,Image.DecompressionBombError) as err:
+        raise ValueError('Profilbild nicht lesbar oder zu groß.') from err
 
 def clean_wall_profiles(value):
     """Display-only overrides. Profiles never grant entity or user permissions."""
@@ -343,7 +362,7 @@ def clean(people,tasks,today=None):
             periods.append({'start':start,'end':end})
         entity=x.get('entity','')
         if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
-        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'avatar':clean_avatar(x['avatar'])} if x.get('avatar') else {}),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
     p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
@@ -729,7 +748,7 @@ def configure(data,people,tasks,today,force_replan=False):
     new_people,new_tasks=clean(people,tasks,today)
     def planning(items):
         return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','priority','checklist','project')} for t in items if is_planned(t)}
-    def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity','food')} for x in items]
+    def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity','food','avatar')} for x in items]
     replan=force_replan or availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     old_once={t['id']:t for t in old_tasks if t.get('mode')=='once'}
     new_lookup={t['id']:t for t in new_tasks}

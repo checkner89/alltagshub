@@ -725,7 +725,8 @@ async def ws_change(hass,connection,msg):
                 rooms=resolve_room_links(rooms,data.get('rooms',[]),area_catalog(hass))
                 data['rooms']=rooms
                 unlink_rooms(data,rooms); unlink_inventory_rooms(data,rooms)
-                configure(data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today,force_replan=old_vacations!=prefs['vacations'])
+                # Avatar decoding and planning work run outside the HA event loop.
+                await hass.async_add_executor_job(configure,data,payload.get('people'),assign_rooms(payload.get('tasks'),rooms),today,old_vacations!=prefs['vacations'])
                 for person in data['people']:
                     cfg=person['reminder']; old=previous_reminders.get(person['id'],{})
                     if cfg['enabled'] and (not old.get('enabled') or old.get('service')!=cfg['service']) and not hass.services.has_service('notify',cfg['service']): raise ValueError('Benachrichtigungsgerät nicht verfügbar.')

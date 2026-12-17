@@ -70,6 +70,27 @@ class WallPinTests(unittest.TestCase):
                     {'wall_weather_entity':'https://example.com'},{'wall_weather_entity':None}):
             with self.assertRaises(ValueError): planner.clean_preferences(bad)
 
+    def test_profile_avatar_is_bounded_and_metadata_free(self):
+        import base64,io
+        from PIL import Image,PngImagePlugin
+        image=Image.new('RGB',(90,150),'orange')
+        metadata=PngImagePlugin.PngInfo(); metadata.add_text('private','not retained')
+        raw=io.BytesIO(); image.save(raw,'PNG',pnginfo=metadata)
+        encoded=base64.b64encode(raw.getvalue()).decode('ascii')
+        cleaned=planner.clean_avatar(encoded)
+        with Image.open(io.BytesIO(base64.b64decode(cleaned))) as avatar:
+            self.assertEqual(avatar.size,(128,128))
+            self.assertEqual(avatar.format,'PNG')
+            self.assertNotIn('private',avatar.info)
+        self.assertEqual(planner.clean_avatar(cleaned),cleaned)
+        person={'id':'p','name':'Alex','days':list(range(7)),'avatar':encoded}
+        people,_=planner.clean([person],[],TODAY)
+        self.assertEqual(people[0]['avatar'],cleaned)
+        removed,_=planner.clean([{**person,'avatar':''}],[],TODAY)
+        self.assertNotIn('avatar',removed[0])
+        for bad in ('data:image/svg+xml,<svg/>','broken!',True,'A'*180001):
+            with self.assertRaises(ValueError): planner.clean_avatar(bad)
+
     def test_wall_profiles_are_bounded_and_display_only(self):
         profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_weather':True,'wall_weather_entity':'weather.home'},
                  'order':['weather','calendar','meals','shopping'],'size':'widgets','people':['p1'],'calendars':['calendar.home']}
