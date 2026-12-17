@@ -26,7 +26,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-en.jpg" width="100%" alt="Start page in edit mode with widgets on a laptop and a phone"></p>
 
-**Your start page.** Put the start page together yourself from seventeen widgets, from tasks and calendar to weather, waste collection, shopping budget and notes. Each widget comes in four sizes and changes its content with it: a single number, the next item, a list to tick off or the full width. Desktop, tablet, phone and wall tablet each keep their own layout in your Home Assistant account, so the phone stays short while the wall tablet shows more. Nothing changes until you tap Done, and templates like "My day" or "Family hub" give you a quick start.
+**Your start page.** Put the start page together yourself from seventeen widgets, from tasks and calendar to weather, waste collection, shopping budget and notes. Each widget comes in four sizes and changes its content with it: a single number, the next item, a list to tick off or the full width. Desktop, tablet, phone and wall tablet each keep their own layout in your Home Assistant account, so the phone stays short while the wall tablet shows more. Nothing changes until you tap Done, and templates like "My day" or "Family hub" give you a quick start. On phones and touch tablets, the optional bottom navigation keeps shortcut labels readable even at narrow widths.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Wall display on a tablet with chores per person and a photo frame"></p>
 

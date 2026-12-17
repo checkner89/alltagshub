@@ -153,3 +153,7 @@ The FAQ uses the existing modal tour surface and shared field, typography and fo
 ## Meal month and kitchen details
 
 Monthly planning uses a seven-column grid on larger screens and a single-column day list at 700 px and below. Day buttons and expandable kitchen details use the shared minimum 44 px target; long titles wrap inside their cells.
+
+
+### Mobile navigation (0.80.13)
+Phone and touch-tablet dock labels use the shared 12 px micro size, wrap rather than truncate, and remain within their own shortcut. The dock reserves 84 px plus the safe area in portrait/tablet mode; the compact landscape layout remains unchanged. Visible keyboard focus uses a 3 px outline.

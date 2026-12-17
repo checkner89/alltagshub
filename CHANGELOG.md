@@ -2,6 +2,13 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.80.13
+
+Make navigation easier to read on phones and tablets.
+
+### Improved
+- **Navigation:** wrap long shortcut labels and strengthen visible keyboard focus.
+
 ## 0.80.12
 
 Recover selected household settings from local automatic snapshots without replacing household records.

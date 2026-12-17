@@ -238,3 +238,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.12 quality checkpoint
 - Quality run 50039015622: Python 400/400, JS 362/364; the two failures assert the old five backup scopes. Updated both language fixtures to assert exact six scopes and the photo label. Full restore preserves local connected import tombstones, MCP opt-in and audit history. Restore checks existing recipe media content; failed durable save retains old data and old media references, and post-commit cleanup failures no longer report an unsuccessful restore. Added synthetic rollback/error fixtures. Marketplace and Android passed on 2fd11fc; new-head full quality and browser/runtime migration still pending. No release.
+
+### 0.80.13 checkpoint: responsive navigation
+- Recovered R5 and the 16 December audit; AH-08 is covered by expanded synthetic phone/tablet/desktop fixtures with authenticated mobile UI, touch and device screen dimensions in DE/EN and both themes. The dock now wraps long shortcut labels, uses the 12 px micro scale and a stronger focus ring. Browser acceptance and screenshots are pending. No release.

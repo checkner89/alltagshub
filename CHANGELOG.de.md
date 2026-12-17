@@ -2,6 +2,13 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.80.13
+
+Lies die Navigation auf Smartphones und Tablets leichter.
+
+### Verbessert
+- **Navigation:** Lange Beschriftungen umbrechen und den Tastaturfokus deutlicher erkennen.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.
