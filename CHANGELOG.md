@@ -2,117 +2,57 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## 0.80.13
+## 0.81.0
 
-Make navigation easier to read on phones and tablets.
-
-### Improved
-- **Navigation:** wrap long shortcut labels and strengthen visible keyboard focus.
-
-- **Dashboard:** use a compact daily progress bar and remove the duplicate open-task count.
-- **Pantry:** group storage and freezer details with advanced fields.
-
-- **Tasks:** choose the assignee directly in quick creation and shorten the library action.
-
-- **Tasks:** group advanced editor fields while keeping date, assignee and effort visible.
-
-- **Calendar:** combine event views and filters in a compact toolbar with an active-filter count.
-
-- **Recipes:** prioritize recipe results and move administration below the list.
-
-- **AI briefing:** prioritize concise planning ideas and collapse optional weekly planning.
-
-- **Settings:** organize general settings by user intent and keep destructive actions last.
-
-- **Help:** add step-by-step FAQ answers and related tutorials; enlarge nested recipe import controls.
-
-- **Finance:** distinguish booked and projected balances and simplify booking filters.
-
-- **Demo:** choose an assignee for sample tasks and share the person filter across dashboard and task views.
-
-## 0.80.12
-
-Recover selected household settings from local automatic snapshots without replacing household records.
-
-### New
-- **Backup:** restore saved profile photos separately without replacing household plans or other member settings.
-- **Backup:** review and restore a twelve-hour settings history with configurable retention from the backup panel.
-- **Dashboard:** retain automatic personal layout history and restore your own layouts without granting access to other accounts.
-- **Backup:** inspect downloaded settings JSON and recover safe wall display preferences.
-
-### Fixed
-- **Backup:** distinguish a completed restore from a subsequent media cleanup failure and retain local import history.
-
-## 0.80.11
-
-Review a local household overview and confirm task completion explicitly through Home Assistant.
+Organize your household with flexible task assignment, expanded wall displays and connected kitchen, family and finance features. Everyday controls are clearer on small and large screens.
 
 ### Action needed
-- **Assist:** use an authenticated account and confirm task completion in the same conversation; anonymous voice requests are no longer supported.
+- **Assist:** Use an authenticated account and confirm task completion in the same conversation. Anonymous voice requests are no longer supported.
 
 ### New
-- **Home Assistant:** preview a one-way external to-do import and read calendar event counts.
-- **AI tools:** optionally enable a separate read-only Alltagshub tool set for Home Assistant MCP and conversation agents.
-- **Recipes:** preview and confirm a read-only Tandoor recipe import.
-- **Pantry:** preview a Grocy stock import while preserving local consumption and deletions.
-- **Assist:** ask for a local weekly overview in nine languages.
-- **AI assistant:** review seven-day planning suggestions from aggregate counts after explicit consent.
-- **Home Assistant:** retrieve seven-day aggregate planning counts and preview a task before confirming completion.
-
-## 0.80.10
-
-Keep track of spare parts and connect inventory items to your Home Assistant entities.
-
-### New
-- **Inventory:** track spare parts and consumables with minimum stock levels.
-
-- **Inventory:** keep pet care logs and plan recurring care reminders.
-- **Inventory:** find tag references with supported QR image and NFC readers or manual search.
-
-- **Maintenance:** configure upper or lower sensor thresholds with exact unit matching.
-
-- **Family:** restrict pet care profiles to selected authorized accounts and revoke access when care ends.
+- **Wall display:** Configure individual tablet profiles, widget visibility, order, sizes and weather sources.
+- **Wall display:** Use photo, video, camera or supported website screensavers, with clock and agenda overlays and configurable quick actions.
+- **People:** Add local household member photos with initials as fallback.
+- **Privacy:** Lock the wall view with a PIN, hide appointment details and sign in as a household person without elevating Home Assistant permissions.
+- **Accessibility:** Adjust text size, contrast, background, opacity and motion, including an e-ink mode.
+- **Tasks:** Distribute tasks using rotation, voluntary pools, skills, substitutes and availability; review suggested redistribution before applying it.
+- **Tasks:** Set same-week prerequisites, device state triggers and overdue escalation.
+- **Recipes:** Manage structured ingredients, tags, cookbooks, ratings, comments, nutrition provenance, allergen declarations and personal cooking notes.
+- **Cooking mode:** Use parallel timers, step-linked timer proposals, optional voice commands and confirmed pantry consumption with cooking history.
+- **Meal plan:** Plan batch cooking and leftovers, lock meals, regenerate remaining suggestions and review a monthly overview.
+- **Shopping list:** Track explicit catalog price observations and restrict authenticated guest access to one list.
+- **Pantry:** Review combined stock, freezer lots, freezing dates and explicit thaw reminders.
+- **Family:** Use shared noticeboards, planned homework days, availability overviews, optional child help requests and local read-aloud.
+- **Family:** Set shared goals and rewards and optional individual task points; connect supported school calendars through Home Assistant.
+- **Finances:** Split booked expenses, record settlements, review recurring expense suggestions and six months of planned cash flow.
+- **Inventory:** Track spare parts, consumables, pet care records and reminders, and find tags through supported QR or NFC readers.
+- **Maintenance:** Configure sensor thresholds with matching units and review suggested service intervals.
+- **Home Assistant:** Preview external to-do imports, calendar counts and optional read-only MCP tools; use Assist for local weekly summaries and confirmed task completion.
+- **Import:** Import Paprika and Tandoor recipe archives, optionally copy Mealie photos, and preview read-only Tandoor and Grocy imports.
+- **Backup:** Recover settings from local history, personal dashboard layouts, safe wall preferences and separate profile photo backups.
+- **Help:** Search the local FAQ and follow step-by-step answers with related tutorials.
 
 ### Improved
-- **Maintenance:** review a suggested interval based on recorded service gaps.
-- **Inventory:** link items to HA entities so maintenance templates inherit the connection.
+- **Navigation:** Read long shortcut labels more easily and see keyboard focus clearly.
+- **Dashboard:** See a compact daily progress bar without duplicate open-task counts.
+- **Tasks:** Choose an assignee directly in quick creation and keep date, assignee and effort visible in the detailed editor.
+- **Calendar:** Use a compact toolbar with event views and an active filter count.
+- **Recipes:** Find results before administrative controls; scale supported US and UK units while retaining ambiguous amounts.
+- **Meal plan:** Account for diner exclusions, stock expiry, locked meals, time and budget when reviewing suggestions.
+- **Pantry:** Calculate replenishment across compatible lots and group advanced storage fields.
+- **Shopping list:** Reject conflicting offline changes without overwriting newer edits.
+- **AI assistant:** Review concise daily and seven-day planning suggestions after explicit consent.
+- **Settings:** Find everyday settings first and destructive actions last.
+- **Finances:** Distinguish booked and projected balances, compare categories with the prior month and simplify booking filters.
+- **Demo:** Assign sample tasks to Alex, Sam or Mia and use a shared person filter across task views and dashboard.
 
 ### Fixed
-- **Maintenance:** reset stale counter baselines when the threshold changes or a completion has no valid reading.
-
-## 0.80.9
-
-Share household expenses and see what you have planned for the coming months.
-
-### New
-- **Finances:** split booked expenses in a shared household book and record payments already made between members.
-- **Finances:** see possible recurring expenses and review six months of planned cash flow.
-
-### Improved
-- **Finances:** enter shares in euros or percentages and add a monthly opening balance to see projected month-end balances.
-- **Finances:** restore archived expense shares by explicitly mapping participants to authorized book members.
-- **Finances:** compare booked category expenses with the previous month.
+- **Maintenance:** Reset stale counter baselines when thresholds change or readings are missing.
+- **Backup:** Preserve existing data and media references when a restore fails and distinguish a successful restore from later cleanup errors.
 
 ### Under the hood
-- **Finances:** add integer cent calculations, access checks and regression fixtures.
-
-## 0.80.1
-
-- Batch cooking and linked leftover meals with reserved servings and single ingredient/cost accounting.
-- Cooking mode offers a pantry consumption preview with lot selection and confirmed atomic deduction together with cooking history.
-- Personal cooking journals store notes separately per HA user, with editing and deletion.
-- Paprika/Tandoor import supports nested recipe archives, JSON recipe collections and referenced local photos with bounded expansion.
-- Optional push-to-talk cooking commands for steps and timers, with a browser-support fallback.
-- Mealie import optionally copies recipe photos, restores missing covers and preserves local edits. Nutrition text and last cooking date are imported; ratings are rounded to whole stars.
-- Lock individual weekly meal drafts and regenerate the remaining meals. Locked dishes are accounted for first in stock, repeat and budget calculations.
-- Monthly meal overview with local and external meals and direct navigation to the editable week. Small screens use a day list.
-- Cooking statistics from recorded cooking days and shopping statistics for the current local list, including recipe provenance and categories.
-- Structured ingredients support lb, oz and explicitly labeled US/UK volume units. Alternative amounts are displayed; ambiguous units remain unchanged.
-- Help & tutorials includes a locally searchable FAQ, topic filters and expandable answers (German and English).
-- Structured recipe ingredients with quantities, units, groups, optional ingredients, staples and cooking-step links.
-- Tags, manual cookbooks, household ratings, nutrition per serving and cooking history. Filters for cooking time, rating and tags.
-- Weekly planning with time and weekday rules, vacation exclusion and confirmed batch adoption. Copy meals or drag and drop into a draft; show breakfast and snacks.
-- Parallel cooking timers, ingredients per cooking step and recipe provenance in ingredient checks. Mealie tags are imported separately from categories.
+- **Quality:** Added regression coverage for permissions, task assignment, recovery and mobile interaction.
+- **Finance:** Integer-cent calculations and additional access checks.
 
 ## 0.80.0
 

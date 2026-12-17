@@ -2,117 +2,57 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
-## 0.80.13
+## 0.81.0
 
-Lies die Navigation auf Smartphones und Tablets leichter.
-
-### Verbessert
-- **Navigation:** Lange Beschriftungen umbrechen und den Tastaturfokus deutlicher erkennen.
-
-- **Startseite:** Kompakter Fortschrittsbalken ohne doppelte Anzeige offener Aufgaben.
-- **Vorräte:** Lagerart und Einfrierdatum unter weiteren Details bündeln.
-
-- **Aufgaben:** Zuständigkeit direkt bei der Schnellanlage wählen und die Bibliotheksaktion kürzer beschriften.
-
-- **Aufgaben:** Zusatzfelder im Detailformular gruppieren; Datum, Zuständigkeit und Aufwand bleiben sichtbar.
-
-- **Kalender:** Ansichten und Filter in einer kompakten Leiste mit Anzahl aktiver Filter bündeln.
-
-- **Rezepte:** Ergebnisliste priorisieren und Verwaltungsfunktionen darunter bündeln.
-
-- **KI-Tagesbriefing:** kurze Planungsideen priorisieren und optionale Wochenplanung einklappen.
-
-- **Einstellungen:** allgemeine Einstellungen nach Nutzungszweck gliedern und Löschfunktionen am Ende belassen.
-
-- **Hilfe:** FAQ mit Schritt-für-Schritt-Anleitungen und passenden Tutorials; größere Bedienflächen im Rezeptimport.
-
-- **Finanzen:** gebuchten und geplanten Saldo unterscheiden und Buchungsfilter vereinfachen.
-
-- **Demo:** Zuständigkeit bei Beispielaufgaben auswählen und Personenfilter auf Startseite und Aufgabenseiten verwenden.
-
-## 0.80.12
-
-Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.
-
-### Neu
-- **Datensicherung:** Stelle gespeicherte Profilbilder separat wieder her, ohne Haushaltspläne oder andere Mitgliedseinstellungen zu ersetzen.
-- **Datensicherung:** Prüfe den zwölfstündigen Einstellungsverlauf und stelle Einstellungen mit konfigurierbarer Aufbewahrung wieder her.
-- **Startseite:** Nutze automatische persönliche Layout-Sicherungen und stelle deine Ansicht wieder her, ohne anderen Konten Zugriff zu geben.
-- **Datensicherung:** Prüfe heruntergeladene Einstellungs-JSONs und stelle sichere Wanddisplay-Einstellungen wieder her.
-
-### Behoben
-- **Datensicherung:** Unterscheide eine abgeschlossene Wiederherstellung von einem späteren Fehler beim Aufräumen der Medien und behalte den lokalen Importverlauf.
-
-## 0.80.11
-
-Prüfe einen lokalen Haushaltsüberblick und bestätige Aufgabenerledigungen ausdrücklich über Home Assistant.
+Organisiere euren Haushalt mit flexibler Aufgabenverteilung, erweiterten Wanddisplays und besser vernetzten Küchen-, Familien- und Finanzfunktionen. Die Bedienung wird auf kleinen und großen Geräten übersichtlicher.
 
 ### Handlungsbedarf
 - **Assist:** Nutze ein authentifiziertes Konto und bestätige Aufgabenerledigungen im selben Gespräch. Anonyme Sprachzugriffe entfallen.
 
 ### Neu
-- **Home Assistant:** Prüfe einen Einweg-Import externer To-do-Listen und rufe Kalenderanzahlen ab.
-- **KI-Werkzeuge:** Aktiviere optional einen separaten lesenden Alltagshub-Werkzeugsatz für Home Assistant MCP und Gesprächsagenten.
-- **Rezepte:** Prüfe und bestätige einen lesenden Tandoor-Rezeptimport.
-- **Vorräte:** Prüfe einen Grocy-Bestandsimport, ohne lokale Verbrauchsbuchungen und Löschungen zu überschreiben.
-- **Assist:** Frage den lokalen Wochenüberblick in neun Sprachen ab.
-- **KI-Assistent:** Prüfe Planungsvorschläge für sieben Tage anhand aggregierter Anzahlen nach ausdrücklicher Zustimmung.
-- **Home Assistant:** Rufe aggregierte Planungszahlen für sieben Tage ab und prüfe eine Aufgabe vor der Bestätigung.
-
-## 0.80.10
-
-Behalte Ersatzteile im Blick und verknüpfe Inventargegenstände mit deinen Home-Assistant-Entitäten.
-
-### Neu
-- **Inventar:** Erfasse Ersatzteile und Verbrauchsmaterial mit Mindestbeständen.
-
-- **Inventar:** Führe Haustierprotokolle und plane wiederkehrende Betreuungserinnerungen.
-- **Inventar:** Finde Tag-Kennungen per unterstütztem QR-Bildleser, NFC oder manueller Suche.
-
-- **Hauswartung:** Lege obere oder untere Sensorschwellen mit exakt passender Maßeinheit fest.
-
-- **Familie:** Gib private Haustierprofile nur ausgewählten berechtigten Konten frei und entziehe den Zugriff nach der Betreuung.
+- **Wanddisplay:** Konfiguriere individuelle Tablet-Profile, Sichtbarkeit, Reihenfolge und Größen der Widgets sowie Wetterquellen.
+- **Wanddisplay:** Nutze Bild-, Video-, Kamera- oder unterstützte Website-Bildschirmschoner mit Uhr, Terminen und konfigurierbaren Schnellaktionen.
+- **Personen:** Ergänze lokale Profilbilder für Haushaltsmitglieder mit Initialen als Rückfalloption.
+- **Datenschutz:** Sperre die Wandansicht per PIN, blende Termindetails aus und melde dich als Haushaltsperson an, ohne Home-Assistant-Berechtigungen zu erweitern.
+- **Barrierefreiheit:** Passe Textgröße, Kontrast, Hintergrund, Transparenz und Animationen an, einschließlich E-Ink-Modus.
+- **Aufgaben:** Verteile Aufgaben anhand von Rotation, freiwilligem Aufgabenpool, Fähigkeiten, Vertretungen und Verfügbarkeit. Prüfe Umverteilungsvorschläge vor der Übernahme.
+- **Aufgaben:** Lege Abhängigkeiten innerhalb einer Woche, Geräteauslöser und Erinnerungen bei Überfälligkeit fest.
+- **Rezepte:** Verwalte strukturierte Zutaten, Tags, Kochbücher, Bewertungen, Kommentare, Nährwertquellen, Allergenangaben und persönliche Kochnotizen.
+- **Kochmodus:** Nutze parallele Timer, schrittbezogene Timervorschläge, optionale Sprachbefehle und bestätigte Vorratsabbuchungen samt Kochhistorie.
+- **Essensplan:** Plane Vorkochen und Restemahlzeiten, fixiere Gerichte, berechne übrige Vorschläge neu und nutze die Monatsübersicht.
+- **Einkaufsliste:** Verfolge erfasste Katalogpreise und beschränke authentifizierte Gastzugänge auf eine Einkaufsliste.
+- **Vorräte:** Prüfe zusammengefasste Bestände, Gefrierchargen, Einfrierdaten und gezielt angelegte Auftauerinnerungen.
+- **Familie:** Nutze gemeinsame Pinnwände, geplante Lerntage, Verfügbarkeitsübersichten, optionale Hilfeanfragen für Kinder und lokale Vorlesefunktionen.
+- **Familie:** Lege gemeinsame Ziele und Belohnungen sowie optionale individuelle Aufgabenpunkte fest und verknüpfe unterstützte Schulkalender über Home Assistant.
+- **Finanzen:** Teile gebuchte Ausgaben auf, erfasse Ausgleichszahlungen und prüfe mögliche Fixkosten sowie sechs Monate geplanter Geldflüsse.
+- **Inventar:** Erfasse Ersatzteile, Verbrauchsmaterial, Haustierprotokolle und Erinnerungen und finde Kennungen über unterstützte QR- oder NFC-Leser.
+- **Hauswartung:** Konfiguriere Sensorschwellen mit passenden Einheiten und prüfe vorgeschlagene Wartungsintervalle.
+- **Home Assistant:** Prüfe externe To-do-Importe, Kalenderanzahlen und optionale lesende MCP-Werkzeuge; nutze Assist für lokale Wochenübersichten und bestätigte Aufgabenerledigungen.
+- **Import:** Importiere Paprika- und Tandoor-Rezeptarchive, übernimm optional Mealie-Bilder und prüfe lesende Tandoor- und Grocy-Importe.
+- **Datensicherung:** Stelle Einstellungen aus dem lokalen Verlauf, persönliche Startseitenlayouts, sichere Wanddisplay-Einstellungen und separat gesicherte Profilbilder wieder her.
+- **Hilfe:** Durchsuche lokale FAQ und nutze Schritt-für-Schritt-Antworten mit passenden Tutorials.
 
 ### Verbessert
-- **Hauswartung:** Prüfe vorgeschlagene Intervalle anhand dokumentierter Wartungsabstände.
-- **Inventar:** Verknüpfe Gegenstände mit HA-Entitäten, damit Wartungsvorlagen die Verbindung übernehmen.
+- **Navigation:** Lies lange Menübeschriftungen leichter und erkenne den Tastaturfokus deutlicher.
+- **Startseite:** Sieh den Tagesfortschritt kompakt ohne doppelte Anzeige offener Aufgaben.
+- **Aufgaben:** Wähle die Zuständigkeit direkt bei der Schnellanlage; Datum, Zuständigkeit und Aufwand bleiben im Detailformular sichtbar.
+- **Kalender:** Nutze eine kompakte Leiste mit Terminansichten und Anzahl aktiver Filter.
+- **Rezepte:** Finde Ergebnisse vor Verwaltungsfunktionen und skaliere unterstützte US- und UK-Einheiten, ohne mehrdeutige Mengen zu verändern.
+- **Essensplan:** Berücksichtige Ausschlüsse der Mitessenden, Vorratsdaten, fixierte Gerichte, Zeit und Budget bei Planungsvorschlägen.
+- **Vorräte:** Berechne Nachfüllbedarf über kompatible Chargen hinweg und bündle zusätzliche Lagerfelder.
+- **Einkaufsliste:** Verwirf widersprüchliche Offline-Änderungen, ohne neuere Bearbeitungen zu überschreiben.
+- **KI-Assistent:** Prüfe kompakte Tages- und Siebentagesvorschläge nach ausdrücklicher Zustimmung.
+- **Einstellungen:** Finde Alltagseinstellungen zuerst und Löschfunktionen am Ende.
+- **Finanzen:** Unterscheide gebuchten und geplanten Saldo, vergleiche Kategorien mit dem Vormonat und filtere Buchungen einfacher.
+- **Demo:** Weise Beispielaufgaben Alex, Sam oder Mia zu und nutze einen gemeinsamen Personenfilter auf Startseite und Aufgabenseiten.
 
 ### Behoben
-- **Hauswartung:** Bei geänderten Zählerschwellen oder fehlenden Messwerten beim Abschluss werden veraltete Zählerbasen zurückgesetzt.
-
-## 0.80.9
-
-Teilt eure Haushaltsausgaben auf und seht, welche Buchungen ihr für die kommenden Monate geplant habt.
-
-### Neu
-- **Finanzen:** Teilt gebuchte Ausgaben in einem gemeinsamen Haushaltsbuch auf und erfasst bereits erfolgte Ausgleichszahlungen.
-- **Finanzen:** Prüfe mögliche Fixkosten und geplante Geldflüsse für sechs Monate.
-
-### Verbessert
-- **Finanzen:** Gib Anteile in Euro oder Prozent ein und ergänze den Anfangssaldo für erwartete Monatsendstände.
-- **Finanzen:** Stelle archivierte Kostenaufteilungen durch eindeutige Zuordnung berechtigter Mitglieder wieder her.
-- **Finanzen:** Vergleiche gebuchte Kategorieausgaben mit dem Vormonat.
+- **Hauswartung:** Setze veraltete Zählerbasen bei geänderten Schwellen oder fehlenden Messwerten zurück.
+- **Datensicherung:** Erhalte bestehende Daten und Medienverweise bei fehlgeschlagener Wiederherstellung und unterscheide erfolgreiche Wiederherstellung von späteren Aufräumfehlern.
 
 ### Technisches
-- **Finanzen:** Centgenaue Berechnungen, Zugriffsprüfungen und Regressionstestfälle ergänzt.
-
-## 0.80.1
-
-- Vorkochen und Restemahlzeiten mit reservierten Portionen und einmaliger Zutaten- und Kostenberechnung.
-- Kochmodus bietet eine Vorratsverbrauchsvorschau mit Chargenauswahl und bestätigter atomarer Abbuchung samt Kochhistorie.
-- Persönliche Kochnotizen und Erfahrungsberichte werden je HA-Benutzer getrennt gespeichert und können bearbeitet oder gelöscht werden.
-- Paprika-/Tandoor-Import unterstützt verschachtelte Rezeptarchive, JSON-Rezeptsammlungen und referenzierte lokale Bilder mit Größenlimits.
-- Optionale Sprachbefehle im Kochmodus für Navigation und Küchentimer, nur nach Antippen und mit Browser-Fallback.
-- Mealie-Import übernimmt optional Rezeptbilder, ergänzt fehlende Cover und erhält lokale Änderungen. Nährwerttext und letzter Kochtag werden übernommen, Bewertungen auf ganze Sterne gerundet.
-- Einzelne Wochenvorschläge fixieren und die übrigen neu berechnen. Fixierte Gerichte werden bei Vorrat, Wiederholungen und Budget zuerst berücksichtigt.
-- Monatsansicht im Essensplan mit lokalen und externen Mahlzeiten und direktem Wechsel zur bearbeitbaren Woche. Auf kleinen Geräten als Tagesliste.
-- Kochstatistik aus erfassten Kochtagen sowie Einkaufsstatistik der aktuellen lokalen Liste mit Rezeptbezug und Kategorien.
-- Strukturierte Zutaten unterstützen auch lb, oz und ausdrücklich gekennzeichnete US-/UK-Volumeneinheiten. Alternative Mengen werden angezeigt, unbekannte Einheiten bleiben unverändert.
-- Hilfe & Tutorials mit lokal durchsuchbarem FAQ, Themenfilter und aufklappbaren Antworten (Deutsch und Englisch).
-- Strukturierte Rezeptzutaten mit Mengen, Einheiten, Gruppen, optionalen Zutaten, Grundvorräten und Kochschritt-Zuordnung.
-- Tags, manuelle Kochbücher, Haushaltsbewertungen, Nährwerte je Portion und Kochhistorie. Neue Filter nach Kochzeit, Bewertung und Tags.
-- Wochenplanung mit Kochzeit- und Tagesregeln, Urlaubsausschluss und bestätigter Sammelübernahme. Mahlzeiten kopieren oder per Drag & Drop als Entwurf verschieben; Frühstück und Snacks einblenden.
-- Mehrere Küchentimer, Zutaten je Kochschritt und Rezeptbezug im Zutatenabgleich. Mealie-Tags werden getrennt von Kategorien übernommen.
+- **Qualität:** Ergänzte Regressionstests für Berechtigungen, Aufgabenverteilung, Datenwiederherstellung und mobile Bedienung.
+- **Finanzen:** Centgenaue Berechnungen und zusätzliche Zugriffsprüfungen.
 
 ## 0.80.0
 
