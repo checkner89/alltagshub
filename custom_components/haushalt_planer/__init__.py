@@ -568,7 +568,7 @@ async def ws_change(hass,connection,msg):
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     payload=msg['payload']; action=payload.get('action')
     shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
-    pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard')
+    pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard','pantry_thaw_reminder')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_cook_consume','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge')
     meal_actions=('meal_prep_reminder','meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add','meal_batch_add')
     catalog_actions=('store_add','store_edit','store_delete','list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
