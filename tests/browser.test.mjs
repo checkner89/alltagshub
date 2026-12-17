@@ -1000,6 +1000,28 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await page.locator('.child-dashboard,.child-task-card').count(),0);assert.equal(await page.getByText('Brush teeth',{exact:true}).count(),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' child help explicit workflow and local-only speech',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true});
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{
+   const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+   p._hass.user={id:'help-fixture',is_admin:false};
+   p.data={today:'2026-12-06',revision:1,access:{role:'child',restricted:true,managed:false,person_id:'p',actions:['toggle','checklist_toggle'],child_dashboard:'adventure',child_help:true},preferences:{shopping_enabled:false,child_family_plan_enabled:true},tasks:[{id:'one',name:'Brush teeth',done:false,checklist:['Rinse'],checklist_done:[]}],shopping:[]};
+   window.help={pending:false,status:'none',revision:0};window.speechCalls=[];
+   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:lang+'-DE',localService:false},{lang:lang+'-DE',localService:true}],speak:u=>window.speechCalls.push({text:u.text,local:u.voice.localService}),cancel:()=>{}}});
+   window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+   p.request=async(t,v)=>{window.calls.push({type:t,payload:v});if(v.action==='child_help_request')window.help={pending:true,status:'pending',revision:1};if(v.action==='child_help_cancel')window.help={pending:false,status:'cancelled',revision:2};return structuredClone(window.help)};
+   p.render();
+  },lang);
+  const help=page.locator('[data-child-help="child"]');await help.getByRole('button',{name:lang==='de'?'Hilfe-Status prüfen':'Check help status'}).click();
+  await help.getByRole('button',{name:lang==='de'?'Ich brauche Hilfe':'I need help'}).click();
+  await help.getByRole('button',{name:lang==='de'?'Anfrage zurückziehen':'Withdraw request'}).waitFor();
+  await page.locator('[data-child-read-aloud]').click();assert.deepEqual(await page.evaluate(()=>window.speechCalls),[{text:'Brush teeth. Rinse',local:true}]);
+  await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1')await help.screenshot({path:new URL('../assets/screenshots/'+lang+'-child-help.png',import.meta.url).pathname,animations:'disabled'});
+  await help.getByRole('button',{name:lang==='de'?'Anfrage zurückziehen':'Withdraw request'}).click();
+  await help.getByRole('button',{name:lang==='de'?'Ich brauche Hilfe':'I need help'}).waitFor();
+  await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await help.count(),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' family progress uses only account projection',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.preferences.rewards_enabled=true;p.data.family_focus={personal:{done:2,total:5,upcoming:2,reward_points:11},goals:[{id:'tasks',current:4,target:8}]};p.render()},lang);
