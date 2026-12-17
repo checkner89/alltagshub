@@ -246,6 +246,8 @@ Mela files are imported under **Recipes**.
 
 Under Shopping → Pantry, enter product, quantity, unit, storage location and optional expiry. Configure separate warning, reorder and target stock levels. Record consumption explicitly or correct the quantity. Automatic shopping list replenishment is opt-in and avoids duplicate open items with the same name. Restoring pantry data does not re-enable automation automatically. Weekly suggestions reserve each lot only once, considering the actual planned meal date; eligible lots with the earliest recorded date are used first. Cooking consumption suggestions exclude lots past their recorded date, checked again when confirming. Manual stock bookings are still available; the recorded date does not determine food safety.
 
+**Combined stock:** Create separate entries for different packages, dates or locations. For replenishment, equal normalized names are grouped across locations (g/kg and ml/l are converted; pieces and packs remain separate). Past recorded dates are excluded without judging food safety. Each configured warning, reorder and target level applies to the combined stock in its own unit; do not add up thresholds. The row still shows its own lot quantity and, where different, the date-adjusted total. Opt-in automation runs after adding, editing or consuming stock, uses the largest compatible shortfall and skips conflicting list destinations. Existing open shopping items are not overwritten. A date passing alone does not trigger a scheduled purchase suggestion.
+
 ![Pantry – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pantry.png)
 
 ## 6. Recipes and meal plan
