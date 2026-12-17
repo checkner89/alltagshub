@@ -770,6 +770,10 @@ Today displays local recipe thumbnails, times (if available) and planned serving
 
 **Family noticeboard:** Open the shared family plan under Family. An unlocked administrator can create, edit, pin or remove a notice, optionally enter an inclusive expiry date and explicitly enable visibility on child dashboards (off by default). Do not enter private profile information. Children can only read notices shared with them. On an unfinished routine, **Undo step** unchecks the last checked step in checklist order; completing the entire task remains a separate action.
 
+**Read aloud and ask for help:** On the child dashboard, select Read aloud on an open task to hear its title and next routine step; Stop reading ends playback. Only matching local voices are used; if none is installed, text remains available. In Users & devices, an administrator can enable Allow help requests for a linked child account using an age-specific dashboard and enabled Family module. The child checks help status and sends or withdraws a request. An unlocked administrator opens Users & devices, loads requests and acknowledges them. Refresh to see the status. No push notification or emergency service is provided; seek an adult directly if help is urgent.
+
+![Child help – fictional fixture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-child-help.png)
+
 ![Family noticeboard – fictional fixture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-family-noticeboard.png)
 
 Backups with invalid schema versions, duplicate JSON keys or unsupported numeric values are rejected before restore. Use an unmodified Alltagshub backup; existing data is not changed by a failed preview.
