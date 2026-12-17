@@ -203,3 +203,5 @@ Bei der schnellen Aufgabenanlage kannst du die Zuständigkeit direkt nach der F�
 Der vollständige Aufgabeneditor zeigt Fälligkeit bzw. Startdatum, Zuständigkeit und Aufwand direkt. Wiederholung und Planung, Beschreibung und Checkliste, Raum/Projekt/Priorität sowie automatische Erledigung sind aufklappbar.
 
 Kalenderansichten und Filter stehen in einer kompakten Leiste. Öffne Filter, um Termine zu suchen oder einen Kalender auszuwählen. Die Zahl zeigt aktive Filterkriterien.
+
+Rezeptsuche und Filter führen direkt zur Ergebnisliste. Kochstatistik, Kochbuchverwaltung und Lebensmittelsynonyme stehen darunter; aktive Mehrfachbearbeitung bleibt bei den Ergebnissen.

@@ -802,4 +802,10 @@ export const KITCHEN081_CSS = `
 :host main .calendar-view-toolbar>.calendar-event-filter:not([open])>small{display:none}
 :host main .calendar-view-toolbar .calendar-event-views>button:not(#x){overflow-wrap:anywhere}
 @media(max-width:360px){:host main .calendar-view-toolbar:not(#x){gap:4px}:host main .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){padding-inline:6px;font-size:12px}:host main .calendar-view-toolbar .calendar-event-views>button:not(#x){font-size:12px;padding-inline:2px}}
+
+/* Recipe discovery first, administration below the results. */
+:host main .recipe-library-management{display:grid;gap:8px;min-width:0;margin-block-start:24px;padding-block-start:16px;border-block-start:1px solid var(--line)}
+:host main .recipe-library-management>h3{margin:0;font-size:var(--fs-title,17px)}
+:host main .recipe-library-management>details:not(#x){margin:0;min-width:0;border:0;border-block-end:1px solid var(--line);border-radius:0;padding:0 0 4px;background:transparent;box-shadow:none}
+:host main .recipe-library-management>details>summary:not(#x){min-height:44px;padding-block:8px;overflow-wrap:anywhere;box-sizing:border-box}
 `;

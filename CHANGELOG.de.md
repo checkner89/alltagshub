@@ -18,6 +18,8 @@ Lies die Navigation auf Smartphones und Tablets leichter.
 
 - **Kalender:** Ansichten und Filter in einer kompakten Leiste mit Anzahl aktiver Filter bündeln.
 
+- **Rezepte:** Ergebnisliste priorisieren und Verwaltungsfunktionen darunter bündeln.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.

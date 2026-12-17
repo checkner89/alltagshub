@@ -170,3 +170,6 @@ Detailed task editor: keep due/start date, assignee and effort in the visible co
 
 
 Calendar view toolbar: place Week/List/By calendar and the event filter in one grid row when collapsed. Expand filters across the full width; show the number of active event-filter criteria. Preserve the existing authorized calendar projection and 44 px controls.
+
+
+Recipe discovery: keep search, favorites, category and advanced filters above recipe results. Place statistics, cookbook administration and food aliases in a quiet management section below results; active bulk-edit controls remain above the list. Preserve existing disclosure actions and state.

@@ -501,7 +501,7 @@ try{
    await openAI(page,lang,'recipes');
    await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.tab='recipes';p.render()},lang);
    await page.evaluate(async lang=>{const {refreshKitchenFacets}=await import('/kitchen-studio.js');refreshKitchenFacets(window.panel,{statistics:{recipes:4,cooked_recipes:2,recipe_days:5,top:[{title:'Fixture rice',days:3}]}},(de,en)=>lang==='de'?de:en)},lang);
-   const stats=page.locator('details.kitchen-statistics');await stats.locator('summary').click();assert.equal(await stats.locator('dd').allTextContents().then(x=>x.join(',')),'4,2,5');assert.match(await stats.innerText(),/Fixture rice/);
+   const stats=page.locator('details.kitchen-statistics');assert.equal(await page.locator('.recipe-library-management > .kitchen-statistics').count(),1);assert.ok(await page.locator('[data-recipe-list]').evaluate(e=>e.nextElementSibling?.classList.contains('recipe-library-management')));await stats.locator('summary').click();assert.equal(await stats.locator('dd').allTextContents().then(x=>x.join(',')),'4,2,5');assert.match(await stats.innerText(),/Fixture rice/);
    await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await stats.screenshot({path:new URL(lang+'-kitchen-cooking-statistics.png',folder).pathname,animations:'disabled'})}
    await stats.locator('summary').click();
    await page.locator('[data-action="recipe-new"]').filter({visible:true}).first().click();

@@ -253,3 +253,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.13 checkpoint: calendar toolbar
 - Combined event views and filter disclosure, count active criteria, expand filter form across full width. Existing event projection and filter semantics preserved; browser assertions updated. Existing calendar screenshot routes cover new toolbar. Exact-head tests pending; no release.
+
+### 0.80.13 checkpoint: recipe library hierarchy
+- Search and filters now lead directly to results. Statistics, cookbook administration and food aliases moved below the list; active bulk controls stay above results. Existing controls and state reused. Added browser ordering assertion. Marketplace and Android passed for b1e960b, quality running at inspection; exact-head checks pending. No release.
