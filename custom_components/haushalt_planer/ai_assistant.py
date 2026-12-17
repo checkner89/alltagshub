@@ -20,6 +20,7 @@ MODES={
     "shopping":("items",),
     "todos":("items",),
     "daily_brief":("items",),
+    "weekly_brief":("items",),
 }
 LIMITS={"title":160,"servings":120,"ingredients":12000,"instructions":16000,"notes":3000}
 ENTITY=re.compile(r"ai_task\.[a-z0-9_]{1,200}\Z")
@@ -30,6 +31,7 @@ PROMPTS={
     "meals":"Suggest up to seven meal ideas based on the input. Return JSON with suggestions: a list of objects with title and note (strings). Do not claim that ingredients are available or that meals are nutritionally or medically appropriate.",
     "meal_recipes":"Generate up to seven meal ideas with complete original recipes. Respect explicitly provided excluded ingredients and dietary instructions; if constraints conflict, do not claim a dish is safe. Return JSON with suggestions, a list of objects with title, note, servings, ingredients, instructions, description, prep_time, cook_time, categories. All fields are strings except categories (list of strings). Servings must be a whole number as a string, 1–100. Ingredients must contain quantities and units, one per line; instructions one step per line. Times are estimates. Do not invent source URLs, claim to check stock, or guarantee medical suitability. Label these as generated recipes, not retrieved recipes. Prefer seasonal ingredients for the season named in the source. If the source lists the household's own recipes, prefer them where they fit the request and copy such a title exactly; for an own recipe set note to \"own recipe\", servings to \"2\" and keep ingredients and instructions to one short line each, because the household already has the full recipe.",
     "shopping":"Turn the input into up to twenty shopping items. Return JSON with items: a list of objects with name and quantity (strings). Leave unknown quantities blank. Do not invent prices.",
+    "weekly_brief":"Return one to five optional household planning suggestions from seven days of aggregate counts. Days are offsets from today; preview days are provisional. Consider open workload, unassigned tasks, available members, expiring food and planned meals if provided. Do not invent dates, people, specific foods, tasks, appointments, health advice or changes. Missing counts mean unknown. Return JSON with items containing title and note strings.",
     "daily_brief":"Return one to three practical, optional suggestions for planning the day from the explicitly provided aggregate counts only. Return JSON with items: a list of objects with title and note (strings). Do not invent names, tasks, appointments, times, priorities, medical advice or actions. Counts omitted from the source are unknown, not zero.",
     "todos":"Turn the input into up to twenty practical task suggestions. Return JSON with items: a list of objects with title and note (strings). Do not invent dates, assignees or personal facts.",
 }
@@ -62,6 +64,20 @@ def request_data(payload):
         allowed={"open_tasks","overdue_tasks","completed_tasks","known_task_minutes","open_shopping","planned_meals","overdue_maintenance"}
         if not isinstance(counts,dict) or not counts or not counts.keys()<=allowed or any(type(v) is not int or not 0<=v<=1000000 for v in counts.values()):
             raise ValueError("Only bounded aggregate counts are accepted")
+        source=json.dumps(counts,sort_keys=True)
+    if mode=="weekly_brief":
+        counts=json.loads(source)
+        if not isinstance(counts,dict) or not set(counts)<= {"days","open_shopping","expiring_lots","planned_meals"}:
+            raise ValueError("Invalid weekly aggregate fields")
+        days=counts.get("days")
+        allowed={"open_tasks","unassigned","planned_minutes","available_members","preview"}
+        if not isinstance(days,list) or len(days)!=7:
+            raise ValueError("Seven aggregate days required")
+        for row in days:
+            if not isinstance(row,dict) or not {"open_tasks","unassigned","planned_minutes","preview"}<=set(row) or not set(row)<=allowed or any(type(v) is not int or not 0<=v<=1000000 for v in row.values()) or row["preview"] not in (0,1) or row["unassigned"]>row["open_tasks"]:
+                raise ValueError("Invalid aggregate day")
+        if any(type(v) is not int or not 0<=v<=1000000 for k,v in counts.items() if k!="days"):
+            raise ValueError("Invalid aggregate count")
         source=json.dumps(counts,sort_keys=True)
     if mode=="recipe_image":
         if len(source)>160: raise ValueError("Invalid dish title")
@@ -129,7 +145,7 @@ def parse_result(mode,response):
         return {k:field(result[k],LIMITS[k],k=="title") for k in MODES[mode]}
     key=MODES[mode][0]
     rows=result[key]
-    if not isinstance(rows,list) or not 1<=len(rows)<=(3 if mode=="daily_brief" else 7 if mode in ("meals","meal_recipes") else 20):
+    if not isinstance(rows,list) or not 1<=len(rows)<=(3 if mode=="daily_brief" else 5 if mode=="weekly_brief" else 7 if mode in ("meals","meal_recipes") else 20):
         raise ValueError("Invalid number of suggestions")
     if mode=="meal_recipes": return {key:[meal_recipe_fields(row) for row in rows]}
     names=("name","quantity") if mode=="shopping" else ("title","note")

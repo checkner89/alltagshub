@@ -185,3 +185,5 @@ Gemeinsame Ziele unterstützen flexible Fortschrittseinheiten und optionale Fami
 Schulkalender können über unterstützte HA-Kalenderintegrationen eingebunden und als Hausaufgabenentwürfe übernommen werden. Aufgabenpunkte sind individuell konfigurierbar; aggregierte Aufgabenzahlen lassen sich über HA Companion auf Smartwatches anzeigen.
 
 Vernetzte Haushaltsdienste bieten einen lokalen aggregierten Überblick und eine ausdrückliche Vorschau vor der Aufgabenerledigung für berechtigte HA-Konten.
+
+Optionale KI-Wochenvorschläge nutzen nur aggregierte Anzahlen nach deiner ausdrücklichen Zustimmung.

@@ -999,3 +999,5 @@ In the recipe editor, use **Allergen declarations** to record known contains/may
 ### Connected household services (development 0.80.11)
 
 `haushalt_planer.connected_overview` returns local seven-day aggregate planning counts for recorded weeks, available household members and enabled kitchen modules. Missing future weeks are not forecasts. `connected_preview` accepts a task occurrence ID and returns its name, date and a two-minute confirmation token. After reviewing it, call `connected_confirm` with that token and `confirmed: true`. Tokens are single-use and bound to the authenticated caller and household revision. Managed or restricted accounts and password-protected households must use the panel. No private records or external AI transfer are involved.
+
+In the optional AI dashboard briefing widget, choose **Suggest a weekly plan** to review seven days of aggregate task counts, planned minutes, available members when known, and enabled kitchen counts. Future preview rows may change. Review the exact counts before consenting to send them to the selected AI Task provider. Suggestions do not change any tasks or meals. Whole-household access is required.

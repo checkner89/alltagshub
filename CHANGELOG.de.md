@@ -7,6 +7,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 Prüfe einen lokalen Haushaltsüberblick und bestätige Aufgabenerledigungen ausdrücklich über Home Assistant.
 
 ### Neu
+- **KI-Assistent:** Prüfe Planungsvorschläge für sieben Tage anhand aggregierter Anzahlen nach ausdrücklicher Zustimmung.
 - **Home Assistant:** Rufe aggregierte Planungszahlen für sieben Tage ab und prüfe eine Aufgabe vor der Bestätigung.
 
 ## 0.80.10

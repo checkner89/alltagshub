@@ -205,3 +205,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.11 checkpoint: local connected services
 - Added bounded seven-day aggregate planning overview and authenticated task completion preview/confirmation services. Confirmation is caller-bound, single use, two-minute lifetime, revision checked under lock. Restricted/managed accounts and password-protected households must use the existing panel; no private data or AI transfer. No Assist registration or MCP adapter yet. Tests and live HA verification pending. No release.
+
+### 0.80.11 follow-up: weekly AI briefing
+- Added opt-in seven-day aggregate suggestions to existing AI dashboard widget. No names, titles, IDs, private records or automatic writes. Explicit consent with displayed counts; backend strict schema, whole-household access, response length limits and regression fixtures. Current/next week counts are provisional where marked. Local connected overview and stale preview fixture added. CI and mobile/brand acceptance pending. No release.

@@ -7,6 +7,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 Review a local household overview and confirm task completion explicitly through Home Assistant.
 
 ### New
+- **AI assistant:** review seven-day planning suggestions from aggregate counts after explicit consent.
 - **Home Assistant:** retrieve seven-day aggregate planning counts and preview a task before confirming completion.
 
 ## 0.80.10
