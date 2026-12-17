@@ -46,7 +46,7 @@ from .ha_areas import area_catalog,area_entities
 from .ingredients import ingredient_report,add_missing,meal_change_preview,shopping_sync_preview
 from .meal_suggestions import suggest_recipes
 from .weekly_suggestions import suggest_week
-from .intelligent_household import filtered_recipes, shopping_preview, task_advice, device_signals
+from .intelligent_household import filtered_recipes, shopping_preview, task_advice, device_signals, fairness_summary
 from .shopping_budget import change_budget
 from . import enable_banking as eb
 from .bank_import import add_rows as bank_add_rows
@@ -1625,7 +1625,7 @@ async def ws_platform(hass,connection,msg):
                 if not connection.user.is_admin:
                     connection.send_error(msg['id'],'unauthorized','Administrator required'); return
                 presence={p['entity']:s.state for p in rt['data']['people'] if p.get('presence_planning') and (s:=hass.states.get(p.get('entity',''))) is not None and connection.user.permissions.check_entity(p['entity'],POLICY_READ)}
-                result={'items':task_advice(rt['data'],dt_util.now().date(),presence=presence),'revision':rt['data']['revision']}
+                result={'items':task_advice(rt['data'],dt_util.now().date(),presence=presence),'fairness':fairness_summary(rt['data'],dt_util.now().date()),'revision':rt['data']['revision']}
                 if p.get('include_devices') is True:
                     user=await hass.auth.async_get_user(connection.user.id)
                     if not policy.valid_user(user) or not user.is_admin:

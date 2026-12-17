@@ -90,3 +90,49 @@ class IntelligentHouseholdTests(unittest.TestCase):
         self.assertEqual(result["after"]["title"],"A")
         self.assertEqual(result["ingredients"][0]["after"],100)
         self.assertEqual(data,before)
+
+    def test_rotation_pool_and_substitution(self):
+        from datetime import timedelta
+        people=[person("A",skills=["cleaning"]),person("B",skills=["cleaning"]),person("C",skills=[])]
+        base={"id":"rotate","name":"Clean","minutes":20,"count":3,"days":list(range(7)),"fixed":"","allocation":"rotation","required_skills":["Cleaning"]}
+        data=planner.initial()
+        data["people"],data["tasks"]=planner.clean(people,[base],START)
+        rows=planner.generate(data,START)
+        self.assertEqual(len(rows),3)
+        self.assertEqual({r["person"] for r in rows},{"A","B"})
+        self.assertTrue(all(r["assignment_reason"]=="rotation" for r in rows))
+        data["weeks"][START.isoformat()]=rows
+        next_rows=planner.generate(data,START+timedelta(weeks=1))
+        totals={p:sum(r["person"]==p for r in rows+next_rows) for p in ("A","B")}
+        self.assertEqual(totals,{"A":3,"B":3})
+        data["people"],data["tasks"]=planner.clean(people,[{**base,"allocation":"pool","count":1}],START)
+        pooled=planner.generate(data,START)
+        self.assertEqual(pooled[0]["person"],"")
+        self.assertEqual(pooled[0]["assignment_reason"],"pool")
+        data["weeks"]={START.isoformat():pooled}
+        with self.assertRaises(ValueError): planner.self_assign(data,pooled[0]["id"],"C",False,START)
+        planner.self_assign(data,pooled[0]["id"],"A",False,START)
+        self.assertEqual(pooled[0]["person"],"A")
+        people[0]["absences"]=[{"start":START.isoformat(),"end":"2026-12-13"}]
+        data["people"],data["tasks"]=planner.clean(people,[{**base,"allocation":"fair","fixed":"A","substitutes":["B"],"count":1}],START)
+        assigned=planner.generate(data,START)
+        self.assertEqual(assigned[0]["person"],"B")
+        self.assertEqual(assigned[0]["assignment_reason"],"substitute")
+        with self.assertRaises(ValueError): planner.clean(people,[{**base,"allocation":"pool","fixed":"A"}],START)
+
+    def test_presence_advice_only_for_today_and_never_manual(self):
+        data={"people":[person("A",entity="person.a",presence_planning=True),person("B",entity="person.b",presence_planning=True)],
+              "tasks":[{"id":"a","priority":"high"},{"id":"b"}],
+              "weeks":{START.isoformat():[row("a",START.isoformat(),"A",20),row("b",START.isoformat(),"A",20,manual=True)]}}
+        before=deepcopy(data)
+        result=task_advice(data,START,presence={"person.a":"not_home","person.b":"home"})
+        self.assertEqual(result[0]["suggested"]["reason"],"presence")
+        self.assertIsNone(result[1]["suggested"])
+        self.assertIsNone(task_advice(data,START,presence={"person.a":"not_home","person.b":"unavailable"})[0]["suggested"])
+        self.assertEqual(data,before)
+
+    def test_fairness_summary_separates_actual_effort(self):
+        from household_test.intelligent_household import fairness_summary
+        data={"people":[person("A")],"weeks":{"2026-11-30":[row("old","2026-12-01","A",20,done=True,actual_minutes=30)],START.isoformat():[row("new",START.isoformat(),"A",15)]}}
+        result=fairness_summary(data,START)[0]
+        self.assertEqual((result["planned"],result["history_planned"],result["history_completed"],result["actual"],result["actual_recorded"]),(15,20,20,30,1))

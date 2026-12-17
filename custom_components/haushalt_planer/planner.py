@@ -186,11 +186,10 @@ def device_complete(data,entity,before,after,today,now):
     ids={t['id'] for t in data['tasks'] if is_planned(t) and t.get('device')=={'entity':entity,'from':before,'to':after}}
     # A shared transition cannot identify which task the device actually ran.
     if len(ids)!=1: return 0
-    count=0
-    for r in data['weeks'].get(monday(today).isoformat(),[]):
-        if r['task'] in ids and r['date']==today.isoformat() and not closed(r) and not r.get('device_suppressed'):
-            toggle_done(r,True,now); r['completion_source']='device'; r['completion_entity']=entity; count+=1
-    return count
+    rows=[r for r in data['weeks'].get(monday(today).isoformat(),[]) if r['task'] in ids and r['date']==today.isoformat() and not closed(r) and not r.get('device_suppressed') and not r.get('backlog_archived')]
+    if len(rows)!=1: return 0
+    r=rows[0]; toggle_done(r,True,now); r['completion_source']='device'; r['completion_entity']=entity
+    return 1
 def clean_reminder(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Erinnerung.')
     enabled=value.get('enabled',False)
@@ -944,7 +943,11 @@ def ensure_once(data,today):
         due=date.fromisoformat(t['due_date'])
         if due>today: continue
         week=monday(due).isoformat()
-        who=t['fixed'] if t['fixed'] in people and available_on(people[t['fixed']],due) else ''
+        who=t['fixed'] if t['fixed'] in people and eligible_for(t,people[t['fixed']],due) else ''
+        if not who and t.get('fixed') and t.get('substitutes'):
+            load={pid:sum(r['minutes'] for r in data['weeks'].get(week,[]) if r['person']==pid and not r.get('skipped')) for pid in people}
+            candidates=choose_candidates(t,people,[due.weekday()],monday(due),load)
+            if candidates: who=min(candidates,key=lambda x:(load[x[1]['id']],x[1]['id']))[1]['id']
         row={'id':f"{t['id']}:{week}:{due.weekday()}:once",'one_time':True,**checklist_fields(t),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],**device_assignment_fields(t),'date':due.isoformat(),'person':who,'person_name':people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),'done':False}
         data['weeks'].setdefault(week,[]).append(row); changed=True
     return changed

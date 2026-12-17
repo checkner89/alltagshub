@@ -104,6 +104,25 @@ def task_advice(data,today,limit=20,presence=None):
         result.append((rank,entry))
     return [entry for _,entry in sorted(result,key=lambda x:x[0])[:limit]]
 
+def fairness_summary(data,today):
+    """Separate scheduled and completed effort; do not infer actual work."""
+    week=monday(today)
+    people={p['id']:{'id':p['id'],'name':p['name'],'budget':p.get('budget',0),'planned':0,'history_planned':0,'history_completed':0,'actual':0,'actual_recorded':0} for p in effective_people(data)}
+    from datetime import timedelta
+    for key,rows in data['weeks'].items():
+        if not (week-timedelta(weeks=4)).isoformat()<=key<=week.isoformat(): continue
+        for r in rows:
+            member=people.get(r.get('person'))
+            if not member or r.get('skipped'): continue
+            if key==week.isoformat(): member['planned']+=r['minutes']
+            else:
+                member['history_planned']+=r['minutes']
+                if r.get('done'):
+                    member['history_completed']+=r['minutes']
+                    if type(r.get('actual_minutes')) is int:
+                        member['actual']+=r['actual_minutes'];member['actual_recorded']+=1
+    return list(people.values())
+
 def device_signals(data,read_state,allowed):
     result=[]
     for task in data.get("tasks",[]):
