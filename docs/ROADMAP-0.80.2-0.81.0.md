@@ -199,3 +199,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.10 follow-up: absolute sensor thresholds
 - Added opt-in upper/lower numeric thresholds with exact unit matching and rearm after leaving the threshold range; unavailable readings ignored. Existing calendar due date remains fallback. Added editor controls and fixture; HA state events pass sensor units. Private per-pet caregiver ACL still requires separate permission-scoped storage, not merely UI filtering. No release.
+
+### 0.80.10 follow-up: scoped pet care
+- Reused existing private Family pet profiles for owner-managed individual sharing and revocation. Server limits pet event kinds, caregivers can add and manage own records and acknowledge tasks, owner retains sharing/export control. Private pet events excluded from shared agenda. Shared inventory care logs/reminders remain household-wide; no automatic migration or guest account expansion. Added permission fixture and bilingual docs/changelog. Exact-head tests and browser acceptance remain pending. No release.

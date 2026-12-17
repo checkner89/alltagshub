@@ -32,6 +32,26 @@ class PrivateHubTests(unittest.TestCase):
         r=self.detail("finance",self.book)
         return self.m("finance",area="entry",action="add",id=uuid4().hex,book_id=self.book,revision=r["revision"],amount=amount,direction=direction,status=status,date="2026-11-30",category="Food")
 
+    def test_private_pet_caregiver_access(self):
+        pet=uuid4().hex
+        self.m("family",id=pet,name="Pet",profile_type="pet",action="create")
+        self.m("family",id=pet,action="share",revision=0,members=["partner"])
+        eid=uuid4().hex
+        self.m("family",area="event",action="add",id=eid,profile_id=pet,revision=1,kind="handover",note="Private instructions")
+        self.assertEqual(self.detail("family",pet,"partner")["rows"][0]["note"],"Private instructions")
+        with self.assertRaises(PermissionError):
+            self.detail("family",pet,"other")
+        with self.assertRaises(PermissionError):
+            self.m("family",user="partner",area="event",action="delete",id=eid,profile_id=pet,revision=2,confirmation="DELETE")
+        with self.assertRaises(PermissionError):
+            self.m("family",user="partner",action="share",id=pet,revision=2,members=["other"])
+        self.assertEqual(hub.shared_agenda(self.data,"partner",self.now)["items"],[])
+        self.m("family",user="partner",area="event",action="add",id=uuid4().hex,profile_id=pet,revision=2,kind="feeding")
+        self.m("family",action="share",id=pet,revision=3,members=[])
+        with self.assertRaises(PermissionError):
+            self.detail("family",pet,"partner")
+        self.assertEqual(hub.catalog(self.data,"family","partner"),[])
+
     def test_defaults_and_isolation(self):
         self.assertFalse(preferences({})["family_enabled"])
         self.assertFalse(preferences({})["finance_enabled"])

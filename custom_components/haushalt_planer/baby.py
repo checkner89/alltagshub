@@ -8,6 +8,7 @@ TASK_TYPES={"todo","homework"}
 TITLE_TYPES=TASK_TYPES|{"exam","parent_meeting","school_event","care_appointment","family_event","lesson","regular_activity","holiday_care","absence"}
 SCHOOL_TYPES={"grade","exam","homework","lesson"}
 EVENT_TYPES=TIMER_TYPES|AMOUNT_TYPES|TITLE_TYPES|{"grade"}|{"supply","solid_food","diaper_wet","diaper_dirty","diaper_mixed","care","note","routine","weight","height","head","milestone","appointment","handover","caregiver","packing","feeding","walk"}
+PET_TYPES={"feeding","walk","care_appointment","handover","caregiver","routine","note","todo","family_event","appointment","weight","absence"}
 MEASUREMENTS={"weight":(1,100000),"height":(1,3000),"head":(1,1500)}
 def change_baby(data,payload,user,now):
     profile=require(data.get("profiles",{}),payload.get("profile_id"),user)
@@ -15,6 +16,9 @@ def change_baby(data,payload,user,now):
     rid=identifier(payload.get("id"))
     action=payload.get("action")
     current=events.get(rid)
+    pet=profile.get("profile_type")=="pet"
+    if pet and user!=profile["owner"] and current and current["author"]!=user and action not in ("toggle_todo",):
+        raise PermissionError("Caregivers can only edit their own entries")
     if action=="add" and current:
         if current["author"]==user: return False
         raise PermissionError("Record not accessible")
@@ -38,6 +42,7 @@ def change_baby(data,payload,user,now):
         if action=="edit" and not current: raise ValueError("Unknown event")
         if action=="add" and len(events)>=10000: raise ValueError("Event limit")
         kind=payload.get("kind")
+        if pet and kind not in PET_TYPES: raise ValueError("Invalid pet care event")
         if kind not in EVENT_TYPES: raise ValueError("Unknown event type")
         start=timestamp(payload.get("start",now.isoformat()))
         end=payload.get("end","")

@@ -14,6 +14,8 @@ Keep track of spare parts and connect inventory items to your Home Assistant ent
 
 - **Maintenance:** configure upper or lower sensor thresholds with exact unit matching.
 
+- **Family:** restrict pet care profiles to selected authorized accounts and revoke access when care ends.
+
 ### Improved
 - **Maintenance:** review a suggested interval based on recorded service gaps.
 - **Inventory:** link items to HA entities so maintenance templates inherit the connection.

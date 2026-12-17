@@ -14,6 +14,8 @@ Behalte Ersatzteile im Blick und verknüpfe Inventargegenstände mit deinen Home
 
 - **Hauswartung:** Lege obere oder untere Sensorschwellen mit exakt passender Maßeinheit fest.
 
+- **Familie:** Gib private Haustierprofile nur ausgewählten berechtigten Konten frei und entziehe den Zugriff nach der Betreuung.
+
 ### Verbessert
 - **Hauswartung:** Prüfe vorgeschlagene Intervalle anhand dokumentierter Wartungsabstände.
 - **Inventar:** Verknüpfe Gegenstände mit HA-Entitäten, damit Wartungsvorlagen die Verbindung übernehmen.

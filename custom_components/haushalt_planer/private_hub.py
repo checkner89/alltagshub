@@ -83,7 +83,7 @@ def shared_agenda(data,user,now):
     """Minimal seven-day overview, authorized at the source, without private detail records."""
     kinds=AGENDA_KINDS
     today=now.date()
-    profiles=[r for r in collection(data,"family").values() if r.get("profile_type")!="personal" and can_access(r,user)]
+    profiles=[r for r in collection(data,"family").values() if r.get("profile_type") not in ("personal","pet") and can_access(r,user)]
     profiles=sorted(profiles,key=lambda r:r["id"])[:8]
     rows=[]
     for record in profiles:
