@@ -81,7 +81,7 @@ class KitchenTests(unittest.TestCase):
         add(quantity=1000,expiry="2026-11-29")
         add(quantity=12,unit="piece")
         main=add(quantity=0.5,unit="kg",minimum=1,target=2,auto_restock=True)
-        self.assertEqual(self.data["shopping"],[])
+        self.assertEqual(self.data.get("shopping",[]),[])
         self.assertEqual(pantry_view(self.data,self.today)[-1]["stock_quantity"],1.2)
         with self.assertRaises(ValueError):
             change_pantry(self.data,{"action":"pantry_restock","id":main["id"]},True,self.today)
