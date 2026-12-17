@@ -62,7 +62,28 @@ def clean_stock(payload):
         if row['target']<row['minimum'] or type(row['auto_restock']) is not bool: raise ValueError('Invalid replenishment settings')
     return row
 
+def stock_group(row):
+    return ingredient_key(row['name']), ARCHIVE_UNITS[row['unit']][0]
+
+def grouped_stock(data,today):
+    """Sum date-eligible lots in canonical units, without merging records."""
+    totals={}
+    day=today.isoformat()
+    for row in data.get('pantry',[]):
+        if row.get('expiry') and row['expiry']<day: continue
+        key=stock_group(row)
+        totals[key]=totals.get(key,Decimal(0))+Decimal(str(row['quantity']))*ARCHIVE_UNITS[row['unit']][1]
+    return totals
+
+def stock_total(totals,row):
+    return totals.get(stock_group(row),Decimal(0))/ARCHIVE_UNITS[row['unit']][1]
+
+def pantry_view(data,today):
+    totals=grouped_stock(data,today)
+    return [{**row,'stock_quantity':float(stock_total(totals,row))} for row in data.get('pantry',[])]
+
 def change_pantry(data,payload,shopping_enabled=True,today=None):
+    today=today or date.today()
     items=data.setdefault('pantry',[])
     action=payload.get('action')
     def checked(p):
@@ -73,7 +94,7 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
         value=checked(payload)
         if len(items)>=500: raise ValueError('Maximal 500 Vorratsartikel möglich.')
         item={'id':uuid4().hex,**value}; items.append(item)
-        if shopping_enabled: auto_restock(data,item)
+        if shopping_enabled: auto_restock_group(data,item,today)
         return
     item=next((x for x in items if x['id']==payload.get('id')),None)
     if item is None: raise ValueError('Vorratsartikel nicht gefunden.')
@@ -83,7 +104,7 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
             history=data.setdefault('pantry_history',[])
             history.append({'id':uuid4().hex,'stock_id':item['id'],'date':(today or date.today()).isoformat(),'before':old,'after':item['quantity'],'unit':item['unit']})
             trim_history(data)
-        if shopping_enabled: auto_restock(data,item)
+        if shopping_enabled: auto_restock_group(data,item,today)
     elif action in ('pantry_consume','pantry_discard'):
         consumed=amount(payload.get('amount'))
         if consumed<=0 or consumed>item['quantity']: raise ValueError('Invalid consumption')
@@ -91,12 +112,13 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
         history=data.setdefault('pantry_history',[])
         history.append({'id':uuid4().hex,'stock_id':item['id'],'date':(today or date.today()).isoformat(),'before':old,'after':item['quantity'],'unit':item['unit'],'kind':'discard' if action=='pantry_discard' else 'consume'})
         trim_history(data)
-        if shopping_enabled: auto_restock(data,item)
+        if shopping_enabled: auto_restock_group(data,item,today)
     elif action=='pantry_delete': items.remove(item)
     elif action=='pantry_restock':
         if not shopping_enabled: raise ValueError('Einkaufsliste ist deaktiviert.')
-        if item['quantity']>=item['minimum']: raise ValueError('Mindestbestand ist erreicht.')
-        deficit=Decimal(str(item.get('target',item['minimum'])))-Decimal(str(item['quantity']))
+        total=stock_total(grouped_stock(data,today),item)
+        if total>=Decimal(str(item['minimum'])): raise ValueError('Mindestbestand ist erreicht.')
+        deficit=Decimal(str(item.get('target',item['minimum'])))-total
         if deficit<=0: raise ValueError('Mindestbestand ist erreicht.')
         if any(not x['done'] and ingredient_key(x['name'])==item['ingredient_key'] for x in data.get('shopping',[])):
             raise ValueError('Artikel ist bereits auf der offenen Einkaufsliste.')
@@ -106,11 +128,26 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
     else: raise ValueError('Unbekannte Aktion.')
 
 
-def auto_restock(data,item):
-    if not item.get('auto_restock') or item['quantity']>=item['minimum']: return False
-    if any(not x['done'] and ingredient_key(x['name'])==item['ingredient_key'] for x in data.get('shopping',[])): return False
-    if len(data.get('shopping',[]))>=500: return False
-    deficit=Decimal(str(item.get('target',item['minimum'])))-Decimal(str(item['quantity']))
-    if deficit<=0: return False
-    change_shopping(data,{'action':'shopping_add','name':item['name'],'quantity':format(deficit.normalize(),'f')+' '+item['unit'],'category':item['category'],'list_id':item.get('list_id','')})
+def auto_restock_group(data,item,today):
+    """Use the highest explicit deficit among opted-in matching lots; never add twice."""
+    totals=grouped_stock(data,today)
+    key=stock_group(item)
+    candidates=[]
+    for row in data.get('pantry',[]):
+        if stock_group(row)!=key or not row.get('auto_restock'): continue
+        total=stock_total(totals,row)
+        if total>=Decimal(str(row['minimum'])): continue
+        deficit=Decimal(str(row.get('target',row['minimum'])))-total
+        if deficit>0: candidates.append((deficit*ARCHIVE_UNITS[row['unit']][1],row['id'],deficit,row))
+    if not candidates or len(data.get('shopping',[]))>=500: return False
+    # Conflicting preferred destinations require manual resolution, not arbitrary routing.
+    if len({r.get('list_id','') for _,_,_,r in candidates})>1: return False
+    _,_,deficit,row=max(candidates,key=lambda x:(x[0],x[1]))
+    if any(not x['done'] and ingredient_key(x['name'])==key[0] for x in data.get('shopping',[])): return False
+    change_shopping(data,{'action':'shopping_add','name':row['name'],'quantity':format(deficit.normalize(),'f')+' '+row['unit'],'category':row['category'],'list_id':row.get('list_id','')})
     return True
+
+
+def auto_restock(data,item,today=None):
+    """Compatibility entry point for existing callers."""
+    return auto_restock_group(data,item,today or date.today())
