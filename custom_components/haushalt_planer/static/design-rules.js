@@ -609,4 +609,18 @@ export const KITCHEN081_CSS = `
 :host .kitchen-stats-metrics>div{background:var(--soft);border-radius:var(--field-radius);padding:12px;min-width:0}
 :host .kitchen-stats-metrics dd{margin:4px 0 0;font-size:var(--fs-headline);font-weight:680}
 :host .kitchen-stats-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;padding-block:8px;border-block-start:1px solid var(--line);overflow-wrap:anywhere}
+
+/* Kitchen controls follow the same 44px target contract as the rest of the app. */
+:host main :is(.kitchen-food-catalog,.kitchen-step-editor,.kitchen-statistics,.kitchen-recipe-filters,.kitchen-recipe-collections,.kitchen-week-rules,.kitchen-recipe-metadata,.kitchen-structured-editor) summary:not(#x){display:flex;align-items:center;min-height:44px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere;padding-block:10px}
+:host main .meal-month{min-width:0}
+:host main .meal-month :is(.head,.week-controls){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+:host main .meal-month-grid,:host main .meal-month-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:0}
+:host main .meal-month-weekdays span{text-align:center;color:var(--muted);font-size:var(--fs-caption)}
+:host main .meal-month-day{display:grid;align-content:start;gap:4px;min-width:0;padding:6px;border:1px solid var(--line);border-radius:var(--field-radius)}
+:host main .meal-month-today{border-color:var(--accent);border-width:2px}
+:host main .meal-month-day>button:not(#x){min-height:44px;width:100%;padding:6px;font-size:var(--fs-body);text-align:start}
+:host main .meal-month-date-long{display:none}
+:host main .meal-month-entry{display:grid;gap:2px;padding:4px;border-radius:6px;background:var(--soft);overflow-wrap:anywhere;min-width:0;font-size:var(--fs-caption)}
+:host main .meal-month-entry small{color:var(--muted)}
+@media(max-width:700px){:host main .meal-month-grid{grid-template-columns:minmax(0,1fr)}:host main :is(.meal-month-weekdays,.meal-month-blank,.meal-month-date-short){display:none}:host main .meal-month-date-long{display:inline}:host main .meal-month-day{padding:10px}:host main .meal-month-entry{padding:8px;font-size:var(--fs-body)}}
 `;

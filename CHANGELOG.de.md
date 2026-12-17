@@ -4,6 +4,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.80.1
 
+- Monatsansicht im Essensplan mit lokalen und externen Mahlzeiten und direktem Wechsel zur bearbeitbaren Woche. Auf kleinen Geräten als Tagesliste.
 - Kochstatistik aus erfassten Kochtagen sowie Einkaufsstatistik der aktuellen lokalen Liste mit Rezeptbezug und Kategorien.
 - Strukturierte Zutaten unterstützen auch lb, oz und ausdrücklich gekennzeichnete US-/UK-Volumeneinheiten. Alternative Mengen werden angezeigt, unbekannte Einheiten bleiben unverändert.
 - Hilfe & Tutorials mit lokal durchsuchbarem FAQ, Themenfilter und aufklappbaren Antworten (Deutsch und Englisch).

@@ -4,6 +4,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.80.1
 
+- Monthly meal overview with local and external meals and direct navigation to the editable week. Small screens use a day list.
 - Cooking statistics from recorded cooking days and shopping statistics for the current local list, including recipe provenance and categories.
 - Structured ingredients support lb, oz and explicitly labeled US/UK volume units. Alternative amounts are displayed; ambiguous units remain unchanged.
 - Help & tutorials includes a locally searchable FAQ, topic filters and expandable answers (German and English).

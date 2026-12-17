@@ -262,6 +262,10 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 **Cooking and shopping statistics:** Open Cooking statistics in the recipe library or Shopping statistics on a local list. Cooking days come only from recorded history of existing recipes across the whole library. Shopping statistics count open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
 
+**Month view:** Choose Month view in the meal plan. Browse months or jump to Today. Saved meals and linked external meal-calendar entries appear in a calendar grid or day list on small screens. Select a day to edit its week. Partial loading errors are shown; the monthly overview makes no changes.
+
+![Meal plan in the mobile month view](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meal-month-mobile.png)
+
 Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action.
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)

@@ -264,6 +264,10 @@ Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt K
 
 **Koch- und Einkaufsstatistik:** Öffne Kochstatistik in der Rezeptbibliothek oder Einkaufsstatistik in einer lokalen Einkaufsliste. Kochtage stammen ausschließlich aus der erfassten Kochhistorie vorhandener Rezepte und berücksichtigen die gesamte Bibliothek. Die Einkaufsstatistik zählt offene und abgehakte Positionen, Kategorien und Rezeptbezug der ausgewählten Liste. Gelöschte Positionen und tatsächliche Kosten werden nicht erfasst.
 
+**Monatsansicht:** Wähle im Essensplan Monatsansicht. Blättere durch die Monate oder springe zu Heute. Gespeicherte Mahlzeiten und Einträge des verknüpften externen Essenskalenders erscheinen in einem Monatsraster bzw. auf kleinen Geräten als Tagesliste. Wähle einen Tag, um die zugehörige Woche zu bearbeiten. Ladefehler einzelner Wochen oder Kalender werden angezeigt; in der Monatsansicht werden keine Daten geändert.
+
+![Essensplan in der mobilen Monatsansicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meal-month-mobile.png)
+
 Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel, Zutaten oder Kategorien suchen, nur Favoriten anzeigen oder die gesamte Bibliothek nach Kategorie filtern. Der Küchentimer im Kochmodus verwendet eine absolute Endzeit; er bleibt beim Schrittwechsel erhalten, endet aber beim Verlassen des Kochmodus. Es gibt keine garantierte Hintergrundbenachrichtigung. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.
 
 ![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)

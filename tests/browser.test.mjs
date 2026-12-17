@@ -528,6 +528,21 @@ try{
    await noOverflow(page);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' kitchen studio 081 monthly meal overview',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+   await openAI(page,lang,'meals');
+   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.tab='meals';p.mealDraft=null;p.mealWeek=p.data.week;const original=p.request.bind(p);p.request=async(type,payload)=>{if(type==='meal_read'&&!payload.action)return {items:[{id:'m'+payload.week,date:payload.week,title:'Fixture meal',slot:'dinner'}]};return original(type,payload)};p.render()},lang);
+   await page.locator('[data-action="meal-month-open"]').click();
+   await page.locator('.meal-month-grid').waitFor();
+   assert.ok(await page.locator('.meal-month-day').count()>=28);
+   assert.ok(await page.locator('.meal-month-entry').count()>=3);
+   for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:390,height:900});await settledNavigation(page);await page.screenshot({path:new URL(lang+'-meal-month-mobile.png',folder).pathname,animations:'disabled'})}
+   await page.locator('[data-action="meal-month-next"]').click();await page.locator('.meal-month-grid').waitFor();await page.locator('[data-action="meal-month-week"]:not([disabled])').first().click();await page.locator('[data-action="meal-month-open"]').waitFor();assert.equal(await page.locator('.meal-month-grid').count(),0);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' global quick create matches task page and calendar filter labels',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{

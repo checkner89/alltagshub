@@ -743,3 +743,11 @@ test('kitchen statistics escape labels and use only current shopping rows',()=>{
  const html=kitchenStudio.shoppingStatisticsMarkup([{category:'dairy',done:false,recipe_sources:[{title:'Soup'}]},{category:'dairy',done:true},{custom_category:'<script>',done:false}],[['dairy','Dairy']],(a,b)=>b);
  assert.match(html,/1 open · 1 in cart/);assert.match(html,/&lt;script&gt;/);assert.match(html,/<strong>1<\/strong> items linked to recipes/);assert.doesNotMatch(html,/<script>/);
 });
+
+test('meal month uses Monday weeks, handles leap years and bounds requests',()=>{
+ assert.deepEqual(kitchenStudio.mealMonthWeeks('2026-12','2026-12-17'),['2026-11-30','2026-12-07','2026-12-14','2026-12-21','2026-12-28']);
+ assert.equal(kitchenStudio.shiftMealMonth('2026-12',1),'2027-01');
+ assert.equal(kitchenStudio.shiftMealMonth('2024-03',-1),'2024-02');
+ assert.equal(kitchenStudio.mealMonthWeeks('2024-02','2024-02-29').length,5);
+ assert.deepEqual(kitchenStudio.mealMonthWeeks('2029-01','2026-12-17'),[]);
+});

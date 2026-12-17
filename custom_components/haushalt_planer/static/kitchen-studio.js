@@ -337,3 +337,59 @@ export function stepDetailsMarkup(p,r,i,t){
 export function recipeImageRemoved(d,n){
  if(Array.isArray(d.step_details))for(const x of d.step_details)if(x.image===n)x.image=-1;else if(x.image>n)x.image--;
 }
+
+
+// Read-only monthly overview. Every request is scoped to the current account and revision.
+const monthStates=new WeakMap();
+const isoDay=d=>d.toISOString().slice(0,10);
+const utcDay=s=>new Date(s+'T12:00:00Z');
+const moveDay=(s,n)=>{const d=utcDay(s);d.setUTCDate(d.getUTCDate()+n);return isoDay(d)};
+const monday=s=>moveDay(s,-((utcDay(s).getUTCDay()+6)%7));
+const monthOf=s=>s.slice(0,7);
+export function shiftMealMonth(month,n){
+ const d=utcDay(month+'-01');d.setUTCMonth(d.getUTCMonth()+n);return monthOf(isoDay(d));
+}
+export function mealMonthWeeks(month,today){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!/^\d{4}-\d{2}-\d{2}$/.test(today))return [];
+ const first=month+'-01',end=shiftMealMonth(month,1)+'-01',lo=moveDay(today,-365),hi=moveDay(today,365);
+ const out=[];for(let w=monday(first);w<end;w=moveDay(w,7))if(w>=lo&&w<=hi)out.push(w);
+ return out;
+}
+const monthScope=p=>JSON.stringify([p.platformClient?.requestScope?.(),p.data?.revision,p.data?.meal_calendar||'',p.mealWeek||p.mealDefaultWeek()]);
+function monthState(p){const s=monthStates.get(p);return s&&s.scope===monthScope(p)&&!p.demoActive&&!p.data?.access?.restricted&&!p.mealDraft&&p.tab==='meals'?s:null}
+export function mealMonthButton(p,t){return !p.mealDraft&&!p.demoActive&&!p.data?.access?.restricted?'<button type="button" data-action="meal-month-open">'+e(t('Monatsansicht','Month view'))+'</button>':''}
+export function mealMonthView(p,t,locale){
+ const s=monthState(p);if(!s)return '';
+ const local=locale==='de'?'de-DE':'en-GB',title=utcDay(s.month+'-01').toLocaleDateString(local,{month:'long',year:'numeric',timeZone:'UTC'}),slots=new Map(p.mealSlots()),first=s.month+'-01',end=shiftMealMonth(s.month,1)+'-01';
+ const prev=shiftMealMonth(s.month,-1),next=shiftMealMonth(s.month,1),today=p.data.today;
+ const controls='<div class="head"><h2>'+e(title)+'</h2><button type="button" data-action="meal-month-close">'+e(t('Wochenansicht','Week view'))+'</button></div><div class="week-controls"><button type="button" data-action="meal-month-prev" aria-label="'+e(t('Vorheriger Monat','Previous month'))+'" '+(!mealMonthWeeks(prev,today).length?'disabled':'')+'>‹</button><button type="button" data-action="meal-month-current">'+e(t('Heute','Today'))+'</button><button type="button" data-action="meal-month-next" aria-label="'+e(t('Nächster Monat','Next month'))+'" '+(!mealMonthWeeks(next,today).length?'disabled':'')+'>›</button></div>';
+ const names=Array.from({length:7},(_,i)=>utcDay(moveDay('2026-12-14',i)).toLocaleDateString(local,{weekday:'short',timeZone:'UTC'}));
+ const heading='<div class="meal-month-weekdays" aria-hidden="true">'+names.map(x=>'<span>'+e(x)+'</span>').join('')+'</div>';
+ const byDay=new Map();for(const row of s.rows){const group=byDay.get(row.date)||[];group.push(row);byDay.set(row.date,group)}
+ const cells=[];for(let day=monday(first);day<end||((utcDay(day).getUTCDay()+6)%7)!==0;day=moveDay(day,1)){
+  if(day<first||day>=end){cells.push('<div class="meal-month-blank" aria-hidden="true"></div>');continue}
+  const week=monday(day),available=s.weeks.includes(week),dateText=utcDay(day).toLocaleDateString(local,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}),rows=byDay.get(day)||[];
+  const items=rows.map(r=>'<div class="meal-month-entry"><small>'+e(r.external?t('Kalender','Calendar'):(slots.get(r.slot)||t('Mahlzeit','Meal')))+'</small><span>'+e(r.title)+'</span></div>').join('');
+  cells.push('<div class="meal-month-day '+(day===today?'meal-month-today':'')+'"><button type="button" data-action="meal-month-week" data-id="'+e(week)+'" aria-label="'+e(t('Woche öffnen: ','Open week: ')+dateText)+'" '+(!available?'disabled':'')+'><span class="meal-month-date-short">'+e(Number(day.slice(8)))+'</span><span class="meal-month-date-long">'+e(dateText)+'</span></button>'+items+(!rows.length?'<small>'+e(!available?t('Außerhalb des Planungszeitraums','Outside planning range'):s.failed.has(week)?t('Nicht vollständig geladen','Not fully loaded'):t('Keine Mahlzeit','No meal'))+'</small>':'')+'</div>');
+ }
+ return '<div class="pageintro"><div><div class="eyebrow">ALLTAGSHUB</div><h2>'+e(t('Essensplan','Meal plan'))+'</h2></div></div><section class="meal-month">'+controls+'<p>'+e(t('Wähle einen Tag, um die zugehörige Woche zu bearbeiten.','Choose a day to edit its week.'))+'</p>'+(s.loading?'<p role="status">'+e(t('Monat wird geladen …','Loading month …'))+'</p>':(s.failed.size?'<p role="alert">'+e(t('Einige Wochen oder externe Kalender konnten nicht vollständig geladen werden.','Some weeks or external calendars could not be fully loaded.'))+'</p><button type="button" data-action="meal-month-retry">'+e(t('Erneut laden','Retry'))+'</button>':'')+heading+'<div class="meal-month-grid">'+cells.join('')+'</div>')+'</section>';
+}
+export async function mealMonthAction(p,a,k,t){
+ if(!['meal-month-open','meal-month-close','meal-month-prev','meal-month-next','meal-month-current','meal-month-week','meal-month-retry'].includes(a))return false;
+ if(p.demoActive||p.data?.access?.restricted||p.mealDraft||p.busy||p.tab!=='meals')return true;
+ const previous=monthState(p);
+ if(a==='meal-month-close'){monthStates.delete(p);p.render();return true}
+ if(a==='meal-month-week'){if(!previous?.weeks.includes(k))return true;monthStates.delete(p);p.mealWeek=k;p.ingredientReport=null;await p.mealReload();return true}
+ const base=previous?.month||monthOf(moveDay(p.mealWeek||p.mealDefaultWeek(),3)),month=a==='meal-month-current'?monthOf(p.data.today):a==='meal-month-prev'?shiftMealMonth(base,-1):a==='meal-month-next'?shiftMealMonth(base,1):base;
+ const weeks=mealMonthWeeks(month,p.data.today);if(!weeks.length)return true;
+ const state={month,weeks,scope:monthScope(p),rows:[],loading:true,failed:new Set()};monthStates.set(p,state);p.render();
+ const current=()=>monthState(p)===state;
+ const entity=p.data.meal_calendar;
+ const batches=await Promise.all(weeks.map(async week=>{
+  let rows=[],failed=false;try{const result=await p.request('meal_read',{week});if(!Array.isArray(result?.items))throw Error('Invalid meals');rows=result.items.map(r=>({date:r.date,title:String(r.title||'').slice(0,160),slot:r.slot}))}catch{failed=true}
+  if(entity&&current()){try{if(!p.hass?.states?.[entity])throw Error('Calendar unavailable');const response=await p.request('calendar_read',{calendars:[entity],week});if(response?.failed?.includes(entity)||!Array.isArray(response?.events))throw Error('Calendar unavailable');rows.push(...response.events.filter(r=>r.calendar===entity).slice(0,250).map(r=>({date:p.mealDate(r.start),title:String(r.summary||t('Kalendereintrag','Calendar entry')).slice(0,160),external:true})))}catch{failed=true}}
+  return {week,rows:rows.filter(r=>r.date>=week&&r.date<moveDay(week,7)),failed}
+ }));
+ if(!current())return true;
+ state.rows=batches.flatMap(b=>b.rows);state.failed=new Set(batches.filter(b=>b.failed).map(b=>b.week));state.loading=false;p.render();return true
+}

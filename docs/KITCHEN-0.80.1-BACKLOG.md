@@ -49,7 +49,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P2 | Resteverwertung und Vorkochen | Offen |
 | P2 | Lokales Wochenbudget | Code: selbst gepflegte Rezeptkostenschätzung, unbekannte Kosten blockieren Budgetvorschläge |
 | P2 | Verfügbare Kochzeit | Code |
-| P3 | Monatsansicht | Offen |
+| P3 | Monatsansicht | Code: lesende Monatsübersicht mit Desktop-Raster, mobiler Tagesliste und Wechsel zur bearbeitbaren Woche; externe Kalender und Teilfehler berücksichtigt |
 
 ## Kochmodus (8)
 
@@ -107,3 +107,5 @@ Die neuen Codepfade sind noch nicht vollständig in CI und Live-E2E abgenommen. 
 - Code: lokal durchsuchbares FAQ in Hilfe & Tutorials (19 Fragen, DE/EN, Themenfilter, Verfügbarkeitsfilter, aufklappbare Antworten). Weitere Sprachen verwenden englische FAQ-Inhalte. Browserprüfung und Screenshot-Capture ergänzt; Ausführung und Live-Abnahme offen.
 
 CI-Fix: Browser-Testserver liefert die beiden neuen Module kitchen-studio.js und faq-center.js explizit aus. Der vorherige Browserlauf scheiterte beim dynamischen Import; erneute Ausführung erforderlich.
+
+CI-Fix: Mindesthöhe der neuen Küchen-Details (inkl. Lebensmittelkatalog) auf 44 px vereinheitlicht, nachdem der mobile Gesamttest ein 20 px hohes Summary gemeldet hatte. Monatsansicht mit Unit-, Browser- und Capture-Abdeckung ergänzt; erneute Ausführung offen.

@@ -149,3 +149,7 @@ Use the existing theme tokens and 44 px interaction targets. The spotlight highl
 ## Searchable help
 
 The FAQ uses the existing modal tour surface and shared field, typography and focus tokens. Search and topic controls occupy available width; answer summaries have a 44 px minimum target and wrap on narrow screens. Results use a polite status and native expandable details.
+
+## Meal month and kitchen details
+
+Monthly planning uses a seven-column grid on larger screens and a single-column day list at 700 px and below. Day buttons and expandable kitchen details use the shared minimum 44 px target; long titles wrap inside their cells.
