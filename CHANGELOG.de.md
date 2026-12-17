@@ -12,6 +12,8 @@ Behalte Ersatzteile im Blick und verknüpfe Inventargegenstände mit deinen Home
 - **Inventar:** Führe Haustierprotokolle und plane wiederkehrende Betreuungserinnerungen.
 - **Inventar:** Finde Tag-Kennungen per unterstütztem QR-Bildleser, NFC oder manueller Suche.
 
+- **Hauswartung:** Lege obere oder untere Sensorschwellen mit exakt passender Maßeinheit fest.
+
 ### Verbessert
 - **Hauswartung:** Prüfe vorgeschlagene Intervalle anhand dokumentierter Wartungsabstände.
 - **Inventar:** Verknüpfe Gegenstände mit HA-Entitäten, damit Wartungsvorlagen die Verbindung übernehmen.

@@ -196,3 +196,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.10 follow-up: maintenance suggestion UI and tag readers
 - Added explicit interval suggestion adoption in existing maintenance editor, no automatic save. Inventory supports manual tag search, QR image reading using native BarcodeDetector and optional Web NFC serial reading, with capability checks; no device writes or tag authentication. Counter invalid values ignored and due-date changes increment record version. Added regression and DE/EN documentation/changelog. Per-pet caregiver ACL, unit-aware absolute sensor thresholds, browser/device and exact-head CI remain pending. No release.
+
+### 0.80.10 follow-up: absolute sensor thresholds
+- Added opt-in upper/lower numeric thresholds with exact unit matching and rearm after leaving the threshold range; unavailable readings ignored. Existing calendar due date remains fallback. Added editor controls and fixture; HA state events pass sensor units. Private per-pet caregiver ACL still requires separate permission-scoped storage, not merely UI filtering. No release.

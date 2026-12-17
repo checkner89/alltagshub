@@ -61,6 +61,18 @@ class OrganizationTests(unittest.TestCase):
         self.assertEqual(row['version'],2)
         self.assertFalse(counter_update(self.data,'sensor.hours',111,self.today))
 
+    def test_absolute_threshold_unit_and_rearm(self):
+        from organization_test_package.maintenance import change_maintenance,counter_update
+        change_maintenance(self.data,{'action':'maintenance_add','name':'Filter','due':'2027-01-01','entity':'sensor.pressure','threshold_mode':'above','threshold_value':20,'threshold_unit':'Pa'},self.today)
+        row=self.data['maintenance'][0]
+        self.assertFalse(counter_update(self.data,'sensor.pressure',25,self.today,'kPa'))
+        self.assertFalse(counter_update(self.data,'sensor.pressure','unavailable',self.today,'Pa'))
+        self.assertTrue(counter_update(self.data,'sensor.pressure',20,self.today,'Pa'))
+        self.assertEqual(row['due'],self.today.isoformat())
+        self.assertFalse(counter_update(self.data,'sensor.pressure',30,self.today,'Pa'))
+        self.assertTrue(counter_update(self.data,'sensor.pressure',19,self.today,'Pa'))
+        self.assertTrue(counter_update(self.data,'sensor.pressure',22,self.today,'Pa'))
+
     def test_exact_reminder_and_version(self):
         change_organization(self.data,{'action':'reminder_add','title':'Pickup','date':'2026-12-01','time':'08:30'},self.today)
         r=self.data['household_reminders'][0]

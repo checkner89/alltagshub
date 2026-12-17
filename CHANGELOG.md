@@ -12,6 +12,8 @@ Keep track of spare parts and connect inventory items to your Home Assistant ent
 - **Inventory:** keep pet care logs and plan recurring care reminders.
 - **Inventory:** find tag references with supported QR image and NFC readers or manual search.
 
+- **Maintenance:** configure upper or lower sensor thresholds with exact unit matching.
+
 ### Improved
 - **Maintenance:** review a suggested interval based on recorded service gaps.
 - **Inventory:** link items to HA entities so maintenance templates inherit the connection.

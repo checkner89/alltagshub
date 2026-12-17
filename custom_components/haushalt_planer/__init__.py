@@ -434,14 +434,16 @@ async def async_setup_entry(hass,entry):
                 return report('ok',found=len(preview),created=count,existing=existing,limited=limited,preview=rows)
     async def state_changed(event):
         old=event.data.get('old_state'); new=event.data.get('new_state')
-        if old is None or new is None or old.state==new.state: return
+        if new is None: return
+        if old is not None and old.state==new.state and old.attributes.get('unit_of_measurement')==new.attributes.get('unit_of_measurement'): return
         entity=event.data.get('entity_id')
-        if any(m.get('entity')==entity and m.get('counter_every') for m in rt['data'].get('maintenance',[])):
+        if any(m.get('entity')==entity and (m.get('counter_every') or m.get('threshold_mode','none')!='none') for m in rt['data'].get('maintenance',[])):
             async with rt['lock']:
                 if hass.data.get(DOMAIN) is not rt: return
                 candidate=deepcopy(rt['data'])
-                if counter_update(candidate,entity,new.state,dt_util.now().date()):
+                if counter_update(candidate,entity,new.state,dt_util.now().date(),new.attributes.get('unit_of_measurement','')):
                     candidate['revision']+=1; await store.async_save(candidate); rt['data']=candidate; publish_metrics(hass,rt)
+        if old is None or old.state==new.state: return
         if not any(t.get('device',{}).get('entity')==entity or t.get('create_trigger',{}).get('entity')==entity for t in rt['data']['tasks']): return
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
