@@ -438,6 +438,10 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall-body:not(.wall-single)[data-wall-size=widgets]{grid-template-columns:minmax(0,1fr) minmax(240px,45%)}
 :host .wall-body[data-wall-size=stacked]{grid-template-columns:minmax(0,1fr);overflow:auto;align-content:start}
 :host .wall-body[data-wall-size=stacked] :is(.wall-people,.wall-side){overflow:visible}
+:host .wall-forecast{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+:host .wall-forecast-day{display:grid;gap:4px;text-align:center;min-width:0;font-size:var(--fs-caption,13px)}
+:host .wall-forecast-day strong{font-size:var(--fs-title,17px)}
+:host .wall-forecast-day small{overflow-wrap:anywhere;color:var(--muted)}
 :host .wall-profile-editor{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-control,12px);min-width:0}
 :host .wall-profile-editor input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
 :host .wall-profile-order{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}

@@ -11,7 +11,7 @@ const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" wid
 const SCREEN='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const TONES=[['#e8efff','#3563d8'],['#fdebd8','#c2611a'],['#e3f4e8','#1f8a4c'],['#f6e3f1','#a63d8c'],['#e2f3f5','#13808c'],['#f4eedb','#8a6a12']];
 const EXIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const PHOTO_MS=20000,PHOTO_TTL=30*60*1000,CALENDAR_TTL=10*60*1000;
+const PHOTO_MS=20000,PHOTO_TTL=30*60*1000,CALENDAR_TTL=10*60*1000,FORECAST_TTL=30*60*1000;
 
 function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
 function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
@@ -198,6 +198,21 @@ function sideCard(p,title,rows,empty){
  const list=el(p,'div',null,'wall-list');for(const [a,b] of rows){const li=el(p,'div',null,'wall-row');if(a)li.append(el(p,'span',a,'wall-meta'));li.append(el(p,'span',b));list.append(li)}card.append(list);return card;
 }
 // The weather card uses only entities visible to the authenticated HA account.
+function forecastKey(p){const cfg=prefs(p),id=cfg.wall_weather_entity;return cfg.wall_weather===true&&cfg.wall_forecast!==false&&id?.startsWith('weather.')&&p.hass?.states?.[id]&&!['unknown','unavailable'].includes(p.hass.states[id].state)?id:''}
+function refreshWeather(p,t){const weather=p.shadowRoot?.querySelector('[data-wall-weather]');if(weather&&!p.wallState?.saver&&!p.wallState?.pinOpen)weather.replaceWith(weatherCard(p,t))}
+async function loadForecast(p,t){
+ const s=state(p),id=forecastKey(p);if(!current(p,s)||!p.wallMode)return;
+ if(s.forecastKey!==id){s.forecastKey=id;s.forecast=null;s.forecastAt=0;s.forecastPending=null}
+ if(!id||s.forecastPending||(s.forecastAt&&Date.now()-s.forecastAt<FORECAST_TTL))return;
+ const token={};s.forecastPending=token;s.forecastAt=Date.now();
+ const valid=()=>current(p,s)&&p.wallMode&&s.forecastPending===token&&forecastKey(p)===id;
+ try{
+  const result=await p.hass.callWS({type:'call_service',domain:'weather',service:'get_forecasts',target:{entity_id:id},service_data:{type:'daily'},return_response:true});
+  if(!valid())return;const rows=result?.response?.[id]?.forecast;
+  s.forecast=Array.isArray(rows)?rows.filter(r=>typeof r?.datetime==='string'&&Number.isFinite(Date.parse(r.datetime))&&(Number.isFinite(r.temperature)||Number.isFinite(r.templow))).slice(0,4):[];
+ }catch{if(valid())s.forecast=[]}
+ finally{const update=valid();if(s.forecastPending===token)s.forecastPending=null;if(update)refreshWeather(p,t)}
+}
 function weatherCard(p,t){
  const card=el(p,'div',null,'wall-card wall-weather');card.dataset.wallWeather='';card.dataset.wallWidget='weather';
  card.append(el(p,'div',t('Wetter','Weather'),'wall-card-title'));
@@ -211,6 +226,12 @@ function weatherCard(p,t){
  const info=el(p,'div');info.append(el(p,'div',value,'wall-weather-temp'),el(p,'div',t(condition[0],condition[1]),'wall-weather-condition'));
  summary.append(symbol,info);card.append(summary);
  if(attrs.friendly_name)card.append(el(p,'div',attrs.friendly_name,'wall-weather-source'));
+ if(prefs(p).wall_forecast!==false){
+  const s=state(p),rows=s.forecastKey===id?s.forecast:null;
+  if(rows?.length){const list=el(p,'div',null,'wall-forecast');let format;try{format=new Intl.DateTimeFormat(p.hass?.locale?.language||'en',{weekday:'short',timeZone:p.hass?.config?.time_zone||undefined})}catch{format=new Intl.DateTimeFormat('en',{weekday:'short'})}
+   for(const r of rows){const item=el(p,'div',null,'wall-forecast-day');item.append(el(p,'span',format.format(new Date(r.datetime))));const temp=Number.isFinite(r.temperature)?Math.round(r.temperature)+'°':'—',low=Number.isFinite(r.templow)?' / '+Math.round(r.templow)+'°':'';item.append(el(p,'strong',temp+low));if(typeof r.condition==='string')item.append(el(p,'small',r.condition.replaceAll('-',' ')));list.append(item)}card.append(list)
+  }else if(Array.isArray(rows))card.append(el(p,'small',t('Keine Tagesvorhersage verfügbar','Daily forecast unavailable'),'wall-weather-source'));
+ }
  return card;
 }
 function renderPin(p,t,root){
@@ -305,7 +326,7 @@ function renderWall(p,t,locale){
   p.ownerDocument?.addEventListener('fullscreenchange',s.fullscreenListener,true)
  }
  if(!p.wallTimer)p.wallTimer=setInterval(()=>tick(p,t,locale),15000);
- loadEvents(p);
+ loadEvents(p);loadForecast(p,t);
 }
 function tick(p,t,locale){
  if(!p.wallMode||!p.isConnected||!canWall(p)){clearWall(p);return}
@@ -315,7 +336,7 @@ function tick(p,t,locale){
  p.shadowRoot.querySelector('.wall')?.classList.toggle('is-night',night(p));
  if(!s.saver&&!s.pinOpen&&idle>0&&Date.now()-s.lastInput>=idle*60000){s.saver=true;s.photoAt=Date.now();p.render();nextPhoto(p);return}
  if(s.saver&&Date.now()-(s.photoAt||0)>=PHOTO_MS){s.photoAt=Date.now();nextPhoto(p)}
- const weather=p.shadowRoot.querySelector('[data-wall-weather]');if(weather&&!s.saver&&!s.pinOpen)weather.replaceWith(weatherCard(p,t));
+ refreshWeather(p,t);loadForecast(p,t);
  loadEvents(p);keepAwake(p);
 }
 
@@ -355,7 +376,7 @@ function bindMemberAvatars(p,t){
   const active=()=>p.draft===draft&&wallScope(p)===scope&&card.isConnected&&draft.people.includes(person);
   input.addEventListener('input',e=>e.stopPropagation());
   input.addEventListener('change',async e=>{e.stopPropagation();const file=input.files?.[0];if(!file)return;input.disabled=true;remove.disabled=true;status.textContent=t('Bild wird verarbeitet …','Processing photo …');try{const encoded=await resizeAvatar(p,file);if(!active())return;person.avatar=encoded;p.render()}catch{if(active())status.textContent=t('Bild konnte nicht geladen werden. JPG, PNG oder WebP bis 10 MB wählen.','Could not load photo. Choose JPG, PNG or WebP up to 10 MB.')}finally{if(active()){input.disabled=false;remove.disabled=!person.avatar;input.value=''}}});
-  const remove=button(p,t('Profilbild entfernen','Remove profile photo'),()=>{if(!active())return;delete person.avatar;p.render()},'danger');remove.disabled=!person.avatar;
+  const remove=button(p,t('Profilbild entfernen','Remove profile photo'),()=>{if(!active())return;person.avatar='';p.render()},'danger');remove.disabled=!person.avatar;
   label.append(input);row.append(label,remove,status);card.querySelector('.person-card-heading')?.after(row)
  }
 }
@@ -372,7 +393,7 @@ function bindWallProfiles(p,t,host,draft){
  for(const profile of profiles){
   const card=el(p,'div',null,'wall-profile-editor');const nameLabel=el(p,'label',t('Profilname','Profile name'),'settings-field'),name=el(p,'input');name.type='text';name.maxLength=60;name.value=profile.name;name.addEventListener('input',e=>{e.stopPropagation();profile.name=name.value});name.addEventListener('change',e=>e.stopPropagation());nameLabel.append(name);card.append(nameLabel);
   const settings=profile.settings||(profile.settings={});
-  for(const [key,de,en,def] of [['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben','People without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false]]){
+  for(const [key,de,en,def] of [['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben','People without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false],['wall_forecast','Wettervorhersage','Weather forecast',true]]){
    const label=el(p,'label',null,'checkline'),input=el(p,'input');input.type='checkbox';input.checked=settings[key]??draft[key]??def;input.addEventListener('change',e=>{e.stopPropagation();settings[key]=input.checked;if(key==='wall_weather')rerender()});label.append(input,p.ownerDocument.createTextNode(' '+t(de,en)));card.append(label)}
   if(settings.wall_weather??draft.wall_weather){const label=el(p,'label',t('Wetterentität','Weather entity'),'settings-field'),select=el(p,'select');
    const empty=el(p,'option',t('Entität auswählen','Choose entity'));empty.value='';select.append(empty);
@@ -398,7 +419,7 @@ function bindSettings(p,t){
  if(hostSettings&&draft&&!hostSettings.querySelector('[data-wall-content-settings]')){
   const group=el(p,'div',null,'wall-content-settings');group.dataset.wallContentSettings='';
   group.append(el(p,'h3',t('Angezeigte Inhalte','Displayed content')));
-  const items=[['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben anzeigen','Show people without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false]];
+  const items=[['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben anzeigen','Show people without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false],['wall_forecast','Wettervorhersage','Weather forecast',true]];
   for(const [key,de,en,defaultValue] of items){
    const label=el(p,'label',null,'checkline'),input=el(p,'input');input.type='checkbox';input.dataset.pref=key;input.checked=draft[key]??defaultValue;
    label.append(input,p.ownerDocument.createTextNode(' '+t(de,en)));group.append(label);
