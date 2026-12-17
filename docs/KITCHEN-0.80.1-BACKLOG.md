@@ -46,7 +46,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P1 | Ganze vorgeschlagene Woche übernehmen | Code: atomarer, revisionsgeprüfter Batch |
 | P2 | Mahlzeiten fixieren und übrige neu vorschlagen | Code: einzelne Vorschlagsentwürfe sperren, alternative Vorschläge bevorzugen, fixierte Mahlzeiten zuerst bei Budget und Vorräten berücksichtigen; Konflikte werden abgelehnt |
 | P2 | Wiederholungshäufigkeit | Code |
-| P2 | Resteverwertung und Vorkochen | Offen |
+| P2 | Resteverwertung und Vorkochen | Code: zusätzliche Kochportionen und verknüpfte Restemahlzeiten, Prüfung verfügbarer Portionen/Datum, keine doppelte Zutaten- oder Kostenberechnung, Backup-Validierung |
 | P2 | Lokales Wochenbudget | Code: selbst gepflegte Rezeptkostenschätzung, unbekannte Kosten blockieren Budgetvorschläge |
 | P2 | Verfügbare Kochzeit | Code |
 | P3 | Monatsansicht | Code: lesende Monatsübersicht mit Desktop-Raster, mobiler Tagesliste und Wechsel zur bearbeitbaren Woche; externe Kalender und Teilfehler berücksichtigt |

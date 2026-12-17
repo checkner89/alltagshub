@@ -918,3 +918,6 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 
 
 **Pantry consumption while cooking:** In cooking mode choose Review consumption. Alltagshub scales unambiguously matched ingredients to the chosen servings and suggests lots (earliest best-before date first). Review shortfalls and ambiguous ingredients, select the lots actually used and confirm Record cooking & deduct selection. Stock changes require a fresh preview. The shopping list is not changed. You can still record cooking history alone.
+
+
+**Batch cooking and leftovers:** Plan a recipe with extra servings to prepare. In a later meal, choose the original batch under Leftovers / batch cooking. Available portions are validated; ingredients are counted only for the original cooking meal. Delete or replan linked leftovers before deleting the original batch. Check storage and food safety yourself; the plan is not a claim about safe storage duration. Copies and weekly templates create independent meals.

@@ -467,3 +467,27 @@ export async function cookingConsumptionAction(p,a,t){
  }
  return true
 }
+
+
+export function mealBatchMarkup(p,d,t){
+ if(p.demoActive||p.data?.preferences?.recipes_enabled===false)return '';
+ const sources=(p.mealBatchSources||p.mealRows||[]).filter(r=>r.id!==d.id&&r.recipe_id&&r.batch_extra&&(r.date<d.date||r.date===d.date&&p.mealSlots().findIndex(x=>x[0]===r.slot)<p.mealSlots().findIndex(x=>x[0]===d.slot))&&(r.remaining>0||r.id===d.leftover_source_id));
+ const current=d.leftover_source_id||'';
+ const opts=[['',t('Frisch kochen','Cook fresh')],...sources.map(r=>[r.id,r.date+' · '+r.title+' · '+t('frei: ','available: ')+p.portionLabel(r.remaining+(current===r.id?d.servings:0))])];
+ if(current&&!sources.some(r=>r.id===current))opts.push([current,t('Verknüpfte Restemahlzeit (Datum prüfen)','Linked leftover meal (check date)')]);
+ return '<div class="meal-batch-fields"><label>'+e(t('Resteverwertung / Vorkochen','Leftovers / batch cooking'))+'<select data-meal-batch-source>'+opt(opts,current)+'</select></label>'+(current?'<small>'+e(t('Die Zutaten wurden bereits der ursprünglichen Mahlzeit zugeordnet. Aufbewahrung und Haltbarkeit selbst prüfen.','Ingredients are accounted for in the original meal. Check storage and food safety yourself.'))+'</small>':d.recipe_id?'<label>'+e(t('Zusätzliche Portionen vorkochen','Extra servings to prepare'))+'<input type="number" min="0" max="'+Math.max(0,100-Math.ceil(d.servings))+'" step="1" data-meal-field="batch_extra" value="'+e(d.batch_extra||0)+'"></label>':'')+'</div>';
+}
+export function mealBatchInput(p,el,t){
+ if(el.dataset?.mealBatchSource===undefined)return false;
+ const d=p.mealDraft;if(!d)return true;
+ const previous=d.leftover_source_id||'',source=(p.mealBatchSources||[]).find(x=>x.id===el.value);
+ if(el.value&&!source)return true;
+ d.leftover_source_id=source?.id||'';d.batch_extra=0;
+ if(source){delete d.generated_recipe;delete d.weekly_revision;d.recipe_id=source.recipe_id;d.title=source.title;d.base_servings=source.base_servings||0;d.servings=Math.min(d.servings,source.remaining+(previous===source.id?d.servings:0));p.mealPickerOpen=false}
+ p.render();return true
+}
+export function mealBatchLabel(row,t){
+ if(row.leftover_source_id)return t('Restemahlzeit','Leftover meal');
+ if(row.batch_extra)return t('Vorkochen: ','Batch extra: ')+row.batch_extra+' '+t('Portionen','servings');
+ return '';
+}

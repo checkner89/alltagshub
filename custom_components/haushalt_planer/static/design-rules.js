@@ -641,4 +641,6 @@ export const KITCHEN081_CSS = `
 :host main .kitchen-consumption{display:grid;gap:8px;min-width:0}
 :host main .kitchen-consumption-row{display:flex;align-items:center;gap:12px;min-height:44px;overflow-wrap:anywhere}
 :host main .kitchen-consumption-row>input[type=checkbox]:not(#x){width:20px!important;height:20px!important;min-height:20px!important;flex:0 0 20px}
+
+:host main .meal-batch-fields{display:grid;gap:8px;grid-column:1/-1;min-width:0}
 `;

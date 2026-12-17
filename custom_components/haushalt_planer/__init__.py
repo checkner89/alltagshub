@@ -38,7 +38,7 @@ from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_p
 from .recipe_upload import Upload
 from .recipe_source import fetch_recipe_source,normalize_image,validate_url as validate_recipe_url
 from .recipe_document import document_payload,extract_document
-from .meals import save_generated_meal,change_meals,apply_week_suggestion,meal_week,week_start,clean_calendar_entity
+from .meals import save_generated_meal,change_meals,apply_week_suggestion,meal_week,week_start,clean_calendar_entity,batch_sources
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
 from .ingredients import ingredient_report,add_missing,meal_change_preview,shopping_sync_preview
@@ -967,7 +967,7 @@ async def ws_meal_read(hass,connection,msg):
                 result['revision']=rt['data']['revision']
                 connection.send_result(msg['id'],result); return
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
-        connection.send_result(msg['id'],{'week':start.isoformat(),'items':rows})
+        connection.send_result(msg['id'],{'week':start.isoformat(),'items':rows,'batch_sources':batch_sources(rt['data'],start)})
 
 @websocket_api.websocket_command({'type':'haushalt_planer/maintenance_history',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response

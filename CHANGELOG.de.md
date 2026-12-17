@@ -4,6 +4,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.80.1
 
+- Vorkochen und Restemahlzeiten mit reservierten Portionen und einmaliger Zutaten- und Kostenberechnung.
 - Kochmodus bietet eine Vorratsverbrauchsvorschau mit Chargenauswahl und bestätigter atomarer Abbuchung samt Kochhistorie.
 - Persönliche Kochnotizen und Erfahrungsberichte werden je HA-Benutzer getrennt gespeichert und können bearbeitet oder gelöscht werden.
 - Paprika-/Tandoor-Import unterstützt verschachtelte Rezeptarchive, JSON-Rezeptsammlungen und referenzierte lokale Bilder mit Größenlimits.

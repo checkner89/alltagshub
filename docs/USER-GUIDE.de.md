@@ -920,3 +920,6 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 
 **Vorratsverbrauch beim Kochen:** Wähle im Kochmodus Verbrauch prüfen. Alltagshub skaliert eindeutig zuordenbare Zutaten auf die gewählten Portionen und schlägt passende Chargen (frühestes MHD zuerst) vor. Prüfe Fehlmengen und unklare Zutaten, wähle tatsächlich verwendete Chargen und bestätige Kochen speichern & Auswahl abbuchen. Änderungen des Vorrats erfordern eine neue Vorschau. Die Einkaufsliste wird nicht verändert. Alternativ kannst du weiterhin nur die Kochhistorie erfassen.
+
+
+**Vorkochen und Restemahlzeiten:** Plane ein Rezept mit zusätzlichen Portionen zum Vorkochen. Wähle bei einer späteren Mahlzeit die frühere Kochmahlzeit unter Resteverwertung / Vorkochen. Verfügbare Portionen werden geprüft; die Zutaten werden nur für das ursprüngliche Kochen berechnet. Die Ursprungseinträge können erst nach Entfernen bzw. Umplanen der verknüpften Restemahlzeiten gelöscht werden. Lagerung und Haltbarkeit selbst prüfen; der Plan ist keine Aussage zur sicheren Aufbewahrungsdauer. Kopien und Wochenvorlagen erzeugen unabhängige Mahlzeiten.

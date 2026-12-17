@@ -245,3 +245,23 @@ class CookingConsumptionTests(unittest.TestCase):
         self.assertEqual(data['recipes'][0]['cooked_dates'],[WEEK.isoformat()])
         self.assertEqual(data['pantry_history'][0]['kind'],'consume')
         self.assertNotIn('shopping',data)
+
+class BatchMealsTests(unittest.TestCase):
+    def test_batch_allocates_ingredients_once_and_rejects_overbooking(self):
+        from household_test.meals import change_meals,batch_sources
+        data={'recipes':[recipe()],'meals':[],'people':[]}
+        first={**meal(servings=2),'action':'meal_add','title':'Rice','batch_extra':3}
+        change_meals(data,first,WEEK)
+        src=data['meals'][0]['id']
+        leftover={**meal(day='2026-12-15',servings=2),'action':'meal_add','title':'Rice','leftover_source_id':src}
+        change_meals(data,leftover,WEEK)
+        report=ingredient_report(data,WEEK)
+        self.assertEqual(report['items'][0]['needed'],500)
+        self.assertEqual(batch_sources(data,WEEK)[0]['remaining'],1)
+        before=deepcopy(data)
+        with self.assertRaises(ValueError): change_meals(data,{**leftover,'date':'2026-12-16'},WEEK)
+        with self.assertRaises(ValueError): change_meals(data,{'action':'meal_delete','id':src},WEEK)
+        self.assertEqual(data,before)
+        change_meals(data,{'action':'meal_delete','id':data['meals'][1]['id']},WEEK)
+        change_meals(data,{'action':'meal_delete','id':src},WEEK)
+        self.assertEqual(data['meals'],[])
