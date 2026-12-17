@@ -145,7 +145,7 @@ function checkPopup(p,r,t){
  if(row&&!r.popup){r.shown.add(row.key+':'+row.manual.version);r.popup=row;p.render()}
 }
 const externalImports=new WeakMap();
-function importSettingsAllowed(p){return p.tab==='settings'&&p.editTab==='ai'&&p.hass?.user?.is_admin&&permitted(p)&&(!p.data.protected||p.data.settings_unlocked)&&!p.hasActiveEditor?.()}
+function importSettingsAllowed(p){return p.tab==='settings'&&p.editTab==='ai'&&p.hass?.user?.is_admin&&permitted(p)&&(!p.data.protected||p.data.settings_unlocked)&&!p.taskFocusId}
 function renderExternalImport(p,t,main){
  const anchor=main.querySelector('[data-external-imports]');
  if(!anchor||!importSettingsAllowed(p)){externalImports.delete(p);return}
@@ -207,10 +207,12 @@ function renderSettingsRecovery(p,t,main){
 }
 function renderLayoutRecovery(p,t,main){
  const location=()=>p.tab==='settings'&&p.editTab==='general'?p.shadowRoot.querySelector('[data-backup-scope]')?.closest('.reminders'):!p.hass?.user?.is_admin?p.shadowRoot.querySelector('.device-settings'):null;
- const anchor=location();if(!anchor||p.hasActiveEditor?.()||!p.dashboardLoaded){layoutUI.delete(p);return}
+ const editorBlocked=()=>p.tab==='settings'?!!p.taskFocusId||!!p.settingsDirty?.()||!!(p.data.protected&&!p.data.settings_unlocked):!!p.hasActiveEditor?.();
+ const anchor=location();if(!anchor||!p.dashboardLoaded){layoutUI.delete(p);return}
  const key=JSON.stringify([id(p),p.accessEpoch]);let s=layoutUI.get(p);if(s?.key!==key){s={key,open:false,error:'',pending:null,busy:false};layoutUI.set(p,s)}
- const valid=()=>p.isConnected&&permitted(p)&&!!location()&&!p.hasActiveEditor?.()&&layoutUI.get(p)===s&&JSON.stringify([id(p),p.accessEpoch])===key;
+ const valid=()=>p.isConnected&&permitted(p)&&!!location()&&!editorBlocked()&&layoutUI.get(p)===s&&JSON.stringify([id(p),p.accessEpoch])===key;
  const details=el(p,'details');details.className='org-documents org-layout-recovery';details.open=s.open;details.append(el(p,'summary',t('Persönliche Ansicht sichern','Back up personal layout')),el(p,'p',t('Nur für dein Konto. Die Datei kann persönliche Widget-Notizen enthalten.','For your account only. The file may contain personal widget notes.')));details.addEventListener('toggle',()=>{s.open=details.open});
+ if(editorBlocked()){details.append(el(p,'p',t('Speichere oder verwirf zuerst deine offenen Änderungen.','Save or discard your pending changes first.')));anchor.append(details);return}
  const run=async(fn)=>{if(!valid()||s.busy||p.busy)return;s.busy=true;s.error='';try{await fn()}catch{if(valid())s.error=t('Ansicht konnte nicht verarbeitet werden. Prüfe Datei und Konto.','Could not process layout. Check file and account.')}finally{s.busy=false;if(valid())p.render()}};
  details.append(button(p,t('Ansicht herunterladen','Download layout'),async()=>{if(!await p.confirmDialog(t('Unverschlüsselte persönliche Ansicht herunterladen?','Download an unencrypted personal layout?'))||!valid())return;run(async()=>{const doc=await p.request('dashboard',{action:'layout_export'});if(valid())p.privateDownload(JSON.stringify(doc,null,2),'application/json','Alltagshub-layout.json')})}));
  details.append(button(p,t('Automatischen Verlauf laden','Load automatic history'),()=>run(async()=>{const result=await p.request('dashboard',{action:'layout_history'});if(valid())s.history=result.snapshots})));if(s.history){if(!s.history.length)details.append(el(p,'p',t('Noch keine automatische Sicherung.','No automatic backup yet.')));for(const row of s.history){const date=new Date(row.created);details.append(button(p,date.toLocaleString(p.hass?.locale?.language||undefined,{dateStyle:'medium',timeStyle:'short'}),()=>run(async()=>{const document=await p.request('dashboard',{action:'layout_snapshot',id:row.id});if(!valid())return;const preview=await p.request('dashboard',{action:'layout_preview',document});if(valid())s.pending={document,preview}})))}}

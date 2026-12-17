@@ -872,4 +872,13 @@ export const KITCHEN081_CSS = `
  :host main .meal-list .meal-actions button:not(#x){min-height:44px;min-width:44px}
  :host main .family-progress-grid>.family-progress-item>:first-child:not(#x){font-size:var(--fs-label,13px)}
 }
+
+/* Personal calendar sources use existing settings; only everyday actions remain in the calendar. */
+:host main .calendar-quick-tools{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}
+:host main .calendar-quick-tools button:not(#x){min-height:44px;white-space:normal;flex:0 1 auto}
+:host main [data-calendar-source-settings] .calendar-settings:not(#x),:host main .device-settings .calendar-settings:not(#x){margin:12px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
+:host main .calendar-settings .calendar-option{min-width:0;gap:8px}
+:host main .calendar-settings .calendar-option label{min-width:0;overflow-wrap:anywhere}
+:host main .calendar-settings .calendar-option select{min-width:0;max-width:100%;min-height:44px}
+@media(max-width:600px){:host main .calendar-settings .calendar-option:not(#x){flex-wrap:wrap;align-items:start}:host main .calendar-settings .calendar-option select:not(#x){flex:1 1 100%;width:100%}}
 `;
