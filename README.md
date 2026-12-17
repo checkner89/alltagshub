@@ -183,3 +183,5 @@ Homework supports study dates and estimated minutes, and the authorized family o
 Shared goals support flexible progress units and optional family rewards with one-time confirmation.
 
 School calendars can be connected through supported HA calendar integrations and copied as homework drafts. Task points can be configured individually; aggregate task counts work with HA Companion watch complications.
+
+Connected household services provide a local aggregate overview and explicit task completion previews for authorized HA accounts.

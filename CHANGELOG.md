@@ -2,6 +2,13 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.80.11
+
+Review a local household overview and confirm task completion explicitly through Home Assistant.
+
+### New
+- **Home Assistant:** retrieve seven-day aggregate planning counts and preview a task before confirming completion.
+
 ## 0.80.10
 
 Keep track of spare parts and connect inventory items to your Home Assistant entities.

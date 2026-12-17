@@ -998,3 +998,7 @@ Im Rezepteditor unter **Allergenangaben** bekannte Allergene unter „Enthält�
 
 
 **Einkaufsliste für Gäste freigeben:** Unter Benutzer & Geräte ein bestehendes HA-Konto ohne Administratorrechte auswählen, Rolle Gast, Ablaufdatum und freigegebene Einkaufsliste festlegen und speichern. Der Gast darf nur Artikel dieser Liste sehen, hinzufügen und abhaken. Bestehende Gastkonten ohne Listenzuordnung sind auf die Standardliste begrenzt. Zum Widerruf die Rolle Gesperrt setzen oder den Ablauf abwarten. Löschen der freigegebenen Liste entzieht den Zugriff darauf. Eine HA-Anmeldung ist erforderlich; kein öffentlicher Link oder QR-Zugang. Die Rechte im übrigen Home Assistant bleiben unverändert.
+
+### Vernetzte Haushaltsdienste (Entwicklung 0.80.11)
+
+`haushalt_planer.connected_overview` liefert lokale aggregierte Planungszahlen für sieben Tage aus vorhandenen Wochen, verfügbaren Haushaltsmitgliedern und aktivierten Küchenmodulen. Fehlende zukünftige Wochen sind keine Prognose. `connected_preview` nimmt die ID eines Aufgabenvorkommens entgegen und liefert Name, Datum und ein zwei Minuten gültiges Bestätigungstoken. Nach Prüfung rufst du `connected_confirm` mit Token und `confirmed: true` auf. Tokens sind einmalig verwendbar und an Konto und Datenrevision gebunden. Verwaltete oder eingeschränkte Konten sowie passwortgeschützte Haushalte verwenden das Panel. Private Daten werden nicht übermittelt und keine externe KI kontaktiert.

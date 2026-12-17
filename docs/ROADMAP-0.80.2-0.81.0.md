@@ -202,3 +202,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.10 follow-up: scoped pet care
 - Reused existing private Family pet profiles for owner-managed individual sharing and revocation. Server limits pet event kinds, caregivers can add and manage own records and acknowledge tasks, owner retains sharing/export control. Private pet events excluded from shared agenda. Shared inventory care logs/reminders remain household-wide; no automatic migration or guest account expansion. Added permission fixture and bilingual docs/changelog. Exact-head tests and browser acceptance remain pending. No release.
+
+### 0.80.11 checkpoint: local connected services
+- Added bounded seven-day aggregate planning overview and authenticated task completion preview/confirmation services. Confirmation is caller-bound, single use, two-minute lifetime, revision checked under lock. Restricted/managed accounts and password-protected households must use the existing panel; no private data or AI transfer. No Assist registration or MCP adapter yet. Tests and live HA verification pending. No release.

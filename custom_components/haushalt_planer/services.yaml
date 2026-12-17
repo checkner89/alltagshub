@@ -50,3 +50,22 @@ add_shopping_item:
       example: 2 Liter
       selector:
         text:
+
+connected_overview:
+  fields: {}
+connected_preview:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+connected_confirm:
+  fields:
+    confirmation_token:
+      required: true
+      selector:
+        text:
+    confirmed:
+      required: true
+      selector:
+        boolean:

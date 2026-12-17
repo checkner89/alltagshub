@@ -61,6 +61,7 @@ from .dashboard import clean_layout,user_layout
 from .metrics import metrics
 from .search import search_household
 from .snapshot import snapshot
+from . import connected_household
 from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward
@@ -143,6 +144,62 @@ async def async_setup(hass,config):
             change_shopping(data,{'action':'shopping_add','name':name,'quantity':call.data.get('quantity') or quantity})
         try: await rt['apply'](mutate,'action')
         except ValueError as err: raise HomeAssistantError(str(err)) from err
+    async def connected_identity(call,rt):
+        user=await hass.auth.async_get_user(call.context.user_id) if call.context.user_id else None
+        if not policy.valid_user(user): raise HomeAssistantError('Authenticated account required')
+        role=policy.profile_for(rt['policy'],user)
+        if role['role'] in policy.RESTRICTED or role['managed'] or not role['others']:
+            raise HomeAssistantError('Use authorized personal session in Alltagshub')
+        if rt['data'].get('settings',{}).get('password_hash'):
+            raise HomeAssistantError('Protected household: use Alltagshub panel')
+        return user,role
+    async def connected_overview(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up')
+        async with rt['lock']:
+            await connected_identity(call,rt)
+            return connected_household.week_overview(rt['data'],dt_util.now().date())
+    async def connected_preview(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up')
+        async with rt['lock']:
+            user,role=await connected_identity(call,rt)
+            try:
+                preview=connected_household.task_preview(rt['data'],call.data['task_id'])
+                row=find_task_id(rt['data'],preview['id'])
+                if not policy.can_change(role,'toggle',linked_person(hass,rt['data'],user),row): raise PermissionError()
+            except (ValueError,PermissionError): raise HomeAssistantError('Task unavailable or unauthorized') from None
+            tokens=rt.setdefault('connected_previews',{})
+            now=monotonic()
+            for key in list(tokens):
+                if tokens[key][0]<=now: del tokens[key]
+            if len(tokens)>=100: raise HomeAssistantError('Too many pending previews')
+            token=uuid4().hex;tokens[token]=(now+120,user.id,preview)
+            return {**preview,'confirmation_token':token,'expires_in':120}
+    async def connected_confirm(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up')
+        async with rt['lock']:
+            user,role=await connected_identity(call,rt)
+            record=rt.get('connected_previews',{}).get(call.data['confirmation_token'])
+            if not record or record[0]<=monotonic() or record[1]!=user.id or call.data['confirmed'] is not True:
+                raise HomeAssistantError('Valid explicit confirmation required')
+            previous=rt['data'];updated=deepcopy(previous)
+            try:
+                row=connected_household.verify_preview(updated,record[2])
+                if not policy.can_change(role,'toggle',linked_person(hass,updated,user),row): raise PermissionError()
+                complete_checked(updated,row,True,dt_util.now());row['completion_source']='action'
+                ensure_after(updated,dt_util.now().date())
+            except (ValueError,PermissionError): raise HomeAssistantError('Task changed or unauthorized') from None
+            updated['revision']+=1
+            await rt['store'].async_save(updated);rt['data']=updated
+            del rt['connected_previews'][call.data['confirmation_token']]
+            publish_metrics(hass,rt)
+        fire_changes(hass,previous,updated,'action')
+        return {'completed':True,'id':record[2]['id']}
+    hass.services.async_register(DOMAIN,'connected_overview',connected_overview,schema=vol.Schema({}),supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN,'connected_preview',connected_preview,schema=vol.Schema({vol.Required('task_id'):vol.All(str,vol.Length(min=1,max=200))}),supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN,'connected_confirm',connected_confirm,schema=vol.Schema({vol.Required('confirmation_token'):vol.All(str,vol.Length(min=32,max=32)),vol.Required('confirmed'):bool}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'complete_task',complete_task,schema=vol.Schema({vol.Optional('task'):vol.All(str,vol.Length(min=1,max=200)),vol.Optional('task_id'):vol.All(str,vol.Length(min=1,max=200)),vol.Optional('date'):cv.date,vol.Optional('strict',default=False):bool,vol.Optional('person'):vol.All(str,vol.Length(max=120))}),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,'add_shopping_item',add_shopping_item,schema=vol.Schema({vol.Required('name'):vol.All(str,vol.Length(min=1,max=120)),vol.Optional('quantity'):vol.All(str,vol.Length(max=60))}))
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))

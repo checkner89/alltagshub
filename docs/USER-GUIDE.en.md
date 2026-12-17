@@ -995,3 +995,7 @@ In the recipe editor, use **Allergen declarations** to record known contains/may
 
 
 **Share a shopping list with a guest:** In Users & devices, select an existing non-admin HA account, set role Guest, expiry date/time and shared shopping list, then save. The guest can only see, add and check off items in that list. Existing guest accounts without a scope are limited to the default list. To revoke access, set the role to Blocked or let the expiry pass. Deleting a scoped list removes access to it. HA authentication is required; no public link or QR access is created. These settings do not alter rights elsewhere in Home Assistant.
+
+### Connected household services (development 0.80.11)
+
+`haushalt_planer.connected_overview` returns local seven-day aggregate planning counts for recorded weeks, available household members and enabled kitchen modules. Missing future weeks are not forecasts. `connected_preview` accepts a task occurrence ID and returns its name, date and a two-minute confirmation token. After reviewing it, call `connected_confirm` with that token and `confirmed: true`. Tokens are single-use and bound to the authenticated caller and household revision. Managed or restricted accounts and password-protected households must use the panel. No private records or external AI transfer are involved.

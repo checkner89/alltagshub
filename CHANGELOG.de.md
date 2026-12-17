@@ -2,6 +2,13 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.80.11
+
+Prüfe einen lokalen Haushaltsüberblick und bestätige Aufgabenerledigungen ausdrücklich über Home Assistant.
+
+### Neu
+- **Home Assistant:** Rufe aggregierte Planungszahlen für sieben Tage ab und prüfe eine Aufgabe vor der Bestätigung.
+
 ## 0.80.10
 
 Behalte Ersatzteile im Blick und verknüpfe Inventargegenstände mit deinen Home-Assistant-Entitäten.
