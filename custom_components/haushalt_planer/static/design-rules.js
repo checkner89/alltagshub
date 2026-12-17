@@ -631,4 +631,10 @@ export const KITCHEN081_CSS = `
 :host :is(main,dialog) [data-import-mealie-photos]:not(#x){width:20px!important;height:20px!important;min-height:20px!important;min-width:20px!important;max-width:20px!important;flex:0 0 20px;align-self:center}
 :host main .kitchen-voice{display:grid;gap:8px;margin-top:12px;min-width:0}
 :host main .kitchen-voice button{min-height:44px}
+
+:host main .kitchen-journal{display:grid;gap:8px;min-width:0}
+:host main .kitchen-journal-entry{border:1px solid var(--line);border-radius:var(--field-radius);padding:12px;min-width:0}
+:host main .kitchen-journal-entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+:host main .kitchen-journal .head{display:flex;flex-wrap:wrap;gap:8px}
+@media print{.kitchen-journal{display:none!important}}
 `;

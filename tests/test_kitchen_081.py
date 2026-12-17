@@ -214,3 +214,17 @@ class RecipeExportAdapterTests(unittest.TestCase):
         self.assertEqual(result['added'],2)
         self.assertEqual({r['mela_id'] for r in data['recipes']},{'paprika:pap-1','tandoor:5'})
         self.assertEqual(import_archive(data,outer,None,False,reports.append)['duplicates'],2)
+
+class CookingJournalTests(unittest.TestCase):
+    def test_journal_is_account_private_and_revision_checked(self):
+        from household_test.cooking_journal import personal_cooking_notes
+        data={}
+        saved=personal_cooking_notes(data,'a','r',{'action':'personal_note_save','text':'My note'},WEEK)['items'][0]
+        self.assertEqual(personal_cooking_notes(data,'b','r',{'action':'personal_notes'},WEEK)['items'],[])
+        self.assertEqual(personal_cooking_notes(data,'a','other',{'action':'personal_notes'},WEEK)['items'],[])
+        edit={'action':'personal_note_save','note_id':saved['id'],'version':1,'text':'Changed'}
+        with self.assertRaises(ValueError): personal_cooking_notes(data,'b','r',edit,WEEK)
+        updated=personal_cooking_notes(data,'a','r',edit,WEEK)['items'][0]
+        self.assertEqual(updated['version'],2)
+        with self.assertRaises(ValueError): personal_cooking_notes(data,'a','r',edit,WEEK)
+        self.assertEqual(personal_cooking_notes(data,'a','r',{'action':'personal_note_delete','note_id':saved['id'],'version':2},WEEK)['items'],[])

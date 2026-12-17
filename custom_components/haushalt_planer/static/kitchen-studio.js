@@ -393,3 +393,39 @@ export async function mealMonthAction(p,a,k,t){
  if(!current())return true;
  state.rows=batches.flatMap(b=>b.rows);state.failed=new Set(batches.filter(b=>b.failed).map(b=>b.week));state.loading=false;p.render();return true
 }
+
+
+const journalStates=new WeakMap();
+function journalState(p,r){
+ const scope=JSON.stringify([p.platformClient?.requestScope?.(),r.id]);
+ let s=journalStates.get(p);if(!s||s.scope!==scope){s={scope,items:null,busy:false};journalStates.set(p,s)}return s;
+}
+export function cookingJournalMarkup(p,r,t){
+ if(p.demoActive||p.data?.access?.restricted||!p.hass?.user?.id||p.recipeEditing)return '';
+ const s=journalState(p,r);
+ return '<section class="kitchen-journal"><h3>'+e(t('Meine Kochnotizen','My cooking journal'))+'</h3><small>'+e(t('Nur für dein angemeldetes Benutzerkonto sichtbar. Nicht Teil geteilter Rezepte oder Haushalts-Backups.','Visible only to your signed-in account. Not part of shared recipes or household backups.'))+'</small><div class="head"><button type="button" data-action="recipe-journal-load" '+(s.busy?'disabled':'')+'>'+e(s.items===null?t('Notizen anzeigen','Show notes'):t('Aktualisieren','Refresh'))+'</button><button type="button" data-action="recipe-journal-add" '+(s.busy?'disabled':'')+'>'+e(t('+ Erfahrungsbericht','+ Cooking note'))+'</button></div>'+(s.items===null?'':s.items.length?s.items.map(n=>'<article class="kitchen-journal-entry"><small>'+e(n.date)+'</small><p>'+e(n.text)+'</p><div class="head"><button type="button" data-action="recipe-journal-edit" data-id="'+e(n.id)+'" '+(s.busy?'disabled':'')+'>'+e(t('Bearbeiten','Edit'))+'</button><button type="button" data-action="recipe-journal-delete" data-id="'+e(n.id)+'" '+(s.busy?'disabled':'')+'>'+e(t('Löschen','Delete'))+'</button></div></article>').join(''):'<p>'+e(t('Noch keine persönlichen Kochnotizen.','No personal cooking notes yet.'))+'</p>')+'</section>';
+}
+export async function cookingJournalAction(p,a,k,t){
+ if(!a.startsWith('recipe-journal-'))return false;
+ const r=p.recipeCurrent?.();if(!r||p.busy||p.demoActive||p.recipeEditing||p.recipeCooking||p.data?.access?.restricted)return true;
+ const s=journalState(p,r),current=()=>p.tab==='recipes'&&!p.recipeEditing&&!p.recipeCooking&&!p.demoActive&&!p.data?.access?.restricted&&p.recipeCurrent?.()?.id===r.id&&journalState(p,r)===s;
+ if(s.busy)return true;
+ let payload={id:r.id},row=s.items?.find(n=>n.id===k);
+ if(a==='recipe-journal-load')payload.action='personal_notes';
+ else if(a==='recipe-journal-delete'){
+  if(!row||!await p.confirmDialog(t('Persönliche Kochnotiz löschen?','Delete personal cooking note?')))return true;
+  payload={...payload,action:'personal_note_delete',note_id:row.id,version:row.version};
+ }else if(a==='recipe-journal-add'||a==='recipe-journal-edit'){
+  if(a==='recipe-journal-edit'&&!row)return true;
+  const text=await p.askDialog(t('Was hat gut funktioniert? Was würdest du nächstes Mal ändern?','What worked well? What would you change next time?'),{title:t('Persönlicher Erfahrungsbericht','Personal cooking note'),input:true,multiline:true,value:row?.text||'',label:t('Speichern','Save')});
+  if(typeof text!=='string'||!text.trim())return true;
+  if(text.length>4000){p.error=t('Maximal 4000 Zeichen.','Maximum 4000 characters.');p.render();return true}
+  payload={...payload,action:'personal_note_save',text,...(row?{note_id:row.id,version:row.version}:{})};
+ }else return true;
+ if(!current())return true;
+ s.busy=true;p.render();
+ try{const response=await p.request('recipe_read',payload);if(current()&&Array.isArray(response.items))s.items=response.items}
+ catch(err){if(current())p.error=err.message||String(err)}
+ finally{s.busy=false;if(current())p.render()}
+ return true;
+}

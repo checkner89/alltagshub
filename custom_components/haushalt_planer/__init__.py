@@ -31,6 +31,7 @@ from .shopping import change_shopping
 from .kitchen_catalog import change_catalog, barcode, week_copy_preview
 from .pantry import change_pantry
 from .recipe_media import Media
+from .cooking_journal import personal_cooking_notes
 from .kitchen_foods import change_food_catalog
 from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_previews,save_recipe,import_archive,change_recipe_collections
 from .recipe_upload import Upload
@@ -161,9 +162,11 @@ async def async_setup_entry(hass,entry):
     bank_store=Store(hass,1,DOMAIN+'_bank')
     bank_data=await bank_store.async_load()
     if not eb.valid_store(bank_data): bank_data=eb.initial()
+    journal_store=Store(hass,1,DOMAIN+'_cooking_journal')
+    journals=await journal_store.async_load() or {}
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source,with_media=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -726,6 +729,17 @@ async def ws_recipe_read(hass,connection,msg):
         if not preferences(rt['data'])['recipes_enabled']:
             connection.send_error(msg['id'],'invalid_input','Recipe module disabled'); return
         items=rt['data'].get('recipes',[])
+        if action in ('personal_notes','personal_note_save','personal_note_delete'):
+            try:
+                recipe_detail(items,p.get('id'))
+                if profile['role'] in policy.RESTRICTED: raise ValueError('Not authorized')
+                journals=rt['journals'] if action=='personal_notes' else deepcopy(rt['journals'])
+                result=personal_cooking_notes(journals,connection.user.id,p['id'],p,dt_util.now().date())
+                if action!='personal_notes':
+                    await rt['journal_store'].async_save(journals);rt['journals']=journals
+                connection.send_result(msg['id'],result)
+            except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err))
+            return
         if action=='detail':
             try: result=recipe_detail(items,p.get('id'))
             except (ValueError,TypeError): connection.send_error(msg['id'],'invalid_input','Recipe not found'); return

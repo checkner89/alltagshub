@@ -912,3 +912,6 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 
 
 **Paprika and Tandoor import:** Select the export file in recipe import. Individual JSON/GZIP recipes, JSON recipe collections and ZIP archives with up to two nested archive levels are supported. Explicitly referenced photos inside the archive may be imported; external image URLs are not fetched. Size limits and an import report protect against malformed archives.
+
+
+**My cooking journal:** Open a recipe and choose Show notes or + Cooking note. Create, edit or delete multiple personal notes. They are tied to your signed-in HA account, stored separately on the HA server, and excluded from shared recipe files and household backups.

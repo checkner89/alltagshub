@@ -12,7 +12,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P1 | Eigene und dynamische Kochbücher | Code: gespeicherte Filterregeln und manuelle Sammlungen |
 | P1 | Filter nach Kochzeit, Bewertung und Zutaten | Code |
 | P2 | 1–5 Sterne | Code: gemeinsame Haushaltsbewertung |
-| P2 | Persönliche Kochnotizen und Erfahrungsberichte | Teilweise: gemeinsame Rezeptnotizen bestehen, persönliche Berichte fehlen |
+| P2 | Persönliche Kochnotizen und Erfahrungsberichte | Code: getrenntes serverseitiges Journal je authentifiziertem HA-Konto, mehrere Berichte pro Rezept, Bearbeiten/Löschen mit Versionsprüfung, kein Export in geteilte Rezepte |
 | P2 | Kochhistorie und zuletzt gekocht | Code: Kochtage und explizite Markierung |
 | P2 | Mehrere Rezepte gleichzeitig bearbeiten und kategorisieren | Code: revisionsgeprüfte Stapelbearbeitung |
 | P2 | Ähnliche und doppelte Rezepte erkennen | Code: Titel- und Inhaltsübereinstimmung; keine automatische Löschung |

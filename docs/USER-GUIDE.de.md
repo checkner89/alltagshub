@@ -914,3 +914,6 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 
 **Paprika- und Tandoor-Import:** Wähle im Rezeptimport die Exportdatei. Unterstützt werden einzelne JSON/GZIP-Rezepte, JSON-Rezeptlisten sowie ZIP-Sammlungen mit bis zu zwei verschachtelten Archiv-Ebenen. Explizit referenzierte Bilder aus dem Archiv werden optional übernommen; fremde Bildadressen werden nicht geladen. Größenlimits und Importbericht schützen vor fehlerhaften Archiven.
+
+
+**Meine Kochnotizen:** Öffne ein Rezept und wähle Notizen anzeigen oder + Erfahrungsbericht. Mehrere persönliche Berichte können erstellt, bearbeitet und gelöscht werden. Sie sind an dein angemeldetes HA-Benutzerkonto gebunden, werden separat auf dem HA-Server gespeichert und sind nicht Bestandteil gemeinsamer Rezeptdateien oder Haushalts-Backups.
