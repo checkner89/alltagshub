@@ -1,5 +1,6 @@
 """Read-only consumption preview and explicit revision-checked application."""
 from collections import defaultdict
+from datetime import date
 from decimal import Decimal, ROUND_DOWN
 from copy import deepcopy
 from .ingredients import UNITS,YIELD,recipe_ingredients
@@ -7,7 +8,8 @@ from .kitchen_foods import food_resolver
 from .pantry import ingredient_key,change_pantry
 from .meals import clean_servings
 
-def consumption_preview(data,rid,servings,base_override=0):
+def consumption_preview(data,rid,servings,base_override=0,today=None):
+    day=(today or date.today()).isoformat()
     recipe=next((r for r in data.get('recipes',[]) if r['id']==rid),None)
     if not recipe: raise ValueError('Recipe not found')
     servings=clean_servings(servings)
@@ -26,7 +28,7 @@ def consumption_preview(data,rid,servings,base_override=0):
         row['needed']+=quantity*scale
     stocks=defaultdict(list);stock_units=defaultdict(set)
     for row in data.get('pantry',[]):
-        if Decimal(str(row['quantity']))<=0: continue
+        if Decimal(str(row['quantity']))<=0 or (row.get('expiry') and row['expiry']<day): continue
         name=ingredient_key(resolve(row['name']))
         unit=UNITS.get(row['unit'])
         stock_units[name].add(unit[0] if unit else row['unit'])
@@ -47,7 +49,7 @@ def consumption_preview(data,rid,servings,base_override=0):
 
 def apply_consumption(data,payload,today):
     if type(payload.get('revision')) is not int or payload['revision']!=data.get('revision',0): raise ValueError('Stock changed; recalculate')
-    preview=consumption_preview(data,payload.get('id'),payload.get('servings'),payload.get('base_servings',0))
+    preview=consumption_preview(data,payload.get('id'),payload.get('servings'),payload.get('base_servings',0),today)
     selected=payload.get('stock_ids')
     if not isinstance(selected,list) or not selected or len(selected)>500 or any(not isinstance(x,str) for x in selected) or len(set(selected))!=len(selected):
         raise ValueError('Select stock lots to consume')
