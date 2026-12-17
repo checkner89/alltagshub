@@ -72,6 +72,26 @@ class KitchenTests(unittest.TestCase):
         self.assertEqual(self.data["pantry_history"][-1]["kind"],"consume")
         with self.assertRaises(ValueError): change_pantry(self.data,{"action":"pantry_consume","id":item["id"],"amount":2},True,self.today)
         self.assertEqual(item["quantity"],1)
+    def test_grouped_stock_restock_compatible_units_and_dates(self):
+        from household_test.pantry import pantry_view
+        def add(**kw):
+            change_pantry(self.data,{"action":"pantry_add","name":"Rice","quantity":0,"minimum":0,"unit":"g",**kw},True,self.today)
+            return self.data["pantry"][-1]
+        other=add(quantity=700)
+        add(quantity=1000,expiry="2026-11-29")
+        add(quantity=12,unit="piece")
+        main=add(quantity=0.5,unit="kg",minimum=1,target=2,auto_restock=True)
+        self.assertEqual(self.data["shopping"],[])
+        self.assertEqual(pantry_view(self.data,self.today)[-1]["stock_quantity"],1.2)
+        with self.assertRaises(ValueError):
+            change_pantry(self.data,{"action":"pantry_restock","id":main["id"]},True,self.today)
+        change_pantry(self.data,{"action":"pantry_consume","id":other["id"],"amount":300},True,self.today)
+        self.assertEqual(self.data["shopping"][0]["quantity"],"1.1 kg")
+        change_pantry(self.data,{"action":"pantry_consume","id":other["id"],"amount":100},True,self.today)
+        self.assertEqual(len(self.data["shopping"]),1)
+        self.assertEqual(len(self.data["pantry"]),4)
+        self.assertNotIn("stock_quantity",main)
+
     def test_template_copy_and_idempotency(self):
         self.data["people"]=[{"id":"p"}]
         change_meals(self.data,{"action":"meal_add","date":"2026-11-30","slot":"dinner","title":"Pasta","servings":2,"cook_id":"p"},self.today)
