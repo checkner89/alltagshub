@@ -229,6 +229,8 @@ Manage stores & lists and Products & favourites are collapsible areas below the 
 
 **Shopping without a connection (from 0.60.0):** If the connection drops in the shop, you can keep adding and ticking off items. The page shows how many changes are waiting. Once the connection is back, Alltagshub sends them exactly once, even if they were retried. The queue lives in memory only: keep the page open until then.
 
+**Offline conflicts:** Pending changes retain the selected list. If an item was removed or its name or quantity changed on another device, a queued check-off is rejected rather than overwriting it. The rejection count is displayed; review the refreshed list and reapply if appropriate. Other queued changes can continue.
+
 **Shopping budget (from 0.60.0):** At the bottom of the shopping page, enter the amount after shopping, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. There is no bank connection and no estimate from item prices. Children, guests and displays do not see the budget.
 
 ### Import data (from 0.54.0)
@@ -968,3 +970,6 @@ In the full task editor, choose **Intelligent task assignment** to select fair a
 ### Kitchen Pro: allergens, nutrition sources and cooking steps
 
 In the recipe editor, use **Allergen declarations** to record known contains/may-contain categories and their source. Under **Members → Food preferences → Exclude allergens**, select individual exclusions. Weekly suggestions exclude declared conflicts including possible traces for selected diners. Missing declarations do not establish safety; always check ingredients and product labels. Nutrition values per serving can be marked as estimated, product-label, recipe-source or unspecified; the app does not independently verify them. The shared recipe comment is visible to authorized household users; personal cooking journals remain separate. In cooking mode explicit durations produce timer suggestions that only start on tap. Duration ranges are not guessed. Weekly suggestions do not count stock dated before today; a date alone does not determine food safety. On Android the existing share flow passes text through the clipboard for review in recipes; on other devices paste the shared text/link into Shared recipe.
+
+
+**Share a shopping list with a guest:** In Users & devices, select an existing non-admin HA account, set role Guest, expiry date/time and shared shopping list, then save. The guest can only see, add and check off items in that list. Existing guest accounts without a scope are limited to the default list. To revoke access, set the role to Blocked or let the expiry pass. Deleting a scoped list removes access to it. HA authentication is required; no public link or QR access is created. These settings do not alter rights elsewhere in Home Assistant.
