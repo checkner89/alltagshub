@@ -112,6 +112,18 @@ class KitchenTests(unittest.TestCase):
         for role in access_policy.RESTRICTED:
             self.assertFalse(access_policy.can_change({"role":role,"managed":False,"others":False},"pantry_thaw_reminder"))
 
+    def test_offline_conflict_preserves_changed_rows(self):
+        from household_test.shopping import offline_conflict
+        data={"shopping":[{"id":"s","name":"Milk","quantity":"1 l","done":False}]}
+        payload={"action":"shopping_toggle","id":"s","done":True,"offline_base":{"name":"Milk","quantity":"1 l","done":False}}
+        self.assertFalse(offline_conflict(data,payload))
+        data["shopping"][0]["done"]=True
+        self.assertFalse(offline_conflict(data,payload))
+        data["shopping"][0]["quantity"]="2 l"
+        self.assertTrue(offline_conflict(data,payload))
+        self.assertTrue(offline_conflict({"shopping":[]},payload))
+        with self.assertRaises(ValueError): offline_conflict(data,{**payload,"offline_base":{"done":"yes"}})
+
     def test_template_copy_and_idempotency(self):
         self.data["people"]=[{"id":"p"}]
         change_meals(self.data,{"action":"meal_add","date":"2026-11-30","slot":"dinner","title":"Pasta","servings":2,"cook_id":"p"},self.today)
