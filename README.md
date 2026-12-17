@@ -30,7 +30,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Wall display on a tablet with chores per person and a photo frame"></p>
 
-**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Every person gets a column with their chores, next to appointments, meals and the shopping list, and the clock stays readable from across the room. When nobody is looking, it turns into a photo frame from your Home Assistant media folder and dims at night. A PIN child lock keeps the kids in the wall view, checked by Home Assistant, and it never opens on a connection error. Choose the visible contents, current weather and named layouts for different tablets in the wall tablet settings.
+**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Every person gets a column with their chores, next to appointments, meals and the shopping list, and the clock stays readable from across the room. When nobody is looking, it turns into a photo frame from your Home Assistant media folder and dims at night. A PIN child lock keeps the kids in the wall view, checked by Home Assistant, and it never opens on a connection error. Choose the visible contents, current weather and named layouts for different tablets in the wall tablet settings. Named profiles support configurable card sizes, layout preview, optional daily forecasts and circular member photos.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-en.jpg" width="100%" alt="Meal plan, recipe and shopping list on phones"></p>
 
