@@ -1976,7 +1976,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     if(v.type.endsWith('/access'))return {...structuredClone(data.access),session_valid:true};
     if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}};
     if(v.type.endsWith('/calendar_read')){if(window.deferWallCalendar)return new Promise(resolve=>{window.resolveOldWallCalendar=resolve});return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};}
-    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0};if(v.payload.action==='secret_read'){if(v.payload.pin!=='2468')return {ok:false,wait:0};if(v.payload.id==='private-note')return {ok:true,text:'protected-fixture-text'};if(v.payload.id==='generated-wifi'){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,64,64);ctx.fillStyle='black';ctx.fillRect(12,12,24,24);return {ok:true,qr:c.toDataURL('image/png').split(',')[1]}}}}
+    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0};if(v.payload.action==='privacy_verify'||v.payload.action==='kiosk_login')return v.payload.pin==='2468'?{ok:true,lease:'fixture-'+v.payload.action,seconds:60}:{ok:false,wait:0};if(v.payload.action==='wall_logout')return {ok:true};if(v.payload.action==='secret_read'){if(v.payload.pin!=='2468')return {ok:false,wait:0};if(v.payload.id==='private-note')return {ok:true,text:'protected-fixture-text'};if(v.payload.id==='generated-wifi'){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,64,64);ctx.fillStyle='black';ctx.fillRect(12,12,24,24);return {ok:true,qr:c.toDataURL('image/png').split(',')[1]}}}}
     if(v.type.endsWith('/change')&&v.payload.action==='toggle'){const r=data.rows.find(x=>x.id===v.payload.id);r.done=v.payload.done;data.revision++;return structuredClone(data)}
     if(v.type==='call_service'&&v.domain==='weather'&&v.service==='get_forecasts')return {response:{'weather.home':{forecast:[{datetime:'2026-12-12T12:00:00+01:00',temperature:6,templow:1,condition:'rainy'},{datetime:'2026-12-13T12:00:00+01:00',temperature:7,templow:2,condition:'cloudy'}]}}};
     if(v.type==='media_source/browse_media')return {children:[{media_content_id:'media-source://media_source/local/fotos/a.jpg',media_class:'image',can_expand:false}]};
@@ -2112,6 +2112,33 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('.wall-saver').click();
   assert.equal(await page.locator('[data-wall-live-camera]').count(),0);
   await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_accessibility={privacy:'locked',kiosk:true,idle_lock:1,eink:true,patterns:true,text_scale:140,large_targets:true};p.startWall()});
+  await page.locator('.wall-identity-lock').waitFor();
+  assert.equal(await page.locator('.wall-body').count(),0);
+  assert.equal(await page.locator('.wall-task').count(),0);
+  assert.equal(await page.locator('.wall-quick-actions').count(),0);
+  assert.equal(await page.locator('.wall').getAttribute('data-wall-eink'),'true');
+  await page.locator('[data-wall-focus="identity-pin"]').fill('1111');
+  await page.locator('[data-wall-focus="identity-pin"]').press('Enter');
+  await page.locator('.wall-identity-panel [role="alert"]').waitFor();
+  await page.locator('[data-wall-focus="identity-pin"]').fill('2468');
+  await page.locator('[data-wall-focus="identity-pin"]').press('Enter');
+  await page.locator('[data-wall-focus="identity-a"]').waitFor();
+  await page.locator('[data-wall-focus="identity-a"]').click();
+  await page.locator('[data-wall-focus="identity-pin"]').fill('2468');
+  await page.locator('[data-wall-focus="identity-pin"]').press('Enter');
+  await page.locator('.wall-body').waitFor();
+  assert.equal(await page.locator('.wall').getAttribute('data-wall-motion'),'true');
+  await page.locator('[data-wall-focus="privacy-lock"]').click();
+  await page.locator('.wall-identity-lock').waitFor();
+  assert.equal(await page.locator('.wall-task').count(),0);
+  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-privacy.png',import.meta.url).pathname,animations:'disabled'});
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_accessibility={privacy:'discreet',patterns:true};p.render()});
+  await page.locator('[data-wall-discreet="true"]').waitFor();
+  await page.locator('[data-wall-discreet="true"] .wall-event-marker').first().waitFor();
+  assert.equal(await page.locator('.wall [data-wall-discreet="true"]').getByText(lang==='de'?'Elternabend':'Parents evening',{exact:true}).count(),0);
+  await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
+  await page.evaluate(()=>{window.panel.data.preferences.wall_accessibility={privacy:'off'}});
   // A response from a previous access epoch must not reopen the wall or
   // display calendar content after an access change.
   await page.evaluate(()=>{window.deferWallCalendar=true;window.panel.startWall()});

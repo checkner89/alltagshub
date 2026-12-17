@@ -84,3 +84,29 @@ async def test_wall_pin_and_imports_over_websocket(hass,hass_ws_client,hass_admi
     names=[x['name'] for x in rt['data']['shopping']]
     assert names==['Milch','Äpfel','Mehl','Eier']
     assert (await call('import',{'source':'todo','entity':'todo.alltagshub_einkaufsliste'}))['success'] is False
+
+async def test_wall_privacy_and_kiosk_identity_over_websocket(hass,hass_ws_client,hass_admin_user):
+    rt=await setup(hass)
+    ws=await hass_ws_client(hass)
+    async def call(kind,payload):
+        await ws.send_json_auto_id({'type':'haushalt_planer/'+kind,'payload':payload})
+        return await ws.receive_json()
+    def configure_wall(d,t):
+        d['settings']['wall_accessibility']={'privacy':'locked','kiosk':True,'idle_lock':5}
+    await rt['apply'](configure_wall,'test')
+    assert (await call('wall',{'action':'privacy_verify','pin':'2468'}))['result']['ok'] is False
+    assert (await call('wall',{'action':'set','pin':'2468'}))['success']
+    assert (await call('wall',{'action':'kiosk_pin_set','person':'p1','pin':'1357'}))['success']
+    privacy=(await call('wall',{'action':'privacy_verify','pin':'2468'}))['result']
+    kiosk=(await call('wall',{'action':'kiosk_login','person':'p1','pin':'1357'}))['result']
+    assert privacy['ok'] and kiosk['ok']
+    from homeassistant.util import dt as dt_util
+    row=next(r for rows in rt['data']['weeks'].values() for r in rows if r['date']==dt_util.now().date().isoformat())
+    payload={'action':'toggle','id':row['id'],'done':True,'wall_view':True,'wall_profile':''}
+    assert not (await call('change',payload))['success']
+    payload.update(wall_privacy_token=privacy['lease'],wall_kiosk_token=kiosk['lease'])
+    assert (await call('change',payload))['success']
+    events=(await call('wall',{'action':'kiosk_audit'}))['result']['events']
+    assert events[-1]['person']=='p1' and events[-1]['task']==row['id']
+    assert (await call('wall',{'action':'wall_logout','lease':kiosk['lease']}))['success']
+    assert not (await call('change',{**payload,'done':False}))['success']

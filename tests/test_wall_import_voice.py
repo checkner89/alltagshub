@@ -136,6 +136,43 @@ class WallPinTests(unittest.TestCase):
         for bad in ({'ssid':'','password':'secret'},{'ssid':'x','password':'','auth':'WPA'},{'ssid':'x','password':'a','auth':'unknown'}):
             with self.assertRaises(ValueError): clean_secret('wifi_local',bad)
 
+    def test_wall_accessibility_options_and_discreet_projection(self):
+        from household_test.wall_identity import wall_options,redact_calendar
+        prefs=planner.clean_preferences({'wall_accessibility':{'privacy':'discreet','text_scale':145,'eink':True,'opacity':75}})
+        self.assertEqual(prefs['wall_accessibility']['privacy'],'discreet')
+        self.assertEqual(prefs['wall_accessibility']['text_scale'],145)
+        self.assertTrue(prefs['wall_accessibility']['eink'])
+        self.assertEqual(wall_options({'settings':prefs},'')['opacity'],75)
+        for bad in ({'privacy':'bypass'},{'text_scale':161},{'opacity':69},{'kiosk':1},{'idle_lock':0},{'font':'url(x)'},{'background':'https://example.org'}):
+            with self.assertRaises(ValueError): planner.clean_wall_accessibility(bad)
+        self.assertEqual(redact_calendar([{'calendar':'calendar.home','start':'2026-12-10','end':'2026-12-11','summary':'private','description':'secret'}]),[{'calendar':'calendar.home','start':'2026-12-10','end':'2026-12-11'}])
+
+    def test_kiosk_leases_are_scoped_revocable_and_audited(self):
+        from household_test.wall_identity import WallSessions,append_wall_audit
+        from household_test.backup import export_data
+        from datetime import datetime
+        data=planner.initial();data['people']=[{'id':'p1','name':'Alex'}]
+        data['settings']={'wall_accessibility':{'privacy':'locked','kiosk':True,'idle_lock':1},'wall_pin_hash':'wall-hash','wall_kiosk_pins':{'p1':'person-hash'}}
+        clock=[100];sessions=WallSessions(clock=lambda:clock[0])
+        token=sessions.issue('u','s','','kiosk','p1','person-hash',60)
+        self.assertEqual(sessions.valid(token,'u','s','','kiosk',data),'p1')
+        self.assertIsNone(sessions.valid(token,'other','s','','kiosk',data))
+        self.assertIsNone(sessions.valid(token,'u','different','','kiosk',data))
+        self.assertIsNone(sessions.valid(token,'u','s','other','kiosk',data))
+        self.assertIsNone(sessions.valid(token,'u','s','','privacy',data))
+        sessions.revoke(token,'other','s')
+        self.assertEqual(sessions.valid(token,'u','s','','kiosk',data),'p1')
+        clock[0]=161;self.assertIsNone(sessions.valid(token,'u','s','','kiosk',data))
+        token=sessions.issue('u','s','','privacy','','wall-hash',60)
+        self.assertTrue(sessions.valid(token,'u','s','','privacy',data))
+        data['settings']['wall_pin_hash']='new-hash'
+        self.assertIsNone(sessions.valid(token,'u','s','','privacy',data))
+        append_wall_audit(data,'p1','u','task',True,datetime(2026,12,10,10))
+        self.assertEqual(data['settings']['wall_kiosk_audit'][0]['person'],'p1')
+        self.assertNotIn('wall_kiosk_pins',planner.preferences(data))
+        self.assertNotIn('wall_kiosk_audit',export_data(data,'all')['settings'])
+        self.assertFalse(can_endpoint({'role':'kiosk'},'wall',{'action':'kiosk_login'}))
+
     def test_wall_profiles_are_bounded_and_display_only(self):
         profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_weather':True,'wall_weather_entity':'weather.home'},
                  'order':['weather','calendar','meals','shopping'],'size':'widgets','people':['p1'],'calendars':['calendar.home']}
