@@ -311,7 +311,7 @@ try{
        await shot('settings-notifications','[data-settings-group="notifications"]');
        await shot('settings-security','[data-settings-group="security"]');
        await shot('settings-backup','[data-settings-group="backup"]');
-       await route(live,'edit-ai');await shot('settings-integration','[data-settings-group="integration"]');await shot('settings-ai-desktop');await route(live,'edit-general');
+       await route(live,'edit-ai');await shot('settings-integration','[data-settings-group="integration"]');await shot('settings-ai-desktop');await shot('settings-external-imports','[data-settings-group="external-imports"]');await route(live,'edit-general');
        await live.setViewportSize({width:430,height:1000});await shot('settings-modules-mobile','[data-settings-group="modules"]');
        await live.setViewportSize({width:1280,height:920});
        await live.evaluate(()=>{window.panel.draft=null;window.panel.tab='dashboard';window.panel.render()});
