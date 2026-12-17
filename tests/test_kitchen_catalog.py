@@ -41,6 +41,24 @@ class KitchenTests(unittest.TestCase):
         self.assertEqual(len(self.data["shopping"]),1)
         self.assertEqual(self.data["shopping"][0]["custom_category"],"Breakfast")
         self.assertEqual(self.data["shopping"][0]["list_id"],rid)
+    def test_catalog_price_history_and_backup(self):
+        rid=self.make_list()
+        self.catalog("product_add",name="Milk",quantity="1 l",list_id=rid,price_cents=125)
+        p=self.data["shopping_products"][0]
+        self.assertEqual(p["price_history"],[{"date":"2026-11-30","price_cents":125,"quantity":"1 l","list_name":"REWE"}])
+        self.today=date(2026,12,1)
+        self.catalog("product_edit",**{**p,"favorite":False})
+        self.assertEqual(len(p["price_history"]),1)
+        self.catalog("product_edit",**{**p,"price_cents":139,"price_history":[{"invalid":True}]})
+        self.assertEqual([x["price_cents"] for x in p["price_history"]],[125,139])
+        self.catalog("product_edit",**{**p,"price_cents":0})
+        self.assertEqual(len(p["price_history"]),2)
+        restored=validated(export_data(self.data,"shopping"),"shopping",planner.initial(),self.today)
+        self.assertEqual(restored["shopping_products"],self.data["shopping_products"])
+        from household_test.kitchen_catalog import clean_price_history
+        for bad in ([{"date":"invalid","price_cents":1}],[{"date":"2026-12-01","price_cents":True}],[{}]*41):
+            with self.assertRaises(ValueError): clean_price_history(bad)
+
     def test_stock_warning_target_consume_and_no_duplicates(self):
         rid=self.make_list()
         change_pantry(self.data,{"action":"pantry_add","name":"Rice","quantity":5,"minimum":2,"warning":4,"target":6,"unit":"kg","list_id":rid,"auto_restock":True},True,self.today)
