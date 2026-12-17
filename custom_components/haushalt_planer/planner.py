@@ -23,7 +23,7 @@ def reset_household(data,confirmation):
     return result
 
 def preferences(data):
-    return {'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles')}}
+    return {'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles','wall_experience')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 WALL_WIDGETS=('calendar','meals','shopping','weather')
@@ -45,6 +45,45 @@ def clean_avatar(value):
         return base64.b64encode(out.getvalue()).decode('ascii')
     except (ValueError,TypeError,OSError,Image.DecompressionBombError) as err:
         raise ValueError('Profilbild nicht lesbar oder zu groß.') from err
+
+def clean_wall_experience(value):
+    """Wall-only presentation options. No network credentials or private records."""
+    if not isinstance(value,dict) or set(value)-{'mode','source','position','fit','scale','overlays','actions'}: raise ValueError('Ungültige Wanddisplay-Erweiterung.')
+    mode=value.get('mode','photos')
+    if mode not in ('photos','video','camera','website','clock'): raise ValueError('Ungültiger Bildschirmschoner.')
+    source=value.get('source','')
+    if not isinstance(source,str) or len(source)>500 or any(ord(c)<32 for c in source): raise ValueError('Ungültige Medienquelle.')
+    if source and mode=='video' and not re.fullmatch(r'media-source://[^\s]{1,480}',source): raise ValueError('Ungültiges Video.')
+    if source and mode=='camera' and not re.fullmatch(r'camera\.[a-z0-9_]{1,150}',source): raise ValueError('Ungültige Kamera.')
+    def https_url(url):
+        from urllib.parse import urlsplit
+        try:
+            parts=urlsplit(url)
+            return parts.scheme=='https' and bool(parts.hostname) and not parts.username and not parts.password and not parts.fragment and not parts.query and not any(c.isspace() for c in url)
+        except ValueError: return False
+    if source and mode=='website' and not https_url(source): raise ValueError('Nur HTTPS ohne Zugangsdaten, Query oder Fragment.')
+    if mode in ('photos','clock'): source=''
+    position=value.get('position','center')
+    if position not in ('top-left','top-center','top-right','center-left','center','center-right','bottom-left','bottom-center','bottom-right'): raise ValueError('Ungültige Position.')
+    fit=value.get('fit','cover')
+    if fit not in ('cover','contain'): raise ValueError('Ungültige Bildgröße.')
+    scale=value.get('scale',100)
+    if type(scale) is not int or not 40<=scale<=100: raise ValueError('Ungültige Mediengröße.')
+    overlays=value.get('overlays',['clock','tasks'])
+    if not isinstance(overlays,list) or len(overlays)>4 or any(x not in ('clock','tasks','weather','next') for x in overlays) or len(set(overlays))!=len(overlays): raise ValueError('Ungültige Anzeigeelemente.')
+    actions=value.get('actions',[])
+    if not isinstance(actions,list) or len(actions)>8: raise ValueError('Ungültige Schnellaktionen.')
+    cleaned=[]; seen=set()
+    for a in actions:
+        if not isinstance(a,dict) or set(a)-{'id','title','kind','content'}: raise ValueError('Ungültige Schnellaktion.')
+        key,title,kind,content=a.get('id'),a.get('title'),a.get('kind'),a.get('content','')
+        if not isinstance(key,str) or not re.fullmatch(r'[a-z0-9_-]{1,40}',key) or key in seen: raise ValueError('Ungültige Aktions-ID.')
+        if not isinstance(title,str) or not title.strip() or len(title)>60 or kind not in ('info','contacts','babysitter','link','wifi'): raise ValueError('Ungültige Schnellaktion.')
+        if not isinstance(content,str) or len(content)>2000: raise ValueError('Ungültiger Aktionsinhalt.')
+        if kind=='link' and not https_url(content): raise ValueError('Nur HTTPS ohne Zugangsdaten, Query oder Fragment.')
+        if kind=='wifi' and not re.fullmatch(r'image\.[a-z0-9_]{1,150}',content): raise ValueError('WLAN-QR als HA-Bildentität wählen.')
+        seen.add(key);cleaned.append({'id':key,'title':title.strip(),'kind':kind,'content':content})
+    return {'mode':mode,'source':source,'position':position,'fit':fit,'scale':scale,'overlays':list(overlays),'actions':cleaned}
 
 def clean_wall_profiles(value):
     """Display-only overrides. Profiles never grant entity or user permissions."""
@@ -74,7 +113,8 @@ def clean_wall_profiles(value):
         people=profile.get('people'); calendars=profile.get('calendars')
         if people is not None and (not isinstance(people,list) or len(people)>100 or any(not isinstance(x,str) or not x or len(x)>100 for x in people) or len(set(people))!=len(people)): raise ValueError('Ungültige Personenauswahl.')
         if calendars is not None and (not isinstance(calendars,list) or len(calendars)>20 or any(not isinstance(x,str) or not re.fullmatch(r'calendar\.[a-z0-9_]{1,150}',x) for x in calendars) or len(set(calendars))!=len(calendars)): raise ValueError('Ungültige Kalenderauswahl.')
-        out.append({'id':pid,'name':name.strip(),'settings':dict(settings),'order':list(order),'size':size,'width_percent':widths,'card_sizes':dict(card_sizes),'density':density,'people':None if people is None else list(people),'calendars':None if calendars is None else list(calendars)})
+        experience=clean_wall_experience(profile['experience']) if 'experience' in profile else None
+        out.append({**({'experience':experience} if experience is not None else {}),'id':pid,'name':name.strip(),'settings':dict(settings),'order':list(order),'size':size,'width_percent':widths,'card_sizes':dict(card_sizes),'density':density,'people':None if people is None else list(people),'calendars':None if calendars is None else list(calendars)})
     return out
 
 def clean_preferences(value):
@@ -100,6 +140,7 @@ def clean_preferences(value):
             if isinstance(v,str) and v.isdigit(): v=result[k]=int(v)
             if type(v) is not int or v not in WALL_IDLE: raise ValueError('Ungültige Einstellungen.')
         elif k=='wall_profiles': result[k]=clean_wall_profiles(v)
+        elif k=='wall_experience': result[k]=clean_wall_experience(v)
         elif k=='wall_weather_entity':
             if not isinstance(v,str) or (v and not re.fullmatch(r'weather\.[a-z0-9_]{1,150}',v)): raise ValueError('Ungültige Wetterentität.')
         elif k=='wall_photos':

@@ -96,6 +96,13 @@ class WallPinTests(unittest.TestCase):
         for bad in ('data:image/svg+xml,<svg/>','broken!',True,'A'*180001):
             with self.assertRaises(ValueError): planner.clean_avatar(bad)
 
+    def test_wall_experience_validation(self):
+        exp=planner.clean_wall_experience({'mode':'website','source':'https://photos.example.local/frame','position':'bottom-right','fit':'contain','scale':60,'overlays':['clock','weather'],'actions':[{'id':'qr','title':'Guest Wi-Fi','kind':'wifi','content':'image.guest_wifi'}]})
+        self.assertEqual(exp['scale'],60)
+        self.assertEqual(exp['actions'][0]['content'],'image.guest_wifi')
+        for bad in ({'mode':'website','source':'javascript:alert(1)'},{'mode':'website','source':'https://user:pass@example.org/'},{'mode':'website','source':'https://example.org/?token=x'},{'mode':'camera','source':'sensor.x'},{'scale':101},{'overlays':['clock','clock']},{'actions':[{'id':'q','kind':'wifi','title':'QR','content':'WIFI:P:secret;'}]}):
+            with self.assertRaises(ValueError): planner.clean_wall_experience(bad)
+
     def test_wall_profiles_are_bounded_and_display_only(self):
         profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_weather':True,'wall_weather_entity':'weather.home'},
                  'order':['weather','calendar','meals','shopping'],'size':'widgets','people':['p1'],'calendars':['calendar.home']}
