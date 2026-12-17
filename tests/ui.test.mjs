@@ -671,6 +671,20 @@ test('offline shopping changes are queued in memory and sent once with request i
  assert.equal(client.pendingCount(),0);assert.equal(panel.loads,1);
 });
 
+test('offline queue keeps original list and reports rejected conflicts without losing other writes',async()=>{
+ const sent=[];let online=false;
+ const panel={isConnected:true,demoActive:false,accessEpoch:1,accessSession:'',token:'',hass:{user:{id:'guest',is_admin:false}},data:{revision:3,access:{role:'guest',guest_list_id:'shared'},shopping:[{id:'milk',name:'Milk',quantity:'1 l',done:false}]},loads:0,async load(){this.loads++}};
+ const client=new PlatformClient(panel,{connection:()=>({connected:online}),send:async msg=>{sent.push(msg);if(msg.payload.action==='shopping_toggle')throw Object.assign(Error('Changed'),{code:'conflict'});return {}}});
+ panel.data=await client.request('change',{action:'shopping_toggle',id:'milk',done:true});
+ panel.data=await client.request('change',{action:'shopping_add',name:'Bread'});
+ assert.equal(panel.data.shopping.at(-1).list_id,'shared');
+ online=true;await client.drain();
+ assert.equal(sent[0].payload.offline_base.quantity,'1 l');
+ assert.equal(sent[1].payload.list_id,'shared');
+ assert.equal(client.rejectedCount(),1);assert.equal(client.pendingCount(),0);
+ panel.accessEpoch++;assert.equal(client.rejectedCount(),0);
+});
+
 test('automation recipes are previews with trigger, effect and undo, quoting user text',()=>{
  const t=(de,en)=>en;
  const nfc=automationRecipe('nfc','tag.door','Bins: "out"',t);
