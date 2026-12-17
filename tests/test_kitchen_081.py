@@ -323,3 +323,31 @@ class KitchenIntegrationTests(unittest.TestCase):
         self.assertEqual(report['conflicts'][0]['reason'],'local_deleted')
         self.assertEqual(data['recipes'],[])
         self.assertNotIn('token',public_status(clean_config({'url':'https://mealie.local','token':'0123456789','confirmed':True,'interval':6},'owner')))
+
+
+    def test_allergen_declarations_and_nutrition_sources(self):
+        from household_test.intelligent_household import filtered_recipes
+        milk=recipe('milk',allergens={'contains':['milk'],'may_contain':['milk','peanuts'],'source':'Label reviewed'},nutrition_values={'fat_g':'4.5'},nutrition_source={'kind':'label','reference':'Package'},household_comment='Try less salt')
+        unknown=recipe('unknown')
+        self.assertEqual(milk['allergens']['may_contain'],['peanuts'])
+        self.assertEqual(milk['nutrition_source']['kind'],'label')
+        self.assertEqual(milk['household_comment'],'Try less salt')
+        data={'people':[{'id':'p','food':{'allergen_codes':['peanuts']}}],'recipes':[milk,unknown]}
+        reviews=filtered_recipes(data,['p'])
+        self.assertTrue(reviews['milk']['excluded'])
+        self.assertTrue(reviews['milk']['allergen_conflict'])
+        self.assertFalse(reviews['unknown']['excluded'])
+        self.assertTrue(reviews['unknown']['allergen_review'])
+        with self.assertRaises(ValueError): recipe(allergens={'contains':['invalid']})
+        with self.assertRaises(ValueError): recipe(nutrition_source={'kind':'verified'})
+        self.assertEqual(planner.clean_food({'allergen_codes':['milk','milk']})['allergen_codes'],['milk'])
+
+    def test_past_date_stock_is_not_suggested(self):
+        r=recipe()
+        data={'recipes':[r],'pantry':[{'name':'Rice','unit':'g','quantity':200,'expiry':'2026-12-13'}],'meals':[]}
+        result=suggest_week(data,WEEK,WEEK,2)
+        self.assertEqual(result['items'],[])
+        data['pantry'][0]['expiry']='2026-12-16'
+        result=suggest_week(data,WEEK,WEEK,2)
+        self.assertEqual(len(result['items']),1)
+        self.assertEqual(result['items'][0]['uses_expiring'],['Rice'])

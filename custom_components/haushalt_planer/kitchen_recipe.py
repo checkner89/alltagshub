@@ -123,6 +123,8 @@ def clean_kitchen_fields(value, out):
         out['ingredient_rows'] = rows
         if rows:
             out['ingredients'] = project_ingredients(rows)
+    if 'household_comment' in value:
+        out['household_comment']=_text(value['household_comment'],1000)
     if 'allergens' in value:
         raw=value['allergens']
         if not isinstance(raw,dict) or set(raw)-{'contains','may_contain','source'}: raise ValueError('Invalid allergen declaration')

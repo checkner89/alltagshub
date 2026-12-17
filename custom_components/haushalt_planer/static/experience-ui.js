@@ -1380,7 +1380,8 @@ export function cookingVoiceCommand(text){
 export function stepTimerSuggestions(text){
  const s=String(text||'').slice(0,2000),out=new Set();
  // Do not infer a single duration from a range, temperature, or decimal.
- const clean=s.replace(/\b\d+(?:[.,]\d+)?\s*(?:[-–—]|bis|to)\s*\d+(?:[.,]\d+)?\s*(?:min(?:uten|utes?)?\.?|stunden?|hours?|std\.?)\b/gi,' ');
+ let clean=s.replace(/\b\d+(?:[.,]\d+)?\s*(?:[-–—]|bis|to)\s*\d+(?:[.,]\d+)?\s*(?:min(?:uten|utes?)?\.?|stunden?|hours?|std\.?)\b/gi,' ');
+ clean=clean.replace(/\b(\d{1,2})\s*(?:stunden?|hours?|std\.?)\s*(?:und|and)?\s*(\d{1,2})\s*(?:min(?:uten|utes?)?)\b/gi,(_,h,m)=>{const total=Number(h)*60+Number(m);if(Number(m)<60&&total>=1&&total<=240)out.add(total);return ' '});
  const pattern=/(?<![\d.,-])(\d{1,3})\s*(min(?:uten|utes?)?|stunden?|hours?|std)\b/gi;
  for(const m of clean.matchAll(pattern)){const minutes=Number(m[1])*(/^(?:st|hour)/i.test(m[2])?60:1);if(minutes>=1&&minutes<=240)out.add(minutes)}
  return [...out].slice(0,4)
