@@ -770,6 +770,10 @@ Heute zeigt lokale Rezeptbilder, Zeiten (falls im Rezept vorhanden) und geplante
 
 **Familienpinnwand:** Unter Familie den gemeinsamen Familienplan öffnen. Ein entsperrter Administrator kann Hinweise erstellen, bearbeiten, anheften und entfernen, optional ein Ablaufdatum (einschließlich dieses Tages) setzen und die Sichtbarkeit im Kinderdashboard ausdrücklich aktivieren (standardmäßig aus). Keine privaten Profildaten eintragen. Kinder können nur für sie freigegebene Hinweise lesen. Bei einer offenen Routine setzt **Schritt rückgängig** den letzten abgehakten Schritt in Checklistenreihenfolge zurück; der Abschluss der gesamten Aufgabe bleibt eine separate Aktion.
 
+**Vorlesen und Hilfe anfragen:** Im Kinderdashboard bei einer offenen Aufgabe Vorlesen wählen, um Titel und nächsten Routinen-Schritt anzuhören; Vorlesen stoppen beendet die Wiedergabe. Es werden nur passende lokale Stimmen verwendet; ohne installierte Stimme bleibt der Text verfügbar. Unter Benutzer & Geräte kann ein Administrator Hilfe-Anfragen für ein verknüpftes Kinderkonto mit altersgerechtem Dashboard und aktiviertem Familienmodul erlauben. Das Kind prüft den Hilfe-Status und sendet oder widerruft eine Anfrage. Ein entsperrter Administrator lädt die Anfragen unter Benutzer & Geräte und bestätigt sie. Den Status per Aktualisieren prüfen. Keine Push-Benachrichtigung oder Notruffunktion; bei dringendem Bedarf direkt eine erwachsene Person ansprechen.
+
+![Kinder-Hilfe – fiktive Testdaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-child-help.png)
+
 ![Familienpinnwand – fiktive Testdaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-family-noticeboard.png)
 
 Sicherungen mit ungültiger Versionskennung, doppelten JSON-Schlüsseln oder nicht unterstützten Zahlenwerten werden vor der Wiederherstellung abgewiesen. Verwende eine unveränderte Alltagshub-Sicherungsdatei; deine bestehenden Daten bleiben bei einer fehlgeschlagenen Vorschau unverändert.
