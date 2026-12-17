@@ -76,6 +76,24 @@ class PolicyTests(unittest.TestCase):
             if role=="child": self.assertEqual([x["id"] for x in out["tasks"]],["a"])
             if role=="display": self.assertEqual(out["shopping"],[])
         self.assertEqual(data["shopping"][0]["note"],"secret")
+    def test_guest_list_scope_read_write_and_revocation(self):
+        profile=self.role("guest",guest_list_id="shared")
+        data={"revision":1,"weeks":{},"shopping_lists":[{"id":"shared"},{"id":"private"}],"shopping":[{"id":"a","name":"Milk","quantity":"1","done":False,"list_id":"shared"},{"id":"b","name":"SECRET","quantity":"1","done":False,"list_id":"private"},{"id":"c","name":"Default","quantity":"","done":False}]}
+        view=p.restricted_snapshot(data,date(2026,12,1),profile,"")
+        self.assertEqual([x["id"] for x in view["shopping"]],["a"])
+        self.assertNotIn("SECRET",repr(view))
+        add=p.guest_shopping_payload(data,profile,{"action":"shopping_add","name":"Bread","recipe_sources":[{"title":"Injected"}]})
+        self.assertEqual(add["list_id"],"shared")
+        self.assertNotIn("recipe_sources",add)
+        for payload in ({"action":"shopping_add","name":"Bread","list_id":"private"},{"action":"shopping_toggle","id":"b","done":True},{"action":"shopping_toggle","id":"c","done":True}):
+            with self.assertRaises(PermissionError): p.guest_shopping_payload(data,profile,payload)
+        p.guest_shopping_payload(data,profile,{"action":"shopping_toggle","id":"a","done":True})
+        data["shopping_lists"].pop(0)
+        self.assertEqual(p.restricted_snapshot(data,date(2026,12,1),profile,"")["shopping"],[])
+        with self.assertRaises(PermissionError): p.guest_shopping_payload(data,profile,{"action":"shopping_add","name":"Bread"})
+        self.role("blocked")
+        self.assertFalse(p.can_endpoint(p.profile_for(self.policy,self.user),"get"))
+
     def test_child_routine_projection_is_own_task_only(self):
         data={"revision":1,"weeks":{"w":[{"id":"a","person":"p","name":"Own","date":"2026-12-06","done":False,"checklist":["Dress","Brush teeth"],"checklist_done":["Dress"],"description":"SECRET"},
              {"id":"b","person":"q","name":"Other","date":"2026-12-06","done":False,"checklist":["OTHER-SECRET"],"checklist_done":[]}]},"settings":{}}
