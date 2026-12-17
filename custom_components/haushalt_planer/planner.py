@@ -188,8 +188,45 @@ def device_complete(data,entity,before,after,today,now):
     if len(ids)!=1: return 0
     rows=[r for r in data['weeks'].get(monday(today).isoformat(),[]) if r['task'] in ids and r['date']==today.isoformat() and not closed(r) and not r.get('device_suppressed') and not r.get('backlog_archived')]
     if len(rows)!=1: return 0
-    r=rows[0]; toggle_done(r,True,now); r['completion_source']='device'; r['completion_entity']=entity
+    r=rows[0]
+    if dependency_blockers(data,r): return 0
+    toggle_done(r,True,now); r['completion_source']='device'; r['completion_entity']=entity
     return 1
+def dependency_blockers(data,row):
+    """Require the latest prerequisite occurrence due in the same week by the dependent date."""
+    task=next((t for t in data.get('tasks',[]) if t['id']==row.get('task')),None)
+    if not task or not task.get('depends_on'): return []
+    due=date.fromisoformat(row['date']); rows=data.get('weeks',{}).get(monday(due).isoformat(),[])
+    catalog={t['id']:t for t in data['tasks']}
+    blocked=[]
+    for pid in task['depends_on']:
+        matches=[r for r in rows if r.get('task')==pid and r['date']<=row['date'] and not r.get('backlog_archived')]
+        latest=max((r['date'] for r in matches),default=None)
+        if not latest or any(not r.get('done') or r.get('skipped') for r in matches if r['date']==latest):
+            blocked.append(catalog.get(pid,{}).get('name',pid))
+    return blocked
+
+def complete_checked(data,row,done,now):
+    if done and not row.get('done') and dependency_blockers(data,row): raise ValueError('Vorher müssen die abhängigen Aufgaben erledigt sein.')
+    toggle_done(row,done,now)
+
+def device_create(data,entity,before,after,today):
+    """At most one open occurrence per event-only template and one creation per day."""
+    if before in ('unknown','unavailable',None) or after in ('unknown','unavailable',None) or before==after or on_vacation(data,today) or preferences(data)['vacation_mode']: return 0
+    tasks=[t for t in data['tasks'] if is_planned(t) and t.get('event_only') and t.get('create_trigger')=={'entity':entity,'from':before,'to':after}]
+    if len(tasks)!=1: return 0
+    t=tasks[0]; stamp=today.isoformat(); key=monday(today).isoformat()
+    rows=data['weeks'].setdefault(key,[])
+    if any(r.get('task')==t['id'] and (r['date']==stamp or not closed(r) and not r.get('backlog_archived')) for items in data['weeks'].values() for r in items): return 0
+    people={p['id']:p for p in effective_people(data)}
+    load={pid:sum(r['minutes'] for r in rows if r.get('person')==pid and not r.get('skipped')) for pid in people}
+    candidates=choose_candidates(t,people,[today.weekday()],monday(today),load)
+    rotations=rotation_counts(data,t,monday(today),rows)
+    who=min(candidates,key=lambda x:(rotations.get(x[1]['id'],0),load[x[1]['id']],x[1]['id']))[1]['id'] if candidates else ''
+    rows.append({'id':t['id']+':event:'+stamp,'event_created':True,'manual':True,'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],**device_assignment_fields(t),**checklist_fields(t),'date':stamp,'person':who,'person_name':people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),'done':False})
+    rows.sort(key=lambda r:(r['date'],r['name'],r['id']))
+    return 1
+
 def clean_reminder(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Erinnerung.')
     enabled=value.get('enabled',False)
@@ -207,7 +244,9 @@ def clean_reminder(value):
     if any(type(v) is not bool for v in flags.values()): raise ValueError('Ungültige Erinnerung.')
     start=clock(value.get('quiet_start','22:00')); end=clock(value.get('quiet_end','07:00'))
     if flags['quiet'] and start==end: raise ValueError('Ruhezeit benötigt unterschiedliche Uhrzeiten.')
-    return {'enabled':enabled,'overdue':overdue,'service':service,'language':language,'time':clock(value.get('time','08:00')),'overdue_time':clock(value.get('overdue_time','19:00')),**flags,'quiet_start':start,'quiet_end':end}
+    escalation=value.get('escalation_days',0)
+    if type(escalation) is not int or not 0<=escalation<=30: raise ValueError('Ungültige Eskalationsfrist.')
+    return {'escalation_days':escalation,'escalation_time':clock(value.get('escalation_time','20:00')),'enabled':enabled,'overdue':overdue,'service':service,'language':language,'time':clock(value.get('time','08:00')),'overdue_time':clock(value.get('overdue_time','19:00')),**flags,'quiet_start':start,'quiet_end':end}
 
 def quiet_at(cfg,clock):
     if not cfg['quiet']: return False
@@ -271,7 +310,7 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
     stamp=today.isoformat()
     sent=data.get('reminder_sent',{})
     jobs=[]
-    rows=[r for items in data['weeks'].values() for r in items if not closed(r)]
+    rows=[r for items in data['weeks'].values() for r in items if not closed(r) and not r.get('backlog_archived')]
     for person in data['people']:
         cfg=clean_reminder(person.get('reminder',{}))
         if not cfg['enabled'] or quiet_at(cfg,clock): continue
@@ -279,7 +318,7 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
         if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
         lang=cfg['language'] if cfg['language']!='auto' else push_language(language)
         task_priorities={t['id']:t.get('priority','normal') for t in data.get('tasks',[])}
-        own=[r for r in rows if r['person']==person['id'] and (not cfg.get('priority_only') or task_priorities.get(r['task'])=='high')]
+        own=[r for r in rows if r['person']==person['id'] and (not cfg.get('priority_only') or task_priorities.get(r.get('task'))=='high')]
         extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
         if extra and clock==cfg['time']:
             key=person['id']+':daily'
@@ -298,10 +337,16 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
             key=person['id']+':'+kind
             if clock!=when or not selected or sent.get(key)==stamp: continue
             title=tx(lang,'Haushalt – heute','Household – today') if kind=='daily' else tx(lang,'Haushalt – noch offen','Household – still open')
-            ordered=sorted(selected,key=lambda r:({'high':0,'normal':1,'low':2}.get(task_priorities.get(r['task'],'normal'),1),r['date'],r['name']))
+            ordered=sorted(selected,key=lambda r:({'high':0,'normal':1,'low':2}.get(task_priorities.get(r.get('task'),'normal'),1),r['date'],r['name']))
             message='\n'.join('• '+r['name'][:100] for r in ordered[:10])
             if len(ordered)>10: message+='\n+'+str(len(ordered)-10)+(tx(lang,' weitere',' more'))
             jobs.append({'key':key,'service':cfg['service'],'title':title,'message':message})
+        escalation=cfg['escalation_days']
+        cutoff=(today-timedelta(days=escalation)).isoformat()
+        key=person['id']+':escalation'
+        overdue=[r for r in own if r['date']<=cutoff and not dependency_blockers(data,r)] if escalation else []
+        if escalation and clock==cfg['escalation_time'] and overdue and sent.get(key)!=stamp:
+            jobs.append({'key':key,'service':cfg['service'],'title':tx(lang,'Haushalt – länger überfällig','Household – overdue escalation'),'message':tx(lang,'Länger überfällige Aufgaben','Long-overdue tasks')+': '+str(len(overdue))})
     for job in jobs:
         owner=next((x for x in data['people'] if x['id']==job['key'].rsplit(':',1)[0]),None)
         if owner and owner.get('reminder',{}).get('private_push'): job['message']=tx(owner['reminder'].get('language') if owner['reminder'].get('language') not in (None,'auto') else push_language(language),'Bitte öffne Alltagshub für deine Erinnerungen.','Open Alltagshub to review your reminders.')
@@ -478,6 +523,12 @@ def clean(people,tasks,today=None):
             t.append(base)
             continue
         base.update(assignment_rule(x,ids))
+        dependencies=x.get('depends_on',[])
+        if not isinstance(dependencies,list) or len(dependencies)>20 or any(not isinstance(v,str) or not v for v in dependencies) or len(set(dependencies))!=len(dependencies): raise ValueError('Ungültige Aufgabenabhängigkeit.')
+        if dependencies: base['depends_on']=dependencies
+        event_only=x.get('event_only',False)
+        if type(event_only) is not bool: raise ValueError('Ungültiger Geräteauslöser.')
+        if event_only: base.update(event_only=True,create_trigger=clean_device(x.get('create_trigger',{})))
         allowed=days(x.get('days',[])); count=num(x.get('count',1),1,7); fixed=x.get('fixed') or ''
         mode=x.get('mode','weekly')
         if mode not in ('weekly','daily','monthly','once','after'): raise ValueError('Ungültiges Wiederholungsintervall.')
@@ -517,6 +568,14 @@ def clean(people,tasks,today=None):
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
         t.append({**base,'days':allowed,'count':count,'minutes':effort,'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'vacation_keep':True} if vacation_keep else {}),**({'monthly_flexible':True} if monthly_flexible and mode=='monthly' else {}),**({'start_date':start_date.isoformat()} if start_date else {}),**after,'device':clean_device(x.get('device',{}))})
     if len({x['id'] for x in t})!=len(t): raise ValueError('Doppelte Aufgaben-ID.')
+    lookup={x['id']:x for x in t}
+    remaining={x['id']:set(x.get('depends_on',[])) for x in t}
+    for key,deps in remaining.items():
+        if key in deps or any(d not in lookup or not is_planned(lookup[d]) for d in deps): raise ValueError('Abhängige Aufgabe fehlt oder ist nicht geplant.')
+    while remaining:
+        ready={k for k,v in remaining.items() if not v}
+        if not ready: raise ValueError('Zyklische Aufgabenabhängigkeit.')
+        remaining={k:v-ready for k,v in remaining.items() if k not in ready}
     return p,t
 
 def monthly_dates(data,year,month,start=None):
@@ -525,7 +584,7 @@ def monthly_dates(data,year,month,start=None):
     dates=[date(year,month,n) for n in range(1,length+1)]
     load={d:0 for d in dates}
     result={}
-    tasks=sorted((t for t in data['tasks'] if is_planned(t)),key=lambda t:(bool(t.get('monthly_flexible')),-t['minutes'],t['id']))
+    tasks=sorted((t for t in data['tasks'] if is_planned(t) and not t.get('event_only')),key=lambda t:(bool(t.get('monthly_flexible')),-t['minutes'],t['id']))
     monthly={t['id']:t for t in tasks if t.get('mode')=='monthly'}
     if not monthly: return result
     # Pin occurrences already recorded in earlier weeks, or completed/manually moved in this week.
@@ -563,7 +622,7 @@ def monthly_dates(data,year,month,start=None):
 
 def schedule(t,week):
     """Return (allowed day indexes in this week, number of occurrences)."""
-    if not is_planned(t): return [],0
+    if not is_planned(t) or t.get('event_only'): return [],0
     mode=t.get('mode','weekly')
     allowed=t['days']
     if mode=='once':
@@ -628,7 +687,7 @@ def ensure_after(data,today):
     if rows is None: return False
     changed=False; people={p['id']:p for p in effective_people(data)}
     for t in data['tasks']:
-        if not is_planned(t) or t.get('mode')!='after': continue
+        if not is_planned(t) or t.get('event_only') or t.get('mode')!='after': continue
         own=[r for r in rows if r['task']==t['id'] and not closed(r) and not r.get('backlog_archived')]
         auto=[r for r in own if r.get('after_next')]
         if len(own)>len(auto) and auto:
@@ -782,6 +841,7 @@ def generate(data,week,existing=None,start=None):
     months={(d.year,d.month) for d in (week,week+timedelta(days=6))}
     month_plans=[monthly_dates(data,y,m,start) for y,m in sorted(months)] if any(t.get('mode')=='monthly' for t in tasks.values()) else []
     def planned_days(t):
+        if t.get('event_only'): return [],0
         if t.get('mode')=='monthly':
             days=[d.weekday() for plan in month_plans if (d:=plan.get(t['id'])) and week<=d<week+timedelta(days=7)]
             return sorted(days),len(days)
@@ -792,9 +852,9 @@ def generate(data,week,existing=None,start=None):
     old_by_id={r['id']:r for r in existing or []}
     completed_once={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time') and closed(r)}
     for r in existing or []:
-        if closed(r) or r['date']<start.isoformat(): preserve(r)
+        if closed(r) or r['date']<start.isoformat() or r.get('event_created'): preserve(r)
     for r in existing or []:
-        if closed(r) or r['date']<start.isoformat() or not r.get('manual'): continue
+        if closed(r) or r['date']<start.isoformat() or r.get('event_created') or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
         if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in planned_days(t)[0] or day in prev or len(prev)>=planned_days(t)[1] or (who and who not in people): continue
         row=dict(r,name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),minutes=t['minutes'],person_name=people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),**device_assignment_fields(t),**checklist_fields(t,r))
@@ -939,7 +999,7 @@ def ensure_once(data,today):
     seen={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time')}
     people={p['id']:p for p in effective_people(data)}
     for t in data['tasks']:
-        if not is_planned(t) or t.get('mode')!='once' or t['id'] in seen: continue
+        if not is_planned(t) or t.get('event_only') or t.get('mode')!='once' or t['id'] in seen: continue
         due=date.fromisoformat(t['due_date'])
         if due>today: continue
         week=monday(due).isoformat()
