@@ -151,7 +151,7 @@ function renderExternalImport(p,t,main){
  const name=source==='tandoor'?'Tandoor':'Grocy',scope=JSON.stringify([id(p),p.accessEpoch,p.data.revision,source]);let state=externalImports.get(p);
  if(state?.scope!==scope){state={scope,busy:false,error:'',preview:null};externalImports.set(p,state)}
  const valid=()=>externalImports.get(p)===state&&permitted(p)&&p.hass?.user?.is_admin&&JSON.stringify([id(p),p.accessEpoch,p.data.revision,p.tab==='recipes'?'tandoor':p.tab==='pantry'?'grocy':''])===scope;
- const section=el(p,'section'),details=el(p,'details');details.open=!!state.preview||state.busy||!!state.error;details.append(el(p,'summary',name+' · '+t('Importieren','Import')),el(p,'p',t('Nur lesender Zugriff. Prüfe die Vorschau, bevor du Daten übernimmst.','Read-only access. Review the preview before importing.')));
+ const section=el(p,'section'),details=el(p,'details');section.className='org-external-import';details.open=!!state.preview||state.busy||!!state.error;details.append(el(p,'summary',name+' · '+t('Importieren','Import')),el(p,'p',t('Nur lesender Zugriff. Prüfe die Vorschau, bevor du Daten übernimmst.','Read-only access. Review the preview before importing.')));
  const url=el(p,'input');url.type='url';url.placeholder='https://';url.autocomplete='off';
  const token=el(p,'input');token.type='password';token.autocomplete='off';
  const fields=el(p,'div');fields.className='org-fields';fields.append(label(p,t('Serveradresse (HTTPS)','Server URL (HTTPS)'),url),label(p,t('API-Token','API token'),token));details.append(fields);
