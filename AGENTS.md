@@ -11,3 +11,7 @@ The banner and showcase images in assets/readme are marketing compositions, not 
 UI changes follow docs/DESIGN-RULES.md (type scale, spacing, buttons, fields, surfaces, child dashboards). Add new styling to design-rules.js instead of one-off sizes, and update that document when a rule changes.
 
 CHANGELOG.md is English and is the source of GitHub release notes; CHANGELOG.de.md is the German log. Add every release to both in the same PR, with plain wording and no thought dashes.
+
+## Active development agenda: 0.81.0
+
+Read [docs/ROADMAP-0.80.2-0.81.0.md](docs/ROADMAP-0.80.2-0.81.0.md) at the start of every development session. Base on final 0.80.1, develop internal checkpoints 0.80.2 through 0.80.13 (split further only if justified), extend existing modules, test each checkpoint, and publish only the fully verified 0.81.0. No intermediate releases or live installs; never restart Home Assistant. Use the Alltagshub skill whenever available. This release decision overrides older per-version publication procedures.

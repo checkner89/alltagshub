@@ -70,6 +70,17 @@ class WallPinTests(unittest.TestCase):
                     {'wall_weather_entity':'https://example.com'},{'wall_weather_entity':None}):
             with self.assertRaises(ValueError): planner.clean_preferences(bad)
 
+    def test_wall_profiles_are_bounded_and_display_only(self):
+        profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_weather':True,'wall_weather_entity':'weather.home'},
+                 'order':['weather','calendar','meals','shopping'],'size':'widgets','people':['p1'],'calendars':['calendar.home']}
+        result=planner.clean_preferences({'wall_profiles':[profile]})['wall_profiles']
+        self.assertEqual(result,[{**profile,'name':'Kitchen'}])
+        self.assertEqual(planner.clean_preferences({})['wall_profiles'],[])
+        for bad in ([profile,profile],[{**profile,'id':'../bad'}],[{**profile,'settings':{'finance_enabled':True}}],
+                    [{**profile,'people':['p1','p1']}],[{**profile,'calendars':['sensor.home']}],
+                    [{**profile,'order':['weather']*4}],[{**profile,'size':'huge'}], [None]):
+            with self.assertRaises(ValueError): planner.clean_preferences({'wall_profiles':bad})
+
     def test_restricted_tablet_roles_may_only_check_the_pin(self):
         kiosk={'role':'kiosk','others':False}
         self.assertTrue(can_endpoint(kiosk,'wall',{'action':'verify'}))

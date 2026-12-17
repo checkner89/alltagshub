@@ -21,9 +21,36 @@ def reset_household(data,confirmation):
     return result
 
 def preferences(data):
-    return {'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_weather_entity':'','wall_empty_people':False,**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_weather_entity','wall_empty_people')}}
+    return {'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_weather_entity','wall_empty_people','wall_profiles')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
+WALL_WIDGETS=('calendar','meals','shopping','weather')
+WALL_SWITCHES=('wall_tasks','wall_empty_people','wall_calendar','wall_meals','wall_shopping','wall_weather')
+
+def clean_wall_profiles(value):
+    """Display-only overrides. Profiles never grant entity or user permissions."""
+    if not isinstance(value,list) or len(value)>12: raise ValueError('Ungültige Wandprofile.')
+    out=[]; seen=set()
+    for profile in value:
+        if not isinstance(profile,dict): raise ValueError('Ungültiges Wandprofil.')
+        pid,name=profile.get('id'),profile.get('name')
+        if not isinstance(pid,str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,39}',pid) or pid in seen: raise ValueError('Ungültige Wandprofil-ID.')
+        if not isinstance(name,str) or not name.strip() or len(name.strip())>60: raise ValueError('Ungültiger Wandprofilname.')
+        seen.add(pid); settings=profile.get('settings',{})
+        if not isinstance(settings,dict) or set(settings)-set(WALL_SWITCHES+('wall_weather_entity',)): raise ValueError('Ungültige Wandprofil-Einstellungen.')
+        for k,v in settings.items():
+            if k=='wall_weather_entity':
+                if not isinstance(v,str) or (v and not re.fullmatch(r'weather\.[a-z0-9_]{1,150}',v)): raise ValueError('Ungültige Wetterentität.')
+            elif type(v) is not bool: raise ValueError('Ungültige Wandprofil-Einstellungen.')
+        order=profile.get('order',list(WALL_WIDGETS))
+        if not isinstance(order,list) or len(order)!=len(WALL_WIDGETS) or any(not isinstance(x,str) or x not in WALL_WIDGETS for x in order) or len(set(order))!=len(WALL_WIDGETS): raise ValueError('Ungültige Widget-Reihenfolge.')
+        size=profile.get('size','balanced')
+        if size not in ('balanced','tasks','widgets','stacked'): raise ValueError('Ungültige Wandprofil-Größe.')
+        people=profile.get('people'); calendars=profile.get('calendars')
+        if people is not None and (not isinstance(people,list) or len(people)>100 or any(not isinstance(x,str) or not x or len(x)>100 for x in people) or len(set(people))!=len(people)): raise ValueError('Ungültige Personenauswahl.')
+        if calendars is not None and (not isinstance(calendars,list) or len(calendars)>20 or any(not isinstance(x,str) or not re.fullmatch(r'calendar\.[a-z0-9_]{1,150}',x) for x in calendars) or len(set(calendars))!=len(calendars)): raise ValueError('Ungültige Kalenderauswahl.')
+        out.append({'id':pid,'name':name.strip(),'settings':dict(settings),'order':list(order),'size':size,'people':None if people is None else list(people),'calendars':None if calendars is None else list(calendars)})
+    return out
 
 def clean_preferences(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Einstellungen.')
@@ -47,6 +74,7 @@ def clean_preferences(value):
         elif k=='wall_idle':
             if isinstance(v,str) and v.isdigit(): v=result[k]=int(v)
             if type(v) is not int or v not in WALL_IDLE: raise ValueError('Ungültige Einstellungen.')
+        elif k=='wall_profiles': result[k]=clean_wall_profiles(v)
         elif k=='wall_weather_entity':
             if not isinstance(v,str) or (v and not re.fullmatch(r'weather\.[a-z0-9_]{1,150}',v)): raise ValueError('Ungültige Wetterentität.')
         elif k=='wall_photos':
