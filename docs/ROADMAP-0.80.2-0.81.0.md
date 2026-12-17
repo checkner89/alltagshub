@@ -166,3 +166,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.9 checkpoint – Finance Pro calculations
 - Added pure integer-cent allocation (equal, fixed, basis points), scoped balance and settlement calculations, conservative recurring expense suggestions and planned-entry cash-flow scenarios. Added unit fixtures. Not yet wired to persistence, endpoints, backup or UI; no user-visible feature or changelog entry yet. Refund/reversal handling and integration acceptance remain open. No release.
+
+### 0.80.9 follow-up: scoped financial planning
+- Finance detail now includes read-only recurring expense suggestions (recent three consecutive months, no future bookings, maximum 40) and six months of planned income and expenses, with no bank balance claim. Existing finance rows and design rules used, DE/EN copy follows the supplied brand guide. No automatic creation or bank action. Added private API isolation, boundary and read-only regression tests. User guide, README, changelog, browser capture and full CI acceptance still pending. No release.

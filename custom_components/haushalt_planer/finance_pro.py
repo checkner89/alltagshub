@@ -6,7 +6,7 @@ Callers must authorize access to the selected book before projecting its data.
 from datetime import date
 from collections import defaultdict
 from .private_records import integer, day, user_id
-from .finance_templates import advance, FREQUENCIES
+from .finance_templates import advance
 
 
 def allocate(amount, shares, mode="equal"):
@@ -70,22 +70,24 @@ def split_balances(book, splits, settlements=()):
     return balances
 
 
-def recurring_candidates(book):
+def recurring_candidates(book, as_of=None):
     """Conservative suggestions: same note/category/amount in three consecutive months."""
     groups = defaultdict(set)
     for row in book["entries"].values():
         note = " ".join(row.get("note", "").casefold().split())
-        if row["status"] == "booked" and row["direction"] == "expense" and note:
+        if row["status"] == "booked" and row["direction"] == "expense" and note and (as_of is None or row["date"] <= as_of):
             key = (note, row["category"], row["amount"])
             d = date.fromisoformat(day(row["date"]))
             groups[key].add(d.year * 12 + d.month - 1)
     result = []
+    current = date.fromisoformat(day(as_of)) if as_of else None
+    cutoff = current.year * 12 + current.month - 1 if current else None
     for (note, category, amount), months in sorted(groups.items()):
         latest = max(months)
-        if {latest, latest - 1, latest - 2} <= months:
+        if (cutoff is None or latest >= cutoff - 1) and {latest, latest - 1, latest - 2} <= months:
             result.append({"note": note, "category": category, "amount": amount,
                            "observed_months": len(months)})
-    return result
+    return result[:40]
 
 
 def cashflow(book, start, months, opening_balance):
@@ -101,6 +103,8 @@ def cashflow(book, start, months, opening_balance):
     balance = integer(opening_balance, -10**13, 10**13)
     rows = []
     for offset in range(months):
+        if int(start[:4]) * 12 + int(start[5:7]) - 1 + offset > 2200 * 12 + 11:
+            break
         month = advance(start, offset, 1)[:7]
         income = expense = 0
         for row in book["entries"].values():

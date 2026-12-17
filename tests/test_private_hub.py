@@ -80,6 +80,21 @@ class PrivateHubTests(unittest.TestCase):
         self.m("family",area="event",action="stop",id=timer["id"],profile_id=self.child,revision=r["revision"])
         self.assertFalse(self.m("family",area="event",action="stop",id=timer["id"],profile_id=self.child,revision=r["revision"]))
 
+    def test_finance_pro_projection_is_scoped_and_read_only(self):
+        for month in (8, 9, 10, 11):
+            self.m("finance",area="entry",action="add",id=uuid4().hex,book_id=self.book,
+                   revision=self.detail("finance",self.book)["revision"],amount=2999,
+                   direction="expense",status="booked",date=f"2026-{month:02d}-01",category="Utility",note="Internet")
+        self.entry(500,status="planned")
+        before=deepcopy(self.data)
+        pro=self.detail("finance",self.book)["finance_pro"]
+        self.assertEqual(pro["recurring"][0]["amount"],2999)
+        self.assertEqual(pro["cashflow"][0]["expense"],500)
+        self.assertEqual(self.data,before)
+        with self.assertRaises(PermissionError):
+            self.detail("finance",self.book,"other")
+        self.assertEqual(self.detail("finance",self.book,month="2200-12")["finance_pro"]["cashflow"][0]["month"],"2200-12")
+
     def test_money_and_budget(self):
         self.entry(10); self.entry(20); self.entry(100,"income")
         self.entry(50,status="planned")

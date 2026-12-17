@@ -9,6 +9,7 @@ from .baby import change_baby, TIMER_TYPES, TASK_TYPES
 from . import bank_import
 from .finance import change_finance, change_entry, change_plan, totals, budget_progress, change_rule
 from .finance_templates import change_templates, annual_report, advance_contract
+from .finance_pro import recurring_candidates, cashflow
 
 PAGE=40
 MODULES={"family":"profiles","finance":"books"}
@@ -180,7 +181,7 @@ def finance_detail(book,payload,now):
         if key==month and row["direction"]=="expense":
             name=row["category"]
             categories[name]=categories.get(name,0)+row["amount"]
-    return {"month":month,"annual":annual_report(book,int(month[:4])),"templates":deepcopy(list(book.get("templates",{}).values())),"history":list(history.values()),"rules":deepcopy(list(book.get("rules",{}).values())),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
+    return {"finance_pro":{"recurring":recurring_candidates(book,now.date().isoformat()),"cashflow":cashflow(book,month+"-01",6,0)},"month":month,"annual":annual_report(book,int(month[:4])),"templates":deepcopy(list(book.get("templates",{}).values())),"history":list(history.values()),"rules":deepcopy(list(book.get("rules",{}).values())),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
 
 def detail(data,module,user,payload,now):
     record=require(collection(data,module),payload.get("id"),user)

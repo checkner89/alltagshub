@@ -74,6 +74,17 @@ export function installFinanceUI(Panel,locale){
   let base=originalView.call(this,r);
   const hist=r.history||[],now=hist.find(x=>x.month===r.month),prev=hist[hist.findIndex(x=>x.month===r.month)-1];
   if(now&&prev&&(prev.expense||prev.income)){const d=now.expense-prev.expense,line=t('Ausgaben gegenüber ','Expenses compared with ')+displayMonth(prev.month)+': '+(d>0?'+':d<0?'−':'±')+this.privateMoney(Math.abs(d));base=base.replace('<small></small></section>','<small class="finance-compare" data-finance-compare>'+esc(line)+'</small></section>')}
+  const pro=r.finance_pro;
+  if(pro&&(pro.recurring?.length||pro.cashflow?.some(x=>x.income||x.expense))){
+   extra+='<section data-page-section="finance-pro"><h2>'+t('Finanzplanung','Financial planning')+'</h2>';
+   if(pro.recurring?.length){extra+='<h3>'+t('Mögliche Fixkosten','Possible recurring expenses')+'</h3><p class="muted">'+t('Gleiche Ausgaben in drei aufeinanderfolgenden Monaten. Prüfe, ob sie regelmäßig anfallen.','Matching expenses in three consecutive months. Check whether they recur.')+'</p>';
+    for(const x of pro.recurring)extra+='<article class="private-row"><div class="private-row-main"><strong>'+esc(x.note)+'</strong><small>'+esc(x.category)+'</small></div><strong>'+money(x.amount)+'</strong></article>';
+   }
+   if(pro.cashflow?.some(x=>x.income||x.expense)){extra+='<h3>'+t('Geplante Geldflüsse','Planned cash flow')+'</h3><p class="muted">'+t('Nur geplante Buchungen, kein Kontostand. Verträge und Vorlagen zählen erst nach Übernahme als Buchung.','Planned bookings only, not a bank balance. Contracts and templates count only once added as bookings.')+'</p>';
+    for(const x of pro.cashflow)extra+='<article class="private-row"><div class="private-row-main"><strong>'+esc(displayMonth(x.month))+'</strong><small>'+t('Einnahmen','Income')+' '+money(x.income)+' · '+t('Ausgaben','Expenses')+' '+money(x.expense)+'</small></div><strong>'+money(x.income-x.expense)+'</strong></article>';
+   }
+   extra+='</section>';
+  }
   return base+bankSection(this,r)+extra;
  };
  Panel.prototype.privateRows=function(items,kind){
