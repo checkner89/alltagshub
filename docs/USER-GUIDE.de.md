@@ -768,6 +768,10 @@ Heute zeigt lokale Rezeptbilder, Zeiten (falls im Rezept vorhanden) und geplante
 
 **Haushaltsmitglieder** sind Personen für die gemeinsame Aufgabenplanung, Verfügbarkeit, Wochenbudgets, Abwesenheiten und Ernährungswünsche. Die Einstellungen zeigen jedes Mitglied in einer eigenen Karte. **Familienorganisation** enthält separate private oder ausdrücklich freigegebene Profile für Babys, Kinder und Schule, Erwachsene, Angehörige, gemeinsame Familienaufgaben oder persönliche Aufgaben. Ein Familienprofil wird nicht automatisch zu einem Haushaltsmitglied. **Inventar** verwaltet Geräte, Möbel, Garantien und Wartungen; die Suche kann bei fehlenden Treffern zurückgesetzt werden. Bestehende Daten und Berechtigungen bleiben unverändert.
 
+**Familienpinnwand:** Unter Familie den gemeinsamen Familienplan öffnen. Ein entsperrter Administrator kann Hinweise erstellen, bearbeiten, anheften und entfernen, optional ein Ablaufdatum (einschließlich dieses Tages) setzen und die Sichtbarkeit im Kinderdashboard ausdrücklich aktivieren (standardmäßig aus). Keine privaten Profildaten eintragen. Kinder können nur für sie freigegebene Hinweise lesen. Bei einer offenen Routine setzt **Schritt rückgängig** den letzten abgehakten Schritt in Checklistenreihenfolge zurück; der Abschluss der gesamten Aufgabe bleibt eine separate Aktion.
+
+![Familienpinnwand – fiktive Testdaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-family-noticeboard.png)
+
 Sicherungen mit ungültiger Versionskennung, doppelten JSON-Schlüsseln oder nicht unterstützten Zahlenwerten werden vor der Wiederherstellung abgewiesen. Verwende eine unveränderte Alltagshub-Sicherungsdatei; deine bestehenden Daten bleiben bei einer fehlgeschlagenen Vorschau unverändert.
 
 Bei Nutzung einer Tastatur bleibt der Fokus der Smartphone-Schnellnavigation nach Aktualisierungen erhalten. Wenn ein Bereich deaktiviert wurde, wechselt er auf „Mehr“.
