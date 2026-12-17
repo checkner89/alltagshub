@@ -85,15 +85,30 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
     if not set(fixed)<=set(days) or not set(avoid)<=set(days) or set(fixed)&set(avoid):
         raise ValueError('Invalid draft dates')
     resolve=food_resolver(data)
-    stock = defaultdict(Fraction)
+    stock = defaultdict(list)
     stock_units = defaultdict(set)
     for item in data.get("pantry", []):
         name, unit = ingredient_key(resolve(item["name"])), item["unit"]
         canonical, factor = UNITS.get(unit, (unit, 1))
-        if item.get("expiry") and item["expiry"] < today.isoformat(): continue
+        expiry = item.get("expiry") or "9999-12-31"
+        quantity = Fraction(str(item["quantity"])) * factor
+        if expiry < today.isoformat() or quantity <= 0: continue
         stock_units[name].add(canonical)
         if unit in UNITS:
-            stock[name, canonical] += Fraction(str(item["quantity"])) * factor
+            stock[name, canonical].append([expiry, quantity])
+    for lots in stock.values():
+        lots.sort(key=lambda lot: lot[0])
+
+    def available(key, day):
+        return sum((qty for expiry, qty in stock[key] if expiry >= day), Fraction(0))
+
+    def reserve(key, quantity, day):
+        # FEFO among lots whose recorded date has not passed on the meal day.
+        for lot in stock[key]:
+            if lot[0] < day or quantity <= 0: continue
+            take = min(lot[1], quantity)
+            lot[1] -= take
+            quantity -= take
     # Stock with a date label within five days is used first (AH-028). Only the label date counts, no spoilage claims.
     soon = (today + timedelta(days=5)).isoformat()
     expiring = {}
@@ -127,7 +142,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         recent.update(rid for rid,r in recipes.items() if any(recent_cutoff<=d<=today.isoformat() for d in r.get('cooked_dates',[])))
     planned = defaultdict(Fraction)
     unresolved = 0
-    for row in rows:
+    for row in sorted(rows, key=lambda row: row["date"]):
         # Past meals are presumed already reflected in today's recorded stock.
         if row["date"] < today.isoformat() or row.get("leftover_source_id"):
             continue
@@ -139,9 +154,8 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         unresolved += int(bool(unknown))
         for key, quantity in requirements.items():
             planned[key] += quantity
+            reserve(key, quantity, row["date"])
     planned_units = _units(planned)
-    for key, quantity in planned.items():
-        stock[key] = max(Fraction(0), stock[key] - quantity)
     unresolved += sum(len(units) > 1 or bool(stock_units[name] - units)
                       for name, units in planned_units.items())
     reviews = reviews or {}
@@ -180,14 +194,14 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                 name, unit = key
                 if len(units[name]) > 1 or (stock_units[name] | planned_units[name]) - {unit}:
                     uncertain += 1
-                elif stock[key] >= quantity:
+                elif available(key, day) >= quantity:
                     covered += 1
                 else:
                     missing += 1
             if not covered and (not allow_shopping or not missing):
                 continue
             review = reviews.get(rid,{})
-            uses = sorted({expiring[name] for name, _ in req if name in expiring and stock[name, _] > 0})
+            uses = sorted({expiring[name] for name, unit in req if name in expiring and len(units[name]) == 1 and not (stock_units[name] | planned_units[name]) - {unit} and any(day <= expiry <= soon and qty > 0 for expiry, qty in stock[name, unit])})
             score = (bool(review.get("disliked")), rid==avoid.get(day), -len(uses), -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
                      missing, -covered, recipe["title"].casefold(), rid)
             if best is None or score < best[0]:
@@ -201,7 +215,8 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         cost=recipe_cost(recipe,servings)
         if cost is not None: proposed_cost+=cost
         for key, quantity in req.items():
-            stock[key] = max(Fraction(0), stock[key] - quantity)
+            if len(units[key[0]]) == 1 and not (stock_units[key[0]] | planned_units[key[0]]) - {key[1]}:
+                reserve(key, quantity, day)
         for name, unit_set in units.items():
             planned_units[name].update(unit_set)
         suggestions.append({"date": day, "slot": slot, "servings": servings,
