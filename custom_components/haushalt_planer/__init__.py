@@ -28,7 +28,7 @@ from .collection import clean_collection,collection_tasks,collection_plan
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping
-from .kitchen_catalog import change_catalog, barcode, week_copy_preview
+from .kitchen_catalog import change_catalog, barcode, week_copy_preview,store_zone_jobs
 from .pantry import change_pantry
 from .recipe_media import Media
 from .cooking_journal import personal_cooking_notes
@@ -233,6 +233,33 @@ async def async_setup_entry(hass,entry):
                 await hass.services.async_call('notify',job['service'],{'title':job['title'],'message':job['message']},blocking=True)
             except Exception:
                 _LOGGER.exception('Household reminder delivery failed')
+    async def dispatch_shopping_zones(now):
+        local=dt_util.now(); day=local.date().isoformat()
+        def inside(zone,entity):
+            state=hass.states.get(zone); person=hass.states.get(entity) if entity else None
+            if state is None or person is None or person.state in ('unknown','unavailable'): return None
+            members=state.attributes.get('persons')
+            return entity in members if isinstance(members,(list,tuple)) else None
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt: return
+            data=rt['data']
+            if not preferences(data)['shopping_enabled'] or preferences(data)['vacation_mode']:
+                rt['store_zone_previous']={}; return
+            sent={k:v for k,v in data.get('store_zone_sent',{}).items() if v==day}
+            current,jobs=store_zone_jobs(data,inside,rt.get('store_zone_previous',{}),sent,day,local.strftime('%H:%M'),lambda cfg,clock:quiet_at(clean_reminder(cfg),clock))
+            rt['store_zone_previous']=current
+            if not jobs: return
+            updated={**data,'store_zone_sent':{**sent,**{j['store_id']:day for j in jobs}}}
+            await store.async_save(updated);rt['data']=updated
+        for j in jobs:
+            if hass.data.get(DOMAIN) is not rt or preferences(rt['data'])['vacation_mode']: return
+            profile=next((x for x in rt['data'].get('shopping_stores',[]) if x['id']==j['store_id']),None)
+            person=next((x for x in rt['data'].get('people',[]) if x['id']==j['person']),None)
+            if not profile or not profile.get('enabled') or profile.get('zone')!=j['zone'] or profile.get('person')!=j['person'] or profile.get('list_id')!=j['list_id'] or not person or person.get('entity')!=j['entity'] or not person.get('reminder',{}).get('enabled') or person['reminder'].get('service')!=j['service'] or inside(j['zone'],j['entity']) is not True: continue
+            if not hass.services.has_service('notify',j['service']): continue
+            lang=push_language(j['language'],hass.config.language)
+            try: await hass.services.async_call('notify',j['service'],{'title':tx(lang,'Einkaufserinnerung','Shopping reminder'),'message':j['name']+' · '+str(j['count'])+' '+tx(lang,'offene Artikel','open items')},blocking=True)
+            except Exception: _LOGGER.warning('Shopping zone reminder delivery failed')
     async def dispatch_timers(now):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt or not any(x['status']=='running' for x in rt['data'].get('household_timers',[])): return
@@ -410,6 +437,7 @@ async def async_setup_entry(hass,entry):
     rt['refresh_issues']=refresh_issues
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
+    entry.async_on_unload(async_track_time_change(hass,dispatch_shopping_zones,second=20))
     entry.async_on_unload(async_track_time_change(hass,dispatch_timers,second=list(range(0,60,5))))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
     entry.async_on_unload(async_track_time_change(hass,recurring_finance,hour=0,minute=15,second=0))
@@ -509,7 +537,7 @@ async def ws_change(hass,connection,msg):
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_cook_consume','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add','meal_batch_add')
-    catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
+    catalog_actions=('store_add','store_edit','store_delete','list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive','maintenance_delete')
     budget_actions=('shopping_budget_set','shopping_spend_add','shopping_spend_delete')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
@@ -539,6 +567,12 @@ async def ws_change(hass,connection,msg):
             elif action in catalog_actions:
                 module='meals' if action.startswith('template_') else 'shopping'
                 if not preferences(data)[module+'_enabled']: raise ValueError('Module disabled')
+                if action.startswith('store_'):
+                    if not connection.user.is_admin: raise ValueError('Administrator required')
+                    if payload.get('enabled') is True:
+                        user=await hass.auth.async_get_user(connection.user.id)
+                        zone=payload.get('zone'); person=next((x for x in data.get('people',[]) if x['id']==payload.get('person')),None)
+                        if not user or not isinstance(zone,str) or not person or hass.states.get(zone) is None or not user.permissions.check_entity(zone,POLICY_READ) or not user.permissions.check_entity(person.get('entity',''),POLICY_READ): raise ValueError('Zone or recipient unavailable')
                 change_catalog(data,payload,today)
             elif action in maintenance_actions:
                 if not preferences(data)['maintenance_enabled']: raise ValueError('Hauswartung ist deaktiviert.')

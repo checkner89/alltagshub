@@ -83,10 +83,10 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 |---|---|---|
 | P1 | Rezept-Herkunft von Einkaufspositionen | Code: persistente Herkunft für neue und wochenbezogene Positionen; vorhandene manuelle Positionen unverändert |
 | P1 | Zutaten einzeln auswählen | Code: explizite Vorschau mit Auswahl |
-| P2 | Einkaufsreihenfolge pro Supermarkt | Teilweise: bestehende sortierbare Kategorien je Einkaufsliste, separate Supermarkt-Abnahme offen |
+| P2 | Einkaufsreihenfolge pro Supermarkt | Code: getrennte persistente Supermarktprofile mit eigener Kategorienreihenfolge, Auswahl je Liste |
 | P2 | Küchengeräte mit HA-Geräten verbinden | Code: benannte HA-Entitäten je Rezept, Zustandsanzeige im Rezept und Kochmodus |
 | P2 | Vorbereitungsaufgaben und Auftau-Erinnerung | Offen |
-| P2 | Einkaufserinnerung am Supermarkt | Offen |
+| P2 | Einkaufserinnerung am Supermarkt | Code: explizite Admin-Konfiguration von HA-Zone, Person und Liste, Übergangserkennung, offene Artikel, Ruhezeiten, einmal täglich; nach Restore deaktiviert |
 | P3 | Einkaufs-/Kochstatistiken | Code: Kochhäufigkeit und erfasste Rezept-Kochtage über die gesamte Rezeptbibliothek, Einkaufsstatus und Rezeptbezug je aktiver lokaler Liste; keine unbelegten Ausgaben oder gelöschten Historien |
 
 ## Aktueller Prüfstand
