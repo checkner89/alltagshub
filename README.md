@@ -181,3 +181,5 @@ Children can read tasks aloud using a local device voice and, if enabled, reques
 Homework supports study dates and estimated minutes, and the authorized family overview shows seven days of recorded appointments and absences.
 
 Shared goals support flexible progress units and optional family rewards with one-time confirmation.
+
+School calendars can be connected through supported HA calendar integrations and copied as homework drafts. Task points can be configured individually; aggregate task counts work with HA Companion watch complications.
