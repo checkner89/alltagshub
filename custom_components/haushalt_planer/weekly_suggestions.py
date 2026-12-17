@@ -90,6 +90,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
     for item in data.get("pantry", []):
         name, unit = ingredient_key(resolve(item["name"])), item["unit"]
         canonical, factor = UNITS.get(unit, (unit, 1))
+        if item.get("expiry") and item["expiry"] < today.isoformat(): continue
         stock_units[name].add(canonical)
         if unit in UNITS:
             stock[name, canonical] += Fraction(str(item["quantity"])) * factor
@@ -98,7 +99,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
     expiring = {}
     for item in data.get("pantry", []):
         expiry = item.get("expiry") or ""
-        if isinstance(expiry, str) and expiry and expiry <= soon and Fraction(str(item.get("quantity", 0))) > 0:
+        if isinstance(expiry, str) and expiry and today.isoformat() <= expiry <= soon and Fraction(str(item.get("quantity", 0))) > 0:
             expiring.setdefault(ingredient_key(resolve(item["name"])), item["name"])
     recipes = {r["id"]: r for r in data.get("recipes", [])}
     rows = meal_week(data, start)
@@ -207,6 +208,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                             "recipe_id": rid, "title": recipe["title"], "estimated_cost_cents":cost, "diners":diner_ids,
                             "covered": covered, "missing": missing, "unknown": uncertain,
                             "diet_review": bool(reviews.get(rid,{}).get("review")),
+                            "allergen_review":bool(reviews.get(rid,{}).get("allergen_review")),
                             "disliked": bool(reviews.get(rid,{}).get("disliked")),
                             "shopping_only": covered == 0,
                             "preference_matches": reviews.get(rid,{}).get("preferred",0),

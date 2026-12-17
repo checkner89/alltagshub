@@ -1377,12 +1377,23 @@ export function cookingVoiceCommand(text){
  if(m&&Number(m[1])>=1&&Number(m[1])<=60)return {action:'start',minutes:Number(m[1])};
  return null;
 }
+export function stepTimerSuggestions(text){
+ const s=String(text||'').slice(0,2000),out=new Set();
+ // Do not infer a single duration from a range, temperature, or decimal.
+ const clean=s.replace(/\b\d+(?:[.,]\d+)?\s*(?:[-–—]|bis|to)\s*\d+(?:[.,]\d+)?\s*(?:min(?:uten|utes?)?\.?|stunden?|hours?|std\.?)\b/gi,' ');
+ const pattern=/(?<![\d.,-])(\d{1,3})\s*(min(?:uten|utes?)?|stunden?|hours?|std)\b/gi;
+ for(const m of clean.matchAll(pattern)){const minutes=Number(m[1])*(/^(?:st|hour)/i.test(m[2])?60:1);if(minutes>=1&&minutes<=240)out.add(minutes)}
+ return [...out].slice(0,4)
+}
 function kitchen(p,r,t,main){
  const recipe=p.recipeCurrent?.();
  if(p.tab!=='recipes'||!p.recipeCooking||!recipe){if(r.recipe)stopTimer(r);return}
  if(r.recipe&&r.recipe!==recipe.id)stopTimer(r);r.recipe=recipe.id;
  const box=el(p,'section');box.className='experience-cook-timer';box.append(el(p,'h3',t('Küchentimer','Cooking timer')));
  const note=el(p,'small','');box.append(note);
+ const step=p.recipeCookSteps?.(recipe)?.[p.recipeCookStep||0],suggestions=stepTimerSuggestions(step);
+ if(suggestions.length){const row=el(p,'div',null,'experience-quick');row.append(el(p,'small',t('Timer-Vorschläge aus diesem Kochschritt','Timer suggestions from this step')));for(const minutes of suggestions){const b=btn(p,minutes+' '+t('Min. starten','min start'),()=>{if(!permitted(p)||!p.recipeCooking||p.recipeCurrent()?.id!==recipe.id)return;if(!r.deadline){r.minutes=minutes;r.finished=false;r.deadline=Date.now()+minutes*60000}else if((r.extras||[]).length<3){r.extras??=[];r.extras.push({name:t('Schritt ','Step ')+((p.recipeCookStep||0)+1),minutes,deadline:Date.now()+minutes*60000,finished:false})}else return;p.render()});b.disabled=!!r.deadline&&(r.extras||[]).length>=3;row.append(b)}box.append(row)}
+
  const controls=el(p,'div');controls.className='experience-quick';
  const select=el(p,'select');select.setAttribute('aria-label',t('Minuten','Minutes'));select.dataset.cookTimerMinutes='true';for(const n of [...new Set([1,2,3,5,10,15,20,30,45,60,r.minutes])].sort((a,b)=>a-b)){const opt=el(p,'option',n+' '+t('Min.','min'));opt.value=String(n);select.append(opt)}select.value=String(r.minutes);select.disabled=!!r.deadline;select.addEventListener('change',()=>{r.minutes=Number(select.value);r.finished=false;update()});controls.append(select);
  const output=el(p,'strong');output.className='experience-timer-number';output.dataset.cookTimerDisplay='true';output.setAttribute('role','timer');controls.append(output);
@@ -1396,7 +1407,7 @@ function kitchen(p,r,t,main){
   const card=el(p,'div');card.className='kitchen-extra-timer';
   const name=el(p,'input');name.type='text';name.maxLength=80;name.value=timer.name;name.placeholder=t('Timername (optional)','Timer name (optional)');name.setAttribute('aria-label',name.placeholder);name.addEventListener('input',()=>{timer.name=name.value});card.append(name);
   const line=el(p,'div');line.className='experience-quick';
-  const minutes=el(p,'select');minutes.setAttribute('aria-label',t('Minuten','Minutes'));for(const n of [1,2,3,5,10,15,20,30,45,60]){const opt=el(p,'option',n+' '+t('Min.','min'));opt.value=String(n);minutes.append(opt)}minutes.value=String(timer.minutes);minutes.disabled=!!timer.deadline;minutes.addEventListener('change',()=>{timer.minutes=Number(minutes.value);timer.finished=false;updateExtras()});
+  const minutes=el(p,'select');minutes.setAttribute('aria-label',t('Minuten','Minutes'));for(const n of [...new Set([1,2,3,5,10,15,20,30,45,60,timer.minutes])].sort((a,b)=>a-b)){const opt=el(p,'option',n+' '+t('Min.','min'));opt.value=String(n);minutes.append(opt)}minutes.value=String(timer.minutes);minutes.disabled=!!timer.deadline;minutes.addEventListener('change',()=>{timer.minutes=Number(minutes.value);timer.finished=false;updateExtras()});
   const display=el(p,'strong');display.setAttribute('role','timer');extraOutputs.push([timer,display]);
   const startExtra=btn(p,t('Starten','Start'),()=>{if(!permitted(p)||!p.recipeCooking||timer.deadline)return;timer.deadline=Date.now()+timer.minutes*60000;timer.finished=false;p.render()},'active');startExtra.disabled=!!timer.deadline;
   line.append(minutes,display,startExtra,btn(p,t('Zurücksetzen','Reset'),()=>{timer.deadline=0;timer.finished=false;p.render()}),btn(p,t('Entfernen','Remove'),()=>{r.extras=r.extras.filter(x=>x!==timer);p.render()}));card.append(line);box.append(card);
