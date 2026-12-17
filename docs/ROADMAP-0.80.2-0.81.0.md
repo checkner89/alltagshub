@@ -214,3 +214,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.11 follow-up: Tandoor adapter
 - Added bounded HTTPS read-only Tandoor Bearer API adapter for recipe detail/ingredients/steps, namespace by instance URL hash, duplicate/conflict handling through existing sync engine. Admin-only WebSocket preview and explicit five-minute revision-bound apply; no token persisted, no redirects, no upstream writes. Mealie sync now reports duplicate source IDs. UI and live provider tests still pending; no scheduled Tandoor sync. No release.
+
+### 0.80.11 follow-up: Tandoor and Grocy import UI
+- Added admin-only recipe and pantry import panels with HTTPS connection confirmation, password field, preview counts/conflicts and separate revision-bound apply. Grocy imports recognized stock units and lots, preserves local consumption/deletions and flags changed or ambiguous stock rather than reconciling quantities silently. No upstream writes or stored credentials. Live API, UI refresh, browser tests and background sync remain pending. No release.

@@ -191,3 +191,5 @@ Optional AI weekly suggestions use aggregate counts only, with your explicit con
 Authenticated Assist requests support local weekly counts and explicit task confirmation.
 
 An optional development adapter supports a confirmed, read-only Tandoor recipe import.
+
+Optional Tandoor recipe and Grocy stock imports offer explicit previews without upstream writes.

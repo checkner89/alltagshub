@@ -191,3 +191,5 @@ Optionale KI-Wochenvorschläge nutzen nur aggregierte Anzahlen nach deiner ausdr
 Authentifizierte Assist-Anfragen unterstützen lokale Wochenanzahlen und ausdrückliche Aufgabenerledigung.
 
 Ein optionaler Entwicklungsadapter unterstützt einen bestätigten, lesenden Tandoor-Rezeptimport.
+
+Optionale Tandoor-Rezept- und Grocy-Vorratsimporte bieten ausdrückliche Vorschauen ohne Schreibzugriff auf die Quelle.

@@ -10,7 +10,8 @@ Prüfe einen lokalen Haushaltsüberblick und bestätige Aufgabenerledigungen aus
 - **Assist:** Nutze ein authentifiziertes Konto und bestätige Aufgabenerledigungen im selben Gespräch. Anonyme Sprachzugriffe entfallen.
 
 ### Neu
-- **Rezepte:** Prüfe einen lesenden Tandoor-Rezeptimport über die authentifizierte Entwicklungsschnittstelle.
+- **Rezepte:** Prüfe und bestätige einen lesenden Tandoor-Rezeptimport.
+- **Vorräte:** Prüfe einen Grocy-Bestandsimport, ohne lokale Verbrauchsbuchungen und Löschungen zu überschreiben.
 - **Assist:** Frage den lokalen Wochenüberblick in neun Sprachen ab.
 - **KI-Assistent:** Prüfe Planungsvorschläge für sieben Tage anhand aggregierter Anzahlen nach ausdrücklicher Zustimmung.
 - **Home Assistant:** Rufe aggregierte Planungszahlen für sieben Tage ab und prüfe eine Aufgabe vor der Bestätigung.

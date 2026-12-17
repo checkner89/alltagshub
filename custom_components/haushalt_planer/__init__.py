@@ -32,7 +32,7 @@ from .kitchen_catalog import change_catalog, barcode, week_copy_preview,store_zo
 from .pantry import change_pantry
 from .recipe_media import Media
 from .cooking_journal import personal_cooking_notes
-from . import mealie_sync,tandoor_sync
+from . import mealie_sync,tandoor_sync,grocy_import
 from .kitchen_recipe import HA_LINK_FIELDS,clean_ha_links,recipe_ha_action
 from .cooking_consumption import consumption_preview,apply_consumption
 from .kitchen_foods import change_food_catalog
@@ -2106,13 +2106,47 @@ async def ws_import(hass,connection,msg):
                 return len([x for x in data.get('shopping',[]) if not x.get('done')])-before
             added=await rt['apply'](mutate,'import')
             connection.send_result(msg['id'],{'added':added,'found':len(rows)}); return
+        if source=='grocy':
+            if not connection.user.is_admin or not preferences(rt['data'])['pantry_enabled']: raise ValueError('Administrator and pantry module required')
+            action=p.get('action')
+            if action=='preview':
+                if p.get('confirmed') is not True: raise ValueError('Explicit connection consent required')
+                from homeassistant.helpers.aiohttp_client import async_get_clientsession
+                try: namespace,incoming,failed=await asyncio.wait_for(grocy_import.fetch_stock(async_get_clientsession(hass),p.get('url'),p.get('token')),timeout=90)
+                except (ClientError,asyncio.TimeoutError): raise ValueError('Grocy unavailable') from None
+                async with rt['lock']:
+                    if await authorize(hass,rt,connection,msg,'import') is None: return
+                    if not preferences(rt['data'])['pantry_enabled']: raise ValueError('Pantry disabled')
+                    report=grocy_import.sync_stock(deepcopy(rt['data']),incoming,namespace)
+                    previews=rt.setdefault('grocy_previews',{})
+                    now=monotonic()
+                    for key in list(previews):
+                        if previews[key][0]<=now: del previews[key]
+                    if len(previews)>=5: raise ValueError('Too many pending imports')
+                    ticket=uuid4().hex;previews[ticket]=(now+300,connection.user.id,rt['data']['revision'],namespace,incoming)
+                    connection.send_result(msg['id'],{'ticket':ticket,'report':report,'failed':failed,'found':len(incoming)});return
+            if action!='apply' or p.get('confirmed') is not True: raise ValueError('Explicit import confirmation required')
+            async with rt['lock']:
+                if await authorize(hass,rt,connection,msg,'import') is None: return
+                ticket=p.get('ticket')
+                if not isinstance(ticket,str): raise ValueError('Invalid import ticket')
+                preview=rt.get('grocy_previews',{}).get(ticket)
+                if not preview or preview[0]<=monotonic() or preview[1]!=connection.user.id or preview[2]!=rt['data']['revision']: raise ValueError('Import preview expired or changed')
+                previous=rt['data'];updated=deepcopy(previous)
+                if not preferences(updated)['pantry_enabled']: raise ValueError('Pantry disabled')
+                report=grocy_import.sync_stock(updated,preview[4],preview[3]);updated['revision']+=1
+                await rt['store'].async_save(updated);rt['data']=updated
+                del rt['grocy_previews'][ticket];publish_metrics(hass,rt)
+            fire_changes(hass,previous,updated,'import')
+            connection.send_result(msg['id'],report);return
         if source=='tandoor':
             if not connection.user.is_admin or not preferences(rt['data'])['recipes_enabled']: raise ValueError('Administrator and recipe module required')
             action=p.get('action')
             if action=='preview':
                 if p.get('confirmed') is not True: raise ValueError('Explicit connection consent required')
                 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-                incoming,failed=await asyncio.wait_for(tandoor_sync.fetch_recipes(async_get_clientsession(hass),p.get('url'),p.get('token')),timeout=300)
+                try: incoming,failed=await asyncio.wait_for(tandoor_sync.fetch_recipes(async_get_clientsession(hass),p.get('url'),p.get('token')),timeout=300)
+                except (ClientError,asyncio.TimeoutError): raise ValueError('Tandoor unavailable') from None
                 async with rt['lock']:
                     if await authorize(hass,rt,connection,msg,'import') is None: return
                     if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Recipe module disabled')

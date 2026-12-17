@@ -10,7 +10,8 @@ Review a local household overview and confirm task completion explicitly through
 - **Assist:** use an authenticated account and confirm task completion in the same conversation; anonymous voice requests are no longer supported.
 
 ### New
-- **Recipes:** preview a read-only Tandoor recipe import through the authenticated development interface.
+- **Recipes:** preview and confirm a read-only Tandoor recipe import.
+- **Pantry:** preview a Grocy stock import while preserving local consumption and deletions.
 - **Assist:** ask for a local weekly overview in nine languages.
 - **AI assistant:** review seven-day planning suggestions from aggregate counts after explicit consent.
 - **Home Assistant:** retrieve seven-day aggregate planning counts and preview a task before confirming completion.
