@@ -50,7 +50,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Maintenance list and projects"></p>
 
-**House.** Recurring upkeep like filters, heating service or smoke alarm tests comes up on time, by date or by operating hours of a device. Bigger plans become projects with steps and progress. The inventory keeps receipts, serial numbers and warranty dates, and reminds you before a warranty runs out. Everything links to rooms, so you see at a glance what belongs where.
+**House.** Recurring upkeep like filters, heating service or smoke alarm tests comes up on time, by date or by operating hours of a device. Bigger plans become projects with steps and progress. The inventory keeps receipts, serial numbers and warranty dates, and reminds you before a warranty runs out. Inventory items can also link to HA entities and track spare parts with minimum stock levels. Everything links to rooms, so you see at a glance what belongs where.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="100%" alt="Finance page with budget, savings goal and statement import"></p>
 

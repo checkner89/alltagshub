@@ -184,3 +184,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.10 checkpoint – inventory links and consumables
 - Extended existing inventory validation and backup-compatible records with optional HA entity and bounded manual spare-part stock/minimum counts. Inventory maintenance templates inherit the entity. Reset operating counter baseline when threshold changes or completion has no valid reading, preventing immediate repeated due events from stale baselines. Added regression fixture. UI, docs, sensor-unit/threshold work, pets and complete acceptance pending. No release.
+
+### 0.80.10 follow-up: inventory editor
+- Added entity ID field and manual spare part stock editor, below-minimum text indicator, and search by parts/entity. Existing organization controls reused with DE/EN copy. Added unit fixture and updated both guides, READMEs and changelogs. Exact-head browser and capture acceptance pending. No release.

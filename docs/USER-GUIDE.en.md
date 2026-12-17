@@ -341,7 +341,7 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 
 ## 7. Inventory and maintenance
 
-**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads). From 0.59.0 an https link or an HA media path (/media/…, /local/…) shows as an “Open” link; links containing access tokens are refused so they never end up in backups, and from 0.61.0 the message says so; authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
+**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads). From 0.59.0 an https link or an HA media path (/media/…, /local/…) shows as an “Open” link; links containing access tokens are refused so they never end up in backups, and from 0.61.0 the message says so; authorized household members can see them. Search by name, brand, model, room, HA entity or spare part. In the item editor, optionally enter an HA entity ID. Maintenance created from a template inherits it. Add spare parts and consumables with stock and minimum stock; below-minimum stock is highlighted with text. Stock is maintained manually. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
 
 ![Inventory with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-inventory.png)
 

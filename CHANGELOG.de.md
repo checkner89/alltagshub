@@ -2,6 +2,19 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.80.10
+
+Behalte Ersatzteile im Blick und verknüpfe Inventargegenstände mit deinen Home-Assistant-Entitäten.
+
+### Neu
+- **Inventar:** Erfasse Ersatzteile und Verbrauchsmaterial mit Mindestbeständen.
+
+### Verbessert
+- **Inventar:** Verknüpfe Gegenstände mit HA-Entitäten, damit Wartungsvorlagen die Verbindung übernehmen.
+
+### Behoben
+- **Hauswartung:** Bei geänderten Zählerschwellen oder fehlenden Messwerten beim Abschluss werden veraltete Zählerbasen zurückgesetzt.
+
 ## 0.80.9
 
 Teilt eure Haushaltsausgaben auf und seht, welche Buchungen ihr für die kommenden Monate geplant habt.

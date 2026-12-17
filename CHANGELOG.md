@@ -2,6 +2,19 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.80.10
+
+Keep track of spare parts and connect inventory items to your Home Assistant entities.
+
+### New
+- **Inventory:** track spare parts and consumables with minimum stock levels.
+
+### Improved
+- **Inventory:** link items to HA entities so maintenance templates inherit the connection.
+
+### Fixed
+- **Maintenance:** reset stale counter baselines when the threshold changes or a completion has no valid reading.
+
 ## 0.80.9
 
 Share household expenses and see what you have planned for the coming months.

@@ -10,3 +10,6 @@ test('notification summary includes next week, omits empty pantry and invalidate
 
 import {filterNotificationItems} from '../custom_components/haushalt_planer/static/organization-ui.js';
 test('notification filtering excludes disabled modules and restricted snapshots',()=>{const now=new Date('2026-12-01T10:00:00Z'),d={rows:[{id:'t',name:'Task',date:'2026-12-01'}],maintenance:[{id:'m',name:'Service',due:'2026-12-01'}],pantry:[{id:'p',name:'Rice',expiry:'2026-12-02',quantity:1}],inventory:[{id:'w',name:'Warranty',warranty_until:'2026-12-02'}]};const rows=notificationItems(d,now);assert.equal(filterNotificationItems(rows,'warranty').length,1);assert.equal(filterNotificationItems(rows,'all').length,4);assert.deepEqual(notificationItems({...d,preferences:{maintenance_enabled:false,pantry_enabled:false}},now).map(x=>x.kind),['task']);assert.deepEqual(notificationItems({...d,access:{restricted:true}},now),[])});
+
+import {lowStockParts} from '../custom_components/haushalt_planer/static/organization-ui.js';
+test('low stock uses strict minimum and ignores legacy items without parts',()=>{assert.deepEqual(lowStockParts({}),[]);assert.deepEqual(lowStockParts({parts:[{name:'a',quantity:0,minimum:1},{name:'b',quantity:2,minimum:2},{name:'c',quantity:4,minimum:3}]}).map(x=>x.name),['a'])});
