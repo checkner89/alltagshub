@@ -2113,6 +2113,13 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   assert.equal(await page.locator('.wall-body').getAttribute('inert'),'');
   await page.keyboard.press('Escape');
   await page.locator('.wall-action-overlay').waitFor({state:'detached'});
+  assert.equal(await page.locator('.wall').count(),1);
+  await page.locator('.wall').getByRole('button',{name:'Emergency',exact:true}).click();
+  await page.locator('.wall-action-overlay').waitFor();
+  // Simulate native fullscreen moving keyboard focus outside the shadow root.
+  await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})));
+  await page.locator('.wall-action-overlay').waitFor({state:'detached'});
+  assert.equal(await page.locator('.wall').count(),1);
   await page.locator('.wall').getByRole('button',{name:'Guest Wi-Fi',exact:true}).click();
   await page.locator('.wall-action-overlay').waitFor();
   assert.equal(await page.locator('.wall-qr-image').count(),0);
