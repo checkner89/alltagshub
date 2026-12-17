@@ -161,3 +161,6 @@ A task for today needs only a title. The global plus menu and the Tasks module o
 
 
 **Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.
+
+
+**Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.

@@ -504,3 +504,12 @@ export async function recipeHAAction(p,a,k,t){
  if(a==='recipe-ha-run'){const r=p.recipeCurrent?.(),x=r?.ha_recipe_actions?.find(x=>x.entity_id===k),scope=p.platformClient?.requestScope?.(),revision=p.data.revision;if(!x||!await p.confirmDialog(t('HA-Aktion wirklich ausführen? ','Execute HA action? ')+x.label))return true;if(p.recipeCurrent?.()?.id!==r.id||p.data.revision!==revision||p.platformClient?.requestScope?.()!==scope)return true;p.busy=true;p.render();try{await p.request('recipe_read',{action:'run_ha_action',id:r.id,entity_id:k,confirmed:true,revision});p.notice=t('HA-Aktion ausgeführt.','HA action executed.')}catch(err){p.error=err.message||String(err)}finally{p.busy=false;p.render()}return true}
  if(!p.recipeEditing||!p.hass?.user?.is_admin)return true;const [f,i]=k.split(':');if(!haKinds[f])return true;const rows=p.recipeDraft[f]||[];if(a==='recipe-ha-add'&&rows.length<10)p.recipeDraft[f]=[...rows,{label:'',entity_id:''}];if(a==='recipe-ha-remove')p.recipeDraft[f]=rows.filter((_,n)=>n!==Number(i));p.render();return true
 }
+
+export function videoRecipeText(source){
+ if(typeof source!=='string'||source.length>2*1024*1024)return '';
+ const docs=[];try{docs.push(JSON.parse(source))}catch(_){}
+ for(const m of source.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)){try{docs.push(JSON.parse(m[1]))}catch(_){}}
+ const pending=[...docs];let n=0;
+ while(pending.length&&n++<10000){const x=pending.shift();if(!x||typeof x!=='object')continue;if([x['@type']].flat().includes('VideoObject'))return [x.name,x.description,x.transcript].filter(v=>typeof v==='string').join('\n\n').slice(0,48000);pending.push(...Object.values(x).filter(v=>v&&typeof v==='object'))}
+ return '';
+}

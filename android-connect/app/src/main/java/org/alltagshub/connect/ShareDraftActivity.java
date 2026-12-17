@@ -23,6 +23,17 @@ public final class ShareDraftActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(R.string.native_share_receive)
             .setMessage(getString(R.string.native_share_receive_help)+"\n\n"+preview)
             .setNegativeButton(android.R.string.cancel,(d,w)->finish())
+            .setNeutralButton(R.string.native_share_recipe,(d,w)->{
+                android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                if(clipboard==null){finish();return;}
+                android.content.ClipData clip=android.content.ClipData.newPlainText("Alltagshub recipe",incoming);
+                android.os.PersistableBundle extras=new android.os.PersistableBundle();
+                extras.putBoolean("android.content.extra.IS_SENSITIVE",true);
+                clip.getDescription().setExtras(extras);
+                clipboard.setPrimaryClip(clip);
+                startActivity(new Intent(this,MainActivity.class).setAction(QuickAccessWidget.ACTION).putExtra(QuickAccessWidget.EXTRA,"recipes"));
+                finish();
+            })
             .setPositiveButton(R.string.native_accept,(d,w)->{
                 startActivity(new Intent(this,NativeToolsActivity.class).putExtra(NativeToolsActivity.DRAFT_EXTRA,incoming));
                 finish();
