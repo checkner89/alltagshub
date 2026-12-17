@@ -251,7 +251,7 @@ function renderCalendarManagement(p,s,t,anchor){
 }
 function openCalendarSettings(p){
  if(!safeScope(p)||p.busy||p.activeDialog||p.hasActiveEditor?.())return;
- if(p.hass?.user?.is_admin){p.settingOpen=[...new Set([...(p.settingOpen||[]),'calendar'])];p.openSettings('edit-general');p.shadowRoot.querySelector('[data-settings-group="calendar"]')?.scrollIntoView({block:'nearest'})}
+ if(p.hass?.user?.is_admin){p.settingOpen=[...new Set([...(p.settingOpen||[]),'calendar'])];p.openSettings('edit-general');const group=p.shadowRoot.querySelector('[data-settings-group="calendar"]');if(group){group.open=true;group.scrollIntoView({block:'nearest'});group.querySelector(':scope > summary')?.focus({preventScroll:true})}}
  else p.openDeviceSettings?.();
 }
 function renderCalendar(p,s,t){
@@ -269,7 +269,7 @@ function renderCalendar(p,s,t){
  // Everyday calendar controls remain compact; source configuration lives in settings.
  const section=el(p,'section');section.className='native-calendar-overlay calendar-manage';
  const tools=el(p,'div');tools.className='calendar-quick-tools';
- const manage=el(p,'button',t('Kalendereinstellungen','Calendar settings'));manage.type='button';manage.dataset.calendarManage='true';manage.addEventListener('click',()=>openCalendarSettings(p));tools.append(manage);
+ const manage=el(p,'button',t('Kalendereinstellungen','Calendar settings'));manage.type='button';manage.dataset.calendarManage='true';manage.disabled=!!(p.busy||p.activeDialog||p.hasActiveEditor?.());manage.addEventListener('click',e=>{e.stopPropagation();openCalendarSettings(p)});tools.append(manage);
  if(s.ids.length){const reload=el(p,'button',s.busy?t('Wird geladen …','Loading …'):t('Aktualisieren','Refresh'));reload.type='button';reload.dataset.calendarLoad='true';reload.disabled=s.offline||s.busy||!valid.length;reload.addEventListener('click',()=>load(p,s));tools.append(reload)}
  calendar?.append(tools);
  // Problems only: a quiet line under the week strip.
