@@ -950,3 +950,7 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 
 
 **Recurring Mealie sync:** Administrators can enable a one-way sync every 6, 12 or 24 hours, run it manually or disable it. The token is stored separately in HA. Local changes, deletions and conflicts are not overwritten; missing remote recipes are not deleted locally. Images remain part of the manual import.
+
+### Intelligent task assignment
+
+In the full task editor, choose **Intelligent task assignment** to select fair assignment, rotation or voluntary task pool. Rotation considers up to twelve previous weeks; pool tasks remain open until an available, uniquely linked household member claims them. Enter required skills as comma-separated tags and choose substitutes for fixed assignments. In **Settings → Members → Assignment & reminders**, configure skills, preferred skills and optional HA presence. Presence is checked only when requesting or accepting today's suggestions and is not stored as location history. In the weekly view, open **Optimize task assignments** to see workload and suggestions; confirm each reassignment. Recorded actual effort is distinguished from planned effort. Optionally select high-priority-only task reminders or generic push text. Existing quiet hours and daily deduplication remain in place.

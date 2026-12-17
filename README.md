@@ -22,7 +22,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="100%" alt="Today page with tasks, appointments, meals and shopping"></p>
 
-**Today.** The start page greets you by name and sums up the day in one line: the date, how many tasks are open and what is for dinner. Below it you tick off your chores directly, see today's appointments from your Home Assistant calendars and what is still missing in the kitchen. Hints such as low stock or a due filter change are collected in one quiet card instead of scattered banners. Every household member sees their own tasks first, and a progress ring shows how far the day has come.
+**Today.** The start page greets you by name and sums up the day in one line: the date, how many tasks are open and what is for dinner. Below it you tick off your chores directly, see today's appointments from your Home Assistant calendars and what is still missing in the kitchen. Hints such as low stock or a due filter change are collected in one quiet card instead of scattered banners. Every household member sees their own tasks first, and a progress ring shows how far the day has come. Optional rotations, skill matching, substitutes and a voluntary task pool extend fair planning.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-en.jpg" width="100%" alt="Start page in edit mode with widgets on a laptop and a phone"></p>
 
