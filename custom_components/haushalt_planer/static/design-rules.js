@@ -436,6 +436,11 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall-avatar-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 :host .wall-body:not(.wall-single)[data-wall-size=tasks]{grid-template-columns:minmax(0,1fr) minmax(200px,24%)}
 :host .wall-body:not(.wall-single)[data-wall-size=widgets]{grid-template-columns:minmax(0,1fr) minmax(240px,45%)}
+:host .wall-body:not(.wall-single):not([data-wall-size=stacked]){grid-template-columns:minmax(0,1fr) minmax(200px,var(--wall-widget-width,30%))}
+:host .wall-body[data-wall-density=compact] :is(.wall-card,.wall-person){padding:12px;gap:8px}
+:host .wall-body[data-wall-density=spacious] :is(.wall-card,.wall-person){padding:24px;gap:16px}
+:host .wall-card[data-wall-card-size=compact]{padding:12px}
+:host .wall-card[data-wall-card-size=large]{min-height:180px;padding:24px}
 :host .wall-body[data-wall-size=stacked]{grid-template-columns:minmax(0,1fr);overflow:auto;align-content:start}
 :host .wall-body[data-wall-size=stacked] :is(.wall-people,.wall-side){overflow:visible}
 :host .wall-forecast{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -444,7 +449,24 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall-forecast-day small{overflow-wrap:anywhere;color:var(--muted)}
 :host .wall-profile-editor{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-control,12px);min-width:0}
 :host .wall-profile-editor input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
-:host .wall-profile-order{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+:host .wall-body:not(.wall-single)[data-wall-size=tasks]{grid-template-columns:minmax(0,1fr) minmax(200px,var(--wall-widget-width,24%))}
+:host .wall-body:not(.wall-single)[data-wall-size=widgets]{grid-template-columns:minmax(0,1fr) minmax(200px,var(--wall-widget-width,45%))}
+:host .wall-profile-order{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,100px) auto auto;gap:8px;align-items:center}
+:host .wall-profile-order select{min-width:0;width:100%}
+:host .wall-profile-preview{border:1px solid var(--line);border-radius:var(--radius-control,12px);padding:12px;background:var(--bg);min-width:0}
+:host .wall-preview-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,var(--wall-widget-width,30%));gap:8px}
+:host .wall-profile-preview[data-wall-size=tasks] .wall-preview-body{grid-template-columns:minmax(0,1fr) minmax(70px,var(--wall-widget-width,24%))}
+:host .wall-profile-preview[data-wall-size=widgets] .wall-preview-body{grid-template-columns:minmax(0,1fr) minmax(70px,var(--wall-widget-width,45%))}
+:host .wall-profile-preview[data-wall-size=stacked] .wall-preview-body,:host .wall-preview-body.wall-preview-single{grid-template-columns:minmax(0,1fr)}
+:host .wall-preview-tasks,:host .wall-preview-widgets{display:grid;align-content:start;gap:4px;min-width:0}
+:host .wall-preview-tasks{grid-template-columns:repeat(auto-fit,minmax(min(100%,65px),1fr))}
+:host .wall-preview-tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;min-height:36px;font-size:12px;overflow-wrap:anywhere}
+:host .wall-preview-tile[data-wall-card-size=compact]{padding:4px;min-height:24px}
+:host .wall-preview-tile[data-wall-card-size=large]{min-height:68px}
+:host .wall-profile-preview[data-wall-density=compact] .wall-preview-body{gap:4px}
+:host .wall-profile-preview[data-wall-density=spacious] .wall-preview-body{gap:12px}
+@media(max-width:420px){:host .wall-profile-order{grid-template-columns:minmax(0,1fr) auto auto}:host .wall-profile-order select{grid-row:2;grid-column:1/-1;max-width:100%}}
+
 :host .wall-profile-order button{min-width:44px}
 @media(max-width:820px) and (orientation:portrait),(max-width:560px){:host .wall-body:not(.wall-single)[data-wall-size]{grid-template-columns:minmax(0,1fr);overflow:auto}}
 :host .wall-pin{overflow:auto;box-sizing:border-box;overscroll-behavior:contain}

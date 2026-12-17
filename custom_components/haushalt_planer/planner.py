@@ -65,10 +65,16 @@ def clean_wall_profiles(value):
         if not isinstance(order,list) or len(order)!=len(WALL_WIDGETS) or any(not isinstance(x,str) or x not in WALL_WIDGETS for x in order) or len(set(order))!=len(WALL_WIDGETS): raise ValueError('Ungültige Widget-Reihenfolge.')
         size=profile.get('size','balanced')
         if size not in ('balanced','tasks','widgets','stacked'): raise ValueError('Ungültige Wandprofil-Größe.')
+        widths=profile.get('width_percent')
+        if widths is not None and (type(widths) is not int or not 24<=widths<=60): raise ValueError('Ungültige Spaltenbreite.')
+        card_sizes=profile.get('card_sizes',{})
+        if not isinstance(card_sizes,dict) or set(card_sizes)-set(WALL_WIDGETS) or any(v not in ('compact','normal','large') for v in card_sizes.values()): raise ValueError('Ungültige Kartengröße.')
+        density=profile.get('density','normal')
+        if density not in ('compact','normal','spacious'): raise ValueError('Ungültige Anzeigedichte.')
         people=profile.get('people'); calendars=profile.get('calendars')
         if people is not None and (not isinstance(people,list) or len(people)>100 or any(not isinstance(x,str) or not x or len(x)>100 for x in people) or len(set(people))!=len(people)): raise ValueError('Ungültige Personenauswahl.')
         if calendars is not None and (not isinstance(calendars,list) or len(calendars)>20 or any(not isinstance(x,str) or not re.fullmatch(r'calendar\.[a-z0-9_]{1,150}',x) for x in calendars) or len(set(calendars))!=len(calendars)): raise ValueError('Ungültige Kalenderauswahl.')
-        out.append({'id':pid,'name':name.strip(),'settings':dict(settings),'order':list(order),'size':size,'people':None if people is None else list(people),'calendars':None if calendars is None else list(calendars)})
+        out.append({'id':pid,'name':name.strip(),'settings':dict(settings),'order':list(order),'size':size,'width_percent':widths,'card_sizes':dict(card_sizes),'density':density,'people':None if people is None else list(people),'calendars':None if calendars is None else list(calendars)})
     return out
 
 def clean_preferences(value):

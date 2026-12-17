@@ -95,11 +95,13 @@ class WallPinTests(unittest.TestCase):
         profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_weather':True,'wall_weather_entity':'weather.home'},
                  'order':['weather','calendar','meals','shopping'],'size':'widgets','people':['p1'],'calendars':['calendar.home']}
         result=planner.clean_preferences({'wall_profiles':[profile]})['wall_profiles']
-        self.assertEqual(result,[{**profile,'name':'Kitchen'}])
+        self.assertEqual(result,[{**profile,'name':'Kitchen','width_percent':None,'card_sizes':{},'density':'normal'}])
+        custom={**profile,'width_percent':40,'card_sizes':{'weather':'large'},'density':'compact'}
+        self.assertEqual(planner.clean_preferences({'wall_profiles':[custom]})['wall_profiles'][0]['card_sizes'],{'weather':'large'})
         self.assertEqual(planner.clean_preferences({})['wall_profiles'],[])
         for bad in ([profile,profile],[{**profile,'id':'../bad'}],[{**profile,'settings':{'finance_enabled':True}}],
                     [{**profile,'people':['p1','p1']}],[{**profile,'calendars':['sensor.home']}],
-                    [{**profile,'order':['weather']*4}],[{**profile,'size':'huge'}], [None]):
+                    [{**profile,'order':['weather']*4}],[{**profile,'size':'huge'}],[{**profile,'width_percent':True}],[{**profile,'width_percent':90}],[{**profile,'card_sizes':{'unknown':'large'}}],[{**profile,'density':'huge'}], [None]):
             with self.assertRaises(ValueError): planner.clean_preferences({'wall_profiles':bad})
 
     def test_restricted_tablet_roles_may_only_check_the_pin(self):
