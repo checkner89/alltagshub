@@ -428,7 +428,11 @@ export const STUDIO_CSS = String.raw`
 // Fullscreen wall display: maintain keyboard visibility and usable PIN controls on small screens.
 export const WALL_ACCESS_CSS=String.raw`
 :host .wall :is(button,[tabindex="0"]):focus-visible{outline:3px solid var(--accent,#3563d8);outline-offset:3px}
-:host .wall-avatar{position:relative;overflow:hidden}
+:host .wall-avatar,:host .member-avatar-photo{position:relative;overflow:hidden;border-radius:50%}
+:host .member-avatar-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-block:12px}
+:host .member-avatar-controls label{flex:1 1 200px;min-width:0}
+:host .member-avatar-controls input{max-width:100%;min-width:0}
+:host .member-avatar-controls small{flex:1 0 100%;overflow-wrap:anywhere}
 :host .wall-avatar-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 :host .wall-body:not(.wall-single)[data-wall-size=tasks]{grid-template-columns:minmax(0,1fr) minmax(200px,24%)}
 :host .wall-body:not(.wall-single)[data-wall-size=widgets]{grid-template-columns:minmax(0,1fr) minmax(240px,45%)}

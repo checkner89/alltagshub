@@ -41,6 +41,7 @@ function urlProfile(p){try{return new URL(p.ownerDocument?.defaultView?.location
 function activeProfile(p){const id=p.wallProfileId??urlProfile(p);return (p.data?.preferences?.wall_profiles||[]).find(x=>x.id===id)||null}
 function prefs(p){return {...(p.data?.preferences||{}),...(activeProfile(p)?.settings||{})}}
 function allowedRows(p){const selected=activeProfile(p)?.people;const all=p.data?.people||[];return todayRows(p).filter(r=>!Array.isArray(selected)||!all.some(x=>x.id===r.person)||selected.includes(r.person))}
+function uploadedAvatar(value){return typeof value==='string'&&value.length<=90000&&/^[A-Za-z0-9+/]+={0,2}$/.test(value)?'data:image/png;base64,'+value:''}
 function safeAvatar(p,entity){
  const raw=p.hass?.states?.[entity]?.attributes?.entity_picture;
  if(typeof raw!=='string'||!/^\/(?:api\/image\/serve\/|api\/image_proxy\/|local\/)[^\s\\]+$/.test(raw)||raw.startsWith('//'))return '';
@@ -105,7 +106,7 @@ function todayRows(p){
 }
 function columns(p,t){
  const rows=allowedRows(p);const people=p.data?.people||[];const selected=activeProfile(p)?.people;
- const cols=people.filter(x=>!Array.isArray(selected)||selected.includes(x.id)).map(x=>({id:x.id,name:x.name,entity:x.entity,rows:rows.filter(r=>r.person===x.id)})).filter(c=>c.rows.length||prefs(p).wall_empty_people===true);
+ const cols=people.filter(x=>!Array.isArray(selected)||selected.includes(x.id)).map(x=>({id:x.id,name:x.name,entity:x.entity,avatar:x.avatar,rows:rows.filter(r=>r.person===x.id)})).filter(c=>c.rows.length||prefs(p).wall_empty_people===true);
  const rest=rows.filter(r=>!people.some(x=>x.id===r.person));
  if(rest.length)cols.push({id:'',name:t('Für alle','Everyone'),rows:rest});
  for(const c of cols)c.rows.sort((a,b)=>Number(!!a.done)-Number(!!b.done)||String(a.name).localeCompare(String(b.name)));
@@ -183,7 +184,7 @@ function taskButton(p,t,r){
 function personColumn(p,t,c,i=0){
  const col=el(p,'div',null,'wall-person');const tone=TONES[i%TONES.length];col.style.setProperty('--wall-soft',tone[0]);col.style.setProperty('--wall-tone',tone[1]);
  const head=el(p,'div',null,'wall-person-head');const avatar=el(p,'span',(c.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');
- const photo=safeAvatar(p,c.entity);if(photo){const img=el(p,'img',null,'wall-avatar-photo');img.alt='';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});avatar.append(img);img.src=photo}
+ const photo=uploadedAvatar(c.avatar)||safeAvatar(p,c.entity);if(photo){const img=el(p,'img',null,'wall-avatar-photo');img.alt='';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});avatar.append(img);img.src=photo}
  const open=c.rows.filter(r=>!r.done).length;
  const name=el(p,'div');name.append(el(p,'span',c.name,'wall-person-name'),el(p,'span',open?open+' '+t('offen','open'):t('Alles erledigt','All done'),'wall-person-count'));
  head.append(avatar,name);col.append(head);
@@ -319,6 +320,45 @@ function tick(p,t,locale){
 }
 
 // ---- settings: wall group and import group ---------------------------------
+// Avatar uploads are draft changes, saved by the existing authorized configure transaction.
+function paintAvatar(p,node,person){
+ if(!node||!person)return;
+ node.querySelector('.wall-avatar-photo')?.remove();
+ const photo=uploadedAvatar(person.avatar)||safeAvatar(p,person.entity);if(!photo)return;
+ const img=el(p,'img',null,'wall-avatar-photo');img.alt='';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});node.classList.add('member-avatar-photo');node.append(img);img.src=photo
+}
+async function resizeAvatar(p,file){
+ if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('invalid image');
+ const u=URL.createObjectURL(file);
+ try{
+  const image=el(p,'img');await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=u});
+  const w=image.naturalWidth,h=image.naturalHeight;if(!w||!h||w*h>40_000_000)throw Error('invalid image');
+  const canvas=el(p,'canvas');canvas.width=canvas.height=128;
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('canvas unavailable');
+  const d=Math.min(w,h);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,128,128);ctx.drawImage(image,(w-d)/2,(h-d)/2,d,d,0,0,128,128);
+  const encoded=canvas.toDataURL('image/png').split(',')[1];if(!uploadedAvatar(encoded))throw Error('invalid image');return encoded
+ }finally{URL.revokeObjectURL(u)}
+}
+function bindMemberAvatars(p,t){
+ const sr=p.shadowRoot;if(!sr)return;
+ if(p.tab==='people-view'){
+  const rows=sr.querySelectorAll('main .catalog-row');(p.data?.people||[]).forEach((person,i)=>paintAvatar(p,rows[i]?.querySelector('.avatar'),person));return
+ }
+ if(p.tab!=='settings'||p.editTab!=='people'||!p.draft||p.data?.access?.restricted||p.wizard)return;
+ const draft=p.draft,scope=wallScope(p);
+ for(const card of sr.querySelectorAll('.person-editor-card')){
+  const id=card.querySelector('[data-kind="people"][data-field="name"]')?.dataset.id,person=draft.people.find(x=>x.id===id);if(!person)continue;
+  const avatar=card.querySelector('.person-card-heading .avatar');paintAvatar(p,avatar,person);
+  if(card.querySelector('[data-avatar-upload]'))continue;
+  const row=el(p,'div',null,'member-avatar-controls'),label=el(p,'label',t('Profilbild','Profile photo'),'settings-field'),input=el(p,'input'),status=el(p,'small','');
+  input.type='file';input.accept='image/jpeg,image/png,image/webp';input.dataset.avatarUpload='';status.setAttribute('role','status');
+  const active=()=>p.draft===draft&&wallScope(p)===scope&&card.isConnected&&draft.people.includes(person);
+  input.addEventListener('input',e=>e.stopPropagation());
+  input.addEventListener('change',async e=>{e.stopPropagation();const file=input.files?.[0];if(!file)return;input.disabled=true;remove.disabled=true;status.textContent=t('Bild wird verarbeitet …','Processing photo …');try{const encoded=await resizeAvatar(p,file);if(!active())return;person.avatar=encoded;p.render()}catch{if(active())status.textContent=t('Bild konnte nicht geladen werden. JPG, PNG oder WebP bis 10 MB wählen.','Could not load photo. Choose JPG, PNG or WebP up to 10 MB.')}finally{if(active()){input.disabled=false;remove.disabled=!person.avatar;input.value=''}}});
+  const remove=button(p,t('Profilbild entfernen','Remove profile photo'),()=>{if(!active())return;delete person.avatar;p.render()},'danger');remove.disabled=!person.avatar;
+  label.append(input);row.append(label,remove,status);card.querySelector('.person-card-heading')?.after(row)
+ }
+}
 // Named profiles are part of the existing settings draft, not a second wall mode.
 function bindWallProfiles(p,t,host,draft){
  if(!host||host.querySelector('[data-wall-profiles]'))return;
@@ -452,6 +492,7 @@ export function installWallUI(Panel,locale){
     this.shadowRoot?.querySelector('.wall')?.remove();
     const main=this.shadowRoot?.querySelector('main');if(main&&!main.querySelector('style[data-wall-style]')){const st=el(this,'style');st.dataset.wallStyle='';st.textContent=WALL_CSS+WALL_ACCESS_CSS;main.append(st)}
     if(canWall(this)&&this.tab==='settings')bindSettings(this,t);
+    if(canWall(this))bindMemberAvatars(this,t);
     if(canWall(this)&&this.tab==='dashboard')launchButton(this,t);
    }
   }catch(e){console.error('Alltagshub wall',e)}
