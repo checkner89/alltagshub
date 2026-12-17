@@ -475,7 +475,7 @@ try{
    await page.locator('.bank-rules [data-action="private-rule-apply"]').click();
    await page.waitForFunction(()=>window.calls.some(v=>v.payload?.area==='rule'&&v.payload.action==='apply'));
    await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.locator('.bank-import').screenshot({path:new URL('../assets/screenshots/'+lang+'-finance-rules.png',import.meta.url).pathname,animations:'disabled'});
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.locator('.bank-import').scrollIntoViewIfNeeded();await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-finance-rules.png',import.meta.url).pathname,animations:'disabled'})}
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' household member without HA admin can add a task through the editor',async()=>{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);
@@ -548,7 +548,7 @@ try{
    assert.ok(await page.locator('.meal-month-day').count()>=28);
    assert.ok(await page.locator('.meal-month-entry').count()>=3);
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
-   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:390,height:900});await settledNavigation(page);await page.screenshot({path:new URL(lang+'-meal-month-mobile.png',folder).pathname,animations:'disabled'})}
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await settledNavigation(page);await page.screenshot({path:new URL(lang+'-meal-month-mobile.png',folder).pathname,animations:'disabled'})}
    await page.locator('[data-action="meal-month-next"]').click();await page.locator('.meal-month-grid').waitFor();await page.locator('[data-action="meal-month-week"]:not([disabled])').first().click();await page.locator('[data-action="meal-month-open"]').waitFor();assert.equal(await page.locator('.meal-month-grid').count(),0);
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
   }finally{await page.close()}
@@ -926,7 +926,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   await plan.locator('.family-trip-card').waitFor();
   assert.ok(await plan.locator('.family-life-day').first().isVisible());
   assert.ok(await plan.locator('[data-family-noticeboard]').getByText('Bring lunch',{exact:true}).isVisible());
-  if(process.env.ALLTAGSHUB_CAPTURE==='1')await plan.locator('[data-family-noticeboard]').screenshot({path:new URL('../assets/screenshots/'+lang+'-family-noticeboard.png',import.meta.url).pathname,animations:'disabled'});
+  if(process.env.ALLTAGSHUB_CAPTURE==='1'){await plan.locator('[data-family-noticeboard]').scrollIntoViewIfNeeded();await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-family-noticeboard.png',import.meta.url).pathname,animations:'disabled'})}
   const trip=plan.locator('.family-trip-card');await trip.locator('summary').click();await trip.locator('input[type=checkbox]').check();
   await page.waitForFunction(()=>window.life.trips[0].packing[0].done);
   assert.equal(await trip.locator('details').getAttribute('open'),'');
@@ -938,7 +938,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='family_goal_reward').length),0);
   await goal.getByRole('button',{name:lang==='de'?'Bestätigen':'Confirm',exact:true}).click();await page.waitForFunction(()=>!!window.life.goals[0].rewarded_on);
   assert.equal(await goal.getByRole('button',{name:lang==='de'?'Belohnung bestätigen':'Confirm reward',exact:true}).count(),0);
-  if(process.env.ALLTAGSHUB_CAPTURE==='1')await goal.screenshot({path:new URL('../assets/screenshots/'+lang+'-family-goal-reward.png',import.meta.url).pathname,animations:'disabled'});
+  if(process.env.ALLTAGSHUB_CAPTURE==='1'){await goal.scrollIntoViewIfNeeded();await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-family-goal-reward.png',import.meta.url).pathname,animations:'disabled'})}
   for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
   assert.ok(await plan.locator('.family-plan-add').count()>=4);assert.equal(await plan.locator('.family-plan-add[open]').count(),0);
   await plan.locator('[data-family-plan-close]').last().click();assert.equal(await plan.getAttribute('open'),null);
@@ -1022,7 +1022,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   await help.getByRole('button',{name:lang==='de'?'Ich brauche Hilfe':'I need help'}).click();
   await help.getByRole('button',{name:lang==='de'?'Anfrage zurückziehen':'Withdraw request'}).waitFor();
   await page.locator('[data-child-read-aloud]').click();assert.deepEqual(await page.evaluate(()=>window.speechCalls),[{text:'Brush teeth. Rinse',local:true}]);
-  await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1')await help.screenshot({path:new URL('../assets/screenshots/'+lang+'-child-help.png',import.meta.url).pathname,animations:'disabled'});
+  await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1'){await help.scrollIntoViewIfNeeded();await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-child-help.png',import.meta.url).pathname,animations:'disabled'})}
   await help.getByRole('button',{name:lang==='de'?'Anfrage zurückziehen':'Withdraw request'}).click();
   await help.getByRole('button',{name:lang==='de'?'Ich brauche Hilfe':'I need help'}).waitFor();
   await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await help.count(),0);
