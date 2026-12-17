@@ -70,7 +70,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 |---|---|---|
 | P1 | Mealie-Fotos und Metadaten | Code: optionaler Abruf des Mealie-Originalbilds vom festgelegten API-Endpunkt, lokale Bildnormalisierung, fehlende Cover ergänzen ohne eigene Bilder oder Rezeptänderungen zu überschreiben; Tags, Werkzeuge, Bewertung gerundet, Nährwerttext und letzter Kochtag |
 | P1 | Mealie-Tags und Kategorien getrennt | Code |
-| P2 | Wiederkehrender Mealie-Abgleich mit Konfliktprüfung | Offen |
+| P2 | Wiederkehrender Mealie-Abgleich mit Konfliktprüfung | Code: explizite Admin-Aktivierung, 6/12/24 h, getrennt gespeicherter Token, manuelle Ausführung, Fingerprint-Konfliktprüfung, lokale Änderungen/Löschungen bleiben erhalten; keine automatische Löschung, Konfliktbericht |
 | P2 | Paprika-/Tandoor-Import | Code: JSON/GZIP, einzelne Rezepte, Rezeptlisten und verschachtelte ZIP-Exporte (bis zwei Ebenen), explizit referenzierte lokale Bilder, Deduplizierung und Größenlimits; reale Exportdateien noch zur Abnahme erforderlich |
 | P2 | Mobile Teilen-Funktion | Code: Android-Eingangs-Share-Target mit Vorschau, expliziter Zwischenablage-Übergabe in Rezeptbereich, Text-/Link-Import nach Benutzerprüfung; ausgehende interne Links |
 | P2 | Strukturierter Import aus kopiertem Text | Code: lokaler Entwurf aus Text mit Zutaten-/Anleitungsüberschriften |
@@ -91,7 +91,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 
 ## Aktueller Prüfstand
 
-Die neuen Codepfade sind noch nicht vollständig in CI und Live-E2E abgenommen. Importadapter sind bewusst begrenzt; keine native Share-Erweiterung, kein automatischer Mealie-Abgleich und keine Geräteautomatisierungen ohne separate Sicherheits- und Funktionstests. Der Pull Request bleibt Entwurf.
+Die neuen Codepfade sind noch nicht vollständig in CI und Live-E2E abgenommen. Importadapter sind bewusst begrenzt (insbesondere keine automatische Audio-Transkription); Android-Share-Target, Mealie-Abgleich und HA-Aktionen benötigen separate Sicherheits- und Funktionstests. Der Pull Request bleibt Entwurf.
 
 ## Abnahmekriterien vor jeder Freigabe
 

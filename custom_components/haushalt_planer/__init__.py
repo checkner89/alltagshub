@@ -32,6 +32,7 @@ from .kitchen_catalog import change_catalog, barcode, week_copy_preview,store_zo
 from .pantry import change_pantry
 from .recipe_media import Media
 from .cooking_journal import personal_cooking_notes
+from . import mealie_sync
 from .kitchen_recipe import HA_LINK_FIELDS,clean_ha_links,recipe_ha_action
 from .cooking_consumption import consumption_preview,apply_consumption
 from .kitchen_foods import change_food_catalog
@@ -164,11 +165,13 @@ async def async_setup_entry(hass,entry):
     bank_store=Store(hass,1,DOMAIN+'_bank')
     bank_data=await bank_store.async_load()
     if not eb.valid_store(bank_data): bank_data=eb.initial()
+    mealie_store=Store(hass,1,DOMAIN+'_mealie_sync',private=True)
+    mealie_config=await mealie_store.async_load() or {}
     journal_store=Store(hass,1,DOMAIN+'_cooking_journal')
     journals=await journal_store.async_load() or {}
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source,with_media=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -187,6 +190,32 @@ async def async_setup_entry(hass,entry):
         fire_changes(hass,previous,updated,source)
         return result
     rt['apply']=apply_change
+    async def run_mealie_sync(now,force=False):
+        if rt['mealie_lock'].locked(): return {'busy':True}
+        async with rt['mealie_lock']:
+            cfg=rt['mealie_config']
+            if not cfg.get('token') or not preferences(rt['data'])['recipes_enabled']: return mealie_sync.public_status(cfg)
+            stamp=dt_util.now().timestamp()
+            if not force and stamp-cfg.get('last_attempt',0)<cfg.get('interval',24)*3600: return mealie_sync.public_status(cfg)
+            owner=await hass.auth.async_get_user(cfg.get('owner',''))
+            if not policy.valid_user(owner) or not owner.is_admin:
+                rt['mealie_config']={};await mealie_store.async_save({});return {'enabled':False}
+            next_cfg={**cfg,'last_attempt':stamp}
+            try:
+                from homeassistant.helpers.aiohttp_client import async_get_clientsession
+                incoming,failed=await asyncio.wait_for(mealie_sync.fetch_recipes(async_get_clientsession(hass),cfg),timeout=300)
+                owner=await hass.auth.async_get_user(cfg['owner'])
+                if not policy.valid_user(owner) or not owner.is_admin or hass.data.get(DOMAIN) is not rt: raise ValueError('Sync authorization revoked')
+                def mutate(data,today):
+                    if not preferences(data)['recipes_enabled']: raise ValueError('Recipe module disabled')
+                    return mealie_sync.sync_recipes(data,incoming,cfg.get('baseline',{}))
+                baseline,report=await rt['apply'](mutate,'import')
+                next_cfg.update(baseline=baseline,last_run=dt_util.now().isoformat(),report={**report,'failed':failed,'found':len(incoming)})
+            except (ValueError,TypeError,ClientError,OSError,asyncio.TimeoutError,HomeAssistantError):
+                next_cfg['report']={'error':'Mealie sync failed; check connection and token'}
+            await mealie_store.async_save(next_cfg);rt['mealie_config']=next_cfg
+            return mealie_sync.public_status(next_cfg)
+    rt['run_mealie_sync']=run_mealie_sync
     async def refresh_week(now):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
@@ -438,6 +467,7 @@ async def async_setup_entry(hass,entry):
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_shopping_zones,second=20))
+    entry.async_on_unload(async_track_time_change(hass,run_mealie_sync,minute=35,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_timers,second=list(range(0,60,5))))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
     entry.async_on_unload(async_track_time_change(hass,recurring_finance,hour=0,minute=15,second=0))
@@ -1850,6 +1880,25 @@ async def ws_import(hass,connection,msg):
                 return len([x for x in data.get('shopping',[]) if not x.get('done')])-before
             added=await rt['apply'](mutate,'import')
             connection.send_result(msg['id'],{'added':added,'found':len(rows)}); return
+        if source=='mealie_sync':
+            if not connection.user.is_admin: raise ValueError('Administrator required')
+            action=p.get('action')
+            if action=='status': connection.send_result(msg['id'],mealie_sync.public_status(rt['mealie_config']));return
+            if action=='run':
+                if await authorize(hass,rt,connection,msg,'import') is None: return
+                result=await rt['run_mealie_sync'](dt_util.now(),True)
+                connection.send_result(msg['id'],result);return
+            if action not in ('configure','disable'): raise ValueError('Invalid sync action')
+            if rt['mealie_lock'].locked(): raise ValueError('Sync running; retry after completion')
+            async with rt['mealie_lock']:
+                if await authorize(hass,rt,connection,msg,'import') is None: return
+                if action=='disable': cfg={}
+                else:
+                    cfg=mealie_sync.clean_config(p,connection.user.id)
+                    old=rt['mealie_config']
+                    if old.get('url')==cfg['url']: cfg.update(baseline=old.get('baseline',{}))
+                await rt['mealie_store'].async_save(cfg);rt['mealie_config']=cfg
+                connection.send_result(msg['id'],mealie_sync.public_status(cfg));return
         if source=='mealie':
             if not connection.user.is_admin: raise ValueError('Nur Administratoren dürfen Rezepte importieren.')
             if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
