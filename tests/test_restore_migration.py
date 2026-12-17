@@ -59,4 +59,36 @@ class RestoreMigrationTests(unittest.TestCase):
         self.assertEqual(out['maintenance'][0]['counter_every'],0)
         self.assertNotIn('shopping_spend',out)
 
+    def test_avatar_only_restore_preserves_household_and_rejects_unknown_people(self):
+        import base64
+        from PIL import Image
+        image=io.BytesIO()
+        Image.new("RGB",(128,128),"green").save(image,format="PNG")
+        data=household()
+        data["people"][0]["avatar"]=planner.clean_avatar(base64.b64encode(image.getvalue()).decode())
+        payload=export_data(data,"avatars")
+        self.assertEqual(set(payload),{"avatars"})
+        current=household()
+        current["people"][0]["name"]="Renamed"
+        before=json.loads(json.dumps(current))
+        out,scope,counts=read_archive(archive({"format":"alltagshub","schema":1,"scope":"avatars","data":payload}),current,TODAY)
+        self.assertEqual(scope,"avatars")
+        self.assertEqual(counts,{"avatars":1})
+        self.assertEqual(out["people"][0]["avatar"],data["people"][0]["avatar"])
+        self.assertEqual(out["people"][0]["name"],"Renamed")
+        self.assertEqual(out["tasks"],current["tasks"])
+        self.assertEqual(out["weeks"],current["weeks"])
+        self.assertEqual(current,before)
+        payload["avatars"][0]["id"]="unknown"
+        with self.assertRaises(ValueError):
+            read_archive(archive({"format":"alltagshub","schema":1,"scope":"avatars","data":payload}),current,TODAY)
+    def test_recipe_archive_missing_media_rejected(self):
+        data=household()
+        from household_test.recipes import clean_recipe
+        ref="media:"+"a"*64
+        data["recipes"]=[{"id":"recipe-1","mela_id":"fixture-1",**clean_recipe({"title":"Soup"}),"images":[ref]}]
+        doc={"format":"alltagshub","schema":1,"scope":"kitchen","data":export_data(data,"kitchen")}
+        with self.assertRaises(ValueError):
+            read_archive(archive(doc),planner.initial(),TODAY)
+
 if __name__=='__main__': unittest.main()

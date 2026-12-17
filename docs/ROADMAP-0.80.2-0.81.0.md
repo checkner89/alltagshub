@@ -232,3 +232,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.12 follow-up: automatic personal layout history and portable settings
 - Separate private account-scoped layout history, 12-hour due check, 14 snapshots/account and 16 MiB global bound; snapshot before personal restore. Existing downloaded settings JSON can be previewed and restored using the same confirmation gate. Safe wall profile display settings and accessibility included; media source URLs and quick-action contents excluded, existing bindings preserved for matching profiles. UI and tests added. Avatar/media recovery, further migration and runtime/browser checks still open. No release.
+
+### 0.80.12 follow-up: scoped profile photo recovery
+- Added manual profile-photo-only ZIP backup scope to the existing administrator backup flow. Inline, metadata-free images are revalidated on restore and matched to existing household member IDs only; unknown IDs fail closed. No household plans, private data, or other member attributes are replaced. Existing full and kitchen ZIP archives include recipe media with checksums. Added avatar-only isolation and missing-media migration fixtures. Automatic settings/layout history intentionally excludes photo files; wall media source bindings remain outside portable settings. Exact-head test acceptance pending. No release.

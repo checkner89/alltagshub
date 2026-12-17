@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from time import monotonic
 from uuid import uuid4
 from PIL import Image
-from .planner import clean, clean_preferences, initial, ensure, clean_priority, clean_checklist, clean_project
+from .planner import clean, clean_preferences, initial, ensure, clean_priority, clean_checklist, clean_project, clean_avatar
 from .rooms import clean_rooms, assign_rooms
 from .shopping import clean_item
 from .pantry import clean_stock, amount, UNITS
@@ -22,9 +22,9 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':()}
+EXTRA={'all':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
-        'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
+        'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
     if not ok: raise ValueError('Ungültige oder nicht unterstützte Alltagshub-Sicherung.')
 def txt(v,n=200,required=False):
@@ -56,6 +56,8 @@ def refs(data):
     return {s for r in data.get('recipes',[]) for s in r['images'] if REF.fullmatch(s)}
 def export_data(data,scope):
     check(scope in SCOPES)
+    if scope=='avatars':
+        return {'avatars':[{'id':p['id'],'avatar':clean_avatar(p.get('avatar',''))} for p in data.get('people',[]) if p.get('avatar')]}
     result={k:deepcopy(data.get(k,{} if k in ('weeks','settings','xp_archive','reward_shop') else [])) for k in SCOPES[scope]}
     for key in EXTRA[scope]:
         if key in data: result[key]=deepcopy(data[key])
@@ -88,6 +90,13 @@ def validated(data,scope,current,today):
     legacy=scope=='all' and base in (expected-{'reward_shop'},expected-{'xp_archive'},expected-{'xp_archive','reward_shop'})
     check(base==expected or legacy)
     out=deepcopy(current) if scope!='all' else initial()
+    if scope=='avatars':
+        people={p['id']:p for p in out.get('people',[])}
+        for rid,row in identified(data['avatars'],100):
+            check(set(row)=={'id','avatar'} and rid in people and bool(row['avatar']))
+            people[rid]['avatar']=clean_avatar(row['avatar'])
+        out['revision']=current['revision']+1
+        return out
     if scope=='all':
         out['rooms']=clean_rooms(data['rooms'])
         pp,tt=clean(data['people'],assign_rooms(data['tasks'],out['rooms']),today)

@@ -7,6 +7,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 Recover selected household settings from local automatic snapshots without replacing household records.
 
 ### New
+- **Backup:** restore saved profile photos separately without replacing household plans or other member settings.
 - **Backup:** review and restore a twelve-hour settings history with configurable retention from the backup panel.
 - **Dashboard:** retain automatic personal layout history and restore your own layouts without granting access to other accounts.
 - **Backup:** inspect downloaded settings JSON and recover safe wall display preferences.
