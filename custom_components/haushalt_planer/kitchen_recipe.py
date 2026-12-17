@@ -5,6 +5,13 @@ import re
 
 NUTRIENTS = ('calories_kcal', 'protein_g', 'carbohydrate_g', 'fat_g', 'fiber_g', 'sugar_g', 'salt_g')
 MAX_ROWS = 200
+ALLERGENS = ('gluten','crustaceans','eggs','fish','peanuts','soy','milk','nuts','celery','mustard','sesame','sulphites','lupin','molluscs')
+
+def clean_allergen_codes(value):
+    if not isinstance(value,list) or len(value)>len(ALLERGENS) or any(not isinstance(x,str) or x not in ALLERGENS for x in value):
+        raise ValueError('Invalid allergen codes')
+    return [x for x in ALLERGENS if x in value]
+
 
 def _text(value, limit, required=False):
     if not isinstance(value, str) or len(value) > limit or any(c in value for c in '\r\n\0'):
@@ -116,6 +123,17 @@ def clean_kitchen_fields(value, out):
         out['ingredient_rows'] = rows
         if rows:
             out['ingredients'] = project_ingredients(rows)
+    if 'allergens' in value:
+        raw=value['allergens']
+        if not isinstance(raw,dict) or set(raw)-{'contains','may_contain','source'}: raise ValueError('Invalid allergen declaration')
+        contains=clean_allergen_codes(raw.get('contains',[])); traces=clean_allergen_codes(raw.get('may_contain',[]))
+        source=_text(raw.get('source',''),300)
+        out['allergens']={'contains':contains,'may_contain':[x for x in traces if x not in contains],'source':source}
+    if 'nutrition_source' in value:
+        source=value['nutrition_source']
+        if not isinstance(source,dict) or set(source)-{'kind','reference'} or source.get('kind') not in ('unknown','estimate','label','recipe_source'):
+            raise ValueError('Invalid nutrition source')
+        out['nutrition_source']={'kind':source['kind'],'reference':_text(source.get('reference',''),300)}
     if 'nutrition_values' in value:
         raw = value['nutrition_values']
         if not isinstance(raw, dict) or set(raw) - set(NUTRIENTS):

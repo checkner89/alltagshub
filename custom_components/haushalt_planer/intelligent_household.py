@@ -20,8 +20,10 @@ def dietary_rules(data, ids):
     if not set(ids)<=people.keys():
         raise ValueError("Unknown food profile")
     rules={k:set() for k in ("avoid","dislike","prefer","style")}
+    rules["allergen_codes"]=set()
     for pid in set(ids):
-        for key in rules:
+        rules["allergen_codes"].update(people[pid].get("food",{}).get("allergen_codes",[]))
+        for key in ("avoid","dislike","prefer","style"):
             value=people[pid].get("food",{}).get(key,"")
             rules[key].update(normalize(v) for v in re.split(r"[,;\n]+",value) if normalize(v))
     return rules
@@ -29,10 +31,14 @@ def dietary_rules(data, ids):
 def review_recipe(recipe,rules):
     # Substring match also catches compound words; not a complete allergen database.
     text=normalize(" ".join([recipe.get("title",""),recipe.get("ingredients",""),recipe.get("notes",""),recipe.get("instructions",""),recipe.get("text","")]))
-    return {"excluded":any(v in text for v in rules["avoid"]),
+    declaration=recipe.get("allergens") or {}
+    codes=set(rules.get("allergen_codes",[]))
+    declared=set(declaration.get("contains",[]))|set(declaration.get("may_contain",[]))
+    match=bool(codes&declared)
+    return {"excluded":match or any(v in text for v in rules["avoid"]),
             "disliked":any(v in text for v in rules["dislike"]),
             "preferred":sum(v in text for v in rules["prefer"]),
-            "review":bool(rules["avoid"] or rules["style"])}
+            "review":bool(rules["avoid"] or rules["style"] or codes), "allergen_conflict":match, "allergen_review":bool(codes)}
 
 def filtered_recipes(data,ids):
     rules=dietary_rules(data,ids)

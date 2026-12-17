@@ -436,7 +436,7 @@ def toggle_checklist(row,item,done):
 
 def clean_food(value):
     """Optional admin-managed dietary instructions, stored locally; no diagnosis fields."""
-    if not isinstance(value,dict) or set(value)-{"avoid","dislike","prefer","style"}:
+    if not isinstance(value,dict) or set(value)-{"avoid","dislike","prefer","style","allergen_codes"}:
         raise ValueError("Invalid food profile")
     result={}
     for key in ("avoid","dislike","prefer","style"):
@@ -444,6 +444,10 @@ def clean_food(value):
         if not isinstance(text,str) or len(text)>500:
             raise ValueError("Invalid food profile field")
         if text.strip(): result[key]=text.strip()
+    if "allergen_codes" in value:
+        from .kitchen_recipe import clean_allergen_codes
+        codes=clean_allergen_codes(value["allergen_codes"])
+        if codes: result["allergen_codes"]=codes
     return result
 
 def planning_tags(value):
