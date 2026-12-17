@@ -38,3 +38,21 @@ class SettingsRecoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError): recovery.validate_layout(doc,"bob",[])
         bad=deepcopy(doc);bad["layout"]["start"]="week"
         with self.assertRaises(ValueError): recovery.validate_layout(bad,"alice",[])
+
+    def test_automatic_layout_history_and_owner_isolation(self):
+        from household_test.dashboard import default_layout
+        now=datetime(2026,12,17,tzinfo=timezone.utc)
+        history,changed=recovery.capture_layout(None,"alice",default_layout(),[],now)
+        self.assertTrue(changed)
+        self.assertFalse(recovery.capture_layout(history,"alice",default_layout(),[],now+timedelta(hours=1))[1])
+        rid=history["alice"][0]["id"]
+        self.assertEqual(recovery.find_layout(history,"alice",rid)["owner"],"alice")
+        with self.assertRaises(ValueError): recovery.find_layout(history,"bob",rid)
+    def test_wall_profile_backup_excludes_action_content_and_preserves_bindings(self):
+        settings={"wall_profiles":[{"id":"kitchen","name":"Kitchen","experience":{"mode":"website","source":"https://example.invalid/path","actions":[{"id":"note","title":"Note","kind":"info","content":"SENSITIVE"}]}}]}
+        history,_=recovery.capture(None,settings,datetime.now(timezone.utc))
+        row=history["snapshots"][0]
+        self.assertNotIn("SENSITIVE",repr(row))
+        self.assertNotIn("example.invalid",repr(row))
+        restored=recovery.restored(settings,row)
+        self.assertEqual(restored["wall_profiles"][0]["experience"]["actions"][0]["content"],"SENSITIVE")

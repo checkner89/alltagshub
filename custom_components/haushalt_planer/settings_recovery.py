@@ -8,6 +8,7 @@ from uuid import uuid4
 from .planner import clean_preferences
 
 KEYS=("planned_time","actual_time","guide_done","vacation_mode","vacations","shopping_enabled","pantry_enabled","recipes_enabled","meals_enabled","maintenance_enabled","challenges_enabled","projects_enabled","rewards_enabled","holiday_region","holiday_school","holiday_public","ha_lists","wall_idle","wall_night","wall_tasks","wall_calendar","wall_meals","wall_shopping","wall_weather","wall_forecast","wall_empty_people")
+WALL_KEYS=("wall_profiles","wall_accessibility")
 DEFAULT_RETENTION=14
 MAX_BYTES=128*1024
 
@@ -16,8 +17,18 @@ def retention(value):
     return value
 
 def select_settings(settings):
-    checked=clean_preferences({k:deepcopy(v) for k,v in settings.items() if k in KEYS})
-    return {k:checked[k] for k in KEYS if k in checked}
+    checked=clean_preferences({k:deepcopy(v) for k,v in settings.items() if k in KEYS+WALL_KEYS})
+    result={k:checked[k] for k in KEYS if k in checked}
+    if "wall_profiles" in settings:
+        profiles=[]
+        for row in checked["wall_profiles"]:
+            safe={k:deepcopy(v) for k,v in row.items() if k!="experience"}
+            if "experience" in row:
+                safe["experience"]={**row["experience"],"mode":"clock","source":"","actions":[]}
+            profiles.append(safe)
+        result["wall_profiles"]=profiles
+    if "wall_accessibility" in settings: result["wall_accessibility"]=checked["wall_accessibility"]
+    return result
 
 def digest(value):
     raw=json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
@@ -31,7 +42,7 @@ def validate(record):
     created=datetime.fromisoformat(record["created"])
     if created.tzinfo is None: raise ValueError("Invalid snapshot date")
     values=record["settings"]
-    if not isinstance(values,dict) or not set(values)<=set(KEYS) or select_settings(values)!=values: raise ValueError("Invalid settings fields")
+    if not isinstance(values,dict) or not set(values)<=set(KEYS+WALL_KEYS) or select_settings(values)!=values: raise ValueError("Invalid settings fields")
     if not isinstance(record["checksum"],str) or not hmac.compare_digest(digest({k:v for k,v in record.items() if k!="checksum"}),record["checksum"]): raise ValueError("Snapshot checksum mismatch")
     return deepcopy(record)
 
@@ -70,7 +81,14 @@ def preview(settings,record):
 
 def restored(settings,record):
     result=deepcopy(settings)
-    result.update(validate(record)["settings"])
+    values=validate(record)["settings"]
+    if "wall_profiles" in values:
+        existing={p["id"]:p for p in settings.get("wall_profiles",[])}
+        for row in values["wall_profiles"]:
+            previous=existing.get(row["id"],{})
+            if "experience" in previous:
+                row["experience"]={**row.get("experience",previous["experience"]),"mode":previous["experience"]["mode"],"source":previous["experience"]["source"],"actions":deepcopy(previous["experience"]["actions"])}
+    result.update(values)
     return result
 
 def layout_document(layout,owner,people):
@@ -86,3 +104,35 @@ def validate_layout(document,owner,people):
     if not isinstance(document["checksum"],str) or not hmac.compare_digest(document["checksum"],digest({k:v for k,v in document.items() if k!="checksum"})):
         raise ValueError("Layout checksum mismatch")
     return clean_layout(document["layout"],people)
+
+def layout_history(raw):
+    if raw is None: return {}
+    if not isinstance(raw,dict) or len(raw)>1000: raise ValueError("Invalid layout history")
+    digest_limit(raw)
+    for owner,rows in raw.items():
+        if not isinstance(owner,str) or not owner or len(owner)>128 or not isinstance(rows,list) or len(rows)>14: raise ValueError("Invalid layout history")
+        seen=set()
+        for row in rows:
+            if not isinstance(row,dict) or set(row)!={"id","created","document"}: raise ValueError("Invalid layout snapshot")
+            if not isinstance(row["id"],str) or len(row["id"])!=32 or any(ch not in "0123456789abcdef" for ch in row["id"]) or row["id"] in seen or datetime.fromisoformat(row["created"]).tzinfo is None: raise ValueError("Invalid layout snapshot")
+            seen.add(row["id"])
+            doc=row["document"]
+            if not isinstance(doc,dict) or doc.get("owner")!=owner or doc.get("format")!="alltagshub-personal-layout" or doc.get("schema")!=1 or not isinstance(doc.get("checksum"),str) or not hmac.compare_digest(doc["checksum"],digest({k:v for k,v in doc.items() if k!="checksum"})): raise ValueError("Invalid layout snapshot")
+    return deepcopy(raw)
+
+def digest_limit(history):
+    if len(json.dumps(history,ensure_ascii=False,allow_nan=False).encode())>16*1024*1024: raise ValueError("Layout history storage limit reached")
+
+def capture_layout(history,owner,layout,people,now,force=False):
+    history=layout_history(history)
+    rows=history.get(owner,[])
+    if rows and not force and now-datetime.fromisoformat(rows[-1]["created"])<timedelta(hours=12): return history,False
+    document=layout_document(layout,owner,people)
+    history[owner]=(rows+[{"id":uuid4().hex,"created":now.astimezone(timezone.utc).isoformat(),"document":document}])[-14:]
+    digest_limit(history)
+    return history,True
+
+def find_layout(history,owner,rid):
+    row=next((x for x in history.get(owner,[]) if x["id"]==rid),None)
+    if row is None: raise ValueError("Personal snapshot not found")
+    return deepcopy(row["document"])

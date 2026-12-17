@@ -229,3 +229,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.12 follow-up: settings recovery and personal layout UI
 - Admin backup panel offers history, manual capture, retention, JSON download, change preview and confirmed recovery. Separate personal dashboard JSON export/preview/restore bound to the same account and current layout hash; no cross-account layout exports. Explicit unencrypted download warning; includes widget notes. No automatic personal layout history, portable settings upload, wall profile or avatar media recovery yet. New regression fixture, bilingual guides and changelogs. Exact-head tests and mobile screenshots pending. No release.
+
+### 0.80.12 follow-up: automatic personal layout history and portable settings
+- Separate private account-scoped layout history, 12-hour due check, 14 snapshots/account and 16 MiB global bound; snapshot before personal restore. Existing downloaded settings JSON can be previewed and restored using the same confirmation gate. Safe wall profile display settings and accessibility included; media source URLs and quick-action contents excluded, existing bindings preserved for matching profiles. UI and tests added. Avatar/media recovery, further migration and runtime/browser checks still open. No release.

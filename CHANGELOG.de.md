@@ -8,7 +8,8 @@ Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen
 
 ### Neu
 - **Datensicherung:** Prüfe den zwölfstündigen Einstellungsverlauf und stelle Einstellungen mit konfigurierbarer Aufbewahrung wieder her.
-- **Startseite:** Lade deine persönliche Ansicht herunter, prüfe sie und stelle sie wieder her, ohne anderen Konten Zugriff zu geben.
+- **Startseite:** Nutze automatische persönliche Layout-Sicherungen und stelle deine Ansicht wieder her, ohne anderen Konten Zugriff zu geben.
+- **Datensicherung:** Prüfe heruntergeladene Einstellungs-JSONs und stelle sichere Wanddisplay-Einstellungen wieder her.
 
 ## 0.80.11
 

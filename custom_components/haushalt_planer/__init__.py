@@ -326,9 +326,14 @@ async def async_setup_entry(hass,entry):
     except (ValueError,TypeError,KeyError,OSError):
         recovery_history=None;recovery_error=True
         _LOGGER.warning('Alltagshub settings backup history could not be validated; existing history is not overwritten')
+    layout_recovery_store=Store(hass,1,DOMAIN+'_layout_recovery',private=True)
+    try: layout_recovery_history=settings_recovery.layout_history(await layout_recovery_store.async_load())
+    except (ValueError,TypeError,KeyError,OSError):
+        layout_recovery_history=None
+        _LOGGER.warning('Alltagshub personal layout history invalid; existing history preserved')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source,with_media=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -631,7 +636,24 @@ async def async_setup_entry(hass,entry):
                     await recovery_store.async_save(history);rt['recovery_history']=history
             except (ValueError,TypeError,KeyError,OSError):
                 _LOGGER.warning('Alltagshub automatic settings backup failed')
+    async def recover_layout_tick(now):
+        async with rt['lock'],rt['dashboard_lock']:
+            if hass.data.get(DOMAIN) is not rt or rt['layout_recovery_history'] is None: return
+            history=rt['layout_recovery_history']; changed=False
+            for account in await hass.auth.async_get_users():
+                if not policy.valid_user(account) or policy.profile_for(rt['policy'],account)['role'] in policy.RESTRICTED or account.id not in rt['layouts']: continue
+                try:
+                    history,added=settings_recovery.capture_layout(history,account.id,user_layout(rt['layouts'],account.id,rt['data']['people']),rt['data']['people'],dt_util.now())
+                    changed=changed or added
+                except (ValueError,TypeError,KeyError):
+                    _LOGGER.warning('Alltagshub personal layout snapshot skipped')
+            if changed:
+                try:
+                    await layout_recovery_store.async_save(history);rt['layout_recovery_history']=history
+                except (OSError,ValueError): _LOGGER.warning('Alltagshub personal layout history save failed')
     await recover_settings_tick(dt_util.now())
+    await recover_layout_tick(dt_util.now())
+    entry.async_on_unload(async_track_time_change(hass,recover_layout_tick,minute=1,second=5))
     entry.async_on_unload(async_track_time_change(hass,recover_settings_tick,minute=0,second=5))
     entry.async_on_unload(async_track_time_change(hass,refresh_issues,minute=10,second=0))
     entry.async_on_unload(async_call_later(hass,120,refresh_issues))
@@ -1285,7 +1307,7 @@ async def ws_backup(hass,connection,msg):
         if not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))):
             connection.send_error(msg['id'],'unauthorized','Einstellungen sind gesperrt.'); return
         try:
-            if action in ('settings_history','settings_capture','settings_retention','settings_download','settings_preview','settings_restore'):
+            if action in ('settings_history','settings_capture','settings_retention','settings_download','settings_preview','settings_restore','settings_file_preview','settings_file_restore'):
                 if rt['recovery_error']: raise ValueError('Settings history is invalid; existing data preserved')
                 history=rt['recovery_history']
                 if action=='settings_history': result=settings_recovery.listing(history)
@@ -1301,9 +1323,9 @@ async def ws_backup(hass,connection,msg):
                     await rt['recovery_store'].async_save(history);rt['recovery_history']=history
                     result=settings_recovery.listing(history)
                 else:
-                    record=settings_recovery.find(history,p.get('id'))
+                    record=settings_recovery.validate(p.get('document')) if action in ('settings_file_preview','settings_file_restore') else settings_recovery.find(history,p.get('id'))
                     if action=='settings_download': result={'snapshot':record}
-                    elif action=='settings_preview':
+                    elif action in ('settings_preview','settings_file_preview'):
                         previews=rt.setdefault('recovery_previews',{})
                         now=monotonic()
                         for key in list(previews):
@@ -1382,6 +1404,13 @@ async def ws_dashboard(hass,connection,msg):
         try:
             people=rt['data']['people']
             if p.get('action')=='get': result=user_layout(rt['layouts'],user,people)
+            elif p.get('action')=='layout_history':
+                history=rt['layout_recovery_history']
+                if history is None: raise ValueError('Personal history unavailable')
+                result={'snapshots':[{'id':x['id'],'created':x['created']} for x in reversed(history.get(user,[]))]}
+            elif p.get('action')=='layout_snapshot':
+                if rt['layout_recovery_history'] is None: raise ValueError('Personal history unavailable')
+                result=settings_recovery.find_layout(rt['layout_recovery_history'],user,p.get('id'))
             elif p.get('action')=='layout_export':
                 result=settings_recovery.layout_document(user_layout(rt['layouts'],user,people),user,people)
             elif p.get('action')=='layout_preview':
@@ -1392,6 +1421,9 @@ async def ws_dashboard(hass,connection,msg):
                 before=user_layout(rt['layouts'],user,people)
                 proposed=settings_recovery.validate_layout(p.get('document'),user,people)
                 if p.get('confirmation')!='RESTORE' or p.get('before_hash')!=settings_recovery.digest(before) or p.get('document_hash')!=p['document']['checksum']: raise ValueError('Review current layout preview and confirm restore')
+                if rt['layout_recovery_history'] is None: raise ValueError('Personal history unavailable')
+                history,_=settings_recovery.capture_layout(rt['layout_recovery_history'],user,before,people,dt_util.now(),True)
+                await rt['layout_recovery_store'].async_save(history);rt['layout_recovery_history']=history
                 layouts={**rt['layouts'],user:proposed}
                 if len(layouts)>1000: raise ValueError('Too many layouts')
                 await rt['dashboard_store'].async_save(layouts);rt['layouts']=layouts;result=proposed

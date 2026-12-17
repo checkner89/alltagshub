@@ -8,7 +8,8 @@ Recover selected household settings from local automatic snapshots without repla
 
 ### New
 - **Backup:** review and restore a twelve-hour settings history with configurable retention from the backup panel.
-- **Dashboard:** download, inspect and restore your own personal layout without granting access to other accounts.
+- **Dashboard:** retain automatic personal layout history and restore your own layouts without granting access to other accounts.
+- **Backup:** inspect downloaded settings JSON and recover safe wall display preferences.
 
 ## 0.80.11
 
