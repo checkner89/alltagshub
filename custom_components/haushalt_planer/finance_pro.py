@@ -204,3 +204,71 @@ def change_opening_balance(data, payload, user):
     book["opening_balances"] = balances
     book["revision"] += 1
     return True
+
+def clean_archive(book, archive):
+    """Validate a portable ledger without granting any permissions."""
+    if not isinstance(archive, dict):
+        raise ValueError("Invalid archive")
+    splits, settlements = archive.get("splits", {}), archive.get("settlements", {})
+    if not isinstance(splits, dict) or not isinstance(settlements, dict) or len(splits)>10000 or len(settlements)>1000:
+        raise ValueError("Invalid archive")
+    aliases = set()
+    def alias(value):
+        if not isinstance(value, str) or value not in {f"participant-{i}" for i in range(1,22)}:
+            raise ValueError("Invalid archive participant")
+        aliases.add(value)
+        return value
+    clean_splits, clean_settlements = {}, {}
+    for key, row in splits.items():
+        identifier(key)
+        if not isinstance(row, dict) or row.get("entry_id") != key or not isinstance(row.get("shares"), dict):
+            raise ValueError("Invalid archived split")
+        shares = {alias(k):v for k,v in row["shares"].items()}
+        mode = row.get("mode","equal")
+        if mode=="equal":
+            shares = dict.fromkeys(shares,1)
+        clean_splits[key] = {"entry_id":key,"payer":alias(row.get("payer")),"shares":shares,"mode":mode}
+    for key, row in settlements.items():
+        identifier(key)
+        if not isinstance(row,dict) or row.get("id")!=key:
+            raise ValueError("Invalid archived settlement")
+        clean_settlements[key] = {"id":key,"sender":alias(row.get("sender")),"recipient":alias(row.get("recipient")),"amount":integer(row.get("amount"),1,10**11),"date":day(row.get("date"))}
+    virtual = {"owner":"archive-owner","members":sorted(aliases),"entries":book["entries"]}
+    split_balances(virtual,clean_splits.values(),clean_settlements.values())
+    return {"splits":clean_splits,"settlements":clean_settlements,"participants":sorted(aliases)}
+
+
+def activate_archive(data, payload, user):
+    book = require(data.get("books",{}),payload.get("book_id"),user,True)
+    expected_revision(book,payload)
+    if payload.get("confirmation")!="RESTORE" or not book.get("shared_ledger_archive"):
+        raise ValueError("Confirmation required")
+    if book.get("splits") or book.get("settlements"):
+        raise ValueError("Existing shared ledger")
+    archive=clean_archive(book,book["shared_ledger_archive"])
+    mapping=payload.get("mapping")
+    allowed={book["owner"],*book.get("members",[])}
+    if not isinstance(mapping,dict) or set(mapping)!=set(archive["participants"]) or any(not isinstance(v,str) or v not in allowed for v in mapping.values()) or len(set(mapping.values()))!=len(mapping):
+        raise ValueError("Map each participant to a different authorized member")
+    splits={k:{**v,"payer":mapping[v["payer"]],"shares":{mapping[p]:a for p,a in v["shares"].items()}} for k,v in archive["splits"].items()}
+    settlements={k:{**v,"sender":mapping[v["sender"]],"recipient":mapping[v["recipient"]]} for k,v in archive["settlements"].items()}
+    split_balances(book,splits.values(),settlements.values())
+    book.update(splits=splits,settlements=settlements)
+    del book["shared_ledger_archive"]
+    book["revision"]+=1
+    return True
+
+
+def expense_analysis(book, month):
+    """Booked monthly category changes, excluding planned transactions."""
+    day(month+"-01")
+    year, m=map(int,month.split("-"))
+    previous=f"{year-1:04d}-12" if m==1 else f"{year:04d}-{m-1:02d}"
+    sums=defaultdict(lambda:[0,0])
+    for row in book["entries"].values():
+        if row["status"]!="booked" or row["direction"]!="expense":
+            continue
+        key=row["date"][:7]
+        if key in (month,previous):
+            sums[row["category"]][int(key==previous)]+=row["amount"]
+    return sorted(({"category":k,"current":v[0],"previous":v[1],"change":v[0]-v[1]} for k,v in sums.items()),key=lambda r:(-abs(r["change"]),r["category"]))[:40]

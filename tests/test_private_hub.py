@@ -133,6 +133,27 @@ class PrivateHubTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.m("finance",user="other",area="opening_balance",action="set",book_id=self.book,revision=2,month="2026-11",amount=0)
 
+    def test_finance_archive_explicit_mapping(self):
+        self.m("finance",action="share",id=self.book,revision=0,members=["partner"])
+        self.entry(100)
+        book=self.data["books"][self.book]
+        eid=next(iter(book["entries"]))
+        self.m("finance",area="split",action="set",id=eid,book_id=self.book,revision=book["revision"],payer="parent",shares={"parent":1,"partner":1})
+        doc=hub.export_record(self.data,"finance","parent",self.book)
+        new=hub.restore_record(self.data,"finance","parent",self.users,doc,self.now)
+        restored=self.data["books"][new]
+        self.assertEqual(restored["members"],[])
+        self.assertEqual(self.detail("finance",new)["finance_pro"]["balances"],{"parent":0})
+        mapping={"participant-1":"parent","participant-2":"partner"}
+        def activate():
+            return self.m("finance",area="ledger_archive",action="restore",confirmation="RESTORE",book_id=new,revision=restored["revision"],mapping=mapping)
+        with self.assertRaises(ValueError): activate()
+        self.m("finance",action="share",id=new,revision=restored["revision"],members=["partner"])
+        self.assertTrue(activate())
+        self.assertEqual(self.detail("finance",new)["finance_pro"]["balances"],{"parent":50,"partner":-50})
+        self.assertNotIn("shared_ledger_archive",restored)
+        self.assertEqual(self.detail("finance",new)["finance_pro"]["expense_analysis"][0]["current"],100)
+
     def test_money_and_budget(self):
         self.entry(10); self.entry(20); self.entry(100,"income")
         self.entry(50,status="planned")

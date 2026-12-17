@@ -78,6 +78,9 @@ export function installFinanceUI(Panel,locale){
   const balances=pro?.balances||{},people=Object.keys(balances);
   const person=id=>{const users=this.privateMembers||[];return (Array.isArray(users)?users.find(x=>x.id===id)?.name:null)||this.data?.users?.find?.(x=>x.id===id)?.name||id};
   const options=people.map(id=>'<option value="'+esc(id)+'">'+esc(person(id))+'</option>').join('');
+  if(r.can_manage&&r.archive_participants?.length){
+   extra+='<section data-page-section="finance-archive"><h2>'+t('Kostenteilung wiederherstellen','Restore expense sharing')+'</h2><p>'+t('Ordne die archivierten Personen bereits freigegebenen Mitgliedern zu. Es werden keine Freigaben erstellt.','Map archived participants to existing authorized members. No access is granted.')+'</p><div class="fields">'+r.archive_participants.map((id,i)=>'<label>'+t('Person','Participant')+' '+(i+1)+'<select data-archive-person="'+esc(id)+'"><option value="">'+t('Bitte wählen','Choose')+'</option>'+options+'</select></label>').join('')+'</div><div class="private-actions">'+button('private-fin-archive',t('Kostenteilung wiederherstellen','Restore expense sharing'))+'</div></section>';
+  }
   if(people.length>1){
    extra+='<section data-page-section="finance-splits"><h2>'+t('Kostenteilung','Expense sharing')+'</h2><p class="muted">'+t('Positive Beträge stehen dir zu. Negative Beträge sind noch auszugleichen.','Positive amounts are owed to you. Negative amounts are still to be settled.')+'</p>';
    for(const id of people)extra+='<article class="private-row"><div class="private-row-main"><strong>'+esc(person(id))+'</strong></div><strong>'+money(balances[id])+'</strong></article>';
@@ -100,6 +103,9 @@ export function installFinanceUI(Panel,locale){
    }
    extra+='</section>';
   }
+  if(pro?.expense_analysis?.length){extra+='<section data-page-section="finance-category-trends"><h2>'+t('Ausgaben im Monatsvergleich','Monthly expense comparison')+'</h2><p class="muted">'+t('Gebuchte Ausgaben nach Kategorie im Vergleich zum Vormonat.','Booked expenses by category compared with the previous month.')+'</p>';
+   for(const x of pro.expense_analysis)extra+='<article class="private-row"><div class="private-row-main"><strong>'+esc(x.category)+'</strong><small>'+t('Vormonat','Previous month')+' '+money(x.previous)+' · '+t('Ausgewählter Monat','Selected month')+' '+money(x.current)+'</small></div><strong>'+money(x.change)+'</strong></article>';
+   extra+='</section>'}
   return base+bankSection(this,r)+extra;
  };
  Panel.prototype.privateRows=function(items,kind){
@@ -132,6 +138,7 @@ export function installFinanceUI(Panel,locale){
   if(this.privateDraft){this.privateError=t('Bitte zuerst den Entwurf speichern oder verwerfen.','Save or discard the draft first.');this.render();return}
   const row=r.templates?.find(x=>x.id===k),base={book_id:r.id,revision:r.revision};
   const pro=r.finance_pro||{},people=Object.keys(pro.balances||{});
+  if(a==='private-fin-archive'&&r.can_manage){try{const mapping=Object.fromEntries([...this.shadowRoot.querySelectorAll('[data-archive-person]')].map(el=>[el.dataset.archivePerson,el.value]));if(Object.values(mapping).some(v=>!v)||new Set(Object.values(mapping)).size!==Object.keys(mapping).length)throw Error(t('Ordne jede Person eindeutig zu.','Assign each participant uniquely.'));if(await this.confirmDialog(t('Archivierte Kostenteilung für dieses Buch wiederherstellen?','Restore archived expense sharing for this book?')))await this.privateWrite({...base,area:'ledger_archive',action:'restore',confirmation:'RESTORE',mapping},false)}catch(e){this.privateError=e.message;this.render()}return}
   if((a==='private-fin-opening'||a==='private-fin-opening-clear')&&r.can_manage){try{let payload={...base,area:'opening_balance',month:r.month,action:a.endsWith('clear')?'delete':'set'};if(payload.action==='set'){const v=(this.shadowRoot.querySelector('[data-pro-field="opening"]')?.value||'').trim();if(!/^-?\d+(?:[.,]\d{1,2})?$/.test(v))throw Error(t('Gib einen Eurobetrag ein.','Enter an amount in euros.'));const [whole,fraction='']=v.replace(/^-/,'').replace(',','.').split('.');payload.amount=(v.startsWith('-')?-1:1)*(Number(whole)*100+Number(fraction.padEnd(2,'0')))}await this.privateWrite(payload,false)}catch(e){this.privateError=e.message;this.render()}return}
   if(a==='private-fin-candidate'){const x=pro.recurring?.[Number(k)];if(x)this.privateOpenDraft('template',{title:x.note,direction:'expense',amount:(x.amount/100).toFixed(2),category:x.category,frequency:'monthly',next_date:this.data.today,automatic:'no',note:x.note});return}
   if(a==='private-fin-split'&&r.can_manage){const x=r.rows?.find(x=>x.id===k);if(!x)return;const old=pro.splits?.[k];this.privateOpenDraft('split',{id:k,edit:!!old,payer:old?.payer||r.owner,mode:old?.mode||'equal',originalMode:old?.mode||'equal',shares:old?.shares||Object.fromEntries(people.map(id=>[id,1])),amount:x.amount});return}

@@ -12,7 +12,8 @@ Teilt eure Haushaltsausgaben auf und seht, welche Buchungen ihr für die kommend
 
 ### Verbessert
 - **Finanzen:** Gib Anteile in Euro oder Prozent ein und ergänze den Anfangssaldo für erwartete Monatsendstände.
-- **Finanzen:** Private JSON-Exporte enthalten ein pseudonymisiertes Archiv der Kostenteilung.
+- **Finanzen:** Stelle archivierte Kostenaufteilungen durch eindeutige Zuordnung berechtigter Mitglieder wieder her.
+- **Finanzen:** Vergleiche gebuchte Kategorieausgaben mit dem Vormonat.
 
 ### Technisches
 - **Finanzen:** Centgenaue Berechnungen, Zugriffsprüfungen und Regressionstestfälle ergänzt.

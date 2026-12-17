@@ -12,7 +12,8 @@ Share household expenses and see what you have planned for the coming months.
 
 ### Improved
 - **Finances:** enter shares in euros or percentages and add a monthly opening balance to see projected month-end balances.
-- **Finances:** private JSON exports retain a pseudonymised shared ledger archive for reference.
+- **Finances:** restore archived expense shares by explicitly mapping participants to authorized book members.
+- **Finances:** compare booked category expenses with the previous month.
 
 ### Under the hood
 - **Finances:** add integer cent calculations, access checks and regression fixtures.
