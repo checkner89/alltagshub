@@ -69,3 +69,6 @@ connected_confirm:
       required: true
       selector:
         boolean:
+
+connected_audit:
+  fields: {}

@@ -35,7 +35,7 @@ def change_family(data, payload, user, active_users):
         birth=payload.get("birth","")
         old_kind=profile.get("profile_type","baby")
         kind=profile_type(payload.get("profile_type",old_kind))
-        if (kind=="pet")!=(old_kind=="pet"): raise ValueError("Pet profile type cannot be changed")
+        if (kind=="pet")!=(old_kind=="pet") and (profile.get("events") or profile.get("members")): raise ValueError("Only empty unshared profiles can change pet type")
         if (kind=="personal")!=(old_kind=="personal"): raise ValueError("Personal profile type cannot be changed")
         values={"name":text(payload.get("name"),80,True),"birth":day(birth) if birth else "","profile_type":kind}
     elif action=="share":

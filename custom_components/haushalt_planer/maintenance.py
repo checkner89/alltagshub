@@ -126,8 +126,10 @@ def change_maintenance(data,payload,today,actor=''):
     if action=='maintenance_edit':
         if item['archived'] or item['completed']: raise ValueError('Wartung ist abgeschlossen oder archiviert.')
         value=clean_entry(data,payload)
-        if value['entity']!=item.get('entity') or value['counter_every']!=item.get('counter_every',0) or not value['counter_every']:
+        if value['entity']!=item.get('entity') or not value['counter_every']:
             item.pop('counter_last',None); item.pop('counter_triggered',None)
+        elif value['counter_every']!=item.get('counter_every',0):
+            item.pop('counter_triggered',None)
         if any(value[k]!=item.get(k,default) for k,default in (('entity',''),('threshold_mode','none'),('threshold_value',0),('threshold_unit',''))):
             item.pop('threshold_triggered',None)
         item.update(value)

@@ -38,3 +38,15 @@ def verify_preview(data,preview):
     current=task_preview(data,preview["id"])
     if current!=preview: raise ValueError("Task changed; request a new preview")
     return find_task_id(data,preview["id"])
+
+def record_audit(data,action,actor,now,record_id=""):
+    """Bounded local metadata only; never persist credentials or content."""
+    if action not in ("task_completed","todo_import","calendar_import","tandoor_import","grocy_import"):
+        raise ValueError("Invalid connected audit action")
+    if not isinstance(actor,str) or not actor or len(actor)>128: raise ValueError("Invalid actor")
+    entries=data.setdefault("connected_audit",[])
+    entries.append({"action":action,"actor":actor,"at":now.isoformat(),"record_id":str(record_id)[:200]})
+    del entries[:-200]
+
+def audit_view(data):
+    return [dict(row) for row in data.get("connected_audit",[])[-200:]]

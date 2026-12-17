@@ -191,12 +191,21 @@ async def async_setup(hass,config):
                 complete_checked(updated,row,True,dt_util.now());row['completion_source']='action'
                 ensure_after(updated,dt_util.now().date())
             except (ValueError,PermissionError): raise HomeAssistantError('Task changed or unauthorized') from None
+            connected_household.record_audit(updated,'task_completed',user.id,dt_util.now(),record[2]['id'])
             updated['revision']+=1
             await rt['store'].async_save(updated);rt['data']=updated
             del rt['connected_previews'][call.data['confirmation_token']]
             publish_metrics(hass,rt)
         fire_changes(hass,previous,updated,'action')
         return {'completed':True,'id':record[2]['id']}
+    async def connected_audit(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up')
+        async with rt['lock']:
+            user,role=await connected_identity(call,rt)
+            if not user.is_admin: raise HomeAssistantError('Administrator required')
+            return {'events':connected_household.audit_view(rt['data'])}
+    hass.services.async_register(DOMAIN,'connected_audit',connected_audit,schema=vol.Schema({}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'connected_overview',connected_overview,schema=vol.Schema({}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'connected_preview',connected_preview,schema=vol.Schema({vol.Required('task_id'):vol.All(str,vol.Length(min=1,max=200))}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'connected_confirm',connected_confirm,schema=vol.Schema({vol.Required('confirmation_token'):vol.All(str,vol.Length(min=32,max=32)),vol.Required('confirmed'):bool}),supports_response=SupportsResponse.ONLY)
@@ -2134,7 +2143,7 @@ async def ws_import(hass,connection,msg):
                 if not preview or preview[0]<=monotonic() or preview[1]!=connection.user.id or preview[2]!=rt['data']['revision']: raise ValueError('Import preview expired or changed')
                 previous=rt['data'];updated=deepcopy(previous)
                 if not preferences(updated)['pantry_enabled']: raise ValueError('Pantry disabled')
-                report=grocy_import.sync_stock(updated,preview[4],preview[3]);updated['revision']+=1
+                report=grocy_import.sync_stock(updated,preview[4],preview[3]);connected_household.record_audit(updated,'grocy_import',connection.user.id,dt_util.now());updated['revision']+=1
                 await rt['store'].async_save(updated);rt['data']=updated
                 del rt['grocy_previews'][ticket];publish_metrics(hass,rt)
             fire_changes(hass,previous,updated,'import')
@@ -2169,7 +2178,7 @@ async def ws_import(hass,connection,msg):
                 previous=rt['data'];updated=deepcopy(previous)
                 if not preferences(updated)['recipes_enabled']: raise ValueError('Recipe module disabled')
                 baseline,report=mealie_sync.sync_recipes(updated,preview[3],updated.get('tandoor_baseline',{}))
-                updated['tandoor_baseline']=baseline;updated['revision']+=1
+                updated['tandoor_baseline']=baseline;connected_household.record_audit(updated,'tandoor_import',connection.user.id,dt_util.now());updated['revision']+=1
                 await rt['store'].async_save(updated);rt['data']=updated
                 del rt['tandoor_previews'][ticket];publish_metrics(hass,rt)
             fire_changes(hass,previous,updated,'import')
