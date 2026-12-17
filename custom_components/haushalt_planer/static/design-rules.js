@@ -490,6 +490,14 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall-saver[data-position=center] .wall-saver-info{top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
 :host .wall-saver-overlay{font-size:clamp(16px,2vw,24px);overflow-wrap:anywhere}
 @media(max-width:600px){:host .wall-top{flex-wrap:wrap}:host .wall-top .wall-quick-actions{max-width:100%;order:3;justify-content:flex-start;margin-left:0}:host .wall-action-panel{padding:16px}}
+:host .wall-experience-editor{border:1px solid var(--line);border-radius:var(--radius-control,12px);padding:12px;min-width:0}
+:host .wall-experience-editor>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+:host .wall-experience-fields,:host .wall-quick-editor{display:grid;gap:12px;min-width:0}
+:host .wall-quick-editor{padding:12px;border:1px solid var(--line);border-radius:var(--radius-control,12px)}
+:host .wall-experience-fields :is(input:not([type=checkbox]),select,textarea){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+:host .wall-position-grid{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:240px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+:host .wall-position-grid button{height:44px;min-width:44px;border-radius:8px;border:1px dashed var(--line);background:var(--surface)}
+:host .wall-position-grid button[aria-pressed=true]{background:var(--accent);border:1px solid var(--accent)}
 :host .wall-pin{overflow:auto;box-sizing:border-box;overscroll-behavior:contain}
 :host .wall-pin-panel{box-sizing:border-box;max-width:100%;margin:auto}
 :host .wall-pin-status{margin:0;text-align:center;overflow-wrap:anywhere;line-height:1.45}

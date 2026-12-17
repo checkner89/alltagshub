@@ -59,7 +59,7 @@ function today(p){return p.data?.today||isoDay(new Date())}
 export async function startWall(p,fromClick=true){
  if(!canWall(p))return;
  if(!p.wallMode)clearWall(p);
- const s=state(p);p.wallMode=true;s.saver=false;s.lastInput=Date.now();s.pinOpen=false;
+ const s=state(p);p.wallMode=true;s.saver=false;s.actionId='';s.lastInput=Date.now();s.pinOpen=false;
  if(fromClick){try{if(!p.ownerDocument?.fullscreenElement&&p.requestFullscreen)await p.requestFullscreen({navigationUI:'hide'})}catch{}}
  if(!current(p,s)||!p.wallMode)return;
  keepAwake(p);p.render();
@@ -87,7 +87,7 @@ function loadPinStatus(p){
  s.pinPending=run;return run;
 }
 function requestExit(p){
- const s=state(p);if(!current(p,s)||!p.wallMode||s.verifying)return;
+ const s=state(p);if(!current(p,s)||!p.wallMode||s.verifying)return;s.actionId='';
  // A cached "no PIN" or a failed status request must never unlock the wall.
  s.pinOpen=true;s.pinValue='';s.pinError='';s.pin=null;
  const check=loadPinStatus(p);p.render();
@@ -421,6 +421,42 @@ function bindMemberAvatars(p,t){
   label.append(input);row.append(label,remove,status);card.querySelector('.person-card-heading')?.after(row)
  }
 }
+// All setup controls stay in the regular settings view, never inside .wall.
+function bindExperienceEditor(p,t,host,value,save,profile=false,inherited=null){
+ const details=el(p,'details',null,'wall-experience-editor');details.dataset.wallExperienceEditor='';details.append(el(p,'summary',t('Bildschirmschoner & Schnellaktionen','Screensaver & quick actions')));
+ const defaults={mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[]};
+ let config={...defaults,...structuredClone(value||inherited||{})};
+ const body=el(p,'div',null,'wall-experience-fields');details.append(body);host.append(details);
+ const changed=()=>{save(structuredClone(config));p.updateSettingsSavebar?.()};
+ const draw=()=>{
+  body.replaceChildren();
+  if(profile){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=!!value;i.addEventListener('change',e=>{e.stopPropagation();if(i.checked){value=structuredClone(config);changed()}else{value=null;save(null);config={...defaults,...structuredClone(inherited||{})};p.updateSettingsSavebar?.()}draw()});l.append(i,p.ownerDocument.createTextNode(' '+t('Eigene Einstellungen für dieses Profil','Override settings for this profile')));body.append(l);if(!value)return}
+  const select=(title,choices,current,onChange)=>{const label=el(p,'label',title,'settings-field'),input=el(p,'select');for(const [v,name] of choices){const option=el(p,'option',name);option.value=v;input.append(option)}input.value=current;input.addEventListener('change',e=>{e.stopPropagation();onChange(input.value)});label.append(input);body.append(label);return input};
+  const textField=(title,current,onChange,placeholder='',multiline=false)=>{const label=el(p,'label',title,'settings-field'),input=el(p,multiline?'textarea':'input');if(!multiline)input.type='text';else input.rows=3;input.maxLength=multiline?2000:500;input.value=current||'';input.placeholder=placeholder;input.addEventListener('input',e=>{e.stopPropagation();onChange(input.value);changed()});input.addEventListener('change',e=>e.stopPropagation());label.append(input);body.append(label);return input};
+  const entities=(domain,current,onChange)=>{const ids=Object.keys(p.hass?.states||{}).filter(x=>x.startsWith(domain+'.')).sort();if(current&&!ids.includes(current))ids.push(current);return select(t('Entität','Entity'),[['',t('Auswählen','Choose')],...ids.map(id=>[id,p.hass?.states?.[id]?.attributes?.friendly_name||id])],current,onChange)};
+  select(t('Bildschirmschoner','Screensaver'),[['photos',t('Fotos aus Medienordner','Photos from media folder')],['video',t('Video aus HA-Medien','Video from HA media')],['camera',t('Kamera (aktualisierte Standbilder)','Camera (refreshed stills)')],['website',t('Externe HTTPS-Webseite','External HTTPS website')],['clock',t('Nur Uhr / Widgets','Clock / widgets only')]],config.mode,v=>{config.mode=v;config.source='';changed();draw()});
+  if(config.mode==='video')textField(t('Video-Medien-ID','Video media ID'),config.source,v=>config.source=v,'media-source://media_source/local/video.mp4');
+  if(config.mode==='camera')entities('camera',config.source,v=>{config.source=v;changed()});
+  if(config.mode==='website'){textField(t('HTTPS-Adresse','HTTPS address'),config.source,v=>config.source=v,'https://photos.example.local/frame');body.append(el(p,'small',t('Webseiten müssen Einbettung erlauben. Keine Zugangsdaten, Tokens oder privaten URLs eintragen.','Sites must permit embedding. Do not enter credentials, tokens or private URLs.')))}
+  if(config.mode!=='clock'){
+   select(t('Medienformat','Media fit'),[['cover',t('Füllend','Cover')],['contain',t('Einpassen','Contain')]],config.fit,v=>{config.fit=v;changed()});
+   const label=el(p,'label',t('Mediengröße','Media size'),'settings-field'),range=el(p,'input'),amount=el(p,'small',config.scale+' %');range.type='range';range.min='40';range.max='100';range.value=String(config.scale);range.addEventListener('input',e=>{e.stopPropagation();config.scale=Number(range.value);amount.textContent=range.value+' %';changed()});range.addEventListener('change',e=>e.stopPropagation());label.append(range,amount);body.append(label)
+  }
+  body.append(el(p,'h3',t('Widgets im Bildschirmschoner','Screensaver widgets')));
+  const positions=[['top-left','Oben links','Top left'],['top-center','Oben mittig','Top center'],['top-right','Oben rechts','Top right'],['center-left','Mitte links','Center left'],['center','Mitte','Center'],['center-right','Mitte rechts','Center right'],['bottom-left','Unten links','Bottom left'],['bottom-center','Unten mittig','Bottom center'],['bottom-right','Unten rechts','Bottom right']];
+  const grid=el(p,'div',null,'wall-position-grid');for(const [v,de,en] of positions){const b=button(p,'',()=>{config.position=v;changed();draw()});b.setAttribute('aria-label',t(de,en));b.setAttribute('aria-pressed',String(config.position===v));grid.append(b)}body.append(grid);
+  for(const [key,de,en] of [['clock','Uhrzeit und Datum','Clock and date'],['tasks','Offene Aufgaben','Open tasks'],['weather','Wetter','Weather'],['next','Nächster Termin','Next appointment']]){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=config.overlays.includes(key);i.addEventListener('change',e=>{e.stopPropagation();config.overlays=i.checked?[...new Set([...config.overlays,key])]:config.overlays.filter(x=>x!==key);changed()});l.append(i,p.ownerDocument.createTextNode(' '+t(de,en)));body.append(l)}
+  body.append(el(p,'h3',t('Schnellaktionen','Quick actions')),el(p,'small',t('Alle berechtigten Betrachter dieses Displays können die Inhalte lesen. Keine privaten Informationen oder Passwörter eintragen. Für WLAN eine vorhandene HA-Bildentität mit QR-Code auswählen.','All authorized viewers of this display can read the content. Do not enter private information or passwords. For Wi-Fi choose an existing HA image entity containing a QR code.')));
+  const add=button(p,t('Button hinzufügen','Add button'),()=>{if(config.actions.length>=8)return;config.actions.push({id:'action-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join(''),kind:'info',title:t('Information','Information'),content:''});changed();draw()});add.disabled=config.actions.length>=8;body.append(add);
+  for(const action of config.actions){
+   const item=el(p,'div',null,'wall-quick-editor'),title=textField(t('Button-Titel','Button title'),action.title,v=>action.title=v);title.maxLength=60;item.append(title.parentNode);
+   const kind=select(t('Art','Type'),[['info',t('Information','Information')],['contacts',t('Notfallkontakte','Emergency contacts')],['babysitter',t('Babysitter','Babysitter')],['link',t('Externer Link','External link')],['wifi',t('Gäste-WLAN QR-Code','Guest Wi-Fi QR code')]],action.kind,v=>{action.kind=v;action.content='';changed();draw()});item.append(kind.parentNode);
+   const content=action.kind==='wifi'?entities('image',action.content,v=>{action.content=v;changed()}):textField(action.kind==='link'?t('HTTPS-Adresse','HTTPS address'):t('Inhalt','Content'),action.content,v=>action.content=v,'',action.kind!=='link');item.append(content.parentNode);
+   item.append(button(p,t('Button entfernen','Remove button'),()=>{config.actions=config.actions.filter(x=>x.id!==action.id);changed();draw()},'danger'));body.append(item)
+  }
+ };
+ draw()
+}
 // Named profiles are part of the existing settings draft, not a second wall mode.
 function bindWallProfiles(p,t,host,draft){
  if(!host||host.querySelector('[data-wall-profiles]'))return;
@@ -429,19 +465,19 @@ function bindWallProfiles(p,t,host,draft){
  section.append(el(p,'small',t('Profile separat konfigurieren und mit den allgemeinen Einstellungen speichern.','Configure profiles separately and save using the general settings action.')));
  const profiles=Array.isArray(draft.wall_profiles)?draft.wall_profiles:[];
  const labels={calendar:t('Termine','Appointments'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),weather:t('Wetter','Weather')};
- const rerender=()=>{section.remove();bindWallProfiles(p,t,host,draft)};
+ const rerender=()=>{section.remove();bindWallProfiles(p,t,host,draft);p.updateSettingsSavebar?.()};
  const add=button(p,t('Profil hinzufügen','Add profile'),()=>{if(profiles.length>=12)return;if(!Array.isArray(draft.wall_profiles))draft.wall_profiles=profiles;const id='wall-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('');profiles.push({id,name:t('Wanddisplay','Wall display')+' '+(profiles.length+1),settings:{},order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal',people:null,calendars:null});rerender()});add.disabled=profiles.length>=12;section.append(add);
  for(const profile of profiles){
-  const card=el(p,'div',null,'wall-profile-editor');const nameLabel=el(p,'label',t('Profilname','Profile name'),'settings-field'),name=el(p,'input');name.type='text';name.maxLength=60;name.value=profile.name;name.addEventListener('input',e=>{e.stopPropagation();profile.name=name.value});name.addEventListener('change',e=>e.stopPropagation());nameLabel.append(name);card.append(nameLabel);
+  const card=el(p,'div',null,'wall-profile-editor');const nameLabel=el(p,'label',t('Profilname','Profile name'),'settings-field'),name=el(p,'input');name.type='text';name.maxLength=60;name.value=profile.name;name.addEventListener('input',e=>{e.stopPropagation();profile.name=name.value;p.updateSettingsSavebar?.()});name.addEventListener('change',e=>e.stopPropagation());nameLabel.append(name);card.append(nameLabel);
   const settings=profile.settings||{};
   const preview=el(p,'div',null,'wall-profile-preview');preview.setAttribute('role','img');preview.setAttribute('aria-label',t('Schematische Layoutvorschau','Layout preview'));
-  const refreshPreview=()=>{preview.replaceChildren();applyWallLayout(preview,profile);const body=el(p,'div',null,'wall-preview-body'),people=el(p,'div',null,'wall-preview-tasks'),widgets=el(p,'div',null,'wall-preview-widgets');if((settings.wall_tasks??draft.wall_tasks)!==false){const selected=(p.draft?.people||[]).filter(x=>!Array.isArray(profile.people)||profile.people.includes(x.id));for(const person of selected.slice(0,6))people.append(el(p,'div',person.name||'—','wall-preview-tile'));if(!selected.length)people.append(el(p,'div',t('Aufgaben','Tasks'),'wall-preview-tile'));body.append(people)}for(const id of profile.order||WALL_WIDGETS){const key='wall_'+id;if((settings[key]??draft[key]??(id!=='weather'))===true){const tile=el(p,'div',labels[id]||id,'wall-preview-tile');tile.dataset.wallWidget=id;setWallCardSize(tile,profile);widgets.append(tile)}}if(widgets.childElementCount)body.append(widgets);body.classList.toggle('wall-preview-single',body.childElementCount<2);if(!body.childElementCount)body.append(el(p,'small',t('Keine Widgets ausgewählt','No widgets selected')));preview.append(body)};
+  const refreshPreview=()=>{p.updateSettingsSavebar?.();preview.replaceChildren();applyWallLayout(preview,profile);const body=el(p,'div',null,'wall-preview-body'),people=el(p,'div',null,'wall-preview-tasks'),widgets=el(p,'div',null,'wall-preview-widgets');if((settings.wall_tasks??draft.wall_tasks)!==false){const selected=(p.draft?.people||[]).filter(x=>!Array.isArray(profile.people)||profile.people.includes(x.id));for(const person of selected.slice(0,6))people.append(el(p,'div',person.name||'—','wall-preview-tile'));if(!selected.length)people.append(el(p,'div',t('Aufgaben','Tasks'),'wall-preview-tile'));body.append(people)}for(const id of profile.order||WALL_WIDGETS){const key='wall_'+id;if((settings[key]??draft[key]??(id!=='weather'))===true){const tile=el(p,'div',labels[id]||id,'wall-preview-tile');tile.dataset.wallWidget=id;setWallCardSize(tile,profile);widgets.append(tile)}}if(widgets.childElementCount)body.append(widgets);body.classList.toggle('wall-preview-single',body.childElementCount<2);if(!body.childElementCount)body.append(el(p,'small',t('Keine Widgets ausgewählt','No widgets selected')));preview.append(body)};
   for(const [key,de,en,def] of [['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben','People without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false],['wall_forecast','Wettervorhersage','Weather forecast',true]]){
    const label=el(p,'label',null,'checkline'),input=el(p,'input');input.type='checkbox';input.checked=settings[key]??draft[key]??def;input.addEventListener('change',e=>{e.stopPropagation();profile.settings=settings;settings[key]=input.checked;if(key==='wall_weather')rerender();else refreshPreview()});label.append(input,p.ownerDocument.createTextNode(' '+t(de,en)));card.append(label)}
   if(settings.wall_weather??draft.wall_weather){const label=el(p,'label',t('Wetterentität','Weather entity'),'settings-field'),select=el(p,'select');
    const empty=el(p,'option',t('Entität auswählen','Choose entity'));empty.value='';select.append(empty);
    for(const id of Object.keys(p.hass?.states||{}).filter(x=>x.startsWith('weather.')).sort()){const o=el(p,'option',p.hass.states[id]?.attributes?.friendly_name||id);o.value=id;select.append(o)}
-   select.value=settings.wall_weather_entity??draft.wall_weather_entity??'';select.addEventListener('change',e=>{e.stopPropagation();profile.settings=settings;settings.wall_weather_entity=select.value});label.append(select);card.append(label)}
+   select.value=settings.wall_weather_entity??draft.wall_weather_entity??'';select.addEventListener('change',e=>{e.stopPropagation();profile.settings=settings;settings.wall_weather_entity=select.value;p.updateSettingsSavebar?.()});label.append(select);card.append(label)}
   const sizeLabel=el(p,'label',t('Layout','Layout'),'settings-field'),size=el(p,'select');
   for(const [value,de,en] of [['balanced','Ausgewogen','Balanced'],['tasks','Mehr Platz für Aufgaben','More room for tasks'],['widgets','Mehr Platz für Widgets','More room for widgets'],['stacked','Untereinander','Stacked']]){const o=el(p,'option',t(de,en));o.value=value;size.append(o)}size.value=profile.size||'balanced';size.addEventListener('change',e=>{e.stopPropagation();profile.size=size.value;refreshPreview()});sizeLabel.append(size);card.append(sizeLabel);
   const widthLabel=el(p,'label',t('Widgetspalte: Breite','Widget column width'),'settings-field'),width=el(p,'input'),widthValue=el(p,'small',profile.width_percent==null?t('Automatisch','Automatic'):profile.width_percent+' %');width.type='range';width.min='24';width.max='60';width.step='1';width.value=String(profile.width_percent??(profile.size==='widgets'?45:profile.size==='tasks'?24:30));width.addEventListener('input',e=>{e.stopPropagation();profile.width_percent=Number(width.value);widthValue.textContent=width.value+' %';refreshPreview()});width.addEventListener('change',e=>e.stopPropagation());widthLabel.append(width,widthValue);card.append(widthLabel);
@@ -456,7 +492,7 @@ function bindWallProfiles(p,t,host,draft){
   const reset=button(p,t('Layout zurücksetzen','Reset layout'),()=>{Object.assign(profile,{settings:{},order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal',people:null,calendars:null});rerender()});card.append(el(p,'small',t('Vorschau','Preview')),preview,reset);refreshPreview();
   const url=el(p,'input');url.readOnly=true;url.setAttribute('aria-label',t('Profiladresse','Profile address'));url.value='?wall=1&wall_profile='+profile.id;card.append(url);
   const saved=(p.data?.preferences?.wall_profiles||[]).some(x=>x.id===profile.id);const start=button(p,t('Gespeichertes Profil starten','Start saved profile'),()=>{p.wallProfileId=profile.id;startWall(p)});start.disabled=!saved;
-  const remove=button(p,t('Profil entfernen','Remove profile'),()=>{const i=profiles.indexOf(profile);if(i>=0)profiles.splice(i,1);rerender()},'danger');card.append(start,remove);section.append(card)
+  const remove=button(p,t('Profil entfernen','Remove profile'),()=>{const i=profiles.indexOf(profile);if(i>=0)profiles.splice(i,1);rerender()},'danger');card.append(start,remove);bindExperienceEditor(p,t,card,profile.experience,v=>{if(v)profile.experience=v;else delete profile.experience},true,draft.wall_experience);section.append(card)
  }
  host.append(section)
 }
@@ -482,7 +518,7 @@ function bindSettings(p,t){
   }
   hostSettings.append(group);
  }
- if(hostSettings&&draft)bindWallProfiles(p,t,hostSettings,draft);
+ if(hostSettings&&draft){bindWallProfiles(p,t,hostSettings,draft);if(!hostSettings.querySelector(':scope > [data-wall-experience-editor]'))bindExperienceEditor(p,t,hostSettings,draft.wall_experience,v=>{draft.wall_experience=v})}
  const start=sr.querySelector('[data-wall-start]');if(start&&!start.dataset.bound){start.dataset.bound='1';start.addEventListener('click',e=>{e.preventDefault();p.wallProfileId='';startWall(p)})}
  const status=sr.querySelector('[data-wall-pin-status]');const s=state(p);
  const pinLabel=()=>s.pin===null?t('Sperrstatus nicht verfügbar','Lock status unavailable'):s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set');
