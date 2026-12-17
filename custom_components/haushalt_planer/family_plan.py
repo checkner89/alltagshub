@@ -155,7 +155,11 @@ def change_family_plan(policy,payload,today):
         if len(row[kind])>=100: raise ValueError("Plan limit")
         item={"id":uuid4().hex,"title":_text(payload.get("title"))}
         if kind=="goals":
-            item.update(target=_number(payload.get("target"),1,10000),current=0)
+            unit=payload.get("unit","count")
+            if unit not in ("count","minutes","points"): raise ValueError("Invalid goal unit")
+            reward=payload.get("reward","")
+            if reward!="": reward=_text(reward)
+            item.update(target=_number(payload.get("target"),1,10000),current=0,unit=unit,reward=reward)
         else:
             stamp=_date(payload.get("date"))
             if stamp<today.isoformat(): raise ValueError("Activity date is in the past")
@@ -163,7 +167,7 @@ def change_family_plan(policy,payload,today):
             if kind_value not in ("walk","bike","hike","home","outing","other"): raise ValueError("Invalid activity type")
             item.update(date=stamp,kind=kind_value,done=False,route=route_link(payload.get("route","")))
         row[kind].append(item)
-    elif action in ("family_goal_progress","family_goal_remove","family_activity_done","family_activity_remove","family_activity_edit"):
+    elif action in ("family_goal_progress","family_goal_reward","family_goal_remove","family_activity_done","family_activity_remove","family_activity_edit"):
         kind="goals" if action.startswith("family_goal") else "activities"
         item=next((x for x in row[kind] if x["id"]==payload.get("id")),None)
         if item is None: raise ValueError("Item unavailable")
@@ -174,8 +178,13 @@ def change_family_plan(policy,payload,today):
             stamp=_date(payload.get("date"));kind_value=payload.get("kind")
             if stamp<today.isoformat() or kind_value not in ("walk","bike","hike","home","outing","other"):raise ValueError("Invalid activity")
             item.update(title=_text(payload.get("title")),date=stamp,kind=kind_value,route=route_link(payload.get("route","")))
+        elif action=="family_goal_reward":
+            if payload.get("confirmation")!="CONFIRM_FAMILY_REWARD" or not item.get("reward") or item["current"]<item["target"] or item.get("rewarded_on"): raise ValueError("Reward unavailable or already confirmed")
+            item["rewarded_on"]=today.isoformat()
         elif action=="family_goal_progress":
-            item["current"]=_number(payload.get("current"),0,item["target"])
+            current=_number(payload.get("current"),0,item["target"])
+            if item.get("rewarded_on") and current!=item["current"]: raise ValueError("Rewarded goal is closed")
+            item["current"]=current
         else:
             if type(payload.get("done")) is not bool: raise ValueError("Invalid status")
             item["done"]=payload["done"]
