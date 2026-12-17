@@ -34,6 +34,17 @@ def clean_recipe_sources(value):
         if source not in out: out.append(source)
     return out
 
+def offline_conflict(data,payload):
+    """Compare the original visible row, not unrelated household revisions."""
+    if 'offline_base' not in payload: return False
+    base=payload['offline_base']
+    if payload.get('action')!='shopping_toggle' or not isinstance(base,dict) or set(base)!={'done','name','quantity'} or type(base['done']) is not bool or not isinstance(base['name'],str) or not isinstance(base['quantity'],str):
+        raise ValueError('Invalid offline baseline')
+    row=next((x for x in data.get('shopping',[]) if x['id']==payload.get('id')),None)
+    if row is None: return True
+    if row.get('name')!=base['name'] or row.get('quantity','')!=base['quantity']: return True
+    return row.get('done')!=base['done'] and row.get('done')!=payload.get('done')
+
 def change_shopping(data,payload):
     """Apply one validated mutation; caller holds the storage lock."""
     items=data.setdefault('shopping',[])
