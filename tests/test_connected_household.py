@@ -17,3 +17,21 @@ class ConnectedHouseholdTests(unittest.TestCase):
         data={"revision":1,"weeks":{}}
         with self.assertRaises(ValueError): task_preview(data,"missing")
         with self.assertRaises(ValueError): verify_preview(data,{"revision":0,"id":"missing"})
+
+    def test_todo_stable_id_and_calendar_counts(self):
+        from household_test.connected_household import todo_import_rows,sync_todo,calendar_counts,record_audit,audit_view
+        from datetime import datetime,timezone
+        entity="todo.external"
+        rows=todo_import_rows(entity,{entity:{"items":[{"uid":"1","summary":"Milk (2 l)","status":"needs_action"},{"uid":"1","summary":"Duplicate","status":"needs_action"},{"uid":"2","summary":"Done","status":"completed"}]}})
+        self.assertEqual(len(rows),1)
+        data={}
+        self.assertEqual(sync_todo(data,rows)["added"],1)
+        data["shopping"].clear()
+        self.assertEqual(sync_todo(data,rows)["unchanged"],1)
+        self.assertEqual(data["shopping"],[])
+        events=[{"start":"2026-12-17","end":"2026-12-19","summary":"PRIVATE"}]
+        days=calendar_counts(events,date(2026,12,17),timezone.utc)
+        self.assertEqual([x["events"] for x in days],[1,1,0,0,0,0,0])
+        self.assertNotIn("PRIVATE",repr(days))
+        for _ in range(201): record_audit(data,"todo_import","admin",datetime.now(timezone.utc))
+        self.assertEqual(len(audit_view(data)),200)

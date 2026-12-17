@@ -10,6 +10,8 @@ Review a local household overview and confirm task completion explicitly through
 - **Assist:** use an authenticated account and confirm task completion in the same conversation; anonymous voice requests are no longer supported.
 
 ### New
+- **Home Assistant:** preview a one-way external to-do import and read calendar event counts.
+- **AI tools:** optionally enable a separate read-only Alltagshub tool set for Home Assistant MCP and conversation agents.
 - **Recipes:** preview and confirm a read-only Tandoor recipe import.
 - **Pantry:** preview a Grocy stock import while preserving local consumption and deletions.
 - **Assist:** ask for a local weekly overview in nine languages.

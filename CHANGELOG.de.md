@@ -10,6 +10,8 @@ Prüfe einen lokalen Haushaltsüberblick und bestätige Aufgabenerledigungen aus
 - **Assist:** Nutze ein authentifiziertes Konto und bestätige Aufgabenerledigungen im selben Gespräch. Anonyme Sprachzugriffe entfallen.
 
 ### Neu
+- **Home Assistant:** Prüfe einen Einweg-Import externer To-do-Listen und rufe Kalenderanzahlen ab.
+- **KI-Werkzeuge:** Aktiviere optional einen separaten lesenden Alltagshub-Werkzeugsatz für Home Assistant MCP und Gesprächsagenten.
 - **Rezepte:** Prüfe und bestätige einen lesenden Tandoor-Rezeptimport.
 - **Vorräte:** Prüfe einen Grocy-Bestandsimport, ohne lokale Verbrauchsbuchungen und Löschungen zu überschreiben.
 - **Assist:** Frage den lokalen Wochenüberblick in neun Sprachen ab.

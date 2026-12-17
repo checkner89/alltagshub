@@ -220,3 +220,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.11 quality checkpoint
 - Fixed counter threshold edit baseline regression and allowed profile type changes for empty unshared profiles only. Added bounded local audit metadata for confirmed connected task completion and Grocy/Tandoor import, admin-only audit service. Prior quality run 50035172977 failed 2 of 392 tests; Marketplace and Android checks passed. New head must be verified before acceptance.
+
+### 0.80.11 follow-up: HA to-do, calendars and MCP
+- Added authenticated admin-only external to-do preview/apply service for one-way shopping import using stable hashed source IDs, duplicates/deletions preserved, source read access rechecked. Added authorized calendar overview service with bounded reads, aggregate daily counts and failed-source indicator, no titles. Native HA export entities retained. Optional separate HA LLM API exposes one aggregate read-only tool after explicit admin opt-in; disabled by default, no independent server, no writes. Added bounded audit fixture and DE/EN docs. Scheduled external adapter sync and full runtime/browser/CI acceptance remain pending. No release.

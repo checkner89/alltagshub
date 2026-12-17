@@ -205,6 +205,88 @@ async def async_setup(hass,config):
             user,role=await connected_identity(call,rt)
             if not user.is_admin: raise HomeAssistantError('Administrator required')
             return {'events':connected_household.audit_view(rt['data'])}
+    async def connected_mcp_configure(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up')
+        async with rt['lock']:
+            user,role=await connected_identity(call,rt)
+            if not user.is_admin: raise HomeAssistantError('Administrator required')
+            updated=deepcopy(rt['data']);updated['connected_mcp_enabled']=call.data['enabled']
+            updated['revision']+=1
+            await rt['store'].async_save(updated);rt['data']=updated;publish_metrics(hass,rt)
+        return {'enabled':call.data['enabled']}
+    async def connected_calendar_overview(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up')
+        try: ids=clean_calendar_ids(call.data['calendars'])
+        except (ValueError,TypeError): raise HomeAssistantError('Invalid calendar selection') from None
+        async with rt['lock']:
+            user,role=await connected_identity(call,rt)
+            if any(not user.permissions.check_entity(entity,POLICY_READ) for entity in ids):
+                raise HomeAssistantError('Calendar access denied')
+            if not rt['calendar_reads'].acquire(user.id): raise HomeAssistantError('Calendar request busy')
+        today=dt_util.now().date();tz=dt_util.get_default_time_zone()
+        args={'start_date_time':datetime.combine(today,time.min,tz).isoformat(),'end_date_time':datetime.combine(today+timedelta(days=7),time.min,tz).isoformat()}
+        rows=[];failed=0
+        try:
+            for entity in ids:
+                try:
+                    async with asyncio.timeout(12):
+                        response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':entity},blocking=True,return_response=True,context=call.context)
+                    rows.extend(calendar_events(response,entity))
+                except (HomeAssistantError,TimeoutError,ValueError,TypeError): failed+=1
+        finally: rt['calendar_reads'].release(user.id)
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt: raise HomeAssistantError('Integration unavailable')
+            user,role=await connected_identity(call,rt)
+            if any(not user.permissions.check_entity(entity,POLICY_READ) for entity in ids): raise HomeAssistantError('Calendar access denied')
+            return {'days':connected_household.calendar_counts(rows,today,tz),'failed_sources':failed,'complete':failed==0}
+    async def connected_todo_preview(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up')
+        entity=call.data['entity_id']
+        if not entity.startswith('todo.') or entity.startswith('todo.alltagshub_'): raise HomeAssistantError('Select an external to-do list')
+        async with rt['lock']:
+            user,role=await connected_identity(call,rt)
+            if not user.is_admin or not preferences(rt['data'])['shopping_enabled'] or not user.permissions.check_entity(entity,POLICY_READ): raise HomeAssistantError('List unavailable')
+        try:
+            async with asyncio.timeout(20):
+                response=await hass.services.async_call('todo','get_items',{'entity_id':entity,'status':'needs_action'},blocking=True,return_response=True,context=call.context)
+            rows=connected_household.todo_import_rows(entity,response)
+        except (HomeAssistantError,TimeoutError,ValueError,TypeError): raise HomeAssistantError('To-do list unavailable') from None
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt: raise HomeAssistantError('Integration unavailable')
+            user,role=await connected_identity(call,rt)
+            if not user.is_admin or not preferences(rt['data'])['shopping_enabled'] or not user.permissions.check_entity(entity,POLICY_READ): raise HomeAssistantError('List unavailable')
+            list_id=call.data['list_id']
+            try: report=connected_household.sync_todo(deepcopy(rt['data']),rows,list_id)
+            except ValueError: raise HomeAssistantError('Invalid shopping list') from None
+            previews=rt.setdefault('connected_todo_previews',{})
+            now=monotonic()
+            for key in list(previews):
+                if previews[key][0]<=now: del previews[key]
+            if len(previews)>=10: raise HomeAssistantError('Too many pending previews')
+            ticket=uuid4().hex;previews[ticket]=(now+120,user.id,rt['data']['revision'],entity,list_id,rows)
+            return {'ticket':ticket,'report':report,'expires_in':120}
+    async def connected_todo_apply(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up')
+        async with rt['lock']:
+            user,role=await connected_identity(call,rt)
+            record=rt.get('connected_todo_previews',{}).get(call.data['ticket'])
+            if not user.is_admin or not record or record[0]<=monotonic() or record[1]!=user.id or record[2]!=rt['data']['revision'] or call.data['confirmed'] is not True: raise HomeAssistantError('Valid explicit confirmation required')
+            if not preferences(rt['data'])['shopping_enabled'] or not user.permissions.check_entity(record[3],POLICY_READ): raise HomeAssistantError('List unavailable')
+            previous=rt['data'];updated=deepcopy(previous)
+            report=connected_household.sync_todo(updated,record[5],record[4])
+            connected_household.record_audit(updated,'todo_import',user.id,dt_util.now())
+            updated['revision']+=1;await rt['store'].async_save(updated);rt['data']=updated
+            del rt['connected_todo_previews'][call.data['ticket']];publish_metrics(hass,rt)
+        fire_changes(hass,previous,updated,'import')
+        return report
+    hass.services.async_register(DOMAIN,'connected_mcp_configure',connected_mcp_configure,schema=vol.Schema({vol.Required('enabled'):bool}),supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN,'connected_calendar_overview',connected_calendar_overview,schema=vol.Schema({vol.Required('calendars'):vol.All([str],vol.Length(min=1,max=5))}),supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN,'connected_todo_preview',connected_todo_preview,schema=vol.Schema({vol.Required('entity_id'):cv.entity_id,vol.Optional('list_id',default=''):vol.All(str,vol.Length(max=100))}),supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN,'connected_todo_apply',connected_todo_apply,schema=vol.Schema({vol.Required('ticket'):vol.All(str,vol.Length(min=32,max=32)),vol.Required('confirmed'):bool}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'connected_audit',connected_audit,schema=vol.Schema({}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'connected_overview',connected_overview,schema=vol.Schema({}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'connected_preview',connected_preview,schema=vol.Schema({vol.Required('task_id'):vol.All(str,vol.Length(min=1,max=200))}),supports_response=SupportsResponse.ONLY)
@@ -548,6 +630,11 @@ async def async_setup_entry(hass,entry):
     entry.async_on_unload(async_track_time_change(hass,calendar_sync,minute=[0,30],second=15))
     entry.async_on_unload(async_track_time_change(hass,collection_sync,minute=[0,30],second=45))
     register_voice(hass,rt,entry)
+    try:
+        from .connected_llm import register_api
+        entry.async_on_unload(register_api(hass))
+    except (ImportError,AttributeError,TypeError):
+        _LOGGER.debug('Optional Alltagshub LLM API unavailable on this HA version',exc_info=True)
     rt['collection_sync']=collection_sync
     hass.async_create_task(collection_sync(dt_util.now()))
     rt['calendar_sync']=calendar_sync

@@ -193,3 +193,5 @@ Authenticated Assist requests support local weekly counts and explicit task conf
 An optional development adapter supports a confirmed, read-only Tandoor recipe import.
 
 Optional Tandoor recipe and Grocy stock imports offer explicit previews without upstream writes.
+
+Optional native HA to-do imports, calendar counts and a separate read-only MCP tool set extend Connected Household.

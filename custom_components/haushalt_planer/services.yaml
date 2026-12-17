@@ -72,3 +72,39 @@ connected_confirm:
 
 connected_audit:
   fields: {}
+
+connected_mcp_configure:
+  fields:
+    enabled:
+      required: true
+      selector:
+        boolean:
+connected_calendar_overview:
+  fields:
+    calendars:
+      required: true
+      selector:
+        entity:
+          domain: calendar
+          multiple: true
+connected_todo_preview:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: todo
+    list_id:
+      required: false
+      selector:
+        text:
+connected_todo_apply:
+  fields:
+    ticket:
+      required: true
+      selector:
+        text:
+    confirmed:
+      required: true
+      selector:
+        boolean:

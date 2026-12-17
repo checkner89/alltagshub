@@ -50,3 +50,61 @@ def record_audit(data,action,actor,now,record_id=""):
 
 def audit_view(data):
     return [dict(row) for row in data.get("connected_audit",[])[-200:]]
+
+def calendar_counts(rows,today,tz):
+    """Count overlapping events without titles, UIDs, descriptions or source names."""
+    from datetime import date,datetime,time
+    days=[]
+    for offset in range(7):
+        day=today+timedelta(days=offset)
+        start=datetime.combine(day,time.min,tz)
+        end=datetime.combine(day+timedelta(days=1),time.min,tz)
+        count=0
+        for row in rows:
+            a,b=row["start"],row["end"]
+            if len(a)==10:
+                overlaps=date.fromisoformat(a)<=day<date.fromisoformat(b)
+            else:
+                overlaps=datetime.fromisoformat(a)<end and datetime.fromisoformat(b)>start
+            count+=bool(overlaps)
+        days.append({"date":day.isoformat(),"events":count})
+    return days
+
+def todo_import_rows(entity,response):
+    import hashlib
+    from .importers import parse_line
+    if not isinstance(response,dict) or not isinstance(response.get(entity),dict):
+        raise ValueError("Invalid to-do response")
+    items=response[entity].get("items")
+    if not isinstance(items,list) or len(items)>200: raise ValueError("Too many to-do items")
+    result=[];seen=set()
+    for row in items:
+        if not isinstance(row,dict) or row.get("status")!="needs_action": continue
+        uid=row.get("uid")
+        if not isinstance(uid,str) or not 1<=len(uid)<=500 or uid in seen: continue
+        if not isinstance(row.get("summary"),str): continue
+        parsed=parse_line(row["summary"])
+        if parsed:
+            seen.add(uid)
+            key=hashlib.sha256((entity+"\0"+uid).encode()).hexdigest()
+            result.append((key,{"name":parsed[0],"quantity":parsed[1]}))
+    return result
+
+def sync_todo(data,rows,list_id=""):
+    from .shopping import change_shopping
+    ledger=data.setdefault("connected_todo_ledger",{})
+    report={"added":0,"unchanged":0,"conflicts":0}
+    if list_id and not any(x["id"]==list_id for x in data.get("shopping_lists",[])):
+        raise ValueError("Unknown shopping list")
+    for key,value in rows:
+        key=key+":"+list_id
+        if key in ledger: report["unchanged"]+=1;continue
+        if len(ledger)>=5000 or len(data.get("shopping",[]))>=500: report["conflicts"]+=1;continue
+        def normalized(s): return " ".join(s.casefold().split())
+        matches=[x for x in data.get("shopping",[]) if x.get("list_id","")==list_id and normalized(x["name"])==normalized(value["name"]) and normalized(x.get("quantity",""))==normalized(value["quantity"])]
+        if matches:
+            report["conflicts"]+=1;continue
+        change_shopping(data,{"action":"shopping_add",**value,**({"list_id":list_id} if list_id else {})})
+        ledger[key]=data["shopping"][-1]["id"]
+        report["added"]+=1
+    return report
