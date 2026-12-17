@@ -132,6 +132,36 @@ class PrivateHubTests(unittest.TestCase):
         self.assertEqual(restored["organization"]["open_count"],1)
         with self.assertRaises(PermissionError): self.detail("family",new,"parent")
 
+    def test_homework_study_plan_and_backup(self):
+        self.m("family",action="edit",id=self.child,name="School",profile_type="child",revision=0)
+        self.event("homework",title="Read",subject="English",start=(self.now+timedelta(days=2)).isoformat(),study_day="2026-11-30",study_minutes=25)
+        self.event("homework",title="Past",start=(self.now-timedelta(days=1)).isoformat())
+        for fields in ({"study_day":"2026-12-03"},{"study_minutes":481},{"study_minutes":True}):
+            with self.assertRaises(ValueError): self.event("homework",title="Bad",start=(self.now+timedelta(days=2)).isoformat(),**fields)
+        r=self.detail("family",self.child);plan=r["organization"]["homework_plan"]
+        self.assertEqual((plan["total"],plan["overdue"],plan["planned_minutes"]),(2,1,25))
+        item=next(x for x in plan["items"] if x["title"]=="Read")
+        self.assertEqual(item["due_day"],"2026-12-02")
+        self.m("family",area="event",action="toggle_todo",id=item["id"],profile_id=self.child,revision=r["revision"],done=True)
+        self.assertEqual(self.detail("family",self.child)["organization"]["homework_plan"]["planned_minutes"],0)
+        doc=hub.export_record(self.data,"family","parent",self.child)
+        restored=hub.restore_record(self.data,"family","other",self.users,doc,self.now)
+        entry=next(x for x in self.detail("family",restored,"other")["rows"] if x.get("title")=="Read")
+        self.assertEqual((entry["study_day"],entry["study_minutes"]),("2026-11-30",25))
+        self.assertEqual(hub.shared_agenda(self.data,"partner",self.now)["availability"],[])
+
+    def test_availability_multiday_absence_and_cancelled_lesson(self):
+        self.event("absence",title="Private trip",start="2026-11-29T18:00:00+01:00",end="2026-12-02T00:00:00+01:00")
+        self.event("lesson",title="Lesson",start="2026-11-23T09:00:00+01:00",end="2026-11-23T10:00:00+01:00",repeat="weekly",cancelled_dates=["2026-11-30"])
+        self.event("lesson",title="Other lesson",start="2026-12-01T09:00:00+01:00",end="2026-12-01T10:00:00+01:00",repeat="weekly",school_break_pause=True)
+        view=hub.shared_agenda(self.data,"parent",self.now)["availability"][0]
+        self.assertEqual([x["away"] for x in view["days"]],[True,True,False,False,False,False,False])
+        self.assertEqual(view["days"][0]["scheduled"],0)
+        self.assertEqual(view["days"][1]["scheduled"],1)
+        self.assertTrue(view["days"][1]["holiday_uncertain"])
+        self.assertNotIn("Private trip",repr(view))
+        self.assertEqual(hub.shared_agenda(self.data,"other",self.now)["availability"],[])
+
     def test_personal_profile_is_never_shareable(self):
         personal=uuid4().hex
         self.m("family",action="create",id=personal,name="Private",profile_type="personal")
