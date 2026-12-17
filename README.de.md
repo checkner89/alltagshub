@@ -197,3 +197,5 @@ Optionale Tandoor-Rezept- und Grocy-Vorratsimporte bieten ausdrückliche Vorscha
 Optionale HA-To-do-Importe, Kalenderanzahlen und ein separater lesender MCP-Werkzeugsatz erweitern Connected Household.
 
 Die Tagesübersicht nutzt einen kompakten Fortschrittsbalken. Lageroptionen für Vorräte stehen gebündelt unter den weiteren Details.
+
+Bei der schnellen Aufgabenanlage kannst du die Zuständigkeit direkt nach der Fälligkeit wählen, ohne Weitere Details zu öffnen.

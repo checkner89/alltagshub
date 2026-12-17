@@ -161,3 +161,6 @@ Phone and touch-tablet dock labels use the shared 12 px micro size, wrap rather 
 
 ### Compact dashboard and pantry (0.80.13)
 Use a native horizontal progress bar for daily task completion, not a second circular graphic. Show open counts once in the metric row. Keep four core pantry fields; storage type and conditional freezer date belong in the storage disclosure. Dashboard disclosure targets are at least 44 px.
+
+
+Quick task creation places the assignee directly after the due date. Use the existing draft and assignment field, not a second assignment model. On My tasks the secondary action is labelled Library.

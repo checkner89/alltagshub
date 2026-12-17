@@ -1027,3 +1027,5 @@ On phones and touch tablets, long shortcut labels can wrap instead of being cut 
 
 ### Daily progress and pantry
 The Today card shows completion in a horizontal progress bar. Open tasks are counted once. In Pantry, enter item, quantity, unit and category first; expand Stock rules & more details for storage type and the optional freezer date.
+
+Quick task creation lets you choose the assignee directly after the due date, without opening More details.

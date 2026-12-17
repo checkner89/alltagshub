@@ -584,6 +584,11 @@ export const TASK_WORKSPACE_CSS=`.project-toolbar{display:grid;gap:12px}.project
 
 // 0.77.0: page studio on every page, own pages and field errors next to the field.
 export const RELEASE077_CSS=String.raw`
+:host main .quick-task-assignee{display:grid;gap:6px;min-width:0}
+:host main .quick-task-assignee select{width:100%;min-width:0;min-height:44px}
+:host main .task-workspace-actions>button{min-width:0}
+:host main:has(.experience-today) details>summary:not(#x){min-height:44px;box-sizing:border-box}
+
 :host main .experience-today details>summary:not(#x){min-height:44px;box-sizing:border-box}
 
 :host main .field-error{display:block;margin-top:6px;color:var(--danger);font-size:var(--fs-caption,13px);font-weight:600;line-height:1.35;overflow-wrap:anywhere}

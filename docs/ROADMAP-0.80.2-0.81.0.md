@@ -244,3 +244,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.13 checkpoint: simplify daily overview and pantry
 - Quality run 50049295425: Python 403/403, JS 364/364, browser 382/390. Marketplace and Android passed. Replaced redundant daily progress dial with native horizontal progress, removed duplicate open count and weekday duplication, moved storage/freezer fields into advanced pantry disclosure (AH-05 partial), strengthened dashboard disclosure targets. Updated browser assertions for four core fields, storage and localized product history. Exact-head tests and actual screenshot comparison pending. No release.
+
+### 0.80.13 checkpoint: quick task assignment
+- Prior CI 50058229159: Python 403/403, JS 364/364, browser 388/390; remaining dashboard summary target failures. Quick task exposes the existing fixed assignee field directly after due date (AH-11 partial); shorter Library and More details labels. Added selection/persistence regression and better diagnostics for small controls. Exact-head tests pending. No release.

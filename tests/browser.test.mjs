@@ -83,6 +83,7 @@ try{
    await tomorrow.click();assert.equal(await tomorrow.getAttribute('aria-pressed'),'true');assert.equal(await name.inputValue(),'Clean worktop');
    await today.click();assert.equal(await today.getAttribute('aria-pressed'),'true');assert.equal(await name.inputValue(),'Clean worktop');
    if(dark)await form.locator('[data-quick-task-custom-date]').fill('2026-12-20');
+   const assignee=form.locator('[data-field="fixed"]');assert.ok(await assignee.isVisible());assert.equal(await assignee.inputValue(),'p');await assignee.selectOption('');assert.equal(await page.evaluate(()=>window.panel.draft.tasks.find(x=>x.id===window.panel.taskFocusId).fixed),'');await assignee.selectOption('p');
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
    await page.setViewportSize({width:390,height:844});
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-tasks-quick-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'});
@@ -1086,7 +1087,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
         await live.waitForFunction(()=>!window.panel.busy);
         assert.deepEqual(errors,[],key);
         await noOverflow(live);
-        const small=await live.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('main button, main select, main summary')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&r.height<40}).map(e=>(e.dataset.action||e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().height)));
+        const small=await live.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('main button, main select, main summary')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&r.height<40}).map(e=>(e.dataset.action||e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().height)+':'+e.textContent.trim().slice(0,100)));
         assert.deepEqual(small,[],key+' '+width);
        }
    }finally{await live.close()}

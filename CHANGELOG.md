@@ -12,6 +12,8 @@ Make navigation easier to read on phones and tablets.
 - **Dashboard:** use a compact daily progress bar and remove the duplicate open-task count.
 - **Pantry:** group storage and freezer details with advanced fields.
 
+- **Tasks:** choose the assignee directly in quick creation and shorten the library action.
+
 ## 0.80.12
 
 Recover selected household settings from local automatic snapshots without replacing household records.
