@@ -1,19 +1,90 @@
-# Roadmap 0.80.2–0.81.0 / Wall display and household experience
+# Alltagshub – consolidated development agenda 0.80.2–0.81.0
 
-Base: develop/0.80.1-smart-kitchen, commit d89c0e018e9777c9840fbc8a5e17a247daf49c77. Reconcile with the final 0.80.1 release before merging. Do not publish intermediate work without the release contract, automated tests and live HA verification.
+Decision 2026-12-17: one public release, 0.81.0. All 0.80.2–0.80.13 milestones are internal development checkpoints, not GitHub releases, Marketplace updates or live installs. Add more internal checkpoints only if necessary. This supersedes the earlier wall-only roadmap and the proposed separate public releases 0.81–0.88.
 
-| Version | Scope | Acceptance criteria |
-|---|---|---|
-| 0.80.2 | Wall display contents and weather | Toggle tasks, empty person columns, appointments, meal plan, shopping and separate weather card; choose a visible weather entity; weather state, temperature, unavailable and empty states; responsive layouts. Preserve current defaults. |
-| 0.80.3 | Household and HA user avatars | Authorized upload, replacement, removal; validate and re-encode JPEG/PNG/WebP, bounded image size, strip metadata, reject SVG; local protected storage; round avatar with initial fallback on wall, profile and relevant person views; distinguish household person, child profile and HA account; test backup/restore and deletion. |
-| 0.80.4 | Wall display profiles and layout studio | Named profiles for multiple tablets; per-profile selected people, calendars, widgets, ordering, sizes, density, portrait/landscape, preview and reset; profile selection by non-secret identifier, no privilege escalation; retain existing household defaults. Weather card optionally adds forecast with HA-supported APIs and no unsupported assumptions. |
-| 0.80.5 | Custom buttons and information | Guest Wi-Fi QR shown locally on demand, editable informational popup, babysitter guide, emergency contacts and safe links; choose per profile, hide sensitive content behind appropriate authorization, no credentials in URLs/logs or unrestricted snapshots. |
-| 0.80.6 | Screensaver studio | Local photo album, video, authorized HA camera feed, opt-in HTTPS framed website with sandbox/no token forwarding, blocked-frame fallback; nine overlay positions, clock/weather/next event widgets, contain/cover and size controls, night dimming, touch/keyboard wake, reduced-motion fallback. |
-| 0.80.7 | Visual accessibility and e-ink | Adjustable card opacity, compatible background where available, e-ink mode, contrast, patterns and shapes, font and text-size controls, reduced motion, larger targets; test contrast against backgrounds, preserve legibility, avoid video/animations on e-ink. |
-| 0.80.8 | Privacy, discreet mode and shared kiosk identity | Discreet times/colors only; privacy lock without revealing event titles, DOM/cache/notifications reviewed; explicit PIN login/logout with individual hashed PINs, rate limit, idle lock, scoped actions and audit attribution. Kiosk identity cannot expand HA permissions. Existing exit PIN remains separate. |
-| 0.80.9 | Scheduled settings backups and recovery | Every 12 hours, bounded local rotation (default proposed 7 days/14 snapshots), download, preview and restore; atomic validation, role checks, secrets excluded, user/profile/widget settings included; clear distinction from full/manual and private backups, no silent data rollback. |
-| 0.81.0 | Consolidation and quality release | Merge all preceding work; migrations, integration tests, permission/privacy audit, DE/EN and other supported locales, 320–2560px responsive matrix, tablet portrait/landscape, wall/kiosk, keyboard/accessibility, clean install and update from 0.80.1, restore, version contract, HA/HACS checks; release only after verification. |
+## Baseline and working contract
 
-Existing: photo frame from HA media, exit/child-lock PIN, night dimming, manual ZIP backup, fixed wall task columns and side cards. These are extended rather than reimplemented. The wall display remains a real HA integration; shared PIN is not a replacement for HA authentication.
+- Target base: final 0.80.1. At planning time develop/0.80.1-smart-kitchen is at 03540da2a0ed91e98d815aae467321bc0339e093. Existing 0.80.2-wall-display branch originated at the earlier 0.80.1 commit d89c0e018e9777c9840fbc8a5e17a247daf49c77 and contains the preliminary wall widgets/weather commit ead04a03f3fd32ea81298c0280e24bab82c15eb7. Reconcile all 0.80.1 changes and verify exact final base before further implementation; never overwrite parallel work.
+- Extend the existing wall mode, settings, dashboard/page studio, people model, security and backup components. Do not create a replacement wall display or duplicate modules. Preserve existing settings, layouts and data with migrations.
+- Before each milestone map every story to existing implementation, partial implementation or true gap, with code/test evidence. Regression-test already complete features rather than rebuilding them. Reconcile R5 backlog and 16 December R3 audit by original issue IDs; open P0/P1 are release blockers. Previously closed stories require regression evidence, not duplicate tickets.
+- 0.80.1 already documents structured ingredients, tags/cookbooks, ratings, nutrition text/per-serving, cooking history and private journals, parallel timers, voice commands, Mealie and Paprika/Tandoor import, batch cooking and linked leftovers, cooking consumption preview/lot selection, weekly locks/time/budget rules, monthly view and FAQ. Verify these and extend only missing behavior.
+- Follow AGENTS.md, docs/DESIGN-RULES.md and the Alltagshub skill whenever available. DE/EN parity, maintain the other supported locales, shared design system, fixture-only screenshots, real user instructions in both guides, no real data in documentation. No HA restart initiated by an agent.
+- Work on isolated integration/development branch(es), keep main stable, no intermediate release tags or Marketplace promotion; internal milestone IDs may be tracking labels rather than runtime version bumps. Final manifest, frontend/backend, Android client, both README badges, changelogs and guides must agree on 0.81.0.
 
-Status: 0.80.2 initial content/widget implementation in development; 0.80.3–0.81.0 planned. This is a scoped roadmap for the requested wall/profile features, not an assertion that the entire competition backlog has been implemented.
+## Scope and acceptance gates
+
+### 0.80.2 – Wall Display & Profiles
+- Extend the existing wall view: independently toggle tasks, people without tasks, appointments, meal plan, shopping, weather and useful existing widgets. Weather is an independent card with selectable accessible weather.* entity, actual conditions, temperature, units, optional forecast where supported and clear unavailable state.
+- Named wall profiles per tablet, widget order, visibility, sizes and density, person/calendar selection, portrait/landscape, preview/reset. Reuse existing layout editor concepts, retain default and legacy wall URL; no privileges granted by profile IDs.
+- Every household person/child/HA user as applicable can have a round profile photo, change/delete it and use initials as fallback. Prefer existing HA avatar where appropriate; upload bounded JPEG/PNG/WebP, decode/re-encode, strip metadata, protected local storage, no SVG or unsolicited sharing. Distinguish user identity, linked household person and child profile.
+- Gate: multi-tablet persistence, permission isolation, image upload/removal, no unwanted layout changes for existing users, portrait/landscape and weather entity failure.
+
+### 0.80.3 – Wall Display Experience
+- Custom buttons configurable per display: guest Wi-Fi QR generated locally on demand, babysitter notes, emergency contacts, informational popups and safe links. Never log or put Wi-Fi credentials in URL; protect private content.
+- Extend existing photo-frame saver: local images and video, authorized camera feed, opt-in sandboxed HTTPS web page (e.g. ImmichFrame), blocked-frame fallback, contain/cover and size, nine overlay positions, clock/weather/next-up widgets. Preserve night dimming, touch/keyboard wake and current media behavior.
+- Gate: invalid/unavailable media fallback, no auth-token forwarding, no unbounded resource usage, keyboard/touch, reduced-motion behavior.
+
+### 0.80.4 – Privacy & Accessibility
+- Privacy mode with PIN, discreet event mode shows times/colours/patterns without names or text; protect rendering, data delivery/caches and notifications according to permissions. Separate from existing wall exit/child lock.
+- Kiosk per-person PIN login/logout, avatar selection, idle lock, audited action attribution, rate limiting, server-side salted hashes, no privilege escalation beyond HA/account permissions. Define what is security boundary and what is merely display privacy.
+- Adjustable card transparency, safe compatible backgrounds, e-ink, high contrast, colour-blind shapes/patterns, readable fonts, text scale, reduced motion, larger buttons. Disable unsuitable animations/video on e-ink, preserve contrast.
+- Gate: unauthorized/restricted roles, PIN failure/offline/timeout, no private text leakage, WCAG 2.2 AA targets, focus and screen-reader testing.
+
+### 0.80.5 – Intelligent Household
+- Enhance fair assignment based on availability, actual presence (opt-in), absences/vacation, weekly time budgets, capabilities/preferences, automatic rotations, substitute rules, shared voluntary task pool.
+- Explain assignment and redistribution; avoid pile-ups on the first of a month; respect completed/manual tasks, dependencies, recurring intervals and explicit overrides. Device-triggered tasks/completion and explicit unique device assignment; no silent human reassignment.
+- Prioritized reminders, quiet hours, deduplication, escalation/overdue options and fairness/workload statistics; preserve existing completion and history.
+- Gate: multi-user scenarios, holidays, absence, month rollover, recurrence-after-completion, offline/deleted devices, no duplicate tasks or false completion.
+
+### 0.80.6 – Kitchen Pro
+- Audit 0.80.1 kitchen improvements first: no duplicate timers, cookbook/tag, imports, recipe ratings, structured ingredient, history, leftover, voice or FAQ implementation.
+- Complete gaps: phone share-to-import where supported, step-linked automatic timer suggestions, voice controls and fallback, individual dietary profiles/allergens/exclusions/preferences, serving/nutrition calculations, recipe comments/ratings, budget-aware plan and pantry/expiry-based leftover suggestions. Separate unverified nutrition/allergen estimates from verified data; user confirms substitutions and plan.
+- Gate: ambiguous quantity/unit handling, original amounts/package sizes, importing/reimport, portion scaling, multiple timers, locking and regeneration, leftovers counted once, dietary exclusions, atomic pantry deductions and privacy.
+
+### 0.80.7 – Smart Shopping & Pantry
+- Extend existing barcode/product catalog, lists, favorites, budgets, offline and stock features; barcode scanner and lookup/manual fallback, quantities/units, per-store aisle ordering, product history/prices and shopping analytics.
+- Lot-level expiry/storage, multiple packages, minimum stock and replenishment suggestions, FIFO/FEFO where applicable, rest/leftover use, thaw reminders, freezer inventory. Preserve purchased/manual items during reconciliation.
+- Revocable, expiring guest list sharing/QR if secure implementation is possible; scoped access, no implicit public household data. No automatic purchases.
+- Gate: offline conflict/deduplication, quantity/price correctness, multiple stores, expiry lots, shopping-to-pantry and recipe-to-list flows.
+
+### 0.80.8 – Family Pro
+- Family calendar and availability overview, timetables, birthdays/anniversaries, school holidays/recurrence exceptions, school platform integration via documented adapters where available, school/homework planning, shared noticeboard.
+- Children/teen profiles and age-appropriate routine UI; accessible read-aloud, help button, undo, parental approval, joint rewards, flexible points and family goals, smartwatch via supported HA/companion mechanisms where feasible.
+- Preserve private/shared tasks and age/role restrictions, no compulsory school cloud link, avoid punishing children for absence.
+- Gate: child/parent/adult roles, school holiday exceptions, correct time zones, recurrence, points not duplicated, approval/undo and profile privacy.
+
+### 0.80.9 – Finance Pro
+- Extend existing separate private/shared books, budgets, bank import, rules, contracts, Enable Banking and savings goals. Household expense splitting (equal, fixed shares or percentages), balances, shared/private views and optional settlement overview.
+- Recurring transaction/fixed-cost detection and trends, upcoming commitments and cash-flow projections with assumptions. Idempotent imports and user-confirmed categorizations; no investment or payment initiation.
+- Gate: exact cents/rounding, splits sum to original, duplicates/reversals/refunds, category rule scope, disconnect/reconnect, private owner isolation and read-only bank access.
+
+### 0.80.10 – Home Management
+- Extend existing maintenance/inventory/projects: link to HA device and area, sensor thresholds and operating hours, adaptive maintenance intervals, parts/consumables, history, receipts/warranties, QR/NFC where appropriate, safe offline fallback.
+- Pets: feeding/walk logs, appointments/vaccinations, medication reminders (user-entered schedules, not medical dosing recommendations), shared care/holiday handover with limited access.
+- Gate: unavailable/deleted sensors, duplicate events, unit thresholds, history/receipt retention, reminder acknowledgement and privacy.
+
+### 0.80.11 – Connected Household
+- Use native HA entities/services/events and configured Assist/conversation agents; validated module-aware read/write tools, e.g. week plan with vacation, expiring food and fair tasks. Preview/confirm meaningful writes, least privilege, explicit consent before external AI transfer, audit trail.
+- Optional documented sync adapters for Mealie/Tandoor/Grocy/other relevant systems and HA to-do/calendar providers; map stable IDs, conflicts, deletions and failures, preserve local edits, opt-in direction/source of truth. No dependency on additional servers for core features.
+- Controlled optional MCP interface using supported HA integration or authenticated scoped adapter; threat model, tool allowlist, no bypass of HA or private data rights; no autonomous sensitive actions.
+- Gate: read-only and unauthorized paths, conflicts, offline/timeout, duplicate retries, no secret leakage, no mutation before confirmation.
+
+### 0.80.12 – Backup & Recovery
+- Extend existing manual ZIP backup and owner-scoped private export; automatic local settings backup every 12 hours, bounded configurable retention (proposed default 14 snapshots/7 days), download, inspect/preview and atomic restore.
+- Include user-owned layouts, wall profiles and avatar references/media as authorized; exclude PINs, passwords, bank/AI tokens and secret Wi-Fi data from ordinary settings downloads; clarify what cannot be restored. Separate settings backup from full household/private data.
+- Gate: corruption, invalid versions, missing media, permissions, rollback, restore from 0.80.1, scheduled restart recovery, no data rollback without confirmation.
+
+### 0.80.13 – Experience & Quality
+- Reconcile R5 and latest 16 Dec audit R3 with final 0.80.1 and all milestones. Fix confirmed issues; retain IDs/status/evidence and mark untestable/hypotheses honestly.
+- Mobile 320/375/390/430px and iPhone 15 Pro class, tablets portrait/landscape including bottom navigation, desktop 1280/1440/1920/2560px; buttons, badges, cards, calendars, dialogs, headers, light/dark and seasonal themes, kiosk.
+- Measure performance with realistic large synthetic datasets; prevent regressions, minimize render/requests, check offline/loading/empty/error. Improve onboarding/demo fixtures, contextual help, searchable FAQ, guided tours and recovery, use actual UI terms.
+- WCAG 2.2 AA targets, keyboard/focus, touch and screen-reader checks, DE/EN plus existing locales; no unnecessary feature bloat.
+- Gate: fresh screenshots from fixture-based production frontend, unit/integration/browser tests and measured benchmarks; no remaining confirmed critical/high release blockers.
+
+## 0.81.0 – final release gate
+
+All scoped requirements must have traceable acceptance results: passed, partial, failed, not testable or not checked. Do not claim incomplete work is done. Run Python, JS, Chromium, HA runtime, backend benchmark, Hassfest/HACS/Marketplace and documentation/release contract; clean install and migration from final 0.80.1, backup/restore, roles, privacy/security, mobile/tablet/wall and E2E tests. Live testing only with synthetic data or explicitly permitted test resources, no unapproved changes to production data. Any unavailable test is disclosed; no stable release while critical criteria fail or security behavior is unverified. Complete bilingual guides, README/showcases and changelogs from real synthetic captures. After final approval by tests, merge and publish **only 0.81.0**; verify release artifact SHA and Marketplace availability. Do not restart HA; actual loaded version is distinct from downloaded/available version.
+
+## Status
+
+Initial 0.80.2 widget toggles and selectable current weather card exist on the isolated branch; not a completed milestone, forecast/profile/avatar and full QA pending. 0.80.3–0.80.13 planned. No release initiated by this roadmap update.
