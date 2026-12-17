@@ -24,6 +24,8 @@ Make navigation easier to read on phones and tablets.
 
 - **Settings:** organize general settings by user intent and keep destructive actions last.
 
+- **Help:** add step-by-step FAQ answers and related tutorials; enlarge nested recipe import controls.
+
 ## 0.80.12
 
 Recover selected household settings from local automatic snapshots without replacing household records.

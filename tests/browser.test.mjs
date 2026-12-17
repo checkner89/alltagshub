@@ -2323,7 +2323,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-guided-tour-center-mobile.png',folder).pathname,animations:'disabled'})}
    await dialog.locator('[data-ah-faq-open]').click();
    const faq=dialog.locator('.ah-faq');await faq.waitFor();const search=faq.locator('input[type=search]');await search.fill(lang==='de'?'Portionszahl':'servings');
-   assert.ok(await faq.locator('details').count()>0);await faq.locator('summary').first().click();assert.ok(await faq.locator('details[open] p').first().isVisible());
+   assert.ok(await faq.locator('details').count()>0);await faq.locator('summary').first().click();assert.ok(await faq.locator('details[open] .ah-faq-answer').first().isVisible());assert.ok(await faq.locator('details[open] ol li').count()>=3);assert.ok(await faq.locator('details[open] [data-ah-faq-tour]').first().isVisible());
    await search.fill('zzzz-no-faq-match');assert.equal(await faq.locator('details').count(),0);await search.fill('');await faq.locator('select').selectOption('kitchen');assert.ok(await faq.locator('details').count()>0);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-faq-mobile.png',folder).pathname,animations:'disabled'})}
    await dialog.getByRole('button',{name:lang==='de'?'Zurück zu Tutorials':'Back to tutorials'}).click();

@@ -822,4 +822,11 @@ export const KITCHEN081_CSS = `
 :host main [data-settings-hierarchy]>.settings-category:first-of-type{margin-block-start:12px}
 :host main [data-settings-hierarchy]>.settings-group:not(#x){margin:0 0 8px;min-width:0}
 :host main [data-settings-hierarchy]>.settings-group>summary:not(#x){min-height:44px;box-sizing:border-box;overflow-wrap:anywhere}
+
+/* Accessible FAQ answers and import disclosures. */
+:host .ah-faq-answer{padding-block-end:12px;min-width:0}
+:host .ah-faq-answer ol{padding-inline-start:24px;margin:8px 0;line-height:1.55}
+:host .ah-faq-answer li+li{margin-block-start:6px}
+:host .ah-faq-answer button{min-height:44px;max-width:100%;white-space:normal}
+:host main .recipe-import-card details>summary:not(#x),:host main .recipe-library-management details>summary:not(#x),:host dialog.experience-import-dialog details>summary:not(#x){min-height:44px;box-sizing:border-box;display:flex;align-items:center;overflow-wrap:anywhere;cursor:pointer}
 `;

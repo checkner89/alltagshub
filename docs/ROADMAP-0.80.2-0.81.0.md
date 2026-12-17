@@ -262,3 +262,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.13 checkpoint: general settings hierarchy
 - Reorder existing disclosures into five flat categories, with everyday settings first and reset last. Existing form and permission boundaries preserved; wizard and AI settings unchanged. Added browser ordering assertion. Marketplace and Android passed for e0261c0; exact-head quality acceptance pending. No release.
+
+### 0.80.13 checkpoint: FAQ and import targets
+- Latest quality run 50079727345: Python 403/403, JS 364/364, browser 388/390; DE/EN 390 px recipe Tandoor summary 20 px. Marketplace and Android passed. Added stepwise FAQ answers and authorized related tutorial links, browser assertion, and minimum 44 px nested recipe import summaries. Exact-head tests pending; no release.

@@ -24,6 +24,8 @@ Lies die Navigation auf Smartphones und Tablets leichter.
 
 - **Einstellungen:** allgemeine Einstellungen nach Nutzungszweck gliedern und Löschfunktionen am Ende belassen.
 
+- **Hilfe:** FAQ mit Schritt-für-Schritt-Anleitungen und passenden Tutorials; größere Bedienflächen im Rezeptimport.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.

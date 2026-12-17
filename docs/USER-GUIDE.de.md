@@ -1042,3 +1042,5 @@ Rezeptsuche und Filter führen direkt zur Ergebnisliste. Kochstatistik, Kochbuch
 Das optionale KI-Tagesbriefing zeigt auf Anfrage kurze Planungsideen. Die Wochenplanung ist separat aufklappbar. Die exakten aggregierten Anzahlen bleiben vor der Einwilligung einsehbar; Haushaltsdaten werden nicht automatisch geändert.
 
 Die allgemeinen Einstellungen sind nach Alltag, Haushalt einrichten, Daten und Sicherheit, Hilfe und Daten zurücksetzen gegliedert. Benachrichtigungen und Urlaube stehen weiter oben; Löschfunktionen bleiben am Ende.
+
+Durchsuche die lokale FAQ unter Hilfe & Tutorials. Ausgewählte Antworten enthalten konkrete Schritt-für-Schritt-Anleitungen und, sofern verfügbar, ein passendes Tutorial.

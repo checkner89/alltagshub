@@ -179,3 +179,6 @@ AI briefing: prioritize one daily planning request. Weekly planning is an option
 
 
 General settings use a flat directory grouped by household and everyday life, household setup, data and security, help and information, and reset data. Keep destructive actions last and retain existing form bindings, disclosure keys and authorization. The setup wizard and AI & integrations remain separate.
+
+
+FAQ answers use short, numbered instructions where appropriate and offer a related tutorial only when its route and steps are authorized. Nested recipe import disclosures use the same 44 px minimum target as other controls.
