@@ -92,6 +92,26 @@ class KitchenTests(unittest.TestCase):
         self.assertEqual(len(self.data["pantry"]),4)
         self.assertNotIn("stock_quantity",main)
 
+    def test_freezer_storage_and_explicit_thaw_reminders(self):
+        payload={"action":"pantry_add","name":"Peas","unit":"g","quantity":250,"storage":"freezer","frozen_on":"2026-11-29","location":"Drawer 1"}
+        change_pantry(self.data,payload,True,self.today)
+        lot=self.data["pantry"][0]
+        self.assertEqual((lot["storage"],lot["frozen_on"]),("freezer","2026-11-29"))
+        restored=validated(export_data(self.data,"pantry"),"pantry",planner.initial(),self.today)
+        self.assertEqual(restored["pantry"],self.data["pantry"])
+        for bad in ({"storage":"fridge"},{"frozen_on":"2026-12-01"},{"storage":"unknown"}):
+            with self.assertRaises(ValueError): change_pantry(self.data,{**payload,**bad},True,self.today)
+        reminder={"action":"pantry_thaw_reminder","id":lot["id"],"revision":self.data["revision"],"date":"2026-12-01","time":"18:00","note":"For dinner"}
+        for bad in ({"revision":-1},{"date":"2026-11-29"},{"time":"25:00"}):
+            with self.assertRaises(ValueError): change_pantry(self.data,{**reminder,**bad},True,self.today)
+        change_pantry(self.data,reminder,True,self.today)
+        self.assertEqual(self.data["household_reminders"][0]["title"],"Auftauen / Thaw: Peas")
+        self.assertIn("Drawer 1",self.data["household_reminders"][0]["note"])
+        self.assertEqual(lot["quantity"],250)
+        with self.assertRaises(ValueError): change_pantry(self.data,reminder,True,self.today)
+        for role in access_policy.RESTRICTED:
+            self.assertFalse(access_policy.can_change({"role":role,"managed":False,"others":False},"pantry_thaw_reminder"))
+
     def test_template_copy_and_idempotency(self):
         self.data["people"]=[{"id":"p"}]
         change_meals(self.data,{"action":"meal_add","date":"2026-11-30","slot":"dinner","title":"Pasta","servings":2,"cook_id":"p"},self.today)
