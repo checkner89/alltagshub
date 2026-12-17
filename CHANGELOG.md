@@ -334,3 +334,6 @@ Releases up to 0.54 are documented in German, with a short English summary per i
 
 
 **Supermarket profiles:** Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
+
+
+**Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.

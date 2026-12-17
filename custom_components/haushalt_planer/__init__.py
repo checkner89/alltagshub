@@ -39,7 +39,7 @@ from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_p
 from .recipe_upload import Upload
 from .recipe_source import fetch_recipe_source,normalize_image,validate_url as validate_recipe_url
 from .recipe_document import document_payload,extract_document
-from .meals import save_generated_meal,change_meals,apply_week_suggestion,meal_week,week_start,clean_calendar_entity,batch_sources
+from .meals import save_generated_meal,change_meals,apply_week_suggestion,meal_week,week_start,clean_calendar_entity,batch_sources,meal_prep_reminder
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
 from .ha_areas import area_catalog,area_entities
 from .ingredients import ingredient_report,add_missing,meal_change_preview,shopping_sync_preview
@@ -257,7 +257,7 @@ async def async_setup_entry(hass,entry):
             person=next((x for x in rt['data'].get('people',[]) if x['id']==j['person']),None)
             if not profile or not profile.get('enabled') or profile.get('zone')!=j['zone'] or profile.get('person')!=j['person'] or profile.get('list_id')!=j['list_id'] or not person or person.get('entity')!=j['entity'] or not person.get('reminder',{}).get('enabled') or person['reminder'].get('service')!=j['service'] or inside(j['zone'],j['entity']) is not True: continue
             if not hass.services.has_service('notify',j['service']): continue
-            lang=push_language(j['language'],hass.config.language)
+            lang=push_language(hass.config.language if j['language']=='auto' else j['language'])
             try: await hass.services.async_call('notify',j['service'],{'title':tx(lang,'Einkaufserinnerung','Shopping reminder'),'message':j['name']+' · '+str(j['count'])+' '+tx(lang,'offene Artikel','open items')},blocking=True)
             except Exception: _LOGGER.warning('Shopping zone reminder delivery failed')
     async def dispatch_timers(now):
@@ -536,7 +536,7 @@ async def ws_change(hass,connection,msg):
     shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_cook_consume','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge')
-    meal_actions=('meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add','meal_batch_add')
+    meal_actions=('meal_prep_reminder','meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add','meal_batch_add')
     catalog_actions=('store_add','store_edit','store_delete','list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive','maintenance_delete')
     budget_actions=('shopping_budget_set','shopping_spend_add','shopping_spend_delete')
@@ -580,7 +580,10 @@ async def ws_change(hass,connection,msg):
                 if action in ('maintenance_add','maintenance_edit'): counter_baselines(data,lambda entity:getattr(hass.states.get(entity),'state',None))
             elif action in meal_actions:
                 if not preferences(data)['meals_enabled']: raise ValueError('Essensplanung ist deaktiviert.')
-                if action=='meal_shop':
+                if action=='meal_prep_reminder':
+                    if type(payload.get('revision')) is not int or payload['revision']!=previous['revision']: raise ValueError('Meal changed; reload')
+                    meal_prep_reminder(data,payload,today)
+                elif action=='meal_shop':
                     if not preferences(data)['shopping_enabled'] or not preferences(data)['pantry_enabled'] or not preferences(data)['recipes_enabled']: raise ValueError('Benötigte Module sind deaktiviert.')
                     if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                     add_missing(data,week_start(payload.get('week'),today),payload.get('list_id',''))

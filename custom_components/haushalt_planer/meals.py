@@ -166,3 +166,17 @@ def save_generated_meal(data,payload,today,image_ref=''):
     proposed={"recipes":[recipe if r.get("id")==recipe["id"] else r for r in recipes] if existing else [*recipes,recipe],"meals":[*data.get("meals",[])],"people":data.get("people",[])}
     change_meals(proposed,{**payload,"action":"meal_add","recipe_id":recipe["id"],"base_servings":0},today)
     data["recipes"],data["meals"]=proposed["recipes"],proposed["meals"]
+
+def meal_prep_reminder(data,payload,today):
+    """Create an independent editable household reminder for a saved meal."""
+    from .organization import change_organization
+    row=next((x for x in data.get('meals',[]) if x['id']==payload.get('id')),None)
+    if row is None: raise ValueError('Meal not found')
+    kind=payload.get('kind')
+    if kind not in ('prep','thaw'): raise ValueError('Invalid preparation kind')
+    due=date.fromisoformat(payload.get('date',''))
+    if not today<=due<=date.fromisoformat(row['date']): raise ValueError('Reminder date must be between today and meal')
+    title=('Auftauen / Thaw: ' if kind=='thaw' else 'Vorbereiten / Prepare: ')+row['title']
+    clock=payload.get('time','')
+    if any(not x.get('done') and x.get('title')==title[:120] and x.get('date')==due.isoformat() and x.get('time')==clock for x in data.get('household_reminders',[])): raise ValueError('Reminder already exists')
+    change_organization(data,{'action':'reminder_add','title':title[:120],'date':due.isoformat(),'time':clock,'note':('Geplante Mahlzeit / Planned meal: '+row['date']+'\n'+str(payload.get('note','')))[:1000]},today)
