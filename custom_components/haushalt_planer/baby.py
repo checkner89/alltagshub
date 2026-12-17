@@ -66,6 +66,14 @@ def change_baby(data,payload,user,now):
             event["title"]=text(payload.get("title"),120,True)
         if kind in SCHOOL_TYPES:
             event["subject"]=text(payload.get("subject",""),80,kind=="grade")
+        if kind=="homework":
+            planned=payload.get("study_day",current.get("study_day","") if current and current["kind"]==kind else "")
+            if planned:
+                planned=day(planned)
+                if planned>datetime.fromisoformat(start).astimezone(now.tzinfo).date().isoformat(): raise ValueError("Study day after due date")
+            elif planned!="": raise ValueError("Invalid study day")
+            estimate=payload.get("study_minutes",current.get("study_minutes",0) if current and current["kind"]==kind else 0)
+            event.update(study_day=planned,study_minutes=integer(estimate,0,480))
         if kind=="grade":
             event["grade"]=text(payload.get("grade"),24,True)
             event["title"]=text(payload.get("title",""),120)
