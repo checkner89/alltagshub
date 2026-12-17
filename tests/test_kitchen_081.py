@@ -234,10 +234,14 @@ class CookingConsumptionTests(unittest.TestCase):
         from household_test.cooking_consumption import consumption_preview,apply_consumption
         data={'recipes':[recipe()],'revision':3,'pantry':[{'id':'later','name':'Rice','unit':'g','quantity':200,'expiry':'2026-12-28'},{'id':'early','name':'Rice','unit':'kg','quantity':0.15,'expiry':'2026-12-16'}]}
         before=deepcopy(data)
-        preview=consumption_preview(data,'r',2)
+        preview=consumption_preview(data,'r',2,today=WEEK)
         self.assertEqual([(r['stock_id'],r['amount']) for r in preview['allocations']],[('early',0.15),('later',50)])
         self.assertEqual(data,before)
+        late=consumption_preview(data,'r',2,today=date(2026,12,17))
+        self.assertEqual([(r['stock_id'],r['amount']) for r in late['allocations']],[('later',200)])
         payload={'id':'r','revision':3,'servings':2,'stock_ids':['early']}
+        with self.assertRaises(ValueError): apply_consumption(data,payload,date(2026,12,17))
+        self.assertEqual(data,before)
         with self.assertRaises(ValueError): apply_consumption(data,{**payload,'revision':2},WEEK)
         self.assertEqual(data,before)
         apply_consumption(data,payload,WEEK)
