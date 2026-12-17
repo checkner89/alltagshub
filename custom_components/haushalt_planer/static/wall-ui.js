@@ -215,14 +215,15 @@ async function loadForecast(p,t){
  }catch{if(valid())s.forecast=[]}
  finally{const update=valid();if(s.forecastPending===token)s.forecastPending=null;if(update)refreshWeather(p,t)}
 }
+function weatherCondition(value){return ({
+ 'clear-night':['Klare Nacht','Clear night','☾'],cloudy:['Bewölkt','Cloudy','☁'],fog:['Nebel','Fog','≋'],hail:['Hagel','Hail','❄'],lightning:['Gewitter','Lightning','ϟ'],'lightning-rainy':['Gewitter mit Regen','Thunderstorm','ϟ'],partlycloudy:['Teilweise bewölkt','Partly cloudy','⛅'],pouring:['Starkregen','Heavy rain','☔'],rainy:['Regen','Rain','☔'],snowy:['Schnee','Snow','❄'],'snowy-rainy':['Schneeregen','Sleet','❄'],sunny:['Sonnig','Sunny','☀'],windy:['Windig','Windy','≋'],'windy-variant':['Windig, bewölkt','Windy, cloudy','≋'],exceptional:['Außergewöhnlich','Exceptional','!']
+})[value]||[String(value||''),String(value||''),'']}
 function weatherCard(p,t){
  const card=el(p,'div',null,'wall-card wall-weather');card.dataset.wallWeather='';card.dataset.wallWidget='weather';
  card.append(el(p,'div',t('Wetter','Weather'),'wall-card-title'));
  const id=prefs(p).wall_weather_entity||'',w=p.hass?.states?.[id];
  if(!id||!w||['unknown','unavailable'].includes(w.state)){card.append(el(p,'div',id?t('Wetter nicht verfügbar','Weather unavailable'):t('Wetterentität auswählen','Choose a weather entity'),'wall-empty'));return card}
- const attrs=w.attributes||{},condition={
- 'clear-night':['Klare Nacht','Clear night','☾'],cloudy:['Bewölkt','Cloudy','☁'],fog:['Nebel','Fog','≋'],hail:['Hagel','Hail','❄'],lightning:['Gewitter','Lightning','ϟ'],'lightning-rainy':['Gewitter mit Regen','Thunderstorm','ϟ'],partlycloudy:['Teilweise bewölkt','Partly cloudy','⛅'],pouring:['Starkregen','Heavy rain','☔'],rainy:['Regen','Rain','☔'],snowy:['Schnee','Snow','❄'],'snowy-rainy':['Schneeregen','Sleet','❄'],sunny:['Sonnig','Sunny','☀'],windy:['Windig','Windy','≋'],'windy-variant':['Windig, bewölkt','Windy, cloudy','≋'],exceptional:['Außergewöhnlich','Exceptional','!']
- }[w.state]||[w.state,w.state,''];
+ const attrs=w.attributes||{},condition=weatherCondition(w.state);
  const summary=el(p,'div',null,'wall-weather-summary'),symbol=el(p,'span',condition[2],'wall-weather-symbol');symbol.setAttribute('aria-hidden','true');
  const value=typeof attrs.temperature==='number'&&Number.isFinite(attrs.temperature)?String(attrs.temperature)+' '+(attrs.temperature_unit||p.hass?.config?.unit_system?.temperature||''):'—';
  const info=el(p,'div');info.append(el(p,'div',value,'wall-weather-temp'),el(p,'div',t(condition[0],condition[1]),'wall-weather-condition'));
@@ -231,7 +232,7 @@ function weatherCard(p,t){
  if(prefs(p).wall_forecast!==false){
   const s=state(p),rows=s.forecastKey===id?s.forecast:null;
   if(rows?.length){const list=el(p,'div',null,'wall-forecast');let format;try{format=new Intl.DateTimeFormat(p.hass?.locale?.language||'en',{weekday:'short',timeZone:p.hass?.config?.time_zone||undefined})}catch{format=new Intl.DateTimeFormat('en',{weekday:'short'})}
-   for(const r of rows){const item=el(p,'div',null,'wall-forecast-day');item.append(el(p,'span',format.format(new Date(r.datetime))));const temp=Number.isFinite(r.temperature)?Math.round(r.temperature)+'°':'—',low=Number.isFinite(r.templow)?' / '+Math.round(r.templow)+'°':'';item.append(el(p,'strong',temp+low));if(typeof r.condition==='string')item.append(el(p,'small',r.condition.replaceAll('-',' ')));list.append(item)}card.append(list)
+   for(const r of rows){const item=el(p,'div',null,'wall-forecast-day');item.append(el(p,'span',format.format(new Date(r.datetime))));const temp=Number.isFinite(r.temperature)?Math.round(r.temperature)+'°':'—',low=Number.isFinite(r.templow)?' / '+Math.round(r.templow)+'°':'';item.append(el(p,'strong',temp+low));if(typeof r.condition==='string'){const c=weatherCondition(r.condition);const icon=el(p,'span',c[2],'wall-forecast-icon');icon.setAttribute('aria-hidden','true');item.append(icon,el(p,'small',t(c[0],c[1])))}list.append(item)}card.append(list)
   }else if(Array.isArray(rows))card.append(el(p,'small',t('Keine Tagesvorhersage verfügbar','Daily forecast unavailable'),'wall-weather-source'));
  }
  return card;

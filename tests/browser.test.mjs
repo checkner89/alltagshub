@@ -1978,6 +1978,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     if(v.type.endsWith('/calendar_read')){if(window.deferWallCalendar)return new Promise(resolve=>{window.resolveOldWallCalendar=resolve});return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};}
     if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0}}
     if(v.type.endsWith('/change')&&v.payload.action==='toggle'){const r=data.rows.find(x=>x.id===v.payload.id);r.done=v.payload.done;data.revision++;return structuredClone(data)}
+    if(v.type==='call_service'&&v.domain==='weather'&&v.service==='get_forecasts')return {response:{'weather.home':{forecast:[{datetime:'2026-12-12T12:00:00+01:00',temperature:6,templow:1,condition:'rainy'},{datetime:'2026-12-13T12:00:00+01:00',temperature:7,templow:2,condition:'cloudy'}]}}};
     if(v.type==='media_source/browse_media')return {children:[{media_content_id:'media-source://media_source/local/fotos/a.jpg',media_class:'image',can_expand:false}]};
     if(v.type==='media_source/resolve_media')return {url:photo};
     return {items:[],total:0}}};
@@ -2045,7 +2046,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('[data-wall-pin-retry]').click();
   await page.locator('.wall').waitFor({state:'detached'});
   // Named profiles filter visible data, never grant permissions, and keep the standard wall intact.
-  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_profiles=[{id:'kitchen',name:'Kitchen',settings:{wall_tasks:true,wall_weather:true,wall_weather_entity:'weather.home',wall_shopping:false,wall_calendar:false},people:['a'],calendars:[],order:['weather','meals','calendar','shopping'],size:'widgets'}];p.hass.states['weather.home']={entity_id:'weather.home',state:'partlycloudy',attributes:{temperature:4,temperature_unit:'°C',friendly_name:'Test weather'}};p.wallProfileId='kitchen';p.startWall()});
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_profiles=[{id:'kitchen',name:'Kitchen',settings:{wall_tasks:true,wall_weather:true,wall_weather_entity:'weather.home',wall_shopping:false,wall_calendar:false},people:['a'],calendars:[],order:['weather','meals','calendar','shopping'],size:'widgets',width_percent:42,card_sizes:{weather:'large'},density:'compact'}];const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#336699';ctx.fillRect(0,0,128,128);p.data.people.find(x=>x.id==='a').avatar=canvas.toDataURL('image/png').split(',')[1];p.hass.states['weather.home']={entity_id:'weather.home',state:'partlycloudy',attributes:{temperature:4,temperature_unit:'°C',friendly_name:'Test weather'}};p.wallProfileId='kitchen';p.startWall()});
   await page.locator('.wall [data-wall-weather]').waitFor();
   assert.equal(await page.locator('.wall-person').count(),1);
   assert.equal(await page.locator('.wall-task').count(),2);
@@ -2053,6 +2054,11 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   assert.equal(await page.locator('.wall-side > .wall-card').first().getAttribute('data-wall-widget'),'weather');
   assert.match(await page.locator('.wall-weather-temp').textContent(),/4 °C/);
   assert.equal(await page.locator('.wall-body').getAttribute('data-wall-size'),'widgets');
+  await page.locator('.wall-forecast-day').first().waitFor();
+  assert.equal(await page.locator('.wall-forecast-day').count(),2);
+  assert.equal(await page.locator('.wall [data-wall-weather]').getAttribute('data-wall-card-size'),'large');
+  assert.equal(await page.locator('.wall-body').getAttribute('data-wall-density'),'compact');
+  await page.locator('.wall-avatar-photo').waitFor();
   assert.ok(await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('.wall-body');return w.scrollWidth<=w.clientWidth+1}));
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-profile.png',import.meta.url).pathname,animations:'disabled'});
   await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
@@ -2096,6 +2102,11 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.waitForFunction(()=>window.calls.some(c=>c.type.endsWith('/import')&&c.payload.source==='mealie'&&c.payload.token==='abcdefgh123'));
   const wall=page.locator('[data-settings-group="wall"]');if(await wall.getAttribute('open')===null)await wall.locator('summary').click();
   assert.ok(await wall.locator('[data-wall-start]').isVisible());assert.ok(await wall.locator('select[data-pref="wall_idle"]').isVisible());
+  await wall.getByRole('button',{name:'Profil hinzufügen',exact:true}).click();
+  await wall.locator('.wall-profile-preview').waitFor();
+  await wall.getByRole('button',{name:'Layout zurücksetzen',exact:true}).click();
+  assert.equal(await wall.locator('.wall-profile-editor').count(),1);
+  await wall.getByRole('button',{name:'Profil entfernen',exact:true}).click();
   await noOverflow(page);
   assert.deepEqual(errors,[]);
   await page.close();

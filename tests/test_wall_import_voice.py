@@ -88,6 +88,11 @@ class WallPinTests(unittest.TestCase):
         self.assertEqual(people[0]['avatar'],cleaned)
         removed,_=planner.clean([{**person,'avatar':''}],[],TODAY)
         self.assertNotIn('avatar',removed[0])
+        data=planner.initial(); data['people']=people
+        planner.configure(data,[{'id':'p','name':'Alex','days':list(range(7))}],[],TODAY)
+        self.assertEqual(data['people'][0]['avatar'],cleaned)
+        planner.configure(data,[{'id':'p','name':'Alex','days':list(range(7)),'avatar':''}],[],TODAY)
+        self.assertNotIn('avatar',data['people'][0])
         for bad in ('data:image/svg+xml,<svg/>','broken!',True,'A'*180001):
             with self.assertRaises(ValueError): planner.clean_avatar(bad)
 
