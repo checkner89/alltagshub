@@ -69,6 +69,22 @@ class SharedFamilyPlanTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.act("family_goal_remove",id=g["id"])
         self.act("family_goal_remove",id=g["id"],confirmation="REMOVE_FAMILY_ITEM")
         self.assertEqual(f.family_plan_view(self.policy)["goals"],[])
+    def test_shared_reward_and_flexible_goal_progress(self):
+        self.act("family_goal_add",title="Family reading",target=60,unit="minutes",reward="Game night")
+        g=f.family_plan_view(self.policy,True,self.today)["goals"][0]
+        self.assertEqual((g["unit"],g["reward"],g["current"]),("minutes","Game night",0))
+        with self.assertRaises(ValueError): self.act("family_goal_reward",id=g["id"],confirmation="CONFIRM_FAMILY_REWARD")
+        self.act("family_goal_progress",id=g["id"],current=35)
+        self.act("family_goal_progress",id=g["id"],current=60)
+        with self.assertRaises(ValueError): self.act("family_goal_reward",id=g["id"])
+        self.act("family_goal_reward",id=g["id"],confirmation="CONFIRM_FAMILY_REWARD")
+        self.assertEqual(f.family_plan_view(self.policy,True,self.today)["goals"][0]["rewarded_on"],self.today.isoformat())
+        before=deepcopy(self.policy)
+        with self.assertRaises(ValueError): self.act("family_goal_reward",id=g["id"],confirmation="CONFIRM_FAMILY_REWARD")
+        with self.assertRaises(ValueError): self.act("family_goal_progress",id=g["id"],current=59)
+        with self.assertRaises(ValueError): self.act("family_goal_add",title="Invalid",target=1,unit="money")
+        self.assertEqual(self.policy,before)
+
     def test_activity_link_is_canonical_and_not_projected_to_child(self):
         self.act("family_activity_add",title="Walk",kind="walk",date="2026-12-07",route="https://www.komoot.com/de/tour/123?share_token=secret")
         item=f.family_plan_view(self.policy)["activities"][0]
