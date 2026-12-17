@@ -1089,6 +1089,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
         await noOverflow(live);
         const small=await live.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('main button, main select, main summary')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&r.height<40}).map(e=>(e.dataset.action||e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().height)+':'+e.textContent.trim().slice(0,100)));
         assert.deepEqual(small,[],key+' '+width);
+        if(['recipes','pantry'].includes(key)){const disclosure=live.locator('.org-external-import > details > summary');assert.equal(await disclosure.count(),1,key+' import disclosure');assert.ok(await disclosure.evaluate(e=>e.getBoundingClientRect().height>=44),key+' '+width+' external import target below 44px');}
        }
    }finally{await live.close()}
   }
