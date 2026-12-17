@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.80.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
@@ -996,7 +996,7 @@ In the recipe editor, use **Allergen declarations** to record known contains/may
 
 **Share a shopping list with a guest:** In Users & devices, select an existing non-admin HA account, set role Guest, expiry date/time and shared shopping list, then save. The guest can only see, add and check off items in that list. Existing guest accounts without a scope are limited to the default list. To revoke access, set the role to Blocked or let the expiry pass. Deleting a scoped list removes access to it. HA authentication is required; no public link or QR access is created. These settings do not alter rights elsewhere in Home Assistant.
 
-### Connected household services (development 0.80.11)
+### Connected household services 
 
 `haushalt_planer.connected_overview` returns local seven-day aggregate planning counts for recorded weeks, available household members and enabled kitchen modules. Missing future weeks are not forecasts. `connected_preview` accepts a task occurrence ID and returns its name, date and a two-minute confirmation token. After reviewing it, call `connected_confirm` with that token and `confirmed: true`. Tokens are single-use and bound to the authenticated caller and household revision. Managed or restricted accounts and password-protected households must use the panel. No private records or external AI transfer are involved.
 
@@ -1012,7 +1012,7 @@ Administrators can open **Tandoor · Import** on Recipes or **Grocy · Import** 
 
 **Optional read-only AI tools:** In Home Assistant, use `connected_mcp_configure` as an administrator with `enabled: true` to opt in. Choose the separate Alltagshub read-only tool set in your conversation agent or the official Home Assistant MCP Server integration. Use only its individual URL (`/api/mcp/alltagshub_readonly`) rather than exposing all HA tools. The sole tool returns aggregate counts, never private records or write actions. Disable again with `enabled: false`. The tool is unavailable for password-protected households. External AI clients receive the returned counts when you use them. The administrator-only `connected_audit` action returns up to 200 successful confirmed changes; no credentials or private content are recorded.
 
-### Automatic settings recovery (development 0.80.12)
+### Automatic settings recovery 
 
 Alltagshub creates a local settings-only snapshot when set up and checks hourly whether twelve hours have elapsed. The default history keeps 14 snapshots; administrators can set 2–60. The `haushalt_planer/backup` endpoint supports `settings_history`, `settings_capture` (confirmation `BACKUP`), `settings_retention` (confirmation `RETENTION`), `settings_download`, `settings_preview` and `settings_restore` (confirmation `RESTORE`, snapshot `id` and preview `ticket`). The existing administrator and settings unlock checks apply. Restore requires a fresh preview and saves a recovery point first. Ordinary snapshots exclude passwords, PINs, AI and bank credentials, private records, personal layouts and wall profile details. They are not a full household backup. A dedicated UI is pending.
 

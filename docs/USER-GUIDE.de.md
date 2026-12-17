@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.80.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.81.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
@@ -999,7 +999,7 @@ Im Rezepteditor unter **Allergenangaben** bekannte Allergene unter „Enthält�
 
 **Einkaufsliste für Gäste freigeben:** Unter Benutzer & Geräte ein bestehendes HA-Konto ohne Administratorrechte auswählen, Rolle Gast, Ablaufdatum und freigegebene Einkaufsliste festlegen und speichern. Der Gast darf nur Artikel dieser Liste sehen, hinzufügen und abhaken. Bestehende Gastkonten ohne Listenzuordnung sind auf die Standardliste begrenzt. Zum Widerruf die Rolle Gesperrt setzen oder den Ablauf abwarten. Löschen der freigegebenen Liste entzieht den Zugriff darauf. Eine HA-Anmeldung ist erforderlich; kein öffentlicher Link oder QR-Zugang. Die Rechte im übrigen Home Assistant bleiben unverändert.
 
-### Vernetzte Haushaltsdienste (Entwicklung 0.80.11)
+### Vernetzte Haushaltsdienste 
 
 `haushalt_planer.connected_overview` liefert lokale aggregierte Planungszahlen für sieben Tage aus vorhandenen Wochen, verfügbaren Haushaltsmitgliedern und aktivierten Küchenmodulen. Fehlende zukünftige Wochen sind keine Prognose. `connected_preview` nimmt die ID eines Aufgabenvorkommens entgegen und liefert Name, Datum und ein zwei Minuten gültiges Bestätigungstoken. Nach Prüfung rufst du `connected_confirm` mit Token und `confirmed: true` auf. Tokens sind einmalig verwendbar und an Konto und Datenrevision gebunden. Verwaltete oder eingeschränkte Konten sowie passwortgeschützte Haushalte verwenden das Panel. Private Daten werden nicht übermittelt und keine externe KI kontaktiert.
 
@@ -1015,7 +1015,7 @@ Administratoren öffnen unter Rezepte **Tandoor · Importieren** oder unter Vorr
 
 **Optionale lesende KI-Werkzeuge:** Aktiviere als Administrator den Dienst `connected_mcp_configure` mit `enabled: true`. Wähle den separaten lesenden Alltagshub-Werkzeugsatz im Gesprächsagenten oder in der offiziellen Home-Assistant-MCP-Server-Integration. Nutze dessen eigene URL (`/api/mcp/alltagshub_readonly`), statt alle HA-Werkzeuge freizugeben. Das einzige Werkzeug liefert aggregierte Anzahlen, keine privaten Daten und keine Schreibaktionen. Deaktiviere es mit `enabled: false`. Bei passwortgeschütztem Haushalt steht es nicht zur Verfügung. Externe KI-Clients erhalten bei Nutzung die zurückgegebenen Anzahlen. Der Admin-Dienst `connected_audit` zeigt bis zu 200 erfolgreiche bestätigte Änderungen ohne Zugangsdaten oder private Inhalte.
 
-### Automatische Einstellungssicherung (Entwicklung 0.80.12)
+### Automatische Einstellungssicherung 
 
 Alltagshub erstellt beim Einrichten eine lokale Einstellungssicherung und prüft stündlich, ob zwölf Stunden vergangen sind. Standardmäßig bleiben 14 Sicherungen erhalten. Administratoren können 2–60 festlegen. Der Endpunkt `haushalt_planer/backup` unterstützt `settings_history`, `settings_capture` (Bestätigung `BACKUP`), `settings_retention` (Bestätigung `RETENTION`), `settings_download`, `settings_preview` und `settings_restore` (Bestätigung `RESTORE`, Sicherungs-`id` und Vorschau-`ticket`). Die bestehende Admin- und Einstellungsfreigabe gilt weiterhin. Vor der Wiederherstellung ist eine aktuelle Vorschau nötig und es wird zuerst ein Sicherungspunkt erstellt. Passwörter, PINs, KI- und Bankzugangsdaten, private Einträge, persönliche Layouts und Wandprofil-Details sind ausgeschlossen. Dies ist keine vollständige Haushaltssicherung. Eine eigene Oberfläche steht aus.
 
