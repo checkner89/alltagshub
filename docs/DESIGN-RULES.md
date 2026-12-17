@@ -182,3 +182,6 @@ General settings use a flat directory grouped by household and everyday life, ho
 
 
 FAQ answers use short, numbered instructions where appropriate and offer a related tutorial only when its route and steps are authorized. Nested recipe import disclosures use the same 44 px minimum target as other controls.
+
+
+Finance overview: keep the booked balance visually distinct from projected balance, place booking filters in a labelled disclosure, and retain the top booking action as primary. Keep original input controls, book scope and permissions. Active filters remain visible when the view is rendered.

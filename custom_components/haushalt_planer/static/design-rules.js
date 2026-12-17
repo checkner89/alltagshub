@@ -829,4 +829,14 @@ export const KITCHEN081_CSS = `
 :host .ah-faq-answer li+li{margin-block-start:6px}
 :host .ah-faq-answer button{min-height:44px;max-width:100%;white-space:normal}
 :host main .recipe-import-card details>summary:not(#x),:host main .recipe-library-management details>summary:not(#x),:host dialog.experience-import-dialog details>summary:not(#x){min-height:44px;box-sizing:border-box;display:flex;align-items:center;overflow-wrap:anywhere;cursor:pointer}
+
+/* Finance: booked balance has priority, filters are a single disclosure. */
+:host main .finance-filter-disclosure{min-width:0;margin-block:8px 12px;border-block-end:1px solid var(--line);padding-block-end:4px}
+:host main .finance-filter-disclosure>summary:not(#x){display:flex;align-items:center;min-height:44px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere}
+:host main .finance-filter-disclosure[open]>.private-filter{margin-block:8px}
+:host main .finance-month-metrics>.finance-booked-balance{border:1px solid var(--accent);background:var(--tonal)}
+:host main .finance-month-metrics>.finance-planned-balance{background:transparent;border:1px solid var(--line)}
+:host main .finance-month-metrics strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:host main .finance-secondary-add:not(#x){min-height:44px}
+@media(max-width:420px){:host main .finance-filter-disclosure .private-filter{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}}
 `;

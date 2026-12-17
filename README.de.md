@@ -211,3 +211,5 @@ Das optionale KI-Tagesbriefing zeigt auf Anfrage kurze Planungsideen. Die Wochen
 Die allgemeinen Einstellungen sind nach Alltag, Haushalt einrichten, Daten und Sicherheit, Hilfe und Daten zurücksetzen gegliedert. Benachrichtigungen und Urlaube stehen weiter oben; Löschfunktionen bleiben am Ende.
 
 Durchsuche die lokale FAQ unter Hilfe & Tutorials. Ausgewählte Antworten enthalten konkrete Schritt-für-Schritt-Anleitungen und, sofern verfügbar, ein passendes Tutorial.
+
+Die Finanzübersicht unterscheidet gebuchten und geplanten Saldo visuell. Unter Buchungen filtern kannst du nach Text, Art und Status eingrenzen; aktive Kriterien werden gezählt. Buchung hinzufügen bleibt die primäre Aktion.

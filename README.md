@@ -211,3 +211,5 @@ The optional AI daily briefing shows concise planning ideas on request. Weekly p
 General settings are grouped by everyday life, household setup, data and security, help, and reset data. Notifications and vacations are near the top; destructive actions remain at the end.
 
 Search the local FAQ from Help & tutorials. Selected answers now include step-by-step instructions and a related tutorial when available.
+
+The finance overview distinguishes booked and projected balances. Open Filter bookings to search or filter by direction and status; active criteria are counted. The top Add booking action remains primary.

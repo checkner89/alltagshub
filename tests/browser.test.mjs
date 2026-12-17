@@ -2438,6 +2438,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await openHost077(page,lang,{finance:{rows:[{id:'e1',amount:1234,direction:'expense',status:'booked',date:'2026-11-10',category:'Food',note:''}],total:1,categories:[{name:'Food',amount:1234}],history:[{month:'2026-11',income:0,expense:1234}],contracts:[{id:'c1',title:'Internet',amount:2999,interval:'monthly',next_date:'2026-12-01',cancellation_date:'2027-03-31',provider:'Net',reference:'',note:''}]}});
    await finance077(page);
    assert.match(await page.locator('.private-row').filter({hasText:'Internet'}).textContent(),lang==='de'?/Spätestens kündigen am 31\. ?(März|Mär)/:/Cancel by 31 Mar/);
+   const filters=page.locator('.finance-filter-disclosure');assert.equal(await filters.count(),1);assert.equal(await filters.getAttribute('open'),null);await filters.locator('summary').click();assert.ok(await filters.locator('[data-private-filter="query"]').isVisible());await filters.locator('summary').click();assert.equal(await page.locator('.finance-booked-balance').count(),1);assert.equal(await page.locator('.finance-planned-balance').count(),1);await noOverflow(page);
    for(const [kind,title] of [['budgets',lang==='de'?'Budget hinzufügen':'Add budget'],['contracts',lang==='de'?'Vertrag hinzufügen':'Add contract']]){
     await page.locator('[data-action="private-new-'+kind+'"]').click();
     assert.equal(await page.locator('.private-form h2').textContent(),title);

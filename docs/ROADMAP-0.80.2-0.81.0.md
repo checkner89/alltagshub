@@ -265,3 +265,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.13 checkpoint: FAQ and import targets
 - Latest quality run 50079727345: Python 403/403, JS 364/364, browser 388/390; DE/EN 390 px recipe Tandoor summary 20 px. Marketplace and Android passed. Added stepwise FAQ answers and authorized related tutorial links, browser assertion, and minimum 44 px nested recipe import summaries. Exact-head tests pending; no release.
+
+### 0.80.13 checkpoint: finance overview
+- Collapsible booking filters with active-criteria count, booked versus projected balance styling, secondary duplicate booking action. Original bound controls and authorized ledger scope preserved. Browser assertions added. Marketplace and Android passed for 79f67d4; exact-head quality acceptance pending. No release.

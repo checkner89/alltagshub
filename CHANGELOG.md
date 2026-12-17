@@ -26,6 +26,8 @@ Make navigation easier to read on phones and tablets.
 
 - **Help:** add step-by-step FAQ answers and related tutorials; enlarge nested recipe import controls.
 
+- **Finance:** distinguish booked and projected balances and simplify booking filters.
+
 ## 0.80.12
 
 Recover selected household settings from local automatic snapshots without replacing household records.

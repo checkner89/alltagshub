@@ -26,6 +26,8 @@ Lies die Navigation auf Smartphones und Tablets leichter.
 
 - **Hilfe:** FAQ mit Schritt-für-Schritt-Anleitungen und passenden Tutorials; größere Bedienflächen im Rezeptimport.
 
+- **Finanzen:** gebuchten und geplanten Saldo unterscheiden und Buchungsfilter vereinfachen.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.
