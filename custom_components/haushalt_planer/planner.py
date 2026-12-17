@@ -279,7 +279,7 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
         if cfg.get('home_only') and presence_status(person,presence)!='home': continue
         if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
         lang=cfg['language'] if cfg['language']!='auto' else push_language(language)
-        task_priorities={t['id']:t.get('priority','normal') for t in data['tasks']}
+        task_priorities={t['id']:t.get('priority','normal') for t in data.get('tasks',[])}
         own=[r for r in rows if r['person']==person['id'] and (not cfg.get('priority_only') or task_priorities.get(r['task'])=='high')]
         extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
         if extra and clock==cfg['time']:
@@ -305,7 +305,7 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
             jobs.append({'key':key,'service':cfg['service'],'title':title,'message':message})
     for job in jobs:
         owner=next((x for x in data['people'] if x['id']==job['key'].rsplit(':',1)[0]),None)
-        if owner and owner.get('reminder',{}).get('private_push'): job['message']=tx(job.get('language',push_language(language)),'Bitte öffne Alltagshub für deine Erinnerungen.','Open Alltagshub to review your reminders.')
+        if owner and owner.get('reminder',{}).get('private_push'): job['message']=tx(owner['reminder'].get('language') if owner['reminder'].get('language') not in (None,'auto') else push_language(language),'Bitte öffne Alltagshub für deine Erinnerungen.','Open Alltagshub to review your reminders.')
     combined={}
     for job in jobs:
         who=job['key'].rsplit(':',1)[0]

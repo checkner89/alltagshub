@@ -692,6 +692,11 @@ export const RELEASE077_CSS=String.raw`
 `;
 
 export const KITCHEN081_CSS = `
+:host main .allocation-fields{min-width:0;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+:host main .allocation-fields>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+:host main .allocation-grid{display:grid;gap:12px;min-width:0}
+:host main .allocation-grid :is(input:not([type=checkbox]),select){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+:host main .allocation-grid small{overflow-wrap:anywhere;color:var(--muted)}
 :host main .kitchen-ingredient-editor{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 :host main .kitchen-structured-editor,:host main .kitchen-recipe-metadata,:host main .kitchen-recipe-filters,:host main .kitchen-week-rules{display:grid;gap:12px;min-width:0;margin-block:12px}
 :host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
