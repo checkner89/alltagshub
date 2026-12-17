@@ -181,3 +181,5 @@ Kinder können Aufgaben mit einer lokalen Gerätestimme vorlesen lassen und bei 
 Hausaufgaben unterstützen Lerntage und geschätzte Lernzeit; die berechtigte Familienübersicht zeigt sieben Tage mit eingetragenen Terminen und Abwesenheiten.
 
 Gemeinsame Ziele unterstützen flexible Fortschrittseinheiten und optionale Familienbelohnungen mit einmaliger Bestätigung.
+
+Schulkalender können über unterstützte HA-Kalenderintegrationen eingebunden und als Hausaufgabenentwürfe übernommen werden. Aufgabenpunkte sind individuell konfigurierbar; aggregierte Aufgabenzahlen lassen sich über HA Companion auf Smartwatches anzeigen.
