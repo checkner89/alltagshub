@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.81.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
@@ -126,7 +126,7 @@ Screenshots: [Start page (desktop)](https://raw.githubusercontent.com/checkner89
 | Kitchen & shopping | Shopping list, Meal plan, Recipes, Pantry |
 | Home | Maintenance, Projects, Inventory, Finances (if enabled) |
 | Family | Family (if enabled), Household members, Challenges and Rewards (if enabled), Statistics |
-| Manage | AI & integrations, Settings |
+| Manage | Integrations, Settings |
 
 **My tasks** shows the tasks of the person linked to your HA account, **All tasks** the full task library with filters.
 
@@ -316,7 +316,7 @@ Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appe
 
 ### AI assistant (beta)
 
-The assistant is disabled by default. Configure an `ai_task.*` entity in Home Assistant (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, open **More → AI & integrations** (desktop: Manage → AI & integrations). Enable the assistant, choose the default text provider and optionally an image-capable provider. Select **Save AI settings** and confirm saving pending general settings. Provider selection is household-wide across devices. Then test the connection: only a fixed message without household data is sent after confirmation. Manage API keys and models in HA. Providers may charge fees.
+The assistant is disabled by default. Configure an `ai_task.*` entity in Home Assistant (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, open **More → Integrations** (desktop: Manage → Integrations). Enable the assistant, choose the default text provider and optionally an image-capable provider. Select **Save AI settings** and confirm saving pending general settings. Provider selection is household-wide across devices. Then test the connection: only a fixed message without household data is sent after confirmation. Manage API keys and models in HA. Providers may charge fees.
 
 Use the contextual AI action in recipes, meal planning or shopping. The saved provider is used directly, with no provider selection per request. Meal planning can include meal count, cooking time, budget, available ingredients and explicitly selected dietary profiles. Review the exact request before sending (maximum 12,000 characters). Manual entry remains available without a suitable provider. HA entity permissions still apply.
 
@@ -533,7 +533,7 @@ Under Devices & services → Alltagshub, find native sensors for tasks, shopping
 
 ### Lists, calendars, actions and events (from 0.53.0)
 
-Alltagshub provides four native entities. Switch them off under **Settings → AI & integrations → Home Assistant entities**.
+Alltagshub provides four native entities. Switch them off under **Settings → Integrations → Home Assistant entities**.
 
 | Entity | What it does |
 |---|---|
@@ -578,7 +578,7 @@ German examples: „Was gibt es heute zu essen?“, „Was muss Mia heute machen
 
 ### Automation recipes
 
-**Recipes in the app (from 0.60.0):** Under Settings → AI & integrations → Automation recipes, pick a recipe (NFC tag, washing machine, robot vacuum, button), the trigger and the task. Alltagshub shows the trigger, the effect and how to undo it, and builds the YAML to copy. In Home Assistant, paste it under Settings → Automations → new → Edit in YAML. Alltagshub creates nothing itself.
+**Recipes in the app (from 0.60.0):** Under Settings → Integrations → Automation recipes, pick a recipe (NFC tag, washing machine, robot vacuum, button), the trigger and the task. Alltagshub shows the trigger, the effect and how to undo it, and builds the YAML to copy. In Home Assistant, paste it under Settings → Automations → new → Edit in YAML. Alltagshub creates nothing itself.
 
 Ready to paste into **Settings → Automations → New → Edit in YAML**. Replace entities such as `vacuum.robby` or `person.alex` with your own.
 
@@ -739,7 +739,7 @@ From 680 CSS pixels of content width, tasks and directly visible quick actions s
 
 ### Recipes, meal plan and AI settings (0.20.9)
 
-Recipe details align the back button and action menu with the content width. On wide content areas, image and title, as well as ingredients and instructions, appear side by side. Cooking mode and serving calculations remain unchanged. The meal plan prioritizes the week, with ingredient check, weekly templates and AI help alongside it on wide views and below it on narrow views. AI help explains its purpose and stays optional. Manage → AI & integrations opens a distinct view with AI configuration and HA integration; Manage → Settings opens household and system settings. Both use the same settings draft and permission and password checks.
+Recipe details align the back button and action menu with the content width. On wide content areas, image and title, as well as ingredients and instructions, appear side by side. Cooking mode and serving calculations remain unchanged. The meal plan prioritizes the week, with ingredient check, weekly templates and AI help alongside it on wide views and below it on narrow views. AI help explains its purpose and stays optional. Manage → Integrations opens a distinct view with AI configuration and HA integration; Manage → Settings opens household and system settings. Both use the same settings draft and permission and password checks.
 
 ![recipe-detail-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-detail-desktop.png)
 
@@ -975,7 +975,11 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 **Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
 
 
-**Supermarket profiles:** Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
+**Manage calendars:** Configure sources and regional holidays under Settings → General → Calendar (also linked from Integrations → Calendar sources). Non-administrators choose their personal sources in device settings. The calendar retains a direct settings shortcut and manual refresh.
+
+**Mobile views:** Meal entries place their actions below the title when space is limited. Personal reward points are distinguished from shared goals.
+
+**Supermarket profiles:** Administrators manage profiles under **Settings → General → Shopping**. Select aisle order directly on the shopping list. Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
 
 
 **Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.
@@ -1006,7 +1010,7 @@ In the optional AI dashboard briefing widget, choose **Suggest a weekly plan** t
 
 **Tandoor (development adapter):** Administrators can use the `haushalt_planer/import` WebSocket with `source: tandoor`, `action: preview`, HTTPS `url`, API `token` and `confirmed: true`. Review the returned report, then send `action: apply`, the returned `ticket` and `confirmed: true`. The ticket expires after five minutes and any household revision change. Imported recipe details are matched by instance and upstream ID; local edits and deleted recipes are preserved. No upstream writes or stored API token. A dedicated UI and live provider verification are pending.
 
-Administrators can open **Tandoor · Import** on Recipes or **Grocy · Import** on Pantry. Enter an HTTPS server URL and API token, confirm the connection, review counts and conflicts, then confirm the import. Grocy imports recognised units and stock lots only; subsequent changed or deleted local lots are not overwritten or recreated. Review stock differences manually. No credentials are stored or upstream data changed.
+Administrators can open **Tandoor · Import** or **Grocy · Import** under **Settings → Integrations → External data imports**. Enter an HTTPS server URL and API token, confirm the connection, review counts and conflicts, then confirm the import. Grocy imports recognised units and stock lots only; subsequent changed or deleted local lots are not overwritten or recreated. Review stock differences manually. No credentials are stored or upstream data changed.
 
 **Connected HA lists and calendars:** Use `connected_todo_preview` with an external HA to-do entity and optional Alltagshub list ID, then review counts and call `connected_todo_apply` with the returned ticket and `confirmed: true`. Stable source IDs prevent duplicate retries and locally deleted entries from being re-added. This is a one-way manual import, not bidirectional sync. `connected_calendar_overview` reads one to five authorized calendars and returns daily event counts for seven days; failed sources are reported. Neither service writes upstream.
 
@@ -1016,7 +1020,7 @@ Administrators can open **Tandoor · Import** on Recipes or **Grocy · Import** 
 
 Alltagshub creates a local settings-only snapshot when set up and checks hourly whether twelve hours have elapsed. The default history keeps 14 snapshots; administrators can set 2–60. The `haushalt_planer/backup` endpoint supports `settings_history`, `settings_capture` (confirmation `BACKUP`), `settings_retention` (confirmation `RETENTION`), `settings_download`, `settings_preview` and `settings_restore` (confirmation `RESTORE`, snapshot `id` and preview `ticket`). The existing administrator and settings unlock checks apply. Restore requires a fresh preview and saves a recovery point first. Ordinary snapshots exclude passwords, PINs, AI and bank credentials, private records, personal layouts and wall profile details. They are not a full household backup. A dedicated UI is pending.
 
-In **Settings → Backup & restore**, load the automatic settings history, adjust retention, create a snapshot, download JSON or review changes before restoring. In your personal dashboard, expand **Back up personal layout** to download and inspect a JSON file for the same HA account. It may contain private widget notes; keep it safe. Restore replaces only your own layout after a current preview. Personal layouts with an existing saved configuration are also backed up locally every twelve hours, keeping 14 per account. Load the automatic history to review a prior layout. Downloaded settings JSON can be inspected and restored in the backup panel. Wall profiles include display preferences but not media source URLs or quick-action contents; existing bindings for matching profiles are preserved.
+In **Settings → Backup & restore**, load the automatic settings history, adjust retention, create a snapshot, download JSON or review changes before restoring. Under **Settings → Backup & restore → Back up personal layout** (device settings for non-administrators), you can download and inspect a JSON file for the same HA account. It may contain private widget notes; keep it safe. Restore replaces only your own layout after a current preview. Personal layouts with an existing saved configuration are also backed up locally every twelve hours, keeping 14 per account. Load the automatic history to review a prior layout. Downloaded settings JSON can be inspected and restored in the backup panel. Wall profiles include display preferences but not media source URLs or quick-action contents; existing bindings for matching profiles are preserved.
 
 **Profile photos:** In the ZIP backup scope, select **Profile photos** to back up only the saved household member photos. Restore changes only the photos included in the file and only for existing matching member IDs. A full household ZIP also contains profile photos and local recipe images; a kitchen ZIP includes recipe images. Keep these unencrypted downloads private. Automatic settings and layout histories do not store image files or external wall media sources.
 

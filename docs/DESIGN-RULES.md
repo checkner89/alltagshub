@@ -34,6 +34,12 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - **Segmented switch** (`.segmented`): tonal track, the selected option is a white pill with ink text. Use it to switch between sources of the same thing, for example **My recipes / With AI** in Suggest week (`suggestModeSwitch` in design-rules.js). An option that is not available yet stays visible but disabled, with one short hint below.
 - Icon-only buttons always carry an `aria-label` that names the object, for example “Remove room: Kitchen”.
 
+## Everyday views and configuration
+
+- Keep recurring actions in the everyday module. Put infrequent configuration and external imports in settings; retain a direct settings shortcut where useful.
+- Place supermarket management in household settings and the aisle-order selector on the shopping list. Calendar source selection belongs in settings; personal selection remains available in device settings.
+- On phones, meal rows keep the title in a flexible column and allow action buttons to wrap at 44 px minimum touch size. Horizontal filter strips scroll rather than truncate labels.
+
 ## Fields
 
 44 px minimum height, 12 px radius, 1 px border (ink at 20 %), surface background, custom chevron for selects. Focus: accent border plus a 3 px accent ring. Textareas start at 96 px.

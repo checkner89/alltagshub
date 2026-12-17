@@ -2,6 +2,26 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.1
+
+Find household configuration in dedicated settings rather than in everyday views. Shopping, calendars, meals and goal summaries are easier to use on smaller screens.
+
+### Improved
+- **Settings:** Manage external connections, AI and one-time Tandoor and Grocy imports from Integrations.
+- **Backup & restore:** Back up personal layouts in settings; non-administrators use device settings.
+- **Shopping list:** Manage supermarket profiles in general settings and select the aisle order directly on the list.
+- **Calendar:** Configure calendar sources in settings while keeping refresh and a settings shortcut in the calendar view.
+- **Meal plan:** Keep meal titles readable and use compact, wrapping action rows on phones.
+- **Points and goals:** Distinguish shared goals, participation and personal reward points.
+
+### Fixed
+- **Mobile:** Improve task filter scrolling, form labels and touch targets.
+- **Settings:** Group supermarket management with household settings and open the calendar group directly.
+
+### Under the hood
+- **Tests:** Update browser coverage for the settings hierarchy and relocated controls.
+- **Documentation:** Update both language guides and synchronize runtime and Android candidate versions.
+
 ## 0.81.0
 
 Organize your household with flexible task assignment, expanded wall displays and connected kitchen, family and finance features. Everyday controls are clearer on small and large screens.

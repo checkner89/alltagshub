@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.81.0';
+import {displayDate} from './design-system.js?v=0.81.1';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -153,7 +153,7 @@ export function installTaskWorkspace(Panel,locale){
     const groups=new Map([...parent.querySelectorAll(':scope > [data-settings-group]')].map(e=>[e.dataset.settingsGroup,e]));
     for(const heading of parent.querySelectorAll(':scope > .settings-category'))heading.remove();
     const categories=[
-     [t('Haushalt & Alltag','Household & everyday life'),['modules','vacations','calendar','notifications']],
+     [t('Haushalt & Alltag','Household & everyday life'),['modules','vacations','calendar','shopping','notifications']],
      [t('Haushalt einrichten','Household setup'),['rooms','wall','access']],
      [t('Daten & Sicherheit','Data & security'),['backup','import','security']],
      [t('Hilfe & Informationen','Help & information'),['help','support']],

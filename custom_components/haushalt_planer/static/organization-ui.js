@@ -145,18 +145,24 @@ function checkPopup(p,r,t){
  if(row&&!r.popup){r.shown.add(row.key+':'+row.manual.version);r.popup=row;p.render()}
 }
 const externalImports=new WeakMap();
+function importSettingsAllowed(p){return p.tab==='settings'&&p.editTab==='ai'&&p.hass?.user?.is_admin&&permitted(p)&&(!p.data.protected||p.data.settings_unlocked)&&!p.taskFocusId}
 function renderExternalImport(p,t,main){
- const source=p.tab==='recipes'?'tandoor':p.tab==='pantry'?'grocy':'';
- if(!source||!p.hass?.user?.is_admin||p.hasActiveEditor?.()||p.demoActive||!permitted(p)||p.data.preferences?.[source==='tandoor'?'recipes_enabled':'pantry_enabled']===false){externalImports.delete(p);return}
- const name=source==='tandoor'?'Tandoor':'Grocy',scope=JSON.stringify([id(p),p.accessEpoch,p.data.revision,source]);let state=externalImports.get(p);
- if(state?.scope!==scope){state={scope,busy:false,error:'',preview:null};externalImports.set(p,state)}
- const valid=()=>externalImports.get(p)===state&&permitted(p)&&p.hass?.user?.is_admin&&JSON.stringify([id(p),p.accessEpoch,p.data.revision,p.tab==='recipes'?'tandoor':p.tab==='pantry'?'grocy':''])===scope;
- const section=el(p,'section'),details=el(p,'details');section.className='org-external-import';details.open=!!state.preview||state.busy||!!state.error;details.append(el(p,'summary',name+' · '+t('Importieren','Import')),el(p,'p',t('Nur lesender Zugriff. Prüfe die Vorschau, bevor du Daten übernimmst.','Read-only access. Review the preview before importing.')));
+ const anchor=main.querySelector('[data-external-imports]');
+ if(!anchor||!importSettingsAllowed(p)){externalImports.delete(p);return}
+ anchor.append(el(p,'p',t('Einmalige Importe mit Vorschau. Zugangsdaten werden nicht gespeichert.','One-time imports with preview. Credentials are not stored.')));
+ let states=externalImports.get(p);if(!states){states=new Map();externalImports.set(p,states)}
+ for(const source of ['tandoor','grocy'])if(p.data.preferences?.[source==='tandoor'?'recipes_enabled':'pantry_enabled']!==false)renderImportSource(p,t,anchor,source,states);
+}
+function renderImportSource(p,t,anchor,source,states){
+ const name=source==='tandoor'?'Tandoor':'Grocy',scope=JSON.stringify([id(p),p.accessEpoch,p.data.revision,source]);let state=states.get(source);
+ if(state?.scope!==scope){state={scope,busy:false,error:'',preview:null};states.set(source,state)}
+ const valid=()=>externalImports.get(p)===states&&states.get(source)===state&&importSettingsAllowed(p)&&!p.settingsDirty?.()&&JSON.stringify([id(p),p.accessEpoch,p.data.revision,source])===scope;
+ const section=el(p,'section'),details=el(p,'details');section.className='org-external-import';section.dataset.importSource=source;details.open=!!state.preview||state.busy||!!state.error;details.append(el(p,'summary',name+' · '+t('Importieren','Import')),el(p,'p',t('Nur lesender Zugriff. Prüfe die Vorschau, bevor du Daten übernimmst.','Read-only access. Review the preview before importing.')));
  const url=el(p,'input');url.type='url';url.placeholder='https://';url.autocomplete='off';
  const token=el(p,'input');token.type='password';token.autocomplete='off';
  const fields=el(p,'div');fields.className='org-fields';fields.append(label(p,t('Serveradresse (HTTPS)','Server URL (HTTPS)'),url),label(p,t('API-Token','API token'),token));details.append(fields);
  const reportLabels={added:t('Neu','New'),updated:t('Aktualisiert','Updated'),unchanged:t('Unverändert','Unchanged'),missing:t('Nicht mehr in Quelle','Missing upstream'),duplicate_sources:t('Doppelte Quell-IDs','Duplicate source IDs')};
- const preview=button(p,t('Vorschau abrufen','Fetch preview'),async()=>{if(!valid()||state.busy||p.busy||!url.value.startsWith('https://')||!token.value.trim())return;
+ const preview=button(p,t('Vorschau abrufen','Fetch preview'),async()=>{if(p.settingsDirty?.()){p.error=t('Speichere oder verwirf zuerst deine Einstellungen.','Save or discard your settings first.');p.render();return}if(!valid()||state.busy||p.busy||!url.value.startsWith('https://')||!token.value.trim())return;
  const address=url.value.trim(),secret=token.value.trim();if(!await p.confirmDialog(t('Verbindung zu diesem Server herstellen?','Connect to this server?')+' '+address)||!valid())return;
  token.value='';state.busy=true;state.error='';state.preview=null;p.render();
  try{const response=await p.request('import',{source,action:'preview',url:address,token:secret,confirmed:true});if(valid())state.preview=response}
@@ -166,8 +172,8 @@ function renderExternalImport(p,t,main){
  if(state.error){const error=el(p,'p',state.error);error.setAttribute('role','alert');details.append(error)}
  if(state.preview){const result=state.preview;for(const [k,v] of Object.entries(result.report||{}))if(Number.isInteger(v))details.append(el(p,'p',(reportLabels[k]||k)+': '+v));details.append(el(p,'p',t('Nicht importierbar','Could not import')+': '+(result.failed||0)));
  const conflicts=result.report?.conflicts||[];if(conflicts.length){const list=el(p,'details');list.append(el(p,'summary',t('Konflikte (bleiben unverändert)','Conflicts (left unchanged)')+' ('+conflicts.length+')'));for(const x of conflicts.slice(0,50))list.append(el(p,'p',String(x.title||'')+' · '+String(x.reason||'')));details.append(list)}
- const controls=el(p,'div');controls.className='org-actions';controls.append(button(p,t('Import bestätigen','Confirm import'),async()=>{if(!valid()||state.busy||p.busy||!await p.confirmDialog(t('Vorschau jetzt übernehmen?','Apply this preview now?'))||!valid())return;state.busy=true;p.render();try{await p.request('import',{source,action:'apply',ticket:result.ticket,confirmed:true});if(valid()){externalImports.delete(p);p.notice=t('Import übernommen.','Import applied.');await p.refresh?.();}}catch{if(valid()){state.preview=null;state.error=t('Vorschau abgelaufen oder Daten geändert. Erstelle eine neue Vorschau.','Preview expired or data changed. Fetch a new preview.')}}finally{state.busy=false;if(permitted(p))p.render()}},'active'),button(p,t('Verwerfen','Discard'),()=>{state.preview=null;p.render()}));details.append(controls)}
- section.append(details);main.append(section)
+ const controls=el(p,'div');controls.className='org-actions';controls.append(button(p,t('Import bestätigen','Confirm import'),async()=>{if(!valid()||state.busy||p.busy||!await p.confirmDialog(t('Vorschau jetzt übernehmen?','Apply this preview now?'))||!valid())return;state.busy=true;p.render();try{await p.request('import',{source,action:'apply',ticket:result.ticket,confirmed:true});if(valid()){states.delete(source);await p.reloadDraft?.();if(importSettingsAllowed(p))p.notice=t('Import übernommen.','Import applied.');}}catch{if(valid()){state.preview=null;state.error=t('Vorschau abgelaufen oder Daten geändert. Erstelle eine neue Vorschau.','Preview expired or data changed. Fetch a new preview.')}}finally{state.busy=false;if(permitted(p))p.render()}},'active'),button(p,t('Verwerfen','Discard'),()=>{state.preview=null;p.render()}));details.append(controls)}
+ section.append(details);anchor.append(section)
 }
 const recoveryUI=new WeakMap(),layoutUI=new WeakMap();
 function renderSettingsRecovery(p,t,main){
@@ -200,10 +206,13 @@ function renderSettingsRecovery(p,t,main){
  anchor.append(section)
 }
 function renderLayoutRecovery(p,t,main){
- if(p.tab!=='dashboard'||p.hasActiveEditor?.()||!p.dashboardLoaded){layoutUI.delete(p);return}
+ const location=()=>p.tab==='settings'&&p.editTab==='general'?p.shadowRoot.querySelector('[data-backup-scope]')?.closest('.reminders'):!p.hass?.user?.is_admin?p.shadowRoot.querySelector('.device-settings'):null;
+ const editorBlocked=()=>p.tab==='settings'?!!p.taskFocusId||!!p.settingsDirty?.()||!!(p.data.protected&&!p.data.settings_unlocked):!!p.hasActiveEditor?.();
+ const anchor=location();if(!anchor||!p.dashboardLoaded){layoutUI.delete(p);return}
  const key=JSON.stringify([id(p),p.accessEpoch]);let s=layoutUI.get(p);if(s?.key!==key){s={key,open:false,error:'',pending:null,busy:false};layoutUI.set(p,s)}
- const valid=()=>p.isConnected&&permitted(p)&&p.tab==='dashboard'&&!p.hasActiveEditor?.()&&layoutUI.get(p)===s&&JSON.stringify([id(p),p.accessEpoch])===key;
- const details=el(p,'details');details.className='org-documents';details.open=s.open;details.append(el(p,'summary',t('Persönliche Ansicht sichern','Back up personal layout')),el(p,'p',t('Nur für dein Konto. Die Datei kann persönliche Widget-Notizen enthalten.','For your account only. The file may contain personal widget notes.')));details.addEventListener('toggle',()=>{s.open=details.open});
+ const valid=()=>p.isConnected&&permitted(p)&&!!location()&&!editorBlocked()&&layoutUI.get(p)===s&&JSON.stringify([id(p),p.accessEpoch])===key;
+ const details=el(p,'details');details.className='org-documents org-layout-recovery';details.open=s.open;details.append(el(p,'summary',t('Persönliche Ansicht sichern','Back up personal layout')),el(p,'p',t('Nur für dein Konto. Die Datei kann persönliche Widget-Notizen enthalten.','For your account only. The file may contain personal widget notes.')));details.addEventListener('toggle',()=>{s.open=details.open});
+ if(editorBlocked()){details.append(el(p,'p',t('Speichere oder verwirf zuerst deine offenen Änderungen.','Save or discard your pending changes first.')));anchor.append(details);return}
  const run=async(fn)=>{if(!valid()||s.busy||p.busy)return;s.busy=true;s.error='';try{await fn()}catch{if(valid())s.error=t('Ansicht konnte nicht verarbeitet werden. Prüfe Datei und Konto.','Could not process layout. Check file and account.')}finally{s.busy=false;if(valid())p.render()}};
  details.append(button(p,t('Ansicht herunterladen','Download layout'),async()=>{if(!await p.confirmDialog(t('Unverschlüsselte persönliche Ansicht herunterladen?','Download an unencrypted personal layout?'))||!valid())return;run(async()=>{const doc=await p.request('dashboard',{action:'layout_export'});if(valid())p.privateDownload(JSON.stringify(doc,null,2),'application/json','Alltagshub-layout.json')})}));
  details.append(button(p,t('Automatischen Verlauf laden','Load automatic history'),()=>run(async()=>{const result=await p.request('dashboard',{action:'layout_history'});if(valid())s.history=result.snapshots})));if(s.history){if(!s.history.length)details.append(el(p,'p',t('Noch keine automatische Sicherung.','No automatic backup yet.')));for(const row of s.history){const date=new Date(row.created);details.append(button(p,date.toLocaleString(p.hass?.locale?.language||undefined,{dateStyle:'medium',timeStyle:'short'}),()=>run(async()=>{const document=await p.request('dashboard',{action:'layout_snapshot',id:row.id});if(!valid())return;const preview=await p.request('dashboard',{action:'layout_preview',document});if(valid())s.pending={document,preview}})))}}
@@ -212,7 +221,7 @@ function renderLayoutRecovery(p,t,main){
  if(s.pending){const {document,preview}=s.pending;const fields={order:t('Reihenfolge','Order'),visible:t('Sichtbare Widgets','Visible widgets'),person:t('Personenfilter','Person filter'),start:t('Startseite','Start page'),calendars:t('Kalenderauswahl','Calendar selection'),studio:t('Widget-Layouts','Widget layouts'),pages:t('Seitenlayouts','Page layouts'),custom_pages:t('Eigene Seiten','Custom pages')};details.append(el(p,'p',preview.changes.length?preview.changes.map(k=>fields[k]||k).join(', '):t('Keine Unterschiede.','No differences.')));
  if(preview.changes.length)details.append(button(p,t('Ansicht wiederherstellen','Restore layout'),async()=>{if(!await p.confirmDialog(t('Deine persönliche Ansicht ersetzen?','Replace your personal layout?'))||!valid())return;run(async()=>{const layout=await p.request('dashboard',{action:'layout_restore',document,before_hash:preview.before_hash,document_hash:preview.document_hash,confirmation:'RESTORE'});if(valid()){p.dashboardLayout=layout;s.pending=null;p.notice=t('Ansicht wiederhergestellt.','Layout restored.')}})},'active'));
  details.append(button(p,t('Verwerfen','Discard'),()=>{s.pending=null;p.render()}))}
- main.append(details)
+ anchor.append(details)
 }
 export function installOrganizationUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,groups=Panel.prototype.navigationGroups,click=Panel.prototype.click,editor=Panel.prototype.hasActiveEditor,target=Panel.prototype.editorNavigationTarget,connected=Panel.prototype.connectedCallback,disconnected=Panel.prototype.disconnectedCallback;
