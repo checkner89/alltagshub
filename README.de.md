@@ -173,3 +173,5 @@ Eine Aufgabe für heute braucht nur einen Titel. Das globale Plus-Menü und der 
 
 
 **Wiederkehrender Mealie-Abgleich:** Administratoren können einen einseitigen Abgleich alle 6, 12 oder 24 Stunden aktivieren, manuell auslösen oder deaktivieren. Dafür wird der Token getrennt in HA gespeichert. Lokale Änderungen, Löschungen und Konflikte werden nicht überschrieben; fehlende Mealie-Rezepte werden nicht lokal gelöscht. Bilder bleiben beim vorhandenen manuellen Import.
+
+Der Familienplan enthält eine Pinnwand mit Ablaufdatum und ausdrücklicher Kinderfreigabe.
