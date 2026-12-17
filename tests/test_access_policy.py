@@ -42,6 +42,12 @@ class PolicyTests(unittest.TestCase):
         self.assertFalse(p.can_endpoint(p.profile_for(self.policy,user("inactive",active=False)),"get"))
         self.assertFalse(p.can_endpoint(p.profile_for(self.policy,user("system",system=True)),"get"))
         with self.assertRaises(ValueError): p.set_profile(self.policy,self.admin,{"revision":0,"role":"blocked"})
+    def test_child_help_opt_in(self):
+        self.assertFalse(p.access_view(self.role("child"))["child_help"])
+        self.assertTrue(p.access_view(self.role("child",child_help=True))["child_help"])
+        with self.assertRaises(ValueError): self.role("child",child_help="yes")
+        self.assertNotIn("child_help",p.access_view(self.role("member")))
+
     def test_own_task_policy(self):
         member=self.role("member")
         self.assertTrue(p.can_change(member,"toggle","p",{"person":"p"}))
