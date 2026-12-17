@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.81.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
@@ -976,6 +976,8 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 
 
 **Manage calendars:** Configure sources and regional holidays under Settings → General → Calendar (also linked from Integrations → Calendar sources). Non-administrators choose their personal sources in device settings. The calendar retains a direct settings shortcut and manual refresh.
+
+**Mobile views:** Meal entries place their actions below the title when space is limited. Personal reward points are distinguished from shared goals.
 
 **Supermarket profiles:** Administrators manage profiles under **Settings → General → Shopping**. Select aisle order directly on the shopping list. Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
 

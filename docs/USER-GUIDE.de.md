@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.81.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.81.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
@@ -976,6 +976,8 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 
 **Kalender verwalten:** Kalenderquellen und Ferien/Feiertage findest du unter Einstellungen → Allgemein → Kalender (auch über Integrationen → Kalenderquellen). Mitglieder ohne Adminrechte wählen ihre persönlichen Quellen in den Geräteeinstellungen. Die Kalenderansicht enthält weiterhin den direkten Einstellungszugang und die manuelle Aktualisierung.
+
+**Mobile Ansichten:** Im Essensplan stehen Mahlzeiten und ihre Aktionen untereinander, wenn der Platz knapp ist. Persönliche Belohnungspunkte und gemeinsame Ziele werden getrennt dargestellt.
 
 **Supermarktprofile:** Unter **Einstellungen → Allgemein → Einkauf** verwalten Administratoren die Profile. Die Einkaufsreihenfolge wird direkt auf der Einkaufsliste gewählt. Eigene Kategorienreihenfolge pro Geschäft, unabhängig von Listen. Optional kann ein Administrator eine HA-Zone und eine Person mit aktivierten mobilen Erinnerungen für die ausgewählte Liste konfigurieren. Nur beim Betreten mit offenen Artikeln, maximal einmal täglich; keine Standortchronik.
 

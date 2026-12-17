@@ -2,6 +2,26 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.1
+
+Die Haushaltsverwaltung liegt jetzt in eigenen Einstellungsbereichen statt in den täglichen Ansichten. Einkauf, Kalender, Essensplan und Ziele sind auf kleinen Bildschirmen übersichtlicher.
+
+### Verbessert
+- **Einstellungen:** Externe Verbindungen, KI und einmalige Tandoor- und Grocy-Importe zentral unter Integrationen verwalten.
+- **Datensicherung:** Die persönliche Ansicht in den Einstellungen sichern; ohne Adminrechte in den Geräteeinstellungen.
+- **Einkaufsliste:** Supermarktprofile in den allgemeinen Einstellungen verwalten und die Einkaufsreihenfolge direkt in der Liste auswählen.
+- **Kalender:** Kalenderquellen in den Einstellungen verwalten; Aktualisierung und Einstellungszugang bleiben im Kalender.
+- **Essensplan:** Mahlzeitentitel bleiben lesbar, Aktionen passen sich auf Smartphones der verfügbaren Breite an.
+- **Punkte und Ziele:** Gemeinsame Ziele, Beteiligung und persönliche Belohnungspunkte klarer unterscheiden.
+
+### Behoben
+- **Mobil:** Aufgabenfilter, Formularbeschriftungen und Touch-Bedienflächen verbessern.
+- **Einstellungen:** Supermarktverwaltung im Haushaltsbereich einsortieren und die Kalendergruppe direkt öffnen.
+
+### Technisches
+- **Tests:** Browser-Testabdeckung für die Einstellungsstruktur und verschobene Bedienelemente aktualisieren.
+- **Dokumentation:** Beide Anleitungen und die Versionsstände von Integration und Android-Kandidat abgleichen.
+
 ## 0.81.0
 
 Organisiere euren Haushalt mit flexibler Aufgabenverteilung, erweiterten Wanddisplays und besser vernetzten Küchen-, Familien- und Finanzfunktionen. Die Bedienung wird auf kleinen und großen Geräten übersichtlicher.

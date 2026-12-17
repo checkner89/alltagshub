@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.81.0-115e55" alt="Version 0.81.0">
+<img src="https://img.shields.io/badge/Version-0.81.1-115e55" alt="Version 0.81.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -167,6 +167,8 @@ Eine Aufgabe für heute braucht nur einen Titel. Das globale Plus-Menü und der 
 
 
 **Kalender verwalten:** Kalenderquellen und Ferien/Feiertage findest du unter Einstellungen → Allgemein → Kalender (auch über Integrationen → Kalenderquellen). Mitglieder ohne Adminrechte wählen ihre persönlichen Quellen in den Geräteeinstellungen. Die Kalenderansicht enthält weiterhin den direkten Einstellungszugang und die manuelle Aktualisierung.
+
+**Mobile Ansichten:** Im Essensplan stehen Mahlzeiten und ihre Aktionen untereinander, wenn der Platz knapp ist. Persönliche Belohnungspunkte und gemeinsame Ziele werden getrennt dargestellt.
 
 **Supermarktprofile:** Unter **Einstellungen → Allgemein → Einkauf** verwalten Administratoren die Profile. Die Einkaufsreihenfolge wird direkt auf der Einkaufsliste gewählt. Eigene Kategorienreihenfolge pro Geschäft, unabhängig von Listen. Optional kann ein Administrator eine HA-Zone und eine Person mit aktivierten mobilen Erinnerungen für die ausgewählte Liste konfigurieren. Nur beim Betreten mit offenen Artikeln, maximal einmal täglich; keine Standortchronik.
 
