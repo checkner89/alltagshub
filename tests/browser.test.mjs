@@ -1976,7 +1976,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     if(v.type.endsWith('/access'))return {...structuredClone(data.access),session_valid:true};
     if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}};
     if(v.type.endsWith('/calendar_read')){if(window.deferWallCalendar)return new Promise(resolve=>{window.resolveOldWallCalendar=resolve});return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};}
-    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0}}
+    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0};if(v.payload.action==='secret_read'){if(v.payload.pin!=='2468')return {ok:false,wait:0};if(v.payload.id==='private-note')return {ok:true,text:'protected-fixture-text'};if(v.payload.id==='generated-wifi'){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,64,64);ctx.fillStyle='black';ctx.fillRect(12,12,24,24);return {ok:true,qr:c.toDataURL('image/png').split(',')[1]}}}}
     if(v.type.endsWith('/change')&&v.payload.action==='toggle'){const r=data.rows.find(x=>x.id===v.payload.id);r.done=v.payload.done;data.revision++;return structuredClone(data)}
     if(v.type==='call_service'&&v.domain==='weather'&&v.service==='get_forecasts')return {response:{'weather.home':{forecast:[{datetime:'2026-12-12T12:00:00+01:00',temperature:6,templow:1,condition:'rainy'},{datetime:'2026-12-13T12:00:00+01:00',temperature:7,templow:2,condition:'cloudy'}]}}};
     if(v.type==='media_source/browse_media')return {children:[{media_content_id:'media-source://media_source/local/fotos/a.jpg',media_class:'image',can_expand:false}]};
@@ -2064,7 +2064,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   assert.ok(await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('.wall-body');return w.scrollWidth<=w.clientWidth+1}));
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-profile.png',import.meta.url).pathname,animations:'disabled'});
   await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
-  await page.evaluate(()=>{const p=window.panel;p.wallProfileId='';p.data.preferences.wall_experience={mode:'clock',source:'',position:'top-right',fit:'contain',scale:80,overlays:['clock','weather'],actions:[{id:'emergency',kind:'contacts',title:'Emergency',content:'Fixture: 112'},{id:'wifi',kind:'wifi',title:'Guest Wi-Fi',content:'image.guest_wifi'}]};p.startWall()});
+  await page.evaluate(()=>{const p=window.panel;p.wallProfileId='';p.data.preferences.wall_experience={mode:'clock',source:'',position:'top-right',fit:'contain',scale:80,overlays:['clock','weather'],actions:[{id:'emergency',kind:'contacts',title:'Emergency',content:'Fixture: 112'},{id:'wifi',kind:'wifi',title:'Guest Wi-Fi',content:'image.guest_wifi'},{id:'private-note',kind:'private',title:'Protected note',content:''},{id:'generated-wifi',kind:'wifi_local',title:'Generated QR',content:''}]};p.startWall()});
   await page.locator('.wall-quick-actions').waitFor();
   await page.locator('.wall').getByRole('button',{name:'Emergency',exact:true}).click();
   await page.locator('.wall-action-overlay').waitFor();
@@ -2076,12 +2076,41 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('.wall-action-overlay').waitFor();
   assert.equal(await page.locator('.wall-qr-image').count(),0);
   await page.locator('[data-wall-focus="action-close"]').click();
+  await page.locator('.wall').getByRole('button',{name:'Protected note',exact:true}).click();
+  await page.locator('[data-wall-focus="action-pin"]').waitFor();
+  assert.equal(await page.getByText('protected-fixture-text',{exact:true}).count(),0);
+  await page.locator('[data-wall-focus="action-pin"]').fill('1111');
+  await page.locator('[data-wall-focus="action-pin"]').press('Enter');
+  await page.locator('.wall-action-panel [role="alert"]').waitFor();
+  assert.equal(await page.getByText('protected-fixture-text',{exact:true}).count(),0);
+  await page.locator('[data-wall-focus="action-pin"]').fill('2468');
+  await page.locator('[data-wall-focus="action-pin"]').press('Enter');
+  await page.getByText('protected-fixture-text',{exact:true}).waitFor();
+  await page.clock.fastForward(61000);
+  await page.locator('[data-wall-focus="action-pin"]').waitFor();
+  assert.equal(await page.getByText('protected-fixture-text',{exact:true}).count(),0);
+  await page.locator('[data-wall-focus="action-close"]').click();
+  await page.locator('.wall').getByRole('button',{name:'Generated QR',exact:true}).click();
+  await page.locator('[data-wall-focus="action-pin"]').fill('2468');
+  await page.locator('[data-wall-focus="action-pin"]').press('Enter');
+  await page.locator('.wall-qr-image').waitFor();
+  assert.match(await page.locator('.wall-qr-image').getAttribute('src'),/^data:image\/png;base64,/);
+  await page.locator('[data-wall-focus="action-close"]').click();
+  assert.equal(await page.locator('.wall-qr-image').count(),0);
   await page.clock.fastForward(75000);
   await page.locator('.wall-saver').waitFor();
   assert.equal(await page.locator('.wall-saver').getAttribute('data-position'),'top-right');
   assert.equal(await page.locator('.wall-saver-media').count(),0);
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-experience.png',import.meta.url).pathname,animations:'disabled'});
   await page.locator('.wall-saver').click();
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_experience={...p.data.preferences.wall_experience,mode:'camera',source:'camera.fixture'};p.hass.states['camera.fixture']={entity_id:'camera.fixture',state:'streaming',attributes:{entity_picture:'/api/camera_proxy/camera.fixture?token=fixture-only'}};p.render()});
+  await page.route('**/api/camera_proxy_stream/camera.fixture?*',async route=>route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR/0AAAAASUVORK5CYII=','base64')}));
+  await page.clock.fastForward(75000);await page.locator('.wall-saver').waitFor();
+  await page.locator('[data-wall-live-camera]').waitFor();
+  assert.equal(await page.locator('[data-wall-live-camera]').getAttribute('data-wall-live-camera'),'mjpeg');
+  assert.match(await page.locator('[data-wall-live-camera]').getAttribute('src'),/\/api\/camera_proxy_stream\/camera\.fixture\?token=fixture-only/);
+  await page.locator('.wall-saver').click();
+  assert.equal(await page.locator('[data-wall-live-camera]').count(),0);
   await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
   // A response from a previous access epoch must not reopen the wall or
   // display calendar content after an access change.
@@ -2120,7 +2149,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.waitForFunction(()=>window.calls.some(c=>c.type.endsWith('/import')&&c.payload.source==='text'&&c.payload.text.includes('Brot')));
   await page.locator('[data-settings-group="import"] [data-import-url]').fill('http://mealie.local:9000');await page.locator('[data-settings-group="import"] [data-import-token]').fill('abcdefgh123');await page.locator('[data-settings-group="import"] [data-import-mealie]').click();
   await page.waitForFunction(()=>window.calls.some(c=>c.type.endsWith('/import')&&c.payload.source==='mealie'&&c.payload.token==='abcdefgh123'));
-  const wall=page.locator('[data-settings-group="wall"]');if(await wall.getAttribute('open')===null)await wall.locator('summary').click();
+  const wall=page.locator('[data-settings-group="wall"]');if(await wall.getAttribute('open')===null)await wall.locator(':scope > summary').click();
   assert.ok(await wall.locator('[data-wall-start]').isVisible());assert.ok(await wall.locator('select[data-pref="wall_idle"]').isVisible());
   await wall.getByRole('button',{name:'Profil hinzufügen',exact:true}).click();
   await wall.locator('.wall-profile-preview').waitFor();
