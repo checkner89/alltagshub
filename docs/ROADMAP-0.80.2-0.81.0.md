@@ -169,3 +169,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.9 follow-up: scoped financial planning
 - Finance detail now includes read-only recurring expense suggestions (recent three consecutive months, no future bookings, maximum 40) and six months of planned income and expenses, with no bank balance claim. Existing finance rows and design rules used, DE/EN copy follows the supplied brand guide. No automatic creation or bank action. Added private API isolation, boundary and read-only regression tests. User guide, README, changelog, browser capture and full CI acceptance still pending. No release.
+
+### 0.80.9 follow-up: shared expense ledger
+- Owner-controlled persistent expense splits and manually recorded settlements in existing shared books. Member access to balances; revision checks, exact cents and duplicate ID prevention. Related splits must be removed before changing booking amounts/type or deleting bookings; related ledger records must be removed before revoking a referenced participant. Private export intentionally excludes shared identities and ledger records; portable shared ledger restore remains open. UI and acceptance pending. No release.

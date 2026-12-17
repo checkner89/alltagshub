@@ -5,7 +5,7 @@ Callers must authorize access to the selected book before projecting its data.
 """
 from datetime import date
 from collections import defaultdict
-from .private_records import integer, day, user_id
+from .private_records import integer, day, user_id, identifier, require, expected_revision
 from .finance_templates import advance
 
 
@@ -117,3 +117,68 @@ def cashflow(book, start, months, opening_balance):
         balance += income - expense
         rows.append({"month": month, "income": income, "expense": expense, "balance": balance})
     return rows
+
+def change_split(data, payload, user):
+    book = require(data.get("books", {}), payload.get("book_id"), user, True)
+    expected_revision(book, payload)
+    rid = identifier(payload.get("id"))
+    rows = book.get("splits", {})
+    action = payload.get("action")
+    if action == "delete":
+        if rid not in rows or payload.get("confirmation") != "DELETE":
+            raise ValueError("Confirmation required")
+        updated = dict(rows)
+        del updated[rid]
+    elif action == "set":
+        if rid not in rows and len(rows) >= 10000:
+            raise ValueError("Split limit")
+        row = {"entry_id": rid, "payer": user_id(payload.get("payer")),
+               "mode": payload.get("mode", "equal"), "shares": payload.get("shares")}
+        if not isinstance(row["shares"], dict):
+            raise ValueError("Invalid shares")
+        updated = {**rows, rid: row}
+        split_balances(book, updated.values(), book.get("settlements", {}).values())
+        if rows.get(rid) == row:
+            return False
+    else:
+        raise ValueError("Invalid split action")
+    book["splits"] = updated
+    book["revision"] += 1
+    return True
+
+
+def change_settlement(data, payload, user):
+    book = require(data.get("books", {}), payload.get("book_id"), user, True)
+    expected_revision(book, payload)
+    rid = identifier(payload.get("id"))
+    rows = book.get("settlements", {})
+    action = payload.get("action")
+    if action == "delete":
+        if rid not in rows or payload.get("confirmation") != "DELETE":
+            raise ValueError("Confirmation required")
+        updated = dict(rows)
+        del updated[rid]
+    elif action == "set":
+        if rid not in rows and len(rows) >= 1000:
+            raise ValueError("Settlement limit")
+        row = {"id": rid, "sender": user_id(payload.get("sender")),
+               "recipient": user_id(payload.get("recipient")),
+               "amount": integer(payload.get("amount"), 1, 10**11),
+               "date": day(payload.get("date"))}
+        updated = {**rows, rid: row}
+        split_balances(book, book.get("splits", {}).values(), updated.values())
+        if rows.get(rid) == row:
+            return False
+    else:
+        raise ValueError("Invalid settlement action")
+    book["settlements"] = updated
+    book["revision"] += 1
+    return True
+
+
+def ledger_projection(book):
+    splits = book.get("splits", {})
+    settlements = book.get("settlements", {})
+    balances = split_balances(book, splits.values(), settlements.values())
+    return {"balances": balances, "splits": splits,
+            "settlements": sorted(settlements.values(), key=lambda r: (r["date"], r["id"]), reverse=True)}

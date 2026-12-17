@@ -95,6 +95,34 @@ class PrivateHubTests(unittest.TestCase):
             self.detail("finance",self.book,"other")
         self.assertEqual(self.detail("finance",self.book,month="2200-12")["finance_pro"]["cashflow"][0]["month"],"2200-12")
 
+    def test_finance_pro_ledger_persistence(self):
+        self.m("finance",action="share",id=self.book,revision=0,members=["partner"])
+        self.entry(101)
+        book=self.data["books"][self.book]
+        eid=next(iter(book["entries"]))
+        def write(area, action="set", user="parent", **kw):
+            return self.m("finance",user=user,area=area,action=action,book_id=self.book,revision=book["revision"],**kw)
+        write("split",id=eid,payer="parent",shares={"parent":1,"partner":1})
+        balances=self.detail("finance",self.book,"partner")["finance_pro"]["balances"]
+        self.assertEqual(sum(balances.values()),0)
+        sid=uuid4().hex
+        write("settlement",id=sid,sender="partner",recipient="parent",amount=balances["parent"],date="2026-11-30")
+        self.assertEqual(self.detail("finance",self.book)["finance_pro"]["balances"],{"parent":0,"partner":0})
+        with self.assertRaises(PermissionError):
+            write("split",user="partner",id=eid,payer="partner",shares={"partner":1})
+        with self.assertRaises(ValueError):
+            write("entry",action="delete",id=eid,confirmation="DELETE")
+        with self.assertRaises(ValueError):
+            self.m("finance",action="share",id=self.book,revision=book["revision"],members=[])
+        doc=hub.export_record(self.data,"finance","parent",self.book)
+        self.assertNotIn("splits",doc["record"])
+        self.assertNotIn("settlements",doc["record"])
+        write("settlement",action="delete",id=sid,confirmation="DELETE")
+        write("split",action="delete",id=eid,confirmation="DELETE")
+        self.m("finance",action="share",id=self.book,revision=book["revision"],members=[])
+        with self.assertRaises(PermissionError):
+            self.detail("finance",self.book,"partner")
+
     def test_money_and_budget(self):
         self.entry(10); self.entry(20); self.entry(100,"income")
         self.entry(50,status="planned")

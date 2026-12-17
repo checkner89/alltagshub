@@ -9,7 +9,7 @@ from .baby import change_baby, TIMER_TYPES, TASK_TYPES
 from . import bank_import
 from .finance import change_finance, change_entry, change_plan, totals, budget_progress, change_rule
 from .finance_templates import change_templates, annual_report, advance_contract
-from .finance_pro import recurring_candidates, cashflow
+from .finance_pro import recurring_candidates, cashflow, change_split, change_settlement, ledger_projection
 
 PAGE=40
 MODULES={"family":"profiles","finance":"books"}
@@ -181,11 +181,11 @@ def finance_detail(book,payload,now):
         if key==month and row["direction"]=="expense":
             name=row["category"]
             categories[name]=categories.get(name,0)+row["amount"]
-    return {"finance_pro":{"recurring":recurring_candidates(book,now.date().isoformat()),"cashflow":cashflow(book,month+"-01",6,0)},"month":month,"annual":annual_report(book,int(month[:4])),"templates":deepcopy(list(book.get("templates",{}).values())),"history":list(history.values()),"rules":deepcopy(list(book.get("rules",{}).values())),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
+    return {"finance_pro":{**deepcopy(ledger_projection(book)),"recurring":recurring_candidates(book,now.date().isoformat()),"cashflow":cashflow(book,month+"-01",6,0)},"month":month,"annual":annual_report(book,int(month[:4])),"templates":deepcopy(list(book.get("templates",{}).values())),"history":list(history.values()),"rules":deepcopy(list(book.get("rules",{}).values())),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
 
 def detail(data,module,user,payload,now):
     record=require(collection(data,module),payload.get("id"),user)
-    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","templates","members","reminder_sent")}
+    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","templates","members","reminder_sent","splits","settlements")}
     base["can_manage"]=record["owner"]==user
     if base["can_manage"]: base["members"]=deepcopy(record.get("members",[]))
     return {**base,**(family_detail(record,payload,now) if module=="family" else finance_detail(record,payload,now))}
@@ -219,6 +219,8 @@ def mutate(data,module,payload,user,active_users,now):
                 record["revision"]+=1
                 return True
             return change_finance(data,payload,user,active_users)
+        if area=="split": return change_split(data,payload,user)
+        if area=="settlement": return change_settlement(data,payload,user)
         if area=="entry": return change_entry(data,payload,user)
         if area=="import": return bank_import.commit(data,user,payload)
         if area=="rule": return change_rule(data,payload,user)
@@ -230,6 +232,10 @@ def export_record(data,module,user,rid):
     record=deepcopy(require(collection(data,module),rid,user,True))
     # Owner-only export; access grants and device opt-ins are never portable.
     for key in ("owner","members","revision","quick_actions","reminders","reminder_sent"): record.pop(key,None)
+    # Shared identities must not be copied into a restored private book.
+    if module=="finance":
+        record.pop("splits",None)
+        record.pop("settlements",None)
     for group in ("events","entries"):
         for row in record.get(group,{}).values(): row.pop("author",None)
     result={"format":"alltagshub-private","schema":1,"module":module,"record":record}
