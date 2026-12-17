@@ -2048,6 +2048,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   // Named profiles filter visible data, never grant permissions, and keep the standard wall intact.
   await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_profiles=[{id:'kitchen',name:'Kitchen',settings:{wall_tasks:true,wall_weather:true,wall_weather_entity:'weather.home',wall_shopping:false,wall_calendar:false},people:['a'],calendars:[],order:['weather','meals','calendar','shopping'],size:'widgets',width_percent:42,card_sizes:{weather:'large'},density:'compact'}];const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#336699';ctx.fillRect(0,0,128,128);p.data.people.find(x=>x.id==='a').avatar=canvas.toDataURL('image/png').split(',')[1];p.hass.states['weather.home']={entity_id:'weather.home',state:'partlycloudy',attributes:{temperature:4,temperature_unit:'°C',friendly_name:'Test weather'}};p.wallProfileId='kitchen';p.startWall()});
   await page.locator('.wall [data-wall-weather]').waitFor();
+  assert.equal(await page.locator('.wall [data-wall-experience-editor]').count(),0);
+  assert.equal(await page.locator('.wall [data-wall-profiles]').count(),0);
   assert.equal(await page.locator('.wall-person').count(),1);
   assert.equal(await page.locator('.wall-task').count(),2);
   assert.equal(await page.locator('.wall-side > .wall-card').count(),2);
@@ -2062,7 +2064,25 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   assert.ok(await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('.wall-body');return w.scrollWidth<=w.clientWidth+1}));
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-profile.png',import.meta.url).pathname,animations:'disabled'});
   await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
-  await page.evaluate(()=>{window.panel.wallProfileId=''});
+  await page.evaluate(()=>{const p=window.panel;p.wallProfileId='';p.data.preferences.wall_experience={mode:'clock',source:'',position:'top-right',fit:'contain',scale:80,overlays:['clock','weather'],actions:[{id:'emergency',kind:'contacts',title:'Emergency',content:'Fixture: 112'},{id:'wifi',kind:'wifi',title:'Guest Wi-Fi',content:'image.guest_wifi'}]};p.startWall()});
+  await page.locator('.wall-quick-actions').waitFor();
+  await page.locator('.wall').getByRole('button',{name:'Emergency',exact:true}).click();
+  await page.locator('.wall-action-overlay').waitFor();
+  assert.match(await page.locator('.wall-action-text').textContent(),/Fixture: 112/);
+  assert.equal(await page.locator('.wall-body').getAttribute('inert'),'');
+  await page.keyboard.press('Escape');
+  await page.locator('.wall-action-overlay').waitFor({state:'detached'});
+  await page.locator('.wall').getByRole('button',{name:'Guest Wi-Fi',exact:true}).click();
+  await page.locator('.wall-action-overlay').waitFor();
+  assert.equal(await page.locator('.wall-qr-image').count(),0);
+  await page.locator('[data-wall-focus="action-close"]').click();
+  await page.clock.fastForward(75000);
+  await page.locator('.wall-saver').waitFor();
+  assert.equal(await page.locator('.wall-saver').getAttribute('data-position'),'top-right');
+  assert.equal(await page.locator('.wall-saver-media').count(),0);
+  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-experience.png',import.meta.url).pathname,animations:'disabled'});
+  await page.locator('.wall-saver').click();
+  await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
   // A response from a previous access epoch must not reopen the wall or
   // display calendar content after an access change.
   await page.evaluate(()=>{window.deferWallCalendar=true;window.panel.startWall()});
@@ -2107,6 +2127,10 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await wall.getByRole('button',{name:'Layout zurücksetzen',exact:true}).click();
   assert.equal(await wall.locator('.wall-profile-editor').count(),1);
   await wall.getByRole('button',{name:'Profil entfernen',exact:true}).click();
+  const experience=wall.locator('[data-wall-experience-editor]').last();await experience.locator('summary').click();
+  await experience.getByRole('button',{name:'Button hinzufügen',exact:true}).click();
+  assert.equal(await experience.locator('.wall-quick-editor').count(),1);
+  await experience.getByRole('button',{name:'Button entfernen',exact:true}).click();
   await noOverflow(page);
   assert.deepEqual(errors,[]);
   await page.close();
