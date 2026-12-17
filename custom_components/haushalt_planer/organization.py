@@ -7,7 +7,7 @@ from .maintenance import change_maintenance
 MAX_INVENTORY=300
 MAX_REMINDERS=300
 TEMPLATES={'filter':('filter','months',3),'descale':('appliance','months',3),'annual':('appliance','years',1),'battery':('safety','months',6)}
-CATEGORIES=('appliance','electronics','furniture','tools','vehicle','other')
+CATEGORIES=('appliance','electronics','furniture','tools','vehicle','pet','other')
 ACTIONS=('inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done','reminder_snooze','timer_start','timer_cancel','timer_ack')
 SECRET_IN_LINK=re.compile(r'(?i)[?&#](?:access_token|token|authsig|api[_-]?key|key|password|sig|signature)=')
 
@@ -51,7 +51,17 @@ def clean_inventory(data,p):
         minimum=part.get('minimum',0)
         if type(quantity) is not int or type(minimum) is not int or not 0<=quantity<=100000 or not 0<=minimum<=100000: raise ValueError('Invalid stock')
         clean_parts.append({'name':txt(part.get('name'),120,True),'quantity':quantity,'minimum':minimum})
-    return {'entity':entity,'parts':clean_parts,'name':txt(p.get('name'),120,True),'category':category,'room_id':room,'brand':txt(p.get('brand',''),100),'model':txt(p.get('model',''),100),'serial':txt(p.get('serial',''),120),'purchase_date':bought,'warranty_until':warranty,'note':txt(p.get('note',''),1500),'documents':[{'name':txt(x.get('name'),120,True),'reference':doc_reference(x.get('reference',''))} for x in docs]}
+    care=p.get('care',[])
+    if not isinstance(care,list) or len(care)>200 or not all(isinstance(x,dict) for x in care): raise ValueError('Invalid care history')
+    if care and category!='pet': raise ValueError('Care records require a pet profile')
+    clean_care=[]
+    for x in care:
+        kind=x.get('kind')
+        if kind not in ('feeding','walk','vet','vaccination','medication','handover'): raise ValueError('Invalid care type')
+        clean_care.append({'kind':kind,'date':day(x.get('date'),True),'note':txt(x.get('note',''),500),'caregiver':txt(x.get('caregiver',''),100)})
+    tag=txt(p.get('tag',''),80)
+    if tag and not re.fullmatch(r'[A-Za-z0-9_-]+',tag): raise ValueError('Invalid tag reference')
+    return {'tag':tag,'care':clean_care,'entity':entity,'parts':clean_parts,'name':txt(p.get('name'),120,True),'category':category,'room_id':room,'brand':txt(p.get('brand',''),100),'model':txt(p.get('model',''),100),'serial':txt(p.get('serial',''),120),'purchase_date':bought,'warranty_until':warranty,'note':txt(p.get('note',''),1500),'documents':[{'name':txt(x.get('name'),120,True),'reference':doc_reference(x.get('reference',''))} for x in docs]}
 REPEAT_DAYS={'none':0,'daily':1,'weekly':7,'fortnightly':14}
 def clean_reminder(p):
     clock=txt(p.get('time',''),5)

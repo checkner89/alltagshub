@@ -187,3 +187,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.10 follow-up: inventory editor
 - Added entity ID field and manual spare part stock editor, below-minimum text indicator, and search by parts/entity. Existing organization controls reused with DE/EN copy. Added unit fixture and updated both guides, READMEs and changelogs. Exact-head browser and capture acceptance pending. No release.
+
+### 0.80.10 follow-up: pet care and tag references
+- Added pet category in existing permission-scoped inventory, bounded manual feeding, walk, vet, vaccination, medication and handover records with date/caregiver/note; no dosage calculation or emergency service. Added searchable QR/NFC reference text only (no scanner or tag writing). Uses existing inventory backup validation and access policy; no per-pet ACL. Tests added. Adaptive intervals, sensor thresholds, active reminders, dedicated tag navigation, documentation and CI remain pending. No release.

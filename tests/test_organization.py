@@ -32,6 +32,16 @@ class OrganizationTests(unittest.TestCase):
         with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'parts':[{'name':'Bad','quantity':-1}]})
         with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'entity':'invalid'})
 
+    def test_pet_care_and_tag_validation(self):
+        p={'action':'inventory_add','name':'Dala','category':'pet','tag':'pet_1','care':[{'kind':'walk','date':'2026-12-01','caregiver':'Family','note':'Park'}]}
+        change_organization(self.data,p,self.today)
+        row=self.data['inventory'][0]
+        self.assertEqual(row['care'][0]['kind'],'walk')
+        self.assertEqual(row['tag'],'pet_1')
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'category':'other'})
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'tag':'https://example.com'})
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'care':[{'kind':'unknown','date':'2026-12-01'}]})
+
     def test_exact_reminder_and_version(self):
         change_organization(self.data,{'action':'reminder_add','title':'Pickup','date':'2026-12-01','time':'08:30'},self.today)
         r=self.data['household_reminders'][0]
