@@ -828,7 +828,7 @@ export const KITCHEN081_CSS = `
 :host .ah-faq-answer ol{padding-inline-start:24px;margin:8px 0;line-height:1.55}
 :host .ah-faq-answer li+li{margin-block-start:6px}
 :host .ah-faq-answer button{min-height:44px;max-width:100%;white-space:normal}
-:host main .recipe-import-card details>summary:not(#x),:host main .recipe-library-management details>summary:not(#x),:host dialog.experience-import-dialog details>summary:not(#x){min-height:44px;box-sizing:border-box;display:flex;align-items:center;overflow-wrap:anywhere;cursor:pointer}
+:host main .org-external-import details>summary:not(#x),:host main .recipe-import-card details>summary:not(#x),:host main .recipe-library-management details>summary:not(#x),:host dialog.experience-import-dialog details>summary:not(#x){min-height:44px;box-sizing:border-box;display:flex;align-items:center;overflow-wrap:anywhere;cursor:pointer}
 
 /* Finance: booked balance has priority, filters are a single disclosure. */
 :host main .finance-filter-disclosure{min-width:0;margin-block:8px 12px;border-block-end:1px solid var(--line);padding-block-end:4px}
