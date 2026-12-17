@@ -61,6 +61,7 @@ def profile_for(policy,user):
             "others":role=="legacy" or (role=="member" and row.get("others") is True),
             "avatar":row.get("avatar","default"),"display_name":row.get("display_name",""),
             **({"guest_list_id":row.get("guest_list_id","")} if role=="guest" else {}),
+            **({"child_help":row.get("child_help") is True} if role=="child" else {}),
             **({"child_wallet":row.get("child_wallet") is True} if role=="child" else {}),
             **({"child_dashboard":row.get("child_dashboard","classic") if row.get("child_dashboard","classic") in CHILD_DASHBOARDS else "classic"} if role=="child" else {})}
 
@@ -93,6 +94,7 @@ def access_view(profile,person_id=""):
             "others":profile["others"],"avatar":profile.get("avatar","default"),
             "display_name":profile.get("display_name",""),"person_id":person_id,
             **({"guest_list_id":profile.get("guest_list_id","")} if role=="guest" else {}),
+            **({"child_help":profile.get("child_help") is True} if role=="child" else {}),
             **({"child_wallet":profile.get("child_wallet") is True} if role=="child" else {}),
             "actions":sorted(a for a in SHARED_ACTIONS|ADMIN_ACTIONS if can_change(profile,a,person_id,{"person":person_id})),
             **({"child_dashboard":profile.get("child_dashboard","classic")} if role=="child" else {})}
@@ -104,7 +106,7 @@ def public_profile(policy,user):
             "role":row["role"] if user.is_admin else stored.get("role","legacy"),"effective_role":row["role"],
             "guest_until":stored.get("guest_until",""),"guest_list_id":stored.get("guest_list_id",""),"managed":bool(stored.get("managed",False)) if not user.is_admin else False,
             "has_password":bool(stored.get("password_hash")),
-            "child_dashboard":row.get("child_dashboard","classic"),"child_wallet":row.get("child_wallet") is True}
+            "child_dashboard":row.get("child_dashboard","classic"),"child_wallet":row.get("child_wallet") is True,"child_help":row.get("child_help") is True}
 
 def _text(v,limit,required=False):
     if not isinstance(v,str) or len(v)>limit or (required and not v.strip()): raise ValueError("Invalid text")
@@ -128,9 +130,11 @@ def set_profile(policy,user,payload):
         guest_list_id=_text(payload.get("guest_list_id",old.get("guest_list_id","")),100)
     mode=payload.get("child_dashboard",old.get("child_dashboard","classic"))
     if not isinstance(mode,str) or mode not in CHILD_DASHBOARDS: raise ValueError("Invalid child dashboard")
+    help_enabled=payload.get("child_help",old.get("child_help",False))
+    if type(help_enabled) is not bool: raise ValueError("Invalid help preference")
     wallet=payload.get("child_wallet",old.get("child_wallet",False))
     if type(wallet) is not bool: raise ValueError("Invalid wallet preference")
-    row={**old,"child_wallet":wallet and role=="child","child_dashboard":mode if role=="child" else "classic","guest_until":guest_until,"guest_list_id":guest_list_id,"role":role,"managed":managed and role not in ("legacy","blocked"),
+    row={**old,"child_help":help_enabled and role=="child","child_wallet":wallet and role=="child","child_dashboard":mode if role=="child" else "classic","guest_until":guest_until,"guest_list_id":guest_list_id,"role":role,"managed":managed and role not in ("legacy","blocked"),
          "others":others and role=="member","avatar":avatar,"display_name":_text(payload.get("display_name",""),80)}
     if row==old: return False
     profiles[user.id]=row; policy["revision"]+=1
