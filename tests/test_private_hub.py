@@ -123,6 +123,16 @@ class PrivateHubTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.detail("finance",self.book,"partner")
 
+    def test_finance_pro_opening_balance(self):
+        self.m("finance",area="opening_balance",action="set",book_id=self.book,revision=0,month="2026-11",amount=-1000)
+        self.entry(500,status="planned")
+        detail=self.detail("finance",self.book)
+        self.assertEqual(detail["finance_pro"]["opening_balance"],-1000)
+        self.assertEqual(detail["finance_pro"]["cashflow"][0]["balance"],-1500)
+        self.assertIsNone(self.detail("finance",self.book,month="2026-12")["finance_pro"]["opening_balance"])
+        with self.assertRaises(PermissionError):
+            self.m("finance",user="other",area="opening_balance",action="set",book_id=self.book,revision=2,month="2026-11",amount=0)
+
     def test_money_and_budget(self):
         self.entry(10); self.entry(20); self.entry(100,"income")
         self.entry(50,status="planned")

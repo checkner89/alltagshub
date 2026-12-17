@@ -182,3 +182,25 @@ def ledger_projection(book):
     balances = split_balances(book, splits.values(), settlements.values())
     return {"balances": balances, "splits": splits,
             "settlements": sorted(settlements.values(), key=lambda r: (r["date"], r["id"]), reverse=True)}
+
+def change_opening_balance(data, payload, user):
+    book = require(data.get("books", {}), payload.get("book_id"), user, True)
+    expected_revision(book, payload)
+    month = day(payload.get("month", "") + "-01")[:7]
+    balances = dict(book.get("opening_balances", {}))
+    if payload.get("action") == "delete":
+        if month not in balances:
+            return False
+        del balances[month]
+    elif payload.get("action") == "set":
+        amount = integer(payload.get("amount"), -10**13, 10**13)
+        if balances.get(month) == amount:
+            return False
+        if month not in balances and len(balances) >= 1200:
+            raise ValueError("Opening balance limit")
+        balances[month] = amount
+    else:
+        raise ValueError("Invalid opening balance action")
+    book["opening_balances"] = balances
+    book["revision"] += 1
+    return True

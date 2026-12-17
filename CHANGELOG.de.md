@@ -10,6 +10,10 @@ Teilt eure Haushaltsausgaben auf und seht, welche Buchungen ihr für die kommend
 - **Finanzen:** Teilt gebuchte Ausgaben in einem gemeinsamen Haushaltsbuch auf und erfasst bereits erfolgte Ausgleichszahlungen.
 - **Finanzen:** Prüfe mögliche Fixkosten und geplante Geldflüsse für sechs Monate.
 
+### Verbessert
+- **Finanzen:** Gib Anteile in Euro oder Prozent ein und ergänze den Anfangssaldo für erwartete Monatsendstände.
+- **Finanzen:** Private JSON-Exporte enthalten ein pseudonymisiertes Archiv der Kostenteilung.
+
 ### Technisches
 - **Finanzen:** Centgenaue Berechnungen, Zugriffsprüfungen und Regressionstestfälle ergänzt.
 

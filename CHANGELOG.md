@@ -10,6 +10,10 @@ Share household expenses and see what you have planned for the coming months.
 - **Finances:** split booked expenses in a shared household book and record payments already made between members.
 - **Finances:** see possible recurring expenses and review six months of planned cash flow.
 
+### Improved
+- **Finances:** enter shares in euros or percentages and add a monthly opening balance to see projected month-end balances.
+- **Finances:** private JSON exports retain a pseudonymised shared ledger archive for reference.
+
 ### Under the hood
 - **Finances:** add integer cent calculations, access checks and regression fixtures.
 

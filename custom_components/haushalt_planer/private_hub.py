@@ -9,7 +9,7 @@ from .baby import change_baby, TIMER_TYPES, TASK_TYPES
 from . import bank_import
 from .finance import change_finance, change_entry, change_plan, totals, budget_progress, change_rule
 from .finance_templates import change_templates, annual_report, advance_contract
-from .finance_pro import recurring_candidates, cashflow, change_split, change_settlement, ledger_projection
+from .finance_pro import recurring_candidates, cashflow, change_split, change_settlement, ledger_projection, change_opening_balance
 
 PAGE=40
 MODULES={"family":"profiles","finance":"books"}
@@ -181,11 +181,11 @@ def finance_detail(book,payload,now):
         if key==month and row["direction"]=="expense":
             name=row["category"]
             categories[name]=categories.get(name,0)+row["amount"]
-    return {"finance_pro":{**deepcopy(ledger_projection(book)),"recurring":recurring_candidates(book,now.date().isoformat()),"cashflow":cashflow(book,month+"-01",6,0)},"month":month,"annual":annual_report(book,int(month[:4])),"templates":deepcopy(list(book.get("templates",{}).values())),"history":list(history.values()),"rules":deepcopy(list(book.get("rules",{}).values())),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
+    return {"finance_pro":{**deepcopy(ledger_projection(book)),"recurring":recurring_candidates(book,now.date().isoformat()),"opening_balance":book.get("opening_balances",{}).get(month),"cashflow":cashflow(book,month+"-01",6,book.get("opening_balances",{}).get(month,0))},"month":month,"annual":annual_report(book,int(month[:4])),"templates":deepcopy(list(book.get("templates",{}).values())),"history":list(history.values()),"rules":deepcopy(list(book.get("rules",{}).values())),"categories":sorted(({"name":k,"amount":v} for k,v in categories.items()),key=lambda x:-x["amount"]),"totals":totals(book,month),"budgets":budget_progress(book,month),"contracts":deepcopy(list(book["contracts"].values())),"goals":deepcopy(list(book["goals"].values())),**paginate(entries,payload)}
 
 def detail(data,module,user,payload,now):
     record=require(collection(data,module),payload.get("id"),user)
-    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","templates","members","reminder_sent","splits","settlements")}
+    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","templates","members","reminder_sent","splits","settlements","opening_balances")}
     base["can_manage"]=record["owner"]==user
     if base["can_manage"]: base["members"]=deepcopy(record.get("members",[]))
     return {**base,**(family_detail(record,payload,now) if module=="family" else finance_detail(record,payload,now))}
@@ -219,6 +219,7 @@ def mutate(data,module,payload,user,active_users,now):
                 record["revision"]+=1
                 return True
             return change_finance(data,payload,user,active_users)
+        if area=="opening_balance": return change_opening_balance(data,payload,user)
         if area=="split": return change_split(data,payload,user)
         if area=="settlement": return change_settlement(data,payload,user)
         if area=="entry": return change_entry(data,payload,user)
@@ -234,8 +235,12 @@ def export_record(data,module,user,rid):
     for key in ("owner","members","revision","quick_actions","reminders","reminder_sent"): record.pop(key,None)
     # Shared identities must not be copied into a restored private book.
     if module=="finance":
-        record.pop("splits",None)
-        record.pop("settlements",None)
+        identities=sorted({record_id for row in record.get("splits",{}).values() for record_id in (row["payer"],*row["shares"])} | {record_id for row in record.get("settlements",{}).values() for record_id in (row["sender"],row["recipient"])})
+        aliases={key:f"participant-{i+1}" for i,key in enumerate(identities)}
+        splits=record.pop("splits",{})
+        settlements=record.pop("settlements",{})
+        if splits or settlements:
+            record["shared_ledger_archive"]={"splits":{k:{**v,"payer":aliases[v["payer"]],"shares":{aliases[p]:a for p,a in v["shares"].items()}} for k,v in splits.items()},"settlements":{k:{**v,"sender":aliases[v["sender"]],"recipient":aliases[v["recipient"]]} for k,v in settlements.items()}}
     for group in ("events","entries"):
         for row in record.get(group,{}).values(): row.pop("author",None)
     result={"format":"alltagshub-private","schema":1,"module":module,"record":record}
@@ -272,6 +277,12 @@ def restore_record(data,module,user,active_users,doc,now):
             elif group=="templates": mutate(data,module,{**p,"area":"template","book_id":rid,"automatic":False},user,active_users,now)
             elif group=="rules": mutate(data,module,{**p,"area":"rule","book_id":rid},user,active_users,now)
             else: mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
+    if module=="finance":
+        opening=source.get("opening_balances",{})
+        if not isinstance(opening,dict) or len(opening)>1200: raise ValueError("Invalid opening balances")
+        for month,amount in opening.items():
+            change_opening_balance(data,{"book_id":rid,"revision":record["revision"],"action":"set","month":month,"amount":amount},user)
+        # Shared archive is intentionally not reactivated: a private restore never grants access.
     return rid
 
 def in_school_break(day,breaks):

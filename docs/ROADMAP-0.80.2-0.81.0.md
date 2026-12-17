@@ -175,3 +175,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.9 follow-up: expense sharing UI and documentation
 - Added DE/EN finance views for ledger balances, split form and settlement entry/delete, and explicit recurring candidate template drafts. Existing finance components reused. Guides, READMEs and both changelogs updated. Intermediate notes must be consolidated under 0.81.0 before stable publication. Initial balance, portable shared ledger recovery, localized participant labels, percentage/amount UX polish, browser fixture and full CI remain open. No release.
+
+### 0.80.9 follow-up: opening balances and share inputs
+- Added owner-controlled monthly opening balances, exact decimal euro/percentage input conversion, and projected month-end balances. Private JSON exports include pseudonymised shared ledger archive for reference only; active shared restore remains deliberately unsupported pending explicit identity mapping and consent. Opening balances are restored. Added backend fixture and bilingual documentation. Browser, accessibility and full CI gates remain open. No release.
