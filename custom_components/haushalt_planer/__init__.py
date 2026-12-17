@@ -846,7 +846,7 @@ async def ws_recipe_read(hass,connection,msg):
         if action=='consumption_preview':
             try:
                 if not preferences(rt['data'])['pantry_enabled'] or not policy.can_change(profile,'recipe_cook_consume'): raise ValueError('Pantry module unavailable')
-                result=await hass.async_add_executor_job(consumption_preview,rt['data'],p.get('id'),p.get('servings'),p.get('base_servings',0))
+                result=await hass.async_add_executor_job(consumption_preview,rt['data'],p.get('id'),p.get('servings'),p.get('base_servings',0),dt_util.now().date())
                 connection.send_result(msg['id'],result)
             except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err))
             return
