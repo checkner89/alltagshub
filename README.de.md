@@ -177,3 +177,5 @@ Eine Aufgabe für heute braucht nur einen Titel. Das globale Plus-Menü und der 
 Der Familienplan enthält eine Pinnwand mit Ablaufdatum und ausdrücklicher Kinderfreigabe.
 
 Kinder können Aufgaben mit einer lokalen Gerätestimme vorlesen lassen und bei Freigabe über Benutzer & Geräte um Hilfe bitten.
+
+Hausaufgaben unterstützen Lerntage und geschätzte Lernzeit; die berechtigte Familienübersicht zeigt sieben Tage mit eingetragenen Terminen und Abwesenheiten.
