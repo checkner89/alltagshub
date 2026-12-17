@@ -72,6 +72,7 @@ from .sessions import Sessions
 from . import platform_core as platform
 from .private_records import require
 from .wall import PinGuard,check_pin,clean_pin,hash_pin
+from .wall_identity import WallSessions, wall_options, redact_calendar, kiosk_pin, append_wall_audit
 from .wall_actions import action_key, action_lookup, clean_secret, action_response, prune_secrets
 from .importers import MAX_MEALIE,MAX_MEALIE_IMAGE,MAX_MEALIE_PHOTOS,add_recipes,clean_base_url,clean_token,mealie_image_path,mealie_recipe,shopping_rows
 from . import voice
@@ -172,7 +173,7 @@ async def async_setup_entry(hass,entry):
     journals=await journal_store.async_load() or {}
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source,with_media=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -674,7 +675,16 @@ async def ws_change(hass,connection,msg):
             elif action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None or row.get('skipped') or row.get('backlog_archived') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
+                actor=None
+                if payload.get('wall_view') is True or 'wall_kiosk_token' in payload:
+                    options=wall_options(previous,payload.get('wall_profile',''))
+                    if options['privacy']=='locked' and not rt['wall_sessions'].valid(payload.get('wall_privacy_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'privacy',previous): raise ValueError('Wanddisplay gesperrt.')
+                    if options['kiosk']:
+                        actor=rt['wall_sessions'].valid(payload.get('wall_kiosk_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'kiosk',previous,touch=True)
+                        if not actor: raise ValueError('Kiosk-Anmeldung erforderlich.')
+                changed=bool(row.get('done'))!=payload['done']
                 toggle_done(row,payload['done'],dt_util.now()); ensure_after(data,today)
+                if actor and changed: append_wall_audit(data,actor,connection.user.id,row['id'],payload['done'],dt_util.now())
             elif action=='self_assign':
                 self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
             elif action=='checklist_toggle':
@@ -1775,7 +1785,16 @@ async def ws_calendar_read(hass,connection,msg):
         user=await hass.auth.async_get_user(connection.user.id)
         if not policy.valid_user(user) or any(not user.permissions.check_entity(entity,POLICY_READ) for entity in ids):
             connection.send_error(msg['id'],'unauthorized','Calendar access denied'); return
-        connection.send_result(msg['id'],{'week':start.isoformat(),'events':[row for rows,_ in results for row in rows],'failed':[err for _,err in results if err]})
+        events=[row for rows,_ in results for row in rows]
+        if msg['payload'].get('wall_view') is True:
+            try: options=wall_options(rt['data'],msg['payload'].get('wall_profile',''))
+            except ValueError: connection.send_error(msg['id'],'invalid_input','Invalid wall profile'); return
+            if options['privacy']=='locked' and not rt['wall_sessions'].valid(msg['payload'].get('wall_privacy_token'),connection.user.id,msg.get('session'),msg['payload'].get('wall_profile',''),'privacy',rt['data']):
+                connection.send_error(msg['id'],'unauthorized','Wall locked'); return
+            if options['kiosk'] and not rt['wall_sessions'].valid(msg['payload'].get('wall_kiosk_token'),connection.user.id,msg.get('session'),msg['payload'].get('wall_profile',''),'kiosk',rt['data']):
+                connection.send_error(msg['id'],'unauthorized','Wall login required'); return
+            if options['privacy']=='discreet': events=redact_calendar(events)
+        connection.send_result(msg['id'],{'week':start.isoformat(),'events':events,'failed':[err for _,err in results if err]})
 
 
 def register_voice(hass,rt,entry):
@@ -1841,6 +1860,42 @@ async def ws_wall(hass,connection,msg):
         ok=await hass.async_add_executor_job(check_pin,p.get('pin'),stored)
         guard.record(user,ok)
         connection.send_result(msg['id'],{'ok':ok,'wait':guard.blocked_for(user)}); return
+    if action in ('privacy_verify','kiosk_login','wall_logout','kiosk_pin_set','kiosk_pin_status','kiosk_audit'):
+        try:
+            sessions=rt['wall_sessions']; scope=p.get('profile','')
+            if action=='wall_logout':
+                sessions.revoke(p.get('lease'),user,msg.get('session')); connection.send_result(msg['id'],{'ok':True}); return
+            if action in ('kiosk_pin_set','kiosk_pin_status','kiosk_audit'):
+                if not connection.user.is_admin or not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError()
+                if action=='kiosk_audit':
+                    connection.send_result(msg['id'],{'events':list(rt['data'].get('settings',{}).get('wall_kiosk_audit',[]))[-100:]}); return
+                person=p.get('person')
+                if not isinstance(person,str) or not any(x['id']==person for x in rt['data']['people']): raise ValueError()
+                if action=='kiosk_pin_status':
+                    connection.send_result(msg['id'],{'configured':bool(kiosk_pin(rt['data'],person))}); return
+                pin=clean_pin(p.get('pin','')); value=await hass.async_add_executor_job(hash_pin,pin) if pin else ''
+                def mutate(data,today):
+                    if not any(x['id']==person for x in data['people']): raise ValueError()
+                    hashes=data.setdefault('settings',{}).setdefault('wall_kiosk_pins',{})
+                    if value: hashes[person]=value
+                    else: hashes.pop(person,None)
+                await rt['apply'](mutate,'app')
+                connection.send_result(msg['id'],{'configured':bool(value)}); return
+            options=wall_options(rt['data'],scope); kind='privacy' if action=='privacy_verify' else 'kiosk'
+            person=p.get('person','') if kind=='kiosk' else ''
+            if kind=='privacy' and options['privacy']!='locked' or kind=='kiosk' and not options['kiosk']: raise PermissionError()
+            expected=stored if kind=='privacy' else kiosk_pin(rt['data'],person)
+            wait=guard.blocked_for(user)
+            if wait: connection.send_result(msg['id'],{'ok':False,'wait':wait}); return
+            ok=bool(expected) and await hass.async_add_executor_job(check_pin,p.get('pin'),expected)
+            guard.record(user,ok)
+            if not ok: connection.send_result(msg['id'],{'ok':False,'wait':guard.blocked_for(user)}); return
+            if await authorize(hass,rt,connection,msg,'wall') is None: return
+            current=rt['data'].get('settings',{}).get('wall_pin_hash','') if kind=='privacy' else kiosk_pin(rt['data'],person)
+            if expected!=current or wall_options(rt['data'],scope)!=options: raise PermissionError()
+            lease=sessions.issue(user,msg.get('session'),scope,kind,person,expected,options['idle_lock']*60)
+            connection.send_result(msg['id'],{'ok':True,'lease':lease,'seconds':options['idle_lock']*60}); return
+        except (ValueError,TypeError,KeyError,PermissionError): connection.send_error(msg['id'],'unauthorized','Wall action unavailable'); return
     if action in ('secret_set','secret_clear','secret_read'):
         try:
             scope=p.get('profile',''); aid=p.get('id'); entry=action_lookup(rt['data'],scope,aid)
