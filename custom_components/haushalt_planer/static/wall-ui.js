@@ -53,13 +53,30 @@ function experience(p){return {mode:'photos',source:'',position:'bottom-left',fi
 function safeHttps(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u.href:''}catch{return ''}}
 function localMedia(p,raw){try{const base=p.ownerDocument.defaultView.location.origin,u=new URL(raw,base);return u.origin===base&&['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}}
 function entityMedia(p,id,domain){if(typeof id!=='string'||!id.startsWith(domain+'.'))return '';const entity=p.hass?.states?.[id],raw=entity?.attributes?.entity_picture;if(!entity||['unknown','unavailable'].includes(entity.state)||typeof raw!=='string'||!/^\/(?:api\/(?:camera_proxy\/|image_proxy\/|image\/serve\/)|local\/)[^\s\\]+$/.test(raw))return '';return localMedia(p,raw)}
+function actionScope(p){const profile=activeProfile(p);return profile?.experience?profile.id:''}
+function clearAction(s){s.actionId='';s.actionResult=null;s.actionPending=null;s.actionError='';s.actionExpires=0}
+function isProtected(action){return ['private','wifi_local'].includes(action.kind)}
+function liveCamera(p,t,saver,cfg,appendMedia,fallback){
+ const entity=p.hass?.states?.[cfg.source],src=entityMedia(p,cfg.source,'camera');
+ if(!entity||!src){saver.append(fallback());return}
+ const still=()=>{const image=el(p,'img');image.alt='';image.dataset.wallCamera='';image.referrerPolicy='no-referrer';appendMedia(image,src)};
+ if(p.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){still();return}
+ // Prefer HA's native player when the frontend has loaded it, including HLS/WebRTC.
+ if(p.ownerDocument.defaultView?.customElements?.get('ha-camera-stream')){
+  const stream=el(p,'ha-camera-stream');stream.hass=p.hass;stream.stateObj=entity;stream.muted=true;stream.setAttribute('muted','');stream.className='wall-saver-media wall-camera-live';stream.dataset.wallLiveCamera='native';saver.append(stream);return
+ }
+ const url=new URL(src);const path='/api/camera_proxy/'+cfg.source;
+ if(url.pathname!==path||!url.searchParams.get('token')){still();return}
+ url.pathname='/api/camera_proxy_stream/'+cfg.source;
+ const image=el(p,'img');image.alt='';image.className='wall-saver-media wall-camera-live';image.dataset.wallLiveCamera='mjpeg';image.referrerPolicy='no-referrer';image.addEventListener('error',()=>{if(image.isConnected){image.remove();still()}},{once:true});saver.append(image);image.src=url.href
+}
 function today(p){return p.data?.today||isoDay(new Date())}
 
 // ---- entering and leaving -------------------------------------------------
 export async function startWall(p,fromClick=true){
  if(!canWall(p))return;
  if(!p.wallMode)clearWall(p);
- const s=state(p);p.wallMode=true;s.saver=false;s.actionId='';s.lastInput=Date.now();s.pinOpen=false;
+ const s=state(p);p.wallMode=true;s.saver=false;clearAction(s);s.lastInput=Date.now();s.pinOpen=false;
  if(fromClick){try{if(!p.ownerDocument?.fullscreenElement&&p.requestFullscreen)await p.requestFullscreen({navigationUI:'hide'})}catch{}}
  if(!current(p,s)||!p.wallMode)return;
  keepAwake(p);p.render();
@@ -87,7 +104,7 @@ function loadPinStatus(p){
  s.pinPending=run;return run;
 }
 function requestExit(p){
- const s=state(p);if(!current(p,s)||!p.wallMode||s.verifying)return;s.actionId='';
+ const s=state(p);if(!current(p,s)||!p.wallMode||s.verifying)return;clearAction(s);
  // A cached "no PIN" or a failed status request must never unlock the wall.
  s.pinOpen=true;s.pinValue='';s.pinError='';s.pin=null;
  const check=loadPinStatus(p);p.render();
@@ -271,10 +288,26 @@ function renderPin(p,t,root){
 function renderQuickAction(p,t,root,action){
  const s=state(p),overlay=el(p,'div',null,'wall-action-overlay');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','wall-action-title');
  const card=el(p,'div',null,'wall-action-panel'),title=el(p,'h2',action.title);title.id='wall-action-title';card.append(title);
- if(action.kind==='wifi'){const src=entityMedia(p,action.content,'image');if(src){const img=el(p,'img',null,'wall-qr-image');img.alt=t('Gäste-WLAN QR-Code','Guest Wi-Fi QR code');img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable'))),{once:true});card.append(img);img.src=src}else card.append(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable')))}
+ if(isProtected(action)){
+  const result=s.actionResult,validResult=result?.id===action.id&&result.scope===actionScope(p)&&Date.now()<s.actionExpires;
+  if(validResult){
+   if(action.kind==='wifi_local'&&typeof result.qr==='string'&&result.qr.length<=250000&&/^[A-Za-z0-9+/]+={0,2}$/.test(result.qr)){const img=el(p,'img',null,'wall-qr-image');img.alt=t('Gäste-WLAN QR-Code','Guest Wi-Fi QR code');img.src='data:image/png;base64,'+result.qr;card.append(img)}
+   else if(action.kind==='private'&&typeof result.text==='string')card.append(el(p,'p',result.text,'wall-action-text'));
+   card.append(el(p,'small',t('Inhalt wird nach 60 Sekunden ausgeblendet.','Content is hidden after 60 seconds.')))
+  }else{
+   const label=el(p,'label',t('PIN zur Anzeige eingeben','Enter PIN to reveal'),'settings-field'),input=el(p,'input');input.type='password';input.inputMode='numeric';input.autocomplete='off';input.maxLength=8;input.dataset.wallFocus='action-pin';label.append(input);card.append(label);
+   const unlock=button(p,t('Anzeigen','Reveal'),async()=>{if(s.actionPending)return;const pin=input.value;input.value='';if(!/^\d{4,8}$/.test(pin)){s.actionError=t('Bitte eine gültige PIN eingeben.','Enter a valid PIN.');p.render();return}const token={};s.actionPending=token;s.actionError='';const scope=actionScope(p),valid=()=>current(p,s)&&p.wallMode&&s.actionId===action.id&&s.actionPending===token&&actionScope(p)===scope;unlock.disabled=true;
+    try{const r=await p.request('wall',{action:'secret_read',profile:scope,id:action.id,pin});if(!valid())return;if(r?.ok){s.actionResult={id:action.id,scope,qr:r.qr,text:r.text};s.actionExpires=Date.now()+60000;s.focusAfter='action-close'}else s.actionError=r?.wait?t('Bitte '+r.wait+' Sekunden warten.','Wait '+r.wait+' seconds.'):t('Falsche PIN.','Wrong PIN.')}
+    catch{if(valid())s.actionError=t('Geschützter Inhalt nicht verfügbar. PIN, Berechtigung und Konfiguration prüfen.','Protected content unavailable. Check PIN, permissions and configuration.')}
+    finally{if(valid()){s.actionPending=null;p.render()}}},'wall-action-button');unlock.disabled=!!s.actionPending;card.append(unlock);
+   input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();unlock.click()}});
+   if(s.actionError){const error=el(p,'small',s.actionError);error.setAttribute('role','alert');card.append(error)}
+  }
+ }
+ else if(action.kind==='wifi'){const src=entityMedia(p,action.content,'image');if(src){const img=el(p,'img',null,'wall-qr-image');img.alt=t('Gäste-WLAN QR-Code','Guest Wi-Fi QR code');img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable'))),{once:true});card.append(img);img.src=src}else card.append(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable')))}
  else if(action.kind==='link'){const url=safeHttps(action.content);card.append(el(p,'p',url||t('Link nicht verfügbar','Link unavailable'),'wall-action-text'));if(url&&s.pin===false){card.append(button(p,t('Extern öffnen','Open externally'),()=>{p.ownerDocument.defaultView.open(url,'_blank','noopener,noreferrer')},'wall-action-button'))}else if(url)card.append(el(p,'small',t('Bei aktiver Kindersperre sind externe Links nur zur Ansicht verfügbar.','With child lock enabled, external links are view-only.')))}
  else card.append(el(p,'p',action.content,'wall-action-text'));
- const close=button(p,t('Schließen','Close'),()=>{s.actionId='';s.focusAfter='action-'+action.id;p.render()},'wall-action-button');close.dataset.wallFocus='action-close';card.append(close);overlay.append(card);root.append(overlay)
+ const close=button(p,t('Schließen','Close'),()=>{clearAction(s);s.focusAfter='action-'+action.id;p.render()},'wall-action-button');close.dataset.wallFocus='action-close';card.append(close);overlay.append(card);root.append(overlay)
 }
 function renderSaver(p,t,root,locale){
  const s=state(p),cfg=experience(p);const saver=el(p,'div',null,'wall-saver');saver.tabIndex=0;saver.dataset.wallFocus='saver';saver.setAttribute('role','button');saver.setAttribute('aria-label',t('Bildschirmschoner beenden','Dismiss screensaver'));
@@ -282,7 +315,7 @@ function renderSaver(p,t,root,locale){
  const fallback=()=>el(p,'div',t('Medien nicht verfügbar – zum Beenden tippen','Media unavailable – tap to dismiss'),'wall-saver-fallback');
  const appendMedia=(node,src)=>{node.classList.add('wall-saver-media');node.addEventListener('error',()=>{if(node.isConnected)node.replaceWith(fallback())},{once:true});saver.append(node);node.src=src};
  if(cfg.mode==='photos'&&s.photoUrl){const img=el(p,'img',null,'wall-saver-photo');img.alt='';appendMedia(img,s.photoUrl)}
- else if(cfg.mode==='camera'){const src=entityMedia(p,cfg.source,'camera');if(src){const img=el(p,'img');img.alt='';img.dataset.wallCamera='';img.referrerPolicy='no-referrer';appendMedia(img,src)}else saver.append(fallback())}
+ else if(cfg.mode==='camera')liveCamera(p,t,saver,cfg,appendMedia,fallback);
  else if(cfg.mode==='video'){
   const reduced=p.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   if(reduced)saver.append(el(p,'div',t('Video bei reduzierter Bewegung deaktiviert','Video disabled for reduced motion'),'wall-saver-fallback'));
@@ -304,13 +337,13 @@ function renderWall(p,t,locale){
  // Never render cached content from a previous calendar selection or media folder.
  if(s.eventsKey!==JSON.stringify([calendarIds(p),today(p)])){s.events=null;s.eventsError=false}
  if(s.photosFolder!==prefs(p).wall_photos)s.photoUrl='';
- const actions=experience(p).actions||[],activeAction=actions.find(a=>a.id===s.actionId);if(!activeAction)s.actionId='';
+ const actions=experience(p).actions||[],activeAction=actions.find(a=>a.id===s.actionId);if(!activeAction)clearAction(s);
  sr.querySelector('.wall')?.remove();
  const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));root.tabIndex=-1;
  const style=el(p,'style');style.textContent=WALL_CSS+WALL_ACCESS_CSS;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
- top.append(when);if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{s.actionId=action.id;s.focusAfter='action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}top.append(exit);root.append(top);
+ top.append(when);if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{clearAction(s);s.actionId=action.id;s.focusAfter=isProtected(action)?'action-pin':'action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}top.append(exit);root.append(top);
  const body=el(p,'div',null,'wall-body');applyWallLayout(body,activeProfile(p));
  const people=el(p,'div',null,'wall-people');const cols=prefs(p).wall_tasks===false?[]:columns(p,t);
  if(cols.length)cols.forEach((c,i)=>people.append(personColumn(p,t,c,i)));
@@ -338,10 +371,10 @@ function renderWall(p,t,locale){
    if(s.pin===true&&e.key==='Backspace'){e.preventDefault();s.pinValue=s.pinValue.slice(0,-1);s.pinError='';p.render();return}
    if(s.pin===true&&e.key==='Enter'&&e.target?.dataset?.wallFocus!=='pin-x'&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(s.pinValue.length>=4)submitPin(p,t);return}
   }
-  if(activeAction&&!s.pinOpen&&!s.saver&&e.key==='Escape'){e.preventDefault();s.actionId='';s.focusAfter='action-'+activeAction.id;p.render();return}
+  if(activeAction&&!s.pinOpen&&!s.saver&&e.key==='Escape'){e.preventDefault();clearAction(s);s.focusAfter='action-'+activeAction.id;p.render();return}
   if(e.key==='Tab'){
    const scope=s.pinOpen?root.querySelector('.wall-pin'):s.saver?root.querySelector('.wall-saver'):activeAction?root.querySelector('.wall-action-overlay'):root;
-   const targets=[...(scope?.matches('[tabindex="0"]')?[scope]:[]),...(scope?.querySelectorAll('button:not(:disabled),[tabindex="0"]')||[])].filter(n=>n.getClientRects().length);
+   const targets=[...(scope?.matches('[tabindex="0"]')?[scope]:[]),...(scope?.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="0"]')||[])].filter(n=>n.getClientRects().length);
    if(targets.length){const i=targets.indexOf(sr.activeElement);if(i<0||(!e.shiftKey&&i===targets.length-1)||(e.shiftKey&&i===0)){e.preventDefault();targets[e.shiftKey?targets.length-1:0].focus()}}
   }
  });
@@ -372,6 +405,7 @@ function renderWall(p,t,locale){
 function tick(p,t,locale){
  if(!p.wallMode||!p.isConnected||!canWall(p)){clearWall(p);return}
  const s=state(p);const idle=Number(prefs(p).wall_idle??5);
+ if(s.actionResult&&Date.now()>=s.actionExpires){s.actionResult=null;s.actionExpires=0;s.focusAfter='action-pin';p.render()}
  for(const n of p.shadowRoot.querySelectorAll('.wall-clock'))n.textContent=clockText(locale);
  for(const n of p.shadowRoot.querySelectorAll('.wall-date'))n.textContent=dateText(locale);
  p.shadowRoot.querySelector('.wall')?.classList.toggle('is-night',night(p));
@@ -422,7 +456,7 @@ function bindMemberAvatars(p,t){
  }
 }
 // All setup controls stay in the regular settings view, never inside .wall.
-function bindExperienceEditor(p,t,host,value,save,profile=false,inherited=null){
+function bindExperienceEditor(p,t,host,value,save,profile=false,inherited=null,profileId=''){
  const details=el(p,'details',null,'wall-experience-editor');details.dataset.wallExperienceEditor='';details.append(el(p,'summary',t('Bildschirmschoner & Schnellaktionen','Screensaver & quick actions')));
  const defaults={mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[]};
  let config={...defaults,...structuredClone(value||inherited||{})};
@@ -434,7 +468,7 @@ function bindExperienceEditor(p,t,host,value,save,profile=false,inherited=null){
   const select=(title,choices,current,onChange)=>{const label=el(p,'label',title,'settings-field'),input=el(p,'select');for(const [v,name] of choices){const option=el(p,'option',name);option.value=v;input.append(option)}input.value=current;input.addEventListener('change',e=>{e.stopPropagation();onChange(input.value)});label.append(input);body.append(label);return input};
   const textField=(title,current,onChange,placeholder='',multiline=false)=>{const label=el(p,'label',title,'settings-field'),input=el(p,multiline?'textarea':'input');if(!multiline)input.type='text';else input.rows=3;input.maxLength=multiline?2000:500;input.value=current||'';input.placeholder=placeholder;input.addEventListener('input',e=>{e.stopPropagation();onChange(input.value);changed()});input.addEventListener('change',e=>e.stopPropagation());label.append(input);body.append(label);return input};
   const entities=(domain,current,onChange)=>{const ids=Object.keys(p.hass?.states||{}).filter(x=>x.startsWith(domain+'.')).sort();if(current&&!ids.includes(current))ids.push(current);return select(t('Entität','Entity'),[['',t('Auswählen','Choose')],...ids.map(id=>[id,p.hass?.states?.[id]?.attributes?.friendly_name||id])],current,onChange)};
-  select(t('Bildschirmschoner','Screensaver'),[['photos',t('Fotos aus Medienordner','Photos from media folder')],['video',t('Video aus HA-Medien','Video from HA media')],['camera',t('Kamera (aktualisierte Standbilder)','Camera (refreshed stills)')],['website',t('Externe HTTPS-Webseite','External HTTPS website')],['clock',t('Nur Uhr / Widgets','Clock / widgets only')]],config.mode,v=>{config.mode=v;config.source='';changed();draw()});
+  select(t('Bildschirmschoner','Screensaver'),[['photos',t('Fotos aus Medienordner','Photos from media folder')],['video',t('Video aus HA-Medien','Video from HA media')],['camera',t('Kamera (Live-Stream)','Camera (live stream)')],['website',t('Externe HTTPS-Webseite','External HTTPS website')],['clock',t('Nur Uhr / Widgets','Clock / widgets only')]],config.mode,v=>{config.mode=v;config.source='';changed();draw()});
   if(config.mode==='video')textField(t('Video-Medien-ID','Video media ID'),config.source,v=>config.source=v,'media-source://media_source/local/video.mp4');
   if(config.mode==='camera')entities('camera',config.source,v=>{config.source=v;changed()});
   if(config.mode==='website'){textField(t('HTTPS-Adresse','HTTPS address'),config.source,v=>config.source=v,'https://photos.example.local/frame');body.append(el(p,'small',t('Webseiten müssen Einbettung erlauben. Keine Zugangsdaten, Tokens oder privaten URLs eintragen.','Sites must permit embedding. Do not enter credentials, tokens or private URLs.')))}
@@ -446,12 +480,26 @@ function bindExperienceEditor(p,t,host,value,save,profile=false,inherited=null){
   const positions=[['top-left','Oben links','Top left'],['top-center','Oben mittig','Top center'],['top-right','Oben rechts','Top right'],['center-left','Mitte links','Center left'],['center','Mitte','Center'],['center-right','Mitte rechts','Center right'],['bottom-left','Unten links','Bottom left'],['bottom-center','Unten mittig','Bottom center'],['bottom-right','Unten rechts','Bottom right']];
   const grid=el(p,'div',null,'wall-position-grid');for(const [v,de,en] of positions){const b=button(p,'',()=>{config.position=v;changed();draw()});b.setAttribute('aria-label',t(de,en));b.setAttribute('aria-pressed',String(config.position===v));grid.append(b)}body.append(grid);
   for(const [key,de,en] of [['clock','Uhrzeit und Datum','Clock and date'],['tasks','Offene Aufgaben','Open tasks'],['weather','Wetter','Weather'],['next','Nächster Termin','Next appointment']]){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=config.overlays.includes(key);i.addEventListener('change',e=>{e.stopPropagation();config.overlays=i.checked?[...new Set([...config.overlays,key])]:config.overlays.filter(x=>x!==key);changed()});l.append(i,p.ownerDocument.createTextNode(' '+t(de,en)));body.append(l)}
-  body.append(el(p,'h3',t('Schnellaktionen','Quick actions')),el(p,'small',t('Alle berechtigten Betrachter dieses Displays können die Inhalte lesen. Keine privaten Informationen oder Passwörter eintragen. Für WLAN eine vorhandene HA-Bildentität mit QR-Code auswählen.','All authorized viewers of this display can read the content. Do not enter private information or passwords. For Wi-Fi choose an existing HA image entity containing a QR code.')));
+  body.append(el(p,'h3',t('Schnellaktionen','Quick actions')),el(p,'small',t('Öffentliche Inhalte sind für alle berechtigten Betrachter sichtbar. Geschützte Notizen und eigene WLAN-QR-Codes werden separat gespeichert und benötigen eine PIN.','Public content is visible to authorized viewers. Protected notes and generated Wi-Fi QR codes are stored separately and require a PIN.')));
   const add=button(p,t('Button hinzufügen','Add button'),()=>{if(config.actions.length>=8)return;config.actions.push({id:'action-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join(''),kind:'info',title:t('Information','Information'),content:''});changed();draw()});add.disabled=config.actions.length>=8;body.append(add);
   for(const action of config.actions){
    const item=el(p,'div',null,'wall-quick-editor'),title=textField(t('Button-Titel','Button title'),action.title,v=>action.title=v);title.maxLength=60;item.append(title.parentNode);
-   const kind=select(t('Art','Type'),[['info',t('Information','Information')],['contacts',t('Notfallkontakte','Emergency contacts')],['babysitter',t('Babysitter','Babysitter')],['link',t('Externer Link','External link')],['wifi',t('Gäste-WLAN QR-Code','Guest Wi-Fi QR code')]],action.kind,v=>{action.kind=v;action.content='';changed();draw()});item.append(kind.parentNode);
-   const content=action.kind==='wifi'?entities('image',action.content,v=>{action.content=v;changed()}):textField(action.kind==='link'?t('HTTPS-Adresse','HTTPS address'):t('Inhalt','Content'),action.content,v=>action.content=v,'',action.kind!=='link');item.append(content.parentNode);
+   const kind=select(t('Art','Type'),[['info',t('Information','Information')],['contacts',t('Notfallkontakte','Emergency contacts')],['babysitter',t('Babysitter','Babysitter')],['link',t('Externer Link','External link')],['wifi',t('Gäste-WLAN QR-Code (HA-Bild)','Guest Wi-Fi QR code (HA image)')],['wifi_local',t('Gäste-WLAN QR-Code erstellen','Generate guest Wi-Fi QR code')],['private',t('Geschützte Notiz','Protected note')]],action.kind,v=>{action.kind=v;action.content='';changed();draw()});item.append(kind.parentNode);
+   if(isProtected(action)){
+    const savedCfg=profile?p.data?.preferences?.wall_profiles?.find(x=>x.id===profileId)?.experience:p.data?.preferences?.wall_experience;
+    const saved=savedCfg?.actions?.some(x=>x.id===action.id&&x.kind===action.kind),admin=p.hass?.user?.is_admin===true;
+    item.append(el(p,'small',saved?t('Geheimnis separat ändern. Bestehende Werte werden nicht geladen.','Change secret separately. Existing values are not loaded.'):t('Zuerst Button und Einstellungen speichern, dann erneut öffnen.','Save button and settings first, then reopen.')));
+    if(saved&&admin){
+     const fields=el(p,'div',null,'wall-secret-fields'),status=el(p,'small','');status.setAttribute('role','status');
+     const field=(title,type='text')=>{const label=el(p,'label',title,'settings-field'),input=el(p,type==='textarea'?'textarea':'input');if(type!=='textarea')input.type=type;input.autocomplete='off';input.maxLength=type==='textarea'?2000:128;for(const event of ['input','change'])input.addEventListener(event,e=>e.stopPropagation());label.append(input);fields.append(label);return input};
+     let note,ssid,password,auth,hidden;
+     if(action.kind==='private')note=field(t('Geschützter Text','Protected text'),'textarea');
+     else{ssid=field(t('WLAN-Name (SSID)','Network name (SSID)'));password=field(t('WLAN-Passwort','Wi-Fi password'),'password');const authLabel=el(p,'label',t('Verschlüsselung','Security'),'settings-field');auth=el(p,'select');for(const [v,n] of [['WPA','WPA/WPA2/WPA3'],['nopass',t('Offen','Open')]]){const o=el(p,'option',n);o.value=v;auth.append(o)}auth.addEventListener('change',e=>{e.stopPropagation();password.disabled=auth.value==='nopass';if(password.disabled)password.value=''});authLabel.append(auth);fields.append(authLabel);const l=el(p,'label',null,'checkline');hidden=el(p,'input');hidden.type='checkbox';hidden.addEventListener('change',e=>e.stopPropagation());l.append(hidden,p.ownerDocument.createTextNode(' '+t('Verstecktes WLAN','Hidden network')));fields.append(l)}
+     const update=async(clear)=>{if(p.settingsDirty?.()){status.textContent=t('Zuerst alle Einstellungen speichern.','Save all settings first.');return}if(!p.hass?.user?.is_admin)return;const payload={action:clear?'secret_clear':'secret_set',profile:profile?profileId:'',id:action.id,token:p.token||''};if(!clear)payload.secret=action.kind==='private'?note.value:{ssid:ssid.value,password:password.value,auth:auth.value,hidden:hidden.checked};if(note)note.value='';if(password)password.value='';if(ssid)ssid.value='';saveSecret.disabled=deleteSecret.disabled=true;
+      try{await p.request('wall',payload);status.textContent=clear?t('Inhalt entfernt.','Content removed.'):t('Inhalt gespeichert.','Content saved.');p.load?.(true)}catch{status.textContent=t('Speichern nicht möglich. Berechtigung und Eingaben prüfen.','Unable to save. Check permissions and input.')}finally{saveSecret.disabled=deleteSecret.disabled=false}};
+     const saveSecret=button(p,t('Geschützten Inhalt speichern','Save protected content'),()=>update(false)),deleteSecret=button(p,t('Geschützten Inhalt löschen','Delete protected content'),async()=>{if(await p.confirmDialog(t('Geschützten Inhalt wirklich löschen?','Delete protected content?')))update(true)},'danger');fields.append(saveSecret,deleteSecret,status);item.append(fields)
+    }
+   }else{const content=action.kind==='wifi'?entities('image',action.content,v=>{action.content=v;changed()}):textField(action.kind==='link'?t('HTTPS-Adresse','HTTPS address'):t('Inhalt','Content'),action.content,v=>action.content=v,'',action.kind!=='link');item.append(content.parentNode)}
    item.append(button(p,t('Button entfernen','Remove button'),()=>{config.actions=config.actions.filter(x=>x.id!==action.id);changed();draw()},'danger'));body.append(item)
   }
  };
@@ -492,7 +540,7 @@ function bindWallProfiles(p,t,host,draft){
   const reset=button(p,t('Layout zurücksetzen','Reset layout'),()=>{Object.assign(profile,{settings:{},order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal',people:null,calendars:null});rerender()});card.append(el(p,'small',t('Vorschau','Preview')),preview,reset);refreshPreview();
   const url=el(p,'input');url.readOnly=true;url.setAttribute('aria-label',t('Profiladresse','Profile address'));url.value='?wall=1&wall_profile='+profile.id;card.append(url);
   const saved=(p.data?.preferences?.wall_profiles||[]).some(x=>x.id===profile.id);const start=button(p,t('Gespeichertes Profil starten','Start saved profile'),()=>{p.wallProfileId=profile.id;startWall(p)});start.disabled=!saved;
-  const remove=button(p,t('Profil entfernen','Remove profile'),()=>{const i=profiles.indexOf(profile);if(i>=0)profiles.splice(i,1);rerender()},'danger');card.append(start,remove);bindExperienceEditor(p,t,card,profile.experience,v=>{if(v)profile.experience=v;else delete profile.experience},true,draft.wall_experience);section.append(card)
+  const remove=button(p,t('Profil entfernen','Remove profile'),()=>{const i=profiles.indexOf(profile);if(i>=0)profiles.splice(i,1);rerender()},'danger');card.append(start,remove);bindExperienceEditor(p,t,card,profile.experience,v=>{if(v)profile.experience=v;else delete profile.experience},true,draft.wall_experience,profile.id);section.append(card)
  }
  host.append(section)
 }

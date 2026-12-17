@@ -498,6 +498,10 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall-position-grid{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:240px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
 :host .wall-position-grid button{height:44px;min-width:44px;border-radius:8px;border:1px dashed var(--line);background:var(--surface)}
 :host .wall-position-grid button[aria-pressed=true]{background:var(--accent);border:1px solid var(--accent)}
+:host .wall-secret-fields{display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control,12px);min-width:0}
+:host .wall-action-panel input{min-height:44px;width:100%;box-sizing:border-box;font-size:16px}
+:host .wall-camera-live{overflow:hidden}
+:host .wall-camera-live video{width:100%;height:100%;object-fit:contain}
 :host .wall-pin{overflow:auto;box-sizing:border-box;overscroll-behavior:contain}
 :host .wall-pin-panel{box-sizing:border-box;max-width:100%;margin:auto}
 :host .wall-pin-status{margin:0;text-align:center;overflow-wrap:anywhere;line-height:1.45}
