@@ -232,7 +232,7 @@ def import_archive(data,file,media,keep_images,progress):
         if not isinstance(value,dict): raise ValueError('Ungültiges Rezept.')
         source=value.get('id')
         if not isinstance(source,str) or not source.strip() or len(source)>2000: raise ValueError('Mela-Rezept-ID fehlt oder ist ungültig.')
-        existing=known.get(source); item=existing if existing is not None else clean_recipe({**value,'images':[]})
+        existing=known.get(source); item=existing if existing is not None else clean_recipe({**{k:v for k,v in value.items() if k not in ('ha_device_links','ha_recipe_actions')},'images':[]})
         photos=value.get('images',[])
         if not isinstance(photos,list): raise ValueError('Ungültige Rezeptbilder.')
         if existing is None and len(items)>=MAX_LIBRARY: raise ValueError('Maximal 2000 Rezepte möglich.')

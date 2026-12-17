@@ -75,7 +75,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P2 | Mobile Teilen-Funktion | Teilweise: natives Teilen interner Links aus der Weboberfläche; nativer Eingangs-Share-Target offen |
 | P2 | Strukturierter Import aus kopiertem Text | Code: lokaler Entwurf aus Text mit Zutaten-/Anleitungsüberschriften |
 | P3 | Kochvideo-Import | Offen |
-| P3 | Konfigurierbare HA-Aktionen je Rezept | Offen |
+| P3 | Konfigurierbare HA-Aktionen je Rezept | Code: explizite Skript-/Automationsauswahl durch Administrator, Bestätigung je Ausführung, Revisions- und HA-Berechtigungsprüfung |
 
 ## Einkauf und Smart Home (7)
 
@@ -84,7 +84,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P1 | Rezept-Herkunft von Einkaufspositionen | Code: persistente Herkunft für neue und wochenbezogene Positionen; vorhandene manuelle Positionen unverändert |
 | P1 | Zutaten einzeln auswählen | Code: explizite Vorschau mit Auswahl |
 | P2 | Einkaufsreihenfolge pro Supermarkt | Teilweise: bestehende sortierbare Kategorien je Einkaufsliste, separate Supermarkt-Abnahme offen |
-| P2 | Küchengeräte mit HA-Geräten verbinden | Offen |
+| P2 | Küchengeräte mit HA-Geräten verbinden | Code: benannte HA-Entitäten je Rezept, Zustandsanzeige im Rezept und Kochmodus |
 | P2 | Vorbereitungsaufgaben und Auftau-Erinnerung | Offen |
 | P2 | Einkaufserinnerung am Supermarkt | Offen |
 | P3 | Einkaufs-/Kochstatistiken | Code: Kochhäufigkeit und erfasste Rezept-Kochtage über die gesamte Rezeptbibliothek, Einkaufsstatus und Rezeptbezug je aktiver lokaler Liste; keine unbelegten Ausgaben oder gelöschten Historien |

@@ -923,3 +923,6 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 
 **Vorkochen und Restemahlzeiten:** Plane ein Rezept mit zusätzlichen Portionen zum Vorkochen. Wähle bei einer späteren Mahlzeit die frühere Kochmahlzeit unter Resteverwertung / Vorkochen. Verfügbare Portionen werden geprüft; die Zutaten werden nur für das ursprüngliche Kochen berechnet. Die Ursprungseinträge können erst nach Entfernen bzw. Umplanen der verknüpften Restemahlzeiten gelöscht werden. Lagerung und Haltbarkeit selbst prüfen; der Plan ist keine Aussage zur sicheren Aufbewahrungsdauer. Kopien und Wochenvorlagen erzeugen unabhängige Mahlzeiten.
+
+
+**Küchengeräte und Aktionen:** Administratoren verbinden Rezepte mit HA-Entitäten (nur Zustandsanzeige) und Skripten/Automationen. Aktionen werden nur nach expliziter Bestätigung ausgeführt.

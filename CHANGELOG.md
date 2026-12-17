@@ -325,3 +325,6 @@ Works through the 0.58.0 product audit (AH-001 to AH-024).
 ## Earlier releases
 
 Releases up to 0.54 are documented in German, with a short English summary per item, in [CHANGELOG.de.md](CHANGELOG.de.md).
+
+
+**Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.

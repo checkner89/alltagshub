@@ -32,6 +32,7 @@ from .kitchen_catalog import change_catalog, barcode, week_copy_preview
 from .pantry import change_pantry
 from .recipe_media import Media
 from .cooking_journal import personal_cooking_notes
+from .kitchen_recipe import HA_LINK_FIELDS,clean_ha_links,recipe_ha_action
 from .cooking_consumption import consumption_preview,apply_consumption
 from .kitchen_foods import change_food_catalog
 from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_previews,save_recipe,import_archive,change_recipe_collections
@@ -575,6 +576,17 @@ async def ws_change(hass,connection,msg):
             elif action in recipe_actions:
                 if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
                 try:
+                    if action in ('recipe_add','recipe_edit') and any(f in payload for f in HA_LINK_FIELDS):
+                        user=await hass.auth.async_get_user(connection.user.id)
+                        current=recipe_detail(data.get('recipes',[]),payload.get('id')) if action=='recipe_edit' else {}
+                        for field in HA_LINK_FIELDS:
+                            if field not in payload: continue
+                            links=clean_ha_links(payload[field],field)
+                            if links==current.get(field,[]): continue
+                            if not user or not user.is_admin: raise ValueError('HA link configuration requires administrator')
+                            for row in links:
+                                entity=row['entity_id']
+                                if hass.states.get(entity) is None or not user.permissions.check_entity(entity,POLICY_READ) or field=='ha_recipe_actions' and not user.permissions.check_entity(entity,POLICY_CONTROL): raise ValueError('HA entity unavailable')
                     if action=='recipe_cook_consume':
                         if not preferences(data)['pantry_enabled'] or payload.get('revision')!=previous['revision']: raise ValueError('Stock changed; recalculate')
                         await hass.async_add_executor_job(apply_consumption,data,payload,today)
@@ -727,6 +739,21 @@ async def ws_recipe_read(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     p=msg['payload']; action=p.get('action')
+    if action=='run_ha_action':
+        try:
+            async with rt['lock']:
+                profile=await authorize(hass,rt,connection,msg,'recipe_read')
+                if profile is None: return
+                if profile['role'] in policy.RESTRICTED or not preferences(rt['data'])['recipes_enabled'] or p.get('revision')!=rt['data']['revision']: raise ValueError('Not authorized or recipe changed')
+                recipe=recipe_detail(rt['data'].get('recipes',[]),p.get('id'))
+                domain,service,params=recipe_ha_action(recipe,p.get('entity_id'),p.get('confirmed'))
+                user=await hass.auth.async_get_user(connection.user.id)
+                entity=params['entity_id']
+                if not user or not user.permissions.check_entity(entity,POLICY_READ) or not user.permissions.check_entity(entity,POLICY_CONTROL) or hass.states.get(entity) is None or not hass.services.has_service(domain,service): raise ValueError('HA action unavailable')
+            await hass.services.async_call(domain,service,params,blocking=True,context=Context(user_id=connection.user.id))
+            connection.send_result(msg['id'],{'executed':True})
+        except (ValueError,TypeError,HomeAssistantError) as err: connection.send_error(msg['id'],'invalid_input',str(err))
+        return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'recipe_read')
         if profile is None: return

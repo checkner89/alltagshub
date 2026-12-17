@@ -1222,3 +1222,6 @@ Sammelstand 0.11.12–0.11.26 / Consolidated product experience release.
 - Regressionstests für Speicherung, unveränderte Zutaten und responsive Kalenderansicht.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
+
+
+**Küchengeräte und Aktionen:** Administratoren verbinden Rezepte mit HA-Entitäten (nur Zustandsanzeige) und Skripten/Automationen. Aktionen werden nur nach expliziter Bestätigung ausgeführt.

@@ -158,3 +158,6 @@ Apache License 2.0, see [LICENSE](LICENSE). The license covers the code, not the
 The start page editor protects open drafts. Calendar errors offer Retry. Shopping previews identify ambiguous recipe ingredients for individual review.
 
 A task for today needs only a title. The global plus menu and the Tasks module open the same task editor. Calendar task filters distinguish people, rooms and focus. Projects group tasks with search, status filters and task creation in the right project. Templates remain available in the task library. The user guide explains quick creation and scheduling.
+
+
+**Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.
