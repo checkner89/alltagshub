@@ -20,6 +20,8 @@ Lies die Navigation auf Smartphones und Tablets leichter.
 
 - **Rezepte:** Ergebnisliste priorisieren und Verwaltungsfunktionen darunter bündeln.
 
+- **KI-Tagesbriefing:** kurze Planungsideen priorisieren und optionale Wochenplanung einklappen.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.

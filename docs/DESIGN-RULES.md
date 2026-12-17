@@ -173,3 +173,6 @@ Calendar view toolbar: place Week/List/By calendar and the event filter in one g
 
 
 Recipe discovery: keep search, favorites, category and advanced filters above recipe results. Place statistics, cookbook administration and food aliases in a quiet management section below results; active bulk-edit controls remain above the list. Preserve existing disclosure actions and state.
+
+
+AI briefing: prioritize one daily planning request. Weekly planning is an optional disclosure; render suggestions as a short list without decorative cards or repeated metric tiles. Keep the consent and exact aggregate data preview accessible. No automatic changes.

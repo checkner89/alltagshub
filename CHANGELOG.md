@@ -20,6 +20,8 @@ Make navigation easier to read on phones and tablets.
 
 - **Recipes:** prioritize recipe results and move administration below the list.
 
+- **AI briefing:** prioritize concise planning ideas and collapse optional weekly planning.
+
 ## 0.80.12
 
 Recover selected household settings from local automatic snapshots without replacing household records.

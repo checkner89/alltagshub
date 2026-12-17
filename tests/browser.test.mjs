@@ -1192,7 +1192,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.doesNotMatch(await page.locator('#app-dialog-description').innerText(),/PRIVATE_TITLE|Alex/);
    await page.locator('[data-dialog-cancel]').click();assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/ai_draft')).length),0);
    await page.locator('[data-ai-daily-brief]').click();await page.locator('[data-dialog-confirm]').click();
-   await page.locator('.ai-daily-brief').getByText('Fixture briefing').waitFor();
+   await page.locator('.ai-daily-brief .ai-brief-results').getByText('Fixture briefing').waitFor();assert.equal(await page.locator('.ai-weekly-brief[open]').count(),0);
    const payload=await page.evaluate(()=>window.calls.find(v=>v.payload?.mode==='daily_brief').payload);
    assert.equal(payload.consent,true);assert.equal(JSON.parse(payload.text).open_tasks,1);assert.equal(JSON.parse(payload.text).known_task_minutes,20);assert.doesNotMatch(payload.text,/PRIVATE_TITLE|Alex|secret-task/);
    await noOverflow(page);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);

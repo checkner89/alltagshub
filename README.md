@@ -205,3 +205,5 @@ The detailed task editor keeps due/start date, assignee and effort visible. Open
 Calendar event views and Filters share a compact toolbar. Expand Filters to search events or choose a calendar; the number shows how many criteria are active.
 
 Recipe search and filters lead directly to results. Cooking statistics, cookbook management and food aliases are below the recipe list; active bulk-edit controls remain beside the results.
+
+The optional AI daily briefing shows concise planning ideas on request. Weekly planning is in a separate expandable section. The exact aggregate counts remain visible before consent, and no household changes are made automatically.

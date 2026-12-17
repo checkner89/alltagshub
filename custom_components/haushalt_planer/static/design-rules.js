@@ -808,4 +808,12 @@ export const KITCHEN081_CSS = `
 :host main .recipe-library-management>h3{margin:0;font-size:var(--fs-title,17px)}
 :host main .recipe-library-management>details:not(#x){margin:0;min-width:0;border:0;border-block-end:1px solid var(--line);border-radius:0;padding:0 0 4px;background:transparent;box-shadow:none}
 :host main .recipe-library-management>details>summary:not(#x){min-height:44px;padding-block:8px;overflow-wrap:anywhere;box-sizing:border-box}
+
+/* Briefing: one primary request, optional weekly disclosure, compact suggestion list. */
+:host main .ai-weekly-brief>summary:not(#x),:host main .ai-daily-brief details>summary:not(#x){min-height:44px;display:flex;align-items:center;cursor:pointer;overflow-wrap:anywhere}
+:host main .ai-weekly-brief{min-width:0;border-block-start:1px solid var(--line);margin-block-start:8px;padding-block-start:4px}
+:host main .ai-weekly-brief[open]>:not(summary){margin-block:8px}
+:host main .ai-brief-results{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px;min-width:0}
+:host main .ai-brief-results>li{padding-block:8px;border-block-start:1px solid var(--line);overflow-wrap:anywhere}
+:host main .ai-brief-results p{margin:4px 0 0;line-height:1.45}
 `;

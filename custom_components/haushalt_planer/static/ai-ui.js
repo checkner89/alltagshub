@@ -362,12 +362,19 @@ export function weeklyBriefCounts(data){
  if(data.preferences?.pantry_enabled!==false&&Array.isArray(data.pantry))result.expiring_lots=data.pantry.filter(x=>x.quantity>0&&x.expiry&&x.expiry<=dateAt(6)).length;
  return result
 }
+// Render concise actionable suggestions, not another set of dashboard metrics.
+function briefResults(p,t,section,items){
+ const list=el(p,'ul');list.className='ai-brief-results';
+ for(const item of items){const title=String(item?.title||'').trim(),note=String(item?.note||'').trim();if(!title&&!note)continue;const row=el(p,'li');if(title)row.append(el(p,'strong',title));if(note&&note!==title)row.append(el(p,'p',note));list.append(row)}
+ if(list.children.length){section.append(list,el(p,'small',t('Vorschläge prüfen. Keine automatische Änderung.','Review suggestions. No automatic changes.')))}
+ else section.append(el(p,'p',t('Keine Planungsvorschläge verfügbar.','No planning suggestions available.')));
+}
 function renderWeeklyBrief(p,t,locale,body){
  const counts=weeklyBriefCounts(p.data);if(!counts){weeklyBriefStates.delete(p);return}
  const payload=JSON.stringify(counts),entity=defaultEntity(p),scope=JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,entity,payload]);
  let s=weeklyBriefStates.get(p);if(s?.scope!==scope){s={scope,busy:false,error:'',result:null,open:false};weeklyBriefStates.set(p,s)}
  const valid=()=>dailyAllowed(p)&&weeklyBriefStates.get(p)===s&&JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,defaultEntity(p),JSON.stringify(weeklyBriefCounts(p.data))])===scope;
- const section=el(p,'div');section.className='ai-daily-brief';
+ const section=el(p,'details');section.className='ai-weekly-brief';section.open=s.panelOpen===true||s.busy||!!s.result||!!s.error;section.append(el(p,'summary',t('Wochenplanung','Weekly planning')));section.addEventListener('toggle',()=>{if(section.isConnected)s.panelOpen=section.open});
  const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('Datengrundlage für sieben Tage','Data for seven days')),el(p,'p',t('Nur Anzahlen. Vorschauwerte können sich ändern.','Counts only. Preview values may change.')));details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
  const labels={open_tasks:t('Offene Aufgaben','Open tasks'),unassigned:t('Nicht zugewiesen','Unassigned'),planned_minutes:t('Geplante Minuten','Planned minutes'),available_members:t('Verfügbare Mitglieder','Available members'),preview:t('Vorschau (1 = ja)','Preview (1 = yes)'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),expiring_lots:t('Ablaufende Vorräte','Expiring stock')};
  const summary=counts.days.map((row,i)=>t('Tag','Day')+' '+(i+1)+': '+Object.entries(row).map(([k,v])=>labels[k]+': '+v).join(', ')).concat(Object.entries(counts).filter(([k])=>k!=='days').map(([k,v])=>labels[k]+': '+v)).join('\n');
@@ -381,7 +388,7 @@ function renderWeeklyBrief(p,t,locale,body){
   finally{s.busy=false;if(valid())p.render()}
  });run.disabled=p.busy||s.busy;section.append(run,details);
  if(s.error)section.append(el(p,'p',errorText(t,s.error)));
- if(s.result){section.append(el(p,'small',t('Prüfe die Vorschläge. Nichts wird automatisch geändert.','Review the suggestions. Nothing is changed automatically.')));for(const x of s.result)section.append(el(p,'strong',String(x.title||'')),el(p,'p',String(x.note||'')))}
+ if(s.result)briefResults(p,t,section,s.result);
  body.append(section)
 }
 // Dashboard briefing sends counts only, after the exact payload is shown and confirmed.
@@ -412,16 +419,16 @@ export function renderDailyBrief(p,t,locale,body){
  const labels={open_tasks:t('Heute offene Aufgaben','Open tasks today'),overdue_tasks:t('Überfällige Aufgaben','Overdue tasks'),completed_tasks:t('Heute erledigt','Completed today'),known_task_minutes:t('Bekannte offene Minuten','Known open minutes'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),planned_meals:t('Geplante Mahlzeiten','Planned meals'),overdue_maintenance:t('Überfällige Wartung','Overdue maintenance')};
  const summary=Object.entries(counts).map(([k,v])=>labels[k]+': '+v).join(' · ');
  details.append(el(p,'small',summary));
- const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Tagesbriefing erstellen','Generate daily briefing'),async()=>{
+ const run=button(p,s.busy?t('KI arbeitet …','Generating …'):s.result?t('Neue Vorschläge','New suggestions'):t('Planungsideen anzeigen','Get planning ideas'),async()=>{
   if(!valid()||s.busy||p.busy||p.activeDialog)return;
   if(!await p.confirmDialog(t('Diese Anzahlen an den eingestellten KI-Anbieter senden? Kosten möglich. ','Send these counts to the configured AI provider? Charges may apply. ')+summary)||!valid())return;
   s.busy=true;s.error='';s.result=null;p.render();
-  try{const response=await p.request('ai_draft',{mode:'daily_brief',entity,text:payload,language:locale,consent:true});if(valid()&&response?.mode==='daily_brief'&&Array.isArray(response.draft?.items))s.result=response.draft.items}
+  try{const response=await p.request('ai_draft',{mode:'daily_brief',entity,text:payload,language:aiLanguage(p,locale),consent:true});if(valid()&&response?.mode==='daily_brief'&&Array.isArray(response.draft?.items))s.result=response.draft.items}
   catch(e){if(valid())s.error=aiErrorKey(e)}
   finally{s.busy=false;if(valid())p.render()}
  },'active');run.dataset.aiDailyBrief='true';run.disabled=p.busy||s.busy;section.append(run,details);
  if(s.error)section.append(el(p,'p',errorText(t,s.error)));
- if(s.result){section.append(el(p,'small',t('KI-Vorschläge prüfen. Nichts wird automatisch geändert.','Review AI suggestions. Nothing is changed automatically.')));for(const x of s.result){section.append(el(p,'strong',String(x.title||'')),el(p,'p',String(x.note||'')))}}
+ if(s.result)briefResults(p,t,section,s.result);
  body.append(section);renderWeeklyBrief(p,t,locale,body);
 }
 export function installAIUI(Panel,locale){
