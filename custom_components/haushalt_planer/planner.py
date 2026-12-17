@@ -425,7 +425,7 @@ def clean_checklist(value):
 def checklist_fields(task,row=None):
     points=list(task.get('checklist',[]))
     checked=(row or {}).get('checklist_done',[])
-    return {'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked]}
+    return {'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked],**({'reward_points':task.get('reward_points',-1)} if 'reward_points' in task or 'reward_points' in (row or {}) else {})}
 
 def toggle_checklist(row,item,done):
     if closed(row) or type(done) is not bool or not isinstance(item,str) or item not in row.get('checklist',[]): raise ValueError('Ungültiger Checklistenpunkt oder geschlossene Aufgabe.')
@@ -523,6 +523,9 @@ def clean(people,tasks,today=None):
         planned=is_planned(x)
         if type(planned) is not bool: raise ValueError('Ungültiger Planungsstatus.')
         base={'id':ident(x),'name':label(x.get('name')),'description':description.strip(),'priority':clean_priority(x.get('priority','normal')),'project':clean_project(x.get('project','')),'checklist':clean_checklist(x.get('checklist',[])),'planned':planned,'room_id':label(x['room_id']) if x.get('room_id') else '', 'room_name':label(x['room_name']) if x.get('room_name') else ''}
+        points=x.get('reward_points',-1)
+        if type(points) is not int or not -1<=points<=1000: raise ValueError('Invalid reward points')
+        if points!=-1: base['reward_points']=points
         if not planned:
             t.append(base)
             continue
@@ -921,7 +924,7 @@ def configure(data,people,tasks,today,force_replan=False):
         if 'avatar' not in incoming and old_by_id.get(member['id'],{}).get('avatar'):
             member['avatar']=old_by_id[member['id']]['avatar']
     def planning(items):
-        return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','priority','checklist','project')} for t in items if is_planned(t)}
+        return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','priority','checklist','project','reward_points')} for t in items if is_planned(t)}
     def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity','food','avatar')} for x in items]
     replan=force_replan or availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     old_once={t['id']:t for t in old_tasks if t.get('mode')=='once'}
