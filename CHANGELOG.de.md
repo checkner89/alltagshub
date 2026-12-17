@@ -14,6 +14,8 @@ Lies die Navigation auf Smartphones und Tablets leichter.
 
 - **Aufgaben:** Zuständigkeit direkt bei der Schnellanlage wählen und die Bibliotheksaktion kürzer beschriften.
 
+- **Aufgaben:** Zusatzfelder im Detailformular gruppieren; Datum, Zuständigkeit und Aufwand bleiben sichtbar.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.

@@ -164,3 +164,6 @@ Use a native horizontal progress bar for daily task completion, not a second cir
 
 
 Quick task creation places the assignee directly after the due date. Use the existing draft and assignment field, not a second assignment model. On My tasks the secondary action is labelled Library.
+
+
+Detailed task editor: keep due/start date, assignee and effort in the visible core fields. Group existing recurrence, description/checklist, metadata and automatic completion controls in labelled disclosures. Preserve draft bindings and expanded state across renders.

@@ -2,6 +2,13 @@
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
+:host main .task-core-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;min-width:0}
+:host main .task-detail-section{border-top:1px solid var(--line);padding-block:4px;min-width:0}
+:host main .task-detail-section>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;overflow-wrap:anywhere;list-style:none}
+:host main .task-detail-section>summary::before{content:'›';margin-inline-end:8px;color:var(--accent);font-size:20px}
+:host main .task-detail-section[open]>summary::before{transform:rotate(90deg)}
+:host main .task-detail-section[open]>:not(summary){margin-block:8px}
+
 :host{
  --fs-display:28px;--fs-headline:20px;--fs-title:17px;--fs-body:15px;--fs-label:13px;--fs-caption:13px;--fs-micro:12px;--fs-input:16px;
  --btn-h:44px;--btn-radius:999px;--field-radius:12px;--card-radius:20px;

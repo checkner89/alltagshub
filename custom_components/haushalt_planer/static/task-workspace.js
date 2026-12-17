@@ -57,6 +57,35 @@ export const PROJECT_PREVIEW_SIZE=5;
 export function projectVisibleCount(requested,total){
  return Math.min(count(total),Math.max(PROJECT_PREVIEW_SIZE,count(requested)));
 }
+// Reorder existing controls, preserving their bindings and validation.
+function compactTaskDetails(panel,t,editor,task){
+ if(!task||editor.classList.contains('quick-task-editor'))return;
+ const card=editor.querySelector('.task-library-card'),plan=card?.querySelector('.task-primary-plan');
+ if(!card||!plan||card.dataset.compactDetails)return;
+ card.dataset.compactDetails='true';
+ const doc=panel.ownerDocument,field=key=>card.querySelector('[data-field="'+key+'"]')?.closest('label');
+ const name=field('name'),due=field(task.mode==='once'?'due_date':'start_date'),fixed=field('fixed'),minutes=field('minutes');
+ const core=doc.createElement('div');core.className='task-core-fields';
+ if(name){name.after(core);for(const n of [due,fixed,minutes])if(n)core.append(n)}
+ const openState=state(panel);if(openState.detailTask!==task.id){openState.detailTask=task.id;openState.detailSections={}}
+ const group=(key,title,nodes,initial=false)=>{
+  nodes=nodes.filter(Boolean);if(!nodes.length)return;
+  const details=doc.createElement('details');details.className='task-detail-section';details.dataset.taskDetailSection=key;
+  const summary=doc.createElement('summary');summary.textContent=title;details.append(summary,...nodes);
+  details.open=openState.detailSections[key]??initial;
+  details.addEventListener('toggle',()=>{if(details.isConnected)openState.detailSections[key]=details.open});
+  card.append(details);
+ };
+ const description=field('description'),checklist=card.querySelector('[data-task-checklist]')?.closest('label'),metadata=card.querySelector('.task-library-metadata');
+ const automation=plan.querySelector('.task-automation-settings');
+ // Keep scheduling controls together; device-related fields remain in their original order.
+ group('planning',t('Wiederholung & Planung','Recurrence & scheduling'),[plan],!task.planned||task.mode!=='once'||task.assignment_kind==='device');
+ group('description',t('Beschreibung & Checkliste','Description & checklist'),[description,checklist],!!task.description||!!task.checklist?.length);
+ group('metadata',t('Raum, Projekt & Priorität','Room, project & priority'),[metadata],false);
+ group('automation',t('Automatische Erledigung','Automatic completion'),[automation],false);
+ // A previously opened automation disclosure must remain usable without nested disclosure.
+ if(automation){const outer=automation.parentElement;const summary=automation.querySelector(':scope > summary');if(summary)summary.remove();const body=doc.createElement('div');body.className='task-automation-settings';body.append(...automation.childNodes);automation.replaceWith(body);if(automation.open)outer.open=true;}
+}
 function planningFields(panel,t,editor,task){
  if(!task||task.planned===false||editor.querySelector('[data-allocation-fields]')||editor.classList.contains('quick-task-editor')||!panel.hass?.user?.is_admin)return;
  const doc=panel.ownerDocument,create=(tag,text)=>{const e=doc.createElement(tag);if(text)e.textContent=text;return e},group=create('details');group.className='allocation-fields';group.dataset.allocationFields='';group.append(create('summary',t('Intelligente Aufgabenverteilung','Intelligent task assignment')));
@@ -102,7 +131,7 @@ export function installTaskWorkspace(Panel,locale){
  Panel.prototype.render=function(...args){
   const result=originalRender.apply(this,args),form=this.shadowRoot?.querySelector('.quick-task-editor');
   const editor=this.shadowRoot?.querySelector('.single-task-editor');if(editor){const style=this.ownerDocument.createElement('style');style.textContent='@media(max-width:600px){.single-task-editor .task-editor-actions{position:sticky;bottom:calc(var(--mobile-bar-height,72px) + env(safe-area-inset-bottom,0px) + 6px);z-index:5;background:var(--surface);padding:8px;display:flex;flex-wrap:wrap;gap:6px;border-radius:12px}.single-task-editor .task-editor-actions button{flex:1;min-height:44px}.quick-task-editor .task-editor-card{padding:10px;gap:6px}.quick-task-editor h3{margin:0}.single-task-editor .task-editor-notice{margin:0 0 8px;overflow-wrap:anywhere}}';this.shadowRoot.append(style);const notice=this.shadowRoot.querySelector('.notice[role=status]');if(notice&&/Entwurf|draft/i.test(notice.textContent)){notice.classList.add('task-editor-notice');notice.style.position='static';notice.style.width='auto';notice.style.maxWidth='100%';notice.style.inset='auto';const actions=editor.querySelector('.task-editor-actions');if(actions){const message=this.ownerDocument.createElement('span');message.textContent=t('Ungespeicherte Änderungen – weiterbearbeiten oder verwerfen.','Unsaved changes – continue editing or discard.');notice.replaceChildren(message);const discard=this.ownerDocument.createElement('button');discard.type='button';discard.textContent=t('Verwerfen','Discard');discard.addEventListener('click',()=>editor.querySelector('[data-action="task-cancel-single"]')?.click());const keep=this.ownerDocument.createElement('button');keep.type='button';keep.textContent=t('Weiterbearbeiten','Continue editing');keep.addEventListener('click',()=>{this.notice='';notice.remove();editor.querySelector('[data-field="name"]')?.focus()});notice.append(keep,discard);actions.before(notice)}}}
-  if(allowed(this)){if(editor&&this.taskFocusId)planningFields(this,t,editor,this.draft?.tasks?.find(x=>x.id===this.taskFocusId));personPlanningFields(this,t);
+  if(allowed(this)){if(editor&&this.taskFocusId){const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);compactTaskDetails(this,t,editor,task);planningFields(this,t,editor,task);}personPlanningFields(this,t);
    const rows=[...(this.data?.rows||[]),...(this.data?.overdue||[]),...(this.data?.calendar_rows||[])],byId=new Map(rows.map(r=>[r.id,r]));
    for(const node of this.shadowRoot?.querySelectorAll?.('main [data-action="toggle"]')||[]){const row=byId.get(node.dataset.id);if(!row?.dependency_blockers?.length||row.done)continue;node.disabled=true;node.title=t('Wartet auf: ','Waiting for: ')+row.dependency_blockers.join(', ');const parent=node.closest('.task');if(parent&&!parent.querySelector('[data-dependency-hint]')){const hint=this.ownerDocument.createElement('small');hint.dataset.dependencyHint='';hint.textContent=node.title;parent.append(hint)}}
   }

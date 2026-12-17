@@ -14,6 +14,8 @@ Make navigation easier to read on phones and tablets.
 
 - **Tasks:** choose the assignee directly in quick creation and shorten the library action.
 
+- **Tasks:** group advanced editor fields while keeping date, assignee and effort visible.
+
 ## 0.80.12
 
 Recover selected household settings from local automatic snapshots without replacing household records.

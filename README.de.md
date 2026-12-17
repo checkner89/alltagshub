@@ -199,3 +199,5 @@ Optionale HA-To-do-Importe, Kalenderanzahlen und ein separater lesender MCP-Werk
 Die Tagesübersicht nutzt einen kompakten Fortschrittsbalken. Lageroptionen für Vorräte stehen gebündelt unter den weiteren Details.
 
 Bei der schnellen Aufgabenanlage kannst du die Zuständigkeit direkt nach der Fälligkeit wählen, ohne Weitere Details zu öffnen.
+
+Der vollständige Aufgabeneditor zeigt Fälligkeit bzw. Startdatum, Zuständigkeit und Aufwand direkt. Wiederholung und Planung, Beschreibung und Checkliste, Raum/Projekt/Priorität sowie automatische Erledigung sind aufklappbar.

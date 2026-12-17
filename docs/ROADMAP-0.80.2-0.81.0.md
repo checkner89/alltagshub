@@ -247,3 +247,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.13 checkpoint: quick task assignment
 - Prior CI 50058229159: Python 403/403, JS 364/364, browser 388/390; remaining dashboard summary target failures. Quick task exposes the existing fixed assignee field directly after due date (AH-11 partial); shorter Library and More details labels. Added selection/persistence regression and better diagnostics for small controls. Exact-head tests pending. No release.
+
+### 0.80.13 checkpoint: detailed task editor
+- Reordered existing bound controls into visible core and labelled disclosures, without backend schema changes. Added browser assertions for visible assignment and due date plus expandable description. Exact-head test and screenshot acceptance pending; no release.

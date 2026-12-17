@@ -1032,3 +1032,5 @@ Auf Smartphones und Touch-Tablets können lange Beschriftungen der Schnellzugrif
 Die Heute-Karte zeigt den Fortschritt als Balken. Offene Aufgaben werden einmal gezählt. Erfasse bei Vorräten zuerst Artikel, Bestand, Einheit und Kategorie. Lagerart und optionales Einfrierdatum findest du unter Bestandsregeln & weitere Details.
 
 Bei der schnellen Aufgabenanlage kannst du die Zuständigkeit direkt nach der Fälligkeit wählen, ohne Weitere Details zu öffnen.
+
+Der vollständige Aufgabeneditor zeigt Fälligkeit bzw. Startdatum, Zuständigkeit und Aufwand direkt. Wiederholung und Planung, Beschreibung und Checkliste, Raum/Projekt/Priorität sowie automatische Erledigung sind aufklappbar.

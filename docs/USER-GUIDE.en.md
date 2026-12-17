@@ -1029,3 +1029,5 @@ On phones and touch tablets, long shortcut labels can wrap instead of being cut 
 The Today card shows completion in a horizontal progress bar. Open tasks are counted once. In Pantry, enter item, quantity, unit and category first; expand Stock rules & more details for storage type and the optional freezer date.
 
 Quick task creation lets you choose the assignee directly after the due date, without opening More details.
+
+The detailed task editor keeps due/start date, assignee and effort visible. Open the labelled sections for recurrence and scheduling, description and checklist, room/project/priority, and automatic completion.

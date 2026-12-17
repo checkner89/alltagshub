@@ -585,7 +585,7 @@ try{
    await page.evaluate(()=>{window.panel.closeTaskEditor();window.panel.tab='my-tasks';window.panel.render()});
    await page.locator('[data-action="quick-task-today"]').click();await form.waitFor();
    assert.deepEqual(await form.locator('input,button').evaluateAll(nodes=>nodes.map(el=>[el.tagName,el.dataset.field||el.dataset.action||el.type,el.textContent])),fields);
-   await form.locator('[data-action="quick-task-details"]').click();assert.ok(await page.locator('.single-task-editor [data-field="description"]').isVisible());
+   await form.locator('[data-action="quick-task-details"]').click();assert.ok(await page.locator('.task-core-fields [data-field="fixed"]').isVisible());assert.ok(await page.locator('.task-core-fields [data-field="due_date"]').isVisible());await page.locator('[data-task-detail-section="description"]>summary').click();assert.ok(await page.locator('.single-task-editor [data-field="description"]').isVisible());
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
    await noOverflow(page);
   }finally{await page.close()}
