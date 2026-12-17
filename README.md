@@ -177,3 +177,5 @@ A task for today needs only a title. The global plus menu and the Tasks module o
 Family plan includes a noticeboard with expiry and explicit child visibility.
 
 Children can read tasks aloud using a local device voice and, if enabled, request help from an adult through Users & devices.
+
+Homework supports study dates and estimated minutes, and the authorized family overview shows seven days of recorded appointments and absences.
