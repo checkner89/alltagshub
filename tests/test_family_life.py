@@ -75,6 +75,23 @@ class FamilyLifeTests(unittest.TestCase):
         self.change("family_notice_remove",id=rid,confirmation="REMOVE_FAMILY_ITEM")
         self.assertEqual(len(family_plan_view(self.policy,today=self.today)["notices"]),1)
 
+    def test_child_help_is_account_bound_and_acknowledged(self):
+        from household_test.family_plan import child_help_view,child_help_admin_view,change_child_help
+        req={"action":"child_help_request","revision":0}
+        change_child_help(self.policy,req,"a","p",self.today)
+        self.assertTrue(child_help_view(self.policy,"a","p")["pending"])
+        self.assertFalse(child_help_view(self.policy,"b","q")["pending"])
+        with self.assertRaises(PermissionError): child_help_view(self.policy,"a","q")
+        with self.assertRaises(ValueError): change_child_help(self.policy,req,"a","p",self.today)
+        self.assertEqual(len(child_help_admin_view(self.policy)),1)
+        self.assertNotIn("person",child_help_admin_view(self.policy)[0])
+        change_child_help(self.policy,{"action":"child_help_ack","revision":1},"a","",self.today,True)
+        self.assertEqual(child_help_view(self.policy,"a","p")["status"],"acknowledged")
+        self.assertEqual(child_help_admin_view(self.policy),[])
+        change_child_help(self.policy,{"action":"child_help_request","revision":2},"a","p",self.today)
+        change_child_help(self.policy,{"action":"child_help_cancel","revision":3},"a","p",self.today)
+        self.assertEqual(child_help_view(self.policy,"a","p")["status"],"cancelled")
+
     def test_activity_edit_and_shared_week(self):
         self.change("family_activity_add",title="Walk",date="2026-12-07",kind="walk",route="https://www.komoot.com/tour/123?share_token=secret")
         item=family_plan_view(self.policy,today=self.today)["activities"][0]
