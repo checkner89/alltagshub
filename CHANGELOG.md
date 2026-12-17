@@ -2,6 +2,13 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.80.12
+
+Recover selected household settings from local automatic snapshots without replacing household records.
+
+### New
+- **Backup:** keep a twelve-hour settings history with configurable retention and confirmed restore previews through the development interface.
+
 ## 0.80.11
 
 Review a local household overview and confirm task completion explicitly through Home Assistant.

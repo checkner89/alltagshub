@@ -2,6 +2,13 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.80.12
+
+Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.
+
+### Neu
+- **Datensicherung:** Nutze einen zwölfstündigen Einstellungsverlauf mit konfigurierbarer Aufbewahrung und bestätigter Wiederherstellung über die Entwicklungsschnittstelle.
+
 ## 0.80.11
 
 Prüfe einen lokalen Haushaltsüberblick und bestätige Aufgabenerledigungen ausdrücklich über Home Assistant.

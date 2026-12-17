@@ -57,6 +57,7 @@ ISSUE_KEYS=('ai_entity_missing_text','ai_entity_missing_image','collection_calen
 from .maintenance import change_maintenance,counter_baselines,counter_update,item_by_id,unlink_rooms
 from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms,elapsed_timers
 from .backup import Backup,create_archive,read_archive,install_media
+from . import settings_recovery
 from .dashboard import clean_layout,user_layout
 from .metrics import metrics
 from .search import search_household
@@ -319,9 +320,15 @@ async def async_setup_entry(hass,entry):
     mealie_config=await mealie_store.async_load() or {}
     journal_store=Store(hass,1,DOMAIN+'_cooking_journal')
     journals=await journal_store.async_load() or {}
+    recovery_store=Store(hass,1,DOMAIN+'_settings_recovery',private=True)
+    recovery_error=False
+    try: recovery_history=settings_recovery.state(await recovery_store.async_load())
+    except (ValueError,TypeError,KeyError,OSError):
+        recovery_history=None;recovery_error=True
+        _LOGGER.warning('Alltagshub settings backup history could not be validated; existing history is not overwritten')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source,with_media=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -615,6 +622,17 @@ async def async_setup_entry(hass,entry):
         for key in ISSUE_KEYS:
             if key in found: ir.async_create_issue(hass,DOMAIN,key,is_fixable=False,severity=ir.IssueSeverity.WARNING,translation_key=key,translation_placeholders=found[key])
             else: ir.async_delete_issue(hass,DOMAIN,key)
+    async def recover_settings_tick(now):
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt or rt['recovery_error']: return
+            try:
+                history,changed=await hass.async_add_executor_job(settings_recovery.capture,rt['recovery_history'],rt['data'].get('settings',{}),dt_util.now())
+                if changed:
+                    await recovery_store.async_save(history);rt['recovery_history']=history
+            except (ValueError,TypeError,KeyError,OSError):
+                _LOGGER.warning('Alltagshub automatic settings backup failed')
+    await recover_settings_tick(dt_util.now())
+    entry.async_on_unload(async_track_time_change(hass,recover_settings_tick,minute=0,second=5))
     entry.async_on_unload(async_track_time_change(hass,refresh_issues,minute=10,second=0))
     entry.async_on_unload(async_call_later(hass,120,refresh_issues))
     rt['refresh_issues']=refresh_issues
@@ -1267,7 +1285,47 @@ async def ws_backup(hass,connection,msg):
         if not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))):
             connection.send_error(msg['id'],'unauthorized','Einstellungen sind gesperrt.'); return
         try:
-            if action in ('export','import'):
+            if action in ('settings_history','settings_capture','settings_retention','settings_download','settings_preview','settings_restore'):
+                if rt['recovery_error']: raise ValueError('Settings history is invalid; existing data preserved')
+                history=rt['recovery_history']
+                if action=='settings_history': result=settings_recovery.listing(history)
+                elif action=='settings_capture':
+                    if p.get('confirmation')!='BACKUP': raise ValueError('Confirmation required')
+                    history,_=settings_recovery.capture(history,current.get('settings',{}),dt_util.now(),True)
+                    await rt['recovery_store'].async_save(history);rt['recovery_history']=history
+                    result=settings_recovery.listing(history)
+                elif action=='settings_retention':
+                    if p.get('confirmation')!='RETENTION': raise ValueError('Confirmation required')
+                    keep=settings_recovery.retention(p.get('retention'))
+                    history={'retention':keep,'snapshots':history['snapshots'][-keep:]}
+                    await rt['recovery_store'].async_save(history);rt['recovery_history']=history
+                    result=settings_recovery.listing(history)
+                else:
+                    record=settings_recovery.find(history,p.get('id'))
+                    if action=='settings_download': result={'snapshot':record}
+                    elif action=='settings_preview':
+                        previews=rt.setdefault('recovery_previews',{})
+                        now=monotonic()
+                        for key in list(previews):
+                            if previews[key][0]<=now: del previews[key]
+                        if len(previews)>=10: raise ValueError('Too many previews')
+                        ticket=uuid4().hex
+                        previews[ticket]=(now+300,user,current['revision'],record['id'],record['checksum'])
+                        result={'ticket':ticket,'revision':current['revision'],'changes':settings_recovery.preview(current.get('settings',{}),record)}
+                    else:
+                        ticket=p.get('ticket')
+                        if not isinstance(ticket,str): raise ValueError('Invalid ticket')
+                        pending=rt.get('recovery_previews',{}).get(ticket)
+                        if not pending or pending[0]<=monotonic() or pending[1:]!=(user,current['revision'],record['id'],record['checksum']) or p.get('confirmation')!='RESTORE': raise ValueError('Review current preview and confirm restore')
+                        # Save a recovery point before changing settings; leave all other household sections intact.
+                        history,_=settings_recovery.capture(history,current.get('settings',{}),dt_util.now(),True)
+                        await rt['recovery_store'].async_save(history);rt['recovery_history']=history
+                        candidate=deepcopy(current);candidate['settings']=settings_recovery.restored(current.get('settings',{}),record)
+                        ensure_after(candidate,dt_util.now().date());candidate['revision']+=1
+                        await rt['store'].async_save(candidate);rt['data']=candidate
+                        del rt['recovery_previews'][ticket];publish_metrics(hass,rt)
+                        result={'restored':True,'revision':candidate['revision']}
+            elif action in ('export','import'):
                 await hass.async_add_executor_job(rt['upload'].expire)
                 if rt['upload'].current: raise ValueError('Ein Rezeptimport läuft bereits.')
                 c=await hass.async_add_executor_job(b.start,user,action,p.get('size',0))
