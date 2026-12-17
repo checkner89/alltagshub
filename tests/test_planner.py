@@ -1331,6 +1331,7 @@ class PlannerTests(unittest.TestCase):
                             today.isoformat():[row(3,today),row(4,today,True),row(5,today,False,True),row(6,today+timedelta(days=1))]}
         m=metrics(self.data,today)
         self.assertEqual((m['open_tasks'],m['tasks_today'],m['overdue_tasks']),(3,1,1))
+        self.assertEqual(m['tasks_completed_today'],1)
         self.assertAlmostEqual(m['completion_rate'],33.3)
         self.assertTrue(m['has_overdue'])
         tomorrow=metrics(self.data,today+timedelta(days=1))
@@ -1350,7 +1351,7 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(m['has_low_stock']); self.assertTrue(m['has_due_maintenance'])
         self.assertEqual((m['next_meal'],m['next_meal_date']),('Updated dish',today))
         self.assertEqual(metrics(self.data,today+timedelta(days=1))['next_meal'],'Tomorrow')
-        self.assertEqual(len(SENSOR_DEFS),18); self.assertEqual(len(BINARY_DEFS),8)
+        self.assertEqual(len(SENSOR_DEFS),19); self.assertEqual(len(BINARY_DEFS),8)
         self.assertEqual(set(m),{x[0] for x in SENSOR_DEFS+BINARY_DEFS}-{'weekly_xp','weekly_xp_goal','challenges_completed','weekly_goal_met'})
         self.data['settings']={k+'_enabled':False for k in ('shopping','pantry','maintenance','meals')}
         m=metrics(self.data,today)
@@ -1511,6 +1512,32 @@ class ChallengeTests(unittest.TestCase):
         self.assertIsNone(challenge_summary(data,today,'unknown')['personal'])
         data['weeks']['2026-11-30'][0]['done']=False
         self.assertEqual(challenge_summary(data,today,'a')['personal']['points'],0)
+    def test_custom_points_occurrence_and_archive(self):
+        from household_test.challenges import challenge_summary,archive_week
+        from household_test.backup import export_data,validated
+        today=date(2026,11,30); key=today.isoformat()
+        data=planner.initial()
+        people=[{'id':'a','name':'A','days':list(range(7))}]
+        tasks=[{'id':'t','name':'Task','days':[0,1],'count':2,'minutes':15,'fixed':'a','reward_points':125}]
+        planner.configure(data,people,tasks,today)
+        data['settings']={'challenges_enabled':True}
+        rows=data['weeks'][key]
+        self.assertEqual(len(rows),2)
+        self.assertTrue(all(r['reward_points']==125 for r in rows))
+        rows[0]['done']=True
+        planner.configure(data,people,[{**tasks[0],'reward_points':0}],today)
+        rows=data['weeks'][key]
+        self.assertEqual(rows[0]['reward_points'],125)
+        self.assertEqual(rows[1]['reward_points'],0)
+        rows[1]['done']=True
+        self.assertEqual(challenge_summary(data,today,'a')['profile']['xp'],125)
+        archive_week(data,key)
+        restored=validated(export_data(data,'all'),'all',data,today)
+        self.assertEqual(restored['xp_archive'][key]['a']['xp'],125)
+        self.assertEqual(restored['weeks'][key][0]['reward_points'],125)
+        self.assertEqual(restored['weeks'][key][1]['reward_points'],0)
+        with self.assertRaises(ValueError): planner.clean(people,[{**tasks[0],'reward_points':True}],today)
+
     def test_empty_week_has_no_goal(self):
         from household_test.challenges import challenge_summary
         result=challenge_summary({'settings':{'challenges_enabled':True}},date(2026,11,30))
