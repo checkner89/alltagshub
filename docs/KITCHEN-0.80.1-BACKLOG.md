@@ -32,7 +32,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P2 | Alternativen | Code |
 | P2 | Grundvorräte ausschließen | Code |
 | P2 | Strukturierte Nährwerte | Code: je Portion, Gesamtmenge und gewählte Portionszahl |
-| P3 | Metrische/imperiale Einheiten | Offen |
+| P3 | Metrische/imperiale Einheiten | Code: explizite Gewichts- und US/UK-Volumeneinheiten in strukturierten Zutaten, alternative Anzeige, konservativer Vorratsabgleich; keine Annahmen bei mehrdeutigen Einheiten |
 
 ## Essensplanung (12)
 

@@ -52,6 +52,22 @@ class KitchenStudioTests(unittest.TestCase):
         self.assertEqual(item['sources'],[{'recipe':'Rice','date':'2026-12-14','meal_id':'m'}])
         self.assertEqual(report['unresolved_count'],1)
 
+    def test_explicit_imperial_units_and_ambiguous_volume(self):
+        from household_test.ingredients import recipe_ingredients, parse_line
+        from decimal import Decimal
+        r=recipe(ingredient_rows=[ingredient('Flour','1','lb'),ingredient('Milk','2','US fl oz'),ingredient('Water','2','UK fl oz'),ingredient('Oil','1','cup')])
+        rows=list(recipe_ingredients(r))
+        self.assertEqual(rows[0][1],('Flour','g',Decimal('453.59237')))
+        self.assertEqual(rows[1][1],('Milk','ml',Decimal('59.1470591250')))
+        self.assertEqual(rows[2][1],('Water','ml',Decimal('56.8261250')))
+        self.assertIsNone(rows[3][1])
+        self.assertIsNone(parse_line('1 cup Oil'))
+        data={'recipes':[r],'meals':[{'id':'m',**meal(servings=2)}],'pantry':[{'name':'Flour','unit':'g','quantity':500,'category':'other'}]}
+        report=ingredient_report(data,WEEK)
+        flour=next(x for x in report['items'] if x['name']=='Flour')
+        self.assertEqual(flour['missing'],0)
+        self.assertEqual(report['unresolved_count'],1)
+
     def test_recipe_filters_and_cooking_history(self):
         items=[recipe('r',tags=['Quick'],cookbooks=['Family'],rating=5,totalTime='PT25M'),recipe('s',title='Slow',tags=['Quick'],rating=2,totalTime='1 h 15 min'),recipe('u',title='Unknown',tags=['Quick'])]
         result=recipe_page(items,None,filters={'tag':'quick','cookbook':'family','min_rating':4,'max_minutes':30,'sort':'rating'})

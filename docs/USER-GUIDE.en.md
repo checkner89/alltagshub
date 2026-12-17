@@ -258,6 +258,8 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 **Structured ingredients:** In the recipe editor choose Structure ingredients to split text into food, quantity and unit fields. Ambiguous lines stay as text in the food field for review. Expand options to assign groups, alternatives, notes, step numbers and staples. Optional ingredients and staples are excluded from automatic shopping requirements. Text mode retains a human-readable projection but discards structured links. Cookbooks, tags and rating allow manual collections, tags, tools, household rating, cooking dates and nutrition per original serving. Additional filters combine cookbook, tag, duration and rating. Cooking mode shows linked ingredients at each step; up to four timers run while cooking mode stays open. Record as cooked adds today's date to cooking history.
 
+**Units:** Structured ingredients can use g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp and US tsp. Amounts also display an approximate alternative unit, without modifying the original. Pantry matching uses explicit conversions, never inferred density or ambiguous cups/fl oz.
+
 Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action.
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)

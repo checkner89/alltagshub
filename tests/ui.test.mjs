@@ -716,3 +716,12 @@ test('dashboard studio adapts layouts per device and filters task rows',async()=
  });
 
 test('R5 task feedback distinguishes creation, removal, completion and reopening',()=>{assert.equal(taskMutationNotice({action:'configure'},{focused:true,deleted:true}),'Task deleted.');assert.equal(taskMutationNotice({action:'toggle',done:false}),'Task reopened.');assert.equal(taskMutationNotice({action:'toggle',done:true}),'Task completed.');assert.equal(taskMutationNotice({action:'configure'},{}),'');});
+
+
+test('kitchen 081 explicit imperial conversion preserves source and matches stock',()=>{
+ const panel={recipePortionBase:()=>2,recipeServings:2,recipeChecked:[],data:{pantry:[{name:'Flour',unit:'g',quantity:500}]}};
+ const r={title:'Bread',ingredient_rows:[{name:'Flour',quantity:'1',unit:'lb'},{name:'Milk',quantity:'2',unit:'US fl oz'},{name:'Oil',quantity:'1',unit:'cup'}]};
+ const markup=kitchenStudio.structuredIngredientMarkup(panel,r,(a,b)=>b,'en');
+ assert.match(markup,/1 lb Flour/);assert.match(markup,/453\.5924 g/);assert.match(markup,/59\.1471 ml/);
+ const missing=kitchenStudio.structuredShopping(panel,r);assert.deepEqual(missing.map(x=>x.name),['Milk','Oil']);assert.equal(missing[1].quantity,'1 cup');assert.equal(r.ingredient_rows[0].unit,'lb');
+});

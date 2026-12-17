@@ -8,6 +8,11 @@ from .shopping import change_shopping
 from .kitchen_foods import food_resolver
 
 UNITS={'g':('g',1),'kg':('g',1000),'ml':('ml',1),'l':('ml',1000),'stück':('piece',1),'stk':('piece',1),'piece':('piece',1),'pieces':('piece',1)}
+# Only explicit structured imperial units; do not guess US/UK volume or food density.
+UNITS.update({'oz':('g',Decimal('28.349523125')),'lb':('g',Decimal('453.59237')),
+              'us fl oz':('ml',Decimal('29.5735295625')),'uk fl oz':('ml',Decimal('28.4130625')),
+              'us cup':('ml',Decimal('236.5882365')),'us tbsp':('ml',Decimal('14.78676478125')),
+              'us tsp':('ml',Decimal('4.92892159375'))})
 PATTERN=re.compile(r'^\s*(\d{1,7}(?:[.,]\d{1,6})?)\s+(kg|g|ml|l|stück|stk\.?|pieces?)\s+(.+?)\s*$',re.I)
 YIELD=re.compile(r'^\s*(?:(?:für|for|serves)\s+)?(\d{1,3})\s*(?:portion(?:en)?|servings?|person(?:en)?|people|persons?)?\s*$',re.I)
 
