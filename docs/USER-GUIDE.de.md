@@ -908,3 +908,6 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 ![Kalender auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar-polish-mobile.png)
 
 ![Punkte und Ziele auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-goals-polish-mobile.png)
+
+
+**Sprachsteuerung im Kochmodus:** Tippe auf Sprachbefehl und erlaube bei Bedarf das Mikrofon. Sage Weiter, Zurück, Timer starten, Timer 5 Minuten (1–60) oder Timer stoppen. Es wird nur nach Antippen zugehört; die Spracherkennung des Browsers kann externe Dienste nutzen. Wenn sie nicht verfügbar ist, bleiben Navigation und Timer per Taste bedienbar.

@@ -906,3 +906,6 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 ![Calendar on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-polish-mobile.png)
 
 ![Points and goals on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-goals-polish-mobile.png)
+
+
+**Cooking voice commands:** Tap Voice command and allow the microphone if needed. Say Next, Back, Start timer, Timer 5 minutes (1–60), or Stop timer. Listening begins only when tapped; browser speech recognition may use external services. If unavailable, all navigation and timer controls remain accessible by buttons.

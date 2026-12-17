@@ -1366,7 +1366,17 @@ function familyAgendaUI(p,t,main){
  const profile=main.querySelector('[data-private-select]')?.closest('section');if(profile)profile.after(section);section.dataset.familyAgenda='true';
 }
 export function timerRemaining(deadline,now=Date.now()){return Math.max(0,Math.ceil((deadline-now)/1000))}
-function stopTimer(r,all=true){clearInterval(r.timer);r.timer=null;r.deadline=0;r.finished=false;r.recipe='';if(all){clearInterval(r.extraInterval);r.extraInterval=null;r.extras=[]}}
+function stopTimer(r,all=true){if(all){try{r.speech?.abort()}catch{}r.speech=null;}clearInterval(r.timer);r.timer=null;r.deadline=0;r.finished=false;r.recipe='';if(all){clearInterval(r.extraInterval);r.extraInterval=null;r.extras=[]}}
+export function cookingVoiceCommand(text){
+ const s=String(text||'').trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
+ if(/^(weiter|nächster schritt|next|next step)$/.test(s))return {action:'next'};
+ if(/^(zurück|vorheriger schritt|previous|previous step|back)$/.test(s))return {action:'prev'};
+ if(/^(timer zurücksetzen|reset timer|stop timer|timer stoppen)$/.test(s))return {action:'reset'};
+ if(/^(timer starten|start timer)$/.test(s))return {action:'start'};
+ const m=s.match(/^(?:timer(?: für)?|start(?: a)? timer(?: for)?) (\d{1,2}) (?:minuten?|minutes?|min)(?: starten)?$/);
+ if(m&&Number(m[1])>=1&&Number(m[1])<=60)return {action:'start',minutes:Number(m[1])};
+ return null;
+}
 function kitchen(p,r,t,main){
  const recipe=p.recipeCurrent?.();
  if(p.tab!=='recipes'||!p.recipeCooking||!recipe){if(r.recipe)stopTimer(r);return}
@@ -1374,7 +1384,7 @@ function kitchen(p,r,t,main){
  const box=el(p,'section');box.className='experience-cook-timer';box.append(el(p,'h3',t('Küchentimer','Cooking timer')));
  const note=el(p,'small','');box.append(note);
  const controls=el(p,'div');controls.className='experience-quick';
- const select=el(p,'select');select.setAttribute('aria-label',t('Minuten','Minutes'));select.dataset.cookTimerMinutes='true';for(const n of [1,2,3,5,10,15,20,30,45,60]){const opt=el(p,'option',n+' '+t('Min.','min'));opt.value=String(n);select.append(opt)}select.value=String(r.minutes);select.disabled=!!r.deadline;select.addEventListener('change',()=>{r.minutes=Number(select.value);r.finished=false;update()});controls.append(select);
+ const select=el(p,'select');select.setAttribute('aria-label',t('Minuten','Minutes'));select.dataset.cookTimerMinutes='true';for(const n of [...new Set([1,2,3,5,10,15,20,30,45,60,r.minutes])].sort((a,b)=>a-b)){const opt=el(p,'option',n+' '+t('Min.','min'));opt.value=String(n);select.append(opt)}select.value=String(r.minutes);select.disabled=!!r.deadline;select.addEventListener('change',()=>{r.minutes=Number(select.value);r.finished=false;update()});controls.append(select);
  const output=el(p,'strong');output.className='experience-timer-number';output.dataset.cookTimerDisplay='true';output.setAttribute('role','timer');controls.append(output);
  const start=btn(p,t('Starten','Start'),()=>{if(!permitted(p)||!p.recipeCooking||r.deadline)return;r.finished=false;r.deadline=Date.now()+r.minutes*60000;p.render()},'active');start.dataset.cookTimerStart='true';start.disabled=!!r.deadline;controls.append(start);
  const reset=btn(p,t('Zurücksetzen','Reset'),()=>{stopTimer(r,false);r.recipe=recipe.id;p.render()});reset.dataset.cookTimerReset='true';controls.append(reset);box.append(controls);
@@ -1394,6 +1404,33 @@ function kitchen(p,r,t,main){
  if(r.extras.length<3)box.append(btn(p,t('+ Weiterer Timer','+ Another timer'),()=>{if(!permitted(p)||!p.recipeCooking||r.extras.length>=3)return;r.extras.push({name:'',minutes:5,deadline:0,finished:false});p.render()}));
  const updateExtras=()=>{if(!p.isConnected||!permitted(p)||p.tab!=='recipes'||!p.recipeCooking||p.recipeCurrent()?.id!==r.recipe){stopTimer(r);return}let finished=false;for(const [timer,display] of extraOutputs){const secs=timer.deadline?timerRemaining(timer.deadline):timer.finished?0:timer.minutes*60;display.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');if(timer.deadline&&secs===0){timer.deadline=0;timer.finished=true;finished=true}}if(finished){p.notice=t('Küchentimer abgelaufen.','Cooking timer finished.');p.render()}};
  clearInterval(r.extraInterval);r.extraInterval=null;updateExtras();if(r.extras.some(x=>x.deadline))r.extraInterval=setInterval(updateExtras,250);
+ const win=p.ownerDocument?.defaultView;
+ const Recognition=win?.SpeechRecognition||win?.webkitSpeechRecognition;
+ const voice=el(p,'div',null,'kitchen-voice');
+ const help=el(p,'small',t('Optional: Sprachbefehl nach Antippen. Die Spracherkennung deines Browsers kann einen externen Dienst verwenden.','Optional: tap to speak. Your browser speech recognition may use an external service.'));
+ const listen=btn(p,r.speech?t('Aufnahme beenden','Stop listening'):t('Sprachbefehl','Voice command'),()=>{
+  if(r.speech){try{r.speech.abort()}catch{}r.speech=null;p.render();return}
+  if(!Recognition||!permitted(p)||!p.recipeCooking)return;
+  const scope=r.scope,id=recipe.id,current=()=>permitted(p)&&record(p)===r&&r.scope===scope&&p.tab==='recipes'&&p.recipeCooking&&p.recipeCurrent()?.id===id;
+  let recognition;try{
+   recognition=new Recognition();recognition.lang=t('de-DE','en-US');recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;r.speech=recognition;
+   recognition.onresult=event=>{
+    if(!current()||r.speech!==recognition)return;
+    const cmd=cookingVoiceCommand(event.results?.[0]?.[0]?.transcript);
+    r.speech=null;
+    if(!cmd){p.notice=t('Befehl nicht erkannt. Sage Weiter, Zurück, Timer starten, Timer 5 Minuten oder Timer stoppen.','Command not recognized. Say Next, Back, Start timer, Timer 5 minutes or Stop timer.');p.render();return}
+    if(cmd.action==='next'||cmd.action==='prev'){p.recipeClick('recipe-cook-'+cmd.action,id);return}
+    if(cmd.action==='reset'){stopTimer(r,false);r.recipe=id}
+    else if(cmd.action==='start'&&!r.deadline){if(cmd.minutes)r.minutes=cmd.minutes;r.finished=false;r.deadline=Date.now()+r.minutes*60000}
+    p.render();
+   };
+   recognition.onerror=()=>{if(current()&&r.speech===recognition){r.speech=null;p.notice=t('Spracherkennung nicht verfügbar. Verwende die Tasten.','Speech recognition unavailable. Use the buttons.');p.render()}};
+   recognition.onend=()=>{if(r.speech===recognition){r.speech=null;if(current())p.render()}};
+   recognition.start();p.render();
+  }catch{r.speech=null;p.notice=t('Mikrofon nicht verfügbar.','Microphone unavailable.');p.render()}
+ });
+ listen.dataset.kitchenVoice='';listen.disabled=!Recognition;
+ voice.append(listen,help,el(p,'small',Recognition?t('Weiter · Zurück · Timer 5 Minuten · Timer stoppen','Next · Back · Timer 5 minutes · Stop timer'):t('Dieser Browser unterstützt keine Spracherkennung.','This browser does not support speech recognition.')));box.append(voice);
  const target=main.querySelector('.cook-mode');if(target)target.prepend(box)
 }
 export function wallCounts(data){

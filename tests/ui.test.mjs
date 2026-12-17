@@ -751,3 +751,5 @@ test('meal month uses Monday weeks, handles leap years and bounds requests',()=>
  assert.equal(kitchenStudio.mealMonthWeeks('2024-02','2024-02-29').length,5);
  assert.deepEqual(kitchenStudio.mealMonthWeeks('2029-01','2026-12-17'),[]);
 });
+
+test('cooking voice accepts only bounded explicit step and timer commands',async()=>{const {cookingVoiceCommand}=await import('../custom_components/haushalt_planer/static/experience-ui.js');assert.deepEqual(cookingVoiceCommand('Weiter!'),{action:'next'});assert.deepEqual(cookingVoiceCommand('Timer 7 Minuten'),{action:'start',minutes:7});assert.deepEqual(cookingVoiceCommand('start timer for 12 minutes'),{action:'start',minutes:12});assert.deepEqual(cookingVoiceCommand('Timer stoppen'),{action:'reset'});assert.equal(cookingVoiceCommand('timer 99 minutes'),null);assert.equal(cookingVoiceCommand('delete recipe'),null)});

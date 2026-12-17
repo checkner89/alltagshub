@@ -62,7 +62,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P2 | Bilder und Hinweise je Schritt | Code |
 | P2 | Benötigte Geräte anzeigen | Code: Geräte als Textliste |
 | P2 | Kochen bestätigen, Vorratsverbrauch prüfen | Teilweise: Kochhistorie; keine Abbuchung |
-| P3 | Sprachsteuerung für Schritt und Timer | Offen |
+| P3 | Sprachsteuerung für Schritt und Timer | Code: explizite Mikrofonaktivierung, begrenzte DE/EN-Befehle für vor/zurück und Timer starten/stoppen (1–60 Minuten), Browser-Fallback auf Tasten |
 
 ## Import und Integration (8)
 
@@ -111,3 +111,5 @@ CI-Fix: Browser-Testserver liefert die beiden neuen Module kitchen-studio.js und
 CI-Fix: Mindesthöhe der neuen Küchen-Details (inkl. Lebensmittelkatalog) auf 44 px vereinheitlicht, nachdem der mobile Gesamttest ein 20 px hohes Summary gemeldet hatte. Monatsansicht mit Unit-, Browser- und Capture-Abdeckung ergänzt; erneute Ausführung offen.
 
 CI-Fix: Monats-Handler wird nur bei Monatsaktionen asynchron aufgerufen, damit bestehende Rezeptauswahl synchron bleibt.
+
+CI-Fix: Mealie-Foto-Checkbox bleibt quadratisch (20 × 20 px), mit großem anklickbaren Label.

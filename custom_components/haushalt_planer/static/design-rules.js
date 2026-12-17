@@ -627,4 +627,8 @@ export const KITCHEN081_CSS = `
 :host main .weekly-draft-row{display:grid;gap:4px;padding-block:8px;border-block-start:1px solid var(--line);min-width:0}
 :host main .weekly-draft-row .meal-choice{width:100%;min-width:0;text-align:start}
 :host main .weekly-lock{min-height:44px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+
+:host :is(main,dialog) [data-import-mealie-photos]:not(#x){width:20px!important;height:20px!important;min-height:20px!important;min-width:20px!important;max-width:20px!important;flex:0 0 20px;align-self:center}
+:host main .kitchen-voice{display:grid;gap:8px;margin-top:12px;min-width:0}
+:host main .kitchen-voice button{min-height:44px}
 `;
