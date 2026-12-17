@@ -65,7 +65,7 @@ from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward
 from .child_wallet import wallet_view,change_wallet
-from .family_plan import family_plan_view,change_family_plan
+from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
 from . import private_hub, ai_assistant, access_policy as policy
 from .finance_templates import generate_due
 from .sessions import Sessions
@@ -1601,6 +1601,28 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'limit','Subscription limit'); return
             connection.subscriptions[msg['id']]=cancel
             connection.send_result(msg['id'])
+            return
+        if action in ('child_help_read','child_help_request','child_help_cancel','child_help_admin_read','child_help_ack'):
+            try:
+                if not preferences(rt['data'])['family_enabled']: raise PermissionError()
+                admin=action in ('child_help_admin_read','child_help_ack')
+                if admin:
+                    if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError()
+                    account=p.get('user_id',''); person=''
+                else:
+                    if profile['role']!='child' or profile.get('child_help') is not True or profile.get('child_dashboard') not in ('adventure','explorer','teen'): raise PermissionError()
+                    account=connection.user.id; person=linked_person(hass,rt['data'],connection.user)
+                    if not person: raise PermissionError()
+                candidate=deepcopy(rt['policy'])
+                if action not in ('child_help_read','child_help_admin_read'):
+                    change_child_help(candidate,p,account,person,dt_util.now().date(),admin)
+                    await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+                result=child_help_admin_view(candidate) if admin else child_help_view(candidate,account,person)
+                connection.send_result(msg['id'],result)
+            except PermissionError:
+                connection.send_error(msg['id'],'unauthorized','Not authorized')
+            except (ValueError,TypeError):
+                connection.send_error(msg['id'],'invalid_input','Invalid or outdated help request')
             return
         if action in ('family_plan_read','family_goal_add','family_goal_progress','family_goal_remove','family_activity_add','family_activity_done','family_activity_remove','family_activity_edit','family_milestone_add','family_milestone_edit','family_milestone_remove','family_trip_add','family_trip_edit','family_trip_remove','family_trip_pack_add','family_trip_pack_toggle','family_trip_pack_remove','family_notice_add','family_notice_edit','family_notice_remove'):
             try:
