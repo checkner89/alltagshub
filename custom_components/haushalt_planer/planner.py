@@ -923,6 +923,10 @@ def configure(data,people,tasks,today,force_replan=False):
     for incoming,member in zip(people,new_people):
         if 'avatar' not in incoming and old_by_id.get(member['id'],{}).get('avatar'):
             member['avatar']=old_by_id[member['id']]['avatar']
+    # Older clients omit the optional scoring override; explicit -1 resets to automatic.
+    old_scores={t['id']:t['reward_points'] for t in old_tasks if 'reward_points' in t}
+    for incoming,task in zip(tasks,new_tasks):
+        if 'reward_points' not in incoming and task['id'] in old_scores: task['reward_points']=old_scores[task['id']]
     def planning(items):
         return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','priority','checklist','project','reward_points')} for t in items if is_planned(t)}
     def availability(items): return [{k:v for k,v in x.items() if k not in ('reminder','name','entity','food','avatar')} for x in items]
