@@ -768,6 +768,10 @@ Today displays local recipe thumbnails, times (if available) and planned serving
 
 **Household members** are people used for shared chore scheduling, availability, weekly budgets, absences and food preferences. Settings show each member in a separate card. **Family organization** contains separate private or explicitly shared profiles for babies, children and school, adults, relatives, shared family tasks or personal tasks. A family profile does not automatically create a household member. **Inventory** tracks devices, furniture, warranties and maintenance; reset the search when nothing matches. Existing data and permissions remain unchanged.
 
+**Family noticeboard:** Open the shared family plan under Family. An unlocked administrator can create, edit, pin or remove a notice, optionally enter an inclusive expiry date and explicitly enable visibility on child dashboards (off by default). Do not enter private profile information. Children can only read notices shared with them. On an unfinished routine, **Undo step** unchecks the last checked step in checklist order; completing the entire task remains a separate action.
+
+![Family noticeboard – fictional fixture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-family-noticeboard.png)
+
 Backups with invalid schema versions, duplicate JSON keys or unsupported numeric values are rejected before restore. Use an unmodified Alltagshub backup; existing data is not changed by a failed preview.
 
 When using a keyboard, phone shortcut focus survives refresh. If a module is disabled, focus falls back to More.
