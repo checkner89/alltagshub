@@ -30,7 +30,7 @@ def route_link(value):
     return "https://www.komoot.com/tour/"+match[1]
 
 def _empty():
-    return {"revision":0,"goals":[],"activities":[],"milestones":[],"trips":[]}
+    return {"revision":0,"goals":[],"activities":[],"milestones":[],"trips":[],"notices":[]}
 
 PACKING_TEMPLATES={
     "daytrip":("water","snacks","weather","firstaid"),
@@ -65,7 +65,10 @@ def family_week(plan,today):
 def family_plan_view(policy,child=False,today=None):
     row=policy.get("family_plan",_empty())
     # No URLs or notes are returned to restricted accounts.
-    return {"revision":row["revision"],"goals":deepcopy(row["goals"]),
+    stamp=(today or date.today()).isoformat()
+    notices=[deepcopy(x) for x in row.get("notices",[]) if (not child or x.get("child_visible") is True) and (not x["expires"] or x["expires"]>=stamp)]
+    notices.sort(key=lambda x:(not x["pinned"],x["created"],x["id"]))
+    return {"revision":row["revision"],"goals":deepcopy(row["goals"]),"notices":notices,
             "activities":[{k:v for k,v in x.items() if not child or k not in ("route","note")} for x in row["activities"]],
             "milestones":[{**x,"next":_anniversary(x,today or date.today())} if not child else {"id":x["id"],"title":x["title"],"kind":x["kind"],"next":_anniversary(x,today or date.today())} for x in row.get("milestones",[])],
             "trips":[{k:deepcopy(v) for k,v in x.items() if not child or k in ("id","title","start","end")} for x in row.get("trips",[])],
@@ -76,7 +79,31 @@ def change_family_plan(policy,payload,today):
     if type(payload.get("revision")) is not int or payload["revision"]!=row["revision"]: raise ValueError("Plan changed; reload")
     action=payload.get("action")
     row.setdefault("milestones",[]);row.setdefault("trips",[])
-    if action in ("family_milestone_add","family_milestone_edit","family_milestone_remove"):
+    if action in ("family_notice_add","family_notice_edit","family_notice_remove"):
+        items=row.setdefault("notices",[])
+        item=next((x for x in items if x["id"]==payload.get("id")),None)
+        if action=="family_notice_remove":
+            if not item or payload.get("confirmation")!="REMOVE_FAMILY_ITEM": raise ValueError("Confirmation required")
+            items.remove(item)
+        else:
+            title=_text(payload.get("title"))
+            message=_text(payload.get("message"),1000)
+            expires=payload.get("expires","")
+            if expires!="":
+                expires=_date(expires)
+                if expires<today.isoformat(): raise ValueError("Expiry is in the past")
+            pinned=payload.get("pinned",False); child_visible=payload.get("child_visible",False)
+            if type(pinned) is not bool or type(child_visible) is not bool: raise ValueError("Invalid notice flags")
+            value={"title":title,"message":message,"expires":expires,"pinned":pinned,"child_visible":child_visible}
+            if action=="family_notice_edit":
+                if not item: raise ValueError("Notice unavailable")
+                item.update(value)
+            else:
+                # Expired notices are invisible and may be pruned when explicitly adding.
+                items[:]=[x for x in items if not x["expires"] or x["expires"]>=today.isoformat()]
+                if len(items)>=50: raise ValueError("Notice limit")
+                items.append({"id":uuid4().hex,"created":today.isoformat(),**value})
+    elif action in ("family_milestone_add","family_milestone_edit","family_milestone_remove"):
         items=row["milestones"]
         item=next((x for x in items if x["id"]==payload.get("id")),None)
         if action.endswith("_remove"):
