@@ -226,3 +226,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.12 checkpoint: local automatic settings recovery
 - Separate private HA Store, initial and hourly due check for 12-hour snapshots, default 14, configurable 2–60, strict settings allowlist, schema/checksum validation and fail-closed corrupted history. Admin backup endpoint list/capture/retention/download/preview/restore; preview caller/revision/checksum-bound, five minutes, explicit confirmation, pre-restore safety snapshot. Settings-only changes preserve other household sections and existing credentials; no restart. Layouts, wall profile details, avatar media, UI and exact-head test acceptance pending. No release.
+
+### 0.80.12 follow-up: settings recovery and personal layout UI
+- Admin backup panel offers history, manual capture, retention, JSON download, change preview and confirmed recovery. Separate personal dashboard JSON export/preview/restore bound to the same account and current layout hash; no cross-account layout exports. Explicit unencrypted download warning; includes widget notes. No automatic personal layout history, portable settings upload, wall profile or avatar media recovery yet. New regression fixture, bilingual guides and changelogs. Exact-head tests and mobile screenshots pending. No release.

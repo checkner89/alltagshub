@@ -7,7 +7,8 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 Recover selected household settings from local automatic snapshots without replacing household records.
 
 ### New
-- **Backup:** keep a twelve-hour settings history with configurable retention and confirmed restore previews through the development interface.
+- **Backup:** review and restore a twelve-hour settings history with configurable retention from the backup panel.
+- **Dashboard:** download, inspect and restore your own personal layout without granting access to other accounts.
 
 ## 0.80.11
 

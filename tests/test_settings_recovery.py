@@ -30,3 +30,11 @@ class SettingsRecoveryTests(unittest.TestCase):
         corrupt=deepcopy(row);corrupt["settings"]["shopping_enabled"]=True
         with self.assertRaises(ValueError): recovery.validate(corrupt)
         with self.assertRaises(ValueError): recovery.retention(0)
+
+    def test_layout_owner_and_checksum(self):
+        from household_test.dashboard import default_layout
+        doc=recovery.layout_document(default_layout(),"alice",[])
+        self.assertEqual(recovery.validate_layout(doc,"alice",[]),default_layout())
+        with self.assertRaises(ValueError): recovery.validate_layout(doc,"bob",[])
+        bad=deepcopy(doc);bad["layout"]["start"]="week"
+        with self.assertRaises(ValueError): recovery.validate_layout(bad,"alice",[])

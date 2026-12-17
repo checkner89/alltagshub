@@ -7,7 +7,8 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.
 
 ### Neu
-- **Datensicherung:** Nutze einen zwölfstündigen Einstellungsverlauf mit konfigurierbarer Aufbewahrung und bestätigter Wiederherstellung über die Entwicklungsschnittstelle.
+- **Datensicherung:** Prüfe den zwölfstündigen Einstellungsverlauf und stelle Einstellungen mit konfigurierbarer Aufbewahrung wieder her.
+- **Startseite:** Lade deine persönliche Ansicht herunter, prüfe sie und stelle sie wieder her, ohne anderen Konten Zugriff zu geben.
 
 ## 0.80.11
 

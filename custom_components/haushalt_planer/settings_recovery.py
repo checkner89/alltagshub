@@ -72,3 +72,17 @@ def restored(settings,record):
     result=deepcopy(settings)
     result.update(validate(record)["settings"])
     return result
+
+def layout_document(layout,owner,people):
+    from .dashboard import clean_layout
+    value={"format":"alltagshub-personal-layout","schema":1,"owner":owner,"layout":clean_layout(layout,people)}
+    value["checksum"]=digest(value)
+    return value
+
+def validate_layout(document,owner,people):
+    from .dashboard import clean_layout
+    if not isinstance(document,dict) or set(document)!={"format","schema","owner","layout","checksum"} or document["format"]!="alltagshub-personal-layout" or type(document["schema"]) is not int or document["schema"]!=1 or document["owner"]!=owner:
+        raise ValueError("Layout backup is not for this account")
+    if not isinstance(document["checksum"],str) or not hmac.compare_digest(document["checksum"],digest({k:v for k,v in document.items() if k!="checksum"})):
+        raise ValueError("Layout checksum mismatch")
+    return clean_layout(document["layout"],people)

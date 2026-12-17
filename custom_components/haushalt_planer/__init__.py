@@ -1382,6 +1382,19 @@ async def ws_dashboard(hass,connection,msg):
         try:
             people=rt['data']['people']
             if p.get('action')=='get': result=user_layout(rt['layouts'],user,people)
+            elif p.get('action')=='layout_export':
+                result=settings_recovery.layout_document(user_layout(rt['layouts'],user,people),user,people)
+            elif p.get('action')=='layout_preview':
+                proposed=settings_recovery.validate_layout(p.get('document'),user,people)
+                before=user_layout(rt['layouts'],user,people)
+                result={'changes':[k for k in sorted(set(before)|set(proposed)) if before.get(k)!=proposed.get(k)],'before_hash':settings_recovery.digest(before),'document_hash':p['document']['checksum']}
+            elif p.get('action')=='layout_restore':
+                before=user_layout(rt['layouts'],user,people)
+                proposed=settings_recovery.validate_layout(p.get('document'),user,people)
+                if p.get('confirmation')!='RESTORE' or p.get('before_hash')!=settings_recovery.digest(before) or p.get('document_hash')!=p['document']['checksum']: raise ValueError('Review current layout preview and confirm restore')
+                layouts={**rt['layouts'],user:proposed}
+                if len(layouts)>1000: raise ValueError('Too many layouts')
+                await rt['dashboard_store'].async_save(layouts);rt['layouts']=layouts;result=proposed
             elif p.get('action')=='save':
                 result=clean_layout(p.get('layout'),people)
                 previous=rt['layouts'].get(user)
