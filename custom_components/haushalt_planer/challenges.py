@@ -12,7 +12,8 @@ def scored_rows(items,key):
         if not rid or rid in seen or row.get('skipped') or not key<=row.get('date','')<=end or type(minutes) is not int or not 1<=minutes<=480:
             continue
         seen.add(rid)
-        yield row,(minutes+4)//5
+        custom=row.get('reward_points',-1)
+        yield row,custom if type(custom) is int and 0<=custom<=1000 else (minutes+4)//5
 
 def earned_by_person(rows):
     result={}
