@@ -1,5 +1,6 @@
 """Maintenance reminders with explicit completion and retained history."""
 from calendar import monthrange
+from statistics import median_low
 from datetime import date,timedelta
 from uuid import uuid4
 import re
@@ -132,12 +133,25 @@ def change_maintenance(data,payload,today,actor=''):
     else: raise ValueError('Unbekannte Aktion.')
     item['version']+=1
 
+def suggested_interval(item):
+    """Conservative optional suggestion from the last three positive service gaps."""
+    if item.get('unit') not in ('days','weeks','months','years') or not item.get('counter_every'):
+        return None
+    history=item.get('history',[])
+    if len(history)<4: return None
+    dates=[day(x['completed_on']) for x in history[-4:]]
+    gaps=[(b-a).days for a,b in zip(dates,dates[1:])]
+    if any(n<=0 for n in gaps): return None
+    result=median_low(gaps)
+    return result if 1<=result<=365 else None
+
 def maintenance_summary(data,today):
     rooms={r['id']:r['name'] for r in data.get('rooms',[])}
     result=[]
     for item in data.get('maintenance',[]):
         row={k:v for k,v in item.items() if k!='history'}
         row['room_name']=rooms.get(row['room_id'],'')
+        row['suggested_interval_days']=suggested_interval(item)
         row['last_completed']=item['history'][-1]['completed_on'] if item['history'] else ''
         row['status']='archived' if item['archived'] else 'completed' if item['completed'] else 'overdue' if day(item['due'])<today else 'soon' if day(item['due'])<=today+timedelta(days=30) else 'planned'
         result.append(row)

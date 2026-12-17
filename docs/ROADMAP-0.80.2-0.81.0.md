@@ -190,3 +190,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.10 follow-up: pet care and tag references
 - Added pet category in existing permission-scoped inventory, bounded manual feeding, walk, vet, vaccination, medication and handover records with date/caregiver/note; no dosage calculation or emergency service. Added searchable QR/NFC reference text only (no scanner or tag writing). Uses existing inventory backup validation and access policy; no per-pet ACL. Tests added. Adaptive intervals, sensor thresholds, active reminders, dedicated tag navigation, documentation and CI remain pending. No release.
+
+### 0.80.10 follow-up: care reminders and adaptive interval suggestions
+- Pet inventory cards now open a dedicated DE/EN care reminder form reusing existing authorized recurring reminders and acknowledgement flow. No dosage logic or external caregiver access. Added conservative median service-gap suggestion for counter-linked recurring maintenance, minimum four recorded completions; no automatic change to service intervals. Suggestion UI and exact-head verification pending. No release.

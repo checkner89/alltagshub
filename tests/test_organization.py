@@ -42,6 +42,13 @@ class OrganizationTests(unittest.TestCase):
         with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'tag':'https://example.com'})
         with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'care':[{'kind':'unknown','date':'2026-12-01'}]})
 
+    def test_adaptive_interval_suggestion(self):
+        from organization_test_package.maintenance import suggested_interval
+        item={'unit':'months','counter_every':100,'history':[{'completed_on':x} for x in ('2026-01-01','2026-01-31','2026-03-02','2026-04-11')]}
+        self.assertEqual(suggested_interval(item),30)
+        self.assertIsNone(suggested_interval({**item,'counter_every':0}))
+        self.assertIsNone(suggested_interval({**item,'history':item['history'][:3]}))
+
     def test_exact_reminder_and_version(self):
         change_organization(self.data,{'action':'reminder_add','title':'Pickup','date':'2026-12-01','time':'08:30'},self.today)
         r=self.data['household_reminders'][0]
