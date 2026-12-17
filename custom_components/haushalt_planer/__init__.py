@@ -582,7 +582,10 @@ async def ws_change(hass,connection,msg):
         person=linked_person(hass,rt['data'],connection.user)
         row=next((r for rows in rt['data']['weeks'].values() for r in rows if r['id']==payload.get('id')),None) if action in ('toggle','actual','checklist_toggle') else None
         if not policy.can_change(profile,action,person,row): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
-        previous=rt['data']; today=dt_util.now().date(); rid=payload.get('request_id') if action in ('shopping_add','shopping_toggle','toggle') else None
+        previous=rt['data']
+        try: payload=policy.guest_shopping_payload(previous,profile,payload)
+        except PermissionError: connection.send_error(msg['id'],'unauthorized','List not shared'); return
+        today=dt_util.now().date(); rid=payload.get('request_id') if action in ('shopping_add','shopping_toggle','toggle') else None
         try:
             if platform.receipt(previous,connection.user.id,rid,payload):
                 unlocked=rt['access'].allowed(connection.user,payload.get('token'),bool(previous.get('settings',{}).get('password_hash')))
@@ -1523,7 +1526,7 @@ async def ws_access(hass,connection,msg):
                     users=[u for u in await hass.auth.async_get_users() if policy.valid_user(u)]
                     active=sessions.active_devices()
                     result={'revision':current['revision'],'profiles':[policy.public_profile(current,u) for u in users],
-                            'devices':[{**d,'active':d['id'] in active} for d in policy.list_devices(current)]}
+                            'devices':[{**d,'active':d['id'] in active} for d in policy.list_devices(current)],'shopping_lists':[{'id':x['id'],'name':x['name']} for x in rt['data'].get('shopping_lists',[])]}
                 else:
                     candidate=deepcopy(current)
                     if action in ('set_profile','set_password'):
@@ -1531,6 +1534,7 @@ async def ws_access(hass,connection,msg):
                         if not policy.valid_user(target) or target.is_admin: raise PermissionError()
                         if action=='set_profile':
                             policy.set_profile(candidate,target,p)
+                            if p.get('role')=='guest' and not policy.guest_list_available(rt['data'],policy.profile_for(candidate,target)): raise ValueError('Guest list unavailable')
                             # Enabling managed mode without a personal password would lock the account.
                             row=candidate['profiles'][target.id]
                             if row.get('managed') and not row.get('password_hash'): raise ValueError('Set a personal password first')
