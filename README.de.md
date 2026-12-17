@@ -189,3 +189,5 @@ Vernetzte Haushaltsdienste bieten einen lokalen aggregierten Überblick und eine
 Optionale KI-Wochenvorschläge nutzen nur aggregierte Anzahlen nach deiner ausdrücklichen Zustimmung.
 
 Authentifizierte Assist-Anfragen unterstützen lokale Wochenanzahlen und ausdrückliche Aufgabenerledigung.
+
+Ein optionaler Entwicklungsadapter unterstützt einen bestätigten, lesenden Tandoor-Rezeptimport.

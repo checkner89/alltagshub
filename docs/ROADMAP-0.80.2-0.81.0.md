@@ -211,3 +211,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.11 follow-up: authenticated Assist
 - Extend existing nine-language Assist sentences with a local recorded-week overview and explicit task confirmation. Require authenticated whole-household, unmanaged access and no household password for voice; anonymous or restricted calls cannot read or write. Exact unique task on today's plan only, same conversation and account, reuse two-minute revision-bound service preview, no token spoken. Existing fuzzy immediate voice completion is intentionally retired. Some voice devices lack a user or conversation ID and must use the panel. Added runtime permission regression and documentation; end-to-end voice confirmation and current HA runtime not yet verified. No release.
+
+### 0.80.11 follow-up: Tandoor adapter
+- Added bounded HTTPS read-only Tandoor Bearer API adapter for recipe detail/ingredients/steps, namespace by instance URL hash, duplicate/conflict handling through existing sync engine. Admin-only WebSocket preview and explicit five-minute revision-bound apply; no token persisted, no redirects, no upstream writes. Mealie sync now reports duplicate source IDs. UI and live provider tests still pending; no scheduled Tandoor sync. No release.

@@ -22,12 +22,13 @@ def public_status(cfg):
 def sync_recipes(data,incoming,baseline):
     rows=data.setdefault('recipes',[]); known={r.get('mela_id'):r for r in rows}
     previous=dict(baseline); result=dict(baseline)
-    report={'added':0,'updated':0,'unchanged':0,'conflicts':[],'missing':0}
+    report={'added':0,'updated':0,'unchanged':0,'conflicts':[],'missing':0,'duplicate_sources':0}
     seen=set()
     def conflict(source,r,reason):
         report['conflicts'].append({'source':source,'title':r.get('title','')[:160],'reason':reason})
     for source,remote in incoming:
-        if source in seen: continue
+        if source in seen:
+            report['duplicate_sources']+=1;continue
         seen.add(source); local=known.get(source); remote_hash=fingerprint(remote); base=previous.get(source)
         if local is None:
             if base is not None:
