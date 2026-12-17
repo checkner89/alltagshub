@@ -26,6 +26,7 @@ function clearWall(p){
  clearInterval(p.wallTimer);p.wallTimer=null;
  if(old?.fullscreenListener)p.ownerDocument?.removeEventListener('fullscreenchange',old.fullscreenListener,true);
  if(old?.visibilityListener)p.ownerDocument?.removeEventListener('visibilitychange',old.visibilityListener,true);
+ if(old?.escapeListener)p.ownerDocument?.removeEventListener('keydown',old.escapeListener,true);
  try{old?.wake?.release?.()?.catch?.(()=>{})}catch{}
  if(was&&p.ownerDocument?.fullscreenElement===p)try{p.ownerDocument.exitFullscreen()?.catch?.(()=>{})}catch{}
  p.shadowRoot?.querySelector('.wall')?.remove();
@@ -72,6 +73,11 @@ function decorateWall(p,root){
 function actionScope(p){const profile=activeProfile(p);return profile?.experience?profile.id:''}
 function clearAction(s){clearTimeout(s.actionTimer);s.actionTimer=null;s.actionId='';s.actionResult=null;s.actionPending=null;s.actionError='';s.actionExpires=0}
 function isProtected(action){return ['private','wifi_local'].includes(action.kind)}
+function dismissWallAction(p,s){
+ if(!current(p,s)||!p.wallMode||s.pinOpen||s.saver||lockedKind(p,s)||!s.actionId)return false;
+ const id=s.actionId;clearAction(s);s.focusAfter='action-'+id;p.render();return true;
+}
+function ownsFullscreen(p){return p.ownerDocument?.fullscreenElement===p||p.getRootNode?.().fullscreenElement===p||p.matches?.(':fullscreen')===true}
 function liveCamera(p,t,saver,cfg,appendMedia,fallback){
  const entity=p.hass?.states?.[cfg.source],src=entityMedia(p,cfg.source,'camera');
  if(!entity||!src){saver.append(fallback());return}
@@ -412,7 +418,7 @@ function renderWall(p,t,locale){
    if(s.pin===true&&e.key==='Backspace'){e.preventDefault();s.pinValue=s.pinValue.slice(0,-1);s.pinError='';p.render();return}
    if(s.pin===true&&e.key==='Enter'&&e.target?.dataset?.wallFocus!=='pin-x'&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(s.pinValue.length>=4)submitPin(p,t);return}
   }
-  if(activeAction&&!s.pinOpen&&!s.saver&&e.key==='Escape'){e.preventDefault();clearAction(s);s.focusAfter='action-'+activeAction.id;p.render();return}
+  if(e.key==='Escape'&&dismissWallAction(p,s)){e.preventDefault();e.stopPropagation();return}
   if(e.key==='Tab'){
    const scope=s.pinOpen?root.querySelector('.wall-pin'):lockKind?root.querySelector('.wall-identity-lock'):s.saver?root.querySelector('.wall-saver'):activeAction?root.querySelector('.wall-action-overlay'):root;
    const targets=[...(scope?.matches('[tabindex="0"]')?[scope]:[]),...(scope?.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="0"]')||[])].filter(n=>n.getClientRects().length);
@@ -428,11 +434,19 @@ function renderWall(p,t,locale){
  const candidates=[...(scope?.matches('[data-wall-focus]')?[scope]:[]),...(scope?.querySelectorAll('[data-wall-focus]')||[])].filter(n=>!n.disabled&&!n.closest('[inert]'));
  const next=candidates.find(n=>n.dataset.wallFocus===focusKey)||candidates[0]||scope;
  if(next)next.focus({preventScroll:true});
- // Native fullscreen can be dismissed independently of the PIN lock. Keep
- // the active wall surface and recover focus if the browser moved it away.
+ // WebKit can move focus out of the shadow tree when native fullscreen changes.
+ // Capture Escape at the document while a quick-action modal is active; never
+ // dismiss a PIN/identity lock or the wall itself. Remove the listener on exit.
+ if(!s.escapeListener){s.escapeListener=e=>{if(e.key==='Escape'&&dismissWallAction(p,s)){e.preventDefault();e.stopPropagation()}};p.ownerDocument?.addEventListener('keydown',s.escapeListener,true)}
+ // Native fullscreen can consume Escape before a DOM key event is delivered.
+ // Close only a quick action on an observed fullscreen exit; keep wall/locks.
+ // Recover focus if the browser moved it away.
  if(!s.fullscreenListener){
+  s.nativeFullscreen=ownsFullscreen(p);
   s.fullscreenListener=()=>{
    if(!current(p,s)||!p.wallMode)return;
+   const was=s.nativeFullscreen;s.nativeFullscreen=ownsFullscreen(p);
+   if(was&&!s.nativeFullscreen&&dismissWallAction(p,s))return;
    const wall=sr.querySelector('.wall'),surface=s.pinOpen?wall?.querySelector('.wall-pin'):lockedKind(p,s)?wall?.querySelector('.wall-identity-lock'):s.saver?wall?.querySelector('.wall-saver'):s.actionId?wall?.querySelector('.wall-action-overlay'):wall;
    if(!surface||surface.contains(sr.activeElement)||surface===sr.activeElement)return;
    const target=surface.querySelector('button:not(:disabled),[tabindex="0"]')||surface;
