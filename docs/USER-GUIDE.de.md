@@ -221,6 +221,8 @@ Unter **Mehrere Artikel hinzufügen** kann man bis zu 50 Artikel zeilenweise erf
 
 Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal erkennen. Optional Open Food Facts ausdrücklich abfragen: Nur der Barcode wird übertragen (IP technisch sichtbar); Ergebnisse prüfen, bevor sie gespeichert werden. Datenquelle: Open Food Facts (ODbL). Keine automatische externe Synchronisation.
 
+**Preisverlauf:** Unter **Produkte & Favoriten** ein Produkt bearbeiten und den optionalen EUR-Preis speichern. **Preisverlauf (manuell erfasst)** zeigt die letzten 20 Einträge mit Datum, Packungsmenge und damaliger bevorzugter Liste. Bis zu 40 Einträge bleiben lokal erhalten und sind in Einkaufssicherungen enthalten. Es handelt sich um Katalogpreise, nicht um Kaufbelege oder Live-Angebote. Wird der aktuelle Preis geleert, bleibt der Verlauf erhalten. Beim Löschen des Produkts entfällt auch der Verlauf. Bei älteren Produkten entsteht der erste datierte Eintrag beim Speichern eines Preises.
+
 ![Einkaufsliste – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping.png)
 
 ![Einkaufsliste auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-mobile.png)
