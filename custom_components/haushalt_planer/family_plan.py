@@ -182,3 +182,29 @@ def change_family_plan(policy,payload,today):
     else: raise PermissionError()
     row["revision"]+=1
     policy["family_plan"]=row
+
+
+def child_help_view(policy,account,person):
+    """Only the current account and its linked person may inspect their request."""
+    if not account or not person: raise PermissionError()
+    row=policy.get("child_help_requests",{}).get(account)
+    if row and row["person"]!=person: raise PermissionError("Household link changed")
+    return {"pending":bool(row and row["status"]=="pending"),"status":row["status"] if row else "none","revision":row["revision"] if row else 0}
+
+def child_help_admin_view(policy):
+    """No messages, task details, locations or other private fields."""
+    return [{"account":account,"status":row["status"],"date":row["date"],"revision":row["revision"]} for account,row in policy.get("child_help_requests",{}).items() if row["status"]=="pending"]
+
+def change_child_help(policy,payload,account,person,today,admin=False):
+    action=payload.get("action")
+    rows=policy.setdefault("child_help_requests",{})
+    old=rows.get(account)
+    if not account or (not admin and (not person or old and old["person"]!=person)): raise PermissionError()
+    if type(payload.get("revision")) is not int or payload["revision"]!=(old["revision"] if old else 0): raise ValueError("Request changed; refresh")
+    if action=="child_help_request" and not admin:
+        if old and old["status"]=="pending": return
+        if not old and len(rows)>=700: raise ValueError("Request limit")
+        rows[account]={"person":person,"status":"pending","date":today.isoformat(),"revision":(old["revision"] if old else 0)+1}
+    elif old and old["status"]=="pending" and ((admin and action=="child_help_ack") or (not admin and action=="child_help_cancel")):
+        old.update(status="acknowledged" if admin else "cancelled",revision=old["revision"]+1)
+    else: raise ValueError("No pending request")
