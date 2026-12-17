@@ -348,6 +348,21 @@ function familyLifeSections(p,t,body,d,admin,child,send,field,remove,state){
  const captions={birthday:t('Geburtstag','Birthday'),anniversary:t('Jahrestag','Anniversary'),activity:t('Aktivität','Activity'),trip:t('Urlaub / Reise','Holiday / trip')};
  const section=(title)=>{const a=el(p,'section');a.className='family-life-section';a.append(el(p,'h3',title));body.append(a);return a};
  const select=(choices,value)=>{const n=el(p,'select');for(const [v,label] of choices){const o=el(p,'option',label);o.value=v;n.append(o)}n.value=value;return n};
+ const board=section(t('Familienpinnwand','Family noticeboard'));board.dataset.familyNoticeboard='true';
+ board.append(el(p,'small',child?t('Gemeinsame Hinweise für dich.','Shared notices for you.'):t('Nur ausdrücklich geteilte Hinweise. Keine privaten Profildaten eintragen.','Only explicitly shared notices. Do not enter private profile data.')));
+ function noticeEditor(parent,item=null){
+  const form=el(p,'div');form.className='family-life-fields';
+  const [tl,title]=field(t('Titel','Title'),'text',item?.title||''),[dl,expires]=field(t('Sichtbar bis (optional)','Visible through (optional)'),'date',item?.expires||'');
+  expires.min=p.data.today;
+  const ml=el(p,'label',t('Hinweis','Notice')),message=el(p,'textarea');message.maxLength=1000;message.rows=3;message.value=item?.message||'';ml.append(message);
+  const check=(caption,checked)=>{const label=el(p,'label');label.className='checkline';const input=el(p,'input');input.type='checkbox';input.checked=checked;label.append(input,el(p,'span',caption));return [label,input]};
+  const [pl,pinned]=check(t('Oben anheften','Pin to top'),item?.pinned===true),[cl,visible]=check(t('Auch im Kinderdashboard anzeigen','Also show on child dashboard'),item?.child_visible===true);
+  form.append(tl,ml,dl,pl,cl,btn(p,item?t('Änderung speichern','Save changes'):t('Hinweis veröffentlichen','Post notice'),()=>{if(title.value.trim()&&message.value.trim())send(item?'family_notice_edit':'family_notice_add',{...(item?{id:item.id}:{}),title:title.value.trim(),message:message.value.trim(),expires:expires.value,pinned:pinned.checked,child_visible:visible.checked})},'active'));
+  if(item)form.append(btn(p,t('Abbrechen','Cancel'),()=>form.remove()));parent.append(form)
+ }
+ if(admin){const add=el(p,'details');add.className='family-plan-add';add.append(el(p,'summary',t('Hinweis erstellen','Create notice')));noticeEditor(add);board.append(add)}
+ for(const item of d.notices||[]){const row=el(p,'article');row.className='child-reward-row';row.dataset.familyNoticeId=item.id;row.append(el(p,'strong',(item.pinned?'📌 ':'')+item.title),el(p,'p',item.message));if(item.expires)row.append(el(p,'small',t('Bis ','Through ')+item.expires));if(admin)row.append(el(p,'small',item.child_visible?t('Für Kinder sichtbar','Visible to children'):t('Nur Erwachsene','Adults only')),btn(p,t('Bearbeiten','Edit'),()=>{if(!row.querySelector('.family-life-fields'))noticeEditor(row,item)}),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_notice_remove',item.id)));board.append(row)}
+ if(!d.notices?.length)board.append(el(p,'small',t('Keine aktuellen Hinweise.','No current notices.')));
  const week=section(t('Gemeinsame Familienwoche','Shared family week'));week.append(el(p,'small',''));
  for(const [date,rows] of familyWeekGroups(d.week)){const group=el(p,'div');group.className='family-life-day';group.append(el(p,'strong',date));for(const row of rows)group.append(el(p,'div',captions[row.kind]+' · '+row.title));week.append(group)}
  if(!d.week?.length)week.append(el(p,'small',t('Keine gemeinsamen Termine in den nächsten sieben Tagen.','No shared events in the next seven days.')));
