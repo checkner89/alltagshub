@@ -57,6 +57,13 @@ def clean_stock(payload):
     row={'name':name,'ingredient_key':ingredient_key(name),'quantity':amount(payload.get('quantity',0)),
             'minimum':amount(payload.get('minimum',0)),'unit':unit,'category':category,
             'location':text(payload.get('location',''),100),'expiry':expiry,'note':text(payload.get('note',''),500)}
+    if 'storage' in payload or 'frozen_on' in payload:
+        storage=payload.get('storage','')
+        if storage not in ('','ambient','fridge','freezer'): raise ValueError('Invalid storage type')
+        frozen_on=text(payload.get('frozen_on',''),10)
+        if frozen_on:
+            if storage!='freezer' or date.fromisoformat(frozen_on).isoformat()!=frozen_on: raise ValueError('Invalid freezing date')
+        row.update(storage=storage,frozen_on=frozen_on)
     if any(k in payload for k in ('warning','target','auto_restock','list_id')):
         row.update(warning=amount(payload.get('warning',row['minimum'])),target=amount(payload.get('target',row['minimum'])),list_id=text(payload.get('list_id',''),100),auto_restock=payload.get('auto_restock',False))
         if row['target']<row['minimum'] or type(row['auto_restock']) is not bool: raise ValueError('Invalid replenishment settings')
@@ -88,6 +95,7 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
     action=payload.get('action')
     def checked(p):
         value=clean_stock(p)
+        if value.get('frozen_on','')>today.isoformat(): raise ValueError('Freezing date cannot be in the future')
         if value.get('list_id') and not any(x['id']==value['list_id'] for x in data.get('shopping_lists',[])): raise ValueError('Unknown shopping list')
         return value
     if action=='pantry_add':
@@ -98,6 +106,20 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
         return
     item=next((x for x in items if x['id']==payload.get('id')),None)
     if item is None: raise ValueError('Vorratsartikel nicht gefunden.')
+    if action=='pantry_thaw_reminder':
+        from .organization import change_organization
+        if item.get('storage')!='freezer' or item['quantity']<=0: raise ValueError('Choose a freezer lot with stock')
+        if type(payload.get('revision')) is not int or payload['revision']!=data.get('revision',0): raise ValueError('Stock changed; refresh first')
+        due=date.fromisoformat(text(payload.get('date',''),10,True))
+        if due<today: raise ValueError('Reminder date is in the past')
+        clock=text(payload.get('time',''),5)
+        note=text(payload.get('note',''),500)
+        title=('Auftauen / Thaw: '+item['name'])[:120]
+        context='Charge / Lot: '+item['id']
+        details='\n'.join(filter(None,[context, str(item['quantity'])+' '+item['unit'], item.get('location',''),note]))
+        if any(not x.get('done') and x.get('date')==due.isoformat() and x.get('time')==clock and x.get('note','').split('\n')[0]==context for x in data.get('household_reminders',[])): raise ValueError('Reminder already exists')
+        change_organization(data,{'action':'reminder_add','title':title,'date':due.isoformat(),'time':clock,'note':details},today)
+        return
     if action=='pantry_edit':
         old=item['quantity']; old_unit=item['unit']; item.update(checked({**item,**payload}))
         if old_unit==item['unit'] and old!=item['quantity']:
