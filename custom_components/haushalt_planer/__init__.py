@@ -27,7 +27,7 @@ from .holidays import HolidayCache, holiday_all, holiday_view, holiday_window, r
 from .collection import clean_collection,collection_tasks,collection_plan
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
-from .shopping import change_shopping
+from .shopping import change_shopping,offline_conflict
 from .kitchen_catalog import change_catalog, barcode, week_copy_preview,store_zone_jobs
 from .pantry import change_pantry
 from .recipe_media import Media
@@ -590,6 +590,8 @@ async def ws_change(hass,connection,msg):
             if platform.receipt(previous,connection.user.id,rid,payload):
                 unlocked=rt['access'].allowed(connection.user,payload.get('token'),bool(previous.get('settings',{}).get('password_hash')))
                 connection.send_result(msg['id'],projected(rt,previous,today,profile,person,unlocked=unlocked)); return
+            if offline_conflict(previous,payload):
+                connection.send_error(msg['id'],'conflict','Shopping item changed; refresh before retrying'); return
             if 'expected_revision' in payload and (type(payload['expected_revision']) is not int or payload['expected_revision']!=previous['revision']):
                 connection.send_error(msg['id'],'conflict','Data changed; refresh before retrying'); return
         except (ValueError,TypeError): connection.send_error(msg['id'],'invalid_input','Invalid request ID'); return
