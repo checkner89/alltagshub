@@ -2044,6 +2044,19 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.evaluate(()=>{window.failWallStatus=false;window.pinSet=false});
   await page.locator('[data-wall-pin-retry]').click();
   await page.locator('.wall').waitFor({state:'detached'});
+  // Named profiles filter visible data, never grant permissions, and keep the standard wall intact.
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_profiles=[{id:'kitchen',name:'Kitchen',settings:{wall_tasks:true,wall_weather:true,wall_weather_entity:'weather.home',wall_shopping:false,wall_calendar:false},people:['a'],calendars:[],order:['weather','meals','calendar','shopping'],size:'widgets'}];p.hass.states['weather.home']={entity_id:'weather.home',state:'partlycloudy',attributes:{temperature:4,temperature_unit:'°C',friendly_name:'Test weather'}};p.wallProfileId='kitchen';p.startWall()});
+  await page.locator('.wall [data-wall-weather]').waitFor();
+  assert.equal(await page.locator('.wall-person').count(),1);
+  assert.equal(await page.locator('.wall-task').count(),2);
+  assert.equal(await page.locator('.wall-side > .wall-card').count(),2);
+  assert.equal(await page.locator('.wall-side > .wall-card').first().getAttribute('data-wall-widget'),'weather');
+  assert.match(await page.locator('.wall-weather-temp').textContent(),/4 °C/);
+  assert.equal(await page.locator('.wall-body').getAttribute('data-wall-size'),'widgets');
+  assert.ok(await page.evaluate(()=>{const w=window.panel.shadowRoot.querySelector('.wall-body');return w.scrollWidth<=w.clientWidth+1}));
+  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-profile.png',import.meta.url).pathname,animations:'disabled'});
+  await page.locator('.wall-exit').click();await page.locator('.wall').waitFor({state:'detached'});
+  await page.evaluate(()=>{window.panel.wallProfileId=''});
   // A response from a previous access epoch must not reopen the wall or
   // display calendar content after an access change.
   await page.evaluate(()=>{window.deferWallCalendar=true;window.panel.startWall()});

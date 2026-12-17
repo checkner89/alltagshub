@@ -30,7 +30,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Wandmodus auf einem Tablet mit Aufgaben pro Person und Fotorahmen"></p>
 
-**Wandmodus.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Jede Person bekommt eine Spalte mit ihren Aufgaben, daneben Termine, Essen und Einkaufsliste, und die Uhr ist auch von weitem lesbar. Schaut niemand hin, wird es zum Fotorahmen aus deinem Home-Assistant-Medienordner und dimmt nachts. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant, und sie geht auch bei einem Verbindungsfehler nicht auf.
+**Wandmodus.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Jede Person bekommt eine Spalte mit ihren Aufgaben, daneben Termine, Essen und Einkaufsliste, und die Uhr ist auch von weitem lesbar. Schaut niemand hin, wird es zum Fotorahmen aus deinem Home-Assistant-Medienordner und dimmt nachts. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant, und sie geht auch bei einem Verbindungsfehler nicht auf. Inhalte, aktuelles Wetter und benannte Layouts für mehrere Tablets lassen sich in den Wandtablet-Einstellungen konfigurieren.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-de.jpg" width="100%" alt="Essensplan, Rezept und Einkaufsliste auf Smartphones"></p>
 
