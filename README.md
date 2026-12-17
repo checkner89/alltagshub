@@ -54,7 +54,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="100%" alt="Finance page with budget, savings goal and statement import"></p>
 
-**Money.** Household books with budgets per category, fixed costs, contracts and savings goals, private for each person unless you share a book. Bank statements come in as CSV or CAMT files, duplicates are recognised, and category rules like "REWE" to groceries sort the bookings for you. If you want, bookings can be fetched read only through Enable Banking with your own free account; your bank login never touches Alltagshub.
+**Money.** Household books with budgets per category, fixed costs, contracts and savings goals, private for each person unless you share a book. Bank statements come in as CSV or CAMT files, duplicates are recognised, and category rules like "REWE" to groceries sort the bookings for you. If you want, bookings can be fetched read only through Enable Banking with your own free account; your bank login never touches Alltagshub. Shared household books can track expense shares and recorded settlements. Financial planning shows possible recurring expenses and planned cash flow.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-en.jpg" width="100%" alt="Design studio in light and dark mode"></p>
 

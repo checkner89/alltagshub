@@ -2,6 +2,17 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.80.9
+
+Teilt eure Haushaltsausgaben auf und seht, welche Buchungen ihr für die kommenden Monate geplant habt.
+
+### Neu
+- **Finanzen:** Teilt gebuchte Ausgaben in einem gemeinsamen Haushaltsbuch auf und erfasst bereits erfolgte Ausgleichszahlungen.
+- **Finanzen:** Prüfe mögliche Fixkosten und geplante Geldflüsse für sechs Monate.
+
+### Technisches
+- **Finanzen:** Centgenaue Berechnungen, Zugriffsprüfungen und Regressionstestfälle ergänzt.
+
 ## 0.80.1
 
 - Vorkochen und Restemahlzeiten mit reservierten Portionen und einmaliger Zutaten- und Kostenberechnung.

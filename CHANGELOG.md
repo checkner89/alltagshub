@@ -2,6 +2,17 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.80.9
+
+Share household expenses and see what you have planned for the coming months.
+
+### New
+- **Finances:** split booked expenses in a shared household book and record payments already made between members.
+- **Finances:** see possible recurring expenses and review six months of planned cash flow.
+
+### Under the hood
+- **Finances:** add integer cent calculations, access checks and regression fixtures.
+
 ## 0.80.1
 
 - Batch cooking and linked leftover meals with reserved servings and single ingredient/cost accounting.

@@ -172,3 +172,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.9 follow-up: shared expense ledger
 - Owner-controlled persistent expense splits and manually recorded settlements in existing shared books. Member access to balances; revision checks, exact cents and duplicate ID prevention. Related splits must be removed before changing booking amounts/type or deleting bookings; related ledger records must be removed before revoking a referenced participant. Private export intentionally excludes shared identities and ledger records; portable shared ledger restore remains open. UI and acceptance pending. No release.
+
+### 0.80.9 follow-up: expense sharing UI and documentation
+- Added DE/EN finance views for ledger balances, split form and settlement entry/delete, and explicit recurring candidate template drafts. Existing finance components reused. Guides, READMEs and both changelogs updated. Intermediate notes must be consolidated under 0.81.0 before stable publication. Initial balance, portable shared ledger recovery, localized participant labels, percentage/amount UX polish, browser fixture and full CI remain open. No release.

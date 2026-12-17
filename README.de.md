@@ -54,7 +54,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-de.jpg" width="100%" alt="Finanzseite mit Budget, Sparziel und Kontoauszug-Import"></p>
 
-**Geld.** Haushaltsbücher mit Budgets je Kategorie, festen Kosten, Verträgen und Sparzielen, privat für jede Person, solange ihr ein Buch nicht teilt. Kontoauszüge kommen als CSV- oder CAMT-Datei rein, doppelte Buchungen werden erkannt, und Kategorieregeln wie „REWE“ → Lebensmittel sortieren die Buchungen für dich. Wer möchte, ruft Buchungen nur lesend über Enable Banking mit eigenem kostenlosem Konto ab; deine Bankzugangsdaten berühren Alltagshub nie.
+**Geld.** Haushaltsbücher mit Budgets je Kategorie, festen Kosten, Verträgen und Sparzielen, privat für jede Person, solange ihr ein Buch nicht teilt. Kontoauszüge kommen als CSV- oder CAMT-Datei rein, doppelte Buchungen werden erkannt, und Kategorieregeln wie „REWE“ → Lebensmittel sortieren die Buchungen für dich. Wer möchte, ruft Buchungen nur lesend über Enable Banking mit eigenem kostenlosem Konto ab; deine Bankzugangsdaten berühren Alltagshub nie. In gemeinsamen Haushaltsbüchern könnt ihr Ausgaben aufteilen und Ausgleichszahlungen erfassen. Die Finanzplanung zeigt mögliche Fixkosten und geplante Geldflüsse.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-de.jpg" width="100%" alt="Designstudio im hellen und dunklen Modus"></p>
 
