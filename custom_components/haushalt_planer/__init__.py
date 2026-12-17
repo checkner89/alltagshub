@@ -745,7 +745,8 @@ async def ws_change(hass,connection,msg):
             elif action=='reassign':
                 if 'advice_revision' in payload:
                     if type(payload['advice_revision']) is not int or payload['advice_revision']!=previous['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
-                    proposed=next((r for r in task_advice(previous,today,30) if r['id']==payload.get('id')),None)
+                    presence={p['entity']:s.state for p in previous['people'] if p.get('presence_planning') and (s:=hass.states.get(p.get('entity',''))) is not None and connection.user.permissions.check_entity(p['entity'],POLICY_READ)}
+                    proposed=next((r for r in task_advice(previous,today,30,presence) if r['id']==payload.get('id')),None)
                     if not proposed or not proposed['suggested'] or proposed['suggested']['id']!=payload.get('person'): raise ValueError('Vorschlag nicht mehr verfügbar.')
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in effective_people(data) if p['id']==who),None)
                 if not row or closed(row) or (row.get('assignment_kind')=='device' and not row['minutes'] and who) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
@@ -1623,7 +1624,8 @@ async def ws_platform(hass,connection,msg):
             if action=='household_advice':
                 if not connection.user.is_admin:
                     connection.send_error(msg['id'],'unauthorized','Administrator required'); return
-                result={'items':task_advice(rt['data'],dt_util.now().date()),'revision':rt['data']['revision']}
+                presence={p['entity']:s.state for p in rt['data']['people'] if p.get('presence_planning') and (s:=hass.states.get(p.get('entity',''))) is not None and connection.user.permissions.check_entity(p['entity'],POLICY_READ)}
+                result={'items':task_advice(rt['data'],dt_util.now().date(),presence=presence),'revision':rt['data']['revision']}
                 if p.get('include_devices') is True:
                     user=await hass.auth.async_get_user(connection.user.id)
                     if not policy.valid_user(user) or not user.is_admin:

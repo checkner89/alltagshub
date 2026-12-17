@@ -7,7 +7,7 @@ from datetime import date
 from fractions import Fraction
 import re
 import unicodedata
-from .planner import effective_people, available_on, closed, monday
+from .planner import effective_people, available_on, closed, monday, eligible_for, presence_status, preferences, on_vacation
 from .ingredients import ingredient_report
 
 def normalize(text):
@@ -51,7 +51,7 @@ def shopping_preview(data,start,today,suggestions):
             "total":sum(r["missing"]>0 and not r["unit_conflict"] for r in report["items"]),
             "manual":report["manual_count"]+len(report["missing_recipes"])}
 
-def task_advice(data,today,limit=20):
+def task_advice(data,today,limit=20,presence=None):
     if type(limit) is not int or not 1<=limit<=30: raise ValueError("Invalid limit")
     rows=data.get("weeks",{}).get(monday(today).isoformat(),[])
     people={p["id"]:p for p in effective_people(data)}
@@ -75,13 +75,16 @@ def task_advice(data,today,limit=20):
         choices=[]
         current=people.get(r.get("person"))
         # Never suggest changing completed, historical, manual or fixed assignments.
-        if due>=today and not r.get("manual") and not t.get("fixed"):
+        if due>=today and not r.get("manual") and t.get('allocation')!='pool' and t.get('assignment_kind')!='device' and (not t.get('fixed') or t.get('substitutes')) and not on_vacation(data,due):
             for pid,p in people.items():
-                if pid==r.get("person") or not available_on(p,due): continue
+                if pid==r.get('person') or not eligible_for(t,p,due,True): continue
+                if due==today and p.get('presence_planning') and presence_status(p,presence)!='home': continue
+                if t.get('fixed') and current and eligible_for(t,current,due) and not (due==today and current.get('presence_planning') and presence_status(current,presence)=='away'): continue
                 after=loads[pid]+r["minutes"]
                 if p.get("budget") and after>p["budget"]: continue
                 target_score=score(p,after)
-                if current:
+                current_unavailable=current and (not available_on(current,due) or due==today and current.get('presence_planning') and presence_status(current,presence)=='away')
+                if current and not current_unavailable:
                     before_gap=abs(score(current,loads[current["id"]])-score(p,loads[pid]))
                     after_gap=abs(score(current,loads[current["id"]]-r["minutes"])-target_score)
                     if target_score>=score(current,loads[current["id"]]) or after_gap>=before_gap: continue
@@ -96,7 +99,8 @@ def task_advice(data,today,limit=20):
                                 "after":after,"budget":people[pid].get("budget",0),
                                 "day_before":day_load,"day_after":day_load+r["minutes"],
                                 "source_before":loads[current["id"]] if current else None,
-                                "source_after":loads[current["id"]]-r["minutes"] if current else None}
+                                "source_after":loads[current["id"]]-r["minutes"] if current else None,
+                                "reason":"substitute" if t.get('fixed') and pid!=t['fixed'] else "presence" if current and due==today and current.get('presence_planning') and presence_status(current,presence)=='away' else "fair"}
         result.append((rank,entry))
     return [entry for _,entry in sorted(result,key=lambda x:x[0])[:limit]]
 

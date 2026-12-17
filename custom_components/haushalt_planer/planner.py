@@ -204,7 +204,7 @@ def clean_reminder(value):
     def clock(v):
         if not isinstance(v,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',v): raise ValueError('Ungültige Erinnerungszeit.')
         return v
-    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet','gamification','manual_reminders','warranty','meal_gap','unassigned','shopping_pending','home_only')}
+    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet','gamification','manual_reminders','warranty','meal_gap','unassigned','shopping_pending','home_only','priority_only','private_push')}
     if any(type(v) is not bool for v in flags.values()): raise ValueError('Ungültige Erinnerung.')
     start=clock(value.get('quiet_start','22:00')); end=clock(value.get('quiet_end','07:00'))
     if flags['quiet'] and start==end: raise ValueError('Ruhezeit benötigt unterschiedliche Uhrzeiten.')
@@ -279,7 +279,8 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
         if cfg.get('home_only') and presence_status(person,presence)!='home': continue
         if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
         lang=cfg['language'] if cfg['language']!='auto' else push_language(language)
-        own=[r for r in rows if r['person']==person['id']]
+        task_priorities={t['id']:t.get('priority','normal') for t in data['tasks']}
+        own=[r for r in rows if r['person']==person['id'] and (not cfg.get('priority_only') or task_priorities.get(r['task'])=='high')]
         extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
         if extra and clock==cfg['time']:
             key=person['id']+':daily'
@@ -298,10 +299,13 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
             key=person['id']+':'+kind
             if clock!=when or not selected or sent.get(key)==stamp: continue
             title=tx(lang,'Haushalt – heute','Household – today') if kind=='daily' else tx(lang,'Haushalt – noch offen','Household – still open')
-            ordered=sorted(selected,key=lambda r:(r['date'],r['name']))
+            ordered=sorted(selected,key=lambda r:({'high':0,'normal':1,'low':2}.get(task_priorities.get(r['task'],'normal'),1),r['date'],r['name']))
             message='\n'.join('• '+r['name'][:100] for r in ordered[:10])
             if len(ordered)>10: message+='\n+'+str(len(ordered)-10)+(tx(lang,' weitere',' more'))
             jobs.append({'key':key,'service':cfg['service'],'title':title,'message':message})
+    for job in jobs:
+        owner=next((x for x in data['people'] if x['id']==job['key'].rsplit(':',1)[0]),None)
+        if owner and owner.get('reminder',{}).get('private_push'): job['message']=tx(job.get('language',push_language(language)),'Bitte öffne Alltagshub für deine Erinnerungen.','Open Alltagshub to review your reminders.')
     combined={}
     for job in jobs:
         who=job['key'].rsplit(':',1)[0]
@@ -356,12 +360,12 @@ def self_assign(data,row_id,person_id,release,today):
     row=next((r for rows in data['weeks'].values() for r in rows if r['id']==row_id),None)
     if not person or not row or closed(row) or row.get('backlog_archived') or (row.get('assignment_kind')=='device' and not row['minutes']) or row['date']> (monday(today)+timedelta(days=6)).isoformat(): raise ValueError('Offene Aufgabe nicht gefunden.')
     task=next((t for t in data['tasks'] if t['id']==row['task']),None)
-    if not task or (task.get('fixed') and task['fixed']!=person_id): raise ValueError('Aufgabe ist fest zugeteilt.')
+    if not task or (task.get('fixed') and task['fixed']!=person_id and person_id not in task.get('substitutes',[])): raise ValueError('Aufgabe ist fest zugeteilt.')
     if release:
         if row['person']!=person_id or task.get('fixed'): raise ValueError('Nur eigene flexibel zugeteilte Aufgaben können freigegeben werden.')
         row.update(person='',person_name='Nicht zugeteilt',manual=True)
     else:
-        if row['person'] or not available_on(person,max(today,date.fromisoformat(row['date']))): raise ValueError('Aufgabe bereits vergeben oder Person nicht verfügbar.')
+        if row['person'] or not eligible_for(task,person,max(today,date.fromisoformat(row['date'])),True): raise ValueError('Aufgabe bereits vergeben oder Person nicht verfügbar.')
         row.update(person=person_id,person_name=person['name'],manual=True)
 
 def clean_checklist(value):
@@ -398,6 +402,43 @@ def clean_food(value):
         if text.strip(): result[key]=text.strip()
     return result
 
+def planning_tags(value):
+    if not isinstance(value,list) or len(value)>20 or any(not isinstance(x,str) or not x.strip() or len(x.strip())>40 for x in value): raise ValueError('Ungültige Fähigkeiten.')
+    return sorted(set(x.strip().casefold() for x in value))
+
+def assignment_rule(task,ids):
+    mode=task.get('allocation','fair')
+    if mode not in ('fair','rotation','pool'): raise ValueError('Ungültige Aufgabenverteilung.')
+    substitutes=task.get('substitutes',[])
+    if not isinstance(substitutes,list) or len(substitutes)>MAX_PEOPLE or any(not isinstance(x,str) or x not in ids for x in substitutes) or len(set(substitutes))!=len(substitutes): raise ValueError('Ungültige Vertretung.')
+    required=planning_tags(task.get('required_skills',[]))
+    if mode=='pool' and (task.get('fixed') or task.get('assignment_kind')=='device'): raise ValueError('Aufgabenpool benötigt flexible Personen-Zuordnung.')
+    return {**({'allocation':mode} if mode!='fair' else {}),**({'substitutes':substitutes} if substitutes else {}),**({'required_skills':required} if required else {})}
+
+def eligible_for(task,person,day,allow_substitute=False):
+    if not available_on(person,day): return False
+    if not set(task.get('required_skills',[]))<=set(person.get('skills',[])): return False
+    return not task.get('fixed') or task['fixed']==person['id'] or allow_substitute and person['id'] in task.get('substitutes',[])
+
+def choose_candidates(task,people,days,week,load):
+    if task.get('allocation')=='pool' or task.get('assignment_kind')=='device' and not task['minutes']: return []
+    def fits(person): return not person.get('budget') or load[person['id']]+task['minutes']<=person['budget']
+    candidates=[(d,p) for d in days for p in people.values() if eligible_for(task,p,week+timedelta(days=d)) and fits(p)]
+    if not candidates and task.get('fixed') and task.get('substitutes'):
+        candidates=[(d,p) for d in days for p in people.values() if eligible_for(task,p,week+timedelta(days=d),True) and fits(p)]
+    return candidates
+
+def rotation_counts(data,task,week,rows):
+    counts={}
+    if task.get('allocation')!='rotation': return counts
+    for key,items in data['weeks'].items():
+        if (week-timedelta(weeks=12)).isoformat()<=key<week.isoformat():
+            for r in items:
+                if r['task']==task['id'] and not r.get('skipped') and r.get('person'): counts[r['person']]=counts.get(r['person'],0)+1
+    for r in rows:
+        if r['task']==task['id'] and not r.get('skipped') and r.get('person'): counts[r['person']]=counts.get(r['person'],0)+1
+    return counts
+
 def clean(people,tasks,today=None):
     today=today or date.today()
     if not isinstance(people,list) or not isinstance(tasks,list) or len(people)>MAX_PEOPLE or len(tasks)>MAX_TASKS: raise ValueError(f'Maximal {MAX_PEOPLE} Personen und {MAX_TASKS} Aufgaben.')
@@ -424,7 +465,7 @@ def clean(people,tasks,today=None):
             periods.append({'start':start,'end':end})
         entity=x.get('entity','')
         if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
-        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'avatar':clean_avatar(x['avatar'])} if x.get('avatar') else {}),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'skills':planning_tags(x['skills'])} if x.get('skills') else {}),**({'task_preferences':planning_tags(x['task_preferences'])} if x.get('task_preferences') else {}),**({'presence_planning':True} if x.get('presence_planning') is True else {}),**({'avatar':clean_avatar(x['avatar'])} if x.get('avatar') else {}),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
     p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
@@ -437,6 +478,7 @@ def clean(people,tasks,today=None):
         if not planned:
             t.append(base)
             continue
+        base.update(assignment_rule(x,ids))
         allowed=days(x.get('days',[])); count=num(x.get('count',1),1,7); fixed=x.get('fixed') or ''
         mode=x.get('mode','weekly')
         if mode not in ('weekly','daily','monthly','once','after'): raise ValueError('Ungültiges Wiederholungsintervall.')
@@ -602,8 +644,9 @@ def ensure_after(data,today):
         if not t.get('vacation_keep') and on_vacation(data,when): continue
         device_only=t.get('assignment_kind')=='device' and not t['minutes']
         load={i:sum(r['minutes'] for r in rows if r['person']==i and not r.get('skipped')) for i in people}
-        options=[] if device_only else [p for p in people.values() if available_on(p,when) and (not t['fixed'] or t['fixed']==p['id'])]
-        who=min(options,key=lambda p:(load[p['id']],p['id']))['id'] if options else ''
+        options=[p for _,p in choose_candidates(t,people,[day],week,load)]
+        rotations=rotation_counts(data,t,week,rows)
+        who=min(options,key=lambda p:(rotations.get(p['id'],0),load[p['id']],p['id']))['id'] if options else ''
         rid=f"{t['id']}:{key}:{day}:after:{target.isoformat()}"
         rows.append({'id':rid,'after_next':True,**checklist_fields(t),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],**device_assignment_fields(t),'date':when.isoformat(),'person':who,'person_name':people[who]['name'] if who else t.get('assigned_device') or 'Nicht zugeteilt','done':False})
         rows.sort(key=lambda x:(x['date'],x['name'],x['id'])); changed=True
@@ -754,7 +797,7 @@ def generate(data,week,existing=None,start=None):
     for r in existing or []:
         if closed(r) or r['date']<start.isoformat() or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
-        if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in planned_days(t)[0] or day in prev or len(prev)>=planned_days(t)[1] or (who and (who not in people or not available_on(people[who],date.fromisoformat(r['date'])))): continue
+        if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in planned_days(t)[0] or day in prev or len(prev)>=planned_days(t)[1] or (who and who not in people): continue
         row=dict(r,name=t['name'],description=t.get('description',''),room_id=t.get('room_id',''),room_name=t.get('room_name',''),minutes=t['minutes'],person_name=people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),**device_assignment_fields(t),**checklist_fields(t,r))
         preserve(row)
     for t in sorted((t for t in data['tasks'] if is_planned(t)),key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
@@ -764,13 +807,14 @@ def generate(data,week,existing=None,start=None):
         for _ in range(max(0,count-len(prev))):
             available=[d for d in allowed if d not in prev and (t.get('mode')=='once' or week+timedelta(days=d)>=start)]
             if not available: break
-            candidates=[(d,p) for d in available for p in people.values() if not (t.get('assignment_kind')=='device' and not t['minutes']) and available_on(p,week+timedelta(days=d)) and (not t['fixed'] or t['fixed']==p['id']) and (not p.get('budget',0) or load[p['id']]+t['minutes']<=p['budget'])]
+            candidates=choose_candidates(t,people,available,week,load)
+            rotations=rotation_counts(data,t,week,rows)
             def spacing(d): return min((abs(d-v) for v in prev),default=7)
             if candidates:
-                d,p=min(candidates,key=lambda x:((load[x[1]['id']]+t['minutes'])/capacity[x[1]['id']],history[x[1]['id']]/capacity[x[1]['id']],0 if x[0] in x[1].get('homeoffice',[]) else 1,-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),x[0],x[1]['id']))
+                d,p=min(candidates,key=lambda x:(rotations.get(x[1]['id'],0),(load[x[1]['id']]+t['minutes'])/capacity[x[1]['id']],history[x[1]['id']]/capacity[x[1]['id']],0 if set(t.get('required_skills',[]))&set(x[1].get('task_preferences',[])) else 1,0 if x[0] in x[1].get('homeoffice',[]) else 1,-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),x[0],x[1]['id']))
                 who=p['id']; name=p['name']; load[who]+=t['minutes']; daily[who,d]=daily.get((who,d),0)+t['minutes']
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name=t.get('assigned_device') or 'Nicht zugeteilt'
-            prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),**({'device_suppressed':True} if (old_by_id.get(rid) or {}).get('device_suppressed') else {}),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],**device_assignment_fields(t),'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False})
+            prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),**({'device_suppressed':True} if (old_by_id.get(rid) or {}).get('device_suppressed') else {}),'task':t['id'],'name':t['name'],'description':t.get('description',''),'room_id':t.get('room_id',''),'room_name':t.get('room_name',''),'minutes':t['minutes'],**device_assignment_fields(t),'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False,**({'assignment_reason':'pool' if t.get('allocation')=='pool' else 'device' if t.get('assignment_kind')=='device' and not t['minutes'] else 'unavailable' if not who else 'substitute' if t.get('fixed') and who!=t['fixed'] else 'fixed' if t.get('fixed') else 'rotation' if t.get('allocation')=='rotation' else 'fair'} if t.get('allocation') or t.get('substitutes') or t.get('required_skills') else {})})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
 MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit')
 
