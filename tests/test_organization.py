@@ -22,6 +22,16 @@ class OrganizationTests(unittest.TestCase):
         self.assertEqual(self.data['maintenance'][0]['interval'],3)
         unlink_inventory_rooms(self.data,[])
         self.assertEqual(row['room_id'],'')
+    def test_inventory_entity_and_parts(self):
+        p={'action':'inventory_add','name':'Filter','entity':'sensor.runtime','parts':[{'name':'Replacement','quantity':1,'minimum':2}]}
+        change_organization(self.data,p,self.today)
+        row=self.data['inventory'][0]
+        self.assertEqual(row['parts'][0]['minimum'],2)
+        change_organization(self.data,{'action':'inventory_maintenance','id':row['id'],'version':row['version'],'template':'filter','title':'Replace filter','due':'2027-01-01'},self.today)
+        self.assertEqual(self.data['maintenance'][0]['entity'],'sensor.runtime')
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'parts':[{'name':'Bad','quantity':-1}]})
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'entity':'invalid'})
+
     def test_exact_reminder_and_version(self):
         change_organization(self.data,{'action':'reminder_add','title':'Pickup','date':'2026-12-01','time':'08:30'},self.today)
         r=self.data['household_reminders'][0]

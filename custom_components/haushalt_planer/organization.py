@@ -41,7 +41,17 @@ def clean_inventory(data,p):
     if bought and warranty and warranty<bought: raise ValueError('Warranty before purchase')
     docs=p.get('documents',[])
     if not isinstance(docs,list) or len(docs)>10 or not all(isinstance(x,dict) for x in docs): raise ValueError('Invalid document references')
-    return {'name':txt(p.get('name'),120,True),'category':category,'room_id':room,'brand':txt(p.get('brand',''),100),'model':txt(p.get('model',''),100),'serial':txt(p.get('serial',''),120),'purchase_date':bought,'warranty_until':warranty,'note':txt(p.get('note',''),1500),'documents':[{'name':txt(x.get('name'),120,True),'reference':doc_reference(x.get('reference',''))} for x in docs]}
+    entity=txt(p.get('entity',''),255)
+    if entity and not re.fullmatch(r'[a-z0-9_]+\.[a-z0-9_]+',entity): raise ValueError('Invalid entity')
+    parts=p.get('parts',[])
+    if not isinstance(parts,list) or len(parts)>30 or not all(isinstance(x,dict) for x in parts): raise ValueError('Invalid parts')
+    clean_parts=[]
+    for part in parts:
+        quantity=part.get('quantity',0)
+        minimum=part.get('minimum',0)
+        if type(quantity) is not int or type(minimum) is not int or not 0<=quantity<=100000 or not 0<=minimum<=100000: raise ValueError('Invalid stock')
+        clean_parts.append({'name':txt(part.get('name'),120,True),'quantity':quantity,'minimum':minimum})
+    return {'entity':entity,'parts':clean_parts,'name':txt(p.get('name'),120,True),'category':category,'room_id':room,'brand':txt(p.get('brand',''),100),'model':txt(p.get('model',''),100),'serial':txt(p.get('serial',''),120),'purchase_date':bought,'warranty_until':warranty,'note':txt(p.get('note',''),1500),'documents':[{'name':txt(x.get('name'),120,True),'reference':doc_reference(x.get('reference',''))} for x in docs]}
 REPEAT_DAYS={'none':0,'daily':1,'weekly':7,'fortnightly':14}
 def clean_reminder(p):
     clock=txt(p.get('time',''),5)
@@ -99,7 +109,7 @@ def change_organization(data,p,today,actor='',now=None):
         title=txt(p.get('title'),120,True)
         due=day(p.get('due'),True)
         if any(not x['archived'] and not x['completed'] and x['name']==title and x['room_id']==row['room_id'] for x in data.get('maintenance',[])): raise ValueError('Maintenance already exists')
-        change_maintenance(data,{'action':'maintenance_add','name':title,'category':category,'unit':unit,'interval':interval,'due':due,'room_id':row['room_id'],'note':row['name']},today,actor)
+        change_maintenance(data,{'action':'maintenance_add','name':title,'category':category,'unit':unit,'interval':interval,'due':due,'room_id':row['room_id'],'note':row['name'],'entity':row.get('entity','')},today,actor)
     row['version']+=1
 def inventory_view(data):
     rooms={x['id']:x['name'] for x in data.get('rooms',[])}

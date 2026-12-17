@@ -181,3 +181,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.9 follow-up: archive activation and category comparison
 - Validated pseudonymised shared ledger archives retained on private restore, explicit owner mapping to existing authorized book members, no automatic grants. Added booked category month-on-month comparison, DE/EN UI, guide and changelog, regression fixture. Exact-head tests and browser acceptance remain pending. No release.
+
+### 0.80.10 checkpoint – inventory links and consumables
+- Extended existing inventory validation and backup-compatible records with optional HA entity and bounded manual spare-part stock/minimum counts. Inventory maintenance templates inherit the entity. Reset operating counter baseline when threshold changes or completion has no valid reading, preventing immediate repeated due events from stale baselines. Added regression fixture. UI, docs, sensor-unit/threshold work, pets and complete acceptance pending. No release.
