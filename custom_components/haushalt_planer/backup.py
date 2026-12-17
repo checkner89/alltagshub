@@ -109,6 +109,7 @@ def validated(data,scope,current,today):
                 check(start<=day(x['date'])<=start+timedelta(days=6))
                 row={k:txt(x.get(k,''),4000 if k=='description' else 240,k in ('id','task','name')) for k in ('id','task','name','description','room_id','room_name','date','person','person_name')}
                 row['minutes']=integer(x['minutes'],0 if x.get('assignment_kind')=='device' else 1,480); row['done']=flag(x['done'])
+                if 'reward_points' in x: row['reward_points']=integer(x['reward_points'],-1,1000)
                 if x.get('assignment_kind')=='device':
                     row['assignment_kind']='device'; row['assigned_device']=txt(x.get('assigned_device'),150)
                     row['machine_minutes']=integer(x.get('machine_minutes',0),0,1440)
