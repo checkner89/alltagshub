@@ -195,3 +195,5 @@ Ein optionaler Entwicklungsadapter unterstützt einen bestätigten, lesenden Tan
 Optionale Tandoor-Rezept- und Grocy-Vorratsimporte bieten ausdrückliche Vorschauen ohne Schreibzugriff auf die Quelle.
 
 Optionale HA-To-do-Importe, Kalenderanzahlen und ein separater lesender MCP-Werkzeugsatz erweitern Connected Household.
+
+Die Tagesübersicht nutzt einen kompakten Fortschrittsbalken. Lageroptionen für Vorräte stehen gebündelt unter den weiteren Details.

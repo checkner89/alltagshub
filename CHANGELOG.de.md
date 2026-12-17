@@ -9,6 +9,9 @@ Lies die Navigation auf Smartphones und Tablets leichter.
 ### Verbessert
 - **Navigation:** Lange Beschriftungen umbrechen und den Tastaturfokus deutlicher erkennen.
 
+- **Startseite:** Kompakter Fortschrittsbalken ohne doppelte Anzeige offener Aufgaben.
+- **Vorräte:** Lagerart und Einfrierdatum unter weiteren Details bündeln.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.

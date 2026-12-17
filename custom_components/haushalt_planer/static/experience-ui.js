@@ -123,15 +123,14 @@ function weeklyOutlookUI(p,t,tasks){
  const model=householdWeekOutlook(p.data);if(!model?.days.some(x=>x.open))return;
  const details=el(p,'details');details.className='smart-week-outlook';details.dataset.experienceDisclosure='smart-week-outlook';details.open=record(p).disclosures?.['smart-week-outlook']??false;
  details.append(el(p,'summary',t('Restliche Woche im Blick','Rest of the week at a glance')),el(p,'small',model.personal?t('Deine offenen Aufgaben ab heute','Your open tasks from today'):t('Freigegebene offene Aufgaben ab heute','Accessible open tasks from today')));
- const fmt=new Intl.DateTimeFormat(t('de-DE','en-GB'),{weekday:'short',timeZone:'UTC'});
  const rows=el(p,'div');rows.className='smart-week-rows';
  for(const item of model.days){
   const row=el(p,'div');row.className='smart-review-row';
-  const date=fmt.format(new Date(item.date+'T12:00:00Z'))+' · '+displayDate(item.date),copy=el(p,'div');copy.append(el(p,'strong',date),el(p,'small',String(item.open)+' '+t('offen','open')+(item.unassigned?' · '+item.unassigned+' '+t('ohne Zuweisung','unassigned'):'')));
+  const date=displayDate(item.date),copy=el(p,'div');copy.append(el(p,'strong',date),el(p,'small',String(item.open)+' '+t('offen','open')+(item.unassigned?' · '+item.unassigned+' '+t('ohne Zuweisung','unassigned'):'')));
   row.append(copy,el(p,'small',item.unknown?t('Bekannt: ','Known: ')+formatDuration(item.minutes):formatDuration(item.minutes)));rows.append(row);
  }
  const busiest=[...model.days].filter(x=>x.open&&!x.unknown).sort((a,b)=>b.minutes-a.minutes||a.date.localeCompare(b.date))[0];
- if(busiest?.minutes>0)details.append(el(p,'small',t('Meiste bekannte offene Planungszeit: ','Most known open planned time: ')+fmt.format(new Date(busiest.date+'T12:00:00Z'))+' · '+displayDate(busiest.date)+' · '+formatDuration(busiest.minutes)));
+ if(busiest?.minutes>0)details.append(el(p,'small',t('Meiste bekannte offene Planungszeit: ','Most known open planned time: ')+displayDate(busiest.date)+' · '+formatDuration(busiest.minutes)));
  details.append(rows);tasks.append(details);
 }
 function stockReviewUI(p,t,main){
@@ -940,8 +939,8 @@ function workspaceDashboard(p,t,main,summary){
   const familyPlan=main.querySelector('.family-plan-shortcut');if(familyPlan)family.append(familyPlan);if(people.length||familyPlan)column.append(family)
  }
  const familyPlan=main.querySelector(':scope > .family-plan-shortcut');if(familyPlan){if(cards.family)column.append(familyPlan);else familyPlan.remove()}
- const oldHead=section.querySelector(':scope>.experience-today-heading');const tasksTitle=tasks.querySelector('h3');if(tasksTitle)tasksTitle.replaceWith(workspaceHead(p,'my-tasks',t('Aufgaben heute','Today’s tasks'),summary.open?String(summary.open)+' '+t('noch offen','still open'):'',workspaceArrow(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person&&(!p.dashboardLayout?.person||p.dashboardLayout.person===data.self_person)?'my-tasks':'week'))));oldHead?.remove();
- const progress=tasks.querySelector('.premium-today-progress'),native=progress?.querySelector('progress');if(progress&&native){const value=Math.round(native.value/native.max*100),dial=el(p,'div'),center=el(p,'div');dial.className='workspace-dial';center.className='workspace-dial-copy';const ns='http://www.w3.org/2000/svg',svg=p.ownerDocument.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 160 160');svg.setAttribute('aria-hidden','true');for(const [color,dash] of [['var(--soft)',null],['var(--accent)',String(value)+' 100']]){const circle=p.ownerDocument.createElementNS(ns,'circle');for(const [k,v] of Object.entries({cx:'80',cy:'80',r:'69',fill:'none',stroke:color,'stroke-width':'7','stroke-linecap':'round',pathLength:'100'}))circle.setAttribute(k,v);if(dash!==null)circle.setAttribute('stroke-dasharray',dash);svg.append(circle)}center.append(el(p,'strong',String(value)+' %'),el(p,'small',String(native.value)+' '+t('von','of')+' '+String(native.max)+' '+t('erledigt','completed')));dial.append(svg,center);progress.replaceChildren(dial,native);const stats=tasks.querySelector('.experience-today-counts');if(stats)stats.after(progress)}
+ const oldHead=section.querySelector(':scope>.experience-today-heading');const tasksTitle=tasks.querySelector('h3');if(tasksTitle)tasksTitle.replaceWith(workspaceHead(p,'my-tasks',t('Aufgaben heute','Today’s tasks'),'',workspaceArrow(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person&&(!p.dashboardLayout?.person||p.dashboardLayout.person===data.self_person)?'my-tasks':'week'))));oldHead?.remove();
+ const progress=tasks.querySelector('.premium-today-progress'),stats=tasks.querySelector('.experience-today-counts');if(progress&&stats)stats.after(progress);
  const calendar=secondary.querySelector('.experience-today-calendar');if(calendar){column.prepend(calendar);const head=calendar.querySelector('.head');if(head){const original=head.querySelector('h3');head.replaceWith(workspaceHead(p,'week',original?.textContent||t('Kalender','Calendar'),'',workspaceArrow(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week'))))}
  }
  const addQuick=(key,caption,target)=>{if(!p.quickOptions?.().some(([k])=>k===key))return;const b=btn(p,caption,()=>{if(permitted(p)&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.())p.quickCreate(key)});b.className='workspace-add';b.disabled=p.busy;target.append(b)};
@@ -1123,7 +1122,7 @@ function pantryWorkspace(p,t,main){
  main.classList.add('kitchen-pantry-page');
  const lookup=key=>fields.querySelector('[data-pantry-field="'+key+'"]')?.closest('label');
  const core=['name','quantity','unit','category'].map(lookup).filter(Boolean);
- const stock=['minimum','warning','target','list_id'].map(lookup).filter(Boolean),extra=['location','expiry','note'].map(lookup).filter(Boolean),auto=lookup('auto_restock');
+ const stock=['minimum','warning','target','list_id'].map(lookup).filter(Boolean),extra=['location','storage','frozen_on','expiry','note'].map(lookup).filter(Boolean),auto=lookup('auto_restock');
  fields.classList.add('pantry-core-fields');
  const advanced=disclosure(p,'pantry-advanced',t('Bestandsregeln & weitere Details','Stock rules & more details'),[...stock,...extra,auto],!!p.pantryDraft?.id||!!p.pantryDraft?.auto_restock);
  if(advanced){

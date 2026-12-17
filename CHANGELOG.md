@@ -9,6 +9,9 @@ Make navigation easier to read on phones and tablets.
 ### Improved
 - **Navigation:** wrap long shortcut labels and strengthen visible keyboard focus.
 
+- **Dashboard:** use a compact daily progress bar and remove the duplicate open-task count.
+- **Pantry:** group storage and freezer details with advanced fields.
+
 ## 0.80.12
 
 Recover selected household settings from local automatic snapshots without replacing household records.

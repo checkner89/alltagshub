@@ -584,6 +584,8 @@ export const TASK_WORKSPACE_CSS=`.project-toolbar{display:grid;gap:12px}.project
 
 // 0.77.0: page studio on every page, own pages and field errors next to the field.
 export const RELEASE077_CSS=String.raw`
+:host main .experience-today details>summary:not(#x){min-height:44px;box-sizing:border-box}
+
 :host main .field-error{display:block;margin-top:6px;color:var(--danger);font-size:var(--fs-caption,13px);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 :host main :is(input,select,textarea)[aria-invalid=true]:not(#x){border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
 :host main .pageintro{scroll-margin-top:80px}

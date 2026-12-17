@@ -1023,3 +1023,7 @@ In **Settings → Backup & restore**, load the automatic settings history, adjus
 
 ### Bottom navigation on small screens
 On phones and touch tablets, long shortcut labels can wrap instead of being cut off. The content reserves space for the dock. On short landscape screens the compact horizontal bar remains in use.
+
+
+### Daily progress and pantry
+The Today card shows completion in a horizontal progress bar. Open tasks are counted once. In Pantry, enter item, quantity, unit and category first; expand Stock rules & more details for storage type and the optional freezer date.

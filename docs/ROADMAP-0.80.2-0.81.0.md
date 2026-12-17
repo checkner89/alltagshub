@@ -241,3 +241,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.13 checkpoint: responsive navigation
 - Recovered R5 and the 16 December audit; AH-08 is covered by expanded synthetic phone/tablet/desktop fixtures with authenticated mobile UI, touch and device screen dimensions in DE/EN and both themes. The dock now wraps long shortcut labels, uses the 12 px micro scale and a stronger focus ring. Browser acceptance and screenshots are pending. No release.
+
+### 0.80.13 checkpoint: simplify daily overview and pantry
+- Quality run 50049295425: Python 403/403, JS 364/364, browser 382/390. Marketplace and Android passed. Replaced redundant daily progress dial with native horizontal progress, removed duplicate open count and weekday duplication, moved storage/freezer fields into advanced pantry disclosure (AH-05 partial), strengthened dashboard disclosure targets. Updated browser assertions for four core fields, storage and localized product history. Exact-head tests and actual screenshot comparison pending. No release.

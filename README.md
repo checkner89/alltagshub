@@ -195,3 +195,5 @@ An optional development adapter supports a confirmed, read-only Tandoor recipe i
 Optional Tandoor recipe and Grocy stock imports offer explicit previews without upstream writes.
 
 Optional native HA to-do imports, calendar counts and a separate read-only MCP tool set extend Connected Household.
+
+The daily task overview uses a compact progress bar. Pantry storage options are grouped under additional details.

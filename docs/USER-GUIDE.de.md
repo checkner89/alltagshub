@@ -1026,3 +1026,7 @@ Unter **Einstellungen → Datensicherung & Wiederherstellung** lädst du den aut
 
 ### Untere Navigation auf kleinen Geräten
 Auf Smartphones und Touch-Tablets können lange Beschriftungen der Schnellzugriffe umbrechen, statt abgeschnitten zu werden. Die Inhalte lassen Platz für die Navigationsleiste. Im niedrigen Querformat bleibt die kompakte horizontale Leiste erhalten.
+
+
+### Tagesfortschritt und Vorräte
+Die Heute-Karte zeigt den Fortschritt als Balken. Offene Aufgaben werden einmal gezählt. Erfasse bei Vorräten zuerst Artikel, Bestand, Einheit und Kategorie. Lagerart und optionales Einfrierdatum findest du unter Bestandsregeln & weitere Details.

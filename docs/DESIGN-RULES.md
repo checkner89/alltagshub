@@ -157,3 +157,7 @@ Monthly planning uses a seven-column grid on larger screens and a single-column 
 
 ### Mobile navigation (0.80.13)
 Phone and touch-tablet dock labels use the shared 12 px micro size, wrap rather than truncate, and remain within their own shortcut. The dock reserves 84 px plus the safe area in portrait/tablet mode; the compact landscape layout remains unchanged. Visible keyboard focus uses a 3 px outline.
+
+
+### Compact dashboard and pantry (0.80.13)
+Use a native horizontal progress bar for daily task completion, not a second circular graphic. Show open counts once in the metric row. Keep four core pantry fields; storage type and conditional freezer date belong in the storage disclosure. Dashboard disclosure targets are at least 44 px.
