@@ -61,7 +61,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P2 | Kochfortschritt wiederherstellen | Code: innerhalb der aktuellen Panel-Sitzung |
 | P2 | Bilder und Hinweise je Schritt | Code |
 | P2 | Benötigte Geräte anzeigen | Code: Geräte als Textliste |
-| P2 | Kochen bestätigen, Vorratsverbrauch prüfen | Teilweise: Kochhistorie; keine Abbuchung |
+| P2 | Kochen bestätigen, Vorratsverbrauch prüfen | Code: serverseitige Mengen-/Chargenvorschau, Auswahl einzelner Chargen, ausdrückliche Bestätigung und revisionsgeprüfte atomare Verbrauchsbuchung samt Kochhistorie; mehrdeutige Einheiten manuell prüfen |
 | P3 | Sprachsteuerung für Schritt und Timer | Code: explizite Mikrofonaktivierung, begrenzte DE/EN-Befehle für vor/zurück und Timer starten/stoppen (1–60 Minuten), Browser-Fallback auf Tasten |
 
 ## Import und Integration (8)

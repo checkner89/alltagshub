@@ -917,3 +917,6 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 
 **Meine Kochnotizen:** Öffne ein Rezept und wähle Notizen anzeigen oder + Erfahrungsbericht. Mehrere persönliche Berichte können erstellt, bearbeitet und gelöscht werden. Sie sind an dein angemeldetes HA-Benutzerkonto gebunden, werden separat auf dem HA-Server gespeichert und sind nicht Bestandteil gemeinsamer Rezeptdateien oder Haushalts-Backups.
+
+
+**Vorratsverbrauch beim Kochen:** Wähle im Kochmodus Verbrauch prüfen. Alltagshub skaliert eindeutig zuordenbare Zutaten auf die gewählten Portionen und schlägt passende Chargen (frühestes MHD zuerst) vor. Prüfe Fehlmengen und unklare Zutaten, wähle tatsächlich verwendete Chargen und bestätige Kochen speichern & Auswahl abbuchen. Änderungen des Vorrats erfordern eine neue Vorschau. Die Einkaufsliste wird nicht verändert. Alternativ kannst du weiterhin nur die Kochhistorie erfassen.

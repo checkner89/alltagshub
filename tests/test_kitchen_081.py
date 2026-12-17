@@ -228,3 +228,20 @@ class CookingJournalTests(unittest.TestCase):
         self.assertEqual(updated['version'],2)
         with self.assertRaises(ValueError): personal_cooking_notes(data,'a','r',edit,WEEK)
         self.assertEqual(personal_cooking_notes(data,'a','r',{'action':'personal_note_delete','note_id':saved['id'],'version':2},WEEK)['items'],[])
+
+class CookingConsumptionTests(unittest.TestCase):
+    def test_explicit_revision_checked_lot_consumption(self):
+        from household_test.cooking_consumption import consumption_preview,apply_consumption
+        data={'recipes':[recipe()],'revision':3,'pantry':[{'id':'later','name':'Rice','unit':'g','quantity':200,'expiry':'2026-12-28'},{'id':'early','name':'Rice','unit':'kg','quantity':0.15,'expiry':'2026-12-16'}]}
+        before=deepcopy(data)
+        preview=consumption_preview(data,'r',2)
+        self.assertEqual([(r['stock_id'],r['amount']) for r in preview['allocations']],[('early',0.15),('later',50)])
+        self.assertEqual(data,before)
+        payload={'id':'r','revision':3,'servings':2,'stock_ids':['early']}
+        with self.assertRaises(ValueError): apply_consumption(data,{**payload,'revision':2},WEEK)
+        self.assertEqual(data,before)
+        apply_consumption(data,payload,WEEK)
+        self.assertEqual([r['quantity'] for r in data['pantry']],[200,0])
+        self.assertEqual(data['recipes'][0]['cooked_dates'],[WEEK.isoformat()])
+        self.assertEqual(data['pantry_history'][0]['kind'],'consume')
+        self.assertNotIn('shopping',data)

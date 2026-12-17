@@ -4,6 +4,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.80.1
 
+- Cooking mode offers a pantry consumption preview with lot selection and confirmed atomic deduction together with cooking history.
 - Personal cooking journals store notes separately per HA user, with editing and deletion.
 - Paprika/Tandoor import supports nested recipe archives, JSON recipe collections and referenced local photos with bounded expansion.
 - Optional push-to-talk cooking commands for steps and timers, with a browser-support fallback.

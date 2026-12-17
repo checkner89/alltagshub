@@ -429,3 +429,41 @@ export async function cookingJournalAction(p,a,k,t){
  finally{s.busy=false;if(current())p.render()}
  return true;
 }
+
+
+const consumptionStates=new WeakMap();
+function consumptionState(p,r){
+ const scope=JSON.stringify([p.platformClient?.requestScope?.(),r.id,p.data?.revision,p.recipeServings,p.recipeBaseOverride]);
+ let s=consumptionStates.get(p);if(!s||s.scope!==scope){s={scope,preview:null,selected:new Set(),busy:false};consumptionStates.set(p,s)}return s;
+}
+export function cookingConsumptionMarkup(p,r,t){
+ if(p.data?.preferences?.pantry_enabled===false||p.demoActive||p.data?.access?.restricted)return '';
+ const s=consumptionState(p,r),v=s.preview;
+ return '<section class="kitchen-consumption"><h3>'+e(t('Vorratsverbrauch','Pantry consumption'))+'</h3><small>'+e(t('Prüfe die tatsächlichen Vorratschargen vor dem Abbuchen. Keine automatische Abbuchung.','Review the actual stock lots before deducting. No automatic deduction.'))+'</small><button type="button" data-action="recipe-consumption-preview" '+(s.busy?'disabled':'')+'>'+e(t('Verbrauch prüfen','Review consumption'))+'</button>'+(v?'<p>'+e(t('Zutaten für ','Ingredients for '))+e(p.portionLabel(v.servings))+' '+e(t('Portionen','servings'))+'</p>'+v.allocations.map(row=>'<label class="checkline kitchen-consumption-row"><input type="checkbox" data-consumption-stock value="'+e(row.stock_id)+'" '+(s.selected.has(row.stock_id)?'checked':'')+'><span>'+e(row.name)+' · '+e(row.amount)+' '+e(row.unit)+(row.expiry?' · '+e(t('MHD ','Best before '))+e(row.expiry):'')+'</span></label>').join('')+(!v.allocations.length?'<p>'+e(t('Keine eindeutig passenden Vorräte vorhanden.','No unambiguous matching stock.'))+'</p>':'')+v.shortfalls.map(row=>'<p>'+e(t('Nicht im Vorrat: ','Not in stock: '))+e(row.name)+' · '+e(row.amount)+' '+e(row.unit)+'</p>').join('')+v.manual.map(line=>'<p>'+e(t('Manuell prüfen: ','Review manually: '))+e(line)+'</p>').join('')+(v.allocations.length?'<button type="button" class="active" data-action="recipe-consumption-apply" '+(s.busy?'disabled':'')+'>'+e(t('Kochen speichern & Auswahl abbuchen','Record cooking & deduct selection'))+'</button>':''):'')+'</section>';
+}
+export function cookingConsumptionInput(p,el){
+ if(el.dataset?.consumptionStock===undefined)return false;
+ const r=p.recipeCurrent?.();if(!r||!p.recipeCooking)return true;
+ const s=consumptionState(p,r);if(s.preview?.allocations.some(x=>x.stock_id===el.value)){if(el.checked)s.selected.add(el.value);else s.selected.delete(el.value)}
+ return true
+}
+export async function cookingConsumptionAction(p,a,t){
+ if(!a.startsWith('recipe-consumption-'))return false;
+ const r=p.recipeCurrent?.();if(!r||!p.recipeCooking||p.busy||p.demoActive||p.data?.access?.restricted||p.data?.preferences?.pantry_enabled===false)return true;
+ const s=consumptionState(p,r),current=()=>p.tab==='recipes'&&p.recipeCooking&&!p.demoActive&&!p.data?.access?.restricted&&p.recipeCurrent?.()?.id===r.id&&consumptionState(p,r)===s;
+ if(s.busy)return true;
+ if(a==='recipe-consumption-preview'){
+  if(!p.recipeBase(r)&&!p.recipeBaseOverride){p.error=t('Bitte zuerst die Originalportionen bestätigen.','Confirm original servings first.');p.render();return true}
+  s.busy=true;p.render();
+  try{const v=await p.request('recipe_read',{action:'consumption_preview',id:r.id,servings:p.recipeServings||p.recipePortionBase(r),base_servings:p.recipeBaseOverride||0});if(current()&&v.revision===p.data.revision){s.preview=v;s.selected=new Set(v.allocations.map(x=>x.stock_id))}}
+  catch(err){if(current())p.error=err.message||String(err)}
+  finally{s.busy=false;if(current())p.render()}
+ }else if(a==='recipe-consumption-apply'&&s.preview){
+  const v=s.preview,ids=[...s.selected],rows=v.allocations.filter(x=>ids.includes(x.stock_id));
+  if(!rows.length){p.error=t('Wähle mindestens eine Vorratscharge aus.','Select at least one stock lot.');p.render();return true}
+  if(!await p.confirmDialog(t('Diese Mengen wirklich abbuchen und Kochen erfassen?','Deduct these quantities and record cooking?')+'\n'+rows.map(x=>x.name+' · '+x.amount+' '+x.unit).join('\n')))return true;
+  if(!current()||p.busy||s.preview!==v||v.revision!==p.data.revision)return true;
+  if(await p.recipeWrite('recipe_cook_consume',{id:r.id,revision:v.revision,servings:v.servings,base_servings:v.base_servings,stock_ids:ids})){p.recipeStopCooking();clearCookingProgress(p,r);consumptionStates.delete(p);p.render()}
+ }
+ return true
+}

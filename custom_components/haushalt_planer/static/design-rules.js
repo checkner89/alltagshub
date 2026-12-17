@@ -637,4 +637,8 @@ export const KITCHEN081_CSS = `
 :host main .kitchen-journal-entry p{white-space:pre-wrap;overflow-wrap:anywhere}
 :host main .kitchen-journal .head{display:flex;flex-wrap:wrap;gap:8px}
 @media print{.kitchen-journal{display:none!important}}
+
+:host main .kitchen-consumption{display:grid;gap:8px;min-width:0}
+:host main .kitchen-consumption-row{display:flex;align-items:center;gap:12px;min-height:44px;overflow-wrap:anywhere}
+:host main .kitchen-consumption-row>input[type=checkbox]:not(#x){width:20px!important;height:20px!important;min-height:20px!important;flex:0 0 20px}
 `;

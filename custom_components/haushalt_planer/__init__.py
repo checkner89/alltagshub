@@ -32,6 +32,7 @@ from .kitchen_catalog import change_catalog, barcode, week_copy_preview
 from .pantry import change_pantry
 from .recipe_media import Media
 from .cooking_journal import personal_cooking_notes
+from .cooking_consumption import consumption_preview,apply_consumption
 from .kitchen_foods import change_food_catalog
 from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_previews,save_recipe,import_archive,change_recipe_collections
 from .recipe_upload import Upload
@@ -505,7 +506,7 @@ async def ws_change(hass,connection,msg):
     payload=msg['payload']; action=payload.get('action')
     shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard')
-    recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge')
+    recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_cook_consume','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge')
     meal_actions=('meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add','meal_batch_add')
     catalog_actions=('list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive','maintenance_delete')
@@ -574,7 +575,10 @@ async def ws_change(hass,connection,msg):
             elif action in recipe_actions:
                 if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
                 try:
-                    if action in ('recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete'):
+                    if action=='recipe_cook_consume':
+                        if not preferences(data)['pantry_enabled'] or payload.get('revision')!=previous['revision']: raise ValueError('Stock changed; recalculate')
+                        await hass.async_add_executor_job(apply_consumption,data,payload,today)
+                    elif action in ('recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge'):
                         if type(payload.get('revision')) is not int or payload['revision']!=previous['revision']: raise ValueError('Recipe library changed')
                         if action.startswith('recipe_food_'): change_food_catalog(data,payload)
                         else: change_recipe_collections(data,payload)
@@ -729,6 +733,13 @@ async def ws_recipe_read(hass,connection,msg):
         if not preferences(rt['data'])['recipes_enabled']:
             connection.send_error(msg['id'],'invalid_input','Recipe module disabled'); return
         items=rt['data'].get('recipes',[])
+        if action=='consumption_preview':
+            try:
+                if not preferences(rt['data'])['pantry_enabled'] or not policy.can_change(profile,'recipe_cook_consume'): raise ValueError('Pantry module unavailable')
+                result=await hass.async_add_executor_job(consumption_preview,rt['data'],p.get('id'),p.get('servings'),p.get('base_servings',0))
+                connection.send_result(msg['id'],result)
+            except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err))
+            return
         if action in ('personal_notes','personal_note_save','personal_note_delete'):
             try:
                 recipe_detail(items,p.get('id'))
