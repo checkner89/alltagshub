@@ -219,6 +219,8 @@ Open items appear in one grouped list with category headings. Quantities and not
 
 Enter a barcode manually or use local photo detection where supported. Optional Open Food Facts lookup requires explicit confirmation: only the barcode is transmitted (the IP address is technically visible). Review suggestions before saving. Data source: Open Food Facts (ODbL). No automatic external synchronization.
 
+**Price history:** Under **Products & favourites**, edit a product and save its optional EUR price. Expand **Price history (manually recorded)** to see the last 20 observations, including date, package quantity and preferred list at the time. Up to 40 are retained locally and included in shopping backups. These are catalog prices, not receipts or live offers. Clearing the current price does not delete the history; deleting the product removes it. Older products receive their first dated entry when a price is saved.
+
 ![Shopping list – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping.png)
 
 ![Shopping list on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-mobile.png)
