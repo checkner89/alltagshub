@@ -692,6 +692,11 @@ export const RELEASE077_CSS=String.raw`
 `;
 
 export const KITCHEN081_CSS = `
+:host .kitchen-recipe-metadata fieldset{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+:host .kitchen-recipe-metadata fieldset legend{font-weight:600;padding:0 6px}
+:host .kitchen-recipe-metadata .checkline{min-width:0;overflow-wrap:anywhere;align-items:center}
+:host .experience-cook-timer .experience-quick{flex-wrap:wrap;min-width:0}
+:host .experience-cook-timer .experience-quick small{flex:1 0 100%}
 :host main .allocation-fields{min-width:0;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 :host main .allocation-fields>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 :host main .allocation-grid{display:grid;gap:12px;min-width:0}
