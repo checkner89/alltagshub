@@ -193,3 +193,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.10 follow-up: care reminders and adaptive interval suggestions
 - Pet inventory cards now open a dedicated DE/EN care reminder form reusing existing authorized recurring reminders and acknowledgement flow. No dosage logic or external caregiver access. Added conservative median service-gap suggestion for counter-linked recurring maintenance, minimum four recorded completions; no automatic change to service intervals. Suggestion UI and exact-head verification pending. No release.
+
+### 0.80.10 follow-up: maintenance suggestion UI and tag readers
+- Added explicit interval suggestion adoption in existing maintenance editor, no automatic save. Inventory supports manual tag search, QR image reading using native BarcodeDetector and optional Web NFC serial reading, with capability checks; no device writes or tag authentication. Counter invalid values ignored and due-date changes increment record version. Added regression and DE/EN documentation/changelog. Per-pet caregiver ACL, unit-aware absolute sensor thresholds, browser/device and exact-head CI remain pending. No release.

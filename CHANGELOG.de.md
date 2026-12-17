@@ -9,7 +9,11 @@ Behalte Ersatzteile im Blick und verknüpfe Inventargegenstände mit deinen Home
 ### Neu
 - **Inventar:** Erfasse Ersatzteile und Verbrauchsmaterial mit Mindestbeständen.
 
+- **Inventar:** Führe Haustierprotokolle und plane wiederkehrende Betreuungserinnerungen.
+- **Inventar:** Finde Tag-Kennungen per unterstütztem QR-Bildleser, NFC oder manueller Suche.
+
 ### Verbessert
+- **Hauswartung:** Prüfe vorgeschlagene Intervalle anhand dokumentierter Wartungsabstände.
 - **Inventar:** Verknüpfe Gegenstände mit HA-Entitäten, damit Wartungsvorlagen die Verbindung übernehmen.
 
 ### Behoben

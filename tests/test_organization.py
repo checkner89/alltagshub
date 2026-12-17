@@ -49,6 +49,18 @@ class OrganizationTests(unittest.TestCase):
         self.assertIsNone(suggested_interval({**item,'counter_every':0}))
         self.assertIsNone(suggested_interval({**item,'history':item['history'][:3]}))
 
+    def test_counter_duplicate_and_invalid_values(self):
+        from organization_test_package.maintenance import change_maintenance,counter_update
+        change_maintenance(self.data,{'action':'maintenance_add','name':'Filter','due':'2027-01-01','entity':'sensor.hours','counter_every':10},self.today)
+        row=self.data['maintenance'][0]
+        self.assertFalse(counter_update(self.data,'sensor.hours','unavailable',self.today))
+        self.assertFalse(counter_update(self.data,'sensor.hours',True,self.today))
+        self.assertTrue(counter_update(self.data,'sensor.hours',100,self.today))
+        self.assertTrue(counter_update(self.data,'sensor.hours',110,self.today))
+        self.assertEqual(row['due'],self.today.isoformat())
+        self.assertEqual(row['version'],2)
+        self.assertFalse(counter_update(self.data,'sensor.hours',111,self.today))
+
     def test_exact_reminder_and_version(self):
         change_organization(self.data,{'action':'reminder_add','title':'Pickup','date':'2026-12-01','time':'08:30'},self.today)
         r=self.data['household_reminders'][0]

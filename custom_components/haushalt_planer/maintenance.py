@@ -51,6 +51,7 @@ def clean_entry(data,payload):
     return {'name':name,'category':category,'unit':unit,'interval':interval,'due':due,'room_id':room,'room_name':rooms.get(room,''),'entity':entity,'note':txt(payload.get('note',''),1000),'counter_every':every}
 
 def counter_number(value):
+    if isinstance(value,bool): return None
     try: number=float(value)
     except (TypeError,ValueError): return None
     return number if number==number and abs(number)<1e12 else None
@@ -69,7 +70,9 @@ def counter_update(data,entity,state,today):
             item['counter_last']=value; item.pop('counter_triggered',None); changed=True; continue
         if value-last>=item['counter_every'] and item.get('counter_triggered')!=last:
             item['counter_triggered']=last
-            if item['due']>today.isoformat(): item['due']=today.isoformat()
+            if item['due']>today.isoformat():
+                item['due']=today.isoformat()
+                item['version']+=1
             changed=True
     return changed
 

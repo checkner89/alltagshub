@@ -50,7 +50,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="100%" alt="Wartungsliste und Projekte"></p>
 
-**Haus.** Wiederkehrende Wartung wie Filter, Heizungsservice oder Rauchmelder-Test kommt rechtzeitig dran, nach Datum oder nach den Betriebsstunden eines Geräts. Größere Vorhaben werden zu Projekten mit Schritten und Fortschritt. Das Inventar hält Belege, Seriennummern und Garantiedaten fest und erinnert, bevor eine Garantie abläuft. Inventargegenstände lassen sich auch mit HA-Entitäten verbinden und Ersatzteile mit Mindestbeständen erfassen. Alles hängt an Räumen, so siehst du auf einen Blick, was wohin gehört.
+**Haus.** Wiederkehrende Wartung wie Filter, Heizungsservice oder Rauchmelder-Test kommt rechtzeitig dran, nach Datum oder nach den Betriebsstunden eines Geräts. Größere Vorhaben werden zu Projekten mit Schritten und Fortschritt. Das Inventar hält Belege, Seriennummern und Garantiedaten fest und erinnert, bevor eine Garantie abläuft. Haustierprofile enthalten Betreuungsprotokolle und wiederkehrende Erinnerungen für berechtigte Haushaltsmitglieder. Inventargegenstände lassen sich auch mit HA-Entitäten verbinden und Ersatzteile mit Mindestbeständen erfassen. Alles hängt an Räumen, so siehst du auf einen Blick, was wohin gehört.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-de.jpg" width="100%" alt="Finanzseite mit Budget, Sparziel und Kontoauszug-Import"></p>
 
