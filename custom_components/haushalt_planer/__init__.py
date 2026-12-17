@@ -2,6 +2,7 @@ import asyncio
 import logging
 from copy import deepcopy
 from pathlib import Path
+from urllib.parse import quote
 from datetime import timedelta,date,datetime,time,timezone
 from uuid import uuid4
 from homeassistant.exceptions import HomeAssistantError
@@ -33,7 +34,7 @@ from .recipe_media import Media
 from .kitchen_foods import change_food_catalog
 from .recipe_library import recipe_page,recipe_detail,recipe_image,recipe_card_previews,save_recipe,import_archive,change_recipe_collections
 from .recipe_upload import Upload
-from .recipe_source import fetch_recipe_source,validate_url as validate_recipe_url
+from .recipe_source import fetch_recipe_source,normalize_image,validate_url as validate_recipe_url
 from .recipe_document import document_payload,extract_document
 from .meals import save_generated_meal,change_meals,apply_week_suggestion,meal_week,week_start,clean_calendar_entity
 from .rooms import clean_rooms,assign_rooms,resolve_room_links
@@ -67,7 +68,7 @@ from .sessions import Sessions
 from . import platform_core as platform
 from .private_records import require
 from .wall import PinGuard,check_pin,clean_pin,hash_pin
-from .importers import MAX_MEALIE,add_recipes,clean_base_url,clean_token,mealie_recipe,shopping_rows
+from .importers import MAX_MEALIE,MAX_MEALIE_IMAGE,MAX_MEALIE_PHOTOS,add_recipes,clean_base_url,clean_token,mealie_image_path,mealie_recipe,shopping_rows
 from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
@@ -164,13 +165,20 @@ async def async_setup_entry(hass,entry):
     layouts=await dashboard_store.async_load() or {}
     rt={'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
-    async def apply_change(mutate,source):
+    async def apply_change(mutate,source,with_media=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: raise HomeAssistantError('Alltagshub is not ready.')
             previous=rt['data']; updated=deepcopy(previous); today=dt_util.now().date(); ensure(updated,today)
-            result=mutate(updated,today); ensure_after(updated,today)
-            updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
+            try:
+                result=await hass.async_add_executor_job(mutate,updated,today) if with_media else mutate(updated,today)
+                ensure_after(updated,today)
+                updated['revision']+=1; await store.async_save(updated); rt['data']=updated
+            except BaseException:
+                if with_media: await hass.async_add_executor_job(rt['media'].collect,previous.get('recipes',[]))
+                raise
+            if with_media: await hass.async_add_executor_job(rt['media'].collect,updated.get('recipes',[]))
+            publish_metrics(hass,rt)
         fire_changes(hass,previous,updated,source)
         return result
     rt['apply']=apply_change
@@ -1757,6 +1765,8 @@ async def ws_import(hass,connection,msg):
             if not connection.user.is_admin: raise ValueError('Nur Administratoren dürfen Rezepte importieren.')
             if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
             base=clean_base_url(p.get('url')); token=clean_token(p.get('token'))
+            keep_images=p.get('keep_images',False)
+            if type(keep_images) is not bool: raise ValueError('Invalid photo option')
             from homeassistant.helpers.aiohttp_client import async_get_clientsession
             session=async_get_clientsession(hass); headers={'Authorization':'Bearer '+token,'Accept':'application/json'}
             async def fetch(path):
@@ -1764,6 +1774,21 @@ async def ws_import(hass,connection,msg):
                     if res.status in (401,403): raise ValueError('Mealie hat den Token abgelehnt.')
                     if res.status!=200: raise ValueError(f'Mealie antwortet mit Status {res.status}.')
                     return await res.json(content_type=None)
+            async def photo(raw):
+                path=mealie_image_path(raw)
+                if not path: return ''
+                try:
+                    async with session.get(base+path,headers={**headers,'Accept':'image/webp,image/jpeg,image/png','Accept-Encoding':'identity'},timeout=ClientTimeout(total=12),allow_redirects=False) as res:
+                        if res.status!=200 or res.content_type not in ('image/webp','image/jpeg','image/png') or res.headers.get('Content-Encoding','identity').lower()!='identity':
+                            return ''
+                        if res.content_length is not None and res.content_length>MAX_MEALIE_IMAGE: return ''
+                        raw_bytes=bytearray()
+                        async for chunk in res.content.iter_chunked(16384):
+                            raw_bytes.extend(chunk)
+                            if len(raw_bytes)>MAX_MEALIE_IMAGE: return ''
+                    return await hass.async_add_executor_job(normalize_image,bytes(raw_bytes))
+                except (ClientError,asyncio.TimeoutError):
+                    return ''
             slugs=[]; page=1
             try:
                 while len(slugs)<MAX_MEALIE and page<=20:
@@ -1772,14 +1797,30 @@ async def ws_import(hass,connection,msg):
                     slugs+=[x.get('slug') for x in rows if isinstance(x,dict) and isinstance(x.get('slug'),str)]
                     if not rows or page>=int(listing.get('total_pages') or listing.get('totalPages') or 1): break
                     page+=1
-                incoming=[]; failed=0
-                for slug in slugs[:MAX_MEALIE]:
-                    try: incoming.append(mealie_recipe(await fetch('/api/recipes/'+slug)))
-                    except ValueError: failed+=1
+                incoming=[]; failed=0; photos={}; photo_bytes=0; unavailable=0
+                existing_covers={r.get('mela_id') for r in rt['data'].get('recipes',[]) if r.get('images')}
+                for slug in list(dict.fromkeys(slugs))[:MAX_MEALIE]:
+                    try:
+                        raw=await fetch('/api/recipes/'+quote(slug,safe=''))
+                        mapped=mealie_recipe(raw); incoming.append(mapped)
+                    except (ValueError,TypeError):
+                        failed+=1; continue
+                    source_id=mapped[0]
+                    if keep_images and source_id not in existing_covers and source_id not in photos:
+                        if photo_bytes>=MAX_MEALIE_PHOTOS:
+                            unavailable+=1; continue
+                        encoded=await photo(raw)
+                        if encoded and photo_bytes+len(encoded)<=MAX_MEALIE_PHOTOS:
+                            photos[source_id]=encoded; photo_bytes+=len(encoded)
+                        else: unavailable+=1
             except (ClientError,asyncio.TimeoutError,json.JSONDecodeError) as err: raise ValueError('Mealie ist nicht erreichbar.') from err
-            def mutate(data,today): return add_recipes(data,incoming,lambda:uuid4().hex)
-            report=await rt['apply'](mutate,'import')
-            connection.send_result(msg['id'],{**report,'failed':failed,'found':len(slugs)}); return
+            if await authorize(hass,rt,connection,msg,'import') is None: return
+            def mutate(data,today):
+                if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
+                return add_recipes(data,incoming,lambda:uuid4().hex,rt['media'] if keep_images else None,photos if keep_images else None)
+            report=await rt['apply'](mutate,'import',keep_images)
+            if keep_images: report['images_unavailable']=unavailable
+            connection.send_result(msg['id'],{**report,'failed':failed,'found':len(set(slugs[:MAX_MEALIE]))}); return
         raise ValueError('Unbekannte Quelle.')
     except (ValueError,TypeError,HomeAssistantError) as err:
         connection.send_error(msg['id'],'invalid_input',str(err))

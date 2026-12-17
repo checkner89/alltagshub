@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from test_planner import planner
 from household_test.wall import PinGuard,check_pin,clean_pin,hash_pin
-from household_test.importers import add_recipes,clean_base_url,clean_token,mealie_recipe,parse_line,shopping_rows
+from household_test.importers import add_recipes,clean_base_url,clean_token,mealie_image_path,mealie_recipe,parse_line,shopping_rows
 from household_test import voice
 from household_test.access_policy import can_endpoint
 
@@ -88,6 +88,32 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(add_recipes(data,[(source,recipe)],lambda:next(ids)),{'added':1,'duplicates':0})
         self.assertEqual(add_recipes(data,[(source,recipe)],lambda:next(ids)),{'added':0,'duplicates':1})
         with self.assertRaises(ValueError): mealie_recipe({'name':'ohne id'})
+
+    def test_mealie_photos_restore_only_missing_and_preserve_local_content(self):
+        class Media:
+            def save(self,encoded):
+                if encoded=='bad': raise ValueError('Invalid image')
+                return 'media:'+encoded
+        raw={'id':'abc','name':'Soup','rating':4.5,'nutrition':{'calories':'200 kcal'},'lastMade':'2026-12-14T12:00:00Z'}
+        source,row=mealie_recipe(raw)
+        self.assertEqual(row['rating'],5)
+        self.assertEqual(row['nutrition'],'calories: 200 kcal')
+        self.assertEqual(row['cooked_dates'],['2026-12-14'])
+        self.assertEqual(mealie_image_path(raw),'/api/media/recipes/abc/images/original.webp')
+        for bad in ('../secret','a/b','a?token=1','https://host','%2e%2e'):
+            self.assertEqual(mealie_image_path({'id':bad}),'')
+        data={'recipes':[{'id':'local','mela_id':source,'title':'My edited soup','images':[]}]}
+        report=add_recipes(data,[(source,row)],lambda:'new',Media(),{source:'cover'})
+        self.assertEqual(report['images_restored'],1)
+        self.assertEqual(data['recipes'][0]['title'],'My edited soup')
+        self.assertEqual(data['recipes'][0]['images'],['media:cover'])
+        report=add_recipes(data,[(source,row)],lambda:'new',Media(),{source:'other'})
+        self.assertEqual(report['images_restored'],0)
+        self.assertEqual(data['recipes'][0]['images'],['media:cover'])
+        source2,row2=mealie_recipe({'id':'new-recipe','name':'Cake'})
+        report=add_recipes(data,[(source2,row2)],lambda:'cake',Media(),{source2:'bad'})
+        self.assertEqual(report['images_skipped'],1)
+        self.assertEqual(data['recipes'][-1]['images'],[])
 
     def test_mealie_connection_values(self):
         self.assertEqual(clean_base_url(' http://mealie.local:9000/ '),'http://mealie.local:9000')

@@ -4,6 +4,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.80.1
 
+- Mealie import optionally copies recipe photos, restores missing covers and preserves local edits. Nutrition text and last cooking date are imported; ratings are rounded to whole stars.
 - Lock individual weekly meal drafts and regenerate the remaining meals. Locked dishes are accounted for first in stock, repeat and budget calculations.
 - Monthly meal overview with local and external meals and direct navigation to the editable week. Small screens use a day list.
 - Cooking statistics from recorded cooking days and shopping statistics for the current local list, including recipe provenance and categories.

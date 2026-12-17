@@ -235,7 +235,7 @@ Under **Settings → Import data** you can bring data over from other tools:
 
 - **Shopping list from Home Assistant:** choose any HA to-do list, for example from Bring!, Mealie, Grocy, Google Tasks or Microsoft To Do, and tap **Import**. Open items are added once; items already on the list are skipped.
 - **Paste a list:** one item per line, for example copied out of Cozi or a note. “2 l milk”, “Eggs (10)” and “- [ ] Bread” become item and quantity.
-- **Recipes from Mealie (administrators):** enter the Mealie address and an API token (Mealie: Profile › API tokens). Up to 500 recipes are imported without photos; recipes imported before are skipped. The token is used once and not stored.
+- **Recipes from Mealie (administrators):** enter the Mealie address and an API token (Mealie: Profile › API tokens). Import up to 500 recipes. Enable Import recipe photos to save available images locally and restore missing covers on previously imported recipes. Existing images and local edits remain unchanged. Unavailable or oversized images are skipped (8 MiB per source file and a bounded total photo budget per import). Nutrition text and the last cooking date are imported, with ratings rounded to whole stars. The token is used only for the import and is not stored.
 
 Mela files are imported under **Recipes**.
 

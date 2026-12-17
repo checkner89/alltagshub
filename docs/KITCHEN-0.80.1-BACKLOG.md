@@ -68,7 +68,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 
 | Priorität | Story | Stand |
 |---|---|---|
-| P1 | Mealie-Fotos und Metadaten | Teilweise: Tags, Werkzeuge, ganzzahlige Bewertung; Fotos offen |
+| P1 | Mealie-Fotos und Metadaten | Code: optionaler Abruf des Mealie-Originalbilds vom festgelegten API-Endpunkt, lokale Bildnormalisierung, fehlende Cover ergänzen ohne eigene Bilder oder Rezeptänderungen zu überschreiben; Tags, Werkzeuge, Bewertung gerundet, Nährwerttext und letzter Kochtag |
 | P1 | Mealie-Tags und Kategorien getrennt | Code |
 | P2 | Wiederkehrender Mealie-Abgleich mit Konfliktprüfung | Offen |
 | P2 | Paprika-/Tandoor-Import | Teilweise: Einzeldatei und flaches ZIP mit JSON/GZIP-Adaptern; echte Exportarchive und verschachtelte Formate nicht abgenommen |

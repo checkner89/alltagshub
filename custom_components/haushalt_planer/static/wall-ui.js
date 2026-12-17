@@ -299,8 +299,10 @@ function bindSettings(p,t){
  const host=sr.querySelector('[data-import-ui]');if(host&&!host.childElementCount)renderImport(p,t,host);
 }
 function renderImport(p,t,host){
- const s=p.importState||(p.importState={entity:'',text:'',url:'',token:'',busy:''});
- const run=async(kind,payload,done)=>{if(s.busy)return;s.busy=kind;p.render();try{const r=await p.request('import',payload);p.notice=done(r);p.error='';if(kind==='text')s.text='';if(kind==='mealie')s.token='';p.load?.(true)}catch(e){p.error=String(e?.message||e)}finally{s.busy='';p.render()}};
+ const scope=p.platformClient?.requestScope?.()||String(p.hass?.user?.id||'');
+ const s=p.importState?.scope===scope?p.importState:(p.importState={scope,entity:'',text:'',url:'',token:'',busy:'',images:true});
+ const active=()=>p.importState===s&&(p.platformClient?.requestScope?.()||String(p.hass?.user?.id||''))===scope;
+ const run=async(kind,payload,done)=>{if(s.busy||!active())return;s.busy=kind;if(kind==='mealie')s.token='';p.render();try{const r=await p.request('import',payload);if(!active())return;p.notice=done(r);p.error='';if(kind==='text')s.text='';p.load?.(true)}catch(e){if(active())p.error=String(e?.message||e)}finally{s.busy='';if(active())p.render()}};
  const lists=Object.keys(p.hass?.states||{}).filter(id=>id.startsWith('todo.')&&!id.startsWith('todo.alltagshub_')).sort();
  if(prefs(p).shopping_enabled!==false){
   const row=el(p,'div',null,'import-block');row.append(el(p,'h3',t('Einkaufsliste aus Home Assistant','Shopping list from Home Assistant')));
@@ -321,8 +323,9 @@ function renderImport(p,t,host){
   const url=el(p,'input');url.type='url';url.placeholder='http://mealie.local:9000';url.value=s.url;url.setAttribute('aria-label',t('Mealie-Adresse','Mealie address'));url.dataset.importUrl='';
   const token=el(p,'input');token.type='password';token.autocomplete='off';token.placeholder=t('API-Token','API token');token.value=s.token;token.setAttribute('aria-label',t('API-Token','API token'));token.dataset.importToken='';
   for(const [node,key] of [[url,'url'],[token,'token']]){node.addEventListener('input',e=>{e.stopPropagation();s[key]=node.value});node.addEventListener('change',e=>e.stopPropagation())}
-  const go=button(p,s.busy==='mealie'?t('Importiere …','Importing …'):t('Rezepte übernehmen','Import recipes'),()=>{if(s.url&&s.token)run('mealie',{source:'mealie',url:s.url,token:s.token},r=>t(r.added+' Rezepte übernommen, '+r.duplicates+' schon vorhanden.',r.added+' recipes imported, '+r.duplicates+' already there.'))});go.disabled=!!s.busy;go.dataset.importMealie='';
-  box.append(url,token,go,el(p,'small',t('Den Token erstellst du in Mealie unter Profil › API-Tokens. Er wird nicht gespeichert.','Create the token in Mealie under Profile › API tokens. It is not stored.')));host.append(box);
+  const photoLabel=el(p,'label',null,'checkline');const photos=el(p,'input');photos.type='checkbox';photos.checked=s.images!==false;photos.disabled=!!s.busy;photos.dataset.importMealiePhotos='';photos.addEventListener('change',e=>{e.stopPropagation();s.images=photos.checked});photoLabel.append(photos,p.ownerDocument.createTextNode(t('Rezeptbilder übernehmen und fehlende Bilder ergänzen','Import recipe photos and restore missing covers')));
+  const go=button(p,s.busy==='mealie'?t('Importiere …','Importing …'):t('Rezepte übernehmen','Import recipes'),()=>{if(s.url&&s.token)run('mealie',{source:'mealie',url:s.url,token:s.token,keep_images:s.images!==false},r=>t(r.added+' Rezepte übernommen, '+r.duplicates+' schon vorhanden. '+(r.images_added||0)+' Bilder neu, '+(r.images_restored||0)+' ergänzt, '+((r.images_unavailable||0)+(r.images_skipped||0))+' nicht verfügbar. '+(r.failed||0)+' Rezepte fehlgeschlagen.',r.added+' recipes imported, '+r.duplicates+' already there. '+(r.images_added||0)+' new photos, '+(r.images_restored||0)+' restored, '+((r.images_unavailable||0)+(r.images_skipped||0))+' unavailable. '+(r.failed||0)+' recipe failures.'))});go.disabled=!!s.busy;go.dataset.importMealie='';
+  box.append(url,token,photoLabel,go,el(p,'small',t('Den Token erstellst du in Mealie unter Profil › API-Tokens. Er wird nicht gespeichert.','Create the token in Mealie under Profile › API tokens. It is not stored.')));host.append(box);
  }
  if(!host.childElementCount)host.append(el(p,'p',t('Einkaufsliste und Rezepte sind ausgeschaltet.','Shopping list and recipes are turned off.')));
 }

@@ -237,7 +237,7 @@ Unter **Einstellungen → Daten übernehmen** holst du Daten aus anderen Werkzeu
 
 - **Einkaufsliste aus Home Assistant:** eine beliebige HA-To-do-Liste wählen, zum Beispiel von Bring!, Mealie, Grocy, Google Tasks oder Microsoft To Do, und **Übernehmen** antippen. Offene Einträge kommen einmal dazu, was schon auf der Liste steht, wird übersprungen.
 - **Liste einfügen:** ein Artikel pro Zeile, zum Beispiel aus Cozi oder einer Notiz kopiert. Aus „2 l Milch“, „Eier (10)“ und „- [ ] Brot“ werden Artikel und Menge.
-- **Rezepte aus Mealie (Administratoren):** Mealie-Adresse und einen API-Token eintragen (in Mealie: Profil › API-Tokens). Bis zu 500 Rezepte kommen ohne Fotos dazu, bereits übernommene werden übersprungen. Der Token wird nur für den Import genutzt und nicht gespeichert.
+- **Rezepte aus Mealie (Administratoren):** Mealie-Adresse und einen API-Token eintragen (in Mealie: Profil › API-Tokens). Bis zu 500 Rezepte können übernommen werden. Aktiviere Rezeptbilder übernehmen, um verfügbare Bilder lokal zu speichern und fehlende Cover früher importierter Rezepte zu ergänzen. Vorhandene Bilder und eigene Rezeptänderungen bleiben erhalten. Nicht verfügbare oder zu große Bilder werden übersprungen (8 MiB je Quelldatei, begrenztes Gesamtbudget pro Import). Nährwerttext und der letzte Kochtag werden übernommen, Bewertungen auf ganze Sterne gerundet. Der Token wird nur für den Import genutzt und nicht gespeichert.
 
 Mela-Dateien importierst du unter **Rezepte**.
 
