@@ -428,6 +428,17 @@ export const STUDIO_CSS = String.raw`
 // Fullscreen wall display: maintain keyboard visibility and usable PIN controls on small screens.
 export const WALL_ACCESS_CSS=String.raw`
 :host .wall :is(button,[tabindex="0"]):focus-visible{outline:3px solid var(--accent,#3563d8);outline-offset:3px}
+:host .wall-avatar{position:relative;overflow:hidden}
+:host .wall-avatar-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+:host .wall-body:not(.wall-single)[data-wall-size=tasks]{grid-template-columns:minmax(0,1fr) minmax(200px,24%)}
+:host .wall-body:not(.wall-single)[data-wall-size=widgets]{grid-template-columns:minmax(0,1fr) minmax(240px,45%)}
+:host .wall-body[data-wall-size=stacked]{grid-template-columns:minmax(0,1fr);overflow:auto;align-content:start}
+:host .wall-body[data-wall-size=stacked] :is(.wall-people,.wall-side){overflow:visible}
+:host .wall-profile-editor{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-control,12px);min-width:0}
+:host .wall-profile-editor input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
+:host .wall-profile-order{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+:host .wall-profile-order button{min-width:44px}
+@media(max-width:820px) and (orientation:portrait),(max-width:560px){:host .wall-body:not(.wall-single)[data-wall-size]{grid-template-columns:minmax(0,1fr);overflow:auto}}
 :host .wall-pin{overflow:auto;box-sizing:border-box;overscroll-behavior:contain}
 :host .wall-pin-panel{box-sizing:border-box;max-width:100%;margin:auto}
 :host .wall-pin-status{margin:0;text-align:center;overflow-wrap:anywhere;line-height:1.45}

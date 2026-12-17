@@ -87,4 +87,4 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ## Status
 
-Initial 0.80.2 widget toggles and selectable current weather card exist on the isolated branch; not a completed milestone, forecast/profile/avatar and full QA pending. 0.80.3–0.80.13 planned. No release initiated by this roadmap update.
+0.80.2 reconciled seven newer 0.80.1 commits through 03540da2a0ed91e98d815aae467321bc0339e093. Widget toggles, current weather, named wall profiles with independent widget/person/calendar selection and side-widget ordering, layout presets and linked local HA person images are in development. Uploaded avatar storage, full widget resizing/preview, forecast, browser and live HA verification remain open; this is not a completed milestone. 0.80.3–0.80.13 planned. No release initiated by this roadmap update.
