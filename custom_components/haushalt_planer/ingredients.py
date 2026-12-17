@@ -3,7 +3,7 @@ from decimal import Decimal, ROUND_CEILING
 from datetime import timedelta
 import re
 from .pantry import ingredient_key
-from .meals import meal_week, change_meals
+from .meals import meal_week, change_meals, cooking_servings
 from .shopping import change_shopping
 from .kitchen_foods import food_resolver
 
@@ -52,6 +52,7 @@ def ingredient_report(data,start,day=None):
     totals={}; manual=[]; missing_recipes=[]; line_count=0
     for meal in meal_week(data,start):
         if day is not None and meal['date']!=day.isoformat(): continue
+        if meal.get('leftover_source_id'): continue
         r=recipes.get(meal['recipe_id'])
         if not r:
             missing_recipes.append(meal['title']); continue
@@ -59,7 +60,7 @@ def ingredient_report(data,start,day=None):
         original=int(base[1]) if base and 1<=int(base[1])<=100 else meal.get('base_servings',0)
         if type(original) is not int or not 1<=original<=100:
             manual.append({'recipe':r['title'],'line':'Portionsangabe / servings: '+r.get('yield','')}); continue
-        scale=Decimal(round(meal['servings']*6))/Decimal(original*6)
+        scale=Decimal(round(cooking_servings(meal)*6))/Decimal(original*6)
         for line, parsed in recipe_ingredients(r,resolve):
             line_count+=1
             if line_count>10000: raise ValueError('Zu viele Zutaten für eine Wochenberechnung.')

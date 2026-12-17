@@ -920,3 +920,21 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 
 **Vorratsverbrauch beim Kochen:** Wähle im Kochmodus Verbrauch prüfen. Alltagshub skaliert eindeutig zuordenbare Zutaten auf die gewählten Portionen und schlägt passende Chargen (frühestes MHD zuerst) vor. Prüfe Fehlmengen und unklare Zutaten, wähle tatsächlich verwendete Chargen und bestätige Kochen speichern & Auswahl abbuchen. Änderungen des Vorrats erfordern eine neue Vorschau. Die Einkaufsliste wird nicht verändert. Alternativ kannst du weiterhin nur die Kochhistorie erfassen.
+
+
+**Vorkochen und Restemahlzeiten:** Plane ein Rezept mit zusätzlichen Portionen zum Vorkochen. Wähle bei einer späteren Mahlzeit die frühere Kochmahlzeit unter Resteverwertung / Vorkochen. Verfügbare Portionen werden geprüft; die Zutaten werden nur für das ursprüngliche Kochen berechnet. Die Ursprungseinträge können erst nach Entfernen bzw. Umplanen der verknüpften Restemahlzeiten gelöscht werden. Lagerung und Haltbarkeit selbst prüfen; der Plan ist keine Aussage zur sicheren Aufbewahrungsdauer. Kopien und Wochenvorlagen erzeugen unabhängige Mahlzeiten.
+
+
+**Küchengeräte und Aktionen:** Administratoren verbinden Rezepte mit HA-Entitäten (nur Zustandsanzeige) und Skripten/Automationen. Aktionen werden nur nach expliziter Bestätigung ausgeführt.
+
+
+**Rezept teilen und Kochvideos:** Android-Teilen-Menü → Rezept kopieren und öffnen → Geteiltes Rezept übernehmen. Die Zwischenablage wird nur auf Anforderung gelesen. Kochvideo-Import nutzt öffentliche strukturierte Metadaten oder eingefügten Rezepttext bzw. ein Transkript; keine automatische Audio-Transkription.
+
+
+**Supermarktprofile:** Eigene Kategorienreihenfolge pro Geschäft, unabhängig von Listen. Optional kann ein Administrator eine HA-Zone und eine Person mit aktivierten mobilen Erinnerungen für die ausgewählte Liste konfigurieren. Nur beim Betreten mit offenen Artikeln, maximal einmal täglich; keine Standortchronik.
+
+
+**Vorbereiten und Auftauen:** Über eine gespeicherte Mahlzeit eine gemeinsame Erinnerung mit Datum, Uhrzeit und Hinweis erstellen. Sie ist anschließend eigenständig im Benachrichtigungszentrum bearbeitbar. Mobile Zustellung folgt den vorhandenen Erinnerungseinstellungen.
+
+
+**Wiederkehrender Mealie-Abgleich:** Administratoren können einen einseitigen Abgleich alle 6, 12 oder 24 Stunden aktivieren, manuell auslösen oder deaktivieren. Dafür wird der Token getrennt in HA gespeichert. Lokale Änderungen, Löschungen und Konflikte werden nicht überschrieben; fehlende Mealie-Rezepte werden nicht lokal gelöscht. Bilder bleiben beim vorhandenen manuellen Import.

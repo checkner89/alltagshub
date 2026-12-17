@@ -918,3 +918,21 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 
 
 **Pantry consumption while cooking:** In cooking mode choose Review consumption. Alltagshub scales unambiguously matched ingredients to the chosen servings and suggests lots (earliest best-before date first). Review shortfalls and ambiguous ingredients, select the lots actually used and confirm Record cooking & deduct selection. Stock changes require a fresh preview. The shopping list is not changed. You can still record cooking history alone.
+
+
+**Batch cooking and leftovers:** Plan a recipe with extra servings to prepare. In a later meal, choose the original batch under Leftovers / batch cooking. Available portions are validated; ingredients are counted only for the original cooking meal. Delete or replan linked leftovers before deleting the original batch. Check storage and food safety yourself; the plan is not a claim about safe storage duration. Copies and weekly templates create independent meals.
+
+
+**Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.
+
+
+**Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
+
+
+**Supermarket profiles:** Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
+
+
+**Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.
+
+
+**Recurring Mealie sync:** Administrators can enable a one-way sync every 6, 12 or 24 hours, run it manually or disable it. The token is stored separately in HA. Local changes, deletions and conflicts are not overwritten; missing remote recipes are not deleted locally. Images remain part of the manual import.

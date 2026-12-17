@@ -9,11 +9,11 @@ from .planner import clean, clean_preferences, initial, ensure, clean_priority, 
 from .rooms import clean_rooms, assign_rooms
 from .shopping import clean_item
 from .pantry import clean_stock, amount, UNITS
-from .kitchen_catalog import clean_list, barcode
+from .kitchen_catalog import clean_list, clean_store, barcode
 from .recipes import clean_recipe
 from .recipe_library import clean_cookbook
 from .kitchen_foods import clean_food,validate_foods
-from .meals import clean_diners,clean_servings, SLOTS
+from .meals import clean_diners,clean_servings, SLOTS,batch_fields,validate_batches
 from .maintenance import clean_entry, counter_number
 from .organization import clean_inventory,clean_reminder
 from .rewards import clean_reward_shop
@@ -22,7 +22,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('shopping_lists','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':()}
+EXTRA={'all':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
 def check(ok):
@@ -141,8 +141,10 @@ def validated(data,scope,current,today):
         out['meals']=[]
         for rid,x in identified(data['meals'],3000):
             day(x['date']); check(x['slot'] in SLOTS)
-            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':clean_servings(x['servings']),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500),**({'cook_id':txt(x['cook_id'],100)} if 'cook_id' in x else {}),**({'diners':clean_diners(x['diners'])} if 'diners' in x else {})})
+            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':clean_servings(x['servings']),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500),**({'cook_id':txt(x['cook_id'],100)} if 'cook_id' in x else {}),**({'diners':clean_diners(x['diners'])} if 'diners' in x else {}),**batch_fields(x)})
+        validate_batches(out['meals'])
     if 'shopping_lists' in data: out['shopping_lists']=[{'id':rid,**clean_list(x)} for rid,x in identified(data['shopping_lists'],30)]
+    if 'shopping_stores' in data: out['shopping_stores']=[{'id':rid,**clean_store({**x,'enabled':False})} for rid,x in identified(data['shopping_stores'],30)]
     if 'shopping_products' in data:
         out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':'Open Food Facts' if x.get('source')=='Open Food Facts' else ''} for rid,x in identified(data['shopping_products'],500)]
         codes=[x['barcode'] for x in out['shopping_products'] if x['barcode']]; check(len(codes)==len(set(codes)))

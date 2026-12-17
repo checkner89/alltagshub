@@ -4,6 +4,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.80.1
 
+- Vorkochen und Restemahlzeiten mit reservierten Portionen und einmaliger Zutaten- und Kostenberechnung.
 - Kochmodus bietet eine Vorratsverbrauchsvorschau mit Chargenauswahl und bestätigter atomarer Abbuchung samt Kochhistorie.
 - Persönliche Kochnotizen und Erfahrungsberichte werden je HA-Benutzer getrennt gespeichert und können bearbeitet oder gelöscht werden.
 - Paprika-/Tandoor-Import unterstützt verschachtelte Rezeptarchive, JSON-Rezeptsammlungen und referenzierte lokale Bilder mit Größenlimits.
@@ -1221,3 +1222,18 @@ Sammelstand 0.11.12–0.11.26 / Consolidated product experience release.
 - Regressionstests für Speicherung, unveränderte Zutaten und responsive Kalenderansicht.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
+
+
+**Küchengeräte und Aktionen:** Administratoren verbinden Rezepte mit HA-Entitäten (nur Zustandsanzeige) und Skripten/Automationen. Aktionen werden nur nach expliziter Bestätigung ausgeführt.
+
+
+**Rezept teilen und Kochvideos:** Android-Teilen-Menü → Rezept kopieren und öffnen → Geteiltes Rezept übernehmen. Die Zwischenablage wird nur auf Anforderung gelesen. Kochvideo-Import nutzt öffentliche strukturierte Metadaten oder eingefügten Rezepttext bzw. ein Transkript; keine automatische Audio-Transkription.
+
+
+**Supermarktprofile:** Eigene Kategorienreihenfolge pro Geschäft, unabhängig von Listen. Optional kann ein Administrator eine HA-Zone und eine Person mit aktivierten mobilen Erinnerungen für die ausgewählte Liste konfigurieren. Nur beim Betreten mit offenen Artikeln, maximal einmal täglich; keine Standortchronik.
+
+
+**Vorbereiten und Auftauen:** Über eine gespeicherte Mahlzeit eine gemeinsame Erinnerung mit Datum, Uhrzeit und Hinweis erstellen. Sie ist anschließend eigenständig im Benachrichtigungszentrum bearbeitbar. Mobile Zustellung folgt den vorhandenen Erinnerungseinstellungen.
+
+
+**Wiederkehrender Mealie-Abgleich:** Administratoren können einen einseitigen Abgleich alle 6, 12 oder 24 Stunden aktivieren, manuell auslösen oder deaktivieren. Dafür wird der Token getrennt in HA gespeichert. Lokale Änderungen, Löschungen und Konflikte werden nicht überschrieben; fehlende Mealie-Rezepte werden nicht lokal gelöscht. Bilder bleiben beim vorhandenen manuellen Import.

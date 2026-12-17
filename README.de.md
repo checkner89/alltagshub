@@ -34,7 +34,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-de.jpg" width="100%" alt="Essensplan, Rezept und Einkaufsliste auf Smartphones"></p>
 
-**Küche.** Die Woche planst du mit einer Zeile pro Tag und festen Plätzen für Mittag- und Abendessen. Rezepte kommen von Webseiten, aus PDFs, Fotos oder Mela-Dateien, lassen sich auf jede Portionenzahl umrechnen und öffnen sich im Kochmodus mit großen Schritten. Mit einem Tipp landen nur die fehlenden Zutaten auf der gemeinsamen Liste, schon im richtigen Gang einsortiert, und was im Vorrat ist, bleibt weg. Wer mag, lässt sich von der optionalen KI eine Woche aus den eigenen Rezepten und der Saison vorschlagen. Zutaten können strukturiert mit Mengen, Gruppen und Kochschritten erfasst werden. Tags, Kochbücher und Bewertungen helfen beim Wiederfinden; Zeit- und Tagesregeln unterstützen die Wochenplanung. Strukturierte Zutaten unterstützen eindeutige metrische und imperiale Einheiten. Koch- und Einkaufsstatistiken zeigen erfasste Kochtage und den Status der aktuellen lokalen Einkaufsliste. Der Essensplan bietet eine responsive Monatsübersicht. Einzelne Wochenvorschläge lassen sich fixieren und die übrigen neu berechnen. Optionale Sprachbefehle steuern Kochschritte und Timer in unterstützten Browsern. Paprika- und Tandoor-Exporte können auch als verschachtelte Rezeptarchive importiert werden. Persönliche Kochnotizen bleiben vom gemeinsamen Rezept getrennt. Vorratsverbrauch lässt sich im Kochmodus prüfen und ausdrücklich bestätigen.
+**Küche.** Die Woche planst du mit einer Zeile pro Tag und festen Plätzen für Mittag- und Abendessen. Rezepte kommen von Webseiten, aus PDFs, Fotos oder Mela-Dateien, lassen sich auf jede Portionenzahl umrechnen und öffnen sich im Kochmodus mit großen Schritten. Mit einem Tipp landen nur die fehlenden Zutaten auf der gemeinsamen Liste, schon im richtigen Gang einsortiert, und was im Vorrat ist, bleibt weg. Wer mag, lässt sich von der optionalen KI eine Woche aus den eigenen Rezepten und der Saison vorschlagen. Zutaten können strukturiert mit Mengen, Gruppen und Kochschritten erfasst werden. Tags, Kochbücher und Bewertungen helfen beim Wiederfinden; Zeit- und Tagesregeln unterstützen die Wochenplanung. Strukturierte Zutaten unterstützen eindeutige metrische und imperiale Einheiten. Koch- und Einkaufsstatistiken zeigen erfasste Kochtage und den Status der aktuellen lokalen Einkaufsliste. Der Essensplan bietet eine responsive Monatsübersicht. Einzelne Wochenvorschläge lassen sich fixieren und die übrigen neu berechnen. Optionale Sprachbefehle steuern Kochschritte und Timer in unterstützten Browsern. Paprika- und Tandoor-Exporte können auch als verschachtelte Rezeptarchive importiert werden. Persönliche Kochnotizen bleiben vom gemeinsamen Rezept getrennt. Vorratsverbrauch lässt sich im Kochmodus prüfen und ausdrücklich bestätigen. Vorkochen und verknüpfte Restemahlzeiten vermeiden doppelte Zutatenberechnungen.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-de.jpg" width="100%" alt="Einkaufsliste am Laptop und im Einkaufsmodus auf dem Smartphone"></p>
 
@@ -158,3 +158,18 @@ Apache License 2.0, siehe [LICENSE](LICENSE). Die Lizenz gilt für den Code, nic
 Der Startseiteneditor schützt offene Entwürfe. Bei Kalenderfehlern hilft die Wiederholen-Funktion. Einkaufsvorschauen nennen unklare Rezeptzutaten einzeln zur Prüfung.
 
 Eine Aufgabe für heute braucht nur einen Titel. Das globale Plus-Menü und der Aufgabenbereich öffnen dieselbe Aufgabenerfassung. Im Kalender unterscheiden die Aufgabenfilter Personen, Räume und Fokus. Projekte bündeln die Aufgaben mit Suche, Statusfiltern und direkter Anlage im passenden Projekt. Vorlagen bleiben in der Aufgabenbibliothek verfügbar. Die ausführliche Anleitung erklärt Schnellanlage und Planung.
+
+
+**Küchengeräte und Aktionen:** Administratoren verbinden Rezepte mit HA-Entitäten (nur Zustandsanzeige) und Skripten/Automationen. Aktionen werden nur nach expliziter Bestätigung ausgeführt.
+
+
+**Rezept teilen und Kochvideos:** Android-Teilen-Menü → Rezept kopieren und öffnen → Geteiltes Rezept übernehmen. Die Zwischenablage wird nur auf Anforderung gelesen. Kochvideo-Import nutzt öffentliche strukturierte Metadaten oder eingefügten Rezepttext bzw. ein Transkript; keine automatische Audio-Transkription.
+
+
+**Supermarktprofile:** Eigene Kategorienreihenfolge pro Geschäft, unabhängig von Listen. Optional kann ein Administrator eine HA-Zone und eine Person mit aktivierten mobilen Erinnerungen für die ausgewählte Liste konfigurieren. Nur beim Betreten mit offenen Artikeln, maximal einmal täglich; keine Standortchronik.
+
+
+**Vorbereiten und Auftauen:** Über eine gespeicherte Mahlzeit eine gemeinsame Erinnerung mit Datum, Uhrzeit und Hinweis erstellen. Sie ist anschließend eigenständig im Benachrichtigungszentrum bearbeitbar. Mobile Zustellung folgt den vorhandenen Erinnerungseinstellungen.
+
+
+**Wiederkehrender Mealie-Abgleich:** Administratoren können einen einseitigen Abgleich alle 6, 12 oder 24 Stunden aktivieren, manuell auslösen oder deaktivieren. Dafür wird der Token getrennt in HA gespeichert. Lokale Änderungen, Löschungen und Konflikte werden nicht überschrieben; fehlende Mealie-Rezepte werden nicht lokal gelöscht. Bilder bleiben beim vorhandenen manuellen Import.

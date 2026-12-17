@@ -76,8 +76,28 @@ def project_ingredients(rows):
         raise ValueError('Ingredient text is too long')
     return text
 
+HA_LINK_FIELDS = {'ha_device_links': frozenset(('sensor','binary_sensor','switch','climate','number','select','fan','light','water_heater','button')), 'ha_recipe_actions': frozenset(('script','automation'))}
+
+def clean_ha_links(value, field):
+    if not isinstance(value,list) or len(value)>10: raise ValueError('Invalid HA links')
+    rows=[]; seen=set()
+    for row in value:
+        if not isinstance(row,dict): raise ValueError('Invalid HA link')
+        entity=_text(row.get('entity_id',''),200,True)
+        if not re.fullmatch(r'[a-z0-9_]+\.[a-z0-9_]+',entity) or entity.split('.')[0] not in HA_LINK_FIELDS[field] or entity in seen: raise ValueError('Invalid or duplicate HA entity')
+        rows.append({'entity_id':entity,'label':_text(row.get('label',''),120,True)})
+        seen.add(entity)
+    return rows
+
+def recipe_ha_action(recipe, entity, confirmed):
+    if confirmed is not True or not any(r['entity_id']==entity for r in clean_ha_links(recipe.get('ha_recipe_actions',[]),'ha_recipe_actions')): raise ValueError('Configured action and confirmation required')
+    domain=entity.split('.')[0]
+    return domain, 'turn_on' if domain=='script' else 'trigger', {'entity_id':entity, **({'skip_condition':False} if domain=='automation' else {})}
+
 def clean_kitchen_fields(value, out):
     """Only add present optional fields, so older backups/imports remain readable."""
+    for field in HA_LINK_FIELDS:
+        if field in value: out[field]=clean_ha_links(value[field],field)
     for name in ('tags', 'cookbooks', 'tools'):
         if name in value:
             out[name] = _labels(value[name])

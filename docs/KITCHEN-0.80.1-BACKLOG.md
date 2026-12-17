@@ -46,7 +46,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P1 | Ganze vorgeschlagene Woche übernehmen | Code: atomarer, revisionsgeprüfter Batch |
 | P2 | Mahlzeiten fixieren und übrige neu vorschlagen | Code: einzelne Vorschlagsentwürfe sperren, alternative Vorschläge bevorzugen, fixierte Mahlzeiten zuerst bei Budget und Vorräten berücksichtigen; Konflikte werden abgelehnt |
 | P2 | Wiederholungshäufigkeit | Code |
-| P2 | Resteverwertung und Vorkochen | Offen |
+| P2 | Resteverwertung und Vorkochen | Code: zusätzliche Kochportionen und verknüpfte Restemahlzeiten, Prüfung verfügbarer Portionen/Datum, keine doppelte Zutaten- oder Kostenberechnung, Backup-Validierung |
 | P2 | Lokales Wochenbudget | Code: selbst gepflegte Rezeptkostenschätzung, unbekannte Kosten blockieren Budgetvorschläge |
 | P2 | Verfügbare Kochzeit | Code |
 | P3 | Monatsansicht | Code: lesende Monatsübersicht mit Desktop-Raster, mobiler Tagesliste und Wechsel zur bearbeitbaren Woche; externe Kalender und Teilfehler berücksichtigt |
@@ -70,12 +70,12 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 |---|---|---|
 | P1 | Mealie-Fotos und Metadaten | Code: optionaler Abruf des Mealie-Originalbilds vom festgelegten API-Endpunkt, lokale Bildnormalisierung, fehlende Cover ergänzen ohne eigene Bilder oder Rezeptänderungen zu überschreiben; Tags, Werkzeuge, Bewertung gerundet, Nährwerttext und letzter Kochtag |
 | P1 | Mealie-Tags und Kategorien getrennt | Code |
-| P2 | Wiederkehrender Mealie-Abgleich mit Konfliktprüfung | Offen |
+| P2 | Wiederkehrender Mealie-Abgleich mit Konfliktprüfung | Code: explizite Admin-Aktivierung, 6/12/24 h, getrennt gespeicherter Token, manuelle Ausführung, Fingerprint-Konfliktprüfung, lokale Änderungen/Löschungen bleiben erhalten; keine automatische Löschung, Konfliktbericht |
 | P2 | Paprika-/Tandoor-Import | Code: JSON/GZIP, einzelne Rezepte, Rezeptlisten und verschachtelte ZIP-Exporte (bis zwei Ebenen), explizit referenzierte lokale Bilder, Deduplizierung und Größenlimits; reale Exportdateien noch zur Abnahme erforderlich |
-| P2 | Mobile Teilen-Funktion | Teilweise: natives Teilen interner Links aus der Weboberfläche; nativer Eingangs-Share-Target offen |
+| P2 | Mobile Teilen-Funktion | Code: Android-Eingangs-Share-Target mit Vorschau, expliziter Zwischenablage-Übergabe in Rezeptbereich, Text-/Link-Import nach Benutzerprüfung; ausgehende interne Links |
 | P2 | Strukturierter Import aus kopiertem Text | Code: lokaler Entwurf aus Text mit Zutaten-/Anleitungsüberschriften |
-| P3 | Kochvideo-Import | Offen |
-| P3 | Konfigurierbare HA-Aktionen je Rezept | Offen |
+| P3 | Kochvideo-Import | Code: öffentlicher Video-Link, vorhandene Recipe-/VideoObject-Metadaten oder manuell eingefügtes Transkript, prüfbarer Entwurf; keine automatische Audio-Transkription |
+| P3 | Konfigurierbare HA-Aktionen je Rezept | Code: explizite Skript-/Automationsauswahl durch Administrator, Bestätigung je Ausführung, Revisions- und HA-Berechtigungsprüfung |
 
 ## Einkauf und Smart Home (7)
 
@@ -83,15 +83,15 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 |---|---|---|
 | P1 | Rezept-Herkunft von Einkaufspositionen | Code: persistente Herkunft für neue und wochenbezogene Positionen; vorhandene manuelle Positionen unverändert |
 | P1 | Zutaten einzeln auswählen | Code: explizite Vorschau mit Auswahl |
-| P2 | Einkaufsreihenfolge pro Supermarkt | Teilweise: bestehende sortierbare Kategorien je Einkaufsliste, separate Supermarkt-Abnahme offen |
-| P2 | Küchengeräte mit HA-Geräten verbinden | Offen |
-| P2 | Vorbereitungsaufgaben und Auftau-Erinnerung | Offen |
-| P2 | Einkaufserinnerung am Supermarkt | Offen |
+| P2 | Einkaufsreihenfolge pro Supermarkt | Code: getrennte persistente Supermarktprofile mit eigener Kategorienreihenfolge, Auswahl je Liste |
+| P2 | Küchengeräte mit HA-Geräten verbinden | Code: benannte HA-Entitäten je Rezept, Zustandsanzeige im Rezept und Kochmodus |
+| P2 | Vorbereitungsaufgaben und Auftau-Erinnerung | Code: aus gespeicherter Mahlzeit eigenständige gemeinsame Vorbereitung-/Auftau-Erinnerung mit Datum, Uhrzeit und Notiz; Benachrichtigungszentrum und bestehender Reminder-Kanal |
+| P2 | Einkaufserinnerung am Supermarkt | Code: explizite Admin-Konfiguration von HA-Zone, Person und Liste, Übergangserkennung, offene Artikel, Ruhezeiten, einmal täglich; nach Restore deaktiviert |
 | P3 | Einkaufs-/Kochstatistiken | Code: Kochhäufigkeit und erfasste Rezept-Kochtage über die gesamte Rezeptbibliothek, Einkaufsstatus und Rezeptbezug je aktiver lokaler Liste; keine unbelegten Ausgaben oder gelöschten Historien |
 
 ## Aktueller Prüfstand
 
-Die neuen Codepfade sind noch nicht vollständig in CI und Live-E2E abgenommen. Importadapter sind bewusst begrenzt; keine native Share-Erweiterung, kein automatischer Mealie-Abgleich und keine Geräteautomatisierungen ohne separate Sicherheits- und Funktionstests. Der Pull Request bleibt Entwurf.
+Die neuen Codepfade sind noch nicht vollständig in CI und Live-E2E abgenommen. Importadapter sind bewusst begrenzt (insbesondere keine automatische Audio-Transkription); Android-Share-Target, Mealie-Abgleich und HA-Aktionen benötigen separate Sicherheits- und Funktionstests. Der Pull Request bleibt Entwurf.
 
 ## Abnahmekriterien vor jeder Freigabe
 

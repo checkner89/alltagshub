@@ -4,7 +4,7 @@ from datetime import date,timedelta
 from fractions import Fraction
 from math import ceil
 from .ingredients import UNITS, YIELD, recipe_ingredients
-from .meals import meal_week, clean_servings, SLOTS
+from .meals import meal_week, clean_servings, SLOTS, cooking_servings
 from .planner import on_vacation
 from .kitchen_foods import food_resolver
 from .recipe_library import recipe_minutes, key as label_key
@@ -109,7 +109,8 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
     existing_cost=0; unknown_cost=0; proposed_cost=0
     if budget:
         for row in rows:
-            cost=recipe_cost(recipes.get(row['recipe_id'],{}),row['servings'],row.get('base_servings',0))
+            if row.get('leftover_source_id'): continue
+            cost=recipe_cost(recipes.get(row['recipe_id'],{}),cooking_servings(row),row.get('base_servings',0))
             if cost is None: unknown_cost+=1
             else: existing_cost+=cost
     occupied = {r["date"] for r in rows if r["slot"] == slot}
@@ -127,13 +128,13 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
     unresolved = 0
     for row in rows:
         # Past meals are presumed already reflected in today's recorded stock.
-        if row["date"] < today.isoformat():
+        if row["date"] < today.isoformat() or row.get("leftover_source_id"):
             continue
         recipe = recipes.get(row["recipe_id"])
         if recipe is None:
             unresolved += 1
             continue
-        requirements, unknown = _requirements(recipe, row["servings"], row.get("base_servings", 0),resolve)
+        requirements, unknown = _requirements(recipe, cooking_servings(row), row.get("base_servings", 0),resolve)
         unresolved += int(bool(unknown))
         for key, quantity in requirements.items():
             planned[key] += quantity

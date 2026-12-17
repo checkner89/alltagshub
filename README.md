@@ -34,7 +34,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-en.jpg" width="100%" alt="Meal plan, recipe and shopping list on phones"></p>
 
-**Kitchen.** Plan the week with a row per day and fixed places for lunch and dinner. Recipes come from websites, PDFs, photos or Mela files, scale to any number of servings and open in a cooking mode with large steps. One tap sends only the missing ingredients to the shared list, already sorted into the right aisle, and skips what is in the pantry. If you like, the optional AI suggests meals for the week from your own recipes and the season. Ingredients can be structured with quantities, groups and cooking steps. Tags, cookbooks and ratings help you find recipes; time and weekday rules guide weekly planning. Structured ingredients support explicit metric and imperial units. Cooking and shopping statistics show recorded cooking days and the status of the current local shopping list. The meal plan offers a responsive month overview. Individual weekly drafts can be locked while the remaining suggestions are regenerated. Optional voice commands control cooking steps and timers in supported browsers. Paprika and Tandoor exports can also be imported as nested recipe archives. Personal cooking notes are kept separate from shared recipes. Review and explicitly confirm pantry consumption in cooking mode.
+**Kitchen.** Plan the week with a row per day and fixed places for lunch and dinner. Recipes come from websites, PDFs, photos or Mela files, scale to any number of servings and open in a cooking mode with large steps. One tap sends only the missing ingredients to the shared list, already sorted into the right aisle, and skips what is in the pantry. If you like, the optional AI suggests meals for the week from your own recipes and the season. Ingredients can be structured with quantities, groups and cooking steps. Tags, cookbooks and ratings help you find recipes; time and weekday rules guide weekly planning. Structured ingredients support explicit metric and imperial units. Cooking and shopping statistics show recorded cooking days and the status of the current local shopping list. The meal plan offers a responsive month overview. Individual weekly drafts can be locked while the remaining suggestions are regenerated. Optional voice commands control cooking steps and timers in supported browsers. Paprika and Tandoor exports can also be imported as nested recipe archives. Personal cooking notes are kept separate from shared recipes. Review and explicitly confirm pantry consumption in cooking mode. Batch cooking and linked leftovers avoid double-counting ingredients.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="100%" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
 
@@ -158,3 +158,18 @@ Apache License 2.0, see [LICENSE](LICENSE). The license covers the code, not the
 The start page editor protects open drafts. Calendar errors offer Retry. Shopping previews identify ambiguous recipe ingredients for individual review.
 
 A task for today needs only a title. The global plus menu and the Tasks module open the same task editor. Calendar task filters distinguish people, rooms and focus. Projects group tasks with search, status filters and task creation in the right project. Templates remain available in the task library. The user guide explains quick creation and scheduling.
+
+
+**Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.
+
+
+**Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
+
+
+**Supermarket profiles:** Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
+
+
+**Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.
+
+
+**Recurring Mealie sync:** Administrators can enable a one-way sync every 6, 12 or 24 hours, run it manually or disable it. The token is stored separately in HA. Local changes, deletions and conflicts are not overwritten; missing remote recipes are not deleted locally. Images remain part of the manual import.

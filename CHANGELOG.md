@@ -4,6 +4,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.80.1
 
+- Batch cooking and linked leftover meals with reserved servings and single ingredient/cost accounting.
 - Cooking mode offers a pantry consumption preview with lot selection and confirmed atomic deduction together with cooking history.
 - Personal cooking journals store notes separately per HA user, with editing and deletion.
 - Paprika/Tandoor import supports nested recipe archives, JSON recipe collections and referenced local photos with bounded expansion.
@@ -324,3 +325,18 @@ Works through the 0.58.0 product audit (AH-001 to AH-024).
 ## Earlier releases
 
 Releases up to 0.54 are documented in German, with a short English summary per item, in [CHANGELOG.de.md](CHANGELOG.de.md).
+
+
+**Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.
+
+
+**Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
+
+
+**Supermarket profiles:** Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
+
+
+**Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.
+
+
+**Recurring Mealie sync:** Administrators can enable a one-way sync every 6, 12 or 24 hours, run it manually or disable it. The token is stored separately in HA. Local changes, deletions and conflicts are not overwritten; missing remote recipes are not deleted locally. Images remain part of the manual import.

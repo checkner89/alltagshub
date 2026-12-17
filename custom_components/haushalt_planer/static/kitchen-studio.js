@@ -467,3 +467,71 @@ export async function cookingConsumptionAction(p,a,t){
  }
  return true
 }
+
+
+export function mealBatchMarkup(p,d,t){
+ if(p.demoActive||p.data?.preferences?.recipes_enabled===false)return '';
+ const sources=(p.mealBatchSources||p.mealRows||[]).filter(r=>r.id!==d.id&&r.recipe_id&&r.batch_extra&&(r.date<d.date||r.date===d.date&&p.mealSlots().findIndex(x=>x[0]===r.slot)<p.mealSlots().findIndex(x=>x[0]===d.slot))&&(r.remaining>0||r.id===d.leftover_source_id));
+ const current=d.leftover_source_id||'';
+ const opts=[['',t('Frisch kochen','Cook fresh')],...sources.map(r=>[r.id,r.date+' · '+r.title+' · '+t('frei: ','available: ')+p.portionLabel(r.remaining+(current===r.id?d.servings:0))])];
+ if(current&&!sources.some(r=>r.id===current))opts.push([current,t('Verknüpfte Restemahlzeit (Datum prüfen)','Linked leftover meal (check date)')]);
+ return '<div class="meal-batch-fields"><label>'+e(t('Resteverwertung / Vorkochen','Leftovers / batch cooking'))+'<select data-meal-batch-source>'+opt(opts,current)+'</select></label>'+(current?'<small>'+e(t('Die Zutaten wurden bereits der ursprünglichen Mahlzeit zugeordnet. Aufbewahrung und Haltbarkeit selbst prüfen.','Ingredients are accounted for in the original meal. Check storage and food safety yourself.'))+'</small>':d.recipe_id?'<label>'+e(t('Zusätzliche Portionen vorkochen','Extra servings to prepare'))+'<input type="number" min="0" max="'+Math.max(0,100-Math.ceil(d.servings))+'" step="1" data-meal-field="batch_extra" value="'+e(d.batch_extra||0)+'"></label>':'')+'</div>';
+}
+export function mealBatchInput(p,el,t){
+ if(el.dataset?.mealBatchSource===undefined)return false;
+ const d=p.mealDraft;if(!d)return true;
+ const previous=d.leftover_source_id||'',source=(p.mealBatchSources||[]).find(x=>x.id===el.value);
+ if(el.value&&!source)return true;
+ d.leftover_source_id=source?.id||'';d.batch_extra=0;
+ if(source){delete d.generated_recipe;delete d.weekly_revision;d.recipe_id=source.recipe_id;d.title=source.title;d.base_servings=source.base_servings||0;d.servings=Math.min(d.servings,source.remaining+(previous===source.id?d.servings:0));p.mealPickerOpen=false}
+ p.render();return true
+}
+export function mealBatchLabel(row,t){
+ if(row.leftover_source_id)return t('Restemahlzeit','Leftover meal');
+ if(row.batch_extra)return t('Vorkochen: ','Batch extra: ')+row.batch_extra+' '+t('Portionen','servings');
+ return '';
+}
+
+const haKinds={ha_device_links:/^(sensor|binary_sensor|switch|climate|number|select|fan|light|water_heater|button)\./,ha_recipe_actions:/^(script|automation)\./};
+export function recipeHAEditor(p,d,t){
+ if(!p.hass?.user?.is_admin||p.demoActive)return '';
+ return '<details class="kitchen-ha"><summary>'+e(t('Home Assistant – Geräte und Aktionen','Home Assistant – devices and actions'))+'</summary><p>'+e(t('Geräte werden nur angezeigt. Aktionen müssen jedes Mal bestätigt werden.','Devices are read-only. Actions require confirmation every time.'))+'</p>'+Object.keys(haKinds).map(field=>{const action=field==='ha_recipe_actions',rows=d[field]||[],states=Object.entries(p.hass?.states||{}).filter(([id])=>haKinds[field].test(id)).sort(([a],[b])=>a.localeCompare(b));return '<h4>'+e(action?t('Skripte / Automationen','Scripts / automations'):t('Küchengeräte','Kitchen devices'))+'</h4>'+rows.map((r,i)=>'<div class="fields"><label>'+e(t('Bezeichnung','Label'))+'<input maxlength="120" data-recipe-ha="'+field+'" data-ha-index="'+i+'" data-ha-key="label" value="'+e(r.label)+'"></label><label>Entity<select data-recipe-ha="'+field+'" data-ha-index="'+i+'" data-ha-key="entity_id">'+opt([['',t('Bitte wählen','Select')],...states.map(([id,x])=>[id,(x.attributes?.friendly_name||id)+' ('+id+')']),...(r.entity_id&&!states.some(([id])=>id===r.entity_id)?[[r.entity_id,r.entity_id]]:[])],r.entity_id)+'</select></label><button type="button" data-action="recipe-ha-remove" data-id="'+field+':'+i+'">'+e(t('Entfernen','Remove'))+'</button></div>').join('')+(rows.length<10?'<button type="button" data-action="recipe-ha-add" data-id="'+field+'">'+e(t('Hinzufügen','Add'))+'</button>':'')}).join('')+'</details>';
+}
+export function recipeHAInput(p,el){const f=el.dataset?.recipeHa;if(!haKinds[f])return false;const row=p.recipeDraft?.[f]?.[Number(el.dataset.haIndex)];if(p.recipeEditing&&row&&['label','entity_id'].includes(el.dataset.haKey))row[el.dataset.haKey]=el.value;return true}
+export function recipeHAView(p,r,t){if(p.demoActive||p.data?.access?.restricted||!(r.ha_device_links?.length||r.ha_recipe_actions?.length))return '';return '<section class="kitchen-ha"><h3>'+e(t('Küchengeräte & HA-Aktionen','Kitchen devices & HA actions'))+'</h3>'+(r.ha_device_links||[]).map(x=>{const state=p.hass?.states?.[x.entity_id];return '<p><strong>'+e(x.label)+'</strong> · '+e(state?state.state+(state.attributes?.unit_of_measurement?' '+state.attributes.unit_of_measurement:''):t('Nicht verfügbar','Unavailable'))+'</p>'}).join('')+(r.ha_recipe_actions||[]).map(x=>'<button type="button" data-action="recipe-ha-run" data-id="'+e(x.entity_id)+'" '+(!p.hass?.states?.[x.entity_id]||p.busy?'disabled':'')+'>'+e(x.label)+'</button>').join('')+'</section>'}
+export async function recipeHAAction(p,a,k,t){
+ if(!a.startsWith('recipe-ha-'))return false;if(p.demoActive||p.data?.access?.restricted||p.busy)return true;
+ if(a==='recipe-ha-run'){const r=p.recipeCurrent?.(),x=r?.ha_recipe_actions?.find(x=>x.entity_id===k),scope=p.platformClient?.requestScope?.(),revision=p.data.revision;if(!x||!await p.confirmDialog(t('HA-Aktion wirklich ausführen? ','Execute HA action? ')+x.label))return true;if(p.recipeCurrent?.()?.id!==r.id||p.data.revision!==revision||p.platformClient?.requestScope?.()!==scope)return true;p.busy=true;p.render();try{await p.request('recipe_read',{action:'run_ha_action',id:r.id,entity_id:k,confirmed:true,revision});p.notice=t('HA-Aktion ausgeführt.','HA action executed.')}catch(err){p.error=err.message||String(err)}finally{p.busy=false;p.render()}return true}
+ if(!p.recipeEditing||!p.hass?.user?.is_admin)return true;const [f,i]=k.split(':');if(!haKinds[f])return true;const rows=p.recipeDraft[f]||[];if(a==='recipe-ha-add'&&rows.length<10)p.recipeDraft[f]=[...rows,{label:'',entity_id:''}];if(a==='recipe-ha-remove')p.recipeDraft[f]=rows.filter((_,n)=>n!==Number(i));p.render();return true
+}
+
+export function videoRecipeText(source){
+ if(typeof source!=='string'||source.length>2*1024*1024)return '';
+ const docs=[];try{docs.push(JSON.parse(source))}catch(_){}
+ for(const m of source.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)){try{docs.push(JSON.parse(m[1]))}catch(_){}}
+ const pending=[...docs];let n=0;
+ while(pending.length&&n++<10000){const x=pending.shift();if(!x||typeof x!=='object')continue;if([x['@type']].flat().includes('VideoObject'))return [x.name,x.description,x.transcript].filter(v=>typeof v==='string').join('\n\n').slice(0,48000);pending.push(...Object.values(x).filter(v=>v&&typeof v==='object'))}
+ return '';
+}
+
+const storeSelections=new WeakMap();
+export function selectedStore(p){const scope=p.platformClient?.requestScope?.(),s=storeSelections.get(p);return s&&s.scope===scope?(p.data?.shopping_stores||[]).find(x=>x.id===s.ids[p.kitchenListId()]):null}
+export function shoppingStoreMarkup(p,t){
+ const rows=p.data?.shopping_stores||[],active=selectedStore(p),admin=p.hass?.user?.is_admin;
+ return '<section class="kitchen-tools"><details class="kitchen-store" '+(active?'open':'')+'><summary>'+e(t('Supermarktprofile','Supermarket profiles'))+'</summary><label>'+e(t('Einkaufsreihenfolge','Aisle order'))+'<select data-store-select>'+opt([['',t('Reihenfolge der Liste','List order')],...rows.map(x=>[x.id,x.name])],active?.id||'')+'</select></label>'+(admin?'<button type="button" data-action="shopping-store-add">'+e(t('+ Supermarkt','+ Supermarket'))+'</button>':'')+(active&&admin?'<div class="head"><button type="button" data-action="shopping-store-rename">'+e(t('Umbenennen','Rename'))+'</button><button type="button" data-action="shopping-store-delete">'+e(t('Löschen','Delete'))+'</button></div>'+active.order.map((id,i)=>'<div class="kitchen-order"><span>'+e(p.shoppingCategories().find(x=>x[0]===id)?.[1]||id)+'</span><div class="kitchen-actions">'+(i?'<button type="button" data-action="shopping-store-up" data-id="'+e(id)+'">↑</button>':'')+(i<active.order.length-1?'<button type="button" data-action="shopping-store-down" data-id="'+e(id)+'">↓</button>':'')+'</div></div>').join('')+'<h4>'+e(t('Erinnerung bei Ankunft','Arrival reminder'))+'</h4><p>'+e(active.enabled?t('Aktiv','Enabled')+' · '+active.zone:t('Nicht aktiv','Not enabled'))+'</p><button type="button" data-action="shopping-store-zone">'+e(t('Zone und Empfänger einstellen','Configure zone and recipient'))+'</button>':'')+'</details></section>'
+}
+export function shoppingStoreInput(p,el){if(el.dataset?.storeSelect===undefined)return false;const scope=p.platformClient?.requestScope?.(),old=storeSelections.get(p);storeSelections.set(p,{scope,ids:{...(old?.scope===scope?old.ids:{}),[p.kitchenListId()]:el.value}});p.render();return true}
+export async function shoppingStoreAction(p,a,k,t){
+ if(!a.startsWith('shopping-store-'))return false;if(p.demoActive||p.busy||!p.hass?.user?.is_admin||p.shoppingSource!=='local')return true;
+ const scope=p.platformClient?.requestScope?.(),rev=p.data.revision,active=selectedStore(p),valid=()=>scope===p.platformClient?.requestScope?.()&&rev===p.data.revision&&p.tab==='shopping';
+ if(a==='shopping-store-add'||a==='shopping-store-rename'){const name=await p.askDialog(t('Name des Supermarkts','Supermarket name'),{input:true,value:active?.name&&a.endsWith('rename')?active.name:'',label:t('Speichern','Save')});if(name&&valid())await p.kitchenWrite(a.endsWith('add')?'store_add':'store_edit',{...(a.endsWith('rename')?active:{order:p.shoppingCategories().map(x=>x[0])}),name});return true}
+ if(!active)return true;
+ if(a==='shopping-store-delete'){if(await p.confirmDialog(t('Supermarktprofil löschen?','Delete supermarket profile?'))&&valid())await p.kitchenWrite('store_delete',{id:active.id,confirmation:'DELETE'});return true}
+ if(a==='shopping-store-up'||a==='shopping-store-down'){const order=[...active.order],i=order.indexOf(k),j=i+(a.endsWith('up')?-1:1);if(i>=0&&j>=0&&j<order.length){[order[i],order[j]]=[order[j],order[i]];await p.kitchenWrite('store_edit',{...active,order})}return true}
+ if(a==='shopping-store-zone'){
+ const zone=await p.askDialog(t('HA-Zonen-Entity (z. B. zone.supermarkt). Leer lassen zum Deaktivieren.','HA zone entity (e.g. zone.supermarket). Leave blank to disable.'),{input:true,value:active.zone||'',label:t('Weiter','Continue')});if(zone===null||zone===undefined||!valid())return true;
+ if(!zone.trim()){await p.kitchenWrite('store_edit',{...active,enabled:false,zone:''});return true}
+ const people=(p.data.people||[]).filter(x=>x.entity?.startsWith('person.'));const name=await p.askDialog(t('Name der Person mit aktivierten mobilen Erinnerungen: ','Name of person with mobile reminders enabled: ')+people.map(x=>x.name).join(', '),{input:true,value:people.find(x=>x.id===active.person)?.name||'',label:t('Weiter','Continue')});const matches=people.filter(x=>x.name===name);if(matches.length!==1||!valid()){if(name)p.error=t('Empfänger nicht eindeutig.','Recipient not unique.');p.render();return true}
+ if(await p.confirmDialog(t('Bei Betreten der Zone einmal täglich an offene Artikel dieser Liste erinnern?','Remind about open items on this list once daily on entering the zone?'))&&valid())await p.kitchenWrite('store_edit',{...active,zone:zone.trim(),person:matches[0].id,list_id:p.kitchenListId(),enabled:true});return true
+ }return true
+}

@@ -173,4 +173,5 @@
     <string name="shopping_backup_restore_help">Enter the backup password. Review replacement before applying the restored list.</string>
     <string name="shopping_backup_invalid">Use at least 12 matching characters.</string>
     <string name="shopping_backup_saved">Encrypted shopping backup exported.</string>
+    <string name="native_share_recipe">Copy recipe and open</string>
 </resources>

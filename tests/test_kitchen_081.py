@@ -245,3 +245,81 @@ class CookingConsumptionTests(unittest.TestCase):
         self.assertEqual(data['recipes'][0]['cooked_dates'],[WEEK.isoformat()])
         self.assertEqual(data['pantry_history'][0]['kind'],'consume')
         self.assertNotIn('shopping',data)
+
+class BatchMealsTests(unittest.TestCase):
+    def test_batch_allocates_ingredients_once_and_rejects_overbooking(self):
+        from household_test.meals import change_meals,batch_sources
+        data={'recipes':[recipe()],'meals':[],'people':[]}
+        first={**meal(servings=2),'action':'meal_add','title':'Rice','batch_extra':3}
+        change_meals(data,first,WEEK)
+        src=data['meals'][0]['id']
+        leftover={**meal(day='2026-12-15',servings=2),'action':'meal_add','title':'Rice','leftover_source_id':src}
+        change_meals(data,leftover,WEEK)
+        report=ingredient_report(data,WEEK)
+        self.assertEqual(report['items'][0]['needed'],500)
+        self.assertEqual(batch_sources(data,WEEK)[0]['remaining'],1)
+        before=deepcopy(data)
+        with self.assertRaises(ValueError): change_meals(data,{**leftover,'date':'2026-12-16'},WEEK)
+        with self.assertRaises(ValueError): change_meals(data,{'action':'meal_delete','id':src},WEEK)
+        self.assertEqual(data,before)
+        change_meals(data,{'action':'meal_delete','id':data['meals'][1]['id']},WEEK)
+        change_meals(data,{'action':'meal_delete','id':src},WEEK)
+        self.assertEqual(data['meals'],[])
+
+class KitchenIntegrationTests(unittest.TestCase):
+    def test_recipe_ha_actions_require_confirmed_configured_entity(self):
+        from household_test.kitchen_recipe import recipe_ha_action
+        r=recipe(ha_device_links=[{'entity_id':'sensor.oven','label':'Oven'}],ha_recipe_actions=[{'entity_id':'script.kitchen','label':'Kitchen'},{'entity_id':'automation.kitchen','label':'Automation'}])
+        self.assertEqual(recipe_ha_action(r,'script.kitchen',True),('script','turn_on',{'entity_id':'script.kitchen'}))
+        self.assertEqual(recipe_ha_action(r,'automation.kitchen',True)[2]['skip_condition'],False)
+        for entity,confirm in [('script.kitchen',False),('script.other',True),('sensor.oven',True)]:
+            with self.assertRaises(ValueError): recipe_ha_action(r,entity,confirm)
+        with self.assertRaises(ValueError): recipe(ha_recipe_actions=[{'entity_id':'switch.oven','label':'Invalid'}])
+
+    def test_store_order_and_zone_entry(self):
+        from household_test.kitchen_catalog import change_catalog,store_zone_jobs
+        from household_test.shopping import CATEGORIES
+        data={'people':[{'id':'p','entity':'person.alex','reminder':{'enabled':True,'service':'mobile_app_alex'}}],'shopping':[{'name':'Milk','done':False}]}
+        change_catalog(data,{'action':'store_add','name':'Market','order':list(reversed(CATEGORIES)),'zone':'zone.market','person':'p','enabled':True},WEEK)
+        row=data['shopping_stores'][0];self.assertEqual(row['order'],list(reversed(CATEGORIES)))
+        args=(data,lambda zone,entity:True)
+        prev,jobs=store_zone_jobs(*args,{}, {},WEEK.isoformat(),'12:00',lambda cfg,clock:False)
+        self.assertEqual(jobs,[])  # first observation inside is not an entry
+        prev,_=store_zone_jobs(data,lambda z,e:False,prev,{},WEEK.isoformat(),'12:00',lambda cfg,clock:False)
+        current,jobs=store_zone_jobs(*args,prev,{},WEEK.isoformat(),'12:00',lambda cfg,clock:False)
+        self.assertEqual(jobs[0]['count'],1)
+        self.assertEqual(store_zone_jobs(*args,prev,{row['id']:WEEK.isoformat()},WEEK.isoformat(),'12:00',lambda cfg,clock:False)[1],[])
+        self.assertEqual(store_zone_jobs(*args,prev,{},WEEK.isoformat(),'12:00',lambda cfg,clock:True)[1],[])
+        self.assertEqual(store_zone_jobs(*args,current,{},WEEK.isoformat(),'12:00',lambda cfg,clock:False)[1],[])
+
+    def test_preparation_reminder_and_duplicate_validation(self):
+        from household_test.meals import meal_prep_reminder
+        data={'meals':[{'id':'m',**meal(day='2026-12-15')}]}
+        p={'id':'m','kind':'thaw','date':WEEK.isoformat(),'time':'18:00','note':'Put in refrigerator'}
+        meal_prep_reminder(data,p,WEEK)
+        self.assertEqual(data['household_reminders'][0]['time'],'18:00')
+        self.assertIn('Thaw',data['household_reminders'][0]['title'])
+        with self.assertRaises(ValueError): meal_prep_reminder(data,p,WEEK)
+        with self.assertRaises(ValueError): meal_prep_reminder(data,{**p,'date':'2026-12-16'},WEEK)
+        self.assertEqual(len(data['household_reminders']),1)
+
+    def test_mealie_three_way_sync_and_deleted_recipe(self):
+        from household_test.mealie_sync import sync_recipes,public_status,clean_config
+        source='mealie:one';r=clean_recipe({'title':'Soup','ingredients':'Tomato'})
+        data={'recipes':[]}
+        baseline,report=sync_recipes(data,[(source,r)],{})
+        self.assertEqual(report['added'],1)
+        local=data['recipes'][0];local['favorite']=True;local['images']=['media:local']
+        updated={**r,'title':'New soup'}
+        baseline,report=sync_recipes(data,[(source,updated)],baseline)
+        self.assertEqual(report['updated'],1)
+        self.assertTrue(local['favorite']);self.assertEqual(local['images'],['media:local'])
+        local['title']='Local soup'
+        baseline,report=sync_recipes(data,[(source,{**r,'title':'Remote soup'})],baseline)
+        self.assertEqual(report['conflicts'][0]['reason'],'local_changes')
+        self.assertEqual(local['title'],'Local soup')
+        data['recipes']=[]
+        baseline,report=sync_recipes(data,[(source,updated)],baseline)
+        self.assertEqual(report['conflicts'][0]['reason'],'local_deleted')
+        self.assertEqual(data['recipes'],[])
+        self.assertNotIn('token',public_status(clean_config({'url':'https://mealie.local','token':'0123456789','confirmed':True,'interval':6},'owner')))
