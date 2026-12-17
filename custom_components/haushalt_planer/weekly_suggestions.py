@@ -34,7 +34,7 @@ def _units(required):
 
 def clean_rules(value):
     if value is None: return {}
-    if not isinstance(value,dict) or set(value)-{'max_minutes','max_repeats','avoid_recent_days','weekdays','budget_cents','diner_ids'}:
+    if not isinstance(value,dict) or set(value)-{'max_minutes','max_repeats','avoid_recent_days','weekdays','budget_cents','diner_ids','fixed_drafts','avoid_drafts'}:
         raise ValueError('Invalid planning rules')
     for k,low,high in (('max_minutes',0,1440),('max_repeats',1,7),('avoid_recent_days',0,30),('budget_cents',0,100000000)):
         if k in value and (type(value[k]) is not int or not low<=value[k]<=high):
@@ -51,6 +51,10 @@ def clean_rules(value):
             raise ValueError('Invalid weekday duration')
         if 'tag' in row and (not isinstance(row['tag'],str) or len(row['tag'])>100):
             raise ValueError('Invalid weekday tag')
+    for field in ('fixed_drafts','avoid_drafts'):
+        rows=value.get(field,{})
+        if not isinstance(rows,dict) or len(rows)>7 or any(not isinstance(day,str) or len(day)!=10 or not isinstance(rid,str) or not rid or len(rid)>100 for day,rid in rows.items()):
+            raise ValueError('Invalid draft preferences')
     return value
 
 def recipe_cost(recipe, servings, base_override=0):
@@ -76,6 +80,10 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         not isinstance(d, str) or d not in days for d in excluded_dates
     ):
         raise ValueError("Invalid excluded dates")
+    fixed=rules.get('fixed_drafts',{})
+    avoid=rules.get('avoid_drafts',{})
+    if not set(fixed)<=set(days) or not set(avoid)<=set(days) or set(fixed)&set(avoid):
+        raise ValueError('Invalid draft dates')
     resolve=food_resolver(data)
     stock = defaultdict(Fraction)
     stock_units = defaultdict(set)
@@ -105,6 +113,10 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
             if cost is None: unknown_cost+=1
             else: existing_cost+=cost
     occupied = {r["date"] for r in rows if r["slot"] == slot}
+    # Reserve locked meals before all replaceable days, without writing records.
+    for day,rid in fixed.items():
+        if rid not in recipes or day<today.isoformat() or day in occupied or day in excluded_dates or on_vacation(data,date.fromisoformat(day)) or any(any(a['start']<=day<=a['end'] for a in people[x].get('absences',[])) for x in diner_ids):
+            raise ValueError('A locked meal is no longer available')
     used = Counter(r["recipe_id"] for r in rows if r["recipe_id"])
     repeat_limit=rules.get('max_repeats',1)
     recent_cutoff=(today-timedelta(days=rules.get('avoid_recent_days',0))).isoformat()
@@ -141,7 +153,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
     suggestions = []
     unfilled = []
     vacation_days=[]; absence_days=[]
-    for day in days:
+    for day in sorted(days,key=lambda d:(d not in fixed,d)):
         if day < today.isoformat() or day in occupied or day in excluded_dates:
             continue
         when=date.fromisoformat(day)
@@ -153,6 +165,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         max_minutes=rule.get('max_minutes') or rules.get('max_minutes',0)
         best = None
         for rid, recipe, req, unknown, units in candidates:
+            if day in fixed and rid!=fixed[day]: continue
             if used[rid]>=repeat_limit:
                 continue
             if max_minutes and ((duration:=recipe_minutes(recipe)) is None or duration>max_minutes): continue
@@ -173,11 +186,12 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                 continue
             review = reviews.get(rid,{})
             uses = sorted({expiring[name] for name, _ in req if name in expiring and stock[name, _] > 0})
-            score = (bool(review.get("disliked")), -len(uses), -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
+            score = (bool(review.get("disliked")), rid==avoid.get(day), -len(uses), -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
                      missing, -covered, recipe["title"].casefold(), rid)
             if best is None or score < best[0]:
                 best = (score, rid, recipe, req, units, covered, missing, uncertain, uses)
         if best is None:
+            if day in fixed: raise ValueError('A locked meal no longer fits the planning rules or stock')
             unfilled.append(day)
             continue
         _, rid, recipe, req, units, covered, missing, uncertain, uses = best
@@ -196,5 +210,6 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                             "shopping_only": covered == 0,
                             "preference_matches": reviews.get(rid,{}).get("preferred",0),
                             "uses_expiring": uses[:5]})
-    return {"items": suggestions, "unfilled": unfilled, "unresolved_meals": unresolved,
+    suggestions.sort(key=lambda r:r["date"])
+    return {"items": suggestions, "fixed_dates": sorted(fixed), "unfilled": unfilled, "unresolved_meals": unresolved,
             "week": start.isoformat(), "vacation_days":vacation_days, "absence_days":absence_days, "budget_cents":budget, "existing_cost_cents":existing_cost, "proposed_cost_cents":proposed_cost, "unknown_cost_meals":unknown_cost}

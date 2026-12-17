@@ -44,7 +44,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P1 | Regeln pro Wochentag | Code: Zeit und Tag je Wochentag, Sitzungsentwurf |
 | P1 | Urlaub und Abwesenheit | Code: Haushaltsurlaub und ausgewählte abwesende Personen |
 | P1 | Ganze vorgeschlagene Woche übernehmen | Code: atomarer, revisionsgeprüfter Batch |
-| P2 | Mahlzeiten fixieren und übrige neu vorschlagen | Teilweise: gespeicherte Mahlzeiten bleiben geschützt; Fixierung von Entwürfen offen |
+| P2 | Mahlzeiten fixieren und übrige neu vorschlagen | Code: einzelne Vorschlagsentwürfe sperren, alternative Vorschläge bevorzugen, fixierte Mahlzeiten zuerst bei Budget und Vorräten berücksichtigen; Konflikte werden abgelehnt |
 | P2 | Wiederholungshäufigkeit | Code |
 | P2 | Resteverwertung und Vorkochen | Offen |
 | P2 | Lokales Wochenbudget | Code: selbst gepflegte Rezeptkostenschätzung, unbekannte Kosten blockieren Budgetvorschläge |
@@ -109,3 +109,5 @@ Die neuen Codepfade sind noch nicht vollständig in CI und Live-E2E abgenommen. 
 CI-Fix: Browser-Testserver liefert die beiden neuen Module kitchen-studio.js und faq-center.js explizit aus. Der vorherige Browserlauf scheiterte beim dynamischen Import; erneute Ausführung erforderlich.
 
 CI-Fix: Mindesthöhe der neuen Küchen-Details (inkl. Lebensmittelkatalog) auf 44 px vereinheitlicht, nachdem der mobile Gesamttest ein 20 px hohes Summary gemeldet hatte. Monatsansicht mit Unit-, Browser- und Capture-Abdeckung ergänzt; erneute Ausführung offen.
+
+CI-Fix: Monats-Handler wird nur bei Monatsaktionen asynchron aufgerufen, damit bestehende Rezeptauswahl synchron bleibt.

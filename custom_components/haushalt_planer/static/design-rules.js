@@ -623,4 +623,8 @@ export const KITCHEN081_CSS = `
 :host main .meal-month-entry{display:grid;gap:2px;padding:4px;border-radius:6px;background:var(--soft);overflow-wrap:anywhere;min-width:0;font-size:var(--fs-caption)}
 :host main .meal-month-entry small{color:var(--muted)}
 @media(max-width:700px){:host main .meal-month-grid{grid-template-columns:minmax(0,1fr)}:host main :is(.meal-month-weekdays,.meal-month-blank,.meal-month-date-short){display:none}:host main .meal-month-date-long{display:inline}:host main .meal-month-day{padding:10px}:host main .meal-month-entry{padding:8px;font-size:var(--fs-body)}}
+
+:host main .weekly-draft-row{display:grid;gap:4px;padding-block:8px;border-block-start:1px solid var(--line);min-width:0}
+:host main .weekly-draft-row .meal-choice{width:100%;min-width:0;text-align:start}
+:host main .weekly-lock{min-height:44px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
 `;

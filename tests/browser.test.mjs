@@ -543,6 +543,19 @@ try{
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' kitchen studio 081 lock and regenerate meal drafts',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:900}});
+  try{
+   await openAI(page,lang,'meals');
+   await page.evaluate(()=>{const p=window.panel;p.data.preferences.ai_enabled=false;p.tab='meals';p.mealWeek=p.data.week;p.mealDraft=null;p.mealRows=[];p.mealEvents=[];window.draftRequests=[];const original=p.request.bind(p);p.request=async(type,payload)=>{if(type==='meal_read'&&payload.action==='suggest_week'){window.draftRequests.push(payload);const days=['2026-11-29','2026-11-28'];const items=days.map((date,i)=>({date,slot:payload.slot,servings:payload.servings,recipe_id:payload.rules.fixed_drafts?.[date]||((payload.rules.avoid_drafts?.[date]?'new':'r')+i),title:'Recipe '+i,covered:1,missing:0,unknown:0}));return {items,unfilled:[],week:payload.week,revision:p.data.revision,fixed_dates:Object.keys(payload.rules.fixed_drafts||{})}}return original(type,payload)};p.render()});
+   await page.locator('[data-action="meal-week-suggest"]').click();await page.locator('[data-weekly-lock]').first().waitFor();
+   await page.locator('[data-weekly-lock]').first().check();
+   await page.locator('[data-action="meal-week-regenerate"]').click();await page.waitForFunction(()=>window.draftRequests.length===2&&!window.panel.busy);
+   const payload=await page.evaluate(()=>window.draftRequests[1]);assert.deepEqual(payload.rules.fixed_drafts,{'2026-11-29':'r0'});assert.deepEqual(payload.rules.avoid_drafts,{'2026-11-28':'r1'});
+   assert.ok(await page.locator('[data-weekly-lock]').first().isChecked());assert.equal(await page.evaluate(()=>window.panel.weeklySuggestion.items[1].recipe_id),'new1');
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);await noOverflow(page)
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' global quick create matches task page and calendar filter labels',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{

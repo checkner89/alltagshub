@@ -264,6 +264,8 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 **Month view:** Choose Month view in the meal plan. Browse months or jump to Today. Saved meals and linked external meal-calendar entries appear in a calendar grid or day list on small screens. Select a day to edit its week. Partial loading errors are shown; the monthly overview makes no changes.
 
+**Lock weekly drafts:** Check Lock next to a dish you want to keep and choose Regenerate remaining. Stock and budget are allocated to locked dishes first, and alternatives are preferred for other days where possible. Changing planning rules clears the draft. Meals are saved only after confirmed adoption.
+
 ![Meal plan in the mobile month view](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meal-month-mobile.png)
 
 Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action.

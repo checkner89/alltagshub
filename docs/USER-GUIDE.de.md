@@ -266,6 +266,8 @@ Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt K
 
 **Monatsansicht:** Wähle im Essensplan Monatsansicht. Blättere durch die Monate oder springe zu Heute. Gespeicherte Mahlzeiten und Einträge des verknüpften externen Essenskalenders erscheinen in einem Monatsraster bzw. auf kleinen Geräten als Tagesliste. Wähle einen Tag, um die zugehörige Woche zu bearbeiten. Ladefehler einzelner Wochen oder Kalender werden angezeigt; in der Monatsansicht werden keine Daten geändert.
 
+**Wochenvorschläge fixieren:** Markiere Fixieren bei einem gewünschten Gericht und wähle Übrige neu vorschlagen. Die Berechnung reserviert die benötigten Vorräte und das Budget für fixierte Gerichte zuerst und bevorzugt andere Gerichte auf den übrigen Tagen, soweit möglich. Änderungen der Planungsregeln verwerfen den Entwurf. Erst die bestätigte Übernahme speichert Mahlzeiten.
+
 ![Essensplan in der mobilen Monatsansicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meal-month-mobile.png)
 
 Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel, Zutaten oder Kategorien suchen, nur Favoriten anzeigen oder die gesamte Bibliothek nach Kategorie filtern. Der Küchentimer im Kochmodus verwendet eine absolute Endzeit; er bleibt beim Schrittwechsel erhalten, endet aber beim Verlassen des Kochmodus. Es gibt keine garantierte Hintergrundbenachrichtigung. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.

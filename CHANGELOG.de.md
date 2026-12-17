@@ -4,6 +4,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.80.1
 
+- Einzelne Wochenvorschläge fixieren und die übrigen neu berechnen. Fixierte Gerichte werden bei Vorrat, Wiederholungen und Budget zuerst berücksichtigt.
 - Monatsansicht im Essensplan mit lokalen und externen Mahlzeiten und direktem Wechsel zur bearbeitbaren Woche. Auf kleinen Geräten als Tagesliste.
 - Kochstatistik aus erfassten Kochtagen sowie Einkaufsstatistik der aktuellen lokalen Liste mit Rezeptbezug und Kategorien.
 - Strukturierte Zutaten unterstützen auch lb, oz und ausdrücklich gekennzeichnete US-/UK-Volumeneinheiten. Alternative Mengen werden angezeigt, unbekannte Einheiten bleiben unverändert.
