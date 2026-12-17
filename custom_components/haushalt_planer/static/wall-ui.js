@@ -49,6 +49,10 @@ function safeAvatar(p,entity){
  if(typeof raw!=='string'||!/^\/(?:api\/image\/serve\/|api\/image_proxy\/|local\/)[^\s\\]+$/.test(raw)||raw.startsWith('//'))return '';
  try{const base=p.ownerDocument.defaultView.location.origin,u=new URL(raw,base);return u.origin===base?u.href:''}catch{return ''}
 }
+function experience(p){return {mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[],...(p.data?.preferences?.wall_experience||{}),...(activeProfile(p)?.experience||{})}}
+function safeHttps(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u.href:''}catch{return ''}}
+function localMedia(p,raw){try{const base=p.ownerDocument.defaultView.location.origin,u=new URL(raw,base);return u.origin===base&&['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}}
+function entityMedia(p,id,domain){if(typeof id!=='string'||!id.startsWith(domain+'.'))return '';const entity=p.hass?.states?.[id],raw=entity?.attributes?.entity_picture;if(!entity||['unknown','unavailable'].includes(entity.state)||typeof raw!=='string'||!/^\/(?:api\/(?:camera_proxy\/|image_proxy\/|image\/serve\/)|local\/)[^\s\\]+$/.test(raw))return '';return localMedia(p,raw)}
 function today(p){return p.data?.today||isoDay(new Date())}
 
 // ---- entering and leaving -------------------------------------------------
@@ -135,6 +139,15 @@ function eventTime(e,t){
  const start=String(e.start||'');if(start.length<=10)return t('Ganztägig','All day');
  const d=new Date(start);return isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes());
 }
+async function loadSaverVideo(p,t){
+ const s=state(p),cfg=experience(p),source=cfg.source,key=cfg.mode+':'+source;
+ if(!current(p,s)||!p.wallMode||!s.saver||cfg.mode!=='video'||!source)return;
+ if(s.videoKey===key&&(s.videoPending||s.videoUrl||s.videoFailed))return;
+ s.videoKey=key;s.videoUrl='';s.videoFailed=false;const token={};s.videoPending=token;
+ const valid=()=>current(p,s)&&p.wallMode&&s.saver&&experience(p).mode==='video'&&experience(p).source===source&&s.videoPending===token;
+ try{const r=await p.hass.callWS({type:'media_source/resolve_media',media_content_id:source});if(valid()){s.videoUrl=localMedia(p,r?.url);s.videoFailed=!s.videoUrl}}catch{if(valid())s.videoFailed=true}
+ finally{const update=valid();if(s.videoPending===token)s.videoPending=null;if(update)p.render()}
+}
 async function loadPhotos(p){
  const s=state(p),folder=prefs(p).wall_photos;
  if(!current(p,s)||!p.wallMode)return;
@@ -156,7 +169,7 @@ async function loadPhotos(p){
 }
 async function nextPhoto(p){
  const s=state(p),folder=prefs(p).wall_photos;
- const valid=()=>current(p,s)&&p.wallMode&&s.saver&&prefs(p).wall_photos===folder;
+ const valid=()=>current(p,s)&&p.wallMode&&s.saver&&experience(p).mode==='photos'&&prefs(p).wall_photos===folder;
  if(!valid())return;await loadPhotos(p);if(!valid())return;
  if(!s.photos?.length){s.photoUrl='';return}
  const id=s.photos[s.photoIndex++%s.photos.length];
@@ -165,7 +178,7 @@ async function nextPhoto(p){
   if(!valid())return;s.photoUrl=p.hass.hassUrl?p.hass.hassUrl(r.url):r.url;
  }catch{if(valid())s.photoUrl=''}
  const saver=p.shadowRoot?.querySelector('.wall-saver');if(!valid()||!saver||!s.photoUrl)return;
- const img=saver.querySelector('.wall-saver-photo'),next=el(p,'img',null,'wall-saver-photo');next.alt='';
+ const img=saver.querySelector('.wall-saver-photo'),next=el(p,'img',null,'wall-saver-photo');next.alt='';next.classList.add('wall-saver-media');
  next.addEventListener('load',()=>{if(!valid()||!saver.isConnected)return;if(img?.isConnected)img.replaceWith(next);else saver.prepend(next)},{once:true});next.src=s.photoUrl;
 }
 
@@ -255,13 +268,35 @@ function renderPin(p,t,root){
  }
  panel.append(keys);box.append(panel);root.append(box);
 }
+function renderQuickAction(p,t,root,action){
+ const s=state(p),overlay=el(p,'div',null,'wall-action-overlay');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','wall-action-title');
+ const card=el(p,'div',null,'wall-action-panel'),title=el(p,'h2',action.title);title.id='wall-action-title';card.append(title);
+ if(action.kind==='wifi'){const src=entityMedia(p,action.content,'image');if(src){const img=el(p,'img',null,'wall-qr-image');img.alt=t('Gäste-WLAN QR-Code','Guest Wi-Fi QR code');img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable'))),{once:true});card.append(img);img.src=src}else card.append(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable')))}
+ else if(action.kind==='link'){const url=safeHttps(action.content);card.append(el(p,'p',url||t('Link nicht verfügbar','Link unavailable'),'wall-action-text'));if(url&&s.pin===false){card.append(button(p,t('Extern öffnen','Open externally'),()=>{p.ownerDocument.defaultView.open(url,'_blank','noopener,noreferrer')},'wall-action-button'))}else if(url)card.append(el(p,'small',t('Bei aktiver Kindersperre sind externe Links nur zur Ansicht verfügbar.','With child lock enabled, external links are view-only.')))}
+ else card.append(el(p,'p',action.content,'wall-action-text'));
+ const close=button(p,t('Schließen','Close'),()=>{s.actionId='';s.focusAfter='action-'+action.id;p.render()},'wall-action-button');close.dataset.wallFocus='action-close';card.append(close);overlay.append(card);root.append(overlay)
+}
 function renderSaver(p,t,root,locale){
- const s=state(p);const saver=el(p,'div',null,'wall-saver');saver.tabIndex=0;saver.dataset.wallFocus='saver';saver.setAttribute('role','button');saver.setAttribute('aria-label',t('Bildschirmschoner beenden','Dismiss screensaver'));
- if(s.photoUrl){const img=el(p,'img',null,'wall-saver-photo');img.alt='';img.src=s.photoUrl;saver.append(img)}
- const info=el(p,'div',null,'wall-saver-info');info.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
- const open=prefs(p).wall_tasks===false?0:allowedRows(p).filter(r=>!r.done).length;if(open)info.append(el(p,'span',open+' '+t(open===1?'Aufgabe offen':'Aufgaben offen',open===1?'task open':'tasks open')));
- saver.append(info);
- const wake=e=>{e.preventDefault();s.saver=false;s.lastInput=Date.now();s.focusAfter='exit';p.render()};saver.addEventListener('pointerdown',wake);saver.addEventListener('keydown',e=>{if(['Enter',' ','Escape'].includes(e.key))wake(e)});
+ const s=state(p),cfg=experience(p);const saver=el(p,'div',null,'wall-saver');saver.tabIndex=0;saver.dataset.wallFocus='saver';saver.setAttribute('role','button');saver.setAttribute('aria-label',t('Bildschirmschoner beenden','Dismiss screensaver'));
+ saver.dataset.position=cfg.position;saver.dataset.fit=cfg.fit;saver.style.setProperty('--wall-media-size',Math.min(100,Math.max(40,Number(cfg.scale)||100))+'%');
+ const fallback=()=>el(p,'div',t('Medien nicht verfügbar – zum Beenden tippen','Media unavailable – tap to dismiss'),'wall-saver-fallback');
+ const appendMedia=(node,src)=>{node.classList.add('wall-saver-media');node.addEventListener('error',()=>{if(node.isConnected)node.replaceWith(fallback())},{once:true});saver.append(node);node.src=src};
+ if(cfg.mode==='photos'&&s.photoUrl){const img=el(p,'img',null,'wall-saver-photo');img.alt='';appendMedia(img,s.photoUrl)}
+ else if(cfg.mode==='camera'){const src=entityMedia(p,cfg.source,'camera');if(src){const img=el(p,'img');img.alt='';img.dataset.wallCamera='';img.referrerPolicy='no-referrer';appendMedia(img,src)}else saver.append(fallback())}
+ else if(cfg.mode==='video'){
+  const reduced=p.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  if(reduced)saver.append(el(p,'div',t('Video bei reduzierter Bewegung deaktiviert','Video disabled for reduced motion'),'wall-saver-fallback'));
+  else if(s.videoKey==='video:'+cfg.source&&s.videoUrl){const video=el(p,'video');video.muted=true;video.autoplay=true;video.loop=true;video.playsInline=true;video.preload='metadata';appendMedia(video,s.videoUrl)}
+  else if(s.videoFailed||!cfg.source)saver.append(fallback());else saver.append(el(p,'div',t('Video wird geladen …','Loading video …'),'wall-saver-fallback'))
+ }
+ else if(cfg.mode==='website'){const url=safeHttps(cfg.source);if(url){const frame=el(p,'iframe');frame.title=t('Externe Anzeige','External display');frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';frame.tabIndex=-1;frame.className='wall-saver-media';frame.setAttribute('aria-hidden','true');saver.append(frame);frame.src=url;const hint=el(p,'small',t('Externe Anzeige · Falls sie leer bleibt, zum Beenden tippen','External display · If blank, tap to dismiss'),'wall-saver-web-hint');saver.append(hint)}else saver.append(fallback())}
+ const info=el(p,'div',null,'wall-saver-info'),overlays=Array.isArray(cfg.overlays)?cfg.overlays:['clock','tasks'];
+ if(overlays.includes('clock'))info.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
+ const open=prefs(p).wall_tasks===false?0:allowedRows(p).filter(r=>!r.done).length;if(overlays.includes('tasks')&&open)info.append(el(p,'span',open+' '+t(open===1?'Aufgabe offen':'Aufgaben offen',open===1?'task open':'tasks open')));
+ if(overlays.includes('weather')&&prefs(p).wall_weather===true){const w=p.hass?.states?.[prefs(p).wall_weather_entity],temperature=w?.attributes?.temperature;if(w&&!['unknown','unavailable'].includes(w.state)&&Number.isFinite(temperature)){const condition=weatherCondition(w.state);info.append(el(p,'span',condition[2]+' '+temperature+' '+(w.attributes.temperature_unit||'')+' · '+t(condition[0],condition[1]),'wall-saver-overlay'))}}
+ if(overlays.includes('next')&&prefs(p).wall_calendar!==false){const now=Date.now(),next=(s.events||[]).filter(e=>Number.isFinite(Date.parse(e.start))&&Date.parse(e.start)>=now).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))[0];if(next)info.append(el(p,'span',eventTime(next,t)+' · '+String(next.summary||''),'wall-saver-overlay'))}
+ if(info.childElementCount)saver.append(info);
+ const wake=e=>{e.preventDefault();s.saver=false;s.videoUrl='';s.videoPending=null;s.videoFailed=false;s.lastInput=Date.now();s.focusAfter='exit';p.render()};saver.addEventListener('pointerdown',wake);saver.addEventListener('keydown',e=>{if(['Enter',' ','Escape'].includes(e.key))wake(e)});
  root.append(saver);
 }
 function renderWall(p,t,locale){
@@ -269,12 +304,13 @@ function renderWall(p,t,locale){
  // Never render cached content from a previous calendar selection or media folder.
  if(s.eventsKey!==JSON.stringify([calendarIds(p),today(p)])){s.events=null;s.eventsError=false}
  if(s.photosFolder!==prefs(p).wall_photos)s.photoUrl='';
+ const actions=experience(p).actions||[],activeAction=actions.find(a=>a.id===s.actionId);if(!activeAction)s.actionId='';
  sr.querySelector('.wall')?.remove();
  const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));root.tabIndex=-1;
  const style=el(p,'style');style.textContent=WALL_CSS+WALL_ACCESS_CSS;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
- top.append(when,exit);root.append(top);
+ top.append(when);if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{s.actionId=action.id;s.focusAfter='action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}top.append(exit);root.append(top);
  const body=el(p,'div',null,'wall-body');applyWallLayout(body,activeProfile(p));
  const people=el(p,'div',null,'wall-people');const cols=prefs(p).wall_tasks===false?[]:columns(p,t);
  if(cols.length)cols.forEach((c,i)=>people.append(personColumn(p,t,c,i)));
@@ -292,6 +328,7 @@ function renderWall(p,t,locale){
  root.append(body);
  if(s.saver)renderSaver(p,t,root,locale);
  if(s.pinOpen)renderPin(p,t,root);
+ else if(activeAction&&!s.saver)renderQuickAction(p,t,root,activeAction);
  root.addEventListener('pointerdown',()=>{s.lastInput=Date.now()},true);
  root.addEventListener('keydown',e=>{
   s.lastInput=Date.now();
@@ -301,17 +338,18 @@ function renderWall(p,t,locale){
    if(s.pin===true&&e.key==='Backspace'){e.preventDefault();s.pinValue=s.pinValue.slice(0,-1);s.pinError='';p.render();return}
    if(s.pin===true&&e.key==='Enter'&&e.target?.dataset?.wallFocus!=='pin-x'&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(s.pinValue.length>=4)submitPin(p,t);return}
   }
+  if(activeAction&&!s.pinOpen&&!s.saver&&e.key==='Escape'){e.preventDefault();s.actionId='';s.focusAfter='action-'+activeAction.id;p.render();return}
   if(e.key==='Tab'){
-   const scope=s.pinOpen?root.querySelector('.wall-pin'):s.saver?root.querySelector('.wall-saver'):root;
+   const scope=s.pinOpen?root.querySelector('.wall-pin'):s.saver?root.querySelector('.wall-saver'):activeAction?root.querySelector('.wall-action-overlay'):root;
    const targets=[...(scope?.matches('[tabindex="0"]')?[scope]:[]),...(scope?.querySelectorAll('button:not(:disabled),[tabindex="0"]')||[])].filter(n=>n.getClientRects().length);
    if(targets.length){const i=targets.indexOf(sr.activeElement);if(i<0||(!e.shiftKey&&i===targets.length-1)||(e.shiftKey&&i===0)){e.preventDefault();targets[e.shiftKey?targets.length-1:0].focus()}}
   }
  });
  for(const node of [...sr.children]){if(node.tagName==='STYLE'||node.inert)continue;node.inert=true;node.dataset.wallInert='true'}
- if(s.saver||s.pinOpen){top.inert=true;body.inert=true}
+ if(s.saver||s.pinOpen||activeAction){top.inert=true;body.inert=true}
  if(s.pinOpen){const saver=root.querySelector('.wall-saver');if(saver)saver.inert=true}
  sr.append(root);
- const scope=s.pinOpen?root.querySelector('.wall-pin'):s.saver?root.querySelector('.wall-saver'):root;
+ const scope=s.pinOpen?root.querySelector('.wall-pin'):s.saver?root.querySelector('.wall-saver'):activeAction?root.querySelector('.wall-action-overlay'):root;
  const focusKey=s.focusAfter||s.lastFocus;s.focusAfter=null;
  const candidates=[...(scope?.matches('[data-wall-focus]')?[scope]:[]),...(scope?.querySelectorAll('[data-wall-focus]')||[])].filter(n=>!n.disabled&&!n.closest('[inert]'));
  const next=candidates.find(n=>n.dataset.wallFocus===focusKey)||candidates[0]||scope;
@@ -321,7 +359,7 @@ function renderWall(p,t,locale){
  if(!s.fullscreenListener){
   s.fullscreenListener=()=>{
    if(!current(p,s)||!p.wallMode)return;
-   const wall=sr.querySelector('.wall'),surface=s.pinOpen?wall?.querySelector('.wall-pin'):s.saver?wall?.querySelector('.wall-saver'):wall;
+   const wall=sr.querySelector('.wall'),surface=s.pinOpen?wall?.querySelector('.wall-pin'):s.saver?wall?.querySelector('.wall-saver'):s.actionId?wall?.querySelector('.wall-action-overlay'):wall;
    if(!surface||surface.contains(sr.activeElement)||surface===sr.activeElement)return;
    const target=surface.querySelector('button:not(:disabled),[tabindex="0"]')||surface;
    target.focus({preventScroll:true});
@@ -329,7 +367,7 @@ function renderWall(p,t,locale){
   p.ownerDocument?.addEventListener('fullscreenchange',s.fullscreenListener,true)
  }
  if(!p.wallTimer)p.wallTimer=setInterval(()=>tick(p,t,locale),15000);
- loadEvents(p);loadForecast(p,t);
+ loadEvents(p);loadForecast(p,t);if(s.saver&&experience(p).mode==='video')loadSaverVideo(p,t);
 }
 function tick(p,t,locale){
  if(!p.wallMode||!p.isConnected||!canWall(p)){clearWall(p);return}
@@ -337,8 +375,8 @@ function tick(p,t,locale){
  for(const n of p.shadowRoot.querySelectorAll('.wall-clock'))n.textContent=clockText(locale);
  for(const n of p.shadowRoot.querySelectorAll('.wall-date'))n.textContent=dateText(locale);
  p.shadowRoot.querySelector('.wall')?.classList.toggle('is-night',night(p));
- if(!s.saver&&!s.pinOpen&&idle>0&&Date.now()-s.lastInput>=idle*60000){s.saver=true;s.photoAt=Date.now();p.render();nextPhoto(p);return}
- if(s.saver&&Date.now()-(s.photoAt||0)>=PHOTO_MS){s.photoAt=Date.now();nextPhoto(p)}
+ if(!s.saver&&!s.pinOpen&&!s.actionId&&idle>0&&Date.now()-s.lastInput>=idle*60000){s.saver=true;s.photoAt=Date.now();p.render();if(experience(p).mode==='photos')nextPhoto(p);return}
+ if(s.saver&&Date.now()-(s.photoAt||0)>=PHOTO_MS){s.photoAt=Date.now();const cfg=experience(p);if(cfg.mode==='photos')nextPhoto(p);if(cfg.mode==='camera'){const img=p.shadowRoot?.querySelector('[data-wall-camera]'),src=entityMedia(p,cfg.source,'camera');if(img&&src){const u=new URL(src);u.searchParams.set('_wall',String(Date.now()));img.src=u.href}}}
  refreshWeather(p,t);loadForecast(p,t);
  loadEvents(p);keepAwake(p);
 }

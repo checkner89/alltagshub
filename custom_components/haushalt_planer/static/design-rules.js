@@ -469,6 +469,27 @@ export const WALL_ACCESS_CSS=String.raw`
 
 :host .wall-profile-order button{min-width:44px}
 @media(max-width:820px) and (orientation:portrait),(max-width:560px){:host .wall-body:not(.wall-single)[data-wall-size]{grid-template-columns:minmax(0,1fr);overflow:auto}}
+:host .wall-top .wall-quick-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;align-items:center;margin-left:auto;max-width:60%}
+:host .wall-action-button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+:host .wall-action-overlay{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;overflow:auto}
+:host .wall-action-panel{display:grid;gap:16px;width:min(100%,520px);box-sizing:border-box;max-height:100%;overflow:auto;background:var(--surface);color:var(--ink);padding:24px;border-radius:20px}
+:host .wall-action-panel h2{margin:0;font-size:var(--fs-headline,20px)}
+:host .wall-action-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+:host .wall-qr-image{width:min(100%,300px);max-height:45vh;object-fit:contain;justify-self:center;background:white;padding:12px;box-sizing:border-box}
+:host .wall-saver .wall-saver-media{position:absolute;inset:0;margin:auto;width:var(--wall-media-size,100%);height:var(--wall-media-size,100%);object-fit:cover;border:0;pointer-events:none}
+:host .wall-saver[data-fit=contain] .wall-saver-media{object-fit:contain}
+:host .wall-saver-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#ddd;pointer-events:none}
+:host .wall-saver-web-hint{position:absolute;bottom:8px;left:8px;right:8px;text-align:center;color:#fff;background:#0009;padding:4px;pointer-events:none}
+:host .wall-saver[data-position] .wall-saver-info{left:auto;right:auto;top:auto;bottom:auto;max-width:90%;padding:12px;border-radius:16px;background:#0006;transform:none;pointer-events:none}
+:host .wall-saver[data-position^=top] .wall-saver-info{top:clamp(16px,4vw,48px)}
+:host .wall-saver[data-position^=bottom] .wall-saver-info{bottom:clamp(16px,4vw,48px)}
+:host .wall-saver[data-position$=left] .wall-saver-info{left:clamp(16px,4vw,48px)}
+:host .wall-saver[data-position$=right] .wall-saver-info{right:clamp(16px,4vw,48px)}
+:host .wall-saver[data-position^=center] .wall-saver-info{top:50%;transform:translateY(-50%)}
+:host .wall-saver[data-position$=-center] .wall-saver-info{left:50%;transform:translateX(-50%);text-align:center}
+:host .wall-saver[data-position=center] .wall-saver-info{top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+:host .wall-saver-overlay{font-size:clamp(16px,2vw,24px);overflow-wrap:anywhere}
+@media(max-width:600px){:host .wall-top{flex-wrap:wrap}:host .wall-top .wall-quick-actions{max-width:100%;order:3;justify-content:flex-start;margin-left:0}:host .wall-action-panel{padding:16px}}
 :host .wall-pin{overflow:auto;box-sizing:border-box;overscroll-behavior:contain}
 :host .wall-pin-panel{box-sizing:border-box;max-width:100%;margin:auto}
 :host .wall-pin-status{margin:0;text-align:center;overflow-wrap:anywhere;line-height:1.45}

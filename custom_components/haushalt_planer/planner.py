@@ -63,7 +63,7 @@ def clean_wall_experience(value):
         except ValueError: return False
     if source and mode=='website' and not https_url(source): raise ValueError('Nur HTTPS ohne Zugangsdaten, Query oder Fragment.')
     if mode in ('photos','clock'): source=''
-    position=value.get('position','center')
+    position=value.get('position','bottom-left')
     if position not in ('top-left','top-center','top-right','center-left','center','center-right','bottom-left','bottom-center','bottom-right'): raise ValueError('Ungültige Position.')
     fit=value.get('fit','cover')
     if fit not in ('cover','contain'): raise ValueError('Ungültige Bildgröße.')
