@@ -144,6 +144,24 @@ export function installTaskWorkspace(Panel,locale){
     options.querySelector('summary')?.setAttribute('aria-label',t('Aufgabenaktionen','Task actions'));options.append(claim);
    }
   }
+  // Reorder only existing settings groups; keep their original form, permissions and bindings.
+  if(this.tab==='settings'&&this.editTab==='general'&&!this.wizard){
+   const modules=this.shadowRoot.querySelector('[data-settings-group="modules"]'),parent=modules?.parentElement;
+   if(parent&&!parent.dataset.settingsHierarchy){
+    parent.dataset.settingsHierarchy='true';
+    const doc=this.ownerDocument;
+    const groups=new Map([...parent.querySelectorAll(':scope > [data-settings-group]')].map(e=>[e.dataset.settingsGroup,e]));
+    for(const heading of parent.querySelectorAll(':scope > .settings-category'))heading.remove();
+    const categories=[
+     [t('Haushalt & Alltag','Household & everyday life'),['modules','vacations','calendar','notifications']],
+     [t('Haushalt einrichten','Household setup'),['rooms','wall','access']],
+     [t('Daten & Sicherheit','Data & security'),['backup','import','security']],
+     [t('Hilfe & Informationen','Help & information'),['help','support']],
+     [t('Daten zurücksetzen','Reset data'),['danger']]
+    ];
+    for(const [title,keys] of categories){const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;const heading=doc.createElement('h3');heading.className='settings-category';heading.textContent=title;parent.append(heading,...nodes)}
+   }
+  }
   const tabs=this.shadowRoot?.querySelector('.settings-tabs');
   if(tabs&&!tabs.closest('.r5-settings-nav')){
    const doc=this.ownerDocument,shell=doc.createElement('div'),menu=doc.createElement('details'),summary=doc.createElement('summary'),choices=doc.createElement('div');

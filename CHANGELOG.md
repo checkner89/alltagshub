@@ -22,6 +22,8 @@ Make navigation easier to read on phones and tablets.
 
 - **AI briefing:** prioritize concise planning ideas and collapse optional weekly planning.
 
+- **Settings:** organize general settings by user intent and keep destructive actions last.
+
 ## 0.80.12
 
 Recover selected household settings from local automatic snapshots without replacing household records.

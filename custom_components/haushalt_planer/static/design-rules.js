@@ -816,4 +816,10 @@ export const KITCHEN081_CSS = `
 :host main .ai-brief-results{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px;min-width:0}
 :host main .ai-brief-results>li{padding-block:8px;border-block-start:1px solid var(--line);overflow-wrap:anywhere}
 :host main .ai-brief-results p{margin:4px 0 0;line-height:1.45}
+
+/* Settings are a flat directory of existing disclosures, ordered by user intent. */
+:host main [data-settings-hierarchy]>.settings-category{margin:24px 0 8px;font-size:var(--fs-title);font-weight:650}
+:host main [data-settings-hierarchy]>.settings-category:first-of-type{margin-block-start:12px}
+:host main [data-settings-hierarchy]>.settings-group:not(#x){margin:0 0 8px;min-width:0}
+:host main [data-settings-hierarchy]>.settings-group>summary:not(#x){min-height:44px;box-sizing:border-box;overflow-wrap:anywhere}
 `;

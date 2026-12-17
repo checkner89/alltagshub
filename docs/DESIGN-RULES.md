@@ -176,3 +176,6 @@ Recipe discovery: keep search, favorites, category and advanced filters above re
 
 
 AI briefing: prioritize one daily planning request. Weekly planning is an optional disclosure; render suggestions as a short list without decorative cards or repeated metric tiles. Keep the consent and exact aggregate data preview accessible. No automatic changes.
+
+
+General settings use a flat directory grouped by household and everyday life, household setup, data and security, help and information, and reset data. Keep destructive actions last and retain existing form bindings, disclosure keys and authorization. The setup wizard and AI & integrations remain separate.

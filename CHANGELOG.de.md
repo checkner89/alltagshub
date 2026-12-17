@@ -22,6 +22,8 @@ Lies die Navigation auf Smartphones und Tablets leichter.
 
 - **KI-Tagesbriefing:** kurze Planungsideen priorisieren und optionale Wochenplanung einklappen.
 
+- **Einstellungen:** allgemeine Einstellungen nach Nutzungszweck gliedern und Löschfunktionen am Ende belassen.
+
 ## 0.80.12
 
 Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen wieder her, ohne Haushaltsdaten zu ersetzen.

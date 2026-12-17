@@ -259,3 +259,6 @@ All scoped requirements must have traceable acceptance results: passed, partial,
 
 ### 0.80.13 checkpoint: AI briefing
 - Compact actionable suggestion list, one visible daily request, weekly planning disclosure, shorter prompt guidance, duplicate title/note suppression and configured AI output language. Exact aggregate preview and explicit consent retained; no automatic mutations. Browser regression updated; exact-head acceptance pending. No release.
+
+### 0.80.13 checkpoint: general settings hierarchy
+- Reorder existing disclosures into five flat categories, with everyday settings first and reset last. Existing form and permission boundaries preserved; wizard and AI settings unchanged. Added browser ordering assertion. Marketplace and Android passed for e0261c0; exact-head quality acceptance pending. No release.

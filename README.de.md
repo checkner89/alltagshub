@@ -207,3 +207,5 @@ Kalenderansichten und Filter stehen in einer kompakten Leiste. Öffne Filter, um
 Rezeptsuche und Filter führen direkt zur Ergebnisliste. Kochstatistik, Kochbuchverwaltung und Lebensmittelsynonyme stehen darunter; aktive Mehrfachbearbeitung bleibt bei den Ergebnissen.
 
 Das optionale KI-Tagesbriefing zeigt auf Anfrage kurze Planungsideen. Die Wochenplanung ist separat aufklappbar. Die exakten aggregierten Anzahlen bleiben vor der Einwilligung einsehbar; Haushaltsdaten werden nicht automatisch geändert.
+
+Die allgemeinen Einstellungen sind nach Alltag, Haushalt einrichten, Daten und Sicherheit, Hilfe und Daten zurücksetzen gegliedert. Benachrichtigungen und Urlaube stehen weiter oben; Löschfunktionen bleiben am Ende.
