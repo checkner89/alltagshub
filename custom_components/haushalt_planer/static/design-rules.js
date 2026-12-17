@@ -643,4 +643,12 @@ export const KITCHEN081_CSS = `
 :host main .kitchen-consumption-row>input[type=checkbox]:not(#x){width:20px!important;height:20px!important;min-height:20px!important;flex:0 0 20px}
 
 :host main .meal-batch-fields{display:grid;gap:8px;grid-column:1/-1;min-width:0}
+
+:host main :is(.kitchen-ha,.kitchen-store){min-width:0;overflow-wrap:anywhere}
+:host main :is(.kitchen-ha,.kitchen-store)>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+:host main .kitchen-ha .fields{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+:host main .kitchen-ha select{max-width:100%;min-width:0}
+:host main .kitchen-ha button{min-height:44px;margin-block:4px}
+:host main .kitchen-store .kitchen-actions{display:flex;flex-wrap:wrap;gap:6px}
+:host main .kitchen-store .kitchen-actions button{min-width:44px;min-height:44px}
 `;

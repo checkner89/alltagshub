@@ -67,7 +67,7 @@ def batch_sources(data,start):
 
 def change_meals(data,payload,today):
     # Stage every change so invalid leftover links never partly mutate the plan.
-    items=[dict(x) for x in data.get('meals',[])]
+    items=[dict(x) for x in data.setdefault('meals',[])]
     action=payload.get('action')
     if action=='meal_delete':
         item=next((x for x in items if x['id']==payload.get('id')),None)
@@ -175,6 +175,7 @@ def meal_prep_reminder(data,payload,today):
     kind=payload.get('kind')
     if kind not in ('prep','thaw'): raise ValueError('Invalid preparation kind')
     due=date.fromisoformat(payload.get('date',''))
+    if not isinstance(payload.get('note',''),str) or len(payload.get('note',''))>800: raise ValueError('Invalid preparation note')
     if not today<=due<=date.fromisoformat(row['date']): raise ValueError('Reminder date must be between today and meal')
     title=('Auftauen / Thaw: ' if kind=='thaw' else 'Vorbereiten / Prepare: ')+row['title']
     clock=payload.get('time','')

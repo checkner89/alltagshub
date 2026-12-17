@@ -753,3 +753,14 @@ test('meal month uses Monday weeks, handles leap years and bounds requests',()=>
 });
 
 test('cooking voice accepts only bounded explicit step and timer commands',async()=>{const {cookingVoiceCommand}=await import('../custom_components/haushalt_planer/static/experience-ui.js');assert.deepEqual(cookingVoiceCommand('Weiter!'),{action:'next'});assert.deepEqual(cookingVoiceCommand('Timer 7 Minuten'),{action:'start',minutes:7});assert.deepEqual(cookingVoiceCommand('start timer for 12 minutes'),{action:'start',minutes:12});assert.deepEqual(cookingVoiceCommand('Timer stoppen'),{action:'reset'});assert.equal(cookingVoiceCommand('timer 99 minutes'),null);assert.equal(cookingVoiceCommand('delete recipe'),null)});
+
+test('video metadata extraction is inert and bounded',()=>{
+ const raw=JSON.stringify({'@graph':[{'@type':'VideoObject',name:'Soup',description:'Ingredients: tomato',transcript:'Instructions: cook'}]});
+ assert.equal(kitchenStudio.videoRecipeText(raw),'Soup\n\nIngredients: tomato\n\nInstructions: cook');
+ assert.equal(kitchenStudio.videoRecipeText('<script>alert(1)</script>'),'');
+});
+test('HA recipe display escapes entity labels and never renders unconfigured actions',()=>{
+ const panel={hass:{states:{'sensor.oven':{state:'180',attributes:{unit_of_measurement:'°C'}},'script.kitchen':{state:'off'}}},data:{}};
+ const html=kitchenStudio.recipeHAView(panel,{ha_device_links:[{entity_id:'sensor.oven',label:'<Oven>'}],ha_recipe_actions:[{entity_id:'script.kitchen',label:'Start'}]},(a,b)=>b);
+ assert.match(html,/&lt;Oven&gt;/);assert.match(html,/180 °C/);assert.match(html,/recipe-ha-run/);assert.doesNotMatch(html,/<Oven>/);
+});
