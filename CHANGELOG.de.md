@@ -2,6 +2,58 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.0
+
+Organisiere euren Haushalt mit flexibler Aufgabenverteilung, erweiterten Wanddisplays und besser vernetzten Küchen-, Familien- und Finanzfunktionen. Die Bedienung wird auf kleinen und großen Geräten übersichtlicher.
+
+### Handlungsbedarf
+- **Assist:** Nutze ein authentifiziertes Konto und bestätige Aufgabenerledigungen im selben Gespräch. Anonyme Sprachzugriffe entfallen.
+
+### Neu
+- **Wanddisplay:** Konfiguriere individuelle Tablet-Profile, Sichtbarkeit, Reihenfolge und Größen der Widgets sowie Wetterquellen.
+- **Wanddisplay:** Nutze Bild-, Video-, Kamera- oder unterstützte Website-Bildschirmschoner mit Uhr, Terminen und konfigurierbaren Schnellaktionen.
+- **Personen:** Ergänze lokale Profilbilder für Haushaltsmitglieder mit Initialen als Rückfalloption.
+- **Datenschutz:** Sperre die Wandansicht per PIN, blende Termindetails aus und melde dich als Haushaltsperson an, ohne Home-Assistant-Berechtigungen zu erweitern.
+- **Barrierefreiheit:** Passe Textgröße, Kontrast, Hintergrund, Transparenz und Animationen an, einschließlich E-Ink-Modus.
+- **Aufgaben:** Verteile Aufgaben anhand von Rotation, freiwilligem Aufgabenpool, Fähigkeiten, Vertretungen und Verfügbarkeit. Prüfe Umverteilungsvorschläge vor der Übernahme.
+- **Aufgaben:** Lege Abhängigkeiten innerhalb einer Woche, Geräteauslöser und Erinnerungen bei Überfälligkeit fest.
+- **Rezepte:** Verwalte strukturierte Zutaten, Tags, Kochbücher, Bewertungen, Kommentare, Nährwertquellen, Allergenangaben und persönliche Kochnotizen.
+- **Kochmodus:** Nutze parallele Timer, schrittbezogene Timervorschläge, optionale Sprachbefehle und bestätigte Vorratsabbuchungen samt Kochhistorie.
+- **Essensplan:** Plane Vorkochen und Restemahlzeiten, fixiere Gerichte, berechne übrige Vorschläge neu und nutze die Monatsübersicht.
+- **Einkaufsliste:** Verfolge erfasste Katalogpreise und beschränke authentifizierte Gastzugänge auf eine Einkaufsliste.
+- **Vorräte:** Prüfe zusammengefasste Bestände, Gefrierchargen, Einfrierdaten und gezielt angelegte Auftauerinnerungen.
+- **Familie:** Nutze gemeinsame Pinnwände, geplante Lerntage, Verfügbarkeitsübersichten, optionale Hilfeanfragen für Kinder und lokale Vorlesefunktionen.
+- **Familie:** Lege gemeinsame Ziele und Belohnungen sowie optionale individuelle Aufgabenpunkte fest und verknüpfe unterstützte Schulkalender über Home Assistant.
+- **Finanzen:** Teile gebuchte Ausgaben auf, erfasse Ausgleichszahlungen und prüfe mögliche Fixkosten sowie sechs Monate geplanter Geldflüsse.
+- **Inventar:** Erfasse Ersatzteile, Verbrauchsmaterial, Haustierprotokolle und Erinnerungen und finde Kennungen über unterstützte QR- oder NFC-Leser.
+- **Hauswartung:** Konfiguriere Sensorschwellen mit passenden Einheiten und prüfe vorgeschlagene Wartungsintervalle.
+- **Home Assistant:** Prüfe externe To-do-Importe, Kalenderanzahlen und optionale lesende MCP-Werkzeuge; nutze Assist für lokale Wochenübersichten und bestätigte Aufgabenerledigungen.
+- **Import:** Importiere Paprika- und Tandoor-Rezeptarchive, übernimm optional Mealie-Bilder und prüfe lesende Tandoor- und Grocy-Importe.
+- **Datensicherung:** Stelle Einstellungen aus dem lokalen Verlauf, persönliche Startseitenlayouts, sichere Wanddisplay-Einstellungen und separat gesicherte Profilbilder wieder her.
+- **Hilfe:** Durchsuche lokale FAQ und nutze Schritt-für-Schritt-Antworten mit passenden Tutorials.
+
+### Verbessert
+- **Navigation:** Lies lange Menübeschriftungen leichter und erkenne den Tastaturfokus deutlicher.
+- **Startseite:** Sieh den Tagesfortschritt kompakt ohne doppelte Anzeige offener Aufgaben.
+- **Aufgaben:** Wähle die Zuständigkeit direkt bei der Schnellanlage; Datum, Zuständigkeit und Aufwand bleiben im Detailformular sichtbar.
+- **Kalender:** Nutze eine kompakte Leiste mit Terminansichten und Anzahl aktiver Filter.
+- **Rezepte:** Finde Ergebnisse vor Verwaltungsfunktionen und skaliere unterstützte US- und UK-Einheiten, ohne mehrdeutige Mengen zu verändern.
+- **Essensplan:** Berücksichtige Ausschlüsse der Mitessenden, Vorratsdaten, fixierte Gerichte, Zeit und Budget bei Planungsvorschlägen.
+- **Vorräte:** Berechne Nachfüllbedarf über kompatible Chargen hinweg und bündle zusätzliche Lagerfelder.
+- **Einkaufsliste:** Verwirf widersprüchliche Offline-Änderungen, ohne neuere Bearbeitungen zu überschreiben.
+- **KI-Assistent:** Prüfe kompakte Tages- und Siebentagesvorschläge nach ausdrücklicher Zustimmung.
+- **Einstellungen:** Finde Alltagseinstellungen zuerst und Löschfunktionen am Ende.
+- **Finanzen:** Unterscheide gebuchten und geplanten Saldo, vergleiche Kategorien mit dem Vormonat und filtere Buchungen einfacher.
+- **Demo:** Weise Beispielaufgaben Alex, Sam oder Mia zu und nutze einen gemeinsamen Personenfilter auf Startseite und Aufgabenseiten.
+
+### Behoben
+- **Hauswartung:** Setze veraltete Zählerbasen bei geänderten Schwellen oder fehlenden Messwerten zurück.
+- **Datensicherung:** Erhalte bestehende Daten und Medienverweise bei fehlgeschlagener Wiederherstellung und unterscheide erfolgreiche Wiederherstellung von späteren Aufräumfehlern.
+
+### Technisches
+- **Qualität:** Ergänzte Regressionstests für Berechtigungen, Aufgabenverteilung, Datenwiederherstellung und mobile Bedienung.
+- **Finanzen:** Centgenaue Berechnungen und zusätzliche Zugriffsprüfungen.
+
 ## 0.80.0
 
 Aufgaben können sich nach der Erledigung wiederholen, eine neue Kachel führt zurück zu Home Assistant, und Mahlzeiten aus einem externen Kalender erscheinen jetzt überall.
@@ -1204,3 +1256,18 @@ Sammelstand 0.11.12–0.11.26 / Consolidated product experience release.
 - Regressionstests für Speicherung, unveränderte Zutaten und responsive Kalenderansicht.
 
 Ältere Änderungen: [GitHub Releases](https://github.com/checkner89/haushalt-planer/releases).
+
+
+**Küchengeräte und Aktionen:** Administratoren verbinden Rezepte mit HA-Entitäten (nur Zustandsanzeige) und Skripten/Automationen. Aktionen werden nur nach expliziter Bestätigung ausgeführt.
+
+
+**Rezept teilen und Kochvideos:** Android-Teilen-Menü → Rezept kopieren und öffnen → Geteiltes Rezept übernehmen. Die Zwischenablage wird nur auf Anforderung gelesen. Kochvideo-Import nutzt öffentliche strukturierte Metadaten oder eingefügten Rezepttext bzw. ein Transkript; keine automatische Audio-Transkription.
+
+
+**Supermarktprofile:** Eigene Kategorienreihenfolge pro Geschäft, unabhängig von Listen. Optional kann ein Administrator eine HA-Zone und eine Person mit aktivierten mobilen Erinnerungen für die ausgewählte Liste konfigurieren. Nur beim Betreten mit offenen Artikeln, maximal einmal täglich; keine Standortchronik.
+
+
+**Vorbereiten und Auftauen:** Über eine gespeicherte Mahlzeit eine gemeinsame Erinnerung mit Datum, Uhrzeit und Hinweis erstellen. Sie ist anschließend eigenständig im Benachrichtigungszentrum bearbeitbar. Mobile Zustellung folgt den vorhandenen Erinnerungseinstellungen.
+
+
+**Wiederkehrender Mealie-Abgleich:** Administratoren können einen einseitigen Abgleich alle 6, 12 oder 24 Stunden aktivieren, manuell auslösen oder deaktivieren. Dafür wird der Token getrennt in HA gespeichert. Lokale Änderungen, Löschungen und Konflikte werden nicht überschrieben; fehlende Mealie-Rezepte werden nicht lokal gelöscht. Bilder bleiben beim vorhandenen manuellen Import.

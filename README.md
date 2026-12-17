@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.80.0-115e55" alt="Version 0.80.0">
+<img src="https://img.shields.io/badge/Version-0.81.0-115e55" alt="Version 0.81.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -22,23 +22,23 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="100%" alt="Today page with tasks, appointments, meals and shopping"></p>
 
-**Today.** The start page greets you by name and sums up the day in one line: the date, how many tasks are open and what is for dinner. Below it you tick off your chores directly, see today's appointments from your Home Assistant calendars and what is still missing in the kitchen. Hints such as low stock or a due filter change are collected in one quiet card instead of scattered banners. Every household member sees their own tasks first, and a progress ring shows how far the day has come.
+**Today.** The start page greets you by name and sums up the day in one line: the date, how many tasks are open and what is for dinner. Below it you tick off your chores directly, see today's appointments from your Home Assistant calendars and what is still missing in the kitchen. Hints such as low stock or a due filter change are collected in one quiet card instead of scattered banners. Every household member sees their own tasks first, and a progress ring shows how far the day has come. Optional rotations, skill matching, substitutes and a voluntary task pool extend fair planning.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-en.jpg" width="100%" alt="Start page in edit mode with widgets on a laptop and a phone"></p>
 
-**Your start page.** Put the start page together yourself from seventeen widgets, from tasks and calendar to weather, waste collection, shopping budget and notes. Each widget comes in four sizes and changes its content with it: a single number, the next item, a list to tick off or the full width. Desktop, tablet, phone and wall tablet each keep their own layout in your Home Assistant account, so the phone stays short while the wall tablet shows more. Nothing changes until you tap Done, and templates like "My day" or "Family hub" give you a quick start.
+**Your start page.** Put the start page together yourself from seventeen widgets, from tasks and calendar to weather, waste collection, shopping budget and notes. Each widget comes in four sizes and changes its content with it: a single number, the next item, a list to tick off or the full width. Desktop, tablet, phone and wall tablet each keep their own layout in your Home Assistant account, so the phone stays short while the wall tablet shows more. Nothing changes until you tap Done, and templates like "My day" or "Family hub" give you a quick start. On phones and touch tablets, the optional bottom navigation keeps shortcut labels readable even at narrow widths.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Wall display on a tablet with chores per person and a photo frame"></p>
 
-**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Every person gets a column with their chores, next to appointments, meals and the shopping list, and the clock stays readable from across the room. When nobody is looking, it turns into a photo frame from your Home Assistant media folder and dims at night. A PIN child lock keeps the kids in the wall view, checked by Home Assistant, and it never opens on a connection error.
+**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Every person gets a column with their chores, next to appointments, meals and the shopping list, and the clock stays readable from across the room. When nobody is looking, it turns into a photo frame from your Home Assistant media folder and dims at night. A PIN child lock keeps the kids in the wall view, checked by Home Assistant, and it never opens on a connection error. Choose the visible contents, current weather and named layouts for different tablets in the wall tablet settings. Named profiles support configurable card sizes, layout preview, optional daily forecasts and circular member photos. Add screensavers with photos, video, camera streams or compatible HTTPS websites, configurable shortcuts and PIN-protected local guest Wi-Fi QR codes or notes. Discreet calendar, PIN display privacy, personal sign-in and accessibility options including e-ink and large text are configurable per display.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-en.jpg" width="100%" alt="Meal plan, recipe and shopping list on phones"></p>
 
-**Kitchen.** Plan the week with a row per day and fixed places for lunch and dinner. Recipes come from websites, PDFs, photos or Mela files, scale to any number of servings and open in a cooking mode with large steps. One tap sends only the missing ingredients to the shared list, already sorted into the right aisle, and skips what is in the pantry. If you like, the optional AI suggests meals for the week from your own recipes and the season.
+**Kitchen.** Plan the week with a row per day and fixed places for lunch and dinner. Recipes come from websites, PDFs, photos or Mela files, scale to any number of servings and open in a cooking mode with large steps. One tap sends only the missing ingredients to the shared list, already sorted into the right aisle, and skips what is in the pantry. If you like, the optional AI suggests meals for the week from your own recipes and the season. Ingredients can be structured with quantities, groups and cooking steps. Tags, cookbooks and ratings help you find recipes; time and weekday rules guide weekly planning. Structured ingredients support explicit metric and imperial units. Cooking and shopping statistics show recorded cooking days and the status of the current local shopping list. The meal plan offers a responsive month overview. Individual weekly drafts can be locked while the remaining suggestions are regenerated. Optional voice commands control cooking steps and timers in supported browsers. Paprika and Tandoor exports can also be imported as nested recipe archives. Personal cooking notes are kept separate from shared recipes. Review and explicitly confirm pantry consumption in cooking mode. Batch cooking and linked leftovers avoid double-counting ingredients. Optional allergen declarations, nutrition sources, shared comments and step timer suggestions complement recipe planning. Weekly suggestions and cooking stock previews use eligible lots in earliest recorded date order, without counting lots past their recorded date.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="100%" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
 
-**Shopping.** There is one list for the whole household, sorted by aisle so you walk through the store once. The shopping mode shows large rows and keeps working without Wi-Fi; changes sync when you are back online. Quantities, several lists for different stores and favourites are included, and an optional monthly budget shows what is left. After shopping, the pantry is updated in one step.
+**Shopping.** There is one list for the whole household, sorted by aisle so you walk through the store once. The shopping mode shows large rows and keeps working without Wi-Fi; changes sync when you are back online. Quantities, several lists for different stores and favourites are included, and an optional monthly budget shows what is left. After shopping, the pantry is updated in one step. Product favourites retain a local history of manually saved catalog prices, with date, quantity and preferred list. Replenishment uses combined date-eligible stock across lots with matching names and compatible units. Mark frozen lots with their storage type and freezing date, filter the freezer and create shared thaw reminders. An expiring HA guest account can be limited to a single list; rejected offline changes are reported instead of silently overwriting changed items.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="100%" alt="Family calendar with appointments, meals and holidays"></p>
 
@@ -50,11 +50,11 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Maintenance list and projects"></p>
 
-**House.** Recurring upkeep like filters, heating service or smoke alarm tests comes up on time, by date or by operating hours of a device. Bigger plans become projects with steps and progress. The inventory keeps receipts, serial numbers and warranty dates, and reminds you before a warranty runs out. Everything links to rooms, so you see at a glance what belongs where.
+**House.** Recurring upkeep like filters, heating service or smoke alarm tests comes up on time, by date or by operating hours of a device. Bigger plans become projects with steps and progress. The inventory keeps receipts, serial numbers and warranty dates, and reminds you before a warranty runs out. Pet profiles keep care logs and recurring reminders for authorized household members. Inventory items can also link to HA entities and track spare parts with minimum stock levels. Everything links to rooms, so you see at a glance what belongs where.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="100%" alt="Finance page with budget, savings goal and statement import"></p>
 
-**Money.** Household books with budgets per category, fixed costs, contracts and savings goals, private for each person unless you share a book. Bank statements come in as CSV or CAMT files, duplicates are recognised, and category rules like "REWE" to groceries sort the bookings for you. If you want, bookings can be fetched read only through Enable Banking with your own free account; your bank login never touches Alltagshub.
+**Money.** Household books with budgets per category, fixed costs, contracts and savings goals, private for each person unless you share a book. Bank statements come in as CSV or CAMT files, duplicates are recognised, and category rules like "REWE" to groceries sort the bookings for you. If you want, bookings can be fetched read only through Enable Banking with your own free account; your bank login never touches Alltagshub. Shared household books can track expense shares and recorded settlements. Financial planning shows possible recurring expenses and planned cash flow.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-en.jpg" width="100%" alt="Design studio in light and dark mode"></p>
 
@@ -70,7 +70,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-tour-en.jpg" width="100%" alt="Guided tour with a practice task on a laptop and the tutorial center on a phone"></p>
 
-**Guided tour.** New to Alltagshub, or someone new in the household? The guided tour walks you through the real interface step by step and highlights what matters on each page. You create and tick off a practice task, and your real lists, finances and points stay exactly as they are. Back, Skip and Pause are always there, and next time the tour picks up where you left off. More tours cover the kitchen, tasks and home, family, finances, the wall display and what is new in each version, and only show up for features you actually use. Kids get their own small practice mission. Open everything again any time through the ellipsis menu → Help & tutorials.
+**Guided tour.** New to Alltagshub, or someone new in the household? The guided tour walks you through the real interface step by step and highlights what matters on each page. You create and tick off a practice task, and your real lists, finances and points stay exactly as they are. Back, Skip and Pause are always there, and next time the tour picks up where you left off. More tours cover the kitchen, tasks and home, family, finances, the wall display and what is new in each version, and only show up for features you actually use. Kids get their own small practice mission. Open everything again any time through the ellipsis menu → Help & tutorials. Help & tutorials also includes a locally searchable FAQ with topics and keywords.
 
 ## Why Alltagshub
 
@@ -91,7 +91,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter and Summer, subtle, festive or playful with small animations.
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list. Photo frame from your Home Assistant media folder, dimmer at night, child lock with a PIN.
 - **Fair chores:** recurring tasks are shared by availability, absences and a weekly time budget. Tasks like changing a filter can repeat a set time after they were last done.
-- **From recipe to shopping list:** plan the week or let it be suggested from your own recipes, no AI needed, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie.
+- **From recipe to shopping list:** plan the week or let it be suggested from your own recipes, no AI needed, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie, optionally with Mealie recipe photos.
 - **One calendar:** your HA calendars, meal plan, tasks, and school holidays and public holidays for all 16 German states. Filter appointments by calendar or title, as a week plan, a list or by calendar.
 - **Move in easily:** take over lists from Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do or any other HA to-do list, or paste a list copied out of Cozi.
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
@@ -158,3 +158,60 @@ Apache License 2.0, see [LICENSE](LICENSE). The license covers the code, not the
 The start page editor protects open drafts. Calendar errors offer Retry. Shopping previews identify ambiguous recipe ingredients for individual review.
 
 A task for today needs only a title. The global plus menu and the Tasks module open the same task editor. Calendar task filters distinguish people, rooms and focus. Projects group tasks with search, status filters and task creation in the right project. Templates remain available in the task library. The user guide explains quick creation and scheduling.
+
+
+**Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.
+
+
+**Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
+
+
+**Supermarket profiles:** Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
+
+
+**Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.
+
+
+**Recurring Mealie sync:** Administrators can enable a one-way sync every 6, 12 or 24 hours, run it manually or disable it. The token is stored separately in HA. Local changes, deletions and conflicts are not overwritten; missing remote recipes are not deleted locally. Images remain part of the manual import.
+
+Family plan includes a noticeboard with expiry and explicit child visibility.
+
+Children can read tasks aloud using a local device voice and, if enabled, request help from an adult through Users & devices.
+
+Homework supports study dates and estimated minutes, and the authorized family overview shows seven days of recorded appointments and absences.
+
+Shared goals support flexible progress units and optional family rewards with one-time confirmation.
+
+School calendars can be connected through supported HA calendar integrations and copied as homework drafts. Task points can be configured individually; aggregate task counts work with HA Companion watch complications.
+
+Connected household services provide a local aggregate overview and explicit task completion previews for authorized HA accounts.
+
+Optional AI weekly suggestions use aggregate counts only, with your explicit consent.
+
+Authenticated Assist requests support local weekly counts and explicit task confirmation.
+
+An optional development adapter supports a confirmed, read-only Tandoor recipe import.
+
+Optional Tandoor recipe and Grocy stock imports offer explicit previews without upstream writes.
+
+Optional native HA to-do imports, calendar counts and a separate read-only MCP tool set extend Connected Household.
+
+The daily task overview uses a compact progress bar. Pantry storage options are grouped under additional details.
+
+Quick task creation lets you choose the assignee directly after the due date, without opening More details.
+
+The detailed task editor keeps due/start date, assignee and effort visible. Open the labelled sections for recurrence and scheduling, description and checklist, room/project/priority, and automatic completion.
+
+Calendar event views and Filters share a compact toolbar. Expand Filters to search events or choose a calendar; the number shows how many criteria are active.
+
+Recipe search and filters lead directly to results. Cooking statistics, cookbook management and food aliases are below the recipe list; active bulk-edit controls remain beside the results.
+
+The optional AI daily briefing shows concise planning ideas on request. Weekly planning is in a separate expandable section. The exact aggregate counts remain visible before consent, and no household changes are made automatically.
+
+General settings are grouped by everyday life, household setup, data and security, help, and reset data. Notifications and vacations are near the top; destructive actions remain at the end.
+
+Search the local FAQ from Help & tutorials. Selected answers now include step-by-step instructions and a related tutorial when available.
+
+The finance overview distinguishes booked and projected balances. Open Filter bookings to search or filter by direction and status; active criteria are counted. The top Add booking action remains primary.
+
+In demo mode, assign sample tasks to Alex, Sam or Mia and filter tasks by person on the dashboard and task views. Changes stay in the demo and are discarded on reset.

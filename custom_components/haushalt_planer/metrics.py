@@ -7,6 +7,7 @@ from .challenges import challenge_summary
 SENSOR_DEFS=(
     ('open_tasks','offene_aufgaben','mdi:clipboard-list-outline','measurement'),
     ('tasks_today','aufgaben_heute','mdi:calendar-today','measurement'),
+    ('tasks_completed_today','aufgaben_heute_erledigt','mdi:check-circle-outline','measurement'),
     ('overdue_tasks','uberfallige_aufgaben','mdi:clock-alert-outline','measurement'),
     ('shopping_items','einkaufsartikel','mdi:cart-outline','measurement'),
     ('low_stock','niedrige_vorrate','mdi:package-variant','measurement'),
@@ -43,6 +44,7 @@ def metrics(data,today):
     overdue=sum(r['date']<day for r in active)
     result={'vacation_mode':p['vacation_mode'],'open_tasks':len(active),'tasks_today':sum(r['date']==day for r in active),
             'overdue_tasks':overdue,'has_overdue':overdue>0,
+            'tasks_completed_today':sum(r.get('done') is True and r['date']==day for r in current),
             'completion_rate':round(100*sum(bool(r['done']) for r in current)/len(current),1) if current else None}
     # Date-based counts deliberately include today's timed reminders, without claiming their time has arrived.
     result['reminders_due_by_date']=sum(not x.get('done') and max(x['date'],x.get('snooze_date',''))<=day for x in data.get('household_reminders',[]))

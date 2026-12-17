@@ -2,6 +2,58 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.0
+
+Organize your household with flexible task assignment, expanded wall displays and connected kitchen, family and finance features. Everyday controls are clearer on small and large screens.
+
+### Action needed
+- **Assist:** Use an authenticated account and confirm task completion in the same conversation. Anonymous voice requests are no longer supported.
+
+### New
+- **Wall display:** Configure individual tablet profiles, widget visibility, order, sizes and weather sources.
+- **Wall display:** Use photo, video, camera or supported website screensavers, with clock and agenda overlays and configurable quick actions.
+- **People:** Add local household member photos with initials as fallback.
+- **Privacy:** Lock the wall view with a PIN, hide appointment details and sign in as a household person without elevating Home Assistant permissions.
+- **Accessibility:** Adjust text size, contrast, background, opacity and motion, including an e-ink mode.
+- **Tasks:** Distribute tasks using rotation, voluntary pools, skills, substitutes and availability; review suggested redistribution before applying it.
+- **Tasks:** Set same-week prerequisites, device state triggers and overdue escalation.
+- **Recipes:** Manage structured ingredients, tags, cookbooks, ratings, comments, nutrition provenance, allergen declarations and personal cooking notes.
+- **Cooking mode:** Use parallel timers, step-linked timer proposals, optional voice commands and confirmed pantry consumption with cooking history.
+- **Meal plan:** Plan batch cooking and leftovers, lock meals, regenerate remaining suggestions and review a monthly overview.
+- **Shopping list:** Track explicit catalog price observations and restrict authenticated guest access to one list.
+- **Pantry:** Review combined stock, freezer lots, freezing dates and explicit thaw reminders.
+- **Family:** Use shared noticeboards, planned homework days, availability overviews, optional child help requests and local read-aloud.
+- **Family:** Set shared goals and rewards and optional individual task points; connect supported school calendars through Home Assistant.
+- **Finances:** Split booked expenses, record settlements, review recurring expense suggestions and six months of planned cash flow.
+- **Inventory:** Track spare parts, consumables, pet care records and reminders, and find tags through supported QR or NFC readers.
+- **Maintenance:** Configure sensor thresholds with matching units and review suggested service intervals.
+- **Home Assistant:** Preview external to-do imports, calendar counts and optional read-only MCP tools; use Assist for local weekly summaries and confirmed task completion.
+- **Import:** Import Paprika and Tandoor recipe archives, optionally copy Mealie photos, and preview read-only Tandoor and Grocy imports.
+- **Backup:** Recover settings from local history, personal dashboard layouts, safe wall preferences and separate profile photo backups.
+- **Help:** Search the local FAQ and follow step-by-step answers with related tutorials.
+
+### Improved
+- **Navigation:** Read long shortcut labels more easily and see keyboard focus clearly.
+- **Dashboard:** See a compact daily progress bar without duplicate open-task counts.
+- **Tasks:** Choose an assignee directly in quick creation and keep date, assignee and effort visible in the detailed editor.
+- **Calendar:** Use a compact toolbar with event views and an active filter count.
+- **Recipes:** Find results before administrative controls; scale supported US and UK units while retaining ambiguous amounts.
+- **Meal plan:** Account for diner exclusions, stock expiry, locked meals, time and budget when reviewing suggestions.
+- **Pantry:** Calculate replenishment across compatible lots and group advanced storage fields.
+- **Shopping list:** Reject conflicting offline changes without overwriting newer edits.
+- **AI assistant:** Review concise daily and seven-day planning suggestions after explicit consent.
+- **Settings:** Find everyday settings first and destructive actions last.
+- **Finances:** Distinguish booked and projected balances, compare categories with the prior month and simplify booking filters.
+- **Demo:** Assign sample tasks to Alex, Sam or Mia and use a shared person filter across task views and dashboard.
+
+### Fixed
+- **Maintenance:** Reset stale counter baselines when thresholds change or readings are missing.
+- **Backup:** Preserve existing data and media references when a restore fails and distinguish a successful restore from later cleanup errors.
+
+### Under the hood
+- **Quality:** Added regression coverage for permissions, task assignment, recovery and mobile interaction.
+- **Finance:** Integer-cent calculations and additional access checks.
+
 ## 0.80.0
 
 Tasks can repeat after they were done, a new start page tile leads back to Home Assistant, and meals from an external calendar now show up everywhere.
@@ -307,3 +359,18 @@ Works through the 0.58.0 product audit (AH-001 to AH-024).
 ## Earlier releases
 
 Releases up to 0.54 are documented in German, with a short English summary per item, in [CHANGELOG.de.md](CHANGELOG.de.md).
+
+
+**Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.
+
+
+**Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
+
+
+**Supermarket profiles:** Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
+
+
+**Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.
+
+
+**Recurring Mealie sync:** Administrators can enable a one-way sync every 6, 12 or 24 hours, run it manually or disable it. The token is stored separately in HA. Local changes, deletions and conflicts are not overwritten; missing remote recipes are not deleted locally. Images remain part of the manual import.

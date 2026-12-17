@@ -1,4 +1,4 @@
-import {suggestModeSwitch} from './design-rules.js?v=0.80.0';
+import {suggestModeSwitch} from './design-rules.js?v=0.81.0';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
@@ -349,6 +349,48 @@ function renderImageDraft(p,t,locale){
  main.append(section)
 }
 
+// Seven-day briefing: aggregate only, with provisional future rows clearly marked.
+const weeklyBriefStates=new WeakMap();
+export function weeklyBriefCounts(data){
+ if(!data?.access||data.access.restricted||!(data.access.role==='admin'||data.access.others===true)||!/^\d{4}-\d{2}-\d{2}$/.test(data.today||''))return null;
+ const start=Date.parse(data.today+'T12:00:00Z');if(!Number.isFinite(start))return null;
+ const dateAt=i=>new Date(start+i*86400000).toISOString().slice(0,10),rows=new Map();
+ for(const x of [...(data.rows||[]),...(data.next_rows||[])])if(x?.id&&!x.done&&!x.skipped&&typeof x.date==='string')rows.set(x.id,x);
+ const result={days:Array.from({length:7},(_,i)=>{const date=dateAt(i),open=[...rows.values()].filter(x=>x.date===date);const day={open_tasks:open.length,unassigned:open.filter(x=>!x.person).length,planned_minutes:open.reduce((n,x)=>n+(Number.isInteger(x.minutes)&&x.minutes>=0?x.minutes:0),0),preview:data.next_week&&date>=data.next_week?1:0};
+ if(Array.isArray(data.people)&&data.people.every(p=>Array.isArray(p.days))){const weekday=(new Date(date+'T12:00:00Z').getUTCDay()+6)%7;day.available_members=data.people.filter(p=>p.days.includes(weekday)&&!(p.calendar_blocked||[]).includes(date)&&!(p.absences||[]).some(a=>a.start<=date&&date<=a.end)).length}return day})};
+ if(data.preferences?.shopping_enabled!==false&&Array.isArray(data.shopping))result.open_shopping=data.shopping.filter(x=>!x.done).length;
+ if(data.preferences?.pantry_enabled!==false&&Array.isArray(data.pantry))result.expiring_lots=data.pantry.filter(x=>x.quantity>0&&x.expiry&&x.expiry<=dateAt(6)).length;
+ return result
+}
+// Render concise actionable suggestions, not another set of dashboard metrics.
+function briefResults(p,t,section,items){
+ const list=el(p,'ul');list.className='ai-brief-results';
+ for(const item of items){const title=String(item?.title||'').trim(),note=String(item?.note||'').trim();if(!title&&!note)continue;const row=el(p,'li');if(title)row.append(el(p,'strong',title));if(note&&note!==title)row.append(el(p,'p',note));list.append(row)}
+ if(list.children.length){section.append(list,el(p,'small',t('Vorschläge prüfen. Keine automatische Änderung.','Review suggestions. No automatic changes.')))}
+ else section.append(el(p,'p',t('Keine Planungsvorschläge verfügbar.','No planning suggestions available.')));
+}
+function renderWeeklyBrief(p,t,locale,body){
+ const counts=weeklyBriefCounts(p.data);if(!counts){weeklyBriefStates.delete(p);return}
+ const payload=JSON.stringify(counts),entity=defaultEntity(p),scope=JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,entity,payload]);
+ let s=weeklyBriefStates.get(p);if(s?.scope!==scope){s={scope,busy:false,error:'',result:null,open:false};weeklyBriefStates.set(p,s)}
+ const valid=()=>dailyAllowed(p)&&weeklyBriefStates.get(p)===s&&JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,defaultEntity(p),JSON.stringify(weeklyBriefCounts(p.data))])===scope;
+ const section=el(p,'details');section.className='ai-weekly-brief';section.open=s.panelOpen===true||s.busy||!!s.result||!!s.error;section.append(el(p,'summary',t('Wochenplanung','Weekly planning')));section.addEventListener('toggle',()=>{if(section.isConnected)s.panelOpen=section.open});
+ const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('Datengrundlage für sieben Tage','Data for seven days')),el(p,'p',t('Nur Anzahlen. Vorschauwerte können sich ändern.','Counts only. Preview values may change.')));details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
+ const labels={open_tasks:t('Offene Aufgaben','Open tasks'),unassigned:t('Nicht zugewiesen','Unassigned'),planned_minutes:t('Geplante Minuten','Planned minutes'),available_members:t('Verfügbare Mitglieder','Available members'),preview:t('Vorschau (1 = ja)','Preview (1 = yes)'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),expiring_lots:t('Ablaufende Vorräte','Expiring stock')};
+ const summary=counts.days.map((row,i)=>t('Tag','Day')+' '+(i+1)+': '+Object.entries(row).map(([k,v])=>labels[k]+': '+v).join(', ')).concat(Object.entries(counts).filter(([k])=>k!=='days').map(([k,v])=>labels[k]+': '+v)).join('\n');
+ const lines=el(p,'div');for(const line of summary.split('\n'))lines.append(el(p,'p',line));details.append(lines);
+ const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Wochenplanung vorschlagen','Suggest a weekly plan'),async()=>{
+  if(!valid()||s.busy||p.busy||p.activeDialog)return;
+  if(!await p.confirmDialog(t('Diese Anzahlen an den eingestellten KI-Anbieter senden? Kosten möglich.','Send these counts to the configured AI provider? Charges may apply.')+'\n'+summary)||!valid())return;
+  s.busy=true;s.error='';s.result=null;p.render();
+  try{const response=await p.request('ai_draft',{mode:'weekly_brief',entity,text:payload,language:aiLanguage(p,locale),consent:true});if(valid()&&response?.mode==='weekly_brief'&&Array.isArray(response.draft?.items))s.result=response.draft.items}
+  catch(e){if(valid())s.error=aiErrorKey(e)}
+  finally{s.busy=false;if(valid())p.render()}
+ });run.disabled=p.busy||s.busy;section.append(run,details);
+ if(s.error)section.append(el(p,'p',errorText(t,s.error)));
+ if(s.result)briefResults(p,t,section,s.result);
+ body.append(section)
+}
 // Dashboard briefing sends counts only, after the exact payload is shown and confirmed.
 const dailyStates=new WeakMap();
 export function dailyBriefCounts(data){
@@ -377,21 +419,21 @@ export function renderDailyBrief(p,t,locale,body){
  const labels={open_tasks:t('Heute offene Aufgaben','Open tasks today'),overdue_tasks:t('Überfällige Aufgaben','Overdue tasks'),completed_tasks:t('Heute erledigt','Completed today'),known_task_minutes:t('Bekannte offene Minuten','Known open minutes'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),planned_meals:t('Geplante Mahlzeiten','Planned meals'),overdue_maintenance:t('Überfällige Wartung','Overdue maintenance')};
  const summary=Object.entries(counts).map(([k,v])=>labels[k]+': '+v).join(' · ');
  details.append(el(p,'small',summary));
- const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Tagesbriefing erstellen','Generate daily briefing'),async()=>{
+ const run=button(p,s.busy?t('KI arbeitet …','Generating …'):s.result?t('Neue Vorschläge','New suggestions'):t('Planungsideen anzeigen','Get planning ideas'),async()=>{
   if(!valid()||s.busy||p.busy||p.activeDialog)return;
   if(!await p.confirmDialog(t('Diese Anzahlen an den eingestellten KI-Anbieter senden? Kosten möglich. ','Send these counts to the configured AI provider? Charges may apply. ')+summary)||!valid())return;
   s.busy=true;s.error='';s.result=null;p.render();
-  try{const response=await p.request('ai_draft',{mode:'daily_brief',entity,text:payload,language:locale,consent:true});if(valid()&&response?.mode==='daily_brief'&&Array.isArray(response.draft?.items))s.result=response.draft.items}
+  try{const response=await p.request('ai_draft',{mode:'daily_brief',entity,text:payload,language:aiLanguage(p,locale),consent:true});if(valid()&&response?.mode==='daily_brief'&&Array.isArray(response.draft?.items))s.result=response.draft.items}
   catch(e){if(valid())s.error=aiErrorKey(e)}
   finally{s.busy=false;if(valid())p.render()}
  },'active');run.dataset.aiDailyBrief='true';run.disabled=p.busy||s.busy;section.append(run,details);
  if(s.error)section.append(el(p,'p',errorText(t,s.error)));
- if(s.result){section.append(el(p,'small',t('KI-Vorschläge prüfen. Nichts wird automatisch geändert.','Review AI suggestions. Nothing is changed automatically.')));for(const x of s.result){section.append(el(p,'strong',String(x.title||'')),el(p,'p',String(x.note||'')))}}
- body.append(section);
+ if(s.result)briefResults(p,t,section,s.result);
+ body.append(section);renderWeeklyBrief(p,t,locale,body);
 }
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);dailyStates.delete(this);if(!this.activeDialog)this.render()}else if((permitted(this)||dailyAllowed(this))&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);dailyStates.delete(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(!dailyAllowed(this))dailyStates.delete(this);if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);if(!this.activeDialog)renderLocked(this,t);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
+ Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);dailyStates.delete(this);weeklyBriefStates.delete(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
+ Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(!dailyAllowed(this)){dailyStates.delete(this);weeklyBriefStates.delete(this)}if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);if(!this.activeDialog)renderLocked(this,t);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
 }

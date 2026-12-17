@@ -1,4 +1,4 @@
-import {RULES_CSS} from './design-rules.js?v=0.80.0';
+import {RULES_CSS} from './design-rules.js?v=0.81.0';
 /* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
    https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
    Existing routes, palette values, permission checks and native controls are retained. */
@@ -379,7 +379,7 @@ export const TILE_CSS = `
  :host main .experience-today-grid .experience-today-shopping{order:4}
  :host main .experience-today-grid .workspace-family{order:5}
  :host main .experience-today-grid .experience-today-quick{order:6}
- :host main .experience-today-tasks .workspace-dial,:host main .experience-today-tasks .premium-today-progress:not(:has(.experience-today-counts)){display:none}
+ :host main .experience-today-tasks .premium-today-progress{display:grid}
  :host main .dashboard-hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px}
  :host main .dashboard-hero>button{min-height:44px;padding-inline:14px;font-size:14px}
 }
@@ -626,8 +626,9 @@ export const PREMIUM_VISUAL_CSS = `
 :host main .premium-metric-icon{width:18px;height:18px;color:inherit;display:block}
 :host main .experience-today-counts strong{font-size:22px;line-height:1.1;letter-spacing:-.035em}
 :host main .experience-today-counts small{font-size:11px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
-:host main .premium-today-progress{display:grid;place-items:center;gap:6px;padding:4px 0 10px;position:relative}
-:host main .premium-today-progress progress{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+:host main .premium-today-progress{display:grid;gap:6px;padding:4px 0 8px;min-width:0}
+:host main .premium-today-progress progress{position:static;width:100%;height:8px;clip-path:none;accent-color:var(--accent)}
+:host main .premium-today-progress .premium-progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px}
 :host main .workspace-dial{position:relative;display:grid;place-items:center;width:148px;height:148px;max-width:100%}
 :host main .workspace-dial>svg{width:100%;height:100%;transform:rotate(-90deg);fill:none}
 :host main .workspace-dial-copy{position:absolute;text-align:center;max-width:90%}

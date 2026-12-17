@@ -30,7 +30,7 @@ def route_link(value):
     return "https://www.komoot.com/tour/"+match[1]
 
 def _empty():
-    return {"revision":0,"goals":[],"activities":[],"milestones":[],"trips":[]}
+    return {"revision":0,"goals":[],"activities":[],"milestones":[],"trips":[],"notices":[]}
 
 PACKING_TEMPLATES={
     "daytrip":("water","snacks","weather","firstaid"),
@@ -65,7 +65,10 @@ def family_week(plan,today):
 def family_plan_view(policy,child=False,today=None):
     row=policy.get("family_plan",_empty())
     # No URLs or notes are returned to restricted accounts.
-    return {"revision":row["revision"],"goals":deepcopy(row["goals"]),
+    stamp=(today or date.today()).isoformat()
+    notices=[deepcopy(x) for x in row.get("notices",[]) if (not child or x.get("child_visible") is True) and (not x["expires"] or x["expires"]>=stamp)]
+    notices.sort(key=lambda x:(not x["pinned"],x["created"],x["id"]))
+    return {"revision":row["revision"],"goals":deepcopy(row["goals"]),"notices":notices,
             "activities":[{k:v for k,v in x.items() if not child or k not in ("route","note")} for x in row["activities"]],
             "milestones":[{**x,"next":_anniversary(x,today or date.today())} if not child else {"id":x["id"],"title":x["title"],"kind":x["kind"],"next":_anniversary(x,today or date.today())} for x in row.get("milestones",[])],
             "trips":[{k:deepcopy(v) for k,v in x.items() if not child or k in ("id","title","start","end")} for x in row.get("trips",[])],
@@ -76,7 +79,31 @@ def change_family_plan(policy,payload,today):
     if type(payload.get("revision")) is not int or payload["revision"]!=row["revision"]: raise ValueError("Plan changed; reload")
     action=payload.get("action")
     row.setdefault("milestones",[]);row.setdefault("trips",[])
-    if action in ("family_milestone_add","family_milestone_edit","family_milestone_remove"):
+    if action in ("family_notice_add","family_notice_edit","family_notice_remove"):
+        items=row.setdefault("notices",[])
+        item=next((x for x in items if x["id"]==payload.get("id")),None)
+        if action=="family_notice_remove":
+            if not item or payload.get("confirmation")!="REMOVE_FAMILY_ITEM": raise ValueError("Confirmation required")
+            items.remove(item)
+        else:
+            title=_text(payload.get("title"))
+            message=_text(payload.get("message"),1000)
+            expires=payload.get("expires","")
+            if expires!="":
+                expires=_date(expires)
+                if expires<today.isoformat(): raise ValueError("Expiry is in the past")
+            pinned=payload.get("pinned",False); child_visible=payload.get("child_visible",False)
+            if type(pinned) is not bool or type(child_visible) is not bool: raise ValueError("Invalid notice flags")
+            value={"title":title,"message":message,"expires":expires,"pinned":pinned,"child_visible":child_visible}
+            if action=="family_notice_edit":
+                if not item: raise ValueError("Notice unavailable")
+                item.update(value)
+            else:
+                # Expired notices are invisible and may be pruned when explicitly adding.
+                items[:]=[x for x in items if not x["expires"] or x["expires"]>=today.isoformat()]
+                if len(items)>=50: raise ValueError("Notice limit")
+                items.append({"id":uuid4().hex,"created":today.isoformat(),**value})
+    elif action in ("family_milestone_add","family_milestone_edit","family_milestone_remove"):
         items=row["milestones"]
         item=next((x for x in items if x["id"]==payload.get("id")),None)
         if action.endswith("_remove"):
@@ -128,7 +155,11 @@ def change_family_plan(policy,payload,today):
         if len(row[kind])>=100: raise ValueError("Plan limit")
         item={"id":uuid4().hex,"title":_text(payload.get("title"))}
         if kind=="goals":
-            item.update(target=_number(payload.get("target"),1,10000),current=0)
+            unit=payload.get("unit","count")
+            if unit not in ("count","minutes","points"): raise ValueError("Invalid goal unit")
+            reward=payload.get("reward","")
+            if reward!="": reward=_text(reward)
+            item.update(target=_number(payload.get("target"),1,10000),current=0,unit=unit,reward=reward)
         else:
             stamp=_date(payload.get("date"))
             if stamp<today.isoformat(): raise ValueError("Activity date is in the past")
@@ -136,7 +167,7 @@ def change_family_plan(policy,payload,today):
             if kind_value not in ("walk","bike","hike","home","outing","other"): raise ValueError("Invalid activity type")
             item.update(date=stamp,kind=kind_value,done=False,route=route_link(payload.get("route","")))
         row[kind].append(item)
-    elif action in ("family_goal_progress","family_goal_remove","family_activity_done","family_activity_remove","family_activity_edit"):
+    elif action in ("family_goal_progress","family_goal_reward","family_goal_remove","family_activity_done","family_activity_remove","family_activity_edit"):
         kind="goals" if action.startswith("family_goal") else "activities"
         item=next((x for x in row[kind] if x["id"]==payload.get("id")),None)
         if item is None: raise ValueError("Item unavailable")
@@ -147,11 +178,42 @@ def change_family_plan(policy,payload,today):
             stamp=_date(payload.get("date"));kind_value=payload.get("kind")
             if stamp<today.isoformat() or kind_value not in ("walk","bike","hike","home","outing","other"):raise ValueError("Invalid activity")
             item.update(title=_text(payload.get("title")),date=stamp,kind=kind_value,route=route_link(payload.get("route","")))
+        elif action=="family_goal_reward":
+            if payload.get("confirmation")!="CONFIRM_FAMILY_REWARD" or not item.get("reward") or item["current"]<item["target"] or item.get("rewarded_on"): raise ValueError("Reward unavailable or already confirmed")
+            item["rewarded_on"]=today.isoformat()
         elif action=="family_goal_progress":
-            item["current"]=_number(payload.get("current"),0,item["target"])
+            current=_number(payload.get("current"),0,item["target"])
+            if item.get("rewarded_on") and current!=item["current"]: raise ValueError("Rewarded goal is closed")
+            item["current"]=current
         else:
             if type(payload.get("done")) is not bool: raise ValueError("Invalid status")
             item["done"]=payload["done"]
     else: raise PermissionError()
     row["revision"]+=1
     policy["family_plan"]=row
+
+
+def child_help_view(policy,account,person):
+    """Only the current account and its linked person may inspect their request."""
+    if not account or not person: raise PermissionError()
+    row=policy.get("child_help_requests",{}).get(account)
+    if row and row["person"]!=person: raise PermissionError("Household link changed")
+    return {"pending":bool(row and row["status"]=="pending"),"status":row["status"] if row else "none","revision":row["revision"] if row else 0}
+
+def child_help_admin_view(policy):
+    """No messages, task details, locations or other private fields."""
+    return [{"account":account,"status":row["status"],"date":row["date"],"revision":row["revision"]} for account,row in policy.get("child_help_requests",{}).items() if row["status"]=="pending"]
+
+def change_child_help(policy,payload,account,person,today,admin=False):
+    action=payload.get("action")
+    rows=policy.setdefault("child_help_requests",{})
+    old=rows.get(account)
+    if not account or (not admin and (not person or old and old["person"]!=person)): raise PermissionError()
+    if type(payload.get("revision")) is not int or payload["revision"]!=(old["revision"] if old else 0): raise ValueError("Request changed; refresh")
+    if action=="child_help_request" and not admin:
+        if old and old["status"]=="pending": return
+        if not old and len(rows)>=700: raise ValueError("Request limit")
+        rows[account]={"person":person,"status":"pending","date":today.isoformat(),"revision":(old["revision"] if old else 0)+1}
+    elif old and old["status"]=="pending" and ((admin and action=="child_help_ack") or (not admin and action=="child_help_cancel")):
+        old.update(status="acknowledged" if admin else "cancelled",revision=old["revision"]+1)
+    else: raise ValueError("No pending request")

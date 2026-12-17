@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.80.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
@@ -11,6 +11,10 @@ This guide describes available features and limitations. The ellipsis menu and d
 Start the guided tour from the dashboard or reopen it through the ellipsis menu → Help & tutorials. The tour highlights elements of the current interface. Practice takes place inside the tutorial and never changes household data. Back, Next, Skip and Close are available throughout. Closing saves the current step locally in the browser for the account and role. Resume or restart at any time. Completed tours are marked in the tutorial center; the achievement does not change real reward points.
 
 Additional tours cover the kitchen, tasks and home, family, finances, AI, wall display and what's new. Unavailable modules are hidden. Eligible child profiles have a separate practice mission. Tours do not start over active drafts or protected sessions.
+
+**FAQ:** Open the ellipsis menu → Help & tutorials → Search FAQ. Search by question or keyword, or choose a topic. Expand an answer to read it. Search runs locally and never changes household data; unavailable areas are hidden. German and English, with English fallback for other languages.
+
+![FAQ on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-faq-mobile.png)
 
 ![Guided tour on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-guided-tour-mobile.png)
 
@@ -26,7 +30,7 @@ Additional tours cover the kitchen, tasks and home, family, finances, AI, wall d
 [Today card settings](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-card-settings-mobile.png)
 
 
-**Today:** Choose up to five available Home Assistant calendars via Set up calendar, then Enable preview. Change calendars opens the same selection and allows disabling the preview. Regional holidays appear only on relevant days; all sources and settings remain in Calendar. Collapse or expand the desktop sidebar using its menu control; the preference is stored locally for the account. From 0.80.0 the meal plan and reminders widgets of customised pages and the wall display show these entries too.
+**Today:** Choose up to five available Home Assistant calendars via Set up calendar, then Enable preview. Change calendars opens the same selection and allows disabling the preview. Regional holidays appear only on relevant days; all sources and settings remain in Calendar. Collapse or expand the desktop sidebar using its menu control; the preference is stored locally for the account. From 0.80.1 the meal plan and reminders widgets of customised pages and the wall display show these entries too.
 
 The Today shortcut opens the family area. New occasions, trips, goals and activities use collapsible forms. Close and return to Today actions are available at the top and bottom. Checking off groceries preserves the scroll position within the same list context.
 
@@ -80,7 +84,7 @@ Use **Customize start page** to put your start page together. The former "Start 
 
 - **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, shopping budget, pantry, maintenance, reminders, weather, collection, weekly goals, quick actions, note and Home Assistant. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
 - **Weather, collection, budget and note (from 0.66.0):** Weather shows a Home Assistant weather entity, by default the wall display one or the first available. Collection shows the next pickup from a calendar, by default the calendar from the waste collection setting, and a reminder the day before. Shopping budget shows what is left this month. Note shows your own text, entered with the gear; you can add several notes. Note texts are never exported.
-- **Home Assistant tile (from 0.80.0):** opens a Home Assistant dashboard, for example to get back from a wall tablet in kiosk mode. Choose the dashboard with the gear; without a choice the tile opens your default dashboard. Add several tiles if you want one per dashboard.
+- **Home Assistant tile (from 0.80.1):** opens a Home Assistant dashboard, for example to get back from a wall tablet in kiosk mode. Choose the dashboard with the gear; without a choice the tile opens your default dashboard. Add several tiles if you want one per dashboard.
 
 Screenshot: [Weather, collection, budget and note widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-widgets.png)
 - **Sizes:** S shows a number, M a number with what comes next, L a list to tick off, XL the list across the full width. On desktop pick S, M, L, XL or drag the corner at the bottom right; on phones use the picker.
@@ -165,7 +169,7 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 ![Tasks – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks.png)
 ![Weekly plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar.png)
 
-**Repeat after completion (from 0.80.0):** Under **Recurrence**, choose "After completion". Set after how many days, weeks or months the task is due again, counted from the day it was last completed. If it is done late, the next due date moves with it. **First start (from date)** is the first due date; the task is planned on the first allowed weekday from its due date. While a due occurrence is still open, Alltagshub plans no further one. If you untick it again, the follow-up that was already planned disappears. Good for things like changing a filter or feeding the plants.
+**Repeat after completion (from 0.80.1):** Under **Recurrence**, choose "After completion". Set after how many days, weeks or months the task is due again, counted from the day it was last completed. If it is done late, the next due date moves with it. **First start (from date)** is the first due date; the task is planned on the first allowed weekday from its due date. While a due occurrence is still open, Alltagshub plans no further one. If you untick it again, the follow-up that was already planned disappears. Good for things like changing a filter or feeding the plants.
 
 **Device as assignee (from 0.79.1):** Under **Scheduling rules → Assignee type**, choose "Device" instead of "Person", for example a robot vacuum, and pick the **Assigned device**. **Machine runtime (min)** records how long the device runs. **Human effort (min)** is the time a person still spends, such as clearing the floor. With 0 minutes nobody gets the task: it counts towards no time budget, does not show up as unassigned, and the plan shows the device name. With human effort, Alltagshub assigns that part to a person as usual. If the device is unavailable in Home Assistant, the assignment is kept and the task shows a note. The task is ticked off by hand or automatically through the device link (see below). Alltagshub does not start the device itself; use your own Home Assistant automation for that, see [Automation recipes](#automation-recipes).
 
@@ -215,6 +219,8 @@ Open items appear in one grouped list with category headings. Quantities and not
 
 Enter a barcode manually or use local photo detection where supported. Optional Open Food Facts lookup requires explicit confirmation: only the barcode is transmitted (the IP address is technically visible). Review suggestions before saving. Data source: Open Food Facts (ODbL). No automatic external synchronization.
 
+**Price history:** Under **Products & favourites**, edit a product and save its optional EUR price. Expand **Price history (manually recorded)** to see the last 20 observations, including date, package quantity and preferred list at the time. Up to 40 are retained locally and included in shopping backups. These are catalog prices, not receipts or live offers. Clearing the current price does not delete the history; deleting the product removes it. Older products receive their first dated entry when a price is saved.
+
 ![Shopping list – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping.png)
 
 ![Shopping list on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-mobile.png)
@@ -222,6 +228,8 @@ Enter a barcode manually or use local photo detection where supported. Optional 
 Manage stores & lists and Products & favourites are collapsible areas below the shopping list.
 
 **Shopping without a connection (from 0.60.0):** If the connection drops in the shop, you can keep adding and ticking off items. The page shows how many changes are waiting. Once the connection is back, Alltagshub sends them exactly once, even if they were retried. The queue lives in memory only: keep the page open until then.
+
+**Offline conflicts:** Pending changes retain the selected list. If an item was removed or its name or quantity changed on another device, a queued check-off is rejected rather than overwriting it. The rejection count is displayed; review the refreshed list and reapply if appropriate. Other queued changes can continue.
 
 **Shopping budget (from 0.60.0):** At the bottom of the shopping page, enter the amount after shopping, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. There is no bank connection and no estimate from item prices. Children, guests and displays do not see the budget.
 
@@ -231,14 +239,20 @@ Under **Settings → Import data** you can bring data over from other tools:
 
 - **Shopping list from Home Assistant:** choose any HA to-do list, for example from Bring!, Mealie, Grocy, Google Tasks or Microsoft To Do, and tap **Import**. Open items are added once; items already on the list are skipped.
 - **Paste a list:** one item per line, for example copied out of Cozi or a note. “2 l milk”, “Eggs (10)” and “- [ ] Bread” become item and quantity.
-- **Recipes from Mealie (administrators):** enter the Mealie address and an API token (Mealie: Profile › API tokens). Up to 500 recipes are imported without photos; recipes imported before are skipped. The token is used once and not stored.
+- **Recipes from Mealie (administrators):** enter the Mealie address and an API token (Mealie: Profile › API tokens). Import up to 500 recipes. Enable Import recipe photos to save available images locally and restore missing covers on previously imported recipes. Existing images and local edits remain unchanged. Unavailable or oversized images are skipped (8 MiB per source file and a bounded total photo budget per import). Nutrition text and the last cooking date are imported, with ratings rounded to whole stars. The token is used only for the import and is not stored.
 
 Mela files are imported under **Recipes**.
 
 
 ### Pantry
 
-Under Shopping → Pantry, enter product, quantity, unit, storage location and optional expiry. Configure separate warning, reorder and target stock levels. Record consumption explicitly or correct the quantity. Automatic shopping list replenishment is opt-in and avoids duplicate open items with the same name. Restoring pantry data does not re-enable automation automatically.
+Under Shopping → Pantry, enter product, quantity, unit, storage location and optional expiry. Configure separate warning, reorder and target stock levels. Record consumption explicitly or correct the quantity. Automatic shopping list replenishment is opt-in and avoids duplicate open items with the same name. Restoring pantry data does not re-enable automation automatically. Weekly suggestions reserve each lot only once, considering the actual planned meal date; eligible lots with the earliest recorded date are used first. Cooking consumption suggestions exclude lots past their recorded date, checked again when confirming. Manual stock bookings are still available; the recorded date does not determine food safety.
+
+**Combined stock:** Create separate entries for different packages, dates or locations. For replenishment, equal normalized names are grouped across locations (g/kg and ml/l are converted; pieces and packs remain separate). Past recorded dates are excluded without judging food safety. Each configured warning, reorder and target level applies to the combined stock in its own unit; do not add up thresholds. The row still shows its own lot quantity and, where different, the date-adjusted total. Opt-in automation runs after adding, editing or consuming stock, uses the largest compatible shortfall and skips conflicting list destinations. Existing open shopping items are not overwritten. A date passing alone does not trigger a scheduled purchase suggestion.
+
+**Freezer and thaw reminders:** In the pantry editor choose **Storage type → Freezer**, enter the optional freezing date and location (e.g. drawer), then save. Filter by **Freezer** to see those lots. Select **Thaw reminder** on a nonempty lot, enter date, time and an optional note. The shared reminder records the lot and quantity at creation and remains independently editable; subsequent stock changes do not update it. It does not deduct stock or calculate a safe thawing time. Existing entries have no inferred storage type.
+
+![Freezer inventory – fictional fixture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pantry-freezer.png)
 
 ![Pantry – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pantry.png)
 
@@ -251,6 +265,18 @@ In recipe details, **Open meal plan** returns to meal planning when no editor or
 Recipe details make better use of existing recipe images and emphasize cooking mode, ingredients and scaling. Recipes without pictures remain fully usable without an empty placeholder.
 
 ### Recipe library
+
+**Structured ingredients:** In the recipe editor choose Structure ingredients to split text into food, quantity and unit fields. Ambiguous lines stay as text in the food field for review. Expand options to assign groups, alternatives, notes, step numbers and staples. Optional ingredients and staples are excluded from automatic shopping requirements. Text mode retains a human-readable projection but discards structured links. Cookbooks, tags and rating allow manual collections, tags, tools, household rating, cooking dates and nutrition per original serving. Additional filters combine cookbook, tag, duration and rating. Cooking mode shows linked ingredients at each step; up to four timers run while cooking mode stays open. Record as cooked adds today's date to cooking history.
+
+**Units:** Structured ingredients can use g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp and US tsp. Amounts also display an approximate alternative unit, without modifying the original. Pantry matching uses explicit conversions, never inferred density or ambiguous cups/fl oz.
+
+**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or Shopping statistics on a local list. Cooking days come only from recorded history of existing recipes across the whole library. Shopping statistics count open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
+
+**Month view:** Choose Month view in the meal plan. Browse months or jump to Today. Saved meals and linked external meal-calendar entries appear in a calendar grid or day list on small screens. Select a day to edit its week. Partial loading errors are shown; the monthly overview makes no changes.
+
+**Lock weekly drafts:** Check Lock next to a dish you want to keep and choose Regenerate remaining. Stock and budget are allocated to locked dishes first, and alternatives are preferred for other days where possible. Changing planning rules clears the draft. Meals are saved only after confirmed adoption.
+
+![Meal plan in the mobile month view](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meal-month-mobile.png)
 
 Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action.
 
@@ -275,6 +301,8 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 ![Numbered preparation steps](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-steps-mobile.png)
 
 ### Meal plan
+
+Show breakfast and snacks opens extra slots. Copy meals or drag them to another day or slot on desktop; both open a draft that must be saved explicitly. Local weekly suggestions support maximum cooking time, weekday rules, repetition limits and avoiding recently cooked recipes. Household vacation dates are skipped. Apply all suggestions saves only empty slots after confirmation; the shopping list is unchanged. Ingredient checks show the source recipe names.
 
 Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appear in the ingredient checklist as kitchen fractions; other quantities remain decimals. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Then use **Open selected shopping list** and **Update pantry after shopping** to continue. Shopping does not automatically alter stock. Save weeks as templates and append them without overwriting existing meals.
 
@@ -313,7 +341,7 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 
 ## 7. Inventory and maintenance
 
-**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads). From 0.59.0 an https link or an HA media path (/media/…, /local/…) shows as an “Open” link; links containing access tokens are refused so they never end up in backups, and from 0.61.0 the message says so; authorized household members can see them. Search by name, brand, model or room. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
+**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. Document references are names and storage locations (not file uploads). From 0.59.0 an https link or an HA media path (/media/…, /local/…) shows as an “Open” link; links containing access tokens are refused so they never end up in backups, and from 0.61.0 the message says so; authorized household members can see them. Search by name, brand, model, room, HA entity or spare part. In the item editor, optionally enter an HA entity ID. Maintenance created from a template inherits it. Add spare parts and consumables with stock and minimum stock; below-minimum stock is highlighted with text. Stock is maintained manually. Inventory also supports pet profiles with feeding, walk, vet, vaccination, medication and handover logs. Plan care reminders from the pet card; only existing authorized household members can access them. For individually restricted care, create a Pet profile in Family, then use its sharing settings to select existing authorized accounts. The owner can revoke access; caregivers can add care entries, edit their own entries and acknowledge tasks, but cannot change sharing or delete other authors' entries. Pet appointments and handovers in private profiles are not included in the shared family agenda. Shared inventory entries and reminders remain household-wide; do not enter restricted information there. Tag references can be searched manually, read from a QR image where the browser supports BarcodeDetector, or read from NFC on compatible browsers. Never use a tag as an access credential. Absolute sensor thresholds can be configured as at-or-above or at-or-below a numeric value, with exact sensor unit matching and calendar fallback. They rearm after the reading leaves the threshold range. Counter-linked maintenance can suggest an interval after four completions; review and save it yourself. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
 
 ![Inventory with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-inventory.png)
 
@@ -383,6 +411,8 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 Manage → Finances. The chosen finance book and **Add booking** come first. Create another book from the book choice with **+ Create new finance book**. Select a month and record income or expenses with date, category, amount and planned or booked status. Manage budgets, savings goals and contracts. Enter provider, reference, interval, next due date and optionally **Cancel by**. Advance a contract due date without creating an entry.
 
+**Expense sharing:** In a shared household book, the owner can split booked expenses equally, by fixed euro amounts or by percentage. Choose the payer and participants. Balances and recorded settlements are visible to the members of that book. Record payments only after they happen. Remove related splits before changing a booking amount or removing a participant. Private JSON exports include a pseudonymised shared ledger archive for reference, but keep it inactive when restoring a private book. Share the restored book deliberately, then use Restore expense sharing to map each archived participant to a different authorized member and confirm. Monthly expense comparison shows booked category totals and changes from the previous month. Under Financial planning, review possible recurring expenses and use them as a draft template. Planned cash flow excludes contracts and templates until they become planned bookings; it is not a live bank balance. Enter the opening balance for the selected month to see projected month-end balances.
+
 **Forms (from 0.77.0):** a booking, budget, contract or recurring booking opens on its own with its own title, without backup, export and access management. The cursor is in the first field. An invalid amount such as "12.345" is explained right at the field, the cursor moves there and all other input stays. The hint disappears after the correction. An untouched form closes without a question and focus returns to the button that opened it. An empty book shows one start hint instead of empty charts. Savings goals show the percentage and "Goal reached", also above 100 %.
 
 Apply booking templates once or repeat monthly, quarterly or yearly. Only the owner can enable automatic planned recurrence. The app creates local planned entries, not bank transactions. Annual reports separate planned and booked totals. Store private JSON/CSV exports securely. Importing a private area does not restore sharing permissions and automation remains off initially.
@@ -438,6 +468,20 @@ The wall display turns any tablet into a family display. It shows a large clock,
 ![Photo frame with a sample picture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-photo.png)
 
 **At night** (10 pm to 6 am) the display gets dimmer; switch that off under **Dimmer at night**.
+
+**Displayed content and profiles:** Under **Settings → Wall tablet**, choose visible content and a weather entity. Daily forecasts (up to four days) appear when the selected entity provides them; disable forecasts independently. Add named profiles to select people, calendars, widget order, card sizes, density and the widget column width. The preview is schematic and does not change real tasks; **Reset layout** resets that profile's draft. Save the settings before starting a saved profile or appending the displayed query (`?wall=1&wall_profile=…`) to the Alltagshub address. The standard wall address still uses the shared defaults. Profile selection never changes account permissions.
+
+**Member profile photos:** In **Settings → Members**, select a JPEG, PNG or WebP (up to 10 MB) for each household member or remove the current upload. The browser resizes the photo to 128×128 pixels and the server validates and re-encodes it without metadata. Save or cancel the settings draft as usual. Photos are shared with authorized household views, appear as round avatars on the wall and member views and are included in household backups; linked local HA person images or initials are used as fallback. Restricted accounts cannot edit household profiles.
+
+**Screensaver & quick actions:** In the regular wall tablet settings, choose photos, a video from HA media, a camera, a sandboxed HTTPS website or clock-only mode. Cameras use the native HA player when loaded, or a local MJPEG stream, with still-image fallback on errors or reduced motion. Choose media size, fit, one of nine overlay positions and visible overlay widgets. A display profile may override the shared options. External sites must permit framing; a blank frame can always be dismissed by tapping. Add up to eight named quick buttons for public household information, emergency contacts, babysitter notes, HTTPS links, an existing HA `image.*` guest Wi-Fi QR image, a locally generated QR code or a protected note. With an active child lock, external links are view-only. Settings are never shown on the wall surface itself.
+
+**Protected content:** Set a wall PIN, then add a Protected note or Generate guest Wi-Fi QR code button in Screensaver & quick actions and save the general settings. Reopen the button configuration and, as an HA administrator, enter the protected text or network name and password separately. Existing secrets are never loaded back into the settings form. Revealing the content on the wall requires the PIN; protected notes also require an HA administrator account. Content is hidden after 60 seconds, on dismissal or leaving the mode. QR codes are generated locally without an external QR service. Credentials and private text are kept in local HA storage, excluded from ordinary Alltagshub projections and household exports, and must be re-entered after restoring a household export. Home Assistant system backups may contain local storage. The PIN is not a substitute for HA account permissions. Public buttons and button titles remain visible; do not put secrets there.
+
+**Privacy & accessibility:** Under **Settings → Wall tablet**, choose normal, discreet or private mode. Discreet displays calendar times and colored markers only; event titles are omitted server-side from the wall calendar response. Private starts with the display locked and requires the existing wall PIN. Lock manually or allow the configured 1–30 minute session to expire; hiding the browser tab locks it again. The HA account and permissions remain unchanged. This display privacy is not additional encryption or restriction of the underlying HA account data.
+
+**Personal kiosk sign-in:** As an administrator, set a separate 4–8 digit PIN for each household member in Personal kiosk PINs. Enable personal sign-in under Privacy & accessibility. At the display choose a person and enter the PIN. The session is time limited; sign out to end it. Wall task actions record household member, HA account, task and timestamp in a local audit. Administrators can view the last 100 actions in settings. PINs and audit are excluded from ordinary Alltagshub exports. A person's PIN never grants additional HA permissions.
+
+**Display options:** Configure high contrast, e-ink, shapes and patterns, font, text scale up to 160%, larger touch targets, reduced motion, background and card opacity. E-ink and high contrast force opaque cards. E-ink/reduced motion suppress video, external animated content and animations, with still images for cameras. Named wall profiles can override the shared options.
 
 **Child lock:** Set a PIN of 4 to 8 digits under **Child lock (PIN)**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role. Leaving the wall display always checks the lock status again. If Home Assistant is unavailable, the wall display stays active; select **Try again** after reconnecting. Account or access-session changes clear the wall display, PIN entry and cached calendar and photo data. Delayed responses from a previous session or media selection are discarded. Enter PIN digits using the keyboard, use Backspace to remove a digit, or Escape to cancel the PIN dialog without leaving wall mode. The browser may first use Escape to exit native fullscreen; wall mode and the PIN lock remain active. Tab stays in the active view. The screensaver can also be dismissed using the keyboard.
 
@@ -726,6 +770,26 @@ Today displays local recipe thumbnails, times (if available) and planned serving
 
 **Household members** are people used for shared chore scheduling, availability, weekly budgets, absences and food preferences. Settings show each member in a separate card. **Family organization** contains separate private or explicitly shared profiles for babies, children and school, adults, relatives, shared family tasks or personal tasks. A family profile does not automatically create a household member. **Inventory** tracks devices, furniture, warranties and maintenance; reset the search when nothing matches. Existing data and permissions remain unchanged.
 
+**Family noticeboard:** Open the shared family plan under Family. An unlocked administrator can create, edit, pin or remove a notice, optionally enter an inclusive expiry date and explicitly enable visibility on child dashboards (off by default). Do not enter private profile information. Children can only read notices shared with them. On an unfinished routine, **Undo step** unchecks the last checked step in checklist order; completing the entire task remains a separate action.
+
+**Shared family rewards:** In the shared family plan, an unlocked administrator creates a goal with target value, unit (count, minutes or goal points) and an optional shared reward, e.g. a game night. Record progress in steps of one or enter the exact total. After the target is reached, explicitly confirm that the family has received its reward. Confirmation is one-time and closes progress editing. Goal points are manually recorded progress, not spendable personal reward points; personal earnings and balances remain unchanged. Children can see shared goals but cannot edit or confirm them.
+
+**Individual task points:** In an administrator's task planning editor, enable challenges and set Points per task: -1 uses the original effort-based formula (one point per started five minutes), 0 awards no points, and 1–1000 sets an explicit value. Completed occurrences retain their old value; current and future open occurrences follow normal planning rules. Device-only tasks without human effort remain unscored. Existing personal reward redemption and archival behavior remains in use.
+
+**School calendar adapter:** If your school offers an ICS feed or CalDAV, configure [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) or [CalDAV](https://www.home-assistant.io/integrations/caldav/) in Home Assistant. In the child profile, open Calendar events → Connect calendars, choose the authorized entity and refresh. Copy as homework opens an editable draft with the event start as the proposed deadline; review and save explicitly. No direct school credentials, automatic sync or access without HA permissions. The school must support the relevant export or integration.
+
+**Smartwatch:** In the HA entity registry find the Alltagshub tasks today (open) and tasks completed today sensors. In [Apple Watch complications](https://companion.home-assistant.io/docs/apple-watch/complications/), an HA administrator can create a template using the actual entity ID, for example `{{ states('sensor.REPLACE_WITH_ENTITY_ID') }}`. In [Wear OS](https://companion.home-assistant.io/docs/wear-os/), select the desired sensor for an entity-state complication. Watch updates depend on the OS and connectivity; these are household-wide counts, not private or per-child records. No separate watch app or write permission is granted. Do not expose private entities on a shared watch.
+
+![Shared family reward – fictional fixture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-family-goal-reward.png)
+
+**Homework and availability:** In a school-age child profile, open Homework & study plan. Enter a due date, optional study day no later than the due date and estimated study minutes (0–480). Open homework is sorted by study day or due date; check off or edit from the plan. Today’s planned minutes only count unfinished assignments explicitly scheduled today. These records remain in the private profile, not the child dashboard. Open Other shared family profiles → Show authorized profiles for seven days of recorded appointment counts and absences. Personal profiles are excluded. No entry means availability is unknown; holiday pauses are not reconciled in the availability summary.
+
+**Read aloud and ask for help:** On the child dashboard, select Read aloud on an open task to hear its title and next routine step; Stop reading ends playback. Only matching local voices are used; if none is installed, text remains available. In Users & devices, an administrator can enable Allow help requests for a linked child account using an age-specific dashboard and enabled Family module. The child checks help status and sends or withdraws a request. An unlocked administrator opens Users & devices, loads requests and acknowledges them. Refresh to see the status. No push notification or emergency service is provided; seek an adult directly if help is urgent.
+
+![Child help – fictional fixture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-child-help.png)
+
+![Family noticeboard – fictional fixture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-family-noticeboard.png)
+
 Backups with invalid schema versions, duplicate JSON keys or unsupported numeric values are rejected before restore. Use an unmodified Alltagshub backup; existing data is not changed by a failed preview.
 
 When using a keyboard, phone shortcut focus survives refresh. If a module is disabled, focus falls back to More.
@@ -888,3 +952,96 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 ![Calendar on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-polish-mobile.png)
 
 ![Points and goals on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-goals-polish-mobile.png)
+
+
+**Cooking voice commands:** Tap Voice command and allow the microphone if needed. Say Next, Back, Start timer, Timer 5 minutes (1–60), or Stop timer. Listening begins only when tapped; browser speech recognition may use external services. If unavailable, all navigation and timer controls remain accessible by buttons.
+
+
+**Paprika and Tandoor import:** Select the export file in recipe import. Individual JSON/GZIP recipes, JSON recipe collections and ZIP archives with up to two nested archive levels are supported. Explicitly referenced photos inside the archive may be imported; external image URLs are not fetched. Size limits and an import report protect against malformed archives.
+
+
+**My cooking journal:** Open a recipe and choose Show notes or + Cooking note. Create, edit or delete multiple personal notes. They are tied to your signed-in HA account, stored separately on the HA server, and excluded from shared recipe files and household backups.
+
+
+**Pantry consumption while cooking:** In cooking mode choose Review consumption. Alltagshub scales unambiguously matched ingredients to the chosen servings and suggests lots (earliest best-before date first). Review shortfalls and ambiguous ingredients, select the lots actually used and confirm Record cooking & deduct selection. Stock changes require a fresh preview. The shopping list is not changed. You can still record cooking history alone.
+
+
+**Batch cooking and leftovers:** Plan a recipe with extra servings to prepare. In a later meal, choose the original batch under Leftovers / batch cooking. Available portions are validated; ingredients are counted only for the original cooking meal. Delete or replan linked leftovers before deleting the original batch. Check storage and food safety yourself; the plan is not a claim about safe storage duration. Copies and weekly templates create independent meals.
+
+
+**Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.
+
+
+**Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
+
+
+**Supermarket profiles:** Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
+
+
+**Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.
+
+
+**Recurring Mealie sync:** Administrators can enable a one-way sync every 6, 12 or 24 hours, run it manually or disable it. The token is stored separately in HA. Local changes, deletions and conflicts are not overwritten; missing remote recipes are not deleted locally. Images remain part of the manual import.
+
+### Intelligent task assignment
+
+In the full task editor, choose **Intelligent task assignment** to select fair assignment, rotation or voluntary task pool. Rotation considers up to twelve previous weeks; pool tasks remain open until an available, uniquely linked household member claims them. Enter required skills as comma-separated tags and choose substitutes for fixed assignments. In **Settings → Members → Assignment & reminders**, configure skills, preferred skills and optional HA presence. Presence is checked only when requesting or accepting today's suggestions and is not stored as location history. In the weekly view, open **Optimize task assignments** to see workload and suggestions; confirm each reassignment. Recorded actual effort is distinguished from planned effort. Optionally select high-priority-only task reminders or generic push text. Existing quiet hours and daily deduplication remain in place.
+
+**Prerequisites and device triggers:** In the full task editor under Intelligent task assignment, select prerequisites. The latest occurrence due by the dependent date within the same week must be complete; if none exists the task remains blocked. Cycles are rejected. Optionally select Create only on device event, an entity and previous/new states. Each template allows at most one open occurrence and one creation per day, does not control devices and pauses during holidays. Recheck and enable device triggers after restoring a backup. In Members → Assignment & reminders, set an additional overdue reminder after 1–30 days and a time (0 = off). It sends only a count to the existing notification device and respects quiet hours.
+
+### Kitchen Pro: allergens, nutrition sources and cooking steps
+
+In the recipe editor, use **Allergen declarations** to record known contains/may-contain categories and their source. Under **Members → Food preferences → Exclude allergens**, select individual exclusions. Weekly suggestions exclude declared conflicts including possible traces for selected diners. Missing declarations do not establish safety; always check ingredients and product labels. Nutrition values per serving can be marked as estimated, product-label, recipe-source or unspecified; the app does not independently verify them. The shared recipe comment is visible to authorized household users; personal cooking journals remain separate. In cooking mode explicit durations produce timer suggestions that only start on tap. Duration ranges are not guessed. Weekly suggestions do not count stock dated before today; a date alone does not determine food safety. On Android the existing share flow passes text through the clipboard for review in recipes; on other devices paste the shared text/link into Shared recipe.
+
+
+**Share a shopping list with a guest:** In Users & devices, select an existing non-admin HA account, set role Guest, expiry date/time and shared shopping list, then save. The guest can only see, add and check off items in that list. Existing guest accounts without a scope are limited to the default list. To revoke access, set the role to Blocked or let the expiry pass. Deleting a scoped list removes access to it. HA authentication is required; no public link or QR access is created. These settings do not alter rights elsewhere in Home Assistant.
+
+### Connected household services 
+
+`haushalt_planer.connected_overview` returns local seven-day aggregate planning counts for recorded weeks, available household members and enabled kitchen modules. Missing future weeks are not forecasts. `connected_preview` accepts a task occurrence ID and returns its name, date and a two-minute confirmation token. After reviewing it, call `connected_confirm` with that token and `confirmed: true`. Tokens are single-use and bound to the authenticated caller and household revision. Managed or restricted accounts and password-protected households must use the panel. No private records or external AI transfer are involved.
+
+In the optional AI dashboard briefing widget, choose **Suggest a weekly plan** to review seven days of aggregate task counts, planned minutes, available members when known, and enabled kitchen counts. Future preview rows may change. Review the exact counts before consenting to send them to the selected AI Task provider. Suggestions do not change any tasks or meals. Whole-household access is required.
+
+**Connected Assist:** Ask “Alltagshub weekly overview” for recorded seven-day task counts. Voice requests now require an authenticated whole-household account without a managed session or household password. Say the exact name of a unique task due today followed by “is done” to preview completion. In the same conversation say “Alltagshub confirm task” within two minutes. If Assist cannot supply a user or conversation ID, use the panel. No private information is exposed. The old immediate fuzzy-name completion is replaced.
+
+**Tandoor (development adapter):** Administrators can use the `haushalt_planer/import` WebSocket with `source: tandoor`, `action: preview`, HTTPS `url`, API `token` and `confirmed: true`. Review the returned report, then send `action: apply`, the returned `ticket` and `confirmed: true`. The ticket expires after five minutes and any household revision change. Imported recipe details are matched by instance and upstream ID; local edits and deleted recipes are preserved. No upstream writes or stored API token. A dedicated UI and live provider verification are pending.
+
+Administrators can open **Tandoor · Import** on Recipes or **Grocy · Import** on Pantry. Enter an HTTPS server URL and API token, confirm the connection, review counts and conflicts, then confirm the import. Grocy imports recognised units and stock lots only; subsequent changed or deleted local lots are not overwritten or recreated. Review stock differences manually. No credentials are stored or upstream data changed.
+
+**Connected HA lists and calendars:** Use `connected_todo_preview` with an external HA to-do entity and optional Alltagshub list ID, then review counts and call `connected_todo_apply` with the returned ticket and `confirmed: true`. Stable source IDs prevent duplicate retries and locally deleted entries from being re-added. This is a one-way manual import, not bidirectional sync. `connected_calendar_overview` reads one to five authorized calendars and returns daily event counts for seven days; failed sources are reported. Neither service writes upstream.
+
+**Optional read-only AI tools:** In Home Assistant, use `connected_mcp_configure` as an administrator with `enabled: true` to opt in. Choose the separate Alltagshub read-only tool set in your conversation agent or the official Home Assistant MCP Server integration. Use only its individual URL (`/api/mcp/alltagshub_readonly`) rather than exposing all HA tools. The sole tool returns aggregate counts, never private records or write actions. Disable again with `enabled: false`. The tool is unavailable for password-protected households. External AI clients receive the returned counts when you use them. The administrator-only `connected_audit` action returns up to 200 successful confirmed changes; no credentials or private content are recorded.
+
+### Automatic settings recovery 
+
+Alltagshub creates a local settings-only snapshot when set up and checks hourly whether twelve hours have elapsed. The default history keeps 14 snapshots; administrators can set 2–60. The `haushalt_planer/backup` endpoint supports `settings_history`, `settings_capture` (confirmation `BACKUP`), `settings_retention` (confirmation `RETENTION`), `settings_download`, `settings_preview` and `settings_restore` (confirmation `RESTORE`, snapshot `id` and preview `ticket`). The existing administrator and settings unlock checks apply. Restore requires a fresh preview and saves a recovery point first. Ordinary snapshots exclude passwords, PINs, AI and bank credentials, private records, personal layouts and wall profile details. They are not a full household backup. A dedicated UI is pending.
+
+In **Settings → Backup & restore**, load the automatic settings history, adjust retention, create a snapshot, download JSON or review changes before restoring. In your personal dashboard, expand **Back up personal layout** to download and inspect a JSON file for the same HA account. It may contain private widget notes; keep it safe. Restore replaces only your own layout after a current preview. Personal layouts with an existing saved configuration are also backed up locally every twelve hours, keeping 14 per account. Load the automatic history to review a prior layout. Downloaded settings JSON can be inspected and restored in the backup panel. Wall profiles include display preferences but not media source URLs or quick-action contents; existing bindings for matching profiles are preserved.
+
+**Profile photos:** In the ZIP backup scope, select **Profile photos** to back up only the saved household member photos. Restore changes only the photos included in the file and only for existing matching member IDs. A full household ZIP also contains profile photos and local recipe images; a kitchen ZIP includes recipe images. Keep these unencrypted downloads private. Automatic settings and layout histories do not store image files or external wall media sources.
+
+
+### Bottom navigation on small screens
+On phones and touch tablets, long shortcut labels can wrap instead of being cut off. The content reserves space for the dock. On short landscape screens the compact horizontal bar remains in use.
+
+
+### Daily progress and pantry
+The Today card shows completion in a horizontal progress bar. Open tasks are counted once. In Pantry, enter item, quantity, unit and category first; expand Stock rules & more details for storage type and the optional freezer date.
+
+Quick task creation lets you choose the assignee directly after the due date, without opening More details.
+
+The detailed task editor keeps due/start date, assignee and effort visible. Open the labelled sections for recurrence and scheduling, description and checklist, room/project/priority, and automatic completion.
+
+Calendar event views and Filters share a compact toolbar. Expand Filters to search events or choose a calendar; the number shows how many criteria are active.
+
+Recipe search and filters lead directly to results. Cooking statistics, cookbook management and food aliases are below the recipe list; active bulk-edit controls remain beside the results.
+
+The optional AI daily briefing shows concise planning ideas on request. Weekly planning is in a separate expandable section. The exact aggregate counts remain visible before consent, and no household changes are made automatically.
+
+General settings are grouped by everyday life, household setup, data and security, help, and reset data. Notifications and vacations are near the top; destructive actions remain at the end.
+
+Search the local FAQ from Help & tutorials. Selected answers now include step-by-step instructions and a related tutorial when available.
+
+The finance overview distinguishes booked and projected balances. Open Filter bookings to search or filter by direction and status; active criteria are counted. The top Add booking action remains primary.
+
+In demo mode, assign sample tasks to Alex, Sam or Mia and filter tasks by person on the dashboard and task views. Changes stay in the demo and are discarded on reset.

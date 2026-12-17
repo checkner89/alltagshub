@@ -1,11 +1,11 @@
-import {installTaskWorkspace} from './task-workspace.js?v=0.80.0';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.80.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.80.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.80.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.80.0';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS} from './design-rules.js?v=0.80.0';
-import {phoneViewport} from './mobile-ui.js?v=0.80.0';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.80.0';
+import {installTaskWorkspace} from './task-workspace.js?v=0.81.0';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.81.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.81.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.81.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.81.0';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS} from './design-rules.js?v=0.81.0';
+import {phoneViewport} from './mobile-ui.js?v=0.81.0';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.81.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -15,7 +15,7 @@ export function coalescedRead(owner,key,read){
  pending.set(key,promise);return promise;
 }
 function sidebarToggleIcon(p,compact){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(ns,'path');path.setAttribute('d','M4 5h16v14H4zM9 5v14'+(compact?'M13 10l2 2-2 2':'M16 10l-2 2 2 2'));svg.append(path);return svg}
-function record(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let r=states.get(p);if(!r||r.scope!==scope){if(r)clearInterval(r.timer);r={scope,deadline:0,recipe:'',minutes:5,timer:null,finished:false,offline:false};states.set(p,r)}return r}
+function record(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let r=states.get(p);if(!r||r.scope!==scope){if(r){clearInterval(r.timer);clearInterval(r.extraInterval)}r={scope,deadline:0,recipe:'',minutes:5,timer:null,finished:false,offline:false,extras:[],extraInterval:null};states.set(p,r)}return r}
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
 function btn(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.className=cls;b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
 function permitted(p){return !!(p.isConnected&&p.hass?.user?.id&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard)}
@@ -123,15 +123,14 @@ function weeklyOutlookUI(p,t,tasks){
  const model=householdWeekOutlook(p.data);if(!model?.days.some(x=>x.open))return;
  const details=el(p,'details');details.className='smart-week-outlook';details.dataset.experienceDisclosure='smart-week-outlook';details.open=record(p).disclosures?.['smart-week-outlook']??false;
  details.append(el(p,'summary',t('Restliche Woche im Blick','Rest of the week at a glance')),el(p,'small',model.personal?t('Deine offenen Aufgaben ab heute','Your open tasks from today'):t('Freigegebene offene Aufgaben ab heute','Accessible open tasks from today')));
- const fmt=new Intl.DateTimeFormat(t('de-DE','en-GB'),{weekday:'short',timeZone:'UTC'});
  const rows=el(p,'div');rows.className='smart-week-rows';
  for(const item of model.days){
   const row=el(p,'div');row.className='smart-review-row';
-  const date=fmt.format(new Date(item.date+'T12:00:00Z'))+' · '+displayDate(item.date),copy=el(p,'div');copy.append(el(p,'strong',date),el(p,'small',String(item.open)+' '+t('offen','open')+(item.unassigned?' · '+item.unassigned+' '+t('ohne Zuweisung','unassigned'):'')));
+  const date=displayDate(item.date),copy=el(p,'div');copy.append(el(p,'strong',date),el(p,'small',String(item.open)+' '+t('offen','open')+(item.unassigned?' · '+item.unassigned+' '+t('ohne Zuweisung','unassigned'):'')));
   row.append(copy,el(p,'small',item.unknown?t('Bekannt: ','Known: ')+formatDuration(item.minutes):formatDuration(item.minutes)));rows.append(row);
  }
  const busiest=[...model.days].filter(x=>x.open&&!x.unknown).sort((a,b)=>b.minutes-a.minutes||a.date.localeCompare(b.date))[0];
- if(busiest?.minutes>0)details.append(el(p,'small',t('Meiste bekannte offene Planungszeit: ','Most known open planned time: ')+fmt.format(new Date(busiest.date+'T12:00:00Z'))+' · '+displayDate(busiest.date)+' · '+formatDuration(busiest.minutes)));
+ if(busiest?.minutes>0)details.append(el(p,'small',t('Meiste bekannte offene Planungszeit: ','Most known open planned time: ')+displayDate(busiest.date)+' · '+formatDuration(busiest.minutes)));
  details.append(rows);tasks.append(details);
 }
 function stockReviewUI(p,t,main){
@@ -290,6 +289,55 @@ function childTaskIcon(title){
  for(const [re,emoji] of [[/zahn|zähn|zaehn|teeth|tooth/,'🪥'],[/händ|haend|hand|wasch dich|wash/,'🧼'],[/frühstück|fruehstueck|breakfast|müsli|cereal/,'🥣'],[/haare|kämm|kaemm|hair|brush/,'🪮'],[/schuh|shoe/,'👟'],[/jacke|mantel|coat|jacket/,'🧥'],[/toilette|klo|toilet/,'🚽'],[/schlafanzug|pyjama|pajama|schlafen|sleep/,'🌙'],[/trink|drink|wasser trinken/,'🥤'],[/blume|gieß|giess|flower|water/,'🌷'],[/hausaufgab|homework|lesen|read|lern|learn/,'📚'],[/wäsche|waesche|laundry|socken|socks/,'🧦'],[/koch|cook|back|bake/,'🍳'],[/anzieh|dress|kleidung/,'👕'],[/hund|dog|pet|katze|cat/,'🐾'],[/bett|bed/,'🛏️'],[/schul|school|rucksack|backpack/,'🎒'],[/tisch|table|spuel|spül|dish/,'🍽️'],[/zimmer|room|aufraeum|aufräum|tidy/,'🧺'],[/pflanz|plant|garten|garden/,'🌱'],[/müll|muell|trash|rubbish/,'♻️']])if(re.test(value))return emoji;
  return '⭐';
 }
+// No remote voices: speech is initiated only on click and only with a local voice.
+function stopChildSpeech(p){const r=states.get(p);if(r?.childSpeech){r.childSpeech.synth.cancel();delete r.childSpeech}}
+function childReadAloud(p,t,container,task){
+ const w=p.ownerDocument.defaultView,synth=w?.speechSynthesis;
+ if(!synth||!w.SpeechSynthesisUtterance)return;
+ const lang=p.getAttribute('lang')==='en'?'en':'de',scope=p.platformClient.requestScope();
+ const status=el(p,'small','');status.setAttribute('role','status');
+ const button=btn(p,t('Vorlesen','Read aloud'),()=>{
+  if(p.platformClient.requestScope()!==scope||!p.isConnected||p.data?.access?.role!=='child'||!container.isConnected)return;
+  stopChildSpeech(p);
+  const voice=synth.getVoices().find(v=>v.localService===true&&v.lang.toLowerCase().split('-')[0]===lang);
+  if(!voice){status.textContent=t('Keine lokale Stimme verfügbar.','No local voice available.');return}
+  const current=p.data.tasks?.find(x=>x.id===task.id);if(!current)return;
+  const next=(current.checklist||[]).find(x=>!(current.checklist_done||[]).includes(x));
+  const utterance=new w.SpeechSynthesisUtterance([current.name,next].filter(Boolean).join('. '));utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=0.85;
+  const r=record(p);r.childSpeech={synth,scope,utterance};
+  utterance.onend=utterance.onerror=()=>{if(r.childSpeech?.utterance===utterance)delete r.childSpeech;status.textContent=''};
+  status.textContent=t('Wird vorgelesen.','Reading aloud.');synth.speak(utterance)
+ });
+ button.dataset.childReadAloud=task.id;
+ const stop=btn(p,t('Vorlesen stoppen','Stop reading'),()=>{stopChildSpeech(p);status.textContent=''});container.append(button,stop,status);
+}
+function childHelpUI(p,t,container,admin=false){
+ const scope=p.platformClient.requestScope(),adminView=p.accessAdmin;
+ const box=el(p,'section');box.className='child-reward-panel';box.dataset.childHelp=admin?'admin':'child';
+ const body=el(p,'div');body.className='child-reward-body';box.append(el(p,'h3',admin?t('Hilfe-Anfragen der Kinder','Children’s help requests'):t('Brauchst du Hilfe?','Need help?')),body);
+ const hint=t('Keine Notruffunktion. Bitte sprich bei dringender Hilfe direkt eine erwachsene Person an.','Not an emergency service. For urgent help, speak directly to an adult.');
+ const valid=()=>p.isConnected&&box.isConnected&&scope===p.platformClient.requestScope()&&(admin?p.accessAdmin===adminView&&p.hass.user.is_admin&&p.data.settings_unlocked:!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&p.data?.access?.role==='child'&&p.data.access.child_help===true&&p.data.preferences?.child_family_plan_enabled===true);
+ let busy=false;
+ function draw(data=null){
+  body.replaceChildren(el(p,'small',hint));
+  if(!data){body.append(btn(p,admin?t('Anfragen laden','Load requests'):t('Hilfe-Status prüfen','Check help status'),()=>send(admin?'child_help_admin_read':'child_help_read')));return}
+  if(admin){
+   if(!data.length)body.append(el(p,'p',t('Keine offenen Anfragen.','No pending requests.')));
+   for(const item of data){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',adminView.profiles.find(x=>x.id===item.account)?.name||t('Kinderkonto','Child account')),el(p,'small',item.date),btn(p,t('Gesehen / Hilfe anbieten','Seen / offer help'),()=>send('child_help_ack',{user_id:item.account,revision:item.revision})));body.append(row)}
+  }else{
+   body.append(el(p,'p',data.pending?t('Deine Anfrage wartet auf eine erwachsene Person.','Your request is waiting for an adult.'):data.status==='acknowledged'?t('Eine erwachsene Person hat deine Anfrage gesehen.','An adult has seen your request.'):t('Du kannst eine Hilfe-Anfrage senden.','You can send a help request.')));
+   body.append(btn(p,data.pending?t('Anfrage zurückziehen','Withdraw request'):t('Ich brauche Hilfe','I need help'),()=>send(data.pending?'child_help_cancel':'child_help_request',{revision:data.revision}),'active'));
+  }
+  body.append(btn(p,t('Aktualisieren','Refresh'),()=>send(admin?'child_help_admin_read':'child_help_read')))
+ }
+ async function send(action,fields={}){
+  if(busy||!valid())return;busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;
+  try{const data=await p.request('platform',{action,...fields,...(admin?{token:p.token}:{})});if(valid())draw(data)}
+  catch(e){if(valid()){draw();const err=el(p,'p',t('Anfrage nicht verfügbar. Bitte erneut prüfen.','Request unavailable. Please check again.'));err.setAttribute('role','alert');body.append(err)}}
+  finally{busy=false}
+ }
+ draw();container.append(box)
+}
 function childDashboardUI(p,t){
  if(p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.demoActive||!p.isConnected||!p.hass?.user?.id)return;
  const model=childDashboardSummary(p.data),main=p.shadowRoot?.querySelector('main[data-access-wall-role="child"]');if(!model||!main)return;
@@ -319,6 +367,7 @@ function childDashboardUI(p,t){
    row.classList.add('child-task-card');row.dataset.completed=String(task.done===true);
    const name=row.querySelector(':scope > span');if(name&&playful){const mark=el(p,'span',task.done?'✓':childTaskIcon(task.name));mark.className='child-task-icon';mark.setAttribute('aria-hidden','true');name.before(mark)}
    const button=row.querySelector('[data-action="access-task-toggle"]');if(button){button.textContent=task.done?t('Erledigt ✓','Done ✓'):young?t('Geschafft!','Done!'):t('Erledigen','Complete');if(task.done)button.setAttribute('aria-label',t('Als offen markieren: ','Mark incomplete: ')+task.name)}
+   if(!task.done)childReadAloud(p,t,row,task);
    const step=row.querySelector('[data-action="access-routine-next"]');if(step&&young)step.textContent=t('Schritt geschafft!','Step done!');
    // Picture routines (AH-030): a big picture for the current step and a row of small pictures for all steps.
    const box=row.querySelector('.access-routine-step');if(box&&playful&&Array.isArray(task.checklist)&&task.checklist.length){const checked=task.checklist_done||[],next=task.checklist.find(x=>!checked.includes(x));const current=box.querySelector('strong');if(current&&next){const big=el(p,'span',childTaskIcon(next));big.className='child-step-icon';big.setAttribute('aria-hidden','true');current.before(big)}const strip=el(p,'div');strip.className='child-step-strip';strip.setAttribute('aria-hidden','true');for(const item of task.checklist){const dot=el(p,'span',checked.includes(item)?'✓':childTaskIcon(item));dot.dataset.done=String(checked.includes(item));strip.append(dot)}box.append(strip)}
@@ -327,6 +376,7 @@ function childDashboardUI(p,t){
  if(weekly){const week=el(p,'section');week.className='child-week-card';week.append(el(p,'h2',young?t('Meine Sterne diese Woche','My stars this week'):t('Meine Woche','My week')),el(p,'strong',weekly.done+' / '+weekly.total),el(p,'small',t('Eigene Aufgaben erledigt','My completed tasks')));if(weekly.total){const bar=el(p,'progress');bar.max=weekly.total;bar.value=weekly.done;bar.setAttribute('aria-label',t('Mein Wochenfortschritt','My weekly progress'));week.append(bar)}grid.after(week)}
  const shop=grid.querySelector(':scope > section:nth-child(2)');
  if(shop){const details=el(p,'details');details.className='child-shopping';details.open=record(p).disclosures?.['child-shopping']??false;details.dataset.experienceDisclosure='child-shopping';const summary=el(p,'summary',(playful?'🛒  ':'')+t('Beim Einkauf helfen','Help with shopping'));const h=shop.querySelector(':scope > h2');h?.remove();details.append(summary,...shop.children);shop.replaceWith(details)}
+ if(linked&&p.data.access.child_help===true&&p.data.preferences?.child_family_plan_enabled===true)childHelpUI(p,t,main);
  if(p.data.preferences?.child_rewards_enabled===true&&linked)childRewardPanel(p,t,main);if(p.data.access.child_wallet===true&&linked)childWalletPanel(p,t,main);if(linked)sharedFamilyPlanUI(p,t,main,true);p.shadowRoot.append(el(p,'style',childDashboardCSS),el(p,'style',KIDS_CSS));
 }
 // Explicit load only. Responses are scoped to this panel, session and currently connected account.
@@ -348,6 +398,21 @@ function familyLifeSections(p,t,body,d,admin,child,send,field,remove,state){
  const captions={birthday:t('Geburtstag','Birthday'),anniversary:t('Jahrestag','Anniversary'),activity:t('Aktivität','Activity'),trip:t('Urlaub / Reise','Holiday / trip')};
  const section=(title)=>{const a=el(p,'section');a.className='family-life-section';a.append(el(p,'h3',title));body.append(a);return a};
  const select=(choices,value)=>{const n=el(p,'select');for(const [v,label] of choices){const o=el(p,'option',label);o.value=v;n.append(o)}n.value=value;return n};
+ const board=section(t('Familienpinnwand','Family noticeboard'));board.dataset.familyNoticeboard='true';
+ board.append(el(p,'small',child?t('Gemeinsame Hinweise für dich.','Shared notices for you.'):t('Nur ausdrücklich geteilte Hinweise. Keine privaten Profildaten eintragen.','Only explicitly shared notices. Do not enter private profile data.')));
+ function noticeEditor(parent,item=null){
+  const form=el(p,'div');form.className='family-life-fields';
+  const [tl,title]=field(t('Titel','Title'),'text',item?.title||''),[dl,expires]=field(t('Sichtbar bis (optional)','Visible through (optional)'),'date',item?.expires||'');
+  expires.min=p.data.today;
+  const ml=el(p,'label',t('Hinweis','Notice')),message=el(p,'textarea');message.maxLength=1000;message.rows=3;message.value=item?.message||'';ml.append(message);
+  const check=(caption,checked)=>{const label=el(p,'label');label.className='checkline';const input=el(p,'input');input.type='checkbox';input.checked=checked;label.append(input,el(p,'span',caption));return [label,input]};
+  const [pl,pinned]=check(t('Oben anheften','Pin to top'),item?.pinned===true),[cl,visible]=check(t('Auch im Kinderdashboard anzeigen','Also show on child dashboard'),item?.child_visible===true);
+  form.append(tl,ml,dl,pl,cl,btn(p,item?t('Änderung speichern','Save changes'):t('Hinweis veröffentlichen','Post notice'),()=>{if(title.value.trim()&&message.value.trim())send(item?'family_notice_edit':'family_notice_add',{...(item?{id:item.id}:{}),title:title.value.trim(),message:message.value.trim(),expires:expires.value,pinned:pinned.checked,child_visible:visible.checked})},'active'));
+  if(item)form.append(btn(p,t('Abbrechen','Cancel'),()=>form.remove()));parent.append(form)
+ }
+ if(admin){const add=el(p,'details');add.className='family-plan-add';add.append(el(p,'summary',t('Hinweis erstellen','Create notice')));noticeEditor(add);board.append(add)}
+ for(const item of d.notices||[]){const row=el(p,'article');row.className='child-reward-row';row.dataset.familyNoticeId=item.id;row.append(el(p,'strong',(item.pinned?'📌 ':'')+item.title),el(p,'p',item.message));if(item.expires)row.append(el(p,'small',t('Bis ','Through ')+item.expires));if(admin)row.append(el(p,'small',item.child_visible?t('Für Kinder sichtbar','Visible to children'):t('Nur Erwachsene','Adults only')),btn(p,t('Bearbeiten','Edit'),()=>{if(!row.querySelector('.family-life-fields'))noticeEditor(row,item)}),btn(p,t('Entfernen','Remove'),()=>remove(row,'family_notice_remove',item.id)));board.append(row)}
+ if(!d.notices?.length)board.append(el(p,'small',t('Keine aktuellen Hinweise.','No current notices.')));
  const week=section(t('Gemeinsame Familienwoche','Shared family week'));week.append(el(p,'small',''));
  for(const [date,rows] of familyWeekGroups(d.week)){const group=el(p,'div');group.className='family-life-day';group.append(el(p,'strong',date));for(const row of rows)group.append(el(p,'div',captions[row.kind]+' · '+row.title));week.append(group)}
  if(!d.week?.length)week.append(el(p,'small',t('Keine gemeinsamen Termine in den nächsten sieben Tagen.','No shared events in the next seven days.')));
@@ -425,13 +490,15 @@ function sharedFamilyPlanUI(p,t,main,child=false){
   body.replaceChildren();const d=state.data;
   if(!d){body.append(el(p,'small',''),btn(p,t('Familienplan laden','Load family plan'),()=>send('family_plan_read')),planToolbar());return}
   body.append(planToolbar());familyLifeSections(p,t,body,d,admin,child,send,field,remove,state);body.append(el(p,'h3',t('Unsere gemeinsamen Ziele','Our shared goals')));
+  const goalUnits={count:t('Anzahl','Count'),minutes:t('Minuten','Minutes'),points:t('Zielpunkte','Goal points')};
   if(admin){
-   const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Gemeinsames Ziel','Shared goal')), [num,target]=field(t('Zielanzahl','Target count'),'number','4');target.min='1';target.max='10000';target.step='1';
+   const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Gemeinsames Ziel','Shared goal')), [num,target]=field(t('Zielwert','Target value'),'number','4');target.min='1';target.max='10000';target.step='1';const unitLabel=el(p,'label',t('Einheit','Unit')),unit=el(p,'select');for(const [v,n] of Object.entries(goalUnits)){const o=el(p,'option',n);o.value=v;unit.append(o)}unitLabel.append(unit);const [rewardLabel,reward]=field(t('Gemeinsame Belohnung (optional)','Shared reward (optional)'));
    const ideas=el(p,'select');ideas.setAttribute('aria-label',t('Zielidee','Goal idea'));const examples=[['',t('Eigene Idee','Your idea')],['walk',t('Gemeinsame Spaziergänge','Walks together')],['cook',t('Gemeinsam kochen','Cook together')],['game',t('Spieleabende','Game nights')],['out',t('Familienausflüge','Family outings')]];for(const [v,n] of examples){const o=el(p,'option',n);o.value=v;ideas.append(o)}ideas.addEventListener('change',()=>{if(!title.value.trim()&&ideas.value)title.value=examples.find(x=>x[0]===ideas.value)[1]});
-   form.append(ideas,label,num,btn(p,t('Ziel hinzufügen','Add goal'),()=>{const n=Number(target.value);if(title.value.trim()&&Number.isInteger(n)&&n>=1&&n<=10000)send('family_goal_add',{title:title.value.trim(),target:n})}));const add=el(p,'details');add.className='family-plan-add';add.append(el(p,'summary',t('Ziel hinzufügen','Add goal')),form);body.append(add)
+   form.append(ideas,label,num,unitLabel,rewardLabel,el(p,'small',t('Zielpunkte sind manuell erfasster Familienfortschritt, kein persönliches Punkteguthaben.','Goal points are manually recorded family progress, not a personal points balance.')),btn(p,t('Ziel hinzufügen','Add goal'),()=>{const n=Number(target.value);if(title.value.trim()&&Number.isInteger(n)&&n>=1&&n<=10000)send('family_goal_add',{title:title.value.trim(),target:n,unit:unit.value,reward:reward.value.trim()})}));const add=el(p,'details');add.className='family-plan-add';add.append(el(p,'summary',t('Ziel hinzufügen','Add goal')),form);body.append(add)
   }
-  for(const g of d.goals){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',g.title),el(p,'small',g.current+' / '+g.target+(g.current===g.target?' · '+t('Geschafft!','Completed!'):'')));const bar=el(p,'progress');bar.max=g.target;bar.value=g.current;bar.setAttribute('aria-label',g.title);row.append(bar);
-   if(admin){const plus=btn(p,t('+ 1 Fortschritt','+ 1 progress'),()=>send('family_goal_progress',{id:g.id,current:g.current+1}));plus.disabled=g.current>=g.target;const minus=btn(p,t('− 1 Korrektur','− 1 correction'),()=>send('family_goal_progress',{id:g.id,current:g.current-1}));minus.disabled=g.current<=0;row.append(plus,minus,btn(p,t('Entfernen','Remove'),()=>remove(row,'family_goal_remove',g.id)))}body.append(row)}
+  for(const g of d.goals){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',g.title),el(p,'small',g.current+' / '+g.target+' '+(goalUnits[g.unit]||goalUnits.count)+(g.current===g.target?' · '+t('Geschafft!','Completed!'):'')));const bar=el(p,'progress');bar.max=g.target;bar.value=g.current;bar.setAttribute('aria-label',g.title);row.append(bar);
+   if(g.reward)row.append(el(p,'small',t('Gemeinsame Belohnung: ','Shared reward: ')+g.reward),el(p,'small',g.rewarded_on?t('Belohnung bestätigt am ','Reward confirmed on ')+displayDate(g.rewarded_on):g.current===g.target?t('Bereit zur Bestätigung','Ready for confirmation'):t('Noch nicht erreicht','Not reached yet')));
+   if(admin){if(!g.rewarded_on){const plus=btn(p,t('+ 1 Fortschritt','+ 1 progress'),()=>send('family_goal_progress',{id:g.id,current:g.current+1}));plus.disabled=g.current>=g.target;const minus=btn(p,t('− 1 Korrektur','− 1 correction'),()=>send('family_goal_progress',{id:g.id,current:g.current-1}));minus.disabled=g.current<=0;const [valueLabel,value]=field(t('Fortschritt gesamt','Total progress'),'number',String(g.current));value.min='0';value.max=String(g.target);value.step='1';row.append(plus,minus,valueLabel,btn(p,t('Fortschritt speichern','Save progress'),()=>{const n=Number(value.value);if(value.value!==''&&Number.isInteger(n)&&n>=0&&n<=g.target)send('family_goal_progress',{id:g.id,current:n})}));if(g.reward&&g.current===g.target)row.append(btn(p,t('Belohnung bestätigen','Confirm reward'),()=>{const prompt=el(p,'div');prompt.className='child-reward-confirm';prompt.append(el(p,'p',t('Gemeinsame Belohnung wirklich als erhalten bestätigen?','Confirm that the shared reward has been received?')),btn(p,t('Bestätigen','Confirm'),()=>send('family_goal_reward',{id:g.id,confirmation:'CONFIRM_FAMILY_REWARD'})),btn(p,t('Abbrechen','Cancel'),()=>prompt.remove()));row.querySelector('.child-reward-confirm')?.remove();row.append(prompt)}))}row.append(btn(p,t('Entfernen','Remove'),()=>remove(row,'family_goal_remove',g.id)))}body.append(row)}
   if(!d.goals.length)body.append(el(p,'small',t('Noch keine gemeinsamen Ziele.','No shared goals yet.')));
   body.append(el(p,'h3',t('Geplante Familienaktivitäten','Planned family activities')));
   if(admin){const form=el(p,'div');form.className='child-reward-fields';const [label,title]=field(t('Aktivität','Activity')), [dateLabel,date]=field(t('Datum','Date'),'date',p.data.today);date.min=p.data.today;const kind=el(p,'select');kind.setAttribute('aria-label',t('Art','Type'));for(const [v,n] of Object.entries(kinds)){const o=el(p,'option',n);o.value=v;kind.append(o)}
@@ -872,8 +939,8 @@ function workspaceDashboard(p,t,main,summary){
   const familyPlan=main.querySelector('.family-plan-shortcut');if(familyPlan)family.append(familyPlan);if(people.length||familyPlan)column.append(family)
  }
  const familyPlan=main.querySelector(':scope > .family-plan-shortcut');if(familyPlan){if(cards.family)column.append(familyPlan);else familyPlan.remove()}
- const oldHead=section.querySelector(':scope>.experience-today-heading');const tasksTitle=tasks.querySelector('h3');if(tasksTitle)tasksTitle.replaceWith(workspaceHead(p,'my-tasks',t('Aufgaben heute','Today’s tasks'),summary.open?String(summary.open)+' '+t('noch offen','still open'):'',workspaceArrow(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person&&(!p.dashboardLayout?.person||p.dashboardLayout.person===data.self_person)?'my-tasks':'week'))));oldHead?.remove();
- const progress=tasks.querySelector('.premium-today-progress'),native=progress?.querySelector('progress');if(progress&&native){const value=Math.round(native.value/native.max*100),dial=el(p,'div'),center=el(p,'div');dial.className='workspace-dial';center.className='workspace-dial-copy';const ns='http://www.w3.org/2000/svg',svg=p.ownerDocument.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 160 160');svg.setAttribute('aria-hidden','true');for(const [color,dash] of [['var(--soft)',null],['var(--accent)',String(value)+' 100']]){const circle=p.ownerDocument.createElementNS(ns,'circle');for(const [k,v] of Object.entries({cx:'80',cy:'80',r:'69',fill:'none',stroke:color,'stroke-width':'7','stroke-linecap':'round',pathLength:'100'}))circle.setAttribute(k,v);if(dash!==null)circle.setAttribute('stroke-dasharray',dash);svg.append(circle)}center.append(el(p,'strong',String(value)+' %'),el(p,'small',String(native.value)+' '+t('von','of')+' '+String(native.max)+' '+t('erledigt','completed')));dial.append(svg,center);progress.replaceChildren(dial,native);const stats=tasks.querySelector('.experience-today-counts');if(stats)stats.after(progress)}
+ const oldHead=section.querySelector(':scope>.experience-today-heading');const tasksTitle=tasks.querySelector('h3');if(tasksTitle)tasksTitle.replaceWith(workspaceHead(p,'my-tasks',t('Aufgaben heute','Today’s tasks'),'',workspaceArrow(p,t('Aufgaben öffnen','Open tasks'),()=>go(p,summary.person&&(!p.dashboardLayout?.person||p.dashboardLayout.person===data.self_person)?'my-tasks':'week'))));oldHead?.remove();
+ const progress=tasks.querySelector('.premium-today-progress'),stats=tasks.querySelector('.experience-today-counts');if(progress&&stats)stats.after(progress);
  const calendar=secondary.querySelector('.experience-today-calendar');if(calendar){column.prepend(calendar);const head=calendar.querySelector('.head');if(head){const original=head.querySelector('h3');head.replaceWith(workspaceHead(p,'week',original?.textContent||t('Kalender','Calendar'),'',workspaceArrow(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week'))))}
  }
  const addQuick=(key,caption,target)=>{if(!p.quickOptions?.().some(([k])=>k===key))return;const b=btn(p,caption,()=>{if(permitted(p)&&!p.busy&&!p.activeDialog&&!p.hasActiveEditor?.())p.quickCreate(key)});b.className='workspace-add';b.disabled=p.busy;target.append(b)};
@@ -1055,7 +1122,7 @@ function pantryWorkspace(p,t,main){
  main.classList.add('kitchen-pantry-page');
  const lookup=key=>fields.querySelector('[data-pantry-field="'+key+'"]')?.closest('label');
  const core=['name','quantity','unit','category'].map(lookup).filter(Boolean);
- const stock=['minimum','warning','target','list_id'].map(lookup).filter(Boolean),extra=['location','expiry','note'].map(lookup).filter(Boolean),auto=lookup('auto_restock');
+ const stock=['minimum','warning','target','list_id'].map(lookup).filter(Boolean),extra=['location','storage','frozen_on','expiry','note'].map(lookup).filter(Boolean),auto=lookup('auto_restock');
  fields.classList.add('pantry-core-fields');
  const advanced=disclosure(p,'pantry-advanced',t('Bestandsregeln & weitere Details','Stock rules & more details'),[...stock,...extra,auto],!!p.pantryDraft?.id||!!p.pantryDraft?.auto_restock);
  if(advanced){
@@ -1206,6 +1273,18 @@ function kitchenJourney(p,t,main){
   if(actions.children.length){const follow=el(p,'section');follow.className='kitchen-followup';follow.append(el(p,'h2',p.tab==='shopping'?t('Nach dem Einkauf','After shopping'):t('Weiter in der Küche','Continue in the kitchen')),el(p,'p',p.tab==='shopping'?'':''),actions);main.append(follow)}
  }
 }
+// Keep recipe discovery above administrative tools; active bulk editing stays next to the list.
+function recipeLibraryLayout(p,t,main){
+ if(p.tab!=='recipes'||p.recipeEditing||p.recipeCooking||p.recipeCurrent?.())return;
+ const list=main.querySelector('[data-recipe-list]');if(!list||list.dataset.libraryLayout)return;
+ const parent=list.parentElement;if(!parent)return;
+ const stats=parent.querySelector(':scope > .kitchen-statistics'),books=parent.querySelector(':scope > .kitchen-recipe-collections'),foods=parent.querySelector(':scope > .kitchen-food-catalog');
+ const selecting=!!books?.querySelector('[data-action="recipe-bulk-save"]');
+ const items=[stats,selecting?null:books,foods].filter(Boolean);if(!items.length)return;
+ const tools=el(p,'div');tools.className='recipe-library-management';
+ tools.append(el(p,'h3',t('Rezeptverwaltung','Recipe management')),...items);list.after(tools);
+ list.dataset.libraryLayout='true';
+}
 function kitchenWideLayout(p,t,main){
  const ai=main.querySelector('.alltagshub-ai');const prepareAI=()=>{if(ai)ai.classList.add('kitchen-ai-card')};
  if(p.tab==='recipes'&&!p.recipeCooking&&!p.recipeEditing&&p.recipeCurrent?.()){
@@ -1242,6 +1321,22 @@ function familyLayout(p,t,main){
  const nodes=[...profile.children].filter(x=>x===actions||x.matches('details.points-help, label.checkline, small'));
  const family=p.tab==='family',admin=disclosure(p,family?'family-admin':'finance-admin',family?t('Profil & Datenschutz','Profile & privacy'):t('Finanzbuch verwalten & sichern','Manage and back up ledger'),nodes);if(admin){admin.classList.add(family?'experience-family-admin':'private-management');profile.append(admin)}
 }
+// Keep financial filters and book administration secondary to the monthly overview.
+function financeOverviewLayout(p,t,main){
+ if(p.tab!=='finance'||p.privateDraft||p.privatePending||!p.privateRecord||p.demoActive)return;
+ const ledger=main.querySelector('[data-page-section="finance-ledger"]'),overview=main.querySelector('[data-page-section="finance-overview"]');
+ if(!ledger||!overview)return;
+ const filter=ledger.querySelector('.private-filter');
+ if(filter&&!filter.closest('[data-experience-disclosure="finance-filters"]')){
+  const count=Number(!!p.privateQuery)+Number(!!p.privateDirection)+Number(!!p.privateStatus);
+  const title=t('Buchungen filtern','Filter bookings')+(count?' · '+count:'');
+  const box=disclosure(p,'finance-filters',title,[filter],count>0);if(box){box.classList.add('finance-filter-disclosure');if(count)box.open=true}
+ }
+ const metrics=overview.querySelector('.private-metrics');
+ if(metrics&&metrics.children.length===4){metrics.classList.add('finance-month-metrics');metrics.children[2].classList.add('finance-booked-balance');metrics.children[3].classList.add('finance-planned-balance')}
+ const duplicate=ledger.querySelector('[data-action="private-new-entry"]'),top=main.querySelector('[data-action="private-new-entry"][data-id="top"]');
+ if(duplicate&&top){duplicate.classList.remove('active');duplicate.classList.add('finance-secondary-add')}
+}
 function switchProfile(p,id){const select=p.shadowRoot.querySelector('[data-private-select]');if(!select||p.privateDraft||p.privatePending||!p.privateItems?.some(x=>x.id===id))return;select.value=id;select.dispatchEvent(new Event('change',{bubbles:true,composed:true}))}
 function family(p,t,main){
  if(p.tab!=='family'||p.privateDraft||p.privatePending||!p.privateEnabled?.()||!p.privateItems?.length||p.privateItems.length>8)return;
@@ -1277,7 +1372,8 @@ async function loadFamilyOverview(p,t,state){
   const after=await p.request('private',{module:'family',action:'list'});if(!valid())return;
   const ids=new Set((after||[]).filter(x=>x.profile_type!=='personal').map(x=>x.id));
   if(!Array.isArray(response?.items)||response.items.some(x=>!ids.has(x.profileId)))throw Error('Access changed');
-  state.rows=response.items;state.loaded=response.loaded;
+  if(response.availability!==undefined&&(!Array.isArray(response.availability)||response.availability.some(x=>!ids.has(x.profileId))))throw Error('Access changed');
+  state.rows=response.items;state.loaded=response.loaded;state.availability=response.availability||[];
  }catch{if(sharedFamilyScope(p)===key&&record(p).familyOverview===state)state.error=t('Übersicht konnte nicht sicher geladen werden. Bitte aktualisieren.','Could not safely load the overview. Refresh and retry.')}
  finally{state.busy=false;if(sharedFamilyScope(p)===key&&record(p).familyOverview===state)p.render()}
 }
@@ -1288,6 +1384,8 @@ function familyOverviewUI(p,t,section){
  const head=el(p,'div');head.className='head';head.append(el(p,'h3',t('Gemeinsame Termine','Shared appointments')));const load=btn(p,state.busy?t('Laden …','Loading …'):t('Freigegebene Profile anzeigen','Show authorized profiles'),()=>loadFamilyOverview(p,t,state));load.dataset.familyOverviewLoad='true';load.disabled=state.busy||p.busy;head.append(load);box.append(head);
  const privacy=el(p,'details');privacy.className='family-scope-info';privacy.append(el(p,'summary',t('Welche Termine werden gezeigt?','Which appointments are shown?')),el(p,'small',''));box.append(privacy);
  if(state.error){const err=el(p,'p',state.error);err.setAttribute('role','alert');box.append(err)}
+ if(state.rows&&state.availability?.length){const availability=el(p,'section');availability.dataset.familyAvailability='true';availability.append(el(p,'h3',t('Verfügbarkeit · nächste 7 Tage','Availability · next 7 days')),el(p,'small',t('Nur hinterlegte Termine und Abwesenheiten in den freigegebenen Profilen. Ohne Eintrag ist die Verfügbarkeit unbekannt. Ferienpausen sind hier nicht abgeglichen.','Only recorded appointments and absences in authorized profiles. No entry means availability is unknown. School holiday pauses are not reconciled here.')));
+ for(const profile of state.availability){const card=el(p,'article');card.className='shared-family-column';card.append(el(p,'h4',profile.profileName));for(const d of profile.days||[]){const item=el(p,'div');item.className='experience-family-event';item.append(el(p,'strong',displayDate(d.date)),el(p,'small',d.away?t('Abwesenheit eingetragen','Absence recorded'):d.scheduled?d.scheduled+' '+t('Termin(e) eingetragen','appointment(s) recorded'):t('Keine Termine erfasst','No appointments recorded')));if(d.holiday_uncertain)item.append(el(p,'small',t('Ferienstatus prüfen','Check school holiday status')));card.append(item)}availability.append(card)}box.append(availability)}
  if(state.rows){box.append(el(p,'small',state.loaded+' '+t('Profile geladen · Vorschau, nicht vollständig','profiles loaded · preview, not exhaustive')));schoolBreakNotice(p,t,box,state.rows);const groups=new Map();for(const row of state.rows){if(!groups.has(row.profileId))groups.set(row.profileId,[]);groups.get(row.profileId).push(row)}const columns=el(p,'div');columns.className='shared-family-columns';for(const rows of groups.values()){const column=el(p,'article');column.className='shared-family-column';column.append(el(p,'h3',String(rows[0].profileName||'')));for(const row of rows){const item=el(p,'div');item.className='experience-family-event';item.append(el(p,'strong',row.title||p.privateKindName(row.kind)),el(p,'small',p.privateTime(row.occurrence)));const status=lessonStatus(p,row,row.day),label=schoolBreakLabel(p,t,row,row.day);if(label){item.dataset.schoolBreakStatus=status;item.append(el(p,'small',label))}if(row.kind==='absence'&&row.end)item.append(el(p,'small',t('Abwesend bis ','Away until ')+p.privateTime(row.end)));column.append(item)}columns.append(column)}box.append(columns);if(!state.rows.length)box.append(el(p,'p',t('Keine Termine in der Vorschau.','No appointments in this preview.')));box.append(btn(p,t('Übersicht schließen','Close overview'),()=>{state.rows=null;state.error='';p.render()}))}
  section.append(box);
 }
@@ -1366,20 +1464,83 @@ function familyAgendaUI(p,t,main){
  const profile=main.querySelector('[data-private-select]')?.closest('section');if(profile)profile.after(section);section.dataset.familyAgenda='true';
 }
 export function timerRemaining(deadline,now=Date.now()){return Math.max(0,Math.ceil((deadline-now)/1000))}
-function stopTimer(r){clearInterval(r.timer);r.timer=null;r.deadline=0;r.finished=false;r.recipe=''}
+function stopTimer(r,all=true){if(all){try{r.speech?.abort()}catch{}r.speech=null;}clearInterval(r.timer);r.timer=null;r.deadline=0;r.finished=false;r.recipe='';if(all){clearInterval(r.extraInterval);r.extraInterval=null;r.extras=[]}}
+export function cookingVoiceCommand(text){
+ const s=String(text||'').trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
+ if(/^(weiter|nächster schritt|next|next step)$/.test(s))return {action:'next'};
+ if(/^(zurück|vorheriger schritt|previous|previous step|back)$/.test(s))return {action:'prev'};
+ if(/^(timer zurücksetzen|reset timer|stop timer|timer stoppen)$/.test(s))return {action:'reset'};
+ if(/^(timer starten|start timer)$/.test(s))return {action:'start'};
+ const m=s.match(/^(?:timer(?: für)?|start(?: a)? timer(?: for)?) (\d{1,2}) (?:minuten?|minutes?|min)(?: starten)?$/);
+ if(m&&Number(m[1])>=1&&Number(m[1])<=60)return {action:'start',minutes:Number(m[1])};
+ return null;
+}
+export function stepTimerSuggestions(text){
+ const s=String(text||'').slice(0,2000),out=new Set();
+ // Do not infer a single duration from a range, temperature, or decimal.
+ let clean=s.replace(/\b\d+(?:[.,]\d+)?\s*(?:[-–—]|bis|to)\s*\d+(?:[.,]\d+)?\s*(?:min(?:uten|utes?)?\.?|stunden?|hours?|std\.?)\b/gi,' ');
+ clean=clean.replace(/\b(\d{1,2})\s*(?:stunden?|hours?|std\.?)\s*(?:und|and)?\s*(\d{1,2})\s*(?:min(?:uten|utes?)?)\b/gi,(_,h,m)=>{const total=Number(h)*60+Number(m);if(Number(m)<60&&total>=1&&total<=240)out.add(total);return ' '});
+ const pattern=/(?<![\d.,-])(\d{1,3})\s*(min(?:uten|utes?)?|stunden?|hours?|std)\b/gi;
+ for(const m of clean.matchAll(pattern)){const minutes=Number(m[1])*(/^(?:st|hour)/i.test(m[2])?60:1);if(minutes>=1&&minutes<=240)out.add(minutes)}
+ return [...out].slice(0,4)
+}
 function kitchen(p,r,t,main){
  const recipe=p.recipeCurrent?.();
  if(p.tab!=='recipes'||!p.recipeCooking||!recipe){if(r.recipe)stopTimer(r);return}
  if(r.recipe&&r.recipe!==recipe.id)stopTimer(r);r.recipe=recipe.id;
  const box=el(p,'section');box.className='experience-cook-timer';box.append(el(p,'h3',t('Küchentimer','Cooking timer')));
  const note=el(p,'small','');box.append(note);
+ const step=p.recipeCookSteps?.(recipe)?.[p.recipeCookStep||0],suggestions=stepTimerSuggestions(step);
+ if(suggestions.length){const row=el(p,'div',null,'experience-quick');row.append(el(p,'small',t('Timer-Vorschläge aus diesem Kochschritt','Timer suggestions from this step')));for(const minutes of suggestions){const b=btn(p,minutes+' '+t('Min. starten','min start'),()=>{if(!permitted(p)||!p.recipeCooking||p.recipeCurrent()?.id!==recipe.id)return;if(!r.deadline){r.minutes=minutes;r.finished=false;r.deadline=Date.now()+minutes*60000}else if((r.extras||[]).length<3){r.extras??=[];r.extras.push({name:t('Schritt ','Step ')+((p.recipeCookStep||0)+1),minutes,deadline:Date.now()+minutes*60000,finished:false})}else return;p.render()});b.dataset.stepTimerSuggestion=String(minutes);b.disabled=!!r.deadline&&(r.extras||[]).length>=3;row.append(b)}box.append(row)}
+
  const controls=el(p,'div');controls.className='experience-quick';
- const select=el(p,'select');select.setAttribute('aria-label',t('Minuten','Minutes'));select.dataset.cookTimerMinutes='true';for(const n of [1,2,3,5,10,15,20,30,45,60]){const opt=el(p,'option',n+' '+t('Min.','min'));opt.value=String(n);select.append(opt)}select.value=String(r.minutes);select.disabled=!!r.deadline;select.addEventListener('change',()=>{r.minutes=Number(select.value);r.finished=false;update()});controls.append(select);
+ const select=el(p,'select');select.setAttribute('aria-label',t('Minuten','Minutes'));select.dataset.cookTimerMinutes='true';for(const n of [...new Set([1,2,3,5,10,15,20,30,45,60,r.minutes])].sort((a,b)=>a-b)){const opt=el(p,'option',n+' '+t('Min.','min'));opt.value=String(n);select.append(opt)}select.value=String(r.minutes);select.disabled=!!r.deadline;select.addEventListener('change',()=>{r.minutes=Number(select.value);r.finished=false;update()});controls.append(select);
  const output=el(p,'strong');output.className='experience-timer-number';output.dataset.cookTimerDisplay='true';output.setAttribute('role','timer');controls.append(output);
  const start=btn(p,t('Starten','Start'),()=>{if(!permitted(p)||!p.recipeCooking||r.deadline)return;r.finished=false;r.deadline=Date.now()+r.minutes*60000;p.render()},'active');start.dataset.cookTimerStart='true';start.disabled=!!r.deadline;controls.append(start);
- const reset=btn(p,t('Zurücksetzen','Reset'),()=>{stopTimer(r);r.recipe=recipe.id;p.render()});reset.dataset.cookTimerReset='true';controls.append(reset);box.append(controls);
+ const reset=btn(p,t('Zurücksetzen','Reset'),()=>{stopTimer(r,false);r.recipe=recipe.id;p.render()});reset.dataset.cookTimerReset='true';controls.append(reset);box.append(controls);
  const update=()=>{if(!p.isConnected||!permitted(p)||p.tab!=='recipes'||!p.recipeCooking||p.recipeCurrent()?.id!==r.recipe){stopTimer(r);return}const secs=r.deadline?timerRemaining(r.deadline):r.finished?0:r.minutes*60;output.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');if(r.deadline&&secs===0){r.deadline=0;r.finished=true;clearInterval(r.timer);r.timer=null;p.notice=t('Küchentimer abgelaufen.','Cooking timer finished.');p.render()}};
  clearInterval(r.timer);r.timer=null;update();if(r.deadline)r.timer=setInterval(update,250);
+ r.extras??=[];
+ const extraOutputs=[];
+ for(const timer of r.extras){
+  const card=el(p,'div');card.className='kitchen-extra-timer';
+  const name=el(p,'input');name.type='text';name.maxLength=80;name.value=timer.name;name.placeholder=t('Timername (optional)','Timer name (optional)');name.setAttribute('aria-label',name.placeholder);name.addEventListener('input',()=>{timer.name=name.value});card.append(name);
+  const line=el(p,'div');line.className='experience-quick';
+  const minutes=el(p,'select');minutes.setAttribute('aria-label',t('Minuten','Minutes'));for(const n of [...new Set([1,2,3,5,10,15,20,30,45,60,timer.minutes])].sort((a,b)=>a-b)){const opt=el(p,'option',n+' '+t('Min.','min'));opt.value=String(n);minutes.append(opt)}minutes.value=String(timer.minutes);minutes.disabled=!!timer.deadline;minutes.addEventListener('change',()=>{timer.minutes=Number(minutes.value);timer.finished=false;updateExtras()});
+  const display=el(p,'strong');display.setAttribute('role','timer');extraOutputs.push([timer,display]);
+  const startExtra=btn(p,t('Starten','Start'),()=>{if(!permitted(p)||!p.recipeCooking||timer.deadline)return;timer.deadline=Date.now()+timer.minutes*60000;timer.finished=false;p.render()},'active');startExtra.disabled=!!timer.deadline;
+  line.append(minutes,display,startExtra,btn(p,t('Zurücksetzen','Reset'),()=>{timer.deadline=0;timer.finished=false;p.render()}),btn(p,t('Entfernen','Remove'),()=>{r.extras=r.extras.filter(x=>x!==timer);p.render()}));card.append(line);box.append(card);
+ }
+ if(r.extras.length<3)box.append(btn(p,t('+ Weiterer Timer','+ Another timer'),()=>{if(!permitted(p)||!p.recipeCooking||r.extras.length>=3)return;r.extras.push({name:'',minutes:5,deadline:0,finished:false});p.render()}));
+ const updateExtras=()=>{if(!p.isConnected||!permitted(p)||p.tab!=='recipes'||!p.recipeCooking||p.recipeCurrent()?.id!==r.recipe){stopTimer(r);return}let finished=false;for(const [timer,display] of extraOutputs){const secs=timer.deadline?timerRemaining(timer.deadline):timer.finished?0:timer.minutes*60;display.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');if(timer.deadline&&secs===0){timer.deadline=0;timer.finished=true;finished=true}}if(finished){p.notice=t('Küchentimer abgelaufen.','Cooking timer finished.');p.render()}};
+ clearInterval(r.extraInterval);r.extraInterval=null;updateExtras();if(r.extras.some(x=>x.deadline))r.extraInterval=setInterval(updateExtras,250);
+ const win=p.ownerDocument?.defaultView;
+ const Recognition=win?.SpeechRecognition||win?.webkitSpeechRecognition;
+ const voice=el(p,'div',null,'kitchen-voice');
+ const help=el(p,'small',t('Optional: Sprachbefehl nach Antippen. Die Spracherkennung deines Browsers kann einen externen Dienst verwenden.','Optional: tap to speak. Your browser speech recognition may use an external service.'));
+ const listen=btn(p,r.speech?t('Aufnahme beenden','Stop listening'):t('Sprachbefehl','Voice command'),()=>{
+  if(r.speech){try{r.speech.abort()}catch{}r.speech=null;p.render();return}
+  if(!Recognition||!permitted(p)||!p.recipeCooking)return;
+  const scope=r.scope,id=recipe.id,current=()=>permitted(p)&&record(p)===r&&r.scope===scope&&p.tab==='recipes'&&p.recipeCooking&&p.recipeCurrent()?.id===id;
+  let recognition;try{
+   recognition=new Recognition();recognition.lang=t('de-DE','en-US');recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;r.speech=recognition;
+   recognition.onresult=event=>{
+    if(!current()||r.speech!==recognition)return;
+    const cmd=cookingVoiceCommand(event.results?.[0]?.[0]?.transcript);
+    r.speech=null;
+    if(!cmd){p.notice=t('Befehl nicht erkannt. Sage Weiter, Zurück, Timer starten, Timer 5 Minuten oder Timer stoppen.','Command not recognized. Say Next, Back, Start timer, Timer 5 minutes or Stop timer.');p.render();return}
+    if(cmd.action==='next'||cmd.action==='prev'){p.recipeClick('recipe-cook-'+cmd.action,id);return}
+    if(cmd.action==='reset'){stopTimer(r,false);r.recipe=id}
+    else if(cmd.action==='start'&&!r.deadline){if(cmd.minutes)r.minutes=cmd.minutes;r.finished=false;r.deadline=Date.now()+r.minutes*60000}
+    p.render();
+   };
+   recognition.onerror=()=>{if(current()&&r.speech===recognition){r.speech=null;p.notice=t('Spracherkennung nicht verfügbar. Verwende die Tasten.','Speech recognition unavailable. Use the buttons.');p.render()}};
+   recognition.onend=()=>{if(r.speech===recognition){r.speech=null;if(current())p.render()}};
+   recognition.start();p.render();
+  }catch{r.speech=null;p.notice=t('Mikrofon nicht verfügbar.','Microphone unavailable.');p.render()}
+ });
+ listen.dataset.kitchenVoice='';listen.disabled=!Recognition;
+ voice.append(listen,help,el(p,'small',Recognition?t('Weiter · Zurück · Timer 5 Minuten · Timer stoppen','Next · Back · Timer 5 minutes · Stop timer'):t('Dieser Browser unterstützt keine Spracherkennung.','This browser does not support speech recognition.')));box.append(voice);
  const target=main.querySelector('.cook-mode');if(target)target.prepend(box)
 }
 export function wallCounts(data){
@@ -2032,13 +2193,13 @@ export function installExperienceUI(Panel,locale){
  Panel.prototype.familyHolidayLabel=function(event){return schoolBreakLabel(this,t,event)};
  // Ingredients sent from a recipe get the catalogue category of their name (0.62.0).
  const originalRecipeRows=Panel.prototype.recipeShoppingRows;if(typeof originalRecipeRows==='function')Panel.prototype.recipeShoppingRows=function(...args){const rows=originalRecipeRows.apply(this,args),known=new Set((this.shoppingCategories?.()||[]).map(x=>x[0]));return rows.map(row=>{if(row.category&&row.category!=='other')return row;const hit=grocerySearch(row.name,locale==='de'?'de':'en',this.data?.shopping_products||[],3).find(x=>known.has(x.category));return hit?{...row,category:hit.category}:row})};
- Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this);const w=this.ownerDocument.defaultView;if(w?.ResizeObserver){this._studioObserver=new w.ResizeObserver(()=>{const toolbar=this.shadowRoot?.querySelector('.studio-toolbar');if(!toolbar||this.tab!=='dashboard'||this.busy||this.activeDialog||this.hasActiveEditor?.()||record(this).studioDraft||this.shadowRoot.querySelector('.device-settings,.setup-progress,.mobile-more-panel,.access-panel,details.today-card-settings[open]'))return;
+ Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){stopChildSpeech(this);const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this);const w=this.ownerDocument.defaultView;if(w?.ResizeObserver){this._studioObserver=new w.ResizeObserver(()=>{const toolbar=this.shadowRoot?.querySelector('.studio-toolbar');if(!toolbar||this.tab!=='dashboard'||this.busy||this.activeDialog||this.hasActiveEditor?.()||record(this).studioDraft||this.shadowRoot.querySelector('.device-settings,.setup-progress,.mobile-more-panel,.access-panel,details.today-card-settings[open]'))return;
  const current=studioDevice(this);if(toolbar.dataset.studioDevice===current)return;
  // Without any custom layout, legacy CSS already handles the viewport. Avoid replacing
  // its DOM and focus during resize; the edit action resolves the current device itself.
  if(!this.shadowRoot.querySelector('.studio-grid')&&!Array.isArray(this.dashboardLayout?.studio?.[current])){toolbar.dataset.studioDevice=current;return}
  this.render()});this._studioObserver.observe(this)}};
- Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);this._studioObserver?.disconnect();const r=states.get(this);if(r)stopTimer(r);states.delete(this);insightPrefs.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
- Panel.prototype.render=function(){if(this.getAttribute('lang')!==(locale==='en'?'en':'de'))this.setAttribute('lang',locale==='en'?'en':'de');const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;if(!schoolBreakScope(this))delete r.schoolBreak;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(this.accessAdmin){childRewardAdminUI(this,t);for(const profile of this.accessAdmin.profiles||[]){if(profile.role==='child'&&profile.child_wallet===true&&['adventure','explorer','teen'].includes(profile.child_dashboard)){const section=[...this.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section&&this.hass?.user?.is_admin&&this.data?.settings_unlocked)childWalletPanel(this,t,section,profile.id)}}return}if(!childDashboardSummary(this.data)||this.data?.access?.child_wallet!==true)delete r.walletViews;if(!(childDashboardSummary(this.data)&&this.data?.preferences?.child_family_plan_enabled===true)&&!(permitted(this)&&['dashboard','family'].includes(this.tab)&&this.data?.preferences?.family_enabled===true))delete r.sharedPlan;if(r.childRewardAdmin||!childDashboardSummary(this.data)||this.data?.preferences?.child_rewards_enabled!==true){delete r.childRewardAdmin;delete r.childRewardViews}if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);childRewardAdminUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}const today=dashboard(this,t,main);familyProgressUI(this,t,main);sharedFamilyPlanUI(this,t,main);familyRewardExamples(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFormPolish(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main,today);insightView(this,t,main);contentFirst(this,t,main);dashboardStudio(this,t,main);this.shadowRoot.append(el(this,'style',STUDIO_CSS+AUDIT070_CSS+TASK_WORKSPACE_CSS+RELEASE077_CSS));formatVisibleDates(main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
+ Panel.prototype.disconnectedCallback=function(){stopChildSpeech(this);this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);this._studioObserver?.disconnect();const r=states.get(this);if(r)stopTimer(r);states.delete(this);insightPrefs.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
+ Panel.prototype.render=function(){if(this.getAttribute('lang')!==(locale==='en'?'en':'de'))this.setAttribute('lang',locale==='en'?'en':'de');const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(r.childSpeech&&(r.childSpeech.scope!==this.platformClient.requestScope()||this.data?.access?.role!=='child'||this.accessGate||this.accessAdmin||this.accessPersonal))stopChildSpeech(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;if(!schoolBreakScope(this))delete r.schoolBreak;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(this.accessAdmin){childRewardAdminUI(this,t);if(this.hass?.user?.is_admin&&this.data?.settings_unlocked&&this.data.preferences?.family_enabled===true){const main=this.shadowRoot.querySelector('main');if(main)childHelpUI(this,t,main,true)}for(const profile of this.accessAdmin.profiles||[]){if(profile.role==='child'&&profile.child_wallet===true&&['adventure','explorer','teen'].includes(profile.child_dashboard)){const section=[...this.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section&&this.hass?.user?.is_admin&&this.data?.settings_unlocked)childWalletPanel(this,t,section,profile.id)}}return}if(!childDashboardSummary(this.data)||this.data?.access?.child_wallet!==true)delete r.walletViews;if(!(childDashboardSummary(this.data)&&this.data?.preferences?.child_family_plan_enabled===true)&&!(permitted(this)&&['dashboard','family'].includes(this.tab)&&this.data?.preferences?.family_enabled===true))delete r.sharedPlan;if(r.childRewardAdmin||!childDashboardSummary(this.data)||this.data?.preferences?.child_rewards_enabled!==true){delete r.childRewardAdmin;delete r.childRewardViews}if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);childRewardAdminUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}const today=dashboard(this,t,main);familyProgressUI(this,t,main);sharedFamilyPlanUI(this,t,main);familyRewardExamples(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFormPolish(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);recipeLibraryLayout(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);financeOverviewLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main,today);insightView(this,t,main);contentFirst(this,t,main);dashboardStudio(this,t,main);this.shadowRoot.append(el(this,'style',STUDIO_CSS+AUDIT070_CSS+TASK_WORKSPACE_CSS+RELEASE077_CSS+KITCHEN081_CSS));formatVisibleDates(main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
  {const rendered=Panel.prototype.render;Panel.prototype.render=function(){rendered.call(this);if(!this.activeDialog){renderAutomationRecipes(this,t);renderBudget(this,t)}}}
 }

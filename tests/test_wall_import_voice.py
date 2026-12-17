@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from test_planner import planner
 from household_test.wall import PinGuard,check_pin,clean_pin,hash_pin
-from household_test.importers import add_recipes,clean_base_url,clean_token,mealie_recipe,parse_line,shopping_rows
+from household_test.importers import add_recipes,clean_base_url,clean_token,mealie_image_path,mealie_recipe,parse_line,shopping_rows
 from household_test import voice
 from household_test.access_policy import can_endpoint
 
@@ -52,6 +52,140 @@ class WallPinTests(unittest.TestCase):
         for bad in ({'wall_idle':7},{'wall_idle':'x'},{'wall_photos':'http://example.com/a.jpg'},{'wall_night':'yes'}):
             with self.assertRaises(ValueError): planner.clean_preferences(bad)
 
+    def test_wall_display_content_and_weather(self):
+        defaults=planner.clean_preferences({})
+        self.assertTrue(defaults['wall_tasks'])
+        self.assertTrue(defaults['wall_calendar'])
+        self.assertFalse(defaults['wall_weather'])
+        self.assertFalse(defaults['wall_empty_people'])
+        result=planner.clean_preferences({'wall_tasks':False,'wall_calendar':False,
+            'wall_meals':False,'wall_shopping':False,'wall_weather':True,
+            'wall_weather_entity':'weather.home','wall_empty_people':True})
+        self.assertEqual(result['wall_weather_entity'],'weather.home')
+        self.assertFalse(result['wall_tasks'])
+        self.assertTrue(result['wall_weather'])
+        self.assertEqual(planner.preferences({'settings':result}),result)
+        for bad in ({'wall_weather':'true'},{'wall_tasks':1},
+                    {'wall_weather_entity':'sensor.temperature'},
+                    {'wall_weather_entity':'https://example.com'},{'wall_weather_entity':None}):
+            with self.assertRaises(ValueError): planner.clean_preferences(bad)
+
+    def test_profile_avatar_is_bounded_and_metadata_free(self):
+        import base64,io
+        from PIL import Image,PngImagePlugin
+        image=Image.new('RGB',(90,150),'orange')
+        metadata=PngImagePlugin.PngInfo(); metadata.add_text('private','not retained')
+        raw=io.BytesIO(); image.save(raw,'PNG',pnginfo=metadata)
+        encoded=base64.b64encode(raw.getvalue()).decode('ascii')
+        cleaned=planner.clean_avatar(encoded)
+        with Image.open(io.BytesIO(base64.b64decode(cleaned))) as avatar:
+            self.assertEqual(avatar.size,(128,128))
+            self.assertEqual(avatar.format,'PNG')
+            self.assertNotIn('private',avatar.info)
+        self.assertEqual(planner.clean_avatar(cleaned),cleaned)
+        person={'id':'p','name':'Alex','days':list(range(7)),'avatar':encoded}
+        people,_=planner.clean([person],[],TODAY)
+        self.assertEqual(people[0]['avatar'],cleaned)
+        removed,_=planner.clean([{**person,'avatar':''}],[],TODAY)
+        self.assertNotIn('avatar',removed[0])
+        data=planner.initial(); data['people']=people
+        planner.configure(data,[{'id':'p','name':'Alex','days':list(range(7))}],[],TODAY)
+        self.assertEqual(data['people'][0]['avatar'],cleaned)
+        planner.configure(data,[{'id':'p','name':'Alex','days':list(range(7)),'avatar':''}],[],TODAY)
+        self.assertNotIn('avatar',data['people'][0])
+        for bad in ('data:image/svg+xml,<svg/>','broken!',True,'A'*180001):
+            with self.assertRaises(ValueError): planner.clean_avatar(bad)
+
+    def test_wall_experience_validation(self):
+        exp=planner.clean_wall_experience({'mode':'website','source':'https://photos.example.local/frame','position':'bottom-right','fit':'contain','scale':60,'overlays':['clock','weather'],'actions':[{'id':'qr','title':'Guest Wi-Fi','kind':'wifi','content':'image.guest_wifi'}]})
+        self.assertEqual(exp['scale'],60)
+        self.assertEqual(exp['actions'][0]['content'],'image.guest_wifi')
+        for bad in ({'mode':'website','source':'javascript:alert(1)'},{'mode':'website','source':'https://user:pass@example.org/'},{'mode':'website','source':'https://example.org/?token=x'},{'mode':'camera','source':'sensor.x'},{'scale':101},{'overlays':['clock','clock']},{'actions':[{'id':'q','kind':'wifi','title':'QR','content':'WIFI:P:secret;'}]}):
+            with self.assertRaises(ValueError): planner.clean_wall_experience(bad)
+
+    def test_protected_wall_actions_are_not_in_exports(self):
+        import json,base64,io
+        from PIL import Image
+        from household_test.wall_actions import action_key,action_lookup,clean_secret,action_response,prune_secrets,wifi_payload
+        from household_test.backup import export_data
+        actions=[{'id':'qr','title':'Guest Wi-Fi','kind':'wifi_local','content':''},{'id':'note','title':'Note','kind':'private','content':''}]
+        cfg=planner.clean_wall_experience({'actions':actions})
+        wifi=clean_secret('wifi_local',{'ssid':'Fixture;Guest','password':'secret-fixture:123','auth':'WPA','hidden':True})
+        self.assertIn(r'S:Fixture\;Guest;',wifi_payload(wifi))
+        self.assertIn(r'P:secret-fixture\:123;',wifi_payload(wifi))
+        qr=action_response('wifi_local',wifi)
+        self.assertEqual(set(qr),{'qr'})
+        with Image.open(io.BytesIO(base64.b64decode(qr['qr']))) as image:
+            self.assertEqual(image.format,'PNG')
+            self.assertEqual(image.width,image.height)
+        data=planner.initial()
+        data['settings']={'wall_experience':cfg,'wall_action_secrets':{action_key('','qr'):{'kind':'wifi_local','value':wifi},action_key('','note'):{'kind':'private','value':'private-fixture'}}}
+        self.assertEqual(action_lookup(data,'','qr')['kind'],'wifi_local')
+        self.assertIsNone(action_lookup(data,'other','qr'))
+        self.assertEqual(action_response('private','private-fixture'),{'text':'private-fixture'})
+        for projection in (planner.preferences(data),export_data(data,'all')):
+            encoded=json.dumps(projection)
+            self.assertNotIn('secret-fixture',encoded)
+            self.assertNotIn('private-fixture',encoded)
+            self.assertNotIn('wall_action_secrets',encoded)
+        self.assertFalse(can_endpoint({'role':'kiosk'},'wall',{'action':'secret_read'}))
+        with self.assertRaises(ValueError): planner.clean_wall_experience({'actions':[dict(actions[0],content='secret-fixture')]})
+        data['settings']['wall_experience']['actions'].pop(0)
+        prune_secrets(data)
+        self.assertNotIn(action_key('','qr'),data['settings']['wall_action_secrets'])
+        for bad in ({'ssid':'','password':'secret'},{'ssid':'x','password':'','auth':'WPA'},{'ssid':'x','password':'a','auth':'unknown'}):
+            with self.assertRaises(ValueError): clean_secret('wifi_local',bad)
+
+    def test_wall_accessibility_options_and_discreet_projection(self):
+        from household_test.wall_identity import wall_options,redact_calendar
+        prefs=planner.clean_preferences({'wall_accessibility':{'privacy':'discreet','text_scale':145,'eink':True,'opacity':75}})
+        self.assertEqual(prefs['wall_accessibility']['privacy'],'discreet')
+        self.assertEqual(prefs['wall_accessibility']['text_scale'],145)
+        self.assertTrue(prefs['wall_accessibility']['eink'])
+        self.assertEqual(wall_options({'settings':prefs},'')['opacity'],75)
+        for bad in ({'privacy':'bypass'},{'text_scale':161},{'opacity':69},{'kiosk':1},{'idle_lock':0},{'font':'url(x)'},{'background':'https://example.org'}):
+            with self.assertRaises(ValueError): planner.clean_wall_accessibility(bad)
+        self.assertEqual(redact_calendar([{'calendar':'calendar.home','start':'2026-12-10','end':'2026-12-11','summary':'private','description':'secret'}]),[{'calendar':'calendar.home','start':'2026-12-10','end':'2026-12-11'}])
+
+    def test_kiosk_leases_are_scoped_revocable_and_audited(self):
+        from household_test.wall_identity import WallSessions,append_wall_audit
+        from household_test.backup import export_data
+        from datetime import datetime
+        data=planner.initial();data['people']=[{'id':'p1','name':'Alex'}]
+        data['settings']={'wall_accessibility':{'privacy':'locked','kiosk':True,'idle_lock':1},'wall_pin_hash':'wall-hash','wall_kiosk_pins':{'p1':'person-hash'}}
+        clock=[100];sessions=WallSessions(clock=lambda:clock[0])
+        token=sessions.issue('u','s','','kiosk','p1','person-hash',60)
+        self.assertEqual(sessions.valid(token,'u','s','','kiosk',data),'p1')
+        self.assertIsNone(sessions.valid(token,'other','s','','kiosk',data))
+        self.assertIsNone(sessions.valid(token,'u','different','','kiosk',data))
+        self.assertIsNone(sessions.valid(token,'u','s','other','kiosk',data))
+        self.assertIsNone(sessions.valid(token,'u','s','','privacy',data))
+        sessions.revoke(token,'other','s')
+        self.assertEqual(sessions.valid(token,'u','s','','kiosk',data),'p1')
+        clock[0]=161;self.assertIsNone(sessions.valid(token,'u','s','','kiosk',data))
+        token=sessions.issue('u','s','','privacy','','wall-hash',60)
+        self.assertTrue(sessions.valid(token,'u','s','','privacy',data))
+        data['settings']['wall_pin_hash']='new-hash'
+        self.assertIsNone(sessions.valid(token,'u','s','','privacy',data))
+        append_wall_audit(data,'p1','u','task',True,datetime(2026,12,10,10))
+        self.assertEqual(data['settings']['wall_kiosk_audit'][0]['person'],'p1')
+        self.assertNotIn('wall_kiosk_pins',planner.preferences(data))
+        self.assertNotIn('wall_kiosk_audit',export_data(data,'all')['settings'])
+        self.assertFalse(can_endpoint({'role':'kiosk'},'wall',{'action':'kiosk_login'}))
+
+    def test_wall_profiles_are_bounded_and_display_only(self):
+        profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_weather':True,'wall_weather_entity':'weather.home'},
+                 'order':['weather','calendar','meals','shopping'],'size':'widgets','people':['p1'],'calendars':['calendar.home']}
+        result=planner.clean_preferences({'wall_profiles':[profile]})['wall_profiles']
+        self.assertEqual(result,[{**profile,'name':'Kitchen','width_percent':None,'card_sizes':{},'density':'normal'}])
+        custom={**profile,'width_percent':40,'card_sizes':{'weather':'large'},'density':'compact'}
+        self.assertEqual(planner.clean_preferences({'wall_profiles':[custom]})['wall_profiles'][0]['card_sizes'],{'weather':'large'})
+        self.assertEqual(planner.clean_preferences({})['wall_profiles'],[])
+        for bad in ([profile,profile],[{**profile,'id':'../bad'}],[{**profile,'settings':{'finance_enabled':True}}],
+                    [{**profile,'people':['p1','p1']}],[{**profile,'calendars':['sensor.home']}],
+                    [{**profile,'order':['weather']*4}],[{**profile,'size':'huge'}],[{**profile,'width_percent':True}],[{**profile,'width_percent':90}],[{**profile,'card_sizes':{'unknown':'large'}}],[{**profile,'density':'huge'}], [None]):
+            with self.assertRaises(ValueError): planner.clean_preferences({'wall_profiles':bad})
+
     def test_restricted_tablet_roles_may_only_check_the_pin(self):
         kiosk={'role':'kiosk','others':False}
         self.assertTrue(can_endpoint(kiosk,'wall',{'action':'verify'}))
@@ -81,12 +215,39 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(recipe['ingredients'],'200 g Linsen\n2 Stück Karotten\nSalz')
         self.assertEqual(recipe['instructions'],'Gemüse schneiden.\n\nKochen\n30 Minuten köcheln.')
         self.assertEqual(recipe['cookTime'],'30 min')
-        self.assertEqual(recipe['categories'],['Suppe','Vegan'])
+        self.assertEqual(recipe['categories'],['Suppe'])
+        self.assertEqual(recipe['tags'],['Vegan','Suppe'])
         self.assertEqual(recipe['notes'],'Tipp: Mit Essig.')
         data={'recipes':[]}; ids=iter(['n1','n2'])
         self.assertEqual(add_recipes(data,[(source,recipe)],lambda:next(ids)),{'added':1,'duplicates':0})
         self.assertEqual(add_recipes(data,[(source,recipe)],lambda:next(ids)),{'added':0,'duplicates':1})
         with self.assertRaises(ValueError): mealie_recipe({'name':'ohne id'})
+
+    def test_mealie_photos_restore_only_missing_and_preserve_local_content(self):
+        class Media:
+            def save(self,encoded):
+                if encoded=='bad': raise ValueError('Invalid image')
+                return 'media:'+encoded
+        raw={'id':'abc','name':'Soup','rating':4.5,'nutrition':{'calories':'200 kcal'},'lastMade':'2026-12-14T12:00:00Z'}
+        source,row=mealie_recipe(raw)
+        self.assertEqual(row['rating'],5)
+        self.assertEqual(row['nutrition'],'calories: 200 kcal')
+        self.assertEqual(row['cooked_dates'],['2026-12-14'])
+        self.assertEqual(mealie_image_path(raw),'/api/media/recipes/abc/images/original.webp')
+        for bad in ('../secret','a/b','a?token=1','https://host','%2e%2e'):
+            self.assertEqual(mealie_image_path({'id':bad}),'')
+        data={'recipes':[{'id':'local','mela_id':source,'title':'My edited soup','images':[]}]}
+        report=add_recipes(data,[(source,row)],lambda:'new',Media(),{source:'cover'})
+        self.assertEqual(report['images_restored'],1)
+        self.assertEqual(data['recipes'][0]['title'],'My edited soup')
+        self.assertEqual(data['recipes'][0]['images'],['media:cover'])
+        report=add_recipes(data,[(source,row)],lambda:'new',Media(),{source:'other'})
+        self.assertEqual(report['images_restored'],0)
+        self.assertEqual(data['recipes'][0]['images'],['media:cover'])
+        source2,row2=mealie_recipe({'id':'new-recipe','name':'Cake'})
+        report=add_recipes(data,[(source2,row2)],lambda:'cake',Media(),{source2:'bad'})
+        self.assertEqual(report['images_skipped'],1)
+        self.assertEqual(data['recipes'][-1]['images'],[])
 
     def test_mealie_connection_values(self):
         self.assertEqual(clean_base_url(' http://mealie.local:9000/ '),'http://mealie.local:9000')
@@ -133,3 +294,10 @@ class VoiceTests(unittest.TestCase):
 
 
 if __name__=='__main__': unittest.main()
+
+
+class ConnectedVoiceTests(unittest.TestCase):
+    def test_confirm_and_overview_sentences_in_all_languages(self):
+        self.assertEqual(set(voice.CONNECTED_TEXT),set(voice.LANGUAGES))
+        self.assertIn('alltagshub confirm task',voice.SENTENCES['confirm'])
+        self.assertIn('3 open tasks',voice.connected_answer('overview','en',n=3))

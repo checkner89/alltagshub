@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.80.0';
+import {displayDate} from './design-system.js?v=0.81.0';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -57,6 +57,71 @@ export const PROJECT_PREVIEW_SIZE=5;
 export function projectVisibleCount(requested,total){
  return Math.min(count(total),Math.max(PROJECT_PREVIEW_SIZE,count(requested)));
 }
+// Reorder existing controls, preserving their bindings and validation.
+function compactTaskDetails(panel,t,editor,task){
+ if(!task||editor.classList.contains('quick-task-editor'))return;
+ const card=editor.querySelector('.task-library-card'),plan=card?.querySelector('.task-primary-plan');
+ if(!card||!plan||card.dataset.compactDetails)return;
+ card.dataset.compactDetails='true';
+ const doc=panel.ownerDocument,field=key=>card.querySelector('[data-field="'+key+'"]')?.closest('label');
+ const name=field('name'),due=field(task.mode==='once'?'due_date':'start_date'),fixed=field('fixed'),minutes=field('minutes');
+ const core=doc.createElement('div');core.className='task-core-fields';
+ if(name){name.after(core);for(const n of [due,fixed,minutes])if(n)core.append(n)}
+ const openState=state(panel);if(openState.detailTask!==task.id){openState.detailTask=task.id;openState.detailSections={}}
+ const group=(key,title,nodes,initial=false)=>{
+  nodes=nodes.filter(Boolean);if(!nodes.length)return;
+  const details=doc.createElement('details');details.className='task-detail-section';details.dataset.taskDetailSection=key;
+  const summary=doc.createElement('summary');summary.textContent=title;details.append(summary,...nodes);
+  details.open=openState.detailSections[key]??initial;
+  details.addEventListener('toggle',()=>{if(details.isConnected)openState.detailSections[key]=details.open});
+  card.append(details);
+ };
+ const description=field('description'),checklist=card.querySelector('[data-task-checklist]')?.closest('label'),metadata=card.querySelector('.task-library-metadata');
+ const automation=plan.querySelector('.task-automation-settings');
+ // Keep scheduling controls together; device-related fields remain in their original order.
+ group('planning',t('Wiederholung & Planung','Recurrence & scheduling'),[plan],!task.planned||task.mode!=='once'||task.assignment_kind==='device');
+ group('description',t('Beschreibung & Checkliste','Description & checklist'),[description,checklist],!!task.description||!!task.checklist?.length);
+ group('metadata',t('Raum, Projekt & Priorität','Room, project & priority'),[metadata],false);
+ group('automation',t('Automatische Erledigung','Automatic completion'),[automation],false);
+ // A previously opened automation disclosure must remain usable without nested disclosure.
+ if(automation){const outer=automation.parentElement;const summary=automation.querySelector(':scope > summary');if(summary)summary.remove();const body=doc.createElement('div');body.className='task-automation-settings';body.append(...automation.childNodes);automation.replaceWith(body);if(automation.open)outer.open=true;}
+}
+function planningFields(panel,t,editor,task){
+ if(!task||task.planned===false||editor.querySelector('[data-allocation-fields]')||editor.classList.contains('quick-task-editor')||!panel.hass?.user?.is_admin)return;
+ const doc=panel.ownerDocument,create=(tag,text)=>{const e=doc.createElement(tag);if(text)e.textContent=text;return e},group=create('details');group.className='allocation-fields';group.dataset.allocationFields='';group.append(create('summary',t('Intelligente Aufgabenverteilung','Intelligent task assignment')));
+ const fields=create('div');fields.className='allocation-grid';group.append(fields);
+ const change=(e,key,value)=>{e.stopPropagation();task[key]=value;panel.updateSettingsSavebar?.()};
+ const select=(title,choices,value,fn)=>{const label=create('label',title),input=create('select');for(const [v,n] of choices){const option=create('option',n);option.value=v;input.append(option)}input.value=value;input.addEventListener('change',e=>fn(e,input.value));input.addEventListener('input',e=>e.stopPropagation());label.append(input);fields.append(label)};
+ select(t('Verteilungsart','Assignment mode'),[['fair',t('Faire automatische Verteilung','Fair automatic assignment')],['rotation',t('Rotation','Rotation')],['pool',t('Freiwilliger Aufgabenpool','Voluntary task pool')]],task.allocation||'fair',(e,v)=>{change(e,'allocation',v);if(v==='pool'){task.fixed='';task.substitutes=[];panel.render()}});
+ const hint=create('small',t('Rotation berücksichtigt die letzten zwölf Wochen. Vertretungen greifen nur, wenn die feste Person nicht verfügbar ist oder ihr Budget nicht reicht.','Rotation considers the last twelve weeks. Substitutes are used only when the fixed person is unavailable or over budget.'));fields.append(hint);
+ const skills=create('label',t('Benötigte Fähigkeiten (kommagetrennt)','Required skills (comma separated)')),input=create('input');input.type='text';input.maxLength=800;input.value=(task.required_skills||[]).join(', ');input.addEventListener('input',e=>change(e,'required_skills',input.value.split(',').map(x=>x.trim()).filter(Boolean)));input.addEventListener('change',e=>e.stopPropagation());skills.append(input);fields.append(skills);
+ if(task.fixed&&task.assignment_kind!=='device'){fields.append(create('strong',t('Vertretungen','Substitutes')));for(const person of panel.draft?.people||[]){if(person.id===task.fixed)continue;const label=create('label');label.className='checkline';const check=create('input');check.type='checkbox';check.checked=(task.substitutes||[]).includes(person.id);check.addEventListener('input',e=>e.stopPropagation());check.addEventListener('change',e=>change(e,'substitutes',check.checked?[...new Set([...(task.substitutes||[]),person.id])]:(task.substitutes||[]).filter(x=>x!==person.id)));label.append(check,doc.createTextNode(' '+person.name));fields.append(label)}}
+ fields.append(create('strong',t('Aufgabenabhängigkeiten','Task prerequisites')),create('small',t('Die letzte fällige Ausführung der Vorgängeraufgabe in derselben Woche muss erledigt sein.','The latest due occurrence of the prerequisite in the same week must be complete.')));
+ const tasks=(panel.draft?.tasks||[]).filter(x=>x.id!==task.id&&x.planned!==false);
+ for(const other of tasks){const l=create('label');l.className='checkline';const i=create('input');i.type='checkbox';i.checked=(task.depends_on||[]).includes(other.id);i.addEventListener('input',e=>e.stopPropagation());i.addEventListener('change',e=>change(e,'depends_on',i.checked?[...new Set([...(task.depends_on||[]),other.id])]:(task.depends_on||[]).filter(x=>x!==other.id)));l.append(i,doc.createTextNode(' '+other.name));fields.append(l)}
+ const eventLabel=create('label');eventLabel.className='checkline';const eventOnly=create('input');eventOnly.type='checkbox';eventOnly.checked=task.event_only===true;eventOnly.addEventListener('input',e=>e.stopPropagation());eventOnly.addEventListener('change',e=>{change(e,'event_only',eventOnly.checked);panel.render()});eventLabel.append(eventOnly,doc.createTextNode(' '+t('Nur durch Geräteereignis erstellen','Create only on device event')));fields.append(eventLabel);
+ if(task.event_only){
+ const trigger=task.create_trigger||{};
+ const label=create('label',t('Auslöser-Entität','Trigger entity')),entity=create('select'),none=create('option',t('Deaktiviert / keine Entität','Disabled / no entity'));none.value='';entity.append(none);
+ const ids=Object.keys(panel.hass?.states||{}).filter(x=>/^(sensor|binary_sensor|input_boolean|switch|vacuum|button|input_select|select)\./.test(x)).sort();if(trigger.entity&&!ids.includes(trigger.entity))ids.push(trigger.entity);
+ for(const id of ids){const option=create('option',panel.hass?.states?.[id]?.attributes?.friendly_name||id);option.value=id;entity.append(option)}entity.value=trigger.entity||'';entity.addEventListener('input',e=>e.stopPropagation());entity.addEventListener('change',e=>change(e,'create_trigger',entity.value?{...trigger,entity:entity.value}:{}));label.append(entity);fields.append(label);
+ for(const [key,title] of [['from',t('Vorheriger Zustand','Previous state')],['to',t('Neuer Zustand','New state')]]){const l=create('label',title),i=create('input');i.type='text';i.maxLength=100;i.value=trigger[key]||'';i.addEventListener('input',e=>{const value={...(task.create_trigger||{}),[key]:i.value};change(e,'create_trigger',value)});i.addEventListener('change',e=>e.stopPropagation());l.append(i);fields.append(l)}
+ fields.append(create('small',t('Nur eindeutige Zustandswechsel; keine automatische Geräteaktion. Eine offene Aufgabe pro Vorlage und höchstens eine Erstellung täglich.','Unique state transitions only; no automatic device control. One open task per template and at most one creation per day.')))
+ }
+ (editor.querySelector('.task-editor-actions')||editor.lastElementChild)?.before(group)
+}
+function personPlanningFields(panel,t){
+ if(panel.tab!=='settings'||panel.editTab!=='people'||!panel.draft||!panel.hass?.user?.is_admin)return;
+ const doc=panel.ownerDocument,create=(tag,text)=>{const e=doc.createElement(tag);if(text)e.textContent=text;return e};
+ for(const card of panel.shadowRoot.querySelectorAll('.person-editor-card')){
+  const id=card.querySelector('[data-kind="people"][data-field="name"]')?.dataset.id,person=panel.draft.people.find(x=>x.id===id);if(!person||card.querySelector('[data-person-planning]'))continue;
+  const group=create('details');group.className='allocation-fields';group.dataset.personPlanning='';group.append(create('summary',t('Aufgabenverteilung & Erinnerungen','Assignment & reminders')));const fields=create('div');fields.className='allocation-grid';group.append(fields);
+  for(const [key,title] of [['skills',t('Fähigkeiten (kommagetrennt)','Skills (comma separated)')],['task_preferences',t('Bevorzugte Fähigkeiten (kommagetrennt)','Preferred skills (comma separated)')]]){const l=create('label',title),i=create('input');i.type='text';i.maxLength=800;i.value=(person[key]||[]).join(', ');i.addEventListener('input',e=>{e.stopPropagation();person[key]=i.value.split(',').map(x=>x.trim()).filter(Boolean);panel.updateSettingsSavebar?.()});i.addEventListener('change',e=>e.stopPropagation());l.append(i);fields.append(l)}
+  for(const [key,title] of [['presence_planning',t('Anwesenheit für heutige Verteilungsvorschläge berücksichtigen','Consider presence for today’s assignment suggestions')],['priority_only',t('Nur hochpriorisierte Aufgabenerinnerungen','Only high-priority task reminders')],['private_push',t('Erinnerungen ohne private Aufgabentitel','Reminders without task titles')]]){const l=create('label');l.className='checkline';const i=create('input');i.type='checkbox';i.checked=key==='presence_planning'?person[key]===true:person.reminder?.[key]===true;i.addEventListener('input',e=>e.stopPropagation());i.addEventListener('change',e=>{e.stopPropagation();if(key==='presence_planning')person[key]=i.checked;else{person.reminder=person.reminder||{};person.reminder[key]=i.checked}panel.updateSettingsSavebar?.()});l.append(i,doc.createTextNode(' '+title));fields.append(l)}
+  for(const [key,title,type] of [['escalation_days',t('Zusätzliche Erinnerung nach Tagen überfällig (0 = aus)','Extra reminder after overdue days (0 = off)'),'number'],['escalation_time',t('Uhrzeit der Eskalation','Escalation time'),'time']]){const l=create('label',title),i=create('input');i.type=type;if(type==='number'){i.min='0';i.max='30';i.step='1'}i.value=String(person.reminder?.[key]??(type==='number'?0:'20:00'));i.addEventListener('input',e=>{e.stopPropagation();if(i.value===''||!i.validity.valid)return;person.reminder=person.reminder||{};person.reminder[key]=type==='number'?Number(i.value):i.value;panel.updateSettingsSavebar?.()});i.addEventListener('change',e=>e.stopPropagation());l.append(i);fields.append(l)}
+  fields.append(create('small',t('Anwesenheit wird nur beim Abruf der Vorschläge geprüft. Unbekannte Zustände werden nicht als Anwesenheit gewertet.','Presence is checked only when requesting suggestions. Unknown states are not treated as home.')));card.append(group)
+ }
+}
 export function installTaskWorkspace(Panel,locale){
  if(installed.has(Panel))return;installed.add(Panel);
  const t=(de,en)=>locale==='de'?de:en,originalStart=Panel.prototype.startTaskEditor,originalClose=Panel.prototype.closeTaskEditor;
@@ -66,6 +131,10 @@ export function installTaskWorkspace(Panel,locale){
  Panel.prototype.render=function(...args){
   const result=originalRender.apply(this,args),form=this.shadowRoot?.querySelector('.quick-task-editor');
   const editor=this.shadowRoot?.querySelector('.single-task-editor');if(editor){const style=this.ownerDocument.createElement('style');style.textContent='@media(max-width:600px){.single-task-editor .task-editor-actions{position:sticky;bottom:calc(var(--mobile-bar-height,72px) + env(safe-area-inset-bottom,0px) + 6px);z-index:5;background:var(--surface);padding:8px;display:flex;flex-wrap:wrap;gap:6px;border-radius:12px}.single-task-editor .task-editor-actions button{flex:1;min-height:44px}.quick-task-editor .task-editor-card{padding:10px;gap:6px}.quick-task-editor h3{margin:0}.single-task-editor .task-editor-notice{margin:0 0 8px;overflow-wrap:anywhere}}';this.shadowRoot.append(style);const notice=this.shadowRoot.querySelector('.notice[role=status]');if(notice&&/Entwurf|draft/i.test(notice.textContent)){notice.classList.add('task-editor-notice');notice.style.position='static';notice.style.width='auto';notice.style.maxWidth='100%';notice.style.inset='auto';const actions=editor.querySelector('.task-editor-actions');if(actions){const message=this.ownerDocument.createElement('span');message.textContent=t('Ungespeicherte Änderungen – weiterbearbeiten oder verwerfen.','Unsaved changes – continue editing or discard.');notice.replaceChildren(message);const discard=this.ownerDocument.createElement('button');discard.type='button';discard.textContent=t('Verwerfen','Discard');discard.addEventListener('click',()=>editor.querySelector('[data-action="task-cancel-single"]')?.click());const keep=this.ownerDocument.createElement('button');keep.type='button';keep.textContent=t('Weiterbearbeiten','Continue editing');keep.addEventListener('click',()=>{this.notice='';notice.remove();editor.querySelector('[data-field="name"]')?.focus()});notice.append(keep,discard);actions.before(notice)}}}
+  if(allowed(this)){if(editor&&this.taskFocusId){const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);compactTaskDetails(this,t,editor,task);planningFields(this,t,editor,task);}personPlanningFields(this,t);
+   const rows=[...(this.data?.rows||[]),...(this.data?.overdue||[]),...(this.data?.calendar_rows||[])],byId=new Map(rows.map(r=>[r.id,r]));
+   for(const node of this.shadowRoot?.querySelectorAll?.('main [data-action="toggle"]')||[]){const row=byId.get(node.dataset.id);if(!row?.dependency_blockers?.length||row.done)continue;node.disabled=true;node.title=t('Wartet auf: ','Waiting for: ')+row.dependency_blockers.join(', ');const parent=node.closest('.task');if(parent&&!parent.querySelector('[data-dependency-hint]')){const hint=this.ownerDocument.createElement('small');hint.dataset.dependencyHint='';hint.textContent=node.title;parent.append(hint)}}
+  }
   if(form&&!form.dataset.quickBound){form.dataset.quickBound='true';form.querySelector('[data-quick-task-custom-date]')?.addEventListener('change',e=>{const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId),value=e.target.value;if(!this.busy&&!this.conflict&&task&&state(this).quickId===task.id&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&e.target.validity.valid){task.due_date=value;this.render();this.shadowRoot.querySelector('[data-quick-task-custom-date]')?.focus({preventScroll:true})}});const save=()=>{if(!this.busy&&!this.activeDialog&&!this.conflict)form.querySelector('[data-action="save"]')?.click()};form.addEventListener('submit',e=>{e.preventDefault();save()});form.querySelector('[data-field="name"]')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();save()}})}
   if(this.tab==='my-tasks'&&!this.taskFocusId){
    for(const row of this.shadowRoot?.querySelectorAll?.('main .task')||[]){
@@ -73,6 +142,24 @@ export function installTaskWorkspace(Panel,locale){
     let options=row.querySelector(':scope>.task-options');
     if(!options){options=this.ownerDocument.createElement('details');options.className='task-options';const summary=this.ownerDocument.createElement('summary');summary.textContent='⋯';summary.setAttribute('aria-label',t('Aufgabenaktionen','Task actions'));options.append(summary);row.append(options)}
     options.querySelector('summary')?.setAttribute('aria-label',t('Aufgabenaktionen','Task actions'));options.append(claim);
+   }
+  }
+  // Reorder only existing settings groups; keep their original form, permissions and bindings.
+  if(this.tab==='settings'&&this.editTab==='general'&&!this.wizard){
+   const modules=this.shadowRoot.querySelector('[data-settings-group="modules"]'),parent=modules?.parentElement;
+   if(parent&&!parent.dataset.settingsHierarchy){
+    parent.dataset.settingsHierarchy='true';
+    const doc=this.ownerDocument;
+    const groups=new Map([...parent.querySelectorAll(':scope > [data-settings-group]')].map(e=>[e.dataset.settingsGroup,e]));
+    for(const heading of parent.querySelectorAll(':scope > .settings-category'))heading.remove();
+    const categories=[
+     [t('Haushalt & Alltag','Household & everyday life'),['modules','vacations','calendar','notifications']],
+     [t('Haushalt einrichten','Household setup'),['rooms','wall','access']],
+     [t('Daten & Sicherheit','Data & security'),['backup','import','security']],
+     [t('Hilfe & Informationen','Help & information'),['help','support']],
+     [t('Daten zurücksetzen','Reset data'),['danger']]
+    ];
+    for(const [title,keys] of categories){const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;const heading=doc.createElement('h3');heading.className='settings-category';heading.textContent=title;parent.append(heading,...nodes)}
    }
   }
   const tabs=this.shadowRoot?.querySelector('.settings-tabs');
@@ -110,14 +197,14 @@ export function installTaskWorkspace(Panel,locale){
   if(!task||s.quickId!==task.id)return originalSingle.call(this);
   const today=quickTaskDate(this.data.today),tomorrow=quickTaskDate(today,'tomorrow');
   const selected=task.due_date===today?'today':task.due_date===tomorrow?'tomorrow':'';
-  return `<div class="pageintro"><div><h2>${t('Schnelle Aufgabe','Quick task')}</h2><p>${t('Einmalig oder wiederkehrend','One time or recurring')}</p></div></div><form class="single-task-editor quick-task-editor"><article class="task-editor-card task-library-card"><h3>${t('Was steht an?','What needs doing?')}</h3>${this.field(task,'tasks','name',t('Aufgabe','Task'),'text','maxlength="100"')}<div class="quick-task-date" role="group" aria-label="${t('Fälligkeit','Due date')}"><span>${t('Fällig am','Due on')} · ${esc(displayDate(task.due_date))}</span><div class="quick-task-date-actions">${[['today',t('Heute','Today')],['tomorrow',t('Morgen','Tomorrow')]].map(([key,title])=>`<button type="button" data-action="quick-task-date" data-id="${key}" aria-pressed="${selected===key}" class="${selected===key?'active':''}" ${this.busy||this.conflict?'disabled':''}>${title}</button>`).join('')}</div><label class="quick-task-custom-date">${t('Datum wählen','Choose date')}<input type="date" data-quick-task-custom-date value="${esc(task.due_date||today)}" ${this.busy||this.conflict?'disabled':''}></label></div><p class="quick-task-context">${esc(task.project?task.project+' · ':'')}${esc(task.fixed?(this.data.people||[]).find(x=>x.id===task.fixed)?.name||'':t('Automatische Zuteilung','Automatic assignment'))}</p><button type="button" data-action="quick-task-repeat">${t('Wiederholung festlegen','Set recurrence')}</button><button type="button" data-action="quick-task-details">${t('Zuständigkeit und weitere Details','Assignment and more details')}</button></article><div class="head task-editor-actions"><button type="button" data-action="task-cancel-single">${t('Abbrechen','Cancel')}</button><button type="button" class="active" data-action="save" ${this.busy||this.conflict?'disabled':''}>${t('Aufgabe speichern','Save task')}</button></div></form>`;
+  return `<div class="pageintro"><div><h2>${t('Schnelle Aufgabe','Quick task')}</h2><p>${t('Einmalig oder wiederkehrend','One time or recurring')}</p></div></div><form class="single-task-editor quick-task-editor"><article class="task-editor-card task-library-card"><h3>${t('Was steht an?','What needs doing?')}</h3>${this.field(task,'tasks','name',t('Aufgabe','Task'),'text','maxlength="100"')}<div class="quick-task-date" role="group" aria-label="${t('Fälligkeit','Due date')}"><span>${t('Fällig am','Due on')} · ${esc(displayDate(task.due_date))}</span><div class="quick-task-date-actions">${[['today',t('Heute','Today')],['tomorrow',t('Morgen','Tomorrow')]].map(([key,title])=>`<button type="button" data-action="quick-task-date" data-id="${key}" aria-pressed="${selected===key}" class="${selected===key?'active':''}" ${this.busy||this.conflict?'disabled':''}>${title}</button>`).join('')}</div><label class="quick-task-custom-date">${t('Datum wählen','Choose date')}<input type="date" data-quick-task-custom-date value="${esc(task.due_date||today)}" ${this.busy||this.conflict?'disabled':''}></label></div><label class="quick-task-assignee">${t('Zuständigkeit','Assignee')}<select data-kind="tasks" data-id="${esc(task.id)}" data-field="fixed" ${this.busy||this.conflict?'disabled':''}><option value="">${t('Automatisch','Automatic')}</option>${(this.draft?.people||this.data.people||[]).map(person=>`<option value="${esc(person.id)}" ${task.fixed===person.id?'selected':''}>${esc(person.name)}</option>`).join('')}</select></label>${task.project?`<p class="quick-task-context">${esc(task.project)}</p>`:''}<button type="button" data-action="quick-task-repeat">${t('Wiederholung festlegen','Set recurrence')}</button><button type="button" data-action="quick-task-details">${t('Weitere Details','More details')}</button></article><div class="head task-editor-actions"><button type="button" data-action="task-cancel-single">${t('Abbrechen','Cancel')}</button><button type="button" class="active" data-action="save" ${this.busy||this.conflict?'disabled':''}>${t('Aufgabe speichern','Save task')}</button></div></form>`;
  };
  Panel.prototype.myTasksView=function(){
   let html=originalMy.call(this);if(this.taskFocusId||!canCreate(this))return html;
   const action=`<button class="active" data-action="quick-task-today">${t('+ Aufgabe','+ Task')}</button>`;
   const pattern=/<button class="active" data-action="new-task">[^<]*<\/button>/;
   html=pattern.test(html)?html.replace(pattern,action):html.replace('<div class="head task-workspace-actions">','<div class="head task-workspace-actions">'+action);
-  return html.replace(/(<button data-action="catalog">)[^<]*(<\/button>)/,'$1'+t('Aufgabenbibliothek','Task library')+'$2');
+  return html.replace(/(<button data-action="catalog">)[^<]*(<\/button>)/,'$1'+t('Bibliothek','Library')+'$2');
  };
  Panel.prototype.catalog=function(){return originalCatalog.call(this).replace('<p></p>',`<p>${t('Hier liegen alle Aufgaben und Vorlagen. Ohne aktive Planung erscheinen sie nicht im Tagesplan.','All tasks and templates live here. They appear in the daily plan only when scheduling is active.')}</p>`)};
  Panel.prototype.projectView=function(){

@@ -1,4 +1,5 @@
 """Local shopping destinations, product favourites and reusable meal weeks."""
+import re
 from uuid import uuid4
 from datetime import date, timedelta
 from .shopping import CATEGORIES, clean_text, clean_item, change_shopping
@@ -16,6 +17,34 @@ def barcode(value):
     if value and (sum(int(n)*(3 if i%2==0 else 1) for i,n in enumerate(reversed(value[:-1])))+int(value[-1]))%10:
         raise ValueError("Invalid GTIN checksum")
     return value
+
+PRICE_HISTORY_LIMIT = 40
+
+def clean_price_history(value):
+    """Bounded, validated catalog price observations, not purchase records."""
+    if not isinstance(value,list) or len(value)>PRICE_HISTORY_LIMIT:
+        raise ValueError("Invalid price history")
+    rows=[]
+    for row in value:
+        if not isinstance(row,dict): raise ValueError("Invalid price history")
+        day=row.get("date")
+        try:
+            if date.fromisoformat(day).isoformat()!=day: raise ValueError()
+        except (ValueError,TypeError):
+            raise ValueError("Invalid price history date")
+        cents=row.get("price_cents")
+        if type(cents) is not int or not 1<=cents<=100000000: raise ValueError("Invalid price history amount")
+        rows.append({"date":day,"price_cents":cents,"quantity":clean_text(row.get("quantity",""),60),"list_name":clean_text(row.get("list_name",""),80)})
+    return rows
+
+def record_price(data,row,previous,today):
+    history=clean_price_history(previous.get("price_history",[]))
+    # A legacy catalog price has no observation date; never invent one.
+    if row["price_cents"] and (not history or any(row.get(k)!=previous.get(k) for k in ("price_cents","quantity","list_id"))):
+        list_name=next((x["name"] for x in data.get("shopping_lists",[]) if x["id"]==row.get("list_id")),"")
+        observation={"date":today.isoformat(),"price_cents":row["price_cents"],"quantity":row["quantity"],"list_name":list_name}
+        if not history or history[-1]!=observation: history.append(observation)
+    if history: row["price_history"]=history[-PRICE_HISTORY_LIMIT:]
 
 def clean_list(payload):
     name=clean_text(payload.get("name",""),80,True)
@@ -41,11 +70,52 @@ def week_copy_preview(data,start,today):
         items.append(values); occupied.add(key)
     return {"items":items,"skipped":skipped,"revision":data["revision"],"week":start.isoformat(),"source_week":source.isoformat()}
 
+def clean_store(payload):
+    row=clean_list(payload)
+    zone=clean_text(payload.get('zone',''),200)
+    if zone and not re.fullmatch(r'zone\.[a-z0-9_]+',zone): raise ValueError('Invalid HA zone')
+    person=clean_text(payload.get('person',''),100)
+    list_id=clean_text(payload.get('list_id',''),100)
+    enabled=payload.get('enabled',False)
+    if type(enabled) is not bool or enabled and not (zone and person): raise ValueError('Zone and recipient required')
+    return {**row,'zone':zone,'person':person,'list_id':list_id,'enabled':enabled}
+
+def store_zone_jobs(data, inside, previous, sent, day, clock, quiet):
+    """Observe entry transitions only. No location history is persisted."""
+    people={p['id']:p for p in data.get('people',[])}
+    jobs=[]; current={}
+    for store in data.get('shopping_stores',[]):
+        if not store.get('enabled'): continue
+        person=people.get(store['person'],{}); entity=person.get('entity',''); cfg=person.get('reminder',{})
+        key=(store['id'],store['zone'],entity)
+        value=inside(store['zone'],entity)
+        if value is None: continue
+        current[key]=value
+        if not value or previous.get(key) is not False or sent.get(store['id'])==day or not cfg.get('enabled') or cfg.get('home_only') or quiet(cfg,clock): continue
+        if any(a['start']<=day<=a['end'] for a in person.get('absences',[])): continue
+        count=sum(not x.get('done') and x.get('list_id','')==store['list_id'] for x in data.get('shopping',[]))
+        if count and re.fullmatch(r'mobile_app_[a-z0-9_]{1,120}',cfg.get('service','')): jobs.append({'store_id':store['id'],'service':cfg['service'],'name':store['name'],'count':count,'person':person['id'],'zone':store['zone'],'entity':entity,'list_id':store['list_id'],'language':cfg.get('language','auto')})
+    return current,jobs
+
 def change_catalog(data,p,today):
     action=p.get("action")
     lists=data.setdefault("shopping_lists",[])
     products=data.setdefault("shopping_products",[])
     templates=data.setdefault("meal_templates",[])
+    if action in ('store_add','store_edit','store_delete'):
+        stores=data.setdefault('shopping_stores',[])
+        if action=='store_delete':
+            if p.get('confirmation')!='DELETE': raise ValueError('Confirmation required')
+            stores.remove(lookup(stores,p.get('id'))); return
+        row=clean_store(p)
+        validate_list(data,row['list_id'])
+        if row['enabled'] and not any(x['id']==row['person'] and x.get('entity','').startswith('person.') and x.get('reminder',{}).get('enabled') for x in data.get('people',[])): raise ValueError('Person requires HA entity and enabled notifications')
+        if any(x['name'].casefold()==row['name'].casefold() and x['id']!=p.get('id') for x in stores): raise ValueError('Duplicate store')
+        if action=='store_add':
+            if len(stores)>=30: raise ValueError('Store limit')
+            stores.append({'id':uuid4().hex,**row})
+        else: lookup(stores,p.get('id')).update(row)
+        return
     if action=="list_add":
         if len(lists)>=30: raise ValueError("List limit")
         row=clean_list(p)
@@ -62,6 +132,8 @@ def change_catalog(data,p,today):
             for item in data.get(group,[]):
                 if item.get("list_id")==row["id"]: item["list_id"]=""
         lists.remove(row)
+        for profile in data.get("shopping_stores",[]):
+            if profile.get("list_id")==row["id"]: profile.update(list_id="",enabled=False)
     elif action in ("product_add","product_edit"):
         row=clean_item(p)
         validate_list(data,row.get("list_id",""))
@@ -77,8 +149,12 @@ def change_catalog(data,p,today):
         if row["barcode"] and any(x.get("barcode")==row["barcode"] and x["id"]!=p.get("id") for x in products): raise ValueError("Duplicate barcode")
         if action=="product_add":
             if len(products)>=500: raise ValueError("Product limit")
+            record_price(data,row,{},today)
             products.append({"id":uuid4().hex,**row})
-        else: lookup(products,p.get("id")).update(row)
+        else:
+            previous=lookup(products,p.get("id"))
+            record_price(data,row,previous,today)
+            previous.update(row)
     elif action=="product_delete":
         if p.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         products.remove(lookup(products,p.get("id")))

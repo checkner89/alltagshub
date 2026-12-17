@@ -50,3 +50,61 @@ add_shopping_item:
       example: 2 Liter
       selector:
         text:
+
+connected_overview:
+  fields: {}
+connected_preview:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+connected_confirm:
+  fields:
+    confirmation_token:
+      required: true
+      selector:
+        text:
+    confirmed:
+      required: true
+      selector:
+        boolean:
+
+connected_audit:
+  fields: {}
+
+connected_mcp_configure:
+  fields:
+    enabled:
+      required: true
+      selector:
+        boolean:
+connected_calendar_overview:
+  fields:
+    calendars:
+      required: true
+      selector:
+        entity:
+          domain: calendar
+          multiple: true
+connected_todo_preview:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: todo
+    list_id:
+      required: false
+      selector:
+        text:
+connected_todo_apply:
+  fields:
+    ticket:
+      required: true
+      selector:
+        text:
+    confirmed:
+      required: true
+      selector:
+        boolean:

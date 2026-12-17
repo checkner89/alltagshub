@@ -41,6 +41,24 @@ class KitchenTests(unittest.TestCase):
         self.assertEqual(len(self.data["shopping"]),1)
         self.assertEqual(self.data["shopping"][0]["custom_category"],"Breakfast")
         self.assertEqual(self.data["shopping"][0]["list_id"],rid)
+    def test_catalog_price_history_and_backup(self):
+        rid=self.make_list()
+        self.catalog("product_add",name="Milk",quantity="1 l",list_id=rid,price_cents=125)
+        p=self.data["shopping_products"][0]
+        self.assertEqual(p["price_history"],[{"date":"2026-11-30","price_cents":125,"quantity":"1 l","list_name":"REWE"}])
+        self.today=date(2026,12,1)
+        self.catalog("product_edit",**{**p,"favorite":False})
+        self.assertEqual(len(p["price_history"]),1)
+        self.catalog("product_edit",**{**p,"price_cents":139,"price_history":[{"invalid":True}]})
+        self.assertEqual([x["price_cents"] for x in p["price_history"]],[125,139])
+        self.catalog("product_edit",**{**p,"price_cents":0})
+        self.assertEqual(len(p["price_history"]),2)
+        restored=validated(export_data(self.data,"shopping"),"shopping",planner.initial(),self.today)
+        self.assertEqual(restored["shopping_products"],self.data["shopping_products"])
+        from household_test.kitchen_catalog import clean_price_history
+        for bad in ([{"date":"invalid","price_cents":1}],[{"date":"2026-12-01","price_cents":True}],[{}]*41):
+            with self.assertRaises(ValueError): clean_price_history(bad)
+
     def test_stock_warning_target_consume_and_no_duplicates(self):
         rid=self.make_list()
         change_pantry(self.data,{"action":"pantry_add","name":"Rice","quantity":5,"minimum":2,"warning":4,"target":6,"unit":"kg","list_id":rid,"auto_restock":True},True,self.today)
@@ -54,6 +72,58 @@ class KitchenTests(unittest.TestCase):
         self.assertEqual(self.data["pantry_history"][-1]["kind"],"consume")
         with self.assertRaises(ValueError): change_pantry(self.data,{"action":"pantry_consume","id":item["id"],"amount":2},True,self.today)
         self.assertEqual(item["quantity"],1)
+    def test_grouped_stock_restock_compatible_units_and_dates(self):
+        from household_test.pantry import pantry_view
+        def add(**kw):
+            change_pantry(self.data,{"action":"pantry_add","name":"Rice","quantity":0,"minimum":0,"unit":"g",**kw},True,self.today)
+            return self.data["pantry"][-1]
+        other=add(quantity=700)
+        add(quantity=1000,expiry="2026-11-29")
+        add(quantity=12,unit="piece")
+        main=add(quantity=0.5,unit="kg",minimum=1,target=2,auto_restock=True)
+        self.assertEqual(self.data.get("shopping",[]),[])
+        self.assertEqual(pantry_view(self.data,self.today)[-1]["stock_quantity"],1.2)
+        with self.assertRaises(ValueError):
+            change_pantry(self.data,{"action":"pantry_restock","id":main["id"]},True,self.today)
+        change_pantry(self.data,{"action":"pantry_consume","id":other["id"],"amount":300},True,self.today)
+        self.assertEqual(self.data["shopping"][0]["quantity"],"1.1 kg")
+        change_pantry(self.data,{"action":"pantry_consume","id":other["id"],"amount":100},True,self.today)
+        self.assertEqual(len(self.data["shopping"]),1)
+        self.assertEqual(len(self.data["pantry"]),4)
+        self.assertNotIn("stock_quantity",main)
+
+    def test_freezer_storage_and_explicit_thaw_reminders(self):
+        payload={"action":"pantry_add","name":"Peas","unit":"g","quantity":250,"storage":"freezer","frozen_on":"2026-11-29","location":"Drawer 1"}
+        change_pantry(self.data,payload,True,self.today)
+        lot=self.data["pantry"][0]
+        self.assertEqual((lot["storage"],lot["frozen_on"]),("freezer","2026-11-29"))
+        restored=validated(export_data(self.data,"pantry"),"pantry",planner.initial(),self.today)
+        self.assertEqual(restored["pantry"],self.data["pantry"])
+        for bad in ({"storage":"fridge"},{"frozen_on":"2026-12-01"},{"storage":"unknown"}):
+            with self.assertRaises(ValueError): change_pantry(self.data,{**payload,**bad},True,self.today)
+        reminder={"action":"pantry_thaw_reminder","id":lot["id"],"revision":self.data["revision"],"date":"2026-12-01","time":"18:00","note":"For dinner"}
+        for bad in ({"revision":-1},{"date":"2026-11-29"},{"time":"25:00"}):
+            with self.assertRaises(ValueError): change_pantry(self.data,{**reminder,**bad},True,self.today)
+        change_pantry(self.data,reminder,True,self.today)
+        self.assertEqual(self.data["household_reminders"][0]["title"],"Auftauen / Thaw: Peas")
+        self.assertIn("Drawer 1",self.data["household_reminders"][0]["note"])
+        self.assertEqual(lot["quantity"],250)
+        with self.assertRaises(ValueError): change_pantry(self.data,reminder,True,self.today)
+        for role in access_policy.RESTRICTED:
+            self.assertFalse(access_policy.can_change({"role":role,"managed":False,"others":False},"pantry_thaw_reminder"))
+
+    def test_offline_conflict_preserves_changed_rows(self):
+        from household_test.shopping import offline_conflict
+        data={"shopping":[{"id":"s","name":"Milk","quantity":"1 l","done":False}]}
+        payload={"action":"shopping_toggle","id":"s","done":True,"offline_base":{"name":"Milk","quantity":"1 l","done":False}}
+        self.assertFalse(offline_conflict(data,payload))
+        data["shopping"][0]["done"]=True
+        self.assertFalse(offline_conflict(data,payload))
+        data["shopping"][0]["quantity"]="2 l"
+        self.assertTrue(offline_conflict(data,payload))
+        self.assertTrue(offline_conflict({"shopping":[]},payload))
+        with self.assertRaises(ValueError): offline_conflict(data,{**payload,"offline_base":{"done":"yes"}})
+
     def test_template_copy_and_idempotency(self):
         self.data["people"]=[{"id":"p"}]
         change_meals(self.data,{"action":"meal_add","date":"2026-11-30","slot":"dinner","title":"Pasta","servings":2,"cook_id":"p"},self.today)

@@ -173,4 +173,5 @@
     <string name="shopping_backup_restore_help">Sicherungspasswort eingeben. Vor dem Ersetzen der aktuellen Liste bestätigen.</string>
     <string name="shopping_backup_invalid">Mindestens 12 übereinstimmende Zeichen eingeben.</string>
     <string name="shopping_backup_saved">Verschlüsselte Einkaufssicherung exportiert.</string>
+    <string name="native_share_recipe">Rezept kopieren und öffnen</string>
 </resources>

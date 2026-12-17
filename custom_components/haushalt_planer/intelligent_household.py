@@ -7,7 +7,7 @@ from datetime import date
 from fractions import Fraction
 import re
 import unicodedata
-from .planner import effective_people, available_on, closed, monday
+from .planner import effective_people, available_on, closed, monday, eligible_for, presence_status, preferences, on_vacation, dependency_blockers
 from .ingredients import ingredient_report
 
 def normalize(text):
@@ -20,8 +20,10 @@ def dietary_rules(data, ids):
     if not set(ids)<=people.keys():
         raise ValueError("Unknown food profile")
     rules={k:set() for k in ("avoid","dislike","prefer","style")}
+    rules["allergen_codes"]=set()
     for pid in set(ids):
-        for key in rules:
+        rules["allergen_codes"].update(people[pid].get("food",{}).get("allergen_codes",[]))
+        for key in ("avoid","dislike","prefer","style"):
             value=people[pid].get("food",{}).get(key,"")
             rules[key].update(normalize(v) for v in re.split(r"[,;\n]+",value) if normalize(v))
     return rules
@@ -29,10 +31,14 @@ def dietary_rules(data, ids):
 def review_recipe(recipe,rules):
     # Substring match also catches compound words; not a complete allergen database.
     text=normalize(" ".join([recipe.get("title",""),recipe.get("ingredients",""),recipe.get("notes",""),recipe.get("instructions",""),recipe.get("text","")]))
-    return {"excluded":any(v in text for v in rules["avoid"]),
+    declaration=recipe.get("allergens") or {}
+    codes=set(rules.get("allergen_codes",[]))
+    declared=set(declaration.get("contains",[]))|set(declaration.get("may_contain",[]))
+    match=bool(codes&declared)
+    return {"excluded":match or any(v in text for v in rules["avoid"]),
             "disliked":any(v in text for v in rules["dislike"]),
             "preferred":sum(v in text for v in rules["prefer"]),
-            "review":bool(rules["avoid"] or rules["style"])}
+            "review":bool(rules["avoid"] or rules["style"] or codes), "allergen_conflict":match, "allergen_review":bool(codes)}
 
 def filtered_recipes(data,ids):
     rules=dietary_rules(data,ids)
@@ -51,7 +57,7 @@ def shopping_preview(data,start,today,suggestions):
             "total":sum(r["missing"]>0 and not r["unit_conflict"] for r in report["items"]),
             "manual":report["manual_count"]+len(report["missing_recipes"])}
 
-def task_advice(data,today,limit=20):
+def task_advice(data,today,limit=20,presence=None):
     if type(limit) is not int or not 1<=limit<=30: raise ValueError("Invalid limit")
     rows=data.get("weeks",{}).get(monday(today).isoformat(),[])
     people={p["id"]:p for p in effective_people(data)}
@@ -68,20 +74,23 @@ def task_advice(data,today,limit=20):
     result=[]
     for r in rows:
         t=tasks.get(r["task"],{})
-        if closed(r) or not t: continue
+        if closed(r) or not t or dependency_blockers(data,r): continue
         due=date.fromisoformat(r["date"])
         priority=t.get("priority","normal")
         rank=(0 if due<today else 1 if due==today else 2, {"high":0,"normal":1,"low":2}.get(priority,1),due,r["id"])
         choices=[]
         current=people.get(r.get("person"))
         # Never suggest changing completed, historical, manual or fixed assignments.
-        if due>=today and not r.get("manual") and not t.get("fixed"):
+        if due>=today and not r.get("manual") and t.get('allocation')!='pool' and t.get('assignment_kind')!='device' and (not t.get('fixed') or t.get('substitutes')) and not on_vacation(data,due):
             for pid,p in people.items():
-                if pid==r.get("person") or not available_on(p,due): continue
+                if pid==r.get('person') or not eligible_for(t,p,due,True): continue
+                if due==today and p.get('presence_planning') and presence_status(p,presence)!='home': continue
+                if t.get('fixed') and current and eligible_for(t,current,due) and not (due==today and current.get('presence_planning') and presence_status(current,presence)=='away'): continue
                 after=loads[pid]+r["minutes"]
                 if p.get("budget") and after>p["budget"]: continue
                 target_score=score(p,after)
-                if current:
+                current_unavailable=current and (not available_on(current,due) or due==today and current.get('presence_planning') and presence_status(current,presence)=='away')
+                if current and not current_unavailable:
                     before_gap=abs(score(current,loads[current["id"]])-score(p,loads[pid]))
                     after_gap=abs(score(current,loads[current["id"]]-r["minutes"])-target_score)
                     if target_score>=score(current,loads[current["id"]]) or after_gap>=before_gap: continue
@@ -96,9 +105,29 @@ def task_advice(data,today,limit=20):
                                 "after":after,"budget":people[pid].get("budget",0),
                                 "day_before":day_load,"day_after":day_load+r["minutes"],
                                 "source_before":loads[current["id"]] if current else None,
-                                "source_after":loads[current["id"]]-r["minutes"] if current else None}
+                                "source_after":loads[current["id"]]-r["minutes"] if current else None,
+                                "reason":"substitute" if t.get('fixed') and pid!=t['fixed'] else "presence" if current and due==today and current.get('presence_planning') and presence_status(current,presence)=='away' else "fair"}
         result.append((rank,entry))
     return [entry for _,entry in sorted(result,key=lambda x:x[0])[:limit]]
+
+def fairness_summary(data,today):
+    """Separate scheduled and completed effort; do not infer actual work."""
+    week=monday(today)
+    people={p['id']:{'id':p['id'],'name':p['name'],'budget':p.get('budget',0),'planned':0,'history_planned':0,'history_completed':0,'actual':0,'actual_recorded':0} for p in effective_people(data)}
+    from datetime import timedelta
+    for key,rows in data['weeks'].items():
+        if not (week-timedelta(weeks=4)).isoformat()<=key<=week.isoformat(): continue
+        for r in rows:
+            member=people.get(r.get('person'))
+            if not member or r.get('skipped'): continue
+            if key==week.isoformat(): member['planned']+=r['minutes']
+            else:
+                member['history_planned']+=r['minutes']
+                if r.get('done'):
+                    member['history_completed']+=r['minutes']
+                    if type(r.get('actual_minutes')) is int:
+                        member['actual']+=r['actual_minutes'];member['actual_recorded']+=1
+    return list(people.values())
 
 def device_signals(data,read_state,allowed):
     result=[]

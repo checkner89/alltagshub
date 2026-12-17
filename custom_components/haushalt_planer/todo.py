@@ -7,7 +7,7 @@ from datetime import date
 from .bridge_entity import BridgeEntity
 from .ha_bridge import shopping_todo_items, split_summary, task_todo_items
 from .shopping import change_shopping
-from .planner import toggle_done
+from .planner import toggle_done,complete_checked
 
 
 async def async_setup_entry(hass,entry,async_add_entities):
@@ -70,6 +70,6 @@ class TaskTodo(BridgeEntity,TodoListEntity):
             if item.summary and item.summary!=row.get('name'): raise ValueError('Rename tasks in Alltagshub.')
             done=item.status==TodoItemStatus.COMPLETED
             if done!=bool(row.get('done')):
-                toggle_done(row,done,dt_util.now())
+                complete_checked(data,row,done,dt_util.now())
                 if done: row['completion_source']='todo'
         await self.apply(mutate,'todo')

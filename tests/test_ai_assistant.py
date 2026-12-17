@@ -12,6 +12,19 @@ class AIAssistantTests(unittest.TestCase):
     def setUp(self):
         self.payload={"mode":"recipe","entity":"ai_task.example","text":"Pasta for 2","language":"en","consent":True}
 
+    def test_weekly_brief_only_accepts_bounded_aggregate_days(self):
+        day={"open_tasks":3,"unassigned":1,"planned_minutes":30,"available_members":2,"preview":0}
+        counts={"days":[day]*7,"expiring_lots":1}
+        p={**self.payload,"mode":"weekly_brief","text":json.dumps(counts)}
+        mode,entity,data=ai.request_data(p)
+        self.assertEqual(mode,"weekly_brief")
+        for bad in ({**counts,"private_note":"secret"},{"days":[day]*6},{"days":[{**day,"name":"Person"}]*7},{"days":[{**day,"preview":True}]*7}):
+            with self.assertRaises(ValueError): ai.request_data({**p,"text":json.dumps(bad)})
+        with self.assertRaises(ValueError): ai.request_data({**p,"consent":False})
+        row={"title":"Review workload","note":"Consider available members"}
+        self.assertEqual(ai.parse_result(mode,{"data":{"items":[row]}}),{"items":[row]})
+        with self.assertRaises(ValueError): ai.parse_result(mode,{"data":{"items":[{**row,"action":"write"}]}})
+
     def test_answers_in_the_interface_language(self):
         for code,name in (("pl","Polish"),("sv","Swedish"),("it","Italian")):
             _,_,data=ai.request_data({**self.payload,"language":code})

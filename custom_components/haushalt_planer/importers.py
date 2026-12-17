@@ -7,12 +7,15 @@ Pure mapping helpers without HA imports:
 - Pasted lines (for example a list copied out of Cozi) become shopping items.
 """
 import re
+from datetime import date
 from urllib.parse import urlsplit
 
 from .recipes import FIELDS, clean_recipe
 
 MAX_MEALIE=500
 MAX_ITEMS=200
+MAX_MEALIE_IMAGE=8*1024*1024
+MAX_MEALIE_PHOTOS=64*1024*1024
 
 
 def clean_base_url(value):
@@ -53,8 +56,16 @@ def _ingredient(row):
     return ' '.join(x for x in (qty,unit,food) if x)
 
 
+def mealie_image_path(raw):
+    """Fixed same-instance endpoint; reject path traversal and arbitrary image URLs."""
+    rid=raw.get('id') if isinstance(raw,dict) else None
+    if not isinstance(rid,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',rid):
+        return ''
+    return '/api/media/recipes/'+rid+'/images/original.webp'
+
+
 def mealie_recipe(raw):
-    """One Mealie recipe detail -> clean Alltagshub recipe (without photos) plus its source id."""
+    """One Mealie recipe detail -> clean Alltagshub recipe plus its source id."""
     if not isinstance(raw,dict): raise ValueError('Ungültiges Mealie-Rezept.')
     source=raw.get('id') or raw.get('slug')
     if not isinstance(source,str) or not source.strip(): raise ValueError('Mealie-Rezept ohne ID.')
@@ -70,6 +81,16 @@ def mealie_recipe(raw):
             title=_text(note.get('title'),200); text=_text(note.get('text'),2000)
             notes.append(f'{title}: {text}' if title and text else title or text)
     cook=raw.get('performTime') or raw.get('cookTime')
+    nutrition=raw.get('nutrition')
+    nutrition_text='\n'.join(f'{key}: {val}' for key,val in nutrition.items() if isinstance(key,str) and isinstance(val,(str,int,float)) and not isinstance(val,bool) and str(val).strip()) if isinstance(nutrition,dict) else ''
+    metadata={}
+    rating=raw.get('rating')
+    if type(rating) in (int,float) and 0<=rating<=5:
+        metadata['rating']=int(rating+0.5)
+    last=raw.get('lastMade')
+    if isinstance(last,str) and re.match(r'^\d{4}-\d{2}-\d{2}(?:$|T)',last):
+        try: metadata['cooked_dates']=[date.fromisoformat(last[:10]).isoformat()]
+        except ValueError: pass
     value={
         'title':_text(raw.get('name'),FIELDS['title']),
         'text':_text(raw.get('description'),FIELDS['text']),
@@ -80,23 +101,42 @@ def mealie_recipe(raw):
         'ingredients':'\n'.join(x for x in map(_ingredient,raw.get('recipeIngredient') or []) if x)[:FIELDS['ingredients']],
         'instructions':'\n\n'.join(x for x in steps if x)[:FIELDS['instructions']],
         'notes':'\n'.join(x for x in notes if x)[:FIELDS['notes']],
-        'nutrition':'',
+        'nutrition':nutrition_text[:FIELDS['nutrition']],
         'link':_text(raw.get('orgURL'),FIELDS['link']),
-        'categories':list(dict.fromkeys(_names(raw.get('recipeCategory'))+_names(raw.get('tags'))))[:30],
+        'categories':_names(raw.get('recipeCategory'))[:30],
+        'tags':_names(raw.get('tags'))[:30],
+        'tools':_names(raw.get('tools'))[:30],
+        **metadata,
         'favorite':False,'wantToCook':False,'images':[],
     }
     return 'mealie:'+source.strip()[:200],clean_recipe(value)
 
 
-def add_recipes(data,incoming,new_id):
-    """Append mapped recipes; ones imported before (same source id) are skipped."""
+def add_recipes(data,incoming,new_id,media=None,photos=None):
+    """Append mapped recipes and optionally restore missing covers; never overwrite local edits."""
     items=data.setdefault('recipes',[])
-    known={x.get('mela_id') for x in items}
+    known={x.get('mela_id'):x for x in items}
     report={'added':0,'duplicates':0}
+    if photos is not None:
+        report.update(images_added=0,images_restored=0,images_skipped=0)
+    # Check capacity before touching the media store.
+    if len(items)+len({source for source,_ in incoming if source not in known})>2000:
+        raise ValueError('Maximal 2000 Rezepte möglich.')
     for source,recipe in incoming:
-        if source in known: report['duplicates']+=1; continue
-        if len(items)>=2000: raise ValueError('Maximal 2000 Rezepte möglich.')
-        items.append({'id':new_id(),'mela_id':source,**recipe}); known.add(source); report['added']+=1
+        existing=known.get(source)
+        if existing is not None:
+            report['duplicates']+=1
+            item=existing
+        else:
+            item={'id':new_id(),'mela_id':source,**recipe,'images':list(recipe.get('images',[]))}
+            items.append(item); known[source]=item; report['added']+=1
+        if photos is not None and not item.get('images') and source in photos:
+            try:
+                ref=media.save(photos[source])
+                item['images']=[ref]
+                report['images_restored' if existing is not None else 'images_added']+=1
+            except (ValueError,OSError):
+                report['images_skipped']+=1
     return report
 
 

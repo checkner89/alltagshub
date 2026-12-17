@@ -16,10 +16,10 @@ ROLES=("legacy","member","child","guest","kiosk","display","blocked")
 RESTRICTED=frozenset(("child","guest","kiosk","display","blocked"))
 SHARED_ACTIONS=frozenset(("toggle","task_add","absence_add","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
-    "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard",
-    "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield",
-    "meal_add","meal_edit","meal_delete","meal_shop","meal_recipe_add",
-    "list_add","list_edit","list_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
+    "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard","pantry_thaw_reminder",
+    "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield","recipe_cooked","recipe_cook_consume","recipe_bulk_edit","recipe_cookbook_add","recipe_cookbook_delete","recipe_food_add","recipe_food_edit","recipe_food_merge",
+    "meal_prep_reminder","meal_add","meal_edit","meal_delete","meal_shop","meal_recipe_add","meal_batch_add",
+    "list_add","list_edit","list_delete","store_add","store_edit","store_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_cancel","timer_ack"))
 ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog"))
@@ -60,6 +60,8 @@ def profile_for(policy,user):
     return {"role":role,"managed":role not in ("legacy","blocked") and bool(row.get("managed",False)),
             "others":role=="legacy" or (role=="member" and row.get("others") is True),
             "avatar":row.get("avatar","default"),"display_name":row.get("display_name",""),
+            **({"guest_list_id":row.get("guest_list_id","")} if role=="guest" else {}),
+            **({"child_help":row.get("child_help") is True} if role=="child" else {}),
             **({"child_wallet":row.get("child_wallet") is True} if role=="child" else {}),
             **({"child_dashboard":row.get("child_dashboard","classic") if row.get("child_dashboard","classic") in CHILD_DASHBOARDS else "classic"} if role=="child" else {})}
 
@@ -91,6 +93,8 @@ def access_view(profile,person_id=""):
     return {"role":role,"managed":profile["managed"],"restricted":role in RESTRICTED,
             "others":profile["others"],"avatar":profile.get("avatar","default"),
             "display_name":profile.get("display_name",""),"person_id":person_id,
+            **({"guest_list_id":profile.get("guest_list_id","")} if role=="guest" else {}),
+            **({"child_help":profile.get("child_help") is True} if role=="child" else {}),
             **({"child_wallet":profile.get("child_wallet") is True} if role=="child" else {}),
             "actions":sorted(a for a in SHARED_ACTIONS|ADMIN_ACTIONS if can_change(profile,a,person_id,{"person":person_id})),
             **({"child_dashboard":profile.get("child_dashboard","classic")} if role=="child" else {})}
@@ -100,9 +104,9 @@ def public_profile(policy,user):
     stored=policy.get("profiles",{}).get(user.id,{})
     return {"id":user.id,"name":user.name or user.id,"is_admin":bool(user.is_admin),**row,
             "role":row["role"] if user.is_admin else stored.get("role","legacy"),"effective_role":row["role"],
-            "guest_until":stored.get("guest_until",""),"managed":bool(stored.get("managed",False)) if not user.is_admin else False,
+            "guest_until":stored.get("guest_until",""),"guest_list_id":stored.get("guest_list_id",""),"managed":bool(stored.get("managed",False)) if not user.is_admin else False,
             "has_password":bool(stored.get("password_hash")),
-            "child_dashboard":row.get("child_dashboard","classic"),"child_wallet":row.get("child_wallet") is True}
+            "child_dashboard":row.get("child_dashboard","classic"),"child_wallet":row.get("child_wallet") is True,"child_help":row.get("child_help") is True}
 
 def _text(v,limit,required=False):
     if not isinstance(v,str) or len(v)>limit or (required and not v.strip()): raise ValueError("Invalid text")
@@ -117,17 +121,20 @@ def set_profile(policy,user,payload):
     if avatar not in ("default","green","blue","purple","orange","slate"): raise ValueError("Invalid avatar")
     profiles=policy["profiles"]; old=profiles.get(user.id,{})
     if user.id not in profiles and len(profiles)>=MAX_PROFILES: raise ValueError("Profile limit")
-    guest_until=""
+    guest_until=""; guest_list_id=""
     if role=="guest":
         guest_until=_text(payload.get("guest_until",""),64,True)
         until=datetime.fromisoformat(guest_until)
         if until.tzinfo is None or until<=datetime.now(timezone.utc): raise ValueError("Guest expiry must be in the future")
         guest_until=until.astimezone(timezone.utc).isoformat()
+        guest_list_id=_text(payload.get("guest_list_id",old.get("guest_list_id","")),100)
     mode=payload.get("child_dashboard",old.get("child_dashboard","classic"))
     if not isinstance(mode,str) or mode not in CHILD_DASHBOARDS: raise ValueError("Invalid child dashboard")
+    help_enabled=payload.get("child_help",old.get("child_help",False))
+    if type(help_enabled) is not bool: raise ValueError("Invalid help preference")
     wallet=payload.get("child_wallet",old.get("child_wallet",False))
     if type(wallet) is not bool: raise ValueError("Invalid wallet preference")
-    row={**old,"child_wallet":wallet and role=="child","child_dashboard":mode if role=="child" else "classic","guest_until":guest_until,"role":role,"managed":managed and role not in ("legacy","blocked"),
+    row={**old,"child_help":help_enabled and role=="child","child_wallet":wallet and role=="child","child_dashboard":mode if role=="child" else "classic","guest_until":guest_until,"guest_list_id":guest_list_id,"role":role,"managed":managed and role not in ("legacy","blocked"),
          "others":others and role=="member","avatar":avatar,"display_name":_text(payload.get("display_name",""),80)}
     if row==old: return False
     profiles[user.id]=row; policy["revision"]+=1
@@ -175,6 +182,24 @@ def device_status(policy,rid,status,revision):
     if status=="revoked": row["credential_hash"]=""
     return True
 
+def guest_list_available(data,profile):
+    rid=profile.get("guest_list_id","")
+    return isinstance(rid,str) and (not rid or any(x["id"]==rid for x in data.get("shopping_lists",[])))
+
+def guest_shopping_payload(data,profile,payload):
+    """Enforce a single list on every guest write, including queued replays."""
+    if profile["role"]!="guest": return payload
+    if not guest_list_available(data,profile): raise PermissionError("Guest list unavailable")
+    rid=profile.get("guest_list_id","")
+    if payload.get("action")=="shopping_add":
+        if payload.get("list_id",rid)!=rid: raise PermissionError("List not shared")
+        # Guests cannot inject private recipe provenance or arbitrary metadata.
+        return {**{k:v for k,v in payload.items() if k in ("action","name","quantity","request_id","expected_revision")},"list_id":rid}
+    if payload.get("action")=="shopping_toggle":
+        row=next((x for x in data.get("shopping",[]) if x["id"]==payload.get("id")),None)
+        if not row or row.get("list_id","")!=rid: raise PermissionError("List not shared")
+    return payload
+
 def restricted_snapshot(data,today,profile,person):
     """Minimal allowlisted projection for shared devices. Never copy raw rows."""
     role=profile["role"]; stamp=today.isoformat()
@@ -193,7 +218,7 @@ def restricted_snapshot(data,today,profile,person):
                 tasks.append(task)
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
-        shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[])]
+        shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[]) if role!="guest" or guest_list_available(data,profile) and x.get("list_id","")==profile.get("guest_list_id","")]
     return {**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.80.0","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
                            **({"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True),

@@ -42,6 +42,12 @@ class PolicyTests(unittest.TestCase):
         self.assertFalse(p.can_endpoint(p.profile_for(self.policy,user("inactive",active=False)),"get"))
         self.assertFalse(p.can_endpoint(p.profile_for(self.policy,user("system",system=True)),"get"))
         with self.assertRaises(ValueError): p.set_profile(self.policy,self.admin,{"revision":0,"role":"blocked"})
+    def test_child_help_opt_in(self):
+        self.assertFalse(p.access_view(self.role("child"))["child_help"])
+        self.assertTrue(p.access_view(self.role("child",child_help=True))["child_help"])
+        with self.assertRaises(ValueError): self.role("child",child_help="yes")
+        self.assertNotIn("child_help",p.access_view(self.role("member")))
+
     def test_own_task_policy(self):
         member=self.role("member")
         self.assertTrue(p.can_change(member,"toggle","p",{"person":"p"}))
@@ -76,6 +82,24 @@ class PolicyTests(unittest.TestCase):
             if role=="child": self.assertEqual([x["id"] for x in out["tasks"]],["a"])
             if role=="display": self.assertEqual(out["shopping"],[])
         self.assertEqual(data["shopping"][0]["note"],"secret")
+    def test_guest_list_scope_read_write_and_revocation(self):
+        profile=self.role("guest",guest_list_id="shared")
+        data={"revision":1,"weeks":{},"shopping_lists":[{"id":"shared"},{"id":"private"}],"shopping":[{"id":"a","name":"Milk","quantity":"1","done":False,"list_id":"shared"},{"id":"b","name":"SECRET","quantity":"1","done":False,"list_id":"private"},{"id":"c","name":"Default","quantity":"","done":False}]}
+        view=p.restricted_snapshot(data,date(2026,12,1),profile,"")
+        self.assertEqual([x["id"] for x in view["shopping"]],["a"])
+        self.assertNotIn("SECRET",repr(view))
+        add=p.guest_shopping_payload(data,profile,{"action":"shopping_add","name":"Bread","recipe_sources":[{"title":"Injected"}]})
+        self.assertEqual(add["list_id"],"shared")
+        self.assertNotIn("recipe_sources",add)
+        for payload in ({"action":"shopping_add","name":"Bread","list_id":"private"},{"action":"shopping_toggle","id":"b","done":True},{"action":"shopping_toggle","id":"c","done":True}):
+            with self.assertRaises(PermissionError): p.guest_shopping_payload(data,profile,payload)
+        p.guest_shopping_payload(data,profile,{"action":"shopping_toggle","id":"a","done":True})
+        data["shopping_lists"].pop(0)
+        self.assertEqual(p.restricted_snapshot(data,date(2026,12,1),profile,"")["shopping"],[])
+        with self.assertRaises(PermissionError): p.guest_shopping_payload(data,profile,{"action":"shopping_add","name":"Bread"})
+        self.role("blocked")
+        self.assertFalse(p.can_endpoint(p.profile_for(self.policy,self.user),"get"))
+
     def test_child_routine_projection_is_own_task_only(self):
         data={"revision":1,"weeks":{"w":[{"id":"a","person":"p","name":"Own","date":"2026-12-06","done":False,"checklist":["Dress","Brush teeth"],"checklist_done":["Dress"],"description":"SECRET"},
              {"id":"b","person":"q","name":"Other","date":"2026-12-06","done":False,"checklist":["OTHER-SECRET"],"checklist_done":[]}]},"settings":{}}
@@ -366,6 +390,8 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.results[-1][1]["balance_cents"],0)
         await call(kid,"ws_reward","wallet_wish_add",user_id=other.id,revision=1,title="Book",cents=1000)
         self.assertEqual(self.results[-1][1]["wishes"][0]["title"],"Book")
+        await call(kid,"ws_platform","family_notice_add",revision=0,title="Unauthorized",message="No")
+        self.assertEqual(self.errors[-1][1],"unauthorized")
         await call(kid,"ws_platform","family_goal_add",revision=0,title="Walk",target=4)
         self.assertEqual(self.errors[-1][1],"unauthorized")
         await call(admin,"ws_platform","family_activity_add",revision=0,title="Walk",date="2026-12-07",kind="walk",route="https://www.komoot.com/tour/123",token="unlocked")

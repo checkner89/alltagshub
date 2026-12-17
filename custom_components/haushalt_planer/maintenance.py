@@ -1,5 +1,6 @@
 """Maintenance reminders with explicit completion and retained history."""
 from calendar import monthrange
+from statistics import median_low
 from datetime import date,timedelta
 from uuid import uuid4
 import re
@@ -47,14 +48,20 @@ def clean_entry(data,payload):
     every=payload.get('counter_every',0)
     if isinstance(every,bool) or not isinstance(every,(int,float)) or not 0<=every<=1000000: raise ValueError('Ungültiger Zählerwert.')
     if every and not entity: raise ValueError('Für die Zählerwartung bitte eine Entität wählen.')
-    return {'name':name,'category':category,'unit':unit,'interval':interval,'due':due,'room_id':room,'room_name':rooms.get(room,''),'entity':entity,'note':txt(payload.get('note',''),1000),'counter_every':every}
+    mode=payload.get('threshold_mode','none')
+    if mode not in ('none','above','below'): raise ValueError('Invalid sensor threshold mode')
+    threshold=counter_number(payload.get('threshold_value',0))
+    sensor_unit=txt(payload.get('threshold_unit',''),40)
+    if mode!='none' and (not entity or threshold is None or every): raise ValueError('Invalid sensor threshold')
+    return {'threshold_mode':mode,'threshold_value':threshold if mode!='none' else 0,'threshold_unit':sensor_unit if mode!='none' else '','name':name,'category':category,'unit':unit,'interval':interval,'due':due,'room_id':room,'room_name':rooms.get(room,''),'entity':entity,'note':txt(payload.get('note',''),1000),'counter_every':every}
 
 def counter_number(value):
+    if isinstance(value,bool): return None
     try: number=float(value)
     except (TypeError,ValueError): return None
     return number if number==number and abs(number)<1e12 else None
 
-def counter_update(data,entity,state,today):
+def counter_update(data,entity,state,today,sensor_unit=None):
     """Counter-based maintenance (operating hours, cycles): due once per threshold.
 
     The first reading becomes the baseline. A lower reading counts as a reset and becomes the
@@ -62,13 +69,30 @@ def counter_update(data,entity,state,today):
     value=counter_number(state); changed=False
     if value is None: return False
     for item in data.get('maintenance',[]):
-        if item.get('entity')!=entity or not item.get('counter_every') or item.get('archived') or item.get('completed'): continue
+        if item.get('entity')!=entity or item.get('archived') or item.get('completed'): continue
+        mode=item.get('threshold_mode','none')
+        if mode!='none':
+            if sensor_unit is None or sensor_unit!=item.get('threshold_unit',''): continue
+            limit=item['threshold_value']
+            reached=value>=limit if mode=='above' else value<=limit
+            if not reached:
+                if item.pop('threshold_triggered',False): changed=True
+            elif not item.get('threshold_triggered'):
+                item['threshold_triggered']=True
+                if item['due']>today.isoformat():
+                    item['due']=today.isoformat()
+                    item['version']+=1
+                changed=True
+            continue
+        if not item.get('counter_every'): continue
         last=item.get('counter_last')
         if last is None or value<last:
             item['counter_last']=value; item.pop('counter_triggered',None); changed=True; continue
         if value-last>=item['counter_every'] and item.get('counter_triggered')!=last:
             item['counter_triggered']=last
-            if item['due']>today.isoformat(): item['due']=today.isoformat()
+            if item['due']>today.isoformat():
+                item['due']=today.isoformat()
+                item['version']+=1
             changed=True
     return changed
 
@@ -104,6 +128,10 @@ def change_maintenance(data,payload,today,actor=''):
         value=clean_entry(data,payload)
         if value['entity']!=item.get('entity') or not value['counter_every']:
             item.pop('counter_last',None); item.pop('counter_triggered',None)
+        elif value['counter_every']!=item.get('counter_every',0):
+            item.pop('counter_triggered',None)
+        if any(value[k]!=item.get(k,default) for k,default in (('entity',''),('threshold_mode','none'),('threshold_value',0),('threshold_unit',''))):
+            item.pop('threshold_triggered',None)
         item.update(value)
     elif action=='maintenance_complete':
         if item['archived'] or item['completed']: raise ValueError('Wartung ist abgeschlossen oder archiviert.')
@@ -116,6 +144,7 @@ def change_maintenance(data,payload,today,actor=''):
         if item.get('counter_every'):
             reading=counter_number(payload.get('counter_value'))
             if reading is not None: item['counter_last']=reading; history['counter']=reading
+            else: item.pop('counter_last',None)
             item.pop('counter_triggered',None)
         item['history']=(item['history']+[history])[-MAX_HISTORY:]
         item['history_count']+=1
@@ -131,12 +160,25 @@ def change_maintenance(data,payload,today,actor=''):
     else: raise ValueError('Unbekannte Aktion.')
     item['version']+=1
 
+def suggested_interval(item):
+    """Conservative optional suggestion from the last three positive service gaps."""
+    if item.get('unit') not in ('days','weeks','months','years') or not item.get('counter_every'):
+        return None
+    history=item.get('history',[])
+    if len(history)<4: return None
+    dates=[day(x['completed_on']) for x in history[-4:]]
+    gaps=[(b-a).days for a,b in zip(dates,dates[1:])]
+    if any(n<=0 for n in gaps): return None
+    result=median_low(gaps)
+    return result if 1<=result<=365 else None
+
 def maintenance_summary(data,today):
     rooms={r['id']:r['name'] for r in data.get('rooms',[])}
     result=[]
     for item in data.get('maintenance',[]):
         row={k:v for k,v in item.items() if k!='history'}
         row['room_name']=rooms.get(row['room_id'],'')
+        row['suggested_interval_days']=suggested_interval(item)
         row['last_completed']=item['history'][-1]['completed_on'] if item['history'] else ''
         row['status']='archived' if item['archived'] else 'completed' if item['completed'] else 'overdue' if day(item['due'])<today else 'soon' if day(item['due'])<=today+timedelta(days=30) else 'planned'
         result.append(row)

@@ -22,7 +22,7 @@ def problems(states, data):
     collection = settings.get("collection", {})
     if collection.get("enabled") and _missing(states, collection.get("calendar", "")):
         found["collection_calendar_missing"] = {"entity": collection["calendar"]}
-    devices = sorted({t.get("device", {}).get("entity", "") for t in data.get("tasks", [])} - {""})
+    devices = sorted({t.get(key, {}).get("entity", "") for t in data.get("tasks", []) for key in ("device","create_trigger")} - {""})
     gone = [e for e in devices if _missing(states, e)]
     if gone:
         found["device_link_missing"] = {"entity": ", ".join(gone[:5]), "count": str(len(gone))}

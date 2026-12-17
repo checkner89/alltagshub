@@ -5,13 +5,15 @@ from datetime import date, datetime, timedelta
 from time import monotonic
 from uuid import uuid4
 from PIL import Image
-from .planner import clean, clean_preferences, initial, ensure, clean_priority, clean_checklist, clean_project
+from .planner import clean, clean_preferences, initial, ensure, clean_priority, clean_checklist, clean_project, clean_avatar
 from .rooms import clean_rooms, assign_rooms
 from .shopping import clean_item
 from .pantry import clean_stock, amount, UNITS
-from .kitchen_catalog import clean_list, barcode
+from .kitchen_catalog import clean_list, clean_store, barcode, clean_price_history
 from .recipes import clean_recipe
-from .meals import clean_diners,clean_servings, SLOTS
+from .recipe_library import clean_cookbook
+from .kitchen_foods import clean_food,validate_foods
+from .meals import clean_diners,clean_servings, SLOTS,batch_fields,validate_batches
 from .maintenance import clean_entry, counter_number
 from .organization import clean_inventory,clean_reminder
 from .rewards import clean_reward_shop
@@ -20,9 +22,9 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('shopping_lists','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','inventory','household_reminders'),'shopping':('shopping_lists','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates',),'maintenance':()}
+EXTRA={'all':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
-        'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',)}
+        'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
     if not ok: raise ValueError('Ungültige oder nicht unterstützte Alltagshub-Sicherung.')
 def txt(v,n=200,required=False):
@@ -54,6 +56,8 @@ def refs(data):
     return {s for r in data.get('recipes',[]) for s in r['images'] if REF.fullmatch(s)}
 def export_data(data,scope):
     check(scope in SCOPES)
+    if scope=='avatars':
+        return {'avatars':[{'id':p['id'],'avatar':clean_avatar(p.get('avatar',''))} for p in data.get('people',[]) if p.get('avatar')]}
     result={k:deepcopy(data.get(k,{} if k in ('weeks','settings','xp_archive','reward_shop') else [])) for k in SCOPES[scope]}
     for key in EXTRA[scope]:
         if key in data: result[key]=deepcopy(data[key])
@@ -86,6 +90,13 @@ def validated(data,scope,current,today):
     legacy=scope=='all' and base in (expected-{'reward_shop'},expected-{'xp_archive'},expected-{'xp_archive','reward_shop'})
     check(base==expected or legacy)
     out=deepcopy(current) if scope!='all' else initial()
+    if scope=='avatars':
+        people={p['id']:p for p in out.get('people',[])}
+        for rid,row in identified(data['avatars'],100):
+            check(set(row)=={'id','avatar'} and rid in people and bool(row['avatar']))
+            people[rid]['avatar']=clean_avatar(row['avatar'])
+        out['revision']=current['revision']+1
+        return out
     if scope=='all':
         out['rooms']=clean_rooms(data['rooms'])
         pp,tt=clean(data['people'],assign_rooms(data['tasks'],out['rooms']),today)
@@ -93,6 +104,7 @@ def validated(data,scope,current,today):
         for p in pp: p['reminder']['enabled']=False; p['calendar']={}
         for t in tt:
             if 'device' in t: t['device']={}
+            if 'create_trigger' in t: t['create_trigger']={}
         out.update(people=pp,tasks=tt)
         out['settings']={**clean_preferences(data['settings']),'password_hash':current.get('settings',{}).get('password_hash',''),'wall_pin_hash':current.get('settings',{}).get('wall_pin_hash','')}
         if current.get('settings',{}).get('meal_calendar'): out['settings']['meal_calendar']=current['settings']['meal_calendar']
@@ -106,13 +118,14 @@ def validated(data,scope,current,today):
                 check(start<=day(x['date'])<=start+timedelta(days=6))
                 row={k:txt(x.get(k,''),4000 if k=='description' else 240,k in ('id','task','name')) for k in ('id','task','name','description','room_id','room_name','date','person','person_name')}
                 row['minutes']=integer(x['minutes'],0 if x.get('assignment_kind')=='device' else 1,480); row['done']=flag(x['done'])
+                if 'reward_points' in x: row['reward_points']=integer(x['reward_points'],-1,1000)
                 if x.get('assignment_kind')=='device':
                     row['assignment_kind']='device'; row['assigned_device']=txt(x.get('assigned_device'),150)
                     row['machine_minutes']=integer(x.get('machine_minutes',0),0,1440)
                 if x.get('backlog_archived') is True: row['backlog_archived']=True
                 row['priority']=clean_priority(x.get('priority','normal')); row['project']=clean_project(x.get('project','')); row['checklist']=clean_checklist(x.get('checklist',[])); row['checklist_done']=clean_checklist(x.get('checklist_done',[]))
                 check(set(row['checklist_done'])<=set(row['checklist']))
-                for k in ('manual','skipped','one_time'):
+                for k in ('manual','skipped','one_time','event_created'):
                     if k in x: row[k]=flag(x[k])
                 if 'actual_minutes' in x: row['actual_minutes']=integer(x['actual_minutes'],1,1440)
                 if 'completed_at' in x:
@@ -139,10 +152,12 @@ def validated(data,scope,current,today):
         out['meals']=[]
         for rid,x in identified(data['meals'],3000):
             day(x['date']); check(x['slot'] in SLOTS)
-            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':clean_servings(x['servings']),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500),**({'cook_id':txt(x['cook_id'],100)} if 'cook_id' in x else {}),**({'diners':clean_diners(x['diners'])} if 'diners' in x else {})})
+            out['meals'].append({'id':rid,'date':x['date'],'slot':x['slot'],'servings':clean_servings(x['servings']),'base_servings':integer(x.get('base_servings',0),0,100),'recipe_id':txt(x['recipe_id'],100),'title':txt(x['title'],160,True),'note':txt(x['note'],500),**({'cook_id':txt(x['cook_id'],100)} if 'cook_id' in x else {}),**({'diners':clean_diners(x['diners'])} if 'diners' in x else {}),**batch_fields(x)})
+        validate_batches(out['meals'])
     if 'shopping_lists' in data: out['shopping_lists']=[{'id':rid,**clean_list(x)} for rid,x in identified(data['shopping_lists'],30)]
+    if 'shopping_stores' in data: out['shopping_stores']=[{'id':rid,**clean_store({**x,'enabled':False})} for rid,x in identified(data['shopping_stores'],30)]
     if 'shopping_products' in data:
-        out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':'Open Food Facts' if x.get('source')=='Open Food Facts' else ''} for rid,x in identified(data['shopping_products'],500)]
+        out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':'Open Food Facts' if x.get('source')=='Open Food Facts' else '',**({'price_history':clean_price_history(x['price_history'])} if 'price_history' in x else {})} for rid,x in identified(data['shopping_products'],500)]
         codes=[x['barcode'] for x in out['shopping_products'] if x['barcode']]; check(len(codes)==len(set(codes)))
     if 'pantry_history' in data:
         out['pantry_history']=[]
@@ -162,6 +177,11 @@ def validated(data,scope,current,today):
         for month,units in months.items():
             check(isinstance(month,str) and len(month)==7 and isinstance(units,dict) and set(units)<={'g','ml','piece','pack'}); day(month+'-01')
             out['pantry_monthly'][month]={u:{k:float(amount(v.get(k,0))) for k in ('consume','discard')} for u,v in units.items() if isinstance(v,dict)}
+    if 'kitchen_foods' in data:
+        out['kitchen_foods']=[{'id':rid,**clean_food(x)} for rid,x in identified(data['kitchen_foods'],500)]
+        validate_foods(out['kitchen_foods'])
+    if 'recipe_cookbooks' in data:
+        out['recipe_cookbooks']=[{'id':rid,**clean_cookbook(x)} for rid,x in identified(data['recipe_cookbooks'],50)]
     if 'meal_templates' in data:
         out['meal_templates']=[]
         for rid,x in identified(data['meal_templates'],30):
@@ -199,7 +219,7 @@ def validated(data,scope,current,today):
             for person,value in people.items():
                 check(isinstance(value,dict) and set(value)=={'xp','completed'})
                 count=integer(value['completed'],1,700)
-                out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],count,count*96),'completed':count}
+                out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],0,count*1000),'completed':count}
     elif legacy:
         out['xp_archive']=deepcopy(current.get('xp_archive',{}))
     if 'reward_shop' in data:
@@ -210,6 +230,10 @@ def validated(data,scope,current,today):
     if scope=='all':
         for key in ('family_enabled','finance_enabled','ai_enabled'): out['settings'][key]=current.get('settings',{}).get(key,False)
         for key in ('ai_text_entity','ai_image_entity'): out['settings'][key]=current.get('settings',{}).get(key,'')
+    if scope=='all':
+        # Import tombstones and audit metadata are local operational state, not portable data.
+        for key in ('tandoor_baseline','grocy_imports','connected_todo_ledger','connected_audit','connected_mcp_enabled'):
+            if key in current: out[key]=deepcopy(current[key])
     out['revision']=current['revision']+1
     ensure(out,today)
     return out
@@ -262,11 +286,33 @@ def install_media(file,media):
         for name in z.namelist():
             if name=='alltagshub.json': continue
             raw=z.read(name); ref='media:'+name[6:-4]
-            media._write(media.file(ref),raw)
+            check(hashlib.sha256(raw).hexdigest()==ref[6:])
+            target=media.file(ref)
+            if target.exists():
+                check(target.stat().st_size==len(raw) and hashlib.sha256(target.read_bytes()).hexdigest()==ref[6:])
+            media._write(target,raw)
             if not media.file(ref,True).exists():
                 with Image.open(io.BytesIO(raw)) as im:
                     im.thumbnail((240,240)); b=io.BytesIO(); im.convert('RGB').save(b,'JPEG',quality=70)
                 media._write(media.file(ref,True),b.getvalue())
+
+async def commit_archive_restore(candidate,current,file,media,save,run_sync):
+    """Return only after durable save. A failed cleanup never hides the original error."""
+    try:
+        await run_sync(install_media,file,media)
+        await save(candidate)
+    except Exception:
+        try: await run_sync(media.collect,current.get('recipes',[]))
+        except Exception: pass
+        raise
+
+async def finish_archive_restore(candidate,media,run_sync):
+    """The household has already committed; media housekeeping is best effort."""
+    try:
+        await run_sync(media.collect,candidate.get('recipes',[]))
+    except Exception:
+        return False
+    return True
 
 class Backup:
     def __init__(self,path): self.path=path; self.current=None

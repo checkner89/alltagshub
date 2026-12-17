@@ -46,7 +46,7 @@ class WeeklySuggestionsTests(unittest.TestCase):
         self.assertEqual(result["items"][0]["recipe_id"],"B")
         self.assertEqual(result["items"][0]["unknown"],1)
     def test_invalid_inputs(self):
-        for kwargs in ({"slot":"snack"},{"excluded_dates":["2026-01-01"]},{"excluded_dates":"2026-12-07"}):
+        for kwargs in ({"slot":"invalid"},{"excluded_dates":["2026-01-01"]},{"excluded_dates":"2026-12-07"}):
             with self.assertRaises(ValueError):
                 suggest_week({},START,START,2,**kwargs)
 
@@ -63,3 +63,39 @@ class WeeklySuggestionsTests(unittest.TestCase):
         self.assertEqual(data, before)
         with self.assertRaises(ValueError):
             suggest_week(data, START, START, 2, allow_shopping="false")
+
+    def test_locked_draft_reserves_stock_before_other_days(self):
+        data={"recipes":[recipe("A"),recipe("B"),recipe("C")],"pantry":[stock("Rice",200)],"meals":[]}
+        original=deepcopy(data)
+        rules={"fixed_drafts":{"2026-12-10":"A"},"avoid_drafts":{"2026-12-07":"B"}}
+        result=suggest_week(data,START,START,2,rules=rules)
+        self.assertEqual([(r["date"],r["recipe_id"]) for r in result["items"]],[("2026-12-07","C"),("2026-12-10","A")])
+        self.assertEqual(result["fixed_dates"],["2026-12-10"])
+        self.assertEqual(data,original)
+        with self.assertRaises(ValueError):
+            suggest_week(data,START,START,2,excluded_dates=["2026-12-10"],rules=rules)
+        with self.assertRaises(ValueError):
+            suggest_week(data,START,START,2,rules={"fixed_drafts":{"2026-12-10":"missing"}})
+        with self.assertRaises(ValueError):
+            suggest_week(data,START,START,2,rules={"fixed_drafts":{"2026-12-10":"A","2026-12-11":"A"}})
+        with self.assertRaises(ValueError):
+            suggest_week(data,START,START,2,rules={"fixed_drafts":{"2026-12-10":"A"},"avoid_drafts":{"2026-12-10":"A"}})
+
+    def test_future_meals_cannot_reserve_stock_after_recorded_expiry(self):
+        data={"recipes":[recipe("A"),recipe("B")],"pantry":[{**stock("Rice",200),"expiry":"2026-12-07"}],"meals":[]}
+        before=deepcopy(data)
+        result=suggest_week(data,START,START,2,excluded_dates=["2026-12-07"])
+        self.assertEqual(result["items"],[])
+        result=suggest_week(data,START,START,2,allow_shopping=True,excluded_dates=["2026-12-07"])
+        self.assertTrue(all(row["shopping_only"] and not row["uses_expiring"] for row in result["items"]))
+        self.assertEqual(data,before)
+
+    def test_future_reservation_preserves_short_dated_lot_for_earlier_meal(self):
+        data={"recipes":[recipe("A"),recipe("B")],"pantry":[{**stock("Rice",100),"expiry":"2026-12-07"},stock("Rice",100)],"meals":[meal("A","2026-12-10","dinner")]}
+        result=suggest_week(data,START,START,2)
+        self.assertEqual([(r["date"],r["recipe_id"],r["uses_expiring"]) for r in result["items"]],[("2026-12-07","B",["Rice"])])
+
+    def test_locked_late_meal_and_early_meal_use_distinct_lots(self):
+        data={"recipes":[recipe("A"),recipe("B")],"pantry":[{**stock("Rice",100),"expiry":"2026-12-07"},{**stock("Rice",100),"expiry":"2026-12-10"}],"meals":[]}
+        result=suggest_week(data,START,START,2,rules={"fixed_drafts":{"2026-12-10":"A"}})
+        self.assertEqual([(r["date"],r["recipe_id"]) for r in result["items"]],[("2026-12-07","B"),("2026-12-10","A")])

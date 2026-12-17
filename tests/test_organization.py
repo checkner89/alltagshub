@@ -22,6 +22,57 @@ class OrganizationTests(unittest.TestCase):
         self.assertEqual(self.data['maintenance'][0]['interval'],3)
         unlink_inventory_rooms(self.data,[])
         self.assertEqual(row['room_id'],'')
+    def test_inventory_entity_and_parts(self):
+        p={'action':'inventory_add','name':'Filter','entity':'sensor.runtime','parts':[{'name':'Replacement','quantity':1,'minimum':2}]}
+        change_organization(self.data,p,self.today)
+        row=self.data['inventory'][0]
+        self.assertEqual(row['parts'][0]['minimum'],2)
+        change_organization(self.data,{'action':'inventory_maintenance','id':row['id'],'version':row['version'],'template':'filter','title':'Replace filter','due':'2027-01-01'},self.today)
+        self.assertEqual(self.data['maintenance'][0]['entity'],'sensor.runtime')
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'parts':[{'name':'Bad','quantity':-1}]})
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'entity':'invalid'})
+
+    def test_pet_care_and_tag_validation(self):
+        p={'action':'inventory_add','name':'Dala','category':'pet','tag':'pet_1','care':[{'kind':'walk','date':'2026-12-01','caregiver':'Family','note':'Park'}]}
+        change_organization(self.data,p,self.today)
+        row=self.data['inventory'][0]
+        self.assertEqual(row['care'][0]['kind'],'walk')
+        self.assertEqual(row['tag'],'pet_1')
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'category':'other'})
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'tag':'https://example.com'})
+        with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'care':[{'kind':'unknown','date':'2026-12-01'}]})
+
+    def test_adaptive_interval_suggestion(self):
+        from organization_test_package.maintenance import suggested_interval
+        item={'unit':'months','counter_every':100,'history':[{'completed_on':x} for x in ('2026-01-01','2026-01-31','2026-03-02','2026-04-11')]}
+        self.assertEqual(suggested_interval(item),30)
+        self.assertIsNone(suggested_interval({**item,'counter_every':0}))
+        self.assertIsNone(suggested_interval({**item,'history':item['history'][:3]}))
+
+    def test_counter_duplicate_and_invalid_values(self):
+        from organization_test_package.maintenance import change_maintenance,counter_update
+        change_maintenance(self.data,{'action':'maintenance_add','name':'Filter','due':'2027-01-01','entity':'sensor.hours','counter_every':10},self.today)
+        row=self.data['maintenance'][0]
+        self.assertFalse(counter_update(self.data,'sensor.hours','unavailable',self.today))
+        self.assertFalse(counter_update(self.data,'sensor.hours',True,self.today))
+        self.assertTrue(counter_update(self.data,'sensor.hours',100,self.today))
+        self.assertTrue(counter_update(self.data,'sensor.hours',110,self.today))
+        self.assertEqual(row['due'],self.today.isoformat())
+        self.assertEqual(row['version'],2)
+        self.assertFalse(counter_update(self.data,'sensor.hours',111,self.today))
+
+    def test_absolute_threshold_unit_and_rearm(self):
+        from organization_test_package.maintenance import change_maintenance,counter_update
+        change_maintenance(self.data,{'action':'maintenance_add','name':'Filter','due':'2027-01-01','entity':'sensor.pressure','threshold_mode':'above','threshold_value':20,'threshold_unit':'Pa'},self.today)
+        row=self.data['maintenance'][0]
+        self.assertFalse(counter_update(self.data,'sensor.pressure',25,self.today,'kPa'))
+        self.assertFalse(counter_update(self.data,'sensor.pressure','unavailable',self.today,'Pa'))
+        self.assertTrue(counter_update(self.data,'sensor.pressure',20,self.today,'Pa'))
+        self.assertEqual(row['due'],self.today.isoformat())
+        self.assertFalse(counter_update(self.data,'sensor.pressure',30,self.today,'Pa'))
+        self.assertTrue(counter_update(self.data,'sensor.pressure',19,self.today,'Pa'))
+        self.assertTrue(counter_update(self.data,'sensor.pressure',22,self.today,'Pa'))
+
     def test_exact_reminder_and_version(self):
         change_organization(self.data,{'action':'reminder_add','title':'Pickup','date':'2026-12-01','time':'08:30'},self.today)
         r=self.data['household_reminders'][0]

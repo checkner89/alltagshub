@@ -19,11 +19,13 @@ export function consumeAndroidRoute(panel){
  try{
   const url=new URL(win.location.href);
   if(!['/haushalt_planer','/haushalt_planer/'].includes(url.pathname)||!url.searchParams.has(key))return false;
-  const view=androidView(url.href);
+  const view=androidView(url.href),recipes=url.searchParams.getAll('alltagshub_recipe');
+  const rid=recipes.length===1&&/^[a-zA-Z0-9_-]{1,100}$/.test(recipes[0])?recipes[0]:null;
   // Remove only our parameter, even when denied; never repeat on refresh or later unlock.
-  url.searchParams.delete(key);
+  url.searchParams.delete(key);url.searchParams.delete('alltagshub_recipe');
   win.history.replaceState(win.history.state,'',url.pathname+url.search+url.hash);
   if(!allowedAndroidView(panel,view))return false;
+  if(view==='recipes'&&rid&&typeof panel.recipeOpen==='function'){panel.tab='recipes';panel.render();void panel.recipeOpen(rid);return true}
   const button=panel.shadowRoot?.querySelector('nav.group-nav [data-action="'+view+'"]');
   if(!button)return false;
   button.click();

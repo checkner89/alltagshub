@@ -2,6 +2,13 @@
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
+:host main .task-core-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;min-width:0}
+:host main .task-detail-section{border-top:1px solid var(--line);padding-block:4px;min-width:0}
+:host main .task-detail-section>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;overflow-wrap:anywhere;list-style:none}
+:host main .task-detail-section>summary::before{content:'›';margin-inline-end:8px;color:var(--accent);font-size:20px}
+:host main .task-detail-section[open]>summary::before{transform:rotate(90deg)}
+:host main .task-detail-section[open]>:not(summary){margin-block:8px}
+
 :host{
  --fs-display:28px;--fs-headline:20px;--fs-title:17px;--fs-body:15px;--fs-label:13px;--fs-caption:13px;--fs-micro:12px;--fs-input:16px;
  --btn-h:44px;--btn-radius:999px;--field-radius:12px;--card-radius:20px;
@@ -87,6 +94,7 @@ export const RULES_CSS = String.raw`
 :host main .week-controls>button:not(#x){min-width:44px;min-height:44px}
 :host main .meal-templates .private-row:not(#x){border:0;padding:0;background:transparent;box-shadow:none}
 :host main .alltagshub-ai:has(.meal-suggest-mode) .ai-main>summary:not(#x){display:none}
+@media(max-width:900px){:host main .meal-list .meal-entry:not(#x){flex-wrap:wrap;align-items:flex-start}:host main .meal-list .meal-entry-main:not(#x){flex:1 1 100%;width:100%;box-sizing:border-box}:host main .meal-list .meal-actions:not(#x){flex:1 1 100%;flex-wrap:wrap;min-width:0;padding:0 6px 6px;box-sizing:border-box}:host main .meal-list .meal-actions button:not(#x){max-width:100%;white-space:normal;overflow-wrap:anywhere}}
 @media (max-width:600px){:host main .meal-list .meal-day:not(#x){grid-template-columns:minmax(0,1fr);gap:8px}:host main .meal-list .meal-day-date:not(#x){flex-direction:row;align-items:baseline;gap:8px;padding:0}:host main .meal-list .meal-entry:not(#x){grid-column:1/-1}:host main .meal-list .meal-slot-add:not(#x){min-height:44px}}
 :host main .meal-impact-preview:not(#x){border:0;padding:0;margin-block:8px}
 :host main .meal-editor-actions:not(#x){justify-content:flex-start;border-top:0;padding-top:0}
@@ -428,6 +436,121 @@ export const STUDIO_CSS = String.raw`
 // Fullscreen wall display: maintain keyboard visibility and usable PIN controls on small screens.
 export const WALL_ACCESS_CSS=String.raw`
 :host .wall :is(button,[tabindex="0"]):focus-visible{outline:3px solid var(--accent,#3563d8);outline-offset:3px}
+:host .wall-avatar,:host .member-avatar-photo{position:relative;overflow:hidden;border-radius:50%}
+:host .member-avatar-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-block:12px}
+:host .member-avatar-controls label{flex:1 1 200px;min-width:0}
+:host .member-avatar-controls input{max-width:100%;min-width:0}
+:host .member-avatar-controls small{flex:1 0 100%;overflow-wrap:anywhere}
+:host .wall-avatar-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+:host .wall-body:not(.wall-single)[data-wall-size=tasks]{grid-template-columns:minmax(0,1fr) minmax(200px,24%)}
+:host .wall-body:not(.wall-single)[data-wall-size=widgets]{grid-template-columns:minmax(0,1fr) minmax(240px,45%)}
+:host .wall-body:not(.wall-single):not([data-wall-size=stacked]){grid-template-columns:minmax(0,1fr) minmax(200px,var(--wall-widget-width,30%))}
+:host .wall-body[data-wall-density=compact] :is(.wall-card,.wall-person){padding:12px;gap:8px}
+:host .wall-body[data-wall-density=spacious] :is(.wall-card,.wall-person){padding:24px;gap:16px}
+:host .wall-card[data-wall-card-size=compact]{padding:12px}
+:host .wall-card[data-wall-card-size=large]{min-height:180px;padding:24px}
+:host .wall-body[data-wall-size=stacked]{grid-template-columns:minmax(0,1fr);overflow:auto;align-content:start}
+:host .wall-body[data-wall-size=stacked] :is(.wall-people,.wall-side){overflow:visible}
+:host .wall-forecast{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+:host .wall-forecast-day{display:grid;gap:4px;text-align:center;min-width:0;font-size:var(--fs-caption,13px)}
+:host .wall-forecast-day strong{font-size:var(--fs-title,17px)}
+:host .wall-forecast-day small{overflow-wrap:anywhere;color:var(--muted)}
+:host .wall-profile-editor{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-control,12px);min-width:0}
+:host .wall-profile-editor input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
+:host .wall-body:not(.wall-single)[data-wall-size=tasks]{grid-template-columns:minmax(0,1fr) minmax(200px,var(--wall-widget-width,24%))}
+:host .wall-body:not(.wall-single)[data-wall-size=widgets]{grid-template-columns:minmax(0,1fr) minmax(200px,var(--wall-widget-width,45%))}
+:host .wall-profile-order{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,100px) auto auto;gap:8px;align-items:center}
+:host .wall-profile-order select{min-width:0;width:100%}
+:host .wall-profile-preview{border:1px solid var(--line);border-radius:var(--radius-control,12px);padding:12px;background:var(--bg);min-width:0}
+:host .wall-preview-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,var(--wall-widget-width,30%));gap:8px}
+:host .wall-profile-preview[data-wall-size=tasks] .wall-preview-body{grid-template-columns:minmax(0,1fr) minmax(70px,var(--wall-widget-width,24%))}
+:host .wall-profile-preview[data-wall-size=widgets] .wall-preview-body{grid-template-columns:minmax(0,1fr) minmax(70px,var(--wall-widget-width,45%))}
+:host .wall-profile-preview[data-wall-size=stacked] .wall-preview-body,:host .wall-preview-body.wall-preview-single{grid-template-columns:minmax(0,1fr)}
+:host .wall-preview-tasks,:host .wall-preview-widgets{display:grid;align-content:start;gap:4px;min-width:0}
+:host .wall-preview-tasks{grid-template-columns:repeat(auto-fit,minmax(min(100%,65px),1fr))}
+:host .wall-preview-tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;min-height:36px;font-size:12px;overflow-wrap:anywhere}
+:host .wall-preview-tile[data-wall-card-size=compact]{padding:4px;min-height:24px}
+:host .wall-preview-tile[data-wall-card-size=large]{min-height:68px}
+:host .wall-profile-preview[data-wall-density=compact] .wall-preview-body{gap:4px}
+:host .wall-profile-preview[data-wall-density=spacious] .wall-preview-body{gap:12px}
+@media(max-width:420px){:host .wall-profile-order{grid-template-columns:minmax(0,1fr) auto auto}:host .wall-profile-order select{grid-row:2;grid-column:1/-1;max-width:100%}}
+
+:host .wall-profile-order button{min-width:44px}
+@media(max-width:820px) and (orientation:portrait),(max-width:560px){:host .wall-body:not(.wall-single)[data-wall-size]{grid-template-columns:minmax(0,1fr);overflow:auto}}
+:host .wall-top .wall-quick-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;align-items:center;margin-left:auto;max-width:60%}
+:host .wall-action-button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+:host .wall-action-overlay{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;overflow:auto}
+:host .wall-action-panel{display:grid;gap:16px;width:min(100%,520px);box-sizing:border-box;max-height:100%;overflow:auto;background:var(--surface);color:var(--ink);padding:24px;border-radius:20px}
+:host .wall-action-panel h2{margin:0;font-size:var(--fs-headline,20px)}
+:host .wall-action-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+:host .wall-qr-image{width:min(100%,300px);max-height:45vh;object-fit:contain;justify-self:center;background:white;padding:12px;box-sizing:border-box}
+:host .wall-saver .wall-saver-media{position:absolute;inset:0;margin:auto;width:var(--wall-media-size,100%);height:var(--wall-media-size,100%);object-fit:cover;border:0;pointer-events:none}
+:host .wall-saver[data-fit=contain] .wall-saver-media{object-fit:contain}
+:host .wall-saver-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#ddd;pointer-events:none}
+:host .wall-saver-web-hint{position:absolute;bottom:8px;left:8px;right:8px;text-align:center;color:#fff;background:#0009;padding:4px;pointer-events:none}
+:host .wall-saver[data-position] .wall-saver-info{left:auto;right:auto;top:auto;bottom:auto;max-width:90%;padding:12px;border-radius:16px;background:#0006;transform:none;pointer-events:none}
+:host .wall-saver[data-position^=top] .wall-saver-info{top:clamp(16px,4vw,48px)}
+:host .wall-saver[data-position^=bottom] .wall-saver-info{bottom:clamp(16px,4vw,48px)}
+:host .wall-saver[data-position$=left] .wall-saver-info{left:clamp(16px,4vw,48px)}
+:host .wall-saver[data-position$=right] .wall-saver-info{right:clamp(16px,4vw,48px)}
+:host .wall-saver[data-position^=center] .wall-saver-info{top:50%;transform:translateY(-50%)}
+:host .wall-saver[data-position$=-center] .wall-saver-info{left:50%;transform:translateX(-50%);text-align:center}
+:host .wall-saver[data-position=center] .wall-saver-info{top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+:host .wall-saver-overlay{font-size:clamp(16px,2vw,24px);overflow-wrap:anywhere}
+@media(max-width:600px){:host .wall-top{flex-wrap:wrap}:host .wall-top .wall-quick-actions{max-width:100%;order:3;justify-content:flex-start;margin-left:0}:host .wall-action-panel{padding:16px}}
+:host .wall-experience-editor{border:1px solid var(--line);border-radius:var(--radius-control,12px);padding:12px;min-width:0}
+:host .wall-experience-editor>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+:host .wall-experience-fields,:host .wall-quick-editor{display:grid;gap:12px;min-width:0}
+:host .wall-quick-editor{padding:12px;border:1px solid var(--line);border-radius:var(--radius-control,12px)}
+:host .wall-experience-fields :is(input:not([type=checkbox]),select,textarea){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+:host .wall-position-grid{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:240px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+:host .wall-position-grid button{height:44px;min-width:44px;border-radius:8px;border:1px dashed var(--line);background:var(--surface)}
+:host .wall-position-grid button[aria-pressed=true]{background:var(--accent);border:1px solid var(--accent)}
+:host .wall-secret-fields{display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control,12px);min-width:0}
+:host .wall-action-panel input{min-height:44px;width:100%;box-sizing:border-box;font-size:16px}
+:host .wall-camera-live{overflow:hidden}
+:host .wall-camera-live video{width:100%;height:100%;object-fit:contain}
+:host .wall-identity-lock{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;overflow:auto;min-width:0}
+:host .wall-identity-panel{display:grid;gap:14px;width:min(100%,520px);box-sizing:border-box;padding:24px;text-align:center;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+:host .wall-identity-panel .wall-clock{font-size:clamp(42px,8vw,82px);font-weight:700;line-height:1}
+:host .wall-identity-panel input{min-height:44px;width:100%;box-sizing:border-box;font-size:18px;text-align:center}
+:host .wall-identity-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:8px}
+:host .wall-identity-person{display:grid;justify-items:center;gap:8px;min-height:80px;padding:12px;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font:inherit;overflow-wrap:anywhere;cursor:pointer}
+:host .wall-identity-person[aria-pressed=true]{border-color:var(--accent);outline:2px solid var(--accent)}
+:host .wall-kiosk-audit{max-height:300px;overflow:auto;overflow-wrap:anywhere}
+:host .wall[data-wall-background=calm]{background:color-mix(in srgb,var(--bg) 80%,var(--accent) 20%)}
+:host .wall[data-wall-background=gradient]{background:linear-gradient(145deg,var(--bg),color-mix(in srgb,var(--bg) 75%,var(--accent) 25%))}
+:host .wall[data-wall-background=plain]{background:var(--surface)}
+:host .wall :is(.wall-card,.wall-person){background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,100%),transparent)}
+:host .wall[data-wall-font=sans]{font-family:Arial,Verdana,sans-serif}
+:host .wall[data-wall-font=serif]{font-family:Georgia,serif}
+:host .wall[data-wall-font=mono]{font-family:ui-monospace,monospace}
+:host .wall .wall-task-name{font-size:calc(clamp(18px,1.6vw,22px)*var(--wall-text-scale,1))}
+:host .wall .wall-person-name{font-size:calc(clamp(20px,1.8vw,26px)*var(--wall-text-scale,1))}
+:host .wall .wall-row{font-size:calc(clamp(17px,1.4vw,20px)*var(--wall-text-scale,1));overflow-wrap:anywhere;min-width:0}
+:host .wall :is(.wall-card-title,.wall-person-count,.wall-task-minutes,.wall-action-button,.wall-empty){font-size:calc(15px*var(--wall-text-scale,1))}
+:host .wall[data-wall-targets=true] :is(button,input){min-height:56px}
+:host .wall :is(button,input):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:host .wall[data-wall-contrast=true],:host .wall[data-wall-eink=true]{--bg:#fff;--surface:#fff;--ink:#000;--muted:#111;--line:#000;--accent:#000;--tile-hairline:#000;--success:#000;background:#fff!important;color:#000!important;filter:none}
+:host .wall[data-wall-eink=true] :is(.wall-card,.wall-person,.wall-task,.wall-avatar){box-shadow:none;background:#fff;color:#000;border-color:#000}
+:host .wall[data-wall-eink=true] .wall-avatar-photo{filter:grayscale(1)}
+:host .wall[data-wall-motion=true],:host .wall[data-wall-motion=true] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+:host .wall[data-wall-eink=true] .wall-saver{background:#fff;color:#000}
+:host .wall[data-wall-eink=true] .wall-saver-info{background:#fff;color:#000;text-shadow:none;border:1px solid #000}
+:host .wall[data-wall-eink=true] .wall-saver-info *{color:#000!important;text-shadow:none}
+:host .wall[data-wall-eink=true] .wall-saver-media{filter:grayscale(1)}
+:host .wall-event-marker{flex:0 0 16px;width:16px;height:16px;margin-top:3px;border-radius:50%;background:var(--wall-event-color,#555);border:1px solid currentColor}
+:host .wall[data-wall-patterns=true] .wall-person{border-left:6px solid currentColor}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="1"]{border-left-style:dashed}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="2"]{border-left-style:double}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="3"]{border-left-style:dotted}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="4"] .wall-avatar{border:3px double currentColor;border-radius:8px}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="5"] .wall-avatar{border:2px dashed currentColor}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="1"] .wall-event-marker{border-radius:0}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="2"] .wall-event-marker{transform:rotate(45deg);border-radius:2px}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="3"] .wall-event-marker{background:repeating-linear-gradient(45deg,var(--wall-event-color) 0 3px,white 3px 6px)}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="4"] .wall-event-marker{background:white;border:3px double var(--wall-event-color)}
+:host .wall[data-wall-patterns=true] [data-wall-pattern="5"] .wall-event-marker{background:white;border:2px dashed var(--wall-event-color)}
 :host .wall-pin{overflow:auto;box-sizing:border-box;overscroll-behavior:contain}
 :host .wall-pin-panel{box-sizing:border-box;max-width:100%;margin:auto}
 :host .wall-pin-status{margin:0;text-align:center;overflow-wrap:anywhere;line-height:1.45}
@@ -468,6 +591,13 @@ export const TASK_WORKSPACE_CSS=`.project-toolbar{display:grid;gap:12px}.project
 
 // 0.77.0: page studio on every page, own pages and field errors next to the field.
 export const RELEASE077_CSS=String.raw`
+:host main .quick-task-assignee{display:grid;gap:6px;min-width:0}
+:host main .quick-task-assignee select{width:100%;min-width:0;min-height:44px}
+:host main .task-workspace-actions>button{min-width:0}
+:host main:has(.experience-today) details>summary:not(#x){min-height:44px;box-sizing:border-box}
+
+:host main .experience-today details>summary:not(#x){min-height:44px;box-sizing:border-box}
+
 :host main .field-error{display:block;margin-top:6px;color:var(--danger);font-size:var(--fs-caption,13px);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 :host main :is(input,select,textarea)[aria-invalid=true]:not(#x){border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
 :host main .pageintro{scroll-margin-top:80px}
@@ -573,4 +703,140 @@ export const RELEASE077_CSS=String.raw`
  :host main .family-progress-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  :host main .family-progress-grid>.family-progress-item:not(#x){padding:12px 10px}
 }
+`;
+
+export const KITCHEN081_CSS = `
+:host .kitchen-recipe-metadata fieldset{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+:host .kitchen-recipe-metadata fieldset legend{font-weight:600;padding:0 6px}
+:host .kitchen-recipe-metadata .checkline{min-width:0;overflow-wrap:anywhere;align-items:center}
+:host .experience-cook-timer .experience-quick{flex-wrap:wrap;min-width:0}
+:host .experience-cook-timer .experience-quick small{flex:1 0 100%}
+:host main .allocation-fields{min-width:0;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+:host main .allocation-fields>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+:host main .allocation-grid{display:grid;gap:12px;min-width:0}
+:host main .allocation-grid :is(input:not([type=checkbox]),select){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+:host main .allocation-grid small{overflow-wrap:anywhere;color:var(--muted)}
+:host main .kitchen-ingredient-editor{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+:host main .kitchen-structured-editor,:host main .kitchen-recipe-metadata,:host main .kitchen-recipe-filters,:host main .kitchen-week-rules{display:grid;gap:12px;min-width:0;margin-block:12px}
+:host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+:host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) :is(input,select){max-width:100%;min-width:0}
+:host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) summary{cursor:pointer;min-height:44px;padding-block:10px}
+:host main .kitchen-ingredient-group{margin:12px 0 4px;color:var(--muted)}
+:host main .ingredient-checkline>span>small{display:block;color:var(--muted);overflow-wrap:anywhere}
+:host main .kitchen-recipe-metadata-view dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+:host main .kitchen-recipe-metadata-view dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+:host main .kitchen-step-ingredients ul{padding-inline-start:20px;margin-block:8px}
+:host main .meal-actions{flex-wrap:wrap}
+:host main .meal-copy{min-height:44px;max-width:100%;white-space:normal}
+:host main .meal-entry[draggable=true]{cursor:grab}
+:host main .kitchen-extra-timer{display:grid;gap:8px;margin-block:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
+:host main .kitchen-extra-timer .experience-quick>*{min-width:0}
+:host main .kitchen-recipe-collections{min-width:0;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
+:host main .kitchen-recipe-collections>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+:host main .recipe-row:has([data-kitchen-select]){grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+:host main .kitchen-recipe-collections :is(input,select,button){min-width:0;max-width:100%}
+
+:host .ah-faq,:host .ah-faq label,:host .ah-faq-results{display:grid;gap:8px;min-width:0}
+:host .ah-faq input,:host .ah-faq select{box-sizing:border-box;width:100%;min-width:0;min-height:var(--btn-h);font-size:var(--fs-input);border:1px solid var(--line);border-radius:var(--field-radius);background:var(--surface);color:var(--ink);padding:8px 12px}
+:host .ah-faq details{border:1px solid var(--line);border-radius:var(--field-radius);padding:0 12px;min-width:0}
+:host .ah-faq summary{cursor:pointer;min-height:var(--btn-h);padding-block:10px;box-sizing:border-box;overflow-wrap:anywhere;font-weight:650}
+:host .ah-faq details p{padding:0 0 12px;line-height:1.5}
+:host .ah-faq :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+:host .kitchen-statistics{min-width:0;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:var(--field-radius)}
+:host .kitchen-statistics summary{min-height:var(--btn-h);padding-block:10px;cursor:pointer;font-weight:650;box-sizing:border-box}
+:host .kitchen-stats-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-block:8px}
+:host .kitchen-stats-metrics>div{background:var(--soft);border-radius:var(--field-radius);padding:12px;min-width:0}
+:host .kitchen-stats-metrics dd{margin:4px 0 0;font-size:var(--fs-headline);font-weight:680}
+:host .kitchen-stats-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;padding-block:8px;border-block-start:1px solid var(--line);overflow-wrap:anywhere}
+
+/* Kitchen controls follow the same 44px target contract as the rest of the app. */
+:host main :is(.kitchen-food-catalog,.kitchen-step-editor,.kitchen-statistics,.kitchen-recipe-filters,.kitchen-recipe-collections,.kitchen-week-rules,.kitchen-recipe-metadata,.kitchen-structured-editor) summary:not(#x){display:flex;align-items:center;min-height:44px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere;padding-block:10px}
+:host main .meal-month{min-width:0}
+:host main .meal-month :is(.head,.week-controls){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+:host main .meal-month-grid,:host main .meal-month-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:0}
+:host main .meal-month-weekdays span{text-align:center;color:var(--muted);font-size:var(--fs-caption)}
+:host main .meal-month-day{display:grid;align-content:start;gap:4px;min-width:0;padding:6px;border:1px solid var(--line);border-radius:var(--field-radius)}
+:host main .meal-month-today{border-color:var(--accent);border-width:2px}
+:host main .meal-month-day>button:not(#x){min-height:44px;width:100%;padding:6px;font-size:var(--fs-body);text-align:start}
+:host main .meal-month-date-long{display:none}
+:host main .meal-month-entry{display:grid;gap:2px;padding:4px;border-radius:6px;background:var(--soft);overflow-wrap:anywhere;min-width:0;font-size:var(--fs-caption)}
+:host main .meal-month-entry small{color:var(--muted)}
+@media(max-width:700px){:host main .meal-month-grid{grid-template-columns:minmax(0,1fr)}:host main :is(.meal-month-weekdays,.meal-month-blank,.meal-month-date-short){display:none}:host main .meal-month-date-long{display:inline}:host main .meal-month-day{padding:10px}:host main .meal-month-entry{padding:8px;font-size:var(--fs-body)}}
+
+:host main .weekly-draft-row{display:grid;gap:4px;padding-block:8px;border-block-start:1px solid var(--line);min-width:0}
+:host main .weekly-draft-row .meal-choice{width:100%;min-width:0;text-align:start}
+:host main .weekly-lock{min-height:44px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+
+:host :is(main,dialog) [data-import-mealie-photos]:not(#x){width:20px!important;height:20px!important;min-height:20px!important;min-width:20px!important;max-width:20px!important;flex:0 0 20px;align-self:center}
+:host main .kitchen-voice{display:grid;gap:8px;margin-top:12px;min-width:0}
+:host main .kitchen-voice button{min-height:44px}
+
+:host main .kitchen-journal{display:grid;gap:8px;min-width:0}
+:host main .kitchen-journal-entry{border:1px solid var(--line);border-radius:var(--field-radius);padding:12px;min-width:0}
+:host main .kitchen-journal-entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+:host main .kitchen-journal .head{display:flex;flex-wrap:wrap;gap:8px}
+@media print{.kitchen-journal{display:none!important}}
+
+:host main .kitchen-consumption{display:grid;gap:8px;min-width:0}
+:host main .kitchen-consumption-row{display:flex;align-items:center;gap:12px;min-height:44px;overflow-wrap:anywhere}
+:host main .kitchen-consumption-row>input[type=checkbox]:not(#x){width:20px!important;height:20px!important;min-height:20px!important;flex:0 0 20px}
+
+:host main .meal-batch-fields{display:grid;gap:8px;grid-column:1/-1;min-width:0}
+
+:host main :is(.kitchen-ha,.kitchen-store){min-width:0;overflow-wrap:anywhere}
+:host main :is(.kitchen-ha,.kitchen-store)>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+:host main .kitchen-ha .fields{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+:host main .kitchen-ha select{max-width:100%;min-width:0}
+:host main .kitchen-ha button{min-height:44px;margin-block:4px}
+:host main .kitchen-store .kitchen-actions{display:flex;flex-wrap:wrap;gap:6px}
+:host main .kitchen-store .kitchen-actions button{min-width:44px;min-height:44px}
+
+/* 0.80.13: one compact calendar toolbar, expandable filters keep their own row. */
+:host main .calendar-view-toolbar:not(#x){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;margin-block:12px;min-width:0}
+:host main .calendar-view-toolbar>.calendar-event-views:not(#x){margin:0;min-width:0}
+:host main .calendar-view-toolbar>.calendar-event-filter:not(#x){margin:0;min-width:0}
+:host main .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:50px;padding-inline:10px;white-space:nowrap;gap:6px}
+:host main .calendar-view-toolbar>.calendar-event-filter[open]{grid-column:1/-1;width:100%}
+:host main .calendar-view-toolbar:has(>.calendar-event-filter[open])>.calendar-event-views{grid-column:1/-1}
+:host main .calendar-view-toolbar>.calendar-event-filter:not([open])>small{display:none}
+:host main .calendar-view-toolbar .calendar-event-views>button:not(#x){overflow-wrap:anywhere}
+@media(max-width:360px){:host main .calendar-view-toolbar:not(#x){gap:4px}:host main .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){padding-inline:6px;font-size:12px}:host main .calendar-view-toolbar .calendar-event-views>button:not(#x){font-size:12px;padding-inline:2px}}
+
+/* Recipe discovery first, administration below the results. */
+:host main .recipe-library-management{display:grid;gap:8px;min-width:0;margin-block-start:24px;padding-block-start:16px;border-block-start:1px solid var(--line)}
+:host main .recipe-library-management>h3{margin:0;font-size:var(--fs-title,17px)}
+:host main .recipe-library-management>details:not(#x){margin:0;min-width:0;border:0;border-block-end:1px solid var(--line);border-radius:0;padding:0 0 4px;background:transparent;box-shadow:none}
+:host main .recipe-library-management>details>summary:not(#x){min-height:44px;padding-block:8px;overflow-wrap:anywhere;box-sizing:border-box}
+
+/* Briefing: one primary request, optional weekly disclosure, compact suggestion list. */
+:host main .ai-weekly-brief>summary:not(#x),:host main .ai-daily-brief details>summary:not(#x){min-height:44px;display:flex;align-items:center;cursor:pointer;overflow-wrap:anywhere}
+:host main .ai-weekly-brief{min-width:0;border-block-start:1px solid var(--line);margin-block-start:8px;padding-block-start:4px}
+:host main .ai-weekly-brief[open]>:not(summary){margin-block:8px}
+:host main .ai-brief-results{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px;min-width:0}
+:host main .ai-brief-results>li{padding-block:8px;border-block-start:1px solid var(--line);overflow-wrap:anywhere}
+:host main .ai-brief-results p{margin:4px 0 0;line-height:1.45}
+
+/* Settings are a flat directory of existing disclosures, ordered by user intent. */
+:host main [data-settings-hierarchy]>.settings-category{margin:24px 0 8px;font-size:var(--fs-title);font-weight:650}
+:host main [data-settings-hierarchy]>.settings-category:first-of-type{margin-block-start:12px}
+:host main [data-settings-hierarchy]>.settings-group:not(#x){margin:0 0 8px;min-width:0}
+:host main [data-settings-hierarchy]>.settings-group>summary:not(#x){min-height:44px;box-sizing:border-box;overflow-wrap:anywhere}
+
+/* Accessible FAQ answers and import disclosures. */
+:host .ah-faq-answer{padding-block-end:12px;min-width:0}
+:host .ah-faq-answer ol{padding-inline-start:24px;margin:8px 0;line-height:1.55}
+:host .ah-faq-answer li+li{margin-block-start:6px}
+:host .ah-faq-answer button{min-height:44px;max-width:100%;white-space:normal}
+:host main .org-external-import details>summary:not(#x),:host main .recipe-import-card details>summary:not(#x),:host main .recipe-library-management details>summary:not(#x),:host dialog.experience-import-dialog details>summary:not(#x){min-height:44px;box-sizing:border-box;display:flex;align-items:center;overflow-wrap:anywhere;cursor:pointer}
+
+/* Finance: booked balance has priority, filters are a single disclosure. */
+:host main .finance-filter-disclosure{min-width:0;margin-block:8px 12px;border-block-end:1px solid var(--line);padding-block-end:4px}
+:host main .finance-filter-disclosure>summary:not(#x){display:flex;align-items:center;min-height:44px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere}
+:host main .finance-filter-disclosure[open]>.private-filter{margin-block:8px}
+:host main .finance-month-metrics>.finance-booked-balance{border:1px solid var(--accent);background:var(--tonal)}
+:host main .finance-month-metrics>.finance-planned-balance{background:transparent;border:1px solid var(--line)}
+:host main .finance-month-metrics strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:host main .finance-secondary-add:not(#x){min-height:44px}
+@media(max-width:420px){:host main .finance-filter-disclosure .private-filter{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}}
 `;

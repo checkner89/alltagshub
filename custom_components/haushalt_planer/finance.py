@@ -31,6 +31,10 @@ def change_finance(data,payload,user,active_users):
         values={"name":text(payload.get("name"),80,True)}
     elif action=="share":
         values={"members":members(payload.get("members"),user,active_users)}
+        allowed={user,*values["members"]}
+        referenced={person for row in book.get("splits",{}).values() for person in (row["payer"],*row["shares"])}
+        referenced.update(person for row in book.get("settlements",{}).values() for person in (row["sender"],row["recipient"]))
+        if not referenced<=allowed: raise ValueError("Remove related splits and settlements before removing a member")
     elif action=="delete":
         if payload.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         del books[rid]
@@ -53,6 +57,7 @@ def change_entry(data,payload,user):
     expected_revision(book,payload)
     if action=="delete":
         if not old or payload.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
+        if rid in book.get("splits",{}): raise ValueError("Remove split before deleting booking")
         del entries[rid]
     elif action in ("add","edit"):
         if action=="edit" and not old: raise ValueError("Unknown entry")
@@ -65,6 +70,7 @@ def change_entry(data,payload,user):
         if source.get("import_key"):
             row["import_key"]=text(source["import_key"],64,True); row["source"]=source.get("source") if source.get("source") in ("file","bank") else "file"
         if old==row: return False
+        if rid in book.get("splits",{}) and any(row[k]!=old[k] for k in ("amount","direction","status")): raise ValueError("Remove split before changing amount or booking type")
         entries[rid]=row
     else: raise ValueError("Unknown entry action")
     book["revision"]+=1

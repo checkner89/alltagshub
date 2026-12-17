@@ -27,31 +27,34 @@ async def setup(hass):
     return rt
 
 
-async def ask(hass,text,language):
+async def ask(hass,text,language,user_id=None):
     from homeassistant.components import conversation
-    result=await conversation.async_converse(hass,text,None,Context(),language=language)
+    result=await conversation.async_converse(hass,text,None,Context(user_id=user_id),language=language)
     return result.response.speech['plain']['speech']
 
 
-async def test_assist_answers_and_completes(hass):
+async def test_assist_answers_and_completes(hass,hass_admin_user):
     hass.config.language='de'
     rt=await setup(hass)
-    assert await ask(hass,'Was gibt es heute zu essen?','de')=='Heute gibt es Pizza.'
-    assert await ask(hass,'Was steht auf der Einkaufsliste','de')=='Auf der Einkaufsliste steht 1 Sache: Milch (2 l).'
-    assert await ask(hass,'Was muss Mia heute machen','de')=='Mia hat heute noch: Zimmer aufräumen.'
-    assert await ask(hass,"What's for dinner today",'en')=='Today: Pizza.'
-    assert await ask(hass,"Qu'est-ce qu'on mange ce soir ?",'fr')=="Aujourd'hui : Pizza."
-    assert await ask(hass,'Wat moeten we kopen','nl')=='Er staat 1 item op de boodschappenlijst: Milch (2 l).'
-    assert await ask(hass,'Co Mia ma dziś do zrobienia','pl')=='Mia ma jeszcze: Zimmer aufräumen.'
-    assert await ask(hass,'Hvad skal vi købe','da')=='Der er 1 vare på indkøbslisten: Milch (2 l).'
-    assert await ask(hass,'¿Qué cenamos hoy?','es')=='Hoy: Pizza.'
-    assert await ask(hass,'Cosa mangiamo stasera','it')=='Oggi: Pizza.'
-    assert await ask(hass,'Vad står på inköpslistan','sv')=='Det finns 1 vara på inköpslistan: Milch (2 l).'
-    assert await ask(hass,'Zimmer aufräumen ist erledigt','de')=='Erledigt: Zimmer aufräumen von Mia.'
+    assert await ask(hass,'Was gibt es heute zu essen?','de',hass_admin_user.id)=='Heute gibt es Pizza.'
+    assert await ask(hass,'Was steht auf der Einkaufsliste','de',hass_admin_user.id)=='Auf der Einkaufsliste steht 1 Sache: Milch (2 l).'
+    assert await ask(hass,'Was muss Mia heute machen','de',hass_admin_user.id)=='Mia hat heute noch: Zimmer aufräumen.'
+    assert await ask(hass,"What's for dinner today",'en',hass_admin_user.id)=='Today: Pizza.'
+    assert await ask(hass,"Qu'est-ce qu'on mange ce soir ?",'fr',hass_admin_user.id)=="Aujourd'hui : Pizza."
+    assert await ask(hass,'Wat moeten we kopen','nl',hass_admin_user.id)=='Er staat 1 item op de boodschappenlijst: Milch (2 l).'
+    assert await ask(hass,'Co Mia ma dziś do zrobienia','pl',hass_admin_user.id)=='Mia ma jeszcze: Zimmer aufräumen.'
+    assert await ask(hass,'Hvad skal vi købe','da',hass_admin_user.id)=='Der er 1 vare på indkøbslisten: Milch (2 l).'
+    assert await ask(hass,'¿Qué cenamos hoy?','es',hass_admin_user.id)=='Hoy: Pizza.'
+    assert await ask(hass,'Cosa mangiamo stasera','it',hass_admin_user.id)=='Oggi: Pizza.'
+    assert await ask(hass,'Vad står på inköpslistan','sv',hass_admin_user.id)=='Det finns 1 vara på inköpslistan: Milch (2 l).'
+    assert await ask(hass,'Was gibt es heute zu essen?','de')=='Bitte nutze ein berechtigtes Konto in Alltagshub.'
+    # No implicit write from an anonymous speaker, even for an exact name.
+    assert await ask(hass,'Zimmer aufräumen ist erledigt','de')=='Bitte nutze ein berechtigtes Konto in Alltagshub.'
+    assert 'Nächste sieben Tage:' in await ask(hass,'Alltagshub Wochenüberblick','de',hass_admin_user.id)
     from homeassistant.util import dt as dt_util
     today=dt_util.now().date().isoformat()
     row=next(r for rows in rt['data']['weeks'].values() for r in rows if r['date']==today)
-    assert row['done'] and row['completion_source']=='voice'
+    assert not row['done']
 
 
 async def test_wall_pin_and_imports_over_websocket(hass,hass_ws_client,hass_admin_user):
@@ -84,3 +87,29 @@ async def test_wall_pin_and_imports_over_websocket(hass,hass_ws_client,hass_admi
     names=[x['name'] for x in rt['data']['shopping']]
     assert names==['Milch','Äpfel','Mehl','Eier']
     assert (await call('import',{'source':'todo','entity':'todo.alltagshub_einkaufsliste'}))['success'] is False
+
+async def test_wall_privacy_and_kiosk_identity_over_websocket(hass,hass_ws_client,hass_admin_user):
+    rt=await setup(hass)
+    ws=await hass_ws_client(hass)
+    async def call(kind,payload):
+        await ws.send_json_auto_id({'type':'haushalt_planer/'+kind,'payload':payload})
+        return await ws.receive_json()
+    def configure_wall(d,t):
+        d['settings']['wall_accessibility']={'privacy':'locked','kiosk':True,'idle_lock':5}
+    await rt['apply'](configure_wall,'test')
+    assert (await call('wall',{'action':'privacy_verify','pin':'2468'}))['result']['ok'] is False
+    assert (await call('wall',{'action':'set','pin':'2468'}))['success']
+    assert (await call('wall',{'action':'kiosk_pin_set','person':'p1','pin':'1357'}))['success']
+    privacy=(await call('wall',{'action':'privacy_verify','pin':'2468'}))['result']
+    kiosk=(await call('wall',{'action':'kiosk_login','person':'p1','pin':'1357'}))['result']
+    assert privacy['ok'] and kiosk['ok']
+    from homeassistant.util import dt as dt_util
+    row=next(r for rows in rt['data']['weeks'].values() for r in rows if r['date']==dt_util.now().date().isoformat())
+    payload={'action':'toggle','id':row['id'],'done':True,'wall_view':True,'wall_profile':''}
+    assert not (await call('change',payload))['success']
+    payload.update(wall_privacy_token=privacy['lease'],wall_kiosk_token=kiosk['lease'])
+    assert (await call('change',payload))['success']
+    events=(await call('wall',{'action':'kiosk_audit'}))['result']['events']
+    assert events[-1]['person']=='p1' and events[-1]['task']==row['id']
+    assert (await call('wall',{'action':'wall_logout','lease':kiosk['lease']}))['success']
+    assert not (await call('change',{**payload,'done':False}))['success']

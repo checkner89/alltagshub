@@ -145,3 +145,43 @@ Keep the light/dark switch visible in the header, with a 44 px target and an acc
 ### Guided learning (0.79.0)
 
 Use the existing theme tokens and 44 px interaction targets. The spotlight highlights a real, authorized page without enabling interactions behind the modal. Exercises use isolated local state, never the HA write APIs. Position the card inside the current viewport, allow scrolling at short heights, use a native modal for keyboard focus and Escape, and avoid animation when reduced motion is requested. Preserve progress per account and role in browser storage, and hide tours for inaccessible modules. Never overlay a wall PIN, access gate, open draft or setup wizard.
+
+## Searchable help
+
+The FAQ uses the existing modal tour surface and shared field, typography and focus tokens. Search and topic controls occupy available width; answer summaries have a 44 px minimum target and wrap on narrow screens. Results use a polite status and native expandable details.
+
+## Meal month and kitchen details
+
+Monthly planning uses a seven-column grid on larger screens and a single-column day list at 700 px and below. Day buttons and expandable kitchen details use the shared minimum 44 px target; long titles wrap inside their cells.
+
+
+### Mobile navigation (0.80.13)
+Phone and touch-tablet dock labels use the shared 12 px micro size, wrap rather than truncate, and remain within their own shortcut. The dock reserves 84 px plus the safe area in portrait/tablet mode; the compact landscape layout remains unchanged. Visible keyboard focus uses a 3 px outline.
+
+
+### Compact dashboard and pantry (0.80.13)
+Use a native horizontal progress bar for daily task completion, not a second circular graphic. Show open counts once in the metric row. Keep four core pantry fields; storage type and conditional freezer date belong in the storage disclosure. Dashboard disclosure targets are at least 44 px.
+
+
+Quick task creation places the assignee directly after the due date. Use the existing draft and assignment field, not a second assignment model. On My tasks the secondary action is labelled Library.
+
+
+Detailed task editor: keep due/start date, assignee and effort in the visible core fields. Group existing recurrence, description/checklist, metadata and automatic completion controls in labelled disclosures. Preserve draft bindings and expanded state across renders.
+
+
+Calendar view toolbar: place Week/List/By calendar and the event filter in one grid row when collapsed. Expand filters across the full width; show the number of active event-filter criteria. Preserve the existing authorized calendar projection and 44 px controls.
+
+
+Recipe discovery: keep search, favorites, category and advanced filters above recipe results. Place statistics, cookbook administration and food aliases in a quiet management section below results; active bulk-edit controls remain above the list. Preserve existing disclosure actions and state.
+
+
+AI briefing: prioritize one daily planning request. Weekly planning is an optional disclosure; render suggestions as a short list without decorative cards or repeated metric tiles. Keep the consent and exact aggregate data preview accessible. No automatic changes.
+
+
+General settings use a flat directory grouped by household and everyday life, household setup, data and security, help and information, and reset data. Keep destructive actions last and retain existing form bindings, disclosure keys and authorization. The setup wizard and AI & integrations remain separate.
+
+
+FAQ answers use short, numbered instructions where appropriate and offer a related tutorial only when its route and steps are authorized. Nested recipe import disclosures use the same 44 px minimum target as other controls.
+
+
+Finance overview: keep the booked balance visually distinct from projected balance, place booking filters in a labelled disclosure, and retain the top booking action as primary. Keep original input controls, book scope and permissions. Active filters remain visible when the view is rendered.
