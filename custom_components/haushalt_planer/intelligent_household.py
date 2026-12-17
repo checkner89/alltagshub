@@ -7,7 +7,7 @@ from datetime import date
 from fractions import Fraction
 import re
 import unicodedata
-from .planner import effective_people, available_on, closed, monday, eligible_for, presence_status, preferences, on_vacation
+from .planner import effective_people, available_on, closed, monday, eligible_for, presence_status, preferences, on_vacation, dependency_blockers
 from .ingredients import ingredient_report
 
 def normalize(text):
@@ -68,7 +68,7 @@ def task_advice(data,today,limit=20,presence=None):
     result=[]
     for r in rows:
         t=tasks.get(r["task"],{})
-        if closed(r) or not t: continue
+        if closed(r) or not t or dependency_blockers(data,r): continue
         due=date.fromisoformat(r["date"])
         priority=t.get("priority","normal")
         rank=(0 if due<today else 1 if due==today else 2, {"high":0,"normal":1,"low":2}.get(priority,1),due,r["id"])

@@ -20,7 +20,7 @@ def snapshot(data,today,requested=None,unlocked=False,person_id=''):
     rows=visible_rows(data,data['weeks'].get(key,[]))
     protected=bool(data.get('settings',{}).get('password_hash'))
     people=data['people'] if unlocked else [{k:v for k,v in p.items() if k not in ('calendar','reminder','food')} for p in data['people']]
-    tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k!='device'} for t in data['tasks']]
+    tasks=data['tasks'] if unlocked else [{k:v for k,v in t.items() if k not in ('device','create_trigger')} for t in data['tasks']]
     calendar=calendar_view(data,today,requested)
     if calendar.get('calendar_mode')=='current': calendar['calendar_rows']=visible_rows(data,calendar['calendar_rows'])
     calendar_meals=[{k:r[k] for k in ('id','date','title','slot')} for r in meal_week(data,date.fromisoformat(calendar['calendar_week']))] if prefs['meals_enabled'] else []
