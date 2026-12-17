@@ -1624,7 +1624,7 @@ async def ws_platform(hass,connection,msg):
             except (ValueError,TypeError):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated help request')
             return
-        if action in ('family_plan_read','family_goal_add','family_goal_progress','family_goal_remove','family_activity_add','family_activity_done','family_activity_remove','family_activity_edit','family_milestone_add','family_milestone_edit','family_milestone_remove','family_trip_add','family_trip_edit','family_trip_remove','family_trip_pack_add','family_trip_pack_toggle','family_trip_pack_remove','family_notice_add','family_notice_edit','family_notice_remove'):
+        if action in ('family_plan_read','family_goal_add','family_goal_progress','family_goal_reward','family_goal_remove','family_activity_add','family_activity_done','family_activity_remove','family_activity_edit','family_milestone_add','family_milestone_edit','family_milestone_remove','family_trip_add','family_trip_edit','family_trip_remove','family_trip_pack_add','family_trip_pack_toggle','family_trip_pack_remove','family_notice_add','family_notice_edit','family_notice_remove'):
             try:
                 if not preferences(rt['data'])['family_enabled']: raise PermissionError()
                 child=profile['role']=='child'
