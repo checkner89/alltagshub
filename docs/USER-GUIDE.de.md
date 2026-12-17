@@ -911,3 +911,6 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 
 **Sprachsteuerung im Kochmodus:** Tippe auf Sprachbefehl und erlaube bei Bedarf das Mikrofon. Sage Weiter, Zurück, Timer starten, Timer 5 Minuten (1–60) oder Timer stoppen. Es wird nur nach Antippen zugehört; die Spracherkennung des Browsers kann externe Dienste nutzen. Wenn sie nicht verfügbar ist, bleiben Navigation und Timer per Taste bedienbar.
+
+
+**Paprika- und Tandoor-Import:** Wähle im Rezeptimport die Exportdatei. Unterstützt werden einzelne JSON/GZIP-Rezepte, JSON-Rezeptlisten sowie ZIP-Sammlungen mit bis zu zwei verschachtelten Archiv-Ebenen. Explizit referenzierte Bilder aus dem Archiv werden optional übernommen; fremde Bildadressen werden nicht geladen. Größenlimits und Importbericht schützen vor fehlerhaften Archiven.

@@ -4,6 +4,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.80.1
 
+- Paprika-/Tandoor-Import unterstützt verschachtelte Rezeptarchive, JSON-Rezeptsammlungen und referenzierte lokale Bilder mit Größenlimits.
 - Optionale Sprachbefehle im Kochmodus für Navigation und Küchentimer, nur nach Antippen und mit Browser-Fallback.
 - Mealie-Import übernimmt optional Rezeptbilder, ergänzt fehlende Cover und erhält lokale Änderungen. Nährwerttext und letzter Kochtag werden übernommen, Bewertungen auf ganze Sterne gerundet.
 - Einzelne Wochenvorschläge fixieren und die übrigen neu berechnen. Fixierte Gerichte werden bei Vorrat, Wiederholungen und Budget zuerst berücksichtigt.

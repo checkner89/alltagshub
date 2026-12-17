@@ -196,3 +196,21 @@ class RecipeExportAdapterTests(unittest.TestCase):
         self.assertEqual(clean_recipe(t)['ingredients'],'2 g salt')
         with self.assertRaises(ValueError): decode_recipe(b'{"unexpected":1}')
         with self.assertRaises(ValueError): decode_recipe(gzip.compress(json.dumps(paprika).encode()),[10])
+
+    def test_nested_paprika_and_tandoor_archive(self):
+        import gzip,io,json,zipfile
+        from household_test.recipe_library import import_archive
+        paprika={'uid':'pap-1','name':'Pasta','ingredients':'200 g pasta','directions':'Boil','servings':'2'}
+        tandoor={'id':5,'name':'Soup','servings':4,'steps':[{'instruction':'Cook','ingredients':[{'amount':2,'unit':{'name':'g'},'food':{'name':'salt'}}]}]}
+        nested=io.BytesIO()
+        with zipfile.ZipFile(nested,'w') as archive: archive.writestr('folder/pasta.paprikarecipe',gzip.compress(json.dumps(paprika).encode()))
+        outer=io.BytesIO()
+        with zipfile.ZipFile(outer,'w') as archive:
+            archive.writestr('export.paprikarecipes',nested.getvalue())
+            archive.writestr('Tandoor/recipes.json',json.dumps({'recipes':[tandoor]}))
+            archive.writestr('../unsafe.json',json.dumps(tandoor))
+        data={'recipes':[]}; reports=[]
+        result=import_archive(data,outer,None,False,reports.append)
+        self.assertEqual(result['added'],2)
+        self.assertEqual({r['mela_id'] for r in data['recipes']},{'paprika:pap-1','tandoor:5'})
+        self.assertEqual(import_archive(data,outer,None,False,reports.append)['duplicates'],2)

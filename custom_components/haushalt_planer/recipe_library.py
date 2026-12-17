@@ -1,11 +1,12 @@
 """Paged recipe reads and media-backed Mela import."""
-import json, zipfile, unicodedata, re
+import json, zipfile, unicodedata, re, io, base64, posixpath
 from uuid import uuid4
 from collections import Counter
 from datetime import date
 from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
 from .recipe_media import REF
-from .recipe_import_formats import decode_recipe
+from .recipe_import_formats import decode_document,document_recipes,map_recipe
+from .recipe_source import normalize_image
 from .kitchen_recipe import preserve_or_clear_rows, _labels
 PAGE=24
 
@@ -249,28 +250,66 @@ def import_archive(data,file,media,keep_images,progress):
     def error(name,err):
         report['skipped_recipes']+=1
         if len(report['errors'])<20: report['errors'].append(str(name)[-120:]+': '+str(err)[:160])
-    budget=[MAX_EXPANDED]
-    def process(raw,name):
-        try: add(decode_recipe(raw,budget))
-        except (ValueError,TypeError,UnicodeError,RecursionError,OSError,EOFError) as err: error(name,err)
+    budget=[MAX_EXPANDED]; expanded=[MAX_EXPANDED]; processed=0; discovered=0
     def tick(n,total): progress({'processed':n,'total':total,**{k:v for k,v in report.items() if k!='errors'}})
+    def read(z,entry,limit):
+        if entry.file_size>limit or entry.file_size>expanded[0]: raise ValueError('Archive expansion limit')
+        with z.open(entry) as stream: raw=stream.read(limit+1)
+        if len(raw)>limit or len(raw)>expanded[0]: raise ValueError('Archive expansion limit')
+        expanded[0]-=len(raw)
+        return raw
+    def safe_name(name):
+        return not name.startswith(('/', '__MACOSX/')) and '\\\\' not in name and '..' not in name.split('/') and not name.startswith('.')
+    def process(raw,name,z=None,files=None):
+        nonlocal processed
+        try: values=document_recipes(decode_document(raw,budget))
+        except (ValueError,TypeError,UnicodeError,RecursionError,OSError,EOFError) as err:
+            error(name,err); processed+=1; return
+        for value in values:
+            processed+=1
+            if processed>MAX_LIBRARY: raise ValueError('Too many recipes in archive')
+            try:
+                mapped=map_recipe(value)
+                if z is not None and keep_images and not mapped.get('images') and isinstance(value,dict):
+                    # Only an explicitly named image in the same archive directory, never a remote URL or filesystem path.
+                    photo=value.get('image') or value.get('photo') or value.get('photo_filename')
+                    if isinstance(photo,dict): photo=photo.get('filename') or photo.get('name')
+                    if isinstance(photo,str) and safe_name(photo) and photo.lower().endswith(('.jpg','.jpeg','.png','.webp')) and ':' not in photo:
+                        candidates=[posixpath.join(posixpath.dirname(name),photo),photo]
+                        entry=next((files[x] for x in candidates if x in files),None)
+                        if entry:
+                            try:
+                                encoded=normalize_image(read(z,entry,8*1024*1024))
+                                if encoded: mapped['images']=[encoded]
+                                else: report['skipped_images']+=1
+                            except (ValueError,OSError,RuntimeError,zipfile.BadZipFile): report['skipped_images']+=1
+                add(mapped)
+            except (ValueError,TypeError,UnicodeError,RecursionError,OSError,EOFError) as err: error(name,err)
+    def walk(file,depth=0):
+        nonlocal discovered,processed
+        if depth>2: raise ValueError('Recipe archive nesting exceeds limit')
+        with zipfile.ZipFile(file) as z:
+            infos=z.infolist()
+            if len(infos)>10000: raise ValueError('Too many archive entries')
+            files={x.filename:x for x in infos if not x.is_dir() and safe_name(x.filename)}
+            entries=[x for name,x in files.items() if name.lower().endswith(('.melarecipe','.paprikarecipe','.json','.zip','.paprikarecipes','.melarecipes'))]
+            if depth==0 and not entries: raise ValueError('Rezeptarchiv leer.')
+            discovered+=len(entries)
+            if discovered>MAX_LIBRARY*2 or sum(x.file_size for x in entries)>expanded[0]: raise ValueError('Recipe archive exceeds expansion limit')
+            tick(processed,max(processed,discovered))
+            for entry in entries:
+                try:
+                    raw=read(z,entry,MAX_ENTRY)
+                    if raw.startswith(b'PK') and entry.filename.lower().endswith(('.zip','.paprikarecipes','.melarecipes')):
+                        walk(io.BytesIO(raw),depth+1)
+                    else: process(raw,entry.filename,z,files)
+                except (ValueError,RuntimeError,zipfile.BadZipFile,NotImplementedError,OSError) as err: error(entry.filename,err)
+                tick(processed,max(processed,discovered))
     file.seek(0)
     if file.read(2)==b'PK':
-        file.seek(0)
-        with zipfile.ZipFile(file) as z:
-            entries=[x for x in z.infolist() if not x.is_dir() and x.filename.lower().endswith(('.melarecipe','.paprikarecipe','.json')) and not x.filename.startswith('__MACOSX/')]
-            if not entries or len(entries)>MAX_LIBRARY or sum(x.file_size for x in entries)>MAX_EXPANDED: raise ValueError('Rezeptarchiv leer oder zu groß (max. 1 GiB entpackt).')
-            total=len(entries); tick(0,total)
-            for n,entry in enumerate(entries,1):
-                try:
-                    if entry.file_size>MAX_ENTRY: raise ValueError('Einzelrezept zu groß.')
-                    with z.open(entry) as stream: raw=stream.read(MAX_ENTRY+1)
-                    if len(raw)>MAX_ENTRY: raise ValueError('Einzelrezept zu groß.')
-                    process(raw,entry.filename)
-                except (ValueError,RuntimeError,zipfile.BadZipFile,NotImplementedError,OSError) as err: error(entry.filename,err)
-                tick(n,total)
+        file.seek(0);walk(file)
     else:
-        file.seek(0); tick(0,1); raw=file.read(MAX_ENTRY+1)
+        file.seek(0);tick(0,1);raw=file.read(MAX_ENTRY+1)
         if len(raw)>MAX_ENTRY: raise ValueError('Einzelrezept zu groß (max. 64 MiB).')
-        process(raw,'Mela'); tick(1,1)
+        process(raw,'Recipe');tick(processed,max(processed,1))
     return report

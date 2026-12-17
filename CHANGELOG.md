@@ -4,6 +4,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.80.1
 
+- Paprika/Tandoor import supports nested recipe archives, JSON recipe collections and referenced local photos with bounded expansion.
 - Optional push-to-talk cooking commands for steps and timers, with a browser-support fallback.
 - Mealie import optionally copies recipe photos, restores missing covers and preserves local edits. Nutrition text and last cooking date are imported; ratings are rounded to whole stars.
 - Lock individual weekly meal drafts and regenerate the remaining meals. Locked dishes are accounted for first in stock, repeat and budget calculations.

@@ -71,7 +71,7 @@ Status: **Code** = implementiert, Prüfung noch offen; **Teilweise** = Teilfunkt
 | P1 | Mealie-Fotos und Metadaten | Code: optionaler Abruf des Mealie-Originalbilds vom festgelegten API-Endpunkt, lokale Bildnormalisierung, fehlende Cover ergänzen ohne eigene Bilder oder Rezeptänderungen zu überschreiben; Tags, Werkzeuge, Bewertung gerundet, Nährwerttext und letzter Kochtag |
 | P1 | Mealie-Tags und Kategorien getrennt | Code |
 | P2 | Wiederkehrender Mealie-Abgleich mit Konfliktprüfung | Offen |
-| P2 | Paprika-/Tandoor-Import | Teilweise: Einzeldatei und flaches ZIP mit JSON/GZIP-Adaptern; echte Exportarchive und verschachtelte Formate nicht abgenommen |
+| P2 | Paprika-/Tandoor-Import | Code: JSON/GZIP, einzelne Rezepte, Rezeptlisten und verschachtelte ZIP-Exporte (bis zwei Ebenen), explizit referenzierte lokale Bilder, Deduplizierung und Größenlimits; reale Exportdateien noch zur Abnahme erforderlich |
 | P2 | Mobile Teilen-Funktion | Teilweise: natives Teilen interner Links aus der Weboberfläche; nativer Eingangs-Share-Target offen |
 | P2 | Strukturierter Import aus kopiertem Text | Code: lokaler Entwurf aus Text mit Zutaten-/Anleitungsüberschriften |
 | P3 | Kochvideo-Import | Offen |
