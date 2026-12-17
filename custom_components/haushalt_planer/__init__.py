@@ -72,6 +72,7 @@ from .sessions import Sessions
 from . import platform_core as platform
 from .private_records import require
 from .wall import PinGuard,check_pin,clean_pin,hash_pin
+from .wall_actions import action_key, action_lookup, clean_secret, action_response, prune_secrets
 from .importers import MAX_MEALIE,MAX_MEALIE_IMAGE,MAX_MEALIE_PHOTOS,add_recipes,clean_base_url,clean_token,mealie_image_path,mealie_recipe,shopping_rows
 from . import voice
 from .push_texts import push_language, tx
@@ -717,6 +718,7 @@ async def ws_change(hass,connection,msg):
                 old_vacations=preferences(data)['vacations']
                 prefs=clean_preferences(payload.get('preferences',preferences(data)))
                 data.setdefault('settings',{}).update(prefs)
+                prune_secrets(data)
                 if 'meal_calendar' in payload:
                     entity=clean_calendar_entity(payload['meal_calendar'])
                     if entity and entity!=data['settings'].get('meal_calendar') and hass.states.get(entity) is None: raise ValueError('Essenskalender nicht verfügbar.')
@@ -1839,6 +1841,38 @@ async def ws_wall(hass,connection,msg):
         ok=await hass.async_add_executor_job(check_pin,p.get('pin'),stored)
         guard.record(user,ok)
         connection.send_result(msg['id'],{'ok':ok,'wait':guard.blocked_for(user)}); return
+    if action in ('secret_set','secret_clear','secret_read'):
+        try:
+            scope=p.get('profile',''); aid=p.get('id'); entry=action_lookup(rt['data'],scope,aid)
+            if entry is None or entry['kind'] not in ('private','wifi_local'): raise ValueError('Aktion nicht verfügbar.')
+            key=action_key(scope,aid)
+            if action!='secret_read':
+                if not connection.user.is_admin or not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError('Not authorized')
+                secret=clean_secret(entry['kind'],p.get('secret')) if action=='secret_set' else None
+                def mutate(data,today):
+                    current=action_lookup(data,scope,aid)
+                    if not current or current['kind']!=entry['kind']: raise ValueError('Aktion nicht verfügbar.')
+                    secrets=data.setdefault('settings',{}).setdefault('wall_action_secrets',{})
+                    if secret is None: secrets.pop(key,None)
+                    else: secrets[key]={'kind':entry['kind'],'value':secret}
+                await rt['apply'](mutate,'app')
+                connection.send_result(msg['id'],{'saved':secret is not None}); return
+            if entry['kind']=='private' and not connection.user.is_admin: raise PermissionError('Not authorized')
+            if not stored: raise PermissionError('PIN erforderlich.')
+            wait=guard.blocked_for(user)
+            if wait: connection.send_result(msg['id'],{'ok':False,'wait':wait}); return
+            ok=await hass.async_add_executor_job(check_pin,p.get('pin'),stored)
+            guard.record(user,ok)
+            if not ok: connection.send_result(msg['id'],{'ok':False,'wait':guard.blocked_for(user)}); return
+            if await authorize(hass,rt,connection,msg,'wall') is None: return
+            current=action_lookup(rt['data'],scope,aid)
+            if not current or current['kind']!=entry['kind'] or rt['data'].get('settings',{}).get('wall_pin_hash','')!=stored: raise PermissionError('Not authorized')
+            item=rt['data'].get('settings',{}).get('wall_action_secrets',{}).get(key)
+            if not item or item.get('kind')!=entry['kind']: raise ValueError('Inhalt nicht hinterlegt.')
+            response=await hass.async_add_executor_job(action_response,entry['kind'],item['value'])
+            connection.send_result(msg['id'],{'ok':True,**response}); return
+        except PermissionError: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+        except (ValueError,TypeError,KeyError): connection.send_error(msg['id'],'invalid_input','Geschützte Aktion nicht verfügbar.'); return
     if action=='set':
         if not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen die PIN ändern.'); return
         try: pin=clean_pin(p.get('pin',''))

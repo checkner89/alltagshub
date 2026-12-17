@@ -23,7 +23,8 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/checkner89/alltagshub/issues",
   "requirements": [
-    "pypdf==7.2.0"
+    "pypdf==7.2.0",
+    "qrcode==8.2"
   ],
   "version": "0.80.1"
 }
