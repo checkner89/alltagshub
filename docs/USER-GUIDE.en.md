@@ -248,6 +248,10 @@ Under Shopping → Pantry, enter product, quantity, unit, storage location and o
 
 **Combined stock:** Create separate entries for different packages, dates or locations. For replenishment, equal normalized names are grouped across locations (g/kg and ml/l are converted; pieces and packs remain separate). Past recorded dates are excluded without judging food safety. Each configured warning, reorder and target level applies to the combined stock in its own unit; do not add up thresholds. The row still shows its own lot quantity and, where different, the date-adjusted total. Opt-in automation runs after adding, editing or consuming stock, uses the largest compatible shortfall and skips conflicting list destinations. Existing open shopping items are not overwritten. A date passing alone does not trigger a scheduled purchase suggestion.
 
+**Freezer and thaw reminders:** In the pantry editor choose **Storage type → Freezer**, enter the optional freezing date and location (e.g. drawer), then save. Filter by **Freezer** to see those lots. Select **Thaw reminder** on a nonempty lot, enter date, time and an optional note. The shared reminder records the lot and quantity at creation and remains independently editable; subsequent stock changes do not update it. It does not deduct stock or calculate a safe thawing time. Existing entries have no inferred storage type.
+
+![Freezer inventory – fictional fixture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pantry-freezer.png)
+
 ![Pantry – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pantry.png)
 
 ## 6. Recipes and meal plan
