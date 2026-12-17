@@ -56,7 +56,7 @@ from homeassistant.helpers import issue_registry as ir
 ISSUE_KEYS=('ai_entity_missing_text','ai_entity_missing_image','collection_calendar_missing','device_link_missing')
 from .maintenance import change_maintenance,counter_baselines,counter_update,item_by_id,unlink_rooms
 from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms,elapsed_timers
-from .backup import Backup,create_archive,read_archive,install_media
+from .backup import Backup,create_archive,read_archive,install_media,commit_archive_restore,finish_archive_restore
 from . import settings_recovery
 from .dashboard import clean_layout,user_layout
 from .metrics import metrics
@@ -1376,16 +1376,22 @@ async def ws_backup(hass,connection,msg):
                     if c['scope']!='all':
                         for key in ('reminder_sent','calendar_cache'):
                             if key in current: candidate[key]=deepcopy(current[key])
-                    try:
-                        await hass.async_add_executor_job(install_media,c['file'],media)
-                        await rt['store'].async_save(candidate)
-                    except Exception:
-                        await hass.async_add_executor_job(media.collect,current.get('recipes',[])); raise
+                    await commit_archive_restore(candidate,current,c['file'],media,rt['store'].async_save,hass.async_add_executor_job)
                     rt['data']=candidate
-                    publish_metrics(hass,rt)
-                    await hass.async_add_executor_job(media.collect,candidate.get('recipes',[]))
-                    await hass.async_add_executor_job(b.close)
-                    result={'restored':True}
+                    # A post-commit notification or cleanup error must not invite a second restore.
+                    warnings=[]
+                    try: publish_metrics(hass,rt)
+                    except Exception:
+                        warnings.append('metrics_refresh')
+                        _LOGGER.warning('Alltagshub restored data; metrics refresh failed')
+                    if not await finish_archive_restore(candidate,media,hass.async_add_executor_job):
+                        warnings.append('media_cleanup')
+                        _LOGGER.warning('Alltagshub restored data; media cleanup failed')
+                    try: await hass.async_add_executor_job(b.close)
+                    except Exception:
+                        warnings.append('session_cleanup')
+                        _LOGGER.warning('Alltagshub restored data; backup session cleanup failed')
+                    result={'restored':True,'warnings':warnings}
                 else: raise ValueError('Ungültige Sicherungsaktion.')
         except Exception as err:
             _LOGGER.warning('Alltagshub backup operation failed: %s',type(err).__name__)

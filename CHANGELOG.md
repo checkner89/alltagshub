@@ -12,6 +12,9 @@ Recover selected household settings from local automatic snapshots without repla
 - **Dashboard:** retain automatic personal layout history and restore your own layouts without granting access to other accounts.
 - **Backup:** inspect downloaded settings JSON and recover safe wall display preferences.
 
+### Fixed
+- **Backup:** distinguish a completed restore from a subsequent media cleanup failure and retain local import history.
+
 ## 0.80.11
 
 Review a local household overview and confirm task completion explicitly through Home Assistant.

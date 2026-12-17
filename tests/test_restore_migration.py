@@ -91,4 +91,49 @@ class RestoreMigrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_archive(archive(doc),planner.initial(),TODAY)
 
+    def test_full_restore_preserves_local_connected_operational_state(self):
+        current=household()
+        current["connected_todo_ledger"]={"source":"local"}
+        current["connected_audit"]=[{"action":"todo_import"}]
+        current["connected_mcp_enabled"]=False
+        current["grocy_imports"]={"source":{"id":"local"}}
+        payload=export_data(household(),"all")
+        out,_,_=read_archive(archive({"format":"alltagshub","schema":1,"scope":"all","data":payload}),current,TODAY)
+        for key in ("connected_todo_ledger","connected_audit","connected_mcp_enabled","grocy_imports"):
+            self.assertNotIn(key,payload)
+            self.assertEqual(out[key],current[key])
+
+class RestoreFailureTests(unittest.IsolatedAsyncioTestCase):
+    async def test_store_failure_preserves_original_error_and_old_references(self):
+        from unittest.mock import patch
+        from household_test import backup
+        from types import SimpleNamespace
+        current={"recipes":[{"id":"old"}]}
+        candidate={"recipes":[{"id":"new"}]}
+        collected=[]
+        async def run_sync(fn,*args): return fn(*args)
+        async def save(data): raise OSError("disk full")
+        def collect(rows):
+            collected.extend(rows)
+            raise RuntimeError("cleanup failed")
+        with patch.object(backup,"install_media"):
+            with self.assertRaisesRegex(OSError,"disk full"):
+                await backup.commit_archive_restore(candidate,current,None,SimpleNamespace(collect=collect),save,run_sync)
+        self.assertEqual(collected,current["recipes"])
+        self.assertEqual(current,{"recipes":[{"id":"old"}]})
+    async def test_successful_save_is_not_invalidated_by_cleanup_failure(self):
+        from unittest.mock import patch
+        from household_test import backup
+        from types import SimpleNamespace
+        candidate={"recipes":[]}
+        committed=[]
+        async def run_sync(fn,*args): return fn(*args)
+        async def save(data): committed.append(data)
+        def collect(rows): raise OSError("cleanup")
+        media=SimpleNamespace(collect=collect)
+        with patch.object(backup,"install_media"):
+            await backup.commit_archive_restore(candidate,{},None,media,save,run_sync)
+        self.assertEqual(committed,[candidate])
+        self.assertFalse(await backup.finish_archive_restore(candidate,media,run_sync))
+
 if __name__=='__main__': unittest.main()

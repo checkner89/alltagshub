@@ -230,6 +230,10 @@ def validated(data,scope,current,today):
     if scope=='all':
         for key in ('family_enabled','finance_enabled','ai_enabled'): out['settings'][key]=current.get('settings',{}).get(key,False)
         for key in ('ai_text_entity','ai_image_entity'): out['settings'][key]=current.get('settings',{}).get(key,'')
+    if scope=='all':
+        # Import tombstones and audit metadata are local operational state, not portable data.
+        for key in ('tandoor_baseline','grocy_imports','connected_todo_ledger','connected_audit','connected_mcp_enabled'):
+            if key in current: out[key]=deepcopy(current[key])
     out['revision']=current['revision']+1
     ensure(out,today)
     return out
@@ -282,11 +286,33 @@ def install_media(file,media):
         for name in z.namelist():
             if name=='alltagshub.json': continue
             raw=z.read(name); ref='media:'+name[6:-4]
-            media._write(media.file(ref),raw)
+            check(hashlib.sha256(raw).hexdigest()==ref[6:])
+            target=media.file(ref)
+            if target.exists():
+                check(target.stat().st_size==len(raw) and hashlib.sha256(target.read_bytes()).hexdigest()==ref[6:])
+            media._write(target,raw)
             if not media.file(ref,True).exists():
                 with Image.open(io.BytesIO(raw)) as im:
                     im.thumbnail((240,240)); b=io.BytesIO(); im.convert('RGB').save(b,'JPEG',quality=70)
                 media._write(media.file(ref,True),b.getvalue())
+
+async def commit_archive_restore(candidate,current,file,media,save,run_sync):
+    """Return only after durable save. A failed cleanup never hides the original error."""
+    try:
+        await run_sync(install_media,file,media)
+        await save(candidate)
+    except Exception:
+        try: await run_sync(media.collect,current.get('recipes',[]))
+        except Exception: pass
+        raise
+
+async def finish_archive_restore(candidate,media,run_sync):
+    """The household has already committed; media housekeeping is best effort."""
+    try:
+        await run_sync(media.collect,candidate.get('recipes',[]))
+    except Exception:
+        return False
+    return True
 
 class Backup:
     def __init__(self,path): self.path=path; self.current=None

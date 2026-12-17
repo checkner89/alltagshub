@@ -12,6 +12,9 @@ Stelle ausgewählte Haushaltseinstellungen aus lokalen automatischen Sicherungen
 - **Startseite:** Nutze automatische persönliche Layout-Sicherungen und stelle deine Ansicht wieder her, ohne anderen Konten Zugriff zu geben.
 - **Datensicherung:** Prüfe heruntergeladene Einstellungs-JSONs und stelle sichere Wanddisplay-Einstellungen wieder her.
 
+### Behoben
+- **Datensicherung:** Unterscheide eine abgeschlossene Wiederherstellung von einem späteren Fehler beim Aufräumen der Medien und behalte den lokalen Importverlauf.
+
 ## 0.80.11
 
 Prüfe einen lokalen Haushaltsüberblick und bestätige Aufgabenerledigungen ausdrücklich über Home Assistant.
