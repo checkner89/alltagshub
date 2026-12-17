@@ -9,7 +9,7 @@ from .planner import clean, clean_preferences, initial, ensure, clean_priority, 
 from .rooms import clean_rooms, assign_rooms
 from .shopping import clean_item
 from .pantry import clean_stock, amount, UNITS
-from .kitchen_catalog import clean_list, clean_store, barcode
+from .kitchen_catalog import clean_list, clean_store, barcode, clean_price_history
 from .recipes import clean_recipe
 from .recipe_library import clean_cookbook
 from .kitchen_foods import clean_food,validate_foods
@@ -147,7 +147,7 @@ def validated(data,scope,current,today):
     if 'shopping_lists' in data: out['shopping_lists']=[{'id':rid,**clean_list(x)} for rid,x in identified(data['shopping_lists'],30)]
     if 'shopping_stores' in data: out['shopping_stores']=[{'id':rid,**clean_store({**x,'enabled':False})} for rid,x in identified(data['shopping_stores'],30)]
     if 'shopping_products' in data:
-        out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':'Open Food Facts' if x.get('source')=='Open Food Facts' else ''} for rid,x in identified(data['shopping_products'],500)]
+        out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':'Open Food Facts' if x.get('source')=='Open Food Facts' else '',**({'price_history':clean_price_history(x['price_history'])} if 'price_history' in x else {})} for rid,x in identified(data['shopping_products'],500)]
         codes=[x['barcode'] for x in out['shopping_products'] if x['barcode']]; check(len(codes)==len(set(codes)))
     if 'pantry_history' in data:
         out['pantry_history']=[]
