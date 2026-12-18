@@ -980,6 +980,26 @@ def configure(data,people,tasks,today,force_replan=False):
             if r.get('one_time') and t and t.get('mode')=='once' and not closed(r):
                 r.update(name=t['name'],description=t.get('description',''),**task_room_fields(t,'room_ids' in r),**checklist_fields(t,r))
 
+def overdue_tasks(data,today):
+    """Return actionable overdue occurrences, including previous weeks."""
+    stamp=today.isoformat()
+    ids={t['id'] for t in data.get('tasks',[])}
+    return sorted(
+        (r for rows in data['weeks'].values() for r in rows
+         if r['date']<stamp and not closed(r) and not r.get('backlog_archived')
+         and (r['task'] in ids or r.get('one_time'))),
+        key=lambda r:(r['date'],r['id']))
+
+def recover_overdue(data,today,payload):
+    """Explicitly keep or skip an overdue occurrence without deleting history."""
+    row=next((r for r in overdue_tasks(data,today) if r['id']==payload.get('id')),None)
+    if row is None: raise ValueError('Überfällige Aufgabe nicht gefunden.')
+    action=payload.get('action')
+    if action=='keep': return False
+    if action!='skip': raise ValueError('Unbekannte Aktion.')
+    row.update(skipped=True,manual=True)
+    return True
+
 def backlog_groups(data,today):
     """Old open occurrences remain in storage; only an explicit archive hides them."""
     cutoff=(monday(today)-timedelta(weeks=12)).isoformat()
