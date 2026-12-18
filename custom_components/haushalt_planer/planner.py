@@ -994,10 +994,13 @@ def overdue_tasks(data,today):
         key=lambda r:(r['date'],r['id']))
 
 def recover_overdue(data,today,payload):
-    """Explicitly keep or skip an overdue occurrence without deleting history."""
+    """Recover a validated overdue occurrence without deleting history."""
     row=next((r for r in overdue_tasks(data,today) if r['id']==payload.get('id')),None)
     if row is None: raise ValueError('Überfällige Aufgabe nicht gefunden.')
-    action=payload.get('action')
+    return _recover_overdue_row(data,today,row,payload.get('action'))
+
+def _recover_overdue_row(data,today,row,action):
+    """Internal recovery for an occurrence already selected by overdue_tasks."""
     if action=='keep': return False
     if action=='skip':
         row.update(skipped=True,manual=True)
@@ -1110,7 +1113,7 @@ def ensure(data,today):
         action=policies.get(row['task'],'keep')
         if action=='keep' or row.get('manual'): continue
         try:
-            changed=recover_overdue(data,today,{'id':row['id'],'action':action}) or changed
+            changed=_recover_overdue_row(data,today,row,action) or changed
         except ValueError:
             # No safe slot: retain the open occurrence for a later attempt.
             continue
