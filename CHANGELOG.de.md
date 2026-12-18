@@ -2,6 +2,24 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.5
+
+Plane persönliche und gemeinsame Abwesenheiten und lege fest, wie überfällige wiederkehrende Aufgaben behandelt werden.
+
+### Neu
+- **Abwesenheiten:** Zeitraum für einzelne Personen oder den gesamten Haushalt in einem Kalender auswählen.
+- **Abwesenheiten:** Änderungen an Wochenplänen vor dem Speichern simulieren.
+- **Aufgaben:** Überfällige wiederkehrende Aufgaben offen lassen, verschieben, neu verteilen oder überspringen.
+
+### Verbessert
+- **Demo:** Abwesenheiten und Rückstandsregeln mit lokalen Beispieldaten ausprobieren.
+- **Rundgang:** Abwesenheitsplanung und überfällige Aufgaben kennenlernen.
+
+### Technisches
+- Automatische Planung außerhalb des Home-Assistant-Event-Loops ausführen.
+- Identität verschobener Aufgaben bei der Neuplanung erhalten.
+- Regressionstests für Rückstandsverarbeitung und schreibgeschützte Abwesenheitssimulation ergänzen.
+
 ## 0.81.4
 
 Aufgaben können mehreren Räumen zugeordnet werden. Die Bedienung auf kleinen Bildschirmen wird übersichtlicher, Kalender aus Home Assistant lassen sich direkt in den Integrationen auswählen.
