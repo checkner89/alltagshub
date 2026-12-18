@@ -870,9 +870,9 @@ def generate(data,week,existing=None,start=None):
     old_by_id={r['id']:r for r in existing or []}
     completed_once={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time') and closed(r)}
     for r in existing or []:
-        if closed(r) or r['date']<start.isoformat() or r.get('event_created'): preserve(r)
+        if closed(r) or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date'): preserve(r)
     for r in existing or []:
-        if closed(r) or r['date']<start.isoformat() or r.get('event_created') or not r.get('manual'): continue
+        if closed(r) or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date') or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
         if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in planned_days(t)[0] or day in prev or len(prev)>=planned_days(t)[1] or (who and who not in people): continue
         row=dict(r,name=t['name'],description=t.get('description',''),**task_room_fields(t,'room_ids' in r),minutes=t['minutes'],person_name=people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),**device_assignment_fields(t),**checklist_fields(t,r))
@@ -893,7 +893,7 @@ def generate(data,week,existing=None,start=None):
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name=t.get('assigned_device') or 'Nicht zugeteilt'
             prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),**({'device_suppressed':True} if (old_by_id.get(rid) or {}).get('device_suppressed') else {}),'task':t['id'],'name':t['name'],'description':t.get('description',''),**task_room_fields(t),'minutes':t['minutes'],**device_assignment_fields(t),'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False,**({'assignment_reason':'pool' if t.get('allocation')=='pool' else 'device' if t.get('assignment_kind')=='device' and not t['minutes'] else 'unavailable' if not who else 'substitute' if t.get('fixed') and who!=t['fixed'] else 'fixed' if t.get('fixed') else 'rotation' if t.get('allocation')=='rotation' else 'fair'} if t.get('allocation') or t.get('substitutes') or t.get('required_skills') else {})})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
-MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit')
+MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit','overdue_policy')
 
 def add_task(data,task,today):
     """Add one task for household members without settings rights.
@@ -1020,7 +1020,7 @@ def _recover_overdue_row(data,today,row,action):
         stamp=day.isoformat()
         if on_vacation(data,day) or day.weekday() not in task['days']: continue
         if task.get('mode')=='monthly' and day.month!=date.fromisoformat(row['date']).month: continue
-        if any(r is not row and r['task']==row['task'] and r['date']==stamp for r in all_rows): continue
+        if any(r is not row and r['task']==row['task'] and (r['date']==stamp or r['id']==f"{task['id']}:{week.isoformat()}:{day.weekday()}") for r in all_rows): continue
         load={pid:sum(r['minutes'] for r in data['weeks'].get(week.isoformat(),[]) if r is not row and r.get('person')==pid and not r.get('skipped')) for pid in people}
         candidates=choose_candidates(task,people,[day.weekday()],week,load)
         if not candidates: continue
