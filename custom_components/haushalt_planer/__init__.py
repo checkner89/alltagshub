@@ -345,7 +345,7 @@ async def async_setup_entry(hass,entry):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: raise HomeAssistantError('Alltagshub is not ready.')
             if guard is not None: await guard()
-            previous=rt['data']; updated=deepcopy(previous); today=dt_util.now().date(); ensure(updated,today)
+            previous=rt['data']; updated=deepcopy(previous); today=dt_util.now().date(); await hass.async_add_executor_job(ensure,updated,today)
             try:
                 result=await hass.async_add_executor_job(mutate,updated,today) if with_media or in_executor else mutate(updated,today)
                 ensure_after(updated,today)
@@ -546,7 +546,7 @@ async def async_setup_entry(hass,entry):
                         cache[who]=value; changed=True
                 if changed:
                     # Recalculate remaining open work only; retain past and completed rows.
-                    ensure(updated,today); week=monday(today); key=week.isoformat()
+                    await hass.async_add_executor_job(ensure,updated,today); week=monday(today); key=week.isoformat()
                     updated['weeks'][key]=generate(updated,week,updated['weeks'][key],today)
                     updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
     async def collection_sync(now,manual=None):
@@ -614,7 +614,7 @@ async def async_setup_entry(hass,entry):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
             updated=deepcopy(rt['data']); now=dt_util.now()
-            ensure(updated,now.date())
+            await hass.async_add_executor_job(ensure,updated,now.date())
             completed=device_complete(updated,entity,old.state,new.state,now.date(),now)
             created=device_create(updated,entity,old.state,new.state,now.date())
             if completed or created:
@@ -796,7 +796,7 @@ async def ws_change(hass,connection,msg):
             if 'expected_revision' in payload and (type(payload['expected_revision']) is not int or payload['expected_revision']!=previous['revision']):
                 connection.send_error(msg['id'],'conflict','Data changed; refresh before retrying'); return
         except (ValueError,TypeError): connection.send_error(msg['id'],'invalid_input','Invalid request ID'); return
-        data=deepcopy(previous); ensure(data,today); week=monday(today); key=week.isoformat()
+        data=deepcopy(previous); await hass.async_add_executor_job(ensure,data,today); week=monday(today); key=week.isoformat()
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
@@ -910,7 +910,7 @@ async def ws_change(hass,connection,msg):
                 data=reset_household(data,payload.get('confirmation'))
                 await hass.async_add_executor_job(rt['backup'].close)
                 await hass.async_add_executor_job(rt['upload'].close)
-                ensure(data,today)
+                await hass.async_add_executor_job(ensure,data,today)
                 rt['access'].reset(); unlocked=not protected
             elif action=='password':
                 mode=payload.get('mode')
