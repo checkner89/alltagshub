@@ -81,7 +81,7 @@ from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
+from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -800,7 +800,7 @@ async def ws_change(hass,connection,msg):
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
-            if action in ('configure','password','reset','collection_config','archive_backlog') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
+            if action in ('configure','password','reset','collection_config','archive_backlog','family_absence_add','overdue_recover') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
             if action in organization_actions:
                 if action.startswith('inventory_') and not preferences(data)['maintenance_enabled']: raise ValueError('Maintenance disabled')
                 change_organization(data,payload,today,connection.user.name or '',now=dt_util.now())
@@ -926,6 +926,9 @@ async def ws_change(hass,connection,msg):
             elif action in budget_actions:
                 if not preferences(data)['shopping_enabled']: raise ValueError('Module disabled')
                 change_budget(data,payload,today,connection.user.name or '')
+            elif action=='overdue_recover':
+                if type(payload.get('expected_revision')) is not int or payload['expected_revision']!=previous['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
+                await hass.async_add_executor_job(recover_overdue,data,today,{'id':payload.get('id'),'action':payload.get('recovery')})
             elif action=='family_absence_add':
                 if not connection.user.is_admin: raise ValueError('Nur Administratoren dürfen Familienabwesenheiten ändern.')
                 await hass.async_add_executor_job(add_family_absence,data,payload.get('start'),payload.get('end'),today)
