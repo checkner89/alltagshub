@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.81.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.81.5 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -163,6 +163,12 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 ## 3. Personen, Räume und Aufgaben
 
 **Personen anlegen:** Unter Verwaltung → Personen bzw. den Einstellungstab für Personen wechseln. Namen, verfügbare Wochentage, Zeitbudget und Abwesenheiten pflegen. Bei Bedarf mit einer vorhandenen HA-Person verknüpfen.
+
+**Urlaub & Abwesenheit:** Öffne **Einstellungen → Allgemein → Urlaub & Abwesenheit**. Für den gesamten Haushalt wählst du **+ Urlaub eintragen**. Unter Persönliche Abwesenheiten wählst du ein Haushaltsmitglied und **+ Abwesenheit eintragen**. Öffne **Zeitraum im Kalender wählen** und tippe den ersten und letzten Tag an (beide zählen mit). Mit den Monatspfeilen kannst du den Monat wechseln. Alternativ gibst du die Daten direkt ein. **Neuplanung simulieren** zeigt Änderungen für den gewählten Zeitraum auf Basis des gespeicherten Plans, ohne etwas zu speichern. Speichere die Einstellungen, um die Abwesenheit zu übernehmen, oder verwirf den Entwurf. Gemeinsame Urlaube pausieren wiederkehrende Aufgaben außer ausdrücklich markierten Ausnahmen; einmalige Aufgaben bleiben bestehen.
+
+![Abwesenheitszeitraum im Kalender auswählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-absence-range-mobile.png)
+
+**Überfällige wiederkehrende Aufgaben:** Im vollständigen Aufgabeneditor wählst du unter den Planungsregeln bei **Wenn nicht rechtzeitig erledigt**: **Offen halten** (Standard), **Verschieben** (gleiche Person), **Neu verteilen** (geeignete Person) oder **Überspringen** (zählt nicht als erledigt). Die automatische Neuplanung sucht verfügbare, erlaubte Tage in der aktuellen Woche, ohne eine Ausführung zu verdoppeln. Gibt es keinen passenden Termin, bleibt die Aufgabe offen. Manuell geänderte Ausführungen werden nicht automatisch verändert. Einmalige Aufgaben und Aufgaben mit Geräteauslöser nutzen keine automatische Rückstandsregel.
 
 **Räume:** Bei einer Aufgabe kannst du unter Räume (optional) mehrere Räume markieren. Die Aufgabe bleibt einmalig und ist über alle gewählten Räume auffindbar.  Einstellungen → Allgemein → Räume & HA-Bereiche. Räume anlegen und optional zu HA-Bereichen zuordnen. Damit lassen sich Aufgaben und Inventargegenstände strukturiert zuweisen.
 

@@ -19,6 +19,7 @@ Plane persönliche und gemeinsame Abwesenheiten und lege fest, wie überfällige
 - Automatische Planung außerhalb des Home-Assistant-Event-Loops ausführen.
 - Identität verschobener Aufgaben bei der Neuplanung erhalten.
 - Regressionstests für Rückstandsverarbeitung und schreibgeschützte Abwesenheitssimulation ergänzen.
+- Kalenderauswahl und Demo-Bedienung in beiden Sprachen und Browsern testen.
 
 ## 0.81.4
 

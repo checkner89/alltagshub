@@ -2342,6 +2342,60 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await noOverflow(page);assert.deepEqual(page.pageErrors077,[]);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' 0.81.5 absence range and demo recovery controls',async()=>{
+  const page=await browser.newPage({viewport:{width:430,height:1000},isMobile:true,hasTouch:true});
+  page.setDefaultTimeout(5000);
+  try{
+   const people=[...structuredClone(fixture.people),{...structuredClone(fixture.people[0]),id:'sam',name:'Sam'}];
+   await openHost077(page,lang,{data:{people}});
+   await route(page,'edit-general');
+   const group=page.locator('[data-settings-group="vacations"]');
+   if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+   await group.locator('[data-action="vacation-add"]').click();
+   await group.locator('[data-action="absence-range-open"][data-key="family::0"]').click();
+   const day=date=>group.locator('[data-action="absence-range-day"][data-day="'+date+'"]');
+   await day('2026-11-29').click();
+   assert.equal(await day('2026-11-29').getAttribute('aria-pressed'),'true');
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){
+    const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
+    await group.locator('[role="group"]').scrollIntoViewIfNeeded();
+    await page.screenshot({path:new URL(lang+'-absence-range-mobile.png',folder).pathname,animations:'disabled'});
+   }
+   await group.locator('[data-action="absence-range-month"]').last().click();
+   await day('2026-12-03').click();
+   assert.deepEqual(await page.evaluate(()=>window.panel.draft.preferences.vacations),[{start:'2026-11-29',end:'2026-12-03'}]);
+   await group.locator('[data-absence-person]').selectOption('sam');
+   await group.locator('[data-action="person-absence-add"]').click();
+   await group.locator('[data-action="absence-range-open"][data-key="person:sam:0"]').click();
+   await day('2026-11-28').click();await day('2026-11-26').click();
+   assert.deepEqual(await page.evaluate(()=>window.panel.draft.people.find(p=>p.id==='sam').absences),[{start:'2026-11-26',end:'2026-11-28'}]);
+   assert.equal(await page.evaluate(()=>window.panel.draft.people.find(p=>p.id==='p').absences.length),0);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   await page.evaluate(()=>window.panel.startDemo());
+   const before=await page.evaluate(()=>JSON.stringify(window.panel.data));
+   await demoRoute(page,'settings');
+   await page.locator('[data-demo-absence-person]').selectOption('1');
+   await page.locator('[data-demo-absence-start]').fill('2026-12-04');
+   await page.locator('[data-demo-absence-end]').fill('2026-12-06');
+   await page.locator('[data-action="absence-range-open"][data-key="demo"]').click();
+   assert.equal(await page.locator('[data-demo-absence-person]').inputValue(),'1');
+   await page.locator('[data-action="absence-range-day"][data-day="2026-12-05"]').click();
+   await page.locator('[data-action="absence-range-day"][data-day="2026-12-08"]').click();
+   await page.locator('[data-action="demo-absence-add"]').click();
+   assert.deepEqual(await page.evaluate(()=>window.panel.demoState.absences),[{start:'2026-12-05',end:'2026-12-08',person:'1'}]);
+   await page.evaluate(()=>window.panel.demoClick('demo-quick-create',''));
+   await page.locator('[data-demo-task-field="name"]').fill('Sample recovery');
+   await page.locator('[data-demo-task-field="repeat"]').selectOption('weekly');
+   await page.locator('[data-demo-task-field="overdue_policy"]').selectOption('redistribute');
+   await page.locator('[data-action="demo-task-save"]').click();
+   const task=await page.evaluate(()=>window.panel.demoState.newTasks.at(-1));
+   assert.equal(task.repeat,'weekly');assert.equal(task.overdue_policy,'redistribute');
+   await page.locator('[data-action="demo-exit"]').click();
+   assert.equal(await page.evaluate(()=>JSON.stringify(window.panel.data)),before);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' 0.81.3 settings retain nested scroll position and discard stays in place',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{

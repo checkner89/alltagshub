@@ -19,6 +19,7 @@ Plan individual and household absences and choose how recurring overdue tasks sh
 - Run automatic planning outside the Home Assistant event loop.
 - Preserve recovered occurrence identity during replanning.
 - Add regression coverage for recovery and read-only absence simulation.
+- Test date range selection and demo controls in both languages and browsers.
 
 ## 0.81.4
 

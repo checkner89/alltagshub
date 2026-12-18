@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.81.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -163,6 +163,12 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 ## 3. People, rooms and tasks
 
 **People:** Open Manage → People or the people settings tab. Enter names, available weekdays, time budgets and absences. Optionally link a person to an existing HA person.
+
+**Vacation & absence:** Open **Settings → General → Vacation & absence**. Use **+ Add vacation** for the whole household or choose a household member under Individual absences and use **+ Add absence**. Open **Select date range in calendar**, choose the first and last day (both inclusive), and use the month arrows if needed. You can also enter the dates directly. **Simulate rescheduling** previews changes for the selected range based on the saved plan; it does not save anything. Save your settings to apply the absence, or discard the draft. Shared vacations pause recurring chores except explicitly marked exceptions; one-time tasks remain.
+
+![Select an absence date range in the calendar](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-absence-range-mobile.png)
+
+**Overdue recurring tasks:** In the full task editor under scheduling, choose **When overdue**: **Keep open** (default), **Reschedule** (same person), **Redistribute** (an eligible person) or **Skip** (not counted as completed). Automatic rescheduling tries available, allowed days in the current week without duplicating an occurrence; when no safe slot is available, the task stays open. Manually adjusted occurrences are not automatically changed. One-time tasks and device-only triggers do not use automatic recovery.
 
 **Rooms:** Settings → General → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms. For a task, select one or more rooms under Rooms (optional). The task is scheduled once and appears in filters for every selected room.
 
