@@ -41,6 +41,29 @@ class PlannerTests(unittest.TestCase):
         self.assertNotIn(row,planner.overdue_tasks(self.data,tomorrow))
         self.assertIn(row,self.data['weeks'][self.week.isoformat()])
 
+    def test_overdue_move_respects_capacity_and_preserves_identity(self):
+        planner.ensure(self.data,self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        row=rows[0]
+        original=row['date']
+        identity=row['id']
+        tomorrow=date.fromisoformat(original)+timedelta(days=1)
+        self.assertTrue(planner.recover_overdue(self.data,tomorrow,{'id':identity,'action':'move'}))
+        self.assertEqual(row['id'],identity)
+        self.assertEqual(row['original_due_date'],original)
+        self.assertGreaterEqual(row['date'],tomorrow.isoformat())
+        self.assertEqual(sum(r['id']==identity for rs in self.data['weeks'].values() for r in rs),1)
+
+    def test_overdue_recovery_retains_open_row_during_family_vacation(self):
+        planner.ensure(self.data,self.week)
+        row=self.data['weeks'][self.week.isoformat()][0]
+        tomorrow=date.fromisoformat(row['date'])+timedelta(days=1)
+        self.data['settings']={'vacations':[{'start':tomorrow.isoformat(),'end':(self.week+timedelta(days=6)).isoformat()}]}
+        with self.assertRaises(ValueError):
+            planner.recover_overdue(self.data,tomorrow,{'id':row['id'],'action':'redistribute'})
+        self.assertIn(row,planner.overdue_tasks(self.data,tomorrow))
+        self.assertFalse(planner.closed(row))
+
     def test_overdue_policy_validation(self):
         task={**self.data['tasks'][0],'overdue_policy':'skip'}
         _,tasks=planner.clean(self.data['people'],[task],self.week)
