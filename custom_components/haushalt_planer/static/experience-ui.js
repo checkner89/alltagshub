@@ -1112,7 +1112,7 @@ function shoppingWorkspace(p,t,main){
   empty.append(actions);
  }
  const ai=main.querySelector('.alltagshub-ai');if(ai){const paste=editor.querySelector('.experience-shopping-batch');if(paste)paste.append(ai);else side.append(ai);}
- const management=main.querySelector('.shopping-management');if(management){side.append(management);const lists=management.querySelector('[data-shopping-management=lists]');if(lists)source.append(lists);const stats=main.querySelector(':scope > .kitchen-statistics');if(stats){management.append(...stats.children);stats.remove();}}
+ const management=main.querySelector('.shopping-management');if(management){side.append(management);const lists=management.querySelector('[data-shopping-management=lists]');if(lists)source.append(lists);const stats=main.querySelector(':scope > .kitchen-statistics');if(stats){for(const detail of stats.children)detail.classList.add("shopping-management-details");management.append(...stats.children);stats.remove();}}
  if(p.hass?.user?.is_admin&&p.shoppingSource==='local'){const settings=btn(p,t('Einkaufseinstellungen','Shopping settings'),()=>{if(p.busy||p.activeDialog||p.hasActiveEditor?.()||p.shoppingDraft?.id||p.shoppingDraft?.name?.trim())return;p.settingOpen=[...new Set([...(p.settingOpen||[]),'shopping'])];p.openSettings('edit-general');p.shadowRoot.querySelector('[data-settings-group="shopping"]')?.scrollIntoView({block:'nearest'})});settings.className='shopping-profile-settings';settings.dataset.storeSettings='true';source.append(settings)}
  if(!side.children.length)side.hidden=true;
 }
