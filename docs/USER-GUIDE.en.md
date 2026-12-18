@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.81.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
@@ -559,7 +559,7 @@ data:
 
 **Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included.
 
-The entities and actions follow Home Assistant permissions, not Alltagshub roles. Anyone allowed to control entities in HA can change these lists.
+Native entities still follow Home Assistant permissions. Direct user calls to the two actions also require an active Alltagshub account with unrestricted shared access and no personal session requirement. Restricted accounts and password-protected households must use the authorized panel. Home Assistant automations without a user context continue to work.
 
 ### Voice questions with Assist (from 0.54.0)
 

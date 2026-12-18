@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.81.1-115e55" alt="Version 0.81.1">
+<img src="https://img.shields.io/badge/Version-0.81.2-115e55" alt="Version 0.81.2">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -104,7 +104,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 - `todo.alltagshub_einkaufsliste` and `todo.alltagshub_aufgaben`: shopping list and this week's chores as native to-do lists, for the built-in to-do card and Assist.
 - `calendar.alltagshub_haushaltsplan` and `calendar.alltagshub_essensplan` for any calendar card.
 - **Assist answers out of the box:** “What's for dinner today?”, “What does Mia have to do today?”, “What's on the shopping list?”, “Take out the trash is done”. In German too.
-- Actions `haushalt_planer.complete_task` and `haushalt_planer.add_shopping_item`, events `haushalt_planer_task_completed` and `haushalt_planer_shopping_item_added`: NFC tag on the bin, a button at the door, “robot vacuum finished”.
+- Actions `haushalt_planer.complete_task` and `haushalt_planer.add_shopping_item` (direct user calls require unrestricted shared access; system automations remain supported), events `haushalt_planer_task_completed` and `haushalt_planer_shopping_item_added`: NFC tag on the bin, a button at the door, “robot vacuum finished”.
 - Uses your HA users, persons, calendars, areas and media, sensors for your dashboards, reminders through the Companion App.
 
 ```yaml

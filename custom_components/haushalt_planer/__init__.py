@@ -115,6 +115,11 @@ async def async_setup(hass,config):
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     async def log_care(call):
         await async_log_care(hass,call)
+    async def authorize_action(call,rt):
+        # A HA automation with no user context remains a trusted system action.
+        # Direct user calls must obey the same restrictions as connected actions.
+        if call.context.user_id is not None:
+            await connected_identity(call,rt)
     async def complete_task(call):
         rt=hass.data.get(DOMAIN)
         if not rt: raise HomeAssistantError('Alltagshub is not set up.')
@@ -134,7 +139,7 @@ async def async_setup(hass,config):
             if row is None: raise ValueError('No unique matching open task.')
             complete_checked(data,row,True,dt_util.now()); row['completion_source']='action'
             return {'task':row.get('name',''),'person':row.get('person_name',''),'date':row.get('date',''),'id':row['id'],'already_done':False}
-        try: return await rt['apply'](mutate,'action')
+        try: return await rt['apply'](mutate,'action',guard=lambda:authorize_action(call,rt))
         except ValueError as err: raise HomeAssistantError(str(err)) from err
     async def add_shopping_item(call):
         rt=hass.data.get(DOMAIN)
@@ -143,7 +148,7 @@ async def async_setup(hass,config):
             if not preferences(data)['shopping_enabled']: raise ValueError('Shopping list is disabled.')
             name,quantity=split_summary(call.data['name'])
             change_shopping(data,{'action':'shopping_add','name':name,'quantity':call.data.get('quantity') or quantity})
-        try: await rt['apply'](mutate,'action')
+        try: await rt['apply'](mutate,'action',guard=lambda:authorize_action(call,rt))
         except ValueError as err: raise HomeAssistantError(str(err)) from err
     async def connected_identity(call,rt):
         user=await hass.auth.async_get_user(call.context.user_id) if call.context.user_id else None
@@ -335,10 +340,11 @@ async def async_setup_entry(hass,entry):
     layouts=await dashboard_store.async_load() or {}
     rt={'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
-    async def apply_change(mutate,source,with_media=False):
+    async def apply_change(mutate,source,with_media=False,guard=None):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: raise HomeAssistantError('Alltagshub is not ready.')
+            if guard is not None: await guard()
             previous=rt['data']; updated=deepcopy(previous); today=dt_util.now().date(); ensure(updated,today)
             try:
                 result=await hass.async_add_executor_job(mutate,updated,today) if with_media else mutate(updated,today)
@@ -520,13 +526,13 @@ async def async_setup_entry(hass,entry):
             async with rt['lock']:
                 configs={p['id']:p['calendar'] for p in rt['data']['people'] if p.get('calendar',{}).get('entity')}
             if not configs: return
-            today=dt_util.now().date(); start=today; end=today+timedelta(days=91)
+            today=dt_util.now().date(); start=today; end=today+timedelta(days=91); tz=dt_util.get_default_time_zone()
             results={}
             for who,cfg in configs.items():
                 entity=cfg['entity']
                 try:
-                    response=await hass.services.async_call('calendar','get_events',{'start_date_time':datetime.combine(start,time.min,dt_util.get_default_time_zone()).isoformat(),'end_date_time':datetime.combine(end,time.min,dt_util.get_default_time_zone()).isoformat()},target={'entity_id':entity},blocking=True,return_response=True)
-                    days=blocked_days(response[entity]['events'],start,end,hass.config.time_zone,cfg['limit'])
+                    response=await hass.services.async_call('calendar','get_events',{'start_date_time':datetime.combine(start,time.min,tz).isoformat(),'end_date_time':datetime.combine(end,time.min,tz).isoformat()},target={'entity_id':entity},blocking=True,return_response=True)
+                    days=blocked_days(response[entity]['events'],start,end,tz,cfg['limit'])
                     results[who]={'config':cfg,'days':days}
                 except Exception:
                     _LOGGER.warning('Household calendar availability could not be updated for %s',entity)
@@ -582,7 +588,7 @@ async def async_setup_entry(hass,entry):
                 updated=deepcopy(rt['data']); today=dt_util.now().date()
                 try:
                     _,_,preview=collection_plan(updated,events,cfg,today,tz)
-                    count=collection_tasks(updated,events,cfg,today,tz)
+                    count=await hass.async_add_executor_job(collection_tasks,updated,events,cfg,today,tz)
                 except (ValueError,TypeError):
                     _LOGGER.warning('Alltagshub collection tasks could not be generated'); return report('generation_error')
                 if count:
@@ -619,7 +625,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.81.1',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.81.2',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -921,9 +927,9 @@ async def ws_change(hass,connection,msg):
                 if not preferences(data)['shopping_enabled']: raise ValueError('Module disabled')
                 change_budget(data,payload,today,connection.user.name or '')
             elif action=='absence_add':
-                add_absence(data,linked_person(hass,data,connection.user),payload.get('start'),payload.get('end'),today)
+                await hass.async_add_executor_job(add_absence,data,linked_person(hass,data,connection.user),payload.get('start'),payload.get('end'),today)
             elif action=='task_add':
-                add_task(data,payload.get('task'),today)
+                await hass.async_add_executor_job(add_task,data,payload.get('task'),today)
             elif action=='configure':
                 if type(payload.get('revision')) is not int or payload['revision']!=rt['data']['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 previous_reminders={p['id']:p.get('reminder',{}) for p in data['people']}
@@ -1562,7 +1568,8 @@ async def ws_private(hass,connection,msg):
                 users=await hass.auth.async_get_users()
                 result=[{'id':u.id,'name':u.name or u.id} for u in users if policy.valid_user(u) and policy.profile_for(rt['policy'],u)['role'] not in policy.RESTRICTED and u.id!=user.id]
             elif action=='export': result=private_hub.export_record(private,module,user.id,p.get('id'))
-            elif action=='bank_preview' and module=='finance': result=private_hub.bank_import.preview(private,user.id,p)
+            elif action=='bank_preview' and module=='finance':
+                result=await hass.async_add_executor_job(private_hub.bank_import.preview,private,user.id,p)
             else:
                 active={user.id}
                 if action=='share':
@@ -1573,7 +1580,10 @@ async def ws_private(hass,connection,msg):
                     rid=private_hub.restore_record(store,module,user.id,active,p.get('document'),now)
                     changed=True
                 else:
-                    changed=private_hub.mutate(store,module,p,user.id,active,now)
+                    if module=='finance' and p.get('area')=='import':
+                        changed=await hass.async_add_executor_job(private_hub.mutate,store,module,p,user.id,active,now)
+                    else:
+                        changed=private_hub.mutate(store,module,p,user.id,active,now)
                     rid=p.get('profile_id') or p.get('book_id') or p.get('id')
                 if changed:
                     await rt['private_store'].async_save(store)
@@ -1910,7 +1920,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.81.1')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.81.2')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1931,7 +1941,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.81.1','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.81.2','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1972,7 +1982,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.81.1 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.81.2 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()

@@ -463,9 +463,11 @@ class PlannerTests(unittest.TestCase):
 
     def test_calendar_overlap_and_all_day(self):
         from household_test.availability import blocked_days
+        from zoneinfo import ZoneInfo
+        tz=ZoneInfo('Europe/Berlin')
         events=[{'start':'2026-11-30T09:00:00+01:00','end':'2026-11-30T12:00:00+01:00'},{'start':'2026-11-30T10:00:00+01:00','end':'2026-11-30T13:00:00+01:00'},{'start':'2026-12-01','end':'2026-12-02'}]
-        self.assertEqual(blocked_days(events,self.week,self.week+timedelta(days=7),'Europe/Berlin',300),['2026-12-01'])
-        self.assertEqual(blocked_days(events,self.week,self.week+timedelta(days=7),'Europe/Berlin',240),['2026-11-30','2026-12-01'])
+        self.assertEqual(blocked_days(events,self.week,self.week+timedelta(days=7),tz,300),['2026-12-01'])
+        self.assertEqual(blocked_days(events,self.week,self.week+timedelta(days=7),tz,240),['2026-11-30','2026-12-01'])
 
     def test_calendar_blocks_assignment(self):
         a,b=self.data['people']; a['calendar']={'entity':'calendar.test','limit':360}

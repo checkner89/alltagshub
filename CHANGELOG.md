@@ -2,6 +2,19 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.2
+
+Home Assistant stays responsive while Alltagshub processes bank statements and household planning changes. Direct service calls now respect household access restrictions.
+
+### Fixed
+- **Calendar:** availability uses Home Assistant's resolved time zone without loading time zone files on the event loop.
+- **Finances:** bank statement previews and confirmed imports run in the background without blocking the Home Assistant event loop.
+- **Tasks:** adding tasks, recording absences and creating collection tasks no longer process avatars on the event loop.
+- **Home Assistant actions:** restricted accounts can no longer bypass Alltagshub access rules through direct task completion or shopping actions.
+
+### Under the hood
+- Regression coverage for the executor paths, time zone handling and action permissions.
+
 ## 0.81.1
 
 Find household configuration in dedicated settings rather than in everyday views. Shopping, calendars, meals and goal summaries are easier to use on smaller screens.

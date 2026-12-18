@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.81.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.81.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
@@ -559,7 +559,7 @@ data:
 
 **Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten.
 
-Die Entitäten und Aktionen nutzen die Berechtigungen von Home Assistant, nicht die Rollen aus Alltagshub. Wer in HA Entitäten bedienen darf, kann also auch diese Listen ändern.
+Native Entitäten nutzen weiterhin die Berechtigungen von Home Assistant. Direkte Benutzeraufrufe der beiden Aktionen setzen zusätzlich ein aktives Alltagshub-Konto mit uneingeschränktem gemeinsamem Zugriff ohne persönliche Sitzungsanforderung voraus. Eingeschränkte Konten und passwortgeschützte Haushalte nutzen das autorisierte Panel. Home-Assistant-Automationen ohne Benutzerkontext funktionieren weiterhin.
 
 ### Sprachfragen mit Assist (ab 0.54.0)
 

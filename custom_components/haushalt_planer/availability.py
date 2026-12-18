@@ -1,6 +1,5 @@
 """Calendar-derived availability; event content is not retained."""
 from datetime import date,datetime,time,timedelta
-from zoneinfo import ZoneInfo
 import re
 
 def clean_calendar(value):
@@ -11,8 +10,8 @@ def clean_calendar(value):
     if type(limit) is not int or not 1<=limit<=1440: raise ValueError('Kalendergrenze muss 1 bis 1440 Minuten betragen.')
     return {'entity':entity,'limit':limit}
 
-def blocked_days(events,start,end,zone,limit):
-    tz=ZoneInfo(zone)
+def blocked_days(events,start,end,tz,limit):
+    """Use a resolved time zone; never load the zone database here."""
     spans={}
     blocked=set()
     def parse(value):

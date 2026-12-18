@@ -2,6 +2,19 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.2
+
+Home Assistant bleibt während der Verarbeitung von Kontoauszügen und Änderungen an der Haushaltsplanung ansprechbar. Direkte Dienstaufrufe berücksichtigen jetzt die Zugriffsbeschränkungen des Haushalts.
+
+### Behoben
+- **Kalender:** Die Verfügbarkeit nutzt die bereits aufgelöste Zeitzone von Home Assistant, ohne Zeitzonendateien im Event Loop zu laden.
+- **Finanzen:** Vorschau und bestätigter Import von Kontoauszügen laufen im Hintergrund, ohne den Event Loop von Home Assistant zu blockieren.
+- **Aufgaben:** Beim Anlegen von Aufgaben und Abwesenheiten sowie bei Abholaufgaben werden Profilbilder nicht mehr im Event Loop verarbeitet.
+- **Home-Assistant-Aktionen:** Eingeschränkte Konten können die Zugriffsbeschränkungen nicht mehr über direkte Aufgaben- oder Einkaufsaktionen umgehen.
+
+### Technisches
+- Regressionstests für die Executor-Aufrufe, Zeitzonen und Aktionsberechtigungen.
+
 ## 0.81.1
 
 Die Haushaltsverwaltung liegt jetzt in eigenen Einstellungsbereichen statt in den täglichen Ansichten. Einkauf, Kalender, Essensplan und Ziele sind auf kleinen Bildschirmen übersichtlicher.
