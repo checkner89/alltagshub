@@ -2350,6 +2350,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.evaluate(()=>{const p=window.panel,m=document.getElementById('mount');Object.assign(m.style,{height:'560px',overflow:'auto'});p.settingOpen=['modules','vacations','calendar','wall','rooms','notifications'];p.render();});
    const field=page.locator('[data-settings-group="wall"] input[data-pref="wall_tasks"]');
    await field.scrollIntoViewIfNeeded();
+   // WebKit can scroll an outer viewport instead of the nested mount. Set the intended scroll container explicitly.
+   await field.evaluate(e=>{const mount=e.ownerDocument.getElementById('mount');mount.scrollTop+=e.getBoundingClientRect().top-mount.getBoundingClientRect().top-180;});
    const before=await page.evaluate(()=>document.getElementById('mount').scrollTop);
    assert.ok(before>100,before);
    await field.evaluate(e=>{e.click()});
