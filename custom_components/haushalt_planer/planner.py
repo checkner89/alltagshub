@@ -920,6 +920,22 @@ def add_absence(data,person_id,start,end,today):
     configure(data,people,data['tasks'],today)
     return True
 
+def add_family_absence(data,start,end,today):
+    """Add an inclusive household vacation without changing personal absences."""
+    try: a,b=date.fromisoformat(start),date.fromisoformat(end)
+    except (ValueError,TypeError): raise ValueError('Ungültiges Abwesenheitsdatum.')
+    if b<a or (b-a).days>366: raise ValueError('Ungültiger Zeitraum.')
+    period={'start':a.isoformat(),'end':b.isoformat()}
+    prefs=preferences(data)
+    if period in prefs['vacations']: return False
+    prefs['vacations']=[*prefs['vacations'],period]
+    validated=clean_preferences(prefs)
+    candidate=deepcopy(data)
+    candidate.setdefault('settings',{}).update(validated)
+    configure(candidate,candidate['people'],candidate['tasks'],today,True)
+    data.update(candidate)
+    return True
+
 def configure(data,people,tasks,today,force_replan=False):
     """Update the catalog without reshuffling the plan for catalog-only changes."""
     stored_avatars={p['id']:p['avatar'] for p in data['people'] if p.get('avatar')}
