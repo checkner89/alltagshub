@@ -562,6 +562,9 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
             if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
             t.append({**base,'days':[due.weekday()],'count':1,'minutes':effort,'fixed':fixed,'mode':'once','every':1,'monthday':1,'anchor':monday(due).isoformat(),'due_date':due.isoformat(),'device':clean_device(x.get('device',{}))})
             continue
+        recovery=x.get('overdue_policy','keep')
+        if recovery not in ('keep','skip','move','redistribute'): raise ValueError('Ungültige Rückstandsregel.')
+        if recovery!='keep' and assignment=='person' and not event_only: base['overdue_policy']=recovery
         vacation_keep=x.get('vacation_keep',False)
         monthly_flexible=x.get('monthly_flexible',False)
         if type(vacation_keep) is not bool or type(monthly_flexible) is not bool: raise ValueError('Ungültige Planungsoption.')
@@ -1102,6 +1105,16 @@ def ensure(data,today):
         data['weeks'][key]=generate(data,week,start=today); changed=True
     changed=ensure_once(data,today) or changed
     changed=ensure_after(data,today) or changed
+    policies={t['id']:t.get('overdue_policy','keep') for t in data['tasks']}
+    for row in overdue_tasks(data,today):
+        action=policies.get(row['task'],'keep')
+        if action=='keep' or row.get('manual'): continue
+        try:
+            changed=recover_overdue(data,today,{'id':row['id'],'action':action}) or changed
+        except ValueError:
+            # No safe slot: retain the open occurrence for a later attempt.
+            continue
+
     once_ids={t['id'] for t in data['tasks'] if t.get('mode')=='once'}
     for old in list(data['weeks']):
         if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) and not (r.get('one_time') and r['task'] in once_ids) for r in data['weeks'][old]):
