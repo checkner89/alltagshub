@@ -923,6 +923,33 @@ def add_absence(data,person_id,start,end,today):
     configure(data,people,data['tasks'],today)
     return True
 
+def preview_absence(data,start,end,today,person_id=None):
+    """Compare affected weekly plans on an isolated copy; never persist changes."""
+    try: a,b=date.fromisoformat(start),date.fromisoformat(end)
+    except (ValueError,TypeError): raise ValueError('Ungültiges Abwesenheitsdatum.')
+    if b<a or (b-a).days>366: raise ValueError('Ungültiger Zeitraum.')
+    candidate=deepcopy(data)
+    if person_id is None: add_family_absence(candidate,start,end,today)
+    else: add_absence(candidate,person_id,start,end,today)
+    changes=[]
+    week=monday(max(a,today))
+    while week<=b:
+        key=week.isoformat()
+        before=data['weeks'].get(key)
+        if before is None: before=generate(data,week)
+        after=candidate['weeks'].get(key)
+        if after is None: after=generate(candidate,week)
+        old={r['id']:r for r in before if not closed(r)}
+        new={r['id']:r for r in after if not closed(r)}
+        for rid in sorted(old.keys()|new.keys()):
+            x,y=old.get(rid),new.get(rid)
+            if x and y and (x['date'],x['person'])==(y['date'],y['person']): continue
+            def summary(row):
+                return {k:row.get(k) for k in ('id','task','name','date','person','person_name')} if row else None
+            changes.append({'before':summary(x),'after':summary(y)})
+        week+=timedelta(days=7)
+    return {'total':len(changes),'changes':changes[:500],'truncated':len(changes)>500}
+
 def add_family_absence(data,start,end,today):
     """Add an inclusive household vacation without changing personal absences."""
     try: a,b=date.fromisoformat(start),date.fromisoformat(end)
