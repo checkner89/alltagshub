@@ -81,7 +81,7 @@ from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
+from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -780,6 +780,15 @@ async def ws_change(hass,connection,msg):
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
+        if action=='absence_preview':
+            data=rt['data']
+            if not connection.user.is_admin or not rt['access'].allowed(connection.user,payload.get('token'),bool(data.get('settings',{}).get('password_hash'))):
+                connection.send_error(msg['id'],'unauthorized','Einstellungen sind gesperrt.'); return
+            try:
+                result=await hass.async_add_executor_job(preview_absence,data,payload.get('start'),payload.get('end'),dt_util.now().date(),payload.get('person'))
+            except (ValueError,TypeError) as err:
+                connection.send_error(msg['id'],'invalid_input',str(err)); return
+            connection.send_result(msg['id'],result); return
         person=linked_person(hass,rt['data'],connection.user)
         row=next((r for rows in rt['data']['weeks'].values() for r in rows if r['id']==payload.get('id')),None) if action in ('toggle','actual','checklist_toggle') else None
         if not policy.can_change(profile,action,person,row): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
