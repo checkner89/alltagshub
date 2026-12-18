@@ -20,6 +20,28 @@ class PlannerTests(unittest.TestCase):
             [{'id':'t','name':'Reinigung','minutes':20,'count':2,'days':list(range(7)),'fixed':''}],self.week)
 
 
+    def test_absence_preview_is_read_only_across_cached_weeks(self):
+        from copy import deepcopy
+        for offset in (0,7,14):
+            week=self.week+timedelta(days=offset)
+            self.data['weeks'][week.isoformat()]=planner.generate(self.data,week)
+        before=deepcopy(self.data)
+        result=planner.preview_absence(self.data,'2026-12-07','2026-12-20',self.week)
+        self.assertEqual(self.data,before)
+        self.assertGreater(result['total'],0)
+        self.assertTrue(any(c['before'] and c['before']['date']>='2026-12-14' for c in result['changes']))
+        self.assertFalse(any(c['after'] and '2026-12-07'<=c['after']['date']<='2026-12-20' for c in result['changes']))
+        with self.assertRaises(ValueError):
+            planner.preview_absence(self.data,'2026-12-20','2026-12-07',self.week)
+        self.assertEqual(self.data,before)
+
+    def test_absence_preview_rejects_unknown_person(self):
+        from copy import deepcopy
+        before=deepcopy(self.data)
+        with self.assertRaises(ValueError):
+            planner.preview_absence(self.data,'2026-12-01','2026-12-03',self.week,'unknown')
+        self.assertEqual(self.data,before)
+
     def test_family_absence_recovery_idempotent(self):
         start,end='2026-12-01','2026-12-03'
         self.assertTrue(planner.add_family_absence(self.data,start,end,self.week))
