@@ -13,6 +13,8 @@ const steps={
  today:['dashboard','.workspace-greeting,.experience-today-tasks,.pageintro','Dein Tag auf einen Blick','Your day at a glance','Hier siehst du Aufgaben, Termine und die nächsten Mahlzeiten.','See your tasks, appointments and upcoming meals here.',''],
  tasks:['my-tasks','.pageintro,.task-workspace-actions','Deine erste Aufgabe','Your first task','Lege eine Übungsaufgabe an und hake sie ab. Das echte Aufgabenbuch bleibt unverändert.','Create and complete a practice task. Your real task list stays unchanged.','task'],
  repeat:['catalog','.pageintro,.catalog-main','Wiederkehrende Aufgaben','Recurring tasks','Plane Routinen nach Wochentagen und Zuständigkeit. Probiere eine Wiederholung aus.','Plan routines by weekday and responsibility. Try a repeat pattern.','repeat'],
+ overdue:['my-tasks','.overdue,.pageintro','Überfällige Aufgaben','Overdue tasks','Offene Rückstände kannst du behalten, verschieben, neu verteilen oder überspringen. Wiederkehrende Aufgaben haben eine eigene Rückstandsregel.','Keep overdue tasks open, reschedule, redistribute or skip them. Recurring tasks have their own overdue policy.',''],
+ absence:['settings','.vacation-period,.pageintro','Urlaub & Abwesenheit','Vacation & absence','Wähle einen Zeitraum für die gesamte Familie oder einzelne Personen. Im Kalender wählst du zuerst den Beginn und dann das Ende. Prüfe vor dem Speichern die Planungsvorschau.','Choose a range for the whole household or individual members. Select the start and end in the calendar, then review the planning preview before saving.',''],
  people:['people-view','.pageintro,.person-card','Gemeinsam organisieren','Organize together','Haushaltsmitglieder und Zuständigkeiten helfen bei der fairen Verteilung.','Household members and responsibilities support fair distribution.',''],
  shop:['shopping','.shopping-quick,.pageintro','Deine Einkaufsliste','Your shopping list','Füge einen Beispielartikel hinzu. Eure echte Liste bleibt unverändert.','Add a sample item. Your real shopping list stays unchanged.','shopping'],
  recipes:['recipes','.pageintro,.recipe-library-actions','Rezepte & Portionen','Recipes & servings','Passe die Portionen an. Die Zutatenmengen werden entsprechend umgerechnet.','Adjust servings. Ingredient amounts scale accordingly.','portions'],
@@ -36,9 +38,9 @@ const steps={
  update:['dashboard','.workspace-header-theme,.workspace-greeting','Neu in 0.79.1','New in 0.79.1','Geführte Rundgänge, sichere Übungen und Hilfe für einzelne Bereiche sind jetzt an einem Ort.','Guided tours, safe exercises and help for individual areas are now in one place.','']
 };
 export const TOUR_GROUPS=Object.freeze({
- dashboard:['dashboardDay','dashboardOpen','dashboardQuick','dashboardLayout','dashboardMore'],taskContext:['tasks'],calendarContext:['calendar'],
+ dashboard:['dashboardDay','dashboardOpen','dashboardQuick','dashboardLayout','dashboardMore'],taskContext:['tasks','overdue'],calendarContext:['calendar'],
  core:['welcome','today','tasks','repeat','people','shop','recipes','meals','calendar','goals','rewards','personalize','theme'],
- kitchen:['shop','recipes','meals','pantry'],home:['repeat','maintenance','inventory','projects','notifications'],family:['people','family','goals','rewards'],finance:['finance'],ai:['ai'],wall:['wall'],child:['child','childFinish'],update:['update','theme']
+ kitchen:['shop','recipes','meals','pantry'],home:['repeat','overdue','maintenance','inventory','projects','notifications'],family:['people','absence','family','goals','rewards'],finance:['finance'],ai:['ai'],wall:['wall'],child:['child','childFinish'],update:['update','theme']
 });
 const groupNames={dashboard:['Deine Startseite','Your home page'],taskContext:['Meine Aufgaben','My tasks'],calendarContext:['Kalender','Calendar'],core:['Geführter Einstieg','Guided introduction'],kitchen:['Küche & Einkauf','Kitchen & shopping'],home:['Aufgaben & Zuhause','Tasks & home'],family:['Familie & Ziele','Family & goals'],finance:['Finanzen','Finances'],ai:['KI-Assistent','AI assistant'],wall:['Wandmodus','Wall display'],child:['Kinder-Mission','Kids mission'],update:['Neu in 0.79.1','New in 0.79.1']};
 const css=`
