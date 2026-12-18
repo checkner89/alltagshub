@@ -937,8 +937,8 @@ def preview_absence(data,start,end,today,person_id=None):
         key=week.isoformat()
         before=data['weeks'].get(key)
         if before is None: before=generate(data,week)
-        after=candidate['weeks'].get(key)
-        if after is None: after=generate(candidate,week)
+        after=generate(candidate,week,candidate['weeks'].get(key,[]),max(week,today))
+        candidate['weeks'][key]=after
         old={r['id']:r for r in before if not closed(r)}
         new={r['id']:r for r in after if not closed(r)}
         for rid in sorted(old.keys()|new.keys()):
