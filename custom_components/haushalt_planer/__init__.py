@@ -81,7 +81,7 @@ from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days
-from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
+from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -345,7 +345,7 @@ async def async_setup_entry(hass,entry):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: raise HomeAssistantError('Alltagshub is not ready.')
             if guard is not None: await guard()
-            previous=rt['data']; updated=deepcopy(previous); today=dt_util.now().date(); ensure(updated,today)
+            previous=rt['data']; updated=deepcopy(previous); today=dt_util.now().date(); await hass.async_add_executor_job(ensure,updated,today)
             try:
                 result=await hass.async_add_executor_job(mutate,updated,today) if with_media or in_executor else mutate(updated,today)
                 ensure_after(updated,today)
@@ -546,7 +546,7 @@ async def async_setup_entry(hass,entry):
                         cache[who]=value; changed=True
                 if changed:
                     # Recalculate remaining open work only; retain past and completed rows.
-                    ensure(updated,today); week=monday(today); key=week.isoformat()
+                    await hass.async_add_executor_job(ensure,updated,today); week=monday(today); key=week.isoformat()
                     updated['weeks'][key]=generate(updated,week,updated['weeks'][key],today)
                     updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
     async def collection_sync(now,manual=None):
@@ -614,7 +614,7 @@ async def async_setup_entry(hass,entry):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
             updated=deepcopy(rt['data']); now=dt_util.now()
-            ensure(updated,now.date())
+            await hass.async_add_executor_job(ensure,updated,now.date())
             completed=device_complete(updated,entity,old.state,new.state,now.date(),now)
             created=device_create(updated,entity,old.state,new.state,now.date())
             if completed or created:
@@ -625,7 +625,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.81.4',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.81.5',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -780,6 +780,15 @@ async def ws_change(hass,connection,msg):
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
+        if action=='absence_preview':
+            data=rt['data']
+            if not connection.user.is_admin or not rt['access'].allowed(connection.user,payload.get('token'),bool(data.get('settings',{}).get('password_hash'))):
+                connection.send_error(msg['id'],'unauthorized','Einstellungen sind gesperrt.'); return
+            try:
+                result=await hass.async_add_executor_job(preview_absence,data,payload.get('start'),payload.get('end'),dt_util.now().date(),payload.get('person'))
+            except (ValueError,TypeError) as err:
+                connection.send_error(msg['id'],'invalid_input',str(err)); return
+            connection.send_result(msg['id'],result); return
         person=linked_person(hass,rt['data'],connection.user)
         row=next((r for rows in rt['data']['weeks'].values() for r in rows if r['id']==payload.get('id')),None) if action in ('toggle','actual','checklist_toggle') else None
         if not policy.can_change(profile,action,person,row): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
@@ -796,11 +805,11 @@ async def ws_change(hass,connection,msg):
             if 'expected_revision' in payload and (type(payload['expected_revision']) is not int or payload['expected_revision']!=previous['revision']):
                 connection.send_error(msg['id'],'conflict','Data changed; refresh before retrying'); return
         except (ValueError,TypeError): connection.send_error(msg['id'],'invalid_input','Invalid request ID'); return
-        data=deepcopy(previous); ensure(data,today); week=monday(today); key=week.isoformat()
+        data=deepcopy(previous); await hass.async_add_executor_job(ensure,data,today); week=monday(today); key=week.isoformat()
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
-            if action in ('configure','password','reset','collection_config','archive_backlog') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
+            if action in ('configure','password','reset','collection_config','archive_backlog','family_absence_add','overdue_recover') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
             if action in organization_actions:
                 if action.startswith('inventory_') and not preferences(data)['maintenance_enabled']: raise ValueError('Maintenance disabled')
                 change_organization(data,payload,today,connection.user.name or '',now=dt_util.now())
@@ -910,7 +919,7 @@ async def ws_change(hass,connection,msg):
                 data=reset_household(data,payload.get('confirmation'))
                 await hass.async_add_executor_job(rt['backup'].close)
                 await hass.async_add_executor_job(rt['upload'].close)
-                ensure(data,today)
+                await hass.async_add_executor_job(ensure,data,today)
                 rt['access'].reset(); unlocked=not protected
             elif action=='password':
                 mode=payload.get('mode')
@@ -926,6 +935,12 @@ async def ws_change(hass,connection,msg):
             elif action in budget_actions:
                 if not preferences(data)['shopping_enabled']: raise ValueError('Module disabled')
                 change_budget(data,payload,today,connection.user.name or '')
+            elif action=='overdue_recover':
+                if type(payload.get('expected_revision')) is not int or payload['expected_revision']!=previous['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
+                await hass.async_add_executor_job(recover_overdue,data,today,{'id':payload.get('id'),'action':payload.get('recovery')})
+            elif action=='family_absence_add':
+                if not connection.user.is_admin: raise ValueError('Nur Administratoren dürfen Familienabwesenheiten ändern.')
+                await hass.async_add_executor_job(add_family_absence,data,payload.get('start'),payload.get('end'),today)
             elif action=='absence_add':
                 await hass.async_add_executor_job(add_absence,data,linked_person(hass,data,connection.user),payload.get('start'),payload.get('end'),today)
             elif action=='task_add':
@@ -1920,7 +1935,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.81.4')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.81.5')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1941,7 +1956,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.81.4','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.81.5','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1982,7 +1997,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.81.4 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.81.5 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()

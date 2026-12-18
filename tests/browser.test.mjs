@@ -723,7 +723,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    const keys=groups.flatMap(g=>g[1]);assert.equal(keys.length,new Set(keys).size);assert.ok(groups.find(g=>g[0]==='family')[1].includes('family'));assert.ok(groups.find(g=>g[0]==='kitchen')[1].includes('shopping'));
    await page.evaluate(()=>{const p=window.panel;p.openSettings('edit-tasks');const template=p.draft.tasks[0];p.draft.tasks=[{...template,id:'a',name:'First',planned:false},{...template,id:'b',name:'Second',planned:false}];p.render()});
    const cards=page.locator('.task-editor-card');assert.equal(await cards.count(),2);assert.ok(await cards.evaluateAll(nodes=>{const a=nodes[0].getBoundingClientRect(),b=nodes[1].getBoundingClientRect();return b.top-a.bottom>=12&&nodes.every(x=>parseFloat(getComputedStyle(x).borderTopWidth)>=1)}));
-   await cards.first().locator('details>summary').click();await cards.first().locator('[data-action="enable-plan"]').click();assert.ok(await cards.first().locator('[data-action="disable-plan"]').isVisible());
+   await cards.first().locator('details').filter({has:page.locator('[data-action="enable-plan"]')}).locator(':scope > summary').click();await cards.first().locator('[data-action="enable-plan"]').click();assert.ok(await cards.first().locator('[data-action="disable-plan"]').isVisible());
    assert.equal(await page.evaluate(()=>window.panel.draft.tasks[1].planned),false);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
    await noOverflow(page);
   }finally{await page.close()}
@@ -2342,6 +2342,60 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await noOverflow(page);assert.deepEqual(page.pageErrors077,[]);
   }finally{await page.close()}
  });
+ for(const lang of ['de','en'])await test(lang+' 0.81.5 absence range and demo recovery controls',async()=>{
+  const page=await browser.newPage({viewport:{width:430,height:1000},isMobile:true,hasTouch:true});
+  page.setDefaultTimeout(5000);
+  try{
+   const people=[...structuredClone(fixture.people),{...structuredClone(fixture.people[0]),id:'sam',name:'Sam'}];
+   await openHost077(page,lang,{data:{people}});
+   await route(page,'edit-general');
+   const group=page.locator('[data-settings-group="vacations"]');
+   if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+   await group.locator('[data-action="vacation-add"]').click();
+   await group.locator('[data-action="absence-range-open"][data-key="family::0"]').click();
+   const day=date=>group.locator('[data-action="absence-range-day"][data-day="'+date+'"]');
+   await day('2026-11-29').click();
+   assert.equal(await day('2026-11-29').getAttribute('aria-pressed'),'true');
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){
+    const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
+    await group.locator('[role="group"]').scrollIntoViewIfNeeded();
+    await page.screenshot({path:new URL(lang+'-absence-range-mobile.png',folder).pathname,animations:'disabled'});
+   }
+   await group.locator('[data-action="absence-range-month"]').last().click();
+   await day('2026-12-03').click();
+   assert.deepEqual(await page.evaluate(()=>window.panel.draft.preferences.vacations),[{start:'2026-11-29',end:'2026-12-03'}]);
+   await group.locator('[data-absence-person]').selectOption('sam');
+   await group.locator('[data-action="person-absence-add"]').click();
+   await group.locator('[data-action="absence-range-open"][data-key="person:sam:0"]').click();
+   await day('2026-11-28').click();await day('2026-11-26').click();
+   assert.deepEqual(await page.evaluate(()=>window.panel.draft.people.find(p=>p.id==='sam').absences),[{start:'2026-11-26',end:'2026-11-28'}]);
+   assert.equal(await page.evaluate(()=>window.panel.draft.people.find(p=>p.id==='p').absences.length),0);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   await page.evaluate(()=>window.panel.startDemo());
+   const before=await page.evaluate(()=>JSON.stringify(window.panel.data));
+   await demoRoute(page,'settings');
+   await page.locator('[data-demo-absence-person]').selectOption('1');
+   await page.locator('[data-demo-absence-start]').fill('2026-12-04');
+   await page.locator('[data-demo-absence-end]').fill('2026-12-06');
+   await page.locator('[data-action="absence-range-open"][data-key="demo"]').click();
+   assert.equal(await page.locator('[data-demo-absence-person]').inputValue(),'1');
+   await page.locator('[data-action="absence-range-day"][data-day="2026-12-05"]').click();
+   await page.locator('[data-action="absence-range-day"][data-day="2026-12-08"]').click();
+   await page.locator('[data-action="demo-absence-add"]').click();
+   assert.deepEqual(await page.evaluate(()=>window.panel.demoState.absences),[{start:'2026-12-05',end:'2026-12-08',person:'1'}]);
+   await page.evaluate(()=>window.panel.demoClick('demo-quick-create',''));
+   await page.locator('[data-demo-task-field="name"]').fill('Sample recovery');
+   await page.locator('[data-demo-task-field="repeat"]').selectOption('weekly');
+   await page.locator('[data-demo-task-field="overdue_policy"]').selectOption('redistribute');
+   await page.locator('[data-action="demo-task-save"]').click();
+   const task=await page.evaluate(()=>window.panel.demoState.newTasks.at(-1));
+   assert.equal(task.repeat,'weekly');assert.equal(task.overdue_policy,'redistribute');
+   await page.locator('[data-action="demo-exit"]').click();
+   assert.equal(await page.evaluate(()=>JSON.stringify(window.panel.data)),before);
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' 0.81.3 settings retain nested scroll position and discard stays in place',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{
@@ -2350,6 +2404,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.evaluate(()=>{const p=window.panel,m=document.getElementById('mount');Object.assign(m.style,{height:'560px',overflow:'auto'});p.settingOpen=['modules','vacations','calendar','wall','rooms','notifications'];p.render();});
    const field=page.locator('[data-settings-group="wall"] input[data-pref="wall_tasks"]');
    await field.scrollIntoViewIfNeeded();
+   // WebKit can scroll an outer viewport instead of the nested mount. Set the intended scroll container explicitly.
+   await field.evaluate(e=>{const mount=e.ownerDocument.getElementById('mount');mount.scrollTop+=e.getBoundingClientRect().top-mount.getBoundingClientRect().top-180;});
    const before=await page.evaluate(()=>document.getElementById('mount').scrollTop);
    assert.ok(before>100,before);
    await field.evaluate(e=>{e.click()});

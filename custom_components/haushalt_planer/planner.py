@@ -562,6 +562,9 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
             if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
             t.append({**base,'days':[due.weekday()],'count':1,'minutes':effort,'fixed':fixed,'mode':'once','every':1,'monthday':1,'anchor':monday(due).isoformat(),'due_date':due.isoformat(),'device':clean_device(x.get('device',{}))})
             continue
+        recovery=x.get('overdue_policy','keep')
+        if recovery not in ('keep','skip','move','redistribute'): raise ValueError('Ungültige Rückstandsregel.')
+        if recovery!='keep' and assignment=='person' and not event_only: base['overdue_policy']=recovery
         vacation_keep=x.get('vacation_keep',False)
         monthly_flexible=x.get('monthly_flexible',False)
         if type(vacation_keep) is not bool or type(monthly_flexible) is not bool: raise ValueError('Ungültige Planungsoption.')
@@ -867,9 +870,9 @@ def generate(data,week,existing=None,start=None):
     old_by_id={r['id']:r for r in existing or []}
     completed_once={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time') and closed(r)}
     for r in existing or []:
-        if closed(r) or r['date']<start.isoformat() or r.get('event_created'): preserve(r)
+        if closed(r) or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date'): preserve(r)
     for r in existing or []:
-        if closed(r) or r['date']<start.isoformat() or r.get('event_created') or not r.get('manual'): continue
+        if closed(r) or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date') or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
         if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in planned_days(t)[0] or day in prev or len(prev)>=planned_days(t)[1] or (who and who not in people): continue
         row=dict(r,name=t['name'],description=t.get('description',''),**task_room_fields(t,'room_ids' in r),minutes=t['minutes'],person_name=people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),**device_assignment_fields(t),**checklist_fields(t,r))
@@ -890,7 +893,7 @@ def generate(data,week,existing=None,start=None):
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name=t.get('assigned_device') or 'Nicht zugeteilt'
             prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),**({'device_suppressed':True} if (old_by_id.get(rid) or {}).get('device_suppressed') else {}),'task':t['id'],'name':t['name'],'description':t.get('description',''),**task_room_fields(t),'minutes':t['minutes'],**device_assignment_fields(t),'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False,**({'assignment_reason':'pool' if t.get('allocation')=='pool' else 'device' if t.get('assignment_kind')=='device' and not t['minutes'] else 'unavailable' if not who else 'substitute' if t.get('fixed') and who!=t['fixed'] else 'fixed' if t.get('fixed') else 'rotation' if t.get('allocation')=='rotation' else 'fair'} if t.get('allocation') or t.get('substitutes') or t.get('required_skills') else {})})
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
-MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit')
+MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit','overdue_policy')
 
 def add_task(data,task,today):
     """Add one task for household members without settings rights.
@@ -918,6 +921,49 @@ def add_absence(data,person_id,start,end,today):
     if period in person.get('absences',[]): return False
     person['absences']=person.get('absences',[])+[period]
     configure(data,people,data['tasks'],today)
+    return True
+
+def preview_absence(data,start,end,today,person_id=None):
+    """Compare affected weekly plans on an isolated copy; never persist changes."""
+    try: a,b=date.fromisoformat(start),date.fromisoformat(end)
+    except (ValueError,TypeError): raise ValueError('Ungültiges Abwesenheitsdatum.')
+    if b<a or (b-a).days>366: raise ValueError('Ungültiger Zeitraum.')
+    candidate=deepcopy(data)
+    if person_id is None: add_family_absence(candidate,start,end,today)
+    else: add_absence(candidate,person_id,start,end,today)
+    changes=[]
+    week=monday(max(a,today))
+    while week<=b:
+        key=week.isoformat()
+        before=data['weeks'].get(key)
+        if before is None: before=generate(data,week)
+        after=generate(candidate,week,candidate['weeks'].get(key,[]),max(week,today))
+        candidate['weeks'][key]=after
+        old={r['id']:r for r in before if not closed(r)}
+        new={r['id']:r for r in after if not closed(r)}
+        for rid in sorted(old.keys()|new.keys()):
+            x,y=old.get(rid),new.get(rid)
+            if x and y and (x['date'],x['person'])==(y['date'],y['person']): continue
+            def summary(row):
+                return {k:row.get(k) for k in ('id','task','name','date','person','person_name')} if row else None
+            changes.append({'before':summary(x),'after':summary(y)})
+        week+=timedelta(days=7)
+    return {'total':len(changes),'changes':changes[:500],'truncated':len(changes)>500}
+
+def add_family_absence(data,start,end,today):
+    """Add an inclusive household vacation without changing personal absences."""
+    try: a,b=date.fromisoformat(start),date.fromisoformat(end)
+    except (ValueError,TypeError): raise ValueError('Ungültiges Abwesenheitsdatum.')
+    if b<a or (b-a).days>366: raise ValueError('Ungültiger Zeitraum.')
+    period={'start':a.isoformat(),'end':b.isoformat()}
+    prefs=preferences(data)
+    if period in prefs['vacations']: return False
+    prefs['vacations']=[*prefs['vacations'],period]
+    validated=clean_preferences(prefs)
+    candidate=deepcopy(data)
+    candidate.setdefault('settings',{}).update(validated)
+    configure(candidate,candidate['people'],candidate['tasks'],today,True)
+    data.update(candidate)
     return True
 
 def configure(data,people,tasks,today,force_replan=False):
@@ -963,6 +1009,58 @@ def configure(data,people,tasks,today,force_replan=False):
             t=lookup.get(r['task'])
             if r.get('one_time') and t and t.get('mode')=='once' and not closed(r):
                 r.update(name=t['name'],description=t.get('description',''),**task_room_fields(t,'room_ids' in r),**checklist_fields(t,r))
+
+def overdue_tasks(data,today):
+    """Return actionable overdue occurrences, including previous weeks."""
+    stamp=today.isoformat()
+    ids={t['id'] for t in data.get('tasks',[])}
+    return sorted(
+        (r for rows in data['weeks'].values() for r in rows
+         if r['date']<stamp and not closed(r) and not r.get('backlog_archived')
+         and (r['task'] in ids or r.get('one_time'))),
+        key=lambda r:(r['date'],r['id']))
+
+def recover_overdue(data,today,payload):
+    """Recover a validated overdue occurrence without deleting history."""
+    row=next((r for r in overdue_tasks(data,today) if r['id']==payload.get('id')),None)
+    if row is None: raise ValueError('Überfällige Aufgabe nicht gefunden.')
+    return _recover_overdue_row(data,today,row,payload.get('action'))
+
+def _recover_overdue_row(data,today,row,action):
+    """Internal recovery for an occurrence already selected by overdue_tasks."""
+    if action=='keep': return False
+    if action=='skip':
+        row.update(skipped=True,manual=True)
+        return True
+    if action not in ('move','redistribute'): raise ValueError('Unbekannte Aktion.')
+    task=next((t for t in data['tasks'] if t['id']==row['task']),None)
+    if not task or not is_planned(task) or task.get('mode')=='once' or task.get('event_only') or task.get('assignment_kind')=='device':
+        raise ValueError('Aufgabe kann nicht automatisch verschoben werden.')
+    people={p['id']:p for p in effective_people(data)}
+    if action=='move':
+        people={pid:p for pid,p in people.items() if pid==row.get('person')}
+    all_rows=[r for rows in data['weeks'].values() for r in rows]
+    # Only move within the materialized current week; future generation stays unchanged.
+    week=monday(today)
+    for offset in range((week+timedelta(days=6)-today).days+1):
+        day=today+timedelta(days=offset)
+        stamp=day.isoformat()
+        if on_vacation(data,day) or day.weekday() not in task['days']: continue
+        if task.get('mode')=='monthly' and day.month!=date.fromisoformat(row['date']).month: continue
+        if any(r is not row and r['task']==row['task'] and (r['date']==stamp or r['id']==f"{task['id']}:{week.isoformat()}:{day.weekday()}") for r in all_rows): continue
+        load={pid:sum(r['minutes'] for r in data['weeks'].get(week.isoformat(),[]) if r is not row and r.get('person')==pid and not r.get('skipped')) for pid in people}
+        candidates=choose_candidates(task,people,[day.weekday()],week,load)
+        if not candidates: continue
+        person=min(candidates,key=lambda x:(load[x[1]['id']],x[1]['id']))[1]
+        source=next(rows for rows in data['weeks'].values() if any(r is row for r in rows))
+        source.remove(row)
+        row.setdefault('original_due_date',row['date'])
+        row.update(date=stamp,person=person['id'],person_name=person['name'],manual=True)
+        target=data['weeks'].setdefault(week.isoformat(),[])
+        target.append(row)
+        target.sort(key=lambda r:(r['date'],r['name'],r['id']))
+        return True
+    raise ValueError('Kein verfügbarer Termin in dieser Woche.')
 
 def backlog_groups(data,today):
     """Old open occurrences remain in storage; only an explicit archive hides them."""
@@ -1037,6 +1135,16 @@ def ensure(data,today):
         data['weeks'][key]=generate(data,week,start=today); changed=True
     changed=ensure_once(data,today) or changed
     changed=ensure_after(data,today) or changed
+    policies={t['id']:t.get('overdue_policy','keep') for t in data['tasks']}
+    for row in overdue_tasks(data,today):
+        action=policies.get(row['task'],'keep')
+        if action=='keep' or row.get('manual'): continue
+        try:
+            changed=_recover_overdue_row(data,today,row,action) or changed
+        except ValueError:
+            # No safe slot: retain the open occurrence for a later attempt.
+            continue
+
     once_ids={t['id'] for t in data['tasks'] if t.get('mode')=='once'}
     for old in list(data['weeks']):
         if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) and not (r.get('one_time') and r['task'] in once_ids) for r in data['weeks'][old]):

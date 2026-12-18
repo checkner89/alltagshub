@@ -2,6 +2,25 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.5
+
+Plan individual and household absences and choose how recurring overdue tasks should be handled.
+
+### New
+- **Absences:** Select a date range in one calendar for an individual or the whole household.
+- **Absences:** Simulate changes to weekly plans before saving.
+- **Tasks:** Keep, move, redistribute or skip overdue recurring occurrences.
+
+### Improved
+- **Demo:** Explore absence planning and overdue policies using local sample data.
+- **Guided tour:** Learn about absence planning and overdue tasks.
+
+### Under the hood
+- Run automatic planning outside the Home Assistant event loop.
+- Preserve recovered occurrence identity during replanning.
+- Add regression coverage for recovery and read-only absence simulation.
+- Test date range selection and demo controls in both languages and browsers.
+
 ## 0.81.4
 
 Tasks can be assigned to multiple rooms. Small-screen controls are clearer, and Home Assistant calendars can be selected directly in Integrations.
