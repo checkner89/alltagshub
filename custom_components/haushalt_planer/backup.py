@@ -6,7 +6,7 @@ from time import monotonic
 from uuid import uuid4
 from PIL import Image
 from .planner import clean, clean_preferences, initial, ensure, clean_priority, clean_checklist, clean_project, clean_avatar
-from .rooms import clean_rooms, assign_rooms
+from .rooms import clean_rooms, assign_rooms, task_room_fields
 from .shopping import clean_item
 from .pantry import clean_stock, amount, UNITS
 from .kitchen_catalog import clean_list, clean_store, barcode, clean_price_history
@@ -117,6 +117,7 @@ def validated(data,scope,current,today):
                 check(rid not in seen); seen.add(rid)
                 check(start<=day(x['date'])<=start+timedelta(days=6))
                 row={k:txt(x.get(k,''),4000 if k=='description' else 240,k in ('id','task','name')) for k in ('id','task','name','description','room_id','room_name','date','person','person_name')}
+                if 'room_ids' in x: row.update(task_room_fields(x))
                 row['minutes']=integer(x['minutes'],0 if x.get('assignment_kind')=='device' else 1,480); row['done']=flag(x['done'])
                 if 'reward_points' in x: row['reward_points']=integer(x['reward_points'],-1,1000)
                 if x.get('assignment_kind')=='device':

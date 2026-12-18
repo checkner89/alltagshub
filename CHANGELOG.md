@@ -2,6 +2,23 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.4
+
+Tasks can be assigned to multiple rooms. Small-screen controls are clearer, and Home Assistant calendars can be selected directly in Integrations.
+
+### New
+- **Tasks:** Select, display and filter multiple rooms per task without scheduling the task more than once.
+
+### Improved
+- **Tasks:** More visible Library button, compact checklist progress, and consistent scheduling field spacing.
+- **Integrations:** Select and categorize Home Assistant calendars without jumping to another settings area.
+
+### Fixed
+- **Settings:** The mobile section selector now displays a single disclosure arrow.
+
+### Under the hood
+- Existing single-room assignments and backups remain compatible.
+
 ## 0.81.3
 
 Settings retain the current position when editing. Shopping and calendar controls take up less space on mobile, and unchanged avatars are reused.

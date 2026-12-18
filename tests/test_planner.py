@@ -752,6 +752,35 @@ class PlannerTests(unittest.TestCase):
         with self.assertRaises(ValueError): assign_rooms(tasks,[])
         with self.assertRaises(ValueError): clean_rooms([{'id':'a','name':'Bad'},{'id':'b','name':'BAD'}])
 
+    def test_multiple_rooms_are_one_assignment_and_searchable(self):
+        from household_test.rooms import assign_rooms
+        from household_test.search import search_household
+        rooms=[{'id':'k','name':'Kitchen'},{'id':'b','name':'Bathroom'}]
+        self.data['rooms']=rooms
+        planner.ensure(self.data,self.week)
+        original=self.data['weeks'][self.week.isoformat()]
+        before=[(r['id'],r['person'],r['date']) for r in original]
+        tasks=assign_rooms([{**self.data['tasks'][0],'room_ids':['k','b'],'room_name':'spoofed'}],rooms)
+        planner.configure(self.data,self.data['people'],tasks,self.week)
+        rows=self.data['weeks'][self.week.isoformat()]
+        self.assertEqual([(r['id'],r['person'],r['date']) for r in rows],before)
+        self.assertEqual(rows[0]['room_names'],['Kitchen','Bathroom'])
+        self.assertTrue(search_household(self.data,'Bathroom',self.week,'tasks')['groups'])
+        ident=planner.add_task(self.data,{'name':'Towels','planned':True,'mode':'once','due_date':self.week.isoformat(),'minutes':10,'room_ids':['b','k']},self.week)
+        created=next(t for t in self.data['tasks'] if t['id']==ident)
+        self.assertEqual(created['room_ids'],['b','k'])
+        new_rows=[r for r in self.data['weeks'][self.week.isoformat()] if r['task']==ident]
+        self.assertEqual(len(new_rows),1)
+        self.assertEqual(new_rows[0]['room_names'],['Bathroom','Kitchen'])
+        from household_test.backup import export_data,validated
+        restored=validated(export_data(self.data,'all'),'all',planner.initial(),self.week)
+        self.assertEqual(next(t for t in restored['tasks'] if t['id']==ident)['room_ids'],['b','k'])
+        self.assertEqual(next(r for r in restored['weeks'][self.week.isoformat()] if r['task']==ident)['room_names'],['Bathroom','Kitchen'])
+        for bad in (['k','k'],['missing'],['k',3],'k'):
+            with self.assertRaises(ValueError): planner.add_task(self.data,{'name':'Invalid','room_ids':bad},self.week)
+        self.assertEqual(assign_rooms([{'room_ids':[]}],rooms)[0]['room_id'],'')
+        self.assertEqual(assign_rooms([{'room_ids':['b']}],rooms)[0]['room_names'],['Bathroom'])
+
     def test_weekly_ingredient_matching_and_shopping(self):
         from household_test.ingredients import ingredient_report,add_missing,parse_line
         from household_test.meals import change_meals

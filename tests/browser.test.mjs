@@ -23,7 +23,7 @@ async function settledNavigation(page){
  });
 }
 async function route(page,a){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const direct=dock.locator('[data-mobile-nav="'+a+'"]');if(await direct.isVisible())await direct.click();else {await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+a+'"]').click()}}else if(await page.locator('.workspace-sidebar').isVisible()&&await page.locator('.workspace-sidebar [data-workspace-route="'+a+'"]').count()){const target=page.locator('.workspace-sidebar [data-workspace-route="'+a+'"]');if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click()}else{const selector='nav [data-action="'+a+'"]';const target=page.locator(selector);if(!await target.isVisible()){await target.evaluate(el=>el.closest('details').querySelector('summary').click())}await target.click()}await page.waitForFunction(()=>!window.panel.busy)}
-async function openCalendarManagement(page){await page.waitForFunction(()=>!window.panel.busy&&!window.panel.activeDialog&&!window.panel.hasActiveEditor());await page.locator('[data-calendar-manage]').click();await page.waitForFunction(()=>window.panel.hass.user.is_admin?window.panel.tab==='settings'&&window.panel.editTab==='general':!!window.panel.shadowRoot.querySelector('.device-settings'));const group=page.locator('[data-settings-group="calendar"]');if(await group.count()&&await group.getAttribute('open')===null)await group.locator(':scope > summary').click();const settings=page.locator('.calendar-settings');await settings.waitFor();if(await settings.getAttribute('open')===null)await settings.locator('summary').click();await page.locator('[data-native-calendar]').first().waitFor();}
+async function openCalendarManagement(page){await page.waitForFunction(()=>!window.panel.busy&&!window.panel.activeDialog&&!window.panel.hasActiveEditor());await page.locator('[data-calendar-manage]').click();await page.waitForFunction(()=>window.panel.hass.user.is_admin?window.panel.tab==='settings'&&window.panel.editTab==='ai':!!window.panel.shadowRoot.querySelector('.device-settings'));const group=page.locator('[data-settings-group="calendar-link"]');if(await group.count()&&await group.getAttribute('open')===null)await group.locator(':scope > summary').click();const settings=page.locator('.calendar-settings');await settings.waitFor();if(await settings.evaluate(el=>el.tagName==='DETAILS'&&!el.open))await settings.locator('summary').click();await page.locator('[data-native-calendar]').first().waitFor();}
 async function closeCalendarManagement(page){if(await page.locator('.settings-exit').count())await page.locator('.settings-exit').click();else await page.locator('.device-settings-heading button').click();await page.waitForFunction(()=>window.panel.tab==='week'&&!window.panel.busy);await page.locator('[data-calendar-manage]').waitFor();}
 async function openFamilyCalendar(page,lang){await page.goto(url);await page.evaluate(async({fixture,lang})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');const {installFamilyCalendarUI}=await import('/family-calendar-ui.js');installFamilyCalendarUI(HaushaltPanel,lang);customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];const today=new Date().toISOString().slice(0,10),future=new Date(Date.now()+86400000).toISOString(),end=new Date(Date.now()+90000000).toISOString();const data={...structuredClone(fixture),today,week:today,access:{role:'admin',managed:false,restricted:false,actions:[]},preferences:{...fixture.preferences,family_enabled:true}};p.data=data;p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:{id:'family-fixture',is_admin:true},locale:{language:lang},states:{'calendar.school':{state:'off',attributes:{friendly_name:lang==='de'?'Schule':'School'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/calendar_read'))return {events:[{calendar:'calendar.school',start:future,end,summary:lang==='de'?'Elternabend · Beispiel':'Parent meeting · sample'}],failed:[]};if(v.type.endsWith('/private')){if(v.payload.action==='list')return [{id:'school',name:'Leo',profile_type:'child'},{id:'other',name:'Other',profile_type:'personal'}];if(v.payload.action==='detail')return {id:v.payload.id,name:v.payload.id==='school'?'Leo':'Other',profile_type:v.payload.id==='school'?'child':'personal',can_manage:true,revision:0,rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0};throw Error('Unexpected private mutation')}if(v.type.endsWith('/dashboard'))return p.dashboardDefault();throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p);p.tab='family';p.privateId='school';p.privateItems=[{id:'school',name:'Leo',profile_type:'child'}];p.privateRecord={id:'school',name:'Leo',profile_type:'child',can_manage:true,revision:0,rows:[],upcoming:[],organization:{open_count:0,overdue_count:0,grade_count:0},page:0,page_size:40,total:0};p.render()},{fixture,lang})}
 async function openAI(page,lang,tab='recipes'){await page.goto(url);await page.evaluate(async({fixture,lang,tab})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');const {installAIUI}=await import('/ai-ui.js');installAIUI(HaushaltPanel,lang);customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];const data={...structuredClone(fixture),access:{role:'admin',managed:false,restricted:false,actions:[]},preferences:{...fixture.preferences,ai_enabled:true,ai_text_entity:'ai_task.example',family_enabled:true}};p.data=data;p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:{id:'ai-fixture',is_admin:true},locale:{language:lang},states:{'ai_task.example':{entity_id:'ai_task.example',state:'unknown',attributes:{friendly_name:lang==='de'?'Beispiel-KI (Test)':'Sample AI (test)'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/dashboard'))return p.dashboardDefault();if(v.type.endsWith('/private')){if(v.payload.action==='list')return [{id:'personal',name:'Personal',profile_type:'personal'}];if(v.payload.action==='detail')return {id:'personal',name:'Personal',profile_type:'personal',revision:0,can_manage:true,rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0}}if(v.type.endsWith('/ai_draft')){const mode=v.payload.mode,tr=(a,b)=>lang==='de'?a:b;return {mode,draft:({recipe:{title:tr('Tomatenpasta','Tomato pasta'),servings:'2',ingredients:tr('200 g Pasta\n2 Tomaten','200 g pasta\n2 tomatoes'),instructions:tr('Pasta kochen.\nTomaten hinzufügen.','Cook pasta.\nAdd tomatoes.'),notes:''},meals:{suggestions:[{title:tr('Gemüsereis','Vegetable rice'),note:tr('Mit Gemüse','With vegetables')}]},meal_recipes:{suggestions:[{title:tr('Gemüsereis','Vegetable rice'),note:'',servings:'2',ingredients:'200 g Rice',instructions:'Cook rice',description:'Quick dinner',prep_time:'5 min',cook_time:'10 min',categories:['Dinner']}]},shopping:{items:[{name:tr('Tomaten','Tomatoes'),quantity:'2'}]},todos:{items:[{title:tr('Unterlagen vorbereiten','Prepare documents'),note:''}]},daily_brief:{items:[{title:'Fixture briefing',note:'Review open tasks'}]}})[mode]}}throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p);p.tab=tab;if(tab==='family'){p.privateId='personal';p.privateItems=[{id:'personal',name:'Personal',profile_type:'personal'}];p.privateRecord={id:'personal',name:'Personal',profile_type:'personal',can_manage:true,revision:0,rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0}}p.render()},{fixture,lang,tab})}
@@ -37,7 +37,7 @@ try{
    await page.evaluate(async({lang,dark})=>{
     const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
     p.hass.themes={darkMode:dark};p.data.today='2026-12-14';p.data.week='2026-12-14';p.data.calendar_week='2026-12-14';p.data.self_person='p';
-    p.data.tasks=Array.from({length:99},(_,i)=>({id:'task-'+i,name:'Fixture task '+i,planned:false,priority:'normal',project:'',checklist:[]}));
+    p.data.rooms=[{id:'r',name:'Kitchen'},{id:'r2',name:'Guest WC'}];p.data.tasks=Array.from({length:99},(_,i)=>({id:'task-'+i,name:'Fixture task '+i,planned:false,priority:'normal',project:'',checklist:[]}));
     p.data.projects=[{name:'Kitchen',total:12,done:1,open:2,unscheduled:9,tasks:Array.from({length:12},(_,i)=>({id:'task-'+i,name:i===0?'Clean oven':i===1?'Finished task only':'Kitchen task '+i,done:i===1,scheduled:i<3,priority:i===6?'high':'normal',due_date:i===2?'2026-12-13':i===0?'2026-12-14':''}))},{name:'Garden',total:1,done:1,open:0,unscheduled:0,tasks:[{id:'task-20',name:'Plant herbs',done:true,scheduled:true}]}];
     const request=p.request.bind(p);p.request=async(type,payload)=>{if(type==='change'&&payload.action==='configure'){window.savedQuick=structuredClone(payload);return {...structuredClone(p.data),tasks:payload.tasks,revision:p.data.revision+1}}return request(type,payload)};p.tab='projects';p.render();
    },{lang,dark});
@@ -78,7 +78,8 @@ try{
    const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-tasks-projects-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'});
    await page.locator('[data-action="project-quick-task"][data-id="Kitchen"]').click();
-   const form=page.locator('.quick-task-editor');await form.waitFor();assert.equal(await form.locator('input').count(),2);
+   const form=page.locator('.quick-task-editor');await form.waitFor();assert.equal(await form.locator('input:not([type=checkbox])').count(),2);
+   await form.locator('.task-room-picker>summary').click();await form.locator('[data-task-room="r"]').check();await form.locator('[data-task-room="r2"]').check();await form.locator('.task-room-picker>summary').click();
    await form.locator('[data-action="save"]').click();assert.equal(await page.evaluate(()=>window.savedQuick),undefined);
    const name=form.locator('[data-field="name"]');await name.fill('Clean worktop');
    const tomorrow=form.locator('[data-action="quick-task-date"][data-id="tomorrow"]'),today=form.locator('[data-action="quick-task-date"][data-id="today"]');
@@ -91,7 +92,7 @@ try{
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-tasks-quick-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'});
    await name.press('Enter');await page.waitForFunction(()=>!!window.savedQuick);
    const payload=await page.evaluate(()=>window.savedQuick),task=payload.tasks.at(-1);
-   assert.equal(payload.tasks.length,100);assert.equal(task.name,'Clean worktop');assert.equal(task.project,'Kitchen');assert.equal(task.mode,'once');assert.equal(task.due_date,dark?'2026-12-20':'2026-12-14');assert.equal(task.fixed,'p');assert.equal(task.minutes,15);
+   assert.equal(payload.tasks.length,100);assert.equal(task.name,'Clean worktop');assert.equal(task.project,'Kitchen');assert.equal(task.mode,'once');assert.equal(task.due_date,dark?'2026-12-20':'2026-12-14');assert.equal(task.fixed,'p');assert.equal(task.minutes,15);assert.deepEqual(task.room_ids,['r','r2']);
    assert.deepEqual(payload.tasks.slice(0,99).map(t=>t.id),Array.from({length:99},(_,i)=>'task-'+i));
   }finally{await page.close()}
  });
@@ -1096,7 +1097,8 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
         if(key==='dashboard')assert.equal(await live.locator('.org-layout-recovery').count(),0);
         if(key==='week'){assert.equal(await live.locator('.calendar-settings').count(),0);assert.equal(await live.locator('[data-calendar-manage]').count(),1);}
         if(key==='shopping'){assert.equal(await live.locator('.store-management').count(),0);assert.equal(await live.locator('[data-store-settings]').count(),1);}
-        if(key==='edit-general'){assert.equal(await live.locator('[data-settings-group="backup"] .org-layout-recovery').count(),1);assert.equal(await live.locator('[data-settings-group="calendar"] .calendar-settings').count(),1);assert.equal(await live.locator('[data-settings-group="shopping"] .store-management').count(),1);}
+        if(key==='edit-ai'){assert.equal(await live.locator('[data-settings-group="calendar-link"] .calendar-settings-inline').count(),1);}
+        if(key==='edit-general'){assert.equal(await live.locator('[data-settings-group="backup"] .org-layout-recovery').count(),1);assert.equal(await live.locator('[data-settings-group="calendar"] .calendar-settings').count(),0);assert.equal(await live.locator('[data-settings-group="shopping"] .store-management').count(),1);}
        }
    }finally{await live.close()}
   }
@@ -2303,6 +2305,43 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.evaluate(()=>{window.panel=window.host.innerPanel});
  }
 
+ for(const lang of ['de','en'])await test(lang+' 0.81.4 multi-room editor, checklist and settings polish',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  page.setDefaultTimeout(5000);
+  try{
+   const rooms=[{id:'r',name:'Bathroom'},{id:'r2',name:'Guest WC'}];
+   const task={id:'t',name:'Towels',planned:true,mode:'weekly',days:[0,1,2,3,4,5,6],count:1,every:1,minutes:10,fixed:'p',room_id:'r',room_name:'Bathroom',checklist:['Wash','Dry']};
+   const row={...task,id:'row',task:'t',date:fixture.today,person:'p',person_name:'Alex',done:false,room_ids:['r','r2'],room_names:['Bathroom','Guest WC'],checklist_done:[]};
+   await openHost077(page,lang,{data:{rooms,tasks:[task],rows:[row],calendar_rows:[row],self_person:'p'}});
+   await route(page,'my-tasks');
+   const summary=page.locator('.task-checklist>summary').first();
+   await summary.waitFor();assert.equal(await summary.locator('.task-checklist-count').textContent(),'0/2');
+   assert.ok(await summary.evaluate(el=>el.getBoundingClientRect().height>=44));
+   assert.equal(await page.locator('.room-tag').getByText('Guest WC',{exact:true}).count(),1);
+   await summary.click();await page.locator('.task-checklist-items label').first().waitFor();await noOverflow(page);
+   const library=page.locator('.task-workspace-actions [data-action="catalog"]');
+   assert.ok(await library.evaluate(el=>parseFloat(getComputedStyle(el).borderTopWidth)>=1));
+   await library.click();await page.locator('[data-catalog-results]').waitFor();
+   await page.evaluate(()=>{window.panel.startTaskEditor('t','catalog');window.panel.render()});
+   await page.locator('[data-task-detail-section="metadata"]>summary').click();
+   await page.locator('.task-room-picker>summary').click();
+   await page.locator('[data-task-room="r2"]').check();
+   assert.deepEqual(await page.evaluate(()=>window.panel.draft.tasks.find(t=>t.id==='t').room_ids),['r','r2']);
+   assert.match(await page.locator('[data-task-room-summary]').textContent(),/Bathroom, Guest WC/);
+   await page.locator('[data-task-room="r"]').uncheck();
+   assert.deepEqual(await page.evaluate(()=>window.panel.draft.tasks.find(t=>t.id==='t').room_ids),['r2']);
+   await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p.closeTaskEditor();p.data.tasks[0].room_ids=['r','r2'];p.data.tasks[0].room_names=['Bathroom','Guest WC'];p.tab='catalog';p.catalogRoom='r2';p.render()});
+   assert.equal(await page.evaluate(()=>window.panel.catalogMatches().length),1);
+   await route(page,'edit-ai');const chooser=page.locator('.r5-settings-switcher>summary');
+   assert.equal(await chooser.evaluate(el=>getComputedStyle(el,'::before').display),'none');
+   const group=page.locator('[data-settings-group="calendar-link"]');
+   if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();await group.locator('.calendar-settings-inline').waitFor();
+   assert.equal(await group.locator('[data-action="open-calendar-settings"]').count(),0);
+   assert.equal(await page.evaluate(()=>window.panel.editTab),'ai');
+   await noOverflow(page);assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' 0.81.3 settings retain nested scroll position and discard stays in place',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{

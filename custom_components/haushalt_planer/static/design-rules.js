@@ -892,4 +892,36 @@ export const KITCHEN081_CSS = `
 :host main .calendar-settings .calendar-option label{min-width:0;overflow-wrap:anywhere}
 :host main .calendar-settings .calendar-option select{min-width:0;max-width:100%;min-height:44px}
 @media(max-width:600px){:host main .calendar-settings .calendar-option:not(#x){flex-wrap:wrap;align-items:start}:host main .calendar-settings .calendar-option select:not(#x){flex:1 1 100%;width:100%}}
+
+/* Mobile task and configuration refinements */
+:host main .task-primary-plan,:host main .task-recurrence-fields{display:grid;min-width:0;gap:14px}
+:host main .task-primary-plan label,:host main .task-recurrence-fields label{margin:0}
+:host main .task-primary-plan .fields{gap:14px}
+:host main .task-room-field{border:0;padding:0;margin:0;min-width:0}
+:host main .task-room-field legend{font-size:var(--fs-label);font-weight:600;margin-bottom:8px;padding:0}
+:host main .task-room-picker{border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--field-radius);margin:0;padding:0;min-width:0}
+:host main .task-room-picker>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 12px;cursor:pointer;list-style:none;font-size:var(--fs-input);overflow-wrap:anywhere}
+:host main .task-room-picker>summary::before{content:none!important;display:none!important}
+:host main .task-room-picker>summary::after{content:'⌄';margin-inline-start:auto;color:var(--ink)}
+:host main .task-room-picker[open]>summary::after{content:'⌃'}
+:host main .task-room-options{border-top:1px solid var(--line);padding:4px 12px;display:grid;gap:0;max-height:300px;overflow:auto}
+:host main .task-room-options label.checkline{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:6px 0;overflow-wrap:anywhere}
+:host main .task-room-options input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+:host main .task-room-picker>summary span{min-width:0}
+:host main .task-checklist:not(#x){padding:0 12px!important;margin-block:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+:host main .task-checklist>summary:not(#x){display:flex;align-items:center;gap:8px;min-height:44px;padding:0!important;margin:0;font-size:var(--fs-label);line-height:1.35;list-style:none;cursor:pointer}
+:host main .task-checklist>summary::before{flex:none;margin:0!important;color:var(--accent)}
+:host main .task-checklist-label{min-width:0;flex:1}
+:host main .task-checklist-count{font-variant-numeric:tabular-nums;flex:none;color:var(--muted);font-weight:600}
+:host main .task-checklist-items:not(#x){padding:0;margin:0;border-top:1px solid var(--line)}
+:host main .task-checklist-items>label:not(#x){display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;margin:0;overflow-wrap:anywhere}
+:host main .task-checklist-items>label>input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+:host main .task-workspace-actions>button[data-action=catalog]:not(#x){border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:650}
+:host .r5-settings-switcher>summary::before{content:none!important;display:none!important}
+:host .r5-settings-switcher>summary{justify-content:space-between;text-align:start}
+:host main .calendar-settings-inline>p{margin:0 0 12px;color:var(--muted);font-size:var(--fs-caption);line-height:1.5}
+:host main .calendar-settings-inline .calendar-options{gap:4px}
+:host main .calendar-settings-inline .calendar-option{padding:8px 0;align-items:center}
+:host main .calendar-settings-inline .calendar-option label{min-height:44px}
+@media(max-width:600px){:host main .single-task-editor :is(input,textarea,select,summary){scroll-margin-bottom:170px;scroll-margin-top:12px}}
 `;

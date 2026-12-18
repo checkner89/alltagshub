@@ -3,6 +3,7 @@ from datetime import timedelta
 import unicodedata
 from functools import lru_cache
 from .planner import preferences,monday
+from .rooms import task_room_ids
 
 KINDS=('tasks','projects','shopping','pantry','recipes','meals','maintenance','inventory')
 LIMIT=12
@@ -49,7 +50,11 @@ def search_household(data,query,today,kind='all'):
     projects={}
     for t in tasks:
         if t.get('project'): projects.setdefault(t['project'].casefold(),t['project'])
-    group('tasks',tasks,lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),t.get('room_name','')), ' '.join([t.get('description',''),t.get('project','') if p['projects_enabled'] else '',*t.get('checklist',[])]),''))
+    def task_rooms(task):
+        ids=task_room_ids(task)
+        saved=task.get('room_names') or [task.get('room_name','')]
+        return ', '.join(rooms.get(room,saved[i] if i<len(saved) else '') for i,room in enumerate(ids))
+    group('tasks',tasks,lambda t:(t['id'],t['name'],task_rooms(t), ' '.join([t.get('description',''),t.get('project','') if p['projects_enabled'] else '',*t.get('checklist',[])]),''))
     group('projects',projects.values(),lambda n:(n,n,'','',''))
     group('shopping',data.get('shopping',[]),lambda t:(t['id'],t['name'],t.get('quantity',''),t.get('note',''),''))
     group('pantry',data.get('pantry',[]),lambda t:(t['id'],t['name'],t.get('location',''),t.get('note',''),''))

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.81.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -164,7 +164,7 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 
 **People:** Open Manage → People or the people settings tab. Enter names, available weekdays, time budgets and absences. Optionally link a person to an existing HA person.
 
-**Rooms:** Settings → General → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms.
+**Rooms:** Settings → General → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms. For a task, select one or more rooms under Rooms (optional). The task is scheduled once and appears in filters for every selected room.
 
 **Tasks:** Home → Tasks. Create a task (from 0.59.0 also as a household member without HA admin rights; children, guests and displays cannot create tasks, device links stay with admins) with title, description, room, priority and optional checklist. Completing a task with open checklist points asks first and checks them too; undoing reopens them (from 0.58.1). Choose a one-off or recurring task; set days, duration and assignment as needed. Automatic allocation considers configured availability and time budgets. In Calendar or My tasks, mark tasks complete, reschedule or reassign if your role permits. Planned and actual time can be tracked separately.
 
@@ -189,7 +189,7 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 
 - Use **Filter events** above the daily agenda to filter loaded native events by calendar and title. **Apply** updates the view; **Reset** shows all events. Tasks, meals, regional school breaks and holidays, and saved calendar connections remain unchanged. No additional calendar data is requested; the filter is held only in the current session's memory. Overlap detection still considers all loaded calendars.
 - Under Event view, select **Week**, **List** (grouped by date) or **By calendar**. Both lists reuse the same loaded events for the selected week and the same filters. Multi-day events appear on each relevant day in the list and once per calendar in By calendar. Tasks, meals and regional holidays remain in the week plan. More events expands the existing in-memory list without another calendar request. The view selection is temporary for the current session.
-- At the bottom under **Manage calendars** (without connected calendars: **Connect calendars**), select up to five HA calendars and set each calendar's type (events, holidays, school breaks, birthdays, absences). **Show on Today**, **Refresh now** and the school break and holiday status live there too. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh now** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. From 0.52.0, calendar selection, calendar types and the Today preview apply to your HA account on every device; event contents are not saved. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
+- Under **Settings → Integrations → Home Assistant calendars**, select up to five HA calendars and set each calendar's type (events, holidays, school breaks, birthdays, absences). Enable **Show on Today** there. The calendar view contains **Refresh** and regional school break and holiday information. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh now** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. From 0.52.0, calendar selection, calendar types and the Today preview apply to your HA account on every device; event contents are not saved. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
 - Under **Settings → General → Calendar → Waste collection & pickup dates** (from 0.51.1, previously in Calendar), an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicate tasks are avoided; existing tasks are not deleted automatically. From 0.59.0 the general limit is 500 tasks (previously 100); when it is reached, the preview lists the skipped dates. If the calendar does not answer, the check names the reason from 0.59.0 (no answer, unavailable, unreadable answer) and the last successful sync. Alltagshub retries every 30 minutes without creating duplicate tasks. Pickup dates in the task description read 12.06.2027 instead of 2027-06-12 from 0.59.0.
 
 ![Calendar with fictional native calendar events](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-live.png)
@@ -977,7 +977,7 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 **Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
 
 
-**Manage calendars:** Configure sources and regional holidays under Settings → General → Calendar (also linked from Integrations → Calendar sources). Non-administrators choose their personal sources in device settings. The calendar retains a direct settings shortcut and manual refresh.
+**Manage calendars:** Choose personal Home Assistant calendars directly in Settings → Integrations → Home Assistant calendars. Configure regional holidays under Settings → General → Calendar. Non-administrators choose their personal sources in device settings. The calendar retains a direct settings shortcut and manual refresh.
 
 **Mobile views:** Meal entries place their actions below the title when space is limited. Personal reward points are distinguished from shared goals.
 

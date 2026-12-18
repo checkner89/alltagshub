@@ -2,6 +2,23 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.4
+
+Aufgaben können mehreren Räumen zugeordnet werden. Die Bedienung auf kleinen Bildschirmen wird übersichtlicher, Kalender aus Home Assistant lassen sich direkt in den Integrationen auswählen.
+
+### Neu
+- **Aufgaben:** Mehrere Räume pro Aufgabe auswählen, anzeigen und filtern, ohne die Aufgabe mehrfach zu planen.
+
+### Verbessert
+- **Aufgaben:** Deutlichere Schaltfläche für die Bibliothek, kompakte Checklisten mit Fortschrittsanzeige und einheitliche Abstände bei der Planung.
+- **Integrationen:** Home-Assistant-Kalender direkt auswählen und kategorisieren, ohne einen anderen Einstellungsbereich zu öffnen.
+
+### Behoben
+- **Einstellungen:** Die mobile Bereichsauswahl zeigt nur noch einen Richtungspfeil.
+
+### Technisches
+- Bestehende Einzelraum-Zuordnungen und Sicherungen bleiben kompatibel.
+
 ## 0.81.3
 
 Die Einstellungen behalten beim Bearbeiten die aktuelle Position. Einkauf und Kalender benötigen auf dem Smartphone weniger Platz, unveränderte Profilbilder werden wiederverwendet.

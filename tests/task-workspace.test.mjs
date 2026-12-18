@@ -33,6 +33,7 @@ class Panel{
  startTaskEditor(id='',returnTab){this.taskFocusReturn=returnTab;this.taskFocusId=id||'new';this.draft={tasks:[{id:this.taskFocusId,name:'',planned:false}]};this.tab='my-tasks'}
  closeTaskEditor(){this.taskFocusId=null;this.draft=null;this.tab='dashboard'}
  render(){}
+ taskRoomsField(){return '<fieldset class="task-room-field"></fieldset>'}
  singleTaskView(){return 'full editor'}
  myTasksView(){return ''}
  catalog(){return '<p></p>'}

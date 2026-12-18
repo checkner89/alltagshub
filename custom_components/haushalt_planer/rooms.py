@@ -22,15 +22,39 @@ def clean_rooms(value):
         result.append(row)
     return result
 
+def task_room_ids(task):
+    """Read legacy single-room assignments and bounded multi-room assignments."""
+    if 'room_ids' not in task:
+        room=task.get('room_id','')
+        if not isinstance(room,str) or len(room.strip())>100 or (room and not room.strip()): raise ValueError('Ungültiger Aufgabenraum.')
+        return [room.strip()] if room else []
+    ids=task['room_ids']
+    if not isinstance(ids,list) or len(ids)>100 or any(not isinstance(r,str) or not r.strip() or len(r)>100 for r in ids):
+        raise ValueError('Ungültige Aufgabenräume.')
+    if len(set(ids))!=len(ids): raise ValueError('Doppelte Aufgabenräume.')
+    return ids[:]
+
+def task_room_fields(task,include_arrays=False):
+    ids=task_room_ids(task)
+    names=task.get('room_names',[task.get('room_name','') if i==0 else '' for i in range(len(ids))])
+    if not isinstance(names,list) or len(names)!=len(ids) or any(not isinstance(n,str) or len(n)>240 for n in names):
+        raise ValueError('Ungültige Raumnamen.')
+    names=[name.strip() for name in names]
+    result={'room_id':ids[0] if ids else '', 'room_name':names[0] if names else ''}
+    if 'room_ids' in task or include_arrays: result.update(room_ids=ids,room_names=names)
+    return result
+
 def assign_rooms(tasks,rooms):
     names={r['id']:r['name'] for r in rooms}
     if not isinstance(tasks,list): raise ValueError('Ungültige Aufgaben.')
     result=[]
     for t in tasks:
         if not isinstance(t,dict): raise ValueError('Ungültige Aufgabe.')
-        room=t.get('room_id','')
-        if not isinstance(room,str) or (room and room not in names): raise ValueError('Aufgabenraum nicht gefunden.')
-        result.append({**t,'room_id':room,'room_name':names.get(room,'')})
+        ids=task_room_ids(t)
+        if any(room not in names for room in ids): raise ValueError('Aufgabenraum nicht gefunden.')
+        fields={'room_id':ids[0] if ids else '', 'room_name':names[ids[0]] if ids else ''}
+        if 'room_ids' in t: fields.update(room_ids=ids,room_names=[names[r] for r in ids])
+        result.append({**t,**fields})
     return result
 
 def resolve_room_links(rooms,previous,areas):
