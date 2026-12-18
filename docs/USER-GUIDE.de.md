@@ -1,6 +1,8 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.81.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.81.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+
+**Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 

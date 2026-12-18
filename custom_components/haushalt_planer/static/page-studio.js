@@ -2,9 +2,9 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.81.2';
-import {studioHelpers} from './experience-ui.js?v=0.81.2';
-import {customNavIcons} from './design-system.js?v=0.81.2';
+import {renderStudioScope} from './dashboard-studio.js?v=0.81.3';
+import {studioHelpers} from './experience-ui.js?v=0.81.3';
+import {customNavIcons} from './design-system.js?v=0.81.3';
 
 export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
@@ -148,8 +148,28 @@ export function resetScroll(p){
 export function installPageLayoutUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render;
  Panel.prototype.render=function(){
+  const settingsRoute=this.tab==='settings'?'settings|'+this.editTab+'|':null;
+  this.toggleAttribute('data-settings-scroll',!!settingsRoute);
+  const keepScroll=!!settingsRoute&&this._renderedRoute===settingsRoute;
+  const view=this.ownerDocument?.defaultView,oldMain=this.shadowRoot?.querySelector('main');
+  const positions=[],renderToken={};this._settingsScrollToken=renderToken;
+  if(keepScroll){for(let n=this;n;n=n.parentElement||n.getRootNode?.()?.host||null)positions.push([n,n.scrollLeft,n.scrollTop]);}
+  const mainPosition=keepScroll&&oldMain?[oldMain.scrollLeft,oldMain.scrollTop]:null;
+  const viewport=keepScroll&&view?[view.scrollX,view.scrollY]:null;
+  const restore=()=>{
+   if(this._settingsScrollToken!==renderToken||this.tab!=='settings'||'settings|'+this.editTab+'|'!==settingsRoute||this.activeDialog)return;
+   const main=this.shadowRoot.querySelector('main');
+   if(main&&mainPosition){main.scrollLeft=mainPosition[0];main.scrollTop=mainPosition[1];}
+   for(const [node,left,top] of positions){if(node.scrollLeft!==left)node.scrollLeft=left;if(node.scrollTop!==top)node.scrollTop=top;}
+   if(viewport&&(view.scrollX!==viewport[0]||view.scrollY!==viewport[1]))view.scrollTo({left:viewport[0],top:viewport[1],behavior:'instant'});
+  };
   original.call(this);
-  if(!this.activeDialog&&this.data){const route=[this.tab,this.tab==='settings'?this.editTab:'',this.tab==='mypage'?this.customPageId:''].join('|');if(this._renderedRoute&&this._renderedRoute!==route)resetScroll(this);this._renderedRoute=route}
+  if(!this.activeDialog&&this.data){
+   const route=[this.tab,this.tab==='settings'?this.editTab:'',this.tab==='mypage'?this.customPageId:''].join('|');
+   if(this._renderedRoute&&this._renderedRoute!==route)resetScroll(this);
+   else if(keepScroll&&route===settingsRoute){restore();queueMicrotask(restore);view?.requestAnimationFrame(restore);}
+   this._renderedRoute=route;
+  }
   if(this.activeDialog||!PAGE_TABS.includes(this.tab)||!permitted(this)||!this.dashboardLoaded||this.data?.access?.role==='child'||focusedEditor(this))return;
   const main=this.shadowRoot.querySelector('main'),intro=main?.querySelector(':scope>.pageintro,:scope>.organization-view>.pageintro');if(!main||!intro)return;
   const root=intro.parentElement;

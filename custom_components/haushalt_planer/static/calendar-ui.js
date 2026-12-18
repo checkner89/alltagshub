@@ -1,5 +1,5 @@
-import {displayDate} from './design-system.js?v=0.81.2';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.81.2';
+import {displayDate} from './design-system.js?v=0.81.3';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.81.3';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -194,7 +194,7 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
  if(!calendar||!Array.isArray(s.events))return;
  const view=['agenda','sources'].includes(s.eventView)?s.eventView:'week';
  const bar=el(p,'div');bar.className='calendar-event-views';bar.setAttribute('role','group');bar.setAttribute('aria-label',t('Terminansicht','Event view'));
- for(const [key,label] of [['week',t('Woche','Week')],['agenda',t('Liste','List')],['sources',t('Je Kalender','By calendar')]]){
+ for(const [key,label] of [['week',t('Woche','Week')],['agenda',t('Liste','List')],['sources',t('Kalender','Calendars')]]){
   const button=el(p,'button',label);button.type='button';button.dataset.calendarEventView=key;button.setAttribute('aria-pressed',String(key===view));
   button.addEventListener('click',()=>{if(!safeScope(p)||p.tab!=='week'||states.get(p)!==s||p.accessEpoch!==s.accessEpoch)return;s.eventView=key;s.visible=CALENDAR_PAGE_SIZE;p.render();p.shadowRoot.querySelector('[data-calendar-event-view="'+key+'"]')?.focus({preventScroll:true})});bar.append(button)
  }
@@ -269,8 +269,8 @@ function renderCalendar(p,s,t){
  // Everyday calendar controls remain compact; source configuration lives in settings.
  const section=el(p,'section');section.className='native-calendar-overlay calendar-manage';
  const tools=el(p,'div');tools.className='calendar-quick-tools';
- const manage=el(p,'button',t('Kalendereinstellungen','Calendar settings'));manage.type='button';manage.dataset.calendarManage='true';manage.disabled=!!(p.busy||p.activeDialog||p.hasActiveEditor?.());manage.addEventListener('click',e=>{e.stopPropagation();openCalendarSettings(p)});tools.append(manage);
- if(s.ids.length){const reload=el(p,'button',s.busy?t('Wird geladen …','Loading …'):t('Aktualisieren','Refresh'));reload.type='button';reload.dataset.calendarLoad='true';reload.disabled=s.offline||s.busy||!valid.length;reload.addEventListener('click',()=>load(p,s));tools.append(reload)}
+ const manage=el(p,'button',t('Kalender verwalten','Calendar settings'));manage.type='button';manage.dataset.calendarManage='true';manage.disabled=!!(p.busy||p.activeDialog||p.hasActiveEditor?.());manage.addEventListener('click',e=>{e.stopPropagation();openCalendarSettings(p)});tools.append(manage);
+ if(s.ids.length){const reload=el(p,'button');reload.className='calendar-refresh-icon';const refreshLabel=s.busy?t('Wird geladen …','Loading …'):t('Aktualisieren','Refresh');reload.setAttribute('aria-label',refreshLabel);reload.title=refreshLabel;reload.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>';reload.type='button';reload.dataset.calendarLoad='true';reload.disabled=s.offline||s.busy||!valid.length;reload.addEventListener('click',()=>load(p,s));tools.append(reload)}
  calendar?.append(tools);
  // Problems only: a quiet line under the week strip.
  let problem='';

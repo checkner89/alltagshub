@@ -88,8 +88,16 @@ class WallPinTests(unittest.TestCase):
         self.assertEqual(people[0]['avatar'],cleaned)
         removed,_=planner.clean([{**person,'avatar':''}],[],TODAY)
         self.assertNotIn('avatar',removed[0])
+        from unittest.mock import patch
         data=planner.initial(); data['people']=people
-        planner.configure(data,[{'id':'p','name':'Alex','days':list(range(7))}],[],TODAY)
+        with patch.object(planner,'clean_avatar',wraps=planner.clean_avatar) as clean_image:
+            planner.configure(data,people,[],TODAY)
+            planner.configure(data,[{'id':'p','name':'Alex','days':list(range(7))}],[],TODAY)
+            clean_image.assert_not_called()
+            planner.configure(data,[person],[],TODAY)
+            clean_image.assert_called_once_with(encoded)
+            with self.assertRaises(ValueError):
+                planner.configure(data,[{**person,'avatar':'broken!'}],[],TODAY)
         self.assertEqual(data['people'][0]['avatar'],cleaned)
         planner.configure(data,[{'id':'p','name':'Alex','days':list(range(7)),'avatar':''}],[],TODAY)
         self.assertNotIn('avatar',data['people'][0])

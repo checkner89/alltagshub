@@ -2,6 +2,23 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.3
+
+Settings retain the current position when editing. Shopping and calendar controls take up less space on mobile, and unchanged avatars are reused.
+
+### Improved
+- **Settings:** Discard unsaved changes without leaving the selected settings area.
+- **Shopping list:** Select aisle order and manage lists within the list selector; optional AI import is grouped with list entry and statistics with products.
+- **Calendar:** Calendar management and refresh fit together in a compact row.
+
+### Fixed
+- **Settings:** Editing fields no longer resets the scroll position within the same settings area.
+- **Guided tour:** Step headings retain accessible focus without an unwanted green outline.
+
+### Under the hood
+- Reuse already stored avatars on planning changes; validate changed or new avatars as before.
+- Regression tests for draft discard, mobile settings scrolling, compact shopping controls and tour focus.
+
 ## 0.81.2
 
 Home Assistant stays responsive while Alltagshub processes bank statements and household planning changes. Direct service calls now respect household access restrictions.

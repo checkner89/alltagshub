@@ -1,5 +1,5 @@
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.81.2';
-import {tourText} from './guided-tour-copy.js?v=0.81.2';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.81.3';
+import {tourText} from './guided-tour-copy.js?v=0.81.3';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
 const TOUR_RELEASE='0.79.1';
@@ -49,6 +49,7 @@ const css=`
 .ah-tour-dialog::backdrop{background:transparent}
 .ah-tour-shade{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 .ah-tour-card{position:absolute;box-sizing:border-box;display:grid;gap:12px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 16px 48px #0004}
+.ah-tour-dialog h2[tabindex="-1"]:focus{outline:none!important;box-shadow:none!important}
 .ah-tour-card h2{margin:0;font-size:clamp(20px,4vw,25px);line-height:1.2}.ah-tour-card p{margin:0;color:var(--muted);overflow-wrap:anywhere}
 .ah-tour-card progress{height:5px;width:100%;accent-color:var(--accent)}
 .ah-tour-head,.ah-tour-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}

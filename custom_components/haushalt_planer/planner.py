@@ -487,7 +487,7 @@ def rotation_counts(data,task,week,rows):
         if r['task']==task['id'] and not r.get('skipped') and r.get('person'): counts[r['person']]=counts.get(r['person'],0)+1
     return counts
 
-def clean(people,tasks,today=None):
+def clean(people,tasks,today=None,*,stored_avatars=None):
     today=today or date.today()
     if not isinstance(people,list) or not isinstance(tasks,list) or len(people)>MAX_PEOPLE or len(tasks)>MAX_TASKS: raise ValueError(f'Maximal {MAX_PEOPLE} Personen und {MAX_TASKS} Aufgaben.')
     def label(v):
@@ -503,6 +503,13 @@ def clean(people,tasks,today=None):
     def iso(v):
         try: return date.fromisoformat(v).isoformat()
         except (ValueError,TypeError): raise ValueError('Ungültiges Abwesenheitsdatum.')
+    def avatar(x):
+        value=x['avatar']
+        # Only exact matches against the same member's already persisted avatar
+        # are trusted. New uploads and standalone/backup validation stay strict.
+        if stored_avatars is not None and isinstance(value,str) and stored_avatars.get(x.get('id'))==value:
+            return value
+        return clean_avatar(value)
     def person(x):
         absences=x.get('absences',[])
         if not isinstance(absences,list) or len(absences)>100: raise ValueError('Maximal 100 Abwesenheiten je Person.')
@@ -513,7 +520,7 @@ def clean(people,tasks,today=None):
             periods.append({'start':start,'end':end})
         entity=x.get('entity','')
         if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
-        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'skills':planning_tags(x['skills'])} if x.get('skills') else {}),**({'task_preferences':planning_tags(x['task_preferences'])} if x.get('task_preferences') else {}),**({'presence_planning':True} if x.get('presence_planning') is True else {}),**({'avatar':clean_avatar(x['avatar'])} if x.get('avatar') else {}),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'skills':planning_tags(x['skills'])} if x.get('skills') else {}),**({'task_preferences':planning_tags(x['task_preferences'])} if x.get('task_preferences') else {}),**({'presence_planning':True} if x.get('presence_planning') is True else {}),**({'avatar':avatar(x)} if x.get('avatar') else {}),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
     p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
@@ -916,8 +923,9 @@ def add_absence(data,person_id,start,end,today):
 
 def configure(data,people,tasks,today,force_replan=False):
     """Update the catalog without reshuffling the plan for catalog-only changes."""
-    old_people,old_tasks=clean(data['people'],data['tasks'],today)
-    new_people,new_tasks=clean(people,tasks,today)
+    stored_avatars={p['id']:p['avatar'] for p in data['people'] if p.get('avatar')}
+    old_people,old_tasks=clean(data['people'],data['tasks'],today,stored_avatars=stored_avatars)
+    new_people,new_tasks=clean(people,tasks,today,stored_avatars=stored_avatars)
     # Older clients omit the optional avatar; only an explicit empty value removes it.
     old_by_id={p['id']:p for p in old_people}
     for incoming,member in zip(people,new_people):

@@ -874,7 +874,18 @@ export const KITCHEN081_CSS = `
 }
 
 /* Personal calendar sources use existing settings; only everyday actions remain in the calendar. */
-:host main .calendar-quick-tools{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}
+ :host main .calendar-quick-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-block:8px}
+:host main .calendar-quick-tools .calendar-refresh-icon:not(#x){width:44px;min-width:44px;height:44px;padding:10px;display:grid;place-items:center}
+:host main .calendar-refresh-icon svg{width:24px;height:24px}
+:host main .shopping-workflow-toolbar{align-items:center}
+:host main .shopping-workflow-toolbar .shopping-store-choice{margin:8px 0;min-width:0}
+:host main .shopping-workflow-toolbar .shopping-profile-settings{width:100%;margin-top:8px}
+:host main .experience-shopping-batch .alltagshub-ai{margin:12px 0 0;padding:8px;border:0;border-top:1px solid var(--line);border-radius:0}
+:host([data-settings-scroll]){overflow-anchor:none}
+:host main .savebar[data-settings-savebar][data-wizard="false"]:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:host main .savebar[data-settings-savebar][data-wizard="false"]>small,:host main .savebar[data-settings-savebar][data-wizard="false"]>[data-action="reload-draft"]{grid-column:1/-1}
+:host main .savebar[data-settings-savebar][data-wizard="false"]>button{width:100%;min-height:44px;margin:0;white-space:normal}
+
 :host main .calendar-quick-tools button:not(#x){min-height:44px;white-space:normal;flex:0 1 auto}
 :host main [data-calendar-source-settings] .calendar-settings:not(#x),:host main .device-settings .calendar-settings:not(#x){margin:12px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
 :host main .calendar-settings .calendar-option{min-width:0;gap:8px}

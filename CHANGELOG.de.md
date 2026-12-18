@@ -2,6 +2,23 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.3
+
+Die Einstellungen behalten beim Bearbeiten die aktuelle Position. Einkauf und Kalender benötigen auf dem Smartphone weniger Platz, unveränderte Profilbilder werden wiederverwendet.
+
+### Verbessert
+- **Einstellungen:** Ungespeicherte Änderungen verwerfen, ohne den gewählten Einstellungsbereich zu verlassen.
+- **Einkaufsliste:** Einkaufsreihenfolge und Listenverwaltung in der Listenauswahl; optionale KI-Übernahme bei der Listeneingabe, Statistik bei den Produkten.
+- **Kalender:** Kalenderverwaltung und Aktualisierung in einer kompakten Zeile.
+
+### Behoben
+- **Einstellungen:** Änderungen an Feldern setzen die Scrollposition im selben Einstellungsbereich nicht mehr zurück.
+- **Rundgang:** Überschriften behalten den barrierefreien Fokus ohne unerwünschten grünen Rahmen.
+
+### Technisches
+- Unveränderte gespeicherte Profilbilder bei Planungsänderungen wiederverwenden; neue und geänderte Bilder weiterhin prüfen.
+- Regressionstests für Verwerfen, Scrollposition, kompakte Einkaufsbedienung und Rundgangfokus.
+
 ## 0.81.2
 
 Home Assistant bleibt während der Verarbeitung von Kontoauszügen und Änderungen an der Haushaltsplanung ansprechbar. Direkte Dienstaufrufe berücksichtigen jetzt die Zugriffsbeschränkungen des Haushalts.

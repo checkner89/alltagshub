@@ -1,11 +1,11 @@
-import {installTaskWorkspace} from './task-workspace.js?v=0.81.2';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.81.2';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.81.2';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.81.2';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.81.2';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS} from './design-rules.js?v=0.81.2';
-import {phoneViewport} from './mobile-ui.js?v=0.81.2';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.81.2';
+import {installTaskWorkspace} from './task-workspace.js?v=0.81.3';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.81.3';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.81.3';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.81.3';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.81.3';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS} from './design-rules.js?v=0.81.3';
+import {phoneViewport} from './mobile-ui.js?v=0.81.3';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.81.3';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -1079,7 +1079,7 @@ function shoppingWorkspace(p,t,main){
  if(!source||!editor||!counts)return;
  main.classList.add('kitchen-shopping-page');
  const heading=main.querySelector('.pageintro h2');if(heading)heading.textContent=t('Einkaufsliste','Shopping list');
- const toolbar=el(p,'div');toolbar.className='shopping-workflow-toolbar';source.before(toolbar);toolbar.append(source);const order=main.querySelector('.shopping-store-choice');if(order)toolbar.append(order);
+ const toolbar=el(p,'div');toolbar.className='shopping-workflow-toolbar';source.before(toolbar);toolbar.append(source);const order=main.querySelector('.shopping-store-choice');if(order){const selected=order.querySelector('select')?.selectedOptions?.[0];if(selected?.value){const summary=source.querySelector('summary');summary.textContent+=' · '+selected.textContent.trim();}source.append(order);}
  const hint=el(p,'small','');hint.className='shopping-workflow-hint';toolbar.after(hint);
  const layout=el(p,'div'),primary=el(p,'div'),side=el(p,'aside');layout.className='shopping-workspace';primary.className='shopping-workspace-main';side.className='shopping-workspace-side';side.setAttribute('aria-label',t('Weitere Einkaufsfunktionen','Additional shopping tools'));
  editor.before(layout);layout.append(primary,side);
@@ -1111,9 +1111,9 @@ function shoppingWorkspace(p,t,main){
   if(multiple)actions.append(btn(p,t('Liste einfügen','Paste a list'),()=>{if(!p.busy&&!p.activeDialog){multiple.open=true;multiple.querySelector('textarea')?.focus()}}));
   empty.append(actions);
  }
- const ai=main.querySelector('.alltagshub-ai');if(ai)side.append(ai);
- const management=main.querySelector('.shopping-management');if(management){const h=el(p,'h2',t('Listen & Produkte','Lists & products'));management.prepend(h);side.append(management)}
- if(p.hass?.user?.is_admin&&p.shoppingSource==='local'){const settings=btn(p,t('Supermarktprofile verwalten','Manage supermarket profiles'),()=>{if(p.busy||p.activeDialog||p.hasActiveEditor?.()||p.shoppingDraft?.id||p.shoppingDraft?.name?.trim())return;p.settingOpen=[...new Set([...(p.settingOpen||[]),'shopping'])];p.openSettings('edit-general');p.shadowRoot.querySelector('[data-settings-group="shopping"]')?.scrollIntoView({block:'nearest'})});settings.className='shopping-profile-settings';settings.dataset.storeSettings='true';if(management)management.append(settings);else side.append(settings)}
+ const ai=main.querySelector('.alltagshub-ai');if(ai){const paste=editor.querySelector('.experience-shopping-batch');if(paste)paste.append(ai);else side.append(ai);}
+ const management=main.querySelector('.shopping-management');if(management){side.append(management);const lists=management.querySelector('[data-shopping-management=lists]');if(lists)source.append(lists);const stats=main.querySelector(':scope > .kitchen-statistics');if(stats){management.append(...stats.children);stats.remove();}}
+ if(p.hass?.user?.is_admin&&p.shoppingSource==='local'){const settings=btn(p,t('Einkaufseinstellungen','Shopping settings'),()=>{if(p.busy||p.activeDialog||p.hasActiveEditor?.()||p.shoppingDraft?.id||p.shoppingDraft?.name?.trim())return;p.settingOpen=[...new Set([...(p.settingOpen||[]),'shopping'])];p.openSettings('edit-general');p.shadowRoot.querySelector('[data-settings-group="shopping"]')?.scrollIntoView({block:'nearest'})});settings.className='shopping-profile-settings';settings.dataset.storeSettings='true';source.append(settings)}
  if(!side.children.length)side.hidden=true;
 }
 function pantryWorkspace(p,t,main){
