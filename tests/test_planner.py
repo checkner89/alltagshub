@@ -20,6 +20,34 @@ class PlannerTests(unittest.TestCase):
             [{'id':'t','name':'Reinigung','minutes':20,'count':2,'days':list(range(7)),'fixed':''}],self.week)
 
 
+    def test_family_absence_recovery_idempotent(self):
+        start,end='2026-12-01','2026-12-03'
+        self.assertTrue(planner.add_family_absence(self.data,start,end,self.week))
+        self.assertFalse(planner.add_family_absence(self.data,start,end,self.week))
+        self.assertTrue(planner.on_vacation(self.data,date(2026,12,2)))
+        self.assertFalse(planner.on_vacation(self.data,date(2026,12,4)))
+        self.assertTrue(all(not p['absences'] for p in self.data['people']))
+        with self.assertRaises(ValueError):
+            planner.add_family_absence(self.data,end,start,self.week)
+
+    def test_overdue_recovery_keeps_history(self):
+        planner.ensure(self.data,self.week)
+        row=self.data['weeks'][self.week.isoformat()][0]
+        tomorrow=date.fromisoformat(row['date'])+timedelta(days=1)
+        self.assertIn(row,planner.overdue_tasks(self.data,tomorrow))
+        self.assertFalse(planner.recover_overdue(self.data,tomorrow,{'id':row['id'],'action':'keep'}))
+        self.assertTrue(planner.recover_overdue(self.data,tomorrow,{'id':row['id'],'action':'skip'}))
+        self.assertTrue(row['skipped'])
+        self.assertNotIn(row,planner.overdue_tasks(self.data,tomorrow))
+        self.assertIn(row,self.data['weeks'][self.week.isoformat()])
+
+    def test_overdue_policy_validation(self):
+        task={**self.data['tasks'][0],'overdue_policy':'skip'}
+        _,tasks=planner.clean(self.data['people'],[task],self.week)
+        self.assertEqual(tasks[0]['overdue_policy'],'skip')
+        with self.assertRaises(ValueError):
+            planner.clean(self.data['people'],[{**task,'overdue_policy':'unknown'}],self.week)
+
     def test_recipe_categories_across_all_pages(self):
         from household_test.recipe_library import recipe_page
         from household_test.recipes import clean_recipe
