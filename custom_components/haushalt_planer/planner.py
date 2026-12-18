@@ -996,9 +996,38 @@ def recover_overdue(data,today,payload):
     if row is None: raise ValueError('Überfällige Aufgabe nicht gefunden.')
     action=payload.get('action')
     if action=='keep': return False
-    if action!='skip': raise ValueError('Unbekannte Aktion.')
-    row.update(skipped=True,manual=True)
-    return True
+    if action=='skip':
+        row.update(skipped=True,manual=True)
+        return True
+    if action not in ('move','redistribute'): raise ValueError('Unbekannte Aktion.')
+    task=next((t for t in data['tasks'] if t['id']==row['task']),None)
+    if not task or not is_planned(task) or task.get('mode')=='once' or task.get('event_only') or task.get('assignment_kind')=='device':
+        raise ValueError('Aufgabe kann nicht automatisch verschoben werden.')
+    people={p['id']:p for p in effective_people(data)}
+    if action=='move':
+        people={pid:p for pid,p in people.items() if pid==row.get('person')}
+    all_rows=[r for rows in data['weeks'].values() for r in rows]
+    # Only move within the materialized current week; future generation stays unchanged.
+    week=monday(today)
+    for offset in range((week+timedelta(days=6)-today).days+1):
+        day=today+timedelta(days=offset)
+        stamp=day.isoformat()
+        if on_vacation(data,day) or day.weekday() not in task['days']: continue
+        if task.get('mode')=='monthly' and day.month!=date.fromisoformat(row['date']).month: continue
+        if any(r is not row and r['task']==row['task'] and r['date']==stamp for r in all_rows): continue
+        load={pid:sum(r['minutes'] for r in data['weeks'].get(week.isoformat(),[]) if r is not row and r.get('person')==pid and not r.get('skipped')) for pid in people}
+        candidates=choose_candidates(task,people,[day.weekday()],week,load)
+        if not candidates: continue
+        person=min(candidates,key=lambda x:(load[x[1]['id']],x[1]['id']))[1]
+        source=next(rows for rows in data['weeks'].values() if any(r is row for r in rows))
+        source.remove(row)
+        row.setdefault('original_due_date',row['date'])
+        row.update(date=stamp,person=person['id'],person_name=person['name'],manual=True)
+        target=data['weeks'].setdefault(week.isoformat(),[])
+        target.append(row)
+        target.sort(key=lambda r:(r['date'],r['name'],r['id']))
+        return True
+    raise ValueError('Kein verfügbarer Termin in dieser Woche.')
 
 def backlog_groups(data,today):
     """Old open occurrences remain in storage; only an explicit archive hides them."""
