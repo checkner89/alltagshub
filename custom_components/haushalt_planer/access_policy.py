@@ -22,7 +22,7 @@ SHARED_ACTIONS=frozenset(("toggle","task_add","absence_add","shopping_budget_set
     "list_add","list_edit","list_delete","store_add","store_edit","store_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_cancel","timer_ack"))
-ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog"))
+ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog","family_absence_add","overdue_recover"))
 SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","ai_draft","wall","import","bank"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup"))
 LIMITED_ACTIONS={
