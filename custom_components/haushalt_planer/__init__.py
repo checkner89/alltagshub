@@ -340,14 +340,14 @@ async def async_setup_entry(hass,entry):
     layouts=await dashboard_store.async_load() or {}
     rt={'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
-    async def apply_change(mutate,source,with_media=False,guard=None):
+    async def apply_change(mutate,source,with_media=False,guard=None,*,in_executor=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: raise HomeAssistantError('Alltagshub is not ready.')
             if guard is not None: await guard()
             previous=rt['data']; updated=deepcopy(previous); today=dt_util.now().date(); ensure(updated,today)
             try:
-                result=await hass.async_add_executor_job(mutate,updated,today) if with_media else mutate(updated,today)
+                result=await hass.async_add_executor_job(mutate,updated,today) if with_media or in_executor else mutate(updated,today)
                 ensure_after(updated,today)
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated
             except BaseException:
@@ -377,7 +377,7 @@ async def async_setup_entry(hass,entry):
                 def mutate(data,today):
                     if not preferences(data)['recipes_enabled']: raise ValueError('Recipe module disabled')
                     return mealie_sync.sync_recipes(data,incoming,cfg.get('baseline',{}))
-                baseline,report=await rt['apply'](mutate,'import')
+                baseline,report=await rt['apply'](mutate,'import',in_executor=True)
                 next_cfg.update(baseline=baseline,last_run=dt_util.now().isoformat(),report={**report,'failed':failed,'found':len(incoming)})
             except (ValueError,TypeError,ClientError,OSError,asyncio.TimeoutError,HomeAssistantError):
                 next_cfg['report']={'error':'Mealie sync failed; check connection and token'}
@@ -2034,7 +2034,8 @@ async def async_regional_holidays(hass,connection,msg,rt):
             async for chunk in response.content.iter_chunked(8192):
                 chunks.extend(chunk)
                 if len(chunks)>524288: raise ValueError('Holiday response limit')
-            rows=holiday_all(json.loads(chunks),payload['kind'])
+            doc=await hass.async_add_executor_job(json.loads,chunks)
+            rows=await hass.async_add_executor_job(holiday_all,doc,payload['kind'])
         cache.put(key,rows,monotonic())
         # Public school-break dates (no household data) let lesson reminders pause on confirmed break days.
         if payload['kind']=='school': rt['school_breaks']=[{'start':r['start'],'end':r['end']} for r in rows if isinstance(r,dict)][:200]
@@ -2332,7 +2333,7 @@ async def ws_import(hass,connection,msg):
                 async with rt['lock']:
                     if await authorize(hass,rt,connection,msg,'import') is None: return
                     if not preferences(rt['data'])['pantry_enabled']: raise ValueError('Pantry disabled')
-                    report=grocy_import.sync_stock(deepcopy(rt['data']),incoming,namespace)
+                    report=await hass.async_add_executor_job(grocy_import.sync_stock,deepcopy(rt['data']),incoming,namespace)
                     previews=rt.setdefault('grocy_previews',{})
                     now=monotonic()
                     for key in list(previews):
@@ -2349,7 +2350,7 @@ async def ws_import(hass,connection,msg):
                 if not preview or preview[0]<=monotonic() or preview[1]!=connection.user.id or preview[2]!=rt['data']['revision']: raise ValueError('Import preview expired or changed')
                 previous=rt['data'];updated=deepcopy(previous)
                 if not preferences(updated)['pantry_enabled']: raise ValueError('Pantry disabled')
-                report=grocy_import.sync_stock(updated,preview[4],preview[3]);connected_household.record_audit(updated,'grocy_import',connection.user.id,dt_util.now());updated['revision']+=1
+                report=await hass.async_add_executor_job(grocy_import.sync_stock,updated,preview[4],preview[3]);connected_household.record_audit(updated,'grocy_import',connection.user.id,dt_util.now());updated['revision']+=1
                 await rt['store'].async_save(updated);rt['data']=updated
                 del rt['grocy_previews'][ticket];publish_metrics(hass,rt)
             fire_changes(hass,previous,updated,'import')
@@ -2366,7 +2367,7 @@ async def ws_import(hass,connection,msg):
                     if await authorize(hass,rt,connection,msg,'import') is None: return
                     if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Recipe module disabled')
                     candidate=deepcopy(rt['data'])
-                    _,report=mealie_sync.sync_recipes(candidate,incoming,rt['data'].get('tandoor_baseline',{}))
+                    _,report=await hass.async_add_executor_job(mealie_sync.sync_recipes,candidate,incoming,rt['data'].get('tandoor_baseline',{}))
                     previews=rt.setdefault('tandoor_previews',{})
                     now=monotonic()
                     for key in list(previews):
@@ -2383,7 +2384,7 @@ async def ws_import(hass,connection,msg):
                 if not preview or preview[0]<=monotonic() or preview[1]!=connection.user.id or preview[2]!=rt['data']['revision']: raise ValueError('Import preview expired or changed')
                 previous=rt['data'];updated=deepcopy(previous)
                 if not preferences(updated)['recipes_enabled']: raise ValueError('Recipe module disabled')
-                baseline,report=mealie_sync.sync_recipes(updated,preview[3],updated.get('tandoor_baseline',{}))
+                baseline,report=await hass.async_add_executor_job(mealie_sync.sync_recipes,updated,preview[3],updated.get('tandoor_baseline',{}))
                 updated['tandoor_baseline']=baseline;connected_household.record_audit(updated,'tandoor_import',connection.user.id,dt_util.now());updated['revision']+=1
                 await rt['store'].async_save(updated);rt['data']=updated
                 del rt['tandoor_previews'][ticket];publish_metrics(hass,rt)
@@ -2420,7 +2421,11 @@ async def ws_import(hass,connection,msg):
                 async with session.get(base+path,headers=headers,timeout=ClientTimeout(total=20),allow_redirects=False) as res:
                     if res.status in (401,403): raise ValueError('Mealie hat den Token abgelehnt.')
                     if res.status!=200: raise ValueError(f'Mealie antwortet mit Status {res.status}.')
-                    return await res.json(content_type=None)
+                    raw=bytearray()
+                    async for chunk in res.content.iter_chunked(16384):
+                        raw.extend(chunk)
+                        if len(raw)>4*1024*1024: raise ValueError('Mealie response too large')
+                    return await hass.async_add_executor_job(json.loads,raw)
             async def photo(raw):
                 path=mealie_image_path(raw)
                 if not path: return ''
@@ -2449,7 +2454,7 @@ async def ws_import(hass,connection,msg):
                 for slug in list(dict.fromkeys(slugs))[:MAX_MEALIE]:
                     try:
                         raw=await fetch('/api/recipes/'+quote(slug,safe=''))
-                        mapped=mealie_recipe(raw); incoming.append(mapped)
+                        mapped=await hass.async_add_executor_job(mealie_recipe,raw); incoming.append(mapped)
                     except (ValueError,TypeError):
                         failed+=1; continue
                     source_id=mapped[0]
@@ -2465,7 +2470,7 @@ async def ws_import(hass,connection,msg):
             def mutate(data,today):
                 if not preferences(data)['recipes_enabled']: raise ValueError('Rezeptverwaltung ist deaktiviert.')
                 return add_recipes(data,incoming,lambda:uuid4().hex,rt['media'] if keep_images else None,photos if keep_images else None)
-            report=await rt['apply'](mutate,'import',keep_images)
+            report=await rt['apply'](mutate,'import',keep_images,in_executor=True)
             if keep_images: report['images_unavailable']=unavailable
             connection.send_result(msg['id'],{**report,'failed':failed,'found':len(set(slugs[:MAX_MEALIE]))}); return
         raise ValueError('Unbekannte Quelle.')

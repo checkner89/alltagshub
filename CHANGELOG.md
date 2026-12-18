@@ -18,6 +18,7 @@ Settings retain the current position when editing. Shopping and calendar control
 ### Under the hood
 - Reuse already stored avatars on planning changes; validate changed or new avatars as before.
 - Regression tests for draft discard, mobile settings scrolling, compact shopping controls and tour focus.
+- Move external recipe and stock parsing and reconciliation to background workers, including bounded Mealie responses.
 
 ## 0.81.2
 

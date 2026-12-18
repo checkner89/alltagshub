@@ -1,4 +1,5 @@
 """Explicitly confirmed Grocy stock import. No writes upstream or automatic consumption."""
+import asyncio
 import hashlib
 import json
 from uuid import uuid4
@@ -64,7 +65,7 @@ async def fetch_stock(session,url,token):
             async for chunk in response.content.iter_chunked(16384):
                 raw.extend(chunk)
                 if len(raw)>4*1024*1024: raise ValueError("Grocy response too large")
-            return json.loads(raw)
+            return await asyncio.to_thread(json.loads,raw)
     products=mapping(await get("products"));units=mapping(await get("quantity_units"));locations=mapping(await get("locations"));stock=await get("stock")
     if not isinstance(stock,list) or len(stock)>500: raise ValueError("Grocy stock exceeds import limit")
     incoming=[];failed=0

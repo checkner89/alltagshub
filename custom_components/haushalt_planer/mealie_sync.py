@@ -1,4 +1,5 @@
 """Opt-in, one-way Mealie sync. Local edits and deletions are never overwritten silently."""
+import asyncio
 import hashlib
 import json
 from uuid import uuid4
@@ -64,7 +65,7 @@ async def fetch_recipes(session,cfg):
             async for chunk in response.content.iter_chunked(16384):
                 raw.extend(chunk)
                 if len(raw)>limit: raise ValueError('Mealie response too large')
-            return json.loads(raw)
+            return await asyncio.to_thread(json.loads,raw)
     slugs=[]
     for page in range(1,21):
         listing=await fetch(f'/api/recipes?page={page}&perPage=50')

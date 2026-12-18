@@ -18,6 +18,7 @@ Die Einstellungen behalten beim Bearbeiten die aktuelle Position. Einkauf und Ka
 ### Technisches
 - Unveränderte gespeicherte Profilbilder bei Planungsänderungen wiederverwenden; neue und geänderte Bilder weiterhin prüfen.
 - Regressionstests für Verwerfen, Scrollposition, kompakte Einkaufsbedienung und Rundgangfokus.
+- Parsing und Abgleich externer Rezept- und Vorratsimporte in Hintergrund-Threads verlagert; Mealie-Antworten begrenzt.
 
 ## 0.81.2
 

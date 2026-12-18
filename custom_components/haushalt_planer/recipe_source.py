@@ -109,7 +109,7 @@ async def fetch_recipe_source(url,with_image=True):
             raise ValueError("Unsupported page; use final HTTPS URL or local HTML file") from None
         source=raw.decode('utf-8-sig',errors='replace')
         result={'source':source}
-        image_url=recipe_image_url(source,url) if with_image else ''
+        image_url=await asyncio.to_thread(recipe_image_url,source,url) if with_image else ''
         if image_url:
             # The picture is optional: any failure keeps the text import.
             try:

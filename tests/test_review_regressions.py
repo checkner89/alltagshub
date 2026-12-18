@@ -64,6 +64,23 @@ class ReviewContractTests(unittest.TestCase):
                 self.assertTrue(expected <= offloaded)
                 self.assertFalse(expected & {ast.unparse(node.func) for node in calls})
 
+    def test_external_imports_offload_parsing_and_reconciliation(self):
+        imports=function("ws_import")
+        calls=[node for node in ast.walk(imports) if isinstance(node,ast.Call)]
+        offloaded=[ast.unparse(node.value.args[0]) for node in ast.walk(imports)
+                   if isinstance(node,ast.Await) and isinstance(node.value,ast.Call)
+                   and ast.unparse(node.value.func)=="hass.async_add_executor_job" and node.value.args]
+        self.assertEqual(offloaded.count("grocy_import.sync_stock"),2)
+        self.assertEqual(offloaded.count("mealie_sync.sync_recipes"),2)
+        self.assertTrue({"json.loads","mealie_recipe"} <= set(offloaded))
+        self.assertFalse({"grocy_import.sync_stock","mealie_sync.sync_recipes","mealie_recipe"} &
+                         {ast.unparse(node.func) for node in calls})
+        for module in ("grocy_import","mealie_sync","tandoor_sync"):
+            tree=ast.parse((MODULE.parent/(module+".py")).read_text())
+            self.assertTrue(any(isinstance(node,ast.Await) and isinstance(node.value,ast.Call)
+                                and ast.unparse(node.value.func)=="asyncio.to_thread"
+                                and ast.unparse(node.value.args[0])=="json.loads" for node in ast.walk(tree)),module)
+
 
 class ReviewEndpointTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):

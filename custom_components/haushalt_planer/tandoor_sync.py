@@ -1,4 +1,5 @@
 """Read-only Tandoor recipe mapping and bounded fetch; never writes upstream."""
+import asyncio
 import hashlib
 import json
 from decimal import Decimal, InvalidOperation
@@ -53,7 +54,7 @@ async def fetch_recipes(session,url,token):
             async for chunk in response.content.iter_chunked(16384):
                 raw.extend(chunk)
                 if len(raw)>4*1024*1024: raise ValueError("Tandoor response too large")
-            return json.loads(raw)
+            return await asyncio.to_thread(json.loads,raw)
     ids=[];seen=set()
     for page in range(1,11):
         value=await get("/api/recipe/?page="+str(page)+"&page_size=50")
