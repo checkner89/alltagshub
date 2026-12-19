@@ -2,6 +2,23 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.7
+
+Findet die Kalenderbedienung schneller und öffnet die Familienplanung über ein eigenes Menü. Noch nicht angewendete Terminfilter lassen sich verwerfen, ohne die aktive Auswahl zu ändern.
+
+### Verbessert
+
+- **Kalender:** Personen, freie Zeit und Fahrdienste in einem eigenen Familienplanungsmenü bündeln.
+- **Kalender:** Verwaltungsaktionen in den Kalenderkopf verschieben.
+- **Kalender:** Regionale Feiertage kompakter darstellen.
+- **Kalender:** Terminansichten und Filter mit responsiven Bedienelementen gruppieren.
+- **Kalender:** Noch nicht angewendete Terminfilter verwerfen.
+- **Geführte Tour:** Kalenderhinweise und Bezeichnungen der Beispielansichten aktualisieren.
+
+### Behoben
+
+- **Kalender:** Menüzustand bei erneuter Darstellung erhalten und Tastaturfokus nach Ansichtswechsel wiederherstellen.
+
 ## 0.81.6
 
 Plant Termine, Aufgaben und Mahlzeiten gemeinsam. Übernehmt Einkäufe nach der Prüfung und behaltet die Kosten eurer Geräte und Projekte im Blick.
