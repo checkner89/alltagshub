@@ -1,26 +1,26 @@
-import {installHouseholdTools} from './household-tools.js?v=0.81.7';
-import {installHouseholdPlanning} from './household-planning.js?v=0.81.7';
-import {installGuidedTour} from './guided-tour.js?v=0.81.7';
-import {installPrivateBackupUI} from './private-backup-ui.js?v=0.81.7';
-import {installExperienceUI} from './experience-ui.js?v=0.81.7';
-import {installAIUI} from './ai-ui.js?v=0.81.7';
-import {installMobileUI} from './mobile-ui.js?v=0.81.7';
-import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.81.7';
-import {installFinanceUI} from './finance-phase5-ui.js?v=0.81.7';
-import {installOrganizationUI} from './organization-ui.js?v=0.81.7';
-import {installCollectionUI} from './collection-ui.js?v=0.81.7';
-import {installCalendarUI} from './calendar-ui.js?v=0.81.7';
-import {installDeviceUI} from './device-ui.js?v=0.81.7';
-import {installSetupUI} from './setup-ui.js?v=0.81.7';
-import {installWallUI} from './wall-ui.js?v=0.81.7';
-import {installPagesUI,installPageLayoutUI} from './page-studio.js?v=0.81.7';
-import {installSeasonalScenes} from './seasonal-scenes.js?v=0.81.7';
-import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.81.7';
-import {setDateLanguage} from './design-system.js?v=0.81.7';
+import {installHouseholdTools} from './household-tools.js?v=0.81.8';
+import {installHouseholdPlanning} from './household-planning.js?v=0.81.8';
+import {installGuidedTour} from './guided-tour.js?v=0.81.8';
+import {installPrivateBackupUI} from './private-backup-ui.js?v=0.81.8';
+import {installExperienceUI} from './experience-ui.js?v=0.81.8';
+import {installAIUI} from './ai-ui.js?v=0.81.8';
+import {installMobileUI} from './mobile-ui.js?v=0.81.8';
+import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.81.8';
+import {installFinanceUI} from './finance-phase5-ui.js?v=0.81.8';
+import {installOrganizationUI} from './organization-ui.js?v=0.81.8';
+import {installCollectionUI} from './collection-ui.js?v=0.81.8';
+import {installCalendarUI} from './calendar-ui.js?v=0.81.8';
+import {installDeviceUI} from './device-ui.js?v=0.81.8';
+import {installSetupUI} from './setup-ui.js?v=0.81.8';
+import {installWallUI} from './wall-ui.js?v=0.81.8';
+import {installPagesUI,installPageLayoutUI} from './page-studio.js?v=0.81.8';
+import {installSeasonalScenes} from './seasonal-scenes.js?v=0.81.8';
+import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.81.8';
+import {setDateLanguage} from './design-system.js?v=0.81.8';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.81.7'),
-    en:()=>import('./panel_en.js?v=0.81.7')
+    de:()=>import('./panel_de.js?v=0.81.8'),
+    en:()=>import('./panel_en.js?v=0.81.8')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
