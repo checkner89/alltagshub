@@ -427,7 +427,11 @@ function renderRegional(p,t){
    for(const row of next){const chip=el(p,'div');chip.className='regional-holiday-row regional-holiday-next';chip.dataset.kind=row.kind;chip.append(el(p,'b',row.kind==='break'?t('Nächste Ferien','Next break'):t('Nächster Feiertag','Next holiday')),el(p,'span',row.summary),el(p,'small',(row.kind==='break'?t('ab ','from '):'')+shortDate(row.start,locale)));section.append(chip)}
   }
   if(kinds.some(k=>s.entries[k]?.error)&&!section.children.length)section.append(el(p,'small',t('Ferienkalender gerade nicht erreichbar','Holiday calendar unavailable right now')));
-  const calendar=main.querySelector('section.calendar');if(section.children.length&&calendar)(calendar.querySelector('.calendar-foot')||calendar.querySelector('.calendar-strip'))?.after(section);
+  const calendar=main.querySelector('section.calendar');if(section.children.length&&calendar){
+   section.classList.add('regional-holidays-compact');
+   section.append(el(p,'style',`:host main .regional-holidays-compact:not(#x){display:grid;gap:4px;margin:6px 0;padding:0;background:transparent;border:0;box-shadow:none}:host main .regional-holidays-compact .regional-holiday-row:not(#x){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 8px;margin:0;border-radius:8px;background:var(--soft);min-width:0}:host main .regional-holidays-compact .regional-holiday-row>b{grid-column:1/-1;font-size:11px;color:var(--muted);font-weight:500}:host main .regional-holidays-compact .regional-holiday-row>span{min-width:0;overflow-wrap:anywhere;font-size:13px}:host main .regional-holidays-compact .regional-holiday-row>small{white-space:nowrap;font-size:12px}`));
+   (calendar.querySelector('.calendar-foot')||calendar.querySelector('.calendar-strip'))?.after(section);
+  }
  }else if(mapped.size){
   section.append(el(p,'h2',t('Heute','Today')));
   for(const [,entries] of mapped)for(const row of entries){const chip=el(p,'div');chip.className='regional-holiday-row';chip.dataset.kind=row.kind;chip.append(el(p,'b',labels[row.kind]),el(p,'span',row.summary));section.append(chip)}
