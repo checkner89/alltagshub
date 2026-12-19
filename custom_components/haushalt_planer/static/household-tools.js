@@ -1,0 +1,528 @@
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.81.6';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.81.6';
+
+function cents(value){
+ const s=String(value).trim().replace(',','.');
+ if(!/^-?\d{1,8}(?:\.\d{1,2})?$/.test(s))throw Error('amount');
+ return Math.round(Number(s)*100);
+}
+export function parseReceipt(raw){
+ const lines=[];let total=null,adjustment=0;
+ for(const line of raw.split(/\r?\n/)){
+  const m=line.trim().match(/^(.{1,140}?)\s+(-?\d{1,6}[.,]\d{2})(-?)\s*(?:€|EUR)?\s*[A-D]?$/i);
+  if(!m)continue;
+  const price=cents(m[2])*(m[3]?-1:1);
+  let name=m[1].trim(),quantity=1,unit='piece';
+  if(/^(?:gesamt(?:betrag)?|summe|total|zu zahlen|endbetrag)\b/i.test(name)){total=price;continue}
+  if(total!=null||/^(?:mwst|ust|netto|brutto|rabatt gesamt|gegeben|visa|rückgeld|bar|karte|ec[- ]|zahlung|zwischen|steuer|change|cash|tax|card)\b/i.test(name))continue;
+  if(price<0){adjustment+=price;continue}
+  const q=name.match(/^(\d+(?:[.,]\d+)?)\s*(x|×|kg|g|l|ml|stk\.?)\s+(.+)$/i)||name.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(x|×|kg|g|l|ml|stk\.?)(?:\s+[\d,.]+)?$/i);
+  if(q){
+   const first=/^\d+(?:[.,]\d+)?$/.test(q[1]);
+   quantity=Number(q[first?1:2].replace(',','.'));name=q[first?3:1];
+   const u=q[first?2:3].toLowerCase();unit=['g','kg','l','ml'].includes(u)?u:'piece';
+  }
+  if(price>0&&name&&lines.length<80)lines.push({name,quantity,unit,cents:price});
+ }
+ return {lines,adjustment,total};
+}
+export function schemaRecipe(r){
+ const parts=s=>(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const result={'@context':'https://schema.org','@type':'Recipe',name:r.title,description:r.text,
+  recipeYield:r.yield,recipeCategory:r.categories,recipeIngredient:parts(r.ingredients),
+  recipeInstructions:parts(r.instructions).map(text=>({'@type':'HowToStep',text}))};
+ if(/^https?:\/\//i.test(r.link))result.url=r.link;
+ for(const k of ['prepTime','cookTime','totalTime']){
+  const v=(r[k]||'').trim(),m=v.match(/^(\d+)\s*(min|minutes?|minuten?)$/i);
+  if(m)result[k]='PT'+m[1]+'M';else if(/^PT(?:\d+H)?(?:\d+M)?(?:\d+S)?$/i.test(v))result[k]=v.toUpperCase();
+ }
+ return result;
+}
+function printPage(title,lines){
+ const w=window.open('','_blank');if(!w)throw Error('popup');
+ w.opener=null;w.document.title=title;node(w.document.body,'h1',title);
+ for(const line of lines.filter(Boolean))for(const text of String(line).split('\n'))node(w.document.body,'p',text);
+ w.focus();w.print();
+}
+function jsonFile(doc,row){
+ const a=doc.createElement('a');a.download='recipe.jsonld';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(schemaRecipe(row),null,2)],{type:'application/ld+json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function picker(parent,label,rows,empty){
+ return select(parent,label,[...(empty?[['',empty]]:[]),...rows.map(r=>[r.id,r.name||r.title])]);
+}
+function number(parent,label,value,min=0,step='1'){
+ const x=field(parent,label,'number',value);x.min=min;x.step=step;return x;
+}
+function button(parent,label,fn,primary=false){
+ const el=node(parent,'button',label,primary?'hp-primary':'');el.type='button';el.onclick=fn;return el;
+}
+function localDate(s){return String(s||'').replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$3.$2.$1')}
+function openTools(panel,t,area,title,lang){
+ if(panel.activeDialog||panel.busy||panel.demoActive||!panel.isConnected)return;
+ const root=panel.shadowRoot,dialog=node(root,'dialog',null,'hp-dialog'),head=bar(dialog);
+ node(head,'h2',title);dialog.setAttribute('aria-label',title);
+ const status=node(dialog,'p','','hp-status'),body=node(dialog,'div',null,'hp-body');
+ status.setAttribute('role','status');
+ const scope=panel.platformClient.requestScope(),prefs=panel.data.preferences||{};
+ const active=()=>panel.activeDialog?.element===dialog&&panel.isConnected&&panel.platformClient.requestScope()===scope&&!panel.demoActive&&!panel.accessGate;
+ let changed=false,busy=false,stopCamera=()=>{},d={},book,books=[],openSection=0,selectedId='';
+ let list=panel.kitchenListId?.()||'',week=panel.mealWeek||panel.data.week,year=Number(panel.data.today.slice(0,4));
+ function close(){
+  stopCamera();dialog.close();dialog.remove();
+  if(panel.activeDialog?.element!==dialog)return;
+  panel.activeDialog=null;
+  if(!panel.isConnected||panel.platformClient.requestScope()!==scope)return;
+  if(panel.dialogRenderPending){panel.dialogRenderPending=false;panel.render()}
+  if(changed)void panel.load(true);
+ }
+ panel.activeDialog={element:dialog,finish:close};
+ button(head,t('Schließen','Close'),close);
+ for(const k of ['click','change','input','keydown'])dialog.addEventListener(k,e=>e.stopPropagation());
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.showModal();
+ const money=v=>(v/100).toLocaleString(lang==='de'?'de-DE':'en-GB',{style:'currency',currency:'EUR'});
+ const price=x=>(x/100).toFixed(2);
+ const fail=msg=>{throw Object.assign(Error(msg),{display:true})};
+ const check=()=>{if(!active())throw Error('closed')};
+ async function run(fn){
+  if(busy||!active())return;
+  busy=true;body.inert=true;status.textContent=t('Wird geladen …','Loading …');
+  try{const msg=await fn();if(active())status.textContent=typeof msg==='string'?msg:''}
+  catch(e){
+   if(e?.code==='unauthorized'||e?.code==='session_required'){close();return}
+   if(active())status.textContent=e?.display?e.message:e.message==='file'?t('JPG, PNG oder PDF bis 512 KiB auswählen.','Choose JPG, PNG or PDF up to 512 KiB.'):t('Eingaben prüfen und bei Änderungen die Ansicht neu öffnen.','Check your entries and reopen to refresh.');
+  }finally{busy=false;body.inert=false}
+ }
+ const act=(parent,label,fn,primary=false)=>button(parent,label,()=>run(fn),primary);
+ const ask=(type,payload)=>{check();return panel.request(type,payload)};
+ const shared=(op,x={})=>ask('dashboard',{action:'household_tools',area,week,list_id:list,revision:d.revision,op,...x});
+ const ledger=(op,x={})=>ask('private',{module:'finance',action:'ledger',book_id:book,year,revision:d.revision,op,...x});
+ const catalog=()=>ask('private',{action:'list',module:'finance'});
+ const storages=[['ambient',t('Vorratsschrank','Cupboard')],['fridge',t('Kühlschrank','Fridge')],['freezer',t('Gefriertruhe','Freezer')]];
+ function destination(parent){
+  const row=bar(parent),storage=select(row,t('Lagerung','Storage'),storages),location=field(row,t('Lagerort','Location'));
+  return ()=>({storage:storage.value,location:location.value});
+ }
+ const listChoice=(parent,rows)=>picker(parent,t('Einkaufsliste','Shopping list'),rows,t('Standardliste','Default list'));
+ async function refresh(){
+  stopCamera();
+  if(area==='finance'){
+   books=await catalog();book=book||books.find(x=>x.id===panel.privateId)?.id||books[0]?.id;
+   d=book?await ledger('view'):{};
+  }else d=await shared('view');
+  check();body.replaceChildren();
+  ({shopping,pantry,maintenance,finance,meals,recipes})[area]();
+ }
+ async function save(op,params={}){
+  const result=await (area==='finance'?ledger:shared)(op,params);
+  changed=true;await refresh();return t('Gespeichert.','Saved.');
+ }
+ function group(title,index){
+  const el=section(body,title,index===openSection);el.ontoggle=()=>{
+   if(!el.open||!el.isConnected)return;
+   openSection=index;
+   for(const other of body.querySelectorAll(':scope > details'))if(other!==el)other.open=false;
+  };return el;
+ }
+ function shopping(){
+  const target=listChoice(body,d.lists);target.value=list;target.onchange=()=>run(()=>{list=target.value;return refresh()});
+  const first=d.prices[0];
+  node(body,'h3',t('Geschätzte Summe','Estimated total')+' · '+money(first.total));
+  node(body,'small',t('Offene Positionen ohne Preis','Unpriced open items')+' · '+first.unknown+' / '+first.items.length);
+  const comparison=group(t('Preise vergleichen','Compare prices'),0);
+  node(comparison,'small',t('Katalog je Profilliste und zuletzt bestätigte Bonpreise. Nur gleiche Artikel und kompatible Einheiten.','Catalogue by store list and latest confirmed receipt prices. Only matching items and compatible units.'));
+  for(const entry of d.prices){
+   const x=section(comparison,(entry.store||t('Alle Profile','All stores'))+' · '+money(entry.total)+' · '+(entry.items.length-entry.unknown)+'/'+entry.items.length);
+   for(const item of entry.items)node(x,'p',[item.name,item.quantity,item.cents==null?'?':money(item.cents)].filter(Boolean).join(' · '));
+  }
+  const receipt=group(t('Kassenbon übernehmen','Import receipt'),1);
+  node(receipt,'small',t('Nur lokal mit Tesseract. Das Foto wird nicht gespeichert. Alle bestätigten Positionen sind im Haushalt sichtbar.','Local Tesseract OCR. The photo is discarded. Confirmed items are shared with household members.'));
+  const photo=field(receipt,t('Bon fotografieren oder auswählen','Take or choose receipt photo'),'file');photo.accept='image/jpeg,image/png';
+  const raw=field(receipt,t('Bontext oder manuelle Eingabe','Receipt text or manual entry'),'textarea');
+  const draft=node(receipt,'div');
+  act(receipt,t('Foto lokal lesen','Read photo locally'),async()=>{
+   const f=photo.files[0];if(!f||f.size>18*1024*1024)throw Error('file');
+   const bitmap=await createImageBitmap(f),canvas=dialog.ownerDocument.createElement('canvas');
+   const scale=Math.min(1,2100/Math.max(bitmap.width,bitmap.height));
+   canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+   let data=canvas.toDataURL('image/jpeg',.84).split(',')[1];
+   if(data.length>2097152)data=canvas.toDataURL('image/jpeg',.6).split(',')[1];
+   try{raw.value=(await ask('recipe_document',{kind:'image',file:data,receipt:true,language:lang,consent:true})).text}
+   catch(e){if(e.code==='unauthorized')throw e;fail(t('Foto nicht lesbar oder OCR fehlt. Bitte Bontext eingeben.','Photo unreadable or OCR unavailable. Enter receipt text.'))}
+   review();
+  });
+  button(receipt,t('Entwurf aus Text erstellen','Make draft from text'),review);
+  receipt.append(draft);
+  function review(){
+   draft.replaceChildren();
+   const parsed=parseReceipt(raw.value),choice=bar(draft),store=picker(choice,t('Supermarkt','Store'),d.stores,t('Ohne Profil','No profile'));
+   const date=field(choice,t('Kaufdatum','Purchase date'),'date',d.today);
+   const items=node(draft,'div'),lines=[];
+   function add(item={}){
+    const row=node(items,'article'),name=field(row,t('Artikel','Item'),'text',item.name||''),line=bar(row),
+     qty=number(line,t('Menge','Quantity'),item.quantity||1,.001,'0.001'),
+     unit=select(line,t('Einheit','Unit'),[['piece',t('Stück','pieces')],['pack',t('Packung','pack')],...['kg','g','l','ml'].map(u=>[u,u])]),
+     cost=number(line,t('Positionspreis (€)','Line total (€)'),item.cents?price(item.cents):'',.01,'.01');
+    unit.value=item.unit||'piece';
+    lines.push({row,read:()=>({name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
+    button(row,t('Entfernen','Remove'),()=>{row.remove();calculate()});
+   }
+   for(const x of parsed.lines.length?parsed.lines:[{}])add(x);
+   button(draft,t('Artikel ergänzen','Add item'),()=>add());
+   const totals=bar(draft),adjust=number(totals,t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)'),price(parsed.adjustment),-100000,'.01'),
+    total=number(totals,t('Bonbetrag (€)','Receipt total (€)'),parsed.total?price(parsed.total):'',.01,'.01');
+   const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
+   function calculate(){
+    try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))}catch{summary.textContent=''}
+   }
+   draft.oninput=calculate;calculate();
+   const stock=prefs.pantry_enabled===false?null:field(draft,t('Auch als Vorräte einbuchen','Also add to pantry'),'checkbox');
+   const location=stock?destination(draft):()=>({});
+   let account;
+   if(prefs.finance_enabled)act(draft,t('Optional ins Haushaltsbuch übertragen','Optionally post to ledger'),async()=>{
+    if(!account)account=picker(draft,t('Haushaltsbuch','Finance book'),await catalog(),t('Keine Übertragung','No transfer'));
+   });
+   act(draft,t('Einkauf bestätigen','Confirm purchase'),async()=>{
+    const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
+    if(!rows.length||rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)fail(t('Bonbetrag und Positionen stimmen nicht überein.','Receipt and line totals differ.'));
+    const target=account?.value;
+    const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),confirmed:true});
+    changed=true;
+    let message=t('Einkauf gespeichert.','Purchase saved.');
+    if(target){
+     try{
+      const latest=(await catalog()).find(x=>x.id===target);
+      await ledger('post',{revision:latest.revision,book_id:target,spend_id:result.spend_id,category:t('Einkauf','Shopping'),confirmed:true});
+      message=t('Einkauf gespeichert und gebucht.','Purchase saved and posted.');
+     }catch{message=t('Einkauf gespeichert. Übertragung offen. Bitte in Finanzen die Banktreffer und Berechtigung prüfen.','Purchase saved. Transfer pending. Review matches and permissions in Finance.')}
+    }
+    await refresh();return message;
+   },true);
+  }
+  scanner(group(t('Mehrere Produkte scannen','Scan multiple products'),2));
+  const history=group(t('Letzte Einkäufe','Recent purchases'),3);
+  for(const x of [...d.spend].reverse()){
+   const row=section(history,[localDate(x.date),x.note,money(x.cents)].filter(Boolean).join(' · '));
+   for(const l of x.lines||[])node(row,'p',[l.name,l.quantity+' '+l.unit,money(l.cents)].join(' · '));
+   if(x.adjustment)node(row,'small',money(x.adjustment));
+  }
+ }
+ function scanner(box){
+  const code=field(box,t('Barcode aus dem Produktkatalog','Barcode from product catalogue'));
+  code.inputMode='numeric';const actions=bar(box),video=node(box,'video');video.muted=true;video.playsInline=true;video.hidden=true;
+  const message=node(box,'p'),cart=node(box,'div'),basket=new Map();
+  function add(raw){
+   const product=d.products.find(x=>x.barcode&&x.barcode===raw.trim());
+   if(!product){message.textContent=t('Unbekannter Barcode. Bitte zuerst im Produktkatalog speichern.','Unknown barcode. Save in product catalogue first.');return}
+   const item=basket.get(product.id)||{id:product.id,name:product.name,count:0};
+   item.count++;basket.set(product.id,item);message.textContent=product.name;draw();
+   code.value='';code.focus();
+  }
+  function draw(){
+   cart.replaceChildren();
+   for(const x of basket.values()){
+    const row=bar(cart);node(row,'strong',x.name+' × '+x.count);
+    button(row,'−1',()=>{if(--x.count===0)basket.delete(x.id);draw()});
+   }
+  }
+  code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add(code.value)}});
+  button(actions,t('Erfassen','Add scan'),()=>add(code.value));
+  if(globalThis.BarcodeDetector&&navigator.mediaDevices?.getUserMedia){
+   let stream,timer,epoch=0;
+   stopCamera=()=>{epoch++;clearTimeout(timer);stream?.getTracks().forEach(x=>x.stop());video.srcObject=null;video.hidden=true};
+   act(actions,t('Kamera starten','Start camera'),async()=>{
+    stopCamera();const id=epoch,detector=new BarcodeDetector();
+    const current=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+    if(!active()||epoch!==id){current.getTracks().forEach(x=>x.stop());return}
+    stream=current;video.srcObject=current;video.hidden=false;
+    try{await video.play()}catch(e){stopCamera();throw e}
+    let last='',seen=0;
+    async function tick(){
+     if(!active()||id!==epoch){current.getTracks().forEach(x=>x.stop());return}
+     try{
+      const hit=(await detector.detect(video))[0]?.rawValue;
+      if(id!==epoch||!active())return;
+      if(hit){if(hit!==last||Date.now()-seen>1300)add(hit);last=hit;seen=Date.now()}
+      timer=setTimeout(tick,400);
+     }catch{stopCamera();message.textContent=t('Manuelle Eingabe verwenden.','Use manual entry.')}
+    }
+    void tick();
+   });
+   button(actions,t('Kamera aus','Stop camera'),()=>stopCamera());
+   box.addEventListener('toggle',()=>{if(!box.open)stopCamera()});
+  }else node(box,'small',t('Barcode per Tastatur oder USB-Scanner eingeben.','Enter barcode by keyboard or USB scanner.'));
+  const items=()=>[...basket.values()].map(({id,count})=>({id,count}));
+  act(box,t('Auf die Einkaufsliste','Add to shopping list'),()=>save('scan',{items:items()}),true);
+  if(prefs.pantry_enabled!==false){
+   const location=destination(box);
+   act(box,t('Als Vorrat einbuchen','Add to pantry'),()=>save('scan',{items:items(),stock:true,...location()}));
+  }
+ }
+ function pantry(){
+  const groups=new Map(),storageName=key=>storages.find(([id])=>id===key)?.[1]||t('Sonstige','Other');
+  for(const x of d.rows){
+   const id=JSON.stringify([x.storage||'',x.location||'']);
+   if(!groups.has(id))groups.set(id,{id,name:[storageName(x.storage),x.location].filter(Boolean).join(' · '),rows:[]});
+   groups.get(id).rows.push(x);
+  }
+  const count=group(t('Inventur pro Lagerort','Count by location'),0);
+  if(!groups.size)node(count,'p',t('Noch keine Vorräte.','No stock yet.'));
+  else{
+   const location=picker(count,t('Lagerort','Location'),[...groups.values()]),form=node(count,'div');
+   if(groups.has(selectedId))location.value=selectedId;
+   function draw(){
+    selectedId=location.value;
+    const entries=groups.get(selectedId).rows,fields={};form.replaceChildren();
+    node(form,'small',t('Alle Chargen zählen. Fehlende Bestände mit 0 erfassen.','Count every lot. Enter 0 for missing stock.'));
+    for(const x of entries){
+     fields[x.id]=number(form,[x.name,x.quantity+' '+x.unit,localDate(x.expiry)].filter(Boolean).join(' · '),'',0,'.001');
+    }
+    act(form,t('Inventur abschließen','Complete count'),()=>{
+     const [storage,location]=JSON.parse(selectedId);
+     return save('count',{storage,location,counts:Object.fromEntries(Object.entries(fields).map(([id,f])=>[id,f.value]))});
+    },true);
+   }
+   location.onchange=draw;draw();
+  }
+  const move=group(t('Bestand umbuchen','Transfer stock'),1),lots=d.rows.filter(x=>x.quantity>0);
+  if(lots.length){
+   const source=picker(move,t('Charge','Lot'),lots.map(x=>({id:x.id,name:[x.name,x.location||storageName(x.storage),x.quantity+' '+x.unit,localDate(x.expiry)].filter(Boolean).join(' · ')})));
+   const qty=number(move,t('Menge in der Einheit der Charge','Amount in lot units'),lots[0].quantity,.001,'.001');
+   source.onchange=()=>qty.value=lots.find(x=>x.id===source.value).quantity;
+   const dest=destination(move);
+   act(move,t('Umbuchen','Transfer'),()=>save('move',{id:source.value,quantity:qty.value,...dest()}),true);
+  }else node(move,'p',t('Keine verfügbaren Chargen.','No available lots.'));
+  const history=group(t('Bewegungen und Abfälle','Movements and waste'),2);
+  const waste=field(history,t('Nur entsorgte Mengen','Only discarded amounts'),'checkbox');
+  const log=node(history,'div'),kind={move:t('Umbuchung','Transfer'),count:t('Inventur','Count'),consume:t('Verbraucht','Consumed'),discard:t('Entsorgt','Discarded'),add:t('Zugang','Added'),delete:t('Gelöscht','Deleted')};
+  function render(){
+   log.replaceChildren();let n=0;
+   const rows=d.history.filter(x=>!waste.checked||x.kind==='discard');
+   function more(){
+    for(const x of rows.slice(n,n+30)){
+     const name=x.name||d.rows.find(r=>r.id===x.stock_id)?.name||'…';
+     node(log,'p',[localDate(x.date),kind[x.kind]||t('Korrektur','Adjustment'),name,
+      x.kind==='move'?[x.origin,'→',x.destination,x.after,x.unit].join(' '):x.kind==='discard'?(+(x.before-x.after).toFixed(3))+' '+x.unit:x.before+' → '+x.after+' '+x.unit].join(' · '));
+    }
+    n+=30;next.hidden=n>=rows.length;
+   }
+   const next=button(history,t('Mehr anzeigen','Show more'),more);next.className='hp-more';more();
+  }
+  waste.onchange=()=>{history.querySelector('.hp-more')?.remove();render()};render();
+  for(const [month,units] of Object.entries(d.monthly||{}))for(const [unit,x] of Object.entries(units))if(x.discard)node(history,'small',month+' · '+kind.discard+' · '+x.discard+' '+unit);
+  const expired=group(t('MHD prüfen','Review best-before dates'),3);
+  node(expired,'p',t('Das MHD ist kein Sicherheitsurteil. Prüfe den Bestand selbst. Bei aktiviertem Nachkauf wird die Fehlmenge ohne diese Chargen ermittelt.','Best-before dates do not determine safety. Check stock yourself. Automatic restocking excludes these lots.'));
+  for(const x of d.rows.filter(x=>x.expiry&&x.expiry<d.today&&x.quantity))node(expired,'p',[x.name,localDate(x.expiry),x.quantity+' '+x.unit,x.location].filter(Boolean).join(' · '));
+ }
+ function maintenance(){
+  if(!d.devices.length){node(body,'p',t('Lege zuerst ein Gerät im Inventar an.','Add an inventory item first.'));return}
+  const choice=picker(body,t('Gerät','Appliance'),d.devices);
+  if(d.devices.some(x=>x.id===selectedId))choice.value=selectedId;
+  choice.onchange=()=>{selectedId=choice.value;body.replaceChildren();maintenance()};
+  const x=d.devices.find(x=>x.id===choice.value),id=x.id;selectedId=id;
+  node(body,'h3',t('Kauf und Wartung','Purchase and service')+' · '+money(x.total));
+  const costs=group(t('Kosten und Verlauf','Costs and history'),0);
+  const purchase=number(costs,t('Kaufpreis (€)','Purchase price (€)'),price(x.purchase),0,'.01');
+  act(costs,t('Kaufpreis speichern','Save purchase price'),()=>save('purchase',{id,cents:cents(purchase.value)}));
+  for(const e of [...x.events].reverse()){
+   const row=node(costs,'article');
+   node(row,'strong',e.task);
+   node(row,'p',[localDate(e.date),e.provider,e.part,e.shopping_id?t('Auf Einkaufsliste gesetzt','Added to shopping list'):money(e.cents)].filter(Boolean).join(' · '));
+  }
+  const files=group(t('Garantie, Belege und Anleitungen','Warranty, receipts and manuals'),1);
+  node(files,'small',t('Für Haushaltsmitglieder sichtbar. PDF, JPG oder PNG, bis 512 KiB.','Shared with household members. PDF, JPG or PNG up to 512 KiB.'));
+  const file=field(files,t('Dokument','Document'),'file');
+  act(files,t('Hochladen','Upload'),async()=>save('upload',{id,file:await binaryFile(file.files[0])}),true);
+  for(const f of x.files){
+   const row=bar(files);
+   act(row,f.name,async()=>{const r=await shared('file',{id,file_id:f.id});check();download(dialog.ownerDocument,r.file)});
+   act(row,t('Löschen','Delete'),()=>{if(confirm(t('Dokument löschen?','Delete document?')))return save('remove_file',{id,file_id:f.id})});
+  }
+  const service=group(t('Wartung und Ersatzteile','Service and parts'),2);
+  if(!d.tasks.length){node(service,'p',t('Lege zuerst eine offene Wartung an.','Create an open maintenance task first.'));return}
+  const task=picker(service,t('Offene Wartung','Open maintenance'),d.tasks,t('Bitte auswählen','Select a task')),
+   part=picker(service,t('Ersatzteil','Spare part'),x.parts.map(v=>({id:v.name,name:v.name+' · '+v.quantity})),t('Kein Ersatzteil','No part'));
+  if(x.parts.length&&prefs.shopping_enabled!==false){
+   const line=bar(service),qty=number(line,t('Bestellmenge','Order quantity'),1,1),dest=listChoice(line,d.lists);
+   act(service,t('Ersatzteil auf Einkaufsliste','Shop for part'),()=>save('part',{id,maintenance:task.value,part:part.value,quantity:Number(qty.value),list_id:dest.value}));
+  }
+  const row=bar(service),date=field(row,t('Ausgeführt am','Service date'),'date',d.today),
+   cost=number(row,t('Kosten inkl. Teile (€)','Cost incl. parts (€)'),0,0,'.01'),provider=field(service,t('Dienstleister','Service provider'));
+  act(service,t('Wartung abschließen','Complete service'),()=>save('service',{id,maintenance:task.value,part:part.value,date:date.value,provider:provider.value,cents:cents(cost.value)}),true);
+ }
+ function recipes(){
+  const output=group(t('Rezept drucken oder exportieren','Print or export recipe'),0);
+  if(d.recipes.length){
+   const recipe=picker(output,t('Rezept','Recipe'),d.recipes);
+   if(d.recipes.some(x=>x.id===panel.recipeSelected))recipe.value=panel.recipeSelected;
+   const load=()=>shared('recipe',{id:recipe.value}).then(x=>x.recipe);
+   act(output,t('Druckansicht','Print view'),async()=>{
+    const r=await load();check();
+    printPage(r.title,[r.text,r.yield,r.totalTime,t('Zutaten','Ingredients'),r.ingredients,t('Zubereitung','Instructions'),r.instructions,r.notes,r.link]);
+   });
+   act(output,t('Schema.org als JSON-LD speichern','Save Schema.org JSON-LD'),async()=>{const r=await load();check();jsonFile(dialog.ownerDocument,r)});
+  }else node(output,'p',t('Noch keine Rezepte.','No recipes yet.'));
+  const bulk=group(t('Mehrere Rezeptlinks einlesen','Import multiple recipe links'),1);
+  node(bulk,'small',t('Bis zu zehn öffentliche HTTPS-Seiten. Beim Einlesen ruft Home Assistant jede Seite einzeln auf. Zwischen den Abrufen liegen zehn Sekunden.','Up to ten public HTTPS pages. Home Assistant contacts each site separately with ten seconds between requests.'));
+  const urls=field(bulk,t('Eine Adresse pro Zeile','One URL per line'),'textarea'),list=node(bulk,'div');
+  act(bulk,t('Seiten abrufen und prüfen','Fetch and review pages'),async()=>{
+   const links=[...new Set(urls.value.trim().split(/\s+/))];
+   if(links.length>10||links.some(u=>!/^https:\/\//i.test(u)))throw Error('url');
+   list.replaceChildren();const drafts=[];
+   for(const [i,url] of links.entries()){
+    if(i)await new Promise(r=>setTimeout(r,10200));check();
+    status.textContent=t('Lese Rezept ','Reading recipe ')+(i+1)+' / '+links.length;
+    try{
+     const response=await ask('recipe_source',{url,consent:true});check();
+     const r=panel.recipeSourceDraft(response.source);
+     const row=node(list,'article'),keep=field(row,r.title,'checkbox',true);node(row,'small',url);
+     const title=field(row,t('Titel','Title'),'text',r.title),ingredients=field(row,t('Zutaten','Ingredients'),'textarea',r.ingredients),
+      steps=field(row,t('Zubereitung','Instructions'),'textarea',r.instructions);
+     drafts.push(()=>keep.checked?{...r,title:title.value,link:url,ingredients:ingredients.value,instructions:steps.value,images:[]}:null);
+    }catch(e){if(['unauthorized','session_required'].includes(e?.code))throw e;node(list,'p',t('Nicht lesbar · ','Could not read · ')+url)}
+   }
+   if(drafts.length)act(list,t('Auswahl speichern','Save selection'),()=>save('import',{drafts:drafts.map(fn=>fn()).filter(Boolean)}),true);
+  },true);
+  bulk.append(list);
+ }
+ function meals(){
+  const slots=[['breakfast',t('Frühstück','Breakfast')],['lunch',t('Mittag','Lunch')],['dinner',t('Abend','Dinner')],['snack','Snack']];
+  const shift=n=>{const date=new Date(week+'T12:00Z');date.setUTCDate(date.getUTCDate()+n);return date.toISOString().slice(0,10)};
+  const nav=bar(body);
+  act(nav,t('Vorwoche','Previous week'),()=>{week=shift(-7);return refresh()});
+  node(nav,'strong',localDate(week)+' – '+localDate(shift(6)));
+  act(nav,t('Folgewoche','Next week'),()=>{week=shift(7);return refresh()});
+  const names=Object.fromEntries(slots),title=t('Wochenmenü','Weekly menu');
+  const printable=d.rows.map(r=>[localDate(r.date),names[r.slot],r.title,r.servings+' '+t('Portionen','servings'),r.note].filter(Boolean).join(' · '));
+  button(body,t('Wochenplan drucken','Print weekly menu'),()=>printPage(title+' · '+localDate(week),printable));
+  const plan=group(t('Wochenvorlagen','Weekly templates'),0);
+  for(const s of printable)node(plan,'p',s);
+  if(d.rows.length){
+   const title=field(plan,t('Vorlagenname','Template name'));
+   act(plan,t('Woche speichern','Save week'),()=>save('template_save',{name:title.value}));
+  }
+  if(d.templates.length){
+   const choice=picker(plan,t('Vorlage','Template'),d.templates);
+   act(plan,t('In diese Woche übernehmen','Apply to this week'),()=>save('template_apply',{id:choice.value}));
+  }else node(plan,'small',t('Eine geplante Woche als Vorlage speichern.','Save a planned week as a template.'));
+  const vote=group(t('Familienabstimmung','Family vote'),1);
+  node(vote,'small',t('Eine Stimme pro Konto und Woche. Die Wochenplanung berücksichtigt eure Favoriten.','One vote per account per week. Suggestions consider your favourites.'));
+  const ordered=[...d.recipes].sort((a,b)=>b.votes-a.votes||a.title.localeCompare(b.title));
+  if(ordered.length){
+   const choices=picker(vote,t('Gericht und Stimmen','Dish and votes'),ordered.map(r=>({id:r.id,name:r.title+' · '+r.votes+(r.mine?' ✓':'')})));
+   act(vote,t('Stimme abgeben oder zurückziehen','Vote or withdraw'),()=>save('vote',{id:choices.value}),true);
+   schedule(vote,()=>({id:choices.value}));
+  }
+  function schedule(parent,args,remaining){
+   const row=bar(parent),date=field(row,t('Tag','Day'),'date',week>d.today?week:d.today),slot=select(row,t('Mahlzeit','Meal'),slots);
+   date.min=week;date.max=shift(6);slot.value='dinner';
+   const qty=number(row,t('Portionen','Servings'),remaining||2,.5,'.5');
+   act(parent,t('In freien Platz einplanen','Schedule in an empty slot'),()=>save(remaining?'leftover':'schedule',{...args(),date:date.value,slot:slot.value,servings:Number(qty.value)}));
+  }
+  if(prefs.shopping_enabled!==false&&prefs.pantry_enabled!==false&&prefs.recipes_enabled!==false){
+   const suggest=group(t('Was passt heute?','What fits today?'),3);
+   node(suggest,'small',t('Freien Platz wählen. Erst Reste prüfen, dann Gerichte mit bekannter Kochzeit und passenden Packungspreisen. Reste selbst auf Genießbarkeit und Aufwärmzeit prüfen.','Choose an empty slot. Review leftovers first, then recipes with known cooking times and pack prices. Check stored food and reheating time yourself.'));
+   const line=bar(suggest),date=field(line,t('Tag','Day'),'date',week>d.today?week:d.today),slot=select(line,t('Mahlzeit','Meal'),slots);
+   date.min=week;date.max=shift(6);slot.value='dinner';
+   const limits=bar(suggest),servings=number(limits,t('Portionen','Servings'),2,.5,'.5'),minutes=number(limits,t('Minuten','Minutes'),30,1),
+     budget=number(limits,t('Zukauf bis (€)','Spend up to (€)'),10,0,'.01');
+   const options=node(suggest,'div');
+   suggest.oninput=()=>options.replaceChildren();
+   act(suggest,t('Gerichte finden','Find dishes'),async()=>{
+    const args={date:date.value,slot:slot.value,servings:Number(servings.value),minutes:Number(minutes.value),budget:cents(budget.value)};
+    const reply=await shared('shortlist',args);check();options.replaceChildren();
+    if(reply.revision!==d.revision)throw Error('refresh');
+    if(!reply.options.length)node(options,'p',t('Kein Treffer. Prüfe Zeit, Budget, Mengen und Katalogpreise.','No match. Check time, budget, quantities and catalogue prices.'));
+    for(const x of reply.options){
+     const card=node(options,'article');node(card,'strong',x.title);
+     node(card,'p',x.source?t('Rest vom ','Left over from ')+localDate(x.date):x.minutes+' min · '+money(x.cost));
+     act(card,t('Einplanen','Schedule'),()=>save(x.source?'leftover':'schedule',{...args,id:x.id,source:x.source}));
+    }
+   },true);
+   suggest.append(options);
+  }
+  const reuse=group(t('Packungen und Reste','Packs and leftovers'),2);
+  node(reuse,'small',t('Aufteilung nach Portionsgrößen und aktuellem Vorrat. MHD am Kochtag selbst prüfen. Freie Restportionen vor dem Einkauf verplanen.','Split by portions and current stock. Check dates on cooking day. Schedule leftover portions before shopping.'));
+  for(const r of d.leftovers){
+   const box=node(reuse,'article');node(box,'strong',r.title+' · '+localDate(r.date)+' · '+r.remaining+' '+t('übrig','left'));
+   schedule(box,()=>({id:r.recipe_id,source:r.id}),r.remaining);
+  }
+  for(const x of d.packs){
+   const box=node(reuse,'article');node(box,'strong',x.name+' · '+x.packs+' × '+x.size);
+   for(const y of x.uses)node(box,'p',[localDate(y.date),y.title,Number(y.quantity.toFixed(3))+' '+x.unit].join(' · '));
+   node(box,'small',t('Packungsrest','Unused pack amount')+' · '+Number(x.surplus.toFixed(3))+' '+x.unit);
+  }
+  if(!d.packs.length&&!d.leftovers.length)node(reuse,'p',t('Keine freien Restportionen oder passenden Packungen für mehrere Gerichte gefunden.','No unused servings or matching packs across dishes found.'));
+ }
+ function finance(){
+  if(!books.length){node(body,'p',t('Lege zuerst ein Haushaltsbuch an.','Create a finance book first.'));return}
+  const top=bar(body),account=picker(top,t('Haushaltsbuch','Finance book'),books);
+  account.value=book;account.onchange=()=>run(()=>{book=account.value;return refresh()});
+  const period=number(top,t('Jahr','Year'),year,1901);
+  act(top,t('Anzeigen','Show'),()=>{year=Number(period.value);return refresh()});
+  const yearBox=group(t('Jahresvergleich','Year comparison'),0),balance=x=>x.booked_income-x.booked_expense;
+  for(const x of [d.annual,d.prior]){
+   const row=node(yearBox,'article');
+   node(row,'strong',x.year+' · '+t('Saldo','Balance')+' '+money(balance(x)));
+   node(row,'p',t('Einnahmen','Income')+' '+money(x.booked_income)+' · '+t('Ausgaben','Expenses')+' '+money(x.booked_expense));
+   node(row,'small',t('Geplanter Saldo zusätzlich','Additional planned balance')+' '+money(x.planned_income-x.planned_expense));
+  }
+  node(yearBox,'h3',t('Monatssaldo und Vorjahr','Monthly balance and prior year'));
+  for(const m of d.annual.months)node(yearBox,'p',[m.month.slice(-2)+'/'+year,money(balance(m)),money(m.prior_balance)].join(' · '));
+  node(yearBox,'h3',t('Ausgaben nach Kategorie und Vorjahr','Expenses by category and prior year'));
+  for(const [key,[a,b]] of Object.entries(d.groups).sort((a,b)=>b[1][0]-a[1][0]))node(yearBox,'p',[key,money(a),money(b)].join(' · '));
+  const plan=group(t('Projektbudgets','Project budgets'),1);
+  node(plan,'small',t('Für alle Mitglieder dieses Buchs, über alle Jahre. Für die Zuordnung wähle das Buchungsjahr.','Shared with book members across all years. Choose the transaction year to assign expenses.'));
+  function edit(parent,x={}){
+   const row=bar(parent),name=field(row,t('Projekt','Project'),'text',x.name||''),budget=number(row,t('Budget (€)','Budget (€)'),x.budget?price(x.budget):'',.01,'.01');
+   act(parent,t('Budget speichern','Save budget'),()=>save('project',{id:x.id||'',name:name.value,budget:cents(budget.value)}));
+  }
+  for(const x of d.projects){
+   const box=node(plan,'article');node(box,'strong',x.name+' · '+t('Frei','Remaining')+' '+money(x.budget-x.booked-x.planned));
+   node(box,'p',t('Budget','Budget')+' '+money(x.budget)+' · '+t('Gebucht','Booked')+' '+money(x.booked)+' · '+t('Geplant','Planned')+' '+money(x.planned));
+   edit(section(box,t('Bearbeiten','Edit')),x);
+  }
+  edit(section(plan,t('Neues Projekt','New project'),!d.projects.length));
+  if(d.expenses.length&&d.projects.length){
+   const project=picker(plan,t('Zuordnung','Assignment'),d.projects,t('Kein Projekt','No project'));
+   const which=picker(plan,t('Ausgabe','Expense'),d.expenses.map(x=>({id:x.id,name:[localDate(x.date),x.note||x.category,money(x.amount),d.projects.find(y=>y.id===x.project)?.name].filter(Boolean).join(' · ')})));
+   which.onchange=()=>project.value=d.expenses.find(x=>x.id===which.value)?.project||'';which.onchange();
+   act(plan,t('Zuordnung speichern','Save assignment'),()=>save('assign',{entry:which.value,project:project.value}));
+  }
+  const receipts=group(t('Einkäufe abgleichen','Match purchases'),2);
+  node(receipts,'small',t('Gleicher Betrag und höchstens drei Tage Abstand. Prüfe den Buchungstext vor der Bestätigung.','Same amount within three days. Check the transaction description before confirming.'));
+  for(const x of d.receipts){
+   const row=node(receipts,'article');
+   node(row,'strong',[localDate(x.date),x.note,money(x.cents),x.linked?'✓':''].filter(Boolean).join(' · '));
+   if(x.matches.length){
+    const target=picker(row,t('Banktreffer','Bank matches'),x.matches.map(m=>({id:m.id,name:localDate(m.date)+' · '+m.note})),x.matches.length>1?t('Treffer auswählen','Choose match'):null);
+    if(x.created)node(row,'small',t('Die zusätzliche Einkaufsbuchung wird bei Bestätigung durch die Bankbuchung ersetzt.','Confirming replaces the separate shopping entry with the bank transaction.'));
+    act(row,t('Zuordnung bestätigen','Confirm match'),()=>save('match',{entry:target.value,spend_id:x.id,confirmed:true}),true);
+   }else if(!x.linked)act(row,t('Als Ausgabe buchen','Post as expense'),()=>save('post',{spend_id:x.id,confirmed:true,category:t('Einkauf','Shopping')}));
+   if(x.linked)act(row,t('Verknüpfung lösen, Buchung behalten','Unlink and keep entry'),()=>save('unlink',{spend_id:x.id}));
+  }
+ }
+ void run(refresh);
+}
+const installed=new WeakSet();
+export function installHouseholdTools(Panel,lang){
+ if(installed.has(Panel))return;installed.add(Panel);
+ const render=Panel.prototype.render,t=(de,en)=>lang==='de'?de:en;
+ const names={shopping:t('Bon, Scanner und Preise','Receipts, scanner and prices'),pantry:t('Inventur und Bewegungen','Counts and movements'),
+  meals:t('Wochenmenü und Abstimmung','Weekly menu and vote'),recipes:t('Mehrfachimport und Ausgabe','Batch import and export'),
+  maintenance:t('Gerätekosten und Dokumente','Appliance costs and files'),finance:t('Jahresvergleich, Projekte und Belege','Year comparison, projects and receipts')};
+ Panel.prototype.render=function(...args){
+  const result=render.apply(this,args),area=this.tab==='inventory'?'maintenance':this.tab;
+  if(!Object.hasOwn(names,area)||this.activeDialog||!this.data?.access||this.data.access.restricted||this.accessGate||this.accessAdmin||this.accessPersonal||this.demoActive||this.platformPanel||this.wizard||this.privateDraft||this.recipeEditing||this.mealDraft||this.maintenanceDraft||this.inventoryDraft||this.data.preferences?.[area+'_enabled']===false||this.getAttribute('data-device-mode')==='kiosk')return result;
+  const root=this.shadowRoot,main=root.querySelector('main');
+  if(!main||main.querySelector('[data-household-tools]'))return result;
+  node(root,'style',HOUSEHOLD_PLANNING_CSS);
+  const entry=node(main,'div',null,'hp-entry'),b=button(entry,names[area],e=>{e.stopPropagation();openTools(this,t,area,names[area],lang)},true);
+  b.dataset.householdTools=area;
+  const anchor=main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
+  if(anchor)anchor.after(entry);else main.prepend(entry);
+  return result;
+ };
+}

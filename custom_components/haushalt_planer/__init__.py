@@ -8,6 +8,7 @@ from uuid import uuid4
 from homeassistant.exceptions import HomeAssistantError
 import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
+from homeassistant.components.calendar import DATA_COMPONENT as CALENDAR_COMPONENT, CalendarEntityFeature
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
 from aiohttp import ClientSession, DummyCookieJar
@@ -19,7 +20,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
 from homeassistant.core import Context,SupportsResponse
 from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
-from .calendar_read import clean_calendar_ids,calendar_events,CalendarReadSlots
+from .calendar_read import clean_calendar_ids,calendar_events,CalendarReadSlots,MAX_CALENDAR_SOURCES
+from . import calendar_planning as cp
 from .bridge_entity import DATA_SIGNAL
 import homeassistant.helpers.config_validation as cv
 from .ha_bridge import find_open_row,find_task_id,newly_completed,split_summary
@@ -28,6 +30,8 @@ from .collection import clean_collection,collection_tasks,collection_plan
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping,offline_conflict
+from .dashboard_cards import card_data
+from . import family_circles, work_planning, household_tools, household_ledger
 from .kitchen_catalog import change_catalog, barcode, week_copy_preview,store_zone_jobs
 from .pantry import change_pantry
 from .recipe_media import Media
@@ -80,8 +84,8 @@ from .importers import MAX_MEALIE,MAX_MEALIE_IMAGE,MAX_MEALIE_PHOTOS,add_recipes
 from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
-from .availability import blocked_days
-from .planner import ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
+from .availability import blocked_days,busy_intervals
+from .planner import reschedule_slot,ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -112,7 +116,7 @@ def fire_changes(hass,before,after,source):
 
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     async def log_care(call):
         await async_log_care(hass,call)
     async def authorize_action(call,rt):
@@ -290,7 +294,7 @@ async def async_setup(hass,config):
         fire_changes(hass,previous,updated,'import')
         return report
     hass.services.async_register(DOMAIN,'connected_mcp_configure',connected_mcp_configure,schema=vol.Schema({vol.Required('enabled'):bool}),supports_response=SupportsResponse.ONLY)
-    hass.services.async_register(DOMAIN,'connected_calendar_overview',connected_calendar_overview,schema=vol.Schema({vol.Required('calendars'):vol.All([str],vol.Length(min=1,max=5))}),supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN,'connected_calendar_overview',connected_calendar_overview,schema=vol.Schema({vol.Required('calendars'):vol.All([str],vol.Length(min=1,max=MAX_CALENDAR_SOURCES))}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'connected_todo_preview',connected_todo_preview,schema=vol.Schema({vol.Required('entity_id'):cv.entity_id,vol.Optional('list_id',default=''):vol.All(str,vol.Length(max=100))}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'connected_todo_apply',connected_todo_apply,schema=vol.Schema({vol.Required('ticket'):vol.All(str,vol.Length(min=32,max=32)),vol.Required('confirmed'):bool}),supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN,'connected_audit',connected_audit,schema=vol.Schema({}),supports_response=SupportsResponse.ONLY)
@@ -388,6 +392,11 @@ async def async_setup_entry(hass,entry):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
             updated,changed=rt['read_cache'].prepare(rt['data'],dt_util.now().date())
+            prefs=preferences(updated)
+            if prefs['shopping_enabled'] and prefs['pantry_enabled'] and updated.get('pantry'):
+                candidate=deepcopy(updated)
+                if await hass.async_add_executor_job(household_tools.expire,candidate,now.date()):
+                    updated,changed=candidate,True
             if changed:
                 updated['revision']+=1
                 await store.async_save(updated)
@@ -533,8 +542,10 @@ async def async_setup_entry(hass,entry):
                 try:
                     response=await hass.services.async_call('calendar','get_events',{'start_date_time':datetime.combine(start,time.min,tz).isoformat(),'end_date_time':datetime.combine(end,time.min,tz).isoformat()},target={'entity_id':entity},blocking=True,return_response=True)
                     days=blocked_days(response[entity]['events'],start,end,tz,cfg['limit'])
-                    results[who]={'config':cfg,'days':days}
+                    results[who]={'config':cfg,'days':days,'start':start.isoformat(),'end':end.isoformat(),
+                                  'busy':await hass.async_add_executor_job(busy_intervals,response[entity]['events'],start,end,tz)}
                 except Exception:
+                    results[who]={'config':cfg,'days':[],'unavailable':True}
                     _LOGGER.warning('Household calendar availability could not be updated for %s',entity)
             async with rt['lock']:
                 if hass.data.get(DOMAIN) is not rt: return
@@ -625,7 +636,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.81.5',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.81.6',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -710,7 +721,10 @@ async def authorize(hass,rt,connection,msg,endpoint):
     profile=policy.profile_for(rt['policy'],user)
     if not policy.can_endpoint(profile,endpoint,msg.get('payload')):
         connection.send_error(msg['id'],'unauthorized','Not authorized'); return None
-    if not rt['sessions'].allowed(rt['policy'],user,msg.get('session'),touch=endpoint=='change' or endpoint=='private' and msg.get('payload',{}).get('action') not in ('list','detail','agenda') or endpoint=='recipe_upload'):
+    payload=msg.get('payload',{})
+    read_circle=payload.get('action')=='circle' and payload.get('op') in ('list','open','accounts','download')
+    touch=endpoint in ('change','recipe_upload','calendar_plan') or (endpoint=='private' and payload.get('action') not in ('list','detail','agenda') and not read_circle)
+    if not rt['sessions'].allowed(rt['policy'],user,msg.get('session'),touch=touch):
         connection.send_error(msg['id'],'session_required','Personal session required'); return None
     return profile
 
@@ -900,7 +914,7 @@ async def ws_change(hass,connection,msg):
                         actor=rt['wall_sessions'].valid(payload.get('wall_kiosk_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'kiosk',previous)
                         if not actor: raise ValueError('Kiosk-Anmeldung erforderlich.')
                 changed=bool(row.get('done'))!=payload['done']
-                complete_checked(data,row,payload['done'],dt_util.now()); ensure_after(data,today)
+                complete_checked(data,row,payload['done'],dt_util.now(),connection.user.id); ensure_after(data,today)
                 if actor and changed: append_wall_audit(data,actor,connection.user.id,row['id'],payload['done'],dt_util.now())
             elif action=='self_assign':
                 self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
@@ -972,8 +986,9 @@ async def ws_change(hass,connection,msg):
                     proposed=next((r for r in task_advice(previous,today,30,presence) if r['id']==payload.get('id')),None)
                     if not proposed or not proposed['suggested'] or proposed['suggested']['id']!=payload.get('person'): raise ValueError('Vorschlag nicht mehr verfügbar.')
                 row=next((r for r in data['weeks'][key] if r['id']==payload.get('id')),None); who=payload.get('person'); person=next((p for p in effective_people(data) if p['id']==who),None)
-                if not row or closed(row) or (row.get('assignment_kind')=='device' and not row['minutes'] and who) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
+                if not row or row.get('review_pending') or closed(row) or (row.get('assignment_kind')=='device' and not row['minutes'] and who) or (who and (not person or not available_on(person,date.fromisoformat(row['date'])))): raise ValueError('Ungültige Zuweisung.')
                 row['person']=who or ''; row['person_name']=person['name'] if person else 'Nicht zugeteilt'; row['manual']=True
+                reschedule_slot(data,row,data['weeks'][key])
             elif action=='archive_backlog':
                 archive_backlog(data,today,payload.get('month'),payload.get('archived'),payload.get('confirmation'))
             elif action in ('move','swap','skip'):
@@ -1148,9 +1163,10 @@ async def ws_recipe_document(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
     p=msg['payload']
+    module='shopping_enabled' if p.get('receipt') is True else 'recipes_enabled'
     async with rt['lock']:
         if await authorize(hass,rt,connection,msg,'recipe_document') is None: return
-        if not preferences(rt['data'])['recipes_enabled'] or p.get('consent') is not True:
+        if not preferences(rt['data'])[module] or p.get('consent') is not True:
             connection.send_error(msg['id'],'unauthorized','Explicit document processing consent required'); return
         try: raw=document_payload(p.get('kind'),p.get('file'))
         except (ValueError,TypeError) as err:
@@ -1169,7 +1185,7 @@ async def ws_recipe_document(hass,connection,msg):
         if hass.data.get(DOMAIN) is not rt:
             connection.send_error(msg['id'],'not_ready','Integration not configured'); return
         if await authorize(hass,rt,connection,msg,'recipe_document') is None: return
-        if not preferences(rt['data'])['recipes_enabled']:
+        if not preferences(rt['data'])[module]:
             connection.send_error(msg['id'],'unauthorized','Module disabled'); return
         connection.send_result(msg['id'],{'text':result})
 
@@ -1419,18 +1435,125 @@ async def ws_backup(hass,connection,msg):
             connection.send_error(msg['id'],'invalid_input','Sicherung konnte nicht verarbeitet werden. Datei, Speicher, Freigabe und Datenstand prüfen.'); return
         connection.send_result(msg['id'],result)
 
+async def async_work(hass,connection,msg,rt):
+    """Dashboard workbench. Recheck permissions after HA provider I/O."""
+    p=msg['payload']; user=connection.user; op=p.get('op')
+    entity=p.get('entity','')
+    external=op in ('remote','import','sync','push','pull','unlink')
+    async def allowed():
+        if hass.data.get(DOMAIN) is not rt: raise PermissionError()
+        profile=await authorize(hass,rt,connection,msg,'dashboard')
+        if profile is None: return None
+        if external and op!='unlink':
+            active=await hass.auth.async_get_user(user.id)
+            if (not isinstance(entity,str) or not entity.startswith('todo.') or entity.startswith('todo.alltagshub_')
+                or hass.states.get(entity) is None or not active.permissions.check_entity(entity,POLICY_READ)):
+                raise PermissionError()
+        return profile
+    try:
+        if external and op!='unlink':
+            async with rt['lock']:
+                if not await allowed(): return
+            async with asyncio.timeout(15):
+                response=await hass.services.async_call('todo','get_items',{'entity_id':entity,'status':['needs_action','completed']},
+                    blocking=True,return_response=True,context=Context(user_id=user.id))
+            remote=work_planning.remote_rows(response,entity)
+        async with rt['lock']:
+            profile=await allowed()
+            if not profile: return
+            original=rt['data']; now=dt_util.now(); person=linked_person(hass,original,user)
+            unlocked=rt['access'].allowed(user,p.get('token'),bool(original.get('settings',{}).get('password_hash')))
+            if op=='view':
+                result=await hass.async_add_executor_job(work_planning.overview,original,now,user.id,person,user.is_admin,profile)
+                if not await allowed(): return
+                connection.send_result(msg['id'],result); return
+            if op=='file':
+                if p['id'] not in work_planning.occurrences(original): raise PermissionError()
+                result=next(x for x in original['work_files'][p['id']] if x['id']==p['file_id'])
+                connection.send_result(msg['id'],result); return
+            if op=='remote':
+                from homeassistant.components.todo import TodoListEntityFeature
+                features=hass.states.get(entity).attributes.get('supported_features',0)
+                active=await hass.auth.async_get_user(user.id)
+                writable=bool(features & TodoListEntityFeature.UPDATE_TODO_ITEM and active.permissions.check_entity(entity,POLICY_CONTROL))
+                connection.send_result(msg['id'],{'items':list(remote.values()),'writable':writable}); return
+            data=deepcopy(original)
+            outbound=None
+            if external:
+                item={'uid':p['uid']} if op=='unlink' else remote[p['uid']]
+                outbound=work_planning.reconcile(data,p,item,now,user.id,person,profile)
+                if outbound:
+                    from homeassistant.components.todo import TodoListEntityFeature
+                    active=await hass.auth.async_get_user(user.id)
+                    if (not active.permissions.check_entity(entity,POLICY_CONTROL)
+                        or not hass.states.get(entity).attributes.get('supported_features',0)&TodoListEntityFeature.UPDATE_TODO_ITEM):
+                        raise PermissionError()
+            else:
+                await hass.async_add_executor_job(work_planning.apply,data,p,now,user.id,person,profile,unlocked)
+        if outbound:
+            async with asyncio.timeout(15):
+                await hass.services.async_call('todo','update_item',outbound,blocking=True,context=Context(user_id=user.id))
+        async with rt['lock']:
+            current=await allowed()
+            if not current:return
+            if current!=profile or person!=linked_person(hass,original,user):raise PermissionError()
+            if rt['data'] is not original: raise ValueError('Refresh and compare')
+            data['revision']+=1
+            await rt['store'].async_save(data)
+            rt['data']=data
+            publish_metrics(hass,rt)
+            fire_changes(hass,original,data,'app')
+            connection.send_result(msg['id'],{'saved':True})
+    except PermissionError:
+        connection.send_error(msg['id'],'unauthorized','Not authorized')
+    except (HomeAssistantError,TimeoutError,KeyError,ValueError,TypeError,AttributeError,StopIteration,RuntimeError,OverflowError,OSError):
+        connection.send_error(msg['id'],'invalid_input','Refresh and check the selection or external list')
+
+
 @websocket_api.websocket_command({'type':'haushalt_planer/dashboard',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_dashboard(hass,connection,msg):
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     p=msg['payload']; user=connection.user.id
+    if p.get('action')=='household_tools':
+        async with rt['lock']:
+            profile=await authorize(hass,rt,connection,msg,'dashboard')
+            if not profile: return
+            try:
+                if profile['role'] in policy.RESTRICTED: raise PermissionError()
+                original=rt['data']
+                read=p.get('op') in ('view','file','recipe','shortlist')
+                data=original if read else deepcopy(original)
+                result=await hass.async_add_executor_job(household_tools.shared,data,p,dt_util.now().date(),user,
+                    connection.user.name or '',preferences(data))
+                if not await authorize(hass,rt,connection,msg,'dashboard'): return
+                if hass.data.get(DOMAIN) is not rt or rt['data'] is not original: raise PermissionError()
+                if not read:
+                    data['revision']+=1
+                    await rt['store'].async_save(data)
+                    rt['data']=data
+                    publish_metrics(hass,rt)
+                    fire_changes(hass,original,data,'app')
+                connection.send_result(msg['id'],result)
+            except PermissionError:
+                connection.send_error(msg['id'],'unauthorized','Not authorized')
+            except (ValueError,TypeError,KeyError,AttributeError,ArithmeticError,IndexError):
+                connection.send_error(msg['id'],'invalid_input','Refresh and check input')
+        return
+    if p.get('action')=='work':
+        await async_work(hass,connection,msg,rt);return
     async with rt['lock'],rt['dashboard_lock']:
         profile=await authorize(hass,rt,connection,msg,'dashboard')
         if profile is None: return
         try:
             people=rt['data']['people']
             if p.get('action')=='get': result=user_layout(rt['layouts'],user,people)
+            elif p.get('action')=='cards':
+                person=linked_person(hass,rt['data'],connection.user)
+                calendars=user_layout(rt['layouts'],user,people).get('calendars',{}).get('ids',[])
+                result=await hass.async_add_executor_job(card_data,rt['data'],dt_util.now().date(),person,p.get('views'),calendars)
+                if await authorize(hass,rt,connection,msg,'dashboard') is None: return
             elif p.get('action')=='layout_history':
                 history=rt['layout_recovery_history']
                 if history is None: raise ValueError('Personal history unavailable')
@@ -1575,7 +1698,28 @@ async def ws_private(hass,connection,msg):
         private=rt['private_data']
         now=dt_util.now()
         try:
-            if action=='list': result=private_hub.catalog(private,module,user.id)
+            if action=='ledger' and module=='finance':
+                if profile['role'] in policy.RESTRICTED: raise PermissionError()
+                spending=current.get('shopping_spend',[]) if preferences(current)['shopping_enabled'] else []
+                read=p.get('op')=='view'
+                store=private if read else deepcopy(private)
+                result=await hass.async_add_executor_job(household_ledger.perform,store,p,user.id,spending)
+                if not await authorize(hass,rt,connection,msg,'private'): return
+                if not read:
+                    await rt['private_store'].async_save(store)
+                    rt['private_data']=store
+            elif action=='circle' and module=='family':
+                accounts={}
+                if p.get('op') in ('accounts','grant') and profile['role'] not in policy.RESTRICTED:
+                    accounts={u.id:{'name':u.name or u.id,'role':policy.profile_for(rt['policy'],u)['role']}
+                              for u in await hass.auth.async_get_users() if policy.valid_user(u)}
+                read=p.get('op') in ('list','open','accounts','download')
+                store=private if read else deepcopy(private)
+                result=await hass.async_add_executor_job(family_circles.perform,store,p,user.id,user.name or user.id,profile['role'],now,accounts)
+                if not read:
+                    await rt['private_store'].async_save(store)
+                    rt['private_data']=store
+            elif action=='list': result=private_hub.catalog(private,module,user.id)
             elif action=='detail': result=private_hub.detail(private,module,user.id,p,now)
             elif action=='agenda' and module=='family': result=private_hub.shared_agenda(private,user.id,now)
             elif action=='members':
@@ -1607,7 +1751,7 @@ async def ws_private(hass,connection,msg):
             connection.send_result(msg['id'],result)
         except PermissionError:
             connection.send_error(msg['id'],'unauthorized','Record not accessible')
-        except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
+        except (ValueError,TypeError,KeyError,AttributeError,OverflowError,StopIteration):
             connection.send_error(msg['id'],'invalid_input','Invalid input or outdated revision; refresh and check values')
 
 def bank_redirect_url(hass):
@@ -1935,7 +2079,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.81.5')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.81.6')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -1956,7 +2100,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.81.5','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.81.6','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -1997,7 +2141,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.81.5 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.81.6 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()
@@ -2078,7 +2222,8 @@ async def ws_calendar_read(hass,connection,msg):
         if profile is None: return
         try:
             ids=clean_calendar_ids(msg['payload'].get('calendars'))
-            start=week_start(msg['payload'].get('week'),dt_util.now().date())
+            today=dt_util.now().date()
+            start=today if msg['payload'].get('rolling') is True else week_start(msg['payload'].get('week'),today)
         except (ValueError,TypeError) as err:
             connection.send_error(msg['id'],'invalid_input',str(err)); return
         user=await hass.auth.async_get_user(connection.user.id)
@@ -2091,9 +2236,10 @@ async def ws_calendar_read(hass,connection,msg):
     try:
         tz=dt_util.get_default_time_zone()
         args={'start_date_time':datetime.combine(start,time.min,tz).isoformat(),'end_date_time':datetime.combine(start+timedelta(days=7),time.min,tz).isoformat()}
+        semaphore=asyncio.Semaphore(4)
         async def read(entity):
             try:
-                async with asyncio.timeout(12):
+                async with semaphore, asyncio.timeout(12):
                     response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':entity},blocking=True,return_response=True,context=Context(user_id=connection.user.id))
                 return calendar_events(response,entity),None
             except (HomeAssistantError,TimeoutError,ValueError,TypeError):
@@ -2119,6 +2265,120 @@ async def ws_calendar_read(hass,connection,msg):
                 connection.send_error(msg['id'],'unauthorized','Wall login required'); return
             if options['privacy']=='discreet': events=redact_calendar(events)
         connection.send_result(msg['id'],{'week':start.isoformat(),'events':events,'failed':[err for _,err in results if err]})
+
+
+@websocket_api.websocket_command({'type':'haushalt_planer/calendar_plan',vol.Optional('session'):str,'payload':dict})
+@websocket_api.async_response
+async def ws_calendar_plan(hass,connection,msg):
+    """Authenticated planning on native calendars. No event content is persisted here."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration not ready'); return
+    async with rt['lock']:
+        if await authorize(hass,rt,connection,msg,'calendar_plan') is None: return
+    p=msg['payload']; action=p.get('action'); uid=connection.user.id
+    tz=dt_util.get_default_time_zone()
+    slots=rt.setdefault('calendar_plan_slots',CalendarReadSlots(2))
+    async def allowed(ids, *, write=False):
+        if hass.data.get(DOMAIN) is not rt:
+            connection.send_error(msg['id'],'not_ready','Integration not ready'); return None
+        if await authorize(hass,rt,connection,msg,'calendar_plan') is None: return None
+        user=await hass.auth.async_get_user(uid)
+        if not policy.valid_user(user) or any(not user.permissions.check_entity(e,POLICY_READ) or write and not user.permissions.check_entity(e,POLICY_CONTROL) for e in ids):
+            connection.send_error(msg['id'],'unauthorized','Calendar access denied'); return None
+        return user
+    def entity_for(id):
+        component=hass.data.get(CALENDAR_COMPONENT)
+        return component.get_entity(id) if component else None
+    def capabilities(entity,user):
+        features=entity.supported_features or 0
+        control=user.permissions.check_entity(entity.entity_id,POLICY_CONTROL)
+        return {key:bool(control and features & flag) for key,flag in (
+            ('create',CalendarEntityFeature.CREATE_EVENT),('update',CalendarEntityFeature.UPDATE_EVENT),('delete',CalendarEntityFeature.DELETE_EVENT))}
+    try:
+        if action=='read':
+            ids=clean_calendar_ids(p.get('calendars')); start,end=cp.date_window(p)
+        elif action in ('create','update','delete'):
+            ids=clean_calendar_ids([p.get('calendar')])
+            event=await hass.async_add_executor_job(cp.prepare_event,p.get('event'),tz) if action!='delete' else None
+            if action!='create':
+                expected=p.get('expected')
+                if not isinstance(expected,dict) or not cp.event_date(expected.get('start')): raise ValueError('Reload event first.')
+                start=cp.wall_time(expected['start'],tz)
+                if isinstance(start,datetime): start=start.date()
+        elif action=='import':
+            ids=[]
+            if p.get('consent') is not True: raise ValueError('Confirm local document processing.')
+        else: raise ValueError('Unknown calendar plan action.')
+    except (ValueError,TypeError,OverflowError):
+        connection.send_error(msg['id'],'invalid_input','Invalid calendar input. Check dates, times and recurrence.'); return
+    async with rt['lock']:
+        user=await allowed(ids,write=action in ('create','update','delete'))
+        if user is None: return
+        if not slots.acquire(uid): connection.send_error(msg['id'],'busy','Calendar request already running'); return
+    try:
+        if action=='read':
+            # Small waves keep many connected calendars from flooding the event loop/provider.
+            semaphore=asyncio.Semaphore(4)
+            async def read(id):
+                entity=entity_for(id)
+                if not entity or not entity.available: return id,[],{},True
+                caps=capabilities(entity,user)
+                try:
+                    async with semaphore, asyncio.timeout(15):
+                        rows=await entity.async_get_events(hass,datetime.combine(start,time.min,tz),datetime.combine(end,time.min,tz))
+                    clipped=len(rows)>cp.MAX_EVENTS
+                    events=[row for e in rows[:cp.MAX_EVENTS] if (row:=cp.event_row(e,id)) is not None]
+                    return id,events,caps,clipped or len(events)!=len(rows)
+                except (HomeAssistantError,TimeoutError,ValueError,TypeError,AttributeError,OSError):
+                    return id,[],caps,True
+            results=await asyncio.gather(*(read(id) for id in ids))
+            result={'events':[row for _,rows,_,_ in results for row in rows],
+                    'capabilities':{id:caps for id,_,caps,_ in results},'incomplete':[id for id,_,_,bad in results if bad],
+                    'start':start.isoformat(),'end':end.isoformat()}
+        elif action=='import':
+            kind=p.get('kind','text')
+            if kind in ('pdf','image'):
+                raw=document_payload(kind,p.get('file'))
+                source=await extract_document(kind,raw,p.get('language'))
+            elif kind in ('ics','eml','text') and p.get('file'):
+                source=await hass.async_add_executor_job(cp.decode_invitation_file,kind,p['file'])
+            else: source=p.get('text','')
+            drafts=await hass.async_add_executor_job(cp.import_drafts,source,tz)
+            result={'drafts':drafts,'text':source[:cp.MAX_TEXT]}
+        else:
+            id=ids[0]; entity=entity_for(id)
+            if not entity or not entity.available or not capabilities(entity,user).get(action):
+                connection.send_error(msg['id'],'unsupported','Calendar does not support this change'); return
+            identity=None
+            if action!='create':
+                # Read again before writing, to reject stale forms and avoid a wrong occurrence.
+                async with asyncio.timeout(15):
+                    rows=await entity.async_get_events(hass,datetime.combine(start,time.min,tz),datetime.combine(start+timedelta(days=1),time.min,tz))
+                if len(rows)>cp.MAX_EVENTS: raise ValueError('Too many events; reload.')
+                match=next((row for e in rows if (row:=cp.event_row(e,id)) and row.get('uid')==p.get('uid') and row.get('recurrence_id')==p.get('recurrence_id','') and row['start']==expected.get('start')),None)
+                if match is None or any(match.get(k)!=expected.get(k) for k in ('summary','start','end','description','location','rrule')):
+                    connection.send_error(msg['id'],'conflict','Event changed. Reload before editing.'); return
+                identity=cp.mutation_identity(p,match)
+                if event is not None and identity[1]['recurrence_id'] and not identity[1]['recurrence_range']:
+                    # A single occurrence is an exception, not a second recurrence series.
+                    event.pop('rrule',None)
+            async with rt['lock']:
+                user=await allowed(ids,write=True)
+                if user is None: return
+                if entity_for(id) is not entity or not capabilities(entity,user).get(action):
+                    connection.send_error(msg['id'],'unsupported','Calendar changed'); return
+            # Do not retry an uncertain mutating request or hold the household lock over provider I/O.
+            if action=='create': await entity.async_create_event(**event)
+            elif action=='update': await entity.async_update_event(identity[0],event,**identity[1])
+            else: await entity.async_delete_event(identity[0],**identity[1])
+            result={'saved':True}
+    except (ValueError,TypeError,OverflowError,UnicodeError,KeyError,OSError,TimeoutError,HomeAssistantError):
+        connection.send_error(msg['id'],'calendar_error','Calendar request could not be completed. Refresh before retrying.'); return
+    finally:
+        slots.release(uid)
+    async with rt['lock']:
+        if await allowed(ids,write=action in ('create','update','delete')) is None: return
+        connection.send_result(msg['id'],result)
 
 
 def register_voice(hass,rt,entry):

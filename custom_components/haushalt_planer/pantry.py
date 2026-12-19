@@ -89,6 +89,14 @@ def pantry_view(data,today):
     totals=grouped_stock(data,today)
     return [{**row,'stock_quantity':float(stock_total(totals,row))} for row in data.get('pantry',[])]
 
+def movement(data, row, before, today, kind, **extra):
+    data.setdefault('pantry_history', []).append({
+        'id': uuid4().hex, 'stock_id': row['id'], 'date': today.isoformat(),
+        'kind': kind, 'before': before, 'after': row['quantity'], 'unit': row['unit'],
+        'name': row['name'], 'location': row.get('location', ''), **extra})
+    trim_history(data)
+
+
 def change_pantry(data,payload,shopping_enabled=True,today=None):
     today=today or date.today()
     items=data.setdefault('pantry',[])
@@ -102,6 +110,7 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
         value=checked(payload)
         if len(items)>=500: raise ValueError('Maximal 500 Vorratsartikel möglich.')
         item={'id':uuid4().hex,**value}; items.append(item)
+        movement(data,item,0,today,"add")
         if shopping_enabled: auto_restock_group(data,item,today)
         return
     item=next((x for x in items if x['id']==payload.get('id')),None)
@@ -123,19 +132,17 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
     if action=='pantry_edit':
         old=item['quantity']; old_unit=item['unit']; item.update(checked({**item,**payload}))
         if old_unit==item['unit'] and old!=item['quantity']:
-            history=data.setdefault('pantry_history',[])
-            history.append({'id':uuid4().hex,'stock_id':item['id'],'date':(today or date.today()).isoformat(),'before':old,'after':item['quantity'],'unit':item['unit']})
-            trim_history(data)
+            movement(data,item,old,today,'edit')
         if shopping_enabled: auto_restock_group(data,item,today)
     elif action in ('pantry_consume','pantry_discard'):
         consumed=amount(payload.get('amount'))
         if consumed<=0 or consumed>item['quantity']: raise ValueError('Invalid consumption')
         old=item['quantity']; item['quantity']=amount(str(Decimal(str(old))-Decimal(str(consumed))))
-        history=data.setdefault('pantry_history',[])
-        history.append({'id':uuid4().hex,'stock_id':item['id'],'date':(today or date.today()).isoformat(),'before':old,'after':item['quantity'],'unit':item['unit'],'kind':'discard' if action=='pantry_discard' else 'consume'})
-        trim_history(data)
+        movement(data,item,old,today,'discard' if action=='pantry_discard' else 'consume')
         if shopping_enabled: auto_restock_group(data,item,today)
-    elif action=='pantry_delete': items.remove(item)
+    elif action=='pantry_delete':
+        movement(data,{**item,'quantity':0},item['quantity'],today,'delete')
+        items.remove(item)
     elif action=='pantry_restock':
         if not shopping_enabled: raise ValueError('Einkaufsliste ist deaktiviert.')
         total=stock_total(grouped_stock(data,today),item)

@@ -165,7 +165,18 @@ def change_catalog(data,p,today):
     elif action=="template_save":
         if len(templates)>=30: raise ValueError("Template limit")
         start=week_start(p.get("week"),today)
-        rows=[{**{k:x[k] for k in ("slot","servings","recipe_id","base_servings","title","note")},"cook_id":x.get("cook_id",""),"offset":(date.fromisoformat(x["date"])-start).days} for x in data.get("meals",[]) if start.isoformat()<=x["date"]<(start+timedelta(days=7)).isoformat()]
+        source=meal_week(data,start)
+        positions={x["id"]:i for i,x in enumerate(source)}
+        rows=[]
+        for x in source:
+            values={k:x[k] for k in ("slot","servings","recipe_id","base_servings","title","note")}
+            values.update(cook_id=x.get("cook_id",""),offset=(date.fromisoformat(x["date"])-start).days,
+                          diners=x.get("diners",[]),batch_extra=x.get("batch_extra",0))
+            if x.get("leftover_source_id"):
+                if x["leftover_source_id"] not in positions:
+                    raise ValueError("A linked batch belongs to another week")
+                values["batch_index"]=positions[x["leftover_source_id"]]
+            rows.append(values)
         if not rows or len(rows)>100: raise ValueError("Template requires 1–100 meals")
         templates.append({"id":uuid4().hex,"name":clean_text(p.get("name",""),80,True),"rows":rows})
     elif action=="template_delete":
@@ -182,13 +193,25 @@ def change_catalog(data,p,today):
         template=lookup(templates,p.get("id")); start=week_start(p.get("week"),today)
         people={x["id"] for x in data.get("people",[])}
         recipes={x["id"] for x in data.get("recipes",[])}
-        existing={(x["date"],x["slot"],x["recipe_id"],x["title"]) for x in data.get("meals",[])}
+        existing={(x["date"],x["slot"],x["recipe_id"],x["title"]):x for x in meal_week(data,start)}
+        staged={**data,"meals":list(data.get("meals",[]))}
+        created=[]
         for row in template["rows"]:
             values={**row,"date":(start+timedelta(days=row["offset"])).isoformat(),"action":"meal_add"}
-            if values["recipe_id"] not in recipes: values.update(recipe_id="",base_servings=0)
+            values["diners"]=[x for x in row.get("diners",[]) if x in people]
+            if values["recipe_id"] not in recipes:
+                values.update(recipe_id="",base_servings=0,batch_extra=0)
+            elif "batch_index" in row:
+                index=row["batch_index"]
+                if not 0<=index<len(created): raise ValueError("Missing batch source")
+                values["leftover_source_id"]=created[index]["id"]
             if values.get("cook_id") not in people: values["cook_id"]=""
             key=(values["date"],values["slot"],values["recipe_id"],values["title"])
-            if key not in existing: change_meals(data,values,today); existing.add(key)
+            if key not in existing:
+                change_meals(staged,values,today)
+                existing[key]=staged["meals"][-1]
+            created.append(existing[key])
+        data["meals"]=staged["meals"]
     else: raise ValueError("Unknown catalog action")
 
 def validate_list(data,rid):

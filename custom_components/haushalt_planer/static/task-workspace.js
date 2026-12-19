@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.81.5';
+import {displayDate} from './design-system.js?v=0.81.6';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -92,6 +92,14 @@ function planningFields(panel,t,editor,task){
  const fields=create('div');fields.className='allocation-grid';group.append(fields);
  const change=(e,key,value)=>{e.stopPropagation();task[key]=value;panel.updateSettingsSavebar?.()};
  const select=(title,choices,value,fn)=>{const label=create('label',title),input=create('select');for(const [v,n] of choices){const option=create('option',n);option.value=v;input.append(option)}input.value=value;input.addEventListener('change',e=>fn(e,input.value));input.addEventListener('input',e=>e.stopPropagation());label.append(input);fields.append(label)};
+ select(t('Freigabe nach Erledigung','Review after completion'),[['',t('Keine Freigabe','No approval')],['@admin',t('Administration','Administrator')],...(panel.draft?.people||[]).map(x=>[x.id,x.name])],task.reviewer||'',(e,v)=>change(e,'reviewer',v));
+ const clocks=[0,1].map(index=>{
+  const label=create('label',index?t('Spätestens fertig','Finish by'):t('Frühester Beginn','Earliest start')),input=create('input');
+  input.type='time';input.value=task.window?.[index]||'';
+  input.addEventListener('input',e=>{const values=clocks.map(c=>c.value);change(e,'window',values.some(Boolean)?values:[])});
+  input.addEventListener('change',e=>e.stopPropagation());label.append(input);fields.append(label);return input;
+ });
+ fields.append(create('small',t('Beide Zeiten leer lassen oder ein Zeitfenster für den gesamten Aufwand wählen. Freigaben können auch andere Administratoren übernehmen.','Leave both times empty or allow enough time for the whole task. Another administrator can also review it.')));
  select(t('Verteilungsart','Assignment mode'),[['fair',t('Faire automatische Verteilung','Fair automatic assignment')],['rotation',t('Rotation','Rotation')],['pool',t('Freiwilliger Aufgabenpool','Voluntary task pool')]],task.allocation||'fair',(e,v)=>{change(e,'allocation',v);if(v==='pool'){task.fixed='';task.substitutes=[];panel.render()}});
  const hint=create('small',t('Rotation berücksichtigt die letzten zwölf Wochen. Vertretungen greifen nur, wenn die feste Person nicht verfügbar ist oder ihr Budget nicht reicht.','Rotation considers the last twelve weeks. Substitutes are used only when the fixed person is unavailable or over budget.'));fields.append(hint);
  const skills=create('label',t('Benötigte Fähigkeiten (kommagetrennt)','Required skills (comma separated)')),input=create('input');input.type='text';input.maxLength=800;input.value=(task.required_skills||[]).join(', ');input.addEventListener('input',e=>change(e,'required_skills',input.value.split(',').map(x=>x.trim()).filter(Boolean)));input.addEventListener('change',e=>e.stopPropagation());skills.append(input);fields.append(skills);

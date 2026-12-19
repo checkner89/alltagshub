@@ -42,7 +42,7 @@ No other sizes. No hyphenation in buttons, labels or headings.
 
 ## Fields
 
-44 px minimum height, 12 px radius, 1 px border (ink at 20 %), surface background, custom chevron for selects. Focus: accent border plus a 3 px accent ring. Textareas start at 96 px.
+44 px minimum height, 12 px radius, 1 px border (ink at 20 %), surface background, custom chevron for selects. Focus: accent border plus a 3 px accent ring. Textareas start at 96 px. A continuous date range uses one calendar with explicit start and end selection and Apply / Cancel. Keep days touchable, show the range with text as well as color, and preserve the draft on cancel.
 
 ## Surfaces and colours
 
@@ -191,3 +191,16 @@ FAQ answers use short, numbered instructions where appropriate and offer a relat
 
 
 Finance overview: keep the booked balance visually distinct from projected balance, place booking filters in a labelled disclosure, and retain the top booking action as primary. Keep original input controls, book scope and permissions. Active filters remain visible when the view is rendered.
+
+
+### Family calendar planning (development)
+
+Keep the existing Week, List and By calendar modes. Month uses a seven-column Monday-to-Sunday grid on wide screens, a two-column day list on tablets and a single column on narrow phones. Each day is explicitly labelled; buttons open the corresponding day or an unsaved draft. An overfull day offers the full day view instead of truncating appointments silently. People uses responsive columns, with individual absences and unassigned sources visible. Never imply free time for missing or incomplete calendars. Read-only calendar sources must not expose write actions. Dragging opens the same draft as keyboard editing and never saves directly. Use the existing confirmation dialog for deletion; imports remain local reviewable drafts. All controls use 44 px targets and shared theme and focus tokens. Keep calendar content out of browser storage. The production fixture capture covers both languages.
+
+### Home Assistant dashboard cards
+
+Use DASHBOARD_CARD_CSS inside the card and editor shadow roots. Inherit Home Assistant theme colors and display native ha-card surfaces. Keep headings at 20 px, content at 15 px, labels at 13 px and fields at 16 px. Links, checkboxes with their labels and editor controls have at least 44 px of vertical hit area. Keep the compact layout readable at 320 px.
+
+### Task planning and family circles
+
+Use HOUSEHOLD_PLANNING_CSS for both modal workspaces. Keep a visible close action, a scrolling body, wrapping controls, 44 px hit areas and form labels. The child clock combines a text cue with day and night colors. Routine buttons expose pressed state and a checkmark.

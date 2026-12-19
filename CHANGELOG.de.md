@@ -2,6 +2,41 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.6
+
+Plant Termine, Aufgaben und Mahlzeiten gemeinsam. Übernehmt Einkäufe nach der Prüfung und behaltet die Kosten eurer Geräte und Projekte im Blick.
+
+### Neu
+
+- **Familienkalender:** Monat und Personenspalten zeigen gemeinsame Termine, freie Zeiten und Fahrdienste.
+- **Familienkalender:** Erstellt, ändert und löscht Termine in unterstützten HA-Kalendern. Verschiebt Termine per Drag-and-drop und bearbeitet einzelne Wiederholungen.
+- **Terminimport:** Prüft Entwürfe aus Einladungen, Nachrichten, Bildern und PDFs vor dem Speichern.
+- **Dashboard:** Acht native, lesende Karten mit visuellem Editor ergänzen bestehende Home-Assistant-Dashboards.
+- **Aufgaben:** Wählt Zeitfenster und auf Wunsch eine zweite Person zur Freigabe.
+- **Aufgaben:** Nutzt einen gemeinsamen Eingang, Pakete, Mehrfachaktionen und Dateianhänge.
+- **Aufgaben:** Verknüpft externe HA-Aufgabenlisten und gleicht den Erledigungsstatus in beide Richtungen ab.
+- **Familienkreise:** Teilt Kontakte, Nachrichten mit Lesebestätigung und Countdowns mit ausgewählten Personen. Verschlüsselt Dokumente und begrenzt Gastzugriffe zeitlich.
+- **Kinderdisplay:** Zeigt Aufstehzeit, Morgenroutine und Abendroutine für ein Kind.
+- **Einkauf:** Prüft erkannte Bonpositionen und übernehmt Mengen und Preise. Die lokale Fotoerkennung benötigt Tesseract.
+- **Einkauf:** Erfasst mehrere Katalogprodukte hintereinander und vergleicht geschätzte Einkaufssummen nach Supermarktprofil.
+- **Vorräte:** Zählt Chargen je Lagerort, bucht Teilmengen um und prüft Bewegungen und entsorgte Mengen.
+- **Essensplan:** Stimmt über Gerichte ab und plant mit Restportionen, Packungsgrößen, Kochzeit und Einkaufsbudget.
+- **Rezepte:** Lest mehrere Links ein, exportiert einzelne Rezepte als Schema.org JSON-LD und druckt Rezepte und Wochenpläne.
+- **Inventar:** Hinterlegt Geräteunterlagen, Kaufpreise, Wartungskosten und Dienstleister. Setzt passende Ersatzteile auf die Einkaufsliste.
+- **Finanzen:** Verfolgt gemeinsame Projektbudgets und vergleicht Einnahmen, Ausgaben und Monatsstände mit dem Vorjahr.
+- **Finanzen:** Übertragt bestätigte Einkäufe optional ins Haushaltsbuch oder ordnet ihnen nach Prüfung einen Bankumsatz zu.
+
+### Verbessert
+
+- **Einkaufsmodus:** Offene lokale Ergänzungen und Häkchen bleiben im selben Browserprofil nach dem Schließen erhalten. Konflikte werden angezeigt.
+- **Aufgabenplanung:** Kalenderbelegungen fließen in die Verteilung ein. Begründungen und Abhängigkeiten über mehrere Wochen sind einsehbar.
+- **Vorräte:** Der automatische Nachkauf berücksichtigt überschrittene Mindesthaltbarkeitsdaten, ohne Lebensmittel zu entsorgen.
+- **Wochenvorlagen:** Geplante Restportionen bleiben mit dem zugehörigen Gericht der neuen Woche verbunden.
+
+### Technisches
+
+- **Sicherung:** Vollständige Sicherungen enthalten auch Aufgabenanhänge, Geräteunterlagen und Bewegungen. Private Haushaltsbücher behalten ihren eigenen Export.
+
 ## 0.81.5
 
 Plane persönliche und gemeinsame Abwesenheiten und lege fest, wie überfällige wiederkehrende Aufgaben behandelt werden.

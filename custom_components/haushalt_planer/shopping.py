@@ -38,10 +38,11 @@ def offline_conflict(data,payload):
     """Compare the original visible row, not unrelated household revisions."""
     if 'offline_base' not in payload: return False
     base=payload['offline_base']
-    if payload.get('action')!='shopping_toggle' or not isinstance(base,dict) or set(base)!={'done','name','quantity'} or type(base['done']) is not bool or not isinstance(base['name'],str) or not isinstance(base['quantity'],str):
+    if payload.get('action')!='shopping_toggle' or not isinstance(base,dict) or set(base)-{'list_id'}!={'done','name','quantity'} or not isinstance(base.get('list_id',''),str) or type(base['done']) is not bool or not isinstance(base['name'],str) or not isinstance(base['quantity'],str):
         raise ValueError('Invalid offline baseline')
     row=next((x for x in data.get('shopping',[]) if x['id']==payload.get('id')),None)
     if row is None: return True
+    if 'list_id' in base and row.get('list_id','')!=base['list_id']: return True
     if row.get('name')!=base['name'] or row.get('quantity','')!=base['quantity']: return True
     return row.get('done')!=base['done'] and row.get('done')!=payload.get('done')
 

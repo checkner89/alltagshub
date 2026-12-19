@@ -282,6 +282,8 @@ def restore_record(data,module,user,active_users,doc,now):
             elif group=="rules": mutate(data,module,{**p,"area":"rule","book_id":rid},user,active_users,now)
             else: mutate(data,module,{**p,"area":"plan","book_id":rid,"collection":group},user,active_users,now)
     if module=="finance":
+        from .household_ledger import restore
+        restore(record,source)
         opening=source.get("opening_balances",{})
         if not isinstance(opening,dict) or len(opening)>1200: raise ValueError("Invalid opening balances")
         for month,amount in opening.items():

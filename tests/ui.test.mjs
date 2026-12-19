@@ -188,7 +188,7 @@ import {cleanDevice,moveShortcut} from '../custom_components/haushalt_planer/sta
 test('device preferences reject arbitrary properties and duplicate shortcuts',()=>{assert.deepEqual(cleanDevice({mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'secret-page',shortcuts:['week','week','finance','shopping','admin'],session:'secret',decor:'loud',motion:0}),{mode:'kiosk',theme:'dark',accent:'blue',size:120,start:'dashboard',shortcuts:['week','finance','shopping'],wallDiscreet:false,wallWeather:'',decor:'festive',motion:true});assert.equal(cleanDevice({decor:'playful',motion:false}).decor,'playful');assert.equal(cleanDevice({motion:false}).motion,false);assert.deepEqual(moveShortcut(['dashboard','week','shopping'],'shopping','dashboard'),['shopping','dashboard','week']);assert.deepEqual(moveShortcut(['week'],'finance','week'),['week']);});
 
 import {cleanSelection,sortEvents,eventTime} from '../custom_components/haushalt_planer/static/calendar-ui.js';
-test('calendar selection is limited and events sorted without interpreting markup',()=>{assert.deepEqual(cleanSelection(['calendar.a','calendar.a','calendar.b','sensor.x','calendar.c','calendar.d','calendar.e','calendar.f']),['calendar.a','calendar.b','calendar.c','calendar.d','calendar.e']);const rows=[{calendar:'calendar.a',start:'2026-12-03T08:00:00+01:00',summary:'<event>'},{calendar:'calendar.b',start:'2026-12-01'}];assert.deepEqual(sortEvents(rows),[rows[1],rows[0]]);assert.match(eventTime(rows[1],'en','Europe/Berlin'),/1\.? (Dez|Dec)/)});
+test('calendar selection is limited and events sorted without interpreting markup',()=>{assert.deepEqual(cleanSelection(['calendar.a','calendar.a','calendar.b','sensor.x','calendar.c','calendar.d','calendar.e','calendar.f']),['calendar.a','calendar.b','calendar.c','calendar.d','calendar.e','calendar.f']);assert.equal(cleanSelection(Array.from({length:21},(_,i)=>'calendar.'+i)).length,20);const rows=[{calendar:'calendar.a',start:'2026-12-03T08:00:00+01:00',summary:'<event>'},{calendar:'calendar.b',start:'2026-12-01'}];assert.deepEqual(sortEvents(rows),[rows[1],rows[0]]);assert.match(eventTime(rows[1],'en','Europe/Berlin'),/1\.? (Dez|Dec)/)});
 
 import {calendarPage,calendarSources,CALENDAR_PAGE_SIZE} from '../custom_components/haushalt_planer/static/calendar-ui.js';
 test('large calendar output is progressive and unavailable selections remain separate from active sources',()=>{const rows=Array.from({length:1250},(_,i)=>i);assert.equal(CALENDAR_PAGE_SIZE,30);assert.equal(calendarPage(rows).length,30);assert.equal(calendarPage(rows,60).length,60);assert.equal(calendarPage(rows,-1).length,30);const ids=['calendar.a','calendar.b','calendar.c'];assert.deepEqual(calendarSources(ids,{'calendar.a':{state:'on'},'calendar.b':{state:'unavailable'}}),['calendar.a']);assert.deepEqual(ids,['calendar.a','calendar.b','calendar.c']);});
@@ -783,3 +783,22 @@ test('HA recipe display escapes entity labels and never renders unconfigured act
 
 test('step-linked timer suggestions only accept explicit durations',async()=>{const {stepTimerSuggestions}=await import('../custom_components/haushalt_planer/static/experience-ui.js');assert.deepEqual(stepTimerSuggestions('Bei 180 °C 15 Minuten backen.'),[15]);assert.deepEqual(stepTimerSuggestions('10–15 Minuten ruhen lassen.'),[]);assert.deepEqual(stepTimerSuggestions('1 Stunde 30 Minuten garen.'),[90]);assert.deepEqual(stepTimerSuggestions('Rest 2.5 minutes'),[]);assert.deepEqual(stepTimerSuggestions('Cook for 5 minutes, rest 10 minutes'),[5,10]);assert.deepEqual(stepTimerSuggestions('500 Minuten'),[])});
 test('nutrition provenance and declared allergens are shown without a safety claim',()=>{const t=(de,en)=>en;const html=kitchenStudio.recipeDetailMetadata({allergens:{contains:['milk'],may_contain:['peanuts'],source:'Label'},nutrition_values:{fat_g:'4'},nutrition_source:{kind:'estimate',reference:'Manual'},household_comment:'Less salt'},t,2,3);assert.match(html,/Milk/);assert.match(html,/Peanuts/);assert.match(html,/Not independently verified/);assert.match(html,/Estimate/);assert.match(html,/Less salt/);assert.match(html,/may be incomplete/)});
+
+test('date range selection spans months and accepts single days',async()=>{
+ const {dateStamp,rangeSelection,monthGrid}=await import('../custom_components/haushalt_planer/static/date-range.js');
+ assert.equal(dateStamp('2026-02-31'),null);
+ assert.deepEqual(rangeSelection(rangeSelection({},'2026-12-28'),'2027-01-03'),{start:'2026-12-28',end:'2027-01-03'});
+ assert.deepEqual(rangeSelection(rangeSelection({},'2026-12-28'),'2026-12-24'),{start:'2026-12-24',end:'2026-12-28'});
+ assert.deepEqual(rangeSelection({},'2026-12-28',{single:true}),{start:'2026-12-28',end:'2026-12-28'});
+ assert.equal(monthGrid('2028-02-01').filter(Boolean).length,29);
+});
+
+test('receipt review separates totals, quantities, discounts and payment',async()=>{
+ const {parseReceipt,schemaRecipe}=await import('../custom_components/haushalt_planer/static/household-tools.js');
+ const draft=parseReceipt('2 x Joghurt 2,40 A\n0,5 kg Äpfel 1,20 B\nRabatt -0,20\nSumme 3,40\nVisa 3,40');
+ assert.deepEqual(draft.lines,[{name:'Joghurt',quantity:2,unit:'piece',cents:240},{name:'Äpfel',quantity:.5,unit:'kg',cents:120}]);
+ assert.equal(draft.total,340);assert.equal(draft.adjustment,-20);
+ const recipe=schemaRecipe({title:'Rice',ingredients:'Rice\nWater',instructions:'Wash\nCook',totalTime:'15 min',link:'javascript:bad'});
+ assert.equal(recipe['@type'],'Recipe');assert.equal(recipe.totalTime,'PT15M');
+ assert.equal(recipe.url,undefined);assert.equal(recipe.recipeInstructions[1].text,'Cook');
+});

@@ -91,6 +91,7 @@ def change_organization(data,p,today,actor='',now=None):
     if not row or version(p.get('version'))!=row['version']: raise ValueError('Record changed; refresh first')
     if action.endswith('_delete'):
         if p.get('confirmation')!='DELETE': raise ValueError('Confirmation required')
+        if inv: data.get('device_records',{}).pop(row['id'],None)
         rows.remove(row);return
     if action.endswith('_edit'):
         merged={**row,**p}

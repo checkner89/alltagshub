@@ -166,6 +166,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
         req, unknown = _requirements(recipe, servings,resolve=resolve)
         if req:
             candidates.append((rid, recipe, req, int(unknown), _units(req)))
+    votes = Counter(data.get('menu_votes',{}).get(start.isoformat(),{}).values())
     suggestions = []
     unfilled = []
     vacation_days=[]; absence_days=[]
@@ -202,7 +203,7 @@ def suggest_week(data, start, today, servings, slot="dinner", excluded_dates=Non
                 continue
             review = reviews.get(rid,{})
             uses = sorted({expiring[name] for name, unit in req if name in expiring and len(units[name]) == 1 and not (stock_units[name] | planned_units[name]) - {unit} and any(day <= expiry <= soon and qty > 0 for expiry, qty in stock[name, unit])})
-            score = (bool(review.get("disliked")), rid==avoid.get(day), -len(uses), -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
+            score = (bool(review.get("disliked")), rid==avoid.get(day), -len(uses), -votes[rid], -Fraction(covered, covered + missing + uncertain), uncertain, -review.get("preferred",0),
                      missing, -covered, recipe["title"].casefold(), rid)
             if best is None or score < best[0]:
                 best = (score, rid, recipe, req, units, covered, missing, uncertain, uses)

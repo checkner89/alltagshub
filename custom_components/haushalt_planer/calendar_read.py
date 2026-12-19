@@ -2,9 +2,12 @@
 from datetime import date,datetime
 from .meals import clean_calendar_entity
 
+MAX_CALENDAR_SOURCES=20
+MAX_CALENDAR_EVENTS=250
+
 def clean_calendar_ids(value):
-    if not isinstance(value,list) or not 1<=len(value)<=5:
-        raise ValueError("Select one to five calendars.")
+    if not isinstance(value,list) or not 1<=len(value)<=MAX_CALENDAR_SOURCES:
+        raise ValueError("Select one to twenty calendars.")
     ids=[clean_calendar_entity(x) for x in value]
     if not all(ids) or len(set(ids))!=len(ids):
         raise ValueError("Invalid calendar selection.")
@@ -32,7 +35,7 @@ def calendar_events(response,entity,*,allow_instant=False):
     if not isinstance(rows,list):
         raise ValueError("Calendar events are unavailable.")
     out=[]
-    for row in rows[:250]:
+    for row in rows[:MAX_CALENDAR_EVENTS]:
         if not isinstance(row,dict): continue
         start,end=event_date(row.get("start")),event_date(row.get("end"))
         if not start or not end: continue
