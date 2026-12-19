@@ -127,13 +127,15 @@ def validated(data,scope,current,today):
                 row['minutes']=integer(x['minutes'],0 if x.get('assignment_kind')=='device' else 1,480); row['done']=flag(x['done'])
                 if 'progress_xp' in x: row['progress_xp']=integer(x['progress_xp'],0,1000)
                 if 'progress_units' in x:
-                    units=integer(x['progress_units'],0,2880)
+                    units=integer(x['progress_units'],0,4320)
                     check(row.get('progress_xp')==(units+19)//20 and not x.get('progress_paused'))
                     row['progress_units']=units
                 if x.get('progress_paused') is True:
                     check(row.get('progress_xp')==0)
                     row['progress_paused']=True
                 if 'reward_points' in x: row['reward_points']=integer(x['reward_points'],-1,1000)
+                for field,maximum in (('xp_difficulty',2),('xp_responsibility',1)):
+                    if field in x: row[field]=integer(x[field],0,maximum)
                 if x.get('assignment_kind')=='device':
                     row['assignment_kind']='device'; row['assigned_device']=txt(x.get('assigned_device'),150)
                     row['machine_minutes']=integer(x.get('machine_minutes',0),0,1440)
@@ -312,11 +314,19 @@ def validated(data,scope,current,today):
             check(day(week).weekday()==0 and isinstance(people,dict) and len(people)<=700)
             out['xp_archive'][week]={}
             for person,value in people.items():
-                check(isinstance(value,dict) and set(value) in ({'xp','completed'},{'xp','completed','earned_points'}))
+                check(isinstance(value,dict) and {'xp','completed'}<=set(value)<={'xp','completed','earned_points','routines','completion_days'})
                 count=integer(value['completed'],1,700)
                 out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],0,count*1000),'completed':count}
                 if 'earned_points' in value:
                     out['xp_archive'][week][person]['earned_points']=integer(value['earned_points'],0,count*1000)
+                if 'routines' in value:
+                    routines=value['routines'];check(isinstance(routines,list) and len(routines)<=count)
+                    routines=[txt(x,240,True) for x in routines];check(len(set(routines))==len(routines))
+                    out['xp_archive'][week][person]['routines']=routines
+                if 'completion_days' in value:
+                    days=value['completion_days'];check(isinstance(days,dict) and len(days)<=count)
+                    dates={day(k).isoformat():integer(v,1,count) for k,v in days.items()};check(sum(dates.values())<=count)
+                    out['xp_archive'][week][person]['completion_days']=dates
     elif legacy:
         out['xp_archive']=deepcopy(current.get('xp_archive',{}))
     if 'reward_shop' in data:

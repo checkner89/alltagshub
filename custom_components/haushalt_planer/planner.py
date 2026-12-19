@@ -24,7 +24,7 @@ def reset_household(data,confirmation):
     return result
 
 def preferences(data):
-    return {'progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'progress_compare':True,'level_step':100,'xp_weighted':True,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'streak_enabled':True,'streak_target':1,'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','progress_compare','level_step','xp_weighted','xp_pool','xp_priority','xp_substitute','streak_enabled','streak_target','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
+    return {'progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','progress_compare','level_step','level_growth','xp_weighted','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 WALL_WIDGETS=('calendar','meals','shopping','weather')
@@ -138,9 +138,9 @@ def clean_preferences(value):
     for k,v in result.items():
         if k=='progress_mode':
             if v not in ('minimal','motivation','family'): raise ValueError('Ungültiger Modus.')
-        elif k in ('level_step','streak_target'):
+        elif k in ('level_step','level_growth','streak_target'):
             if isinstance(v,str) and v.isdigit() and len(v)<=5: v=result[k]=int(v)
-            limits=(10,10000) if k=='level_step' else (1,100)
+            limits={'level_step':(10,10000),'level_growth':(0,1000),'streak_target':(1,100)}[k]
             if type(v) is not int or not limits[0]<=v<=limits[1]: raise ValueError('Ungültiges Ziel.')
         elif k in ('ai_text_entity','ai_image_entity'):
             if not isinstance(v,str) or (v and not re.fullmatch(r'ai_task\.[a-z0-9_]{1,200}',v)):
@@ -465,7 +465,7 @@ def clean_checklist(value):
 def checklist_fields(task,row=None):
     points=list(task.get('checklist',[]))
     checked=(row or {}).get('checklist_done',[])
-    return {'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked],**({'reward_points':task.get('reward_points',-1)} if 'reward_points' in task or 'reward_points' in (row or {}) else {})}
+    return {'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked],**{key:task.get(key,0) for key in ('xp_difficulty','xp_responsibility') if key in task or key in (row or {})},**({'reward_points':task.get('reward_points',-1)} if 'reward_points' in task or 'reward_points' in (row or {}) else {})}
 
 def toggle_checklist(row,item,done):
     if row.get('review_pending') or closed(row) or type(done) is not bool or not isinstance(item,str) or item not in row.get('checklist',[]): raise ValueError('Ungültiger Checklistenpunkt oder geschlossene Aufgabe.')
@@ -573,6 +573,8 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
         points=x.get('reward_points',-1)
         if type(points) is not int or not -1<=points<=1000: raise ValueError('Invalid reward points')
         if points!=-1: base['reward_points']=points
+        for key,maximum in (('xp_difficulty',2),('xp_responsibility',1)):
+            if key in x: base[key]=num(x[key],0,maximum)
         if not planned:
             t.append(base)
             continue

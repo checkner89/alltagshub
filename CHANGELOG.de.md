@@ -20,6 +20,7 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Home Assistant:** Gib die Haushaltsstufe auf Wunsch für den Wochen-XP-Sensor und ein Ereignis frei.
 - **XP:** Bündelt die Zeit kurzer Aufgaben je Person und Tag vor dem Runden.
 - **XP:** Rechnet auf Wunsch je 25 % zusätzliche Zeit für hohe Priorität und Vertretung an.
+- **XP:** Erhöhe auf Wunsch den XP-Bedarf je weiterer Stufe und berücksichtige vereinbarte Schwierigkeit und Verantwortung bei der Wertung.
 - **Erfolge:** Sieh im Profil, was du erreicht hast, und wähle ein Abzeichen zum Hervorheben.
 - **Profilbilder:** Wähle ein freigeschaltetes lokales Symbol oder dein bisheriges Foto.
 - **Verlauf:** Prüfe XP und Punkte für bis zu 100 eigene erledigte Aufgaben.
@@ -31,13 +32,14 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Einkaufserfolge:** Eine abgeschlossene Einkaufsliste erfasst einen gemeinsamen Erfolgstag, ohne Artikel oder Mengen zu speichern.
 - **Rückmeldungen:** Aktiviere auf Wunsch dezente Hinweise in der App und konfiguriere Ruhezeiten.
 - **Home Assistant:** Gib persönliche Erfolgsmeldungen separat für Automationen frei.
+- **Automationen:** Erstelle YAML-Vorlagen für optionale Companion-App-Meldungen und Lichtszenen bei Haushaltsmeilensteinen, ohne automatisch Automationen anzulegen.
 
 ### Verbessert
 
 - **Kalender:** Wechsle zwischen Woche, Monat, Liste und Nach Quelle.
 - **Familienplanung:** Öffne Personen, freie Zeit und Fahrdienste in einem Menü.
 - **Filter:** Prüfe die Auswahl für Aufgaben und Termine vor dem Anwenden oder verwirf sie.
-- **Kalender:** Verwalte Quellen über den Kalenderkopf.
+- **Kalender:** Verwaltung, Aktualisierung, Import und neuer Termin liegen in Monats- und Familienansichten im Seitenkopf; das Datumsraster rückt nach oben.
 - **Feiertage:** Regionale Hinweise benötigen weniger Platz.
 - **Belohnungen:** Archiviere Angebote und stelle sie wieder her.
 - **Guthaben:** Korrigiere als berechtigte Adminperson Guthaben mit Begründung, auch für verknüpfte Mitglieder in der Benutzerverwaltung.
@@ -55,9 +57,9 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 ### Technisches
 
 - **Sicherung:** Erhält Belohnungsanfragen und zieht beim Wiederherstellen offene Anfragen zurück, um doppelte Freigaben zu vermeiden.
-
 - **Migration:** Neue Ausführungen trennen XP von einlösbaren Punkten. Bisherige Bruttowerte bleiben erhalten.
 - **Sicherung:** Die vollständige Sicherung enthält Missionsdaten und Fortschrittsoptionen.
+- **Archiv:** Erhält Routineidentitäten und erfasste Abschlusstage; ältere Einstellungssicherungen bleiben wiederherstellbar.
 - **Prüfungen:** Parallele Einlösungen und wiederholte Aufgabenabschlüsse werden zusätzlich getestet.
 
 ## 0.81.6

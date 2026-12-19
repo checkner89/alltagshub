@@ -695,6 +695,10 @@ test('automation recipes are previews with trigger, effect and undo, quoting use
  assert.match(automationRecipe('washer','sensor.washer_power','Hang laundry',t).yaml,/below: 5/);
  assert.match(automationRecipe('vacuum','','Vacuum',t).yaml,/entity_id: vacuum\.saugroboter/);
  assert.match(automationRecipe('button','event.kitchen','',t).yaml,/haushalt_planer\.add_shopping_item[\s\S]*name: "Milk"/);
+ const notification=automationRecipe('progress_notification','notify.mobile_app_phone','private task',t);
+ assert.match(notification.yaml,/event_type: alltagshub_household_milestone/);assert.match(notification.yaml,/action: notify\.mobile_app_phone/);assert.match(notification.yaml,/after: "07:00:00"/);assert.doesNotMatch(notification.yaml,/private task|person_id/);
+ const scene=automationRecipe('progress_scene','scene.celebration','',t);assert.match(scene.yaml,/action: scene\.turn_on[\s\S]*entity_id: scene\.celebration/);
+ assert.doesNotMatch(automationRecipe('progress_notification','notify.bad\ninjected','',t).yaml,/injected/);
 });
 
 import {studioTransferItems,studioTransferExport,studioTransferImport,studioPreset} from '../custom_components/haushalt_planer/static/experience-ui.js';

@@ -7,7 +7,7 @@ from copy import deepcopy
 from uuid import uuid4
 from .planner import clean_preferences
 
-KEYS=("progress_mode","progress_ha","level_step","xp_weighted","xp_pool","xp_priority","xp_substitute","streak_enabled","streak_target","planned_time","actual_time","guide_done","vacation_mode","vacations","shopping_enabled","pantry_enabled","recipes_enabled","meals_enabled","maintenance_enabled","challenges_enabled","projects_enabled","rewards_enabled","holiday_region","holiday_school","holiday_public","ha_lists","wall_idle","wall_night","wall_tasks","wall_calendar","wall_meals","wall_shopping","wall_weather","wall_forecast","wall_empty_people")
+KEYS=("progress_mode","progress_ha","progress_missions","progress_badges","progress_seasons","progress_compare","level_step","level_growth","xp_weighted","xp_pool","xp_priority","xp_substitute","xp_difficulty","xp_responsibility","streak_enabled","streak_target","planned_time","actual_time","guide_done","vacation_mode","vacations","shopping_enabled","pantry_enabled","recipes_enabled","meals_enabled","maintenance_enabled","challenges_enabled","projects_enabled","rewards_enabled","holiday_region","holiday_school","holiday_public","ha_lists","wall_idle","wall_night","wall_tasks","wall_calendar","wall_meals","wall_shopping","wall_weather","wall_forecast","wall_empty_people")
 WALL_KEYS=("wall_profiles","wall_accessibility")
 DEFAULT_RETENTION=14
 MAX_BYTES=128*1024
@@ -42,7 +42,7 @@ def validate(record):
     created=datetime.fromisoformat(record["created"])
     if created.tzinfo is None: raise ValueError("Invalid snapshot date")
     values=record["settings"]
-    if not isinstance(values,dict) or not set(values)<=set(KEYS+WALL_KEYS) or select_settings(values)!=values: raise ValueError("Invalid settings fields")
+    if not isinstance(values,dict) or not set(values)<=set(KEYS+WALL_KEYS) or {k:v for k,v in select_settings(values).items() if k in values}!=values: raise ValueError("Invalid settings fields")
     if not isinstance(record["checksum"],str) or not hmac.compare_digest(digest({k:v for k,v in record.items() if k!="checksum"}),record["checksum"]): raise ValueError("Snapshot checksum mismatch")
     return deepcopy(record)
 

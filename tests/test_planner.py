@@ -2002,8 +2002,32 @@ class Progress817Tests(unittest.TestCase):
         planner.complete_checked(self.data,self.row,False,self.today)
         self.assertEqual(self.summary()['missions'][0]['current'],0)
 
+    def test_optional_growing_level_curve_preserves_xp_and_legacy_settings(self):
+        from household_test.challenges import level_progress,challenge_analytics
+        from household_test.backup import validated,export_data
+        for base,growth in ((10,0),(10,1000),(100,25),(10000,1)):
+            for level in (1,2,3,100,100000):
+                n=level-1
+                threshold=n*base+growth*n*(n-1)//2
+                cost=base+n*growth
+                for delta in (0,cost-1):
+                    result=level_progress(threshold+delta,base,growth)
+                    self.assertEqual((result['level'],result['level_xp'],result['next_level_xp']), (level,delta,cost))
+        self.assertEqual(planner.clean_preferences({})['level_growth'],0)
+        self.row['minutes']=100
+        self.data['settings'].update(level_step=10,level_growth=10)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        personal=self.summary()['profile']
+        self.assertEqual((personal['xp'],personal['level'],personal['level_xp'],personal['next_level_xp']), (20,2,10,20))
+        self.assertEqual(self.summary()['shared']['level'],2)
+        self.assertEqual(challenge_analytics(self.data,self.today,'a')['weeks'][-1]['level'],2)
+        self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['settings']['level_growth'],10)
+        self.data['settings']['level_growth']=0
+        self.assertEqual(self.summary()['profile']['level'],3)
+        self.assertEqual(self.summary()['profile']['xp'],20)
+
     def test_invalid_configuration(self):
-        for key,value in [('level_step',0),('streak_target',True),('progress_mode','invalid'),('xp_weighted',2)]:
+        for key,value in [('level_step',0),('level_growth',-1),('level_growth',1001),('streak_target',True),('progress_mode','invalid'),('xp_weighted',2)]:
             with self.assertRaises(ValueError):planner.clean_preferences({key:value})
 
     def test_shop_archive_and_correction_history(self):
@@ -2187,6 +2211,25 @@ class Progress817Tests(unittest.TestCase):
         self.data['weeks']={}
         self.assertEqual(self.summary()['profile']['xp'],8)
 
+    def test_opt_in_difficulty_and_responsibility_preserve_awarded_xp(self):
+        from household_test.challenges import xp_basis
+        from household_test.backup import validated,export_data
+        self.row.update(minutes=480,xp_difficulty=2,xp_responsibility=1,priority='high',assignment_reason='substitute')
+        self.assertEqual(xp_basis(self.row,planner.preferences(self.data)),(1920,False))
+        self.data['settings'].update(xp_difficulty=True,xp_responsibility=True,xp_priority=True,xp_substitute=True,xp_pool=True)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.row['progress_units'],4320)
+        self.assertEqual(self.summary()['profile']['xp'],216)
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(restored['weeks'][self.key][0]['xp_difficulty'],2)
+        self.assertEqual(restored['weeks'][self.key][0]['xp_responsibility'],1)
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.data['settings'].update(xp_difficulty=False,xp_responsibility=False,xp_weighted=False,xp_pool=False)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.summary()['profile']['xp'],216)
+        for field,value in (('xp_difficulty',3),('xp_responsibility',-1)):
+            with self.assertRaises(ValueError):planner.clean([], [{'id':'t','name':'Task','planned':False,field:value}],self.today)
+
     def test_reward_availability_is_enforced_at_debit_and_restore(self):
         from household_test.rewards import change_reward,reward_summary,clean_reward_shop
         planner.complete_checked(self.data,self.row,True,self.today)
@@ -2261,6 +2304,32 @@ class Progress817Tests(unittest.TestCase):
         # Reopening an older, unprotected routine week breaks the series.
         retained[(self.today-timedelta(weeks=1)).isoformat()][0][0]['done']=False
         self.assertEqual(routine_series(self.data,self.today,retained,'a')[0]['current'],0)
+
+    def test_routine_and_unlock_date_survive_week_archiving_and_backup(self):
+        from household_test.challenges import archive_week
+        from household_test.backup import validated,export_data
+        self.data['tasks']=[{'id':'t','name':'Kitchen','mode':'weekly','days':[0],'minutes':15,'count':1,'fixed':'a'}]
+        for offset in range(4,0,-1):
+            week=(self.today-timedelta(weeks=offset)).isoformat()
+            row={**self.row,'id':'arch'+str(offset),'date':week,'done':False}
+            self.data['weeks'][week]=[row]
+            planner.complete_checked(self.data,row,True,date.fromisoformat(week))
+            archive_week(self.data,week)
+            del self.data['weeks'][week]
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.data=restored
+        profile=self.summary()['profile']
+        self.assertEqual(profile['routine_series'][0]['current'],4)
+        self.assertEqual(profile['routine_series'][0]['best'],4)
+        catalog={x['id']:x for x in profile['catalog']}
+        self.assertEqual(catalog['tasks_1']['date'],(self.today-timedelta(weeks=4)).isoformat())
+        self.assertTrue(catalog['routine']['unlocked'])
+        self.assertEqual(self.summary('b')['profile']['routine_series'],[])
+        # A legacy aggregate lacks occurrence identities and never fabricates them.
+        for entries in self.data['xp_archive'].values():
+            entries['a'].pop('routines');entries['a'].pop('completion_days')
+        self.assertEqual(self.summary()['profile']['routine_series'],[])
+        self.assertIsNone(next(x for x in self.summary()['profile']['catalog'] if x['id']=='tasks_1')['date'])
 
     def test_optional_modules_hide_history_without_resetting_it(self):
         from household_test.challenges import change_mission

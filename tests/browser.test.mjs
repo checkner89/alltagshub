@@ -401,6 +401,11 @@ try{
    const box=page.locator('[data-automation-recipes]');await box.locator('[data-settings-group]').count();await page.evaluate(()=>{for(const d of window.panel.shadowRoot.querySelectorAll('[data-settings-group="automations"]'))d.open=true});
    await box.locator('select').nth(1).selectOption('tag.door');await box.locator('select').nth(2).selectOption('Bins out');
    const yaml=await box.locator('.automation-yaml').innerText();assert.match(yaml,/tag_id: "tag\.door"/);assert.match(yaml,/task: "Bins out"/);
+   assert.equal(await box.locator('option[value="progress_notification"]').count(),0);
+   await page.evaluate(()=>{const p=window.panel;p.data.preferences= {...p.data.preferences,challenges_enabled:true,progress_mode:'family',progress_ha:true};p._hass.services.notify.mobile_app_phone={};p._hass.states['scene.celebration']={attributes:{friendly_name:'Celebration'}};p.render();p.shadowRoot.querySelector('[data-settings-group="automations"]').open=true});
+   await box.locator('select').first().selectOption('progress_notification');assert.ok(await box.locator('button.active').isDisabled());
+   await box.locator('select').nth(1).selectOption('notify.mobile_app_phone');assert.ok(await box.locator('button.active').isEnabled());assert.match(await box.locator('.automation-yaml').innerText(),/action: notify\.mobile_app_phone/);
+   await box.locator('select').first().selectOption('progress_scene');await box.locator('select').nth(1).selectOption('scene.celebration');assert.match(await box.locator('.automation-yaml').innerText(),/event_type: alltagshub_household_milestone[\s\S]*entity_id: scene\.celebration/);
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),1);
    await noOverflow(page);
    await page.evaluate(()=>{const p=window.panel;p.settingsReturnTab='dashboard';p.draft=null;p.tab='family';p.privateId='pet';p.privateRecord={id:'pet',name:'Bello',profile_type:'pet',can_manage:true,revision:0,rows:[{id:'f1',kind:'feeding',start:p.data.today+'T08:00:00',note:''}],upcoming:[],organization:{},page:0,page_size:40,total:1};p.render()});
@@ -2997,6 +3002,11 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.setViewportSize({width:393,height:852});
    await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.render()},lang);
    await auditProgressAndCalendar(page);
+   const titleTools=page.locator('.calendar-title-tools');assert.ok(await titleTools.isVisible());
+   assert.equal(await titleTools.getByRole('button',{name:lang==='de'?'Aktualisieren':'Refresh',exact:true}).count(),1);
+   assert.ok(await titleTools.locator('[data-calendar-manage] svg').isVisible());
+   for(const width of [320,393,768,1024]){await page.setViewportSize({width,height:852});await noOverflow(page)}
+   await page.setViewportSize({width:393,height:852});
    const firstWeek=await page.locator('[data-calendar-plan-day]').evaluateAll(nodes=>nodes.slice(0,7).map(n=>n.getBoundingClientRect().top));
    assert.equal(new Set(firstWeek).size,1);
    await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-open-day]').click();
@@ -3161,6 +3171,12 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-progress-mode]').selectOption('motivation');
    assert.equal(await page.evaluate(()=>window.panel.draft.preferences.progress_mode),'motivation');
    assert.equal(await page.evaluate(()=>window.panel.data.preferences.progress_mode),'family');
+   await page.locator('[data-pref="level_growth"]').fill('25');await page.locator('[data-pref="level_growth"]').blur();
+   assert.equal(await page.evaluate(()=>Number(window.panel.draft.preferences.level_growth)),25);
+   await page.locator('[data-pref="xp_difficulty"]').check();
+   await page.locator('[data-pref="xp_responsibility"]').check();
+   assert.equal(await page.evaluate(()=>window.panel.draft.preferences.xp_difficulty&&window.panel.draft.preferences.xp_responsibility),true);
+   assert.equal(await page.evaluate(()=>Boolean(window.panel.data.preferences.xp_difficulty)),false);
    await noOverflow(page);
    assert.deepEqual(errors,[]);
   }finally{await page.close()}

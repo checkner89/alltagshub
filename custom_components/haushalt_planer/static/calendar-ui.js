@@ -352,7 +352,14 @@ function renderCalendar(p,s,t){
   tabs.before(toolbar);tabs.classList.add('calendar-event-views');toolbar.append(tabs);
   renderEventFilter(p,s,t,toolbar,valid,advanced?null:filtered,name);
  }
- if(advanced)return;
+ if(advanced){
+  // The actual calendar date navigation should not compete with admin controls.
+  // Keep the utilities in the page heading when present; demo and embedded
+  // layouts without a heading retain the same controls within the planner.
+  const title=main.querySelector('.calendar-pageintro>div:first-child'),actions=calendar.querySelector('.month-tools');
+  if(title&&actions){title.parentElement.classList.add('calendar-with-title-tools');title.classList.add('calendar-title-actions');actions.classList.add('calendar-title-tools');title.append(actions)}
+  return;
+ }
  // Problems only: a quiet line under the week strip.
  let problem='';
  if(s.offline)problem=s.events?t('Offline · zuletzt geladene Termine','Offline · last loaded events'):t('Offline · Termine nicht verfügbar','Offline · events unavailable');

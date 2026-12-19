@@ -20,6 +20,7 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Home Assistant:** Optionally share the household level through the weekly XP sensor and an event.
 - **XP:** Pool short tasks by person and day before rounding.
 - **XP:** Optionally credit 25% extra time each for high priority and covering another person.
+- **XP:** Optionally increase the XP requirement for each subsequent level and include agreed task difficulty and responsibility in the score.
 - **Achievements:** Review your achievements and feature one badge on your profile.
 - **Avatars:** Use an unlocked local icon or your existing photo.
 - **History:** Check XP and points for up to 100 of your completed tasks.
@@ -31,13 +32,14 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Shopping achievements:** A completed shopping list records a shared achievement day without storing shopping items or quantities.
 - **Feedback:** Opt into brief in-app success messages and configure quiet hours.
 - **Home Assistant:** Give separate permission to share progress events with automations.
+- **Automations:** Generate optional Companion App notification and light scene recipes for household milestones without creating automations automatically.
 
 ### Improved
 
 - **Calendar:** Switch between Week, Month, List and By source.
 - **Family planning:** Open people, free time and transport from one menu.
 - **Filters:** Review or discard task and event filters before applying them.
-- **Calendar:** Manage sources from the calendar header.
+- **Calendar:** Management, refresh, import and event creation share the page heading in Month and family views, freeing space for dates.
 - **Holidays:** Regional notices take up less space.
 - **Rewards:** Archive and restore offers.
 - **Balance:** Authorised administrators can correct point balances with a reason, including for linked members through user management.
@@ -55,9 +57,9 @@ Switch between four calendar views and filter tasks and events together. Optiona
 ### Under the hood
 
 - **Backup:** Retains reward requests and cancels pending requests on restore to prevent repeat approvals.
-
 - **Migration:** New occurrences separate XP from spendable points. Previous gross earnings are preserved.
 - **Backup:** Full backups include missions and progress preferences.
+- **Archive:** Preserve routine identities and recorded completion days; older settings snapshots remain restore-compatible.
 - **Tests:** Additional checks cover concurrent redemptions and repeated task completions.
 
 ## 0.81.6

@@ -1105,6 +1105,27 @@ export const CALENDAR_PLANNER_CSS=String.raw`
  :host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x){flex-basis:204px!important}
  :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:48px!important}
 }
+/* One calendar heading, one date row, one content surface. */
+:host main .calendar-with-title-tools .calendar-title-actions:not(#x){display:flex;align-items:center;gap:4px;justify-content:space-between;flex-wrap:wrap;width:100%}
+:host main .calendar-with-title-tools .calendar-title-actions h2:not(#x){margin:0;flex:1 1 auto}
+:host main .calendar-title-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+:host main .calendar-title-tools .calendar-quick-tools{margin:0!important;gap:4px!important}
+:host main .calendar-title-tools .calendar-quick-tools .calendar-refresh-icon:not(#x){display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;color:var(--ink)!important}
+:host main .calendar-title-tools .calendar-quick-tools .calendar-refresh-icon svg{display:block!important;width:22px!important;height:22px!important;visibility:visible!important}
+:host main .calendar-title-tools .month-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+:host main .calendar-title-tools .month-action svg{width:20px;height:20px;flex:none}
+:host main .calendar-title-tools [hidden],:host main .calendar-title-tools .calendar-quick-tools .calendar-refresh-icon[hidden]:not(#x){display:none!important}
+@media(max-width:760px){
+ :host main:has(.calendar-with-title-tools) section.calendar:not(#x){padding:10px!important}
+ :host main .calendar-with-title-tools:not(#x){margin-bottom:8px!important;gap:4px!important}
+ :host main .calendar-with-title-tools .calendar-title-actions:not(#x){gap:4px}
+ :host main .calendar-title-tools .month-action:not(#x){width:44px;min-width:44px;min-height:44px;padding:0!important}
+ :host main .calendar-title-tools .month-action span{display:none}
+ :host main .calendar-with-title-tools .calendar-title-actions .hp-entry{order:2}
+ :host main .calendar .calendar-view-toolbar:not(#x){margin-block:0 6px!important}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open]):not(#x){margin:0!important;padding-block:0!important}
+}
+
 `;
 
 export const DASHBOARD_CARD_CSS = String.raw`

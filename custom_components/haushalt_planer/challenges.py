@@ -2,6 +2,7 @@
 from datetime import date,timedelta
 from .planner import monday, preferences, completion_day
 import re
+from math import isqrt
 
 XP_PER_LEVEL=100
 
@@ -35,6 +36,25 @@ def archive_week(data,key):
     """Preserve compact earned XP when planner retention removes a closed week."""
     rows=list(scored_rows(data['weeks'][key],key))
     earned=earned_by_person(rows)
+    # Closed retained weeks have no outstanding scored occurrences. Preserve
+    # one compact task identity per qualifying scheduled week, not the task name.
+    tasks={t['id'] for t in data.get('tasks',[]) if t.get('id') and t.get('mode')!='once' and not t.get('private') and t.get('visibility') not in ('private','confidential')}
+    members={p['id']:p for p in data['people']}
+    vacation=preferences(data)['vacations']
+    routines={}
+    for row,_ in rows:
+        pid=row.get('person');tid=row.get('task');day=row['date']
+        if row.get('done') and pid in earned and row.get('completed_at'):
+            completion=completion_day(row).isoformat()
+            dates=earned[pid].setdefault('completion_days',{})
+            dates[completion]=dates.get(completion,0)+1
+        if row.get('one_time') or tid not in tasks or pid not in members:continue
+        options=data.get('progress_preferences',{}).get(pid,{})
+        if key in options.get('pauses',[]) or any(p['start']<=day<=p['end'] for p in [*vacation,*members[pid].get('absences',[])]):continue
+        routines.setdefault(pid,{}).setdefault(tid,[]).append(row.get('done') is True)
+    for pid,groups in routines.items():
+        qualified=sorted(tid for tid,done in groups.items() if all(done))
+        if qualified:earned[pid]['routines']=qualified
     if earned or key in data.get('xp_archive',{}):
         data.setdefault('xp_archive',{})[key]=earned
 
@@ -43,7 +63,9 @@ def xp_basis(row,cfg):
     if not cfg['xp_weighted']:return 20,False
     priority=cfg.get('xp_priority') and row.get('priority')=='high'
     substitute=cfg.get('xp_substitute') and row.get('assignment_reason')=='substitute'
-    return row['minutes']*(4+int(bool(priority))+int(bool(substitute))),cfg.get('xp_pool',False)
+    difficulty=row.get('xp_difficulty',0) if cfg.get('xp_difficulty') else 0
+    responsibility=row.get('xp_responsibility',0) if cfg.get('xp_responsibility') else 0
+    return row['minutes']*(4+int(bool(priority))+int(bool(substitute))+difficulty+responsibility),cfg.get('xp_pool',False)
 
 def progress_rows(rows,cfg):
     # Assign the marginal XP of a daily pool to each occurrence. Pending rows
@@ -70,8 +92,15 @@ def totals(items):
     target=(planned*4+4)//5
     return {'points':earned,'possible':planned,'target':target,'completed':completed,'goal_met':target>0 and earned>=target}
 
-def level_progress(xp,step):
-    return {'xp':xp,'level':1+xp//step,'level_xp':xp%step,'next_level_xp':step}
+def level_progress(xp,step,growth=0):
+    # Cost of level n is step + (n-1)*growth. Invert the triangular
+    # progression in constant time, including arbitrarily large archives.
+    if growth:
+        b=2*step-growth
+        passed=max(0,(isqrt(b*b+8*growth*xp)-b)//(2*growth))
+    else:passed=xp//step
+    spent=passed*step+growth*passed*(passed-1)//2
+    return {'xp':xp,'level':1+passed,'level_xp':xp-spent,'next_level_xp':step+passed*growth}
 
 def progress_history(data,today,retained):
     current=monday(today).isoformat()
@@ -105,8 +134,8 @@ def weekly_series(weeks,today,minimum,person=None,pauses=(),grace=False):
 def routine_series(data,today,retained,person=None,pauses=()):
     """Count successful scheduled weeks for recurring tasks, never app visits.
 
-    Unscheduled and protected weeks are neutral. Only retained occurrence
-    records support this drill-down; older aggregate XP lacks task identity.
+    Unscheduled and protected weeks are neutral. Archived routine identities
+    preserve observed successes; legacy archives without them remain neutral.
     """
     current=monday(today).isoformat()
     tasks={t['id']:t['name'] for t in data.get('tasks',[]) if t.get('id') and t.get('name') and t.get('mode')!='once'
@@ -114,12 +143,19 @@ def routine_series(data,today,retained,person=None,pauses=()):
     members={p['id']:p for p in data['people']}
     periods=[(p['start'],p['end']) for p in pauses]
     states={}
-    for week,items in sorted(retained.items()):
+    archive=data.get('xp_archive',{})
+    for week in sorted(set(retained)|set(archive)):
+        if week>current:continue
         grouped={}
-        for row,_ in items:
+        if week not in retained:
+            for pid,value in archive[week].items():
+                if pid not in members or person and pid!=person:continue
+                for tid in value.get('routines',[]):
+                    if tid in tasks:grouped[tid]=[True]
+        for row,_ in retained.get(week,[]):
             pid=row.get('person');tid=row.get('task');day=row['date']
             if tid not in tasks or not pid or pid not in members or person and pid!=person or row.get('one_time'):continue
-            if any(a<=day<=b for a,b in periods) or any(p['start']<=day<=p['end'] for p in members[pid].get('absences',[])):continue
+            if week in data.get('progress_preferences',{}).get(pid,{}).get('pauses',[]) or any(a<=day<=b for a,b in periods) or any(p['start']<=day<=p['end'] for p in members[pid].get('absences',[])):continue
             grouped.setdefault(tid,[]).append(row.get('done') is True)
         for tid,done in grouped.items():
             state=states.setdefault(tid,{'current':0,'best':0,'recorded':0})
@@ -129,7 +165,7 @@ def routine_series(data,today,retained,person=None,pauses=()):
                 state['best']=max(state['best'],state['current'])
     return [{'id':tid,'title':tasks[tid],**state} for tid,state in sorted(states.items(),key=lambda x:(-x[1]['current'],tasks[x[0]].casefold())) if state['recorded']]
 
-def profile(weeks,person_id,step):
+def profile(weeks,person_id,step,growth=0):
     xp=completed=points=0
     history=[]
     for key in sorted(weeks):
@@ -138,9 +174,9 @@ def profile(weeks,person_id,step):
         xp+=value['xp']
         completed+=value['completed']
         points+=value.get('earned_points',value['xp'])
-        history.append({'week':key,'xp':value['xp'],'tasks':value['completed'],'level':1+xp//step,
+        history.append({'week':key,'xp':value['xp'],'tasks':value['completed'],'level':level_progress(xp,step,growth)['level'],
                         'points':value.get('earned_points',value['xp'])})
-    return {**level_progress(xp,step),'completed':completed,'earned_points':points,'history':history[-52:]}
+    return {**level_progress(xp,step,growth),'completed':completed,'earned_points':points,'history':history[-52:]}
 
 PROFILE_ICONS={'photo':1,'house':1,'leaf':2,'mountain':5,'star':10,'crown':20,'compass':50}
 
@@ -205,7 +241,15 @@ def activity_catalog(data,today,person,retained,summary,goals,missions):
             if all(active.get(tid) and all(r.get('done') for r in active[tid]) for tid in group):
                 projects.append(group)
     done=summary['completed']
-    dates=sorted(filter(None,(stamp(r) for r in own)))
+    dates=list(filter(None,(stamp(r) for r in own)))
+    for week,entries in data.get('xp_archive',{}).items():
+        if week in retained or week>monday(today).isoformat():continue
+        value=entries.get(person,{})
+        for day,count in value.get('completion_days',{}).items():
+            if day<=today.isoformat():dates.extend([day]*count)
+        for rid in value.get('routines',[]):
+            if rid in known and known[rid].get('mode')!='once':runs.setdefault(rid,set()).add(week)
+    dates.sort()
     for n,rarity in zip(TASK_MILESTONES,(0,0,1,1,2,3,3,4)):
         add('tasks_'+str(n),'tasks',rarity,done,n,dates[n-1] if len(dates)==done and done>=n else None)
     add('full_week','tasks',2,len(full),day=min(full,default=None))
@@ -228,7 +272,7 @@ def challenge_summary(data, today, person_id='',signals=None):
     start=monday(today); current=start.isoformat()
     retained={key:list(scored_rows(items,key)) for key,items in data.get('weeks',{}).items() if key<=current}
     weeks=progress_history(data,today,retained)
-    step=cfg['level_step']
+    step=cfg['level_step']; growth=cfg['level_growth']
     history=[]
     for offset in range(3,-1,-1):
         key=(start-timedelta(weeks=offset)).isoformat()
@@ -240,7 +284,7 @@ def challenge_summary(data, today, person_id='',signals=None):
     if member:
         own=totals([(row,xp) for row,xp in rows if row.get('person')==person_id])
         own['achievements']=[key for key,condition in (('first',own['completed']>=1),('five',own['completed']>=5),('ten',own['completed']>=10),('goal',own['goal_met'])) if condition] if cfg['progress_badges'] else []
-        personal_profile={'name':member.get('name',''),'badges_enabled':cfg['progress_badges'],**profile(weeks,person_id,step)}
+        personal_profile={'name':member.get('name',''),'badges_enabled':cfg['progress_badges'],**profile(weeks,person_id,step,growth)}
         options=data.get('progress_preferences',{}).get(person_id,{})
         personal_profile['options']={**{k:v for k,v in options.items() if k!='pauses'},'pause_week':current in options.get('pauses',[])}
         pauses=[{'start':week,'end':(date.fromisoformat(week)+timedelta(days=6)).isoformat()} for week in options.get('pauses',[])]
@@ -263,7 +307,7 @@ def challenge_summary(data, today, person_id='',signals=None):
         goal['complete']=goal['target']>0 and goal['current']>=goal['target']
     shared=None
     if cfg['progress_mode']=='family':
-        shared=level_progress(sum(v['xp'] for people in weeks.values() for v in people.values()),step)
+        shared=level_progress(sum(v['xp'] for people in weeks.values() for v in people.values()),step,growth)
         if cfg['streak_enabled']:
             shared['series']=weekly_series(weeks,today,cfg['streak_target'],pauses=cfg['vacations'])
             if member:shared['routine_series']=routine_series(data,today,retained,pauses=cfg['vacations'])
@@ -289,7 +333,7 @@ def challenge_summary(data, today, person_id='',signals=None):
         for pid in consent:
             xp=sum(entries.get(pid,{}).get('xp',0) for entries in weeks.values())
             tasks=sum(entries.get(pid,{}).get('completed',0) for entries in weeks.values())
-            markers={('level_up',1+xp//step)}
+            markers={('level_up',level_progress(xp,step,growth)['level'])}
             if cfg['progress_badges']:markers.add(('achievement_unlocked',sum(tasks>=n for n in TASK_MILESTONES)))
             if cfg['rewards_enabled']:
                 redeemed=data.get('reward_shop',{}).get(pid,{}).get('redemptions',[])
@@ -297,7 +341,7 @@ def challenge_summary(data, today, person_id='',signals=None):
                 # New requests are appended to the account-bound approval ledger.
                 requested=[row for rows in data.get('child_reward_requests',{}).values() for row in rows if row['person']==pid]
                 if requested:markers.add(('reward_requested',requested[-1]['id']))
-            signals[('person',pid,step,cfg['rewards_enabled'])]=markers
+            signals[('person',pid,step,growth,cfg['rewards_enabled'])]=markers
         for item in (data.get('missions',[]) if cfg['progress_missions'] else []):
             if item['status'] not in ('active','paused') or not set(item['participants'])<=consent:continue
             key=('mission',item['id'])
@@ -327,12 +371,12 @@ def challenge_analytics(data,today,person_id=''):
             values=archive[key]
             own=values.get(person_id,{})
             earned[key]={'team_xp':sum(v['xp'] for v in values.values()),'team_tasks':sum(v['completed'] for v in values.values()),'goal':None,'personal_xp':own.get('xp',0) if personal else None,'personal_tasks':own.get('completed',0) if personal else None}
-    step=preferences(data)['level_step']
+    step=cfg['level_step']; growth=cfg['level_growth']
     cumulative=0
     levels={}
     for key,v in earned.items():
         cumulative+=v['personal_xp'] or 0
-        levels[key]=1+cumulative//step if personal else None
+        levels[key]=level_progress(cumulative,step,growth)['level'] if personal else None
     def aggregate(keys):
         rows=[earned[k] for k in keys if k in earned]
         return {'recorded':len(rows),'team_xp':sum(v['team_xp'] for v in rows),'team_tasks':sum(v['team_tasks'] for v in rows),'goals_met':sum(v['goal'] is True for v in rows),'goals_recorded':sum(v['goal'] is not None for v in rows),'personal_xp':sum(v['personal_xp'] for v in rows) if personal else None,'personal_tasks':sum(v['personal_tasks'] for v in rows) if personal else None}
