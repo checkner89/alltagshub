@@ -1651,7 +1651,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  assert.equal(await page.locator('.calendar-event-list-row').count(),30);
  assert.equal(await page.evaluate(()=>window.calendarCalls.length),requestCount);
  assert.equal(await page.evaluate(()=>localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)),savedSelection);
- await page.locator('[data-calendar-event-view="week"]').click();
+ await page.locator('[data-calendar-plan-mode="week"]').click();
  await noOverflow(page);
  if(!await page.locator('[data-calendar-filter-reset]').isVisible())await page.locator('.calendar-event-filter > summary').click();await page.locator('[data-calendar-filter-reset]').click();
  await page.locator('[data-calendar-more]').click();
@@ -2019,7 +2019,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.locator('.calendar-event-list-group h3').textContent(),'Home events');
    await noOverflow(page);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-sources-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
-   await page.locator('[data-calendar-event-view="week"]').click();
+   await page.locator('[data-calendar-plan-mode="week"]').click();
    assert.equal(await page.locator('.calendar-event-list').count(),0);
    assert.equal(await page.locator('.calendar-event').count(),1);
    assert.equal(await page.locator('.calendar-settings').count(),0);
