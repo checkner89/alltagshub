@@ -185,13 +185,22 @@ def finance_detail(book,payload,now):
 
 def detail(data,module,user,payload,now):
     record=require(collection(data,module),payload.get("id"),user)
-    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","templates","members","reminder_sent","splits","settlements","opening_balances","shared_ledger_archive")}
+    base={k:deepcopy(v) for k,v in record.items() if k not in ("events","entries","budgets","contracts","goals","templates","members","reminder_sent","splits","settlements","opening_balances","shared_ledger_archive","budget_reviews")}
     base["can_manage"]=record["owner"]==user
     if base["can_manage"]:
         base["members"]=deepcopy(record.get("members",[]))
         if module=="finance" and record.get("shared_ledger_archive"):
             base["archive_participants"]=deepcopy(record["shared_ledger_archive"]["participants"])
-    return {**base,**(family_detail(record,payload,now) if module=="family" else finance_detail(record,payload,now))}
+    view={**base,**(family_detail(record,payload,now) if module=="family" else finance_detail(record,payload,now))}
+    if module=="finance" and base["can_manage"]:
+        # These milestones never enter shared XP, HA events, or household records.
+        reviews=record.get('budget_reviews',[])
+        view['private_milestones']=[
+            {'id':'savings','current':sum(g['saved']>=g['amount'] for g in record['goals'].values()),'target':1},
+            {'id':'budget','current':len({b['month'] for b in record['budgets'].values()}),'target':1},
+            {'id':'budget_review','current':len(reviews),'target':3}]
+        view['budget_reviewed']=view['month'] in reviews
+    return view
 
 def mutate(data,module,payload,user,active_users,now):
     if user not in active_users: raise PermissionError("Inactive user")
@@ -222,6 +231,17 @@ def mutate(data,module,payload,user,active_users,now):
                 record["revision"]+=1
                 return True
             return change_finance(data,payload,user,active_users)
+        if area=="budget_review":
+            record=require(collection(data,module),payload.get('book_id'),user,True)
+            expected_revision(record,payload)
+            month=text(payload.get('month'),7,True)
+            day(month+'-01')
+            if payload.get('action')!='review' or payload.get('confirmation')!='BUDGET_REVIEWED' or month>now.date().isoformat()[:7] or not any(b['month']==month for b in record['budgets'].values()):raise ValueError('Review an existing budget first')
+            reviews=record.setdefault('budget_reviews',[])
+            if month in reviews:return False
+            if len(reviews)>=1200:raise ValueError('Review history full')
+            reviews.append(month);reviews.sort();record['revision']+=1
+            return True
         if area=="ledger_archive": return activate_archive(data,payload,user)
         if area=="opening_balance": return change_opening_balance(data,payload,user)
         if area=="split": return change_split(data,payload,user)
@@ -288,6 +308,9 @@ def restore_record(data,module,user,active_users,doc,now):
         if not isinstance(opening,dict) or len(opening)>1200: raise ValueError("Invalid opening balances")
         for month,amount in opening.items():
             change_opening_balance(data,{"book_id":rid,"revision":record["revision"],"action":"set","month":month,"amount":amount},user)
+        reviews=source.get('budget_reviews',[])
+        if not isinstance(reviews,list) or len(reviews)>1200 or any(not isinstance(m,str) or len(m)!=7 or day(m+'-01')!=m+'-01' for m in reviews) or len(set(reviews))!=len(reviews):raise ValueError('Invalid review history')
+        if reviews:record['budget_reviews']=sorted(reviews)
         if "shared_ledger_archive" in source:
             record["shared_ledger_archive"]=clean_archive(record,source["shared_ledger_archive"])
     return rid

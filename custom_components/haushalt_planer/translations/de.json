@@ -53,13 +53,13 @@
         "name": "Alltagshub Abgelaufene Vorräte"
       },
       "weekly_xp": {
-        "name": "Alltagshub Wochen-XP"
+        "name": "Alltagshub Wochen-Hubits"
       },
       "weekly_xp_goal": {
-        "name": "Alltagshub Wochen-XP-Ziel"
+        "name": "Alltagshub Wochen-Hubits-Ziel"
       },
       "challenges_completed": {
-        "name": "Alltagshub Erreichte Challenges"
+        "name": "Alltagshub Abgeschlossene Missionen"
       },
       "reminders_due_by_date": {
         "name": "Alltagshub Offene Erinnerungen bis heute"

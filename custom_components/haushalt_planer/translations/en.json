@@ -53,13 +53,13 @@
         "name": "Alltagshub Expired stock"
       },
       "weekly_xp": {
-        "name": "Alltagshub Weekly XP"
+        "name": "Alltagshub Weekly Hubits"
       },
       "weekly_xp_goal": {
-        "name": "Alltagshub Weekly XP goal"
+        "name": "Alltagshub Weekly Hubits goal"
       },
       "challenges_completed": {
-        "name": "Alltagshub Completed challenges"
+        "name": "Alltagshub Completed missions"
       },
       "reminders_due_by_date": {
         "name": "Alltagshub Open reminders through today"

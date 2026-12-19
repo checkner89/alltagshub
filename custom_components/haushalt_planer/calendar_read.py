@@ -28,6 +28,12 @@ def event_date(value):
     except ValueError:
         return None
 
+def event_visibility(private,visibility):
+    """Only mark explicit provider metadata. An absent flag is not consent."""
+    if private is True or visibility in ('private','confidential'):return {'private':True}
+    if private is False or visibility in ('public','shared'):return {'private':False}
+    return {}
+
 def calendar_events(response,entity,*,allow_instant=False):
     if not isinstance(response,dict):
         raise ValueError("Calendar response is invalid.")
@@ -44,7 +50,7 @@ def calendar_events(response,entity,*,allow_instant=False):
             if date.fromisoformat(end)<=date.fromisoformat(start): continue
         elif datetime.fromisoformat(end)<datetime.fromisoformat(start) or (not allow_instant and datetime.fromisoformat(end)==datetime.fromisoformat(start)): continue
         summary=row.get("summary","")
-        out.append({"calendar":entity,"start":start,"end":end,"summary":summary[:250] if isinstance(summary,str) else ""})
+        out.append({**event_visibility(row.get("private"),row.get("visibility")),"calendar":entity,"start":start,"end":end,"summary":summary[:250] if isinstance(summary,str) else ""})
     return out
 
 

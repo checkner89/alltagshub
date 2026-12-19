@@ -36,7 +36,7 @@ BINARY_DEFS=(
     ('vacation_mode','urlaubsmodus','mdi:beach'),
 )
 
-def metrics(data,today):
+def metrics(data,today,signals=None):
     p=preferences(data); day=today.isoformat(); week=monday(today).isoformat()
     weeks=data.get('weeks',{})
     current=[r for r in weeks.get(week,[]) if not r.get('skipped')]
@@ -75,6 +75,42 @@ def metrics(data,today):
         result['next_meal']=(recipes.get(meal['recipe_id'],meal['title'])[:255] if meal else None)
         result['next_meal_date']=date.fromisoformat(meal['date']) if meal else None
     if p['challenges_enabled']:
-        challenge=challenge_summary(data,today)
+        challenge=challenge_summary(data,today,signals=signals)
+        if p['progress_ha'] and challenge.get('shared'):
+            shared=challenge['shared']
+            result['progress_attributes']={'household_level':shared['level'],'household_xp':shared['xp'],
+                'xp_remaining':shared['next_level_xp']-shared['level_xp'],**shared.get('automation',{})}
+            if 'series' in shared:result['progress_attributes']['household_series']=shared['series']['current']
         result.update(weekly_xp=challenge['household']['points'],weekly_xp_goal=challenge['household']['target'],challenges_completed=sum(g['complete'] for g in challenge['goals']),weekly_goal_met=challenge['household']['goal_met'])
     return result
+
+
+def household_milestone(runtime, previous, current):
+    """Emit once per newly reached level, including across undo/redo within this session."""
+    if not current:
+        runtime.pop('highest_household_level',None)
+        return None
+    level=current['household_level']
+    high=runtime.get('highest_household_level',level if not previous else previous['household_level'])
+    runtime['highest_household_level']=max(high,level)
+    if previous and level>high and current['household_xp']>previous['household_xp']:
+        return {'level':level}
+    return None
+
+
+def progress_events(runtime,signals):
+    """Compare consent-scoped markers. Never emit account, title, amount or task details."""
+    previous=runtime.get('progress_signals',{})
+    events=set()
+    next_state={}
+    for key,markers in signals.items():
+        seen=previous.get(key,{})
+        state=dict(seen)
+        for kind,value in markers:
+            if key in previous:
+                if isinstance(value,int) and value>seen.get(kind,0):events.add('alltagshub_'+kind)
+                if isinstance(value,str) and value!=seen.get(kind):events.add('alltagshub_'+kind)
+            state[kind]=max(value,seen.get(kind,0)) if isinstance(value,int) else value
+        next_state[key]=state
+    runtime['progress_signals']=next_state
+    return sorted(events)

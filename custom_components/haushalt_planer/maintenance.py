@@ -148,6 +148,8 @@ def change_maintenance(data,payload,today,actor=''):
             item.pop('counter_triggered',None)
         item['history']=(item['history']+[history])[-MAX_HISTORY:]
         item['history_count']+=1
+        from .progress_evidence import record_activity
+        record_activity(data,'maintenance',item['id']+':'+history['scheduled_due']+':'+done.isoformat(),done,row=item)
         if due: item['due']=due
         else: item['completed']=True
     elif action=='maintenance_delete':

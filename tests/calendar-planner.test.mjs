@@ -17,3 +17,24 @@ test('availability respects two members, time zone, all-day events and incomplet
  assert.deepEqual(commonFreeSlots({...base,rows:[{calendar:'calendar.b',start:'2027-01-08',end:'2027-01-09'}]}),[]);
  assert.deepEqual(commonFreeSlots({...base,mapping:{p:['calendar.a'],q:[]}}),[]);
 });
+
+test('calendar redesign retains explicit filter discard and accessible navigation hooks',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const ui=await readFile(new URL('../custom_components/haushalt_planer/static/calendar-ui.js',import.meta.url),'utf8');
+ const planner=await readFile(new URL('../custom_components/haushalt_planer/static/calendar-planner.js',import.meta.url),'utf8');
+ assert.match(ui,/calendarFilterCancel/);
+ assert.match(ui,/s\.filterDraft=\{\.\.\.filter\}/);
+ assert.match(ui,/Terminansicht und Filter/);
+ assert.match(planner,/familyMenuOpen/);
+ assert.match(planner,/focus\(\{preventScroll:true\}\)/);
+});
+
+test('calendar filters never widen the source allowlist and respect the person mapping',async()=>{
+ const {calendarProjection}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
+ const panel={filter:'p',dashboardLayout:{calendars:{people:{p:['calendar.work','calendar.denied']}}}};
+ const rows=[{calendar:'calendar.work',summary:'Work',private:false},{calendar:'calendar.denied',summary:'Other'},{calendar:'calendar.home',summary:'Home'},{calendar:'calendar.work',summary:'Personal',private:true}];
+ const allowed=['calendar.home','calendar.work'];
+ assert.deepEqual(calendarProjection(panel,rows,{scope:'private'},allowed),[rows[3]]);
+ assert.deepEqual(calendarProjection(panel,rows,{scope:'shared'},allowed),[rows[0]]);
+ assert.deepEqual(calendarProjection(panel,rows,{kind:'tasks'},allowed),[]);
+});

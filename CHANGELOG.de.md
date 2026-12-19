@@ -2,6 +2,80 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.7
+
+Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termine gemeinsam ein. Mit optionalen Missionen könnt ihr euch Ziele setzen und eure Fortschritte verfolgen.
+
+### Neu
+
+- **Fortschritt:** Wähle Minimal, Motivation oder Family Game oder schalte den Bereich aus. Erfolge, Missionen, saisonale Vorschläge, Wochenserien und freiwillige Vergleiche kannst du auch separat abschalten.
+- **Profil:** Verfolge deine Hubits, dein Alltagslevel und deine Meilensteine.
+- **Haushalt:** Sieh in Family Game eure gemeinsame Stufe und dokumentierte Erfolge.
+- **Erfolgsserie:** Wähle tägliche, wöchentliche oder monatliche Ziele, pausiere bei Bedarf und nutze optional eine Kulanzregel.
+- **Routinenserien:** Verfolge Erfolge wiederkehrender Aufgaben anhand der gespeicherten, eingeplanten Wochen.
+- **Missionen:** Vereinbare ein persönliches oder gemeinsames Aufgabenziel mit einem Zeitraum und optionalem Raum.
+- **Saison:** Aktiviere lokale Missionsvorschläge und wähle separat, ob Feiertage dazugehören.
+- **Startseite:** Wähle aus neun zusätzlichen Widgets für Fortschritt und Belohnungen.
+- **Kinderdashboard:** Zeige in Family Game den eigenen Fortschritt und gemeinsame Einladungen.
+- **Home Assistant:** Gib Haushaltsstufe, Erfolgsserie und Anzahl freigegebener gemeinsamer Missionen auf Wunsch über den vorhandenen Wochen-Hubits-Sensor und Ereignisse frei.
+- **Hubits:** Wähle einen festen Hubits-Wert pro Aufgabe oder behalte die zeitbasierte Wertung.
+- **Hubits:** Bündelt die Zeit kurzer Aufgaben je Person und Tag vor dem Runden.
+- **Hubits:** Rechnet auf Wunsch je 25 % zusätzliche Zeit für hohe Priorität und Vertretung an.
+- **Hubits:** Erhöhe auf Wunsch den Hubits-Bedarf je weiterer Stufe und berücksichtige vereinbarte Schwierigkeit und Verantwortung bei der Wertung.
+- **Meilensteine:** Sieh im Profil, was du erreicht hast, und wähle ein Abzeichen zum Hervorheben.
+- **Profilbilder:** Wähle ein freigeschaltetes lokales Symbol oder dein bisheriges Foto.
+- **Verlauf:** Prüfe Hubits und Punkte für bis zu 100 eigene erledigte Aufgaben.
+- **Zielvorschläge:** Erhalte passende Wochenzielvorschläge aus offenen Aufgaben, Routinen und aktiven gemeinsamen Haushaltsmodulen, ohne KI.
+- **Missionen:** Ersetze eine laufende persönliche Mission und behalte die alte im Verlauf.
+- **Missionen:** Nutze auch erfasste Koch-, Planungs-, Vorrats- und Wartungsaktivitäten als Ziel.
+- **Belohnungen:** Lege Art und Gültigkeitszeitraum einer Belohnung fest.
+- **Vereinbarte Belohnungen:** Weise verknüpften Erwachsenenkonten Angebote zu, fordere optional eine Freigabe und ziehe Anfragen vor der Punktebuchung zurück.
+- **Einkaufserfolge:** Eine abgeschlossene Einkaufsliste erfasst einen gemeinsamen Erfolgstag, ohne Artikel oder Mengen zu speichern.
+- **Rückmeldungen:** Aktiviere auf Wunsch dezente Hinweise in der App und konfiguriere Ruhezeiten.
+- **Home Assistant:** Gib persönliche Erfolgsmeldungen separat für Automationen frei.
+- **Automationen:** Erstelle YAML-Vorlagen für optionale Companion-App-Meldungen und Lichtszenen bei Haushaltsmeilensteinen, ohne automatisch Automationen anzulegen.
+
+- **Erfolgswelt:** Hubits ersetzen den bisherigen Begriff XP. Ihr vorhandener Wert bleibt erhalten und ist von einlösbaren Belohnungspunkten getrennt.
+- **Hubits-Boni:** Vereinbart optional einen Bonus für Wochenziele und Erfolgsserien. Gutschriften sind nachvollziehbar und unabhängig von Belohnungspunkten.
+- **Alltagslevel:** Legt Titel und Schwellen zentral in Deutsch und Englisch fest.
+- **Missionen:** Wähle Tag, Woche, Monat, Saison oder einen Zeitraum bis 366 Tage. Adminpersonen können einen gemeinsamen Bonus und individuelle, wiederholbare Meilensteinabzeichen festlegen.
+- **Vorräte:** Bestätige eine Inventur nach Prüfung aller Bestände des gewählten Lagerorts.
+- **Essensplan:** Erfasse vollständig geplante Wochenmenüs und bestätige tatsächlich verwendete Reste.
+- **Meilensteine:** Erfasse Morgen- und Abendroutinen, Kochaktivitäten, Inventuren und belegte Projekte sowie vollständig erledigte Raumwochen und erreichte Wochenziele, auch nach Archivierung. Private Finanzmeilensteine bleiben im eigenen Haushaltsbuch.
+- **Belohnungswelt:** Verteile ein gemeinsames Katalogangebot an ausgewählte Mitglieder mit getrennten Guthaben und Freigaben.
+- **Profile:** Löse kosmetische Avatar-Elemente oder einen Profilrahmen ein. Kinder sehen ihre eigenen Einladungen und können freigeschaltete Avatare wählen. Die Demo zeigt das produktive Kinderdashboard mit fiktiven Daten.
+- **Saison:** Wähle die erlaubten saisonalen Missionsvorschläge einzeln.
+- **Benachrichtigungen:** Aktiviere neutrale Erfolgsmeldungen über deinen vorhandenen Companion-App-Erinnerungsdienst.
+
+### Verbessert
+
+- **Kalender:** Wechsle zwischen Woche, Monat, Liste und Nach Quelle.
+- **Familienplanung:** Öffne Personen, gemeinsame Aufgabenplanung, freie Zeit und Fahrdienste in einem Menü.
+- **Filter:** Prüfe die Auswahl für Aufgaben und Termine vor dem Anwenden oder verwirf sie.
+- **Kalender:** Ansichten und Filter stehen immer über der Datumsnavigation. Verwaltung und Aktualisierung liegen in allen Ansichten im Seitenkopf; Import und neuer Termin ergänzen Monats- und Familienansichten.
+- **Kalender:** Leere Tage belegen auf Smartphones nur eine kompakte Zeile, damit geplante Einträge stärker auffallen.
+- **Feiertage:** Regionale Hinweise benötigen weniger Platz.
+- **Belohnungen:** Archiviere Angebote und stelle sie wieder her.
+- **Guthaben:** Korrigiere als berechtigte Adminperson Guthaben mit Begründung, auch für verknüpfte Mitglieder in der Benutzerverwaltung.
+- **Statistik:** Vergleiche zusätzlich die letzten drei Kalenderjahre nach Wochenbeginn.
+- **Hilfe:** Tour und FAQ erklären Filter, Hubits und Missionen.
+- **Monat:** Wähle im Sieben-Tage-Raster ein Datum, um Termine und gespeicherte Aufgaben darunter zu sehen, auch ohne Kalenderintegration.
+- **Listenansichten:** Sieh berechtigte Aufgaben neben Terminen, auch in der Gruppierung nach Kalenderquelle.
+- **Missionen:** Neu erledigte Aufgaben zählen anhand des tatsächlichen Abschlusstages, auch nachgeholte Aufgaben.
+
+### Behoben
+
+- **Kalender:** Die Familienplanung behält ihren Menüzustand beim Neuzeichnen.
+- **Tastatur:** Nach dem Ansichtswechsel bleibt der Fokus auf der gewählten Ansicht.
+
+### Technisches
+
+- **Sicherung:** Erhält Belohnungsanfragen und zieht beim Wiederherstellen offene Anfragen zurück, um doppelte Freigaben zu vermeiden.
+- **Migration:** Neue Ausführungen trennen Hubits von einlösbaren Punkten. Bisherige Bruttowerte bleiben erhalten.
+- **Sicherung:** Die vollständige Sicherung enthält Missionsdaten und Fortschrittsoptionen.
+- **Archiv:** Erhält Routineidentitäten und erfasste Abschlusstage; ältere Einstellungssicherungen bleiben wiederherstellbar.
+- **Prüfungen:** Parallele Einlösungen und wiederholte Aufgabenabschlüsse werden zusätzlich getestet.
+
 ## 0.81.6
 
 Plant Termine, Aufgaben und Mahlzeiten gemeinsam. Übernehmt Einkäufe nach der Prüfung und behaltet die Kosten eurer Geräte und Projekte im Blick.

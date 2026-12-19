@@ -23,11 +23,11 @@ class HouseholdMetric(Entity):
         return self._rt.get('metrics',{}).get(self._key)
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
-        self._last=(self.available,self.metric_value)
+        self._last=(self.available,self.metric_value,self._rt.get('metrics',{}).get('progress_attributes') if self._key=='weekly_xp' else None)
         self.async_on_remove(async_dispatcher_connect(self.hass,SIGNAL,self._updated))
     @callback
     def _updated(self):
-        value=(self.available,self.metric_value)
+        value=(self.available,self.metric_value,self._rt.get('metrics',{}).get('progress_attributes') if self._key=='weekly_xp' else None)
         if value!=self._last:
             self._last=value
             self.async_write_ha_state()

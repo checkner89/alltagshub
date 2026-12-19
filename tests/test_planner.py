@@ -1782,7 +1782,7 @@ class GamificationIntegrationTests(unittest.TestCase):
         data['weeks'][key]=[{'id':'r','person':'a','date':key,'minutes':20,'done':True}]
         m=metrics(data,today)
         self.assertEqual((m['weekly_xp'],m['weekly_xp_goal'],m['challenges_completed'],m['weekly_goal_met']),(4,4,3,True))
-        self.assertIn('4/4 XP',planner.reminder_jobs(data,today,'08:00')[0]['message'])
+        self.assertIn('4/4 Hubits',planner.reminder_jobs(data,today,'08:00')[0]['message'])
         data['reminder_sent']={'a:daily':key}
         self.assertEqual(planner.reminder_jobs(data,today,'08:00'),[])
         data['reminder_sent']={}
@@ -1924,3 +1924,898 @@ class SmartReminderTests(unittest.TestCase):
 
 class AuditR3Tests(unittest.TestCase):
     setUp = PlannerTests.setUp
+
+class Progress817Tests(unittest.TestCase):
+    def setUp(self):
+        self.today=date(2026,12,14)
+        self.key=self.today.isoformat()
+        self.data=planner.initial()
+        self.data['settings']={'challenges_enabled':True,'rewards_enabled':True,'progress_mode':'family'}
+        self.row={'id':'occ1','task':'t','name':'Kitchen','person':'a','date':self.key,'minutes':15,'done':False,'reward_points':125}
+        self.data.update(people=[{'id':k,'name':k,'days':list(range(7))} for k in ('a','b')],weeks={self.key:[self.row]})
+
+    def summary(self,person='a'):
+        from household_test.challenges import challenge_summary
+        return challenge_summary(self.data,self.today,person)
+
+    def test_hubits_mission_bonus_is_split_reversible_and_never_spent(self):
+        from household_test.challenges import change_mission,reconcile_missions,challenge_analytics
+        from household_test.backup import validated,export_data
+        from household_test.rewards import change_reward,reward_summary
+        proposal=dict(op='create',title='Kitchen team',revision=0,target=1,participants=['a','b'],
+            start=self.key,end=self.key,period='daily',badge='Team',bonus_xp=25,bonus_points=10)
+        with self.assertRaises(PermissionError):change_mission(self.data,proposal,self.today,'a')
+        change_mission(self.data,proposal,self.today,'a',True)
+        mission=self.data['missions'][0]
+        self.assertFalse(reconcile_missions(self.data,self.today))
+        change_mission(self.data,dict(op='accept',id=mission['id'],revision=0),self.today,'b')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertTrue(reconcile_missions(self.data,self.today))
+        self.assertFalse(reconcile_missions(self.data,self.today))
+        self.assertEqual(self.summary()['profile']['xp'],16)
+        self.assertEqual(self.summary('b')['profile']['xp'],12)
+        self.assertEqual(self.summary()['shared']['xp'],28)
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],130)
+        self.assertEqual(challenge_analytics(self.data,self.today,'a')['weeks'][-1]['personal_xp'],16)
+        change_reward(self.data,dict(action='add',revision=0,title='Film',cost=100),self.today,'a')
+        shop=reward_summary(self.data,self.today,'a')
+        change_reward(self.data,dict(action='redeem',id=shop['rewards'][0]['id'],revision=0,confirmation='REDEEM_REWARD'),self.today,'a')
+        self.assertEqual(self.summary()['profile']['xp'],16)
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(restored['missions'],self.data['missions'])
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.assertTrue(reconcile_missions(self.data,self.today))
+        self.assertEqual(self.summary()['profile']['xp'],0)
+        self.assertEqual(self.summary('b')['profile']['xp'],0)
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],0)
+        self.assertEqual(len(self.data['missions'][0]['award_history']),2)
+
+    def test_hubits_weekly_and_series_awards_are_idempotent(self):
+        from household_test.challenges import reconcile_missions,challenge_analytics
+        from household_test.backup import validated,export_data
+        from household_test.rewards import reward_summary
+        self.data['settings'].update(weekly_bonus=250,series_bonus=100,series_bonus_every=1,streak_frequency='daily')
+        self.assertFalse(reconcile_missions(self.data,self.today))
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertTrue(reconcile_missions(self.data,self.today))
+        self.assertFalse(reconcile_missions(self.data,self.today))
+        self.assertEqual(self.summary()['profile']['xp'],353)
+        self.assertEqual(challenge_analytics(self.data,self.today,'a')['weeks'][-1]['personal_xp'],353)
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],125)
+        self.assertFalse(reconcile_missions(self.data,self.today+timedelta(days=1)))
+        self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['progress_awards'],self.data['progress_awards'])
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.assertTrue(reconcile_missions(self.data,self.today))
+        self.assertEqual(self.summary()['profile']['xp'],0)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertTrue(reconcile_missions(self.data,self.today))
+        self.assertEqual(self.summary()['profile']['xp'],353)
+        self.assertEqual(len(self.data['progress_awards']['a']),2)
+        self.assertTrue(all(len(r['history'])==3 for r in self.data['progress_awards']['a'].values()))
+
+    def test_stock_inventory_evidence_is_explicit_private_safe_and_deduplicated(self):
+        from household_test.progress_evidence import inventory_confirm,record_activity,recorded
+        from household_test.backup import validated,export_data
+        from household_test.challenges import household_badges
+        self.data['pantry']=[{'id':'stock1','location':'Fridge'},{'id':'stock2','location':'Cupboard'}]
+        payload=dict(revision=0,confirmation='INVENTORY_CHECKED',location='Fridge',stock_ids=['stock1'])
+        for bad in [{**payload,'revision':1},{**payload,'stock_ids':[]},{**payload,'confirmation':''}]:
+            with self.assertRaises(ValueError):inventory_confirm(self.data,bad,self.today)
+        inventory_confirm(self.data,payload,self.today)
+        inventory_confirm(self.data,{**payload,'location':'Cupboard','stock_ids':['stock2']},self.today)
+        self.assertEqual(len(recorded(self.data,'inventory',self.today)),1)
+        record_activity(self.data,'recipes','private',self.today,row={'private':True})
+        self.assertEqual(recorded(self.data,'recipes',self.today),{})
+        badges={b['id']:b for b in household_badges(self.data,self.today,planner.preferences(self.data))}
+        self.assertEqual(badges['inventory']['date'],self.key)
+        self.data['pantry']=[]
+        self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['progress_activity'],self.data['progress_activity'])
+
+    def test_meal_milestones_require_actual_planning_and_leftover_confirmation(self):
+        from household_test.progress_evidence import record_meal_plans,confirm_leftover_use,recorded
+        from household_test.challenges import household_badges
+        from household_test.meals import meal_week
+        future=self.today+timedelta(days=7)
+        self.data['meals']=[{'id':str(i),'date':(future+timedelta(days=i)).isoformat(),'slot':'dinner','recipe_id':'','title':'Dinner'} for i in range(7)]
+        self.assertTrue(record_meal_plans(self.data,self.today,[future.isoformat()]))
+        self.assertFalse(record_meal_plans(self.data,self.today,[future.isoformat()]))
+        self.assertEqual(list(recorded(self.data,'weekly_menu',self.today).values()),[self.key])
+        row=dict(id='actual',date=self.key,slot='dinner',recipe_id='',title='Leftovers',leftover_source_id='source')
+        self.data['meals'].append(row)
+        payload=dict(revision=0,confirmation='LEFTOVERS_USED',id='actual')
+        for bad in [{**payload,'revision':1},{**payload,'confirmation':''},{**payload,'id':'0'}]:
+            with self.assertRaises(ValueError):confirm_leftover_use(self.data,bad,self.today)
+        row['private']=True
+        with self.assertRaises(ValueError):confirm_leftover_use(self.data,payload,self.today)
+        row.pop('private')
+        self.assertTrue(confirm_leftover_use(self.data,payload,self.today))
+        self.assertFalse(confirm_leftover_use(self.data,payload,self.today))
+        self.assertTrue(meal_week(self.data,self.today)[0]['leftovers_confirmed'])
+        self.data['meals']=[]
+        badges={b['id']:b for b in household_badges(self.data,self.today,planner.preferences(self.data))}
+        self.assertEqual(badges['menu']['date'],self.key)
+        self.assertEqual(badges['leftover_use']['date'],self.key)
+
+    def test_expired_task_mission_and_week_bonus_correct_when_reopened(self):
+        from household_test.challenges import change_mission,reconcile_missions,challenge_summary
+        self.data['settings'].update(weekly_bonus=250)
+        change_mission(self.data,dict(op='create',title='Kitchen',revision=0,target=1,participants=['a'],
+            start=self.key,end=self.key,bonus_xp=25),self.today,'a',True)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertTrue(reconcile_missions(self.data,self.today))
+        later=self.today+timedelta(days=7)
+        self.assertEqual(challenge_summary(self.data,later,'a')['profile']['xp'],278)
+        planner.complete_checked(self.data,self.row,False,later)
+        self.assertTrue(reconcile_missions(self.data,later))
+        self.assertEqual(challenge_summary(self.data,later,'a')['profile']['xp'],0)
+        self.assertEqual(len(self.data['missions'][0]['award_history']),2)
+
+    def test_monthly_series_award_is_not_repeated_each_week(self):
+        from household_test.challenges import reconcile_missions,challenge_summary
+        self.data['settings'].update(series_bonus=100,series_bonus_every=1,streak_frequency='monthly')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertTrue(reconcile_missions(self.data,self.today))
+        later=self.today+timedelta(days=7)
+        another={**self.row,'id':'occ2','date':later.isoformat(),'done':False}
+        self.data['weeks'][later.isoformat()]=[another]
+        planner.complete_checked(self.data,another,True,later)
+        self.assertFalse(reconcile_missions(self.data,later))
+        self.assertEqual(challenge_summary(self.data,later,'a')['profile']['xp'],106)
+
+    def test_room_and_weekly_goal_milestones_survive_retention_and_backup(self):
+        from household_test.challenges import archive_week,challenge_summary
+        from household_test.backup import validated,export_data
+        self.row['room_id']='room1'
+        self.data['rooms']=[{'id':'room1','name':'Kitchen'}]
+        planner.complete_checked(self.data,self.row,True,self.today)
+        def badges(today):
+            return {b['id']:b for b in challenge_summary(self.data,today,'a')['profile']['catalog']}
+        self.assertEqual(badges(self.today)['room']['date'],self.key)
+        self.assertEqual(badges(self.today)['personal_goal']['date'],self.key)
+        self.assertEqual(badges(self.today)['team_goal']['date'],self.key)
+        private={**self.row,'id':'private','private':True,'done':False}
+        self.data['weeks'][self.key].append(private)
+        self.assertFalse(badges(self.today)['room']['unlocked'])
+        self.data['weeks'][self.key].remove(private)
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.assertFalse(badges(self.today)['room']['unlocked'])
+        planner.complete_checked(self.data,self.row,True,self.today)
+        archive_week(self.data,self.key)
+        later=self.today+timedelta(days=7)
+        self.data['weeks']={}
+        restored=validated(export_data(self.data,'all'),'all',self.data,later)
+        self.data=restored
+        self.assertEqual(badges(later)['room']['date'],self.key)
+        self.assertEqual(badges(later)['personal_goal']['date'],self.key)
+        self.assertEqual(badges(later)['team_goal']['date'],self.key)
+
+    def test_hubits_titles_cosmetic_unlock_and_child_projection(self):
+        from household_test.challenges import update_progress_preferences
+        from household_test.rewards import change_reward,reward_summary
+        from household_test.access_policy import restricted_snapshot
+        self.data['settings']['level_titles']=[[1,'Eigener Titel','Own title']]
+        self.assertEqual(self.summary()['profile']['title'],['Eigener Titel','Own title'])
+        with self.assertRaises(ValueError):planner.clean_preferences({'level_titles':[[2,'X','Y']]})
+        with self.assertRaises(PermissionError):update_progress_preferences(self.data,dict(revision=0,icon='crown'),self.today,'a')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        change_reward(self.data,dict(action='add',revision=0,title='Crown',cost=10,kind='avatar',cosmetic='icon:crown'),self.today,'a')
+        rid=reward_summary(self.data,self.today,'a')['rewards'][0]['id']
+        redeem=dict(action='redeem',revision=0,id=rid,confirmation='REDEEM_REWARD')
+        change_reward(self.data,redeem,self.today,'a')
+        with self.assertRaises(ValueError):change_reward(self.data,redeem,self.today,'a')
+        update_progress_preferences(self.data,dict(revision=0,icon='crown'),self.today,'a')
+        view=restricted_snapshot(self.data,self.today,{'role':'child','child_dashboard':'adventure','others':False,'managed':False},'a')['child_progress']
+        self.assertEqual(view['icon'],'crown')
+        self.assertEqual(view['xp'],3)
+        self.assertNotIn('history',view)
+        self.assertNotIn('crown',self.summary('b')['profile']['icons'])
+
+    def test_success_push_requires_explicit_opt_in_and_respects_quiet_hours(self):
+        self.data['people'][0]['reminder']={'enabled':True,'service':'mobile_app_test','time':'08:00','daily_tasks':False}
+        planner.complete_checked(self.data,self.row,True,self.today)
+        tomorrow=self.today+timedelta(days=1)
+        self.assertEqual(planner.reminder_jobs(self.data,tomorrow,'08:00'),[])
+        self.data['progress_preferences']={'a':{'success_push':True}}
+        jobs=planner.reminder_jobs(self.data,tomorrow,'08:00')
+        self.assertEqual(len(jobs),1)
+        self.assertNotIn('Kitchen',jobs[0]['message'])
+        self.data['progress_preferences']['a'].update(feedback_quiet=True,feedback_start='07:00',feedback_end='09:00')
+        self.assertEqual(planner.reminder_jobs(self.data,tomorrow,'08:00'),[])
+        self.data['settings']['challenges_enabled']=False
+        self.assertEqual(planner.reminder_jobs(self.data,tomorrow,'08:00'),[])
+
+    def test_ha_aggregate_missions_require_all_participants_to_consent(self):
+        from household_test.challenges import change_mission,reconcile_missions
+        from household_test.metrics import metrics
+        self.data['settings']['progress_ha']=True
+        change_mission(self.data,dict(op='create',title='Kitchen team',revision=0,target=1,participants=['a','b'],
+            start=self.key,end=self.key),self.today,'a',True)
+        mission=self.data['missions'][0]
+        change_mission(self.data,dict(op='accept',id=mission['id'],revision=0),self.today,'b')
+        self.data['progress_preferences']={'a':{'automation_events':True}}
+        self.assertEqual(metrics(self.data,self.today)['progress_attributes']['active_missions'],0)
+        self.data['progress_preferences']['b']={'automation_events':True}
+        self.assertEqual(metrics(self.data,self.today)['progress_attributes']['active_missions'],1)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        reconcile_missions(self.data,self.today)
+        attrs=metrics(self.data,self.today)['progress_attributes']
+        self.assertEqual(attrs['completed_missions'],1)
+        self.assertNotIn('Kitchen team',str(attrs))
+
+    def test_success_push_reports_level_and_reward_without_identity(self):
+        from household_test.rewards import change_reward
+        self.data['people'][0]['reminder']={'enabled':True,'service':'mobile_app_test','time':'08:00','daily_tasks':False}
+        self.data['progress_preferences']={'a':{'success_push':True,'badges':False}}
+        self.data['settings']['level_step']=3
+        change_reward(self.data,dict(action='add',revision=0,title='Private title',cost=100),self.today,'a')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        tomorrow=self.today+timedelta(days=1)
+        jobs=planner.reminder_jobs(self.data,tomorrow,'08:00',language='en')
+        self.assertEqual(len(jobs),1)
+        self.assertIn('everyday level',jobs[0]['message'])
+        self.data['settings']['level_step']=100
+        jobs=planner.reminder_jobs(self.data,tomorrow,'08:00',language='en')
+        self.assertEqual(len(jobs),1)
+        self.assertIn('reward is now available',jobs[0]['message'])
+        self.assertNotIn('Private title',jobs[0]['message'])
+
+    def test_repeatable_custom_milestone_has_new_nonoverlapping_period(self):
+        from household_test.challenges import change_mission,reconcile_missions
+        from household_test.backup import validated,export_data
+        change_mission(self.data,dict(op='create',title='Kitchen',revision=0,target=1,participants=['a'],
+            start=self.key,end=self.key,period='daily',badge='Kitchen pro',repeatable=True,bonus_xp=25),self.today,'a',True)
+        original=self.data['missions'][0]['id']
+        request=dict(op='repeat',id=original,revision=0)
+        with self.assertRaises(ValueError):change_mission(self.data,request,self.today,'a',True)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        reconcile_missions(self.data,self.today)
+        with self.assertRaises(PermissionError):change_mission(self.data,request,self.today,'a')
+        change_mission(self.data,request,self.today,'a',True)
+        another=self.data['missions'][1]
+        self.assertEqual(another['repeated_from'],original)
+        self.assertEqual(another['start'],(self.today+timedelta(days=1)).isoformat())
+        self.assertFalse(another['awarded_on'])
+        self.assertEqual(self.summary()['profile']['xp'],28)
+        self.assertFalse(reconcile_missions(self.data,self.today))
+        with self.assertRaises(ValueError):change_mission(self.data,request,self.today,'a',True)
+        self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['missions'],self.data['missions'])
+
+    def test_group_reward_catalog_keeps_independent_balances_and_atomic_validation(self):
+        from household_test.rewards import distribute_reward,reward_summary,change_reward
+        from household_test.backup import validated,export_data
+        payload=dict(revision=0,title='Family film',cost=100,kind='family',approval_required=False)
+        self.data['progress_preferences']={'b':{'participating':False}}
+        with self.assertRaises(ValueError):distribute_reward(self.data,payload,self.today,[('a',False),('b',True)])
+        self.assertFalse(self.data.get('reward_shop'))
+        self.data['progress_preferences']['b']['participating']=True
+        group=distribute_reward(self.data,payload,self.today,[('a',False),('b',True)])
+        a=reward_summary(self.data,self.today,'a')['rewards'][0]
+        b=reward_summary(self.data,self.today,'b')['rewards'][0]
+        self.assertEqual(a['catalog_group'],group)
+        self.assertEqual(b['catalog_group'],group)
+        self.assertNotEqual(a['id'],b['id'])
+        self.assertFalse(a['approval_required'])
+        self.assertTrue(b['approval_required'])
+        planner.complete_checked(self.data,self.row,True,self.today)
+        change_reward(self.data,dict(action='redeem',id=a['id'],revision=0,confirmation='REDEEM_REWARD'),self.today,'a')
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],25)
+        self.assertEqual(reward_summary(self.data,self.today,'b')['available'],0)
+        self.assertEqual(self.summary()['profile']['xp'],3)
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(restored['reward_shop'],self.data['reward_shop'])
+
+    def test_credit_is_per_instance_and_independent_of_redemption(self):
+        from household_test.rewards import reward_summary,change_reward
+        for state in [True,True,False,True]:
+            planner.complete_checked(self.data,self.row,state,self.today)
+            self.assertEqual(self.summary()['profile']['xp'],3 if state else 0)
+        change_reward(self.data,{'action':'add','revision':0,'title':'Trip','cost':100},self.today,'a')
+        shop=reward_summary(self.data,self.today,'a')
+        self.assertEqual(shop['available'],125)
+        change_reward(self.data,{'action':'redeem','id':shop['rewards'][0]['id'],'revision':0,'confirmation':'REDEEM_REWARD'},self.today,'a')
+        self.assertEqual(self.summary()['profile']['xp'],3)
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],25)
+        self.data['weeks'][self.key].extend([self.row,{**self.row,'id':'occ2'}])
+        self.assertEqual(self.summary()['shared']['xp'],6)
+        self.assertEqual(self.summary('b')['profile']['history'],[])
+
+    def test_legacy_and_archive_round_trip(self):
+        from household_test.challenges import archive_week
+        from household_test.backup import validated,export_data
+        self.row['done']=True
+        self.assertEqual(self.summary()['profile']['xp'],125)
+        self.data['weeks'][self.key].append({**self.row,'id':'occ2','progress_xp':3})
+        archive_week(self.data,self.key)
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(restored['weeks'][self.key][1]['progress_xp'],3)
+        restored['weeks']={}
+        self.data=restored
+        self.assertEqual(self.summary()['profile']['xp'],128)
+        self.assertEqual(self.summary()['profile']['earned_points'],250)
+
+    def test_modes_and_week_pause(self):
+        from household_test.challenges import weekly_series
+        self.data['settings']['challenges_enabled']=False
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertIsNone(self.summary())
+        self.data['settings']['challenges_enabled']=True
+        for mode in ('minimal','motivation','family'):
+            self.data['settings']['progress_mode']=mode
+            summary=self.summary()
+            self.assertEqual(summary['profile']['xp'],0)
+            self.assertEqual(summary['shared'] is not None,mode=='family')
+            self.assertEqual('series' in summary['profile'],mode!='minimal')
+        weeks={key:{'a':{'completed':2}} for key in ('2026-11-30',self.key)}
+        pause=[{'start':'2026-12-07','end':'2026-12-13'}]
+        self.assertEqual(weekly_series(weeks,self.today,2,'a',pause)['current'],2)
+        self.assertEqual(weekly_series(weeks,self.today,2,'a')['current'],1)
+
+    def test_mission_scope_consent_and_revision(self):
+        from household_test.challenges import change_mission
+        from household_test.backup import validated,export_data
+        payload={'op':'create','title':'Kitchen','revision':0,'target':1,'participants':['a','b'],'start':self.key,'end':self.key}
+        with self.assertRaises(PermissionError):change_mission(self.data,payload,self.today,'a')
+        change_mission(self.data,payload,self.today,'a',True)
+        self.assertEqual(self.summary()['missions'][0]['status'],'waiting')
+        self.assertEqual(self.summary('b')['missions'][0]['status'],'proposed')
+        self.assertEqual(self.summary('unknown')['missions'],[])
+        reply={'revision':0,'id':self.data['missions'][0]['id'],'op':'accept'}
+        with self.assertRaises(ValueError):change_mission(self.data,{**reply,'revision':9},self.today,'b')
+        change_mission(self.data,reply,self.today,'b')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.summary('b')['missions'][0]['status'],'completed')
+        self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['missions'],self.data['missions'])
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.assertEqual(self.summary()['missions'][0]['current'],0)
+
+    def test_optional_growing_level_curve_preserves_xp_and_legacy_settings(self):
+        from household_test.challenges import level_progress,challenge_analytics
+        from household_test.backup import validated,export_data
+        for base,growth in ((10,0),(10,1000),(100,25),(10000,1)):
+            for level in (1,2,3,100,100000):
+                n=level-1
+                threshold=n*base+growth*n*(n-1)//2
+                cost=base+n*growth
+                for delta in (0,cost-1):
+                    result=level_progress(threshold+delta,base,growth)
+                    self.assertEqual((result['level'],result['level_xp'],result['next_level_xp']), (level,delta,cost))
+        self.assertEqual(planner.clean_preferences({})['level_growth'],0)
+        self.row['minutes']=100
+        self.data['settings'].update(level_step=10,level_growth=10)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        personal=self.summary()['profile']
+        self.assertEqual((personal['xp'],personal['level'],personal['level_xp'],personal['next_level_xp']), (20,2,10,20))
+        self.assertEqual(self.summary()['shared']['level'],2)
+        self.assertEqual(challenge_analytics(self.data,self.today,'a')['weeks'][-1]['level'],2)
+        self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['settings']['level_growth'],10)
+        self.data['settings']['level_growth']=0
+        self.assertEqual(self.summary()['profile']['level'],3)
+        self.assertEqual(self.summary()['profile']['xp'],20)
+
+    def test_invalid_configuration(self):
+        for key,value in [('level_step',0),('level_growth',-1),('level_growth',1001),('streak_target',True),('progress_mode','invalid'),('xp_weighted',2)]:
+            with self.assertRaises(ValueError):planner.clean_preferences({key:value})
+
+    def test_shop_archive_and_correction_history(self):
+        from household_test.rewards import change_reward,reward_summary,adjust_points,clean_reward_shop
+        planner.complete_checked(self.data,self.row,True,self.today)
+        change_reward(self.data,{'action':'add','revision':0,'title':'Trip','cost':70},self.today,'a')
+        shop=reward_summary(self.data,self.today,'a')
+        rid=shop['rewards'][0]['id']
+        change_reward(self.data,{'action':'archive','revision':0,'id':rid},self.today,'a')
+        self.assertEqual(reward_summary(self.data,self.today,'a')['rewards'],[])
+        with self.assertRaises(ValueError):
+            change_reward(self.data,{'action':'redeem','id':rid,'revision':0,'confirmation':'REDEEM_REWARD'},self.today,'a')
+        change_reward(self.data,{'action':'restore','revision':0,'id':rid},self.today,'a')
+        payload={'revision':0,'confirmation':'ADJUST_POINTS','reason':'Correction','amount':-60}
+        adjust_points(self.data,payload,self.today,'a','admin')
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],65)
+        self.assertEqual(self.summary()['profile']['xp'],3)
+        with self.assertRaises(ValueError):adjust_points(self.data,{**payload,'amount':-66},self.today,'a','admin')
+        self.assertEqual(clean_reward_shop(self.data['reward_shop']),self.data['reward_shop'])
+
+    def test_household_attributes_are_opt_in_and_anonymous(self):
+        from household_test.metrics import metrics
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertNotIn('progress_attributes',metrics(self.data,self.today))
+        self.data['settings']['progress_ha']=True
+        self.assertEqual(metrics(self.data,self.today)['progress_attributes'],{'household_level':1,'household_xp':3,'xp_remaining':97,'active_missions':0,'completed_missions':0,'household_series':1})
+        self.data['settings']['challenges_enabled']=False
+        self.assertNotIn('progress_attributes',metrics(self.data,self.today))
+
+    def test_progress_widget_layout_round_trip(self):
+        from household_test.dashboard import clean_studio,PROGRESS_WIDGETS
+        items=[{'id':key,'size':'m'} for key in PROGRESS_WIDGETS]
+        self.assertEqual(len(items),9)
+        self.assertEqual(clean_studio({'mobile':items})['mobile'],items)
+
+    def test_profile_pause_private_and_opt_out(self):
+        from household_test.challenges import update_progress_preferences
+        from household_test.backup import export_data,validated
+        for person in ('','unknown'):
+            with self.assertRaises(PermissionError):update_progress_preferences(self.data,{'revision':0},self.today,person)
+        update_progress_preferences(self.data,{'revision':0,'pause_week':True,'participating':False,'frame':'blue',
+            'compare':True,'seasonal':True},self.today,'a')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.summary()['profile']['xp'],0)
+        self.assertEqual(self.summary()['shared']['xp'],0)
+        self.assertTrue(self.summary()['profile']['options']['pause_week'])
+        self.assertFalse(self.summary('b')['profile']['options']['pause_week'])
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(restored['progress_preferences']['a']['frame'],'blue')
+        self.assertFalse(restored['progress_preferences']['a']['compare'])
+        self.assertEqual(restored['weeks'][self.key][0]['progress_paused'],True)
+
+    def test_seasonal_suggestions_and_recorded_badges(self):
+        from household_test.challenges import seasonal_suggestion,household_badges
+        self.assertEqual(seasonal_suggestion(date(2026,4,5),True)['id'],'easter')
+        self.assertEqual(seasonal_suggestion(date(2026,4,5),False)['id'],'spring')
+        self.assertEqual(seasonal_suggestion(date(2026,12,25),False)['id'],'yearend')
+        self.assertIsNone(self.summary()['seasonal'])
+        self.data['recipes']=[{'cooked_dates':['2026-12-15']},{'private':True,'cooked_dates':['2026-12-01']}]
+        def badges():
+            return {b['id']:b for b in household_badges(self.data,self.today,planner.preferences(self.data))}
+        self.assertIsNone(badges()['cook']['date'])
+        self.data['recipes'].append({'cooked_dates':[self.key]})
+        self.assertEqual(badges()['cook']['date'],self.key)
+        self.assertEqual(badges()['variety']['current'],1)
+
+    def test_child_projection_limits_missions(self):
+        from household_test.access_policy import restricted_snapshot,can_endpoint
+        from household_test.challenges import change_mission
+        profile={'role':'child','child_dashboard':'adventure','others':False,'managed':False}
+        payload={'op':'create','title':'Invitation','revision':0,'target':1,'participants':['a','b'],'start':self.key,'end':self.key}
+        change_mission(self.data,payload,self.today,'a',True)
+        view=restricted_snapshot(self.data,self.today,profile,'b')['child_progress']
+        self.assertEqual(view['missions'][0]['title'],'Invitation')
+        self.assertNotIn('participants',repr(view))
+        self.assertNotIn('history',repr(view))
+        self.assertNotIn('child_progress',restricted_snapshot(self.data,self.today,profile,''))
+        self.assertFalse(can_endpoint(profile,'reward',{'action':'mission_reply','op':'create'}))
+        self.assertTrue(can_endpoint(profile,'reward',{'action':'mission_reply','op':'accept'}))
+        self.assertFalse(can_endpoint(profile,'reward',{'action':'progress_preferences'}))
+
+    def test_personal_xp_does_not_read_private_task_records(self):
+        self.row.update(done=True,private=True)
+        self.assertEqual(self.summary()['profile']['xp'],0)
+        self.assertEqual(self.summary()['shared']['xp'],0)
+        self.assertEqual(self.summary()['profile']['history'],[])
+
+    def test_weekly_xp_uses_same_rate_as_profile_and_not_shop_price(self):
+        from household_test.challenges import challenge_analytics
+        self.assertEqual(self.summary()['personal']['possible'],3)
+        self.data['settings']['xp_weighted']=False
+        self.assertEqual(self.summary()['personal']['possible'],1)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.data['settings']['xp_weighted']=True
+        self.assertEqual(self.summary()['household']['points'],1)
+        self.assertEqual(self.summary()['profile']['earned_points'],125)
+        self.assertEqual(challenge_analytics(self.data,self.today,'a')['weeks'][-1]['personal_xp'],1)
+
+    def test_reopened_task_respects_later_opt_out(self):
+        for state in (True,False):planner.complete_checked(self.data,self.row,state,self.today)
+        self.data['settings']['challenges_enabled']=False
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.data['settings']['challenges_enabled']=True
+        self.assertEqual(self.summary()['profile']['earned_points'],0)
+        self.assertEqual(self.summary()['household']['points'],0)
+
+    def test_invite_withdrawal_and_missing_consent(self):
+        from household_test.challenges import change_mission,clean_missions
+        change_mission(self.data,dict(revision=0,op='create',participants=['a','b'],title='Trip',
+            start=self.key,end=self.key,target=1),self.today,'a',True)
+        item=self.data['missions'][0]
+        with self.assertRaises(ValueError):clean_missions([{**item,'status':'active'}])
+        change_mission(self.data,dict(revision=0,id=item['id'],op='cancel'),self.today,'a')
+        self.row['done']=True
+        self.assertEqual(self.summary('b')['missions'][0]['current'],0)
+        self.assertEqual(self.summary()['missions'][0]['status'],'cancelled')
+
+    def test_personal_streak_grace_requires_four_successes_and_no_repeat(self):
+        from datetime import timedelta
+        from household_test.challenges import weekly_series,update_progress_preferences
+        weeks={(self.today-timedelta(weeks=n)).isoformat():{'a':{'completed':2}} for n in (5,4,3,2,0)}
+        self.assertEqual(weekly_series(weeks,self.today,2,'a',grace=True)['current'],5)
+        self.assertEqual(weekly_series(weeks,self.today+timedelta(weeks=2),2,'a',grace=True)['current'],0)
+        update_progress_preferences(self.data,{'revision':0,'weekly_target':8,'pause_week':True},self.today,'a')
+        update_progress_preferences(self.data,{'revision':0,'grace':True},self.today,'a')
+        self.assertEqual(self.summary()['profile']['series']['target'],8)
+        self.assertTrue(self.summary()['profile']['options']['pause_week'])
+        self.assertEqual(self.summary('b')['profile']['series']['target'],1)
+        with self.assertRaises(ValueError):update_progress_preferences(self.data,{'revision':0,'weekly_target':True},self.today,'a')
+
+    def test_household_level_event_deduplicates_undo_and_settings_changes(self):
+        from household_test.metrics import household_milestone
+        runtime={}
+        low={'household_xp':99,'household_level':1}
+        high={'household_xp':100,'household_level':2}
+        self.assertIsNone(household_milestone(runtime,None,low))
+        self.assertEqual(household_milestone(runtime,low,high),{'level':2})
+        self.assertIsNone(household_milestone(runtime,high,low))
+        self.assertIsNone(household_milestone(runtime,low,high))
+        self.assertIsNone(household_milestone(runtime,high,{**high,'household_level':4}))
+        self.assertIsNone(household_milestone(runtime,high,None))
+        self.assertNotIn('highest_household_level',runtime)
+
+    def test_minimal_and_opt_out_suppress_family_shop_and_daily_feedback(self):
+        from household_test.rewards import reward_summary
+        from household_test.family_focus import family_focus
+        self.data['people'][0]['reminder']={'enabled':True,'service':'mobile_app_test','time':'08:00','daily_tasks':False,'gamification':True}
+        for mode,participating in [('minimal',True),('family',False)]:
+            self.data['settings']['progress_mode']=mode
+            self.data['progress_preferences']={'a':{'participating':participating}}
+            self.assertEqual(planner.reminder_jobs(self.data,self.today,'08:00'),[])
+            with self.assertRaises(ValueError):reward_summary(self.data,self.today,'a')
+            focus=family_focus(self.data,self.today,'a')
+            self.assertNotIn('reward_points',focus['personal'])
+            self.assertEqual(focus['goals'],[])
+
+    def test_backup_cannot_relabel_private_rows_as_shared_progress(self):
+        from household_test.backup import validated,export_data
+        for marker in ({'private':True},{'visibility':'confidential'},{'visibility':'private'}):
+            self.data['weeks'][self.key]=[{**self.row,'done':True,**marker}]
+            self.assertEqual(self.summary()['shared']['xp'],0)
+            with self.assertRaises(ValueError):validated(export_data(self.data,'all'),'all',self.data,self.today)
+
+    def test_pool_splitting_and_substitution(self):
+        from household_test.challenges import archive_week
+        from household_test.backup import validated,export_data
+        self.data['settings'].update(xp_pool=True,xp_priority=True,xp_substitute=True)
+        items=[{**self.row,'minutes':1,'id':str(i),'reward_points':2} for i in range(10)]
+        self.data['weeks'][self.key]=items
+        for row in items:planner.complete_checked(self.data,row,True,self.today)
+        self.assertEqual(self.summary()['profile']['xp'],2)
+        self.assertEqual(self.summary()['profile']['earned_points'],20)
+        extra={**self.row,'minutes':20,'priority':'high','assignment_reason':'substitute'}
+        items.append(extra)
+        planner.complete_checked(self.data,extra,True,self.today)
+        self.assertEqual(self.summary()['household']['points'],8)
+        self.data['settings']['xp_pool']=False
+        self.assertEqual(self.summary()['shared']['xp'],8)
+        self.data=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        archive_week(self.data,self.key)
+        self.data['weeks']={}
+        self.assertEqual(self.summary()['profile']['xp'],8)
+
+    def test_opt_in_difficulty_and_responsibility_preserve_awarded_xp(self):
+        from household_test.challenges import xp_basis
+        from household_test.backup import validated,export_data
+        self.row.update(minutes=480,xp_difficulty=2,xp_responsibility=1,priority='high',assignment_reason='substitute')
+        self.assertEqual(xp_basis(self.row,planner.preferences(self.data)),(1920,False))
+        self.data['settings'].update(xp_difficulty=True,xp_responsibility=True,xp_priority=True,xp_substitute=True,xp_pool=True)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.row['progress_units'],4320)
+        self.assertEqual(self.summary()['profile']['xp'],216)
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(restored['weeks'][self.key][0]['xp_difficulty'],2)
+        self.assertEqual(restored['weeks'][self.key][0]['xp_responsibility'],1)
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.data['settings'].update(xp_difficulty=False,xp_responsibility=False,xp_weighted=False,xp_pool=False)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.summary()['profile']['xp'],216)
+        for field,value in (('xp_difficulty',3),('xp_responsibility',-1)):
+            with self.assertRaises(ValueError):planner.clean([], [{'id':'t','name':'Task','planned':False,field:value}],self.today)
+
+    def test_fixed_hubits_use_configured_value_and_freeze_the_receipt(self):
+        from household_test.backup import validated,export_data
+        self.data['settings'].update(xp_weighted=False,xp_fixed=25)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.summary()['profile']['xp'],25)
+        self.assertEqual(self.summary()['profile']['earned_points'],125)
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.data['settings']['xp_fixed']=50
+        self.data['settings']['challenges_enabled']=False
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertTrue(self.row['progress_paused'])
+        self.assertEqual(self.row['progress_xp'],25)
+        self.data=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.row=self.data['weeks'][self.key][0]
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.data['settings']['challenges_enabled']=True
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.summary()['profile']['xp'],25)
+        self.data=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(planner.preferences(self.data)['xp_fixed'],50)
+        self.assertEqual(self.summary()['profile']['xp'],25)
+        for value in (0,1001,True):
+            with self.assertRaises(ValueError):planner.clean_preferences({'xp_fixed':value})
+
+    def test_reward_availability_is_enforced_at_debit_and_restore(self):
+        from household_test.rewards import change_reward,reward_summary,clean_reward_shop
+        planner.complete_checked(self.data,self.row,True,self.today)
+        def act(action,**values):
+            change_reward(self.data,dict(action=action,revision=0,**values),self.today,'a')
+        act('add',title='Trip',kind='activity',valid_from='2026-12-15',cost=20)
+        row=reward_summary(self.data,self.today,'a')['rewards'][0]
+        self.assertTrue(row['unavailable'])
+        with self.assertRaises(ValueError):act('redeem',id=row['id'],confirmation='REDEEM_REWARD')
+        with self.assertRaises(ValueError):act('edit',id=row['id'],title='Trip',cost=20,valid_until='2026-12-12')
+        act('edit',id=row['id'],title='Trip',cost=20,valid_from=self.key,valid_until=self.key)
+        act('redeem',id=row['id'],confirmation='REDEEM_REWARD')
+        self.assertEqual(clean_reward_shop(self.data['reward_shop'])['a']['redemptions'][0]['kind'],'activity')
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],105)
+
+    def test_mission_counts_actual_completion_and_quiet_time_validation(self):
+        from household_test.challenges import change_mission,update_progress_preferences,mission_count,scored_rows
+        from household_test.backup import export_data,validated
+        change_mission(self.data,dict(revision=0,op='create',title='Catch up',start=self.key,end=self.key,target=1),self.today,'a')
+        prior=self.today-timedelta(weeks=1); key=prior.isoformat()
+        old={**self.row,'id':'older','date':key,'done':False}
+        self.data['weeks'][key]=[old]
+        planner.complete_checked(self.data,old,True,self.today)
+        self.assertEqual(self.summary()['missions'][0]['status'],'completed')
+        planner.complete_checked(self.data,old,False,self.today)
+        self.assertEqual(self.summary()['missions'][0]['current'],0)
+        # A task checked ahead of its due date is not a later challenge activity.
+        self.row['done']=True
+        self.row['completed_at']=prior.isoformat()
+        self.assertEqual(mission_count(self.data['missions'][0],scored_rows([self.row],self.key)),0)
+        update_progress_preferences(self.data,dict(revision=0,feedback_quiet=True,feedback_start='21:30',feedback_end='07:30'),self.today,'a')
+        options=self.summary()['profile']['options']
+        self.assertTrue(options['feedback_quiet'])
+        self.assertEqual(options['feedback_start'],'21:30')
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(restored['progress_preferences']['a']['feedback_end'],'07:30')
+        for value in ('25:00','21:30'):
+            with self.assertRaises(ValueError):update_progress_preferences(self.data,dict(revision=0,feedback_end=value),self.today,'a')
+
+    def test_shopping_achievement_uses_real_completion_and_is_not_replayed(self):
+        from household_test.challenges import change_mission
+        from household_test.shopping import change_shopping
+        from household_test.backup import validated,export_data
+        change_mission(self.data,dict(revision=0,op='create',title='Shopping',metric='shopping',start=self.key,end=self.key,target=1),self.today,'a')
+        for title in ('Milk','Bread'):change_shopping(self.data,{'action':'shopping_add','name':title})
+        a,b=[r['id'] for r in self.data['shopping']]
+        def check(rid,done=True,today=self.today):
+            change_shopping(self.data,{'action':'shopping_toggle','id':rid,'done':done},today)
+        check(a)
+        self.assertEqual(self.summary()['missions'][0]['current'],0)
+        check(b)
+        self.assertEqual(self.summary()['missions'][0]['status'],'completed')
+        receipt=self.data['shopping_completed_lists'][0]
+        self.assertEqual(set(receipt),{'key','date'})
+        check(b,False);check(b);check(b,False,self.today+timedelta(days=1));check(b,True,self.today+timedelta(days=1))
+        self.assertEqual(len(self.data['shopping_completed_lists']),1)
+        change_shopping(self.data,{'action':'shopping_clear','confirmation':'CLEAR_COMPLETED'})
+        self.assertEqual(self.summary()['missions'][0]['current'],1)
+        self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['shopping_completed_lists'],[receipt])
+
+    def test_routine_streak_counts_scheduled_weeks_and_protects_absences(self):
+        from household_test.challenges import routine_series
+        self.data['tasks']=[{'id':'t','name':'Kitchen','mode':'weekly'}]
+        self.data['people'][0]['absences']=[dict(start=(self.today-timedelta(weeks=2)).isoformat(),end=(self.today-timedelta(weeks=2)+timedelta(days=6)).isoformat())]
+        retained={}
+        for offset,done in ((5,True),(4,True),(2,False),(1,True),(0,False)):
+            day=(self.today-timedelta(weeks=offset)).isoformat()
+            retained[day]=[({**self.row,'date':day,'task':'t','done':done},1)]
+        result=routine_series(self.data,self.today,retained,'a')
+        self.assertEqual(result,[{'id':'t','title':'Kitchen','current':3,'best':3,'recorded':3}])
+        self.assertEqual(routine_series(self.data,self.today,retained,'b'),[])
+        # Reopening an older, unprotected routine week breaks the series.
+        retained[(self.today-timedelta(weeks=1)).isoformat()][0][0]['done']=False
+        self.assertEqual(routine_series(self.data,self.today,retained,'a')[0]['current'],0)
+
+    def test_routine_and_unlock_date_survive_week_archiving_and_backup(self):
+        from household_test.challenges import archive_week
+        from household_test.backup import validated,export_data
+        self.data['tasks']=[{'id':'t','name':'Kitchen','mode':'weekly','days':[0],'minutes':15,'count':1,'fixed':'a'}]
+        for offset in range(4,0,-1):
+            week=(self.today-timedelta(weeks=offset)).isoformat()
+            row={**self.row,'id':'arch'+str(offset),'date':week,'done':False}
+            self.data['weeks'][week]=[row]
+            planner.complete_checked(self.data,row,True,date.fromisoformat(week))
+            archive_week(self.data,week)
+            del self.data['weeks'][week]
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.data=restored
+        profile=self.summary()['profile']
+        self.assertEqual(profile['routine_series'][0]['current'],4)
+        self.assertEqual(profile['routine_series'][0]['best'],4)
+        catalog={x['id']:x for x in profile['catalog']}
+        self.assertEqual(catalog['tasks_1']['date'],(self.today-timedelta(weeks=4)).isoformat())
+        self.assertTrue(catalog['routine']['unlocked'])
+        self.assertEqual(self.summary('b')['profile']['routine_series'],[])
+        # A legacy aggregate lacks occurrence identities and never fabricates them.
+        for entries in self.data['xp_archive'].values():
+            entries['a'].pop('routines');entries['a'].pop('completion_days')
+        self.assertEqual(self.summary()['profile']['routine_series'],[])
+        self.assertIsNone(next(x for x in self.summary()['profile']['catalog'] if x['id']=='tasks_1')['date'])
+
+    def test_optional_modules_hide_history_without_resetting_it(self):
+        from household_test.challenges import change_mission
+        create=dict(revision=0,op='create',title='Kitchen',badge='Chef',start=self.key,end=self.key,target=1)
+        change_mission(self.data,create,self.today,'a')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        base=self.summary()
+        self.assertEqual(base['missions'][0]['status'],'completed')
+        self.assertIn('catalog',base['profile'])
+        self.data['settings'].update(progress_badges=False,progress_missions=False,progress_seasons=False,progress_compare=False)
+        disabled=self.summary()
+        self.assertFalse(any(disabled['features'].values()))
+        self.assertEqual(disabled['missions'],[])
+        self.assertNotIn('catalog',disabled['profile'])
+        self.assertEqual(disabled['personal']['achievements'],[])
+        self.assertNotIn('badges',disabled['shared'])
+        self.assertEqual(disabled['profile']['xp'],base['profile']['xp'])
+        with self.assertRaises(PermissionError):change_mission(self.data,create,self.today,'a')
+        self.data['settings']['progress_missions']=True
+        self.data['settings']['progress_badges']=True
+        self.assertEqual(self.summary()['missions'][0]['status'],'completed')
+        self.assertIn('catalog',self.summary()['profile'])
+
+    def test_reward_requests_survive_backup_without_replaying_approval(self):
+        from copy import deepcopy
+        from household_test.rewards import change_child_reward,adult_reward_summary,change_reward
+        from household_test.backup import export_data,validated
+        planner.complete_checked(self.data,self.row,True,self.today)
+        def act(action,admin=False,**kw):
+            change_child_reward(self.data,dict(action=action,revision=0,**kw),self.today,'member','a',admin,adult=True,actor='approver' if admin else 'member')
+        act('child_admin_add',True,title='Trip',cost=25,approval_required=True)
+        rid=adult_reward_summary(self.data,self.today,'member','a')['rewards'][0]['id']
+        act('child_request',id=rid)
+        before=export_data(self.data,'all')
+        req=adult_reward_summary(self.data,self.today,'member','a')['requests'][0]['id']
+        act('child_admin_approve',True,id=req,confirmation='APPROVE_CHILD_REWARD')
+        restored=validated(before,'all',self.data,self.today)
+        self.assertEqual(restored['child_reward_requests']['member'][0]['status'],'approved')
+        self.assertEqual(restored['child_reward_requests']['member'][0]['resolved_by'],'approver')
+        self.assertNotIn('resolved_by',adult_reward_summary(restored,self.today,'member','a')['requests'][0])
+        from_other=validated(before,'all',planner.initial(),self.today)
+        self.assertEqual(from_other['child_reward_requests']['member'][0]['status'],'cancelled')
+        with self.assertRaises(ValueError):change_child_reward(from_other,dict(action='child_admin_approve',revision=from_other['revision'],id=req,confirmation='APPROVE_CHILD_REWARD'),self.today,'member','a',True,adult=True)
+        bad=deepcopy(before);bad['child_reward_requests']['member'][0]['cost']=0
+        with self.assertRaises(ValueError):validated(bad,'all',self.data,self.today)
+
+    def test_custom_achievement_can_only_feature_own_earned_mission(self):
+        from household_test.challenges import change_mission,update_progress_preferences
+        from household_test.backup import export_data,validated
+        change_mission(self.data,dict(revision=0,op='create',title='Kitchen',badge='<Chef>',start=self.key,end=self.key,target=1),self.today,'a')
+        badge='mission_'+self.data['missions'][0]['id']
+        with self.assertRaises(PermissionError):update_progress_preferences(self.data,dict(revision=0,featured=badge),self.today,'a')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        achievement=next(b for b in self.summary()['profile']['catalog'] if b['id']==badge)
+        self.assertTrue(achievement['unlocked']);self.assertEqual(achievement['title'],'<Chef>')
+        self.assertIsNone(achievement['date'])
+        with self.assertRaises(PermissionError):update_progress_preferences(self.data,dict(revision=0,featured=badge),self.today,'b')
+        update_progress_preferences(self.data,dict(revision=0,featured=badge),self.today,'a')
+        self.assertEqual(self.summary()['profile']['options']['featured'],badge)
+        self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['progress_preferences']['a']['featured'],badge)
+        # Reopening an occurrence takes away its unearned feature again.
+        planner.complete_checked(self.data,self.row,False,self.today)
+        achievement=next(b for b in self.summary()['profile']['catalog'] if b['id']==badge)
+        self.assertFalse(achievement['unlocked'])
+
+    def test_module_missions_only_count_dated_shared_activity(self):
+        from household_test.challenges import change_mission
+        create=dict(revision=0,op='create',title='Kitchen',metric='recipes',badge='Chef',start=self.key,end=self.key,target=1)
+        change_mission(self.data,create,self.today,'a')
+        self.data['recipes']=[{'cooked_dates':[self.key],'private':True},{'cooked_dates':['2026-12-01',self.key]}]
+        self.assertEqual(self.summary()['missions'][0]['current'],0)
+        self.data['recipes'].append({'cooked_dates':[self.key,self.key]})
+        self.assertEqual(self.summary()['missions'][0]['status'],'completed')
+        self.assertEqual(self.summary()['missions'][0]['current'],1)
+        self.assertEqual(self.summary()['missions'][0]['badge'],'Chef')
+        self.data['settings']['recipes_enabled']=False
+        self.assertEqual(self.summary()['missions'],[])
+        with self.assertRaises(PermissionError):change_mission(self.data,create,self.today,'a')
+        with self.assertRaises(ValueError):change_mission(self.data,{**create,'metric':'private_books'},self.today,'a')
+
+    def test_event_consent_baseline_and_replay(self):
+        from household_test.metrics import metrics,progress_events
+        from household_test.challenges import change_mission
+        from household_test.rewards import change_reward,reward_summary
+        runtime={}
+        def events():
+            signals={}
+            metrics(self.data,self.today,signals)
+            return progress_events(runtime,signals)
+        self.data['settings'].update(progress_ha=True,level_step=10)
+        self.row['minutes']=50
+        change_mission(self.data,dict(revision=0,op='create',title='Private label',start=self.key,end=self.key,target=1),self.today,'a')
+        self.assertEqual(events(),[])
+        self.data['progress_preferences']={'a':{'automation_events':True}}
+        self.assertEqual(events(),[])
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(events(),['alltagshub_achievement_unlocked','alltagshub_challenge_completed','alltagshub_level_up'])
+        for state in [True,False,True]:
+            planner.complete_checked(self.data,self.row,state,self.today)
+            self.assertEqual(events(),[])
+        change_reward(self.data,dict(revision=0,action='add',title='Private',cost=1),self.today,'a')
+        rid=reward_summary(self.data,self.today,'a')['rewards'][0]['id']
+        change_reward(self.data,dict(revision=0,action='redeem',id=rid,confirmation='REDEEM_REWARD'),self.today,'a')
+        self.assertEqual(events(),['alltagshub_reward_redeemed'])
+        self.assertEqual(events(),[])
+        from household_test.rewards import change_child_reward,adult_reward_summary
+        change_child_reward(self.data,dict(revision=0,action='child_admin_add',title='Agreed',cost=1,approval_required=True),self.today,'member','a',True,adult=True)
+        managed=next(x for x in adult_reward_summary(self.data,self.today,'member','a')['rewards'] if x.get('managed'))
+        change_child_reward(self.data,dict(revision=0,action='child_request',id=managed['id']),self.today,'member','a',adult=True)
+        self.assertEqual(events(),['alltagshub_reward_requested'])
+        self.assertEqual(events(),[])
+        self.data['settings']['progress_ha']=False
+        self.assertEqual(events(),[])
+        self.assertEqual(runtime['progress_signals'],{})
+
+    def test_calendar_month_only_projects_shared_saved_tasks(self):
+        from datetime import timedelta
+        self.data['tasks']=[{'id':'t'}]
+        self.row.update(description='Sensitive notes')
+        self.data['weeks'][self.key].extend([{**self.row,'id':'p','private':True},{**self.row,'id':'a','backlog_archived':True}])
+        rows=planner.month_task_rows(self.data,self.today,self.today,self.today+timedelta(days=42))
+        self.assertEqual([x['id'] for x in rows],['occ1'])
+        self.assertNotIn('description',rows[0])
+        self.assertNotIn('reward_points',rows[0])
+        self.assertEqual(planner.month_task_rows(self.data,self.today+timedelta(days=98),self.today,self.today+timedelta(days=42)),[])
+
+    def test_badges_use_verified_activity_and_dates(self):
+        from household_test.challenges import update_progress_preferences
+        self.row.update(assignment_reason='substitute',room_ids=['r'])
+        self.data['tasks']=[{'id':'t','project':'Kitchen'},{'id':'t2','project':'Kitchen'}]
+        planner.complete_checked(self.data,self.row,True,self.today)
+        def badges():
+            return {b['id']:b for b in self.summary()['profile']['catalog']}
+        self.assertEqual(badges()['cover']['date'],self.key)
+        self.assertTrue(badges()['room']['unlocked'])
+        self.assertFalse(badges()['project']['unlocked'])
+        self.assertFalse(badges()['full_week']['unlocked'])
+        self.data['weeks'][self.key].append({**self.row,'id':'other','task':'t2','person':'b'})
+        self.assertTrue(badges()['project']['unlocked'])
+        self.assertFalse(self.summary('b')['profile']['catalog'][1]['unlocked'])
+        update_progress_preferences(self.data,dict(revision=0,featured='cover'),self.today,'a')
+        self.assertEqual(self.summary()['profile']['options']['featured'],'cover')
+        with self.assertRaises(ValueError):update_progress_preferences(self.data,dict(revision=0,featured='<svg>'),self.today,'a')
+
+    def test_suggestion_respects_absence_and_atomic_replacement(self):
+        from household_test.challenges import change_mission,update_progress_preferences
+        self.row['priority']='high'
+        self.assertIsNone(self.summary()['suggestion'])
+        update_progress_preferences(self.data,dict(revision=0,suggestions=True),self.today,'a')
+        self.data['people'][0]['absences']=[dict(start=self.key,end=self.key)]
+        self.assertIsNone(self.summary()['suggestion'])
+        self.data['people'][0]['absences']=[]
+        plan=self.summary()['suggestion']
+        self.assertEqual((plan['metric'],plan['target']),('priority',1))
+        create=dict(plan,revision=0,op='create',title='Focus')
+        change_mission(self.data,create,self.today,'a')
+        previous=self.data['missions'][0]['id']
+        with self.assertRaises(PermissionError):change_mission(self.data,dict(create,replace=previous),self.today,'b')
+        with self.assertRaises(ValueError):change_mission(self.data,dict(create,replace=previous,target=-1),self.today,'a')
+        self.assertEqual(self.data['missions'][0]['status'],'active')
+        change_mission(self.data,dict(create,replace=previous,title='Other'),self.today,'a')
+        self.assertEqual([m['status'] for m in self.summary()['missions']],['cancelled','active'])
+
+    def test_module_suggestions_only_use_shared_enabled_records(self):
+        from household_test.challenges import update_progress_preferences,change_mission
+        self.row['done']=True
+        self.data['settings'].update(shopping_enabled=True,pantry_enabled=True)
+        self.data['shopping']=[{'id':'private','done':False,'private':True}]
+        self.data['pantry']=[]
+        update_progress_preferences(self.data,dict(revision=0,suggestions=True),self.today,'a')
+        self.assertIsNone(self.summary()['suggestion'])
+        self.data['shopping'].append({'id':'shared','done':False})
+        plan=self.summary()['suggestion']
+        self.assertEqual((plan['metric'],plan['scope'],plan['target']),('shopping','household',1))
+        change_mission(self.data,dict(plan,revision=0,op='create',title='Shop'),self.today,'a')
+        self.assertIsNone(self.summary()['suggestion'])
+        self.data['pantry'].append({'id':'stock'})
+        self.assertEqual(self.summary()['suggestion']['metric'],'inventory')
+        self.data['settings']['pantry_enabled']=False
+        self.assertIsNone(self.summary()['suggestion'])
+        self.data['people'][0]['absences']=[dict(start=self.key,end=self.key)]
+        self.data['settings']['pantry_enabled']=True
+        self.assertIsNone(self.summary()['suggestion'])
+
+    def test_profile_icon_level_and_activity_scope(self):
+        from household_test.challenges import update_progress_preferences
+        self.data['settings']['level_step']=10
+        with self.assertRaises(PermissionError):update_progress_preferences(self.data,dict(revision=0,icon='leaf'),self.today,'a')
+        self.row.update(minutes=50)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        update_progress_preferences(self.data,dict(revision=0,icon='leaf'),self.today,'a')
+        self.assertIn('leaf',self.summary()['profile']['icons'])
+        self.assertNotIn('leaf',self.summary('b')['profile']['icons'])
+        self.assertEqual(self.summary('b')['profile']['receipts'],[])
+        self.assertEqual(self.summary()['profile']['receipts'][0]['points'],125)
+        self.assertEqual(self.summary()['profile']['receipts'][0]['xp'],10)
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.assertNotIn('leaf',self.summary()['profile']['icons'])
+        self.assertFalse(self.summary()['profile']['receipts'])

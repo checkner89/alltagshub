@@ -146,7 +146,7 @@ Keep the page customization control adjacent to the title with a 44 px target an
 
 ### Mobile refinement (0.78.1)
 
-Keep the light/dark switch visible in the header, with a 44 px target and an accessible name. Each calendar disclosure has exactly one chevron; task and event filters remain distinct. The event view uses one compact segmented control. Metric cards share the same label, value and optional progress tracks within a row, including when a progress bar is missing. Meal plan past-day visibility uses a quiet text control below the date navigation. Verify in both languages and themes at narrow phone widths.
+Keep the light/dark switch visible in the header, with a 44 px target and an accessible name. The calendar uses a single filter form with separate task and event fields. The event view uses one compact segmented control. Metric cards share the same label, value and optional progress tracks within a row, including when a progress bar is missing. Meal plan past-day visibility uses a quiet text control below the date navigation. Verify in both languages and themes at narrow phone widths.
 
 ### Guided learning (0.79.0)
 
@@ -204,3 +204,7 @@ Use DASHBOARD_CARD_CSS inside the card and editor shadow roots. Inherit Home Ass
 ### Task planning and family circles
 
 Use HOUSEHOLD_PLANNING_CSS for both modal workspaces. Keep a visible close action, a scrolling body, wrapping controls, 44 px hit areas and form labels. The child clock combines a text cue with day and night colors. Routine buttons expose pressed state and a checkmark.
+
+## Calendar and progress
+
+Keep Monday through Sunday in seven columns on phones. Show selected-day details below the grid. A date button announces the full date and counts. Use an outline for today and a filled control for selection. Keep the four views together and give icon controls accessible names. Keep the calendar heading actions in one horizontal group on phones. Empty non-current days retain their labels and day targets but use a compact, transparent row rather than another prominent card. Use the existing theme tokens for selection, focus and progress. Profile options, dates and optional mission details belong in disclosures. Never display another person's transaction history.
