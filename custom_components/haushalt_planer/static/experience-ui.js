@@ -655,6 +655,21 @@ function childRewardPanel(p,t,container,target=null){
    }body.append(row);
   }
   if(!data.rewards?.length)body.append(el(p,'p',t('Noch keine Belohnungen eingerichtet.','No rewards set up yet.')));
+  if(admin){
+   const corrections=el(p,'details');corrections.append(el(p,'summary',t('Punkte korrigieren','Adjust points')));
+   const fields=el(p,'div');fields.className='child-reward-fields';
+   const amountLabel=el(p,'label',t('Änderung in Punkten','Point adjustment')),amount=el(p,'input');amount.type='number';amount.min='-100000';amount.max='100000';amount.step='1';amount.required=true;amountLabel.append(amount);
+   const reasonLabel=el(p,'label',t('Grund','Reason')),reason=el(p,'input');reason.required=true;reason.maxLength=120;reasonLabel.append(reason);
+   const review=btn(p,t('Korrektur prüfen','Review adjustment'),()=>{
+    if(!valid()||!amount.reportValidity()||!reason.reportValidity()||!amount.valueAsNumber||!reason.value.trim())return;
+    fields.querySelector('.child-reward-confirm')?.remove();
+    const dialog=el(p,'div');dialog.className='child-reward-confirm';
+    const value=amount.valueAsNumber,why=reason.value.trim();
+    dialog.append(el(p,'p',t('Guthaben ändern: ','Change balance: ')+value+' · '+why),
+     btn(p,t('Bestätigen','Confirm'),()=>send('child_admin_adjust',{amount:value,reason:why,confirmation:'ADJUST_POINTS'})),btn(p,t('Abbrechen','Cancel'),()=>dialog.remove()));
+    fields.append(dialog);
+   });fields.append(amountLabel,reasonLabel,review);corrections.append(fields);body.append(corrections);
+  }
   if(admin&&data.archived?.length){const archived=el(p,'details');archived.append(el(p,'summary',t('Archiv','Archive')));for(const reward of data.archived){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',reward.title),btn(p,t('Wiederherstellen','Restore'),()=>send('child_admin_restore',{id:reward.id})));archived.append(row)}body.append(archived)}
   body.append(el(p,'h3',t('Anfragen','Requests')));
   for(const request of [...(data.requests||[])].sort((a,b)=>Number(b.status==='pending')-Number(a.status==='pending')).slice(0,30)){
@@ -2244,8 +2259,10 @@ function progressFeedback(p,t){
   for(const b of c.shared?.badges||[])if(b.date)values.set('b'+b.id,t('Gemeinsamer Erfolg freigeschaltet','Household achievement unlocked'));
   if(c.profile.level>1)values.set('l'+c.profile.level,t('Neue Stufe erreicht','Level up'));
   if(c.shared?.level>1)values.set('h'+c.shared.level,t('Neue Haushaltsstufe erreicht','Household level up'));
-  if(c.profile.catalog)for(const badge of c.profile.catalog){if(badge.unlocked)values.set('a'+badge.id,t('Erfolg freigeschaltet','Achievement unlocked'))}
-  else for(const n of [1,5,10,50,100,250,500,1000])if(c.profile.completed>=n)values.set('t'+n,t('Aufgabenabzeichen verdient','Task badge earned'));
+  if(c.features?.badges!==false){
+   if(c.profile.catalog)for(const badge of c.profile.catalog){if(badge.unlocked)values.set('a'+badge.id,t('Erfolg freigeschaltet','Achievement unlocked'))}
+   else for(const n of [1,5,10,50,100,250,500,1000])if(c.profile.completed>=n)values.set('t'+n,t('Aufgabenabzeichen verdient','Task badge earned'));
+  }
  }
  let state=progressSessions.get(p);
  if(state?.key!==key){progressSessions.set(p,{key,seen:new Set(values.keys())});return}

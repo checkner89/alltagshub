@@ -156,9 +156,45 @@ def change_reward(data,payload,today,person,*,manage=False,approved=False):
     data.setdefault('reward_shop',{})[person]=shop
 
 
-# Requests are operational household state, not exported with the ordinary reward shop.
 # Account and current linked person are both required; approval debits the existing ledger atomically.
-CHILD_REQUEST_LIMIT=100
+CHILD_REQUEST_LIMIT=2000
+
+def clean_reward_requests(value):
+    if not isinstance(value,dict) or len(value)>700:raise ValueError('Invalid reward request profiles')
+    result={}
+    seen=set()
+    for account,rows in value.items():
+        clean_id(account)
+        if not isinstance(rows,list) or len(rows)>CHILD_REQUEST_LIMIT:raise ValueError('Invalid reward request history')
+        result[account]=[]
+        for row in rows:
+            if not isinstance(row,dict):raise ValueError('Invalid reward request')
+            rid=clean_id(row.get('id'));status=row.get('status')
+            if rid in seen or status not in ('pending','approved','rejected','cancelled'):raise ValueError('Invalid request status')
+            seen.add(rid)
+            clean={'id':rid,'person':clean_id(row.get('person')),'reward_id':clean_id(row.get('reward_id')),
+                   'title':clean_title(row.get('title')),'cost':clean_cost(row.get('cost')),
+                   'date':date.fromisoformat(clean_id(row.get('date'))).isoformat(),'status':status}
+            if row.get('adult') is True:clean['adult']=True
+            if 'resolved_by' in row:clean['resolved_by']=clean_id(row['resolved_by'])
+            if 'resolved_on' in row:clean['resolved_on']=date.fromisoformat(clean_id(row['resolved_on'])).isoformat()
+            result[account].append(clean)
+    return result
+
+def restore_reward_requests(imported,current,today):
+    # Never re-open a previously approved request or debit a restored balance
+    # automatically. Imported pending requests are cancelled, not reactivated.
+    incoming=clean_reward_requests(imported);local=clean_reward_requests(current)
+    for account,rows in local.items():
+        if account not in incoming and len(incoming)>=700:continue
+        merged={r['id']:r for r in incoming.get(account,[])}
+        for row in rows:
+            if row['status']!='pending' or row['id'] not in merged:merged[row['id']]=row
+        incoming[account]=list(merged.values())[-CHILD_REQUEST_LIMIT:]
+    for rows in incoming.values():
+        for row in rows:
+            if row['status']=='pending':row.update(status='cancelled',resolved_on=today.isoformat())
+    return clean_reward_requests(incoming)
 def child_reward_summary(data,today,account,person,admin=False):
     shop=reward_summary(data,today,person)
     if not admin:
@@ -166,11 +202,11 @@ def child_reward_summary(data,today,account,person,admin=False):
         shop.pop('archived',None)
     shop.pop('adjustments',None)
     rows=data.get('child_reward_requests',{}).get(account,[])
-    return {**shop,'requests':[dict(x) for x in reversed(rows) if x['person']==person and not x.get('adult')]}
+    return {**shop,'requests':[{k:v for k,v in x.items() if k!='resolved_by'} for x in reversed(rows) if x['person']==person and not x.get('adult')]}
 
 def adult_reward_summary(data,today,account,person,admin=False):
     shop=reward_summary(data,today,person)
-    requests=[dict(x) for x in reversed(data.get('child_reward_requests',{}).get(account,[]))
+    requests=[{k:v for k,v in x.items() if k!='resolved_by'} for x in reversed(data.get('child_reward_requests',{}).get(account,[]))
               if x['person']==person and x.get('adult') is True]
     if not admin:return {**shop,'requests':requests}
     # Approvers see only the offers they manage and the specific requests,
@@ -180,7 +216,7 @@ def adult_reward_summary(data,today,account,person,admin=False):
             'requests':[{**x,'can_approve':x['cost']<=shop['available']} for x in requests],
             'revision':shop['revision']}
 
-def change_child_reward(data,payload,today,account,person,admin=False,*,adult=False):
+def change_child_reward(data,payload,today,account,person,admin=False,*,adult=False,actor=None):
     current=adult_reward_summary(data,today,account,person,admin) if adult else child_reward_summary(data,today,account,person,admin)
     available=reward_summary(data,today,person)['available'] if adult else current['available']
     if type(payload.get('revision')) is not int or payload['revision']!=data['revision']:
@@ -216,3 +252,5 @@ def change_child_reward(data,payload,today,account,person,admin=False,*,adult=Fa
         row['status']='approved'
     else:
         row['status']='rejected' if admin else 'cancelled'
+    row['resolved_on']=today.isoformat()
+    if actor:row['resolved_by']=clean_id(actor)

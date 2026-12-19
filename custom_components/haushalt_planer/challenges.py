@@ -102,6 +102,33 @@ def weekly_series(weeks,today,minimum,person=None,pauses=(),grace=False):
         start+=timedelta(weeks=1)
     return {'current':active,'best':best,'target':minimum}
 
+def routine_series(data,today,retained,person=None,pauses=()):
+    """Count successful scheduled weeks for recurring tasks, never app visits.
+
+    Unscheduled and protected weeks are neutral. Only retained occurrence
+    records support this drill-down; older aggregate XP lacks task identity.
+    """
+    current=monday(today).isoformat()
+    tasks={t['id']:t['name'] for t in data.get('tasks',[]) if t.get('id') and t.get('name') and t.get('mode')!='once'
+           and not t.get('private') and t.get('visibility') not in ('private','confidential')}
+    members={p['id']:p for p in data['people']}
+    periods=[(p['start'],p['end']) for p in pauses]
+    states={}
+    for week,items in sorted(retained.items()):
+        grouped={}
+        for row,_ in items:
+            pid=row.get('person');tid=row.get('task');day=row['date']
+            if tid not in tasks or not pid or pid not in members or person and pid!=person or row.get('one_time'):continue
+            if any(a<=day<=b for a,b in periods) or any(p['start']<=day<=p['end'] for p in members[pid].get('absences',[])):continue
+            grouped.setdefault(tid,[]).append(row.get('done') is True)
+        for tid,done in grouped.items():
+            state=states.setdefault(tid,{'current':0,'best':0,'recorded':0})
+            if week<current or all(done):
+                state['recorded']+=1
+                state['current']=state['current']+1 if all(done) else 0
+                state['best']=max(state['best'],state['current'])
+    return [{'id':tid,'title':tasks[tid],**state} for tid,state in sorted(states.items(),key=lambda x:(-x[1]['current'],tasks[x[0]].casefold())) if state['recorded']]
+
 def profile(weeks,person_id,step):
     xp=completed=points=0
     history=[]
@@ -212,14 +239,15 @@ def challenge_summary(data, today, person_id='',signals=None):
     member=next((p for p in people if p.get('id')==person_id),None) if person_id else None
     if member:
         own=totals([(row,xp) for row,xp in rows if row.get('person')==person_id])
-        own['achievements']=[key for key,condition in (('first',own['completed']>=1),('five',own['completed']>=5),('ten',own['completed']>=10),('goal',own['goal_met'])) if condition]
-        personal_profile={'name':member.get('name',''),**profile(weeks,person_id,step)}
+        own['achievements']=[key for key,condition in (('first',own['completed']>=1),('five',own['completed']>=5),('ten',own['completed']>=10),('goal',own['goal_met'])) if condition] if cfg['progress_badges'] else []
+        personal_profile={'name':member.get('name',''),'badges_enabled':cfg['progress_badges'],**profile(weeks,person_id,step)}
         options=data.get('progress_preferences',{}).get(person_id,{})
         personal_profile['options']={**{k:v for k,v in options.items() if k!='pauses'},'pause_week':current in options.get('pauses',[])}
         pauses=[{'start':week,'end':(date.fromisoformat(week)+timedelta(days=6)).isoformat()} for week in options.get('pauses',[])]
         if cfg['streak_enabled'] and cfg['progress_mode']!='minimal' and options.get('show_series',True):
             personal_profile['series']=weekly_series(weeks,today,options.get('weekly_target') or cfg['streak_target'],person_id,
                 [*cfg['vacations'],*member.get('absences',[]),*pauses],options.get('grace',False))
+            personal_profile['routine_series']=routine_series(data,today,retained,person_id,[*cfg['vacations'],*member.get('absences',[]),*pauses])
     team=[]
     for p in people:
         personal=totals([(row,xp) for row,xp in rows if row.get('person')==p['id']])
@@ -236,22 +264,24 @@ def challenge_summary(data, today, person_id='',signals=None):
     shared=None
     if cfg['progress_mode']=='family':
         shared=level_progress(sum(v['xp'] for people in weeks.values() for v in people.values()),step)
-        if cfg['streak_enabled']: shared['series']=weekly_series(weeks,today,cfg['streak_target'],pauses=cfg['vacations'])
-    missions=mission_views(data,today,person_id,retained) if member and cfg['progress_mode']!='minimal' else []
+        if cfg['streak_enabled']:
+            shared['series']=weekly_series(weeks,today,cfg['streak_target'],pauses=cfg['vacations'])
+            if member:shared['routine_series']=routine_series(data,today,retained,pauses=cfg['vacations'])
+    missions=mission_views(data,today,person_id,retained) if member and cfg['progress_missions'] and cfg['progress_mode']!='minimal' else []
     if personal_profile and not personal_profile['options'].get('participating',True):missions=[]
-    if personal_profile and options.get('participating',True) and options.get('badges',True) and cfg['progress_mode']!='minimal':
+    if personal_profile and options.get('participating',True) and options.get('badges',True) and cfg['progress_badges'] and cfg['progress_mode']!='minimal':
         personal_profile['catalog']=activity_catalog(data,today,person_id,retained,personal_profile,
             (own['goal_met'],household['goal_met']),missions)
     if personal_profile and options.get('participating',True) and cfg['progress_mode']!='minimal':
         personal_profile['receipts']=activity_receipts(retained,person_id,cfg)
         personal_profile['icons']=[k for k,at in PROFILE_ICONS.items() if personal_profile['level']>=at]
     suggestion=None
-    if personal_profile and options.get('participating',True) and options.get('seasonal') and cfg['progress_mode']=='family':
+    if personal_profile and options.get('participating',True) and options.get('seasonal') and cfg['progress_seasons'] and cfg['progress_missions'] and cfg['progress_mode']=='family':
         suggestion=seasonal_suggestion(today,options.get('celebrations',False))
-    if shared is not None and member:shared['badges']=household_badges(data,today,cfg)
+    if shared is not None and member and cfg['progress_badges']:shared['badges']=household_badges(data,today,cfg)
     if signals is not None and shared and cfg['progress_ha']:
         # No personal state is ever published as an entity or event payload.
-        for badge in household_badges(data,today,cfg):
+        for badge in (household_badges(data,today,cfg) if cfg['progress_badges'] else []):
             signals[('household_badge',badge['id'])]={('achievement_unlocked',int(bool(badge['date'])))}
         opts=data.get('progress_preferences',{})
         consent={p['id'] for p in people if opts.get(p['id'],{}).get('automation_events') and
@@ -259,7 +289,8 @@ def challenge_summary(data, today, person_id='',signals=None):
         for pid in consent:
             xp=sum(entries.get(pid,{}).get('xp',0) for entries in weeks.values())
             tasks=sum(entries.get(pid,{}).get('completed',0) for entries in weeks.values())
-            markers={('level_up',1+xp//step),('achievement_unlocked',sum(tasks>=n for n in (1,5,10,50,100,250,500,1000)))}
+            markers={('level_up',1+xp//step)}
+            if cfg['progress_badges']:markers.add(('achievement_unlocked',sum(tasks>=n for n in TASK_MILESTONES)))
             if cfg['rewards_enabled']:
                 redeemed=data.get('reward_shop',{}).get(pid,{}).get('redemptions',[])
                 if redeemed:markers.add(('reward_redeemed',redeemed[-1]['id']))
@@ -267,14 +298,14 @@ def challenge_summary(data, today, person_id='',signals=None):
                 requested=[row for rows in data.get('child_reward_requests',{}).values() for row in rows if row['person']==pid]
                 if requested:markers.add(('reward_requested',requested[-1]['id']))
             signals[('person',pid,step,cfg['rewards_enabled'])]=markers
-        for item in data.get('missions',[]):
+        for item in (data.get('missions',[]) if cfg['progress_missions'] else []):
             if item['status'] not in ('active','paused') or not set(item['participants'])<=consent:continue
             key=('mission',item['id'])
             views=mission_views(data,today,item['participants'][0],retained,only=item)
             if views:signals[key]={('challenge_completed',1)} if views[0]['status']=='completed' else set()
-    goals_available=[key for key,setting in MISSION_MODULES.items() if cfg[setting]] if member and cfg['progress_mode']!='minimal' else []
-    proposed=weekly_suggestion(data,today,member,rows,missions,cfg,options) if member and cfg['progress_mode']!='minimal' else None
-    return {'suggestion':proposed,'goal_types':goals_available,'seasonal':suggestion,'missions':missions,'mode':cfg['progress_mode'],'shared':shared,'household':household,'personal':own,'history':history,'profile':personal_profile,'team':team,'goals':goals}
+    goals_available=[key for key,setting in MISSION_MODULES.items() if cfg[setting]] if member and cfg['progress_missions'] and cfg['progress_mode']!='minimal' else []
+    proposed=weekly_suggestion(data,today,member,rows,missions,cfg,options) if member and cfg['progress_missions'] and cfg['progress_mode']!='minimal' else None
+    return {'features':{k:cfg['progress_'+k] for k in ('missions','badges','seasons','compare')},'suggestion':proposed,'goal_types':goals_available,'seasonal':suggestion,'missions':missions,'mode':cfg['progress_mode'],'shared':shared,'household':household,'personal':own,'history':history,'profile':personal_profile,'team':team,'goals':goals}
 
 def challenge_analytics(data,today,person_id=''):
     """Bounded week/month views; archived XP retains earned points, not historical targets."""
@@ -449,7 +480,7 @@ def weekly_suggestion(data,today,member,rows,missions,cfg,options):
 def change_mission(data,payload,today,person,admin=False):
     from uuid import uuid4
     cfg=preferences(data)
-    if not cfg['challenges_enabled'] or cfg['progress_mode']=='minimal':raise PermissionError()
+    if not cfg['challenges_enabled'] or not cfg['progress_missions'] or cfg['progress_mode']=='minimal':raise PermissionError()
     known={p['id'] for p in data['people']}
     if not person or person not in known:raise PermissionError()
     if type(payload.get('revision')) is not int or payload['revision']!=data['revision']:

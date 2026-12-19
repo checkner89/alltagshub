@@ -783,6 +783,10 @@ export function progressSettings(cfg,t){
  check('xp_weighted',t('1 XP je angefangene 5 Minuten statt 1 XP pro Aufgabe','1 XP per started 5 minutes instead of 1 XP per task'))+
  ['xp_pool','xp_priority','xp_substitute'].map((k,i)=>`<label class="checkline"><input type="checkbox" data-pref="${k}" ${cfg[k]?'checked':''}>${[t('Zeit pro Person und Tag vor dem Runden bündeln','Combine time per person and day before rounding'),t('Bei hoher Priorität 25 % mehr Zeit anrechnen','Count 25% extra time for high priority'),t('Bei Vertretung 25 % mehr Zeit anrechnen','Count 25% extra time for substitutions')][i]}</label>`).join('')+
  `<small>${t('Diese drei Regeln gelten nur bei zeitbasierter Wertung. Zuschläge addieren sich.','These three rules apply only to time-based scoring. Bonuses add up.')}</small>`+
+ check('progress_badges',t('Erfolge und Abzeichen anzeigen','Show achievements and badges'))+
+ check('progress_missions',t('Missionen und Zielvorschläge aktivieren','Enable missions and goal suggestions'))+
+ (mode==='family'?check('progress_seasons',t('Saisonale Vorschläge ermöglichen','Allow seasonal suggestions')):'')+
+ check('progress_compare',t('Freiwilligen Vergleich unter Erwachsenen ermöglichen','Allow voluntary adult comparisons'))+
  check('streak_enabled',t('Wochenserien anzeigen','Show weekly streaks'))+
  (cfg.streak_enabled!==false?field('streak_target',t('Aufgaben pro Woche für die Serie','Tasks per week for a streak'),1,100,1):''):''}
  </fieldset>`;
@@ -812,7 +816,7 @@ function badgeTitle(b,t){
 }
 function badgeCatalog(profile,t,format){
  const all=profile.catalog||[];
- if(!all.length||profile.options?.badges===false)return '';
+ if(!all.length||profile.options?.badges===false||profile.badges_enabled===false)return '';
  const featured=all.find(b=>b.unlocked&&b.id===profile.options?.featured);
  const rarity=[t('Gewöhnlich','Common'),t('Ungewöhnlich','Uncommon'),t('Selten','Rare'),t('Episch','Epic'),t('Legendär','Legendary')];
  const categories={tasks:t('Aufgaben','Tasks'),family:t('Zusammenarbeit','Cooperation'),home:t('Haushalt','Home')};
@@ -833,12 +837,13 @@ export function progressDetails(profile,t,format,shared=false,member=null){
  const [,de,en]=progressTitles.filter(([at])=>at<=level).at(-1)||progressTitles[0];
  const thresholds=[1,5,10,50,100,250,500,1000],next=thresholds.find(n=>n>completed);
  return `<section class="progress-detail">${portrait}<h2>${shared?t('Unser Haushalt','Our household'):t(de,en)}</h2>
- ${!shared&&options.badges===false?'':shared?`<strong>${t('Stufe','Level')} ${level} · ${profile.xp} XP</strong><progress aria-label="${t('Haushaltsfortschritt','Household progress')}" max="${profile.next_level_xp}" value="${profile.level_xp}"></progress>`:
+ ${!shared&&(options.badges===false||profile.badges_enabled===false)?'':shared?`<strong>${t('Stufe','Level')} ${level} · ${profile.xp} XP</strong><progress aria-label="${t('Haushaltsfortschritt','Household progress')}" max="${profile.next_level_xp}" value="${profile.level_xp}"></progress>`:
  `<div>${thresholds.filter(n=>n<=completed).map(n=>`<span class="achievement-chip">✓ ${n} ${t(n===1?'Aufgabe':'Aufgaben',n===1?'task':'tasks')}</span>`).join('')}</div>
  ${next?`<small>${completed} / ${next} ${t('Aufgaben bis zum nächsten Erfolg','tasks towards your next milestone')}</small>`:''}`}
  ${badgeCatalog(profile,t,format)}
  ${activityReceipts(profile,t,format)}
  ${series?`<p>${t('Wochenserie','Weekly streak')} · ${series.current} · ${t('Bestwert','Best')} ${series.best}</p><small>${t('Aufgaben pro Woche','Tasks per week')} · ${series.target}</small>`:''}
+ ${profile.routine_series?.length?`<details><summary>${t('Routinenserien','Routine streaks')}</summary><p>${t('Nur gespeicherte Wochen mit eingeplanten Aufgaben zählen. Abwesenheiten und ungeplante Wochen bleiben neutral.','Only recorded weeks with scheduled occurrences count. Absences and unscheduled weeks are neutral.')}</p>${profile.routine_series.map(r=>`<p>${String(r.title).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}<br><small>${t('Aktuell','Current')} ${r.current} · ${t('Bestwert','Best')} ${r.best} · ${t('Erfasst','Recorded')} ${r.recorded}</small></p>`).join('')}</details>`:''}
  ${shared&&profile.badges?.length?`<details><summary>${t('Gemeinsame Erfolge','Shared achievements')}</summary>${profile.badges.map(b=>`<p>${badges[b.id]||''} · ${b.date?'✓ '+format(b.date):b.current+' / '+b.target}</p>`).join('')}</details>`:''}
  ${history.length?`<details><summary>${t('Mein Verlauf','My history')}</summary>${history.slice().reverse().map(w=>`<p>${format(w.week)} · ${w.xp} XP · ${t('Stufe','Level')} ${w.level} · ${w.points} ${t('Punkte','points')}</p>`).join('')}</details>`:''}</section>`;
 }
@@ -849,8 +854,8 @@ export function personalProgressSettings(panel,t){
  const toggle=(key,title,on=true)=>`<label class="checkline"><input type="checkbox" data-progress-option="${key}" ${(options[key]??on)?'checked':''}>${title}</label>`;
  return `<details class="progress-detail" data-progress-settings><summary>${t('Mein Profil anpassen','Customise my profile')}</summary><div class="progress-settings">
  ${toggle('participating',t('Für erledigte Aufgaben XP und Punkte sammeln','Earn XP and points from tasks'))}
- ${panel.data.challenges.mode!=='minimal'?toggle('compare',t('Meinen Namen und Wochenziel in Prozent mit teilnehmenden Erwachsenen teilen','Share my name and weekly goal percentage with participating adults'),false):''}
- ${panel.data.challenges.mode!=='minimal'?toggle('suggestions',t('Wochenziele aus offenen Aufgaben vorschlagen','Suggest weekly goals from open tasks'),false):''}
+ ${panel.data.challenges.mode!=='minimal'&&panel.data.challenges.features?.compare!==false?toggle('compare',t('Meinen Namen und Wochenziel in Prozent mit teilnehmenden Erwachsenen teilen','Share my name and weekly goal percentage with participating adults'),false):''}
+ ${panel.data.challenges.mode!=='minimal'&&panel.data.challenges.features?.missions!==false?toggle('suggestions',t('Wochenziele aus offenen Aufgaben vorschlagen','Suggest weekly goals from open tasks'),false):''}
  ${toggle('feedback',t('Erfolge in der App melden','Show achievements in the app'),false)}
  ${toggle('weekly_only',t('Höchstens einmal pro Kalenderwoche und Sitzung','At most once per calendar week and session'),false)}
  ${toggle('feedback_quiet',t('Erfolgsmeldungen in der Ruhezeit ausblenden','Hide achievement feedback during quiet hours'),false)}
@@ -860,18 +865,18 @@ export function personalProgressSettings(panel,t){
  ${panel.data.challenges.profile.icons?.length?`<label>${t('Freigeschaltete Profilbilder','Unlocked avatars')}<select data-progress-option="icon"><option value="photo">${t('Mein Foto','My photo')}</option>${panel.data.challenges.profile.icons.filter(k=>Object.hasOwn(profileIcons,k)).map(k=>`<option value="${k}" ${options.icon===k?'selected':''}>${t(...profileIcons[k])}</option>`).join('')}</select></label>`:''}
  ${toggle('picture',t('Mein Profilbild zeigen','Show my profile photo'))}
  ${panel.data.challenges.profile.catalog?.some(b=>b.unlocked)?`<label>${t('Erfolg im Profil hervorheben','Feature an achievement')}<select data-progress-option="featured"><option value="">${t('Keinen','None')}</option>${panel.data.challenges.profile.catalog.filter(b=>b.unlocked).map(b=>`<option value="${b.id}" ${options.featured===b.id?'selected':''}>${badgeTitle(b,t)}</option>`).join('')}</select></label>`:''}
- ${toggle('badges',t('Aufgabenabzeichen anzeigen','Show task badges'))}
+ ${panel.data.challenges.features?.badges!==false?toggle('badges',t('Aufgabenabzeichen anzeigen','Show task badges')):''}
  ${toggle('show_series',t('Meine Serie anzeigen','Show my streak'))}
  <label>${t('Mein Wochenziel für die Serie (0 übernimmt den Haushaltswert)','My weekly streak target (0 uses the household default)')}<input type="number" min="0" max="100" required data-progress-option="weekly_target" value="${Number(options.weekly_target||0)}"></label>
  ${toggle('grace',t('Nach vier erfolgreichen Wochen eine Lücke überbrücken','Allow one gap after four successful weeks'),false)}
- ${panel.data.challenges.mode==='family'?toggle('seasonal',t('Saisonale Missionen vorschlagen','Suggest seasonal missions'),false)+toggle('celebrations',t('Ostern, Halloween, Advent und Weihnachten einbeziehen','Include Easter, Halloween, Advent and Christmas'),false):''}
+ ${panel.data.challenges.mode==='family'&&panel.data.challenges.features?.seasons!==false&&panel.data.challenges.features?.missions!==false?toggle('seasonal',t('Saisonale Missionen vorschlagen','Suggest seasonal missions'),false)+toggle('celebrations',t('Ostern, Halloween, Advent und Weihnachten einbeziehen','Include Easter, Halloween, Advent and Christmas'),false):''}
  ${toggle('pause_week',t('Diese Woche für die Serie pausieren','Pause my streak this week'),false)}
  <label>${t('Profilrahmen','Profile frame')}<select data-progress-option="frame">${[['none',t('Ohne','None')],['sage',t('Salbei','Sage')],['blue',t('Blau','Blue')],['gold','Gold'],['berry',t('Beere','Berry')]].map(([key,title])=>`<option value="${key}" ${key===options.frame?'selected':''}>${title}</option>`).join('')}</select></label>
  </div><div class="form-action-row"><button data-action="progress-mission" data-op="discard">${t('Verwerfen','Discard')}</button><button data-action="progress-mission" data-op="profile">${t('Speichern','Save')}</button></div><p role="status" data-profile-message></p></details>`;
 }
 export function missionPanel(panel,t,esc,format){
  const d=panel.data;
- if(!d.self_person||!Array.isArray(d.challenges?.missions)||panel.demoActive)return '';
+ if(!d.self_person||!Array.isArray(d.challenges?.missions)||d.challenges.features?.missions===false||panel.demoActive)return '';
  const admin=panel.hass?.user?.is_admin&&d.settings_unlocked;
  const seasonal=d.challenges.seasonal;
  const titles={newyear:t('Ordnung zum Jahresstart','Fresh start in January'),spring:t('Frühjahrsputz','Spring clean'),summer:t('Sommer vorbereiten','Get ready for summer'),autumn:t('Herbstvorbereitung','Prepare for autumn'),yearend:t('Jahresabschluss','Year-end tidy-up'),halloween:t('Halloween vorbereiten','Get ready for Halloween'),advent:t('Advent vorbereiten','Prepare for Advent'),christmas:t('Weihnachten vorbereiten','Get ready for Christmas'),easter:t('Ostern vorbereiten','Get ready for Easter')};
@@ -909,7 +914,7 @@ export function missionPanel(panel,t,esc,format){
  <label>${t('Eigenes Abzeichen bei Erfolg','Custom badge on completion')}<input data-mission="badge" maxlength="60"></label>
  <label>${t('Belohnung nach Absprache','Agreed reward')}<input data-mission="reward" maxlength="120"></label>
  ${admin?(d.people||[]).filter(p=>p.id!==d.self_person).map(p=>`<label class="checkline"><input type="checkbox" data-invite value="${esc(p.id)}">${esc(p.name)}</label>`).join(''):''}
- </div>${missionTypes.length>3?`<p>${t('Küche, Vorräte und Wartung zählen dokumentierte Aktivitäten des Haushalts ohne Raumfilter.','Kitchen, pantry and maintenance use recorded household activity without a room filter.')}</p>`:''}<p>${t('Bis zu 63 Tage. Pausen gelten für ganze Tage. Gemeinsame Missionen starten nach allen Zusagen.','Up to 63 days. Pauses cover whole days. Shared missions start once everyone accepts.')}</p>${action('create')}</details><p role="status" data-mission-message></p></section>`;
+ </div>${missionTypes.length>3?`<p>${t('Küche, Einkauf, Vorräte und Wartung zählen dokumentierte Aktivitäten des Haushalts ohne Raumfilter.','Kitchen, shopping, pantry and maintenance use recorded household activity without a room filter.')}</p>`:''}<p>${t('Bis zu 63 Tage. Pausen gelten für ganze Tage. Gemeinsame Missionen starten nach allen Zusagen.','Up to 63 days. Pauses cover whole days. Shared missions start once everyone accepts.')}</p>${action('create')}</details><p role="status" data-mission-message></p></section>`;
 }
 export async function missionAction(panel,button,t){
  if(panel.tab!=='challenges'||panel.demoActive||panel.data.access?.restricted||panel.busy)return;

@@ -196,10 +196,10 @@ export function renderStudioScope(p,t,main,h,scope){
  const personal=enabled.challenges&&game.profile&&game.profile.options?.participating!==false&&!data.access?.restricted&&device!=='kiosk';
  const detailed=personal&&game.mode!=='minimal';
  Object.assign(enabled,{
-  'my-level':detailed,'my-xp':detailed,'weekly-goal':personal&&game.personal,'my-mission':detailed,
-  'household-level':enabled.challenges&&game.shared,'my-badges':detailed,
+  'my-level':detailed,'my-xp':detailed,'weekly-goal':personal&&game.personal,'my-mission':detailed&&prefs.progress_missions!==false,
+  'household-level':enabled.challenges&&game.shared,'my-badges':detailed&&prefs.progress_badges!==false,
   'reward-balance':detailed&&prefs.rewards_enabled&&Number.isInteger(data.family_focus?.personal?.reward_points),
-  'shared-mission':detailed,'my-streak':detailed&&game.profile.series
+  'shared-mission':detailed&&prefs.progress_missions!==false,'my-streak':detailed&&game.profile.series
  });
  const allowed=new Set(Object.entries(STUDIO_WIDGETS).filter(([id,w])=>id==='section'?!!sections:!w.module||enabled[w.module]).map(([id])=>id));
  const familyRoute=routes.has('family')?'family':routes.has('people-view')?'people-view':null;

@@ -3114,7 +3114,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.equal(add.user_id,'member-fixture');assert.equal(add.approval_required,false);assert.equal(add.kind,'family');
    assert.equal(await panel.locator('strong').getByText(/available|verfügbar/i).count(),0);
    await panel.getByRole('button',{name:lang==='de'?'Archivieren':'Archive',exact:true}).click();
-   await panel.locator('details > summary').click();
+   await panel.getByText(lang==='de'?'Archiv':'Archive',{exact:true}).click();
    await panel.getByRole('button',{name:lang==='de'?'Wiederherstellen':'Restore',exact:true}).waitFor();
    await noOverflow(page);assert.deepEqual(errors,[]);
   }finally{await page.close()}

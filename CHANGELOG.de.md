@@ -8,10 +8,11 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 
 ### Neu
 
-- **Fortschritt:** Wähle Minimal, Motivation oder Family Game oder schalte den Bereich aus.
+- **Fortschritt:** Wähle Minimal, Motivation oder Family Game oder schalte den Bereich aus. Erfolge, Missionen, saisonale Vorschläge, Wochenserien und freiwillige Vergleiche kannst du auch separat abschalten.
 - **Profil:** Verfolge deine Erfahrung, Stufe und Aufgabenabzeichen.
 - **Haushalt:** Sieh in Family Game eure gemeinsame Stufe und dokumentierte Erfolge.
 - **Wochenserie:** Wähle ein persönliches Ziel, pausiere bei Bedarf und aktiviere auf Wunsch eine Kulanzwoche nach vier erfolgreichen Wochen.
+- **Routinenserien:** Verfolge Erfolge wiederkehrender Aufgaben anhand der gespeicherten, eingeplanten Wochen.
 - **Missionen:** Vereinbare ein persönliches oder gemeinsames Aufgabenziel mit einem Zeitraum und optionalem Raum.
 - **Saison:** Aktiviere lokale Missionsvorschläge und wähle separat, ob Feiertage dazugehören.
 - **Startseite:** Wähle aus neun zusätzlichen Widgets für Fortschritt und Belohnungen.
@@ -39,7 +40,7 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Kalender:** Verwalte Quellen über den Kalenderkopf.
 - **Feiertage:** Regionale Hinweise benötigen weniger Platz.
 - **Belohnungen:** Archiviere Angebote und stelle sie wieder her.
-- **Guthaben:** Korrigiere als berechtigte Adminperson dein Guthaben mit Begründung.
+- **Guthaben:** Korrigiere als berechtigte Adminperson Guthaben mit Begründung, auch für verknüpfte Mitglieder in der Benutzerverwaltung.
 - **Statistik:** Vergleiche zusätzlich die letzten drei Kalenderjahre nach Wochenbeginn.
 - **Hilfe:** Tour und FAQ erklären Filter, XP und Missionen.
 - **Monat:** Wähle im Sieben-Tage-Raster ein Datum, um Termine und gespeicherte Aufgaben darunter zu sehen, auch ohne Kalenderintegration.
@@ -52,6 +53,8 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Tastatur:** Nach dem Ansichtswechsel bleibt der Fokus auf der gewählten Ansicht.
 
 ### Technisches
+
+- **Sicherung:** Erhält Belohnungsanfragen und zieht beim Wiederherstellen offene Anfragen zurück, um doppelte Freigaben zu vermeiden.
 
 - **Migration:** Neue Ausführungen trennen XP von einlösbaren Punkten. Bisherige Bruttowerte bleiben erhalten.
 - **Sicherung:** Die vollständige Sicherung enthält Missionsdaten und Fortschrittsoptionen.

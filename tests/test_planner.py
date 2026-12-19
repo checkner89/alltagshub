@@ -2247,6 +2247,66 @@ class Progress817Tests(unittest.TestCase):
         self.assertEqual(self.summary()['missions'][0]['current'],1)
         self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['shopping_completed_lists'],[receipt])
 
+    def test_routine_streak_counts_scheduled_weeks_and_protects_absences(self):
+        from household_test.challenges import routine_series
+        self.data['tasks']=[{'id':'t','name':'Kitchen','mode':'weekly'}]
+        self.data['people'][0]['absences']=[dict(start=(self.today-timedelta(weeks=2)).isoformat(),end=(self.today-timedelta(weeks=2)+timedelta(days=6)).isoformat())]
+        retained={}
+        for offset,done in ((5,True),(4,True),(2,False),(1,True),(0,False)):
+            day=(self.today-timedelta(weeks=offset)).isoformat()
+            retained[day]=[({**self.row,'date':day,'task':'t','done':done},1)]
+        result=routine_series(self.data,self.today,retained,'a')
+        self.assertEqual(result,[{'id':'t','title':'Kitchen','current':3,'best':3,'recorded':3}])
+        self.assertEqual(routine_series(self.data,self.today,retained,'b'),[])
+        # Reopening an older, unprotected routine week breaks the series.
+        retained[(self.today-timedelta(weeks=1)).isoformat()][0][0]['done']=False
+        self.assertEqual(routine_series(self.data,self.today,retained,'a')[0]['current'],0)
+
+    def test_optional_modules_hide_history_without_resetting_it(self):
+        from household_test.challenges import change_mission
+        create=dict(revision=0,op='create',title='Kitchen',badge='Chef',start=self.key,end=self.key,target=1)
+        change_mission(self.data,create,self.today,'a')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        base=self.summary()
+        self.assertEqual(base['missions'][0]['status'],'completed')
+        self.assertIn('catalog',base['profile'])
+        self.data['settings'].update(progress_badges=False,progress_missions=False,progress_seasons=False,progress_compare=False)
+        disabled=self.summary()
+        self.assertFalse(any(disabled['features'].values()))
+        self.assertEqual(disabled['missions'],[])
+        self.assertNotIn('catalog',disabled['profile'])
+        self.assertEqual(disabled['personal']['achievements'],[])
+        self.assertNotIn('badges',disabled['shared'])
+        self.assertEqual(disabled['profile']['xp'],base['profile']['xp'])
+        with self.assertRaises(PermissionError):change_mission(self.data,create,self.today,'a')
+        self.data['settings']['progress_missions']=True
+        self.data['settings']['progress_badges']=True
+        self.assertEqual(self.summary()['missions'][0]['status'],'completed')
+        self.assertIn('catalog',self.summary()['profile'])
+
+    def test_reward_requests_survive_backup_without_replaying_approval(self):
+        from copy import deepcopy
+        from household_test.rewards import change_child_reward,adult_reward_summary,change_reward
+        from household_test.backup import export_data,validated
+        planner.complete_checked(self.data,self.row,True,self.today)
+        def act(action,admin=False,**kw):
+            change_child_reward(self.data,dict(action=action,revision=0,**kw),self.today,'member','a',admin,adult=True,actor='approver' if admin else 'member')
+        act('child_admin_add',True,title='Trip',cost=25,approval_required=True)
+        rid=adult_reward_summary(self.data,self.today,'member','a')['rewards'][0]['id']
+        act('child_request',id=rid)
+        before=export_data(self.data,'all')
+        req=adult_reward_summary(self.data,self.today,'member','a')['requests'][0]['id']
+        act('child_admin_approve',True,id=req,confirmation='APPROVE_CHILD_REWARD')
+        restored=validated(before,'all',self.data,self.today)
+        self.assertEqual(restored['child_reward_requests']['member'][0]['status'],'approved')
+        self.assertEqual(restored['child_reward_requests']['member'][0]['resolved_by'],'approver')
+        self.assertNotIn('resolved_by',adult_reward_summary(restored,self.today,'member','a')['requests'][0])
+        from_other=validated(before,'all',planner.initial(),self.today)
+        self.assertEqual(from_other['child_reward_requests']['member'][0]['status'],'cancelled')
+        with self.assertRaises(ValueError):change_child_reward(from_other,dict(action='child_admin_approve',revision=from_other['revision'],id=req,confirmation='APPROVE_CHILD_REWARD'),self.today,'member','a',True,adult=True)
+        bad=deepcopy(before);bad['child_reward_requests']['member'][0]['cost']=0
+        with self.assertRaises(ValueError):validated(bad,'all',self.data,self.today)
+
     def test_custom_achievement_can_only_feature_own_earned_mission(self):
         from household_test.challenges import change_mission,update_progress_preferences
         from household_test.backup import export_data,validated

@@ -8,10 +8,11 @@ Switch between four calendar views and filter tasks and events together. Optiona
 
 ### New
 
-- **Progress:** Choose Minimal, Motivation or Family Game or switch progress off.
+- **Progress:** Choose Minimal, Motivation or Family Game or switch progress off. Disable achievements, missions, seasonal suggestions, streaks and voluntary comparisons separately.
 - **Profile:** Track your experience, level and task badges.
 - **Household:** See your shared level and recorded achievements in Family Game.
 - **Weekly streaks:** Choose a personal target, pause when needed and optionally allow one missed week after four successful weeks.
+- **Routine streaks:** Track recurring tasks across recorded weeks in which they were scheduled.
 - **Missions:** Set a personal or shared task goal with a date range and optional room.
 - **Seasons:** Enable local mission suggestions and choose separately whether to include celebrations.
 - **Start page:** Pick from nine additional progress and reward widgets.
@@ -39,7 +40,7 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Calendar:** Manage sources from the calendar header.
 - **Holidays:** Regional notices take up less space.
 - **Rewards:** Archive and restore offers.
-- **Balance:** Authorised administrators can correct their own balance with a reason.
+- **Balance:** Authorised administrators can correct point balances with a reason, including for linked members through user management.
 - **Statistics:** Compare the last three calendar years by week start.
 - **Help:** The tour and FAQ explain filters, XP and missions.
 - **Month:** Choose a date in the seven-column grid to see events and saved tasks below it, even without a calendar integration.
@@ -52,6 +53,8 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Keyboard:** Focus stays on the selected view after switching.
 
 ### Under the hood
+
+- **Backup:** Retains reward requests and cancels pending requests on restore to prevent repeat approvals.
 
 - **Migration:** New occurrences separate XP from spendable points. Previous gross earnings are preserved.
 - **Backup:** Full backups include missions and progress preferences.

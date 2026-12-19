@@ -69,7 +69,7 @@ from .snapshot import snapshot
 from . import connected_household
 from .insights import project_insights
 from .read_cache import ReadCache
-from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary
+from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points
 from .child_wallet import wallet_view,change_wallet
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
 from . import private_hub, ai_assistant, access_policy as policy
@@ -1671,7 +1671,7 @@ async def ws_reward(hass,connection,msg):
                     change_wallet(candidate,{**p,'action':operation},account,person,today,admin)
                     result=wallet_view(candidate,account,person,today)
                     await rt['policy_store'].async_save(candidate); rt['policy']=candidate
-            elif action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_edit','child_admin_delete','child_admin_archive','child_admin_restore','child_admin_approve','child_admin_reject'):
+            elif action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_edit','child_admin_delete','child_admin_archive','child_admin_restore','child_admin_adjust','child_admin_approve','child_admin_reject'):
                 admin=action.startswith('child_admin_')
                 if admin:
                     if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))): raise PermissionError()
@@ -1689,12 +1689,13 @@ async def ws_reward(hass,connection,msg):
                     result=child_reward_summary(current,today,account,person,admin)
                 else:
                     data=deepcopy(current)
-                    change_child_reward(data,p,today,account,person,admin)
+                    if action=='child_admin_adjust':adjust_points(data,p,today,person,connection.user.id)
+                    else:change_child_reward(data,p,today,account,person,admin,actor=connection.user.id)
                     data['revision']+=1
                     result=child_reward_summary(data,today,account,person,admin)
                     await rt['store'].async_save(data); rt['data']=data
                     publish_metrics(hass,rt)
-            elif action in ('adult_request','adult_cancel','adult_admin_read','adult_admin_add','adult_admin_edit','adult_admin_archive','adult_admin_restore','adult_admin_approve','adult_admin_reject'):
+            elif action in ('adult_request','adult_cancel','adult_admin_read','adult_admin_add','adult_admin_edit','adult_admin_archive','adult_admin_restore','adult_admin_adjust','adult_admin_approve','adult_admin_reject'):
                 admin=action.startswith('adult_admin_')
                 account=connection.user.id
                 if admin:
@@ -1708,7 +1709,8 @@ async def ws_reward(hass,connection,msg):
                 if action=='adult_admin_read':result=adult_reward_summary(current,today,account,person,True)
                 else:
                     data=deepcopy(current)
-                    change_child_reward(data,{**p,'action':action.replace('adult_','child_',1)},today,account,person,admin,adult=True)
+                    if action=='adult_admin_adjust':adjust_points(data,p,today,person,connection.user.id)
+                    else:change_child_reward(data,{**p,'action':action.replace('adult_','child_',1)},today,account,person,admin,adult=True,actor=connection.user.id)
                     data['revision']+=1
                     result=adult_reward_summary(data,today,account,person,admin)
                     await rt['store'].async_save(data);rt['data']=data
@@ -1719,7 +1721,6 @@ async def ws_reward(hass,connection,msg):
                 data=deepcopy(current)
                 if action=='adjust':
                     if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))):raise PermissionError()
-                    from .rewards import adjust_points
                     adjust_points(data,p,today,person,connection.user.id)
                 else:
                     change_reward(data,p,today,person)

@@ -308,7 +308,7 @@ export function renderCalendarPlanner(p,s,t,calendar,legacyGrid,ids,name){
  const r=record(p,s),tabbar=node(p,'div',undefined,'calendar-planner-tabs');tabbar.setAttribute('role','group');tabbar.setAttribute('aria-label',t('Kalenderplanung','Calendar planning'));
  const style=node(p,'style',CALENDAR_PLANNER_CSS+`\n.calendar-planner-tabs{align-items:center;gap:6px;flex-wrap:wrap}.calendar-planner-tabs .calendar-family-menu{min-width:0;max-width:100%;margin:0}.calendar-family-menu>summary{cursor:pointer;padding:10px 12px;list-style:none;border-radius:12px;background:var(--secondary-background-color);min-height:44px;box-sizing:border-box}.calendar-family-menu>summary::-webkit-details-marker{display:none}.calendar-family-menu>div{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}.calendar-family-menu>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}\n:host main .calendar-planner-tabs:not(#x){display:flex;flex-wrap:wrap;overflow:visible;min-width:0}:host main .calendar-planner-tabs>.calendar-family-menu{flex:1 1 auto;min-width:0}:host main .calendar-family-menu[open]{flex-basis:100%}:host main .calendar-family-menu>summary{background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}:host main .calendar-family-menu>div>button{flex:1 1 100px;min-width:0;min-height:44px;white-space:normal}@media(max-width:360px){:host main .calendar-planner-tabs>.calendar-family-menu{flex-basis:100%}}`);
  const family=node(p,'details',undefined,'calendar-family-menu');family.open=r.familyMenuOpen??['people','availability','transport'].includes(r.mode);family.addEventListener('toggle',()=>{if(family.isConnected)r.familyMenuOpen=family.open});const familySummary=node(p,'summary',t('Familienplanung','Family planning'));const familyActions=node(p,'div');familySummary.setAttribute('aria-label',familySummary.textContent);familySummary.title=familySummary.textContent;familySummary.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2 21v-2a7 6 0 0 1 14 0v2 M15 5a3 3 0 0 1 0 6 M17 14q5 1 5 7"/></svg>';
- familySummary.append(node(p,'span',familySummary.title));family.append(familySummary,familyActions);
+ familySummary.append(node(p,'span',familySummary.title,'calendar-label-full'),node(p,'span',t('Familie','Family'),'calendar-label-short'));family.append(familySummary,familyActions);
  const primary=['week','month','agenda','sources'];
  const current=r.mode==='week'?s.eventView||'week':r.mode;
  for(const [key,label] of [['week',t('Woche','Week')],['month',t('Monat','Month')],['agenda',t('Liste','List')],['sources',t('Nach Quelle','By source')],['people',t('Personen','People')],['availability',t('Freie Zeit','Free time')],['transport',t('Fahrdienste','Transport')]]){
@@ -326,7 +326,8 @@ export function renderCalendarPlanner(p,s,t,calendar,legacyGrid,ids,name){
    const icon={week:'M4 5h16v14H4z M4 10h16 M9 10v9 M15 10v9',month:'M4 5h16v14H4z M4 10h16 M9 10v9 M15 10v9 M4 14h16 M8 3v4 M16 3v4',agenda:'M8 6h13 M8 12h13 M8 18h13 M3 6h1 M3 12h1 M3 18h1',sources:'M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5'}[key];
    b.setAttribute('aria-label',label);b.title=label;
    b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>';
-   b.append(node(p,'span',label));
+   b.append(node(p,'span',label,'calendar-label-full'));
+   b.append(node(p,'span',key==='sources'?t('Quellen','Sources'):label,'calendar-label-short'));
   }
   (primary.includes(key)?tabbar:familyActions).append(b);
  }

@@ -212,8 +212,8 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         tree=ast.parse((ROOT/"__init__.py").read_text())
         self.functions={n.name:n for n in tree.body if isinstance(n,ast.AsyncFunctionDef)}
-        from household_test.rewards import adult_reward_summary
-        self.namespace={"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"adult_reward_summary":adult_reward_summary}
+        from household_test.rewards import adult_reward_summary,adjust_points
+        self.namespace={"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"adult_reward_summary":adult_reward_summary,"adjust_points":adjust_points}
         for name,node in self.functions.items():
             if name=="authorize" or name.startswith("ws_"):
                 node=deepcopy(node); node.decorator_list=[]
@@ -380,6 +380,15 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         await call(member,'read')
         result=self.results[-1][1];self.assertEqual(result['available'],30);self.assertEqual(result['requests'][0]['status'],'approved')
         self.assertEqual(len(result['redemptions']),1)
+        await call(member,'adult_admin_adjust',user_id=member.id,revision=4,amount=10,reason='Correction',confirmation='ADJUST_POINTS')
+        self.assertEqual(self.errors[-1][1],'unauthorized')
+        await call(admin,'adult_admin_adjust',user_id=member.id,revision=4,amount=-31,reason='Too much',confirmation='ADJUST_POINTS',token='unlocked')
+        self.assertEqual(self.errors[-1][1],'invalid_input')
+        await call(admin,'adult_admin_adjust',user_id=member.id,revision=4,amount=10,reason='Correction',confirmation='ADJUST_POINTS',token='unlocked')
+        self.assertNotIn('available',self.results[-1][1])
+        await call(member,'read')
+        result=self.results[-1][1];self.assertEqual(result['available'],40);self.assertEqual(result['adjustments'][0]['reason'],'Correction')
+        self.assertEqual(self.runtime['data']['reward_shop']['a']['adjustments'][0]['actor'],admin.id)
 
     async def test_child_reward_endpoint_binds_account_and_requires_admin_settings_access(self):
         from household_test.rewards import reward_summary,change_reward,child_reward_summary,change_child_reward

@@ -1089,6 +1089,22 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 @container(max-width:310px){
  :host main .calendar .month-tools .month-action.active span{display:none}
 }
+
+:host main .calendar .calendar-label-short{display:none}
+@media(max-width:760px){
+ :host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x),
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary:not(#x){
+  flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;min-height:48px!important;
+ }
+ :host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x){min-width:40px!important}
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open]){flex:0 0 44px!important}
+ :host main .calendar .calendar-view-toolbar :is(.calendar-event-views>button,.calendar-family-menu:not([open])>summary) .calendar-label-full{display:none!important}
+ :host main .calendar .calendar-view-toolbar :is(.calendar-event-views>button,.calendar-family-menu:not([open])>summary) .calendar-label-short{
+  display:block!important;font-size:10px!important;line-height:1.15!important;white-space:nowrap;color:inherit
+ }
+ :host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x){flex-basis:204px!important}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:48px!important}
+}
 `;
 
 export const DASHBOARD_CARD_CSS = String.raw`

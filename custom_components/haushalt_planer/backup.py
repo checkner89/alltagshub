@@ -16,13 +16,13 @@ from .kitchen_foods import clean_food,validate_foods
 from .meals import clean_diners,clean_servings, SLOTS,batch_fields,validate_batches
 from .maintenance import clean_entry, counter_number
 from .organization import clean_inventory,clean_reminder
-from .rewards import clean_reward_shop
+from .rewards import clean_reward_shop,restore_reward_requests
 from .recipe_media import REF
 
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('progress_preferences','missions','shopping_completed_lists','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','missions','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -325,6 +325,10 @@ def validated(data,scope,current,today):
         out['reward_shop']=deepcopy(current.get('reward_shop',{}))
         out['settings']['rewards_enabled']=current.get('settings',{}).get('rewards_enabled',False)
     if scope=='all':
+        # Retain closed reward requests from the local installation and never
+        # replay an open approval after a portable restore.
+        if 'child_reward_requests' in data or 'child_reward_requests' in current:
+            out['child_reward_requests']=restore_reward_requests(data.get('child_reward_requests',{}),current.get('child_reward_requests',{}),today)
         for key in ('family_enabled','finance_enabled','ai_enabled'): out['settings'][key]=current.get('settings',{}).get(key,False)
         for key in ('ai_text_entity','ai_image_entity'): out['settings'][key]=current.get('settings',{}).get(key,'')
     if scope=='all':
