@@ -16,7 +16,7 @@ export function parseReceipt(raw){
   if(/^(?:gesamt(?:betrag)?|summe|total|zu zahlen|endbetrag)\b/i.test(name)){total=price;continue}
   if(total!=null||/^(?:mwst|ust|netto|brutto|rabatt gesamt|gegeben|visa|rückgeld|bar|karte|ec[- ]|zahlung|zwischen|steuer|change|cash|tax|card)\b/i.test(name))continue;
   if(price<0){adjustment+=price;continue}
-  const q=name.match(/^(\d+(?:[.,]\d+)?)\s*(x|×|kg|g|l|ml|stk\.?)\s+(.+)$/i)||name.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(x|×|kg|g|l|ml|stk\.?)(?:\s+[\d,.]+)?$/i);
+  const q=name.match(/^(\d+(?:[.,]\d+)?)\s*([x×]{1,2}|kg|g|l|ml|stk\.?)\s+(.+)$/i)||name.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*([x×]{1,2}|kg|g|l|ml|stk\.?)(?:\s+[\d,.]+)?$/i);
   if(q){
    const first=/^\d+(?:[.,]\d+)?$/.test(q[1]);
    quantity=Number(q[first?1:2].replace(',','.'));name=q[first?3:1];
@@ -57,6 +57,9 @@ function number(parent,label,value,min=0,step='1'){
 }
 function button(parent,label,fn,primary=false){
  const el=node(parent,'button',label,primary?'hp-primary':'');el.type='button';el.onclick=fn;return el;
+}
+function unitName(unit,t){
+ return unit==='piece'?t('Stk.','pcs'):unit==='pack'?t('Packung','pack'):unit;
 }
 function localDate(s){return String(s||'').replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$3.$2.$1')}
 function openTools(panel,t,area,title,lang){
@@ -179,10 +182,16 @@ function openTools(panel,t,area,title,lang){
    }
    draft.oninput=calculate;calculate();
    const stock=prefs.pantry_enabled===false?null:field(draft,t('Auch als Vorräte einbuchen','Also add to pantry'),'checkbox');
-   const location=stock?destination(draft):()=>({});
-   let account;
+   const stockDetails=node(draft,'div');stockDetails.hidden=true;
+   if(stock)stock.onchange=()=>{stockDetails.hidden=!stock.checked};
+   const location=stock?destination(stockDetails):()=>({});
+   let account;const booking=node(draft,'div');
    if(prefs.finance_enabled)act(draft,t('Optional ins Haushaltsbuch übertragen','Optionally post to ledger'),async()=>{
-    if(!account)account=picker(draft,t('Haushaltsbuch','Finance book'),await catalog(),t('Keine Übertragung','No transfer'));
+    if(account){account.focus();return}
+    const choices=await catalog();check();
+    if(!choices.length)fail(t('Lege zuerst ein Haushaltsbuch an.','Create a finance book first.'));
+    account=picker(booking,t('Haushaltsbuch','Finance book'),choices,t('Keine Übertragung','No transfer'));
+    account.focus();
    });
    act(draft,t('Einkauf bestätigen','Confirm purchase'),async()=>{
     const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
@@ -205,7 +214,7 @@ function openTools(panel,t,area,title,lang){
   const history=group(t('Letzte Einkäufe','Recent purchases'),3);
   for(const x of [...d.spend].reverse()){
    const row=section(history,[localDate(x.date),x.note,money(x.cents)].filter(Boolean).join(' · '));
-   for(const l of x.lines||[])node(row,'p',[l.name,l.quantity+' '+l.unit,money(l.cents)].join(' · '));
+   for(const l of x.lines||[])node(row,'p',[l.name,l.quantity+' '+unitName(l.unit,t),money(l.cents)].join(' · '));
    if(x.adjustment)node(row,'small',money(x.adjustment));
   }
  }
@@ -214,6 +223,7 @@ function openTools(panel,t,area,title,lang){
   code.inputMode='numeric';const actions=bar(box),video=node(box,'video');video.muted=true;video.playsInline=true;video.hidden=true;
   const message=node(box,'p'),cart=node(box,'div'),basket=new Map();
   function add(raw){
+   if(!raw?.trim())return;
    const product=d.products.find(x=>x.barcode&&x.barcode===raw.trim());
    if(!product){message.textContent=t('Unbekannter Barcode. Bitte zuerst im Produktkatalog speichern.','Unknown barcode. Save in product catalogue first.');return}
    const item=basket.get(product.id)||{id:product.id,name:product.name,count:0};
@@ -277,7 +287,7 @@ function openTools(panel,t,area,title,lang){
     const entries=groups.get(selectedId).rows,fields={};form.replaceChildren();
     node(form,'small',t('Alle Chargen zählen. Fehlende Bestände mit 0 erfassen.','Count every lot. Enter 0 for missing stock.'));
     for(const x of entries){
-     fields[x.id]=number(form,[x.name,x.quantity+' '+x.unit,localDate(x.expiry)].filter(Boolean).join(' · '),'',0,'.001');
+     fields[x.id]=number(form,[x.name,x.quantity+' '+unitName(x.unit,t),localDate(x.expiry)].filter(Boolean).join(' · '),'',0,'.001');
     }
     act(form,t('Inventur abschließen','Complete count'),()=>{
      const [storage,location]=JSON.parse(selectedId);
@@ -288,7 +298,7 @@ function openTools(panel,t,area,title,lang){
   }
   const move=group(t('Bestand umbuchen','Transfer stock'),1),lots=d.rows.filter(x=>x.quantity>0);
   if(lots.length){
-   const source=picker(move,t('Charge','Lot'),lots.map(x=>({id:x.id,name:[x.name,x.location||storageName(x.storage),x.quantity+' '+x.unit,localDate(x.expiry)].filter(Boolean).join(' · ')})));
+   const source=picker(move,t('Charge','Lot'),lots.map(x=>({id:x.id,name:[x.name,x.location||storageName(x.storage),x.quantity+' '+unitName(x.unit,t),localDate(x.expiry)].filter(Boolean).join(' · ')})));
    const qty=number(move,t('Menge in der Einheit der Charge','Amount in lot units'),lots[0].quantity,.001,'.001');
    source.onchange=()=>qty.value=lots.find(x=>x.id===source.value).quantity;
    const dest=destination(move);
@@ -304,7 +314,7 @@ function openTools(panel,t,area,title,lang){
     for(const x of rows.slice(n,n+30)){
      const name=x.name||d.rows.find(r=>r.id===x.stock_id)?.name||'…';
      node(log,'p',[localDate(x.date),kind[x.kind]||t('Korrektur','Adjustment'),name,
-      x.kind==='move'?[x.origin,'→',x.destination,x.after,x.unit].join(' '):x.kind==='discard'?(+(x.before-x.after).toFixed(3))+' '+x.unit:x.before+' → '+x.after+' '+x.unit].join(' · '));
+      x.kind==='move'?[x.origin,'→',x.destination,x.after,unitName(x.unit,t)].join(' '):x.kind==='discard'?(+(x.before-x.after).toFixed(3))+' '+unitName(x.unit,t):x.before+' → '+x.after+' '+unitName(x.unit,t)].join(' · '));
     }
     n+=30;next.hidden=n>=rows.length;
    }
@@ -314,7 +324,7 @@ function openTools(panel,t,area,title,lang){
   for(const [month,units] of Object.entries(d.monthly||{}))for(const [unit,x] of Object.entries(units))if(x.discard)node(history,'small',month+' · '+kind.discard+' · '+x.discard+' '+unit);
   const expired=group(t('MHD prüfen','Review best-before dates'),3);
   node(expired,'p',t('Das MHD ist kein Sicherheitsurteil. Prüfe den Bestand selbst. Bei aktiviertem Nachkauf wird die Fehlmenge ohne diese Chargen ermittelt.','Best-before dates do not determine safety. Check stock yourself. Automatic restocking excludes these lots.'));
-  for(const x of d.rows.filter(x=>x.expiry&&x.expiry<d.today&&x.quantity))node(expired,'p',[x.name,localDate(x.expiry),x.quantity+' '+x.unit,x.location].filter(Boolean).join(' · '));
+  for(const x of d.rows.filter(x=>x.expiry&&x.expiry<d.today&&x.quantity))node(expired,'p',[x.name,localDate(x.expiry),x.quantity+' '+unitName(x.unit,t),x.location].filter(Boolean).join(' · '));
  }
  function maintenance(){
   if(!d.devices.length){node(body,'p',t('Lege zuerst ein Gerät im Inventar an.','Add an inventory item first.'));return}
@@ -451,8 +461,8 @@ function openTools(panel,t,area,title,lang){
   }
   for(const x of d.packs){
    const box=node(reuse,'article');node(box,'strong',x.name+' · '+x.packs+' × '+x.size);
-   for(const y of x.uses)node(box,'p',[localDate(y.date),y.title,Number(y.quantity.toFixed(3))+' '+x.unit].join(' · '));
-   node(box,'small',t('Packungsrest','Unused pack amount')+' · '+Number(x.surplus.toFixed(3))+' '+x.unit);
+   for(const y of x.uses)node(box,'p',[localDate(y.date),y.title,Number(y.quantity.toFixed(3))+' '+unitName(x.unit,t)].join(' · '));
+   node(box,'small',t('Packungsrest','Unused pack amount')+' · '+Number(x.surplus.toFixed(3))+' '+unitName(x.unit,t));
   }
   if(!d.packs.length&&!d.leftovers.length)node(reuse,'p',t('Keine freien Restportionen oder passenden Packungen für mehrere Gerichte gefunden.','No unused servings or matching packs across dishes found.'));
  }

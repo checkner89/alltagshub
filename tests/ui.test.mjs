@@ -798,6 +798,9 @@ test('receipt review separates totals, quantities, discounts and payment',async(
  const draft=parseReceipt('2 x Joghurt 2,40 A\n0,5 kg Äpfel 1,20 B\nRabatt -0,20\nSumme 3,40\nVisa 3,40');
  assert.deepEqual(draft.lines,[{name:'Joghurt',quantity:2,unit:'piece',cents:240},{name:'Äpfel',quantity:.5,unit:'kg',cents:120}]);
  assert.equal(draft.total,340);assert.equal(draft.adjustment,-20);
+ const ocr=parseReceipt('2 xX Yogurt 2.40 A\nRice 3.50 B\nTOTAL 5.90\nCARD 5.90');
+ assert.equal(ocr.lines[0].quantity,2);assert.equal(ocr.lines[0].name,'Yogurt');
+ assert.equal(ocr.lines.length,2);assert.equal(ocr.total,590);
  const recipe=schemaRecipe({title:'Rice',ingredients:'Rice\nWater',instructions:'Wash\nCook',totalTime:'15 min',link:'javascript:bad'});
  assert.equal(recipe['@type'],'Recipe');assert.equal(recipe.totalTime,'PT15M');
  assert.equal(recipe.url,undefined);assert.equal(recipe.recipeInstructions[1].text,'Cook');
