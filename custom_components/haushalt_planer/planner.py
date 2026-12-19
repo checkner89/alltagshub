@@ -686,6 +686,8 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
         if type(vacation_keep) is not bool or type(monthly_flexible) is not bool: raise ValueError('Ungültige Planungsoption.')
         every=num(x.get('every',1),1,52)
         monthday=num(x.get('monthday',1),1,31)
+        monthly_unit=x.get('monthly_unit','months')
+        if monthly_unit not in ('months','quarters','years'): raise ValueError('Ungültige Kalendereinheit.')
         if not allowed: raise ValueError('Mindestens einen erlaubten Tag auswählen.')
         if mode=='weekly' and count>len(allowed): raise ValueError('Häufigkeit darf Anzahl erlaubter Tage nicht überschreiten.')
         try:
@@ -701,7 +703,7 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
         if mode not in ('weekly','monthly'): every=1
         if mode!='weekly': count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
-        t.append({**base,'days':allowed,'count':count,'minutes':effort,'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'vacation_keep':True} if vacation_keep else {}),**({'monthly_flexible':True} if monthly_flexible and mode=='monthly' else {}),**({'start_date':start_date.isoformat()} if start_date else {}),**after,'device':clean_device(x.get('device',{}))})
+        t.append({**base,'days':allowed,'count':count,'minutes':effort,'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'monthly_unit':monthly_unit} if mode=='monthly' else {}),**({'vacation_keep':True} if vacation_keep else {}),**({'monthly_flexible':True} if monthly_flexible and mode=='monthly' else {}),**({'start_date':start_date.isoformat()} if start_date else {}),**after,'device':clean_device(x.get('device',{}))})
     if len({x['id'] for x in t})!=len(t): raise ValueError('Doppelte Aufgaben-ID.')
     lookup={x['id']:x for x in t}
     remaining={x['id']:set(x.get('depends_on',[])) for x in t}
@@ -714,9 +716,11 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
     return p,t
 
 def monthly_interval_active(task,year,month):
+    interval=task.get('every',1)*{'months':1,'quarters':3,'years':12}.get(task.get('monthly_unit','months'),1)
+    if interval==1: return True
     anchor=date.fromisoformat(task.get('start_date') or task.get('anchor') or date(year,month,1).isoformat())
     distance=(year-anchor.year)*12+month-anchor.month
-    return distance>=0 and distance%task.get('every',1)==0
+    return distance>=0 and distance%interval==0
 
 def monthly_dates(data,year,month,start=None):
     """Deterministic month-wide balancing; fixed dates retain priority."""
@@ -1068,7 +1072,7 @@ def generate(data,week,existing=None,start=None):
                 rows[-1]['allocation_info']={'choices':len(candidates),'week_before':load[who]-t['minutes'],
                     'day_before':daily[who,d]-t['minutes'],'rotations':rotations.get(who,0),'budget':p.get('budget',0)}
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
-MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit','overdue_policy')
+MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthly_unit','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit','overdue_policy')
 
 def add_task(data,task,today):
     """Add one task for household members without settings rights.
