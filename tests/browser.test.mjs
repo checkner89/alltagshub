@@ -1642,7 +1642,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  assert.equal(await page.locator('.calendar-event-list-row').count(),1);
  assert.equal(await page.getByText('Extra event 12',{exact:true}).count(),1);
  assert.equal(await page.locator('.week-grid [data-agenda-date]').count(),cardsBefore);
- await page.locator('[data-calendar-filter-reset]').click();
+ if(!await page.locator('[data-calendar-filter-reset]').isVisible())await page.locator('.calendar-event-filter > summary').click();await page.locator('[data-calendar-filter-reset]').click();
  assert.equal(await page.locator('.calendar-event-list-row').count(),30);
  await page.locator('[data-calendar-list-more]').click();
  assert.equal(await page.locator('.calendar-event-list-row').count(),37);
@@ -1653,12 +1653,12 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  assert.equal(await page.evaluate(()=>localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)),savedSelection);
  await page.locator('[data-calendar-event-view="week"]').click();
  await noOverflow(page);
- await page.locator('[data-calendar-filter-reset]').click();
+ if(!await page.locator('[data-calendar-filter-reset]').isVisible())await page.locator('.calendar-event-filter > summary').click();await page.locator('[data-calendar-filter-reset]').click();
  await page.locator('[data-calendar-more]').click();
  assert.equal(await page.locator('.calendar-event').count(),37);
  await openCalendarManagement(page);
  await page.locator('[data-calendar-kind="calendar.home"]').selectOption('holiday');await closeCalendarManagement(page);
- await page.locator('[data-calendar-filter-reset]').click();
+ if(!await page.locator('[data-calendar-filter-reset]').isVisible())await page.locator('.calendar-event-filter > summary').click();await page.locator('[data-calendar-filter-reset]').click();
  assert.equal(await page.locator('.calendar-special-days [data-kind="holiday"]').count(),1);
  assert.equal(await page.locator('.calendar-event').count(),30);
  assert.match(await page.locator('[data-calendar-more]').innerText(),/30\/36/);
@@ -2008,7 +2008,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await page.locator('[data-calendar-filter-query]').fill('not found');
    await page.locator('[data-calendar-filter-apply]').click();assert.equal(await page.locator('.calendar-event').count(),0);assert.match(await page.locator('.calendar-event-filter>summary').textContent(),/1$/);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-filter-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
-   await page.locator('[data-calendar-filter-reset]').click();assert.equal(await page.locator('.calendar-event').count(),1);
+   if(!await page.locator('[data-calendar-filter-reset]').isVisible())await page.locator('.calendar-event-filter > summary').click();await page.locator('[data-calendar-filter-reset]').click();assert.equal(await page.locator('.calendar-event').count(),1);
    await page.locator('.calendar-event-filter>summary').click();
    await page.locator('[data-calendar-event-view="agenda"]').click();
    assert.equal(await page.locator('.calendar-event-list-row').count(),1);
@@ -2991,7 +2991,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').dragTo(page.locator('[data-calendar-plan-day="2026-11-28"]'));
    await page.locator('[data-calendar-planner-editor]').waitFor();assert.match(await page.locator('[data-calendar-planner-editor] input[type="datetime-local"]').first().inputValue(),/^2026-11-28T09:00/);await page.locator('[data-calendar-plan-cancel]').click();
 
-   await page.locator('[data-calendar-plan-mode="people"]').click();await page.locator('.calendar-plan-person').first().getByText('Updated breakfast',{exact:true}).waitFor();assert.equal(await page.locator('.calendar-plan-person').count(),3);
+   if(!await page.locator('[data-calendar-plan-mode="people"]').isVisible())await page.locator('.calendar-family-menu > summary').click();await page.locator('[data-calendar-plan-mode="people"]').click();await page.locator('.calendar-plan-person').first().getByText('Updated breakfast',{exact:true}).waitFor();assert.equal(await page.locator('.calendar-plan-person').count(),3);
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-planner-people.png',import.meta.url).pathname,fullPage:true});
    await page.locator('[data-calendar-plan-mode="availability"]').click();await page.locator('.calendar-plan-availability input[type=checkbox]').first().check();await page.locator('.calendar-plan-availability input[type=checkbox]').nth(1).check();
    await page.locator('.calendar-plan-availability button').first().click();await page.locator('[data-calendar-plan-cancel]').click();
