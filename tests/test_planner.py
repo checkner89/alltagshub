@@ -245,7 +245,7 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(planner.generate(self.data,self.week+timedelta(weeks=1)),[])
         t.update(mode='daily',days=[0,2,4])
         self.assertEqual(len(planner.generate(self.data,self.week)),3)
-        t.update(mode='monthly',monthday=31,days=list(range(7)))
+        t.update(mode='monthly',every=1,monthday=31,days=list(range(7)))
         rows=planner.generate(self.data,date(2027,2,22))
         self.assertEqual([r['date'] for r in rows],['2027-02-28'])
 
