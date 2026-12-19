@@ -1,6 +1,6 @@
-import {displayDate} from './design-system.js?v=0.81.7';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.81.7';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.81.7';
+import {displayDate} from './design-system.js?v=0.81.8';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.81.8';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.81.8';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
