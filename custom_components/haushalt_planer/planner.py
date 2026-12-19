@@ -28,7 +28,7 @@ SEASON_IDS=('newyear','spring','easter','summer','autumn','halloween','advent','
 LEVEL_TITLES=[[1,'Alltagsstarter','Getting started'],[3,'Routinenprofi','Routine pro'],[6,'Organisationstalent','Organiser'],[10,'Haushaltsheld','Household hero'],[20,'Alltagsmeister','Everyday expert'],[50,'Haushaltslegende','Household legend']]
 
 def preferences(data):
-    return {'progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
+    return {'progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 WALL_WIDGETS=('calendar','meals','shopping','weather')
@@ -155,9 +155,9 @@ def clean_preferences(value):
                 last=item[0]
             if v[0][0]!=1:raise ValueError('First title starts at level 1')
             result[k]=[[n,a.strip(),b.strip()] for n,a,b in v]
-        elif k in ('level_step','level_growth','streak_target','weekly_bonus','series_bonus','series_bonus_every'):
+        elif k in ('level_step','level_growth','streak_target','weekly_bonus','series_bonus','series_bonus_every','xp_fixed'):
             if isinstance(v,str) and v.isdigit() and len(v)<=5: v=result[k]=int(v)
-            limits={'level_step':(10,10000),'level_growth':(0,1000),'streak_target':(1,100),'weekly_bonus':(0,1000),'series_bonus':(0,1000),'series_bonus_every':(1,52)}[k]
+            limits={'level_step':(10,10000),'level_growth':(0,1000),'xp_fixed':(1,1000),'streak_target':(1,100),'weekly_bonus':(0,1000),'series_bonus':(0,1000),'series_bonus_every':(1,52)}[k]
             if type(v) is not int or not limits[0]<=v<=limits[1]: raise ValueError('Ungültiges Ziel.')
         elif k in ('ai_text_entity','ai_image_entity'):
             if not isinstance(v,str) or (v and not re.fullmatch(r'ai_task\.[a-z0-9_]{1,200}',v)):
@@ -919,9 +919,11 @@ def toggle_done(row,done,now,data=None):
                 cfg['challenges_enabled']=False
             minutes=row.get('minutes',0)
             if not cfg['challenges_enabled']:
-                row.pop('progress_units',None)
+                # A non-participating completion is not credited. Retain
+                # any earlier occurrence basis so toggling the mode cannot
+                # turn the same task into a new, more valuable occurrence.
                 row['progress_paused']=True
-                row['progress_xp']=0
+                row.setdefault('progress_xp',0)
             elif 'progress_xp' not in row:
                 from .challenges import xp_basis
                 units,pool=xp_basis(row,cfg)
@@ -938,7 +940,7 @@ def toggle_done(row,done,now,data=None):
         if 'progress_xp' not in row and data is not None:
             value=row.get('reward_points',-1)
             row['progress_xp']=value if value>=0 else (row.get('minutes',0)+4)//5
-        if row.pop('progress_paused',False): row.pop('progress_xp',None)
+        if row.pop('progress_paused',False) and row.get('progress_xp')==0 and 'progress_units' not in row: row.pop('progress_xp',None)
         if row.get('completion_source')=='device': row['device_suppressed']=True
         auto=set(row.pop('checklist_auto',[]) or [])
         if auto: row['checklist_done']=[x for x in row.get('checklist_done',[]) if x not in auto]

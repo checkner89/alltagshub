@@ -128,10 +128,10 @@ def validated(data,scope,current,today):
                 if 'progress_xp' in x: row['progress_xp']=integer(x['progress_xp'],0,1000)
                 if 'progress_units' in x:
                     units=integer(x['progress_units'],0,4320)
-                    check(row.get('progress_xp')==(units+19)//20 and not x.get('progress_paused'))
+                    check(row.get('progress_xp')==(units+19)//20)
                     row['progress_units']=units
                 if x.get('progress_paused') is True:
-                    check(row.get('progress_xp')==0)
+                    check('progress_xp' in row)
                     row['progress_paused']=True
                 if 'reward_points' in x: row['reward_points']=integer(x['reward_points'],-1,1000)
                 for field,maximum in (('xp_difficulty',2),('xp_responsibility',1)):

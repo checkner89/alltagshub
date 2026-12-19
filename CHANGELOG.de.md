@@ -18,13 +18,14 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Startseite:** Wähle aus neun zusätzlichen Widgets für Fortschritt und Belohnungen.
 - **Kinderdashboard:** Zeige in Family Game den eigenen Fortschritt und gemeinsame Einladungen.
 - **Home Assistant:** Gib Haushaltsstufe, Erfolgsserie und Anzahl freigegebener gemeinsamer Missionen auf Wunsch über den vorhandenen Wochen-Hubits-Sensor und Ereignisse frei.
+- **Hubits:** Wähle einen festen Hubits-Wert pro Aufgabe oder behalte die zeitbasierte Wertung.
 - **Hubits:** Bündelt die Zeit kurzer Aufgaben je Person und Tag vor dem Runden.
 - **Hubits:** Rechnet auf Wunsch je 25 % zusätzliche Zeit für hohe Priorität und Vertretung an.
 - **Hubits:** Erhöhe auf Wunsch den Hubits-Bedarf je weiterer Stufe und berücksichtige vereinbarte Schwierigkeit und Verantwortung bei der Wertung.
 - **Meilensteine:** Sieh im Profil, was du erreicht hast, und wähle ein Abzeichen zum Hervorheben.
 - **Profilbilder:** Wähle ein freigeschaltetes lokales Symbol oder dein bisheriges Foto.
 - **Verlauf:** Prüfe Hubits und Punkte für bis zu 100 eigene erledigte Aufgaben.
-- **Zielvorschläge:** Lass dir ein Wochenziel aus offenen Aufgaben vorschlagen.
+- **Zielvorschläge:** Erhalte passende Wochenzielvorschläge aus offenen Aufgaben, Routinen und aktiven gemeinsamen Haushaltsmodulen, ohne KI.
 - **Missionen:** Ersetze eine laufende persönliche Mission und behalte die alte im Verlauf.
 - **Missionen:** Nutze auch erfasste Koch-, Planungs-, Vorrats- und Wartungsaktivitäten als Ziel.
 - **Belohnungen:** Lege Art und Gültigkeitszeitraum einer Belohnung fest.

@@ -18,13 +18,14 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Start page:** Pick from nine additional progress and reward widgets.
 - **Child dashboard:** Show personal progress and shared invitations in Family Game.
 - **Home Assistant:** Optionally share the household level, streak and consent-scoped shared mission counts through the existing weekly Hubits sensor and events.
+- **Hubits:** Choose a fixed Hubits amount per task or retain time-based scoring.
 - **Hubits:** Pool short tasks by person and day before rounding.
 - **Hubits:** Optionally credit 25% extra time each for high priority and covering another person.
 - **Hubits:** Optionally increase the Hubits requirement for each subsequent level and include agreed task difficulty and responsibility in the score.
 - **Milestones:** Review your milestones and feature one badge on your profile.
 - **Avatars:** Use an unlocked local icon or your existing photo.
 - **History:** Check Hubits and points for up to 100 of your completed tasks.
-- **Goal suggestions:** Get a weekly goal suggestion based on open tasks.
+- **Goal suggestions:** Get a weekly goal suggestion based on available tasks, routines and enabled shared household modules, without AI.
 - **Missions:** Replace an active personal mission and keep the previous one in your history.
 - **Missions:** Set goals based on recorded cooking, meal planning, stock use or maintenance.
 - **Rewards:** Choose a reward type and availability dates.

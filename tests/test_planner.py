@@ -2496,6 +2496,30 @@ class Progress817Tests(unittest.TestCase):
         for field,value in (('xp_difficulty',3),('xp_responsibility',-1)):
             with self.assertRaises(ValueError):planner.clean([], [{'id':'t','name':'Task','planned':False,field:value}],self.today)
 
+    def test_fixed_hubits_use_configured_value_and_freeze_the_receipt(self):
+        from household_test.backup import validated,export_data
+        self.data['settings'].update(xp_weighted=False,xp_fixed=25)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.summary()['profile']['xp'],25)
+        self.assertEqual(self.summary()['profile']['earned_points'],125)
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.data['settings']['xp_fixed']=50
+        self.data['settings']['challenges_enabled']=False
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertTrue(self.row['progress_paused'])
+        self.assertEqual(self.row['progress_xp'],25)
+        self.data=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.row=self.data['weeks'][self.key][0]
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.data['settings']['challenges_enabled']=True
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertEqual(self.summary()['profile']['xp'],25)
+        self.data=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(planner.preferences(self.data)['xp_fixed'],50)
+        self.assertEqual(self.summary()['profile']['xp'],25)
+        for value in (0,1001,True):
+            with self.assertRaises(ValueError):planner.clean_preferences({'xp_fixed':value})
+
     def test_reward_availability_is_enforced_at_debit_and_restore(self):
         from household_test.rewards import change_reward,reward_summary,clean_reward_shop
         planner.complete_checked(self.data,self.row,True,self.today)
@@ -2758,6 +2782,27 @@ class Progress817Tests(unittest.TestCase):
         self.assertEqual(self.data['missions'][0]['status'],'active')
         change_mission(self.data,dict(create,replace=previous,title='Other'),self.today,'a')
         self.assertEqual([m['status'] for m in self.summary()['missions']],['cancelled','active'])
+
+    def test_module_suggestions_only_use_shared_enabled_records(self):
+        from household_test.challenges import update_progress_preferences,change_mission
+        self.row['done']=True
+        self.data['settings'].update(shopping_enabled=True,pantry_enabled=True)
+        self.data['shopping']=[{'id':'private','done':False,'private':True}]
+        self.data['pantry']=[]
+        update_progress_preferences(self.data,dict(revision=0,suggestions=True),self.today,'a')
+        self.assertIsNone(self.summary()['suggestion'])
+        self.data['shopping'].append({'id':'shared','done':False})
+        plan=self.summary()['suggestion']
+        self.assertEqual((plan['metric'],plan['scope'],plan['target']),('shopping','household',1))
+        change_mission(self.data,dict(plan,revision=0,op='create',title='Shop'),self.today,'a')
+        self.assertIsNone(self.summary()['suggestion'])
+        self.data['pantry'].append({'id':'stock'})
+        self.assertEqual(self.summary()['suggestion']['metric'],'inventory')
+        self.data['settings']['pantry_enabled']=False
+        self.assertIsNone(self.summary()['suggestion'])
+        self.data['people'][0]['absences']=[dict(start=self.key,end=self.key)]
+        self.data['settings']['pantry_enabled']=True
+        self.assertIsNone(self.summary()['suggestion'])
 
     def test_profile_icon_level_and_activity_scope(self):
         from household_test.challenges import update_progress_preferences

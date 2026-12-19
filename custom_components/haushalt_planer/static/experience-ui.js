@@ -359,10 +359,10 @@ function childDashboardUI(p,t,sampleContainer=null){
  const earned=linked&&p.data.child_progress;
  if(earned){
   const level=el(p,'progress');level.max=earned.next_level_xp;level.value=earned.level_xp;
-  level.setAttribute('aria-label',t('Meine Erfahrung','My experience'));
+  level.setAttribute('aria-label',t('Meine Hubits','My Hubits'));
   status.append(el(p,'strong',t('Alltagslevel ','Everyday level ')+earned.level),level,
-   el(p,'small',(earned.xp??earned.level_xp)+' Hubits · '+earned.level_xp+' / '+earned.next_level_xp),
-   el(p,'small',t('Unser Haushalt · Level ','Our household · Level ')+earned.household_level));
+   el(p,'small',(earned.xp??earned.level_xp)+' Hubits · '+earned.level_xp+' / '+earned.next_level_xp));
+  if(Number.isInteger(earned.household_level))status.append(el(p,'small',t('Unser Haushalt · Alltagslevel ','Our household · Everyday level ')+earned.household_level));
  }
  if(earned?.milestones?.length){
   const badges=el(p,'div');badges.className='child-achievements';
@@ -451,8 +451,10 @@ function demoChildPreview(host,t,main){
  const child=state.childSample??={icon:'leaf',revision:0,requests:[],invite:'proposed'};
  const demoMission={id:'sample-child-invite',title:t('Gemeinsam den Tisch decken','Set the table together'),start:week,end:dayAtSample(week,6),current:0,target:1,status:child.invite,shared:true};
  const snapshot={revision:child.revision,today,access:{role:'child',restricted:true,managed:false,person_id:'2',display_name:'Mia',actions:['toggle'],child_dashboard:state.childMode||'adventure'},
-  preferences:{shopping_enabled:false,child_rewards_enabled:true},tasks:own.filter(r=>r.day===day).map(r=>({id:r.key,name:r.task.name,date:today,done:host.demoDone.includes(r.key)})),shopping:[],
+  preferences:{shopping_enabled:false,child_rewards_enabled:!['off','minimal'].includes(state.progressMode)},tasks:own.filter(r=>r.day===day).map(r=>({id:r.key,name:r.task.name,date:today,done:host.demoDone.includes(r.key)})),shopping:[],
   personal_week:{done:done.length,total:own.length},child_progress:{xp,level:1+Math.floor(xp/100),level_xp:xp%100,next_level_xp:100,household_level:model.shared.level,milestones:['tasks_1','tasks_5'],icons:['house','leaf'],icon:child.icon,missions:[...missions,...(child.invite==='declined'?[]:[demoMission])]}};
+ if(['off','minimal'].includes(state.progressMode))delete snapshot.child_progress;
+ else if(state.progressMode==='motivation')delete snapshot.child_progress.household_level;
  const live=()=>host.demoActive&&host.demoState===state&&host.demoPage==='family';
  const reward=()=>({available:40+done.reduce((sum,r)=>sum+Math.ceil(r.minutes/5),0),rewards:[{id:'sample-reward',title:t('Familienfilm aussuchen','Choose a family movie'),cost:25}],requests:child.requests.map(x=>({...x})),revision:child.revision});
  let adapter=demoChildAdapters.get(state);
@@ -1027,13 +1029,13 @@ function refineOverview(p,t,main){
 function familyProgressUI(p,t,main){
  const focus=p.data?.family_focus;if(!focus||p.dashboardDraft||!['dashboard','family'].includes(p.tab)||p.privateDraft||p.privatePending||!permitted(p))return;
  const personal=focus.personal,goals=Array.isArray(focus.goals)?focus.goals:[];if(!personal&&!goals.length)return;
- const section=el(p,'section');section.className='family-progress';section.append(el(p,'h2',t('Punkte & Ziele','Points & goals')));
+ const section=el(p,'section');section.className='family-progress';section.append(el(p,'h2',t('Fortschritt & Ziele','Progress & goals')));
  const grid=el(p,'div');grid.className='family-progress-grid';
  const progress=(title,done,total)=>{const card=el(p,'div');card.className='family-progress-item';card.append(el(p,'h3',title),el(p,'strong',String(done)+' / '+String(total)));if(total>0&&done>=total){const status=el(p,'small',t('Ziel erreicht','Goal reached'));status.className='family-goal-status';card.append(status)}if(total>0){const bar=el(p,'progress');bar.max=total;bar.value=Math.min(total,done);bar.setAttribute('aria-label',title);card.append(bar)}return card};
  const tile=(title,value,target)=>{const b=el(p,'button');b.type='button';b.className='family-progress-item is-link';b.append(el(p,'span',title),el(p,'strong',value));b.addEventListener('click',()=>go(p,target));return b};
  if(personal){if(p.tab!=='dashboard'){const own=tile(t('Meine Aufgaben diese Woche','My tasks this week'),String(personal.done)+' / '+String(personal.total),'my-tasks');if(personal.total>0){const bar=el(p,'progress');bar.max=personal.total;bar.value=Math.min(personal.total,personal.done);bar.setAttribute('aria-hidden','true');own.append(bar)}grid.append(own)}
- if(Number.isInteger(personal.reward_points)&&p.data?.preferences?.rewards_enabled===true)grid.append(tile(t('Meine Punkte','My points'),String(personal.reward_points),'rewards'))}
- const labels={xp:t('Gemeinsame Punkte','Shared points'),tasks:t('Gemeinsame Aufgaben','Shared tasks'),team:t('Beteiligung','Participation')};
+ if(Number.isInteger(personal.reward_points)&&p.data?.preferences?.rewards_enabled===true)grid.append(tile(t('Meine Belohnungspunkte','My reward points'),String(personal.reward_points),'rewards'))}
+ const labels={xp:t('Gemeinsame Hubits','Shared Hubits'),tasks:t('Gemeinsame Aufgaben','Shared tasks'),team:t('Beteiligung','Participation')};
  for(const goal of goals){if(labels[goal.id]&&goal.target>0)grid.append(progress(labels[goal.id],goal.current,goal.target))}
  if(!grid.children.length)return;
  section.append(grid);const intro=main.querySelector('.pageintro');if(intro)intro.after(section);else main.prepend(section);

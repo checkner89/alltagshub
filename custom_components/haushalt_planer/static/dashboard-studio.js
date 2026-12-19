@@ -480,9 +480,9 @@ export function renderStudioScope(p,t,main,h,scope){
   challenges(size,s,body){
    const c=data.challenges;const points=c?.personal?.points??c?.household?.points??0;
    if(c?.mode==='minimal'){body.append(metric(c.personal?.points||0,' / '+(c.personal?.target||0)));return}
-   if(size==='s'){body.append(metric(points,t('Punkte','points')));return}
-   const goals=c?.goals||[];const names={xp:t('Haushaltspunkte','Household points'),tasks:t('Aufgaben erledigen','Complete tasks'),team:t('Alle machen mit','Everyone joins in')};
-   body.append(metric(points,t('Punkte diese Woche','points this week')));
+   if(size==='s'){body.append(metric(points,'Hubits'));return}
+   const goals=c?.goals||[];const names={xp:t('Haushalts-Hubits','Household Hubits'),tasks:t('Aufgaben erledigen','Complete tasks'),team:t('Alle machen mit','Everyone joins in')};
+   body.append(metric(points,t('Hubits diese Woche','Hubits this week')));
    const ul=list();for(const goal of goals.slice(0,size==='m'?2:3)){const li=textRow(names[goal.id]||goal.id,goal.complete?t('Ziel erreicht','Goal reached'):goal.current+' / '+goal.target);li.append(bar(goal.current,goal.target));ul.append(li)}if(ul.children.length)body.append(ul);
   },
   'ha-link'(size,s,body){
@@ -507,9 +507,9 @@ export function renderStudioScope(p,t,main,h,scope){
   };
   if(id==='my-level')return show(profile.level,t('Alltagslevel','Everyday level'),profile.level_xp,profile.next_level_xp);
   if(id==='my-xp')return show(profile.next_level_xp-profile.level_xp,'Hubits',profile.level_xp,profile.next_level_xp);
-  if(id==='weekly-goal')return show(game.personal.points+' / '+game.personal.target,t('Punkte','points'),game.personal.points,game.personal.target);
+  if(id==='weekly-goal')return show(game.personal.points+' / '+game.personal.target,game.mode==='minimal'?t('Zielpunkte','goal points'):'Hubits',game.personal.points,game.personal.target);
   if(id==='household-level')return show(game.shared.level,game.shared.xp+' Hubits',game.shared.level_xp,game.shared.next_level_xp);
-  if(id==='reward-balance')return show(data.family_focus.personal.reward_points,t('Punkte','points'));
+  if(id==='reward-balance')return show(data.family_focus.personal.reward_points,t('Belohnungspunkte','reward points'));
   if(id==='my-streak')return show(profile.series.current,t('Bestwert','Best')+' · '+profile.series.best);
   if(id==='my-badges'){
    const levels=[1000,500,250,100,50,10,1].filter(n=>n<=profile.completed);

@@ -3256,8 +3256,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   try{
    await openAI(page,lang,'week');
    await page.evaluate(async lang=>{
-    const p=window.panel,{installCalendarUI}=await import('/calendar-ui.js');
-    installCalendarUI(p.constructor,lang);p.startDemo();p.demoPage='calendar';p.render();
+    const p=window.panel,{installCalendarUI}=await import('/calendar-ui.js'),{installExperienceUI}=await import('/experience-ui.js');
+    installCalendarUI(p.constructor,lang);installExperienceUI(p.constructor,lang);p.startDemo();p.demoPage='calendar';p.render();
     window.initialDemo=JSON.stringify(p.data);window.demoRequests=[];
     p.request=async key=>{window.demoRequests.push(key);throw Error('Live request')};
    },lang);
@@ -3318,6 +3318,21 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await shop.getByRole('button',{name:lang==='de'?'Angefragt':'Requested',exact:true}).waitFor();
    assert.equal(await page.evaluate(()=>window.panel.demoState.childSample.requests[0].status),'pending');
    await noOverflow(page);
+   await page.evaluate(()=>{window.panel.demoPage='settings';window.panel.render()});
+   await page.locator('[data-demo-progress-mode]').selectOption('off');
+   assert.equal(await page.evaluate(()=>window.panel.demoPages().some(([id])=>id==='challenges'||id==='rewards')),false);
+   await page.evaluate(()=>{window.panel.demoPage='dashboard';window.panel.render()});
+   assert.equal(await page.locator('.demo-dashboard-grid [data-id="challenges"],.demo-dashboard-grid [data-id="rewards"]').count(),0);
+   await page.evaluate(()=>{window.panel.demoPage='settings';window.panel.render()});
+   await page.locator('[data-demo-progress-mode]').selectOption('minimal');
+   await page.evaluate(()=>{window.panel.demoPage='challenges';window.panel.render()});
+   assert.ok(await page.getByText(lang==='de'?'Mein Wochenziel':'My weekly goal',{exact:true}).isVisible());
+   assert.equal(await page.locator('[data-mission-editor]').count(),0);
+   await page.evaluate(()=>{window.panel.demoPage='settings';window.panel.render()});
+   await page.locator('[data-demo-progress-mode]').selectOption('motivation');
+   await page.evaluate(()=>{window.panel.demoPage='challenges';window.panel.render()});
+   assert.ok(await page.locator('[data-mission-editor]').isVisible());
+   assert.equal(await page.getByRole('heading',{name:lang==='de'?'Unser Haushalt':'Our household',exact:true}).count(),0);
    assert.deepEqual(await page.evaluate(()=>window.demoRequests),[]);
    assert.equal(await page.evaluate(()=>JSON.stringify(window.panel.data)===window.initialDemo),true);
    assert.deepEqual(errors,[]);

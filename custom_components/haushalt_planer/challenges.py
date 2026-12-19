@@ -87,7 +87,7 @@ def archive_week(data,key):
 
 def xp_basis(row,cfg):
     # Quarter-minutes avoid rounding individual bonuses before daily aggregation.
-    if not cfg['xp_weighted']:return 20,False
+    if not cfg['xp_weighted']:return 20*cfg.get('xp_fixed',1),False
     priority=cfg.get('xp_priority') and row.get('priority')=='high'
     substitute=cfg.get('xp_substitute') and row.get('assignment_reason')=='substitute'
     difficulty=row.get('xp_difficulty',0) if cfg.get('xp_difficulty') else 0
@@ -763,7 +763,7 @@ def reconcile_missions(data,today):
     return changed
 
 def weekly_suggestion(data,today,member,rows,missions,cfg,options):
-    """Offer one achievable personal target, with no writes, network or AI."""
+    """Offer one feasible personal or shared activity target, without AI or writes."""
     if not options.get('suggestions') or not options.get('participating',True) or cfg['vacation_mode']:return None
     periods=[*cfg['vacations'],*member.get('absences',[])]
     def free(day):
@@ -782,6 +782,27 @@ def weekly_suggestion(data,today,member,rows,missions,cfg,options):
                  and (metric!='substitute' or r.get('assignment_reason')=='substitute')
                  and (metric!='priority' or r.get('priority')=='high') and (metric not in ('morning','evening') or r.get('routine_period')==metric)]
         return {'metric':metric,'start':today.isoformat(),'end':end,'target':min(1000,len(matched)+min(cap,len(selected)))}
+    # Shared records only. Use existing module evidence rather than inferring
+    # completion from available stock, a recipe or a planned activity.
+    # A proposal is not an award or an automatically accepted mission.
+    week=monday(today).isoformat()
+    def open_shopping():
+        return any(shared_row(r) and not r.get('done') for r in data.get('shopping',[]))
+    def stock_review():
+        return any(shared_row(r) for r in data.get('pantry',[]))
+    def new_recipe():
+        return any(shared_row(r) and not r.get('cooked_dates') for r in data.get('recipes',[]))
+    def meal_plan():
+        days={r.get('date') for r in data.get('meals',[]) if shared_row(r) and week<=(r.get('date') or '')<=end}
+        return 0<len(days)<7
+    def due_maintenance():
+        return any(shared_row(r) and not r.get('archived') and not r.get('completed') and r.get('due') and r['due']<=end for r in data.get('maintenance',[]))
+    evidence=None
+    for metric,needed in [('shopping',open_shopping),('maintenance',due_maintenance),('weekly_menu',meal_plan),('inventory',stock_review),('recipes',new_recipe)]:
+        if metric in busy or not cfg[MISSION_MODULES[metric]] or not needed():continue
+        if evidence is None:evidence=evidence_days(data,today,cfg)
+        if any(week<=day<=today.isoformat() for day in evidence.get(metric,[])):continue
+        return {'metric':metric,'start':today.isoformat(),'end':end,'target':1,'scope':'household'}
     return None
 
 def change_mission(data,payload,today,person,admin=False):
