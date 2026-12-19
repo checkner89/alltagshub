@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.81.7 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.8 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 

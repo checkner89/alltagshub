@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.81.7';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.81.7';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.81.8';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.81.8';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);

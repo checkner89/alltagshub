@@ -2,6 +2,22 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.8
+
+Plan recurring household tasks at flexible calendar intervals.
+
+### New
+
+- **Tasks:** Repeat every X months, quarters or years, either on a fixed schedule or after completion.
+
+### Improved
+
+- **Demo:** Try flexible calendar recurrence with offline sample tasks.
+
+### Under the hood
+
+- Added regression coverage for calendar intervals, month ends and leap years.
+
 ## 0.81.7
 
 Switch between four calendar views and filter tasks and events together. Optional missions let you agree on goals and follow your progress.
