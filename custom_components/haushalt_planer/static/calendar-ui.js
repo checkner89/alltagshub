@@ -197,7 +197,7 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
  if(!calendar||!Array.isArray(s.events))return;
  const view=['agenda','sources'].includes(s.eventView)?s.eventView:'week';
  const bar=el(p,'div');bar.className='calendar-event-views';bar.setAttribute('role','group');bar.setAttribute('aria-label',t('Terminansicht','Event view'));
- for(const [key,label] of [['week',t('Woche','Week')],['agenda',t('Liste','List')],['sources',t('Kalender','Calendars')]]){
+ for(const [key,label] of [['week',t('Tagesübersicht','Daily overview')],['agenda',t('Liste','List')],['sources',t('Nach Quelle','By source')]]){
   const button=el(p,'button',label);button.type='button';button.dataset.calendarEventView=key;button.setAttribute('aria-pressed',String(key===view));
   button.addEventListener('click',()=>{if(!safeScope(p)||p.tab!=='week'||states.get(p)!==s||p.accessEpoch!==s.accessEpoch)return;s.eventView=key;s.visible=CALENDAR_PAGE_SIZE;p.render();p.shadowRoot.querySelector('[data-calendar-event-view="'+key+'"]')?.focus({preventScroll:true})});bar.append(button)
  }
