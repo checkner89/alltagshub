@@ -13,17 +13,20 @@ def personal_week(data,today,person_id,include_rewards=True,summary=None):
             "today_total":len(today_rows),"today_done":sum(bool(r.get("done")) for r in today_rows),
             "upcoming":sum(not r.get("done") and r.get("date","")>today.isoformat() for r in rows)}
     prefs=preferences(data)
-    if include_rewards and prefs["challenges_enabled"] and prefs["rewards_enabled"]:
+    participating=data.get('progress_preferences',{}).get(person_id,{}).get('participating',True)
+    if include_rewards and participating and prefs['progress_mode']!='minimal' and prefs["challenges_enabled"] and prefs["rewards_enabled"]:
         summary=summary if summary is not None else challenge_summary(data,today,person_id)
         profile=summary.get("profile") or {}
         spent=sum(r.get("cost",0) for r in data.get("reward_shop",{}).get(person_id,{}).get("redemptions",[]))
-        result["reward_points"]=max(0,profile.get("xp",0)-spent)
+        adjusted=sum(r['amount'] for r in data.get('reward_shop',{}).get(person_id,{}).get('adjustments',[]))
+        result["reward_points"]=max(0,profile.get("earned_points",profile.get("xp",0))+adjusted-spent)
     return result
 
 def family_focus(data,today,person_id,summary=None):
     """Shared members can see household aggregate progress and their own rewards."""
     result={"personal":personal_week(data,today,person_id,summary=summary),"goals":[]}
-    if preferences(data)["challenges_enabled"]:
+    prefs=preferences(data)
+    if prefs["challenges_enabled"] and prefs['progress_mode']!='minimal' and data.get('progress_preferences',{}).get(person_id,{}).get('participating',True):
         summary=summary if summary is not None else challenge_summary(data,today,person_id)
         result["goals"]=[{k:g[k] for k in ("id","current","target","complete")} for g in summary["goals"]]
     return result

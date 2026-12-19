@@ -212,7 +212,8 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         tree=ast.parse((ROOT/"__init__.py").read_text())
         self.functions={n.name:n for n in tree.body if isinstance(n,ast.AsyncFunctionDef)}
-        self.namespace={"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions}
+        from household_test.rewards import adult_reward_summary
+        self.namespace={"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"adult_reward_summary":adult_reward_summary}
         for name,node in self.functions.items():
             if name=="authorize" or name.startswith("ws_"):
                 node=deepcopy(node); node.decorator_list=[]
@@ -321,6 +322,64 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         await endpoint(self.hass,self.connection,msg)
         self.assertEqual(self.results[-1][1],{"mode":"test","draft":{"status":"ok"}})
         self.hass.services.async_call.assert_awaited_once()
+
+    async def test_parallel_reward_writes_only_debit_once(self):
+        from household_test.rewards import reward_summary,change_reward
+        today=date(2026,11,30)
+        self.namespace.update(dt_util=SimpleNamespace(now=lambda:datetime(2026,11,30)),deepcopy=deepcopy,
+            linked_person=lambda hass,data,u:'a',reward_summary=reward_summary,change_reward=change_reward,
+            publish_metrics=lambda hass,rt:None)
+        data={'settings':{'challenges_enabled':True,'rewards_enabled':True},'revision':1,
+              'people':[{'id':'a'}],'weeks':{},'xp_archive':{'2026-08-03':{'a':{'xp':100,'completed':2}}}}
+        change_reward(data,{'action':'add','revision':1,'title':'Game','cost':70},today,'a')
+        rid=reward_summary(data,today,'a')['rewards'][0]['id']
+        async def persist(_):await asyncio.sleep(0)
+        self.runtime.update(data=data,store=SimpleNamespace(async_save=AsyncMock(side_effect=persist)))
+        endpoint=self.namespace['ws_reward']
+        payload={'action':'redeem','revision':1,'id':rid,'confirmation':'REDEEM_REWARD'}
+        await asyncio.gather(*(endpoint(self.hass,self.connection,{'id':i,'payload':payload}) for i in range(10)))
+        self.assertEqual(len(self.results),1)
+        self.assertEqual(len(self.errors),9)
+        self.assertEqual(self.runtime['store'].async_save.await_count,1)
+        self.assertEqual(reward_summary(self.runtime['data'],today,'a')['available'],30)
+
+    async def test_agreed_adult_rewards_are_private_and_approval_is_atomic(self):
+        from household_test.rewards import reward_summary,change_reward,change_child_reward
+        today=date(2026,11,30); member=self.user; admin=user("parent",True); other=user("other")
+        self.hass.auth.async_get_user.side_effect=lambda uid:{u.id:u for u in (member,admin,other)}.get(uid)
+        self.namespace.update(dt_util=SimpleNamespace(now=lambda:datetime(2026,11,30)),deepcopy=deepcopy,
+            linked_person=lambda h,d,u:{"member":"a","other":"b"}.get(u.id,""),
+            reward_summary=reward_summary,change_reward=change_reward,change_child_reward=change_child_reward,
+            publish_metrics=lambda h,r:None)
+        data={'settings':{'challenges_enabled':True,'rewards_enabled':True},'revision':1,
+              'people':[{'id':'a'},{'id':'b'}],'weeks':{},'xp_archive':{'2026-08-03':{'a':{'xp':100,'completed':2}}}}
+        change_reward(data,{'action':'add','revision':1,'title':'Private choice','cost':3},today,'a')
+        self.runtime.update(data=data,store=SimpleNamespace(async_save=AsyncMock()),access=SimpleNamespace(allowed=lambda u,t,protected:u.is_admin and t=='unlocked'))
+        endpoint=self.namespace['ws_reward']
+        async def call(actor,action,**kw):
+            self.connection.user=actor;self.results.clear();self.errors.clear()
+            await endpoint(self.hass,self.connection,{'id':1,'payload':{'action':action,**kw}})
+        await call(member,'adult_admin_add',user_id=member.id,revision=1,title='Movie night',cost=70,approval_required=True)
+        self.assertEqual(self.errors[-1][1],'unauthorized')
+        await call(admin,'adult_admin_add',user_id=member.id,token='unlocked',revision=1,title='Movie night',cost=70,approval_required=True)
+        admin_view=self.results[-1][1];self.assertNotIn('available',admin_view);self.assertEqual(len(admin_view['rewards']),1)
+        self.assertNotIn('Private choice',str(admin_view));rid=admin_view['rewards'][0]['id']
+        await call(member,'redeem',id=rid,revision=2,confirmation='REDEEM_REWARD')
+        self.assertEqual(self.errors[-1][1],'unauthorized')
+        await call(member,'edit',id=rid,revision=2,title='Movie',cost=1)
+        self.assertEqual(self.errors[-1][1],'unauthorized')
+        await call(member,'adult_request',id=rid,revision=2)
+        result=self.results[-1][1];request=result['requests'][0]['id'];self.assertEqual(result['available'],100)
+        await call(other,'adult_cancel',id=request,revision=3)
+        self.assertEqual(self.errors[-1][1],'invalid_input')
+        # Two simultaneous approvals of the same request are serialized.
+        self.connection.user=admin; self.results.clear();self.errors.clear()
+        approve={'action':'adult_admin_approve','id':request,'revision':3,'confirmation':'APPROVE_CHILD_REWARD','user_id':member.id,'token':'unlocked'}
+        await asyncio.gather(*(endpoint(self.hass,self.connection,{'id':n,'payload':approve}) for n in range(2)))
+        self.assertEqual(len(self.results),1);self.assertEqual(len(self.errors),1)
+        await call(member,'read')
+        result=self.results[-1][1];self.assertEqual(result['available'],30);self.assertEqual(result['requests'][0]['status'],'approved')
+        self.assertEqual(len(result['redemptions']),1)
 
     async def test_child_reward_endpoint_binds_account_and_requires_admin_settings_access(self):
         from household_test.rewards import reward_summary,change_reward,child_reward_summary,change_child_reward

@@ -16,5 +16,11 @@ class HouseholdSensor(HouseholdMetric,SensorEntity):
         # The title may reveal private meal choices in HA history; opt in via registry.
         if key=='next_meal': self._attr_entity_registry_enabled_default=False
     @property
+    def extra_state_attributes(self):
+        if self._key=='weekly_xp':
+            return self._rt.get('metrics',{}).get('progress_attributes')
+        return None
+
+    @property
     def native_value(self):
         return self.metric_value

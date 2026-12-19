@@ -1,9 +1,9 @@
-import {renderDailyBrief} from './ai-ui.js?v=0.81.6';
+import {renderDailyBrief} from './ai-ui.js?v=0.81.7';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.81.6';
+import {navIconSvg} from './design-system.js?v=0.81.7';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -12,7 +12,19 @@ const KEY=/^[a-z][a-z0-9-]{0,23}$/;
 
 // Widget catalogue. group: library section. multi: can be added more than once.
 // settings: which options the widget offers.
+const PROGRESS_LABELS=Object.freeze({
+ 'my-level':['Mein Level','My level'],
+ 'my-xp':['XP bis zur nächsten Stufe','XP to next level'],
+ 'weekly-goal':['Mein Wochenziel','My weekly goal'],
+ 'my-mission':['Meine Challenge','My challenge'],
+ 'household-level':['Haushaltslevel','Household level'],
+ 'my-badges':['Letzte Erfolge','Recent achievements'],
+ 'reward-balance':['Belohnungsguthaben','Reward balance'],
+ 'shared-mission':['Gemeinsame Mission','Shared mission'],
+ 'my-streak':['Wochenserie','Weekly streak'],
+});
 export const STUDIO_WIDGETS=Object.freeze({
+ ...Object.fromEntries(Object.keys(PROGRESS_LABELS).map(id=>[id,{group:'motivation',icon:({'my-level':'people-view','my-xp':'stats','weekly-goal':'week','household-level':'dashboard','my-badges':'star','reward-balance':'rewards','shared-mission':'family','my-streak':'my-tasks'})[id]||'challenges',size:'m',route:id==='reward-balance'?'rewards':'challenges',module:id,settings:[]}])),
  'ai-brief':{group:'organize',icon:'note',size:'m',route:null,module:'aiBrief',settings:[]},
  tasks:{group:'organize',icon:'my-tasks',size:'l',route:'my-tasks',multi:true,settings:['person','range','limit']},
  calendar:{group:'organize',icon:'week',size:'l',route:'week',module:'week',settings:['limit']},
@@ -180,10 +192,19 @@ export function renderStudioScope(p,t,main,h,scope){
  const prefs=data.preferences||{};
  const weatherStates=p.platformClient?.entityStates?.('weather')||{},calendarStates=p.platformClient?.entityStates?.('calendar')||{};
  const enabled={aiBrief:scope.key==='dashboard'&&prefs.ai_enabled===true&&!data.access?.restricted,weather:Object.keys(weatherStates).length>0,waste:Object.keys(calendarStates).length>0,budget:!!data.shopping_budget&&routes.has('shopping'),week:routes.has('week'),projects:routes.has('projects')||(data.projects||[]).length>0,meals:routes.has('meals'),shopping:routes.has('shopping'),pantry:routes.has('pantry'),maintenance:routes.has('maintenance'),challenges:!!data.challenges&&prefs.challenges_enabled!==false};
+ const game=data.challenges;
+ const personal=enabled.challenges&&game.profile&&game.profile.options?.participating!==false&&!data.access?.restricted&&device!=='kiosk';
+ const detailed=personal&&game.mode!=='minimal';
+ Object.assign(enabled,{
+  'my-level':detailed,'my-xp':detailed,'weekly-goal':personal&&game.personal,'my-mission':detailed,
+  'household-level':enabled.challenges&&game.shared,'my-badges':detailed,
+  'reward-balance':detailed&&prefs.rewards_enabled&&Number.isInteger(data.family_focus?.personal?.reward_points),
+  'shared-mission':detailed,'my-streak':detailed&&game.profile.series
+ });
  const allowed=new Set(Object.entries(STUDIO_WIDGETS).filter(([id,w])=>id==='section'?!!sections:!w.module||enabled[w.module]).map(([id])=>id));
  const familyRoute=routes.has('family')?'family':routes.has('people-view')?'people-view':null;
- const label=id=>({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),'ha-link':t('Home Assistant','Home Assistant'),section:t('Seitenbereich','Page section')})[id];
- const describe=id=>({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several'),'ha-link':t('Öffnet ein Home-Assistant-Dashboard','Opens a Home Assistant dashboard')})[id];
+ const label=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),'ha-link':t('Home Assistant','Home Assistant'),section:t('Seitenbereich','Page section')})[id];
+ const describe=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several'),'ha-link':t('Öffnet ein Home-Assistant-Dashboard','Opens a Home Assistant dashboard')})[id];
  const groups=[['organize',t('Organisation','Organisation')],['kitchen',t('Küche & Einkauf','Kitchen & shopping')],['home',t('Zuhause','Home')],['motivation',t('Motivation & Schnellzugriff','Motivation & shortcuts')]];
  const deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet','Wall tablet')};
  const legacy=todayCards(p);
@@ -458,6 +479,7 @@ export function renderStudioScope(p,t,main,h,scope){
   },
   challenges(size,s,body){
    const c=data.challenges;const points=c?.personal?.points??c?.household?.points??0;
+   if(c?.mode==='minimal'){body.append(metric(c.personal?.points||0,' / '+(c.personal?.target||0)));return}
    if(size==='s'){body.append(metric(points,t('Punkte','points')));return}
    const goals=c?.goals||[];const names={xp:t('Haushaltspunkte','Household points'),tasks:t('Aufgaben erledigen','Complete tasks'),team:t('Alle machen mit','Everyone joins in')};
    body.append(metric(points,t('Punkte diese Woche','points this week')));
@@ -477,6 +499,27 @@ export function renderStudioScope(p,t,main,h,scope){
  };
 
  const items=layout.filter(x=>allowed.has(x.id)&&(x.id!=='section'||sections?.has(x.key)));
+ for(const id of Object.keys(PROGRESS_LABELS))renderers[id]=(size,settings,body)=>{
+  const profile=game.profile;
+  const show=(value,caption,current,total)=>{
+   body.append(metric(value,caption));
+   if(total&&size!=='s'){const progress=bar(current,total);progress.setAttribute('aria-label',label(id));body.append(progress)}
+  };
+  if(id==='my-level')return show(profile.level,t('Stufe','Level'),profile.level_xp,profile.next_level_xp);
+  if(id==='my-xp')return show(profile.next_level_xp-profile.level_xp,'XP',profile.level_xp,profile.next_level_xp);
+  if(id==='weekly-goal')return show(game.personal.points+' / '+game.personal.target,t('Punkte','points'),game.personal.points,game.personal.target);
+  if(id==='household-level')return show(game.shared.level,game.shared.xp+' XP',game.shared.level_xp,game.shared.next_level_xp);
+  if(id==='reward-balance')return show(data.family_focus.personal.reward_points,t('Punkte','points'));
+  if(id==='my-streak')return show(profile.series.current,t('Bestwert','Best')+' · '+profile.series.best);
+  if(id==='my-badges'){
+   const levels=[1000,500,250,100,50,10,1].filter(n=>n<=profile.completed);
+   if(!levels.length)return body.append(empty(t('Noch keine Erfolge','No achievements yet')));
+   return body.append(metric(levels[0],levels[0]===1?t('Aufgabe geschafft','Task completed'):t('Aufgaben geschafft','Tasks completed')));
+  }
+  const mission=(game.missions||[]).find(m=>m.status==='active'&&m.shared===(id==='shared-mission'));
+  if(!mission)return body.append(empty(t('Keine aktive Mission','No active mission')));
+  body.append(el(p,'strong',mission.title));show(mission.current+' / '+mission.target,t('Aufgaben','Tasks'),mission.current,mission.target);
+ };
  const pointerFine=doc.defaultView?.matchMedia?.('(pointer: fine)').matches;
  for(const [index,item] of items.entries()){
   const w=STUDIO_WIDGETS[item.id],key=itemKey(item),settings=item.settings||{};

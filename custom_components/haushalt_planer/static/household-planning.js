@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.81.6';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.81.6';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.81.7';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.81.7';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);
@@ -266,6 +266,9 @@ function openPanel(p,t,family){
    tick();timer=setInterval(tick,1000);
    for(const part of ['morning','evening']){
     node(body,'h3',part==='morning'?t('Mein Morgen','My morning'):t('Mein Abend','My evening'));
+    if(p.data.child_progress&&w[part].length&&c.checked.date===c.today&&w[part].every((_,i)=>c.checked[part]?.includes(i))){
+     node(body,'strong',part==='morning'?t('✓ Morgenroutine geschafft!','✓ Morning routine complete!'):t('✓ Abendroutine geschafft!','✓ Evening routine complete!'));
+    }
     w[part].forEach((value,index)=>{
      const done=c.checked.date===c.today&&c.checked[part]?.includes(index);
      button(body,(done?'✓ ':'○ ')+value,()=>apply('check',{part,index}),done).setAttribute('aria-pressed',String(!!done));
@@ -387,7 +390,11 @@ export function installHouseholdPlanning(Panel,lang){
   const b=node(entry,'button',label,'hp-primary');b.type='button';b.dataset.householdPlan=family?'family':'tasks';
   b.onclick=e=>{e.stopPropagation();openPanel(this,t,family)};
   const anchor=main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
-  if(anchor)anchor.after(entry);else main.prepend(entry);
+  const calendarTitle=this.tab==='week'&&main.querySelector('.calendar-pageintro h2');
+  if(calendarTitle){
+   calendarTitle.parentElement.classList.add('calendar-title-actions');
+   calendarTitle.after(entry);
+  }else if(anchor)anchor.after(entry);else main.prepend(entry);
   if(!family){
    const rows=new Map([...(this.data.rows||[]),...(this.data.overdue||[]),...(this.data.calendar_rows||[])].map(x=>[x.id,x]));
    for(const toggle of main.querySelectorAll('[data-action="toggle"]')){

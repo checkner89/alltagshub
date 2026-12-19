@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.81.6 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.81.7 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -199,14 +199,19 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 ## 4. Kalender und Abholtermine
 
+**Monat auf dem Smartphone.** Tippe auf das Raster und wähle anschließend einen Tag. Die Umrandung markiert heute, die gefüllte Fläche deine Auswahl. Punkte zeigen passende Einträge an. Unter dem Raster stehen die Termine und bereits gespeicherte Aufgaben des Tages. Aufgaben aus dem Kalenderdienst werden hier nicht erzeugt. Die gespeicherten Wochen reichen bis zu zwölf Wochen zurück und voraus. Über das Personensymbol öffnest du die Familienplanung.
+
+![Monat und Tagesauswahl](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-month-phone.png)
+
 **Gemeinsame Tagesagenda:** Termine stehen direkt in den jeweiligen Tageskarten, zusammen mit Mahlzeiten aus dem lokalen Essensplan und den vorhandenen Haushaltsaufgaben. Ganztägige und mehrtägige Termine werden für die zutreffenden Tage angezeigt; Uhrzeiten werden in der HA-Zeitzone formatiert und stehen links neben dem Titel. Bei mehreren Kalendern steht der Kalendername unter dem Titel. Nicht zeitgebundene Aufgaben und Mahlzeiten werden als eigene Gruppen angezeigt, ohne Uhrzeiten zu erfinden. Die Tagesauswahl filtert auch externe Termine. Abholkonfiguration ist eingeklappt; automatisch angelegte Abholaufgaben bleiben normale Aufgaben. Ein Punkt unter dem Datum zeigt Aufgaben (Akzentfarbe) und Termine (blau). Hinweise erscheinen nur bei Problemen, etwa offline oder bei einem fehlgeschlagenen Abruf. Bei aktivierter Startseiten-Vorschau und Automatik wird zusätzlich die aktuelle Woche auf der Startseite lesend aktualisiert.
 
 ![Gemeinsame Tagesagenda auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar-agenda-mobile.png)
 
 **Alltag → Kalender** (ab 0.51.0) zeigt oben die Woche als Datumsleiste mit Pfeilen und **Heute**, darunter Ferien und Feiertage der Woche (oder die nächsten), dann die Tage mit Terminen, Mahlzeiten und Aufgaben und am Ende die Wochenbilanz. Ein Tipp auf ein Datum zeigt nur diesen Tag, **Ganze Woche** wieder alle.
 
-- Über **Termine filtern** oberhalb der Tagesagenda kannst du geladene native Termine nach Kalender und Titel filtern. **Anwenden** übernimmt die Auswahl, **Zurücksetzen** zeigt wieder alle Termine. Aufgaben, Mahlzeiten, regionale Ferien und Feiertage sowie gespeicherte Kalenderverbindungen bleiben unverändert. Es werden keine zusätzlichen Kalenderdaten angefragt; der Filter bleibt nur im Speicher der aktuellen Sitzung. Überschneidungen werden weiterhin für alle geladenen Kalender geprüft.
-- Unter der Terminansicht wählst du **Woche**, **Liste** (nach Datum) oder **Je Kalender**. Die Listen verwenden dieselben bereits geladenen Termine der gewählten Woche und dieselben Filter. Mehrtägige Termine erscheinen je Tag in der Liste und einmal pro Kalender in der Ansicht Je Kalender. Aufgaben, Mahlzeiten und regionale Feiertage bleiben im Wochenplan. Weitere Termine lädt die Liste aus dem vorhandenen Speicher nach, ohne weitere Kalenderabfrage. Die Ansicht ist eine temporäre Auswahl der aktuellen Sitzung.
+- Unter **Filter** wählst du Person, Raum, Fokus, Eintragsart, Aufgabenstatus, Sichtbarkeit, Quelle und Suchtext. **Anwenden** übernimmt die Auswahl, **Verwerfen** schließt den Entwurf. **Zurücksetzen** entfernt alle aktiven Filter direkt. Die Zahl am Filter zeigt die aktiven Kriterien. Ist die Sichtbarkeit eines Termins unbekannt, erscheint er nur bei **Alle**. Der Personenfilter nutzt die Zuordnung der Kalender. Die Suche prüft Termintitel.
+- **Woche**, **Monat**, **Liste** und **Nach Quelle** stehen nebeneinander. Die Listen nutzen die geladenen Termine der gewählten Woche. Die Monatsansicht lädt Termine für den ganzen Zeitraum. **Familienplanung** enthält Personen, freie Zeit und Fahrdienste. Die Suche nach freier Zeit berücksichtigt auch ausgeblendete Termine. Oben öffnest du die Kalenderverwaltung oder aktualisierst die Ansicht.
+
 **Kalenderplanung:** Die Ansicht **Monat** zeigt verbundene HA-Termine in vollständigen Kalenderwochen. Auf kleinen Displays erscheinen die Tage untereinander. Tippe auf einen Tag, um alle Termine zu sehen, oder auf **+**, um einen Entwurf anzulegen. In **Personen** bekommt jedes Haushaltsmitglied eine eigene Spalte. Ordne im Abschnitt **Kalender Personen zuordnen** einer Person einen oder mehrere Kalender zu und speichere die Auswahl. Die Zuordnung gilt für dein HA-Konto. Die Wochenansicht zeigt weiterhin auch Aufgaben und Mahlzeiten; private Familieneinträge werden nicht automatisch in andere Kalender kopiert.
 
 - **Neuer Termin / Termin bearbeiten:** Wähle einen beschreibbaren HA-Kalender aus. Titel, Beginn, Ende, Ort und Notizen lassen sich bearbeiten. Das Enddatum eines ganztägigen Termins ist exklusiv. **Speichern** schreibt den Termin direkt in den verbundenen Kalender. Bei schreibgeschützten Quellen oder fehlender HA-Berechtigung ist das nicht möglich. Beim Ziehen eines Termins auf einen anderen Tag öffnet sich ein Entwurf mit verschobenen Daten. Speichern bestätigt die Änderung; mit **Verwerfen** geht nichts verloren.
@@ -438,6 +443,39 @@ Haushalt → Benachrichtigungen zeigt fällige Einträge und kommende Einträge 
 Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken siehst du Verteilung, Zeiten und Fortschritt anhand der erfassten Aufgaben. Aktiviere Challenges und Belohnungen in den Moduleinstellungen, falls gewünscht. XP, Level, Erfolge und gemeinsame Ziele helfen beim spielerischen Verfolgen des Fortschritts. Persönliche Belohnungen können über den Belohnungsshop gegen verfügbare Punkte eingelöst werden. Die Module sind optional.
 
 ![Projekte – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-projects.png)
+
+### Persönliche und gemeinsame Ziele
+
+Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Fortschritt und Challenges**. Ausgeschaltet bleibt der bisherige Stand erhalten. **Minimal** zeigt dein Wochenziel, **Motivation** ergänzt Stufen, Erfolge und Missionen. **Family Game** zeigt zusätzlich die gemeinsame Stufe. Den Belohnungsshop kannst du separat schalten. Speichere die Einstellungen oder verwirf den Entwurf.
+
+**XP und Punkte.** Eine Aufgabe mit 15 geplanten Minuten bringt bei Zeitgewichtung 3 XP. Bei fester Vergabe bringt sie 1 XP. Legt ihr für diese Aufgabe 20 Belohnungspunkte fest, stehen diese separat im Shop zur Verfügung. Beim Einlösen bleiben die XP erhalten. Beim Wiederöffnen entfällt die Gutschrift der betreffenden Ausführung. Ein bereits ausgegebener Betrag bleibt in der Historie. Neue Punkte gleichen einen Fehlbetrag aus. Das Profil übernimmt den bisher verdienten Bruttowert aus alten Aufgaben und Wochenarchiven. Der verfügbare Kontostand wird nicht in XP umgerechnet.
+
+**Wie zählen kurze Aufgaben?** Wenn ihr Zeiten bündelt, ergeben zehn Aufgaben zu je einer Minute für dieselbe Person am selben Tag zusammen 2 XP. Ohne Bündelung ergeben sie 10 XP. Mit beiden optionalen Zuschlägen zählt eine Vertretung mit hoher Priorität und 20 Minuten als 30 Minuten, also 6 XP. Feste XP ignorieren diese Regeln. Die Ansicht „Gutschriften je Aufgabe“ nennt bis zu 100 Einträge aus gespeicherten Wochen. Beim Bündeln kann eine einzelne Aufgabe 0 XP hinzufügen. Die Tageszeit zählt trotzdem mit.
+
+**Profil und Sichtbarkeit.** Wähle ein Foto oder ein Symbol. Ab den Stufen 1, 2, 5, 10, 20 und 50 sind Haus, Blatt, Berg, Stern, Krone und Kompass verfügbar. Wähle ein erreichtes Abzeichen für dein Profil. Daten zu persönlichen Erfolgen bleiben in deiner Ansicht. Nur der freiwillige Vergleich zeigt anderen teilnehmenden Erwachsenen deinen Namen und den Zielanteil.
+
+**Weitere Ziele.** Du kannst ein eigenes Abzeichen benennen und eine laufende persönliche Mission ersetzen. Das alte Ziel endet erst, wenn das neue gespeichert ist. Lokale Vorschläge verwenden offene Aufgaben und berücksichtigen Abwesenheiten. Für Küche, Einkauf und Wartung zählt der gemeinsame Haushalt. Es zählen Erstkochdaten unterschiedlicher Rezepte, Kalendertage mit Essensplan oder Vorratsverbrauch und erfasste Wartungsabschlüsse. Eine vollständig abgehakte Einkaufsliste zählt pro Kalendertag höchstens einmal. Erneutes Öffnen und Abhaken derselben Liste erzeugt keinen weiteren Eintrag; das anschließende Leeren entfernt den Erfolg nicht. Aufgaben zählen am tatsächlichen Abschlusstag, bei Altdaten ohne Abschlussdatum am geplanten Tag. Die Daten müssen im Zeitraum liegen. Diese Ziele haben keinen Raumfilter.
+
+**Belohnungskatalog.** Typ und Zeitraum beschreiben eine Vereinbarung auf dem jeweiligen Konto. Anfangs- und Enddatum zählen mit. Ohne Datum gilt keine zeitliche Grenze. Einträge der Art Familie übertragen keine Punkte zwischen Konten. Profil- und Avatarangebote schalten keine Rechte frei. In der entsperrten Benutzerverwaltung können Admins einem verknüpften Erwachsenenkonto gemeinsam vereinbarte Angebote mit oder ohne Freigabe zuweisen. Bei einer Freigabe wählt das Mitglied Anfragen oder Zurückziehen. Die Punkte werden erst bei Genehmigung abgezogen. Admins sehen dabei lediglich ihre verwalteten Angebote und Anfragen, nicht den übrigen persönlichen Shop oder das Guthaben.
+
+**Rückmeldungen.** Aktiviere Hinweise im Profil. Bei wöchentlicher Begrenzung gilt diese pro Sitzung und Kalenderwoche. Ruhezeiten unterdrücken Hinweise anhand der Home-Assistant-Zeitzone, ohne sie nachträglich einzublenden. Für persönliche Ereignisse sind die Haushaltsfreigabe in Family Game und zusätzlich deine eigene Zustimmung nötig. Die Ereignisse enthalten keine Namen oder Titel. Zeitpunkt und Art bleiben in Home Assistant sichtbar. Für eine gemeinsame Mission müssen alle Beteiligten zugestimmt haben.
+
+`alltagshub_achievement_unlocked` · `alltagshub_challenge_completed` · `alltagshub_level_up` · `alltagshub_reward_redeemed` · `alltagshub_reward_requested`
+
+**Missionen.** Wähle eine Anzahl von Aufgaben, einen Zeitraum bis 63 Tage und optional einen Raum. Eine vereinbarte Belohnung ist eine Notiz. Es erfolgt keine automatische Buchung. Mit entsperrten Adminrechten kannst du weitere Personen einladen. Gemeinsame Missionen beginnen mit der letzten Zusage, frühestens am Startdatum. Pausen gelten für ganze Kalendertage.
+
+**Mein Profil anpassen.** Hier kannst du die Teilnahme und die Anzeige deines Profilbildes ändern, die Serie für die aktuelle Woche pausieren und in Family Game saisonale Vorschläge einschalten. Feiertage aktivierst du zusätzlich. Die Wochenserie zählt vollständig erreichte Wochenziele anhand der eingestellten Aufgabenanzahl. Mit 0 gilt der Haushaltswert, mit 1 bis 100 dein persönliches Ziel. Die optionale Kulanz überbrückt nach vier erfolgreichen Wochen eine verfehlte Woche. Sie zählt nicht als Erfolg. Für die nächste Lücke brauchst du wieder vier erfolgreiche Wochen. Vollständige Urlaubswochen unterbrechen die Serie nicht. Über **Startseite anpassen** wählst du einzelne Widgets aus.
+
+**Home Assistant.** Wenn du die Freigabe in Family Game aktivierst, zeigt der vorhandene Wochen-XP-Sensor auch die Haushaltsstufe, gemeinsame XP und fehlende XP zur nächsten Stufe. Home Assistant kann diese Werte im Verlauf speichern. Das Ereignis `alltagshub_household_milestone` enthält nur die neue Stufe. Automationen richtest du selbst ein.
+
+![Mein Fortschritt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-progress-mobile.png)
+
+![Persönliche Einstellungen für Fortschritt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-profile-settings.png)
+
+![Neue Mission mit Zeitraum und Ziel](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-mission-editor.png)
+
+![Widgets für Fortschritt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-progress-studio.png)
+
 ![Challenges – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-challenges.png)
 ![Belohnungen – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-rewards.png)
 

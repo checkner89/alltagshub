@@ -6,7 +6,7 @@ import base64
 import binascii
 import re
 from zoneinfo import ZoneInfo
-from .calendar_read import event_date
+from .calendar_read import event_date,event_visibility
 
 MAX_DAYS = 42
 MAX_EVENTS = 500
@@ -108,7 +108,7 @@ def event_row(event, entity):
     uid=field("uid",1024)
     if any(isinstance(getattr(event,k,None),str) and len(getattr(event,k))>limit for k,limit in (("summary",250),("description",8000),("location",500),("rrule",500),("recurrence_id",1024))):
         uid=""
-    return {"calendar":entity,"start":start,"end":end,"summary":field("summary",250),"description":field("description",8000),
+    return {**event_visibility(getattr(event,"private",None),getattr(event,"visibility",None)),"calendar":entity,"start":start,"end":end,"summary":field("summary",250),"description":field("description",8000),
             "location":field("location",500),"uid":uid,"recurrence_id":field("recurrence_id",1024),"rrule":field("rrule",500)}
 
 

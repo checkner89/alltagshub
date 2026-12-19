@@ -4,20 +4,58 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.81.7
 
-Findet die Kalenderbedienung schneller und öffnet die Familienplanung über ein eigenes Menü. Noch nicht angewendete Terminfilter lassen sich verwerfen, ohne die aktive Auswahl zu ändern.
+Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termine gemeinsam ein. Mit optionalen Missionen könnt ihr euch Ziele setzen und eure Fortschritte verfolgen.
+
+### Neu
+
+- **Fortschritt:** Wähle Minimal, Motivation oder Family Game oder schalte den Bereich aus.
+- **Profil:** Verfolge deine Erfahrung, Stufe und Aufgabenabzeichen.
+- **Haushalt:** Sieh in Family Game eure gemeinsame Stufe und dokumentierte Erfolge.
+- **Wochenserie:** Wähle ein persönliches Ziel, pausiere bei Bedarf und aktiviere auf Wunsch eine Kulanzwoche nach vier erfolgreichen Wochen.
+- **Missionen:** Vereinbare ein persönliches oder gemeinsames Aufgabenziel mit einem Zeitraum und optionalem Raum.
+- **Saison:** Aktiviere lokale Missionsvorschläge und wähle separat, ob Feiertage dazugehören.
+- **Startseite:** Wähle aus neun zusätzlichen Widgets für Fortschritt und Belohnungen.
+- **Kinderdashboard:** Zeige in Family Game den eigenen Fortschritt und gemeinsame Einladungen.
+- **Home Assistant:** Gib die Haushaltsstufe auf Wunsch für den Wochen-XP-Sensor und ein Ereignis frei.
+- **XP:** Bündelt die Zeit kurzer Aufgaben je Person und Tag vor dem Runden.
+- **XP:** Rechnet auf Wunsch je 25 % zusätzliche Zeit für hohe Priorität und Vertretung an.
+- **Erfolge:** Sieh im Profil, was du erreicht hast, und wähle ein Abzeichen zum Hervorheben.
+- **Profilbilder:** Wähle ein freigeschaltetes lokales Symbol oder dein bisheriges Foto.
+- **Verlauf:** Prüfe XP und Punkte für bis zu 100 eigene erledigte Aufgaben.
+- **Zielvorschläge:** Lass dir ein Wochenziel aus offenen Aufgaben vorschlagen.
+- **Missionen:** Ersetze eine laufende persönliche Mission und behalte die alte im Verlauf.
+- **Missionen:** Nutze auch erfasste Koch-, Planungs-, Vorrats- und Wartungsaktivitäten als Ziel.
+- **Belohnungen:** Lege Art und Gültigkeitszeitraum einer Belohnung fest.
+- **Vereinbarte Belohnungen:** Weise verknüpften Erwachsenenkonten Angebote zu, fordere optional eine Freigabe und ziehe Anfragen vor der Punktebuchung zurück.
+- **Einkaufserfolge:** Eine abgeschlossene Einkaufsliste erfasst einen gemeinsamen Erfolgstag, ohne Artikel oder Mengen zu speichern.
+- **Rückmeldungen:** Aktiviere auf Wunsch dezente Hinweise in der App und konfiguriere Ruhezeiten.
+- **Home Assistant:** Gib persönliche Erfolgsmeldungen separat für Automationen frei.
 
 ### Verbessert
 
-- **Kalender:** Personen, freie Zeit und Fahrdienste in einem eigenen Familienplanungsmenü bündeln.
-- **Kalender:** Verwaltungsaktionen in den Kalenderkopf verschieben.
-- **Kalender:** Regionale Feiertage kompakter darstellen.
-- **Kalender:** Terminansichten und Filter mit responsiven Bedienelementen gruppieren.
-- **Kalender:** Noch nicht angewendete Terminfilter verwerfen.
-- **Geführte Tour:** Kalenderhinweise und Bezeichnungen der Beispielansichten aktualisieren.
+- **Kalender:** Wechsle zwischen Woche, Monat, Liste und Nach Quelle.
+- **Familienplanung:** Öffne Personen, freie Zeit und Fahrdienste in einem Menü.
+- **Filter:** Prüfe die Auswahl für Aufgaben und Termine vor dem Anwenden oder verwirf sie.
+- **Kalender:** Verwalte Quellen über den Kalenderkopf.
+- **Feiertage:** Regionale Hinweise benötigen weniger Platz.
+- **Belohnungen:** Archiviere Angebote und stelle sie wieder her.
+- **Guthaben:** Korrigiere als berechtigte Adminperson dein Guthaben mit Begründung.
+- **Statistik:** Vergleiche zusätzlich die letzten drei Kalenderjahre nach Wochenbeginn.
+- **Hilfe:** Tour und FAQ erklären Filter, XP und Missionen.
+- **Monat:** Wähle im Sieben-Tage-Raster ein Datum, um Termine und gespeicherte Aufgaben darunter zu sehen, auch ohne Kalenderintegration.
+- **Listenansichten:** Sieh berechtigte Aufgaben neben Terminen, auch in der Gruppierung nach Kalenderquelle.
+- **Missionen:** Neu erledigte Aufgaben zählen anhand des tatsächlichen Abschlusstages, auch nachgeholte Aufgaben.
 
 ### Behoben
 
-- **Kalender:** Menüzustand bei erneuter Darstellung erhalten und Tastaturfokus nach Ansichtswechsel wiederherstellen.
+- **Kalender:** Die Familienplanung behält ihren Menüzustand beim Neuzeichnen.
+- **Tastatur:** Nach dem Ansichtswechsel bleibt der Fokus auf der gewählten Ansicht.
+
+### Technisches
+
+- **Migration:** Neue Ausführungen trennen XP von einlösbaren Punkten. Bisherige Bruttowerte bleiben erhalten.
+- **Sicherung:** Die vollständige Sicherung enthält Missionsdaten und Fortschrittsoptionen.
+- **Prüfungen:** Parallele Einlösungen und wiederholte Aufgabenabschlüsse werden zusätzlich getestet.
 
 ## 0.81.6
 

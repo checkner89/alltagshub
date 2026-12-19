@@ -2960,6 +2960,16 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   }
  });
 
+ async function auditProgressAndCalendar(page){
+  await page.addScriptTag({path:new URL('../node_modules/axe-core/axe.min.js',import.meta.url).pathname});
+  const findings=await page.evaluate(async()=>{
+   document.title='Alltagshub';document.documentElement.lang=window.panel.getAttribute('lang')||'de';
+   const report=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
+   return report.violations.map(v=>[v.id,v.nodes.slice(0,2).map(n=>[n.target,n.failureSummary])]);
+  });
+  assert.deepEqual(findings,[]);
+ }
+
  for(const lang of ['de','en'])await test(lang+' calendar planner month people editing availability and reviewed import',async()=>{
   const page=await browser.newPage({viewport:{width:1280,height:950}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
@@ -2983,7 +2993,20 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-calendar-plan-mode="month"]').click();await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').waitFor();
    assert.equal(await page.locator('[data-calendar-plan-day]').count(),42);
    await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-event]').click();assert.ok(await page.locator('[data-calendar-plan-save]').isDisabled());assert.equal(await page.locator('[data-calendar-plan-delete]').count(),0);await page.locator('[data-calendar-plan-cancel]').click();await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-calendar-planner-month.png',folder).pathname,fullPage:true})}
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(150);await page.screenshot({path:new URL(lang+'-calendar-planner-month.png',folder).pathname,fullPage:true})}
+   await page.setViewportSize({width:393,height:852});
+   await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.render()},lang);
+   await auditProgressAndCalendar(page);
+   const firstWeek=await page.locator('[data-calendar-plan-day]').evaluateAll(nodes=>nodes.slice(0,7).map(n=>n.getBoundingClientRect().top));
+   assert.equal(new Set(firstWeek).size,1);
+   await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-open-day]').click();
+   await page.locator('.month-agenda').getByText(/Schulfest|School/).first().waitFor({timeout:3000});
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){
+    await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(150);
+    await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-month-phone.png',import.meta.url).pathname});
+   }
+   await page.setViewportSize({width:1280,height:900});
    await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').click();
    const form=page.locator('[data-calendar-planner-editor]');await form.locator('input[maxlength="250"]').fill('Updated breakfast');
    assert.equal(await page.evaluate(()=>window.calendarPlanCalls.filter(x=>x.action==='update').length),0);
@@ -3002,6 +3025,276 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-calendar-plan-save]').click();await page.waitForFunction(()=>window.calendarPlanCalls.some(x=>x.action==='create'));
    await page.setViewportSize({width:390,height:844});await noOverflow(page);
    await page.evaluate(()=>{window.panel.data.access={...window.panel.data.access,restricted:true,role:'child'};window.panel.render()});assert.equal(await page.locator('.calendar-planner-content').count(),0);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.81.7 progress modes with tasks-only calendar and agreed reward requests',async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await openAI(page,lang,'week');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installCalendarUI}=await import('/calendar-ui.js');
+    p.data.today='2026-11-29';p.data.week=p.data.calendar_week='2026-11-23';p._hass.states={};
+    p.dashboardLayout={...p.dashboardDefault(),calendars:{ids:[],kinds:{}}};
+    p.dashboardLoaded=true;p.dashboardInitialized=true;
+    const task={id:'saved',name:'Saved household task',person:'p',date:'2026-11-29',done:false,minutes:20};
+    p.data.calendar_rows=[task];p.filter='';p.roomFilter='';p.focusFilter='all';
+    p.request=async(t,v)=>{
+     window.calls.push({type:t,payload:v});
+     if(t==='calendar_plan')return {start:v.start,end:v.end,events:[],tasks:[{...task,id:'future',date:'2026-12-01',name:'Saved next week'}],capabilities:{},incomplete:[]};
+     if(t==='dashboard')return p.dashboardLayout;
+     return p.data;
+    };
+    installCalendarUI(p.constructor,lang);p.render();
+   },lang);
+   await page.locator('[data-calendar-event-view="agenda"]').click();
+   await page.locator('.calendar-task-list-row').getByText('Saved household task',{exact:true}).waitFor();
+   await page.locator('[data-calendar-event-view="sources"]').click();
+   assert.equal(await page.locator('.calendar-task-list-group .calendar-task-list-row').count(),1);
+   await page.locator('[data-calendar-plan-mode="month"]').click();
+   await page.locator('[data-calendar-plan-day="2026-12-01"] [data-calendar-plan-open-day][data-has-events="true"]').waitFor();
+   assert.match(await page.locator('[data-calendar-plan-day="2026-12-01"] [data-calendar-plan-open-day]').getAttribute('aria-label'),/\b1$/);
+   await page.locator('[data-calendar-plan-day="2026-12-01"] [data-calendar-plan-open-day]').click();
+   await page.locator('.month-agenda').getByText(/Saved next week/).waitFor();
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-tasks-month.png',import.meta.url).pathname,animations:'disabled'});
+   assert.equal(await page.evaluate(()=>window.calls.some(x=>x.type==='calendar_plan'&&x.payload.include_tasks===true&&x.payload.calendars.length===0)),true);
+   await page.locator('.calendar-event-filter summary').click();
+   await page.locator('[data-calendar-filter-query]').fill('No such task');
+   await page.locator('[data-calendar-filter-apply]').click();
+   assert.equal(await page.locator('.month-task-count').count(),0);
+   await noOverflow(page);
+   await page.evaluate(()=>{
+    const p=window.panel;p.data.self_person='p';p.data.preferences.challenges_enabled=true;p.data.preferences.rewards_enabled=true;p.data.preferences.progress_mode='family';
+    window.shop={available:100,earned:100,spent:0,rewards:[{id:'agreed',title:'Movie night',cost:50,managed:true,approval_required:true}],redemptions:[],requests:[],revision:1};
+    const old=p.request.bind(p);p.request=async(t,v)=>{
+     if(t!=='reward')return old(t,v);
+     window.calls.push({type:t,payload:v});
+     if(v.action==='adult_request'){window.shop.requests=[{id:'rq',reward_id:'agreed',title:'Movie night',cost:50,status:'pending'}];window.shop.revision++}
+     if(v.action==='adult_cancel'){window.shop.requests[0].status='cancelled';window.shop.revision++}
+     return structuredClone(window.shop);
+    };p.render();
+   });
+   await route(page,'rewards');
+   await page.locator('[data-action="reward-request"]').waitFor();assert.equal(await page.locator('[data-action="reward-edit"],[data-action="reward-redeem"]').count(),0);
+   await page.locator('[data-action="reward-request"]').click();
+   await page.locator('[data-action="reward-withdraw"]').waitFor();
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.locator('[data-action="reward-withdraw"]').scrollIntoViewIfNeeded();await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-reward-approval-phone.png',import.meta.url).pathname,animations:'disabled'})}
+   assert.equal(await page.evaluate(()=>window.shop.available),100);
+   await page.locator('[data-action="reward-withdraw"]').click();
+   await page.waitForFunction(()=>window.shop.requests[0].status==='cancelled');
+   await noOverflow(page);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.81.7 progress modes and admin-managed adult reward offer',async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
+    p.data.settings_unlocked=true;p.data.preferences.challenges_enabled=true;p.data.preferences.rewards_enabled=true;
+    p.data.access={role:'admin',restricted:false};p.accessAdmin={revision:1,profiles:[{id:'member-fixture',name:'Alex',role:'member',avatar:'default'}],devices:[]};
+    window.managedShop={rewards:[],requests:[],archived:[],revision:1};p.request=async(t,v)=>{
+     window.calls.push({type:t,payload:v});const shop=window.managedShop;
+     if(v.action==='adult_admin_add'){shop.rewards=[{id:'offer',title:v.title,cost:v.cost,managed:true,approval_required:v.approval_required,kind:v.kind}];shop.revision++}
+     if(v.action==='adult_admin_archive'){shop.archived=shop.rewards;shop.rewards=[];shop.revision++}
+     return structuredClone(shop);
+    };p.render();
+   },lang);
+   const panel=page.locator('.child-reward-panel');await panel.locator('summary').click();
+   await panel.getByRole('button',{name:lang==='de'?'Belohnungen laden':'Load rewards',exact:true}).click();
+   await panel.getByRole('textbox',{name:lang==='de'?'Belohnung':'Reward',exact:true}).fill('Movie night');
+   await panel.getByRole('combobox',{name:lang==='de'?'Art':'Type',exact:true}).selectOption('family');
+   await panel.getByRole('checkbox',{name:lang==='de'?'Freigabe erforderlich':'Approval required'}).uncheck();
+   await panel.getByRole('button',{name:lang==='de'?'Belohnung hinzufügen':'Add reward',exact:true}).click();
+   await panel.getByText('Movie night',{exact:true}).waitFor();
+   const add=await page.evaluate(()=>window.calls.find(x=>x.payload?.action==='adult_admin_add').payload);
+   assert.equal(add.user_id,'member-fixture');assert.equal(add.approval_required,false);assert.equal(add.kind,'family');
+   assert.equal(await panel.locator('strong').getByText(/available|verfügbar/i).count(),0);
+   await panel.getByRole('button',{name:lang==='de'?'Archivieren':'Archive',exact:true}).click();
+   await panel.locator('details > summary').click();
+   await panel.getByRole('button',{name:lang==='de'?'Wiederherstellen':'Restore',exact:true}).waitFor();
+   await noOverflow(page);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.81.7 progress modes and task missions',async()=>{
+  const page=await browser.newPage({viewport:{width:430,height:1000},reducedMotion:'reduce'}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await open(page,lang,false);
+   await page.evaluate(lang=>{
+    const p=window.panel,v={points:14,target:20,possible:25,completed:3,goal_met:false};
+    p.data.self_person='p';p.data.preferences.challenges_enabled=true;
+    p.data.preferences.progress_mode='family';
+    p.data.challenges={mode:'family',household:v,personal:{...v,achievements:['first']},
+     profile:{name:'Alex',xp:148,earned_points:212,level:2,level_xp:48,next_level_xp:100,completed:31,series:{current:3,best:5,target:3},history:[{week:'2026-11-23',points:14,xp:8,level:2}]},
+     shared:{level:4,xp:376,level_xp:76,next_level_xp:100},team:[],goals:[],
+     missions:[{id:'m',title:lang==='de'?'Küche organisieren':'Organise the kitchen',current:3,target:5,start:'2026-11-23',end:'2026-11-29',status:'active'}]};
+    p.render();
+   },lang);
+   await route(page,'challenges');
+   await auditProgressAndCalendar(page);
+   assert.match(await page.locator('.challenge-profile').innerText(),/148 XP/);
+   assert.match(await page.locator('.progress-detail').nth(1).innerText(),/376 XP/);
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-progress-mobile.png',import.meta.url).pathname,animations:'disabled'});
+   await page.locator('[data-mission-editor] summary').click();
+   await page.setViewportSize({width:320,height:844});await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){
+    const original=page.viewportSize();
+    await page.setViewportSize({width:430,height:1230});
+    await page.locator('[data-mission-editor]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.locator('[data-mission-editor]').screenshot({path:new URL('../assets/screenshots/'+lang+'-mission-editor.png',import.meta.url).pathname});
+    await page.setViewportSize(original);
+   }
+   await page.locator('[data-mission="title"]').fill('Weekend');
+   await page.locator('[data-op="create"]').click();
+   await page.waitForFunction(()=>window.calls.some(c=>c.payload?.action==='mission'));
+   assert.equal(await page.evaluate(()=>window.calls.find(c=>c.payload?.action==='mission').payload.title),'Weekend');
+   await page.evaluate(()=>{const p=window.panel;p.data.challenges.mode='minimal';p.render()});
+   assert.equal(await page.locator('.challenge-profile,[data-mission-editor]').count(),0);
+   await route(page,'edit-general');
+   await page.evaluate(()=>{window.panel.shadowRoot.querySelector('[data-settings-group="modules"]').open=true});
+   await page.locator('[data-progress-mode]').selectOption('motivation');
+   assert.equal(await page.evaluate(()=>window.panel.draft.preferences.progress_mode),'motivation');
+   assert.equal(await page.evaluate(()=>window.panel.data.preferences.progress_mode),'family');
+   await noOverflow(page);
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.81.7 progress modes in Dashboard Studio',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:1000}});
+  try{
+   await openAI(page,lang,'dashboard');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installMobileUI}=await import('/mobile-ui.js'),{installExperienceUI}=await import('/experience-ui.js');
+    installMobileUI(p.constructor,lang);installExperienceUI(p.constructor,lang);
+    const d=p.data;d.preferences.challenges_enabled=true;d.preferences.rewards_enabled=true;
+    d.self_person='p';d.family_focus={personal:{reward_points:67}};
+    d.challenges={mode:'family',profile:{xp:148,level:2,level_xp:48,next_level_xp:100,completed:31,series:{current:3,best:5}},
+     shared:{level:4,xp:376,level_xp:76,next_level_xp:100},personal:{points:14,target:20},household:{points:35,target:50},
+     missions:[{shared:false,title:lang==='de'?'Küche':'Kitchen',status:'active',current:3,target:5},
+      {shared:true,title:lang==='de'?'Frühjahrsputz':'Spring clean',status:'active',current:8,target:10}]};
+    const items=['my-level','my-xp','weekly-goal','my-mission','household-level','my-badges','reward-balance','shared-mission','my-streak'].map(id=>({id,size:'m'}));
+    p.dashboardLayout={...p.dashboardDefault(),studio:{desktop:items,mobile:items,tablet:items}};p.render();
+   },lang);
+   assert.equal(await page.locator('.studio-widget').count(),9);
+   assert.equal(await page.locator('.studio-empty-text').count(),0);
+   assert.match(await page.locator('[data-studio-id="reward-balance"]').innerText(),/67/);
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-progress-studio.png',import.meta.url).pathname,animations:'disabled'});
+   await page.setViewportSize({width:320,height:844});await settledNavigation(page);await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p.data.preferences.challenges_enabled=false;p.render()});
+   assert.equal(await page.locator('[data-studio-id="reward-balance"],[data-studio-id="my-xp"]').count(),0);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.81.7 progress modes and calendar demo stay offline',async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await openAI(page,lang,'week');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installCalendarUI}=await import('/calendar-ui.js');
+    installCalendarUI(p.constructor,lang);p.startDemo();p.demoPage='calendar';p.render();
+    window.initialDemo=JSON.stringify(p.data);window.demoRequests=[];
+    p.request=async key=>{window.demoRequests.push(key);throw Error('Live request')};
+   },lang);
+   await page.locator('[data-calendar-event-view="agenda"]').click({timeout:4000});
+   assert.equal(await page.locator('.calendar-event-list-row').count(),3);
+   await page.locator('.calendar-event-filter summary').click();
+   await page.locator('[data-calendar-filter-source]').selectOption('calendar.school');
+   assert.equal(await page.locator('.calendar-event-list-row').count(),3);
+   await page.locator('[data-calendar-filter-cancel]').click();
+   assert.equal(await page.locator('.calendar-event-list-row').count(),3);
+   await page.locator('[data-calendar-plan-mode="month"]').click();
+   await page.locator('.calendar-plan-day').first().waitFor({timeout:3000});await noOverflow(page);
+   assert.equal(await page.locator('.calendar-planner-actions').getByText(lang==='de'?'Importieren':'Import',{exact:true}).count(),0);
+   await page.evaluate(()=>{const p=window.panel;p.demoPage='challenges';p.render()});
+   const settings=page.locator('[data-progress-settings] summary'),target=page.locator('[data-progress-option="weekly_target"]');
+   await settings.click();
+   await target.fill('11');
+   await page.locator('[data-op="discard"]').click();
+   await settings.click();
+   assert.equal(await target.inputValue(),'0');
+   await target.fill('6');
+   await page.locator('[data-progress-option="grace"]').check();
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){
+    const original=page.viewportSize();
+    await page.setViewportSize({width:430,height:1230});
+    await page.locator('[data-progress-settings]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.locator('[data-progress-settings]').screenshot({path:new URL('../assets/screenshots/'+lang+'-profile-settings.png',import.meta.url).pathname});
+    await page.setViewportSize(original);
+   }
+   await page.locator('[data-op="profile"]').click();
+   await page.waitForFunction(()=>window.panel.demoState.progressOptions?.weekly_target===6,null,{timeout:3500});
+   assert.equal(await page.evaluate(()=>window.panel.demoState.progressOptions.grace),true);
+   await page.locator('[data-op="season"]').click({timeout:3000});
+   assert.ok(await page.locator('[data-mission="title"]').inputValue());
+   await page.locator('[data-mission="title"]').fill('Demo only');
+   await page.locator('[data-op="create"]').click();
+   assert.equal(await page.getByText('Demo only',{exact:true}).count(),1);
+   await page.locator('[data-mission-editor] summary').click();
+   await page.locator('[data-mission="title"]').fill('Second goal');
+   await page.locator('[data-mission="replace"]').selectOption({index:2});
+   const replacement=page.locator('[data-op="create"]').click();
+   await page.locator('[data-dialog-confirm]').last().click({timeout:3000});
+   await replacement;
+   await page.getByText('Second goal',{exact:true}).waitFor({timeout:3000});
+   assert.equal(await page.evaluate(()=>window.panel.demoState.missions.find(m=>m.title==='Demo only').status),'cancelled');
+   assert.deepEqual(await page.evaluate(()=>window.demoRequests),[]);
+   assert.equal(await page.evaluate(()=>JSON.stringify(window.panel.data)===window.initialDemo),true);
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.81.7 progress modes, private receipts and local avatars',async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'reduce'}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await open(page,lang,false,true);
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');
+    installExperienceUI(p.constructor,lang);
+    const v={points:14,target:20,possible:25,completed:3,goal_met:false};
+    p.data.self_person='p';p.data.preferences.challenges_enabled=true;p.data.preferences.progress_mode='family';
+    p.data.challenges={mode:'family',household:v,personal:v,goals:[],team:[],missions:[],goal_types:['recipes','menu','stock'],
+     profile:{name:'Alex',level:2,xp:140,level_xp:40,next_level_xp:100,completed:20,earned_points:190,
+       options:{icon:'leaf',badges:true,feedback:true,frame:'sage'},icons:['photo','house','leaf'],
+       receipts:[{day:'2026-11-25',name:'<b>Kitchen</b>',xp:2,points:12,pooled:true}],
+       catalog:[{id:'tasks_10',category:'tasks',rarity:1,target:10,current:20,unlocked:true,date:'2026-11-25'},
+        {id:'project',category:'home',rarity:2,current:0,target:1,unlocked:false,shared:true}]},
+     shared:{level:4,xp:376,level_xp:76,next_level_xp:100}};
+    p.render();
+   },lang);
+   await route(page,'challenges');
+   assert.equal(await page.locator('svg.progress-photo[data-frame="sage"]').count(),1);
+   const detail=page.locator('.progress-detail').first();
+   await detail.locator('summary').first().click();
+   await noOverflow(page);
+   assert.equal(await detail.getByText(/Legendär|Legendary/).count(),0);
+   await detail.locator('summary').nth(1).click();
+   assert.equal(await detail.locator('b').count(),0);
+   assert.ok(await detail.getByText('<b>Kitchen</b>',{exact:false}).isVisible());
+   await page.locator('[data-progress-settings] summary').click();
+   await page.locator('[data-progress-option="featured"]').selectOption('tasks_10');
+   await page.locator('[data-progress-option="icon"]').selectOption('house');
+   await page.locator('[data-op="discard"]').click();
+   assert.equal(await page.locator('[data-progress-option="icon"]').inputValue(),'leaf');
+   await page.locator('[data-mission-editor] summary').click();
+   await page.locator('[data-mission="metric"]').selectOption('recipes');
+   await page.locator('[data-mission="badge"]').fill('Chef');
+   await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p.data.challenges.profile.level=3;p.render()});
+   await page.locator('.progress-feedback').waitFor({timeout:3000});
+   await page.evaluate(()=>window.panel.render());
+   assert.equal(await page.locator('.progress-feedback').count(),0);
+   assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
 

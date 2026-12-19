@@ -4,20 +4,58 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.81.7
 
-Find calendar controls more easily and access family planning from a dedicated menu. Calendar filters can now be discarded without changing the applied selection.
+Switch between four calendar views and filter tasks and events together. Optional missions let you agree on goals and follow your progress.
+
+### New
+
+- **Progress:** Choose Minimal, Motivation or Family Game or switch progress off.
+- **Profile:** Track your experience, level and task badges.
+- **Household:** See your shared level and recorded achievements in Family Game.
+- **Weekly streaks:** Choose a personal target, pause when needed and optionally allow one missed week after four successful weeks.
+- **Missions:** Set a personal or shared task goal with a date range and optional room.
+- **Seasons:** Enable local mission suggestions and choose separately whether to include celebrations.
+- **Start page:** Pick from nine additional progress and reward widgets.
+- **Child dashboard:** Show personal progress and shared invitations in Family Game.
+- **Home Assistant:** Optionally share the household level through the weekly XP sensor and an event.
+- **XP:** Pool short tasks by person and day before rounding.
+- **XP:** Optionally credit 25% extra time each for high priority and covering another person.
+- **Achievements:** Review your achievements and feature one badge on your profile.
+- **Avatars:** Use an unlocked local icon or your existing photo.
+- **History:** Check XP and points for up to 100 of your completed tasks.
+- **Goal suggestions:** Get a weekly goal suggestion based on open tasks.
+- **Missions:** Replace an active personal mission and keep the previous one in your history.
+- **Missions:** Set goals based on recorded cooking, meal planning, stock use or maintenance.
+- **Rewards:** Choose a reward type and availability dates.
+- **Agreed rewards:** Assign offers to linked adult accounts, optionally require approval and withdraw pending requests before points are spent.
+- **Shopping achievements:** A completed shopping list records a shared achievement day without storing shopping items or quantities.
+- **Feedback:** Opt into brief in-app success messages and configure quiet hours.
+- **Home Assistant:** Give separate permission to share progress events with automations.
 
 ### Improved
 
-- **Calendar:** Group people, free time and transport in a dedicated family planning menu.
-- **Calendar:** Move management actions into the calendar header.
-- **Calendar:** Display regional holidays more compactly.
-- **Calendar:** Group event views and filters with responsive controls.
-- **Calendar:** Add a discard action for unapplied event filters.
-- **Guided tour:** Update calendar instructions and sample view labels.
+- **Calendar:** Switch between Week, Month, List and By source.
+- **Family planning:** Open people, free time and transport from one menu.
+- **Filters:** Review or discard task and event filters before applying them.
+- **Calendar:** Manage sources from the calendar header.
+- **Holidays:** Regional notices take up less space.
+- **Rewards:** Archive and restore offers.
+- **Balance:** Authorised administrators can correct their own balance with a reason.
+- **Statistics:** Compare the last three calendar years by week start.
+- **Help:** The tour and FAQ explain filters, XP and missions.
+- **Month:** Choose a date in the seven-column grid to see events and saved tasks below it, even without a calendar integration.
+- **List views:** See authorized tasks alongside events, including in the grouped-by-source view.
+- **Missions:** Count the actual completion day of newly completed tasks, including recovered overdue tasks.
 
 ### Fixed
 
-- **Calendar:** Preserve family menu state across rerenders and restore focus after changing planning views.
+- **Calendar:** Family planning keeps its menu state when the page redraws.
+- **Keyboard:** Focus stays on the selected view after switching.
+
+### Under the hood
+
+- **Migration:** New occurrences separate XP from spendable points. Previous gross earnings are preserved.
+- **Backup:** Full backups include missions and progress preferences.
+- **Tests:** Additional checks cover concurrent redemptions and repeated task completions.
 
 ## 0.81.6
 

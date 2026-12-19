@@ -1,5 +1,5 @@
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.81.6';
-import {tourText} from './guided-tour-copy.js?v=0.81.6';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.81.7';
+import {tourText} from './guided-tour-copy.js?v=0.81.7';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
 const TOUR_RELEASE='0.79.1';
@@ -19,8 +19,8 @@ const steps={
  shop:['shopping','.shopping-quick,.pageintro','Deine Einkaufsliste','Your shopping list','Füge einen Beispielartikel hinzu. Eure echte Liste bleibt unverändert.','Add a sample item. Your real shopping list stays unchanged.','shopping'],
  recipes:['recipes','.pageintro,.recipe-library-actions','Rezepte & Portionen','Recipes & servings','Passe die Portionen an. Die Zutatenmengen werden entsprechend umgerechnet.','Adjust servings. Ingredient amounts scale accordingly.','portions'],
  meals:['meals','.meal-week,.pageintro','Die Woche planen','Plan the week','Verteile Gerichte auf die Wochentage. Fehlende Zutaten können später in den Einkauf übernommen werden.','Schedule meals by weekday. Missing ingredients can later be added to shopping.','meal'],
- calendar:['week','.calendar-event-views,.calendar-top,.pageintro','Ein Kalender für alles','One calendar for everything','Entdecke Aufgaben, Termine und Essen gemeinsam. Die Familienplanung bündelt Personen, freie Zeit und Fahrdienste. Wähle eine Beispielansicht für deine Termine.','Discover tasks, appointments and meals together. Family planning groups people, free time and transport. Choose a sample view for your events.','calendar'],
- goals:['challenges','.challenge-profile,.pageintro','Gemeinsam Ziele erreichen','Reach goals together','Sammelt Punkte, verfolgt Wochenziele und feiert Fortschritte.','Earn points, follow weekly goals and celebrate progress.',''],
+ calendar:['week','.calendar-event-views,.calendar-top,.pageintro','Ein Kalender für alles','One calendar for everything','Entdecke Aufgaben, Termine und Essen gemeinsam. Die Familienplanung bündelt Personen, freie Zeit und Fahrdienste. Tippe im Monat auf einen Tag. Anwenden bestätigt deine Filter.','Discover tasks, appointments and meals together. Family planning groups people, free time and transport. Tap a day in Month. Apply confirms your filters.','calendar'],
+ goals:['challenges','.challenge-profile,.pageintro','Gemeinsam Ziele erreichen','Reach goals together','XP bestimmen deine Stufe. Belohnungspunkte kannst du ausgeben. Lege unter Missionen ein Ziel und einen Zeitraum fest. Im Profil siehst du die Gutschriften je Aufgabe.','XP determine your level. You can spend reward points. Under Missions, choose a goal and date range. Your profile shows credits by task.',''],
  rewards:['rewards','.pageintro','Belohnungen entdecken','Discover rewards','Hier können Punkte gegen eure eigenen Belohnungen eingetauscht werden. Die Tour löst nichts ein.','Exchange points for your own rewards. The tour does not redeem anything.',''],
  personalize:['dashboard','[data-action="dashboard-edit"],.workspace-greeting,.pageintro','Mach es zu deinem Hub','Make it your hub','Mit „Seite anpassen“ kannst du Widgets verschieben und die Ansicht je Gerät gestalten.','Customize pages to move widgets and arrange the view per device.','layout'],
  theme:['dashboard','.workspace-header-theme','Dein Design','Your design','Hell, dunkel und saisonale Farbwelten passen sich deinem Geschmack an. Probiere die Vorschau aus.','Light, dark and seasonal palettes fit your taste. Try the preview.','theme'],

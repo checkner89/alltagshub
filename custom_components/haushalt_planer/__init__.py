@@ -63,13 +63,13 @@ from .organization import ACTIONS as organization_actions,change_organization,un
 from .backup import Backup,create_archive,read_archive,install_media,commit_archive_restore,finish_archive_restore
 from . import settings_recovery
 from .dashboard import clean_layout,user_layout
-from .metrics import metrics
+from .metrics import metrics,household_milestone,progress_events
 from .search import search_household
 from .snapshot import snapshot
 from . import connected_household
 from .insights import project_insights
 from .read_cache import ReadCache
-from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward
+from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary
 from .child_wallet import wallet_view,change_wallet
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
 from . import private_hub, ai_assistant, access_policy as policy
@@ -97,13 +97,20 @@ def publish_metrics(hass,rt):
     if stamp!=rt.get('data_stamp'):
         rt['data_stamp']=stamp; async_dispatcher_send(hass,DATA_SIGNAL)
     if stamp==rt.get('metrics_stamp'): return
-    try: values=metrics(data,today)
+    signals={}
+    try: values=metrics(data,today,signals)
     except (ValueError,TypeError,KeyError):
         _LOGGER.exception('Alltagshub metric calculation failed')
         values={}
+        signals.clear()
     rt['metrics_stamp']=stamp
+    for event_type in progress_events(rt,signals):hass.bus.async_fire(event_type,{})
     if values!=rt.get('metrics'):
+        previous=(rt.get('metrics') or {}).get('progress_attributes')
+        current=values.get('progress_attributes')
         rt['metrics']=values
+        event=household_milestone(rt,previous,current)
+        if event:hass.bus.async_fire('alltagshub_household_milestone',event)
         async_dispatcher_send(hass,SIGNAL)
 def fire_changes(hass,before,after,source):
     """HA events for automations: completed tasks and new shopping items. No notes or private data."""
@@ -636,7 +643,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.81.6',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.81.7',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -902,7 +909,7 @@ async def ws_change(hass,connection,msg):
                 change_pantry(data,payload,preferences(data)['shopping_enabled'],today)
             elif action in shopping_actions:
                 if not preferences(data)['shopping_enabled']: raise ValueError('Einkaufsliste ist deaktiviert.')
-                change_shopping(data,payload)
+                change_shopping(data,payload,today)
             elif action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
                 if row is None or row.get('skipped') or row.get('backlog_archived') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
@@ -1623,7 +1630,27 @@ async def ws_reward(hass,connection,msg):
         person=linked_person(hass,current,connection.user)
         try:
             action=p.get('action')
-            if action in ('wallet_read','wallet_wish_add','wallet_wish_remove','wallet_admin_read','wallet_admin_schedule','wallet_admin_credit','wallet_admin_debit','wallet_admin_period','wallet_admin_wish_done','wallet_admin_wish_reopen','wallet_admin_wish_remove','wallet_admin_wish_add'):
+            if action=='progress_preferences':
+                from .challenges import update_progress_preferences
+                data=deepcopy(current)
+                update_progress_preferences(data,p,today,person)
+                data['revision']+=1
+                await rt['store'].async_save(data)
+                rt['data']=data
+                publish_metrics(hass,rt)
+                result={'revision':data['revision']}
+            elif action in ('mission','mission_reply'):
+                if action=='mission_reply' and (profile['role']!='child' or current.get('settings',{}).get('progress_mode')!='family' or p.get('op') not in ('accept','decline')):raise PermissionError()
+                from .challenges import change_mission
+                admin=profile['role']=='admin' and rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash')))
+                data=deepcopy(current)
+                change_mission(data,p,today,person,admin)
+                data['revision']+=1
+                await rt['store'].async_save(data)
+                rt['data']=data
+                publish_metrics(hass,rt)
+                result={'revision':data['revision']}
+            elif action in ('wallet_read','wallet_wish_add','wallet_wish_remove','wallet_admin_read','wallet_admin_schedule','wallet_admin_credit','wallet_admin_debit','wallet_admin_period','wallet_admin_wish_done','wallet_admin_wish_reopen','wallet_admin_wish_remove','wallet_admin_wish_add'):
                 admin=action.startswith('wallet_admin_')
                 if admin:
                     if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))): raise PermissionError()
@@ -1644,7 +1671,7 @@ async def ws_reward(hass,connection,msg):
                     change_wallet(candidate,{**p,'action':operation},account,person,today,admin)
                     result=wallet_view(candidate,account,person,today)
                     await rt['policy_store'].async_save(candidate); rt['policy']=candidate
-            elif action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_edit','child_admin_delete','child_admin_approve','child_admin_reject'):
+            elif action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_edit','child_admin_delete','child_admin_archive','child_admin_restore','child_admin_approve','child_admin_reject'):
                 admin=action.startswith('child_admin_')
                 if admin:
                     if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))): raise PermissionError()
@@ -1659,22 +1686,47 @@ async def ws_reward(hass,connection,msg):
                     account=connection.user.id
                 if not person: raise PermissionError()
                 if action in ('child_read','child_admin_read'):
-                    result=child_reward_summary(current,today,account,person)
+                    result=child_reward_summary(current,today,account,person,admin)
                 else:
                     data=deepcopy(current)
                     change_child_reward(data,p,today,account,person,admin)
                     data['revision']+=1
-                    result=child_reward_summary(data,today,account,person)
+                    result=child_reward_summary(data,today,account,person,admin)
                     await rt['store'].async_save(data); rt['data']=data
                     publish_metrics(hass,rt)
+            elif action in ('adult_request','adult_cancel','adult_admin_read','adult_admin_add','adult_admin_edit','adult_admin_archive','adult_admin_restore','adult_admin_approve','adult_admin_reject'):
+                admin=action.startswith('adult_admin_')
+                account=connection.user.id
+                if admin:
+                    if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))):raise PermissionError()
+                    target=await hass.auth.async_get_user(p.get('user_id')) if isinstance(p.get('user_id'),str) else None
+                    if not policy.valid_user(target) or policy.profile_for(rt['policy'],target)['role'] not in ('legacy','member'):raise PermissionError()
+                    account=target.id
+                    person=linked_person(hass,current,target)
+                elif profile['role'] not in ('admin','legacy','member'):raise PermissionError()
+                if not person:raise PermissionError()
+                if action=='adult_admin_read':result=adult_reward_summary(current,today,account,person,True)
+                else:
+                    data=deepcopy(current)
+                    change_child_reward(data,{**p,'action':action.replace('adult_','child_',1)},today,account,person,admin,adult=True)
+                    data['revision']+=1
+                    result=adult_reward_summary(data,today,account,person,admin)
+                    await rt['store'].async_save(data);rt['data']=data
+                    publish_metrics(hass,rt)
             elif action=='read':
-                result=reward_summary(current,today,person)
+                result=adult_reward_summary(current,today,connection.user.id,person)
             else:
                 data=deepcopy(current)
-                change_reward(data,p,today,person)
+                if action=='adjust':
+                    if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))):raise PermissionError()
+                    from .rewards import adjust_points
+                    adjust_points(data,p,today,person,connection.user.id)
+                else:
+                    change_reward(data,p,today,person)
                 data['revision']+=1
-                result=reward_summary(data,today,person)
+                result=adult_reward_summary(data,today,connection.user.id,person)
                 await rt['store'].async_save(data); rt['data']=data
+                publish_metrics(hass,rt)
             connection.send_result(msg['id'],result)
         except PermissionError:
             connection.send_error(msg['id'],'unauthorized','Not authorized')
@@ -2079,7 +2131,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.81.6')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.81.7')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -2100,7 +2152,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.81.6','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.81.7','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -2141,7 +2193,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.81.6 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.81.7 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()
@@ -2296,7 +2348,7 @@ async def ws_calendar_plan(hass,connection,msg):
             ('create',CalendarEntityFeature.CREATE_EVENT),('update',CalendarEntityFeature.UPDATE_EVENT),('delete',CalendarEntityFeature.DELETE_EVENT))}
     try:
         if action=='read':
-            ids=clean_calendar_ids(p.get('calendars')); start,end=cp.date_window(p)
+            ids=[] if p.get('include_tasks') is True and p.get('calendars')==[] else clean_calendar_ids(p.get('calendars')); start,end=cp.date_window(p)
         elif action in ('create','update','delete'):
             ids=clean_calendar_ids([p.get('calendar')])
             event=await hass.async_add_executor_job(cp.prepare_event,p.get('event'),tz) if action!='delete' else None
@@ -2378,6 +2430,9 @@ async def ws_calendar_plan(hass,connection,msg):
         slots.release(uid)
     async with rt['lock']:
         if await allowed(ids,write=action in ('create','update','delete')) is None: return
+        if action=='read' and p.get('include_tasks') is True:
+            from .planner import month_task_rows
+            result['tasks']=month_task_rows(rt['data'],dt_util.now().date(),start,end)
         connection.send_result(msg['id'],result)
 
 

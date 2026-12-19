@@ -1,4 +1,4 @@
-"""Private, local reward shops. Redeemed XP never lowers the earned level."""
+"""Private, local reward shops. Redeeming points never lowers the earned level."""
 from datetime import date
 from uuid import uuid4
 from .planner import preferences
@@ -14,7 +14,7 @@ def clean_title(value):
 
 def clean_cost(value):
     if type(value) is not int or not 1<=value<=100000:
-        raise ValueError('Ungültige XP-Kosten.')
+        raise ValueError('Ungültige Punktekosten.')
     return value
 
 def clean_id(value):
@@ -22,12 +22,29 @@ def clean_id(value):
         raise ValueError('Ungültige Belohnungs-ID.')
     return value
 
+def reward_terms(value):
+    kind=value.get('kind','personal')
+    if kind not in ('personal','family','activity','profile','avatar','custom'):
+        raise ValueError('Invalid reward type')
+    terms={} if kind=='personal' else {'kind':kind}
+    for key in ('valid_from','valid_until'):
+        day=value.get(key,'')
+        if not isinstance(day,str) or (day and date.fromisoformat(day).isoformat()!=day):
+            raise ValueError('Invalid reward date')
+        if day:terms[key]=day
+    if terms.get('valid_from','')>terms.get('valid_until','9999-12-31'):
+        raise ValueError('Invalid reward period')
+    return terms
+
+def available_on(row,today):
+    return not row.get('archived') and row.get('valid_from','')<=today.isoformat()<=row.get('valid_until','9999-12-31')
+
 def clean_reward_shop(value):
     if not isinstance(value,dict) or len(value)>700: raise ValueError('Ungültige Belohnungsdaten.')
     result={}
     for person,shop in value.items():
         clean_id(person)
-        if not isinstance(shop,dict) or set(shop)!={'rewards','redemptions'}: raise ValueError('Ungültige Belohnungsdaten.')
+        if not isinstance(shop,dict) or set(shop) not in ({'rewards','redemptions'},{'rewards','redemptions','adjustments'}): raise ValueError('Ungültige Belohnungsdaten.')
         result[person]={'rewards':[],'redemptions':[]}
         for key,limit in (('rewards',MAX_REWARDS),('redemptions',MAX_REDEMPTIONS)):
             items=shop[key]
@@ -39,25 +56,65 @@ def clean_reward_shop(value):
                 if rid in seen: raise ValueError('Doppelte Belohnungs-ID.')
                 seen.add(rid)
                 clean={'id':rid,'title':clean_title(row.get('title')),'cost':clean_cost(row.get('cost'))}
+                clean.update(reward_terms(row))
+                if key=='rewards':
+                    if row.get('archived') is True:clean['archived']=True
+                    if row.get('managed') is True:
+                        clean['managed']=True
+                        clean['approval_required']=row.get('approval_required') is True
                 if key=='redemptions':
                     stamp=row.get('date')
                     if not isinstance(stamp,str) or date.fromisoformat(stamp).isoformat()!=stamp: raise ValueError('Ungültiges Datum.')
                     clean.update(date=stamp,reward_id=clean_id(row.get('reward_id')))
                 result[person][key].append(clean)
+        if 'adjustments' in shop:
+            changes=shop['adjustments']
+            if not isinstance(changes,list) or len(changes)>2000:raise ValueError('Invalid corrections')
+            result[person]['adjustments']=[]
+            seen=set()
+            for item in changes:
+                if not isinstance(item,dict):raise ValueError('Invalid correction')
+                rid=clean_id(item.get('id'))
+                amount=item.get('amount')
+                if rid in seen or type(amount) is not int or not 1<=abs(amount)<=100000:raise ValueError('Invalid correction')
+                seen.add(rid)
+                result[person]['adjustments'].append(dict(id=rid,amount=amount,actor=clean_id(item.get('actor')),
+                    reason=clean_title(item.get('reason')),date=date.fromisoformat(clean_id(item.get('date'))).isoformat()))
     return result
 
 def reward_summary(data,today,person):
     prefs=preferences(data)
-    if not prefs['challenges_enabled'] or not prefs['rewards_enabled']:
+    if (not prefs['challenges_enabled'] or not prefs['rewards_enabled'] or prefs['progress_mode']=='minimal'
+        or not data.get('progress_preferences',{}).get(person,{}).get('participating',True)):
         raise ValueError('Belohnungsshop ist deaktiviert.')
     if not person or not any(p['id']==person for p in data['people']):
         raise ValueError('Keine eindeutige HA-Person verknüpft.')
     profile=challenge_summary(data,today,person)['profile']
     shop=data.get('reward_shop',{}).get(person,{'rewards':[],'redemptions':[]})
     spent=sum(row['cost'] for row in shop['redemptions'])
-    return {'earned':profile['xp'],'spent':spent,'available':max(0,profile['xp']-spent),'deficit':max(0,spent-profile['xp']),'rewards':[dict(x) for x in shop['rewards']],'redemptions':[dict(x) for x in reversed(shop['redemptions'])],'revision':data['revision']}
+    changes=shop.get('adjustments',[])
+    balance=profile['earned_points']+sum(x['amount'] for x in changes)-spent
+    return {'earned':profile['earned_points'],'spent':spent,'available':max(0,balance),'deficit':max(0,-balance),
+            'adjustments':[{k:x[k] for k in ('date','reason','amount')} for x in reversed(changes)],
+            'archived':[dict(x) for x in shop['rewards'] if x.get('archived')],
+            'rewards':[{**x,**({} if available_on(x,today) else {'unavailable':True})} for x in shop['rewards'] if not x.get('archived')],
+            'redemptions':[dict(x) for x in reversed(shop['redemptions'])],'revision':data['revision']}
 
-def change_reward(data,payload,today,person):
+def adjust_points(data,payload,today,person,actor):
+    # Actor comes from the authenticated HA session, never the request body.
+    current=reward_summary(data,today,person)
+    if type(payload.get('revision')) is not int or payload['revision']!=data['revision']:raise ValueError('Plan changed')
+    if payload.get('confirmation')!='ADJUST_POINTS':raise ValueError('Confirmation required')
+    amount=payload.get('amount')
+    if type(amount) is not int or not 1<=abs(amount)<=100000 or amount < -current['available']:
+        raise ValueError('Invalid adjustment')
+    reason=clean_title(payload.get('reason'))
+    shop=data.setdefault('reward_shop',{}).setdefault(person,{'rewards':[],'redemptions':[]})
+    changes=shop.setdefault('adjustments',[])
+    if len(changes)>=2000:raise ValueError('Correction history full')
+    changes.append(dict(id=uuid4().hex,actor=clean_id(actor),reason=reason,amount=amount,date=today.isoformat()))
+
+def change_reward(data,payload,today,person,*,manage=False,approved=False):
     current=reward_summary(data,today,person)
     if type(payload.get('revision')) is not int or payload['revision']!=data['revision']:
         raise ValueError('Plan wurde geändert. Bitte neu laden.')
@@ -69,21 +126,32 @@ def change_reward(data,payload,today,person):
         title=clean_title(payload.get('title')); cost=clean_cost(payload.get('cost'))
         if len(rewards)>=MAX_REWARDS: raise ValueError('Maximal 100 Belohnungen möglich.')
         if person not in shops and len(shops)>=700: raise ValueError('Zu viele Belohnungsprofile.')
-        rewards.append({'id':uuid4().hex,'title':title,'cost':cost})
+        rewards.append({'id':uuid4().hex,'title':title,'cost':cost,**reward_terms(payload),
+                        **({'managed':True,'approval_required':payload.get('approval_required') is True} if manage else {})})
     else:
         row=next((x for x in rewards if x['id']==payload.get('id')),None)
         if row is None: raise ValueError('Belohnung nicht gefunden.')
-        if action=='edit':
+        if manage and not row.get('managed'): raise PermissionError()
+        if row.get('managed') and not manage and action!='redeem': raise PermissionError()
+        if action=='redeem' and row.get('approval_required') and not approved: raise PermissionError()
+        if row.get('archived') and action!='restore':raise ValueError('Archived reward')
+        if action=='archive':row['archived']=True
+        elif action=='restore':row.pop('archived',None)
+        elif action=='edit':
             title=clean_title(payload.get('title')); cost=clean_cost(payload.get('cost'))
-            row.update(title=title,cost=cost)
+            terms=reward_terms({**row,**payload})
+            for k in ('kind','valid_from','valid_until'):row.pop(k,None)
+            row.update(title=title,cost=cost,**terms)
+            if manage and 'approval_required' in payload:row['approval_required']=payload['approval_required'] is True
         elif action=='delete':
             if payload.get('confirmation')!='DELETE_REWARD': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
             rewards.remove(row)
         elif action=='redeem':
             if payload.get('confirmation')!='REDEEM_REWARD': raise ValueError('Einlösen muss ausdrücklich bestätigt werden.')
-            if current['available']<row['cost']: raise ValueError('Nicht genügend XP verfügbar.')
+            if not available_on(row,today):raise ValueError('Reward unavailable')
+            if current['available']<row['cost']: raise ValueError('Nicht genügend Punkte verfügbar.')
             if len(history)>=MAX_REDEMPTIONS: raise ValueError('Einlösehistorie ist voll.')
-            history.append({'id':uuid4().hex,'reward_id':row['id'],'title':row['title'],'cost':row['cost'],'date':today.isoformat()})
+            history.append({'id':uuid4().hex,'reward_id':row['id'],'title':row['title'],'cost':row['cost'],'date':today.isoformat(),**reward_terms(row)})
         else: raise ValueError('Unbekannte Aktion.')
     data.setdefault('reward_shop',{})[person]=shop
 
@@ -91,43 +159,60 @@ def change_reward(data,payload,today,person):
 # Requests are operational household state, not exported with the ordinary reward shop.
 # Account and current linked person are both required; approval debits the existing ledger atomically.
 CHILD_REQUEST_LIMIT=100
-def child_reward_summary(data,today,account,person):
+def child_reward_summary(data,today,account,person,admin=False):
     shop=reward_summary(data,today,person)
+    if not admin:
+        shop['rewards']=[r for r in shop['rewards'] if available_on(r,today)]
+        shop.pop('archived',None)
+    shop.pop('adjustments',None)
     rows=data.get('child_reward_requests',{}).get(account,[])
-    return {**shop,'requests':[dict(x) for x in reversed(rows) if x['person']==person]}
+    return {**shop,'requests':[dict(x) for x in reversed(rows) if x['person']==person and not x.get('adult')]}
 
-def change_child_reward(data,payload,today,account,person,admin=False):
-    current=child_reward_summary(data,today,account,person)
+def adult_reward_summary(data,today,account,person,admin=False):
+    shop=reward_summary(data,today,person)
+    requests=[dict(x) for x in reversed(data.get('child_reward_requests',{}).get(account,[]))
+              if x['person']==person and x.get('adult') is True]
+    if not admin:return {**shop,'requests':requests}
+    # Approvers see only the offers they manage and the specific requests,
+    # never the person's unrelated shop, points balance or point history.
+    return {'rewards':[x for x in shop['rewards'] if x.get('managed')],
+            'archived':[x for x in shop['archived'] if x.get('managed')],
+            'requests':[{**x,'can_approve':x['cost']<=shop['available']} for x in requests],
+            'revision':shop['revision']}
+
+def change_child_reward(data,payload,today,account,person,admin=False,*,adult=False):
+    current=adult_reward_summary(data,today,account,person,admin) if adult else child_reward_summary(data,today,account,person,admin)
+    available=reward_summary(data,today,person)['available'] if adult else current['available']
     if type(payload.get('revision')) is not int or payload['revision']!=data['revision']:
         raise ValueError('Plan changed; reload')
     action=payload.get('action')
     requests=data.setdefault('child_reward_requests',{})
     if account not in requests and len(requests)>=700: raise ValueError('Request profile limit')
     rows=requests.setdefault(account,[])
-    if admin and action in ('child_admin_add','child_admin_edit','child_admin_delete'):
+    if admin and action in ('child_admin_add','child_admin_edit','child_admin_delete','child_admin_archive','child_admin_restore'):
         operation=action.removeprefix('child_admin_')
-        change_reward(data,{'action':operation,'id':payload.get('id'),'title':payload.get('title'),'cost':payload.get('cost'),'revision':data['revision'],'confirmation':payload.get('confirmation')},today,person)
+        change_reward(data,{**payload,'action':operation},today,person,manage=adult)
         return
     if not admin and action=='child_request':
         reward=next((x for x in current['rewards'] if x['id']==payload.get('id')),None)
-        if not reward or reward['cost']>current['available']: raise ValueError('Reward unavailable')
+        if not reward or reward.get('unavailable') or reward['cost']>available or adult and not reward.get('approval_required'): raise ValueError('Reward unavailable')
         if any(x['person']==person and x['reward_id']==reward['id'] and x['status']=='pending' for x in rows): raise ValueError('Request already pending')
         if sum(x['status']=='pending' for x in rows)>=20: raise ValueError('Pending request limit')
         if len(rows)>=CHILD_REQUEST_LIMIT:
             closed=next((x for x in rows if x['status']!='pending'),None)
             if closed is None: raise ValueError('Request history limit')
             rows.remove(closed)
-        rows.append({'id':uuid4().hex,'person':person,'reward_id':reward['id'],'title':reward['title'],'cost':reward['cost'],'date':today.isoformat(),'status':'pending'})
+        rows.append({'id':uuid4().hex,'person':person,'reward_id':reward['id'],'title':reward['title'],'cost':reward['cost'],'date':today.isoformat(),'status':'pending',**({'adult':True} if adult else {})})
         return
     if not ((admin and action in ('child_admin_approve','child_admin_reject')) or (not admin and action=='child_cancel')):
         raise PermissionError()
-    row=next((x for x in rows if x['id']==payload.get('id') and x['person']==person and x['status']=='pending'),None)
+    row=next((x for x in rows if x['id']==payload.get('id') and x['person']==person and x['status']=='pending' and bool(x.get('adult'))==adult),None)
     if row is None: raise ValueError('Request unavailable')
     if action=='child_admin_approve':
         if payload.get('confirmation')!='APPROVE_CHILD_REWARD': raise ValueError('Confirmation required')
         reward=next((x for x in current['rewards'] if x['id']==row['reward_id']),None)
-        if not reward or (reward['title'],reward['cost'])!=(row['title'],row['cost']): raise ValueError('Reward changed; reject request and ask again')
-        change_reward(data,{'action':'redeem','id':reward['id'],'revision':data['revision'],'confirmation':'REDEEM_REWARD'},today,person)
+        if not reward or reward.get('unavailable') or (reward['title'],reward['cost'])!=(row['title'],row['cost']): raise ValueError('Reward changed; reject request and ask again')
+        change_reward(data,{'action':'redeem','id':reward['id'],'revision':data['revision'],'confirmation':'REDEEM_REWARD'},today,person,approved=True)
         row['status']='approved'
     else:
         row['status']='rejected' if admin else 'cancelled'

@@ -7,7 +7,7 @@ from copy import deepcopy
 from uuid import uuid4
 from .planner import clean_preferences
 
-KEYS=("planned_time","actual_time","guide_done","vacation_mode","vacations","shopping_enabled","pantry_enabled","recipes_enabled","meals_enabled","maintenance_enabled","challenges_enabled","projects_enabled","rewards_enabled","holiday_region","holiday_school","holiday_public","ha_lists","wall_idle","wall_night","wall_tasks","wall_calendar","wall_meals","wall_shopping","wall_weather","wall_forecast","wall_empty_people")
+KEYS=("progress_mode","progress_ha","level_step","xp_weighted","xp_pool","xp_priority","xp_substitute","streak_enabled","streak_target","planned_time","actual_time","guide_done","vacation_mode","vacations","shopping_enabled","pantry_enabled","recipes_enabled","meals_enabled","maintenance_enabled","challenges_enabled","projects_enabled","rewards_enabled","holiday_region","holiday_school","holiday_public","ha_lists","wall_idle","wall_night","wall_tasks","wall_calendar","wall_meals","wall_shopping","wall_weather","wall_forecast","wall_empty_people")
 WALL_KEYS=("wall_profiles","wall_accessibility")
 DEFAULT_RETENTION=14
 MAX_BYTES=128*1024

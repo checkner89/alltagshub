@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.81.6 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.7 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -199,14 +199,19 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 
 ## 4. Calendar and collection events
 
+**Month on a phone.** Tap the grid icon and select a day. The outline marks today and the filled square marks your selection. Dots indicate matching entries. Appointments and saved tasks for the day appear below the grid. The calendar provider does not generate tasks here. Saved weeks cover up to twelve weeks either side of the current week. The people icon opens family planning.
+
+![Month and selected day](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-month-phone.png)
+
 **Shared daily agenda:** Appointments appear directly in their day cards together with local meal plans and existing household tasks. All-day and multi-day events appear on their applicable dates; clock times use the HA time zone and sit left of the title. With several calendars, the calendar name appears below the title. Untimed tasks and meal slots are separate groups rather than invented times. Selecting a day filters external appointments as well. Collection settings are collapsed; generated pickup tasks remain ordinary tasks. A dot below a date marks tasks (accent colour) and events (blue). Messages appear only when something is wrong, such as offline or a failed refresh. With dashboard preview and auto refresh enabled, the current week is also read on the dashboard.
 
 ![Shared daily agenda on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-agenda-mobile.png)
 
 **Everyday → Calendar** (from 0.51.0) shows the week as a date strip with arrows and **Today**, then the week's school breaks and holidays (or the next ones), then the days with events, meals and tasks, and the week summary at the end. Tap a date to show only that day; **Whole week** shows all days again.
 
-- Use **Filter events** above the daily agenda to filter loaded native events by calendar and title. **Apply** updates the view; **Reset** shows all events. Tasks, meals, regional school breaks and holidays, and saved calendar connections remain unchanged. No additional calendar data is requested; the filter is held only in the current session's memory. Overlap detection still considers all loaded calendars.
-- Under Event view, select **Week**, **List** (grouped by date) or **By calendar**. Both lists reuse the same loaded events for the selected week and the same filters. Multi-day events appear on each relevant day in the list and once per calendar in By calendar. Tasks, meals and regional holidays remain in the week plan. More events expands the existing in-memory list without another calendar request. The view selection is temporary for the current session.
+- Use **Filters** to choose a person, room, focus, entry type, task status, visibility, calendar and search text. **Apply** confirms your selection. **Discard** closes the draft. **Reset** immediately clears all active filters. The count shows how many criteria apply. Events without a visibility label appear only under **All**. The person filter uses calendar assignments. Search checks event titles.
+- **Week**, **Month**, **List** and **By source** share one navigation bar. Lists use the events already loaded for the selected week. Month loads events for the whole date range. **Family planning** groups people, free time and transport. Free time still considers hidden events. Open calendar settings or refresh the view at the top.
+
 **Calendar planning:** **Month** shows linked HA appointments across complete calendar weeks. On small screens the days are stacked. Open a day to see all its events, or select **+** to prepare a draft. In **People**, each household member has a column. Under **Assign calendars to people**, assign one or more calendars and save the selection. Assignments apply to your HA account. The week view still includes tasks and meals; private family entries are not automatically copied to other calendars.
 
 - **New event / Edit event:** Choose a writable HA calendar, title, start, end, location and notes. All-day end dates are exclusive. **Save** writes straight to the linked calendar, if supported and permitted by HA. Drag an event to another day to prepare a rescheduling draft; Save confirms it and **Discard** cancels it.
@@ -438,6 +443,39 @@ Home → Notifications shows due and upcoming items for up to 30 days where unde
 Projects group related tasks. Statistics show distribution, time and progress based on recorded tasks. Enable challenges and rewards in module settings if desired. XP, levels, achievements and shared goals help track progress. Personal rewards can be redeemed for available points. These modules are optional.
 
 ![Projects – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-projects.png)
+
+### Personal and shared goals
+
+In **Settings**, open **Modules** and turn on **Progress and challenges**. Switching it off preserves existing progress. **Minimal** shows your weekly goal. **Motivation** adds levels, achievements and missions. **Family Game** also shows your household level. You can switch the reward shop on or off separately. Save your settings or discard the draft.
+
+**XP and points.** With time weighting, a 15-minute task earns 3 XP. Fixed scoring awards 1 XP. If you set a reward of 20 points for this task, those points are available separately in the shop. Spending points preserves XP. Reopening the occurrence reverses its credit. Previous spending stays in the history. New points cover any shortfall. Legacy tasks and weekly archives retain their gross earnings as historical XP. The available balance is never converted into XP.
+
+**How do short tasks count?** When time is pooled, ten one-minute tasks by one person on one day earn 2 XP together. Without pooling they earn 10 XP. With both optional bonuses a high-priority substitution of 20 minutes counts as 30 minutes, or 6 XP. Fixed XP ignore these rules. Credits by task shows up to 100 entries from saved weeks. A pooled task may add 0 XP individually while its time still contributes to the day.
+
+**Profile and visibility.** Choose a photo or an icon. House, leaf, mountain, star, crown and compass unlock at levels 1, 2, 5, 10, 20 and 50. Feature one earned badge. Personal achievements stay in your view. Only the voluntary comparison shows your name and goal percentage to other participating adults.
+
+**Other goals.** Name a custom badge or replace a personal mission. The old goal ends only when the replacement is saved. Local suggestions use open tasks and account for absences. Kitchen, shopping and maintenance count household activity. Eligible records include first cooking dates for distinct recipes, days with meal plans or pantry use and recorded maintenance completions. Records must fall within the period. These goals have no room filter. A completed shopping list qualifies once per calendar day; reopening and checking the identical list again does not record a new receipt, and clearing the list preserves the recorded success. Tasks qualify on the actual completion date, or on their planned date for legacy records without a completion timestamp.
+
+**Rewards.** Type and dates describe an agreement on the current account. Both boundary dates are included. Empty dates impose no time limit. Family items do not transfer points between accounts. Profile and avatar offers grant no permissions. An administrator can assign agreed offers to linked adult accounts through unlocked user management, with or without approval. Members can request or withdraw a reward. Points are debited only on approval; administrators see the offers and requests they manage, not unrelated personal rewards or the balance.
+
+**Feedback.** Enable in-app messages in your profile. Weekly limits apply per session and calendar week. Personal events require household sharing in Family Game and your own separate consent. Events contain no names or titles. Home Assistant can see the time and type. Everyone involved must consent before a shared mission can generate an event. Quiet hours suppress feedback in the Home Assistant time zone without replaying it later.
+
+`alltagshub_achievement_unlocked` · `alltagshub_challenge_completed` · `alltagshub_level_up` · `alltagshub_reward_redeemed` · `alltagshub_reward_requested`
+
+**Missions.** Choose a number of tasks, a period of up to 63 days and an optional room. An agreed reward is a note. No booking happens automatically. With unlocked administrator access you can invite other people. Shared missions start when everyone accepts, no earlier than the start date. Pauses cover whole calendar days.
+
+**Customise my profile.** Set your weekly streak target to 0 for the household default or choose 1 to 100 tasks. Optional grace covers one missed week after four successful weeks. The gap adds no credit. Earn four more successful weeks before another gap can be covered. Choose whether to participate and show your profile picture. Pause your streak for this week or opt into seasonal suggestions in Family Game. Celebrations have a separate switch. Streaks use the configured number of completed tasks per week. Full vacation weeks preserve the streak. Pick individual widgets under **Customise start page**.
+
+**Home Assistant.** If you enable sharing in Family Game, the existing weekly XP sensor includes household level, household XP and XP remaining. Home Assistant can store these values in history. The `alltagshub_household_milestone` event contains only the new level. You decide whether to create automations.
+
+![My progress](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-progress-mobile.png)
+
+![Personal progress settings](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-profile-settings.png)
+
+![New mission with a time window and target](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-mission-editor.png)
+
+![Progress widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-progress-studio.png)
+
 ![Challenges – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-challenges.png)
 ![Rewards – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-rewards.png)
 
