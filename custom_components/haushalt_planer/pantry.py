@@ -95,12 +95,19 @@ def movement(data, row, before, today, kind, **extra):
         'kind': kind, 'before': before, 'after': row['quantity'], 'unit': row['unit'],
         'name': row['name'], 'location': row.get('location', ''), **extra})
     trim_history(data)
+    if kind == 'consume':
+        from .progress_evidence import record_activity
+        record_activity(data, 'stock', today.isoformat(), today, row=row)
 
 
 def change_pantry(data,payload,shopping_enabled=True,today=None):
     today=today or date.today()
     items=data.setdefault('pantry',[])
     action=payload.get('action')
+    if action=='pantry_inventory':
+        from .progress_evidence import inventory_confirm
+        inventory_confirm(data,payload,today)
+        return
     def checked(p):
         value=clean_stock(p)
         if value.get('frozen_on','')>today.isoformat(): raise ValueError('Freezing date cannot be in the future')

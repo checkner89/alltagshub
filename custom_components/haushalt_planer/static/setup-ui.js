@@ -23,7 +23,7 @@ const MODULES=[
  ['pantry',['pantry_enabled'],'Vorräte','Pantry','Bestände und Mindesthaltbarkeit','Stock levels and best-before dates',false],
  ['maintenance',['maintenance_enabled'],'Hauswartung','Home maintenance','Filter, Rauchmelder, Heizung und Fristen','Filters, smoke alarms, heating and deadlines',false],
  ['family',['family_enabled'],'Familie','Family','Schule, Termine, Taschengeld und Ziele','School, events, pocket money and goals',false],
- ['fun',['challenges_enabled','rewards_enabled'],'Challenges & Belohnungen','Challenges & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
+ ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
 ];
 const REGIONS=[['BW','Baden-Württemberg'],['BY','Bayern'],['BE','Berlin'],['BB','Brandenburg'],['HB','Bremen'],['HH','Hamburg'],['HE','Hessen'],['MV','Mecklenburg-Vorpommern'],['NI','Niedersachsen'],['NW','Nordrhein-Westfalen'],['RP','Rheinland-Pfalz'],['SL','Saarland'],['SN','Sachsen'],['ST','Sachsen-Anhalt'],['SH','Schleswig-Holstein'],['TH','Thüringen']];
 const STEPS=5;

@@ -60,5 +60,8 @@ def apply_consumption(data,payload,today):
         change_pantry(staged,{'action':'pantry_consume','id':sid,'amount':choices[sid]['amount']},False,today)
     r=next(r for r in staged['recipes'] if r['id']==payload['id'])
     r['cooked_dates']=sorted(set([today.isoformat(),*r.get('cooked_dates',[])]),reverse=True)[:365]
-    for key in ('pantry','pantry_history','pantry_monthly','recipes'):
+    from .progress_evidence import record_activity
+    record_activity(staged,'recipes',r['id'],min(r['cooked_dates']),row=r)
+    record_activity(staged,'cooking',r['id']+':'+today.isoformat(),today,row=r)
+    for key in ('pantry','pantry_history','pantry_monthly','recipes','progress_activity'):
         if key in staged: data[key]=staged[key]

@@ -13,15 +13,15 @@ const KEY=/^[a-z][a-z0-9-]{0,23}$/;
 // Widget catalogue. group: library section. multi: can be added more than once.
 // settings: which options the widget offers.
 const PROGRESS_LABELS=Object.freeze({
- 'my-level':['Mein Level','My level'],
- 'my-xp':['XP bis zur nächsten Stufe','XP to next level'],
+ 'my-level':['Mein Alltagslevel','My everyday level'],
+ 'my-xp':['Hubits bis zum nächsten Alltagslevel','Hubits to next everyday level'],
  'weekly-goal':['Mein Wochenziel','My weekly goal'],
- 'my-mission':['Meine Challenge','My challenge'],
+ 'my-mission':['Meine Mission','My mission'],
  'household-level':['Haushaltslevel','Household level'],
  'my-badges':['Letzte Erfolge','Recent achievements'],
  'reward-balance':['Belohnungsguthaben','Reward balance'],
  'shared-mission':['Gemeinsame Mission','Shared mission'],
- 'my-streak':['Wochenserie','Weekly streak'],
+ 'my-streak':['Erfolgsserie','Streak'],
 });
 export const STUDIO_WIDGETS=Object.freeze({
  ...Object.fromEntries(Object.keys(PROGRESS_LABELS).map(id=>[id,{group:'motivation',icon:({'my-level':'people-view','my-xp':'stats','weekly-goal':'week','household-level':'dashboard','my-badges':'star','reward-balance':'rewards','shared-mission':'family','my-streak':'my-tasks'})[id]||'challenges',size:'m',route:id==='reward-balance'?'rewards':'challenges',module:id,settings:[]}])),
@@ -505,10 +505,10 @@ export function renderStudioScope(p,t,main,h,scope){
    body.append(metric(value,caption));
    if(total&&size!=='s'){const progress=bar(current,total);progress.setAttribute('aria-label',label(id));body.append(progress)}
   };
-  if(id==='my-level')return show(profile.level,t('Stufe','Level'),profile.level_xp,profile.next_level_xp);
-  if(id==='my-xp')return show(profile.next_level_xp-profile.level_xp,'XP',profile.level_xp,profile.next_level_xp);
+  if(id==='my-level')return show(profile.level,t('Alltagslevel','Everyday level'),profile.level_xp,profile.next_level_xp);
+  if(id==='my-xp')return show(profile.next_level_xp-profile.level_xp,'Hubits',profile.level_xp,profile.next_level_xp);
   if(id==='weekly-goal')return show(game.personal.points+' / '+game.personal.target,t('Punkte','points'),game.personal.points,game.personal.target);
-  if(id==='household-level')return show(game.shared.level,game.shared.xp+' XP',game.shared.level_xp,game.shared.next_level_xp);
+  if(id==='household-level')return show(game.shared.level,game.shared.xp+' Hubits',game.shared.level_xp,game.shared.next_level_xp);
   if(id==='reward-balance')return show(data.family_focus.personal.reward_points,t('Punkte','points'));
   if(id==='my-streak')return show(profile.series.current,t('Bestwert','Best')+' · '+profile.series.best);
   if(id==='my-badges'){

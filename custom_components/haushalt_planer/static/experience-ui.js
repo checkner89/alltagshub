@@ -1,5 +1,5 @@
 import {installTaskWorkspace} from './task-workspace.js?v=0.81.7';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration} from './design-system.js?v=0.81.7';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.81.7';
 import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.81.7';
 import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.81.7';
 import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.81.7';
@@ -360,13 +360,37 @@ function childDashboardUI(p,t){
  if(earned){
   const level=el(p,'progress');level.max=earned.next_level_xp;level.value=earned.level_xp;
   level.setAttribute('aria-label',t('Meine Erfahrung','My experience'));
-  status.append(el(p,'strong',t('Stufe ','Level ')+earned.level),level,
-   el(p,'small',earned.level_xp+' / '+earned.next_level_xp+' XP'),
-   el(p,'small',t('Unser Haushalt · Stufe ','Our household · Level ')+earned.household_level));
+  status.append(el(p,'strong',t('Alltagslevel ','Everyday level ')+earned.level),level,
+   el(p,'small',(earned.xp??earned.level_xp)+' Hubits · '+earned.level_xp+' / '+earned.next_level_xp),
+   el(p,'small',t('Unser Haushalt · Level ','Our household · Level ')+earned.household_level));
+ }
+ if(earned?.milestones?.length){
+  const badges=el(p,'div');badges.className='child-achievements';
+  for(const key of earned.milestones){const count=Number(key.split('_')[1]);if(count>0)badges.append(el(p,'small','✓ '+count+' '+t(count===1?'Aufgabe':'Aufgaben',count===1?'task':'tasks')))}
+  status.append(badges);
+ }
+ if(earned&&progressAvatarPath(earned.icon)){
+  const ns='http://www.w3.org/2000/svg',svg=p.ownerDocument.createElementNS(ns,'svg'),path=p.ownerDocument.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','-6 -6 36 36');svg.setAttribute('width','56');svg.setAttribute('height','56');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.classList.add('progress-photo');path.setAttribute('d',progressAvatarPath(earned.icon));svg.append(path);status.prepend(svg);
+ }
+ if(earned?.icons?.length){
+  const label=el(p,'label',t('Mein Avatar','My avatar')),select=el(p,'select');
+  const icons={photo:['Mein Foto','My photo'],house:['Haus','House'],leaf:['Blatt','Leaf'],mountain:['Berg','Mountain'],star:['Stern','Star'],crown:['Krone','Crown'],compass:['Kompass','Compass']};
+  for(const id of earned.icons){if(!Object.hasOwn(icons,id))continue;const option=el(p,'option',t(...icons[id]));option.value=id;option.selected=earned.icon===id;select.append(option)}
+  select.setAttribute('aria-label',t('Mein Avatar','My avatar'));label.append(select);status.append(label);
+  const epoch=p.accessEpoch;
+  status.append(btn(p,t('Avatar speichern','Save avatar'),async()=>{
+   if(p.busy||!status.isConnected||p.accessEpoch!==epoch)return;
+   p.busy=true;
+   try{await p.request('reward',{action:'child_progress_preferences',icon:select.value,revision:p.data.revision})}
+   catch{status.append(el(p,'small',t('Bitte lade die Seite neu.','Please reload the page.')));return}
+   finally{p.busy=false}
+   if(p.accessEpoch===epoch)await p.load();
+  }));
  }
  hero.append(status);oldSummary.before(hero);oldSummary.hidden=true;
  if(earned?.missions?.length){
-  const block=el(p,'section');block.className='child-week-card';block.append(el(p,'h2',t('Gemeinsame Missionen','Shared missions')));
+  const block=el(p,'section');block.className='child-week-card';block.append(el(p,'h2',t('Meine Missionen','My missions')));
   const epoch=p.accessEpoch;
   for(const mission of earned.missions){
    const item=el(p,'div');item.className='child-reward-row';
@@ -381,7 +405,7 @@ function childDashboardUI(p,t){
      if(p.accessEpoch===epoch)await p.load();
     }));
    }else if(mission.status==='waiting')item.append(el(p,'small',t('Wir warten auf die anderen.','Waiting for the others.')));
-   else if(mission.status==='completed')item.append(el(p,'small',t('Gemeinsam geschafft.','You did it together.')));
+   else if(mission.status==='completed')item.append(el(p,'small',mission.shared?t('Gemeinsam geschafft.','You did it together.'):t('Geschafft.','You did it.')));
    block.append(item);
   }
   hero.after(block);
@@ -595,7 +619,7 @@ function childRewardPanel(p,t,container,target=null){
  const admin=target!==null,adult=admin&&['legacy','member'].includes(p.accessAdmin?.profiles.find(x=>x.id===target)?.role),scope=p.platformClient.requestScope(),account=p.hass?.user?.id;
  if(!account)return;
  const box=el(p,'details');box.className='child-reward-panel';
- const summary=el(p,'summary',admin?adult?t('Gemeinsame Belohnungen verwalten','Manage agreed rewards'):t('Kinder-Belohnungsshop verwalten','Manage child reward shop'):t('Meine Belohnungen','My rewards'));
+ const summary=el(p,'summary',admin?adult?t('Gemeinsame Belohnungen verwalten','Manage agreed rewards'):t('Kinder-Belohnungswelt verwalten','Manage child reward world'):t('Meine Belohnungen','My rewards'));
  const body=el(p,'div');body.className='child-reward-body';box.append(summary,body);container.append(box);
  const rec=record(p),key=admin?'admin:'+target:'child:'+p.data.access.person_id+':'+p.data.access.child_dashboard;
  if(admin&&rec.childRewardAdmin!==p.accessAdmin){rec.childRewardAdmin=p.accessAdmin;rec.childRewardViews=new Map()}
@@ -622,17 +646,22 @@ function childRewardPanel(p,t,container,target=null){
    const o=el(p,'option',name);o.value=key;select.append(o);
   }
   select.value=row.kind||'personal';
+  const cosmetic=el(p,'select'),cosmeticLabel=el(p,'label',t('Kosmetisches Element (optional)','Cosmetic item (optional)'));
+  for(const [id,title] of [['',t('Keines','None')],['icon:house',t('Haus','House')],['icon:leaf',t('Blatt','Leaf')],['icon:mountain',t('Berg','Mountain')],['icon:star',t('Stern','Star')],['icon:crown',t('Krone','Crown')],['icon:compass',t('Kompass','Compass')],['frame:aurora',t('Polarlicht','Aurora')]]){
+   const o=el(p,'option',title);o.value=id;cosmetic.append(o);
+  }
+  cosmetic.value=row.cosmetic||'';cosmeticLabel.append(cosmetic);box.append(cosmeticLabel);
   const dates={};
   for(const [key,name] of [['valid_from',t('Verfügbar ab','Available from')],['valid_until',t('Verfügbar bis','Available until')]]){
    const l=el(p,'label',name),input=el(p,'input');input.type='date';input.value=row[key]||'';dates[key]=input;l.append(input);box.append(l);
   }
   const check=el(p,'input');check.type='checkbox';check.checked=row.approval_required!==false;
   if(adult){const l=el(p,'label',t('Freigabe erforderlich','Approval required'));l.className='checkline';l.prepend(check);box.append(l)}
-  return {box,values:()=>({kind:select.value,valid_from:dates.valid_from.value,valid_until:dates.valid_until.value,...(adult?{approval_required:check.checked}:{})})};
+  return {box,values:()=>({kind:select.value,cosmetic:cosmetic.value,valid_from:dates.valid_from.value,valid_until:dates.valid_until.value,...(adult?{approval_required:check.checked}:{})})};
  }
  function draw(){
   body.replaceChildren();if(!data)return;
-  if(!adult)body.append(el(p,'strong',String(data.available)+' '+t('Alltagspunkte verfügbar','household points available')));
+  if(!adult)body.append(el(p,'strong',String(data.available)+' '+t('Belohnungspunkte verfügbar','reward points available')));
   body.append(btn(p,t('Aktualisieren','Refresh'),()=>send(admin?'child_admin_read':'child_read')));
   if(admin){
    const fields=el(p,'div');fields.className='child-reward-fields';
@@ -2202,7 +2231,7 @@ export function automationRecipe(kind,entity,task,t){
  if(['progress_notification','progress_scene'].includes(kind)){
   const notify=kind==='progress_notification',target=(notify?/^notify\.[a-z0-9_]+$/:/^scene\.[a-z0-9_]+$/).test(id)?id:'';
   const title=t('Gemeinsamer Haushaltsmeilenstein','Shared household milestone');
-  const action=notify?`  - action: ${target||'notify.mobile_app_replace_me'}\n    data:\n      title: "Alltagshub"\n      message: ${yamlText(t('Ihr habt gemeinsam eine neue Haushaltsstufe erreicht!','You reached a new household level together!'))}\n`:`  - action: scene.turn_on\n    target:\n      entity_id: ${target||'scene.replace_me'}\n`;
+  const action=notify?`  - action: ${target||'notify.mobile_app_replace_me'}\n    data:\n      title: "Alltagshub"\n      message: ${yamlText(t('Ihr habt gemeinsam eine neue Haushaltslevel erreicht!','You reached a new household level together!'))}\n`:`  - action: scene.turn_on\n    target:\n      entity_id: ${target||'scene.replace_me'}\n`;
   return {trigger:t('Freigegebener gemeinsamer Stufenaufstieg','Shared level-up with consent'),effect:notify?t('Neutrale Erfolgsmeldung an die Companion App','Neutral success message to the Companion App'):t('Ausgewählte Lichtszene wird aktiviert','Selected light scene is activated'),undo:t('Automatisierung in Home Assistant deaktivieren oder löschen','Disable or delete the automation in Home Assistant'),yaml:`alias: ${yamlText('Alltagshub: '+title)}\ntriggers:\n  - trigger: event\n    event_type: alltagshub_household_milestone\nconditions:\n  - condition: time\n    after: "07:00:00"\n    before: "22:00:00"\nactions:\n${action}mode: single\n`};
  }
  if(kind==='nfc')return {trigger:t('NFC-Tag wird gescannt','NFC tag is scanned'),effect:t('Aufgabe von heute wird erledigt','Today\'s task is completed'),undo:t('Aufgabe im Alltagshub wieder öffnen; Automatisierung in HA löschen','Reopen the task in Alltagshub; delete the automation in HA'),yaml:`alias: ${yamlText(t('Alltagshub: ','Alltagshub: ')+name+' per NFC')}\ntriggers:\n  - trigger: tag\n    tag_id: ${yamlText(id||'TAG-ID')}\nactions:\n  - action: haushalt_planer.complete_task\n    data:\n      task: ${yamlText(name)}\nmode: single\n`};
@@ -2267,7 +2296,7 @@ function progressFeedback(p,t){
   for(const m of c.missions||[])if(m.status==='completed')values.set('m'+m.id,t('Mission geschafft','Mission completed'));
   for(const b of c.shared?.badges||[])if(b.date)values.set('b'+b.id,t('Gemeinsamer Erfolg freigeschaltet','Household achievement unlocked'));
   if(c.profile.level>1)values.set('l'+c.profile.level,t('Neue Stufe erreicht','Level up'));
-  if(c.shared?.level>1)values.set('h'+c.shared.level,t('Neue Haushaltsstufe erreicht','Household level up'));
+  if(c.shared?.level>1)values.set('h'+c.shared.level,t('Neue Haushaltslevel erreicht','Household level up'));
   if(c.features?.badges!==false){
    if(c.profile.catalog)for(const badge of c.profile.catalog){if(badge.unlocked)values.set('a'+badge.id,t('Erfolg freigeschaltet','Achievement unlocked'))}
    else for(const n of [1,5,10,50,100,250,500,1000])if(c.profile.completed>=n)values.set('t'+n,t('Aufgabenabzeichen verdient','Task badge earned'));

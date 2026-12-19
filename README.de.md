@@ -48,7 +48,9 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 **Fortschritt.** Entscheide selbst, ob du Wochenziele, Missionen und Belohnungen nutzen willst. Wer zum Beispiel eine Woche lang das Essen plant, kann dafür ein eigenes Abzeichen festlegen. Beim Einlösen von Punkten bleibt die erreichte Stufe erhalten.
 
-**Kinder.** Kinder bekommen eine eigene, verspielte Ansicht mit Bildroutinen wie Zähneputzen, aufgeteilt in kleine Schritte, die sie allein schaffen. Teens bekommen eine ruhigere Liste mit denselben Punkten. Gemeinsame Wochenziele, Stufen und ein Belohnungsshop, den ihr selbst füllt, halten alle bei der Sache, ohne dass Hausarbeit zum Streit wird. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
+**Erfolgswelt.** Jeder Handgriff zählt. Sammle Hubits für dokumentierte Aufgaben und Missionen, entwickle dein Alltagslevel und erreiche persönliche oder gemeinsame Meilensteine. Belohnungspunkte bleiben getrennt einlösbar. Die Erfolgswelt ist optional und individuell konfigurierbar.
+
+**Kinder.** Kinder bekommen eine eigene, verspielte Ansicht mit Bildroutinen wie Zähneputzen, aufgeteilt in kleine Schritte, die sie allein schaffen. Teens bekommen eine ruhigere Liste mit denselben Punkten. Gemeinsame Wochenziele, Stufen und ein Belohnungswelt, den ihr selbst füllt, halten alle bei der Sache, ohne dass Hausarbeit zum Streit wird. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="100%" alt="Wartungsliste und Projekte"></p>
 
@@ -98,7 +100,7 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In zwei Minuten eingerichtet:** Ein Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Challenges und Belohnungen, Finanzen mit Kontoauszug-Import und optionalem Bankabruf.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf.
 
 **Euer Fortschritt.** Wenn ihr mögt, verfolgt ihr Wochenziele oder startet eine gemeinsame Mission. Du kannst Punkte für eigene Belohnungen einlösen. Deine Erfahrung und deine Stufe bleiben dabei erhalten. Über Startseite anpassen wählst du die Anzeigen aus, die dir helfen.
 

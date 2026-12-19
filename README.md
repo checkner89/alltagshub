@@ -48,7 +48,9 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 **Progress.** Choose whether to use weekly goals, missions and rewards. For example, set a custom badge for a week of meal planning. Redeeming points preserves your level.
 
-**Kids.** Children get their own playful view with picture routines like brushing teeth, split into small steps they can do on their own. Teens get a calmer list with the same points. Shared weekly goals, levels and a reward shop that you fill yourself keep everyone motivated without turning chores into a fight. Parents decide which profiles exist and what each child can see.
+**Progress hub.** Every little task counts. Collect Hubits for recorded tasks and missions, develop your everyday level and reach personal or shared milestones. Spend separate reward points without losing your level. Progress is optional and configurable.
+
+**Kids.** Children get their own playful view with picture routines like brushing teeth, split into small steps they can do on their own. Teens get a calmer list with the same points. Shared weekly goals, levels and a reward world that you fill yourself keep everyone motivated without turning chores into a fight. Parents decide which profiles exist and what each child can see.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Maintenance list and projects"></p>
 
@@ -99,7 +101,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
 - **Set up in two minutes:** a four-step assistant picks up your HA persons, features, starter chores and calendars.
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
-- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, challenges and rewards, finances with bank statement import and optional bank sync.
+- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync.
 
 **Your progress.** Track weekly goals or start a shared mission if you like. Spend points on your own rewards while keeping your experience and level. Use Customise start page to choose the widgets you find useful.
 

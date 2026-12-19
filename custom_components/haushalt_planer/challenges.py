@@ -55,6 +55,22 @@ def archive_week(data,key):
     for pid,groups in routines.items():
         qualified=sorted(tid for tid,done in groups.items() if all(done))
         if qualified:earned[pid]['routines']=qualified
+    for pid,value in earned.items():
+        mine=[r for r,_ in rows if r.get('person')==pid]
+        for period in ('morning','evening'):
+            by_day={}
+            for row in mine:
+                if row.get('routine_period')==period:by_day.setdefault(row['date'],[]).append(row)
+            dates=[max(completion_day(r).isoformat() for r in group) for group in by_day.values() if all(r.get('done') and r.get('completed_at') for r in group)]
+            if dates:value.setdefault('routine_days',{})[period]=sorted(set(dates))
+        covered=[completion_day(r).isoformat() for r in mine if r.get('assignment_reason')=='substitute' and r.get('done') and r.get('completed_at')]
+        if covered:value['covered_days']=sorted(covered)
+        if mine and all(r.get('done') for r in mine):value['full_week']=True
+    if preferences(data)['challenges_enabled'] and preferences(data)['projects_enabled']:
+        retained={k:list(scored_rows(v,k)) for k,v in data.get('weeks',{}).items() if k<=key}
+        receipts=data.setdefault('progress_activity',{}).setdefault('projects',{})
+        for digest,day in project_dates(data,date.fromisoformat(key)+timedelta(days=6),retained).items():
+            if digest in receipts or len(receipts)<15000:receipts[digest]=min(day,receipts.get(digest,day))
     if earned or key in data.get('xp_archive',{}):
         data.setdefault('xp_archive',{})[key]=earned
 
@@ -106,6 +122,34 @@ def progress_history(data,today,retained):
     current=monday(today).isoformat()
     weeks={k:v for k,v in data.get('xp_archive',{}).items() if k<=current and k not in retained}
     weeks.update({key:earned_by_person(rows) for key,rows in retained.items() if key<=current})
+    # Bonuses are separate receipts keyed by the unique mission. A common
+    # bonus is divided, not multiplied by the number of participants.
+    for mission in data.get('missions',[]):
+        stamp=mission.get('awarded_on')
+        if not stamp or stamp>today.isoformat():continue
+        people=sorted(mission['participants'])
+        if not people:continue
+        xp,points=mission.get('bonus_xp',0),mission.get('bonus_points',0)
+        if not xp and not points:continue
+        key=monday(date.fromisoformat(stamp)).isoformat()
+        week=weeks.setdefault(key,{})
+        # Archive dictionaries are shared with stored data. Never modify them
+        # on a read, even when adding a virtual mission credit.
+        week=weeks[key]=dict(week)
+        for i,pid in enumerate(people):
+            credit=xp//len(people)+int(i<xp%len(people))
+            reward=points//len(people)+int(i<points%len(people))
+            value=week[pid]=dict(week.get(pid,{'xp':0,'completed':0}))
+            value['earned_points']=value.get('earned_points',value['xp'])+reward
+            value['xp']+=credit
+    from .progress_awards import bonus_receipts
+    for pid,key,receipt in bonus_receipts(data,today):
+        if not receipt['active']:continue
+        week=key.split(':')[1]
+        entries=weeks[week]=dict(weeks.get(week,{}))
+        row=entries[pid]=dict(entries.get(pid,{'xp':0,'completed':0}))
+        row['earned_points']=row.get('earned_points',row['xp'])
+        row['xp']+=receipt['amount']
     return weeks
 
 def weekly_series(weeks,today,minimum,person=None,pauses=(),grace=False):
@@ -130,6 +174,40 @@ def weekly_series(weeks,today,minimum,person=None,pauses=(),grace=False):
                 active=since_grace=0
         start+=timedelta(weeks=1)
     return {'current':active,'best':best,'target':minimum}
+
+def frequency_series(data,today,retained,frequency,minimum,person=None,pauses=(),grace=False):
+    """Count recorded activity, not app visits; unplanned and protected periods are neutral."""
+    members={p['id']:p for p in data['people']}
+    stamp=today.isoformat()
+    def eligible(pid,day):
+        return pid in members and (not person or person==pid) and not any(
+            x['start']<=day<=x['end'] for x in [*pauses,*members[pid].get('absences',[])])
+    def period(day):return day if frequency=='daily' else day[:7]
+    counts={}; scheduled=set()
+    for week,rows in retained.items():
+        for row,_ in rows:
+            pid=row.get('person');day=row['date']
+            if day<=stamp and eligible(pid,day):scheduled.add(period(day))
+            if row.get('done') and row.get('completed_at'):
+                day=completion_day(row).isoformat()
+                if day<=stamp and eligible(pid,day):
+                    key=period(day);counts[key]=counts.get(key,0)+1
+    for week,values in data.get('xp_archive',{}).items():
+        if week in retained:continue
+        for pid,value in values.items():
+            for day,count in value.get('completion_days',{}).items():
+                if day<=stamp and eligible(pid,day):
+                    key=period(day);counts[key]=counts.get(key,0)+count
+    active=best=since_grace=0
+    current=period(stamp)
+    for key in sorted(scheduled|counts.keys()):
+        if counts.get(key,0)>=minimum:
+            active+=1;since_grace+=1;best=max(best,active)
+        elif key!=current:
+            if grace and since_grace>=4:since_grace=0
+            else:active=since_grace=0
+    return {'current':active,'best':best,'target':minimum,'frequency':frequency}
+
 
 def routine_series(data,today,retained,person=None,pauses=()):
     """Count successful scheduled weeks for recurring tasks, never app visits.
@@ -194,7 +272,7 @@ def activity_receipts(retained,person,cfg):
     return receipts
 
 TASK_MILESTONES=(1,5,10,50,100,250,500,1000)
-BADGE_KEYS=tuple('tasks_'+str(n) for n in TASK_MILESTONES)+('full_week','routine','cover','room','project','personal_goal','team_goal','mission')
+BADGE_KEYS=tuple('tasks_'+str(n) for n in TASK_MILESTONES)+('full_week','routine','morning','evening','cover','room','project','personal_goal','team_goal','mission')
 
 def activity_catalog(data,today,person,retained,summary,goals,missions):
     """Use only the authorized weekly projection. Never infer completion dates from due dates."""
@@ -242,9 +320,12 @@ def activity_catalog(data,today,person,retained,summary,goals,missions):
                 projects.append(group)
     done=summary['completed']
     dates=list(filter(None,(stamp(r) for r in own)))
+    archived_cover=[]
     for week,entries in data.get('xp_archive',{}).items():
         if week in retained or week>monday(today).isoformat():continue
         value=entries.get(person,{})
+        if value.get('full_week'):full.append((date.fromisoformat(week)+timedelta(days=6)).isoformat())
+        archived_cover.extend(day for day in value.get('covered_days',[]) if day<=today.isoformat())
         for day,count in value.get('completion_days',{}).items():
             if day<=today.isoformat():dates.extend([day]*count)
         for rid in value.get('routines',[]):
@@ -254,16 +335,28 @@ def activity_catalog(data,today,person,retained,summary,goals,missions):
         add('tasks_'+str(n),'tasks',rarity,done,n,dates[n-1] if len(dates)==done and done>=n else None)
     add('full_week','tasks',2,len(full),day=min(full,default=None))
     add('routine','tasks',2,max(map(len,runs.values()),default=0),4)
-    add('cover','family',1,len(covered),day=min(filter(None,map(stamp,covered)),default=None))
+    for period in ('morning','evening'):
+        groups={}
+        for week,rows in retained.items():
+            for row,_ in rows:
+                if row.get('person')==person and row.get('routine_period')==period:
+                    groups.setdefault(row['date'],[]).append(row)
+        verified=[max(stamp(r) for r in group) for group in groups.values() if all(r.get('done') and stamp(r) for r in group)]
+        # Archived verified day receipts are retained separately in the XP archive.
+        for week,entries in data.get('xp_archive',{}).items():
+            if week not in retained:verified.extend(entries.get(person,{}).get('routine_days',{}).get(period,[]))
+        add(period,'tasks',1,len(set(verified)),day=min(verified,default=None))
+    add('cover','family',1,len(covered)+len(archived_cover),day=min([*archived_cover,*filter(None,map(stamp,covered))],default=None))
     add('room','home',1,len(rooms),shared=True)
     if data.get('settings',{}).get('projects_enabled',True):add('project','home',2,len(projects),shared=True)
     add('personal_goal','tasks',1,int(goals[0]))
     add('team_goal','family',2,int(goals[1]),shared=True)
     add('mission','family',2,sum(m['status']=='completed' and m['shared'] for m in missions),shared=True)
     for mission in missions:
-        if mission.get('badge') and mission['status'] in ('active','paused','completed') and re.fullmatch(r'[0-9a-f]{32}',mission['id']):
-            add('mission_'+mission['id'],'family' if mission['shared'] else 'tasks',2,mission['current'],mission['target'],shared=mission['shared'])
-            catalog[-1]['title']=mission['badge']
+        if not mission.get('organizer_only') and mission.get('badge') and mission['status'] in ('active','paused','completed') and re.fullmatch(r'[0-9a-f]{32}',mission['id']):
+            if mission.get('hidden') and mission['status']!='completed':continue
+            add('mission_'+mission['id'],'family' if mission['shared'] else 'tasks',mission.get('rarity',2),mission['current'],mission['target'],day=mission.get('completed_on'),shared=mission['shared'])
+            catalog[-1].update(title=mission['badge'],description=mission.get('description',''))
     return catalog
 
 def challenge_summary(data, today, person_id='',signals=None):
@@ -286,11 +379,16 @@ def challenge_summary(data, today, person_id='',signals=None):
         own['achievements']=[key for key,condition in (('first',own['completed']>=1),('five',own['completed']>=5),('ten',own['completed']>=10),('goal',own['goal_met'])) if condition] if cfg['progress_badges'] else []
         personal_profile={'name':member.get('name',''),'badges_enabled':cfg['progress_badges'],**profile(weeks,person_id,step,growth)}
         options=data.get('progress_preferences',{}).get(person_id,{})
+        personal_profile['title']=next(t[1:] for t in reversed(cfg['level_titles']) if t[0]<=personal_profile['level'])
         personal_profile['options']={**{k:v for k,v in options.items() if k!='pauses'},'pause_week':current in options.get('pauses',[])}
         pauses=[{'start':week,'end':(date.fromisoformat(week)+timedelta(days=6)).isoformat()} for week in options.get('pauses',[])]
         if cfg['streak_enabled'] and cfg['progress_mode']!='minimal' and options.get('show_series',True):
             personal_profile['series']=weekly_series(weeks,today,options.get('weekly_target') or cfg['streak_target'],person_id,
                 [*cfg['vacations'],*member.get('absences',[]),*pauses],options.get('grace',False))
+            frequency=options.get('series_frequency','inherit')
+            if frequency=='inherit':frequency=cfg['streak_frequency']
+            if frequency!='weekly':
+                personal_profile['series']=frequency_series(data,today,retained,frequency,options.get('weekly_target') or cfg['streak_target'],person_id,[*cfg['vacations'],*pauses],options.get('grace',False))
             personal_profile['routine_series']=routine_series(data,today,retained,person_id,[*cfg['vacations'],*member.get('absences',[]),*pauses])
     team=[]
     for p in people:
@@ -310,6 +408,7 @@ def challenge_summary(data, today, person_id='',signals=None):
         shared=level_progress(sum(v['xp'] for people in weeks.values() for v in people.values()),step,growth)
         if cfg['streak_enabled']:
             shared['series']=weekly_series(weeks,today,cfg['streak_target'],pauses=cfg['vacations'])
+            if cfg['streak_frequency']!='weekly':shared['series']=frequency_series(data,today,retained,cfg['streak_frequency'],cfg['streak_target'],pauses=cfg['vacations'])
             if member:shared['routine_series']=routine_series(data,today,retained,pauses=cfg['vacations'])
     missions=mission_views(data,today,person_id,retained) if member and cfg['progress_missions'] and cfg['progress_mode']!='minimal' else []
     if personal_profile and not personal_profile['options'].get('participating',True):missions=[]
@@ -318,10 +417,15 @@ def challenge_summary(data, today, person_id='',signals=None):
             (own['goal_met'],household['goal_met']),missions)
     if personal_profile and options.get('participating',True) and cfg['progress_mode']!='minimal':
         personal_profile['receipts']=activity_receipts(retained,person_id,cfg)
-        personal_profile['icons']=[k for k,at in PROFILE_ICONS.items() if personal_profile['level']>=at]
+        from .progress_awards import bonus_receipts
+        personal_profile['bonuses']=[r for _,_,r in sorted(bonus_receipts(data,today,person_id),key=lambda x:x[2]['day'],reverse=True)[:100]]
+        cosmetics={r.get('cosmetic') for r in data.get('reward_shop',{}).get(person_id,{}).get('redemptions',[])}
+        personal_profile['icons']=[k for k,at in PROFILE_ICONS.items() if personal_profile['level']>=at or 'icon:'+k in cosmetics]
+        personal_profile['frames']=['none','sage','blue','gold','berry']+(['aurora'] if 'frame:aurora' in cosmetics or any(m.get('period')=='seasonal' and m.get('completed_on') for m in missions) else [])
     suggestion=None
     if personal_profile and options.get('participating',True) and options.get('seasonal') and cfg['progress_seasons'] and cfg['progress_missions'] and cfg['progress_mode']=='family':
         suggestion=seasonal_suggestion(today,options.get('celebrations',False))
+        if suggestion and suggestion['id'] not in cfg['season_ids']:suggestion=None
     if shared is not None and member and cfg['progress_badges']:shared['badges']=household_badges(data,today,cfg)
     if signals is not None and shared and cfg['progress_ha']:
         # No personal state is ever published as an entity or event payload.
@@ -371,6 +475,11 @@ def challenge_analytics(data,today,person_id=''):
             values=archive[key]
             own=values.get(person_id,{})
             earned[key]={'team_xp':sum(v['xp'] for v in values.values()),'team_tasks':sum(v['completed'] for v in values.values()),'goal':None,'personal_xp':own.get('xp',0) if personal else None,'personal_tasks':own.get('completed',0) if personal else None}
+    merged=progress_history(data,today,{key:list(scored_rows(rows,key)) for key,rows in weeks.items() if key<=current_key})
+    for key,values in merged.items():
+        entry=earned.setdefault(key,{'team_tasks':0,'goal':None,'personal_tasks':0 if personal else None})
+        entry.update(team_xp=sum(v['xp'] for v in values.values()),personal_xp=values.get(person_id,{}).get('xp',0) if personal else None)
+    earned=dict(sorted(earned.items()))
     step=cfg['level_step']; growth=cfg['level_growth']
     cumulative=0
     levels={}
@@ -400,28 +509,78 @@ MISSION_TRANSITIONS={
     'active':{'pause':'paused','cancel':'cancelled'},
     'paused':{'resume':'active','cancel':'cancelled'},
 }
-MISSION_MODULES={'shopping':'shopping_enabled','recipes':'recipes_enabled','menu':'meals_enabled','stock':'pantry_enabled','maintenance':'maintenance_enabled'}
-MISSION_TYPES=('tasks','substitute','priority',*MISSION_MODULES)
+from .progress_evidence import MODULES as MISSION_MODULES, identity, recorded, shared as shared_row, record_activity
+MISSION_TYPES=('tasks','substitute','priority','morning','evening',*MISSION_MODULES)
+MISSION_PERIODS=('daily','weekly','monthly','seasonal','custom')
+
+def project_dates(data,today,retained):
+    # Every current catalog member of a project must have an actual completed
+    # occurrence. Never count a project containing private tasks.
+    groups={}
+    for task in data.get('tasks',[]):
+        if task.get('project'):
+            groups.setdefault(task['project'].casefold(),[]).append(task)
+    result={}
+    for tasks in groups.values():
+        if not all(shared_row(t) for t in tasks):continue
+        one_time={t['id'] for t in tasks if t.get('mode')=='once'}
+        recurring={t['id'] for t in tasks}-one_time
+        one_rows={}
+        for rows in retained.values():
+            for row,_ in rows:
+                if row.get('task') in one_time:one_rows.setdefault(row['task'],[]).append(row)
+        def completed(rows):
+            return bool(rows) and all(r.get('done') and r.get('completed_at') and completion_day(r)<=today for r in rows)
+        if not all(completed(one_rows.get(t,[])) for t in one_time):continue
+        base=[completion_day(r).isoformat() for rows in one_rows.values() for r in rows]
+        candidates=[]
+        if recurring:
+            for rows in retained.values():
+                by_task={}
+                for row,_ in rows:
+                    if row.get('task') in recurring:by_task.setdefault(row['task'],[]).append(row)
+                if all(completed(by_task.get(t,[])) for t in recurring):
+                    candidates.append(max(base+[completion_day(r).isoformat() for group in by_task.values() for r in group]))
+        elif base:candidates.append(max(base))
+        if candidates:result[identity('projects','|'.join(sorted(t['id'] for t in tasks)))]=min(candidates)
+    return result
 
 def evidence_days(data,today,cfg):
-    """Only shared, dated records. Never return names, IDs or quantities."""
-    def visible(row):
-        return not row.get('private') and row.get('visibility') not in ('private','confidential')
+    """Merge durable shared receipts with legacy dated domain records."""
     stamp=today.isoformat()
     result={}
-    if cfg['shopping_enabled']:
-        result['shopping']=sorted({r['date'] for r in data.get('shopping_completed_lists',[]) if r['date']<=stamp})
-    if cfg['recipes_enabled']:
-        result['recipes']=[min(days) for r in data.get('recipes',[]) if visible(r)
-            and (days:=[d for d in r.get('cooked_dates',[]) if d<=stamp])]
-    if cfg['meals_enabled']:
-        result['menu']=sorted({m['date'] for m in data.get('meals',[]) if visible(m) and m.get('date') and m['date']<=stamp})
-    if cfg['pantry_enabled']:
-        result['stock']=sorted({m['date'] for m in data.get('pantry_history',[]) if visible(m) and m.get('kind')=='consume' and m.get('date') and m['date']<=stamp})
-    if cfg['maintenance_enabled']:
-        result['maintenance']=[h['completed_on'] for m in data.get('maintenance',[]) if visible(m)
-            for h in m.get('history',[]) if visible(h) and h.get('completed_on') and h['completed_on']<=stamp]
-    return result
+    for metric,setting in MISSION_MODULES.items():
+        if cfg[setting]:result[metric]=recorded(data,metric,today)
+    def merge(metric,key,day):
+        if metric not in result or not day or day>stamp:return
+        key=identity(metric,key)
+        result[metric][key]=min(day,result[metric].get(key,day))
+    for row in data.get('shopping_completed_lists',[]):
+        merge('shopping',row['date'],row['date'])
+    for index,row in enumerate(data.get('recipes',[])):
+        if not shared_row(row):continue
+        rid=row.get('id') or 'legacy:'+str(index)
+        dates=[d for d in row.get('cooked_dates',[]) if d<=stamp]
+        if dates:merge('recipes',rid,min(dates))
+        for day in dates:merge('cooking',rid+':'+day,day)
+    for row in data.get('meals',[]):
+        if shared_row(row) and row.get('date'):
+            merge('menu',row['date'],row['date'])
+            if row.get('leftover_source_id'):merge('leftovers',row['date'],row['date'])
+    for row in data.get('pantry_history',[]):
+        if shared_row(row) and row.get('kind')=='consume' and row.get('date'):
+            merge('stock',row['date'],row['date'])
+    for index,item in enumerate(data.get('maintenance',[])):
+        if not shared_row(item):continue
+        for row in item.get('history',[]):
+            if shared_row(row) and row.get('completed_on'):
+                merge('maintenance',(item.get('id') or 'legacy:'+str(index))+':'+row.get('scheduled_due','')+':'+row['completed_on'],row['completed_on'])
+    if 'projects' in result:
+        retained={k:list(scored_rows(v,k)) for k,v in data.get('weeks',{}).items() if k<=monday(today).isoformat()}
+        for key,day in project_dates(data,today,retained).items():
+            result['projects'][key]=min(day,result['projects'].get(key,day))
+    return {k:sorted(set(v.values()) if k in ('shopping','menu','leftovers','stock','inventory') else v.values())
+            for k,v in result.items()}
 
 def clean_missions(items):
     if not isinstance(items,list) or len(items)>500: raise ValueError('Mission limit')
@@ -440,7 +599,7 @@ def clean_missions(items):
         status=text('status')
         target=item.get('target')
         participants=item.get('participants')
-        if (rid in seen or not 0<=(end-start).days<=62 or type(target) is not int or
+        if (rid in seen or not 0<=(end-start).days<=365 or type(target) is not int or
             not 1<=target<=1000 or status not in (*MISSION_TRANSITIONS,'declined','cancelled') or
             not isinstance(participants,list) or not 1<=len(participants)<=30 or
             any(not isinstance(x,str) or not x or len(x)>240 for x in participants) or
@@ -452,17 +611,35 @@ def clean_missions(items):
         if status in ('active','paused') and set(accepted)!=set(participants):
             raise ValueError('Missing consent')
         pauses=item.get('pauses',[])
-        if (not isinstance(pauses,list) or len(pauses)>63 or
+        if (not isinstance(pauses,list) or len(pauses)>366 or
             any(not isinstance(day,str) or not start<=date.fromisoformat(day)<=end for day in pauses)):
             raise ValueError('Invalid mission pause')
         archived=item.get('archived',0)
         if type(archived) is not int or not 0<=archived<=7000: raise ValueError('Invalid mission history')
         metric=item.get('metric','tasks')
+        period=item.get('period','custom')
+        if period not in MISSION_PERIODS:raise ValueError('Invalid goal period')
+        if period=='daily' and start!=end or period=='weekly' and (end-start).days>6 or period=='monthly' and (end-start).days>30:
+            raise ValueError('Invalid goal period')
+        rarity=item.get('rarity',2)
+        hidden=item.get('hidden',False)
+        bonus_xp,bonus_points=item.get('bonus_xp',0),item.get('bonus_points',0)
+        if type(rarity) is not int or not 0<=rarity<=4 or type(hidden) is not bool:raise ValueError('Invalid achievement')
+        if any(type(n) is not int or not 0<=n<=1000 for n in (bonus_xp,bonus_points)):raise ValueError('Invalid mission bonus')
+        awarded=text('awarded_on',10)
+        if awarded and (status not in ('active','paused') or date.fromisoformat(awarded).isoformat()!=awarded or awarded<start.isoformat()):
+            raise ValueError('Invalid mission award')
+        award_history=item.get('award_history',[])
+        if not isinstance(award_history,list) or len(award_history)>200:raise ValueError('Invalid mission history')
+        for event in award_history:
+            if not isinstance(event,dict) or set(event)!={'date','earned'} or type(event['earned']) is not bool or date.fromisoformat(event['date']).isoformat()!=event['date']:
+                raise ValueError('Invalid mission history')
         if metric not in MISSION_TYPES or (metric in MISSION_MODULES and (text('room',240) or archived)):
             raise ValueError('Invalid goal type')
-        result.append(dict(metric=metric,badge=text('badge',60),id=rid,title=text('title',80,True),start=start.isoformat(),end=end.isoformat(),
+        result.append(dict(metric=metric,period=period,rarity=rarity,hidden=hidden,badge=text('badge',60),description=text('description',250),id=rid,title=text('title',80,True),start=start.isoformat(),end=end.isoformat(),
                            room=text('room',240),reward=text('reward'),participants=list(participants),
-                           status=status,target=target,accepted=list(accepted),pauses=list(pauses),archived=archived))
+                           status=status,target=target,accepted=list(accepted),pauses=list(pauses),archived=archived,
+                           bonus_xp=bonus_xp,bonus_points=bonus_points,awarded_on=awarded,award_history=list(award_history),created_by=text('created_by',240)))
     return result
 
 def mission_count(mission,rows,until=None):
@@ -473,6 +650,7 @@ def mission_count(mission,rows,until=None):
     return sum(1 for row,_ in rows if row.get('person') in people and row.get('done') is True
                and (metric!='substitute' or row.get('assignment_reason')=='substitute')
                and (metric!='priority' or row.get('priority')=='high')
+               and (metric not in ('morning','evening') or row.get('routine_period')==metric)
                and (day:=completion_day(row).isoformat())>=mission['start'] and day<=mission['end'] and (not until or day<=until) and day not in mission['pauses']
                and (not room or row.get('room_id')==room or room in (row.get('room_ids') or [])))
 
@@ -480,24 +658,64 @@ def mission_views(data,today,person,retained,only=None):
     views=[]
     evidence=None
     for item in ([only] if only else data.get('missions',[])):
-        if person not in item['participants']:continue
+        organizer=person not in item['participants'] and person==item.get('created_by')
+        if person not in item['participants'] and not organizer:continue
         count=item['archived']+sum(mission_count(item,rows,today.isoformat()) for rows in retained.values())
         metric=item.get('metric','tasks')
         if metric in MISSION_MODULES:
             if evidence is None:evidence=evidence_days(data,today,preferences(data))
-            if metric not in evidence:continue
-            count=sum(item['start']<=d<=item['end'] and d not in item['pauses'] for d in evidence[metric])
+            if metric not in evidence:
+                if not item.get('awarded_on'):continue
+                count=item['target']
+            else:count=sum(item['start']<=d<=item['end'] and d not in item['pauses'] for d in evidence[metric])
+        if item.get('awarded_on') and today.isoformat()>item['end']:count=max(count,item['target'])
         status=item['status']
         if status in ('declined','cancelled'):count=0
         if status=='proposed':
             count=0
-            if person in item['accepted']:status='waiting'
+            if person in item['accepted'] or organizer:status='waiting'
         if status in ('active','paused') and count>=item['target']:status='completed'
         elif (status in MISSION_TRANSITIONS or status=='waiting') and today.isoformat()>item['end']:status='ended'
         views.append({k:item[k] for k in ('id','title','start','end','target','reward')}|
                      {'status':status,'current':count,'shared':len(item['participants'])>1,
-                      'badge':item.get('badge',''),'metric':metric})
+                      'badge':item.get('badge',''),'metric':metric,'period':item.get('period','custom'),'rarity':item.get('rarity',2),
+                      'hidden':item.get('hidden',False),'description':item.get('description',''),
+                      'bonus_xp':item.get('bonus_xp',0),'bonus_points':item.get('bonus_points',0),'completed_on':item.get('awarded_on') or None,
+                      'award_history':item.get('award_history',[]),'organizer_only':organizer})
     return views
+
+def reconcile_missions(data,today):
+    '''Settle verified mission awards once, with reversible receipts.
+
+    Called while the existing store lock is held, before the next save.
+    Retention is safe because task mission counts and shared activity receipts
+    survive archive. A correction before completion ends removes the credit.
+    '''
+    from .progress_awards import settle_awards
+    changed=settle_awards(data,today)
+    cfg=preferences(data)
+    if not cfg['challenges_enabled'] or not cfg['progress_missions'] or cfg['progress_mode']=='minimal':return changed
+    missions=data.get('missions',[])
+    if not missions:return changed
+    retained={k:list(scored_rows(v,k)) for k,v in data.get('weeks',{}).items() if k<=monday(today).isoformat()}
+    for mission in missions:
+        if mission['status'] not in ('active','paused'):continue
+        module=MISSION_MODULES.get(mission.get('metric'))
+        if module and not cfg[module]:continue
+        if not all(data.get('progress_preferences',{}).get(pid,{}).get('participating',True) for pid in mission['participants']):continue
+        view=mission_views(data,today,mission['participants'][0],retained,only=mission)
+        earned=bool(view and view[0]['status']=='completed')
+        previous=bool(mission.get('awarded_on'))
+        if earned==previous:continue
+        # Preserve already awarded finished goals; corrections to an active
+        # goal are reflected immediately. Old terminal history stays intact.
+        if previous and today.isoformat()>mission['end']:continue
+        mission['awarded_on']=today.isoformat() if earned else ''
+        history=mission.setdefault('award_history',[])
+        history.append({'date':today.isoformat(),'earned':earned})
+        del history[:-200]
+        changed=True
+    return changed
 
 def weekly_suggestion(data,today,member,rows,missions,cfg,options):
     """Offer one achievable personal target, with no writes, network or AI."""
@@ -534,18 +752,23 @@ def change_mission(data,payload,today,person,admin=False):
     if action=='create':
         if not data.get('progress_preferences',{}).get(person,{}).get('participating',True):raise PermissionError()
         members=payload.get('participants',[person])
+        if (payload.get('bonus_xp',0) or payload.get('bonus_points',0)) and not admin:raise PermissionError()
+        if payload.get('bonus_points',0) and not cfg['rewards_enabled']:raise PermissionError()
         proposal=clean_missions([{**{k:payload.get(k,'') for k in ('title','start','end','room','target','reward')},
-            'metric':payload.get('metric','tasks'),'badge':payload.get('badge',''),
-            'id':uuid4().hex,'status':'active' if members==[person] else 'proposed','participants':members,'accepted':[person]}])[0]
-        if person not in members or not set(members)<=known or (len(members)>1 and not admin): raise PermissionError()
+            'metric':payload.get('metric','tasks'),'badge':payload.get('badge',''),'period':payload.get('period','custom'),
+            'rarity':payload.get('rarity',2),'hidden':payload.get('hidden',False),'description':payload.get('description',''),
+            'bonus_xp':payload.get('bonus_xp',0),'bonus_points':payload.get('bonus_points',0),
+            'created_by':person,'id':uuid4().hex,'status':'active' if members==[person] else 'proposed','participants':members,'accepted':[person] if person in members else []}])[0]
+        if not set(members)<=known or (members!=[person] and not admin): raise PermissionError()
         module=MISSION_MODULES.get(proposal['metric'])
         if module and not cfg[module]:raise PermissionError()
+        if module and (proposal['bonus_xp'] or proposal['bonus_points']) and len(members)<2:raise ValueError('Module bonuses require a shared mission')
         if proposal['room'] and not any(r['id']==proposal['room'] for r in data.get('rooms',[])):raise ValueError('Unknown room')
         if proposal['start']<today.isoformat():raise ValueError('Invalid start')
         replace=payload.get('replace')
         if replace:
             previous=next((m for m in missions if m['id']==replace),None)
-            if not previous or previous['participants']!=[person] or members!=[person]:raise PermissionError()
+            if not previous or previous.get('awarded_on') or previous['participants']!=[person] or members!=[person]:raise PermissionError()
             rows={key:list(scored_rows(items,key)) for key,items in data.get('weeks',{}).items() if key<=monday(today).isoformat()}
             view=mission_views(data,today,person,rows,only=previous)
             if not view or view[0]['status'] not in ('active','paused'):raise ValueError('Mission not replaceable')
@@ -553,9 +776,10 @@ def change_mission(data,payload,today,person,admin=False):
         missions.append(proposal)
     else:
         item=next((m for m in missions if m['id']==payload.get('id')),None)
-        if not item or person not in item['participants'] or (len(item['participants'])>1 and not admin and action not in ('accept','decline','cancel')):
+        if not item or (person not in item['participants'] and not (admin and item.get('created_by')==person and action in ('pause','resume','cancel'))) or (len(item['participants'])>1 and not admin and action not in ('accept','decline','cancel')):
             raise PermissionError()
         if action=='accept' and not data.get('progress_preferences',{}).get(person,{}).get('participating',True):raise PermissionError()
+        if item.get('awarded_on'):raise ValueError('Mission already completed')
         status=MISSION_TRANSITIONS.get(item['status'],{}).get(action)
         if not status or today.isoformat()>item['end']:raise ValueError('Invalid transition')
         if action=='accept':
@@ -582,9 +806,11 @@ def clean_progress_preferences(values):
             value=row.get(key,True)
             if type(value) is not bool:raise ValueError('Invalid progress preference')
             out[key]=value
+        out['series_frequency']=row.get('series_frequency','inherit')
+        if out['series_frequency'] not in ('inherit','daily','weekly','monthly'):raise ValueError('Invalid streak frequency')
         out['weekly_target']=row.get('weekly_target',0)
         if type(out['weekly_target']) is not int or not 0<=out['weekly_target']<=100:raise ValueError('Invalid weekly target')
-        for key in ('seasonal','celebrations','compare','grace','feedback','weekly_only','automation_events','suggestions','feedback_quiet'):
+        for key in ('seasonal','celebrations','compare','grace','feedback','weekly_only','automation_events','suggestions','feedback_quiet','success_push'):
             out[key]=row.get(key,False)
             if type(out[key]) is not bool:raise ValueError('Invalid event option')
         for key,default in (('feedback_start','22:00'),('feedback_end','07:00')):
@@ -599,7 +825,7 @@ def clean_progress_preferences(values):
         if not isinstance(featured,str) or (featured and featured not in BADGE_KEYS and not re.fullmatch(r'mission_[0-9a-f]{32}',featured)):raise ValueError('Unknown badge')
         out['featured']=featured
         color=row.get('frame','none')
-        if color not in ('none','sage','blue','gold','berry'):raise ValueError('Invalid frame')
+        if color not in ('none','sage','blue','gold','berry','aurora'):raise ValueError('Invalid frame')
         out['frame']=color
         pauses=row.get('pauses',[])
         if not isinstance(pauses,list) or len(pauses)>520:raise ValueError('Invalid pauses')
@@ -616,7 +842,7 @@ def update_progress_preferences(data,payload,today,person):
     if type(payload.get('revision')) is not int or payload['revision']!=data['revision']:
         raise ValueError('Plan changed')
     current=data.get('progress_preferences',{})
-    value={**current.get(person,{}),**{key:payload[key] for key in ('participating','badges','picture','show_series','frame','seasonal','celebrations','compare','grace','weekly_target','feedback','weekly_only','automation_events','suggestions','featured','icon','feedback_quiet','feedback_start','feedback_end') if key in payload}}
+    value={**current.get(person,{}),**{key:payload[key] for key in ('participating','badges','picture','show_series','frame','seasonal','celebrations','compare','grace','weekly_target','feedback','weekly_only','automation_events','suggestions','featured','icon','feedback_quiet','feedback_start','feedback_end','series_frequency','success_push') if key in payload}}
     week=monday(today).isoformat()
     if 'pause_week' in payload:
         if type(payload['pause_week']) is not bool:raise ValueError('Invalid pause')
@@ -626,6 +852,9 @@ def update_progress_preferences(data,payload,today,person):
     if checked[person]['icon']!=current.get(person,{}).get('icon','photo') and checked[person]['icon']!='photo':
         summary=challenge_summary(data,today,person)
         if checked[person]['icon'] not in summary['profile'].get('icons',[]):raise PermissionError()
+    if checked[person]['frame']=='aurora' and current.get(person,{}).get('frame')!='aurora':
+        summary=challenge_summary(data,today,person)
+        if 'aurora' not in summary['profile'].get('frames',[]):raise PermissionError()
     featured=checked[person]['featured']
     if featured and featured!=current.get(person,{}).get('featured',''):
         summary=challenge_summary(data,today,person)
@@ -648,6 +877,7 @@ def household_badges(data,today,cfg):
         cooked=evidence['recipes']
         record('cook',cooked)
         record('variety',cooked,3)
+        record('cooking_routine',evidence['cooking'],5)
     if cfg['meals_enabled']:
         meals=[m for m in data.get('meals',[]) if m.get('date') and not m.get('private') and m.get('visibility') not in ('private','confidential')]
         planned={}
@@ -657,12 +887,15 @@ def household_badges(data,today,cfg):
         full=[max(days).isoformat() for days in planned.values() if len(days)==7]
         record('menu',full)
         record('menus',full,4)
-        record('leftover_plan',[m['date'] for m in meals if m.get('leftover_source_id')])
+        record('leftover_plan',evidence['leftovers'])
     if cfg['pantry_enabled']:
         record('pantry',evidence['stock'])
         record('pantry_week',evidence['stock'],7)
+        record('inventory',evidence['inventory'])
+        record('inventory_routine',evidence['inventory'],4)
     if cfg['maintenance_enabled']:
         record('maintenance',evidence['maintenance'])
+    if cfg['projects_enabled']:record('projects',evidence['projects'])
     return result
 
 def seasonal_suggestion(today,celebrations=False):

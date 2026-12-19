@@ -206,7 +206,7 @@ async def async_setup(hass,config):
                 row=connected_household.verify_preview(updated,record[2])
                 if not policy.can_change(role,'toggle',linked_person(hass,updated,user),row): raise PermissionError()
                 complete_checked(updated,row,True,dt_util.now());row['completion_source']='action'
-                ensure_after(updated,dt_util.now().date())
+                await hass.async_add_executor_job(ensure_after,updated,dt_util.now().date())
             except (ValueError,PermissionError): raise HomeAssistantError('Task changed or unauthorized') from None
             connected_household.record_audit(updated,'task_completed',user.id,dt_util.now(),record[2]['id'])
             updated['revision']+=1
@@ -359,7 +359,7 @@ async def async_setup_entry(hass,entry):
             previous=rt['data']; updated=deepcopy(previous); today=dt_util.now().date(); await hass.async_add_executor_job(ensure,updated,today)
             try:
                 result=await hass.async_add_executor_job(mutate,updated,today) if with_media or in_executor else mutate(updated,today)
-                ensure_after(updated,today)
+                await hass.async_add_executor_job(ensure_after,updated,today)
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated
             except BaseException:
                 if with_media: await hass.async_add_executor_job(rt['media'].collect,previous.get('recipes',[]))
@@ -404,6 +404,10 @@ async def async_setup_entry(hass,entry):
                 candidate=deepcopy(updated)
                 if await hass.async_add_executor_job(household_tools.expire,candidate,now.date()):
                     updated,changed=candidate,True
+            from .challenges import reconcile_missions
+            if prefs['challenges_enabled'] and (updated.get('missions') or prefs['weekly_bonus'] or prefs['series_bonus'] or updated.get('progress_awards')):
+                candidate=deepcopy(updated)
+                if await hass.async_add_executor_job(reconcile_missions,candidate,now.date()):updated,changed=candidate,True
             if changed:
                 updated['revision']+=1
                 await store.async_save(updated)
@@ -417,7 +421,7 @@ async def async_setup_entry(hass,entry):
             await hass.async_add_executor_job(rt['backup'].expire)
             local=dt_util.now(); updated,changed=rt['read_cache'].prepare(rt['data'],local.date())
             presence={p['entity']: state.state for p in updated['people'] if p.get('entity','').startswith('person.') and p.get('reminder',{}).get('home_only') is True and (state:=hass.states.get(p['entity'])) is not None}
-            jobs=reminder_jobs(updated,local.date(),local.strftime('%H:%M'),hass.config.language,presence)
+            jobs=await hass.async_add_executor_job(reminder_jobs,updated,local.date(),local.strftime('%H:%M'),hass.config.language,presence)
             if jobs:
                 if not changed: updated=deepcopy(updated)
                 sent=updated.setdefault('reminder_sent',{})
@@ -636,7 +640,7 @@ async def async_setup_entry(hass,entry):
             completed=device_complete(updated,entity,old.state,new.state,now.date(),now)
             created=device_create(updated,entity,old.state,new.state,now.date())
             if completed or created:
-                ensure_after(updated,now.date())
+                await hass.async_add_executor_job(ensure_after,updated,now.date())
                 before=rt['data']
                 updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
                 fire_changes(hass,before,updated,'device')
@@ -790,7 +794,7 @@ async def ws_change(hass,connection,msg):
     if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
     payload=msg['payload']; action=payload.get('action')
     shopping_actions=('shopping_add','shopping_add_many','shopping_edit','shopping_toggle','shopping_delete','shopping_clear')
-    pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard','pantry_thaw_reminder')
+    pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard','pantry_thaw_reminder','pantry_inventory')
     recipe_actions=('recipe_add','recipe_edit','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_cook_consume','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge')
     meal_actions=('meal_prep_reminder','meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add','meal_batch_add')
     catalog_actions=('store_add','store_edit','store_delete','list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
@@ -921,7 +925,7 @@ async def ws_change(hass,connection,msg):
                         actor=rt['wall_sessions'].valid(payload.get('wall_kiosk_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'kiosk',previous)
                         if not actor: raise ValueError('Kiosk-Anmeldung erforderlich.')
                 changed=bool(row.get('done'))!=payload['done']
-                complete_checked(data,row,payload['done'],dt_util.now(),connection.user.id); ensure_after(data,today)
+                complete_checked(data,row,payload['done'],dt_util.now(),connection.user.id); await hass.async_add_executor_job(ensure_after,data,today)
                 if actor and changed: append_wall_audit(data,actor,connection.user.id,row['id'],payload['done'],dt_util.now())
             elif action=='self_assign':
                 self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
@@ -1002,6 +1006,8 @@ async def ws_change(hass,connection,msg):
                 edit_occurrence(data,week,today,payload)
             else: raise ValueError('Unbekannte Aktion.')
         except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        from .challenges import reconcile_missions
+        await hass.async_add_executor_job(reconcile_missions,data,today)
         data['revision']+=1
         if action=='reset': platform.preserve_receipts(previous,data)
         platform.record_receipt(data,connection.user.id,rid,payload)
@@ -1387,7 +1393,7 @@ async def ws_backup(hass,connection,msg):
                         history,_=settings_recovery.capture(history,current.get('settings',{}),dt_util.now(),True)
                         await rt['recovery_store'].async_save(history);rt['recovery_history']=history
                         candidate=deepcopy(current);candidate['settings']=settings_recovery.restored(current.get('settings',{}),record)
-                        ensure_after(candidate,dt_util.now().date());candidate['revision']+=1
+                        ensure_after(candidate,dt_util.now().date(),settle_progress=False);candidate['revision']+=1
                         await rt['store'].async_save(candidate);rt['data']=candidate
                         del rt['recovery_previews'][ticket];publish_metrics(hass,rt)
                         result={'restored':True,'revision':candidate['revision']}
@@ -1630,7 +1636,10 @@ async def ws_reward(hass,connection,msg):
         person=linked_person(hass,current,connection.user)
         try:
             action=p.get('action')
-            if action=='progress_preferences':
+            if action in ('progress_preferences','child_progress_preferences'):
+                if action=='child_progress_preferences':
+                    if profile['role']!='child' or current.get('settings',{}).get('progress_mode')!='family':raise PermissionError()
+                    p={k:p[k] for k in ('revision','icon') if k in p}
                 from .challenges import update_progress_preferences
                 data=deepcopy(current)
                 update_progress_preferences(data,p,today,person)
@@ -1645,6 +1654,8 @@ async def ws_reward(hass,connection,msg):
                 admin=profile['role']=='admin' and rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash')))
                 data=deepcopy(current)
                 change_mission(data,p,today,person,admin)
+                from .challenges import reconcile_missions
+                await hass.async_add_executor_job(reconcile_missions,data,today)
                 data['revision']+=1
                 await rt['store'].async_save(data)
                 rt['data']=data
@@ -1773,7 +1784,11 @@ async def ws_private(hass,connection,msg):
                     await rt['private_store'].async_save(store)
                     rt['private_data']=store
             elif action=='list': result=private_hub.catalog(private,module,user.id)
-            elif action=='detail': result=private_hub.detail(private,module,user.id,p,now)
+            elif action=='detail':
+                result=await hass.async_add_executor_job(private_hub.detail,private,module,user.id,p,now)
+                cfg=preferences(current)
+                if module=='finance' and (not cfg['challenges_enabled'] or not cfg['progress_badges'] or cfg['progress_mode']=='minimal'):
+                    result.pop('private_milestones',None);result.pop('budget_reviewed',None)
             elif action=='agenda' and module=='family': result=private_hub.shared_agenda(private,user.id,now)
             elif action=='members':
                 require(private_hub.collection(private,module),p.get('id'),user.id,True)
@@ -1792,6 +1807,7 @@ async def ws_private(hass,connection,msg):
                     rid=private_hub.restore_record(store,module,user.id,active,p.get('document'),now)
                     changed=True
                 else:
+                    if module=='finance' and p.get('area')=='budget_review' and (not preferences(current)['challenges_enabled'] or not preferences(current)['progress_badges'] or preferences(current)['progress_mode']=='minimal'):raise PermissionError()
                     if module=='finance' and p.get('area')=='import':
                         changed=await hass.async_add_executor_job(private_hub.mutate,store,module,p,user.id,active,now)
                     else:

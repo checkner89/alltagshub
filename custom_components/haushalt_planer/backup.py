@@ -22,7 +22,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('progress_preferences','missions','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -136,6 +136,8 @@ def validated(data,scope,current,today):
                 if 'reward_points' in x: row['reward_points']=integer(x['reward_points'],-1,1000)
                 for field,maximum in (('xp_difficulty',2),('xp_responsibility',1)):
                     if field in x: row[field]=integer(x[field],0,maximum)
+                if 'routine_period' in x:
+                    check(x['routine_period'] in ('','morning','evening'));row['routine_period']=x['routine_period']
                 if x.get('assignment_kind')=='device':
                     row['assignment_kind']='device'; row['assigned_device']=txt(x.get('assigned_device'),150)
                     row['machine_minutes']=integer(x.get('machine_minutes',0),0,1440)
@@ -302,6 +304,13 @@ def validated(data,scope,current,today):
         for options in out['progress_preferences'].values():
             options['compare']=False
             options['automation_events']=False
+            options['success_push']=False
+    if 'progress_awards' in data:
+        from .progress_awards import clean_awards
+        out['progress_awards']=clean_awards(data['progress_awards'])
+    if 'progress_activity' in data:
+        from .progress_evidence import clean_activity
+        out['progress_activity']=clean_activity(data['progress_activity'])
     if 'shopping_completed_lists' in data:
         out['shopping_completed_lists']=clean_completed_lists(data['shopping_completed_lists'])
     if 'missions' in data:
@@ -314,7 +323,7 @@ def validated(data,scope,current,today):
             check(day(week).weekday()==0 and isinstance(people,dict) and len(people)<=700)
             out['xp_archive'][week]={}
             for person,value in people.items():
-                check(isinstance(value,dict) and {'xp','completed'}<=set(value)<={'xp','completed','earned_points','routines','completion_days'})
+                check(isinstance(value,dict) and {'xp','completed'}<=set(value)<={'xp','completed','earned_points','routines','completion_days','routine_days','covered_days','full_week'})
                 count=integer(value['completed'],1,700)
                 out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],0,count*1000),'completed':count}
                 if 'earned_points' in value:
@@ -323,6 +332,15 @@ def validated(data,scope,current,today):
                     routines=value['routines'];check(isinstance(routines,list) and len(routines)<=count)
                     routines=[txt(x,240,True) for x in routines];check(len(set(routines))==len(routines))
                     out['xp_archive'][week][person]['routines']=routines
+                if 'full_week' in value:out['xp_archive'][week][person]['full_week']=flag(value['full_week'])
+                if 'covered_days' in value:
+                    check(isinstance(value['covered_days'],list) and len(value['covered_days'])<=count)
+                    out['xp_archive'][week][person]['covered_days']=[day(k).isoformat() for k in value['covered_days']]
+                if 'routine_days' in value:
+                    rd=value['routine_days'];check(isinstance(rd,dict) and set(rd)<= {'morning','evening'})
+                    for period,dates in rd.items():
+                        check(isinstance(dates,list) and len(dates)<=count and len(set(dates))==len(dates))
+                        out['xp_archive'][week][person].setdefault('routine_days',{})[period]=[day(k).isoformat() for k in dates]
                 if 'completion_days' in value:
                     days=value['completion_days'];check(isinstance(days,dict) and len(days)<=count)
                     dates={day(k).isoformat():integer(v,1,count) for k,v in days.items()};check(sum(dates.values())<=count)

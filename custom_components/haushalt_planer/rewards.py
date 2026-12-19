@@ -27,6 +27,13 @@ def reward_terms(value):
     if kind not in ('personal','family','activity','profile','avatar','custom'):
         raise ValueError('Invalid reward type')
     terms={} if kind=='personal' else {'kind':kind}
+    cosmetic=value.get('cosmetic','')
+    if not isinstance(cosmetic,str):raise ValueError('Invalid cosmetic reward')
+    if cosmetic:
+        from .challenges import PROFILE_ICONS
+        allowed={'icon:'+k for k in PROFILE_ICONS if k!='photo'} if kind=='avatar' else {'frame:aurora'} if kind=='profile' else set()
+        if cosmetic not in allowed:raise ValueError('Choose a matching cosmetic reward')
+        terms['cosmetic']=cosmetic
     for key in ('valid_from','valid_until'):
         day=value.get(key,'')
         if not isinstance(day,str) or (day and date.fromisoformat(day).isoformat()!=day):
@@ -86,7 +93,7 @@ def reward_summary(data,today,person):
     prefs=preferences(data)
     if (not prefs['challenges_enabled'] or not prefs['rewards_enabled'] or prefs['progress_mode']=='minimal'
         or not data.get('progress_preferences',{}).get(person,{}).get('participating',True)):
-        raise ValueError('Belohnungsshop ist deaktiviert.')
+        raise ValueError('Belohnungswelt ist deaktiviert.')
     if not person or not any(p['id']==person for p in data['people']):
         raise ValueError('Keine eindeutige HA-Person verknüpft.')
     profile=challenge_summary(data,today,person)['profile']
@@ -97,7 +104,7 @@ def reward_summary(data,today,person):
     return {'earned':profile['earned_points'],'spent':spent,'available':max(0,balance),'deficit':max(0,-balance),
             'adjustments':[{k:x[k] for k in ('date','reason','amount')} for x in reversed(changes)],
             'archived':[dict(x) for x in shop['rewards'] if x.get('archived')],
-            'rewards':[{**x,**({} if available_on(x,today) else {'unavailable':True})} for x in shop['rewards'] if not x.get('archived')],
+            'rewards':[{**x,**({} if available_on(x,today) and (not x.get('cosmetic') or not any(r.get('cosmetic')==x['cosmetic'] for r in shop['redemptions'])) else {'unavailable':True})} for x in shop['rewards'] if not x.get('archived')],
             'redemptions':[dict(x) for x in reversed(shop['redemptions'])],'revision':data['revision']}
 
 def adjust_points(data,payload,today,person,actor):
@@ -140,7 +147,7 @@ def change_reward(data,payload,today,person,*,manage=False,approved=False):
         elif action=='edit':
             title=clean_title(payload.get('title')); cost=clean_cost(payload.get('cost'))
             terms=reward_terms({**row,**payload})
-            for k in ('kind','valid_from','valid_until'):row.pop(k,None)
+            for k in ('kind','valid_from','valid_until','cosmetic'):row.pop(k,None)
             row.update(title=title,cost=cost,**terms)
             if manage and 'approval_required' in payload:row['approval_required']=payload['approval_required'] is True
         elif action=='delete':
@@ -150,6 +157,7 @@ def change_reward(data,payload,today,person,*,manage=False,approved=False):
             if payload.get('confirmation')!='REDEEM_REWARD': raise ValueError('Einlösen muss ausdrücklich bestätigt werden.')
             if not available_on(row,today):raise ValueError('Reward unavailable')
             if current['available']<row['cost']: raise ValueError('Nicht genügend Punkte verfügbar.')
+            if row.get('cosmetic') and any(x.get('cosmetic')==row['cosmetic'] for x in history):raise ValueError('Cosmetic already unlocked')
             if len(history)>=MAX_REDEMPTIONS: raise ValueError('Einlösehistorie ist voll.')
             history.append({'id':uuid4().hex,'reward_id':row['id'],'title':row['title'],'cost':row['cost'],'date':today.isoformat(),**reward_terms(row)})
         else: raise ValueError('Unbekannte Aktion.')

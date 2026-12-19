@@ -16,7 +16,7 @@ ROLES=("legacy","member","child","guest","kiosk","display","blocked")
 RESTRICTED=frozenset(("child","guest","kiosk","display","blocked"))
 SHARED_ACTIONS=frozenset(("toggle","task_add","absence_add","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
-    "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard","pantry_thaw_reminder",
+    "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard","pantry_thaw_reminder","pantry_inventory",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield","recipe_cooked","recipe_cook_consume","recipe_bulk_edit","recipe_cookbook_add","recipe_cookbook_delete","recipe_food_add","recipe_food_edit","recipe_food_merge",
     "meal_prep_reminder","meal_add","meal_edit","meal_delete","meal_shop","meal_recipe_add","meal_batch_add",
     "list_add","list_edit","list_delete","store_add","store_edit","store_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
@@ -70,6 +70,8 @@ def can_endpoint(profile,endpoint,payload=None):
     if role=="blocked": return False
     if endpoint=="change" and not isinstance(p.get("action"),str): return False
     if role=="admin": return endpoint in SHARED_ENDPOINTS|ADMIN_ENDPOINTS
+    if role=="child" and endpoint=="reward" and p.get('action')=='child_progress_preferences':
+        return profile.get('child_dashboard') in ('adventure','explorer','teen')
     if role=="child" and endpoint=="reward" and p.get('action')=='mission_reply':
         return profile.get('child_dashboard') in ('adventure','explorer','teen') and p.get('op') in ('accept','decline')
     if role=="child" and endpoint=="reward":
@@ -232,14 +234,17 @@ def restricted_snapshot(data,today,profile,person):
         and settings.get('challenges_enabled') is True and settings.get('progress_mode')=='family'):
         from .challenges import challenge_summary
         summary=challenge_summary(data,today,person)
-        if summary['profile']:
-            progress['child_progress']={key:summary['profile'][key] for key in ('level','level_xp','next_level_xp')}
+        if summary['profile'] and summary['profile']['options'].get('participating',True):
+            progress['child_progress']={key:summary['profile'][key] for key in ('level','level_xp','next_level_xp','xp')}
+            progress['child_progress']['icons']=summary['profile'].get('icons',[])
+            progress['child_progress']['icon']=summary['profile']['options'].get('icon','photo')
+            progress['child_progress']['milestones']=[b['id'] for b in summary['profile'].get('catalog',[]) if b['unlocked'] and b['id'].startswith('tasks_')]
             progress['child_progress']['household_level']=summary['shared']['level']
-            progress['child_progress']['missions']=[{key:item[key] for key in ('id','title','current','target','status','end')}
-                for item in summary['missions'] if item['shared'] and item['status'] in ('proposed','active','waiting','completed')]
+            progress['child_progress']['missions']=[{key:item[key] for key in ('id','title','current','target','status','end','shared')}
+                for item in summary['missions'] if item['status'] in ('proposed','active','waiting','completed','paused')]
     return {**progress,**({"circles_enabled":True} if role in ("guest","child") and data.get("settings",{}).get("family_enabled") else {}),**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.81.7","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
-                           **({"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True),
+                           **({"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True and data.get('progress_preferences',{}).get(person,{}).get('participating',True)),
                                "child_family_plan_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("family_enabled") is True)} if role=="child" else {})},
             "protected":False,"settings_unlocked":False}
 

@@ -10,6 +10,7 @@ export const RULES_CSS = String.raw`
 :host .progress-photo[data-frame=gold]{outline-color:#bc8a26}
 :host .progress-photo[data-frame=blue]{outline-color:#4980b0}
 :host .progress-photo[data-frame=berry]{outline-color:#ac5480}
+:host .progress-photo[data-frame=aurora]{outline-color:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent)}
 :host .progress-feedback{position:fixed;inset:auto 12px calc(88px + env(safe-area-inset-bottom));width:fit-content;max-width:calc(100% - 24px);margin:auto;padding:10px 16px;box-sizing:border-box;background:var(--ink);color:var(--surface);border-radius:12px;z-index:20;pointer-events:none}
 :host .progress-detail{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
 :host .progress-detail progress{width:100%;max-width:100%}

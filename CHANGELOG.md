@@ -9,21 +9,21 @@ Switch between four calendar views and filter tasks and events together. Optiona
 ### New
 
 - **Progress:** Choose Minimal, Motivation or Family Game or switch progress off. Disable achievements, missions, seasonal suggestions, streaks and voluntary comparisons separately.
-- **Profile:** Track your experience, level and task badges.
+- **Profile:** Track your Hubits, everyday level and milestones.
 - **Household:** See your shared level and recorded achievements in Family Game.
-- **Weekly streaks:** Choose a personal target, pause when needed and optionally allow one missed week after four successful weeks.
+- **Streaks:** Choose daily, weekly or monthly targets, pause when needed and optionally allow a grace period.
 - **Routine streaks:** Track recurring tasks across recorded weeks in which they were scheduled.
 - **Missions:** Set a personal or shared task goal with a date range and optional room.
 - **Seasons:** Enable local mission suggestions and choose separately whether to include celebrations.
 - **Start page:** Pick from nine additional progress and reward widgets.
 - **Child dashboard:** Show personal progress and shared invitations in Family Game.
-- **Home Assistant:** Optionally share the household level through the weekly XP sensor and an event.
-- **XP:** Pool short tasks by person and day before rounding.
-- **XP:** Optionally credit 25% extra time each for high priority and covering another person.
-- **XP:** Optionally increase the XP requirement for each subsequent level and include agreed task difficulty and responsibility in the score.
-- **Achievements:** Review your achievements and feature one badge on your profile.
+- **Home Assistant:** Optionally share the household level through the weekly Hubits sensor and an event.
+- **Hubits:** Pool short tasks by person and day before rounding.
+- **Hubits:** Optionally credit 25% extra time each for high priority and covering another person.
+- **Hubits:** Optionally increase the Hubits requirement for each subsequent level and include agreed task difficulty and responsibility in the score.
+- **Milestones:** Review your milestones and feature one badge on your profile.
 - **Avatars:** Use an unlocked local icon or your existing photo.
-- **History:** Check XP and points for up to 100 of your completed tasks.
+- **History:** Check Hubits and points for up to 100 of your completed tasks.
 - **Goal suggestions:** Get a weekly goal suggestion based on open tasks.
 - **Missions:** Replace an active personal mission and keep the previous one in your history.
 - **Missions:** Set goals based on recorded cooking, meal planning, stock use or maintenance.
@@ -33,6 +33,16 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Feedback:** Opt into brief in-app success messages and configure quiet hours.
 - **Home Assistant:** Give separate permission to share progress events with automations.
 - **Automations:** Generate optional Companion App notification and light scene recipes for household milestones without creating automations automatically.
+
+- **Progress hub:** Hubits replace the former term XP. Existing values are preserved and remain separate from redeemable reward points.
+- **Hubits bonuses:** Agree on optional weekly goal and streak bonuses, with traceable credits separate from reward points.
+- **Everyday level:** Configure titles and thresholds centrally in German and English.
+- **Missions:** Choose a day, week, month, season or a period of up to 366 days. Administrators can set a shared bonus and custom milestone badges.
+- **Pantry:** Confirm a stock review after checking all lots at the selected location.
+- **Milestones:** Record morning and evening routines, cooking, stock reviews and documented projects. Private financial milestones stay in your own household book.
+- **Profiles:** Redeem cosmetic avatar items or a profile frame. Children see their own invitations and can select unlocked avatars.
+- **Seasons:** Choose the permitted seasonal mission suggestions individually.
+- **Notifications:** Enable neutral success notices through your existing Companion App reminder service.
 
 ### Improved
 
@@ -45,7 +55,7 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Rewards:** Archive and restore offers.
 - **Balance:** Authorised administrators can correct point balances with a reason, including for linked members through user management.
 - **Statistics:** Compare the last three calendar years by week start.
-- **Help:** The tour and FAQ explain filters, XP and missions.
+- **Help:** The tour and FAQ explain filters, Hubits and missions.
 - **Month:** Choose a date in the seven-column grid to see events and saved tasks below it, even without a calendar integration.
 - **List views:** See authorized tasks alongside events, including in the grouped-by-source view.
 - **Missions:** Count the actual completion day of newly completed tasks, including recovered overdue tasks.
@@ -58,7 +68,7 @@ Switch between four calendar views and filter tasks and events together. Optiona
 ### Under the hood
 
 - **Backup:** Retains reward requests and cancels pending requests on restore to prevent repeat approvals.
-- **Migration:** New occurrences separate XP from spendable points. Previous gross earnings are preserved.
+- **Migration:** New occurrences separate Hubits from spendable points. Previous gross earnings are preserved.
 - **Backup:** Full backups include missions and progress preferences.
 - **Archive:** Preserve routine identities and recorded completion days; older settings snapshots remain restore-compatible.
 - **Tests:** Additional checks cover concurrent redemptions and repeated task completions.

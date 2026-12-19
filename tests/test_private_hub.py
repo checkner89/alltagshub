@@ -100,6 +100,21 @@ class PrivateHubTests(unittest.TestCase):
         self.m("family",area="event",action="stop",id=timer["id"],profile_id=self.child,revision=r["revision"])
         self.assertFalse(self.m("family",area="event",action="stop",id=timer["id"],profile_id=self.child,revision=r["revision"]))
 
+    def test_finance_milestones_stay_in_owner_book_and_backup(self):
+        self.m('finance',area='plan',collection='budgets',action='add',book_id=self.book,revision=0,id=uuid4().hex,title='Food',category='Food',month='2026-11',amount=10000)
+        self.m('finance',area='plan',collection='goals',action='add',book_id=self.book,revision=1,id=uuid4().hex,title='Goal',amount=1000,saved=1000)
+        self.m('finance',action='share',id=self.book,revision=2,members=['partner'])
+        review=dict(area='budget_review',action='review',book_id=self.book,revision=3,month='2026-11',confirmation='BUDGET_REVIEWED')
+        with self.assertRaises(PermissionError):self.m('finance',user='partner',**review)
+        self.assertTrue(self.m('finance',**review))
+        self.assertFalse(self.m('finance',**{**review,'revision':4}))
+        self.assertTrue(self.detail('finance',self.book)['budget_reviewed'])
+        self.assertNotIn('private_milestones',self.detail('finance',self.book,'partner'))
+        self.assertNotIn('budget_reviews',self.detail('finance',self.book,'partner'))
+        doc=hub.export_record(self.data,'finance','parent',self.book)
+        new=hub.restore_record(self.data,'finance','parent',self.users,doc,self.now)
+        self.assertTrue(self.detail('finance',new)['budget_reviewed'])
+
     def test_finance_pro_projection_is_scoped_and_read_only(self):
         for month in (8, 9, 10, 11):
             self.m("finance",area="entry",action="add",id=uuid4().hex,book_id=self.book,

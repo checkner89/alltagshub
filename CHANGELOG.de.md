@@ -9,21 +9,21 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 ### Neu
 
 - **Fortschritt:** Wähle Minimal, Motivation oder Family Game oder schalte den Bereich aus. Erfolge, Missionen, saisonale Vorschläge, Wochenserien und freiwillige Vergleiche kannst du auch separat abschalten.
-- **Profil:** Verfolge deine Erfahrung, Stufe und Aufgabenabzeichen.
+- **Profil:** Verfolge deine Hubits, dein Alltagslevel und deine Meilensteine.
 - **Haushalt:** Sieh in Family Game eure gemeinsame Stufe und dokumentierte Erfolge.
-- **Wochenserie:** Wähle ein persönliches Ziel, pausiere bei Bedarf und aktiviere auf Wunsch eine Kulanzwoche nach vier erfolgreichen Wochen.
+- **Erfolgsserie:** Wähle tägliche, wöchentliche oder monatliche Ziele, pausiere bei Bedarf und nutze optional eine Kulanzregel.
 - **Routinenserien:** Verfolge Erfolge wiederkehrender Aufgaben anhand der gespeicherten, eingeplanten Wochen.
 - **Missionen:** Vereinbare ein persönliches oder gemeinsames Aufgabenziel mit einem Zeitraum und optionalem Raum.
 - **Saison:** Aktiviere lokale Missionsvorschläge und wähle separat, ob Feiertage dazugehören.
 - **Startseite:** Wähle aus neun zusätzlichen Widgets für Fortschritt und Belohnungen.
 - **Kinderdashboard:** Zeige in Family Game den eigenen Fortschritt und gemeinsame Einladungen.
-- **Home Assistant:** Gib die Haushaltsstufe auf Wunsch für den Wochen-XP-Sensor und ein Ereignis frei.
-- **XP:** Bündelt die Zeit kurzer Aufgaben je Person und Tag vor dem Runden.
-- **XP:** Rechnet auf Wunsch je 25 % zusätzliche Zeit für hohe Priorität und Vertretung an.
-- **XP:** Erhöhe auf Wunsch den XP-Bedarf je weiterer Stufe und berücksichtige vereinbarte Schwierigkeit und Verantwortung bei der Wertung.
-- **Erfolge:** Sieh im Profil, was du erreicht hast, und wähle ein Abzeichen zum Hervorheben.
+- **Home Assistant:** Gib die Haushaltsstufe auf Wunsch für den Wochen-Hubits-Sensor und ein Ereignis frei.
+- **Hubits:** Bündelt die Zeit kurzer Aufgaben je Person und Tag vor dem Runden.
+- **Hubits:** Rechnet auf Wunsch je 25 % zusätzliche Zeit für hohe Priorität und Vertretung an.
+- **Hubits:** Erhöhe auf Wunsch den Hubits-Bedarf je weiterer Stufe und berücksichtige vereinbarte Schwierigkeit und Verantwortung bei der Wertung.
+- **Meilensteine:** Sieh im Profil, was du erreicht hast, und wähle ein Abzeichen zum Hervorheben.
 - **Profilbilder:** Wähle ein freigeschaltetes lokales Symbol oder dein bisheriges Foto.
-- **Verlauf:** Prüfe XP und Punkte für bis zu 100 eigene erledigte Aufgaben.
+- **Verlauf:** Prüfe Hubits und Punkte für bis zu 100 eigene erledigte Aufgaben.
 - **Zielvorschläge:** Lass dir ein Wochenziel aus offenen Aufgaben vorschlagen.
 - **Missionen:** Ersetze eine laufende persönliche Mission und behalte die alte im Verlauf.
 - **Missionen:** Nutze auch erfasste Koch-, Planungs-, Vorrats- und Wartungsaktivitäten als Ziel.
@@ -33,6 +33,16 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Rückmeldungen:** Aktiviere auf Wunsch dezente Hinweise in der App und konfiguriere Ruhezeiten.
 - **Home Assistant:** Gib persönliche Erfolgsmeldungen separat für Automationen frei.
 - **Automationen:** Erstelle YAML-Vorlagen für optionale Companion-App-Meldungen und Lichtszenen bei Haushaltsmeilensteinen, ohne automatisch Automationen anzulegen.
+
+- **Erfolgswelt:** Hubits ersetzen den bisherigen Begriff XP. Ihr vorhandener Wert bleibt erhalten und ist von einlösbaren Belohnungspunkten getrennt.
+- **Hubits-Boni:** Vereinbart optional einen Bonus für Wochenziele und Erfolgsserien. Gutschriften sind nachvollziehbar und unabhängig von Belohnungspunkten.
+- **Alltagslevel:** Legt Titel und Schwellen zentral in Deutsch und Englisch fest.
+- **Missionen:** Wähle Tag, Woche, Monat, Saison oder einen Zeitraum bis 366 Tage. Adminpersonen können einen gemeinsamen Bonus und individuelle Meilensteinabzeichen festlegen.
+- **Vorräte:** Bestätige eine Inventur nach Prüfung aller Bestände des gewählten Lagerorts.
+- **Meilensteine:** Erfasse Morgen- und Abendroutinen, Kochaktivitäten, Inventuren und belegte Projekte. Private Finanzmeilensteine bleiben im eigenen Haushaltsbuch.
+- **Profile:** Löse kosmetische Avatar-Elemente oder einen Profilrahmen ein. Kinder sehen ihre eigenen Einladungen und können freigeschaltete Avatare wählen.
+- **Saison:** Wähle die erlaubten saisonalen Missionsvorschläge einzeln.
+- **Benachrichtigungen:** Aktiviere neutrale Erfolgsmeldungen über deinen vorhandenen Companion-App-Erinnerungsdienst.
 
 ### Verbessert
 
@@ -45,7 +55,7 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Belohnungen:** Archiviere Angebote und stelle sie wieder her.
 - **Guthaben:** Korrigiere als berechtigte Adminperson Guthaben mit Begründung, auch für verknüpfte Mitglieder in der Benutzerverwaltung.
 - **Statistik:** Vergleiche zusätzlich die letzten drei Kalenderjahre nach Wochenbeginn.
-- **Hilfe:** Tour und FAQ erklären Filter, XP und Missionen.
+- **Hilfe:** Tour und FAQ erklären Filter, Hubits und Missionen.
 - **Monat:** Wähle im Sieben-Tage-Raster ein Datum, um Termine und gespeicherte Aufgaben darunter zu sehen, auch ohne Kalenderintegration.
 - **Listenansichten:** Sieh berechtigte Aufgaben neben Terminen, auch in der Gruppierung nach Kalenderquelle.
 - **Missionen:** Neu erledigte Aufgaben zählen anhand des tatsächlichen Abschlusstages, auch nachgeholte Aufgaben.
@@ -58,7 +68,7 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 ### Technisches
 
 - **Sicherung:** Erhält Belohnungsanfragen und zieht beim Wiederherstellen offene Anfragen zurück, um doppelte Freigaben zu vermeiden.
-- **Migration:** Neue Ausführungen trennen XP von einlösbaren Punkten. Bisherige Bruttowerte bleiben erhalten.
+- **Migration:** Neue Ausführungen trennen Hubits von einlösbaren Punkten. Bisherige Bruttowerte bleiben erhalten.
 - **Sicherung:** Die vollständige Sicherung enthält Missionsdaten und Fortschrittsoptionen.
 - **Archiv:** Erhält Routineidentitäten und erfasste Abschlusstage; ältere Einstellungssicherungen bleiben wiederherstellbar.
 - **Prüfungen:** Parallele Einlösungen und wiederholte Aufgabenabschlüsse werden zusätzlich getestet.
