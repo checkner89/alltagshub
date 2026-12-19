@@ -37,11 +37,12 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Progress hub:** Hubits replace the former term XP. Existing values are preserved and remain separate from redeemable reward points.
 - **Hubits bonuses:** Agree on optional weekly goal and streak bonuses, with traceable credits separate from reward points.
 - **Everyday level:** Configure titles and thresholds centrally in German and English.
-- **Missions:** Choose a day, week, month, season or a period of up to 366 days. Administrators can set a shared bonus and custom milestone badges.
+- **Missions:** Choose a day, week, month, season or a period of up to 366 days. Administrators can set a shared bonus and repeatable custom milestone badges.
 - **Pantry:** Confirm a stock review after checking all lots at the selected location.
 - **Meal plan:** Record fully planned weekly menus and confirm actual use of leftovers.
 - **Milestones:** Record morning and evening routines, cooking, stock reviews and documented projects, completed room weeks and reached weekly goals, including after archiving. Private financial milestones stay in your own household book.
-- **Profiles:** Redeem cosmetic avatar items or a profile frame. Children see their own invitations and can select unlocked avatars.
+- **Reward world:** Distribute a shared catalog offer to selected members with separate balances and approvals.
+- **Profiles:** Redeem cosmetic avatar items or a profile frame. Children see their own invitations and can select unlocked avatars. The demo uses the production child dashboard with fictional data.
 - **Seasons:** Choose the permitted seasonal mission suggestions individually.
 - **Notifications:** Enable neutral success notices through your existing Companion App reminder service.
 

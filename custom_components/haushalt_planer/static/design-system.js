@@ -895,7 +895,7 @@ export function missionPanel(panel,t,esc,format){
  const seasonal=d.challenges.seasonal;
  const titles={newyear:t('Ordnung zum Jahresstart','Fresh start in January'),spring:t('Frühjahrsputz','Spring clean'),summer:t('Sommer vorbereiten','Get ready for summer'),autumn:t('Herbstvorbereitung','Prepare for autumn'),yearend:t('Jahresabschluss','Year-end tidy-up'),halloween:t('Halloween vorbereiten','Get ready for Halloween'),advent:t('Advent vorbereiten','Prepare for Advent'),christmas:t('Weihnachten vorbereiten','Get ready for Christmas'),easter:t('Ostern vorbereiten','Get ready for Easter')};
  const suggestion=seasonal&&titles[seasonal.id]&&!d.challenges.missions.some(m=>m.title===titles[seasonal.id]&&m.end===seasonal.end);
- const labels={accept:t('Annehmen','Accept'),decline:t('Ablehnen','Decline'),pause:t('Pausieren','Pause'),resume:t('Fortsetzen','Resume'),cancel:t('Beenden','End'),create:t('Starten','Start')};
+ const labels={accept:t('Annehmen','Accept'),decline:t('Ablehnen','Decline'),pause:t('Pausieren','Pause'),resume:t('Fortsetzen','Resume'),cancel:t('Beenden','End'),repeat:t('Erneut starten','Repeat mission'),create:t('Starten','Start')};
  const states={active:t('Aktiv','Active'),paused:t('Pausiert','Paused'),ended:t('Beendet','Ended'),cancelled:t('Beendet','Ended'),completed:t('Geschafft','Completed'),declined:t('Abgelehnt','Declined'),proposed:t('Einladung','Invitation'),waiting:t('Auf Zusagen warten','Waiting for replies')};
  const action=(op,id='')=>`<button type="button" data-action="progress-mission" data-op="${op}" data-id="${esc(id)}">${labels[op]}</button>`;
  const metrics={rooms:t('Vollständig erledigte Raumwochen','Completed room weeks'),team_goals:t('Gemeinsame erreichte Wochenziele','Shared weekly goals reached'),morning:t('Morgenroutinen','Morning routines'),evening:t('Abendroutinen','Evening routines'),cooking:t('Kochaktivitäten','Cooking activities'),inventory:t('Bestätigte Vorratsinventuren','Confirmed stock reviews'),projects:t('Abgeschlossene Projekte','Completed projects'),leftovers:t('Tage mit eingeplanten Resten','Days with planned leftovers'),leftover_use:t('Bestätigte Restetage','Confirmed leftover days'),weekly_menu:t('Geplante Wochenmenüs','Planned weekly menus'),shopping:t('Tage mit abgeschlossener Einkaufsliste','Days with a completed shopping list'),tasks:t('Aufgaben','Tasks'),priority:t('Aufgaben mit hoher Priorität','High-priority tasks'),substitute:t('Vertretungen','Substitutions'),recipes:t('Erstmals gekochte Rezepte','Recipes cooked for the first time'),menu:t('Tage mit Essensplan','Days with meal plans'),stock:t('Tage mit Vorratsverbrauch','Days using pantry stock'),maintenance:t('Wartungen','Maintenance jobs')};
@@ -904,7 +904,7 @@ export function missionPanel(panel,t,esc,format){
  const plan=d.challenges.suggestion;
  const replaceable=d.challenges.missions.filter(m=>!m.organizer_only&&!m.shared&&['active','paused'].includes(m.status));
  const missions=d.challenges.missions.map(m=>{
-  const controls=m.organizer_only&&!admin?[]:{waiting:['cancel'],proposed:['accept','decline'],active:['pause','cancel'],paused:['resume','cancel']}[m.status]||[];
+  const controls=m.organizer_only&&!admin?[]:{waiting:['cancel'],proposed:['accept','decline'],active:['pause','cancel'],paused:['resume','cancel'],completed:m.repeatable&&!m.repeated&&(admin||!m.shared&&!m.bonus_xp&&!m.bonus_points)?['repeat']:[]}[m.status]||[];
   return `<article class="challenge-goal"><div class="head"><strong>${esc(m.title)}</strong><small>${states[m.status]||''}</small></div>
   <small>${metrics[m.metric]||metrics.tasks} · ${format(m.start)} – ${format(m.end)} · ${m.current} / ${m.target}</small>
   ${panel.goalProgress(m.current,m.target,m.title)}
@@ -934,6 +934,7 @@ export function missionPanel(panel,t,esc,format){
  <label>${t('Beschreibung des Erfolgs (optional)','Achievement description (optional)')}<input data-mission="description" maxlength="250"></label>
  <label>${t('Seltenheit','Rarity')}<select data-mission="rarity">${[t('Gewöhnlich','Common'),t('Ungewöhnlich','Uncommon'),t('Selten','Rare'),t('Episch','Epic'),t('Legendär','Legendary')].map((r,i)=>`<option value="${i}" ${i===2?'selected':''}>${r}</option>`).join('')}</select></label>
  <label class="checkline"><input type="checkbox" data-mission="hidden">${t('Abzeichen erst bei Erfolg zeigen','Reveal badge on completion')}</label>
+ <label class="checkline"><input type="checkbox" data-mission="repeatable">${t('Nach Abschluss erneut startbar','Can be repeated after completion')}</label>
  <label>${t('Belohnung nach Absprache','Agreed reward')}<input data-mission="reward" maxlength="120"></label>
  ${admin?`<label>${t('Hubits-Bonus insgesamt','Total Hubits bonus')}<input data-mission="bonus_xp" type="number" min="0" max="1000" value="0" required></label>${d.preferences?.rewards_enabled?`<label>${t('Belohnungspunkte insgesamt','Total reward points')}<input data-mission="bonus_points" type="number" min="0" max="1000" value="0" required></label>`:''}<small>${t('Gemeinsame Boni werden unter den bestätigten Teilnehmenden aufgeteilt.','Shared bonuses are divided among confirmed participants.')}</small>`:''}
  ${admin?`<label class="checkline"><input type="checkbox" data-include-self checked>${t('Ich nehme teil','I am participating')}</label>`:''}
@@ -988,6 +989,7 @@ export async function missionAction(panel,button,t){
    if(!await panel.confirmDialog(t('Bisherige Mission beenden und neue starten?','End the previous mission and start a new one?')))return;
   }
  }
+ if(op==='repeat'&&!await panel.confirmDialog(t('Eine neue Mission im gleichen Zeitraum nach Ende der bisherigen Mission anlegen?','Create a new mission of the same duration after the previous mission ends?')))return;
  if(op==='cancel'&&!await panel.confirmDialog(t('Mission beenden?','End mission?')))return;
  panel.busy=true;
  const epoch=panel.accessEpoch;
@@ -1044,6 +1046,7 @@ export function demoProgressPanel(host,t,dayAt){
     state.missions.push({...x,id:'sample'+state.missions.length,status:'active'});return;
    }
    const row=state.missions.find(m=>m.id===x.id);if(!row)throw Error('Mission');
+   if(x.op==='repeat'){const original=host.demoMissionState().find(m=>m.id===x.id);if(!original?.completed_on||!row.repeatable||state.missions.some(m=>m.repeated_from===row.id))throw Error('Mission');const start=dayAt(row.end,1),duration=Math.round((Date.parse(row.end)-Date.parse(row.start))/86400000);state.missions.push({...row,id:'sample'+state.missions.length,repeated_from:row.id,start,end:dayAt(start,duration),status:'active'});return}
    row.status={pause:'paused',resume:'active',cancel:'cancelled'}[x.op]||row.status;
   },load:async()=>{if(host.demoActive&&host.demoState===state)host.render()}};
 }

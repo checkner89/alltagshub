@@ -37,11 +37,12 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Erfolgswelt:** Hubits ersetzen den bisherigen Begriff XP. Ihr vorhandener Wert bleibt erhalten und ist von einlösbaren Belohnungspunkten getrennt.
 - **Hubits-Boni:** Vereinbart optional einen Bonus für Wochenziele und Erfolgsserien. Gutschriften sind nachvollziehbar und unabhängig von Belohnungspunkten.
 - **Alltagslevel:** Legt Titel und Schwellen zentral in Deutsch und Englisch fest.
-- **Missionen:** Wähle Tag, Woche, Monat, Saison oder einen Zeitraum bis 366 Tage. Adminpersonen können einen gemeinsamen Bonus und individuelle Meilensteinabzeichen festlegen.
+- **Missionen:** Wähle Tag, Woche, Monat, Saison oder einen Zeitraum bis 366 Tage. Adminpersonen können einen gemeinsamen Bonus und individuelle, wiederholbare Meilensteinabzeichen festlegen.
 - **Vorräte:** Bestätige eine Inventur nach Prüfung aller Bestände des gewählten Lagerorts.
 - **Essensplan:** Erfasse vollständig geplante Wochenmenüs und bestätige tatsächlich verwendete Reste.
 - **Meilensteine:** Erfasse Morgen- und Abendroutinen, Kochaktivitäten, Inventuren und belegte Projekte sowie vollständig erledigte Raumwochen und erreichte Wochenziele, auch nach Archivierung. Private Finanzmeilensteine bleiben im eigenen Haushaltsbuch.
-- **Profile:** Löse kosmetische Avatar-Elemente oder einen Profilrahmen ein. Kinder sehen ihre eigenen Einladungen und können freigeschaltete Avatare wählen.
+- **Belohnungswelt:** Verteile ein gemeinsames Katalogangebot an ausgewählte Mitglieder mit getrennten Guthaben und Freigaben.
+- **Profile:** Löse kosmetische Avatar-Elemente oder einen Profilrahmen ein. Kinder sehen ihre eigenen Einladungen und können freigeschaltete Avatare wählen. Die Demo zeigt das produktive Kinderdashboard mit fiktiven Daten.
 - **Saison:** Wähle die erlaubten saisonalen Missionsvorschläge einzeln.
 - **Benachrichtigungen:** Aktiviere neutrale Erfolgsmeldungen über deinen vorhandenen Companion-App-Erinnerungsdienst.
 

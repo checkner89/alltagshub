@@ -69,7 +69,7 @@ from .snapshot import snapshot
 from . import connected_household
 from .insights import project_insights
 from .read_cache import ReadCache
-from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points
+from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points,distribute_reward
 from .child_wallet import wallet_view,change_wallet
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
 from . import private_hub, ai_assistant, access_policy as policy
@@ -1694,6 +1694,27 @@ async def ws_reward(hass,connection,msg):
                     change_wallet(candidate,{**p,'action':operation},account,person,today,admin)
                     result=wallet_view(candidate,account,person,today)
                     await rt['policy_store'].async_save(candidate); rt['policy']=candidate
+            elif action=='catalog_group_add':
+                if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(current.get('settings',{}).get('password_hash'))):raise PermissionError()
+                ids=p.get('target_ids')
+                if not isinstance(ids,list) or not 2<=len(ids)<=30 or not all(isinstance(uid,str) for uid in ids) or len(set(ids))!=len(ids) or p.get('user_id') not in ids:raise ValueError('Choose distinct recipients')
+                targets=[];selected=None
+                for uid in ids:
+                    recipient=await hass.auth.async_get_user(uid)
+                    if not policy.valid_user(recipient):raise PermissionError()
+                    role=policy.profile_for(rt['policy'],recipient)
+                    child=role['role']=='child'
+                    if role['role'] not in ('legacy','member','child') or child and role.get('child_dashboard') not in ('adventure','explorer','teen'):raise PermissionError()
+                    recipient_person=linked_person(hass,current,recipient)
+                    if not recipient_person:raise PermissionError()
+                    targets.append((recipient_person,child))
+                    if uid==p['user_id']:selected=(recipient_person,child)
+                data=deepcopy(current)
+                await hass.async_add_executor_job(distribute_reward,data,p,today,targets)
+                data['revision']+=1
+                result=(child_reward_summary if selected[1] else adult_reward_summary)(data,today,p['user_id'],selected[0],True)
+                await rt['store'].async_save(data);rt['data']=data
+                publish_metrics(hass,rt)
             elif action in ('child_read','child_request','child_cancel','child_admin_read','child_admin_add','child_admin_edit','child_admin_delete','child_admin_archive','child_admin_restore','child_admin_adjust','child_admin_approve','child_admin_reject'):
                 admin=action.startswith('child_admin_')
                 if admin:

@@ -658,6 +658,9 @@ def clean_missions(items):
             raise ValueError('Invalid goal period')
         rarity=item.get('rarity',2)
         hidden=item.get('hidden',False)
+        repeatable=item.get('repeatable',False)
+        repeated_from=text('repeated_from',64)
+        if type(repeatable) is not bool or repeated_from==rid:raise ValueError('Invalid repeat rule')
         bonus_xp,bonus_points=item.get('bonus_xp',0),item.get('bonus_points',0)
         if type(rarity) is not int or not 0<=rarity<=4 or type(hidden) is not bool:raise ValueError('Invalid achievement')
         if any(type(n) is not int or not 0<=n<=1000 for n in (bonus_xp,bonus_points)):raise ValueError('Invalid mission bonus')
@@ -671,10 +674,15 @@ def clean_missions(items):
                 raise ValueError('Invalid mission history')
         if metric not in MISSION_TYPES or (metric in MISSION_MODULES and (text('room',240) or archived)):
             raise ValueError('Invalid goal type')
-        result.append(dict(metric=metric,period=period,rarity=rarity,hidden=hidden,badge=text('badge',60),description=text('description',250),id=rid,title=text('title',80,True),start=start.isoformat(),end=end.isoformat(),
+        result.append(dict(metric=metric,period=period,rarity=rarity,hidden=hidden,repeatable=repeatable,repeated_from=repeated_from,badge=text('badge',60),description=text('description',250),id=rid,title=text('title',80,True),start=start.isoformat(),end=end.isoformat(),
                            room=text('room',240),reward=text('reward'),participants=list(participants),
                            status=status,target=target,accepted=list(accepted),pauses=list(pauses),archived=archived,
                            bonus_xp=bonus_xp,bonus_points=bonus_points,awarded_on=awarded,award_history=list(award_history),created_by=text('created_by',240)))
+    parents={row['id']:row for row in result}
+    origins=[row['repeated_from'] for row in result if row['repeated_from']]
+    if len(origins)!=len(set(origins)) or any(origin not in parents or not parents[origin]['repeatable'] for origin in origins):raise ValueError('Invalid repeat history')
+    for row in result:
+        if row['repeated_from'] and parents[row['repeated_from']]['end']>=row['start']:raise ValueError('Overlapping mission repeats')
     return result
 
 def mission_count(mission,rows,until=None):
@@ -715,6 +723,7 @@ def mission_views(data,today,person,retained,only=None):
                      {'status':status,'current':count,'shared':len(item['participants'])>1,
                       'badge':item.get('badge',''),'metric':metric,'period':item.get('period','custom'),'rarity':item.get('rarity',2),
                       'hidden':item.get('hidden',False),'description':item.get('description',''),
+                      'repeatable':item.get('repeatable',False),'repeated':any(m.get('repeated_from')==item['id'] for m in data.get('missions',[])),
                       'bonus_xp':item.get('bonus_xp',0),'bonus_points':item.get('bonus_points',0),'completed_on':item.get('awarded_on') or None,
                       'award_history':item.get('award_history',[]),'organizer_only':organizer})
     return views
@@ -792,7 +801,7 @@ def change_mission(data,payload,today,person,admin=False):
         if payload.get('bonus_points',0) and not cfg['rewards_enabled']:raise PermissionError()
         proposal=clean_missions([{**{k:payload.get(k,'') for k in ('title','start','end','room','target','reward')},
             'metric':payload.get('metric','tasks'),'badge':payload.get('badge',''),'period':payload.get('period','custom'),
-            'rarity':payload.get('rarity',2),'hidden':payload.get('hidden',False),'description':payload.get('description',''),
+            'rarity':payload.get('rarity',2),'hidden':payload.get('hidden',False),'repeatable':payload.get('repeatable',False),'description':payload.get('description',''),
             'bonus_xp':payload.get('bonus_xp',0),'bonus_points':payload.get('bonus_points',0),
             'created_by':person,'id':uuid4().hex,'status':'active' if members==[person] else 'proposed','participants':members,'accepted':[person] if person in members else []}])[0]
         if not set(members)<=known or (members!=[person] and not admin): raise PermissionError()
@@ -810,6 +819,21 @@ def change_mission(data,payload,today,person,admin=False):
             if not view or view[0]['status'] not in ('active','paused'):raise ValueError('Mission not replaceable')
             previous['status']='cancelled'
         missions.append(proposal)
+    elif action=='repeat':
+        item=next((m for m in missions if m['id']==payload.get('id')),None)
+        if not item or (person not in item['participants'] and person!=item['created_by']) or not data.get('progress_preferences',{}).get(person,{}).get('participating',True):raise PermissionError()
+        if (len(item['participants'])>1 or item['bonus_xp'] or item['bonus_points'] or person not in item['participants']) and not admin:raise PermissionError()
+        if not item['repeatable'] or not item['awarded_on'] or any(m['repeated_from']==item['id'] for m in missions):raise ValueError('Mission is not repeatable')
+        if not set(item['participants'])<=known or item['bonus_points'] and not cfg['rewards_enabled']:raise PermissionError()
+        module=MISSION_MODULES.get(item['metric'])
+        if module and not cfg[module]:raise PermissionError()
+        if item['room'] and not any(r['id']==item['room'] for r in data.get('rooms',[])):raise ValueError('Unknown room')
+        start=max(today,date.fromisoformat(item['end'])+timedelta(days=1))
+        end=start+(date.fromisoformat(item['end'])-date.fromisoformat(item['start']))
+        members=item['participants']
+        missions.append({**item,'id':uuid4().hex,'repeated_from':item['id'],'created_by':person,'start':start.isoformat(),'end':end.isoformat(),
+                         'status':'active' if members==[person] else 'proposed','accepted':[person] if person in members else [],
+                         'pauses':[],'archived':0,'awarded_on':'','award_history':[]})
     else:
         item=next((m for m in missions if m['id']==payload.get('id')),None)
         if not item or (person not in item['participants'] and not (admin and item.get('created_by')==person and action in ('pause','resume','cancel'))) or (len(item['participants'])>1 and not admin and action not in ('accept','decline','cancel')):

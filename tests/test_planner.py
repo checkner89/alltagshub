@@ -2159,6 +2159,51 @@ class Progress817Tests(unittest.TestCase):
         self.assertIn('reward is now available',jobs[0]['message'])
         self.assertNotIn('Private title',jobs[0]['message'])
 
+    def test_repeatable_custom_milestone_has_new_nonoverlapping_period(self):
+        from household_test.challenges import change_mission,reconcile_missions
+        from household_test.backup import validated,export_data
+        change_mission(self.data,dict(op='create',title='Kitchen',revision=0,target=1,participants=['a'],
+            start=self.key,end=self.key,period='daily',badge='Kitchen pro',repeatable=True,bonus_xp=25),self.today,'a',True)
+        original=self.data['missions'][0]['id']
+        request=dict(op='repeat',id=original,revision=0)
+        with self.assertRaises(ValueError):change_mission(self.data,request,self.today,'a',True)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        reconcile_missions(self.data,self.today)
+        with self.assertRaises(PermissionError):change_mission(self.data,request,self.today,'a')
+        change_mission(self.data,request,self.today,'a',True)
+        another=self.data['missions'][1]
+        self.assertEqual(another['repeated_from'],original)
+        self.assertEqual(another['start'],(self.today+timedelta(days=1)).isoformat())
+        self.assertFalse(another['awarded_on'])
+        self.assertEqual(self.summary()['profile']['xp'],28)
+        self.assertFalse(reconcile_missions(self.data,self.today))
+        with self.assertRaises(ValueError):change_mission(self.data,request,self.today,'a',True)
+        self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['missions'],self.data['missions'])
+
+    def test_group_reward_catalog_keeps_independent_balances_and_atomic_validation(self):
+        from household_test.rewards import distribute_reward,reward_summary,change_reward
+        from household_test.backup import validated,export_data
+        payload=dict(revision=0,title='Family film',cost=100,kind='family',approval_required=False)
+        self.data['progress_preferences']={'b':{'participating':False}}
+        with self.assertRaises(ValueError):distribute_reward(self.data,payload,self.today,[('a',False),('b',True)])
+        self.assertFalse(self.data.get('reward_shop'))
+        self.data['progress_preferences']['b']['participating']=True
+        group=distribute_reward(self.data,payload,self.today,[('a',False),('b',True)])
+        a=reward_summary(self.data,self.today,'a')['rewards'][0]
+        b=reward_summary(self.data,self.today,'b')['rewards'][0]
+        self.assertEqual(a['catalog_group'],group)
+        self.assertEqual(b['catalog_group'],group)
+        self.assertNotEqual(a['id'],b['id'])
+        self.assertFalse(a['approval_required'])
+        self.assertTrue(b['approval_required'])
+        planner.complete_checked(self.data,self.row,True,self.today)
+        change_reward(self.data,dict(action='redeem',id=a['id'],revision=0,confirmation='REDEEM_REWARD'),self.today,'a')
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],25)
+        self.assertEqual(reward_summary(self.data,self.today,'b')['available'],0)
+        self.assertEqual(self.summary()['profile']['xp'],3)
+        restored=validated(export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(restored['reward_shop'],self.data['reward_shop'])
+
     def test_credit_is_per_instance_and_independent_of_redemption(self):
         from household_test.rewards import reward_summary,change_reward
         for state in [True,True,False,True]:

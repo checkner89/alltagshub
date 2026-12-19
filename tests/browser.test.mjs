@@ -3127,6 +3127,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
      window.calls.push({type:t,payload:v});const shop=window.managedShop;
      if(v.action==='adult_admin_add'){shop.rewards=[{id:'offer',title:v.title,cost:v.cost,managed:true,approval_required:v.approval_required,kind:v.kind}];shop.revision++}
      if(v.action==='adult_admin_archive'){shop.archived=shop.rewards;shop.rewards=[];shop.revision++}
+     if(v.action==='catalog_group_add'){shop.rewards=[{id:'group-offer',title:v.title,cost:v.cost,managed:true,catalog_group:'group',approval_required:true,kind:v.kind}];shop.revision++}
      return structuredClone(shop);
     };p.render();
    },lang);
@@ -3143,6 +3144,17 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await panel.getByRole('button',{name:lang==='de'?'Archivieren':'Archive',exact:true}).click();
    await panel.getByText(lang==='de'?'Archiv':'Archive',{exact:true}).click();
    await panel.getByRole('button',{name:lang==='de'?'Wiederherstellen':'Restore',exact:true}).waitFor();
+   await page.evaluate(()=>{const p=window.panel;p.accessAdmin.profiles.push({id:'child-fixture',name:'Mia',role:'child',child_dashboard:'adventure',avatar:'default'});p.render()});
+   const group=page.locator('[data-access-user="member-fixture"] .child-reward-panel');
+   if(await group.getAttribute('open')===null)await group.locator('summary').first().click();
+   await group.getByRole('textbox',{name:lang==='de'?'Belohnung':'Reward',exact:true}).fill('Family trip');
+   await group.getByRole('combobox',{name:lang==='de'?'Art':'Type',exact:true}).selectOption('family');
+   await group.getByText(lang==='de'?'Weitere Personen aus dem Haushalt auswählen':'Choose additional household members',{exact:true}).click();
+   await group.getByRole('checkbox',{name:'Mia',exact:true}).check();
+   await group.getByRole('button',{name:lang==='de'?'Belohnung hinzufügen':'Add reward',exact:true}).click();
+   await group.getByText('Family trip',{exact:true}).waitFor();
+   const batch=await page.evaluate(()=>window.calls.find(x=>x.payload?.action==='catalog_group_add').payload);
+   assert.deepEqual(batch.target_ids,['member-fixture','child-fixture']);assert.equal(batch.kind,'family');
    await noOverflow(page);assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
@@ -3178,9 +3190,11 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     await page.setViewportSize(original);
    }
    await page.locator('[data-mission="title"]').fill('Weekend');
+   await page.locator('[data-mission="repeatable"]').check();
    await page.locator('[data-op="create"]').click();
    await page.waitForFunction(()=>window.calls.some(c=>c.payload?.action==='mission'));
    assert.equal(await page.evaluate(()=>window.calls.find(c=>c.payload?.action==='mission').payload.title),'Weekend');
+   assert.equal(await page.evaluate(()=>window.calls.find(c=>c.payload?.action==='mission').payload.repeatable),true);
    await page.evaluate(()=>{const p=window.panel;p.data.challenges.mode='minimal';p.render()});
    assert.equal(await page.locator('.challenge-profile,[data-mission-editor]').count(),0);
    await route(page,'edit-general');
@@ -3290,6 +3304,20 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await replacement;
    await page.getByText('Second goal',{exact:true}).waitFor({timeout:3000});
    assert.equal(await page.evaluate(()=>window.panel.demoState.missions.find(m=>m.title==='Demo only').status),'cancelled');
+   await page.evaluate(()=>{window.panel.demoPage='family';window.panel.render()});
+   const child=page.locator('.demo-child-preview');await child.locator('summary').first().click();
+   await child.locator('.child-hero').waitFor();
+   await child.getByLabel(lang==='de'?'Kinderdashboard-Darstellung':'Child dashboard style').selectOption('teen');
+   await child.locator('[data-child-dashboard="teen"]').waitFor();
+   await child.getByLabel(lang==='de'?'Mein Avatar':'My avatar').selectOption('house');
+   await child.getByRole('button',{name:lang==='de'?'Avatar speichern':'Save avatar'}).click();
+   assert.equal(await page.evaluate(()=>window.panel.demoState.childSample.icon),'house');
+   const shop=child.locator('.child-reward-panel');await shop.locator('summary').first().click();
+   await shop.getByRole('button',{name:lang==='de'?'Belohnungen laden':'Load rewards'}).click();
+   await shop.getByRole('button',{name:lang==='de'?'Anfragen':'Request',exact:true}).click();
+   await shop.getByRole('button',{name:lang==='de'?'Angefragt':'Requested',exact:true}).waitFor();
+   assert.equal(await page.evaluate(()=>window.panel.demoState.childSample.requests[0].status),'pending');
+   await noOverflow(page);
    assert.deepEqual(await page.evaluate(()=>window.demoRequests),[]);
    assert.equal(await page.evaluate(()=>JSON.stringify(window.panel.data)===window.initialDemo),true);
    assert.deepEqual(errors,[]);

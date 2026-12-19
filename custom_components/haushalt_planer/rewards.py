@@ -64,6 +64,7 @@ def clean_reward_shop(value):
                 seen.add(rid)
                 clean={'id':rid,'title':clean_title(row.get('title')),'cost':clean_cost(row.get('cost'))}
                 clean.update(reward_terms(row))
+                if 'catalog_group' in row:clean['catalog_group']=clean_id(row['catalog_group'])
                 if key=='rewards':
                     if row.get('archived') is True:clean['archived']=True
                     if row.get('managed') is True:
@@ -159,9 +160,29 @@ def change_reward(data,payload,today,person,*,manage=False,approved=False):
             if current['available']<row['cost']: raise ValueError('Nicht genügend Punkte verfügbar.')
             if row.get('cosmetic') and any(x.get('cosmetic')==row['cosmetic'] for x in history):raise ValueError('Cosmetic already unlocked')
             if len(history)>=MAX_REDEMPTIONS: raise ValueError('Einlösehistorie ist voll.')
-            history.append({'id':uuid4().hex,'reward_id':row['id'],'title':row['title'],'cost':row['cost'],'date':today.isoformat(),**reward_terms(row)})
+            history.append({'id':uuid4().hex,'reward_id':row['id'],'title':row['title'],'cost':row['cost'],'date':today.isoformat(),**reward_terms(row),**({'catalog_group':row['catalog_group']} if row.get('catalog_group') else {})})
         else: raise ValueError('Unbekannte Aktion.')
     data.setdefault('reward_shop',{})[person]=shop
+
+
+def distribute_reward(data,payload,today,targets):
+    """Atomically publish a single catalog offer to selected linked members.
+
+    Each recipient gets the existing managed offer and spends only their own
+    balance. There is no shared mutable wallet or duplicated debit.
+    Caller has already verified the administrator and all account links.
+    """
+    from copy import deepcopy
+    if type(payload.get('revision')) is not int or payload['revision']!=data['revision']:raise ValueError('Plan changed')
+    if not 2<=len(targets)<=30 or len({pid for pid,_ in targets})!=len(targets):raise ValueError('Choose distinct household members')
+    if payload.get('kind') not in ('family','activity','custom','profile','avatar','personal'):raise ValueError('Invalid offer')
+    staged={**data,'reward_shop':deepcopy(data.get('reward_shop',{}))}
+    group=uuid4().hex
+    for pid,child in targets:
+        change_reward(staged,{**payload,'action':'add','approval_required':child or payload.get('approval_required',True) is True},today,pid,manage=True)
+        staged['reward_shop'][pid]['rewards'][-1]['catalog_group']=group
+    data['reward_shop']=staged['reward_shop']
+    return group
 
 
 # Account and current linked person are both required; approval debits the existing ledger atomically.
@@ -235,7 +256,9 @@ def change_child_reward(data,payload,today,account,person,admin=False,*,adult=Fa
     rows=requests.setdefault(account,[])
     if admin and action in ('child_admin_add','child_admin_edit','child_admin_delete','child_admin_archive','child_admin_restore'):
         operation=action.removeprefix('child_admin_')
-        change_reward(data,{**payload,'action':operation},today,person,manage=adult)
+        managed=adult or any(r['id']==payload.get('id') and r.get('managed') for r in data.get('reward_shop',{}).get(person,{}).get('rewards',[]))
+        if managed and not adult:payload={**payload,'approval_required':True}
+        change_reward(data,{**payload,'action':operation},today,person,manage=managed)
         return
     if not admin and action=='child_request':
         reward=next((x for x in current['rewards'] if x['id']==payload.get('id')),None)
