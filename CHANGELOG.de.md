@@ -2,6 +2,22 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.8
+
+Plane wiederkehrende Haushaltsaufgaben in flexiblen Kalenderintervallen.
+
+### Neu
+
+- **Aufgaben:** Wiederhole Aufgaben alle X Monate, Quartale oder Jahre, nach festem Rhythmus oder nach Erledigung.
+
+### Verbessert
+
+- **Demo:** Probiere flexible Kalenderintervalle mit lokalen Beispielaufgaben aus.
+
+### Technisches
+
+- Regressionstests für Kalenderintervalle, Monatsenden und Schaltjahre ergänzt.
+
 ## 0.81.7
 
 Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termine gemeinsam ein. Mit optionalen Missionen könnt ihr euch Ziele setzen und eure Fortschritte verfolgen.
