@@ -698,7 +698,8 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
             unit=x.get('after_unit','days')
             if unit not in AFTER_UNITS: raise ValueError('Ungültige Einheit für die Wiederholung.')
             after={'after_every':num(x.get('after_every',1),1,365),'after_unit':unit}
-        if mode!='weekly': every=1; count=len(allowed) if mode=='daily' else 1
+        if mode not in ('weekly','monthly'): every=1
+        if mode!='weekly': count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
         t.append({**base,'days':allowed,'count':count,'minutes':effort,'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'vacation_keep':True} if vacation_keep else {}),**({'monthly_flexible':True} if monthly_flexible and mode=='monthly' else {}),**({'start_date':start_date.isoformat()} if start_date else {}),**after,'device':clean_device(x.get('device',{}))})
     if len({x['id'] for x in t})!=len(t): raise ValueError('Doppelte Aufgaben-ID.')
@@ -712,6 +713,11 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
         remaining={k:v-ready for k,v in remaining.items() if k not in ready}
     return p,t
 
+def monthly_interval_active(task,year,month):
+    anchor=date.fromisoformat(task.get('start_date') or task.get('anchor') or date(year,month,1).isoformat())
+    distance=(year-anchor.year)*12+month-anchor.month
+    return distance>=0 and distance%task.get('every',1)==0
+
 def monthly_dates(data,year,month,start=None):
     """Deterministic month-wide balancing; fixed dates retain priority."""
     length=monthrange(year,month)[1]
@@ -719,7 +725,7 @@ def monthly_dates(data,year,month,start=None):
     load={d:0 for d in dates}
     result={}
     tasks=sorted((t for t in data['tasks'] if is_planned(t) and not t.get('event_only')),key=lambda t:(bool(t.get('monthly_flexible')),-t['minutes'],t['id']))
-    monthly={t['id']:t for t in tasks if t.get('mode')=='monthly'}
+    monthly={t['id']:t for t in tasks if t.get('mode')=='monthly' and monthly_interval_active(t,year,month)}
     if not monthly: return result
     # Pin occurrences already recorded in earlier weeks, or completed/manually moved in this week.
     for key,rows in data['weeks'].items():
@@ -740,7 +746,7 @@ def monthly_dates(data,year,month,start=None):
             if d.weekday() in allowed and (t.get('mode')=='once' or t.get('vacation_keep') or not on_vacation(data,d)):
                 load[d]+=t['minutes']*count/max(1,len(allowed))
     for t in tasks:
-        if t.get('mode')!='monthly' or t['id'] in result: continue
+        if t['id'] not in monthly or t['id'] in result: continue
         candidates=[d for d in dates if d.weekday() in t['days'] and d.isoformat()>=t.get('start_date','') and (t.get('vacation_keep') or not on_vacation(data,d))]
         if t.get('monthly_flexible') and start: candidates=[d for d in candidates if d>=start]
         if not candidates: continue
@@ -772,6 +778,7 @@ def schedule(t,week):
         selected=[]
         months={(d.year,d.month) for d in (week,week+timedelta(days=6))}
         for year,month in months:
+            if not monthly_interval_active(t,year,month): continue
             length=monthrange(year,month)[1]
             target=min(t.get('monthday',1),length)
             candidates=[date(year,month,n) for n in range(1,length+1) if date(year,month,n).weekday() in allowed]
@@ -784,12 +791,12 @@ def schedule(t,week):
     if distance<0 or distance%t.get('every',1): return [],0
     return eligible,min(t['count'],len(eligible))
 
-AFTER_UNITS=('days','weeks','months')
+AFTER_UNITS=('days','weeks','months','quarters','years')
 
 def add_interval(day,every,unit):
     if unit=='days': return day+timedelta(days=every)
     if unit=='weeks': return day+timedelta(weeks=every)
-    month=day.month-1+every; year=day.year+month//12; month=month%12+1
+    month=day.month-1+every*({'quarters':3,'years':12}.get(unit,1)); year=day.year+month//12; month=month%12+1
     return date(year,month,min(day.day,monthrange(year,month)[1]))
 
 def completion_day(row):
