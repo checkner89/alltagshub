@@ -263,6 +263,7 @@ export function renderCalendarPlanner(p,s,t,calendar,legacyGrid,ids,name){
  tabbar.append(family);calendar.append(style,tabbar);
  if(r.mode==='week')return false;
  calendar.dataset.calendarPlannerActive='true';if(legacyGrid)legacyGrid.hidden=true;
+ const legacyRefresh=calendar.querySelector('[data-calendar-load]');if(legacyRefresh)legacyRefresh.hidden=true;
  for(const el of calendar.querySelectorAll('.calendar-top,.calendar-dates,.calendar-strip,.calendar-week-strip,.day-strip'))el.hidden=true;
  const box=node(p,'div',undefined,'calendar-planner-content'),locale=t('de-DE','en-GB'),zone=p.platformClient.timeZone();
  const bar=node(p,'div',undefined,'calendar-planner-actions'),prev=button(p,'‹',()=>{r.day=r.mode==='month'?monthMove(r.day,-1):dayAt(r.day,-1);resetRange(r);p.render()}),next=button(p,'›',()=>{r.day=r.mode==='month'?monthMove(r.day,1):dayAt(r.day,1);resetRange(r);p.render()});
