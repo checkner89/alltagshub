@@ -188,7 +188,7 @@ function renderEventFilter(p,s,t,calendar,ids,rows,name){
  const redraw=()=>{s.visible=CALENDAR_PAGE_SIZE;s.filterOpen=false;p.render();p.shadowRoot.querySelector('.calendar-event-filter > summary')?.focus({preventScroll:true})};
  form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(!live())return;s.eventFilter={source:ids.includes(source.value)?source.value:'',query:search.value.trim().slice(0,120)};s.filterDraft={...s.eventFilter};redraw()});
  reset.addEventListener('click',()=>{if(!live())return;s.eventFilter={source:'',query:''};s.filterDraft={...s.eventFilter};redraw()});
- controls.append(apply,reset);form.append(controls);box.append(form);
+ const cancel=el(p,'button',t('Verwerfen','Discard'));cancel.type='button';cancel.dataset.calendarFilterCancel='true';cancel.addEventListener('click',()=>{if(!live())return;s.filterDraft={...filter};s.filterOpen=false;p.render();p.shadowRoot.querySelector('.calendar-event-filter > summary')?.focus({preventScroll:true})});controls.append(apply,cancel,reset);form.append(controls);box.append(form);
  if(active){const status=el(p,'small',rows.length===1?t('1 passender Termin in dieser Woche','1 matching event this week'):rows.length+' '+t('passende Termine in dieser Woche','matching events this week'));status.setAttribute('role','status');box.append(status)}
  box.append(el(p,'style',CALENDAR_FILTER_CSS));calendar.append(box)
 }
