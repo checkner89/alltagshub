@@ -17,7 +17,7 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Seasons:** Enable local mission suggestions and choose separately whether to include celebrations.
 - **Start page:** Pick from nine additional progress and reward widgets.
 - **Child dashboard:** Show personal progress and shared invitations in Family Game.
-- **Home Assistant:** Optionally share the household level through the weekly Hubits sensor and an event.
+- **Home Assistant:** Optionally share the household level, streak and consent-scoped shared mission counts through the existing weekly Hubits sensor and events.
 - **Hubits:** Pool short tasks by person and day before rounding.
 - **Hubits:** Optionally credit 25% extra time each for high priority and covering another person.
 - **Hubits:** Optionally increase the Hubits requirement for each subsequent level and include agreed task difficulty and responsibility in the score.
@@ -39,6 +39,7 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Everyday level:** Configure titles and thresholds centrally in German and English.
 - **Missions:** Choose a day, week, month, season or a period of up to 366 days. Administrators can set a shared bonus and custom milestone badges.
 - **Pantry:** Confirm a stock review after checking all lots at the selected location.
+- **Meal plan:** Record fully planned weekly menus and confirm actual use of leftovers.
 - **Milestones:** Record morning and evening routines, cooking, stock reviews and documented projects. Private financial milestones stay in your own household book.
 - **Profiles:** Redeem cosmetic avatar items or a profile frame. Children see their own invitations and can select unlocked avatars.
 - **Seasons:** Choose the permitted seasonal mission suggestions individually.

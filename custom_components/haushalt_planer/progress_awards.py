@@ -57,6 +57,24 @@ def settle_awards(data,today):
         completed=[r for r,_ in mine if r.get('done') and r.get('completed_at') and week<=completion_day(r).isoformat()<=stamp]
         own=totals(progress_rows(mine,cfg))
         current=data.get('progress_awards',{}).get(pid,{})
+        # Reopening an occurrence can also correct an older, still retained
+        # bonus. Never recompute an archived week from partial evidence.
+        for key,old in current.items():
+            kind,oldweek=key.split(':')
+            if oldweek>=week or oldweek not in retained or not old['active']:continue
+            cutoff=date.fromisoformat(old['day'])
+            oldrows=[(r,p) for r,p in retained[oldweek] if r.get('person')==pid]
+            olddone=[r for r,_ in oldrows if r.get('done') and r.get('completed_at') and completion_day(r)<=cutoff]
+            if kind=='weekly':
+                valid=bool(olddone) and totals(progress_rows(oldrows,cfg))['goal_met']
+            elif old['frequency']=='weekly':
+                valid=bool(olddone) and len(olddone)>=old['minimum'] and weekly_series(weeks,cutoff,old['minimum'],pid,pauses,old['grace'])['current']>=old['every']
+            else:
+                valid=bool(olddone) and frequency_series(data,cutoff,retained,old['frequency'],old['minimum'],pid,pauses,old['grace'])['current']>=old['every']
+            if not valid:
+                old['active']=False
+                old['history'].append({'day':stamp,'active':False});del old['history'][:-200]
+                changed=True
         for kind,amount in [('weekly',cfg['weekly_bonus']),('series',cfg['series_bonus'])]:
             key=kind+':'+week;old=current.get(key)
             if not old and not amount:continue
@@ -68,6 +86,9 @@ def settle_awards(data,today):
                 if not cfg['streak_enabled']:continue
                 frequency=rule['frequency']
                 limit=rule['minimum']
+                # A monthly series threshold may remain true over several weeks;
+                # it must not trigger the same milestone again in that month.
+                if not old and frequency=='monthly' and any(k.startswith('series:') and r['frequency']=='monthly' and r['day'][:7]==stamp[:7] for k,r in current.items()):continue
                 cutoff=date.fromisoformat(old['day']) if old and old['active'] else today
                 if frequency=='weekly':
                     series=weekly_series(weeks,cutoff,limit,pid,pauses,rule['grace'])

@@ -137,6 +137,9 @@ def meal_week(data,start):
             row=dict(item)
             row['title']=recipes.get(row['recipe_id'],row['title'])
             row['recipe_available']=bool(row['recipe_id'] in recipes)
+            if row.get('leftover_source_id'):
+                from .progress_evidence import identity
+                row['leftovers_confirmed']=identity('leftover_use',row['id']) in data.get('progress_activity',{}).get('leftover_use',{})
             rows.append(row)
     return sorted(rows,key=lambda x:(x['date'],SLOTS.index(x['slot']),x['id']))
 

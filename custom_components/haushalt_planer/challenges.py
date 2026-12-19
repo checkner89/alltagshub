@@ -427,6 +427,12 @@ def challenge_summary(data, today, person_id='',signals=None):
         suggestion=seasonal_suggestion(today,options.get('celebrations',False))
         if suggestion and suggestion['id'] not in cfg['season_ids']:suggestion=None
     if shared is not None and member and cfg['progress_badges']:shared['badges']=household_badges(data,today,cfg)
+    if shared is not None and cfg['progress_ha']:
+        # Only aggregate counts of shared missions with explicit participant
+        # automation consent are exposed through the existing HA entity.
+        consent={p['id'] for p in people if data.get('progress_preferences',{}).get(p['id'],{}).get('automation_events') and data.get('progress_preferences',{}).get(p['id'],{}).get('participating',True)}
+        public_missions=[v for item in data.get('missions',[]) if cfg['progress_missions'] and len(item['participants'])>1 and set(item['participants'])<=consent for v in mission_views(data,today,item['participants'][0],retained,only=item)]
+        shared['automation']={'active_missions':sum(v['status'] in ('active','paused') for v in public_missions),'completed_missions':sum(v['status']=='completed' for v in public_missions)}
     if signals is not None and shared and cfg['progress_ha']:
         # No personal state is ever published as an entity or event payload.
         for badge in (household_badges(data,today,cfg) if cfg['progress_badges'] else []):
@@ -579,7 +585,7 @@ def evidence_days(data,today,cfg):
         retained={k:list(scored_rows(v,k)) for k,v in data.get('weeks',{}).items() if k<=monday(today).isoformat()}
         for key,day in project_dates(data,today,retained).items():
             result['projects'][key]=min(day,result['projects'].get(key,day))
-    return {k:sorted(set(v.values()) if k in ('shopping','menu','leftovers','stock','inventory') else v.values())
+    return {k:sorted(set(v.values()) if k in ('shopping','menu','leftovers','leftover_use','stock','inventory') else v.values())
             for k,v in result.items()}
 
 def clean_missions(items):
@@ -668,7 +674,7 @@ def mission_views(data,today,person,retained,only=None):
                 if not item.get('awarded_on'):continue
                 count=item['target']
             else:count=sum(item['start']<=d<=item['end'] and d not in item['pauses'] for d in evidence[metric])
-        if item.get('awarded_on') and today.isoformat()>item['end']:count=max(count,item['target'])
+        if metric in MISSION_MODULES and item.get('awarded_on') and today.isoformat()>item['end']:count=max(count,item['target'])
         status=item['status']
         if status in ('declined','cancelled'):count=0
         if status=='proposed':
@@ -707,9 +713,10 @@ def reconcile_missions(data,today):
         earned=bool(view and view[0]['status']=='completed')
         previous=bool(mission.get('awarded_on'))
         if earned==previous:continue
-        # Preserve already awarded finished goals; corrections to an active
-        # goal are reflected immediately. Old terminal history stays intact.
-        if previous and today.isoformat()>mission['end']:continue
+        # Domain source retention must not erase a finished shared activity
+        # award. Task counts retain archived evidence, so a genuine task
+        # reopening can still correct a past task mission.
+        if previous and module and today.isoformat()>mission['end']:continue
         mission['awarded_on']=today.isoformat() if earned else ''
         history=mission.setdefault('award_history',[])
         history.append({'date':today.isoformat(),'earned':earned})
@@ -884,10 +891,14 @@ def household_badges(data,today,cfg):
         for meal in meals:
             day=date.fromisoformat(meal['date'])
             planned.setdefault(monday(day),set()).add(day)
-        full=[max(days).isoformat() for days in planned.values() if len(days)==7]
-        record('menu',full)
-        record('menus',full,4)
+        planned_receipts=recorded(data,'weekly_menu',today)
+        full=[max(days).isoformat() for week,days in planned.items() if len(days)==7 and identity('weekly_menu',week.isoformat()) not in planned_receipts]
+        # Keep legacy weekly plans while avoiding duplicate credit for a recorded plan.
+        observed=[*planned_receipts.values(),*full]
+        record('menu',observed)
+        record('menus',observed,4)
         record('leftover_plan',evidence['leftovers'])
+        record('leftover_use',evidence['leftover_use'])
     if cfg['pantry_enabled']:
         record('pantry',evidence['stock'])
         record('pantry_week',evidence['stock'],7)

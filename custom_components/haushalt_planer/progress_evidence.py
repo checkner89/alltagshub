@@ -11,7 +11,7 @@ import re
 MODULES = {
     'shopping': 'shopping_enabled', 'recipes': 'recipes_enabled',
     'cooking': 'recipes_enabled', 'menu': 'meals_enabled',
-    'leftovers': 'meals_enabled', 'stock': 'pantry_enabled',
+    'leftovers': 'meals_enabled', 'leftover_use':'meals_enabled','weekly_menu':'meals_enabled', 'stock': 'pantry_enabled',
     'inventory': 'pantry_enabled', 'maintenance': 'maintenance_enabled',
     'projects': 'projects_enabled',
 }
@@ -48,7 +48,7 @@ def record_activity(data, metric, source, stamp, *, row=None):
     from .planner import preferences
     cfg = preferences(data)
     if not cfg['challenges_enabled'] or not cfg[MODULES[metric]] or row is not None and not shared(row):
-        return
+        return False
     if isinstance(stamp, date):
         stamp = stamp.isoformat()
     if not isinstance(stamp, str) or date.fromisoformat(stamp).isoformat() != stamp:
@@ -57,9 +57,10 @@ def record_activity(data, metric, source, stamp, *, row=None):
     entries = data.setdefault('progress_activity', {}).setdefault(metric, {})
     if key in entries:
         # A back-dated first cooking receipt may establish an earlier first date.
-        entries[key] = min(entries[key], stamp)
+        if stamp<entries[key]:entries[key]=stamp;return True
     elif len(entries) < LIMIT:
-        entries[key] = stamp
+        entries[key] = stamp;return True
+    return False
 
 
 def recorded(data, metric, today):
@@ -87,3 +88,26 @@ def inventory_confirm(data, payload, today):
         raise ValueError('Review every stock lot in the selected location')
     # One verified review day; splitting locations cannot inflate goal counts.
     record_activity(data, 'inventory', today.isoformat(), today)
+
+
+def record_meal_plans(data,today,days_changed):
+    """Record the act of planning seven distinct days, even for a future week."""
+    from .planner import monday
+    affected={monday(date.fromisoformat(day)).isoformat() for day in days_changed}
+    weeks={}
+    for meal in data.get('meals',[]):
+        if not shared(meal):continue
+        day=date.fromisoformat(meal['date'])
+        week=monday(day).isoformat()
+        weeks.setdefault(week,set()).add(day.isoformat())
+    changed=False
+    for week,days in weeks.items():
+        if week in affected and len(days)==7:changed=record_activity(data,'weekly_menu',week,today) or changed
+    return changed
+
+
+def confirm_leftover_use(data,payload,today):
+    if type(payload.get('revision')) is not int or payload['revision']!=data['revision'] or payload.get('confirmation')!='LEFTOVERS_USED':raise ValueError('Confirm the current meal')
+    row=next((r for r in data.get('meals',[]) if r['id']==payload.get('id')),None)
+    if not row or not shared(row) or not row.get('leftover_source_id') or row['date']>today.isoformat():raise ValueError('No eligible leftover meal')
+    return record_activity(data,'leftover_use',row['id'],today,row=row)

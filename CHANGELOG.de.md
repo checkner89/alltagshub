@@ -17,7 +17,7 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Saison:** Aktiviere lokale Missionsvorschläge und wähle separat, ob Feiertage dazugehören.
 - **Startseite:** Wähle aus neun zusätzlichen Widgets für Fortschritt und Belohnungen.
 - **Kinderdashboard:** Zeige in Family Game den eigenen Fortschritt und gemeinsame Einladungen.
-- **Home Assistant:** Gib die Haushaltsstufe auf Wunsch für den Wochen-Hubits-Sensor und ein Ereignis frei.
+- **Home Assistant:** Gib Haushaltsstufe, Erfolgsserie und Anzahl freigegebener gemeinsamer Missionen auf Wunsch über den vorhandenen Wochen-Hubits-Sensor und Ereignisse frei.
 - **Hubits:** Bündelt die Zeit kurzer Aufgaben je Person und Tag vor dem Runden.
 - **Hubits:** Rechnet auf Wunsch je 25 % zusätzliche Zeit für hohe Priorität und Vertretung an.
 - **Hubits:** Erhöhe auf Wunsch den Hubits-Bedarf je weiterer Stufe und berücksichtige vereinbarte Schwierigkeit und Verantwortung bei der Wertung.
@@ -39,6 +39,7 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Alltagslevel:** Legt Titel und Schwellen zentral in Deutsch und Englisch fest.
 - **Missionen:** Wähle Tag, Woche, Monat, Saison oder einen Zeitraum bis 366 Tage. Adminpersonen können einen gemeinsamen Bonus und individuelle Meilensteinabzeichen festlegen.
 - **Vorräte:** Bestätige eine Inventur nach Prüfung aller Bestände des gewählten Lagerorts.
+- **Essensplan:** Erfasse vollständig geplante Wochenmenüs und bestätige tatsächlich verwendete Reste.
 - **Meilensteine:** Erfasse Morgen- und Abendroutinen, Kochaktivitäten, Inventuren und belegte Projekte. Private Finanzmeilensteine bleiben im eigenen Haushaltsbuch.
 - **Profile:** Löse kosmetische Avatar-Elemente oder einen Profilrahmen ein. Kinder sehen ihre eigenen Einladungen und können freigeschaltete Avatare wählen.
 - **Saison:** Wähle die erlaubten saisonalen Missionsvorschläge einzeln.

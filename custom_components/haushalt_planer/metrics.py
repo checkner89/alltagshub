@@ -79,7 +79,8 @@ def metrics(data,today,signals=None):
         if p['progress_ha'] and challenge.get('shared'):
             shared=challenge['shared']
             result['progress_attributes']={'household_level':shared['level'],'household_xp':shared['xp'],
-                'xp_remaining':shared['next_level_xp']-shared['level_xp']}
+                'xp_remaining':shared['next_level_xp']-shared['level_xp'],**shared.get('automation',{})}
+            if 'series' in shared:result['progress_attributes']['household_series']=shared['series']['current']
         result.update(weekly_xp=challenge['household']['points'],weekly_xp_goal=challenge['household']['target'],challenges_completed=sum(g['complete'] for g in challenge['goals']),weekly_goal_met=challenge['household']['goal_met'])
     return result
 

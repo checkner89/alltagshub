@@ -2011,6 +2011,57 @@ class Progress817Tests(unittest.TestCase):
         self.data['pantry']=[]
         self.assertEqual(validated(export_data(self.data,'all'),'all',self.data,self.today)['progress_activity'],self.data['progress_activity'])
 
+    def test_meal_milestones_require_actual_planning_and_leftover_confirmation(self):
+        from household_test.progress_evidence import record_meal_plans,confirm_leftover_use,recorded
+        from household_test.challenges import household_badges
+        from household_test.meals import meal_week
+        future=self.today+timedelta(days=7)
+        self.data['meals']=[{'id':str(i),'date':(future+timedelta(days=i)).isoformat(),'slot':'dinner','recipe_id':'','title':'Dinner'} for i in range(7)]
+        self.assertTrue(record_meal_plans(self.data,self.today,[future.isoformat()]))
+        self.assertFalse(record_meal_plans(self.data,self.today,[future.isoformat()]))
+        self.assertEqual(list(recorded(self.data,'weekly_menu',self.today).values()),[self.key])
+        row=dict(id='actual',date=self.key,slot='dinner',recipe_id='',title='Leftovers',leftover_source_id='source')
+        self.data['meals'].append(row)
+        payload=dict(revision=0,confirmation='LEFTOVERS_USED',id='actual')
+        for bad in [{**payload,'revision':1},{**payload,'confirmation':''},{**payload,'id':'0'}]:
+            with self.assertRaises(ValueError):confirm_leftover_use(self.data,bad,self.today)
+        row['private']=True
+        with self.assertRaises(ValueError):confirm_leftover_use(self.data,payload,self.today)
+        row.pop('private')
+        self.assertTrue(confirm_leftover_use(self.data,payload,self.today))
+        self.assertFalse(confirm_leftover_use(self.data,payload,self.today))
+        self.assertTrue(meal_week(self.data,self.today)[0]['leftovers_confirmed'])
+        self.data['meals']=[]
+        badges={b['id']:b for b in household_badges(self.data,self.today,planner.preferences(self.data))}
+        self.assertEqual(badges['menu']['date'],self.key)
+        self.assertEqual(badges['leftover_use']['date'],self.key)
+
+    def test_expired_task_mission_and_week_bonus_correct_when_reopened(self):
+        from household_test.challenges import change_mission,reconcile_missions,challenge_summary
+        self.data['settings'].update(weekly_bonus=250)
+        change_mission(self.data,dict(op='create',title='Kitchen',revision=0,target=1,participants=['a'],
+            start=self.key,end=self.key,bonus_xp=25),self.today,'a',True)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertTrue(reconcile_missions(self.data,self.today))
+        later=self.today+timedelta(days=7)
+        self.assertEqual(challenge_summary(self.data,later,'a')['profile']['xp'],278)
+        planner.complete_checked(self.data,self.row,False,later)
+        self.assertTrue(reconcile_missions(self.data,later))
+        self.assertEqual(challenge_summary(self.data,later,'a')['profile']['xp'],0)
+        self.assertEqual(len(self.data['missions'][0]['award_history']),2)
+
+    def test_monthly_series_award_is_not_repeated_each_week(self):
+        from household_test.challenges import reconcile_missions,challenge_summary
+        self.data['settings'].update(series_bonus=100,series_bonus_every=1,streak_frequency='monthly')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        self.assertTrue(reconcile_missions(self.data,self.today))
+        later=self.today+timedelta(days=7)
+        another={**self.row,'id':'occ2','date':later.isoformat(),'done':False}
+        self.data['weeks'][later.isoformat()]=[another]
+        planner.complete_checked(self.data,another,True,later)
+        self.assertFalse(reconcile_missions(self.data,later))
+        self.assertEqual(challenge_summary(self.data,later,'a')['profile']['xp'],106)
+
     def test_hubits_titles_cosmetic_unlock_and_child_projection(self):
         from household_test.challenges import update_progress_preferences
         from household_test.rewards import change_reward,reward_summary
@@ -2045,6 +2096,41 @@ class Progress817Tests(unittest.TestCase):
         self.assertEqual(planner.reminder_jobs(self.data,tomorrow,'08:00'),[])
         self.data['settings']['challenges_enabled']=False
         self.assertEqual(planner.reminder_jobs(self.data,tomorrow,'08:00'),[])
+
+    def test_ha_aggregate_missions_require_all_participants_to_consent(self):
+        from household_test.challenges import change_mission,reconcile_missions
+        from household_test.metrics import metrics
+        self.data['settings']['progress_ha']=True
+        change_mission(self.data,dict(op='create',title='Kitchen team',revision=0,target=1,participants=['a','b'],
+            start=self.key,end=self.key),self.today,'a',True)
+        mission=self.data['missions'][0]
+        change_mission(self.data,dict(op='accept',id=mission['id'],revision=0),self.today,'b')
+        self.data['progress_preferences']={'a':{'automation_events':True}}
+        self.assertEqual(metrics(self.data,self.today)['progress_attributes']['active_missions'],0)
+        self.data['progress_preferences']['b']={'automation_events':True}
+        self.assertEqual(metrics(self.data,self.today)['progress_attributes']['active_missions'],1)
+        planner.complete_checked(self.data,self.row,True,self.today)
+        reconcile_missions(self.data,self.today)
+        attrs=metrics(self.data,self.today)['progress_attributes']
+        self.assertEqual(attrs['completed_missions'],1)
+        self.assertNotIn('Kitchen team',str(attrs))
+
+    def test_success_push_reports_level_and_reward_without_identity(self):
+        from household_test.rewards import change_reward
+        self.data['people'][0]['reminder']={'enabled':True,'service':'mobile_app_test','time':'08:00','daily_tasks':False}
+        self.data['progress_preferences']={'a':{'success_push':True,'badges':False}}
+        self.data['settings']['level_step']=3
+        change_reward(self.data,dict(action='add',revision=0,title='Private title',cost=100),self.today,'a')
+        planner.complete_checked(self.data,self.row,True,self.today)
+        tomorrow=self.today+timedelta(days=1)
+        jobs=planner.reminder_jobs(self.data,tomorrow,'08:00',language='en')
+        self.assertEqual(len(jobs),1)
+        self.assertIn('everyday level',jobs[0]['message'])
+        self.data['settings']['level_step']=100
+        jobs=planner.reminder_jobs(self.data,tomorrow,'08:00',language='en')
+        self.assertEqual(len(jobs),1)
+        self.assertIn('reward is now available',jobs[0]['message'])
+        self.assertNotIn('Private title',jobs[0]['message'])
 
     def test_credit_is_per_instance_and_independent_of_redemption(self):
         from household_test.rewards import reward_summary,change_reward
@@ -2161,7 +2247,7 @@ class Progress817Tests(unittest.TestCase):
         planner.complete_checked(self.data,self.row,True,self.today)
         self.assertNotIn('progress_attributes',metrics(self.data,self.today))
         self.data['settings']['progress_ha']=True
-        self.assertEqual(metrics(self.data,self.today)['progress_attributes'],{'household_level':1,'household_xp':3,'xp_remaining':97})
+        self.assertEqual(metrics(self.data,self.today)['progress_attributes'],{'household_level':1,'household_xp':3,'xp_remaining':97,'active_missions':0,'completed_missions':0,'household_series':1})
         self.data['settings']['challenges_enabled']=False
         self.assertNotIn('progress_attributes',metrics(self.data,self.today))
 

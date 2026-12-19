@@ -383,10 +383,42 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
                 milestones=any(b.get('date') and start<=b['date']<=end for b in profile.get('catalog',[]))
                 missions=any(m.get('completed_on') and start<=m['completed_on']<=end for m in progress.get('missions',[]))
                 goal=progress['personal']['goal_met'] and today.weekday()==6
+                def recent(day):return bool(day and start<=day<=end)
+                shared_milestone=any(recent(b.get('date')) for b in (progress.get('shared') or {}).get('badges',[]))
+                earned_xp=sum(r['xp'] for r in profile.get('receipts',[]) if recent(r['day']))
+                earned_points=sum(r['points'] for r in profile.get('receipts',[]) if recent(r['day']))
+                earned_xp+=sum(r['amount'] for r in profile.get('bonuses',[]) if r['active'] and recent(r['day']))
+                for mission in data.get('missions',[]) if progress_cfg['progress_mode']!='minimal' else []:
+                    ids=sorted(mission['participants'])
+                    if person['id'] not in ids or not recent(mission.get('awarded_on')):continue
+                    i=ids.index(person['id'])
+                    for field in ('bonus_xp','bonus_points'):
+                        total=mission.get(field,0)
+                        credit=total//len(ids)+int(i<total%len(ids))
+                        if field=='bonus_xp':earned_xp+=credit
+                        else:earned_points+=credit
+                advanced=earned_xp>0 and earned_xp>profile['level_xp'] and profile['level']>1
+                new_reward=False
+                if progress_cfg['rewards_enabled'] and progress_cfg['progress_mode']!='minimal':
+                    from .rewards import available_on
+                    shop=data.get('reward_shop',{}).get(person['id'],{})
+                    adjustments=shop.get('adjustments',[])
+                    redemptions=shop.get('redemptions',[])
+                    earned_points+=sum(r['amount'] for r in adjustments if recent(r['date']))
+                    balance=profile['earned_points']+sum(r['amount'] for r in adjustments)-sum(r['cost'] for r in redemptions)
+                    new_reward=any(available_on(r,today) and (not r.get('cosmetic') or not any(x.get('cosmetic')==r['cosmetic'] for x in redemptions))
+                                   and balance>=r['cost'] and (earned_points>0 and balance-earned_points<r['cost'] or recent(r.get('valid_from')))
+                                   for r in shop.get('rewards',[]))
                 key=person['id']+':success'
-                if (milestones or missions or goal) and sent.get(key)!=stamp:
-                    # Do not place task names, finance or personal figures in a push.
-                    jobs.append({'key':key,'service':cfg['service'],'title':tx(lang,'Alltagshub','Alltagshub'),'message':tx(lang,'Du hast einen Meilenstein erreicht. Schau dir deinen Fortschritt in Alltagshub an.','You reached a milestone. See your progress in Alltagshub.')})
+                if (milestones or missions or goal or shared_milestone or advanced or new_reward) and sent.get(key)!=stamp:
+                    # Do not place task names, finance, personal figures or reward titles in a push.
+                    message=tx(lang,'Du hast einen neuen Erfolg erreicht. Schau dir deinen Fortschritt in Alltagshub an.','You reached a new milestone. See your progress in Alltagshub.')
+                    if advanced:message=tx(lang,'Ein neues Alltagslevel ist erreicht.','You reached a new everyday level.')
+                    elif missions:message=tx(lang,'Eine Mission ist abgeschlossen.','A mission is complete.')
+                    elif new_reward:message=tx(lang,'Eine Belohnung ist jetzt verfügbar.','A reward is now available.')
+                    elif shared_milestone:message=tx(lang,'Euer Haushalt hat einen gemeinsamen Meilenstein erreicht.','Your household reached a shared milestone.')
+                    elif goal:message=tx(lang,'Dein Wochenziel ist erreicht.','You reached your weekly goal.')
+                    jobs.append({'key':key,'service':cfg['service'],'title':tx(lang,'Alltagshub','Alltagshub'),'message':message})
         for kind,when,selected in (
             ('daily',cfg['time'],[r for r in own if r['date']==stamp] if cfg['daily_tasks'] and not extra else []),
             ('overdue',cfg['overdue_time'],[r for r in own if r['date']<=stamp] if cfg['overdue'] else [])):
