@@ -40,7 +40,7 @@ Switch between four calendar views and filter tasks and events together. Optiona
 - **Missions:** Choose a day, week, month, season or a period of up to 366 days. Administrators can set a shared bonus and custom milestone badges.
 - **Pantry:** Confirm a stock review after checking all lots at the selected location.
 - **Meal plan:** Record fully planned weekly menus and confirm actual use of leftovers.
-- **Milestones:** Record morning and evening routines, cooking, stock reviews and documented projects. Private financial milestones stay in your own household book.
+- **Milestones:** Record morning and evening routines, cooking, stock reviews and documented projects, completed room weeks and reached weekly goals, including after archiving. Private financial milestones stay in your own household book.
 - **Profiles:** Redeem cosmetic avatar items or a profile frame. Children see their own invitations and can select unlocked avatars.
 - **Seasons:** Choose the permitted seasonal mission suggestions individually.
 - **Notifications:** Enable neutral success notices through your existing Companion App reminder service.

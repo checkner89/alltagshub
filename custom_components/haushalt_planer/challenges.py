@@ -66,11 +66,22 @@ def archive_week(data,key):
         covered=[completion_day(r).isoformat() for r in mine if r.get('assignment_reason')=='substitute' and r.get('done') and r.get('completed_at')]
         if covered:value['covered_days']=sorted(covered)
         if mine and all(r.get('done') for r in mine):value['full_week']=True
-    if preferences(data)['challenges_enabled'] and preferences(data)['projects_enabled']:
+    cfg=preferences(data)
+    if cfg['challenges_enabled']:
+        cutoff=max([date.fromisoformat(key)+timedelta(days=6),*[completion_day(r) for r,_ in rows if r.get('done') and r.get('completed_at')]])
         retained={k:list(scored_rows(v,k)) for k,v in data.get('weeks',{}).items() if k<=key}
-        receipts=data.setdefault('progress_activity',{}).setdefault('projects',{})
-        for digest,day in project_dates(data,date.fromisoformat(key)+timedelta(days=6),retained).items():
-            if digest in receipts or len(receipts)<15000:receipts[digest]=min(day,receipts.get(digest,day))
+        completed_rooms=room_dates(data,cutoff,{key:rows})
+        team_goal=weekly_goal_date(rows,cfg,cutoff)
+        sources={'rooms':completed_rooms,'team_goals':{identity('team_goals',key):team_goal} if team_goal else {}}
+        if cfg['projects_enabled']:sources['projects']=project_dates(data,cutoff,retained)
+        for metric,values in sources.items():
+            if not values:continue
+            receipts=data.setdefault('progress_activity',{}).setdefault(metric,{})
+            for digest,day in values.items():
+                if digest in receipts or len(receipts)<15000:receipts[digest]=min(day,receipts.get(digest,day))
+        for pid,value in earned.items():
+            goal=weekly_goal_date([(r,xp) for r,xp in rows if r.get('person')==pid],cfg,cutoff)
+            if goal:value['goal_day']=goal
     if earned or key in data.get('xp_archive',{}):
         data.setdefault('xp_archive',{})[key]=earned
 
@@ -287,8 +298,6 @@ def activity_catalog(data,today,person,retained,summary,goals,missions):
     full=[]
     covered=[]
     runs={}
-    rooms=[]
-    projects=[]
     known={t['id']:t for t in data.get('tasks',[]) if t.get('id') and not t.get('private') and t.get('visibility') not in ('private','confidential')}
     for week,rows in retained.items():
         mine=[r for r,_ in rows if r.get('person')==person]
@@ -301,23 +310,6 @@ def activity_catalog(data,today,person,retained,summary,goals,missions):
             rid=row.get('task')
             if rid in known and known[rid].get('mode')!='once' and not row.get('one_time'):
                 runs.setdefault(rid,set()).add(week)
-        grouped={}
-        for row,_ in rows:
-            for room in row.get('room_ids') or [row.get('room_id')]:
-                if room:grouped.setdefault(room,[]).append(row)
-        rooms.extend(group for group in grouped.values() if all(r.get('done') for r in group))
-    if data.get('settings',{}).get('projects_enabled',True):
-        # A project needs every scheduled task, including unscheduled catalog members.
-        groups={}
-        for tid,t in known.items():
-            if t.get('project'):groups.setdefault(t['project'].casefold(),set()).add(tid)
-        active={}
-        for week,rows in retained.items():
-            for r,_ in rows:
-                if r.get('one_time') or week==monday(today).isoformat():active.setdefault(r.get('task'),[]).append(r)
-        for group in groups.values():
-            if all(active.get(tid) and all(r.get('done') for r in active[tid]) for tid in group):
-                projects.append(group)
     done=summary['completed']
     dates=list(filter(None,(stamp(r) for r in own)))
     archived_cover=[]
@@ -347,10 +339,18 @@ def activity_catalog(data,today,person,retained,summary,goals,missions):
             if week not in retained:verified.extend(entries.get(person,{}).get('routine_days',{}).get(period,[]))
         add(period,'tasks',1,len(set(verified)),day=min(verified,default=None))
     add('cover','family',1,len(covered)+len(archived_cover),day=min([*archived_cover,*filter(None,map(stamp,covered))],default=None))
-    add('room','home',1,len(rooms),shared=True)
-    if data.get('settings',{}).get('projects_enabled',True):add('project','home',2,len(projects),shared=True)
-    add('personal_goal','tasks',1,int(goals[0]))
-    add('team_goal','family',2,int(goals[1]),shared=True)
+    cfg=preferences(data)
+    evidence=evidence_days(data,today,cfg)
+    rooms=evidence.get('rooms',[])
+    add('room','home',1,len(rooms),day=min(rooms,default=None),shared=True)
+    if cfg['projects_enabled']:
+        projects=evidence.get('projects',[])
+        add('project','home',2,len(projects),day=min(projects,default=None),shared=True)
+    personal_goals=[d for rows in retained.values() if (d:=weekly_goal_date([(r,x) for r,x in rows if r.get('person')==person],cfg,today))]
+    personal_goals.extend(v[person]['goal_day'] for w,v in data.get('xp_archive',{}).items() if w not in retained and person in v and v[person].get('goal_day') and v[person]['goal_day']<=today.isoformat())
+    team_goals=evidence.get('team_goals',[])
+    add('personal_goal','tasks',1,max(len(personal_goals),int(goals[0])),day=min(personal_goals,default=None))
+    add('team_goal','family',2,max(len(team_goals),int(goals[1])),day=min(team_goals,default=None),shared=True)
     add('mission','family',2,sum(m['status']=='completed' and m['shared'] for m in missions),shared=True)
     for mission in missions:
         if not mission.get('organizer_only') and mission.get('badge') and mission['status'] in ('active','paused','completed') and re.fullmatch(r'[0-9a-f]{32}',mission['id']):
@@ -551,6 +551,34 @@ def project_dates(data,today,retained):
         if candidates:result[identity('projects','|'.join(sorted(t['id'] for t in tasks)))]=min(candidates)
     return result
 
+def weekly_goal_date(rows,cfg,today):
+    """Date of the actual credited completion that reaches the scheduled goal."""
+    scores=progress_rows(rows,cfg)
+    target=totals(scores)['target']
+    if not target:return None
+    earned=0
+    dated=sorted((completion_day(r),amount) for r,amount in scores if r.get('done') and r.get('completed_at') and completion_day(r)<=today)
+    for day,amount in dated:
+        earned+=amount
+        if earned>=target:return day.isoformat()
+    return None
+
+def room_dates(data,today,retained):
+    """Only rooms with all scheduled shared occurrences actually completed."""
+    result={}
+    for week,rows in retained.items():
+        by_room={}
+        for row,_ in rows:
+            for room in row.get('room_ids') or [row.get('room_id')]:
+                if room:by_room.setdefault(room,[]).append(row)
+        # Exclude a room containing any private occurrence rather than
+        # deriving a shared success from the visible subset.
+        excluded={room for row in data.get('weeks',{}).get(week,[]) if not shared_row(row) for room in row.get('room_ids') or [row.get('room_id')] if room}
+        for room,group in by_room.items():
+            if room in excluded or not all(r.get('done') and r.get('completed_at') and completion_day(r)<=today for r in group):continue
+            result[identity('rooms',room+':'+week)]=max(completion_day(r).isoformat() for r in group)
+    return result
+
 def evidence_days(data,today,cfg):
     """Merge durable shared receipts with legacy dated domain records."""
     stamp=today.isoformat()
@@ -581,10 +609,11 @@ def evidence_days(data,today,cfg):
         for row in item.get('history',[]):
             if shared_row(row) and row.get('completed_on'):
                 merge('maintenance',(item.get('id') or 'legacy:'+str(index))+':'+row.get('scheduled_due','')+':'+row['completed_on'],row['completed_on'])
-    if 'projects' in result:
+    if any(metric in result for metric in ('rooms','projects','team_goals')):
         retained={k:list(scored_rows(v,k)) for k,v in data.get('weeks',{}).items() if k<=monday(today).isoformat()}
-        for key,day in project_dates(data,today,retained).items():
-            result['projects'][key]=min(day,result['projects'].get(key,day))
+        for metric,values in [('rooms',room_dates(data,today,retained)),('projects',project_dates(data,today,retained) if 'projects' in result else {}),('team_goals',{identity('team_goals',week):day for week,rows in retained.items() if (day:=weekly_goal_date(rows,cfg,today))})]:
+            if metric in result:
+                for key,day in values.items():result[metric][key]=min(day,result[metric].get(key,day))
     return {k:sorted(set(v.values()) if k in ('shopping','menu','leftovers','leftover_use','stock','inventory') else v.values())
             for k,v in result.items()}
 
@@ -738,11 +767,11 @@ def weekly_suggestion(data,today,member,rows,missions,cfg,options):
               today.isoformat()<=r['date']<=end and free(r['date'])]
     cap=options.get('weekly_target') or 5
     for metric,selected in [('substitute',[r for r in eligible if r.get('assignment_reason')=='substitute']),
-                             ('priority',[r for r in eligible if r.get('priority')=='high']),('tasks',eligible)]:
+                             ('priority',[r for r in eligible if r.get('priority')=='high']),('morning',[r for r in eligible if r.get('routine_period')=='morning']),('evening',[r for r in eligible if r.get('routine_period')=='evening']),('tasks',eligible)]:
         if not selected or metric in busy:continue
         matched=[r for r,_ in rows if r.get('person')==member['id'] and r.get('done') and r['date']>=today.isoformat()
                  and (metric!='substitute' or r.get('assignment_reason')=='substitute')
-                 and (metric!='priority' or r.get('priority')=='high')]
+                 and (metric!='priority' or r.get('priority')=='high') and (metric not in ('morning','evening') or r.get('routine_period')==metric)]
         return {'metric':metric,'start':today.isoformat(),'end':end,'target':min(1000,len(matched)+min(cap,len(selected)))}
     return None
 
@@ -907,6 +936,8 @@ def household_badges(data,today,cfg):
     if cfg['maintenance_enabled']:
         record('maintenance',evidence['maintenance'])
     if cfg['projects_enabled']:record('projects',evidence['projects'])
+    record('rooms',evidence['rooms'])
+    record('team_goals',evidence['team_goals'])
     return result
 
 def seasonal_suggestion(today,celebrations=False):

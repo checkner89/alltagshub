@@ -2062,6 +2062,33 @@ class Progress817Tests(unittest.TestCase):
         self.assertFalse(reconcile_missions(self.data,later))
         self.assertEqual(challenge_summary(self.data,later,'a')['profile']['xp'],106)
 
+    def test_room_and_weekly_goal_milestones_survive_retention_and_backup(self):
+        from household_test.challenges import archive_week,challenge_summary
+        from household_test.backup import validated,export_data
+        self.row['room_id']='room1'
+        self.data['rooms']=[{'id':'room1','name':'Kitchen'}]
+        planner.complete_checked(self.data,self.row,True,self.today)
+        def badges(today):
+            return {b['id']:b for b in challenge_summary(self.data,today,'a')['profile']['catalog']}
+        self.assertEqual(badges(self.today)['room']['date'],self.key)
+        self.assertEqual(badges(self.today)['personal_goal']['date'],self.key)
+        self.assertEqual(badges(self.today)['team_goal']['date'],self.key)
+        private={**self.row,'id':'private','private':True,'done':False}
+        self.data['weeks'][self.key].append(private)
+        self.assertFalse(badges(self.today)['room']['unlocked'])
+        self.data['weeks'][self.key].remove(private)
+        planner.complete_checked(self.data,self.row,False,self.today)
+        self.assertFalse(badges(self.today)['room']['unlocked'])
+        planner.complete_checked(self.data,self.row,True,self.today)
+        archive_week(self.data,self.key)
+        later=self.today+timedelta(days=7)
+        self.data['weeks']={}
+        restored=validated(export_data(self.data,'all'),'all',self.data,later)
+        self.data=restored
+        self.assertEqual(badges(later)['room']['date'],self.key)
+        self.assertEqual(badges(later)['personal_goal']['date'],self.key)
+        self.assertEqual(badges(later)['team_goal']['date'],self.key)
+
     def test_hubits_titles_cosmetic_unlock_and_child_projection(self):
         from household_test.challenges import update_progress_preferences
         from household_test.rewards import change_reward,reward_summary

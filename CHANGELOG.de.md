@@ -40,7 +40,7 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 - **Missionen:** Wähle Tag, Woche, Monat, Saison oder einen Zeitraum bis 366 Tage. Adminpersonen können einen gemeinsamen Bonus und individuelle Meilensteinabzeichen festlegen.
 - **Vorräte:** Bestätige eine Inventur nach Prüfung aller Bestände des gewählten Lagerorts.
 - **Essensplan:** Erfasse vollständig geplante Wochenmenüs und bestätige tatsächlich verwendete Reste.
-- **Meilensteine:** Erfasse Morgen- und Abendroutinen, Kochaktivitäten, Inventuren und belegte Projekte. Private Finanzmeilensteine bleiben im eigenen Haushaltsbuch.
+- **Meilensteine:** Erfasse Morgen- und Abendroutinen, Kochaktivitäten, Inventuren und belegte Projekte sowie vollständig erledigte Raumwochen und erreichte Wochenziele, auch nach Archivierung. Private Finanzmeilensteine bleiben im eigenen Haushaltsbuch.
 - **Profile:** Löse kosmetische Avatar-Elemente oder einen Profilrahmen ein. Kinder sehen ihre eigenen Einladungen und können freigeschaltete Avatare wählen.
 - **Saison:** Wähle die erlaubten saisonalen Missionsvorschläge einzeln.
 - **Benachrichtigungen:** Aktiviere neutrale Erfolgsmeldungen über deinen vorhandenen Companion-App-Erinnerungsdienst.

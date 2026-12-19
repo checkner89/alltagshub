@@ -323,7 +323,7 @@ def validated(data,scope,current,today):
             check(day(week).weekday()==0 and isinstance(people,dict) and len(people)<=700)
             out['xp_archive'][week]={}
             for person,value in people.items():
-                check(isinstance(value,dict) and {'xp','completed'}<=set(value)<={'xp','completed','earned_points','routines','completion_days','routine_days','covered_days','full_week'})
+                check(isinstance(value,dict) and {'xp','completed'}<=set(value)<={'xp','completed','earned_points','routines','completion_days','routine_days','covered_days','full_week','goal_day'})
                 count=integer(value['completed'],1,700)
                 out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],0,count*1000),'completed':count}
                 if 'earned_points' in value:
@@ -333,6 +333,7 @@ def validated(data,scope,current,today):
                     routines=[txt(x,240,True) for x in routines];check(len(set(routines))==len(routines))
                     out['xp_archive'][week][person]['routines']=routines
                 if 'full_week' in value:out['xp_archive'][week][person]['full_week']=flag(value['full_week'])
+                if 'goal_day' in value:out['xp_archive'][week][person]['goal_day']=day(value['goal_day']).isoformat()
                 if 'covered_days' in value:
                     check(isinstance(value['covered_days'],list) and len(value['covered_days'])<=count)
                     out['xp_archive'][week][person]['covered_days']=[day(k).isoformat() for k in value['covered_days']]

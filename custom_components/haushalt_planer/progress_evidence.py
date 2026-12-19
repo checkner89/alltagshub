@@ -13,6 +13,7 @@ MODULES = {
     'cooking': 'recipes_enabled', 'menu': 'meals_enabled',
     'leftovers': 'meals_enabled', 'leftover_use':'meals_enabled','weekly_menu':'meals_enabled', 'stock': 'pantry_enabled',
     'inventory': 'pantry_enabled', 'maintenance': 'maintenance_enabled',
+    'rooms':'challenges_enabled','team_goals':'challenges_enabled',
     'projects': 'projects_enabled',
 }
 LIMIT = 15000
