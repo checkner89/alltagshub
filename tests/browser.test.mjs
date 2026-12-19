@@ -2997,6 +2997,21 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
      }return old(v)
     };installCalendarUI(p.constructor,lang);p.render();
    },{lang});
+   await page.setViewportSize({width:393,height:852});
+   await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.render()},lang);
+   const weekTools=page.locator('.calendar-title-tools .calendar-quick-tools button');
+   assert.equal(await weekTools.count(),2);
+   for(const width of [320,393,768,1024]){
+    await page.setViewportSize({width,height:852});await noOverflow(page);
+    const centers=await weekTools.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return Math.round(r.y+r.height/2)}));
+    assert.equal(new Set(centers).size,1,'Calendar source settings and refresh share one heading row');
+   }
+   await page.setViewportSize({width:393,height:852});
+   const emptyDays=page.locator('.week-grid>.day-card.day-card-empty:not(.current-day)');
+   assert.ok(await emptyDays.count()>0);
+   assert.ok((await emptyDays.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height))).every(h=>h<=38),'Empty dates remain visible but compact');
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-week-phone.png',import.meta.url).pathname});
+   await page.setViewportSize({width:1280,height:950});
    await page.locator('[data-calendar-plan-mode="month"]').click();await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').waitFor();
    assert.equal(await page.locator('[data-calendar-plan-day]').count(),42);
    await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-event]').click();assert.ok(await page.locator('[data-calendar-plan-save]').isDisabled());assert.equal(await page.locator('[data-calendar-plan-delete]').count(),0);await page.locator('[data-calendar-plan-cancel]').click();await noOverflow(page);
