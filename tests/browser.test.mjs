@@ -2029,7 +2029,9 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.locator('.calendar-event').count(),1);
    assert.equal(await page.locator('.calendar-settings').count(),0);
    assert.equal(await page.locator('[data-native-calendar="calendar.home"]').isVisible(),false);
-   assert.ok(await page.locator('section.calendar .calendar-quick-tools').isVisible());assert.equal(await page.locator('.calendar-settings').count(),0);
+   assert.ok(await page.locator('.calendar-title-tools .calendar-quick-tools').isVisible());assert.equal(await page.locator('.calendar-settings').count(),0);
+   assert.equal(await page.locator('.calendar-view-toolbar').evaluate(e=>e.getBoundingClientRect().top<e.parentElement.querySelector('.calendar-top').getBoundingClientRect().top),true);
+   await page.locator('.calendar-family-menu>summary').click();await page.locator('.calendar-family-menu [data-household-plan=tasks]').waitFor();await page.locator('.calendar-family-menu>summary').click();
    const gap=await page.evaluate(()=>{const root=window.panel.shadowRoot,grid=root.querySelector('.week-grid'),collection=root.querySelector('.collection-settings');return collection&&grid?collection.getBoundingClientRect().top-grid.getBoundingClientRect().bottom:null});
    if(gap!==null)assert.ok(gap>=12,String(gap));
    await noOverflow(page);await route(page,'dashboard');await route(page,'week');await page.getByText('Event version 1',{exact:true}).waitFor();

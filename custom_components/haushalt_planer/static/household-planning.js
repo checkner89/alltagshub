@@ -392,8 +392,9 @@ export function installHouseholdPlanning(Panel,lang){
   const anchor=main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
   const calendarTitle=this.tab==='week'&&main.querySelector('.calendar-pageintro h2');
   if(calendarTitle){
-   calendarTitle.parentElement.classList.add('calendar-title-actions');
-   calendarTitle.after(entry);
+   const familyMenu=main.querySelector('.calendar-family-menu>div');
+   if(familyMenu)familyMenu.append(entry);
+   else{calendarTitle.parentElement.classList.add('calendar-title-actions');calendarTitle.after(entry)}
   }else if(anchor)anchor.after(entry);else main.prepend(entry);
   if(!family){
    const rows=new Map([...(this.data.rows||[]),...(this.data.overdue||[]),...(this.data.calendar_rows||[])].map(x=>[x.id,x]));

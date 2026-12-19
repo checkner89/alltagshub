@@ -37,9 +37,9 @@ Switch between four calendar views and filter tasks and events together. Optiona
 ### Improved
 
 - **Calendar:** Switch between Week, Month, List and By source.
-- **Family planning:** Open people, free time and transport from one menu.
+- **Family planning:** Open people, shared task planning, free time and transport from one menu.
 - **Filters:** Review or discard task and event filters before applying them.
-- **Calendar:** Management, refresh, import and event creation share the page heading in Month and family views, freeing space for dates.
+- **Calendar:** Views and filters always sit above the date controls. Management and refresh share the page heading in all views; import and event creation are available in Month and family views.
 - **Holidays:** Regional notices take up less space.
 - **Rewards:** Archive and restore offers.
 - **Balance:** Authorised administrators can correct point balances with a reason, including for linked members through user management.

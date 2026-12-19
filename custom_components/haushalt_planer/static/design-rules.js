@@ -1106,6 +1106,8 @@ export const CALENDAR_PLANNER_CSS=String.raw`
  :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:48px!important}
 }
 /* One calendar heading, one date row, one content surface. */
+:host main .calendar-family-menu>div>.hp-entry:not(#x){flex:1 1 100px;min-width:0;margin:0;padding:0}
+:host main .calendar-family-menu>div>.hp-entry .hp-primary:not(#x){width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;margin:0;padding:0 6px}
 :host main .calendar-with-title-tools .calendar-title-actions:not(#x){display:flex;align-items:center;gap:4px;justify-content:space-between;flex-wrap:wrap;width:100%}
 :host main .calendar-with-title-tools .calendar-title-actions h2:not(#x){margin:0;flex:1 1 auto}
 :host main .calendar-title-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;margin-inline-start:auto}

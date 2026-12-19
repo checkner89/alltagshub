@@ -349,17 +349,17 @@ function renderCalendar(p,s,t){
  if(tabs){
   const toolbar=el(p,'div');toolbar.className='calendar-view-toolbar';
   toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label',t('Terminansicht und Filter','Event view and filters'));
-  tabs.before(toolbar);tabs.classList.add('calendar-event-views');toolbar.append(tabs);
+  calendar.prepend(toolbar);tabs.classList.add('calendar-event-views');toolbar.append(tabs);
   renderEventFilter(p,s,t,toolbar,valid,advanced?null:filtered,name);
  }
- if(advanced){
-  // The actual calendar date navigation should not compete with admin controls.
-  // Keep the utilities in the page heading when present; demo and embedded
-  // layouts without a heading retain the same controls within the planner.
-  const title=main.querySelector('.calendar-pageintro>div:first-child'),actions=calendar.querySelector('.month-tools');
-  if(title&&actions){title.parentElement.classList.add('calendar-with-title-tools');title.classList.add('calendar-title-actions');actions.classList.add('calendar-title-tools');title.append(actions)}
-  return;
+ // One heading and one view switch position in every calendar mode.
+ // Embedded demo views without a heading retain the same controls in the planner.
+ const title=main.querySelector('.calendar-pageintro>div:first-child');
+ if(title&&calendar){
+  const actions=advanced?calendar.querySelector('.month-tools'):el(p,'div');
+  if(actions){if(!advanced)actions.append(tools);title.parentElement.classList.add('calendar-with-title-tools');title.classList.add('calendar-title-actions');actions.classList.add('calendar-title-tools');title.append(actions)}
  }
+ if(advanced)return;
  // Problems only: a quiet line under the week strip.
  let problem='';
  if(s.offline)problem=s.events?t('Offline · zuletzt geladene Termine','Offline · last loaded events'):t('Offline · Termine nicht verfügbar','Offline · events unavailable');

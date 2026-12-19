@@ -37,9 +37,9 @@ Wechsle im Kalender direkt zwischen vier Ansichten und grenze Aufgaben und Termi
 ### Verbessert
 
 - **Kalender:** Wechsle zwischen Woche, Monat, Liste und Nach Quelle.
-- **Familienplanung:** Öffne Personen, freie Zeit und Fahrdienste in einem Menü.
+- **Familienplanung:** Öffne Personen, gemeinsame Aufgabenplanung, freie Zeit und Fahrdienste in einem Menü.
 - **Filter:** Prüfe die Auswahl für Aufgaben und Termine vor dem Anwenden oder verwirf sie.
-- **Kalender:** Verwaltung, Aktualisierung, Import und neuer Termin liegen in Monats- und Familienansichten im Seitenkopf; das Datumsraster rückt nach oben.
+- **Kalender:** Ansichten und Filter stehen immer über der Datumsnavigation. Verwaltung und Aktualisierung liegen in allen Ansichten im Seitenkopf; Import und neuer Termin ergänzen Monats- und Familienansichten.
 - **Feiertage:** Regionale Hinweise benötigen weniger Platz.
 - **Belohnungen:** Archiviere Angebote und stelle sie wieder her.
 - **Guthaben:** Korrigiere als berechtigte Adminperson Guthaben mit Begründung, auch für verknüpfte Mitglieder in der Benutzerverwaltung.
