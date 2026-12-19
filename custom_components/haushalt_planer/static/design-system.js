@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.81.6';
+import {PREMIUM_CSS} from './premium-design.js?v=0.81.7';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -763,4 +763,293 @@ export function parseAppointmentText(text,today){
  const first=src.split(/\r?\n/).map(x=>x.trim()).find(x=>x&&!/^(hallo|hi|liebe|lieber|dear|sehr geehrte)/i.test(x))||'';
  const title=strip(first).replace(/\b\d{1,2}([:.]\d{2})?\s*(-|–|bis|to)\s*\d{1,2}([:.]\d{2})?\s*(Uhr|am|pm)\b/gi,' ').replace(/\b\d{1,2}(?:[:.]\d{2}\s*(?:Uhr|am|pm)?|\s*(?:Uhr|am|pm))(?![\w])/gi,' ').replace(/\b(am|on|um|at|von|from|bis|ab)\b(?=\s*(,|$|\s{2,}|\s*(am|um|von|bis)\b))/gi,' ').replace(/\s+/g,' ').replace(/\s+,/g,',').replace(/^[\s,:;–-]+|[\s,:;–-]+$/g,'').replace(/\s+(am|on|um|at|von|from)$/i,'').slice(0,120);
  return {title,date:found[0]?.iso||'',start,end,ambiguous:found.slice(1).map(f=>f.iso)};
+}
+
+// Both language panels and the offline demonstration use the same progress views.
+const progressTitles=[
+ [1,'Alltagsstarter','Getting started'],[3,'Routinenprofi','Routine pro'],
+ [6,'Organisationstalent','Organiser'],[10,'Haushaltsheld','Household hero'],
+ [20,'Alltagsmeister','Everyday expert'],[50,'Haushaltslegende','Household legend']
+];
+const progressEscape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const seriesOptions=t=>[['daily',t('Täglich','Daily')],['weekly',t('Wöchentlich','Weekly')],['monthly',t('Monatlich','Monthly')]];
+export function progressSettings(cfg,t){
+ const field=(key,label,min,max,value)=>`<label>${label}<input type="number" min="${min}" max="${max}" data-pref="${key}" value="${Number(cfg[key]??value)}"></label>`;
+ const check=(key,label)=>`<label class="checkline"><input type="checkbox" data-pref="${key}" ${cfg[key]!==false?'checked':''}> ${label}</label>`;
+ const mode=cfg.challenges_enabled?cfg.progress_mode||'motivation':'off';
+ return `<fieldset class="progress-settings"><legend>${t('Fortschritt','Progress')}</legend>
+ <label>${t('Modus','Mode')}<select data-pref="progress_mode" data-progress-mode>
+ ${[['off',t('Aus','Off')],['minimal','Minimal'],['motivation','Motivation'],['family','Family Game']].map(([key,title])=>`<option value="${key}" ${mode===key?'selected':''}>${title}</option>`).join('')}</select></label>
+ ${mode==='family'?`<label class="checkline"><input type="checkbox" data-pref="progress_ha" ${cfg.progress_ha?'checked':''}> ${t('Haushaltslevel und Hubits mit Home Assistant teilen. Im Verlauf sichtbar.','Share household level and Hubits with Home Assistant. Visible in history.')}</label>`:''}
+ ${['motivation','family'].includes(mode)?field('level_step',t('Hubits für Stufe 2','Hubits for level 2'),10,10000,100)+field('level_growth',t('Zusätzliche Hubits je weiterer Stufe','Extra Hubits per subsequent level'),0,1000,0)+
+ `<small>${t('0 = gleichbleibende Stufen. Die Kurve gilt für alle gespeicherten Hubits und kann die angezeigte Stufe verändern, ohne Hubits abzuziehen.','0 = constant level costs. The curve applies to all saved Hubits and may change the displayed level without deducting Hubits.')}</small>`+
+ `<details><summary>${t('Stufentitel anpassen','Customise level titles')}</summary>${(cfg.level_titles||progressTitles).map(([at,de,en],i)=>`<label>${t('Alltagslevel','Everyday level')}<input type="number" min="${i===0?1:2}" max="1000000" ${i===0?'readonly':''} data-level-title="${i}" data-title-field="0" value="${at}"></label><label>Deutsch<input maxlength="60" required data-level-title="${i}" data-title-field="1" value="${progressEscape(de)}"></label><label>English<input maxlength="60" required data-level-title="${i}" data-title-field="2" value="${progressEscape(en)}"></label>`).join('')}</details>`+
+ check('xp_weighted',t('1 Hubit je angefangene 5 Minuten statt fester Vergabe','1 Hubit per started 5 minutes instead of fixed scoring'))+
+ field('xp_fixed',t('Hubits pro Aufgabe (feste Vergabe)','Hubits per task (fixed scoring)'),1,1000,1)+
+ ['xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility'].map((k,i)=>`<label class="checkline"><input type="checkbox" data-pref="${k}" ${cfg[k]?'checked':''}>${[t('Zeit pro Person und Tag vor dem Runden bündeln','Combine time per person and day before rounding'),t('Bei hoher Priorität 25 % mehr Zeit anrechnen','Count 25% extra time for high priority'),t('Bei Vertretung 25 % mehr Zeit anrechnen','Count 25% extra time for substitutions'),t('Vereinbarte Schwierigkeit bei Aufgaben berücksichtigen','Include agreed task difficulty'),t('Vereinbarte Verantwortung bei Aufgaben berücksichtigen','Include agreed task responsibility')][i]}</label>`).join('')+
+ `<small>${t('Diese Regeln gelten nur bei zeitbasierter Wertung. Zuschläge addieren sich.','These rules apply only to time-based scoring. Bonuses add up.')}</small>`+
+ field('weekly_bonus',t('Hubits für ein erreichtes Wochenziel (0 = aus)','Hubits for reaching a weekly goal (0 = off)'),0,1000,0)+
+ field('series_bonus',t('Hubits für eine Erfolgsserie (0 = aus)','Hubits for a streak milestone (0 = off)'),0,1000,0)+
+ field('series_bonus_every',t('Erfolgreiche Zeiträume pro Serienbonus','Successful periods per streak bonus'),1,52,7)+
+ `<small>${t('Boni zählen nur als Hubits. Pro Person und Kalenderwoche gibt es höchstens einen Wochenziel- und einen Serienbonus.','Bonuses count only as Hubits. Each person can earn at most one weekly-goal and one streak bonus per calendar week.')}</small>`+
+ check('progress_badges',t('Erfolge und Abzeichen anzeigen','Show milestones and badges'))+
+ check('progress_missions',t('Missionen und Zielvorschläge aktivieren','Enable missions and goal suggestions'))+
+ (mode==='family'?check('progress_seasons',t('Saisonale Vorschläge ermöglichen','Allow seasonal suggestions'))+
+ `<details><summary>${t('Saisonale Ereignisse auswählen','Choose seasonal events')}</summary>${[['newyear',t('Jahresstart','New year')],['spring',t('Frühjahrsputz','Spring clean')],['easter',t('Ostern','Easter')],['summer',t('Sommer','Summer')],['autumn',t('Herbst','Autumn')],['halloween','Halloween'],['advent',t('Advent','Advent')],['christmas',t('Weihnachten','Christmas')],['yearend',t('Jahresabschluss','Year end')]].map(([key,title])=>`<label class="checkline"><input type="checkbox" data-season-id="${key}" ${!cfg.season_ids||cfg.season_ids.includes(key)?'checked':''}>${title}</label>`).join('')}</details>`:'')+
+ check('progress_compare',t('Freiwilligen Vergleich unter Erwachsenen ermöglichen','Allow voluntary adult comparisons'))+
+ check('streak_enabled',t('Erfolgsserien anzeigen','Show streaks'))+
+ (cfg.streak_enabled!==false?`<label>${t('Häufigkeit','Frequency')}<select data-pref="streak_frequency">${seriesOptions(t).map(([k,label])=>`<option value="${k}" ${(cfg.streak_frequency||'weekly')===k?'selected':''}>${label}</option>`).join('')}</select></label>`+field('streak_target',t('Aufgaben je Zeitraum für die Serie','Tasks per period for a streak'),1,100,1):''):''}
+ </fieldset>`;
+}
+const profileIcons={
+ house:['Haus','House','M4 10 12 3 20 10v10h-6v-6h-4v6H4z'],
+ leaf:['Blatt','Leaf','M4 17C2 5 13 6 20 3c1 12-4 19-14 16M3 21l12-12'],
+ mountain:['Berg','Mountain','M2 20 10 4l5 9 2-4 5 11z M7 10l3 2 3-2'],
+ star:['Stern','Star','m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'],
+ crown:['Krone','Crown','M3 6l5 5 4-8 4 8 5-5-2 11H5z M6 21h12'],
+ compass:['Kompass','Compass','M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20 M16 8l-2 6-6 2 2-6z']
+};
+export function progressAvatarPath(id){return Object.hasOwn(profileIcons,id)?profileIcons[id][2]:null;}
+function activityReceipts(profile,t,format){
+ if(!profile.receipts?.length)return '';
+ return `<details><summary>${t('Gutschriften je Aufgabe','Credits by task')}</summary>
+ <p>${t('Bis zu 100 Einträge aus gespeicherten Wochen. Gebündelte Zeit wird pro Tag gemeinsam gerundet.','Up to 100 entries from saved weeks. Pooled time is rounded once per day.')}</p>
+ ${profile.receipts.map(row=>`<p>${String(row.name).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}<br><small>${format(row.day)} · ${row.xp} Hubits · ${row.points} ${t('Belohnungspunkte','reward points')}${row.pooled?t(' · gebündelt',' · pooled'):row.legacy?t(' · Altbestand',' · legacy'):''}</small></p>`).join('')}</details>`;
+}
+function badgeTitle(b,t){
+ if(b.id.startsWith('mission_'))return String(b.title||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ if(b.id.startsWith('tasks_'))return b.target+' '+t(b.target===1?'Aufgabe':'Aufgaben',b.target===1?'task':'tasks');
+ return ({full_week:t('Eine ganze Woche alle eigenen Aufgaben erledigt','Completed every personal task for a week'),
+ routine:t('Dieselbe Routine in vier Wochen erledigt','Completed the same routine in four weeks'),
+ morning:t('Morgenroutine geschafft','Completed a morning routine'),evening:t('Abendroutine geschafft','Completed an evening routine'),
+ cover:t('Eine Vertretung übernommen','Covered a task'),room:t('Alle Wochenaufgaben eines Raums erledigt','Finished a room’s weekly tasks'),
+ project:t('Ein geplantes Projekt abgeschlossen','Completed a planned project'),personal_goal:t('Mein Wochenziel erreicht','Reached my weekly goal'),
+ team_goal:t('Gemeinsames Wochenziel erreicht','Reached our weekly goal'),mission:t('Gemeinsame Mission geschafft','Finished a shared mission')})[b.id]||'';
+}
+function badgeCatalog(profile,t,format){
+ const all=profile.catalog||[];
+ if(!all.length||profile.options?.badges===false||profile.badges_enabled===false)return '';
+ const featured=all.find(b=>b.unlocked&&b.id===profile.options?.featured);
+ const rarity=[t('Gewöhnlich','Common'),t('Ungewöhnlich','Uncommon'),t('Selten','Rare'),t('Episch','Epic'),t('Legendär','Legendary')];
+ const categories={tasks:t('Aufgaben','Tasks'),family:t('Zusammenarbeit','Cooperation'),home:t('Haushalt','Home')};
+ return `${featured?`<strong>★ ${badgeTitle(featured,t)}</strong>`:''}<details><summary>${t('Meilensteine','Milestones')} · ${all.filter(b=>b.unlocked).length} / ${all.length}</summary>
+ <p>${t('Grundlage sind gespeicherte Aufgaben und Wochen. Ein Datum erscheint nur bei eindeutigem Nachweis.','Based on recorded tasks and weeks. Dates appear only when supported by records.')}</p>
+ ${Object.entries(categories).map(([key,title])=>`<h3>${title}</h3>${all.filter(b=>b.category===key).map(b=>`<p>${b.unlocked?'✓':'○'} ${badgeTitle(b,t)}<br><small>${rarity[b.rarity]} · ${b.shared?t('Gemeinsam','Shared'):t('Persönlich','Personal')} · ${b.unlocked?(b.date?format(b.date):t('Erreicht','Earned')):b.current+' / '+b.target}</small></p>`).join('')}`).join('')}</details>`;
+}
+export function progressDetails(profile,t,format,shared=false,member=null){
+ if(!profile)return '';
+ const {level,series,completed,history=[],options={}}=profile;
+ const badges={rooms:t('Alle gemeinsamen Raumaufgaben erledigt','All shared room tasks completed'),team_goals:t('Gemeinsames Wochenziel erreicht','Shared weekly goal reached'),leftover_use:t('Reste tatsächlich verwendet','Leftovers used'),inventory:t('Vorratsinventur abgeschlossen','Stock review completed'),inventory_routine:t('Vier Vorratsinventuren abgeschlossen','Completed four stock reviews'),projects:t('Haushaltsprojekt abgeschlossen','Household project finished'),cooking_routine:t('Fünf Kochaktivitäten erfasst','Recorded five cooking activities'),shopping_list:t('Erste Einkaufsliste abgeschlossen','First shopping list completed'),shopping_routine:t('An fünf Tagen Einkaufslisten erledigt','Completed shopping lists on five days'),cook:t('Erstes Rezept gekocht','First recipe cooked'),variety:t('Drei Rezepte gekocht','Three recipes cooked'),
+  menu:t('Sieben Tage geplant','Seven days planned'),menus:t('Vier Wochenmenüs','Four weekly menus'),
+  leftover_plan:t('Reste eingeplant','Leftovers planned'),pantry:t('Vorräte verwendet','Pantry stock used'),pantry_week:t('An sieben Tagen Vorräte verwendet','Used pantry stock on seven days'),maintenance:t('Wartung erledigt','Maintenance completed')};
+ const avatar=member?.avatar;
+ const frame=['sage','blue','gold','berry','aurora'].includes(options.frame)&&(!profile.frames||profile.frames.includes(options.frame))?options.frame:'none';
+ const icon=profile.icons?.includes(options.icon)&&Object.hasOwn(profileIcons,options.icon)&&profileIcons[options.icon];
+ const portrait=icon?`<svg class="progress-photo" data-frame="${frame}" width="56" height="56" role="img" aria-label="${t(icon[0],icon[1])}" viewBox="-6 -6 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icon[2]}"/></svg>`:options.picture!==false&&avatar&&/^[A-Za-z0-9+/]+=*$/.test(avatar)?`<img class="progress-photo" data-frame="${frame}" src="data:image/png;base64,${avatar}" width="56" height="56" alt="">`:'';
+ const [de,en]=profile.title||(progressTitles.filter(([at])=>at<=level).at(-1)||progressTitles[0]).slice(1);
+ const thresholds=[1,5,10,50,100,250,500,1000],next=thresholds.find(n=>n>completed);
+ return `<section class="progress-detail">${portrait}<h2>${shared?t('Unser Haushalt','Our household'):profile.title?t('Meilensteine & Verlauf','Milestones & history'):progressEscape(t(de,en))}</h2>
+ ${!shared&&(options.badges===false||profile.badges_enabled===false)?'':shared?`<strong>${t('Alltagslevel','Everyday level')} ${level} · ${profile.xp} Hubits</strong><progress aria-label="${t('Teamfortschritt','Team progress')}" max="${profile.next_level_xp}" value="${profile.level_xp}"></progress>`:
+ `<div>${thresholds.filter(n=>n<=completed).map(n=>`<span class="achievement-chip">✓ ${n} ${t(n===1?'Aufgabe':'Aufgaben',n===1?'task':'tasks')}</span>`).join('')}</div>
+ ${next?`<small>${completed} / ${next} ${t('Aufgaben bis zum nächsten Erfolg','tasks towards your next milestone')}</small>`:''}`}
+ ${badgeCatalog(profile,t,format)}
+ ${activityReceipts(profile,t,format)}
+ ${series?`<p>${((seriesOptions(t).find(([key])=>key===(series.frequency||'weekly'))||[])[1])} · ${series.current} · ${t('Bestwert','Best')} ${series.best}</p><small>${t('Aufgaben je Zeitraum','Tasks per period')} · ${series.target}</small>`:''}
+ ${profile.routine_series?.length?`<details><summary>${t('Routinenserien','Routine streaks')}</summary><p>${t('Nur gespeicherte Wochen mit eingeplanten Aufgaben zählen. Abwesenheiten und ungeplante Wochen bleiben neutral.','Only recorded weeks with scheduled occurrences count. Absences and unscheduled weeks are neutral.')}</p>${profile.routine_series.map(r=>`<p>${String(r.title).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}<br><small>${t('Aktuell','Current')} ${r.current} · ${t('Bestwert','Best')} ${r.best} · ${t('Erfasst','Recorded')} ${r.recorded}</small></p>`).join('')}</details>`:''}
+ ${shared&&profile.badges?.length?`<details><summary>${t('Gemeinsame Erfolge','Shared achievements')}</summary>${profile.badges.map(b=>`<p>${badges[b.id]||''} · ${b.date?'✓ '+format(b.date):b.current+' / '+b.target}</p>`).join('')}</details>`:''}
+ ${profile.bonuses?.length?`<details><summary>${t('Hubits-Boni','Hubits bonuses')}</summary>${profile.bonuses.map(r=>`<p>${format(r.day)} · ${r.kind==='weekly'?t('Wochenziel','Weekly goal'):t('Erfolgsserie','Streak')} · ${r.active?'+'+r.amount+' Hubits':t('Korrigiert','Corrected')}</p>`).join('')}</details>`:''}
+ ${history.length?`<details><summary>${t('Mein Verlauf','My history')}</summary>${history.slice().reverse().map(w=>`<p>${format(w.week)} · ${w.xp} Hubits · ${t('Alltagslevel','Everyday level')} ${w.level} · ${w.points} ${t('Belohnungspunkte','reward points')}</p>`).join('')}</details>`:''}</section>`;
+}
+
+export function personalProgressSettings(panel,t){
+ const options=panel.data.challenges?.profile?.options;
+ if(!options||panel.demoActive||!panel.data.self_person)return '';
+ const toggle=(key,title,on=true)=>`<label class="checkline"><input type="checkbox" data-progress-option="${key}" ${(options[key]??on)?'checked':''}>${title}</label>`;
+ return `<details class="progress-detail" data-progress-settings><summary>${t('Mein Profil anpassen','Customise my profile')}</summary><div class="progress-settings">
+ ${toggle('participating',t('Für erledigte Aufgaben Hubits und Punkte sammeln','Earn Hubits and points from tasks'))}
+ ${panel.data.challenges.mode!=='minimal'&&panel.data.challenges.features?.compare!==false?toggle('compare',t('Meinen Namen und Wochenziel in Prozent mit teilnehmenden Erwachsenen teilen','Share my name and weekly goal percentage with participating adults'),false):''}
+ ${panel.data.challenges.mode!=='minimal'&&panel.data.challenges.features?.missions!==false?toggle('suggestions',t('Wochenziele aus offenen Aufgaben vorschlagen','Suggest weekly goals from open tasks'),false):''}
+ ${toggle('feedback',t('Meilensteine in der App melden','Show milestones in the app'),false)}
+ ${toggle('success_push',t('Erfolge über meinen eingerichteten Erinnerungsdienst melden','Send achievements through my configured reminder service'),false)}
+ ${toggle('weekly_only',t('Höchstens einmal pro Kalenderwoche und Sitzung','At most once per calendar week and session'),false)}
+ ${toggle('feedback_quiet',t('Erfolgsmeldungen in der Ruhezeit ausblenden','Hide milestone feedback during quiet hours'),false)}
+ <label>${t('Ruhezeit ab','Quiet hours from')}<input type="time" required data-progress-option="feedback_start" value="${options.feedback_start||'22:00'}"></label>
+ <label>${t('Ruhezeit bis','Quiet hours until')}<input type="time" required data-progress-option="feedback_end" value="${options.feedback_end||'07:00'}"></label>
+ ${panel.data.challenges.mode==='family'&&panel.data.preferences?.progress_ha?toggle('automation_events',t('Ereignisse ohne Namen in Home Assistant auslösen. Zeitpunkt und Art sind für andere sichtbar.','Send unnamed events to Home Assistant. Others can see the time and type.'),false):''}
+ ${panel.data.challenges.profile.icons?.length?`<label>${t('Freigeschaltete Profilbilder','Unlocked avatars')}<select data-progress-option="icon"><option value="photo">${t('Mein Foto','My photo')}</option>${panel.data.challenges.profile.icons.filter(k=>Object.hasOwn(profileIcons,k)).map(k=>`<option value="${k}" ${options.icon===k?'selected':''}>${t(...profileIcons[k])}</option>`).join('')}</select></label>`:''}
+ ${toggle('picture',t('Mein Profilbild zeigen','Show my profile photo'))}
+ ${panel.data.challenges.profile.catalog?.some(b=>b.unlocked)?`<label>${t('Erfolg im Profil hervorheben','Feature an achievement')}<select data-progress-option="featured"><option value="">${t('Keinen','None')}</option>${panel.data.challenges.profile.catalog.filter(b=>b.unlocked).map(b=>`<option value="${b.id}" ${options.featured===b.id?'selected':''}>${badgeTitle(b,t)}</option>`).join('')}</select></label>`:''}
+ ${panel.data.challenges.features?.badges!==false?toggle('badges',t('Aufgabenabzeichen anzeigen','Show task badges')):''}
+ ${toggle('show_series',t('Meine Serie anzeigen','Show my streak'))}
+ <label>${t('Häufigkeit meiner Serie','My streak frequency')}<select data-progress-option="series_frequency">${[['inherit',t('Haushaltseinstellung','Household default')],...seriesOptions(t)].map(([key,title])=>`<option value="${key}" ${key===(options.series_frequency||'inherit')?'selected':''}>${title}</option>`).join('')}</select></label>
+ <label>${t('Meine Aufgaben je Zeitraum (0 übernimmt den Haushaltswert)','My tasks per period (0 uses the household default)')}<input type="number" min="0" max="100" required data-progress-option="weekly_target" value="${Number(options.weekly_target||0)}"></label>
+ ${toggle('grace',t('Nach vier erfolgreichen Zeiträumen eine Lücke überbrücken','Allow one gap after four successful periods'),false)}
+ ${panel.data.challenges.mode==='family'&&panel.data.challenges.features?.seasons!==false&&panel.data.challenges.features?.missions!==false?toggle('seasonal',t('Saisonale Missionen vorschlagen','Suggest seasonal missions'),false)+toggle('celebrations',t('Ostern, Halloween, Advent und Weihnachten einbeziehen','Include Easter, Halloween, Advent and Christmas'),false):''}
+ ${toggle('pause_week',t('Diese Woche für die Serie pausieren','Pause my streak this week'),false)}
+ <label>${t('Profilrahmen','Profile frame')}<select data-progress-option="frame">${[['none',t('Ohne','None')],['sage',t('Salbei','Sage')],['blue',t('Blau','Blue')],['gold','Gold'],['berry',t('Beere','Berry')],...(panel.data.challenges.profile.frames?.includes('aurora')?[['aurora',t('Polarlicht','Aurora')]]:[])].map(([key,title])=>`<option value="${key}" ${key===options.frame?'selected':''}>${title}</option>`).join('')}</select></label>
+ </div><div class="form-action-row"><button data-action="progress-mission" data-op="discard">${t('Verwerfen','Discard')}</button><button data-action="progress-mission" data-op="profile">${t('Speichern','Save')}</button></div><p role="status" data-profile-message></p></details>`;
+}
+export function missionPanel(panel,t,esc,format){
+ const d=panel.data;
+ if(!d.self_person||!Array.isArray(d.challenges?.missions)||d.challenges.features?.missions===false||panel.demoActive)return '';
+ const admin=panel.hass?.user?.is_admin&&d.settings_unlocked;
+ const seasonal=d.challenges.seasonal;
+ const titles={newyear:t('Ordnung zum Jahresstart','Fresh start in January'),spring:t('Frühjahrsputz','Spring clean'),summer:t('Sommer vorbereiten','Get ready for summer'),autumn:t('Herbstvorbereitung','Prepare for autumn'),yearend:t('Jahresabschluss','Year-end tidy-up'),halloween:t('Halloween vorbereiten','Get ready for Halloween'),advent:t('Advent vorbereiten','Prepare for Advent'),christmas:t('Weihnachten vorbereiten','Get ready for Christmas'),easter:t('Ostern vorbereiten','Get ready for Easter')};
+ const suggestion=seasonal&&titles[seasonal.id]&&!d.challenges.missions.some(m=>m.title===titles[seasonal.id]&&m.end===seasonal.end);
+ const labels={accept:t('Annehmen','Accept'),decline:t('Ablehnen','Decline'),pause:t('Pausieren','Pause'),resume:t('Fortsetzen','Resume'),cancel:t('Beenden','End'),repeat:t('Erneut starten','Repeat mission'),create:t('Starten','Start')};
+ const states={active:t('Aktiv','Active'),paused:t('Pausiert','Paused'),ended:t('Beendet','Ended'),cancelled:t('Beendet','Ended'),completed:t('Geschafft','Completed'),declined:t('Abgelehnt','Declined'),proposed:t('Einladung','Invitation'),waiting:t('Auf Zusagen warten','Waiting for replies')};
+ const action=(op,id='')=>`<button type="button" data-action="progress-mission" data-op="${op}" data-id="${esc(id)}">${labels[op]}</button>`;
+ const metrics={rooms:t('Vollständig erledigte Raumwochen','Completed room weeks'),team_goals:t('Gemeinsame erreichte Wochenziele','Shared weekly goals reached'),morning:t('Morgenroutinen','Morning routines'),evening:t('Abendroutinen','Evening routines'),cooking:t('Kochaktivitäten','Cooking activities'),inventory:t('Bestätigte Vorratsinventuren','Confirmed stock reviews'),projects:t('Abgeschlossene Projekte','Completed projects'),leftovers:t('Tage mit eingeplanten Resten','Days with planned leftovers'),leftover_use:t('Bestätigte Restetage','Confirmed leftover days'),weekly_menu:t('Geplante Wochenmenüs','Planned weekly menus'),shopping:t('Tage mit abgeschlossener Einkaufsliste','Days with a completed shopping list'),tasks:t('Aufgaben','Tasks'),priority:t('Aufgaben mit hoher Priorität','High-priority tasks'),substitute:t('Vertretungen','Substitutions'),recipes:t('Erstmals gekochte Rezepte','Recipes cooked for the first time'),menu:t('Tage mit Essensplan','Days with meal plans'),stock:t('Tage mit Vorratsverbrauch','Days using pantry stock'),maintenance:t('Wartungen','Maintenance jobs')};
+ const missionTypes=['tasks','priority','substitute','morning','evening',...(d.challenges.goal_types||[])].filter(k=>Object.hasOwn(metrics,k));
+ const periods={daily:t('Tag','Day'),weekly:t('Woche','Week'),monthly:t('Monat','Month'),seasonal:t('Saison','Season'),custom:t('Individuell','Custom')};
+ const plan=d.challenges.suggestion;
+ const replaceable=d.challenges.missions.filter(m=>!m.organizer_only&&!m.shared&&['active','paused'].includes(m.status));
+ const missions=d.challenges.missions.map(m=>{
+  const controls=m.organizer_only&&!admin?[]:{waiting:['cancel'],proposed:['accept','decline'],active:['pause','cancel'],paused:['resume','cancel'],completed:m.repeatable&&!m.repeated&&(admin||!m.shared&&!m.bonus_xp&&!m.bonus_points)?['repeat']:[]}[m.status]||[];
+  return `<article class="challenge-goal"><div class="head"><strong>${esc(m.title)}</strong><small>${states[m.status]||''}</small></div>
+  <small>${metrics[m.metric]||metrics.tasks} · ${format(m.start)} – ${format(m.end)} · ${m.current} / ${m.target}</small>
+  ${panel.goalProgress(m.current,m.target,m.title)}
+  ${m.badge&&m.status==='completed'&&d.challenges.profile?.options?.badges!==false?`<strong>✓ ${esc(m.badge)}</strong>`:''}
+  ${m.reward?`<p>${t('Vereinbarte Belohnung','Agreed reward')} · ${esc(m.reward)}</p>`:''}
+  ${m.description?`<p>${esc(m.description)}</p>`:''}
+  ${m.bonus_xp||m.bonus_points?`<small>${t('Bonus insgesamt','Total bonus')}: ${m.bonus_xp||0} Hubits · ${m.bonus_points||0} ${t('Belohnungspunkte','reward points')}${m.completed_on?' · '+format(m.completed_on):''}</small>`:''}
+  ${m.award_history?.length?`<details><summary>${t('Erfolgsverlauf','Achievement history')}</summary>${m.award_history.map(x=>`<p>${format(x.date)} · ${x.earned?t('Erreicht','Earned'):t('Korrigiert','Corrected')}</p>`).join('')}</details>`:''}
+  <div class="row">${controls.filter(op=>admin||!m.shared||!['pause','resume'].includes(op)).map(op=>action(op,m.id)).join('')}</div></article>`;
+ }).join('');
+ const open=(d.rows||[]).filter(r=>r.person===d.self_person&&!r.done&&!r.skipped&&r.date>=d.today);
+ const date=new Date(d.today+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+(7-date.getUTCDay())%7);
+ const end=date.toISOString().slice(0,10);
+ return `<section class="progress-detail"><h2>${t('Missionen','Missions')}</h2>${missions||`<p>${t('Wähle ein Ziel, das in deine Woche passt.','Pick a goal that fits your week.')}</p>`}
+ ${plan?`<button type="button" data-action="progress-mission" data-op="suggest" data-id="${esc(metrics[plan.metric])}">${plan.scope==='household'?t('Haushaltsvorschlag','Household suggestion'):t('Vorschlag für diese Woche','Suggested this week')} · ${metrics[plan.metric]} · ${plan.target}</button>`:''}
+ ${suggestion?`<button type="button" data-action="progress-mission" data-op="season" data-id="${esc(titles[seasonal.id])}">${t('Vorschlag','Suggestion')} · ${esc(titles[seasonal.id])}</button>`:''}
+ <details data-mission-editor><summary>${t('Neue Mission','New mission')}</summary><div class="progress-settings">
+ <label>${t('Name','Name')}<input data-mission="title" maxlength="80" required value="${t('Mein Wochenziel','My weekly goal')}"></label>
+ <label>${t('Zeitraum','Period')}<select data-mission="period">${Object.entries(periods).map(([k,v])=>`<option value="${k}" ${k==='custom'?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label>${t('Ziel','Goal')}<select data-mission="metric">${missionTypes.map(k=>`<option value="${k}">${metrics[k]}</option>`).join('')}</select></label>
+ <label>${t('Anzahl','Count')}<input data-mission="target" type="number" min="1" max="1000" required value="${Math.max(1,Math.min(5,open.length))}"></label>
+ <label>${t('Von','From')}<input type="date" data-mission="start" min="${esc(d.today)}" value="${esc(d.today)}" required></label>
+ <label>${t('Bis','Until')}<input type="date" data-mission="end" min="${esc(d.today)}" value="${end}" required></label>
+ <label>${t('Raum','Room')}<select data-mission="room"><option value="">${t('Alle','All')}</option>${(d.rooms||[]).map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label>
+ ${replaceable.length?`<label>${t('Persönliche Mission ersetzen','Replace personal mission')}<select data-mission="replace"><option value="">${t('Keine ersetzen','Keep all')}</option>${replaceable.map(m=>`<option value="${esc(m.id)}">${esc(m.title)} · ${format(m.end)}</option>`).join('')}</select></label>`:''}
+ <label>${t('Eigenes Abzeichen bei Erfolg','Custom badge on completion')}<input data-mission="badge" maxlength="60"></label>
+ <label>${t('Beschreibung des Erfolgs (optional)','Achievement description (optional)')}<input data-mission="description" maxlength="250"></label>
+ <label>${t('Seltenheit','Rarity')}<select data-mission="rarity">${[t('Gewöhnlich','Common'),t('Ungewöhnlich','Uncommon'),t('Selten','Rare'),t('Episch','Epic'),t('Legendär','Legendary')].map((r,i)=>`<option value="${i}" ${i===2?'selected':''}>${r}</option>`).join('')}</select></label>
+ <label class="checkline"><input type="checkbox" data-mission="hidden">${t('Abzeichen erst bei Erfolg zeigen','Reveal badge on completion')}</label>
+ <label class="checkline"><input type="checkbox" data-mission="repeatable">${t('Nach Abschluss erneut startbar','Can be repeated after completion')}</label>
+ <label>${t('Belohnung nach Absprache','Agreed reward')}<input data-mission="reward" maxlength="120"></label>
+ ${admin?`<label>${t('Hubits-Bonus insgesamt','Total Hubits bonus')}<input data-mission="bonus_xp" type="number" min="0" max="1000" value="0" required></label>${d.preferences?.rewards_enabled?`<label>${t('Belohnungspunkte insgesamt','Total reward points')}<input data-mission="bonus_points" type="number" min="0" max="1000" value="0" required></label>`:''}<small>${t('Gemeinsame Boni werden unter den bestätigten Teilnehmenden aufgeteilt.','Shared bonuses are divided among confirmed participants.')}</small>`:''}
+ ${admin?`<label class="checkline"><input type="checkbox" data-include-self checked>${t('Ich nehme teil','I am participating')}</label>`:''}
+ ${admin?(d.people||[]).filter(p=>p.id!==d.self_person).map(p=>`<label class="checkline"><input type="checkbox" data-invite value="${esc(p.id)}">${esc(p.name)}</label>`).join(''):''}
+ </div>${missionTypes.length>3?`<p>${t('Küche, Einkauf, Vorräte und Wartung zählen dokumentierte Aktivitäten des Haushalts ohne Raumfilter.','Kitchen, shopping, pantry and maintenance use recorded household activity without a room filter.')}</p>`:''}<p>${t('Bis zu 366 Tage. Tag, Woche und Monat haben entsprechend kürzere Grenzen. Pausen gelten für ganze Tage. Gemeinsame Missionen starten nach allen Zusagen.','Up to 366 days. Day, week and month use shorter limits. Pauses cover whole days. Shared missions start once everyone accepts.')}</p>${action('create')}</details><p role="status" data-mission-message></p></section>`;
+}
+export async function missionAction(panel,button,t){
+ if(panel.tab!=='challenges'||panel.demoActive||panel.data.access?.restricted||panel.busy)return;
+ const root=panel.shadowRoot,op=button.dataset.op;
+ const payload={action:'mission',op,id:button.dataset.id,revision:panel.data.revision,token:panel.token};
+ if(op==='suggest'){
+  const editor=root.querySelector('[data-mission-editor]'),plan=panel.data.challenges.suggestion;
+  if(!editor||!plan)return;
+  editor.open=true;
+  for(const key of ['start','end','metric','target'])editor.querySelector('[data-mission="'+key+'"]').value=plan[key];
+  editor.querySelector('[data-mission="period"]').value='weekly';
+  const title=editor.querySelector('[data-mission="title"]');title.value=button.dataset.id;title.focus();return;
+ }
+ if(op==='season'){
+  const editor=root.querySelector('[data-mission-editor]');editor.open=true;
+  const title=editor.querySelector('[data-mission="title"]');title.value=button.dataset.id;
+  editor.querySelector('[data-mission="end"]').value=panel.data.challenges.seasonal.end;editor.querySelector('[data-mission="period"]').value='seasonal';title.focus();return;
+ }
+ if(op==='discard'){
+  for(const field of root.querySelectorAll('[data-progress-option]')){
+   if(field.type==='checkbox')field.checked=field.defaultChecked;
+   else if(['number','time'].includes(field.type))field.value=field.defaultValue;
+   else field.value=panel.data.challenges.profile.options[field.dataset.progressOption]||({frame:'none',icon:'photo',series_frequency:'inherit'}[field.dataset.progressOption]||'');
+  }
+  root.querySelector('[data-progress-settings]').open=false;
+  root.querySelector('[data-progress-settings] summary').focus({preventScroll:true});return;
+ }
+ if(op==='profile'){
+  payload.action='progress_preferences';
+  for(const field of root.querySelectorAll('[data-progress-option]')){
+   if(!field.reportValidity())return;
+   payload[field.dataset.progressOption]=field.type==='checkbox'?field.checked:field.type==='number'?field.valueAsNumber:field.value;
+  }
+ }
+ if(op==='create'){
+  for(const field of root.querySelectorAll('[data-mission]')){
+   if(!field.reportValidity())return;
+   payload[field.dataset.mission]=field.type==='checkbox'?field.checked:field.type==='number'?field.valueAsNumber:field.dataset.mission==='rarity'?Number(field.value):field.value.trim();
+  }
+  if(payload.room&&!['tasks','priority','substitute','morning','evening'].includes(payload.metric)){
+   root.querySelector('[data-mission-message]').textContent=t('Wähle für dieses Ziel „Alle“ unter Raum.','Choose All under Room for this goal.');return;
+  }
+  payload.participants=[...(root.querySelector('[data-include-self]')?.checked===false?[]:[panel.data.self_person]),...Array.from(root.querySelectorAll('[data-invite]:checked'),x=>x.value)];
+  if(!payload.participants.length){root.querySelector('[data-mission-message]').textContent=t('Wähle mindestens eine Person.','Choose at least one person.');return}
+  if(payload.replace){
+   if(payload.participants.length!==1){root.querySelector('[data-mission-message]').textContent=t('Nur durch eine persönliche Mission ersetzbar.','Only a personal mission can replace another.');return}
+   if(!await panel.confirmDialog(t('Bisherige Mission beenden und neue starten?','End the previous mission and start a new one?')))return;
+  }
+ }
+ if(op==='repeat'&&!await panel.confirmDialog(t('Eine neue Mission im gleichen Zeitraum nach Ende der bisherigen Mission anlegen?','Create a new mission of the same duration after the previous mission ends?')))return;
+ if(op==='cancel'&&!await panel.confirmDialog(t('Mission beenden?','End mission?')))return;
+ panel.busy=true;
+ const epoch=panel.accessEpoch;
+ try{
+  await panel.request('reward',payload);
+ }catch{
+  const note=root.querySelector(op==='profile'?'[data-profile-message]':'[data-mission-message]');
+  if(note&&epoch===panel.accessEpoch)note.textContent=op==='profile'?t('Profil nicht gespeichert. Bitte lade neu.','Profile not saved. Please reload.'):t('Mission nicht gespeichert. Prüfe den Zeitraum und lade bei Änderungen neu.','Mission not saved. Check the dates and reload if the plan changed.');
+  return;
+ }finally{panel.busy=false}
+ if(epoch===panel.accessEpoch)await panel.load();
+}
+
+// Demo data source for the production progress components. No authenticated
+// client, account snapshot, person IDs or calls to Home Assistant are copied.
+export function demoProgressPanel(host,t,dayAt){
+ const state=host.demoState,week=host.demoWeekStart(),end=dayAt(week,6);
+ const people=['Alex','Sam','Mia'].map((name,i)=>({name,id:String(i)}));
+ const rows=host.demoItems(0).map(r=>({person:String(r.person),date:dayAt(week,r.day),done:host.demoDone.includes(r.key)}));
+ const model=host.demoChallengeData(),analytics=host.demoAnalytics();
+ model.goal_types=['shopping','recipes','cooking','menu','weekly_menu','stock','inventory','maintenance'];
+ const demoDates=state.progressActivity||{};
+ const samples=[['shopping_list','shopping',1],['menu','weekly_menu',1],['cook','recipes',1],['inventory','inventory',1],['maintenance','maintenance',1],['pantry','stock',1]];
+ model.shared.badges=samples.map(([id,metric,target])=>({id,target,current:(demoDates[metric]||[]).length,date:(demoDates[metric]||[])[0]||null}));
+ model.profile.catalog=[1,5,10,50,100,250,500,1000].map((target,i)=>({id:'tasks_'+target,category:'tasks',rarity:Math.min(4,Math.floor(i/2)),current:model.profile.completed,target,unlocked:model.profile.completed>=target,date:null,shared:false}));
+ model.mode=state.progressMode||'family';model.personal=model.team[0];model.profile.icons=['photo','house',...(model.profile.level>=2?['leaf']:[])];model.profile.options=state.progressOptions||{seasonal:true};
+ if(model.mode==='family'&&model.profile.options.seasonal){
+  const month=Number(week.slice(5,7)),day=Number(week.slice(8));
+  let id=['newyear','spring','spring','spring','summer','summer','summer','summer','autumn','autumn','yearend','yearend'][month-1];
+  if(model.profile.options.celebrations){
+   if(month===10&&day>=24)id='halloween';
+   if(month===12&&day<=26)id=day<24?'advent':'christmas';
+  }
+  model.seasonal={id,end};
+ }
+ model.profile.history=analytics.weeks.filter(w=>w.recorded).map(w=>({week:w.period,xp:w.personal_xp,points:w.personal_points,level:w.level}));
+ const target=model.profile.options.weekly_target||3,current=4+Number(model.team[0].completed>=target);
+ if(model.profile.options.show_series!==false)model.profile.series={current,best:current,target};
+ model.missions=host.demoMissionState();
+ if(model.profile.options.suggestions&&rows.some(r=>!r.done&&r.person==='0'))model.suggestion={metric:'tasks',target:rows.filter(r=>r.person==='0').length,start:week,end};
+ if(model.mode!=='family')model.shared=null;
+ if(['off','minimal'].includes(model.mode)){model.missions=[];model.features={missions:false,badges:false,seasons:false,compare:false};model.suggestion=null}
+ const data={today:week,week,people,rows,rooms:[],self_person:'0',challenges:model,preferences:{challenges_enabled:model.mode!=='off',rewards_enabled:!['off','minimal'].includes(model.mode)},settings_unlocked:true,revision:0};
+ return {data,hass:{user:{is_admin:true}},tab:'challenges',shadowRoot:host.shadowRoot,
+  goalProgress:host.goalProgress.bind(host),emptyState:host.emptyState.bind(host),confirmDialog:host.confirmDialog.bind(host),
+  request:async(_,x)=>{
+   if(!host.demoActive||host.demoState!==state)throw Error('Demo closed');
+   if(x.op==='profile'){state.progressOptions=Object.fromEntries(['participating','badges','picture','show_series','frame','seasonal','celebrations','pause_week','weekly_target','grace','compare','feedback','weekly_only','suggestions','icon','featured','feedback_quiet','feedback_start','feedback_end','series_frequency','success_push'].map(k=>[k,x[k]]));return}
+   if(x.op==='create'){
+    if(x.start<week||x.end<x.start||(Date.parse(x.end)-Date.parse(x.start))/86400000>365||!x.title)throw Error('Dates');
+    if(x.replace){
+     const old=state.missions.find(m=>m.id===x.replace);
+     if(!old||old.participants.length!==1)throw Error('Missing mission');
+     old.status='cancelled';
+    }
+    state.missions.push({...x,id:'sample'+state.missions.length,status:'active'});return;
+   }
+   const row=state.missions.find(m=>m.id===x.id);if(!row)throw Error('Mission');
+   if(x.op==='repeat'){const original=host.demoMissionState().find(m=>m.id===x.id);if(!original?.completed_on||!row.repeatable||state.missions.some(m=>m.repeated_from===row.id))throw Error('Mission');const start=dayAt(row.end,1),duration=Math.round((Date.parse(row.end)-Date.parse(row.start))/86400000);state.missions.push({...row,id:'sample'+state.missions.length,repeated_from:row.id,start,end:dayAt(start,duration),status:'active'});return}
+   row.status={pause:'paused',resume:'active',cancel:'cancelled'}[x.op]||row.status;
+  },load:async()=>{if(host.demoActive&&host.demoState===state)host.render()}};
 }

@@ -1,5 +1,8 @@
 """Persistent local shopping list, independent from external HA to-do lists."""
 from uuid import uuid4
+from datetime import date
+from hashlib import sha256
+import json
 import re
 
 CATEGORIES=('produce','bakery','dairy','meat','pantry','frozen','drinks','household','pets','other')
@@ -46,7 +49,35 @@ def offline_conflict(data,payload):
     if row.get('name')!=base['name'] or row.get('quantity','')!=base['quantity']: return True
     return row.get('done')!=base['done'] and row.get('done')!=payload.get('done')
 
-def change_shopping(data,payload):
+MAX_COMPLETED_LISTS=10000
+
+def clean_completed_lists(value):
+    if not isinstance(value,list) or len(value)>MAX_COMPLETED_LISTS:raise ValueError('Invalid shopping progress')
+    seen=set()
+    result=[]
+    for row in value:
+        if not isinstance(row,dict) or set(row)!={'key','date'}:raise ValueError('Invalid shopping progress')
+        key,day=row['key'],row['date']
+        if not isinstance(key,str) or not re.fullmatch(r'[0-9a-f]{64}',key) or key in seen:raise ValueError('Invalid shopping progress key')
+        if not isinstance(day,str) or date.fromisoformat(day).isoformat()!=day:raise ValueError('Invalid shopping progress date')
+        seen.add(key);result.append({'key':key,'date':day})
+    return result
+
+def record_completed_list(data,item,today):
+    # A receipt is created only on a real open-to-done transition. Store no
+    # product names, quantities or account IDs in the household progress record.
+    if not isinstance(today,date):return
+    from .planner import preferences
+    cfg=preferences(data)
+    if not cfg['challenges_enabled'] or not cfg['shopping_enabled']:return
+    group=[r for r in data['shopping'] if r.get('list_id','')==item.get('list_id','')]
+    if not group or not all(r.get('done') and not r.get('private') and r.get('visibility') not in ('private','confidential') for r in group):return
+    signature=sha256(json.dumps(sorted(r['id'] for r in group)).encode()).hexdigest()
+    receipts=data.setdefault('shopping_completed_lists',[])
+    if not any(r['key']==signature for r in receipts) and len(receipts)<MAX_COMPLETED_LISTS:
+        receipts.append({'key':signature,'date':today.isoformat()})
+
+def change_shopping(data,payload,today=None):
     """Apply one validated mutation; caller holds the storage lock."""
     items=data.setdefault('shopping',[])
     action=payload.get('action')
@@ -87,7 +118,9 @@ def change_shopping(data,payload):
             item.pop('recipe_sources',None)
         elif action=='shopping_toggle':
             if type(payload.get('done')) is not bool: raise ValueError('Ungültiger Status.')
+            was_done=item.get('done')
             item['done']=payload['done']
+            if item['done'] and not was_done:record_completed_list(data,item,today)
         elif action=='shopping_delete':
             items.remove(item)
         else: raise ValueError('Unbekannte Aktion.')

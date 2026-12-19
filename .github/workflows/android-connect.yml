@@ -7,10 +7,6 @@ on:
       - '.github/workflows/android-connect.yml'
   push:
     branches: [main]
-    paths:
-      - 'android-connect/**'
-      - 'custom_components/haushalt_planer/static/**'
-      - '.github/workflows/android-connect.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,7 +40,7 @@ jobs:
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: android-connect-development-0.81.6-debug
+          name: android-connect-development-0.81.7-debug
           path: |
             android-connect/app/build/outputs/apk/debug/*.apk
             android-connect/app/build/outputs/apk/debug/SHA256SUMS.txt

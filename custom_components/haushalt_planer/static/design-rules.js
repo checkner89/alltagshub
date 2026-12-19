@@ -2,6 +2,20 @@
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
+:host .progress-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));align-items:center;gap:12px;padding:12px 0;border:none;min-width:0}
+:host .progress-settings label{min-width:0;overflow-wrap:anywhere}
+:host .progress-settings :is(select,input[type=number]){width:100%;min-height:44px;box-sizing:border-box}
+:host .progress-photo{border-radius:50%;object-fit:cover;outline:3px solid transparent;outline-offset:2px;margin:6px}
+:host .progress-photo[data-frame=sage]{outline-color:#468578}
+:host .progress-photo[data-frame=gold]{outline-color:#bc8a26}
+:host .progress-photo[data-frame=blue]{outline-color:#4980b0}
+:host .progress-photo[data-frame=berry]{outline-color:#ac5480}
+:host .progress-photo[data-frame=aurora]{outline-color:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent)}
+:host .progress-feedback{position:fixed;inset:auto 12px calc(88px + env(safe-area-inset-bottom));width:fit-content;max-width:calc(100% - 24px);margin:auto;padding:10px 16px;box-sizing:border-box;background:var(--ink);color:var(--surface);border-radius:12px;z-index:20;pointer-events:none}
+:host .progress-detail{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+:host .progress-detail progress{width:100%;max-width:100%}
+:host .progress-detail summary{cursor:pointer;min-height:44px;line-height:44px}
+
 :host main .task-core-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;min-width:0}
 :host main .task-detail-section{border-top:1px solid var(--line);padding-block:4px;min-width:0}
 :host main .task-detail-section>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;overflow-wrap:anywhere;list-style:none}
@@ -367,6 +381,7 @@ export const STUDIO_CSS = String.raw`
 :host .studio-row-copy small{color:var(--muted);font-size:var(--fs-caption,13px)}
 :host .studio-task.done .studio-row-copy strong{color:var(--muted);text-decoration:line-through}
 :host .studio-time{flex:none;min-width:56px;padding:4px 8px;border-radius:8px;background:var(--soft);font-size:var(--fs-caption,13px);font-weight:600;text-align:center}
+:host .studio-widget-body>.studio-progress{flex:0 0 6px;max-height:6px;min-height:6px}
 :host .studio-progress{flex-basis:100%;width:100%;height:6px;border:0;border-radius:999px;overflow:hidden;background:var(--soft);accent-color:var(--accent)}
 :host .studio-progress::-webkit-progress-bar{background:var(--soft);border-radius:999px}
 :host .studio-progress::-webkit-progress-value{background:var(--accent);border-radius:999px}
@@ -578,11 +593,19 @@ export const CALENDAR_FILTER_CSS=String.raw`
 :host .calendar-event-list-group{display:grid;gap:6px;min-width:0;margin:0;padding:0;border:0;background:transparent}
 :host .calendar-event-list-group h3{margin:4px 0;font-size:15px;overflow-wrap:anywhere}
 :host .calendar-event-list-row{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);align-items:start;gap:10px;padding:10px 12px;border-inline-start:3px solid var(--calendar-source);border-radius:8px;background:var(--soft);min-width:0}
-:host .calendar-event-list-row :is(strong,small){display:block;overflow-wrap:anywhere}
+:host :is(.calendar-event-list-row,.calendar-task-list-row) :is(strong,small){display:block;overflow-wrap:anywhere}
 :host .calendar-list-time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 :host .calendar-event-list>button{min-height:44px;justify-self:start}
 @media(max-width:360px){:host .calendar-event-list-row{grid-template-columns:1fr;gap:4px}}
 
+
+:host main .calendar-view-toolbar:not(#x){display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-block:8px}
+:host main .calendar-view-toolbar>.calendar-planner-tabs.calendar-event-views:not(#x){display:flex;flex:1 1 490px;flex-wrap:wrap;gap:4px;min-width:0;margin:0;border:0;background:transparent;padding:0}
+:host main .calendar-view-toolbar>.calendar-planner-tabs.calendar-event-views>button:not(#x){min-height:44px;flex:1 1 90px;white-space:normal;overflow-wrap:anywhere}
+:host main .calendar-view-toolbar .calendar-event-filter[open]{flex:1 1 100%;min-width:0}
+:host main .calendar-view-toolbar .calendar-filter-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
+:host main .calendar-filter-fields label{min-width:0;display:grid;gap:4px}
+:host main .calendar-filter-fields :is(input,select){max-width:100%;width:100%;min-width:0;box-sizing:border-box}
 `;
 
 // Audit 0.76.0: retain labels at narrow widths.
@@ -961,7 +984,6 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 .calendar-plan-day.outside-month{opacity:.68}
 .calendar-plan-day.is-today{outline:2px solid var(--accent,#115e55);outline-offset:-2px}
 .calendar-plan-day>button:first-child{text-align:left;font-weight:600;font-size:12px}
-.calendar-plan-add{justify-self:end}
 .calendar-plan-event{display:grid;gap:2px;text-align:left;width:100%;overflow-wrap:anywhere;min-width:0;padding:6px}
 .calendar-plan-event small{font-size:12px;overflow-wrap:anywhere}.calendar-plan-event strong{font-size:13px;overflow-wrap:anywhere}
 .calendar-plan-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;min-width:0;align-items:start}
@@ -974,10 +996,142 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 .calendar-planner-content [disabled]{cursor:not-allowed}
 .calendar-planner-content button:focus-visible,.calendar-planner-tabs button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .week-grid[hidden],.calendar [hidden]{display:none!important}
-@media(max-width:700px){.calendar-planner-month{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.calendar-plan-weekday{display:none}.calendar-plan-day{min-height:0}}
-@media(max-width:420px){.calendar-planner-month,.calendar-planner-fields,.calendar-plan-people{grid-template-columns:minmax(0,1fr)}}
-@container(max-width:700px){.calendar-planner-month{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.calendar-plan-weekday{display:none}.calendar-plan-day{min-height:0}}
-@container(max-width:420px){.calendar-planner-month,.calendar-planner-fields,.calendar-plan-people{grid-template-columns:minmax(0,1fr)}}
+:host main .calendar .calendar-view-toolbar:not(#x){display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+:host main .calendar .calendar-view-toolbar>.calendar-planner-tabs:not(#x){display:flex;align-items:center;flex:1 1 220px;gap:0;flex-wrap:wrap}
+:host main .calendar .calendar-view-toolbar>.calendar-planner-tabs>button:not(#x){display:flex;align-items:center;justify-content:center;gap:6px;flex:0 1 auto;padding:0 12px;min-height:44px;background:transparent;color:var(--ink);border-radius:0;border-bottom:3px solid transparent;box-shadow:none;outline:none}
+:host main .calendar .calendar-view-toolbar>.calendar-planner-tabs>button[aria-pressed=true]:not(#x){border-color:var(--accent);background:var(--soft);border-radius:8px 8px 0 0}
+:host main .calendar .calendar-view-toolbar>.calendar-planner-tabs>button:focus-visible:not(#x){outline:2px solid currentColor;outline-offset:-3px}
+:host main .calendar .calendar-planner-tabs>button svg{width:20px;height:20px;flex:none}
+:host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open]){flex:0 1 auto;margin-inline-start:auto}
+:host main .calendar .calendar-view-toolbar .calendar-family-menu>summary{background:none}
+:host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:44px}
+:host main .calendar .calendar-event-list:not(#x),:host main .calendar .calendar-event-list-group:not(#x){background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
+:host main .calendar :is(.calendar-event-list-group,.calendar-task-list-group):not(#x){border-top:1px solid var(--line);padding-top:10px}
+:host main .calendar :is(.calendar-event-list-row,.calendar-task-list-row):not(#x){border:0;display:grid;align-items:start;gap:10px;min-width:0;background:transparent;padding:8px 0;grid-template-columns:minmax(0,30%) minmax(0,1fr)}
+:host main .calendar:has([data-calendar-event-view][aria-pressed=true]) :is(.calendar-dates,.calendar-strip,.calendar-week-strip,.day-strip){display:none}
+:host main .calendar .calendar-planner-actions{margin:0;gap:6px}
+:host main .calendar .calendar-planner-actions h2{font-size:18px}
+:host main .calendar .calendar-planner-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;align-items:stretch}
+:host main .calendar .calendar-plan-weekday{display:block;color:var(--muted);font-size:13px;font-weight:600}
+:host main .calendar .calendar-plan-day:not(#x){display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;min-height:76px;padding:3px;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none;outline:none;margin:0;opacity:1}
+:host main .calendar .calendar-plan-day>button:first-child:not(#x){display:grid;place-items:center;align-self:center;position:relative;width:min(100%,44px);min-width:0;min-height:40px;padding:0;background:none;color:var(--ink);font-size:14px;border:1px solid transparent;border-radius:12px;box-shadow:none}
+:host main .calendar .outside-month>button:first-child:not(#x){color:var(--muted);font-weight:400}
+:host main .calendar .is-today>button:first-child:not(#x){border-color:var(--accent)}
+:host main .calendar .calendar-plan-day>button:first-child[aria-pressed=true]:not(#x){background:var(--accent);color:var(--on-accent,#fff)}
+:host main .calendar .calendar-plan-day>.calendar-plan-event:not(#x){display:block;background:var(--soft);color:var(--ink);min-height:34px;min-width:0;border:0;padding:5px 7px;text-align:left;border-radius:6px}
+:host main .calendar .calendar-plan-day>.calendar-plan-event strong{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+:host main .calendar .calendar-plan-day>.calendar-plan-event small:not(:first-child){display:none}
+:host main .calendar .month-agenda{border-top:1px solid var(--line);padding-block:12px;display:grid;gap:8px}
+:host main .calendar .month-agenda-heading h3{font-size:16px}
+:host main .calendar .calendar-planner-content>p:empty{display:none}
+@container(max-width:760px){
+ :host main .calendar .calendar-plan-day:not(#x){min-height:44px;padding:2px 0}
+ :host main .calendar .calendar-plan-day>:is(.calendar-plan-event,.month-more):not(#x){display:none}
+ :host main .calendar .calendar-plan-day>button[data-has-events]::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:currentColor}
+ :host main .calendar .calendar-planner-fields,:host main .calendar .calendar-plan-people{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ :host main .calendar .calendar-view-toolbar>.calendar-planner-tabs>button:not(#x){flex:1 1 0;min-width:38px;padding:0 3px}
+ :host main .calendar .calendar-planner-tabs>button span{display:none}
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary{font-size:0;padding:0 6px;min-width:40px;gap:0}
+
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary::after{display:none}
+ :host main .calendar .calendar-view-toolbar>.calendar-planner-tabs:not(#x){flex-basis:190px}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){padding-inline:6px}
+ :host main .calendar .calendar-planner-actions h2{font-size:16px}
+}
+/* Keep calendar controls distinct from the global pill button rules. */
+:host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x){background:transparent!important;border-radius:8px!important;flex:0 1 auto!important;box-shadow:none!important;border:0!important}
+:host main .calendar .calendar-view-toolbar .calendar-event-views>button[aria-pressed=true]:not(#x),
+:host main .calendar .calendar-plan-day>button:first-child[aria-pressed=true]:not(#x){background:var(--ink)!important;color:var(--surface)!important}
+:host main .calendar .calendar-plan-day>button:first-child[aria-pressed=false]:not(#x){background:none!important}
+:host main .calendar .calendar-plan-day>button[aria-current=date]:not(#x){box-shadow:inset 0 0 0 2px var(--accent)!important}
+@media(max-width:760px){
+ :host main .calendar .calendar-view-toolbar:not(#x){display:flex!important;gap:4px!important;align-items:center!important}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x){flex:1 1 184px!important;gap:0!important;align-items:center!important}
+ :host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x){flex:1 1 0!important;min-width:34px!important;padding:0!important}
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open]){flex:0 0 40px!important;margin:0!important}
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary{font-size:0!important;padding:0!important;gap:0!important}
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary::before{display:block!important;width:21px!important;height:21px!important;background:currentColor!important;transform:none!important}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open]){flex:0 0 auto!important}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){padding:0 5px!important;min-height:44px!important}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary::after{display:none!important}
+ :host main .calendar .calendar-plan-day>button:first-child:not(#x){min-width:0!important;padding:0!important;max-width:100%!important}
+}
+:host main .calendar .calendar-family-menu>summary svg,:host main .calendar .month-action svg{width:20px;height:20px;flex:none}
+:host main .calendar .calendar-family-menu>summary svg{display:none}
+:host main .calendar .month-action{display:inline-flex;align-items:center;gap:6px;justify-content:center}
+:host main .calendar .month-task{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+:host main .calendar .month-task-count{font-size:12px;text-align:center;color:var(--muted)}
+@container(max-width:760px){
+ :host main .calendar .month-task-count{display:none}
+ :host main .calendar .calendar-planner-content>.calendar-planner-actions:first-child{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:4px}
+ :host main .calendar .month-action span{display:none}
+ :host main .calendar .calendar-planner-content>.calendar-planner-actions:first-child>.month-action{padding:0!important;width:44px;min-width:44px}
+ :host main .calendar .calendar-planner-content>.calendar-planner-actions:first-child>h2{text-align:center}
+}
+@media(max-width:760px){
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary::before{display:none!important}
+ :host main .calendar .calendar-family-menu:not([open])>summary svg{display:block;color:var(--ink)}
+ :host main .calendar .calendar-family-menu:not([open])>summary span{display:none}
+}
+:host main .calendar-title-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:host main .calendar-title-actions .hp-entry{margin:0;padding:0}
+:host main .calendar-title-actions .hp-entry .hp-primary{min-height:44px;background:transparent!important;color:var(--ink)!important;font-size:13px;border:0!important;padding:0 6px}
+:host main .calendar .month-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+:host main .calendar .month-tools .month-action{padding:0 12px}
+:host main .calendar .month-tools .calendar-quick-tools [hidden]{display:none!important}
+@container(max-width:760px){
+ :host main .calendar .month-tools{grid-column:1/-1;justify-content:flex-end;gap:6px}
+ :host main .calendar .month-tools .month-action{padding:0!important;width:44px}
+ :host main .calendar .month-tools .month-action.active{width:auto;padding-inline:12px!important}
+ :host main .calendar .month-tools .month-action.active span{display:inline}
+}
+@container(max-width:310px){
+ :host main .calendar .month-tools .month-action.active span{display:none}
+}
+
+:host main .calendar .calendar-label-short{display:none}
+@media(max-width:760px){
+ :host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x),
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary:not(#x){
+  flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;min-height:48px!important;
+ }
+ :host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x){min-width:40px!important}
+ :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open]){flex:0 0 44px!important}
+ :host main .calendar .calendar-view-toolbar :is(.calendar-event-views>button,.calendar-family-menu:not([open])>summary) .calendar-label-full{display:none!important}
+ :host main .calendar .calendar-view-toolbar :is(.calendar-event-views>button,.calendar-family-menu:not([open])>summary) .calendar-label-short{
+  display:block!important;font-size:10px!important;line-height:1.15!important;white-space:nowrap;color:inherit
+ }
+ :host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x){flex-basis:204px!important}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:48px!important}
+}
+/* One calendar heading, one date row, one content surface. */
+:host main .calendar-family-menu>div>.hp-entry:not(#x){flex:1 1 100px;min-width:0;margin:0;padding:0}
+:host main .calendar-family-menu>div>.hp-entry .hp-primary:not(#x){width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;margin:0;padding:0 6px}
+:host main .calendar-with-title-tools .calendar-title-actions:not(#x){display:flex;align-items:center;gap:4px;justify-content:space-between;flex-wrap:wrap;width:100%}
+:host main .calendar-with-title-tools .calendar-title-actions h2:not(#x){margin:0;flex:1 1 auto}
+:host main .calendar-title-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+:host main .calendar-title-tools .calendar-quick-tools:not(#x){display:flex!important;flex-wrap:nowrap!important;align-items:center!important;margin:0!important;gap:4px!important}
+:host main .calendar-title-tools .calendar-quick-tools .calendar-refresh-icon:not(#x){display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;color:var(--ink)!important}
+:host main .calendar-title-tools .calendar-quick-tools .calendar-refresh-icon svg{display:block!important;width:22px!important;height:22px!important;visibility:visible!important}
+:host main .calendar-title-tools .month-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+:host main .calendar-title-tools .month-action svg{width:20px;height:20px;flex:none}
+:host main .calendar-title-tools [hidden],:host main .calendar-title-tools .calendar-quick-tools .calendar-refresh-icon[hidden]:not(#x){display:none!important}
+@media(max-width:760px){
+ :host main:has(.calendar-with-title-tools) section.calendar:not(#x){padding:10px!important}
+ :host main .calendar-with-title-tools:not(#x){margin-bottom:8px!important;gap:4px!important}
+ :host main .calendar-with-title-tools .calendar-title-actions:not(#x){gap:4px}
+ :host main .calendar-title-tools .month-action:not(#x){width:44px;min-width:44px;min-height:44px;padding:0!important}
+ :host main .calendar-title-tools .month-action span{display:none}
+ :host main .calendar-with-title-tools .calendar-title-actions .hp-entry{order:2}
+ :host main .calendar .calendar-view-toolbar:not(#x){margin-block:0 6px!important}
+ /* Empty dates are orientation, not a row of equally prominent content cards.
+    Keep their day labels and drop targets, and emphasize today's date and entries. */
+ :host main .week-grid>.day-card.day-card-empty:not(.current-day):not(#x){padding:5px 12px!important;background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open]):not(#x){margin:0!important;padding-block:0!important}
+}
+
 `;
 
 export const DASHBOARD_CARD_CSS = String.raw`

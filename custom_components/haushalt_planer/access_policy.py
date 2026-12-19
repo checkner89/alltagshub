@@ -16,9 +16,9 @@ ROLES=("legacy","member","child","guest","kiosk","display","blocked")
 RESTRICTED=frozenset(("child","guest","kiosk","display","blocked"))
 SHARED_ACTIONS=frozenset(("toggle","task_add","absence_add","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
-    "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard","pantry_thaw_reminder",
+    "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard","pantry_thaw_reminder","pantry_inventory",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield","recipe_cooked","recipe_cook_consume","recipe_bulk_edit","recipe_cookbook_add","recipe_cookbook_delete","recipe_food_add","recipe_food_edit","recipe_food_merge",
-    "meal_prep_reminder","meal_add","meal_edit","meal_delete","meal_shop","meal_recipe_add","meal_batch_add",
+    "meal_prep_reminder","meal_confirm_leftovers","meal_add","meal_edit","meal_delete","meal_shop","meal_recipe_add","meal_batch_add",
     "list_add","list_edit","list_delete","store_add","store_edit","store_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_cancel","timer_ack"))
@@ -70,6 +70,10 @@ def can_endpoint(profile,endpoint,payload=None):
     if role=="blocked": return False
     if endpoint=="change" and not isinstance(p.get("action"),str): return False
     if role=="admin": return endpoint in SHARED_ENDPOINTS|ADMIN_ENDPOINTS
+    if role=="child" and endpoint=="reward" and p.get('action')=='child_progress_preferences':
+        return profile.get('child_dashboard') in ('adventure','explorer','teen')
+    if role=="child" and endpoint=="reward" and p.get('action')=='mission_reply':
+        return profile.get('child_dashboard') in ('adventure','explorer','teen') and p.get('op') in ('accept','decline')
     if role=="child" and endpoint=="reward":
         return profile.get("child_dashboard") in ("adventure","explorer","teen") and (p.get("action") in ("child_read","child_request","child_cancel") or profile.get("child_wallet") is True and p.get("action") in ("wallet_read","wallet_wish_add","wallet_wish_remove"))
     if role in ("guest","child") and endpoint=="private" and p.get("module")=="family" and p.get("action")=="circle":
@@ -224,9 +228,23 @@ def restricted_snapshot(data,today,profile,person):
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[]) if role!="guest" or guest_list_available(data,profile) and x.get("list_id","")==profile.get("guest_list_id","")]
-    return {**({"circles_enabled":True} if role in ("guest","child") and data.get("settings",{}).get("family_enabled") else {}),**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.80.0","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
+    progress={}
+    settings=data.get('settings',{})
+    if (role=='child' and person and profile.get('child_dashboard') in ('adventure','explorer','teen')
+        and settings.get('challenges_enabled') is True and settings.get('progress_mode')=='family'):
+        from .challenges import challenge_summary
+        summary=challenge_summary(data,today,person)
+        if summary['profile'] and summary['profile']['options'].get('participating',True):
+            progress['child_progress']={key:summary['profile'][key] for key in ('level','level_xp','next_level_xp','xp')}
+            progress['child_progress']['icons']=summary['profile'].get('icons',[])
+            progress['child_progress']['icon']=summary['profile']['options'].get('icon','photo')
+            progress['child_progress']['milestones']=[b['id'] for b in summary['profile'].get('catalog',[]) if b['unlocked'] and b['id'].startswith('tasks_')]
+            progress['child_progress']['household_level']=summary['shared']['level']
+            progress['child_progress']['missions']=[{key:item[key] for key in ('id','title','current','target','status','end','shared')}
+                for item in summary['missions'] if item['status'] in ('proposed','active','waiting','completed','paused')]
+    return {**progress,**({"circles_enabled":True} if role in ("guest","child") and data.get("settings",{}).get("family_enabled") else {}),**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.81.7","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
-                           **({"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True),
+                           **({"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True and data.get('progress_preferences',{}).get(person,{}).get('participating',True)),
                                "child_family_plan_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("family_enabled") is True)} if role=="child" else {})},
             "protected":False,"settings_unlocked":False}
 

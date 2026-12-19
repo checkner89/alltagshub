@@ -23,8 +23,12 @@ def reset_household(data,confirmation):
     result['settings']={**preferences(result),'password_hash':data.get('settings',{}).get('password_hash','')}
     return result
 
+SEASON_IDS=('newyear','spring','easter','summer','autumn','halloween','advent','christmas','yearend')
+
+LEVEL_TITLES=[[1,'Alltagsstarter','Getting started'],[3,'Routinenprofi','Routine pro'],[6,'Organisationstalent','Organiser'],[10,'Haushaltsheld','Household hero'],[20,'Alltagsmeister','Everyday expert'],[50,'Haushaltslegende','Household legend']]
+
 def preferences(data):
-    return {'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
+    return {'progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 WALL_WIDGETS=('calendar','meals','shopping','weather')
@@ -136,7 +140,26 @@ def clean_preferences(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Einstellungen.')
     result=preferences({'settings':value})
     for k,v in result.items():
-        if k in ('ai_text_entity','ai_image_entity'):
+        if k=='progress_mode':
+            if v not in ('minimal','motivation','family'): raise ValueError('Ungültiger Modus.')
+        elif k=='season_ids':
+            if not isinstance(v,list) or len(v)>len(SEASON_IDS) or any(x not in SEASON_IDS for x in v) or len(set(v))!=len(v):raise ValueError('Invalid seasonal events')
+            result[k]=list(v)
+        elif k=='streak_frequency':
+            if v not in ('daily','weekly','monthly'):raise ValueError('Invalid streak frequency')
+        elif k=='level_titles':
+            if not isinstance(v,list) or not 1<=len(v)<=20:raise ValueError('Invalid level titles')
+            last=0
+            for item in v:
+                if not isinstance(item,list) or len(item)!=3 or type(item[0]) is not int or not last<item[0]<=1000000 or any(not isinstance(x,str) or not x.strip() or len(x)>60 for x in item[1:]):raise ValueError('Invalid level titles')
+                last=item[0]
+            if v[0][0]!=1:raise ValueError('First title starts at level 1')
+            result[k]=[[n,a.strip(),b.strip()] for n,a,b in v]
+        elif k in ('level_step','level_growth','streak_target','weekly_bonus','series_bonus','series_bonus_every','xp_fixed'):
+            if isinstance(v,str) and v.isdigit() and len(v)<=5: v=result[k]=int(v)
+            limits={'level_step':(10,10000),'level_growth':(0,1000),'xp_fixed':(1,1000),'streak_target':(1,100),'weekly_bonus':(0,1000),'series_bonus':(0,1000),'series_bonus_every':(1,52)}[k]
+            if type(v) is not int or not limits[0]<=v<=limits[1]: raise ValueError('Ungültiges Ziel.')
+        elif k in ('ai_text_entity','ai_image_entity'):
             if not isinstance(v,str) or (v and not re.fullmatch(r'ai_task\.[a-z0-9_]{1,200}',v)):
                 raise ValueError('Ungültiger KI-Anbieter.')
         elif k=='vacations':
@@ -222,7 +245,7 @@ def complete_checked(data,row,done,now,actor=None):
         return
     row.pop('review_returned',None)
     if done and not row.get('done') and dependency_blockers(data,row): raise ValueError('Vorher müssen die abhängigen Aufgaben erledigt sein.')
-    toggle_done(row,done,now)
+    toggle_done(row,done,now,data)
 
 def device_create(data,entity,before,after,today):
     """At most one open occurrence per event-only template and one creation per day."""
@@ -328,6 +351,8 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
     for person in data['people']:
         cfg=clean_reminder(person.get('reminder',{}))
         if not cfg['enabled'] or quiet_at(cfg,clock): continue
+        if preferences(data)['progress_mode']=='minimal' or not data.get('progress_preferences',{}).get(person['id'],{}).get('participating',True):
+            cfg['gamification']=False
         if cfg.get('home_only') and presence_status(person,presence)!='home': continue
         if any(a['start']<=stamp<=a['end'] for a in person.get('absences',[])): continue
         lang=cfg['language'] if cfg['language']!='auto' else push_language(language)
@@ -337,14 +362,63 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
         if extra and clock==cfg['time']:
             key=person['id']+':daily'
             message=reminder_summary(data,cfg,today,own,lang,clock)
-            if cfg['gamification'] and preferences(data)['challenges_enabled']:
+            if cfg['gamification'] and preferences(data)['challenges_enabled'] and preferences(data)['progress_mode']!='minimal':
                 from .challenges import challenge_summary
                 progress=challenge_summary(data,today,person['id'])
                 own_progress=progress['personal']; team=progress['household']
-                line=('Challenges: '+str(sum(g['complete'] for g in progress['goals']))+'/3 · '+(tx(lang,'Mein Wochenfortschritt','My weekly progress'))+': '+str(own_progress['points'])+'/'+str(own_progress['target'])+' XP · '+'Team'+': '+str(team['points'])+'/'+str(team['target'])+' XP')
+                line=(tx(lang,'Missionen: ','Missions: ')+str(sum(g['complete'] for g in progress['goals']))+'/3 · '+(tx(lang,'Mein Wochenfortschritt','My weekly progress'))+': '+str(own_progress['points'])+'/'+str(own_progress['target'])+' Hubits · '+'Team'+': '+str(team['points'])+'/'+str(team['target'])+' Hubits')
                 message='\n'.join(filter(None,[message,line]))
             if message and sent.get(key)!=stamp:
                 jobs.append({'key':key,'service':cfg['service'],'title':tx(lang,'Alltagshub – Tagesübersicht','Alltagshub – daily overview'),'message':message})
+        options=data.get('progress_preferences',{}).get(person['id'],{})
+        progress_cfg=preferences(data)
+        feedback_quiet=quiet_at({'quiet':options.get('feedback_quiet',False),'quiet_start':options.get('feedback_start','22:00'),'quiet_end':options.get('feedback_end','07:00')},clock)
+        if progress_cfg['challenges_enabled'] and options.get('participating',True) and options.get('success_push') and not feedback_quiet and clock==cfg['time']:
+            from .challenges import challenge_summary
+            progress=challenge_summary(data,today,person['id'])
+            start=(monday(today) if options.get('weekly_only') else today-timedelta(days=1)).isoformat()
+            end=(today if options.get('weekly_only') else today-timedelta(days=1)).isoformat()
+            if not options.get('weekly_only') or today.weekday()==6:
+                profile=progress['profile']
+                milestones=any(b.get('date') and start<=b['date']<=end for b in profile.get('catalog',[]))
+                missions=any(m.get('completed_on') and start<=m['completed_on']<=end for m in progress.get('missions',[]))
+                goal=progress['personal']['goal_met'] and today.weekday()==6
+                def recent(day):return bool(day and start<=day<=end)
+                shared_milestone=any(recent(b.get('date')) for b in (progress.get('shared') or {}).get('badges',[]))
+                earned_xp=sum(r['xp'] for r in profile.get('receipts',[]) if recent(r['day']))
+                earned_points=sum(r['points'] for r in profile.get('receipts',[]) if recent(r['day']))
+                earned_xp+=sum(r['amount'] for r in profile.get('bonuses',[]) if r['active'] and recent(r['day']))
+                for mission in data.get('missions',[]) if progress_cfg['progress_mode']!='minimal' else []:
+                    ids=sorted(mission['participants'])
+                    if person['id'] not in ids or not recent(mission.get('awarded_on')):continue
+                    i=ids.index(person['id'])
+                    for field in ('bonus_xp','bonus_points'):
+                        total=mission.get(field,0)
+                        credit=total//len(ids)+int(i<total%len(ids))
+                        if field=='bonus_xp':earned_xp+=credit
+                        else:earned_points+=credit
+                advanced=earned_xp>0 and earned_xp>profile['level_xp'] and profile['level']>1
+                new_reward=False
+                if progress_cfg['rewards_enabled'] and progress_cfg['progress_mode']!='minimal':
+                    from .rewards import available_on
+                    shop=data.get('reward_shop',{}).get(person['id'],{})
+                    adjustments=shop.get('adjustments',[])
+                    redemptions=shop.get('redemptions',[])
+                    earned_points+=sum(r['amount'] for r in adjustments if recent(r['date']))
+                    balance=profile['earned_points']+sum(r['amount'] for r in adjustments)-sum(r['cost'] for r in redemptions)
+                    new_reward=any(available_on(r,today) and (not r.get('cosmetic') or not any(x.get('cosmetic')==r['cosmetic'] for x in redemptions))
+                                   and balance>=r['cost'] and (earned_points>0 and balance-earned_points<r['cost'] or recent(r.get('valid_from')))
+                                   for r in shop.get('rewards',[]))
+                key=person['id']+':success'
+                if (milestones or missions or goal or shared_milestone or advanced or new_reward) and sent.get(key)!=stamp:
+                    # Do not place task names, finance, personal figures or reward titles in a push.
+                    message=tx(lang,'Du hast einen neuen Erfolg erreicht. Schau dir deinen Fortschritt in Alltagshub an.','You reached a new milestone. See your progress in Alltagshub.')
+                    if advanced:message=tx(lang,'Ein neues Alltagslevel ist erreicht.','You reached a new everyday level.')
+                    elif missions:message=tx(lang,'Eine Mission ist abgeschlossen.','A mission is complete.')
+                    elif new_reward:message=tx(lang,'Eine Belohnung ist jetzt verfügbar.','A reward is now available.')
+                    elif shared_milestone:message=tx(lang,'Euer Haushalt hat einen gemeinsamen Meilenstein erreicht.','Your household reached a shared milestone.')
+                    elif goal:message=tx(lang,'Dein Wochenziel ist erreicht.','You reached your weekly goal.')
+                    jobs.append({'key':key,'service':cfg['service'],'title':tx(lang,'Alltagshub','Alltagshub'),'message':message})
         for kind,when,selected in (
             ('daily',cfg['time'],[r for r in own if r['date']==stamp] if cfg['daily_tasks'] and not extra else []),
             ('overdue',cfg['overdue_time'],[r for r in own if r['date']<=stamp] if cfg['overdue'] else [])):
@@ -457,7 +531,7 @@ def clean_checklist(value):
 def checklist_fields(task,row=None):
     points=list(task.get('checklist',[]))
     checked=(row or {}).get('checklist_done',[])
-    return {'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked],**({'reward_points':task.get('reward_points',-1)} if 'reward_points' in task or 'reward_points' in (row or {}) else {})}
+    return {'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked],**({'routine_period':task.get('routine_period','')} if 'routine_period' in task or 'routine_period' in (row or {}) else {}),**{key:task.get(key,0) for key in ('xp_difficulty','xp_responsibility') if key in task or key in (row or {})},**({'reward_points':task.get('reward_points',-1)} if 'reward_points' in task or 'reward_points' in (row or {}) else {})}
 
 def toggle_checklist(row,item,done):
     if row.get('review_pending') or closed(row) or type(done) is not bool or not isinstance(item,str) or item not in row.get('checklist',[]): raise ValueError('Ungültiger Checklistenpunkt oder geschlossene Aufgabe.')
@@ -565,6 +639,11 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
         points=x.get('reward_points',-1)
         if type(points) is not int or not -1<=points<=1000: raise ValueError('Invalid reward points')
         if points!=-1: base['reward_points']=points
+        for key,maximum in (('xp_difficulty',2),('xp_responsibility',1)):
+            if key in x: base[key]=num(x[key],0,maximum)
+        if 'routine_period' in x:
+            if x['routine_period'] not in ('','morning','evening'):raise ValueError('Invalid routine period')
+            base['routine_period']=x['routine_period']
         if not planned:
             t.append(base)
             continue
@@ -736,7 +815,7 @@ def after_days(data,t,week,start,preview=False):
     days=[d for d in t['days'] if week+timedelta(days=d)>=target and (not t.get('start_date') or week+timedelta(days=d)>=date.fromisoformat(t['start_date']))]
     return (days[:1],1) if days else ([],0)
 
-def ensure_after(data,today):
+def ensure_after(data,today,*,settle_progress=True):
     """Keep exactly the next occurrence of completion-based tasks in the current week."""
     week=monday(today); key=week.isoformat(); rows=data['weeks'].get(key)
     if rows is None: return False
@@ -763,6 +842,9 @@ def ensure_after(data,today):
         rid=f"{t['id']}:{key}:{day}:after:{target.isoformat()}"
         rows.append({'id':rid,'after_next':True,**checklist_fields(t),'task':t['id'],'name':t['name'],'description':t.get('description',''),**task_room_fields(t),'minutes':t['minutes'],**device_assignment_fields(t),'date':when.isoformat(),'person':who,'person_name':people[who]['name'] if who else t.get('assigned_device') or 'Nicht zugeteilt','done':False})
         rows.sort(key=lambda x:(x['date'],x['name'],x['id'])); changed=True
+    if settle_progress:
+        from .challenges import reconcile_missions
+        changed=reconcile_missions(data,today) or changed
     return changed
 
 def available_on(person,day):
@@ -826,9 +908,27 @@ def set_actual(row,minutes):
     elif type(minutes) is not int or not 1<=minutes<=1440: raise ValueError('Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.')
     else: row['actual_minutes']=minutes
 
-def toggle_done(row,done,now):
+def toggle_done(row,done,now,data=None):
     if type(done) is not bool or row.get('skipped'): raise ValueError('Ungültiger Status.')
     if done and not row.get('done'):
+        # Keep the original basis on undo. Rechecking an occurrence cannot
+        # increase its award after a settings change or a reassignment.
+        if data is not None:
+            cfg=preferences(data)
+            if not data.get('progress_preferences',{}).get(row.get('person'),{}).get('participating',True):
+                cfg['challenges_enabled']=False
+            minutes=row.get('minutes',0)
+            if not cfg['challenges_enabled']:
+                # A non-participating completion is not credited. Retain
+                # any earlier occurrence basis so toggling the mode cannot
+                # turn the same task into a new, more valuable occurrence.
+                row['progress_paused']=True
+                row.setdefault('progress_xp',0)
+            elif 'progress_xp' not in row:
+                from .challenges import xp_basis
+                units,pool=xp_basis(row,cfg)
+                row['progress_xp']=(units+19)//20
+                if pool:row['progress_units']=units
         row['completed_at']=now.isoformat()
         # A finished task has no open points; remember which ones were closed with it so undo restores them.
         checklist=row.get('checklist') or []
@@ -837,6 +937,10 @@ def toggle_done(row,done,now):
             row['checklist_done']=list(checklist)
             row['checklist_auto']=missing
     if not done and row.get('done'):
+        if 'progress_xp' not in row and data is not None:
+            value=row.get('reward_points',-1)
+            row['progress_xp']=value if value>=0 else (row.get('minutes',0)+4)//5
+        if row.pop('progress_paused',False) and row.get('progress_xp')==0 and 'progress_units' not in row: row.pop('progress_xp',None)
         if row.get('completion_source')=='device': row['device_suppressed']=True
         auto=set(row.pop('checklist_auto',[]) or [])
         if auto: row['checklist_done']=[x for x in row.get('checklist_done',[]) if x not in auto]
@@ -1172,6 +1276,23 @@ def visible_rows(data,rows):
     ids={t['id'] for t in data.get('tasks',[])}
     return [{**r,'dependency_blockers':blocked} if (blocked:=dependency_blockers(data,r)) and not closed(r) else r for r in rows if not r.get('backlog_archived') and (r.get('task') in ids or r.get('one_time'))]
 
+def month_task_rows(data,today,start,end):
+    """Project saved household tasks only, within the week planner's access window."""
+    current=monday(today)
+    valid={t['id'] for t in data.get('tasks',[]) if not t.get('private') and t.get('visibility') not in ('private','confidential')}
+    fields=('id','name','date','room_id','room_ids','person','priority','done','skipped')
+    result=[]
+    week=monday(start)
+    while week<end:
+        if abs((week-current).days)<=84:
+            for row in data.get('weeks',{}).get(week.isoformat(),[]):
+                if row.get('private') or row.get('visibility') in ('private','confidential') or row.get('backlog_archived'):continue
+                if row.get('task') not in valid and not row.get('one_time'):continue
+                if start.isoformat()<=row['date']<end.isoformat():
+                    result.append({k:row[k] for k in fields if k in row})
+        week+=timedelta(days=7)
+    return result
+
 def calendar_view(data,today,requested=None):
     """Read-only calendar navigation, at most 12 weeks in either direction."""
     current=monday(today)
@@ -1209,7 +1330,7 @@ def ensure(data,today):
     if key not in data['weeks']:
         data['weeks'][key]=generate(data,week,start=today); changed=True
     changed=ensure_once(data,today) or changed
-    changed=ensure_after(data,today) or changed
+    changed=ensure_after(data,today,settle_progress=False) or changed
     policies={t['id']:t.get('overdue_policy','keep') for t in data['tasks']}
     for row in overdue_tasks(data,today):
         if row.get('review_pending'): continue
@@ -1224,7 +1345,10 @@ def ensure(data,today):
     once_ids={t['id'] for t in data['tasks'] if t.get('mode')=='once'}
     for old in list(data['weeks']):
         if old<(week-timedelta(weeks=12)).isoformat() and all(closed(r) and not (r.get('one_time') and r['task'] in once_ids) for r in data['weeks'][old]):
-            from .challenges import archive_week
+            from .challenges import archive_week,mission_count,scored_rows
+            for mission in data.get('missions',[]):
+                if mission['status'] in ('active','paused'):
+                    mission['archived']=min(7000,mission['archived']+mission_count(mission,scored_rows(data['weeks'][old],old),today.isoformat()))
             archive_week(data,old)
             del data['weeks'][old]; changed=True
     return changed

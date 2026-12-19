@@ -43,7 +43,7 @@ class ShoppingTodo(BridgeEntity,TodoListEntity):
             if name and (name!=current.get('name') or quantity!=current.get('quantity','')):
                 change_shopping(data,{'action':'shopping_edit','id':item.uid,'name':name,'quantity':quantity,'note':current.get('note',''),'category':current.get('category','other'),**({'list_id':current['list_id']} if current.get('list_id') else {})})
             done=item.status==TodoItemStatus.COMPLETED
-            if done!=bool(current.get('done')): change_shopping(data,{'action':'shopping_toggle','id':item.uid,'done':done})
+            if done!=bool(current.get('done')): change_shopping(data,{'action':'shopping_toggle','id':item.uid,'done':done},today)
         await self.apply(mutate,'todo')
 
     async def async_delete_todo_items(self,uids):

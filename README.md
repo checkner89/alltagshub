@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.81.6-115e55" alt="Version 0.81.6">
+<img src="https://img.shields.io/badge/Version-0.81.7-115e55" alt="Version 0.81.7">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -26,7 +26,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-en.jpg" width="100%" alt="Start page in edit mode with widgets on a laptop and a phone"></p>
 
-**Your start page.** Put the start page together yourself from seventeen widgets, from tasks and calendar to weather, waste collection, shopping budget and notes. Each widget comes in four sizes and changes its content with it: a single number, the next item, a list to tick off or the full width. Desktop, tablet, phone and wall tablet each keep their own layout in your Home Assistant account, so the phone stays short while the wall tablet shows more. Nothing changes until you tap Done, and templates like "My day" or "Family hub" give you a quick start. On phones and touch tablets, the optional bottom navigation keeps shortcut labels readable even at narrow widths.
+**Your start page.** Put the start page together yourself from the available widgets, from tasks and calendar to weather, waste collection, shopping budget and notes. Each widget comes in four sizes and changes its content with it: a single number, the next item, a list to tick off or the full width. Desktop, tablet, phone and wall tablet each keep their own layout in your Home Assistant account, so the phone stays short while the wall tablet shows more. Nothing changes until you tap Done, and templates like "My day" or "Family hub" give you a quick start. On phones and touch tablets, the optional bottom navigation keeps shortcut labels readable even at narrow widths.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Wall display on a tablet with chores per person and a photo frame"></p>
 
@@ -42,11 +42,15 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="100%" alt="Family calendar with appointments, meals and holidays"></p>
 
-**Calendar.** The week view brings together your Home Assistant calendars, household tasks and the meal plan. School holidays and public holidays for all 16 German states are already built in. You can filter appointments by calendar or title and switch between week, list and a view per calendar. Every account chooses its own calendars, and appointments are never copied into Alltagshub. Plan with up to 20 calendars in month and people views, find common free time, and edit events on writable calendars. Review imported invitations before saving.
+**Calendar.** The week view brings together your Home Assistant calendars, household tasks and the meal plan. School holidays and public holidays for all 16 German states are already built in. Choose Week, Month, List or By source. Empty dates remain compact on phones. Select a date in the month grid to see events and saved tasks below it. Filters let you narrow tasks and events together and discard changes before applying them. Every account chooses its own calendars, and appointments are never copied into Alltagshub. Plan with up to 20 calendars in month and people views, find common free time, and edit events on writable calendars. Review imported invitations before saving.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-en.jpg" width="100%" alt="Child and teen views"></p>
 
-**Kids.** Children get their own playful view with picture routines like brushing teeth, split into small steps they can do on their own. Teens get a calmer list with the same points. Shared weekly goals, levels and a reward shop that you fill yourself keep everyone motivated without turning chores into a fight. Parents decide which profiles exist and what each child can see.
+**Progress.** Choose whether to use weekly goals, missions and rewards. For example, set a custom badge for a week of meal planning. Redeeming points preserves your level.
+
+**Progress hub.** Every little task counts. Collect Hubits for recorded tasks and missions, develop your everyday level and reach personal or shared milestones. Spend separate reward points without losing your level. Progress is optional and configurable.
+
+**Kids.** Children get their own playful view with picture routines like brushing teeth, split into small steps they can do on their own. Teens get a calmer list with the same points. Shared weekly goals, levels and a reward world that you fill yourself keep everyone motivated without turning chores into a fight. Parents decide which profiles exist and what each child can see.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Maintenance list and projects"></p>
 
@@ -85,7 +89,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 ## What you get
 
-- **Your start page:** put it together from seventeen widgets including weather, waste collection, notes and a tile back to your Home Assistant dashboards in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
+- **Your start page:** put it together from the available widgets including weather, waste collection, notes and a tile back to your Home Assistant dashboards in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
 - **Every page your way:** rearrange the start page and every other page with "Customize page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter and Summer, subtle, festive or playful with small animations.
@@ -97,7 +101,9 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
 - **Set up in two minutes:** a four-step assistant picks up your HA persons, features, starter chores and calendars.
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
-- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, challenges and rewards, finances with bank statement import and optional bank sync.
+- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync.
+
+**Your progress.** Track weekly goals or start a shared mission if you like. Spend points on your own rewards while keeping your experience and level. Use Customise start page to choose the widgets you find useful.
 
 ## Made for Home Assistant
 

@@ -5,6 +5,7 @@ not an HTTP server, login service, HA emulator or production synchronization API
 """
 from contextlib import contextmanager
 from copy import deepcopy
+from datetime import date
 from hashlib import sha256
 from secrets import token_urlsafe
 from threading import RLock
@@ -95,7 +96,7 @@ class LocalStore:
                 if type(payload.get("expected_revision")) is not int or payload["expected_revision"] != before["revision"]:
                     raise PlatformError("conflict")
                 candidate = deepcopy(before)
-                change_shopping(candidate,payload)
+                change_shopping(candidate,payload,date.today())
                 candidate["revision"] += 1
                 record_receipt(candidate,account,request_id,payload)
                 encoded = json.dumps(candidate,allow_nan=False,separators=(",",":"))

@@ -2,6 +2,80 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.7
+
+Switch between four calendar views and filter tasks and events together. Optional missions let you agree on goals and follow your progress.
+
+### New
+
+- **Progress:** Choose Minimal, Motivation or Family Game or switch progress off. Disable achievements, missions, seasonal suggestions, streaks and voluntary comparisons separately.
+- **Profile:** Track your Hubits, everyday level and milestones.
+- **Household:** See your shared level and recorded achievements in Family Game.
+- **Streaks:** Choose daily, weekly or monthly targets, pause when needed and optionally allow a grace period.
+- **Routine streaks:** Track recurring tasks across recorded weeks in which they were scheduled.
+- **Missions:** Set a personal or shared task goal with a date range and optional room.
+- **Seasons:** Enable local mission suggestions and choose separately whether to include celebrations.
+- **Start page:** Pick from nine additional progress and reward widgets.
+- **Child dashboard:** Show personal progress and shared invitations in Family Game.
+- **Home Assistant:** Optionally share the household level, streak and consent-scoped shared mission counts through the existing weekly Hubits sensor and events.
+- **Hubits:** Choose a fixed Hubits amount per task or retain time-based scoring.
+- **Hubits:** Pool short tasks by person and day before rounding.
+- **Hubits:** Optionally credit 25% extra time each for high priority and covering another person.
+- **Hubits:** Optionally increase the Hubits requirement for each subsequent level and include agreed task difficulty and responsibility in the score.
+- **Milestones:** Review your milestones and feature one badge on your profile.
+- **Avatars:** Use an unlocked local icon or your existing photo.
+- **History:** Check Hubits and points for up to 100 of your completed tasks.
+- **Goal suggestions:** Get a weekly goal suggestion based on available tasks, routines and enabled shared household modules, without AI.
+- **Missions:** Replace an active personal mission and keep the previous one in your history.
+- **Missions:** Set goals based on recorded cooking, meal planning, stock use or maintenance.
+- **Rewards:** Choose a reward type and availability dates.
+- **Agreed rewards:** Assign offers to linked adult accounts, optionally require approval and withdraw pending requests before points are spent.
+- **Shopping achievements:** A completed shopping list records a shared achievement day without storing shopping items or quantities.
+- **Feedback:** Opt into brief in-app success messages and configure quiet hours.
+- **Home Assistant:** Give separate permission to share progress events with automations.
+- **Automations:** Generate optional Companion App notification and light scene recipes for household milestones without creating automations automatically.
+
+- **Progress hub:** Hubits replace the former term XP. Existing values are preserved and remain separate from redeemable reward points.
+- **Hubits bonuses:** Agree on optional weekly goal and streak bonuses, with traceable credits separate from reward points.
+- **Everyday level:** Configure titles and thresholds centrally in German and English.
+- **Missions:** Choose a day, week, month, season or a period of up to 366 days. Administrators can set a shared bonus and repeatable custom milestone badges.
+- **Pantry:** Confirm a stock review after checking all lots at the selected location.
+- **Meal plan:** Record fully planned weekly menus and confirm actual use of leftovers.
+- **Milestones:** Record morning and evening routines, cooking, stock reviews and documented projects, completed room weeks and reached weekly goals, including after archiving. Private financial milestones stay in your own household book.
+- **Reward world:** Distribute a shared catalog offer to selected members with separate balances and approvals.
+- **Profiles:** Redeem cosmetic avatar items or a profile frame. Children see their own invitations and can select unlocked avatars. The demo uses the production child dashboard with fictional data.
+- **Seasons:** Choose the permitted seasonal mission suggestions individually.
+- **Notifications:** Enable neutral success notices through your existing Companion App reminder service.
+
+### Improved
+
+- **Calendar:** Switch between Week, Month, List and By source.
+- **Family planning:** Open people, shared task planning, free time and transport from one menu.
+- **Filters:** Review or discard task and event filters before applying them.
+- **Calendar:** Views and filters always sit above the date controls. Management and refresh share the page heading in all views; import and event creation are available in Month and family views.
+- **Calendar:** Empty dates use compact rows on phones so scheduled entries remain visually prominent.
+- **Holidays:** Regional notices take up less space.
+- **Rewards:** Archive and restore offers.
+- **Balance:** Authorised administrators can correct point balances with a reason, including for linked members through user management.
+- **Statistics:** Compare the last three calendar years by week start.
+- **Help:** The tour and FAQ explain filters, Hubits and missions.
+- **Month:** Choose a date in the seven-column grid to see events and saved tasks below it, even without a calendar integration.
+- **List views:** See authorized tasks alongside events, including in the grouped-by-source view.
+- **Missions:** Count the actual completion day of newly completed tasks, including recovered overdue tasks.
+
+### Fixed
+
+- **Calendar:** Family planning keeps its menu state when the page redraws.
+- **Keyboard:** Focus stays on the selected view after switching.
+
+### Under the hood
+
+- **Backup:** Retains reward requests and cancels pending requests on restore to prevent repeat approvals.
+- **Migration:** New occurrences separate Hubits from spendable points. Previous gross earnings are preserved.
+- **Backup:** Full backups include missions and progress preferences.
+- **Archive:** Preserve routine identities and recorded completion days; older settings snapshots remain restore-compatible.
+- **Tests:** Additional checks cover concurrent redemptions and repeated task completions.
+
 ## 0.81.6
 
 Plan appointments, tasks and meals together. Review purchases before saving them and track the costs of appliances and projects.

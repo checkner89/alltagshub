@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.81.6-115e55" alt="Version 0.81.6">
+<img src="https://img.shields.io/badge/Version-0.81.7-115e55" alt="Version 0.81.7">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -26,7 +26,7 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-de.jpg" width="100%" alt="Startseite im Bearbeitungsmodus mit Widgets auf Laptop und Smartphone"></p>
 
-**Deine Startseite.** Die Startseite stellst du dir selbst aus siebzehn Widgets zusammen, von Aufgaben und Kalender bis zu Wetter, Abfuhr, Einkaufsbudget und Notizen. Jedes Widget gibt es in vier Größen, und mit der Größe ändert sich der Inhalt: eine Kennzahl, das Nächste, eine Liste zum Abhaken oder die volle Breite. Desktop, Tablet, Smartphone und Wandtablet haben jeweils ein eigenes Layout in deinem Home-Assistant-Konto, so bleibt das Handy kurz und das Wandtablet zeigt mehr. Geändert wird erst mit Fertig, und Vorlagen wie „Mein Tag“ oder „Familienzentrale“ helfen beim Einstieg. Auf Smartphones und Touch-Tablets bleiben die Beschriftungen der optionalen unteren Navigation auch bei schmalen Ansichten lesbar.
+**Deine Startseite.** Die Startseite stellst du dir selbst aus den aktivierten Widgets zusammen, von Aufgaben und Kalender bis zu Wetter, Abfuhr, Einkaufsbudget und Notizen. Jedes Widget gibt es in vier Größen, und mit der Größe ändert sich der Inhalt: eine Kennzahl, das Nächste, eine Liste zum Abhaken oder die volle Breite. Desktop, Tablet, Smartphone und Wandtablet haben jeweils ein eigenes Layout in deinem Home-Assistant-Konto, so bleibt das Handy kurz und das Wandtablet zeigt mehr. Geändert wird erst mit Fertig, und Vorlagen wie „Mein Tag“ oder „Familienzentrale“ helfen beim Einstieg. Auf Smartphones und Touch-Tablets bleiben die Beschriftungen der optionalen unteren Navigation auch bei schmalen Ansichten lesbar.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Wandmodus auf einem Tablet mit Aufgaben pro Person und Fotorahmen"></p>
 
@@ -42,11 +42,15 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="100%" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
 
-**Kalender.** Die Wochenansicht bringt deine Home-Assistant-Kalender, Haushaltsaufgaben und den Essensplan zusammen. Schulferien und Feiertage für alle 16 Bundesländer sind schon eingebaut. Termine lassen sich nach Kalender oder Titel filtern, und du wechselst zwischen Woche, Liste und einer Ansicht je Kalender. Jedes Konto wählt seine eigenen Kalender, und Termine werden nie in Alltagshub kopiert. Zusätzlich kannst du bis zu 20 Kalender in der Monats- und Personenansicht planen, freie Zeit finden und Termine in beschreibbaren Kalendern bearbeiten. Importierte Einladungen werden vor dem Speichern geprüft.
+**Kalender.** Die Wochenansicht bringt deine Home-Assistant-Kalender, Haushaltsaufgaben und den Essensplan zusammen. Schulferien und Feiertage für alle 16 Bundesländer sind schon eingebaut. Wähle Woche, Monat, Liste oder Nach Quelle. Leere Tage bleiben auf Smartphones kompakt. Tippe im Monat auf einen Tag, um Termine und gespeicherte Aufgaben darunter zu sehen. Über Filter kannst du Aufgaben und Termine gemeinsam eingrenzen und die Auswahl vor dem Anwenden verwerfen. Jedes Konto wählt seine eigenen Kalender, und Termine werden nie in Alltagshub kopiert. Zusätzlich kannst du bis zu 20 Kalender in der Monats- und Personenansicht planen, freie Zeit finden und Termine in beschreibbaren Kalendern bearbeiten. Importierte Einladungen werden vor dem Speichern geprüft.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-de.jpg" width="100%" alt="Ansichten für Kinder und Teens"></p>
 
-**Kinder.** Kinder bekommen eine eigene, verspielte Ansicht mit Bildroutinen wie Zähneputzen, aufgeteilt in kleine Schritte, die sie allein schaffen. Teens bekommen eine ruhigere Liste mit denselben Punkten. Gemeinsame Wochenziele, Stufen und ein Belohnungsshop, den ihr selbst füllt, halten alle bei der Sache, ohne dass Hausarbeit zum Streit wird. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
+**Fortschritt.** Entscheide selbst, ob du Wochenziele, Missionen und Belohnungen nutzen willst. Wer zum Beispiel eine Woche lang das Essen plant, kann dafür ein eigenes Abzeichen festlegen. Beim Einlösen von Punkten bleibt die erreichte Stufe erhalten.
+
+**Erfolgswelt.** Jeder Handgriff zählt. Sammle Hubits für dokumentierte Aufgaben und Missionen, entwickle dein Alltagslevel und erreiche persönliche oder gemeinsame Meilensteine. Belohnungspunkte bleiben getrennt einlösbar. Die Erfolgswelt ist optional und individuell konfigurierbar.
+
+**Kinder.** Kinder bekommen eine eigene, verspielte Ansicht mit Bildroutinen wie Zähneputzen, aufgeteilt in kleine Schritte, die sie allein schaffen. Teens bekommen eine ruhigere Liste mit denselben Punkten. Gemeinsame Wochenziele, Stufen und ein Belohnungswelt, den ihr selbst füllt, halten alle bei der Sache, ohne dass Hausarbeit zum Streit wird. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="100%" alt="Wartungsliste und Projekte"></p>
 
@@ -96,7 +100,9 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In zwei Minuten eingerichtet:** Ein Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Challenges und Belohnungen, Finanzen mit Kontoauszug-Import und optionalem Bankabruf.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf.
+
+**Euer Fortschritt.** Wenn ihr mögt, verfolgt ihr Wochenziele oder startet eine gemeinsame Mission. Du kannst Punkte für eigene Belohnungen einlösen. Deine Erfahrung und deine Stufe bleiben dabei erhalten. Über Startseite anpassen wählst du die Anzeigen aus, die dir helfen.
 
 ## Gemacht für Home Assistant
 
@@ -107,7 +113,7 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 - `calendar.alltagshub_haushaltsplan` und `calendar.alltagshub_essensplan` für jede Kalenderkarte.
 - **Assist antwortet ohne Einrichtung:** „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“, „Müll rausbringen ist erledigt“. Auch auf Englisch.
 - Aktionen `haushalt_planer.complete_task` und `haushalt_planer.add_shopping_item` (direkte Benutzeraufrufe benötigen uneingeschränkten gemeinsamen Zugriff; Systemautomationen bleiben unterstützt), Ereignisse `haushalt_planer_task_completed` und `haushalt_planer_shopping_item_added`: NFC-Tag an der Mülltonne, Taster an der Tür, „Saugroboter fertig“.
-- **Deine Startseite:** aus siebzehn Widgets, auch Wetter, Abfuhr, Notizen und einer Kachel zurück zu deinen Home-Assistant-Dashboards, in vier Größen zusammenstellen, mit Optionen je Widget, Vorlagen, Rückgängig und eigenem Layout für Desktop, Tablet, Smartphone und Wandtablet, gespeichert im HA-Konto.
+- **Deine Startseite:** aus den aktivierten Widgets, auch Wetter, Abfuhr, Notizen und einer Kachel zurück zu deinen Home-Assistant-Dashboards, in vier Größen zusammenstellen, mit Optionen je Widget, Vorlagen, Rückgängig und eigenem Layout für Desktop, Tablet, Smartphone und Wandtablet, gespeichert im HA-Konto.
 - Nutzt eure HA-Benutzer, Personen, Kalender, Bereiche und Medien, Sensoren für eigene Dashboards, Erinnerungen über die Companion App.
 
 ```yaml

@@ -31,6 +31,21 @@ class SettingsRecoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError): recovery.validate(corrupt)
         with self.assertRaises(ValueError): recovery.retention(0)
 
+    def test_legacy_snapshot_without_new_progress_keys_still_restores(self):
+        history,_=recovery.capture(None,{"level_growth":5,"progress_badges":False},datetime.now(timezone.utc))
+        row=history["snapshots"][0]
+        self.assertEqual(recovery.restored({},row)["level_growth"],5)
+        self.assertFalse(recovery.restored({},row)["progress_badges"])
+        for key in ("level_growth","progress_missions","progress_badges","progress_seasons","progress_compare","xp_difficulty","xp_responsibility"):
+            del row["settings"][key]
+        row["checksum"]=recovery.digest({k:v for k,v in row.items() if k!="checksum"})
+        self.assertEqual(recovery.validate(row),row)
+        self.assertEqual(recovery.restored({"level_growth":8,"progress_badges":False},row)["level_growth"],8)
+        self.assertFalse(recovery.restored({"level_growth":8,"progress_badges":False},row)["progress_badges"])
+        bad=deepcopy(row);bad["settings"]["level_step"]=0
+        bad["checksum"]=recovery.digest({k:v for k,v in bad.items() if k!="checksum"})
+        with self.assertRaises(ValueError):recovery.validate(bad)
+
     def test_layout_owner_and_checksum(self):
         from household_test.dashboard import default_layout
         doc=recovery.layout_document(default_layout(),"alice",[])

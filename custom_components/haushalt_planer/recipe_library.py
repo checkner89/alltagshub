@@ -199,6 +199,9 @@ def save_recipe(data,payload,media):
         if not isinstance(day,str) or len(day)!=10 or date.fromisoformat(day).isoformat()!=day:
             raise ValueError('Invalid cooking date')
         current['cooked_dates']=sorted(set([day,*current.get('cooked_dates',[])]),reverse=True)[:365]
+        from .progress_evidence import record_activity
+        record_activity(data,'recipes',current['id'],min(current['cooked_dates']),row=current)
+        record_activity(data,'cooking',current['id']+':'+day,day,row=current)
         return
     if action=='recipe_yield':
         value=payload.get('servings')

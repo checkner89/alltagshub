@@ -7,7 +7,7 @@ from uuid import uuid4
 from PIL import Image
 from .planner import clean, clean_preferences, initial, ensure, clean_priority, clean_checklist, clean_project, clean_avatar
 from .rooms import clean_rooms, assign_rooms, task_room_fields
-from .shopping import clean_item
+from .shopping import clean_item,clean_completed_lists
 from .pantry import clean_stock, amount, UNITS
 from .kitchen_catalog import clean_list, clean_store, barcode, clean_price_history
 from .recipes import clean_recipe
@@ -16,13 +16,13 @@ from .kitchen_foods import clean_food,validate_foods
 from .meals import clean_diners,clean_servings, SLOTS,batch_fields,validate_batches
 from .maintenance import clean_entry, counter_number
 from .organization import clean_inventory,clean_reminder
-from .rewards import clean_reward_shop
+from .rewards import clean_reward_shop,restore_reward_requests
 from .recipe_media import REF
 
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -117,12 +117,27 @@ def validated(data,scope,current,today):
             start=day(week); check(start.weekday()==0)
             cleanrows=[]
             for rid,x in identified(items,700):
+                # Private records belong to the separate account store. Never
+                # strip their privacy marker and turn them into shared tasks.
+                check(not x.get('private') and x.get('visibility') not in ('private','confidential'))
                 check(rid not in seen); seen.add(rid)
                 check(start<=day(x['date'])<=start+timedelta(days=6))
                 row={k:txt(x.get(k,''),4000 if k=='description' else 240,k in ('id','task','name')) for k in ('id','task','name','description','room_id','room_name','date','person','person_name')}
                 if 'room_ids' in x: row.update(task_room_fields(x))
                 row['minutes']=integer(x['minutes'],0 if x.get('assignment_kind')=='device' else 1,480); row['done']=flag(x['done'])
+                if 'progress_xp' in x: row['progress_xp']=integer(x['progress_xp'],0,1000)
+                if 'progress_units' in x:
+                    units=integer(x['progress_units'],0,4320)
+                    check(row.get('progress_xp')==(units+19)//20)
+                    row['progress_units']=units
+                if x.get('progress_paused') is True:
+                    check('progress_xp' in row)
+                    row['progress_paused']=True
                 if 'reward_points' in x: row['reward_points']=integer(x['reward_points'],-1,1000)
+                for field,maximum in (('xp_difficulty',2),('xp_responsibility',1)):
+                    if field in x: row[field]=integer(x[field],0,maximum)
+                if 'routine_period' in x:
+                    check(x['routine_period'] in ('','morning','evening'));row['routine_period']=x['routine_period']
                 if x.get('assignment_kind')=='device':
                     row['assignment_kind']='device'; row['assigned_device']=txt(x.get('assigned_device'),150)
                     row['machine_minutes']=integer(x.get('machine_minutes',0),0,1440)
@@ -280,6 +295,27 @@ def validated(data,scope,current,today):
         check(sum(len(x['files']) for x in out['device_records'].values())<=40)
     if 'household_reminders' in data:
         out['household_reminders']=[{'id':rid,**clean_reminder(x),'version':integer(x['version'],1,10**9)+1} for rid,x in identified(data['household_reminders'],300)]
+    if scope=='all':
+        # Restoring a backup must not opt another installation into HA history.
+        out['settings']['progress_ha']=False
+    if 'progress_preferences' in data:
+        from .challenges import clean_progress_preferences
+        out['progress_preferences']=clean_progress_preferences(data['progress_preferences'])
+        for options in out['progress_preferences'].values():
+            options['compare']=False
+            options['automation_events']=False
+            options['success_push']=False
+    if 'progress_awards' in data:
+        from .progress_awards import clean_awards
+        out['progress_awards']=clean_awards(data['progress_awards'])
+    if 'progress_activity' in data:
+        from .progress_evidence import clean_activity
+        out['progress_activity']=clean_activity(data['progress_activity'])
+    if 'shopping_completed_lists' in data:
+        out['shopping_completed_lists']=clean_completed_lists(data['shopping_completed_lists'])
+    if 'missions' in data:
+        from .challenges import clean_missions
+        out['missions']=clean_missions(data['missions'])
     if 'xp_archive' in data:
         archive=data['xp_archive']; check(isinstance(archive,dict) and len(archive)<=3000)
         out['xp_archive']={}
@@ -287,9 +323,29 @@ def validated(data,scope,current,today):
             check(day(week).weekday()==0 and isinstance(people,dict) and len(people)<=700)
             out['xp_archive'][week]={}
             for person,value in people.items():
-                check(isinstance(value,dict) and set(value)=={'xp','completed'})
+                check(isinstance(value,dict) and {'xp','completed'}<=set(value)<={'xp','completed','earned_points','routines','completion_days','routine_days','covered_days','full_week','goal_day'})
                 count=integer(value['completed'],1,700)
                 out['xp_archive'][week][txt(person,240,True)]={'xp':integer(value['xp'],0,count*1000),'completed':count}
+                if 'earned_points' in value:
+                    out['xp_archive'][week][person]['earned_points']=integer(value['earned_points'],0,count*1000)
+                if 'routines' in value:
+                    routines=value['routines'];check(isinstance(routines,list) and len(routines)<=count)
+                    routines=[txt(x,240,True) for x in routines];check(len(set(routines))==len(routines))
+                    out['xp_archive'][week][person]['routines']=routines
+                if 'full_week' in value:out['xp_archive'][week][person]['full_week']=flag(value['full_week'])
+                if 'goal_day' in value:out['xp_archive'][week][person]['goal_day']=day(value['goal_day']).isoformat()
+                if 'covered_days' in value:
+                    check(isinstance(value['covered_days'],list) and len(value['covered_days'])<=count)
+                    out['xp_archive'][week][person]['covered_days']=[day(k).isoformat() for k in value['covered_days']]
+                if 'routine_days' in value:
+                    rd=value['routine_days'];check(isinstance(rd,dict) and set(rd)<= {'morning','evening'})
+                    for period,dates in rd.items():
+                        check(isinstance(dates,list) and len(dates)<=count and len(set(dates))==len(dates))
+                        out['xp_archive'][week][person].setdefault('routine_days',{})[period]=[day(k).isoformat() for k in dates]
+                if 'completion_days' in value:
+                    days=value['completion_days'];check(isinstance(days,dict) and len(days)<=count)
+                    dates={day(k).isoformat():integer(v,1,count) for k,v in days.items()};check(sum(dates.values())<=count)
+                    out['xp_archive'][week][person]['completion_days']=dates
     elif legacy:
         out['xp_archive']=deepcopy(current.get('xp_archive',{}))
     if 'reward_shop' in data:
@@ -298,6 +354,10 @@ def validated(data,scope,current,today):
         out['reward_shop']=deepcopy(current.get('reward_shop',{}))
         out['settings']['rewards_enabled']=current.get('settings',{}).get('rewards_enabled',False)
     if scope=='all':
+        # Retain closed reward requests from the local installation and never
+        # replay an open approval after a portable restore.
+        if 'child_reward_requests' in data or 'child_reward_requests' in current:
+            out['child_reward_requests']=restore_reward_requests(data.get('child_reward_requests',{}),current.get('child_reward_requests',{}),today)
         for key in ('family_enabled','finance_enabled','ai_enabled'): out['settings'][key]=current.get('settings',{}).get(key,False)
         for key in ('ai_text_entity','ai_image_entity'): out['settings'][key]=current.get('settings',{}).get(key,'')
     if scope=='all':

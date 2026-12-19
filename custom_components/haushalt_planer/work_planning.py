@@ -133,7 +133,7 @@ def apply(data, p, now, uid, person, profile, unlocked):
             if not can_review(data,r,uid,person,admin): raise PermissionError()
             if op=="approve":
                 if planner.dependency_blockers(data,r): raise ValueError("Blocked")
-                planner.toggle_done(r,True,now)
+                planner.toggle_done(r,True,now,data)
                 r["completion_source"]="review"
             else:
                 r["review_returned"]=True
