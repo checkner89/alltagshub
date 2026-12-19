@@ -479,6 +479,9 @@ function demoChildPreview(host,t,main){
  const view={data:snapshot,accessHeader:()=>'',accessLabel:()=>'',accessRoutineStep:()=>'',accessErrorView:()=>'',offlineShoppingNotice:()=>'',accessButton:host.accessButton.bind(host)};
  const source=el(host,'template');source.innerHTML=host.accessRestrictedView.call(view);
  const section=el(host,'section');section.className='access-wall';section.append(...source.content.querySelector('main').childNodes);box.append(section);
+ // The preview owns its form controls; prevent the host demo change handler from rerendering and discarding unsaved selections.
+ section.addEventListener('change',e=>e.stopPropagation());
+ section.addEventListener('input',e=>e.stopPropagation());
  childDashboardUI(adapter,t,section);
  for(const button of section.querySelectorAll('[data-action="access-task-toggle"]'))button.addEventListener('click',e=>{e.stopPropagation();if(!live())return;const key=button.dataset.id;host.demoDone=host.demoDone.includes(key)?host.demoDone.filter(x=>x!==key):[...host.demoDone,key];host.render()});
  for(const button of section.querySelectorAll('[data-action="access-reload"]'))button.addEventListener('click',e=>{e.stopPropagation();if(live())host.render()});
