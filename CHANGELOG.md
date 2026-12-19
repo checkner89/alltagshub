@@ -2,6 +2,23 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.7
+
+Find calendar controls more easily and access family planning from a dedicated menu. Calendar filters can now be discarded without changing the applied selection.
+
+### Improved
+
+- **Calendar:** Group people, free time and transport in a dedicated family planning menu.
+- **Calendar:** Move management actions into the calendar header.
+- **Calendar:** Display regional holidays more compactly.
+- **Calendar:** Group event views and filters with responsive controls.
+- **Calendar:** Add a discard action for unapplied event filters.
+- **Guided tour:** Update calendar instructions and sample view labels.
+
+### Fixed
+
+- **Calendar:** Preserve family menu state across rerenders and restore focus after changing planning views.
+
 ## 0.81.6
 
 Plan appointments, tasks and meals together. Review purchases before saving them and track the costs of appliances and projects.
