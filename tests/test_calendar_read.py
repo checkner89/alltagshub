@@ -14,7 +14,7 @@ from calendar_test_package.access_policy import can_endpoint
 class CalendarReadTests(unittest.TestCase):
     def test_calendar_selection(self):
         self.assertEqual(clean_calendar_ids(['calendar.home','calendar.work']),['calendar.home','calendar.work'])
-        for bad in (None,[],['calendar.home']*2,['light.bad'],[''],['calendar.'+str(i) for i in range(6)]):
+        for bad in (None,[],['calendar.home']*2,['light.bad'],[''],['calendar.'+str(i) for i in range(21)]):
             with self.assertRaises(ValueError): clean_calendar_ids(bad)
     def test_event_projection(self):
         entity='calendar.home'

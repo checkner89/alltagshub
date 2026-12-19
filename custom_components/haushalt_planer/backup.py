@@ -22,7 +22,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -61,6 +61,9 @@ def export_data(data,scope):
     result={k:deepcopy(data.get(k,{} if k in ('weeks','settings','xp_archive','reward_shop') else [])) for k in SCOPES[scope]}
     for key in EXTRA[scope]:
         if key in data: result[key]=deepcopy(data[key])
+    if 'work_files' in result:
+        kept={row['id'] for group in result.get('weeks',{}).values() for row in group}
+        result['work_files']={key:files for key,files in result['work_files'].items() if key in kept and files}
     if 'settings' in result:
         result['settings']=clean_preferences(result['settings'])
         # Private records have a separate, owner-scoped export/restore path.
@@ -128,12 +131,27 @@ def validated(data,scope,current,today):
                 check(set(row['checklist_done'])<=set(row['checklist']))
                 for k in ('manual','skipped','one_time','event_created'):
                     if k in x: row[k]=flag(x[k])
+                if 'postponed_from' in x:
+                    original=day(x['postponed_from']); check(original<day(row['date']))
+                    row['postponed_from']=original.isoformat()
+                    if x.get('postponement_pending') is True: row['postponement_pending']=True
                 if 'actual_minutes' in x: row['actual_minutes']=integer(x['actual_minutes'],1,1440)
                 if 'completed_at' in x:
                     v=txt(x['completed_at'],100); datetime.fromisoformat(v); row['completed_at']=v
                 if 'completion_source' in x: row['completion_source']=txt(x['completion_source'],100)
                 if 'completion_entity' in x: row['completion_entity']=txt(x['completion_entity'],150)
                 if x.get('device_suppressed') is True: row['device_suppressed']=True
+                if 'allocation_info' in x:
+                    row['allocation_info']={k:integer(x['allocation_info'][k],0,10**9) for k in ('choices','week_before','day_before','rotations','budget')}
+                if 'slot' in x:
+                    from .availability import clock_minutes
+                    start_at,end_at=x['slot']
+                    check(clock_minutes(start_at)<clock_minutes(end_at))
+                    row['slot']=[start_at,end_at]
+                for key in ('slot_unavailable','review_returned'):
+                    if key in x: row[key]=flag(x[key])
+                # Never resume a pending sign-off under a different HA identity.
+                if x.get('review_pending'): row['review_returned']=True
                 cleanrows.append(row)
             out['weeks'][week]=cleanrows
     if 'shopping' in data: out['shopping']=[shopping_row(rid,x) for rid,x in identified(data['shopping'],500)]
@@ -164,7 +182,8 @@ def validated(data,scope,current,today):
         out['pantry_history']=[]
         for rid,x in identified(data['pantry_history'],1000):
             check(x['unit'] in UNITS); day(x['date'])
-            out['pantry_history'].append({'id':rid,'stock_id':txt(x['stock_id'],100,True),'date':x['date'],'before':amount(x['before']),'after':amount(x['after']),'unit':x['unit'],**({'kind':x['kind']} if x.get('kind') in ('consume','discard') else {})})
+            out['pantry_history'].append({'id':rid,'stock_id':txt(x['stock_id'],100,True),'date':x['date'],'before':amount(x['before']),'after':amount(x['after']),'unit':x['unit'],**({'kind':x['kind']} if x.get('kind') in ('consume','discard','add','edit','delete','move','count') else {}),
+                **{k:txt(x[k],120) for k in ('name','location','origin','destination') if k in x}})
     if 'shopping_budget' in data:
         b=data['shopping_budget']; check(isinstance(b,dict)); out['shopping_budget']={'monthly_cents':integer(b.get('monthly_cents',0),0,100000000)}
     if 'shopping_spend' in data:
@@ -172,6 +191,12 @@ def validated(data,scope,current,today):
         for rid,x in identified(data['shopping_spend'],2000):
             day(x['date']); spent=integer(x['cents'],-10000000,10000000); check(spent!=0)
             out['shopping_spend'].append({'id':rid,'date':x['date'],'cents':spent,'note':txt(x.get('note',''),120),'actor':txt(x.get('actor',''),100)})
+            if 'lines' in x:
+                from .household_tools import receipt_lines
+                lines=receipt_lines(x['lines'])
+                adjustment=integer(x.get('adjustment',0),-10000000,10000000)
+                check(sum(r['cents'] for r in lines)+adjustment==spent)
+                out['shopping_spend'][-1].update(lines=lines,store=txt(x.get('store',''),100),adjustment=adjustment)
     if 'pantry_monthly' in data:
         months=data['pantry_monthly']; check(isinstance(months,dict) and len(months)<=60)
         out['pantry_monthly']={}
@@ -190,6 +215,9 @@ def validated(data,scope,current,today):
             for row in rows(x['rows'],100):
                 check(row['slot'] in SLOTS)
                 entries.append({'slot':row['slot'],'offset':integer(row['offset'],0,6),'servings':clean_servings(row['servings']),'recipe_id':txt(row.get('recipe_id',''),100),'base_servings':integer(row.get('base_servings',0),0,100),'title':txt(row['title'],160,True),'note':txt(row.get('note',''),500),'cook_id':txt(row.get('cook_id',''),100)})
+                if 'diners' in row: entries[-1]['diners']=clean_diners(row['diners'])
+                if 'batch_extra' in row: entries[-1]['batch_extra']=integer(row['batch_extra'],0,100)
+                if 'batch_index' in row: entries[-1]['batch_index']=integer(row['batch_index'],0,len(entries)-2)
             check(bool(entries)); out['meal_templates'].append({'id':rid,'name':txt(x['name'],80,True),'rows':entries})
     valid_lists={x['id'] for x in out.get('shopping_lists',[])}
     for group in ('shopping','shopping_products','pantry'):
@@ -206,9 +234,50 @@ def validated(data,scope,current,today):
                 hist.append({k:txt(h[k],1000 if k=='note' else 255) for k in ('completed_on','scheduled_due','name','room_name','entity','note','actor')})
             count=integer(x['history_count'],len(hist),10**9)
             out['maintenance'].append({'id':rid,**value,'archived':flag(x['archived']),'completed':flag(x['completed']),'history':hist,'history_count':count,'version':integer(x['version'],1,10**9)+1,**({'counter_last':counter_number(x['counter_last'])} if counter_number(x.get('counter_last')) is not None else {})})
+    if 'work_files' in data:
+        from .work_planning import attachment
+        files=data['work_files']
+        check(isinstance(files,dict) and len(files)<=40)
+        out['work_files']={}
+        for owner,group in files.items():
+            check(owner in seen)
+            out['work_files'][owner]=[{**attachment(x),'id':rid} for rid,x in identified(group,4)]
+        check(sum(len(group) for group in out['work_files'].values())<=40)
+    if 'work_bundles' in data:
+        from .availability import clock_minutes
+        out['work_bundles']=[]
+        for rid,b in identified(data['work_bundles'],50):
+            items=[]
+            for item in rows(b['items'],40):
+                entry={'name':txt(item['name'],100,True),'minutes':integer(item['minutes'],1,480),
+                       'description':txt(item.get('description',''),4000),'checklist':clean_checklist(item.get('checklist',[]))}
+                if item.get('reviewer'): entry['reviewer']=txt(item['reviewer'],100,True)
+                if item.get('window'):
+                    left,right=item['window']
+                    check(clock_minutes(right)-clock_minutes(left)>=entry['minutes'])
+                    entry['window']=[left,right]
+                items.append(entry)
+            check(bool(items))
+            out['work_bundles'].append({'id':rid,'name':txt(b['name'],80,True),'items':items})
     if 'inventory' in data:
         roomids={r['id'] for r in out.get('rooms',[])}
         out['inventory']=[{'id':rid,**clean_inventory(out,{**x,'room_id':x.get('room_id','') if x.get('room_id') in roomids else ''}),'version':integer(x['version'],1,10**9)+1} for rid,x in identified(data['inventory'],300)]
+    if 'device_records' in data:
+        from .work_planning import attachment
+        records=data['device_records']
+        check(isinstance(records,dict) and set(records)<={x['id'] for x in out.get('inventory',[])})
+        out['device_records']={}
+        for key,record in records.items():
+            events=[]
+            for e in rows(record.get('events',[]),1000):
+                day(e['date'])
+                entry={k:txt(e[k],200) for k in ('date','task','maintenance','part')}
+                if 'shopping_id' in e: entry['shopping_id']=txt(e['shopping_id'],100,True)
+                else: entry.update(provider=txt(e['provider'],120),cents=integer(e['cents'],0,10**11))
+                events.append(entry)
+            files=[{**attachment(x),'id':rid} for rid,x in identified(record.get('files',[]),10)]
+            out['device_records'][key]=dict(events=events,files=files,purchase=integer(record.get('purchase',0),0,10**11))
+        check(sum(len(x['files']) for x in out['device_records'].values())<=40)
     if 'household_reminders' in data:
         out['household_reminders']=[{'id':rid,**clean_reminder(x),'version':integer(x['version'],1,10**9)+1} for rid,x in identified(data['household_reminders'],300)]
     if 'xp_archive' in data:

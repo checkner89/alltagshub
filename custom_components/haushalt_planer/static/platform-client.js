@@ -1,6 +1,4 @@
-// Shared transport for both localizations. No persistent secrets.
-// Offline: only shopping adds and check-offs are queued, in memory, and sent with request ids once the
-// connection is back, so a retry never applies twice. Nothing is written to browser storage.
+import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.81.6';
 // An injected adapter is a transport seam, not an authorization boundary.
 export class HAPlatformAdapter {
     constructor(panel){this.panel=panel;}
@@ -48,6 +46,10 @@ export class PlatformClient {
         if(p.demoActive)throw Error('Demo is isolated');
         // Never submit a new request to a known-disconnected transport. In particular,
         // do not let an HA websocket library queue a private mutation until reconnect.
+        if(type==='change'&&this.pendingCount()&&payload?.action?.startsWith('shopping_')&&this.isOnline()){
+            void this.drain();
+            throw Error(this.queueMessage('Bitte zuerst die Synchronisierung abwarten.','Wait for the pending changes to sync.'));
+        }
         if(!this.isOnline()){this.setStatus('offline');const queued=type==='change'&&this.enqueue(payload);if(queued)return queued;throw Object.assign(Error(offlineMessage||'Offline. Request not sent.'),{code:'offline'});}
         const scope=this.requestScope(),token=p.token||'';
         const current=()=>scope===this.requestScope()&&token===(p.token||'');
@@ -58,6 +60,9 @@ export class PlatformClient {
             if(!current())throw Error('Stale session');
             if(result?.access&&p.data?.access&&p.accessChanged(p.data.access,result.access)){const session=p.accessSession;p.accessPurge(result.access);p.accessSession=session;p.accessGate=null;}
             this.settle(mutation.key,null,mutation.payload?.request_id);
+            if(result?.access&&Array.isArray(result.shopping)&&this.currentOutbox()){
+                return this.outbox.project(result);
+            }
             return result;
         }catch(e){
             // A response from a previous user/permission epoch must not settle a new session's retry or purge its data.
@@ -84,7 +89,16 @@ export class PlatformClient {
     }
     start() {
         const p=this.panel,conn=this.adapter.connection?.();
-        if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate||!conn?.subscribeMessage)return;
+        if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate)return;
+        if(this.subscriptionScope!==null&&this.subscriptionScope!==this.requestScope())this.stop();
+        if(!this.draining){
+            const box=this.restore();
+            if(box?.rows.length){
+                p.data=box.project(p.data);
+                if(this.isOnline())void this.drain();
+            }
+        }
+        if(!conn?.subscribeMessage)return;
         if(globalThis.navigator?.onLine===false||conn.connected===false){this.setStatus('offline');return;}
         const scope=this.requestScope();
         if(this.connection===conn&&this.subscriptionScope===scope&&(this.starting||this.unsubscribe)){
@@ -109,13 +123,12 @@ export class PlatformClient {
         this.connection?.removeEventListener?.('ready',this.online);
         this.connection?.removeEventListener?.('disconnected',this.offline);
         globalThis.removeEventListener?.('online',this.online);globalThis.removeEventListener?.('offline',this.offline);
-        this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear){this.pending.clear();this.pendingScope=null;this.queue=[];this.queueScope=null;this.queueRejected=0;}this.setStatus('polling');
+        this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear){this.pending.clear();this.pendingScope=null;this.outbox=null;this.queueScope=null;}this.setStatus('polling');
     }
     reconnect() {
         const p=this.panel,conn=this.adapter.connection?.();
         if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate)return;
         if(globalThis.navigator?.onLine===false||conn?.connected===false){this.setStatus('offline');return;}
-        if(this.queue?.length)void this.drain();
         // HA's websocket client restores its existing subscription after reconnect.
         this.setStatus(this.connection===conn&&this.unsubscribe?'live':'polling');
         this.start();this.dirty=true;this.schedule();
@@ -133,45 +146,73 @@ export class PlatformClient {
         if(p.tab==='shopping'&&p.shoppingSource!=='local')return;
         this.dirty=false;p.load(true);
     }
-    // Offline queue for the shopping list (AH-027).
+    queueMessage(de,en){return String(this.panel.hass?.locale?.language||this.panel.hass?.language||'en').startsWith('de')?de:en;}
+    currentOutbox(){
+        return this.outbox&&this.queueScope===this.requestScope()&&this.outbox.scope===shoppingScope(this.panel)?this.outbox:null;
+    }
+    restore(){
+        const key=shoppingScope(this.panel);
+        if(!key){this.outbox=null;return null;}
+        if(!this.currentOutbox()){
+            this.outbox=new ShoppingOutbox(this.panel,key);
+            this.queueScope=this.requestScope();
+        }else this.outbox.read();
+        return this.outbox;
+    }
     enqueue(payload){
-        const p=this.panel,scope=this.requestScope();
-        if(!payload||!['shopping_add','shopping_toggle'].includes(payload.action)||!p.data?.access||!Array.isArray(p.data.shopping)||!globalThis.crypto?.getRandomValues)return null;
-        if(this.queueScope!==scope){this.queue=[];this.queueScope=scope;this.queueRejected=0;}
-        this.queue=this.queue||[];
-        if(this.queue.length>=100)return null;
-        const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-        const data={...p.data,shopping:p.data.shopping.map(x=>({...x}))};
-        if(payload.action==='shopping_add'){
-            const list_id=p.data.access.role==='guest'?(p.data.access.guest_list_id||''):(payload.list_id||'');
-            data.shopping.push({id:'pending-'+id,name:String(payload.name||''),quantity:String(payload.quantity||''),category:payload.category||'other',note:payload.note||'',list_id,custom_category:payload.custom_category||'',done:false,pending:true});
-            this.queue.push({payload:{...payload,list_id,request_id:id},temp:'pending-'+id});
-        }else{
-            const item=data.shopping.find(x=>x.id===payload.id);if(!item)return null;
-            const prior=this.queue.find(q=>q.payload.action==='shopping_toggle'&&q.payload.id===payload.id);
-            const base=prior?.payload.offline_base||{done:item.done===true,name:String(item.name||''),quantity:String(item.quantity||'')};
-            item.done=payload.done===true;
-            const added=this.queue.findIndex(q=>q.temp===payload.id);
-            // Added and checked off before the connection came back: nothing to send.
-            if(added>=0&&item.done){this.queue.splice(added,1);data.shopping=data.shopping.filter(x=>x.id!==payload.id);}
-            else if(added<0){this.queue=this.queue.filter(q=>!(q.payload.action==='shopping_toggle'&&q.payload.id===payload.id));if(item.done!==base.done)this.queue.push({payload:{action:'shopping_toggle',id:payload.id,done:item.done,request_id:id,offline_base:base}});}
-        }
+        if(!['shopping_add','shopping_toggle'].includes(payload?.action)||!globalThis.crypto?.getRandomValues)return null;
+        if(this.draining)throw Error(this.queueMessage('Synchronisierung läuft. Bitte erneut versuchen.','Sync in progress. Try again.'));
+        const box=this.restore();
+        if(!box)return null;
+        const data=box.enqueue(payload);
+        if(!data)throw Error(this.queueMessage('Offline nicht gespeichert. Speicherplatz, Artikel und Warteschlange prüfen.','Not saved offline. Check storage space, item and pending changes.'));
         return data;
     }
-    pendingCount(){return this.queueScope===this.requestScope()?(this.queue||[]).length:0;}
-    rejectedCount(){return this.queueScope===this.requestScope()?(this.queueRejected||0):0;}
+    pendingCount(){return this.currentOutbox()?.rows.length||0;}
+    rejectedCount(){return this.currentOutbox()?.rejected.length||0;}
+    dismissRejected(){
+        const box=this.currentOutbox();
+        for(const row of box?.rejected||[])box.write(row,true);
+    }
     async drain(){
-        const p=this.panel;if(this.draining||!this.queue?.length||!this.isOnline()||this.queueScope!==this.requestScope())return;
-        this.draining=true;const scope=this.queueScope,queue=this.queue;let sent=0;
-        try{
-            while(queue.length&&this.queue===queue&&this.isOnline()&&scope===this.requestScope()){
-                const next=queue[0];
-                try{await this.adapter.send({type:'haushalt_planer/change',...(p.accessSession?{session:p.accessSession}:{}),payload:next.payload});sent++}
-                catch(e){if(!this.isOnline()||!e?.code)break;if(scope!==this.requestScope()||this.queue!==queue)break;this.queueRejected=(this.queueRejected||0)+1;}
-                if(scope!==this.requestScope()||this.queue!==queue)break;
-                queue.shift();
+        const p=this.panel,box=this.currentOutbox();
+        if(this.draining||!box?.rows.length||!this.isOnline())return;
+        this.draining=true;
+        const current=()=>this.currentOutbox()===box;
+        let changed=false,sessionExpired=false;
+        const send=async()=>{
+            if(!current())return;
+            box.read();
+            for(const row of box.rows){
+                if(!this.isOnline()||!current())break;
+                let rejected=false;
+                try{
+                    await this.adapter.send({type:'haushalt_planer/change',...(p.accessSession?{session:p.accessSession}:{}),payload:row.payload});
+                }catch(e){
+                    if(!current()||!this.isOnline())break;
+                    if(e?.code==='session_required'){sessionExpired=true;break;}
+                    if(!['conflict','invalid_input','unauthorized'].includes(e?.code))break;
+                    rejected=true;
+                }
+                if(!current()||!box.settle(row,rejected))break;
+                changed=true;
             }
-        }finally{this.draining=false;if(scope===this.requestScope()&&this.queue===queue&&(sent||!queue.length||this.queueRejected)){try{await p.load(true)}catch(_){}p.render?.()}}
+        };
+        try{
+            const locks=globalThis.navigator?.locks;
+            if(locks)await locks.request(box.scope,send);
+            else await send();
+        }finally{
+            try{
+                if(current()&&sessionExpired){
+                    p.accessPurge({role:'member',managed:true});await p.accessGateRefresh();
+                }else if(current()&&(changed||!box.rows.length)){
+                    if(p.busy||p.activeDialog){this.dirty=true;this.schedule();}
+                    else await p.load(true);
+                }
+            }catch{this.dirty=true;}
+            finally{this.draining=false;}
+        }
     }
     requestScope(){const p=this.panel;return JSON.stringify([p.accessEpoch,p.hass?.user?.id,p.hass?.user?.is_admin===true,p.accessSession||'']);}
     mutation(payload) {

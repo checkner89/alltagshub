@@ -2,6 +2,41 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.6
+
+Plan appointments, tasks and meals together. Review purchases before saving them and track the costs of appliances and projects.
+
+### New
+
+- **Family calendar:** See an entire month, individual columns, shared availability and school runs.
+- **Family calendar:** Create, edit and delete events on supported HA calendars. Drag to reschedule and edit individual occurrences.
+- **Event import:** Review drafts from invitations, messages, pictures and PDFs before saving.
+- **Dashboard:** Add eight native, read-only cards to existing Home Assistant dashboards using visual editors.
+- **Tasks:** Set time windows and optionally require another person to approve completion.
+- **Tasks:** Use a shared inbox, reusable bundles, bulk actions and file attachments.
+- **Tasks:** Link external HA to-do lists and sync completion status in both directions.
+- **Family circles:** Share contacts, messages with read receipts and countdowns with selected people. Encrypt files and set time limits on guest access.
+- **Child display:** Show a personal wake-up clock and morning and evening routines.
+- **Shopping:** Review receipt lines and save quantities and prices. Local photo recognition requires Tesseract.
+- **Shopping:** Scan several catalogue products in succession and compare estimated totals by store profile.
+- **Pantry:** Count lots by location, move part of a lot and review stock movements and waste.
+- **Meal plan:** Vote on dishes and plan around leftovers, pack sizes, cooking time and a shopping budget.
+- **Recipes:** Import multiple URLs, export individual recipes as Schema.org JSON-LD and print recipes and weekly menus.
+- **Inventory:** Store appliance documents, purchase prices, service costs and providers. Add related parts to a shopping list.
+- **Finance:** Track shared project budgets and compare income, expenses and monthly balances with the previous year.
+- **Finance:** Optionally post confirmed purchases to a finance book or link them to reviewed bank transactions.
+
+### Improved
+
+- **Shopping mode:** Pending local additions and check marks survive closing the page in the same browser profile. Conflicts are shown for review.
+- **Task planning:** Scheduling considers calendar conflicts. See how assignments were made and inspect dependencies across weeks.
+- **Pantry:** Automatic replenishment checks passed best-before dates without discarding food.
+- **Weekly templates:** Leftover servings stay linked to their source dish in the new week.
+
+### Under the hood
+
+- **Backups:** Full backups include task attachments, appliance files and stock movements. Private finance books retain their own export.
+
 ## 0.81.5
 
 Plan individual and household absences and choose how recurring overdue tasks should be handled.

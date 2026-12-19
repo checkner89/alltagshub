@@ -5,10 +5,10 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|device-ui|overview-card|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
-const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
+const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
 async function demoRoute(page,key){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const routeKey=key==='calendar'?'week':key,direct=dock.locator('[data-mobile-nav="'+routeKey+'"]');if(await direct.isVisible())await direct.click();else{await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+routeKey+'"]').click()}assert.equal(await page.evaluate(()=>window.panel.demoPage),key);return}const sidebar=page.locator('.workspace-sidebar');if(await sidebar.isVisible()){const target=sidebar.locator('[data-workspace-route="'+key+'"]');if(await target.count()){if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click();return}}const button=page.locator('.demo-nav [data-action="demo-page"][data-id="'+key+'"]');if(!await button.isVisible())await page.locator('.demo-nav details').filter({has:page.locator('[data-action="demo-page"][data-id="'+key+'"]')}).locator('summary').click();await button.click()}
 async function open(page,lang,dark,withMobile=false){await page.goto(url);await page.evaluate(async({fixture,lang,dark,withMobile})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');if(withMobile){const {installMobileUI}=await import('/mobile-ui.js');installMobileUI(HaushaltPanel,lang);fixture={...fixture,access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]}}}customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];p.data=structuredClone(fixture);p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:withMobile?{id:'responsive-fixture',is_admin:true}:{is_admin:true},states:{},services:{notify:{}},themes:{darkMode:dark},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(fixture);if(v.type.endsWith('/dashboard'))return p.dashboardDefault();if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/change'))return structuredClone(fixture);throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p)}, {fixture,lang,dark,withMobile})}
 // Browser resize delivery and ResizeObserver callbacks may arrive after setViewportSize.
@@ -1338,6 +1338,258 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
  for(const lang of ['de','en'])await test(lang+' AI settings default and connectivity test require consent',async()=>{const page=await browser.newPage({viewport:{width:375,height:720},isMobile:true,hasTouch:true});try{await openAI(page,lang);await page.evaluate(()=>{const p=window.panel,old=p._hass.callWS;p._hass.callWS=async v=>{if(v.type.endsWith('/ai_draft')&&v.payload.mode==='test'){window.calls.push(v);return {mode:'test',draft:{status:'ok'}}}return old(v)}});await route(page,'edit-ai');assert.equal(await page.locator('[data-settings-group="ai"]').getAttribute('open'),'');await page.locator('[data-ai-default]').selectOption('ai_task.example');assert.equal(await page.evaluate(()=>window.panel.data.preferences.ai_text_entity),'ai_task.example');await page.locator('[data-ai-test]').click();await page.locator('[data-dialog-cancel]').click();assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/ai_draft')).length),0);await page.locator('[data-ai-test]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-test-status="ok"]').waitFor();assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/ai_draft'))[0].payload.text),'Alltagshub connectivity check');await route(page,'recipes');await page.locator('.alltagshub-ai .ai-main').evaluate(d=>{d.open=true});assert.equal(await page.locator('[data-ai-entity]').count(),0);assert.ok(await page.locator('[data-ai-text]').isVisible());await noOverflow(page)}finally{await page.close()}});
  for(const lang of ['de','en'])await test(lang+' AI module disabled or restricted does not render',async()=>{const page=await browser.newPage({viewport:{width:390,height:844}});try{await openAI(page,lang);assert.equal(await page.locator('.alltagshub-ai').count(),1);await page.evaluate(()=>{window.panel.data.preferences.ai_enabled=false;window.panel.render()});assert.equal(await page.locator('.alltagshub-ai').count(),0);await page.evaluate(()=>{window.panel.data.preferences.ai_enabled=true;window.panel.data.access.restricted=true;window.panel.render()});assert.equal(await page.locator('.alltagshub-ai').count(),0)}finally{await page.close()}});
  for(const lang of ['de','en'])await test(lang+' AI demo uses only fictional local examples',async()=>{const page=await browser.newPage({viewport:{width:390,height:844}});try{await openAI(page,lang);const before=await page.evaluate(()=>JSON.stringify(window.panel.data));await page.evaluate(()=>window.panel.startDemo());await demoRoute(page,'recipes');await page.locator('.alltagshub-ai-demo summary').click();await page.locator('[data-ai-demo]').click();assert.ok(await page.locator('.alltagshub-ai-demo h3').isVisible());assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/ai_draft')).length),0);assert.equal(await page.evaluate(()=>JSON.stringify(window.panel.data)),before);await noOverflow(page)}finally{await page.close()}});
+ for(const lang of ['de','en'])await test(lang+' Lovelace dashboard cards and visual editors',async()=>{
+  const page=await browser.newPage({viewport:{width:1180,height:580}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(5000);
+  try{
+   await page.goto(url);
+   await page.evaluate(async lang=>{
+    await import('/overview-card.js');
+    const t=(de,en)=>lang==='de'?de:en,day='2026-12-18';
+    const data={today:day,linked:true,tasks:[{name:t('Post abholen','Collect mail'),date:day,done:false},{name:t('Küche aufräumen','Tidy kitchen'),date:'2026-12-19',done:false}],
+      calendar:['calendar.home'],meals:[{title:'Risotto',date:day,slot:'dinner'},{title:'Pancakes',date:'2026-12-19',slot:'breakfast'}],
+      shopping:[{name:t('Brot','Bread'),quantity:'500 g',list_id:'local'},{name:t('Äpfel','Apples'),quantity:'1 kg',list_id:'local'}],lists:[{id:'local',name:t('Wochenmarkt','Market')}],
+      progress:{done:4,total:7},members:[{name:'Alex',done:3,total:4,open_today:1},{name:'Sam',done:1,total:3,open_today:2}],
+      pantry:[{name:t('Mehl','Flour'),quantity:200,unit:'g',low:true,expiry:'2027-01-15'}],
+      maintenance:[{name:t('Luftfilter wechseln','Change air filter'),due:'2026-12-20',room_name:t('Küche','Kitchen'),status:'soon'}]};
+    window.calls=[];window.h={language:lang,user:{id:'fixture'},connection:{connected:true},config:{time_zone:'Europe/Berlin'},
+      states:{'calendar.home':{attributes:{friendly_name:t('Familie','Family')}}},callWS:async m=>{
+       calls.push(m);
+       if(m.type.endsWith('/calendar_read'))return {events:[{calendar:'calendar.home',summary:t('Schulfest','School fair'),start:day+'T14:30:00Z',end:day+'T16:30:00Z'}],failed:[]};
+       if(m.payload.action!=='cards')throw Error('Unexpected request');return data;
+      }};
+    const style=document.createElement('style');style.textContent='body{--primary-color:#126451;--primary-text-color:#1b2926;--secondary-text-color:#4b615c;--card-background-color:white;background:#eef3f1;color:#1b2926}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:16px;padding:20px}';document.head.append(style);
+    window.cards=customCards.filter(x=>x.type!=='alltagshub-overview-card').map(({type})=>{
+        const el=document.createElement(type);el.setConfig({type:'custom:'+type,...el.constructor.getStubConfig()});el.hass=h;mount.append(el);return el;
+    });
+   },lang);
+   await page.getByText('Risotto',{exact:true}).waitFor();await page.getByText(/15:30/).waitFor();
+   assert.equal(await page.locator('ha-card').count(),8);
+   assert.equal(await page.evaluate(()=>calls.filter(m=>m.payload.action==='cards').length),1);
+   assert.equal(await page.evaluate(()=>cards.every(c=>c.shadowRoot.querySelector('a').href.includes('alltagshub_view='))),true);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-dashboard-cards.png',import.meta.url).pathname,fullPage:true});
+   await page.setViewportSize({width:320,height:900});
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=320),true);
+   for(let index=0;index<8;index++){
+    await page.evaluate(index=>{
+        window.editor?.remove();const card=cards[index];window.editor=card.constructor.getConfigElement();
+        editor.setConfig(card.source);editor.hass=h;window.changes=[];
+        editor.addEventListener('config-changed',ev=>{window.changes.push(ev.detail.config);card.setConfig(ev.detail.config);editor.setConfig(ev.detail.config)});
+        mount.prepend(editor);
+    },index);
+    const editor=page.locator('alltagshub-card-editor');
+    await editor.locator('input[name=title]').fill('Test <b> &');
+    await editor.locator('input[name=compact]').check();
+    await editor.locator('input[name=limit]').fill('1');
+    assert.equal(await page.evaluate(()=>changes.at(-1).limit),1);
+    assert.equal(await page.evaluate(()=>changes.at(-1).compact),true);
+    if(index===1){
+        await editor.locator('fieldset input').check();
+        assert.deepEqual(await page.evaluate(()=>changes.at(-1).calendars),['calendar.home']);
+    }
+    if(index===3){
+        await editor.locator('select[name=list_id]').selectOption('local');
+        assert.equal(await page.evaluate(()=>changes.at(-1).list_id),'local');
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=320),true);
+    assert.equal(await page.evaluate(i=>cards[i].shadowRoot.querySelector('h2').textContent,index),'Test <b> &');
+    assert.equal(await page.locator('ha-card b').count(),0);
+   }
+   await page.evaluate(()=>{editor.remove();for(const card of cards)card.hass={...h,user:{id:'blocked'},callWS:async()=>{throw {code:'unauthorized'}}}});
+   await page.waitForFunction(()=>cards.every(c=>/gesperrt|restricted/.test(c.shadowRoot.querySelector('section').textContent)));
+   assert.equal(await page.getByText('Risotto',{exact:true}).count(),0);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ await test('durable offline shopping queue across closed tabs with a new session',async()=>{
+  const context=await browser.newContext();
+  try{
+    let page=await context.newPage();await page.goto(url);
+    await page.evaluate(async()=>{
+        const {PlatformClient}=await import('/platform-client.js');
+        const p={hass:{user:{id:'alex'}},accessSession:'old-session',data:{access:{role:'member'},shopping:[]},isConnected:true};
+        const c=new PlatformClient(p,{connection:()=>({connected:false})});
+        await c.request('change',{action:'shopping_add',name:'Brot'});
+    });
+    await page.close();page=await context.newPage();await page.goto(url);
+    const result=await page.evaluate(async()=>{
+        const {PlatformClient}=await import('/platform-client.js');
+        const p={hass:{user:{id:'alex'}},data:{access:{role:'member'},shopping:[]},isConnected:true,accessSession:'fresh',async load(){}};
+        const sent=[],c=new PlatformClient(p,{connection:()=>({connected:true}),send:async m=>sent.push(m)});
+        const saved=JSON.stringify(localStorage);c.start();
+        while(c.draining)await new Promise(r=>setTimeout(r,5));
+        return {saved,sent,left:localStorage.length};
+    });
+    assert.doesNotMatch(result.saved,/old-session/);assert.equal(result.left,0);assert.equal(result.sent.length,1);
+    assert.equal(result.sent[0].session,'fresh');assert.equal(result.sent[0].payload.name,'Brot');
+  }finally{await context.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' kitchen studio 081 household tools and receipts',async()=>{
+  const page=await browser.newPage({viewport:{width:430,height:1000}}),errors=[];
+  page.setDefaultTimeout(5000);page.on('pageerror',e=>errors.push(e.message));
+  const t=(de,en)=>lang==='de'?de:en;
+  const shot=async key=>{
+   await noOverflow(page);
+   assert.ok(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-'+key+'.png',import.meta.url).pathname});
+  };
+  try{
+   await openAI(page,lang,'shopping');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installHouseholdTools}=await import('/household-tools.js');
+    installHouseholdTools(p.constructor,lang);
+    const t=(de,en)=>lang==='de'?de:en,old=p._hass.callWS;window.toolsCalls=[];
+    const name=t('Joghurt','Yogurt'),recipe={id:'r',title:t('Beerenmüsli','Berry cereal'),votes:2},finance=year=>({year,booked_income:350000,booked_expense:240000,planned_income:0,planned_expense:25000,months:[]});
+    p._hass.callWS=async m=>{
+     const x=m.payload||{};window.toolsCalls.push(x);
+     if(x.action==='ledger')return {projects:[{id:'p',name:t('Garten','Garden'),budget:35000,booked:12000,planned:4000}],annual:finance(2026),prior:finance(2025),expenses:[],receipts:[],groups:{[t('Lebensmittel','Groceries')]:[18000,14900]}};
+     if(x.action!=='household_tools')return old(m);
+     const items=[{name,quantity:'2',cents:240}];
+     return {today:'2026-11-29',revision:1,prices:[{store:null,total:240,unknown:0,items}],lists:[],stores:[],spend:[],products:[{id:'p1',name,barcode:'12345678'}],
+      rows:x.area==='meals'?[]:[{id:'f',storage:'fridge',name,location:t('Oben','Top'),expiry:'2026-12-04',quantity:2,unit:'piece'}],history:[],monthly:{},
+      devices:[{id:'h',name:t('Waschmaschine','Washer'),total:55000,purchase:45000,events:[{task:t('Wasserzulauf','Water inlet'),provider:'Service',date:'2026-11-20',cents:10000}],parts:[],files:[]}],tasks:[],
+      recipes:[recipe],templates:[],packs:[{name,size:'500 g',unit:'g',packs:1,surplus:100,uses:[{date:'2026-11-29',title:recipe.title,quantity:200},{date:'2026-11-29',title:'Smoothie',quantity:200}]}],leftovers:[]};
+    };
+    p.data.preferences.finance_enabled=true;p.render();
+   },lang);
+   const main=page.locator('dialog.hp-dialog');
+   async function launch(area){
+    await page.evaluate(area=>{const p=window.panel;p.tab=area;p.data.preferences.finance_enabled=true;p.render()},area);
+    await page.locator('[data-household-tools="'+area+'"]').click();
+    await main.locator('.hp-body details').first().waitFor();
+   }
+   const close=()=>main.getByText(t('Schließen','Close'),{exact:true}).click();
+   await launch('shopping');
+   await main.getByText(t('Kassenbon übernehmen','Import receipt')).click();
+   await main.locator('textarea').fill(t('2 x Joghurt 2,40 A\nSUMME 2,40','2 x Yogurt 2.40 A\nTOTAL 2.40'));
+   await main.getByText(t('Entwurf aus Text erstellen','Make draft from text')).click();
+   await main.getByText(t('Berechnet','Calculated'),{exact:false}).scrollIntoViewIfNeeded();
+   await shot('receipt-review-mobile');
+   await main.getByText(t('Einkauf bestätigen','Confirm purchase')).click();
+   await page.waitForFunction(()=>window.toolsCalls.some(x=>x.op==='checkout'&&x.cents===240&&Number(x.lines[0].quantity)===2));
+   await main.getByText(t('Einkauf gespeichert.','Purchase saved.'),{exact:true}).waitFor();
+   await main.getByText(t('Mehrere Produkte scannen','Scan multiple products')).click();
+   const code=main.locator('[inputmode=numeric]');
+   for(let i=0;i<2;i++){await code.fill('12345678');await code.press('Enter')}
+   await main.getByText(/× 2/).first().waitFor();await close();
+   await launch('pantry');await shot('stock-count-mobile');await close();
+   await launch('maintenance');await shot('device-costs-mobile');await close();
+   await launch('meals');await main.getByText(t('Packungen und Reste','Packs and leftovers')).click();
+   await main.getByText(/Smoothie/).first().waitFor();await shot('menu-packs-mobile');await close();
+   await launch('recipes');await main.getByText(t('Mehrere Rezeptlinks einlesen','Import multiple recipe links')).click();await shot('recipe-tools-mobile');await close();
+   await launch('finance');await shot('ledger-review-mobile');await close();
+   await page.evaluate(()=>{window.panel.data.access.restricted=true;window.panel.render()});
+   assert.equal(await page.locator('[data-household-tools]').count(),0);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' household workbench circles and child display',async()=>{
+  const page=await browser.newPage({viewport:{width:950,height:900}}),errors=[];
+  page.setDefaultTimeout(4500);page.on('pageerror',e=>errors.push(e.message));
+  const t=(de,en)=>lang==='de'?de:en;
+  const shot=async key=>{
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-'+key+'.png',import.meta.url).pathname});
+  };
+  try{
+   await openAI(page,lang,'my-tasks');
+   await page.evaluate(async lang=>{
+    const p=window.panel,{installHouseholdPlanning}=await import('/household-planning.js');
+    const t=(de,en)=>lang==='de'?de:en;
+    installHouseholdPlanning(p.constructor,lang);
+    const old=p._hass.callWS;window.planCalls=[];
+    const row={id:'a',name:t('Schultasche packen','Pack school bag'),date:'2026-12-14',minutes:15,person:'p',person_name:'Alex',reason:'fair',files:[],slot:['09:20','09:35'],allocation_info:{choices:3,day_before:10,week_before:40,budget:90}};
+    const group={name:t('Schule und Betreuung','School and childcare'),id:'family',revision:1,permission:'owner',now:'2026-12-14T08:30:00+01:00',today:'2026-12-14',grants:{},contacts:[{name:t('Schulbüro','School office'),relation:t('Schule','School')}],messages:[{id:'m',body:t('Ich hole euch heute um 15 Uhr ab.','I will pick you up at 3 pm.'),sender:'Sam',at:'2026-12-14T07:30:00Z'}],files:[],dates:[]};
+    p._hass.callWS=async m=>{
+     const x=m.payload||{};window.planCalls.push(x);
+     if(x.action==='work')return x.op==='view'?{revision:4,today:row.date,rows:[row,{...row,id:'b',name:t('Wäsche aufhängen','Hang laundry'),slot:null,person:'',reason:'unassigned'}],edges:[],bundles:[],links:[]}: {saved:true};
+     if(x.action==='circle'){
+      if(x.op==='list')return {circles:[{id:'family',name:group.name}]};
+      if(x.op==='upload')group.files.push({id:'doc',name:x.name});
+      if(p.data.access.role==='child')return {...group,permission:'child',wall:{wake:'07:00',morning:[t('Zähne putzen','Brush teeth')],evening:[t('Lesen','Read')]},checked:{date:group.today,morning:x.op==='check'?[0]:[]}};
+      return group;
+     }
+     return old(m);
+    };
+    p.render();
+   },lang);
+   const modal=page.locator('.hp-dialog'),click=name=>modal.getByRole('button',{name,exact:true}).click();
+   await page.locator('[data-household-plan=tasks]').click();
+   await modal.getByText(t('Schultasche packen','Pack school bag'),{exact:true}).waitFor();
+   await modal.locator('summary').first().click();await shot('task-planning');
+   await click(t('Eingang','Inbox'));await modal.locator('article input[type=checkbox]').check();
+   await click(t('Erledigen','Complete'));
+   assert.deepEqual(await page.evaluate(()=>planCalls.find(x=>x.op==='complete').ids),['b']);
+   await click(t('Schließen','Close'));
+   await page.waitForFunction(()=>!window.panel.busy);
+   await page.evaluate(()=>{const p=window.panel;p.tab='family';p.data.preferences.family_enabled=true;p.render()});
+   await page.locator('[data-household-plan=family]').click();await click(t('Schule und Betreuung','School and childcare'));
+   await modal.getByText('Sam',{exact:false}).first().waitFor();
+   await shot('family-circles');
+   await click(t('Als gelesen bestätigen','Confirm read'));
+   await click(t('Dokumente','Documents'));
+   await modal.locator('summary').first().click();
+   await modal.locator('input[type=text]').first().fill('Plan');
+   await modal.locator('input[type=file]').setInputFiles({name:'original.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.6 test')});
+   for(const input of await modal.locator('input[type=password]').all())await input.fill('fictional-passphrase-2026');
+   await click(t('Verschlüsseln und speichern','Encrypt and save'));
+   await page.waitForFunction(()=>window.planCalls.some(x=>x.op==='upload'));
+   const upload=await page.evaluate(()=>planCalls.find(x=>x.op==='upload'));
+   assert.equal(upload.document.cipher,'AES-256-GCM');
+   assert.doesNotMatch(JSON.stringify(upload),/original\.pdf|fictional-passphrase|%PDF/);
+   await click(t('Schließen','Close'));
+   await page.setViewportSize({width:320,height:780});
+   await page.evaluate(()=>{const p=window.panel;p.tab='dashboard';p.data={...p.data,tasks:[],shopping:[],circles_enabled:true,access:{role:'child',restricted:true,actions:[]}};p.render()});
+   await page.locator('[data-household-plan=family]').click();
+   await modal.locator('.hp-face').waitFor();
+   assert.equal(await modal.getByText(t('Dokumente','Documents')).count(),0);
+   await modal.getByRole('button',{name:t('Zähne putzen','Brush teeth')}).click();
+   await modal.getByText('✓ '+t('Zähne putzen','Brush teeth'),{exact:true}).waitFor();
+   assert.equal(await modal.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().right<=innerWidth),true);
+   await shot('child-clock');
+   await page.evaluate(()=>panel.accessPurge({role:'blocked'}));
+   assert.equal(await modal.count(),0);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ await test('durable offline shopping in the actual panel reloads and reconciles a conflict',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:850}});
+  page.setDefaultTimeout(4500);
+  try{
+   await openAI(page,'de','shopping');
+   await page.evaluate(async()=>{
+    const p=window.panel;
+    p.data.access.actions=['shopping_add','shopping_toggle'];p._hass.connection={connected:false};
+    p.data.shopping=[{id:'m',name:'Milch',quantity:'1 l',done:false}];
+    await p.shoppingWrite('shopping_add',{...p.blankShopping(),name:'Brot'});
+    await p.shoppingWrite('shopping_toggle',{id:'m',done:true});
+   });
+   assert.equal(await page.evaluate(()=>panel.platformClient.pendingCount()),2);
+   await page.locator('.offline-queue').first().waitFor();
+   await page.reload();await openAI(page,'de','shopping');
+   await page.evaluate(()=>{
+    const p=window.panel,old=p._hass.callWS;window.sends=[];
+    p.data.access.actions=['shopping_add','shopping_toggle'];p._hass.connection={connected:false};
+    p.data.shopping=[{id:'m',name:'Milch',quantity:'2 l',done:false}];
+    p._hass.callWS=async m=>{
+     if(m.type.endsWith('/change')){
+      sends.push(m.payload);
+      if(m.payload.action==='shopping_toggle')throw {code:'conflict'};
+      return {};
+     }
+     if(m.type.endsWith('/get'))return {...p.data,shopping:[{id:'b',name:'Brot',done:false},{id:'m',name:'Milch',quantity:'2 l',done:false}]};
+     return old(m);
+    };
+    p.platformClient.start();p.render();
+   });
+   assert.equal(await page.evaluate(()=>panel.data.shopping.find(x=>x.id==='m').done),false);
+   assert.equal(await page.evaluate(()=>panel.data.shopping.filter(x=>x.name==='Brot').length),1);
+   await page.evaluate(async()=>{panel.hass.connection.connected=true;await panel.platformClient.drain()});
+   assert.equal(await page.evaluate(()=>sends.length),2);
+   await page.locator('[data-outbox-dismiss]').click();
+   assert.equal(await page.evaluate(()=>panel.platformClient.rejectedCount()),0);
+   assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('alltagshub:shopping:v1:')).length),0);
+  }finally{await page.close()}
+ });
+
 }finally{for(const lang of ['de','en'])for(const width of [320,390,768,1440])await test(lang+' private demo responsive '+width,async()=>{const page=await browser.newPage({viewport:{width,height:844},colorScheme:width<600?'dark':'light'});try{await open(page,lang,width<600);await page.evaluate(()=>window.panel.startDemo());await demoRoute(page,'family');assert.ok(await page.getByText('Mila',{exact:false}).first().isVisible());await page.locator('[data-action="demo-private-diaper"]').click();await noOverflow(page);await demoRoute(page,'finance');await page.locator('[data-action="demo-private-expense"]').click();await noOverflow(page);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/private')).length),0)}finally{await page.close()}});
 for(const lang of ['de','en'])await test(lang+' managed kiosk registration, approval, lock and responsive access',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},colorScheme:'dark'});try{await open(page,lang,true);await page.evaluate(async()=>{const p=window.panel;p._hass.user={id:'kiosk',is_admin:false};p.data=null;p.dashboardLoaded=false;window.approved=false;window.sessionValid=false;window.reg=false;const access={role:'kiosk',managed:true,restricted:true,others:false,person_id:'',actions:['shopping_add','shopping_toggle']};let shopping=[{id:'s',name:'Milk',quantity:'1',done:false}];p._hass.callWS=async v=>{window.calls.push(v);const a=v.payload?.action;if(v.type.endsWith('/access')){if(a==='status')return {...access,session_valid:window.sessionValid,has_password:true};if(a==='register'){window.reg=true;return {id:'device',credential:'x'.repeat(43),status:'pending'}}if(a==='device_status')return {status:window.approved?'approved':'pending'};if(a==='open'){if(!window.approved||v.payload.password!=='test-password')throw {code:'unauthorized'};window.sessionValid=true;return {session:'s'.repeat(43)}}if(a==='lock'){window.sessionValid=false;return {locked:true}}if(a==='touch')return {session_valid:window.sessionValid}}if(!window.sessionValid||!v.session)throw {code:'session_required',message:'Personal session required'};if(v.type.endsWith('/change')&&a==='shopping_toggle')shopping=shopping.map(x=>({...x,done:!x.done}));return {version:'0.9.3',today:'2026-12-01',access,revision:1,preferences:{shopping_enabled:true},tasks:[{id:'t',name:'Shared chore',date:'2026-12-01',done:false}],shopping}};await p.load()});await page.locator('[data-access-name]').fill('Kitchen tablet');await page.locator('[data-action="access-register"]').click();await page.waitForFunction(()=>window.panel.accessDeviceState==='pending'&&!window.panel.accessWorking);await page.evaluate(()=>window.approved=true);await page.locator('[data-action="access-check"]').click();await page.locator('[data-access-password]').fill('test-password');await page.locator('[data-action="access-open"]').click();await page.waitForFunction(()=>window.panel.data?.access?.role==='kiosk'&&!window.panel.accessWorking);assert.ok(await page.getByText('Shared chore').isVisible());assert.equal(await page.locator('[data-action="finance"]').count(),0);await noOverflow(page);await page.setViewportSize({width:1024,height:768});await noOverflow(page);await page.locator('[data-action="access-shop-toggle"]').click();await page.waitForFunction(()=>window.panel.data.shopping[0].done);await page.locator('[data-action="access-lock"]').click();await page.locator('[data-access-password]').waitFor();assert.equal(await page.getByText('Shared chore').count(),0);assert.equal(await page.evaluate(()=>window.panel.accessSession),'')}finally{await page.close()}});
 for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories and product editor on mobile',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});try{await open(page,lang,true);await route(page,'shopping');await page.evaluate(()=>{const p=window.panel;p.data.shopping_lists=[{id:'store',name:'Local store',order:p.shoppingCategories().map(x=>x[0])}];p.data.shopping.push({id:'b',name:'Store bread',category:'bakery',custom_category:'Breakfast section',list_id:'store',done:false});p.data.shopping_products=[];p.render()});await page.locator('[data-kitchen-list]').selectOption('store');assert.ok(await page.getByText('Store bread',{exact:true}).isVisible());assert.equal(await page.getByText('Milk',{exact:true}).count(),0);await page.locator('[data-shopping-management="products"]>summary').click();await page.locator('[data-action="kitchen-product-new"]').click();await page.locator('[data-kitchen-product="name"]').fill('New product');await page.locator('[data-kitchen-product="barcode"]').fill('3017620422003');await noOverflow(page);assert.equal(await page.evaluate(()=>window.panel.kitchenProductDraft.barcode),'3017620422003');await page.locator('[data-action="kitchen-product-cancel"]').click();await page.evaluate(()=>{const p=window.panel;p.data.shopping_products=[{id:'priced',name:'Price fixture',quantity:'1 l',category:'drinks',favorite:true,price_cents:139,price_history:[{date:'2026-12-01',price_cents:125,quantity:'1 l',list_name:'Fixture store'}]}];p.shoppingManagementProducts=true;p.render()});await page.locator('[data-action="kitchen-product-edit"]').click();await page.locator('[data-product-price-history]').getByText(/1 l · Fixture store$/).waitFor({state:'visible'});await noOverflow(page);await page.locator('[data-action="kitchen-product-cancel"]').click();await noOverflow(page);await route(page,'pantry');assert.equal(await page.locator('[data-pantry-field="auto_restock"]').count(),1);await page.evaluate(()=>{const p=window.panel;p.data.pantry=[{id:'lot1',name:'Fixture rice',unit:'kg',category:'pantry',quantity:0.5,minimum:1,stock_quantity:1.2}];p.render()});assert.ok(await page.locator('[data-pantry-total]').isVisible());assert.equal(await page.locator('[data-action="pantry-restock"][data-id="lot1"]').count(),0);await page.evaluate(()=>{const p=window.panel;p.data.pantry.push({id:'frozen-lot',name:'Frozen fixture peas',unit:'g',category:'frozen',quantity:250,minimum:0,storage:'freezer',frozen_on:'2026-12-01'});p.render()});await page.locator('[data-pantry-filter]').selectOption('freezer');assert.ok(await page.getByText('Frozen fixture peas',{exact:true}).isVisible());assert.equal(await page.getByText('Fixture rice',{exact:true}).count(),0);await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-pantry-freezer.png',import.meta.url).pathname,animations:'disabled'})
@@ -2706,6 +2958,51 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     assert.deepEqual(page.pageErrors077||[],[]);
   }finally{await page.close()}
   }
+ });
+
+ for(const lang of ['de','en'])await test(lang+' calendar planner month people editing availability and reviewed import',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:950}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await openAI(page,lang,'week');
+   await page.evaluate(async({lang})=>{
+    const p=window.panel,{installCalendarUI}=await import('/calendar-ui.js'),data={...p.data,today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',people:[{id:'p',name:'Alex',absences:[]},{id:'q',name:'Sam',absences:[]}]};p.data=data;
+    p._hass.states={'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:lang==='de'?'Familie':'Family'}},'calendar.school':{entity_id:'calendar.school',state:'off',attributes:{friendly_name:lang==='de'?'Schule':'School'}}};
+    p.dashboardLayout={...p.dashboardDefault(),calendars:{ids:['calendar.home','calendar.school'],kinds:{},dashboard:false,people:{p:['calendar.home'],q:['calendar.school']}}};p.dashboardLoaded=true;p.dashboardInitialized=true;
+    let events=[{calendar:'calendar.home',uid:'event-1',recurrence_id:'20261129T090000',rrule:'FREQ=WEEKLY',start:'2026-11-29T09:00:00+01:00',end:'2026-11-29T10:00:00+01:00',summary:lang==='de'?'Familienfrühstück':'Family breakfast',description:'',location:''},{calendar:'calendar.school',uid:'',recurrence_id:'',rrule:'',start:'2026-11-30',end:'2026-12-01',summary:lang==='de'?'Schulfest':'School event',description:'',location:''}];
+    window.calendarPlanCalls=[];const old=p._hass.callWS;p._hass.callWS=async v=>{
+     if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return v.payload?.layout||p.dashboardLayout;if(v.type.endsWith('/calendar_read'))return {events,failed:[]};
+     if(v.type.endsWith('/calendar_plan')){
+      const x=v.payload;window.calendarPlanCalls.push(structuredClone(x));
+      if(x.action==='read')return {start:x.start,end:x.end,events:events.filter(e=>e.end.slice(0,10)>=x.start&&e.start.slice(0,10)<x.end),incomplete:[],capabilities:{'calendar.home':{create:true,update:true,delete:true},'calendar.school':{create:false,update:false,delete:false}}};
+      if(x.action==='import')return {text:x.text,drafts:[{summary:'Imported meeting',start:'2026-11-29T13:00',end:'2026-11-29T14:00',warnings:['review_extracted_text']}]};
+      if(x.action==='create'){events=[...events,{...x.event,start:x.event.start.length===16?x.event.start+'+01:00':x.event.start,end:x.event.end.length===16?x.event.end+'+01:00':x.event.end,calendar:x.calendar,uid:'new-event',recurrence_id:'',rrule:x.event.rrule||''}];return {saved:true}}
+      if(x.action==='update'){events=events.map(e=>e.uid===x.uid?{...e,...x.event,start:x.event.start.length===16?x.event.start+'+01:00':x.event.start,end:x.event.end.length===16?x.event.end+'+01:00':x.event.end}:e);return {saved:true}}
+     }return old(v)
+    };installCalendarUI(p.constructor,lang);p.render();
+   },{lang});
+   await page.locator('[data-calendar-plan-mode="month"]').click();await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').waitFor();
+   assert.equal(await page.locator('[data-calendar-plan-day]').count(),42);
+   await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-event]').click();assert.ok(await page.locator('[data-calendar-plan-save]').isDisabled());assert.equal(await page.locator('[data-calendar-plan-delete]').count(),0);await page.locator('[data-calendar-plan-cancel]').click();await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-calendar-planner-month.png',folder).pathname,fullPage:true})}
+   await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').click();
+   const form=page.locator('[data-calendar-planner-editor]');await form.locator('input[maxlength="250"]').fill('Updated breakfast');
+   assert.equal(await page.evaluate(()=>window.calendarPlanCalls.filter(x=>x.action==='update').length),0);
+   await form.locator('[data-calendar-plan-save]').click();await page.getByText('Updated breakfast',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.calendarPlanCalls.find(x=>x.action==='update').scope),'single');
+   await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').dragTo(page.locator('[data-calendar-plan-day="2026-11-28"]'));
+   await page.locator('[data-calendar-planner-editor]').waitFor();assert.match(await page.locator('[data-calendar-planner-editor] input[type="datetime-local"]').first().inputValue(),/^2026-11-28T09:00/);await page.locator('[data-calendar-plan-cancel]').click();
+
+   await page.locator('[data-calendar-plan-mode="people"]').click();await page.locator('.calendar-plan-person').first().getByText('Updated breakfast',{exact:true}).waitFor();assert.equal(await page.locator('.calendar-plan-person').count(),3);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-planner-people.png',import.meta.url).pathname,fullPage:true});
+   await page.locator('[data-calendar-plan-mode="availability"]').click();await page.locator('.calendar-plan-availability input[type=checkbox]').first().check();await page.locator('.calendar-plan-availability input[type=checkbox]').nth(1).check();
+   await page.locator('.calendar-plan-availability button').first().click();await page.locator('[data-calendar-plan-cancel]').click();
+   await page.getByRole('button',{name:lang==='de'?'Importieren':'Import',exact:true}).click();
+   await page.locator('.calendar-plan-import textarea').fill('Meeting 29.11.2026 13:00 - 14:00');await page.locator('.calendar-plan-import button[type=submit]').click();await page.getByText('Imported meeting',{exact:true}).waitFor();
+   assert.equal(await page.evaluate(()=>window.calendarPlanCalls.filter(x=>x.action==='create').length),0);
+   await page.locator('.calendar-plan-import-row button').click();assert.equal(await page.locator('[data-calendar-planner-editor] input[maxlength="250"]').inputValue(),'Imported meeting');
+   await page.locator('[data-calendar-plan-save]').click();await page.waitForFunction(()=>window.calendarPlanCalls.some(x=>x.action==='create'));
+   await page.setViewportSize({width:390,height:844});await noOverflow(page);
+   await page.evaluate(()=>{window.panel.data.access={...window.panel.data.access,restricted:true,role:'child'};window.panel.render()});assert.equal(await page.locator('.calendar-planner-content').count(),0);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
  });
 
 await browser.close();await new Promise(r=>server.close(r))}

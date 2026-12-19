@@ -58,6 +58,8 @@ def change_entry(data,payload,user):
     if action=="delete":
         if not old or payload.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         if rid in book.get("splits",{}): raise ValueError("Remove split before deleting booking")
+        for key,link in list(book.get('receipts',{}).items()):
+            if link['entry']==rid: del book['receipts'][key]
         del entries[rid]
     elif action in ("add","edit"):
         if action=="edit" and not old: raise ValueError("Unknown entry")
@@ -66,6 +68,9 @@ def change_entry(data,payload,user):
         status=payload.get("status","booked")
         if direction not in ("income","expense") or status not in ("booked","planned"): raise ValueError("Invalid entry type")
         row={"id":rid,"amount":integer(payload.get("amount"),1,10**11),"direction":direction,"status":status,"date":day(payload.get("date")),"category":text(payload.get("category"),80,True),"note":text(payload.get("note",""),1000),"author":old["author"] if old else user}
+        if old and old.get("project") and direction=="expense": row["project"]=old["project"]
+        if old and any(link["entry"]==rid for link in book.get("receipts",{}).values()) and any(row[k]!=old[k] for k in ("amount","direction","status","date","note","category")):
+            raise ValueError("Unlink receipt before editing")
         source=old or payload
         if source.get("import_key"):
             row["import_key"]=text(source["import_key"],64,True); row["source"]=source.get("source") if source.get("source") in ("file","bank") else "file"

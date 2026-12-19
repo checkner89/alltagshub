@@ -1,0 +1,287 @@
+// The planning surface shares the native calendar selection; content stays in memory.
+import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.81.6';
+import {eventAgendaDays,calendarLocalDate,sortEvents,filterCalendarEvents} from './calendar-ui.js?v=0.81.6';
+const records=new WeakMap(), DATE=/^\d{4}-\d{2}-\d{2}$/, TTL=5*60*1000;
+const dayAt=(d,n)=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+n);return a.toISOString().slice(0,10)};
+const monthStart=d=>d.slice(0,7)+'-01';
+export function monthGrid(day){
+ const first=monthStart(day),d=new Date(first+'T12:00:00Z'),start=dayAt(first,-((d.getUTCDay()+6)%7));
+ d.setUTCMonth(d.getUTCMonth()+1);const next=d.toISOString().slice(0,10),last=dayAt(next,-1),end=dayAt(last,7-((new Date(last+'T12:00:00Z').getUTCDay()+6)%7));
+ return {start,end,days:Array.from({length:Math.round((Date.parse(end)-Date.parse(start))/86400000)},(_,i)=>dayAt(start,i))};
+}
+function monthMove(day,n){const d=new Date(monthStart(day)+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,10)}
+function localDateTime(value,zone){
+ if(DATE.test(value||''))return value;
+ if(!value||!Number.isFinite(Date.parse(value)))return '';
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(value));
+ const f=k=>parts.find(p=>p.type===k)?.value;
+ return f('year')+'-'+f('month')+'-'+f('day')+'T'+f('hour')+':'+f('minute');
+}
+function importTime(value,zone){return !value?'':DATE.test(value)?value:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value)?value.slice(0,16):localDateTime(value,zone)}
+function clock(value,zone){return DATE.test(value)?'':localDateTime(value,zone).slice(11)}
+function timeInZone(local,zone){
+ // Solve the local wall clock against the selected zone, independent of the browser zone.
+ const desired=Date.parse(local+'Z');let guess=desired;
+ for(let i=0;i<4;i++){const rendered=localDateTime(new Date(guess).toISOString(),zone),diff=desired-Date.parse(rendered+'Z');if(!diff)return guess;guess+=diff}
+ return NaN;
+}
+export function moveEventDraft(row,day,zone){
+ const start=localDateTime(row.start,zone),end=localDateTime(row.end,zone),offset=Math.round((Date.parse(day)-Date.parse(start.slice(0,10)))/86400000);
+ return {...row,start:dayAt(start.slice(0,10),offset)+start.slice(10),end:dayAt(end.slice(0,10),offset)+end.slice(10)};
+}
+export function commonFreeSlots({day,people,selected,mapping,rows,incomplete=[],duration=60,zone='UTC',from=8,to=20}){
+ if(!DATE.test(day)||!selected.length||!Number.isInteger(duration)||duration<15||duration>720)return [];
+ const members=people.filter(p=>selected.includes(p.id));
+ if(members.length!==selected.length||members.some(p=>!mapping[p.id]?.length||mapping[p.id].some(c=>incomplete.includes(c))||(p.absences||[]).some(a=>a.start<=day&&a.end>=day)))return [];
+ const calendars=new Set(members.flatMap(p=>mapping[p.id])),busy=[];
+ for(const row of rows.filter(r=>calendars.has(r.calendar))){
+  if(DATE.test(row.start)){if(row.start<=day&&day<row.end)return [];continue}
+  const a=Date.parse(row.start),b=Date.parse(row.end);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return [];
+  busy.push([a,b]);
+ }
+ const slots=[];for(let m=from*60;m+duration<=to*60;m+=30){
+  const local=min=>day+'T'+String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
+  const start=local(m),end=local(m+duration),a=timeInZone(start,zone),b=timeInZone(end,zone);
+  if(Number.isFinite(a)&&Number.isFinite(b)&&b-a===duration*60000&&!busy.some(([x,y])=>a<y&&b>x))slots.push({start,end});
+ }return slots;
+}
+function node(p,tag,txt,cls){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
+function button(p,label,fn,attr){const b=node(p,'button',label);b.type='button';if(attr)b.setAttribute(attr,'');b.addEventListener('click',e=>{e.stopPropagation();fn(e)});return b}
+function field(p,label,tag,value,change,options={}){
+ const l=node(p,'label',label),n=node(p,tag);if(options.type)n.type=options.type;if(options.maxLength)n.maxLength=options.maxLength;
+ if(options.required)n.required=true;if(options.min)n.min=options.min;if(options.max)n.max=options.max;
+ if(options.choices)for(const [v,title] of options.choices){const o=node(p,'option',title);o.value=v;n.append(o)}
+ n.value=value??'';n.addEventListener('input',()=>change(n.value));l.append(n);return [l,n];
+}
+function scope(p,s){return JSON.stringify([p.hass?.user?.id,p.accessEpoch,s.ids,s.ids.filter(id=>p.platformClient.entityStates('calendar')[id]&& !['unavailable','unknown'].includes(p.platformClient.entityStates('calendar')[id].state))])}
+function allowed(p){return !!(p.isConnected&&p.tab==='week'&&p.hass?.user?.id&&p.data?.access&&!p.data.access.restricted&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard&&!p.ownerDocument.hidden&&p.getAttribute('data-device-mode')!=='kiosk')}
+export function calendarPlannerHasDraft(p){const r=records.get(p);return !!(r&&allowed(p)&&(r.draft||r.busy&&r.mode!=='week'))}
+export function clearCalendarPlanner(p){const r=records.get(p);if(r)r.generation++;records.delete(p)}
+function record(p,s){const key=scope(p,s);let r=records.get(p);if(r?.key!==key){clearCalendarPlanner(p);r={key,mode:'week',day:p.data.today,generation:0,rows:[],caps:{},incomplete:[],loaded:false,busy:false,error:'',filter:'',duration:60,selected:[],draft:null,importDrafts:[],importText:'',status:''};records.set(p,r)}return r}
+function live(p,r,s){return allowed(p)&&records.get(p)===r&&r.key===scope(p,s)}
+function range(r){return r.mode==='month'?monthGrid(r.day):{start:r.day,end:dayAt(r.day,1),days:[r.day]}}
+function planMapping(p,s){const out={};for(const person of p.data.people||[]){const ids=p.dashboardLayout?.calendars?.people?.[person.id];if(Array.isArray(ids))out[person.id]=ids.filter(id=>s.ids.includes(id));else out[person.id]=s.ids.includes(person.calendar?.entity)?[person.calendar.entity]:[]}return out}
+function permittedRow(r,row,action){return !!(r.loaded&&Date.now()<r.expires&&!r.busy&&!r.error&&!r.incomplete.includes(row.calendar)&&r.caps[row.calendar]?.[action]&&row.uid)}
+async function load(p,s,r,ids,force=false){
+ if(!live(p,r,s)||r.mode==='week'||r.busy||!p.platformClient.isOnline()||!ids.length)return;
+ const win=range(r),key=JSON.stringify([ids,win.start,win.end]);
+ if(!force&&r.loaded&&r.range===key&&Date.now()<r.expires)return;
+ r.busy=true;r.error='';r.loaded=false;r.rows=[];r.caps={};const generation=++r.generation;r.range=key;p.render();
+ try{
+  const result=await p.request('calendar_plan',{action:'read',calendars:ids,start:win.start,end:win.end});
+  if(!live(p,r,s)||r.generation!==generation||!p.platformClient.isOnline())return;
+  if(result?.start!==win.start||result?.end!==win.end||!Array.isArray(result.events)||!result.capabilities)throw Error('Invalid calendar response');
+  r.rows=sortEvents(result.events.filter(x=>ids.includes(x?.calendar))).slice(0,10000);
+  r.caps=Object.fromEntries(ids.filter(id=>result.capabilities[id]).map(id=>[id,result.capabilities[id]]));
+  r.incomplete=[...new Set([...(Array.isArray(result.incomplete)?result.incomplete.filter(id=>ids.includes(id)):ids),...s.ids.filter(id=>!ids.includes(id))])];r.loaded=true;r.expires=Date.now()+TTL;
+ }catch(e){if(live(p,r,s)&&r.generation===generation){r.error=e?.code||'unavailable';r.loaded=false;r.expires=Date.now()+TTL}}
+ finally{if(live(p,r,s)&&r.generation===generation){r.busy=false;p.render()}}
+}
+function newDraft(r,day,calendar,start,end){
+ r.draft={calendar,summary:'',description:'',location:'',start:start||day+'T09:00',end:end||day+'T10:00',rrule:'',scope:'single',allDay:DATE.test(start||''),original:null,kind:'event'};r.status='';
+}
+function editDraft(r,row,zone,moveTo){
+ const d=moveTo?moveEventDraft(row,moveTo,zone):{...row,start:localDateTime(row.start,zone),end:localDateTime(row.end,zone)};
+ r.draft={...d,allDay:DATE.test(row.start),original:row,scope:row.rrule&&!row.recurrence_id?'series':'single',kind:'event'};r.status='';
+}
+function resetRange(r){r.generation++;r.loaded=false;r.busy=false;r.rows=[];r.caps={};r.error='';r.expires=0;r.draft=null;r.shownDraft=null;r.importDrafts=[];r.importText='';r.status='';r.importOpen=false;r.drag=null}
+function dateLabel(day,locale){return new Intl.DateTimeFormat(locale,{timeZone:'UTC',weekday:'short',day:'2-digit',month:'2-digit'}).format(new Date(day+'T12:00:00Z'))}
+async function mutate(p,s,r,ids,action,t){
+ const d=r.draft;if(!d||!live(p,r,s)||r.busy||!p.platformClient.isOnline()||!r.loaded||!r.caps[d.calendar]?.[action]||r.incomplete.includes(d.calendar))return;
+ if(Date.now()>=r.expires){r.status=t('Kalenderdaten sind veraltet. Aktualisiere vor dem Speichern.','Calendar data is stale. Refresh before saving.');p.render();return}
+ const original=d.original;
+ if(action!=='create'&&(!original||!permittedRow(r,original,action)))return;
+ if(action!=='delete'&&(!d.summary.trim()||!d.start||!d.end||d.end<=d.start||DATE.test(d.start)!==DATE.test(d.end))){r.status=t('Prüfe Titel, Beginn und Ende.','Check title, start and end.');p.render();return}
+ if(action==='delete'&&!await p.confirmDialog(t('Diesen Termin wirklich löschen?','Delete this event?')+(d.scope==='series'?t(' Die gesamte Serie wird gelöscht.',' The entire series will be deleted.'):d.scope==='future'?t(' Auch alle zukünftigen Termine der Serie werden gelöscht.',' Future occurrences will also be deleted.'):'')))return;
+ if(!live(p,r,s)||r.draft!==d||!p.platformClient.isOnline())return;
+ const start=original&&d.start===localDateTime(original.start,p.platformClient.timeZone())?original.start:d.start,end=original&&d.end===localDateTime(original.end,p.platformClient.timeZone())?original.end:d.end;
+ const payload={action,calendar:d.calendar,...(original?{uid:original.uid,recurrence_id:original.recurrence_id||'',scope:d.scope,expected:original}:{}),...(action!=='delete'?{event:{summary:d.summary,start,end,description:d.description||'',location:d.location||'',rrule:d.rrule||''}}:{})};
+ r.busy=true;r.status='';p.render();
+ try{const response=await p.request('calendar_plan',payload);if(!live(p,r,s))return;if(response?.saved!==true)throw Error('Failed');if(Number.isInteger(d.importIndex))r.importDrafts=r.importDrafts.filter((_,i)=>i!==d.importIndex);r.draft=null;r.shownDraft=null;r.status=action==='delete'?t('Termin gelöscht.','Event deleted.'):t('Termin gespeichert.','Event saved.');}
+ catch(e){if(live(p,r,s)){r.status=e?.code==='conflict'?t('Der Termin wurde zwischenzeitlich geändert. Bitte neu laden.','The event changed. Please reload.'):t('Änderung nicht bestätigt. Bitte aktualisieren, bevor du es erneut versuchst.','Change not confirmed. Refresh before trying again.');r.draft=null}}
+ finally{if(live(p,r,s)){r.busy=false;r.loaded=false;r.error='';r.expires=0;await load(p,s,r,ids,true)}}
+}
+function renderEditor(p,s,r,ids,name,t,zone,box){
+ const d=r.draft;if(!d)return;
+ const form=node(p,'form',undefined,'calendar-planner-editor');form.dataset.calendarPlannerEditor='true';
+ form.append(node(p,'h3',d.original?t('Termin bearbeiten','Edit event'):t('Neuer Termin','New event')));
+ const inputs=node(p,'div',undefined,'calendar-planner-fields');
+ const bind=(key)=>(v)=>{d[key]=v};
+ const writable=ids.filter(id=>r.caps[id]?.create&&!r.incomplete.includes(id));
+ const [source]=field(p,t('Kalender','Calendar'),'select',d.calendar,v=>{d.calendar=v;p.render()},{choices:(d.original?[d.calendar]:writable).map(id=>[id,name(id)])});inputs.append(source);
+ const readOnly=!!(d.original&&(!d.original.uid||!r.caps[d.calendar]?.update||d.original.rrule&&!d.original.recurrence_id||r.incomplete.includes(d.calendar)));
+ if(!d.original){
+  const kinds=[[ 'event',t('Termin','Event')],['pickup',t('Abholen','Pick-up')],['dropoff',t('Bringen','Drop-off')]];
+  inputs.append(field(p,t('Art','Type'),'select',d.kind,v=>{d.kind=v;p.render()},{choices:kinds})[0]);
+ }
+ if(d.kind!=='event'&&!d.original){
+  const people=p.data.people||[],opts=[['',t('Bitte auswählen','Select')],...people.map(x=>[x.id,x.name])];
+  const assign=()=>{const child=people.find(x=>x.id===d.child),driver=people.find(x=>x.id===d.driver);if(child&&driver){d.summary=(d.kind==='pickup'?t('Abholen','Pick-up'):t('Bringen','Drop-off'))+': '+child.name+' · '+driver.name;d.description=t('Kind: ','Child: ')+child.name+'\n'+t('Fahrdienst: ','Driver: ')+driver.name+'\nAlltagshub transport: '+d.kind;const match=planMapping(p,s)[driver.id]?.find(id=>writable.includes(id));if(match)d.calendar=match;p.render()}};
+  inputs.append(field(p,t('Kind','Child'),'select',d.child,v=>{d.child=v;assign()},{choices:opts})[0],field(p,t('Fahrdienst','Driver'),'select',d.driver,v=>{d.driver=v;assign()},{choices:opts})[0]);
+ }
+ inputs.append(field(p,t('Titel','Title'),'input',d.summary,bind('summary'),{required:true,maxLength:250})[0]);
+ const dayLabel=node(p,'label',t('Ganztägig','All day')),check=node(p,'input');check.type='checkbox';check.checked=d.allDay;
+ check.addEventListener('change',()=>{d.allDay=check.checked;d.start=d.allDay?d.start.slice(0,10):d.start+'T09:00';d.end=d.allDay?d.end.slice(0,10):d.end+'T10:00';if(d.end<=d.start)d.end=d.allDay?dayAt(d.start,1):d.start.slice(0,10)+'T10:00';p.render()});dayLabel.prepend(check);inputs.append(dayLabel);
+ inputs.append(field(p,t('Beginn','Start'),'input',d.start,bind('start'),{type:d.allDay?'date':'datetime-local',required:true})[0],field(p,d.allDay?t('Ende (exklusiv)','End (exclusive)'):t('Ende','End'),'input',d.end,bind('end'),{type:d.allDay?'date':'datetime-local',required:true})[0],field(p,t('Ort','Location'),'input',d.location,bind('location'),{maxLength:500})[0],field(p,t('Notizen','Notes'),'textarea',d.description,bind('description'),{maxLength:8000})[0]);
+ if(d.original&&(d.original.recurrence_id||d.original.rrule)){
+  inputs.append(field(p,t('Serienänderung','Recurring event scope'),'select',d.scope,v=>{d.scope=v;p.render()},{choices:[...(d.original.recurrence_id?[['single',t('Nur diesen Termin','This occurrence only')],['future',t('Diesen und zukünftige Termine','This and future occurrences')]]:[]),['series',t('Ganze Serie löschen','Delete entire series')]]})[0]);
+ }
+ if(!d.original||d.scope==='future'){
+  const repeat=[['',t('Keine Wiederholung','Does not repeat')],['FREQ=DAILY',t('Täglich','Daily')],['FREQ=WEEKLY',t('Wöchentlich','Weekly')],['FREQ=MONTHLY',t('Monatlich','Monthly')],['FREQ=YEARLY',t('Jährlich','Yearly')]];
+  if(d.rrule&&!repeat.some(([v])=>v===d.rrule))repeat.push([d.rrule,t('Bestehende Regel','Existing rule')+' · '+d.rrule]);
+  inputs.append(field(p,t('Wiederholung','Repeat'),'select',d.rrule,v=>{d.rrule=v;p.render()},{choices:repeat})[0]);
+  if(d.rrule)inputs.append(field(p,t('Wiederholungsregel (optional anpassen)','Recurrence rule (optional edit)'),'input',d.rrule,bind('rrule'),{maxLength:500})[0]);
+ }
+ if(readOnly||r.busy)for(const n of inputs.querySelectorAll('input,textarea,select'))if(!n.closest('label')?.textContent.includes(t('Serienänderung','Recurring event scope'))||r.busy)n.disabled=true;
+ form.append(inputs);
+ if(d.kind!=='event'&&!d.original&&d.driver){
+  const person=(p.data.people||[]).find(x=>x.id===d.driver),mapped=planMapping(p,s)[d.driver]||[],day=(d.start||'').slice(0,10),a=d.allDay?NaN:timeInZone(d.start,zone),b=d.allDay?NaN:timeInZone(d.end,zone);
+  const known=mapped.length&&mapped.every(id=>!r.incomplete.includes(id)&&ids.includes(id))&&Number.isFinite(a)&&Number.isFinite(b)&&eventAgendaDays({start:d.start,end:d.end},range(r).days,zone).length;
+  const clash=person?.absences?.some(x=>x.start<=day&&x.end>=day)||r.rows.some(row=>mapped.includes(row.calendar)&&(DATE.test(row.start)?row.start<=day&&day<row.end:a<Date.parse(row.end)&&b>Date.parse(row.start)));
+  if(clash||!known)form.append(node(p,'p',clash?t('Die fahrende Person ist möglicherweise verhindert. Prüfe den Termin.','Driver may be unavailable. Review this appointment.'):t('Verfügbarkeit der fahrenden Person nicht bestätigt.','Driver availability is not confirmed.')));
+ }
+ if(d.warnings?.length)form.append(node(p,'p',t('Prüfe alle Angaben mit dem Original. Ausnahmen, unklare Daten und Einladungsantworten werden nicht automatisch übernommen.','Review all fields against the original. Exceptions, unclear dates and invitation responses are not imported automatically.')));
+ const actions=node(p,'div',undefined,'calendar-planner-actions'),save=node(p,'button',t('Speichern','Save'));save.type='submit';save.className='active';save.dataset.calendarPlanSave='';
+ save.disabled=r.busy||readOnly||d.scope==='series'||!r.loaded||!r.caps[d.calendar]?.[d.original?'update':'create'];
+ form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(d.kind!=='event'&&!d.original&&(!d.child||!d.driver||d.child===d.driver)){r.status=t('Wähle ein Kind und eine andere Person für den Fahrdienst.','Choose a child and a different driver.');p.render();return}if(!save.disabled)mutate(p,s,r,ids,d.original?'update':'create',t)});
+ actions.append(save);
+ if(d.original?.uid&&r.caps[d.calendar]?.delete&&!r.incomplete.includes(d.calendar)){const del=button(p,t('Löschen','Delete'),()=>mutate(p,s,r,ids,'delete',t),'data-calendar-plan-delete');del.disabled=r.busy;actions.append(del)}
+ const cancel=button(p,readOnly?t('Schließen','Close'):t('Verwerfen','Discard'),()=>{r.draft=null;r.shownDraft=null;r.status='';p.render()},'data-calendar-plan-cancel');cancel.disabled=r.busy;actions.append(cancel);form.append(actions);box.append(form);
+ if(r.shownDraft!==d){r.shownDraft=d;queueMicrotask(()=>{if(form.isConnected){form.scrollIntoView({block:'nearest'});form.querySelector('input:not(:disabled),button:not(:disabled)')?.focus({preventScroll:true})}})}
+}
+function eventButton(p,r,row,day,name,t,zone){
+ const b=button(p,'',()=>{if(r.busy||r.draft||!r.loaded)return;editDraft(r,row,zone);p.render()},'data-calendar-plan-event');
+ b.className='calendar-plan-event';b.append(node(p,'small',clock(row.start,zone)||t('Ganztägig','All day')),node(p,'strong',row.summary||t('Termin','Event')),node(p,'small',name(row.calendar)));
+ if(row.rrule||row.recurrence_id)b.append(node(p,'small',t('Wiederholt','Repeats')));
+ b.disabled=!!r.draft||r.busy||!r.loaded;
+ b.draggable=!r.draft&&permittedRow(r,row,'update');
+ // Dragging opens the same editable draft. A drop never submits a calendar mutation.
+ b.addEventListener('dragstart',e=>{if(!b.draggable){e.preventDefault();return}r.drag=row;e.dataTransfer.setData('text/plain','calendar-event');e.dataTransfer.effectAllowed='move'});
+ b.addEventListener('dragend',()=>{r.drag=null});
+ return b;
+}
+function renderMonth(p,s,r,ids,rows,name,t,locale,zone,box){
+ const grid=node(p,'div',undefined,'calendar-planner-month'),days=monthGrid(r.day).days,byDay=new Map(days.map(day=>[day,[]]));
+ for(const row of rows)for(const day of eventAgendaDays(row,days,zone))byDay.get(day).push(row);
+ for(const day of days.slice(0,7))grid.append(node(p,'div',new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z')),'calendar-plan-weekday'));
+ for(const day of days){
+  const cell=node(p,'section',undefined,'calendar-plan-day');cell.dataset.calendarPlanDay=day;if(day.slice(0,7)!==r.day.slice(0,7))cell.classList.add('outside-month');if(day===p.data.today)cell.classList.add('is-today');
+  const head=button(p,dateLabel(day,locale),()=>{r.day=day;r.mode='people';resetRange(r);p.render()},'data-calendar-plan-open-day');head.disabled=r.busy||!!r.draft;cell.append(head);
+  const items=byDay.get(day);
+  for(const row of items.slice(0,3))cell.append(eventButton(p,r,row,day,name,t,zone));
+  if(items.length>3){const more=button(p,'+'+(items.length-3)+' '+t('weitere','more'),()=>{r.day=day;r.mode='people';resetRange(r);p.render()});more.disabled=r.busy||!!r.draft;cell.append(more)}
+  const plus=button(p,'+',()=>{const id=ids.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(id){newDraft(r,day,id);p.render()}});plus.className='calendar-plan-add';plus.setAttribute('aria-label',t('Termin am ','Add event on ')+dateLabel(day,locale));plus.disabled=r.busy||!!r.draft||!r.loaded||!ids.some(x=>r.caps[x]?.create&&!r.incomplete.includes(x));cell.append(plus);
+  cell.addEventListener('dragover',e=>{if(r.drag&&permittedRow(r,r.drag,'update')){e.preventDefault();e.dataTransfer.dropEffect='move'}});
+  cell.addEventListener('drop',e=>{e.preventDefault();if(!live(p,r,s)||r.draft||!r.drag||!permittedRow(r,r.drag,'update'))return;const row=r.drag;r.drag=null;editDraft(r,row,zone,day);p.render()});grid.append(cell);
+ }box.append(grid)
+}
+async function saveMapping(p,s,r,mapping,t){
+ if(!live(p,r,s)||!p.dashboardLoaded||!p.dashboardLayout||r.busy)return;
+ const layout={...p.dashboardLayout,calendars:{ids:[...s.ids],kinds:s.kinds,dashboard:s.dashboard,people:mapping}};
+ r.busy=true;p.render();
+ try{const result=await p.request('dashboard',{action:'save',layout});if(live(p,r,s)){if(!result?.calendars)throw Error('Invalid layout');p.dashboardLayout=result;r.status=t('Kalenderzuordnung gespeichert.','Calendar assignments saved.');r.assignOpen=false;r.mappingDraft=null}}
+ catch{if(live(p,r,s))r.status=t('Kalenderzuordnung konnte nicht gespeichert werden.','Calendar assignments could not be saved.')}
+ finally{if(live(p,r,s)){r.busy=false;p.render()}}
+}
+function renderPeople(p,s,r,ids,rows,name,t,locale,zone,box){
+ const people=p.data.people||[],mapping=planMapping(p,s),details=node(p,'details',undefined,'calendar-plan-assign');details.open=r.assignOpen===true;
+ details.append(node(p,'summary',t('Kalender Personen zuordnen','Assign calendars to people')));
+ details.addEventListener('toggle',()=>{if(details.isConnected)r.assignOpen=details.open});
+ const mapped=r.mappingDraft||(r.mappingDraft=structuredClone(mapping));
+ for(const person of people){
+  const group=node(p,'fieldset');group.append(node(p,'legend',person.name));
+  for(const id of s.ids){const label=node(p,'label',name(id)),check=node(p,'input');check.type='checkbox';check.checked=(mapped[person.id]||[]).includes(id);check.addEventListener('change',()=>{mapped[person.id]=[...new Set(check.checked?[...(mapped[person.id]||[]),id]:(mapped[person.id]||[]).filter(x=>x!==id))]});label.prepend(check);group.append(label)}
+  details.append(group);
+ }
+ const save=button(p,t('Zuordnung speichern','Save assignments'),()=>saveMapping(p,s,r,mapped,t));save.disabled=r.busy||!p.dashboardLoaded||!!r.draft;details.append(save);box.append(details);
+ const grid=node(p,'div',undefined,'calendar-plan-people');const selectedRows=rows.filter(x=>eventAgendaDays(x,[r.day],zone).length);
+ for(const person of [...people,{id:'',name:t('Ohne Zuordnung','Unassigned')}]){
+  const col=node(p,'section',undefined,'calendar-plan-person');col.append(node(p,'h3',person.name));
+  const sources=person.id?mapping[person.id]||[]:s.ids.filter(id=>!Object.values(mapping).some(v=>v.includes(id)));
+  if(person.id&&(person.absences||[]).some(a=>a.start<=r.day&&a.end>=r.day))col.append(node(p,'p',t('Abwesend','Away')));
+  if(!sources.length)col.append(node(p,'small',t('Kein Kalender zugeordnet','No calendar assigned')));
+  else if(sources.some(id=>r.incomplete.includes(id)||!ids.includes(id)))col.append(node(p,'small',t('Kalenderdaten unvollständig','Calendar data incomplete')));
+  const items=selectedRows.filter(x=>sources.includes(x.calendar));
+  for(const row of items)col.append(eventButton(p,r,row,r.day,name,t,zone));
+  if(sources.length&&!items.length&&r.loaded)col.append(node(p,'small',t('Keine Termine','No events')));
+  const add=button(p,t('Termin hinzufügen','Add event'),()=>{const id=sources.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(id){newDraft(r,r.day,id);p.render()}});add.disabled=r.busy||!!r.draft||!r.loaded||!sources.some(x=>r.caps[x]?.create&&!r.incomplete.includes(x));col.append(add);grid.append(col)
+ }box.append(grid);
+}
+function renderTransport(p,s,r,ids,rows,name,t,zone,box){
+ const section=node(p,'section',undefined,'calendar-plan-transport');section.append(node(p,'h3',t('Abholen und Bringen','Pick-up and drop-off')));
+ const actions=node(p,'div',undefined,'calendar-planner-actions');
+ for(const [kind,label] of [['pickup',t('Abholung planen','Plan pick-up')],['dropoff',t('Bringdienst planen','Plan drop-off')]]){
+  const b=button(p,label,()=>{const id=ids.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(id){newDraft(r,r.day,id);r.draft.kind=kind;p.render()}});b.disabled=r.busy||!!r.draft||!r.loaded||!ids.some(x=>r.caps[x]?.create&&!r.incomplete.includes(x));actions.append(b)
+ }section.append(actions);
+ const trips=rows.filter(row=>String(row.description||'').includes('Alltagshub transport:')&&eventAgendaDays(row,[r.day],zone).length);
+ if(!trips.length)section.append(node(p,'p',t('Keine geplanten Fahrdienste an diesem Tag.','No planned transport on this day.')));
+ for(const row of trips){const item=node(p,'div',undefined,'calendar-plan-import-row');item.append(eventButton(p,r,row,r.day,name,t,zone));if(row.location)item.append(node(p,'small',row.location));section.append(item)}
+ box.append(section)
+}
+function renderAvailability(p,s,r,ids,name,t,zone,box){
+ const people=p.data.people||[],mapping=planMapping(p,s),group=node(p,'div',undefined,'calendar-plan-availability');
+ group.append(node(p,'h3',t('Gemeinsam freie Zeit finden','Find a common free time')),node(p,'p',t('Vorschläge berücksichtigen zugeordnete Kalender und Abwesenheiten. Nur die geladenen Kalender sind bekannt.','Suggestions include assigned calendars and absences. Only loaded calendars are known.')));
+ const controls=node(p,'div',undefined,'calendar-planner-actions');
+ for(const person of people){const label=node(p,'label',person.name),input=node(p,'input');input.type='checkbox';input.checked=r.selected.includes(person.id);input.addEventListener('change',()=>{r.selected=input.checked?[...new Set([...r.selected,person.id])]:r.selected.filter(x=>x!==person.id);p.render()});label.prepend(input);controls.append(label)}
+ controls.append(field(p,t('Dauer','Duration'),'select',String(r.duration),v=>{r.duration=Number(v);p.render()},{choices:[15,30,45,60,90,120,180].map(v=>[String(v),v+' min'])})[0]);group.append(controls);box.append(group);
+ const incomplete=[...r.incomplete,...s.ids.filter(id=>!ids.includes(id))],valid=r.loaded&&!r.error&&!r.busy&&r.selected.length&&Date.now()<r.expires;
+ const slots=valid?commonFreeSlots({day:r.day,people,selected:r.selected,mapping,rows:r.rows,incomplete,duration:r.duration,zone}):[];
+ if(!slots.length){group.append(node(p,'p',t('Keine bestätigten freien Zeitfenster. Wähle Personen mit vollständig geladenen Kalendern und ohne Abwesenheit.','No confirmed free slots. Select people with fully loaded calendars and no absence.')));return}
+ const options=node(p,'div',undefined,'calendar-planner-actions');for(const slot of slots){const b=button(p,slot.start.slice(11)+' – '+slot.end.slice(11),()=>{const id=ids.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(id){newDraft(r,r.day,id,slot.start,slot.end);p.render()}});b.disabled=!!r.draft||!ids.some(id=>r.caps[id]?.create&&!r.incomplete.includes(id));options.append(b)}group.append(options)
+}
+async function importSource(p,s,r,ids,t,file){
+ if(r.busy||!live(p,r,s)||!p.platformClient.isOnline()||!file&&!r.importText.trim())return;
+ if(file&&file.size>1536*1024){r.status=t('Datei ist größer als 1,5 MiB.','File exceeds 1.5 MiB.');p.render();return}
+ r.busy=true;r.status='';p.render();
+ try{
+  let payload={action:'import',consent:true,language:t('de','en'),kind:'text',text:r.importText};
+  if(file){const ext=file.name.split('.').at(-1).toLowerCase(),kind=({ics:'ics',eml:'eml',pdf:'pdf',png:'image',jpg:'image',jpeg:'image',txt:'text'})[ext];if(!kind)throw Error('Invalid file');const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=16000)binary+=String.fromCharCode(...bytes.subarray(i,i+16000));payload={action:'import',consent:true,language:t('de','en'),kind,file:btoa(binary)}}
+  if(!live(p,r,s))return;
+  const response=await p.request('calendar_plan',payload);if(!live(p,r,s))return;if(!Array.isArray(response?.drafts))throw Error('Invalid import');r.importDrafts=response.drafts.slice(0,30);r.importText=String(response.text||'').slice(0,48000);
+ }catch{if(live(p,r,s))r.status=t('Import nicht möglich. Prüfe Dateiformat und Größe. Bilder benötigen lokale OCR.','Import unavailable. Check file type and size. Images require local OCR.')}
+ finally{if(live(p,r,s)){r.busy=false;p.render()}}
+}
+function renderImport(p,s,r,ids,t,box,zone){
+ const section=node(p,'section',undefined,'calendar-plan-import'),form=node(p,'form');
+ section.append(node(p,'h3',t('Termin importieren','Import event')),node(p,'p',t('Füge E-Mail-Text ein oder lade eine ICS-, EML-, Text-, PDF-, JPG- oder PNG-Datei hoch. Die Verarbeitung erfolgt lokal. Prüfe den Entwurf vor dem Speichern.','Paste email text or upload an ICS, EML, text, PDF, JPG or PNG file. Processing is local. Review the draft before saving.')));
+ form.append(field(p,t('Originaltext','Original text'),'textarea',r.importText,v=>{r.importText=v},{maxLength:48000})[0]);
+ const lbl=node(p,'label',t('Datei (max. 1,5 MiB)','File (max. 1.5 MiB)')),file=node(p,'input');file.type='file';file.accept='.ics,.eml,.txt,.pdf,.jpg,.jpeg,.png';lbl.append(file);form.append(lbl);
+ const submit=node(p,'button',t('Entwurf erstellen','Create draft'));submit.type='submit';submit.disabled=r.busy;form.append(submit);form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();importSource(p,s,r,ids,t,file.files[0])});section.append(form);
+ for(const [index,d] of r.importDrafts.entries()){
+  const draft=node(p,'div',undefined,'calendar-plan-import-row');draft.append(node(p,'strong',d.summary||t('Ohne Titel','Untitled')),node(p,'small',[d.start,d.end].filter(Boolean).join(' → ')||t('Datum prüfen','Review date')));
+  const adopt=button(p,t('Entwurf prüfen','Review draft'),()=>{const id=ids.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(!id)return;newDraft(r,r.day,id);Object.assign(r.draft,{summary:d.summary||'',start:importTime(d.start,zone),end:importTime(d.end,zone),allDay:DATE.test(d.start||''),description:d.description||'',location:d.location||'',rrule:d.rrule||'',warnings:d.warnings||['review'],importIndex:index});p.render()});adopt.disabled=r.busy||!!r.draft||!ids.some(x=>r.caps[x]?.create&&!r.incomplete.includes(x));draft.append(adopt);section.append(draft)
+ }box.append(section)
+}
+export function renderCalendarPlanner(p,s,t,calendar,legacyGrid,ids,name){
+ if(!allowed(p)||!DATE.test(p.data.today||'')){clearCalendarPlanner(p);return false}
+ const r=record(p,s),tabbar=node(p,'div',undefined,'calendar-planner-tabs');tabbar.setAttribute('role','group');tabbar.setAttribute('aria-label',t('Kalenderplanung','Calendar planning'));
+ const style=node(p,'style',CALENDAR_PLANNER_CSS);
+ for(const [key,label] of [['week',t('Woche','Week')],['month',t('Monat','Month')],['people',t('Personen','People')],['availability',t('Freie Zeit','Free time')],['transport',t('Fahrdienste','Transport')]]){
+  const b=button(p,label,()=>{if(r.busy||r.draft||r.mode===key)return;if(r.mode==='week')r.day=p.selectedDay|| (p.data.calendar_week===p.data.week?p.data.today:(p.data.calendar_week||p.data.today));r.mode=key;resetRange(r);p.render()},'data-calendar-plan-mode');b.dataset.calendarPlanMode=key;b.setAttribute('aria-pressed',String(r.mode===key));b.disabled=r.busy||!!r.draft;tabbar.append(b);
+ }
+ calendar.append(style,tabbar);
+ if(r.mode==='week')return false;
+ calendar.dataset.calendarPlannerActive='true';if(legacyGrid)legacyGrid.hidden=true;
+ for(const el of calendar.querySelectorAll('.calendar-top,.calendar-dates,.calendar-strip,.calendar-week-strip,.day-strip'))el.hidden=true;
+ const box=node(p,'div',undefined,'calendar-planner-content'),locale=t('de-DE','en-GB'),zone=p.platformClient.timeZone();
+ const bar=node(p,'div',undefined,'calendar-planner-actions'),prev=button(p,'‹',()=>{r.day=r.mode==='month'?monthMove(r.day,-1):dayAt(r.day,-1);resetRange(r);p.render()}),next=button(p,'›',()=>{r.day=r.mode==='month'?monthMove(r.day,1):dayAt(r.day,1);resetRange(r);p.render()});
+ prev.setAttribute('aria-label',r.mode==='month'?t('Vorheriger Monat','Previous month'):t('Vorheriger Tag','Previous day'));next.setAttribute('aria-label',r.mode==='month'?t('Nächster Monat','Next month'):t('Nächster Tag','Next day'));
+ prev.disabled=next.disabled=r.busy||!!r.draft;const today=button(p,t('Heute','Today'),()=>{r.day=p.data.today;resetRange(r);p.render()});today.disabled=r.busy||!!r.draft;
+ bar.append(prev,node(p,'h2',r.mode==='month'?new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(r.day+'T12:00:00Z')):dateLabel(r.day,locale)),next,today);
+ const refresh=button(p,t('Aktualisieren','Refresh'),()=>load(p,s,r,ids,true));refresh.disabled=r.busy||!ids.length||!p.platformClient.isOnline();bar.append(refresh);
+ const add=button(p,t('Neuer Termin','New event'),()=>{const id=ids.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(id){newDraft(r,r.day,id);p.render()}});add.className='active';add.disabled=r.busy||!!r.draft||!r.loaded||!ids.some(id=>r.caps[id]?.create&&!r.incomplete.includes(id));bar.append(add);
+ const imp=button(p,t('Importieren','Import'),()=>{r.importOpen=!r.importOpen;p.render()});imp.disabled=r.busy||!!r.draft;bar.append(imp);box.append(bar);
+ const status=node(p,'p',r.busy?t('Kalender wird geladen …','Loading calendar …'):r.status||(!ids.length?t('Verbinde zuerst Home-Assistant-Kalender.','Connect Home Assistant calendars first.'):!p.platformClient.isOnline()?t('Offline. Keine Kalenderänderungen möglich.','Offline. Calendar changes are unavailable.'):r.error?t('Kalenderdaten nicht verfügbar. Aktualisiere die Ansicht.','Calendar data unavailable. Refresh the view.'):r.incomplete.length?t('Unvollständige Kalender: ','Incomplete calendars: ')+r.incomplete.map(name).join(', '):''));status.setAttribute('role','status');if(status.textContent)box.append(status);
+ if(!p.platformClient.isOnline()){r.loaded=false;r.rows=[];r.caps={};r.draft=null;r.shownDraft=null;r.importDrafts=[];r.importText='';r.error='';r.range=null}
+ const query=field(p,t('Termine suchen','Search events'),'input',r.filter,v=>{r.filter=v},{type:'search',maxLength:120});query[1].addEventListener('change',()=>p.render());box.append(query[0]);
+ const rows=filterCalendarEvents(r.rows,{query:r.filter},ids);
+ if(r.draft)renderEditor(p,s,r,ids,name,t,zone,box);
+ if(r.importOpen&&!r.draft)renderImport(p,s,r,ids,t,box,zone);
+ if(r.mode==='month')renderMonth(p,s,r,ids,rows,name,t,locale,zone,box);
+ else if(r.mode==='people')renderPeople(p,s,r,ids,rows,name,t,locale,zone,box);
+ else if(r.mode==='transport')renderTransport(p,s,r,ids,rows,name,t,zone,box);
+ else renderAvailability(p,s,r,ids,name,t,zone,box);
+ calendar.append(box);
+ if(!r.busy&&!r.draft&&!r.importOpen&&ids.length&&p.platformClient.isOnline()&&(!r.range||(!r.loaded&&!r.error)||r.loaded&&Date.now()>=r.expires))queueMicrotask(()=>load(p,s,r,ids));
+ return true
+}

@@ -84,7 +84,7 @@ class InsightTests(unittest.TestCase):
         item=data['pantry'][0]
         change_pantry(data,{'action':'pantry_discard','id':item['id'],'amount':100},False,today)
         self.assertEqual(item['quantity'],400)
-        self.assertEqual(data['pantry_history'][0]['kind'],'discard')
+        self.assertEqual([x['kind'] for x in data['pantry_history']],['add','discard'])
         with self.assertRaises(ValueError):change_pantry(data,{'action':'pantry_discard','id':item['id'],'amount':401},False,today)
         self.assertEqual(item['quantity'],400)
         self.assertFalse(can_change({'role':'child'},'pantry_discard'))

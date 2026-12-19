@@ -1,6 +1,7 @@
 """Personal dashboard layout; independent of shared household revision."""
 import re
 from copy import deepcopy
+from .calendar_read import MAX_CALENDAR_SOURCES
 LEGACY_WIDGETS=('today','overdue','meals','maintenance','shopping','pantry')
 PREVIOUS_WIDGETS=(*LEGACY_WIDGETS,'priority','projects','unassigned')
 WIDGETS=(*PREVIOUS_WIDGETS,'challenges')
@@ -114,13 +115,19 @@ def clean_custom_pages(value):
 CALENDAR_KINDS=('holiday','break','birthday','absence')
 
 def clean_calendars(value):
-    """Account-wide calendar view choice: up to five entity ids, optional kind per id."""
+    """Account-wide calendar view choice: up to twenty entity ids, optional kind per id."""
     import re
     if not isinstance(value,dict): raise ValueError('Ungültige Kalenderauswahl.')
     ids=value.get('ids',[]); kinds=value.get('kinds',{}); dashboard=value.get('dashboard',False)
-    if not isinstance(ids,list) or len(ids)>5 or any(not isinstance(x,str) or not re.fullmatch(r'calendar\.[a-z0-9_]{1,200}',x) for x in ids) or len(set(ids))!=len(ids): raise ValueError('Ungültige Kalenderauswahl.')
+    if not isinstance(ids,list) or len(ids)>MAX_CALENDAR_SOURCES or any(not isinstance(x,str) or not re.fullmatch(r'calendar\.[a-z0-9_]{1,200}',x) for x in ids) or len(set(ids))!=len(ids): raise ValueError('Ungültige Kalenderauswahl.')
     if not isinstance(kinds,dict) or any(k not in ids or v not in CALENDAR_KINDS for k,v in kinds.items()) or type(dashboard) is not bool: raise ValueError('Ungültige Kalenderauswahl.')
-    return {'ids':list(ids),'kinds':{k:kinds[k] for k in ids if k in kinds},'dashboard':dashboard}
+    result={'ids':list(ids),'kinds':{k:kinds[k] for k in ids if k in kinds},'dashboard':dashboard}
+    if 'people' in value:
+        people=value['people']
+        if not isinstance(people,dict) or len(people)>100 or any(not isinstance(k,str) or not 1<=len(k)<=100 or not isinstance(v,list) or len(v)>MAX_CALENDAR_SOURCES or any(not isinstance(x,str) or x not in ids for x in v) or len(set(v))!=len(v) for k,v in people.items()):
+            raise ValueError('Invalid calendar assignments.')
+        result['people']={k:list(v) for k,v in people.items() if v}
+    return result
 
 def user_layout(layouts,user,people):
     value=deepcopy(layouts.get(user,default_layout()))

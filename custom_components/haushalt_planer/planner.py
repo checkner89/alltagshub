@@ -2,7 +2,7 @@ from datetime import date,timedelta
 from calendar import monthrange
 from copy import deepcopy
 from uuid import uuid4
-from .availability import clean_calendar
+from .availability import clean_calendar, clock_minutes, find_slot
 from .rooms import assign_rooms, task_room_fields
 from .push_texts import PUSH_LANGUAGES, push_language, tx
 import re
@@ -191,7 +191,8 @@ def device_complete(data,entity,before,after,today,now):
     if len(rows)!=1: return 0
     r=rows[0]
     if dependency_blockers(data,r): return 0
-    toggle_done(r,True,now); r['completion_source']='device'; r['completion_entity']=entity
+    if r.get('review_pending'): return 0
+    complete_checked(data,r,True,now,'device'); r['completion_source']='device'; r['completion_entity']=entity
     return 1
 def dependency_blockers(data,row):
     """Require the latest prerequisite occurrence due in the same week by the dependent date."""
@@ -207,7 +208,19 @@ def dependency_blockers(data,row):
             blocked.append(catalog.get(pid,{}).get('name',pid))
     return blocked
 
-def complete_checked(data,row,done,now):
+def complete_checked(data,row,done,now,actor=None):
+    task=next((x for x in data.get('tasks',[]) if x['id']==row.get('task')), {})
+    if row.get('review_pending'):
+        if done and actor: return
+        raise ValueError('Review pending')
+    if done and not row.get('done') and task.get('reviewer'):
+        if not actor: raise ValueError('Submit for review in Alltagshub')
+        if dependency_blockers(data,row): raise ValueError('Prerequisites incomplete')
+        row['review_pending']=True
+        row.pop('review_returned',None)
+        data.setdefault('review_requests',{})[row['id']]={'actor':actor,'reviewer':task['reviewer'],'at':now.isoformat()}
+        return
+    row.pop('review_returned',None)
     if done and not row.get('done') and dependency_blockers(data,row): raise ValueError('Vorher müssen die abhängigen Aufgaben erledigt sein.')
     toggle_done(row,done,now)
 
@@ -311,7 +324,7 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
     stamp=today.isoformat()
     sent=data.get('reminder_sent',{})
     jobs=[]
-    rows=[r for items in data['weeks'].values() for r in items if not closed(r) and not r.get('backlog_archived')]
+    rows=[r for items in data['weeks'].values() for r in items if not closed(r) and not r.get('backlog_archived') and not r.get('review_pending')]
     for person in data['people']:
         cfg=clean_reminder(person.get('reminder',{}))
         if not cfg['enabled'] or quiet_at(cfg,clock): continue
@@ -398,12 +411,29 @@ def claim_person(people,user_id,owner_for_entity):
     matches=[p['id'] for p in people if p.get('entity') and owner_for_entity(p['entity'])==user_id]
     return matches[0] if len(matches)==1 else ''
 
+def reschedule_slot(data,row,rows,*,strict=True):
+    task=next((t for t in data['tasks'] if t['id']==row['task']),{})
+    row.pop('slot',None)
+    row.pop('slot_unavailable',None)
+    row.pop('allocation_info',None)
+    if not task.get('window'): return
+    person=next((p for p in effective_people(data) if p['id']==row.get('person')),None)
+    if not person:
+        row['slot_unavailable']=True
+        return
+    result=find_slot(data,task,person,row['date'],rows)
+    if result is None:
+        if strict: raise ValueError('No available time in window')
+        row['slot_unavailable']=True
+    else: row.update(result)
+
+
 def self_assign(data,row_id,person_id,release,today):
     if not person_id or type(release) is not bool: raise ValueError('Keine eindeutige HA-Person verknüpft.')
     people={p['id']:p for p in effective_people(data)}
     person=people.get(person_id)
     row=next((r for rows in data['weeks'].values() for r in rows if r['id']==row_id),None)
-    if not person or not row or closed(row) or row.get('backlog_archived') or (row.get('assignment_kind')=='device' and not row['minutes']) or row['date']> (monday(today)+timedelta(days=6)).isoformat(): raise ValueError('Offene Aufgabe nicht gefunden.')
+    if not person or not row or closed(row) or row.get('review_pending') or row.get('backlog_archived') or (row.get('assignment_kind')=='device' and not row['minutes']) or row['date']> (monday(today)+timedelta(days=6)).isoformat(): raise ValueError('Offene Aufgabe nicht gefunden.')
     task=next((t for t in data['tasks'] if t['id']==row['task']),None)
     if not task or (task.get('fixed') and task['fixed']!=person_id and person_id not in task.get('substitutes',[])): raise ValueError('Aufgabe ist fest zugeteilt.')
     if release:
@@ -412,6 +442,7 @@ def self_assign(data,row_id,person_id,release,today):
     else:
         if row['person'] or not eligible_for(task,person,max(today,date.fromisoformat(row['date'])),True): raise ValueError('Aufgabe bereits vergeben oder Person nicht verfügbar.')
         row.update(person=person_id,person_name=person['name'],manual=True)
+    reschedule_slot(data,row,data['weeks'].get(monday(date.fromisoformat(row['date'])).isoformat(),[]))
 
 def clean_checklist(value):
     if not isinstance(value,list) or len(value)>30: raise ValueError('Maximal 30 Checklistenpunkte.')
@@ -429,7 +460,7 @@ def checklist_fields(task,row=None):
     return {'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked],**({'reward_points':task.get('reward_points',-1)} if 'reward_points' in task or 'reward_points' in (row or {}) else {})}
 
 def toggle_checklist(row,item,done):
-    if closed(row) or type(done) is not bool or not isinstance(item,str) or item not in row.get('checklist',[]): raise ValueError('Ungültiger Checklistenpunkt oder geschlossene Aufgabe.')
+    if row.get('review_pending') or closed(row) or type(done) is not bool or not isinstance(item,str) or item not in row.get('checklist',[]): raise ValueError('Ungültiger Checklistenpunkt oder geschlossene Aufgabe.')
     checked=set(row.get('checklist_done',[]))
     if done: checked.add(item)
     else: checked.discard(item)
@@ -556,6 +587,12 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
             base.update(assignment_kind='device',assigned_device=entity,machine_minutes=num(x.get('machine_minutes',0),0,1440))
         effort=num(x.get('minutes'),0 if assignment=='device' else 1,480)
         if assignment=='device' and not effort: fixed=''
+        reviewer=x.get('reviewer','')
+        if not isinstance(reviewer,str) or reviewer and reviewer!='@admin' and reviewer not in ids: raise ValueError('Invalid reviewer')
+        if reviewer: base['reviewer']=reviewer
+        window=x.get('window',[])
+        if not isinstance(window,list) or window and (len(window)!=2 or clock_minutes(window[1])-clock_minutes(window[0])<max(effort,1)): raise ValueError('Invalid task window')
+        if window: base['window']=list(window)
         if mode=='once':
             due=date.fromisoformat(x.get('due_date',''))
             if not 1900<=due.year<=2200: raise ValueError('Ungültiges Fälligkeitsdatum.')
@@ -739,7 +776,7 @@ def edit_occurrence(data,week,today,payload):
     rows=data['weeks'][week.isoformat()]
     row=next((r for r in rows if r['id']==payload.get('id')),None)
     action=payload.get('action')
-    if not row or row['done']: raise ValueError('Offene Aufgabe nicht gefunden.')
+    if not row or row['done'] or row.get('review_pending'): raise ValueError('Offene Aufgabe nicht gefunden.')
     if action=='skip':
         value=payload.get('skipped')
         if type(value) is not bool: raise ValueError('Ungültiger Status.')
@@ -763,16 +800,23 @@ def edit_occurrence(data,week,today,payload):
             raise ValueError('Diese Aufgabe ist an diesem Tag bereits eingeplant.')
         if not available(row['person'],target): raise ValueError('Person ist an diesem Tag nicht verfügbar. Bitte zuerst neu zuweisen.')
         if target.isoformat()!=row['date']:
+            previous_id=row['id']
             row.update(date=target.isoformat(),id='moved:'+uuid4().hex,manual=True)
+            if previous_id in data.get('work_files',{}):
+                data['work_files'][row['id']]=data['work_files'].pop(previous_id)
+            for link in data.get('work_links',[]):
+                if link['id']==previous_id: link['id']=row['id']
+            reschedule_slot(data,row,rows)
     elif action=='swap':
         other=next((r for r in rows if r['id']==payload.get('other')),None)
-        if not other or other is row or closed(other) or not other['person'] or not row['person'] or row['person']==other['person']:
+        if not other or other.get('review_pending') or other is row or closed(other) or not other['person'] or not row['person'] or row['person']==other['person']:
             raise ValueError('Zwei offene Aufgaben verschiedener Personen auswählen.')
         if not available(other['person'],date.fromisoformat(row['date'])) or not available(row['person'],date.fromisoformat(other['date'])):
             raise ValueError('Tausch nicht möglich: Person an diesem Tag nicht verfügbar.')
         a,b=row['person'],other['person']
         row.update(person=b,person_name=people[b]['name'],manual=True)
         other.update(person=a,person_name=people[a]['name'],manual=True)
+        for changed in (row,other): reschedule_slot(data,changed,rows)
     else: raise ValueError('Unbekannte Aktion.')
     rows.sort(key=lambda r:(r['date'],r['name'],r['id']))
 
@@ -870,12 +914,13 @@ def generate(data,week,existing=None,start=None):
     old_by_id={r['id']:r for r in existing or []}
     completed_once={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time') and closed(r)}
     for r in existing or []:
-        if closed(r) or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date'): preserve(r)
+        if closed(r) or r.get('review_pending') or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date'): preserve(r)
     for r in existing or []:
-        if closed(r) or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date') or not r.get('manual'): continue
+        if closed(r) or r.get('review_pending') or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date') or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
         if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in planned_days(t)[0] or day in prev or len(prev)>=planned_days(t)[1] or (who and who not in people): continue
         row=dict(r,name=t['name'],description=t.get('description',''),**task_room_fields(t,'room_ids' in r),minutes=t['minutes'],person_name=people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),**device_assignment_fields(t),**checklist_fields(t,r))
+        reschedule_slot(data,row,rows,strict=False)
         preserve(row)
     for t in sorted((t for t in data['tasks'] if is_planned(t)),key=lambda t:(not bool(t['fixed']),len(t['days']),-t['minutes'],t['id'])):
         prev=used.setdefault(t['id'],set())
@@ -885,6 +930,20 @@ def generate(data,week,existing=None,start=None):
             available=[d for d in allowed if d not in prev and (t.get('mode')=='once' or week+timedelta(days=d)>=start)]
             if not available: break
             candidates=choose_candidates(t,people,available,week,load)
+            slots={}
+            if t.get('window'):
+                def fit(options):
+                    valid=[]
+                    for day,member in options:
+                        slot=find_slot(data,t,member,(week+timedelta(days=day)).isoformat(),rows)
+                        if slot is not None:
+                            slots[day,member['id']]=slot
+                            valid.append((day,member))
+                    return valid
+                candidates=fit(candidates)
+                if not candidates and t.get('fixed') and t.get('substitutes'):
+                    candidates=fit(choose_candidates({**t,'fixed':'','substitutes':[]},
+                        {k:v for k,v in people.items() if k in t['substitutes']},available,week,load))
             rotations=rotation_counts(data,t,week,rows)
             def spacing(d): return min((abs(d-v) for v in prev),default=7)
             if candidates:
@@ -892,6 +951,11 @@ def generate(data,week,existing=None,start=None):
                 who=p['id']; name=p['name']; load[who]+=t['minutes']; daily[who,d]=daily.get((who,d),0)+t['minutes']
             else: d=max(available,key=lambda d:(spacing(d),-d)); who=''; name=t.get('assigned_device') or 'Nicht zugeteilt'
             prev.add(d); rid=f"{t['id']}:{week.isoformat()}:{d}"+(':once' if t.get('mode')=='once' else ''); rows.append({'id':rid,**({'one_time':True} if t.get('mode')=='once' else {}),**checklist_fields(t,old_by_id.get(rid)),**({'device_suppressed':True} if (old_by_id.get(rid) or {}).get('device_suppressed') else {}),'task':t['id'],'name':t['name'],'description':t.get('description',''),**task_room_fields(t),'minutes':t['minutes'],**device_assignment_fields(t),'date':(week+timedelta(days=d)).isoformat(),'person':who,'person_name':name,'done':False,**({'assignment_reason':'pool' if t.get('allocation')=='pool' else 'device' if t.get('assignment_kind')=='device' and not t['minutes'] else 'unavailable' if not who else 'substitute' if t.get('fixed') and who!=t['fixed'] else 'fixed' if t.get('fixed') else 'rotation' if t.get('allocation')=='rotation' else 'fair'} if t.get('allocation') or t.get('substitutes') or t.get('required_skills') else {})})
+            if t.get('window'):
+                rows[-1].update(slots.get((d,who),{'slot_unavailable':True}))
+            if who:
+                rows[-1]['allocation_info']={'choices':len(candidates),'week_before':load[who]-t['minutes'],
+                    'day_before':daily[who,d]-t['minutes'],'rotations':rotations.get(who,0),'budget':p.get('budget',0)}
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
 MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit','overdue_policy')
 
@@ -970,6 +1034,8 @@ def configure(data,people,tasks,today,force_replan=False):
     """Update the catalog without reshuffling the plan for catalog-only changes."""
     stored_avatars={p['id']:p['avatar'] for p in data['people'] if p.get('avatar')}
     old_people,old_tasks=clean(data['people'],data['tasks'],today,stored_avatars=stored_avatars)
+    previous={t['id']:t for t in old_tasks}
+    tasks=[{**{k:v for k,v in previous.get(t.get('id'),{}).items() if k in ('window','reviewer')},**t} if isinstance(t,dict) else t for t in tasks] if isinstance(tasks,list) else tasks
     new_people,new_tasks=clean(people,tasks,today,stored_avatars=stored_avatars)
     # Older clients omit the optional avatar; only an explicit empty value removes it.
     old_by_id={p['id']:p for p in old_people}
@@ -987,6 +1053,12 @@ def configure(data,people,tasks,today,force_replan=False):
     old_once={t['id']:t for t in old_tasks if t.get('mode')=='once'}
     new_lookup={t['id']:t for t in new_tasks}
     for key,items in data['weeks'].items():
+        for item in items:
+            if not item.get('review_pending'): continue
+            before=previous.get(item['task'],{})
+            after=new_lookup.get(item['task'],{})
+            if not after or any(before.get(k)!=after.get(k) for k in ('reviewer','due_date','mode','reward_points','depends_on')):
+                raise ValueError('Review pending. Resolve it before changing the review or removing this task.')
         # Removing or rescheduling an open one-time task replaces its old occurrence.
         data['weeks'][key]=[r for r in items if closed(r) or not r.get('one_time') or r['task'] not in old_once or (new_lookup.get(r['task'],{}).get('mode')=='once' and new_lookup[r['task']]['due_date']==old_once[r['task']]['due_date'])]
     data['people'],data['tasks']=new_people,new_tasks
@@ -999,7 +1071,7 @@ def configure(data,people,tasks,today,force_replan=False):
     lookup={t['id']:t for t in new_tasks}
     for r in data['weeks'].get(key,[]):
         t=lookup.get(r['task'])
-        if t and not closed(r) and r['date']>=today.isoformat():
+        if t and not closed(r) and not r.get('review_pending') and r['date']>=today.isoformat():
             r.update(name=t['name'],description=t.get('description',''),**task_room_fields(t,'room_ids' in r),**checklist_fields(t,r))
             person=next((x for x in new_people if x['id']==r['person']),None)
             if person: r['person_name']=person['name']
@@ -1007,7 +1079,7 @@ def configure(data,people,tasks,today,force_replan=False):
     for items in data['weeks'].values():
         for r in items:
             t=lookup.get(r['task'])
-            if r.get('one_time') and t and t.get('mode')=='once' and not closed(r):
+            if r.get('one_time') and t and t.get('mode')=='once' and not closed(r) and not r.get('review_pending'):
                 r.update(name=t['name'],description=t.get('description',''),**task_room_fields(t,'room_ids' in r),**checklist_fields(t,r))
 
 def overdue_tasks(data,today):
@@ -1028,6 +1100,7 @@ def recover_overdue(data,today,payload):
 
 def _recover_overdue_row(data,today,row,action):
     """Internal recovery for an occurrence already selected by overdue_tasks."""
+    if row.get('review_pending'): raise ValueError('Review pending')
     if action=='keep': return False
     if action=='skip':
         row.update(skipped=True,manual=True)
@@ -1057,6 +1130,7 @@ def _recover_overdue_row(data,today,row,action):
         row.setdefault('original_due_date',row['date'])
         row.update(date=stamp,person=person['id'],person_name=person['name'],manual=True)
         target=data['weeks'].setdefault(week.isoformat(),[])
+        reschedule_slot(data,row,target)
         target.append(row)
         target.sort(key=lambda r:(r['date'],r['name'],r['id']))
         return True
@@ -1085,7 +1159,7 @@ def archive_backlog(data,today,month,archived,confirmation):
     for key,rows in data['weeks'].items():
         if key>=cutoff: continue
         for row in rows:
-            if closed(row) or not row['date'].startswith(month+'-') or bool(row.get('backlog_archived'))==archived: continue
+            if row.get('review_pending') or closed(row) or not row['date'].startswith(month+'-') or bool(row.get('backlog_archived'))==archived: continue
             if archived: row['backlog_archived']=True
             else: row.pop('backlog_archived',None)
             changed+=1
@@ -1125,6 +1199,7 @@ def ensure_once(data,today):
             candidates=choose_candidates(t,people,[due.weekday()],monday(due),load)
             if candidates: who=min(candidates,key=lambda x:(load[x[1]['id']],x[1]['id']))[1]['id']
         row={'id':f"{t['id']}:{week}:{due.weekday()}:once",'one_time':True,**checklist_fields(t),'task':t['id'],'name':t['name'],'description':t.get('description',''),**task_room_fields(t),'minutes':t['minutes'],**device_assignment_fields(t),'date':due.isoformat(),'person':who,'person_name':people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),'done':False}
+        reschedule_slot(data,row,data['weeks'].get(week,[]),strict=False)
         data['weeks'].setdefault(week,[]).append(row); changed=True
     return changed
 
@@ -1137,6 +1212,7 @@ def ensure(data,today):
     changed=ensure_after(data,today) or changed
     policies={t['id']:t.get('overdue_policy','keep') for t in data['tasks']}
     for row in overdue_tasks(data,today):
+        if row.get('review_pending'): continue
         action=policies.get(row['task'],'keep')
         if action=='keep' or row.get('manual'): continue
         try:
