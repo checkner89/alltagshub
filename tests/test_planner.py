@@ -150,7 +150,7 @@ class PlannerTests(unittest.TestCase):
         task={'id':'f','name':'Filter','minutes':10,'days':list(range(7)),'fixed':'','mode':'after','after_every':10,'after_unit':'days','start_date':'2026-12-01'}
         self.data['people'],self.data['tasks']=planner.clean(people,[task],self.week)
         self.assertEqual(self.data['tasks'][0]['after_unit'],'days')
-        with self.assertRaises(ValueError): planner.clean(people,[{**task,'after_unit':'years'}],self.week)
+        with self.assertRaises(ValueError): planner.clean(people,[{**task,'after_unit':'invalid'}],self.week)
         # First occurrence on the start date, exactly one per week.
         self.data['weeks']={}
         planner.ensure(self.data,date(2026,11,30))
@@ -179,6 +179,22 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(planner.add_interval(date(2026,1,31),1,'months'),date(2026,2,28))
         self.assertEqual(planner.add_interval(date(2026,11,15),3,'months'),date(2027,2,15))
         self.assertEqual(planner.add_interval(date(2026,12,1),2,'weeks'),date(2026,12,15))
+
+    def test_calendar_recurrence_intervals(self):
+        people=[{'id':'a','name':'A','days':list(range(7))}]
+        for unit,every,months in [('months',2,2),('quarters',2,6),('years',2,24)]:
+            task={'id':'f','name':'Filter','minutes':10,'days':list(range(7)),'fixed':'','mode':'monthly','every':every,'monthly_unit':unit,'monthday':31,'start_date':'2027-01-01'}
+            self.data['people'],self.data['tasks']=planner.clean(people,[task],self.week)
+            t=self.data['tasks'][0]
+            self.assertEqual(t['monthly_unit'],unit)
+            self.assertEqual(t['every'],every)
+            self.assertEqual(planner.monthly_dates(self.data,2027,1)['f'],date(2027,1,31))
+            self.assertEqual(planner.monthly_dates(self.data,2027,2),{})
+            target=planner.add_interval(date(2027,1,31),months,'months')
+            self.assertEqual(planner.monthly_dates(self.data,target.year,target.month)['f'],target)
+            self.assertEqual(planner.schedule(t,planner.monday(target)),([target.weekday()],1))
+        self.assertEqual(planner.add_interval(date(2028,2,29),1,'years'),date(2029,2,28))
+        self.assertEqual(planner.add_interval(date(2027,1,31),1,'quarters'),date(2027,4,30))
 
     def test_week_created_once(self):
         self.assertTrue(planner.ensure(self.data,self.week))
