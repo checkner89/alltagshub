@@ -185,7 +185,7 @@ function renderEventFilter(p,s,t,calendar,ids,rows,name){
  const apply=el(p,'button',t('Anwenden','Apply'));apply.type='submit';apply.dataset.calendarFilterApply='true';
  const reset=el(p,'button',t('Zurücksetzen','Reset'));reset.type='button';reset.dataset.calendarFilterReset='true';
  const live=()=>safeScope(p)&&p.tab==='week'&&states.get(p)===s&&p.accessEpoch===s.accessEpoch;
- const redraw=()=>{s.visible=CALENDAR_PAGE_SIZE;s.filterOpen=true;p.render();p.shadowRoot.querySelector('[data-calendar-filter-query]')?.focus({preventScroll:true})};
+ const redraw=()=>{s.visible=CALENDAR_PAGE_SIZE;s.filterOpen=false;p.render();p.shadowRoot.querySelector('.calendar-event-filter > summary')?.focus({preventScroll:true})};
  form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(!live())return;s.eventFilter={source:ids.includes(source.value)?source.value:'',query:search.value.trim().slice(0,120)};s.filterDraft={...s.eventFilter};redraw()});
  reset.addEventListener('click',()=>{if(!live())return;s.eventFilter={source:'',query:''};s.filterDraft={...s.eventFilter};redraw()});
  controls.append(apply,reset);form.append(controls);box.append(form);
