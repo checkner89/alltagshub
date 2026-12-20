@@ -93,9 +93,9 @@ def clean_wall_experience(value):
 
 def clean_wall_accessibility(value):
     """Display preferences only; never grant HA permissions."""
-    if not isinstance(value,dict) or set(value)-{'privacy','kiosk','idle_lock','contrast','eink','patterns','font','text_scale','reduced_motion','large_targets','opacity','background'}: raise ValueError('Ungültige Wanddisplay-Bedienhilfen.')
-    result={'privacy':'off','kiosk':False,'idle_lock':5,'contrast':False,'eink':False,'patterns':False,'font':'system','text_scale':100,'reduced_motion':False,'large_targets':False,'opacity':100,'background':'theme',**value}
-    for key in ('kiosk','contrast','eink','patterns','reduced_motion','large_targets'):
+    if not isinstance(value,dict) or set(value)-{'privacy','kiosk','kiosk_quick','idle_lock','contrast','eink','patterns','font','text_scale','reduced_motion','large_targets','opacity','background'}: raise ValueError('Ungültige Wanddisplay-Bedienhilfen.')
+    result={'privacy':'off','kiosk':False,'kiosk_quick':False,'idle_lock':5,'contrast':False,'eink':False,'patterns':False,'font':'system','text_scale':100,'reduced_motion':False,'large_targets':False,'opacity':100,'background':'theme',**value}
+    for key in ('kiosk','kiosk_quick','contrast','eink','patterns','reduced_motion','large_targets'):
         if type(result[key]) is not bool: raise ValueError('Ungültige Bedienhilfe.')
     for key,allowed in (('privacy',('off','discreet','locked')),('font',('system','sans','serif','mono')),('background',('theme','calm','gradient','plain'))):
         if result[key] not in allowed: raise ValueError('Ungültige Anzeigeoption.')
@@ -943,6 +943,15 @@ def set_actual(row,minutes):
     elif type(minutes) is not int or not 1<=minutes<=1440: raise ValueError('Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.')
     else: row['actual_minutes']=minutes
 
+def credited(row):
+    """Who gets credit: the active profile that completed the row, else the assignee."""
+    if row.get('done') and isinstance(row.get('done_by'),str) and row['done_by']: return row['done_by']
+    return row.get('person') or ''
+
+def set_done_by(row,person,name):
+    if person and person!=row.get('person'): row['done_by']=person; row['done_by_name']=name
+    else: row.pop('done_by',None); row.pop('done_by_name',None)
+
 def toggle_done(row,done,now,data=None):
     if type(done) is not bool or row.get('skipped'): raise ValueError('Ungültiger Status.')
     if done and not row.get('done'):
@@ -950,7 +959,7 @@ def toggle_done(row,done,now,data=None):
         # increase its award after a settings change or a reassignment.
         if data is not None:
             cfg=preferences(data)
-            if not data.get('progress_preferences',{}).get(row.get('person'),{}).get('participating',True):
+            if not data.get('progress_preferences',{}).get(row.get('done_by') or row.get('person'),{}).get('participating',True):
                 cfg['challenges_enabled']=False
             minutes=row.get('minutes',0)
             if not cfg['challenges_enabled']:
@@ -981,6 +990,7 @@ def toggle_done(row,done,now,data=None):
         if auto: row['checklist_done']=[x for x in row.get('checklist_done',[]) if x not in auto]
     if not done:
         row.pop('completed_at',None)
+        row.pop('done_by',None); row.pop('done_by_name',None)
         row.pop('actual_minutes',None)
         row.pop('completion_source',None); row.pop('completion_entity',None)
     row['done']=done
@@ -1011,14 +1021,14 @@ def statistics(data,today):
                     bucket['recorded']+=1
             else: bucket['open']+=1
         for r in selected:
-            who=r['person']
+            who=credited(r)
             if r.get('assignment_kind')=='device' and not who:
                 add(total,r); continue
             if who not in people:
-                people[who]={'id':who,'name':r['person_name'],**{k:0 for k in total}}
+                people[who]={'id':who,'name':r.get('done_by_name') if who!=r['person'] else r['person_name'],**{k:0 for k in total}}
             add(people[who],r); add(total,r)
         recent=sorted((r for r in selected if r['done'] and not r.get('skipped')),key=lambda r:(r.get('completed_at') or r['date'],r['id']),reverse=True)
-        result[str(period)]={'start':start.isoformat(),'end':end.isoformat(),'weeks_recorded':sum(1 for k in data['weeks'] if start.isoformat()<=k<=current.isoformat()),'total':total,'people':list(people.values()),'history':[{'id':r['id'],'name':r['name'],'person':r['person'],'person_name':r['person_name'],'date':r['date'],'minutes':r['minutes'],'actual_minutes':r.get('actual_minutes'),'completed_at':r.get('completed_at')} for r in recent[:100]],'history_total':len(recent)}
+        result[str(period)]={'start':start.isoformat(),'end':end.isoformat(),'weeks_recorded':sum(1 for k in data['weeks'] if start.isoformat()<=k<=current.isoformat()),'total':total,'people':list(people.values()),'history':[{'id':r['id'],'name':r['name'],'person':r['person'],'person_name':r['person_name'],**({'done_by':r['done_by'],'done_by_name':r.get('done_by_name','')} if r.get('done_by') else {}),'date':r['date'],'minutes':r['minutes'],'actual_minutes':r.get('actual_minutes'),'completed_at':r.get('completed_at')} for r in recent[:100]],'history_total':len(recent)}
     return result
 
 def device_assignment_fields(t):
@@ -1032,7 +1042,8 @@ def generate(data,week,existing=None,start=None):
     for key,old in data['weeks'].items():
         if (week-timedelta(weeks=4)).isoformat()<=key<week.isoformat():
             for r in old:
-                if r['person'] in history and not r.get('skipped'): history[r['person']]+=r.get('actual_minutes',r['minutes']) if r.get('done') else r['minutes']
+                who=credited(r)
+                if who in history and not r.get('skipped'): history[who]+=r.get('actual_minutes',r['minutes']) if r.get('done') else r['minutes']
     def preserve(r):
         rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); task=tasks.get(r['task']);
         if not r.get('event_created') and (task is None or bool(r.get('one_time'))==(task.get('mode')=='once')): used.setdefault(r['task'],set()).add(day)

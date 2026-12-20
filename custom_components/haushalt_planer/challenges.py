@@ -15,6 +15,7 @@ def scored_rows(items,key):
             continue
         seen.add(rid)
         custom=row.get('reward_points',-1)
+        if row.get('done') is True and isinstance(row.get('done_by'),str) and row['done_by']: row={**row,'person':row['done_by']}
         yield row,custom if type(custom) is int and 0<=custom<=1000 else (minutes+4)//5
 
 def earned_by_person(rows):

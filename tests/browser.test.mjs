@@ -2292,7 +2292,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     if(v.type.endsWith('/access'))return {...structuredClone(data.access),session_valid:true};
     if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}};
     if(v.type.endsWith('/calendar_read')){if(window.deferWallCalendar)return new Promise(resolve=>{window.resolveOldWallCalendar=resolve});return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};}
-    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0};if(v.payload.action==='privacy_verify'||v.payload.action==='kiosk_login')return v.payload.pin==='2468'?{ok:true,lease:'fixture-'+v.payload.action,seconds:60}:{ok:false,wait:0};if(v.payload.action==='wall_logout')return {ok:true};if(v.payload.action==='secret_read'){if(v.payload.pin!=='2468')return {ok:false,wait:0};if(v.payload.id==='private-note')return {ok:true,text:'protected-fixture-text'};if(v.payload.id==='generated-wifi'){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,64,64);ctx.fillStyle='black';ctx.fillRect(12,12,24,24);return {ok:true,qr:c.toDataURL('image/png').split(',')[1]}}}}
+    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0};if(v.payload.action==='privacy_verify'||v.payload.action==='kiosk_login')return v.payload.pin==='2468'||v.payload.action==='kiosk_login'&&!('pin' in v.payload)&&!(window.panel.data.kiosk_pin_people||[]).includes(v.payload.person)?{ok:true,lease:'fixture-'+v.payload.action+'-'+(v.payload.person||''),seconds:60}:{ok:false,wait:0};if(v.payload.action==='wall_logout')return {ok:true};if(v.payload.action==='secret_read'){if(v.payload.pin!=='2468')return {ok:false,wait:0};if(v.payload.id==='private-note')return {ok:true,text:'protected-fixture-text'};if(v.payload.id==='generated-wifi'){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,64,64);ctx.fillStyle='black';ctx.fillRect(12,12,24,24);return {ok:true,qr:c.toDataURL('image/png').split(',')[1]}}}}
     if(v.type.endsWith('/change')&&v.payload.action==='toggle'){const r=data.rows.find(x=>x.id===v.payload.id);r.done=v.payload.done;data.revision++;return structuredClone(data)}
     if(v.type==='call_service'&&v.domain==='weather'&&v.service==='get_forecasts')return {response:{'weather.home':{forecast:[{datetime:'2026-12-12T12:00:00+01:00',temperature:6,templow:1,condition:'rainy'},{datetime:'2026-12-13T12:00:00+01:00',temperature:7,templow:2,condition:'cloudy'}]}}};
     if(v.type==='media_source/browse_media')return {children:[{media_content_id:'media-source://media_source/local/fotos/a.jpg',media_class:'image',can_expand:false}]};
@@ -2456,6 +2456,24 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('.wall-identity-lock').waitFor();
   assert.equal(await page.locator('.wall-task').count(),0);
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-privacy.png',import.meta.url).pathname,animations:'disabled'});
+  // 0.84: quick profile switch. People without a personal PIN sign in with one tap; a PIN still protects the others.
+  await page.evaluate(()=>{const p=window.panel;p.data.kiosk_pin_people=['a'];p.data.preferences.wall_accessibility={privacy:'off',kiosk:true,kiosk_quick:true,idle_lock:5};p.render()});
+  await page.locator('.wall-identity-lock').waitFor();
+  await page.locator('[data-wall-focus="identity-s"]').click();
+  await page.locator('.wall-body').waitFor();
+  const quickLogin=await page.evaluate(()=>window.calls.filter(x=>x.type?.endsWith("/wall")&&x.payload?.action==='kiosk_login').at(-1).payload);
+  assert.equal(quickLogin.person,'s');assert.equal('pin' in quickLogin,false);
+  const switcher=page.locator('.wall-profile-switch');await switcher.waitFor();
+  assert.match(await switcher.getAttribute('aria-label'),lang==='de'?/Profil wechseln, aktiv: Sam/:/Switch profile, active: Sam/);
+  const toggle=page.locator('.wall-task').first();await toggle.click();
+  const credited=await page.evaluate(()=>window.calls.filter(x=>x.payload?.action==='toggle').at(-1).payload);
+  assert.equal(credited.wall_kiosk_token,'fixture-kiosk_login-s');
+  await page.waitForFunction(()=>!window.panel.busy);
+  await page.evaluate(()=>{const p=window.panel;p.data.kiosk_pin_people=['a'];p.data.preferences.wall_accessibility={privacy:'off',kiosk:true,kiosk_quick:true,idle_lock:5};p.render()});
+  await switcher.click();await page.locator('.wall-identity-lock').waitFor();
+  await page.locator('[data-wall-focus="identity-a"]').click();
+  await page.locator('[data-wall-focus="identity-pin"]').waitFor();
+  assert.equal(await page.locator('.wall-body').count(),0);
   await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_accessibility={privacy:'discreet',patterns:true};p.render()});
   await page.locator('[data-wall-discreet="true"]').waitFor();
   await page.locator('[data-wall-discreet="true"] .wall-event-marker').first().waitFor();

@@ -125,6 +125,7 @@ def validated(data,scope,current,today):
                 row={k:txt(x.get(k,''),4000 if k=='description' else 240,k in ('id','task','name')) for k in ('id','task','name','description','room_id','room_name','date','person','person_name')}
                 if 'room_ids' in x: row.update(task_room_fields(x))
                 row['minutes']=integer(x['minutes'],0 if x.get('assignment_kind')=='device' else 1,480); row['done']=flag(x['done'])
+                if x.get('done_by') and (row['done'] or x.get('review_pending')): row['done_by']=txt(x['done_by'],240); row['done_by_name']=txt(x.get('done_by_name',''),240)
                 if 'progress_xp' in x: row['progress_xp']=integer(x['progress_xp'],0,1000)
                 if 'progress_units' in x:
                     units=integer(x['progress_units'],0,4320)

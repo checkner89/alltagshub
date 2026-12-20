@@ -87,7 +87,7 @@ from . import voice
 from .push_texts import push_language, tx
 from .entity import SIGNAL
 from .availability import blocked_days,busy_intervals
-from .planner import reschedule_slot,ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
+from .planner import set_done_by,reschedule_slot,ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
@@ -954,6 +954,9 @@ async def ws_change(hass,connection,msg):
                         actor=rt['wall_sessions'].valid(payload.get('wall_kiosk_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'kiosk',previous)
                         if not actor: raise ValueError('Kiosk-Anmeldung erforderlich.')
                 changed=bool(row.get('done'))!=payload['done']
+                if actor and payload['done'] and not row.get('done') and not row.get('review_pending'):
+                    member=next((x for x in data['people'] if x['id']==actor),None)
+                    set_done_by(row,actor,member['name'] if member else '')
                 await hass.async_add_executor_job(complete_checked,data,row,payload['done'],dt_util.now(),connection.user.id,payload.get('proof')); await hass.async_add_executor_job(ensure_after,data,today)
                 if actor and changed: append_wall_audit(data,actor,connection.user.id,row['id'],payload['done'],dt_util.now())
             elif action=='self_assign':
@@ -2700,10 +2703,11 @@ async def ws_wall(hass,connection,msg):
             person=p.get('person','') if kind=='kiosk' else ''
             if kind=='privacy' and options['privacy']!='locked' or kind=='kiosk' and not options['kiosk']: raise PermissionError()
             expected=stored if kind=='privacy' else kiosk_pin(rt['data'],person)
-            wait=guard.blocked_for(user)
+            quick=kind=='kiosk' and not expected and options.get('kiosk_quick') is True and any(x['id']==person for x in rt['data']['people'])
+            wait=0 if quick else guard.blocked_for(user)
             if wait: connection.send_result(msg['id'],{'ok':False,'wait':wait}); return
-            ok=bool(expected) and await hass.async_add_executor_job(check_pin,p.get('pin'),expected)
-            guard.record(user,ok)
+            ok=quick or bool(expected) and await hass.async_add_executor_job(check_pin,p.get('pin'),expected)
+            if not quick: guard.record(user,ok)
             if not ok: connection.send_result(msg['id'],{'ok':False,'wait':guard.blocked_for(user)}); return
             if await authorize(hass,rt,connection,msg,'wall') is None: return
             current=rt['data'].get('settings',{}).get('wall_pin_hash','') if kind=='privacy' else kiosk_pin(rt['data'],person)

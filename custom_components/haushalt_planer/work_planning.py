@@ -54,7 +54,7 @@ def overview(data, now, uid, person, admin, profile=None):
                 r.get("review_pending") or (not r["done"] and r["date"]<today.isoformat())):
             continue
         item = {key:r[key] for key in ("id","task","name","date","minutes","person","person_name","done",
-            "slot","slot_unavailable","assignment_reason","manual","allocation_info","review_pending","review_returned") if key in r}
+            "slot","slot_unavailable","assignment_reason","manual","allocation_info","review_pending","review_returned","done_by","done_by_name") if key in r}
         item["window"] = t.get("window", [])
         item["reason"] = ("manual" if r.get("manual") else r.get("assignment_reason") or
                           ("fixed" if t.get("fixed") else "fair") if r.get("person") else "unassigned")
@@ -139,6 +139,7 @@ def apply(data, p, now, uid, person, profile, unlocked):
                 r["completion_source"]="review"
             else:
                 r["review_returned"]=True
+                r.pop("done_by",None); r.pop("done_by_name",None)
             r.pop("review_pending",None)
             data["review_requests"].pop(r["id"])
         elif op in ("complete","reopen"):

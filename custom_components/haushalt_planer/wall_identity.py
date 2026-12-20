@@ -38,7 +38,9 @@ class WallSessions:
         try: options=wall_options(data,scope)
         except ValueError: options={}
         enabled=options.get('privacy')=='locked' if kind=='privacy' else options.get('kiosk') is True
-        if row['until']<=now or not pin or row['pin']!=pin or not enabled or row['seconds']!=options.get('idle_lock',0)*60:
+        # A one-tap kiosk lease is only valid while quick switching is on and the person still has no PIN.
+        quick=kind=='kiosk' and not pin and options.get('kiosk_quick') is True and any(x['id']==row['person'] for x in data.get('people',[]))
+        if row['until']<=now or not (pin or quick) or row['pin']!=pin or not enabled or row['seconds']!=options.get('idle_lock',0)*60:
             self.leases.pop(token,None); return None
         if touch and kind=='kiosk': row['until']=now+row['seconds']
         return row['person'] if kind=='kiosk' else True

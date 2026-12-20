@@ -16,6 +16,8 @@ Mehr für Kinder, ein Tankbuch fürs Auto und ruhigere Einstellungen: große Bil
 - **Autowartung:** Ölwechsel, Inspektion, Hauptuntersuchung, Reifen und Bremsflüssigkeit, fällig nach Datum, Kilometern oder beidem. Fällige Punkte erscheinen unter Benachrichtigungen.
 - **Spritmonitor:** Optionale Verbindung, die Tankungen von Spritmonitor holt und neue aus Alltagshub dorthin schickt, ohne doppelte Einträge. Der Token bleibt in Home Assistant.
 - **Finanzen:** Tankungen lassen sich pro Fahrzeug zusätzlich als Ausgabe in einem deiner Finanzbücher buchen.
+- **Schneller Profilwechsel am Wandtablet:** Oben auf deinen Avatar tippen und dein Profil wählen. Wer keine persönliche PIN hat, wechselt mit einem Tipp, alle anderen geben ihre PIN ein. Einschalten unter Einstellungen → Wandtablet → Datenschutz & Bedienhilfen.
+- **Gutschrift für die, die es erledigt:** Erledigt das aktive Profil eine Aufgabe, die jemand anderem zugeteilt war, zählen Statistik, Hubits und Belohnungen für die aktive Person. An der Aufgabe steht dann „Erledigt von …“.
 
 ### Verbessert
 

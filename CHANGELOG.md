@@ -16,6 +16,8 @@ More for children, a fuel log for your car and calmer settings: big pictures for
 - **Car maintenance:** Oil change, inspection, roadworthiness test, tyres and brake fluid, due by date, kilometres or both. Due items show under Notifications.
 - **Spritmonitor:** Optional link that imports fuel ups from Spritmonitor and sends new ones from Alltagshub, without duplicates. The token stays in Home Assistant.
 - **Finance:** Fuel ups can be booked as an expense in one of your finance books, switchable per vehicle.
+- **Quick profile switch on the wall display:** Tap your avatar at the top and pick your profile. People without a personal PIN switch with one tap, everyone else enters their PIN. Turn it on under Settings → Wall display → Privacy & accessibility.
+- **Credit goes to whoever did it:** If the active profile completes a task that was assigned to someone else, statistics, Hubits and rewards count for the active person. The task shows "Done by …".
 
 ### Improved
 
