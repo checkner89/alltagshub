@@ -4294,3 +4294,69 @@ saved	épargné	gespaard
 Bigger plans with several tasks	Grands projets avec plusieurs tâches	Grotere plannen met meerdere taken
 Household ledger, budgets and contracts	Livre de comptes, budgets et contrats	Huishoudboekje, budgetten en contracten
 Complete a little practice mission and earn a star.	Réussis une petite mission d'entraînement et gagne une étoile.	Doe een kleine oefenmissie en verdien een ster.
+Edit vehicle	Modifier le véhicule	Voertuig bewerken
+Add vehicle	Ajouter un véhicule	Voertuig toevoegen
+No sensor	Aucun capteur	Geen sensor
+Also book fuel ups in a finance book	Inscrire aussi les pleins dans un livre de comptes	Tankbeurten ook in een financieel boek boeken
+Number plate (optional)	Immatriculation (facultatif)	Kenteken (optioneel)
+Fuel	Carburant	Brandstof
+Odometer from Home Assistant (optional)	Kilométrage depuis Home Assistant (facultatif)	Kilometerstand uit Home Assistant (optioneel)
+Odometer at start (optional)	Kilométrage au départ (facultatif)	Kilometerstand bij start (optioneel)
+Vehicle saved.	Véhicule enregistré.	Voertuig opgeslagen.
+Delete vehicle	Supprimer le véhicule	Voertuig verwijderen
+Delete vehicle with its fuel log and maintenance?	Supprimer le véhicule avec son carnet de carburant et son entretien ?	Voertuig met tankboek en onderhoud verwijderen?
+Vehicle deleted.	Véhicule supprimé.	Voertuig verwijderd.
+Edit fuel up	Modifier le plein	Tankbeurt bewerken
+Add fuel up	Ajouter un plein	Tankbeurt toevoegen
+litres	litres	liter
+Full tank	Plein complet	Volle tank
+Partial fill	Plein partiel	Gedeeltelijk getankt
+First fill	Premier plein	Eerste tankbeurt
+Odometer	Kilométrage	Kilometerstand
+Station (optional)	Station (facultatif)	Tankstation (optioneel)
+Do not book in finance	Ne pas inscrire dans les finances	Niet in financiën boeken
+Please enter date, odometer, quantity and amount.	Indique la date, le kilométrage, la quantité et le montant.	Vul datum, kilometerstand, hoeveelheid en bedrag in.
+Fuel up saved.	Plein enregistré.	Tankbeurt opgeslagen.
+Car	Voiture	Auto
+Fuel up saved and booked in finance.	Plein enregistré et inscrit dans les finances.	Tankbeurt opgeslagen en in financiën geboekt.
+Delete fuel up	Supprimer le plein	Tankbeurt verwijderen
+Delete fuel up?	Supprimer le plein ?	Tankbeurt verwijderen?
+Fuel up deleted.	Plein supprimé.	Tankbeurt verwijderd.
+Edit maintenance item	Modifier l'entretien	Onderhoudspunt bewerken
+Add maintenance item	Ajouter un entretien	Onderhoudspunt toevoegen
+Every … months (0 = off)	Tous les … mois (0 = désactivé)	Elke … maanden (0 = uit)
+Every … km (0 = off)	Tous les … km (0 = désactivé)	Elke … km (0 = uit)
+Last done	Dernière fois	Laatst gedaan
+Odometer then	Kilométrage à ce moment	Kilometerstand toen
+Next date (empty = calculated)	Prochaine date (vide = calculée)	Volgende datum (leeg = berekend)
+Next odometer (empty = calculated)	Prochain kilométrage (vide = calculé)	Volgende kilometerstand (leeg = berekend)
+Maintenance item saved.	Entretien enregistré.	Onderhoudspunt opgeslagen.
+Delete maintenance item	Supprimer l'entretien	Onderhoudspunt verwijderen
+Delete maintenance item?	Supprimer l'entretien ?	Onderhoudspunt verwijderen?
+Maintenance item deleted.	Entretien supprimé.	Onderhoudspunt verwijderd.
+Store the token in Home Assistant	Enregistrer le jeton dans Home Assistant	Token in Home Assistant opslaan
+Personal token (Spritmonitor → Password)	Jeton personnel (Spritmonitor → Mot de passe)	Persoonlijke token (Spritmonitor → Wachtwoord)
+Application ID	ID d'application	App-ID
+Load Spritmonitor vehicles	Charger les véhicules Spritmonitor	Spritmonitor-voertuigen laden
+Choose vehicle and tank	Choisir véhicule et réservoir	Kies voertuig en tank
+Spritmonitor vehicle	Véhicule Spritmonitor	Spritmonitor-voertuig
+Disconnect Spritmonitor	Déconnecter Spritmonitor	Spritmonitor loskoppelen
+Disconnect Spritmonitor and delete the token?	Déconnecter Spritmonitor et supprimer le jeton ?	Spritmonitor loskoppelen en token verwijderen?
+Vehicles	Véhicules	Voertuigen
++ Fuel up	+ Plein	+ Tankbeurt
+No vehicle yet	Aucun véhicule	Nog geen voertuig
+Add your car to keep its fuel log and maintenance here.	Ajoute ta voiture pour tenir ici son carnet de carburant et son entretien.	Voeg je auto toe om hier tankboek en onderhoud bij te houden.
+Choose vehicle	Choisir le véhicule	Voertuig kiezen
+Avg. consumption	Conso. moyenne	Gem. verbruik
+Cost 12 months	Coût 12 mois	Kosten 12 maanden
+Avg. price	Prix moyen	Gem. prijs
++ Maintenance item	+ Entretien	+ Onderhoudspunt
+No maintenance items yet.	Aucun entretien pour l'instant.	Nog geen onderhoudspunten.
+No due date	Pas d'échéance	Geen datum
+Maintenance done.	Entretien effectué.	Onderhoud gedaan.
+Fuel log	Carnet de carburant	Tankboek
+No fuel ups yet.	Aucun plein pour l'instant.	Nog geen tankbeurten.
+Partial	Partiel	Gedeeltelijk
+Vehicles & fuel log	Véhicules & carnet de carburant	Voertuigen & tankboek
+Fuel ups, consumption and car maintenance	Pleins, consommation et entretien auto	Tankbeurten, verbruik en autoonderhoud
+Vehicle	Véhicule	Voertuig

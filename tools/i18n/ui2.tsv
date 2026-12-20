@@ -4294,3 +4294,69 @@ saved	zaoszczędzone	sparet	ahorrado	risparmiato	sparat
 Bigger plans with several tasks	Większe plany z kilkoma zadaniami	Større planer med flere opgaver	Planes más grandes con varias tareas	Progetti più grandi con più attività	Större planer med flera uppgifter
 Household ledger, budgets and contracts	Budżet domowy, limity i umowy	Husholdningsregnskab, budgetter og aftaler	Libro de cuentas, presupuestos y contratos	Bilancio di casa, budget e contratti	Hushållsbok, budgetar och avtal
 Complete a little practice mission and earn a star.	Wykonaj małą misję próbną i zdobądź gwiazdkę.	Klar en lille øvemission og få en stjerne.	Completa una pequeña misión de práctica y gana una estrella.	Completa una piccola missione di prova e guadagna una stella.	Klara ett litet övningsuppdrag och få en stjärna.
+Edit vehicle	Edytuj pojazd	Rediger køretøj	Editar vehículo	Modifica veicolo	Redigera fordon
+Add vehicle	Dodaj pojazd	Tilføj køretøj	Añadir vehículo	Aggiungi veicolo	Lägg till fordon
+No sensor	Brak czujnika	Ingen sensor	Sin sensor	Nessun sensore	Ingen sensor
+Also book fuel ups in a finance book	Księguj tankowania także w budżecie	Bogfør også tankninger i en regnskabsbog	Registrar también los repostajes en un libro de cuentas	Registra i rifornimenti anche nel bilancio	Bokför tankningar även i en hushållsbok
+Number plate (optional)	Numer rejestracyjny (opcjonalnie)	Nummerplade (valgfri)	Matrícula (opcional)	Targa (facoltativa)	Registreringsnummer (valfritt)
+Fuel	Paliwo	Brændstof	Combustible	Carburante	Drivmedel
+Odometer from Home Assistant (optional)	Przebieg z Home Assistant (opcjonalnie)	Kilometertal fra Home Assistant (valgfri)	Kilometraje desde Home Assistant (opcional)	Chilometraggio da Home Assistant (facoltativo)	Mätarställning från Home Assistant (valfritt)
+Odometer at start (optional)	Przebieg na start (opcjonalnie)	Kilometertal ved start (valgfri)	Kilometraje inicial (opcional)	Chilometraggio iniziale (facoltativo)	Mätarställning vid start (valfritt)
+Vehicle saved.	Pojazd zapisany.	Køretøj gemt.	Vehículo guardado.	Veicolo salvato.	Fordon sparat.
+Delete vehicle	Usuń pojazd	Slet køretøj	Eliminar vehículo	Elimina veicolo	Ta bort fordon
+Delete vehicle with its fuel log and maintenance?	Usunąć pojazd z dziennikiem tankowań i serwisem?	Slet køretøj med tankbog og vedligeholdelse?	¿Eliminar el vehículo con su registro de repostajes y mantenimiento?	Eliminare il veicolo con registro rifornimenti e manutenzione?	Ta bort fordonet med tankbok och underhåll?
+Vehicle deleted.	Pojazd usunięty.	Køretøj slettet.	Vehículo eliminado.	Veicolo eliminato.	Fordon borttaget.
+Edit fuel up	Edytuj tankowanie	Rediger tankning	Editar repostaje	Modifica rifornimento	Redigera tankning
+Add fuel up	Dodaj tankowanie	Tilføj tankning	Añadir repostaje	Aggiungi rifornimento	Lägg till tankning
+litres	litry	liter	litros	litri	liter
+Full tank	Pełny bak	Fuld tank	Depósito lleno	Pieno	Full tank
+Partial fill	Częściowe tankowanie	Delvis tankning	Repostaje parcial	Rifornimento parziale	Deltankning
+First fill	Pierwsze tankowanie	Første tankning	Primer repostaje	Primo rifornimento	Första tankning
+Odometer	Przebieg	Kilometertal	Kilometraje	Chilometraggio	Mätarställning
+Station (optional)	Stacja (opcjonalnie)	Tankstation (valgfri)	Gasolinera (opcional)	Distributore (facoltativo)	Station (valfritt)
+Do not book in finance	Nie księguj w budżecie	Bogfør ikke i økonomi	No registrar en finanzas	Non registrare nelle finanze	Bokför inte i ekonomi
+Please enter date, odometer, quantity and amount.	Podaj datę, przebieg, ilość i kwotę.	Angiv dato, kilometertal, mængde og beløb.	Indica fecha, kilometraje, cantidad e importe.	Inserisci data, chilometraggio, quantità e importo.	Ange datum, mätarställning, mängd och belopp.
+Fuel up saved.	Tankowanie zapisane.	Tankning gemt.	Repostaje guardado.	Rifornimento salvato.	Tankning sparad.
+Car	Samochód	Bil	Coche	Auto	Bil
+Fuel up saved and booked in finance.	Tankowanie zapisane i zaksięgowane.	Tankning gemt og bogført.	Repostaje guardado y registrado en finanzas.	Rifornimento salvato e registrato nelle finanze.	Tankning sparad och bokförd.
+Delete fuel up	Usuń tankowanie	Slet tankning	Eliminar repostaje	Elimina rifornimento	Ta bort tankning
+Delete fuel up?	Usunąć tankowanie?	Slet tankning?	¿Eliminar repostaje?	Eliminare il rifornimento?	Ta bort tankning?
+Fuel up deleted.	Tankowanie usunięte.	Tankning slettet.	Repostaje eliminado.	Rifornimento eliminato.	Tankning borttagen.
+Edit maintenance item	Edytuj pozycję serwisu	Rediger vedligeholdelsespunkt	Editar mantenimiento	Modifica manutenzione	Redigera underhållspunkt
+Add maintenance item	Dodaj pozycję serwisu	Tilføj vedligeholdelsespunkt	Añadir mantenimiento	Aggiungi manutenzione	Lägg till underhållspunkt
+Every … months (0 = off)	Co … miesięcy (0 = wył.)	Hver … måned (0 = fra)	Cada … meses (0 = desactivado)	Ogni … mesi (0 = disattivato)	Var … månad (0 = av)
+Every … km (0 = off)	Co … km (0 = wył.)	Hver … km (0 = fra)	Cada … km (0 = desactivado)	Ogni … km (0 = disattivato)	Var … km (0 = av)
+Last done	Ostatnio wykonano	Sidst udført	Última vez	Ultima volta	Senast gjort
+Odometer then	Przebieg wtedy	Kilometertal da	Kilometraje entonces	Chilometraggio allora	Mätarställning då
+Next date (empty = calculated)	Następna data (puste = obliczona)	Næste dato (tom = beregnet)	Próxima fecha (vacío = calculada)	Prossima data (vuoto = calcolata)	Nästa datum (tomt = beräknat)
+Next odometer (empty = calculated)	Następny przebieg (puste = obliczony)	Næste kilometertal (tom = beregnet)	Próximo kilometraje (vacío = calculado)	Prossimo chilometraggio (vuoto = calcolato)	Nästa mätarställning (tomt = beräknad)
+Maintenance item saved.	Pozycja serwisu zapisana.	Vedligeholdelsespunkt gemt.	Mantenimiento guardado.	Manutenzione salvata.	Underhållspunkt sparad.
+Delete maintenance item	Usuń pozycję serwisu	Slet vedligeholdelsespunkt	Eliminar mantenimiento	Elimina manutenzione	Ta bort underhållspunkt
+Delete maintenance item?	Usunąć pozycję serwisu?	Slet vedligeholdelsespunkt?	¿Eliminar mantenimiento?	Eliminare la manutenzione?	Ta bort underhållspunkt?
+Maintenance item deleted.	Pozycja serwisu usunięta.	Vedligeholdelsespunkt slettet.	Mantenimiento eliminado.	Manutenzione eliminata.	Underhållspunkt borttagen.
+Store the token in Home Assistant	Zapisz token w Home Assistant	Gem token i Home Assistant	Guardar el token en Home Assistant	Salva il token in Home Assistant	Spara token i Home Assistant
+Personal token (Spritmonitor → Password)	Token osobisty (Spritmonitor → Hasło)	Personlig token (Spritmonitor → Adgangskode)	Token personal (Spritmonitor → Contraseña)	Token personale (Spritmonitor → Password)	Personlig token (Spritmonitor → Lösenord)
+Application ID	ID aplikacji	App-ID	ID de aplicación	ID applicazione	App-ID
+Load Spritmonitor vehicles	Wczytaj pojazdy Spritmonitor	Hent Spritmonitor-køretøjer	Cargar vehículos de Spritmonitor	Carica veicoli Spritmonitor	Hämta Spritmonitor-fordon
+Choose vehicle and tank	Wybierz pojazd i zbiornik	Vælg køretøj og tank	Elige vehículo y depósito	Scegli veicolo e serbatoio	Välj fordon och tank
+Spritmonitor vehicle	Pojazd Spritmonitor	Spritmonitor-køretøj	Vehículo de Spritmonitor	Veicolo Spritmonitor	Spritmonitor-fordon
+Disconnect Spritmonitor	Odłącz Spritmonitor	Afbryd Spritmonitor	Desconectar Spritmonitor	Scollega Spritmonitor	Koppla från Spritmonitor
+Disconnect Spritmonitor and delete the token?	Odłączyć Spritmonitor i usunąć token?	Afbryd Spritmonitor og slet token?	¿Desconectar Spritmonitor y eliminar el token?	Scollegare Spritmonitor ed eliminare il token?	Koppla från Spritmonitor och ta bort token?
+Vehicles	Pojazdy	Køretøjer	Vehículos	Veicoli	Fordon
++ Fuel up	+ Tankowanie	+ Tankning	+ Repostaje	+ Rifornimento	+ Tankning
+No vehicle yet	Brak pojazdu	Intet køretøj endnu	Aún no hay vehículo	Nessun veicolo	Inget fordon ännu
+Add your car to keep its fuel log and maintenance here.	Dodaj samochód, aby prowadzić tu dziennik tankowań i serwis.	Tilføj din bil for at føre tankbog og vedligeholdelse her.	Añade tu coche para llevar aquí repostajes y mantenimiento.	Aggiungi la tua auto per tenere qui rifornimenti e manutenzione.	Lägg till din bil för att föra tankbok och underhåll här.
+Choose vehicle	Wybierz pojazd	Vælg køretøj	Elegir vehículo	Scegli veicolo	Välj fordon
+Avg. consumption	Śr. zużycie	Gns. forbrug	Consumo medio	Consumo medio	Snittförbrukning
+Cost 12 months	Koszt 12 miesięcy	Udgift 12 måneder	Coste 12 meses	Costo 12 mesi	Kostnad 12 månader
+Avg. price	Śr. cena	Gns. pris	Precio medio	Prezzo medio	Snittpris
++ Maintenance item	+ Pozycja serwisu	+ Vedligeholdelsespunkt	+ Mantenimiento	+ Manutenzione	+ Underhållspunkt
+No maintenance items yet.	Brak pozycji serwisu.	Ingen vedligeholdelsespunkter endnu.	Aún no hay mantenimientos.	Nessuna manutenzione.	Inga underhållspunkter ännu.
+No due date	Brak terminu	Ingen dato	Sin fecha	Nessuna scadenza	Inget datum
+Maintenance done.	Serwis wykonany.	Vedligeholdelse udført.	Mantenimiento hecho.	Manutenzione eseguita.	Underhåll klart.
+Fuel log	Dziennik tankowań	Tankbog	Registro de repostajes	Registro rifornimenti	Tankbok
+No fuel ups yet.	Brak tankowań.	Ingen tankninger endnu.	Aún no hay repostajes.	Nessun rifornimento.	Inga tankningar ännu.
+Partial	Częściowe	Delvis	Parcial	Parziale	Delvis
+Vehicles & fuel log	Pojazdy i dziennik tankowań	Køretøjer & tankbog	Vehículos y repostajes	Veicoli e rifornimenti	Fordon & tankbok
+Fuel ups, consumption and car maintenance	Tankowania, zużycie i serwis auta	Tankninger, forbrug og bilvedligeholdelse	Repostajes, consumo y mantenimiento	Rifornimenti, consumi e manutenzione auto	Tankningar, förbrukning och bilunderhåll
+Vehicle	Pojazd	Køretøj	Vehículo	Veicolo	Fordon

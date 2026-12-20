@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -3528,6 +3528,61 @@ await test('0.84 child dashboards: big pictures, routine mode, photo proof and s
    const jar=wallet.locator('.savings-jar');await jar.waitFor();
    assert.match(await jar.getAttribute('aria-label'),/Lego: 40 %/);
    await noOverflow(page);
+  }finally{await page.close()}
+ }
+});
+
+
+await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
+ for(const [lang,width] of [['de',1100],['en',390]]){
+  const page=await browser.newPage({viewport:{width,height:900}});
+  try{
+   await page.goto(url);
+   await page.evaluate(async ({fixture,lang})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');
+    const vehicle={id:'car',version:1,name:'Passat',plate:'K-AB 1',fuel:'petrol',unit:'l',odometer_entity:'sensor.passat_odometer',finance:false,spritmonitor:{},odometer:29500,average_per_100:6.4,year_cost_cents:131000,average_price_cents:175,fueling_count:2,
+     fuelings:[{id:'f2',version:1,date:'2026-11-20',odometer:29500,quantity:40,price_cents:7000,fill:'full',station:'Aral',note:'',synced:false,per_100:6.4},{id:'f1',version:1,date:'2026-11-01',odometer:28875,quantity:41,price_cents:7200,fill:'first',station:'',note:'',synced:true}],
+     services:[{id:'s1',version:1,title:'Ölwechsel',interval_months:12,interval_km:15000,last_date:'2026-01-10',last_odometer:15000,next_date:'2027-01-10',next_odometer:30000,note:'',template:'oil',state:'soon',days_left:42,km_left:500}]};
+    const data={...fixture,access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]},preferences:{...fixture.preferences,vehicles_enabled:true},vehicles:[vehicle]};
+    window.vCalls=[];
+    h.hass={user:{id:'vehicle-test',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'sensor.passat_odometer':{state:'29610',attributes:{unit_of_measurement:'km',friendly_name:'Passat Kilometerstand'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.vCalls.push(v);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};
+     if(v.type.endsWith('/spritmonitor')){const a=v.payload.action;if(a==='status')return {enabled:!!window.smOn,app_id_builtin:false,app_id_set:!!window.smOn};if(a==='configure'){window.smOn=true;return {enabled:true,app_id_builtin:false,app_id_set:true}}if(a==='vehicles')return {vehicles:[{id:5,name:'VW Passat',tanks:[{id:1,name:'Benzin'}]}]};if(a==='link'){data.vehicles[0].spritmonitor={vehicle:5,tank:1};return {enabled:true}}if(a==='sync')return {imported:3,sent:1,failed:0}}
+     if(v.type.endsWith('/change')&&v.payload.action==='fuel_add'){data.vehicles[0].fuelings.unshift({id:'f3',version:1,date:v.payload.date,odometer:v.payload.odometer,quantity:v.payload.quantity,price_cents:v.payload.price_cents,fill:v.payload.fill,station:v.payload.station,note:'',synced:false});data.vehicles[0].fueling_count=3}
+     return structuredClone(data)}};
+    document.getElementById('mount').append(h);window.host=h},{fixture,lang});
+   await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
+   await page.evaluate(()=>window.panel=window.host.innerPanel);
+   const de=lang==='de';
+   await route(page,'vehicles');
+   const view=page.locator('.vehicles-view');await view.waitFor();
+   const text=await view.innerText();
+   assert.match(text,/29[.,]610 km/,'the live odometer from Home Assistant wins');
+   assert.match(text,de?/Bald fällig/:/Due soon/);
+   assert.match(text,de?/Tankbuch/:/Fuel log/);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-vehicles.png',import.meta.url).pathname,fullPage:true});
+   const smBox=page.locator('.vehicle-sm');await smBox.locator('summary').click();
+   await smBox.getByRole('button',{name:de?'Verbinden':'Connect',exact:true}).waitFor();
+   const smInputs=smBox.locator('input');await smInputs.nth(0).fill('t'.repeat(40));await smInputs.nth(1).fill('app-id');await smInputs.nth(2).check();
+   await smBox.getByRole('button',{name:de?'Verbinden':'Connect',exact:true}).click();
+   await smBox.getByRole('button',{name:de?'Spritmonitor-Fahrzeuge laden':'Load Spritmonitor vehicles',exact:true}).click();
+   await smBox.locator('select').selectOption('5:1');await smBox.getByRole('button',{name:de?'Verknüpfen':'Link',exact:true}).click();
+   await smBox.getByRole('button',{name:de?'Jetzt abgleichen':'Sync now',exact:true}).click();
+   await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.vehicle-sm')?.innerText.includes('3'));
+   const smCalls=await page.evaluate(()=>window.vCalls.filter(v=>v.type.endsWith('/spritmonitor')).map(v=>v.payload.action));
+   assert.deepEqual(smCalls.filter(a=>a!=='status'),['configure','vehicles','link','sync']);
+   assert.equal(await page.evaluate(()=>window.vCalls.find(v=>v.payload?.action==='configure').payload.confirmed),true);
+   await page.getByRole('button',{name:de?'+ Tankung':'+ Fuel up',exact:true}).click();
+   const editor=page.locator('.vehicle-editor');await editor.waitFor();
+   const inputs=editor.locator('input');
+   await inputs.nth(1).fill('30100');await inputs.nth(2).fill(de?'38,2':'38.2');await inputs.nth(3).fill(de?'65,99':'65.99');await inputs.nth(4).fill('Shell');
+   await editor.getByRole('button',{name:de?'Speichern':'Save',exact:true}).click();
+   await page.waitForFunction(()=>window.vCalls.some(v=>v.payload?.action==='fuel_add'));
+   const sent=await page.evaluate(()=>window.vCalls.find(v=>v.payload?.action==='fuel_add').payload);
+   assert.deepEqual([sent.vehicle,sent.odometer,sent.quantity,sent.price_cents,sent.fill,sent.station],['car',30100,38.2,6599,'full','Shell']);
+   await page.locator('.vehicle-log').waitFor();
+   assert.match(await page.locator('.vehicle-log').innerText(),/Shell/);
+   await noOverflow(page);
+   await route(page,'notifications');
+   assert.match(await page.locator('main.workspace-main').innerText(),/Passat: Ölwechsel/);
   }finally{await page.close()}
  }
 });

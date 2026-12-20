@@ -4,7 +4,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.84.0
 
-Mehr für Kinder und ruhigere Einstellungen: große Bilder für Kinder, die noch nicht lesen, ein geführter Routine-Modus, Foto als Nachweis bei Freigaben und ein Sparglas für Wünsche.
+Mehr für Kinder, ein Tankbuch fürs Auto und ruhigere Einstellungen: große Bilder für Kinder, die noch nicht lesen, ein geführter Routine-Modus, Foto als Nachweis bei Freigaben, ein Sparglas für Wünsche sowie Fahrzeuge mit Tankbuch und Autowartung.
 
 ### Neu
 
@@ -12,17 +12,21 @@ Mehr für Kinder und ruhigere Einstellungen: große Bilder für Kinder, die noch
 - **Routine-Modus:** Aufgaben mit Checklistenschritten öffnen Schritt für Schritt im Vollbild mit großem Bild und dem Knopf „Geschafft!“.
 - **Foto als Nachweis:** Aufgaben mit Freigabe können ein Foto verlangen. Es wird im Browser verkleinert, ohne Kameradaten gespeichert, nur der freigebenden Person gezeigt und nach der Freigabe gelöscht.
 - **Sparglas:** Jeder Wunsch unter „Mein Taschengeld & Wünsche“ füllt ein Glas mit dem aktuellen Guthaben.
+- **Fahrzeuge:** Neues optionales Modul mit Tankbuch pro Auto. Verbrauch von Volltank zu Volltank, Kosten der letzten zwölf Monate, Durchschnittspreis und der Kilometerstand live aus einem Home-Assistant-Sensor.
+- **Autowartung:** Ölwechsel, Inspektion, Hauptuntersuchung, Reifen und Bremsflüssigkeit, fällig nach Datum, Kilometern oder beidem. Fällige Punkte erscheinen unter Benachrichtigungen.
+- **Spritmonitor:** Optionale Verbindung, die Tankungen von Spritmonitor holt und neue aus Alltagshub dorthin schickt, ohne doppelte Einträge. Der Token bleibt in Home Assistant.
+- **Finanzen:** Tankungen lassen sich pro Fahrzeug zusätzlich als Ausgabe in einem deiner Finanzbücher buchen.
 
 ### Verbessert
 
-- **Einrichtungsassistent:** Projekte und Finanzen stehen im Modulschritt und starten ausgeschaltet.
+- **Einrichtungsassistent:** Projekte, Finanzen und Fahrzeuge stehen im Modulschritt und starten ausgeschaltet.
 - **Einstellungen:** „Fortschritt & Hubits“ erscheint nur, wenn das Fortschrittsmodul an ist. Die An- und Aus-Optionen in den Einstellungen sind jetzt Schalter, auch die Inhalte des Wandtablets.
 - **Einstellungen:** Die Mealie-Knöpfe stehen in einer Reihe, „Deaktivieren & Token löschen“ ist als Gefahr markiert, der Essenskalender nutzt die volle Breite und die PIN-Zeile des Wandtablets ist ausgerichtet.
 - **Kinder-Rundgang:** Die Übungsmission spricht Kinder an statt den Willkommenstext für Erwachsene zu zeigen.
 
 ### Technisches
 
-- Neuer Browsertest für große Bilder, Routine-Modus, Foto als Nachweis und Sparglas; Backend-Tests für Foto als Nachweis.
+- Neue Browsertests für Kinderdashboards und Fahrzeuge; Backend-Tests für Foto als Nachweis, Tankbuch, Autowartung und den Spritmonitor-Abgleich. Fahrzeuge sind Teil der Haushaltssicherung.
 
 ## 0.83.0
 

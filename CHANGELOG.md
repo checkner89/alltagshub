@@ -4,7 +4,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.84.0
 
-More for children and calmer settings: big pictures for children who cannot read yet, a guided routine mode, photo proof for reviewed tasks and a savings jar for wishes.
+More for children, a fuel log for your car and calmer settings: big pictures for children who cannot read yet, a guided routine mode, photo proof for reviewed tasks, a savings jar for wishes, and vehicles with fuel log and car maintenance.
 
 ### New
 
@@ -12,17 +12,21 @@ More for children and calmer settings: big pictures for children who cannot read
 - **Routine mode:** Tasks with checklist steps open one step at a time in full screen with a big picture and a Done! button.
 - **Photo as proof:** Reviewed tasks can ask for a photo. It is shrunk in the browser, stored without camera data, shown only to the reviewer and deleted after the review.
 - **Savings jar:** Each wish under My pocket money & wishes fills a jar with the current balance.
+- **Vehicles:** A new optional module with a fuel log per car. Consumption from full tank to full tank, cost of the last twelve months, average price and the live odometer from a Home Assistant sensor.
+- **Car maintenance:** Oil change, inspection, roadworthiness test, tyres and brake fluid, due by date, kilometres or both. Due items show under Notifications.
+- **Spritmonitor:** Optional link that imports fuel ups from Spritmonitor and sends new ones from Alltagshub, without duplicates. The token stays in Home Assistant.
+- **Finance:** Fuel ups can be booked as an expense in one of your finance books, switchable per vehicle.
 
 ### Improved
 
-- **Setup assistant:** Projects and Finance are part of the module step and start switched off.
+- **Setup assistant:** Projects, Finance and Vehicles are part of the module step and start switched off.
 - **Settings:** Progress & Hubits only shows when the progress module is on. On and off options in Settings now use switches, including the wall tablet content.
 - **Settings:** The Mealie sync buttons sit in one row, Disable & delete token is marked as a danger action, the meal calendar field uses the full width and the wall tablet PIN row lines up.
 - **Child tour:** The practice mission card speaks to children instead of using the adult welcome text.
 
 ### Under the hood
 
-- New browser test for big pictures, routine mode, photo proof and the savings jar; backend tests for photo proof.
+- New browser tests for the child dashboards and vehicles; backend tests for photo proof, the fuel log, car maintenance and the Spritmonitor client. Vehicles are part of the household backup.
 
 ## 0.83.0
 

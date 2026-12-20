@@ -104,7 +104,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
 - **Set up in two minutes:** a four-step assistant picks up your HA persons, features, starter chores and calendars.
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
-- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync.
+- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
 
 ## Made for Home Assistant
 

@@ -22,7 +22,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('progress_preferences','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -295,6 +295,22 @@ def validated(data,scope,current,today):
         check(sum(len(x['files']) for x in out['device_records'].values())<=40)
     if 'household_reminders' in data:
         out['household_reminders']=[{'id':rid,**clean_reminder(x),'version':integer(x['version'],1,10**9)+1} for rid,x in identified(data['household_reminders'],300)]
+    if 'vehicles' in data:
+        from .vehicles import clean_vehicle,clean_fueling,clean_service,MAX_VEHICLES,MAX_FUELINGS,MAX_SERVICES
+        out['vehicles']=[{'id':rid,'version':integer(x.get('version',1),1,10**9),**clean_vehicle(out,x)} for rid,x in identified(data['vehicles'],MAX_VEHICLES)]
+        by_id={v['id']:v for v in out['vehicles']}
+        out['fuelings']=[]
+        for rid,x in identified(data.get('fuelings',[]),MAX_FUELINGS):
+            check(x.get('vehicle') in by_id)
+            entry={'id':rid,'version':integer(x.get('version',1),1,10**9),'client_id':txt(x.get('client_id') or rid,64,True),**clean_fueling(out,x,by_id[x['vehicle']])}
+            if x.get('remote_id'): entry['remote_id']=txt(str(x['remote_id']),40,True)
+            out['fuelings'].append(entry)
+        out['vehicle_services']=[]
+        for rid,x in identified(data.get('vehicle_services',[]),MAX_SERVICES):
+            check(x.get('vehicle') in by_id)
+            item={'id':rid,'version':integer(x.get('version',1),1,10**9),**clean_service(out,x,by_id[x['vehicle']])}
+            item['history']=[{'date':day(h['date']).isoformat(),'odometer':h.get('odometer') if isinstance(h.get('odometer'),int) else None,'by':txt(h.get('by',''),100)} for h in rows(x.get('history',[]),20)]
+            out['vehicle_services'].append(item)
     if scope=='all':
         # Restoring a backup must not opt another installation into HA history.
         out['settings']['progress_ha']=False

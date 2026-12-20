@@ -1079,7 +1079,7 @@ function workspaceSidebar(p,t,main,demo=false){
  const group=(title,keys)=>{const buttons=keys.map(item).filter(Boolean);if(buttons.length){const h=el(p,'div',title);h.className='workspace-sidebar-label';inner.append(h,...buttons)}};
  group(t('Alltag','Everyday'),['dashboard','my-tasks',demo?'tasks':'catalog',demo?'calendar':'week','search','notifications']);
  group(t('Küche & Einkauf','Kitchen & shopping'),['shopping','meals','recipes','pantry']);
- group(t('Zuhause','Home'),['maintenance','projects','inventory','finance']);
+ group(t('Zuhause','Home'),['maintenance','projects','inventory','vehicles','finance']);
  group(t('Familie','Family'),['family','people-view','challenges','rewards','stats']);
  group(t('Meine Seiten','My pages'),[...items.keys()].filter(k=>k.startsWith('mypage')));
  group(t('Verwaltung','Manage'),['edit-ai']);

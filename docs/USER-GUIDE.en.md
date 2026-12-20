@@ -435,6 +435,18 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 
 **Maintenance by counter (from 0.60.0):** If a maintenance item is linked to an HA entity, such as heat pump operating hours or dishwasher cycles, also enter “due every … units”. The field appears once an entity is chosen. From 0.61.0 the value at saving is the starting point if the entity reports a number; otherwise the first later reading. Changing the entity starts counting again. When the threshold is reached, the item becomes due today, once. A lower reading counts as a reset. Completing it stores the current reading; the list shows “Counter since last maintenance: 87 / 100”. You can always change the date yourself.
 
+### Vehicles & fuel log (from 0.84.0)
+
+Turn on **Vehicles & fuel log** under **Settings → Modules**. **Vehicles** then appears under Home.
+
+- **Add a vehicle:** name, number plate and fuel (petrol, diesel, electric, LPG, CNG, hydrogen). Optionally pick an odometer sensor from Home Assistant, for example from your car maker's integration. Alltagshub then shows the odometer live.
+- **Add a fuel up:** date, odometer, quantity, amount, full or partial fill, optionally station and note. Consumption is calculated from full tank to full tank. Partial fills count towards the next full fill. Mark a vehicle's first fill as **First fill**. The card shows odometer, average consumption, cost of the last twelve months and average price.
+- **Maintenance:** templates for oil change, service inspection, roadworthiness test, tyre change and brake fluid. Each item can be due by months, kilometres or both. The next due date follows from the last time it was done. Up to 30 days or 1,000 km before, it shows **Due soon**, after that **Overdue**. Due items also appear under **Notifications**. **Done** takes today's date and the current odometer.
+- **Finance:** With the finance module on, turn on **Also book fuel ups in a finance book** per vehicle. When you add a fuel up you pick one of your finance books; it is booked there as an expense in the category Car.
+- **Permissions:** All household members can add fuel ups and mark maintenance as done. Adding vehicles, editing and deleting entries is for administrators.
+
+**Spritmonitor (optional):** Under the vehicle, **Spritmonitor** opens the connection. You need your personal token from the Spritmonitor **Password** page and, as long as Alltagshub has no application ID of its own, an application ID from Spritmonitor. The token is stored only in Home Assistant, never in backups. Then link your Alltagshub vehicle to a Spritmonitor vehicle and tank. **Sync now** fetches up to 500 fuel ups from Spritmonitor and sends new fuel ups from Alltagshub there. No duplicates are created, not even on retries. Edits and deletions are not synced.
+
 ## 8. Reminders and notifications
 
 Home → Notifications shows due and upcoming items for up to 30 days where underlying schedule data is available. Create a reminder with title, date and optional time. Reopen completed reminders if necessary. Enable optional tablet hints; exact times use HA's timezone. Hints appear only while Alltagshub is open; no built-in push service. Configure HA task notifications separately.

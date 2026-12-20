@@ -60,6 +60,8 @@ from homeassistant.helpers import issue_registry as ir
 ISSUE_KEYS=('ai_entity_missing_text','ai_entity_missing_image','collection_calendar_missing','device_link_missing')
 from .maintenance import change_maintenance,counter_baselines,counter_update,item_by_id,unlink_rooms
 from .organization import ACTIONS as organization_actions,change_organization,unlink_inventory_rooms,elapsed_timers
+from .vehicles import ACTIONS as vehicle_actions,MEMBER_ACTIONS as vehicle_member_actions,change_vehicles,import_remote,pending_push,push_params,link_defaults
+from . import spritmonitor as sm
 from .backup import Backup,create_archive,read_archive,install_media,commit_archive_restore,finish_archive_restore
 from . import settings_recovery
 from .dashboard import clean_layout,user_layout
@@ -123,7 +125,7 @@ def fire_changes(hass,before,after,source):
 
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     async def log_care(call):
         await async_log_care(hass,call)
     async def authorize_action(call,rt):
@@ -333,6 +335,8 @@ async def async_setup_entry(hass,entry):
     bank_data=await bank_store.async_load()
     if not eb.valid_store(bank_data): bank_data=eb.initial()
     mealie_store=Store(hass,1,DOMAIN+'_mealie_sync',private=True)
+    spritmonitor_store=Store(hass,1,DOMAIN+'_spritmonitor',private=True)
+    spritmonitor_config=await spritmonitor_store.async_load() or {}
     mealie_config=await mealie_store.async_load() or {}
     journal_store=Store(hass,1,DOMAIN+'_cooking_journal')
     journals=await journal_store.async_load() or {}
@@ -349,7 +353,7 @@ async def async_setup_entry(hass,entry):
         _LOGGER.warning('Alltagshub personal layout history invalid; existing history preserved')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'spritmonitor_store':spritmonitor_store,'spritmonitor':spritmonitor_config if isinstance(spritmonitor_config,dict) else {},'spritmonitor_lock':asyncio.Lock(),'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source,with_media=False,guard=None,*,in_executor=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -803,7 +807,7 @@ async def ws_change(hass,connection,msg):
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive','maintenance_delete')
     budget_actions=('shopping_budget_set','shopping_spend_add','shopping_spend_delete')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
-    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add',*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add',*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions,*vehicle_member_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -855,6 +859,17 @@ async def ws_change(hass,connection,msg):
                     existing={m['id'] for m in previous.get('meals',[])}
                     dates={r['date'] for r in data['meals'] if r['id'] not in existing}
                     record_meal_plans(data,today,dates)
+            elif action in vehicle_actions:
+                if not preferences(data)['vehicles_enabled']: raise ValueError('Fahrzeuge sind deaktiviert.')
+                if action in ('vehicle_add','vehicle_edit') and payload.get('odometer_entity'):
+                    user=await hass.auth.async_get_user(connection.user.id); entity=payload['odometer_entity']
+                    if not user or not isinstance(entity,str) or hass.states.get(entity) is None or not user.permissions.check_entity(entity,POLICY_READ): raise ValueError('Kilometerstand-Sensor nicht verfügbar.')
+                change_vehicles(data,payload,today,connection.user.name or '')
+                for vehicle in data.get('vehicles',[]):
+                    state=getattr(hass.states.get(vehicle.get('odometer_entity') or ''),'state',None)
+                    try: value=int(float(state))
+                    except (TypeError,ValueError): continue
+                    if 0<=value<=5_000_000: vehicle['reported_odometer']=value
             elif action in maintenance_actions:
                 if not preferences(data)['maintenance_enabled']: raise ValueError('Hauswartung ist deaktiviert.')
                 change_maintenance(data,payload,today,connection.user.name or '')
@@ -1358,6 +1373,74 @@ async def ws_maintenance_history(hass,connection,msg):
             item=item_by_id(rt['data'],msg['payload'].get('id'))
             connection.send_result(msg['id'],{'items':list(reversed(item['history'])),'total':item['history_count']})
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err))
+
+@websocket_api.websocket_command({'type':'haushalt_planer/spritmonitor',vol.Optional('session'):str,'payload':dict})
+@websocket_api.async_response
+async def ws_spritmonitor(hass,connection,msg):
+    """Optional Spritmonitor link for the fuel log. Administrators only; the token stays in a private HA store."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    payload=msg['payload']; action=payload.get('action')
+    profile=await authorize(hass,rt,connection,msg,'spritmonitor')
+    if profile is None: return
+    if not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Administrator erforderlich.'); return
+    if not preferences(rt['data'])['vehicles_enabled']: connection.send_error(msg['id'],'invalid_input','Fahrzeuge sind deaktiviert.'); return
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+    session=async_get_clientsession(hass); cfg=rt['spritmonitor']
+    async def save(next_cfg):
+        rt['spritmonitor']=next_cfg; await rt['spritmonitor_store'].async_save(next_cfg)
+    try:
+        if action=='status': connection.send_result(msg['id'],sm.public_status(cfg)); return
+        if action=='configure':
+            protected=bool(rt['data'].get('settings',{}).get('password_hash'))
+            if not rt['access'].allowed(connection.user,payload.get('token_unlock'),protected): raise ValueError('Einstellungen sind gesperrt.')
+            next_cfg=sm.clean_config(payload,connection.user.id)
+            await sm.remote_vehicles(session,next_cfg)
+            await save(next_cfg); connection.send_result(msg['id'],sm.public_status(next_cfg)); return
+        if action=='disable':
+            await save({}); connection.send_result(msg['id'],sm.public_status({})); return
+        if not cfg.get('token'): raise ValueError('Spritmonitor ist nicht verbunden.')
+        if action=='vehicles':
+            connection.send_result(msg['id'],{'vehicles':await sm.remote_vehicles(session,cfg)}); return
+        vehicle_id=payload.get('vehicle')
+        local=next((v for v in rt['data'].get('vehicles',[]) if v['id']==vehicle_id),None)
+        if local is None: raise ValueError('Fahrzeug nicht gefunden.')
+        if action in ('link','unlink'):
+            link={}
+            if action=='link':
+                remote=payload.get('remote_vehicle'); tank=payload.get('tank')
+                if type(remote) is not int or type(tank) is not int: raise ValueError('Bitte Fahrzeug und Tank wählen.')
+                sample=await sm.remote_fuelings(session,cfg,remote,tank,limit=50)
+                link={'vehicle':remote,'tank':tank,**link_defaults(local['fuel'],sample)}
+            def mutate(data,today):
+                item=next(v for v in data['vehicles'] if v['id']==vehicle_id)
+                from .vehicles import clean_link
+                item['spritmonitor']=clean_link(link); item['version']+=1
+                return item['spritmonitor']
+            await rt['apply'](mutate,'app'); connection.send_result(msg['id'],sm.public_status(cfg)); return
+        if action=='sync':
+            if rt['spritmonitor_lock'].locked(): raise ValueError('Abgleich läuft bereits.')
+            async with rt['spritmonitor_lock']:
+                link=local.get('spritmonitor') or {}
+                if not link: raise ValueError('Fahrzeug ist nicht mit Spritmonitor verknüpft.')
+                rows=await sm.remote_fuelings(session,cfg,link['vehicle'],link['tank'])
+                imported=await rt['apply'](lambda data,today:import_remote(data,vehicle_id,rows,today),'import',in_executor=True)
+                sent=0;failed=0
+                for entry in pending_push(rt['data'],vehicle_id)[:50]:
+                    before=[f['odometer'] for f in rt['data'].get('fuelings',[]) if f['vehicle']==vehicle_id and f['odometer']<entry['odometer']]
+                    try: remote_id=await sm.add_fueling(session,cfg,link['vehicle'],link['tank'],push_params(entry,link,max(before) if before else None))
+                    except sm.SpritmonitorError: failed+=1; continue
+                    def mark(data,today,entry_id=entry['id'],rid=remote_id):
+                        row=next((f for f in data.get('fuelings',[]) if f['id']==entry_id),None)
+                        if row is not None: row['remote_id']=rid
+                    await rt['apply'](mark,'app'); sent+=1
+                report={'imported':imported,'sent':sent,'failed':failed}
+                await save({**cfg,'last_run':dt_util.now().isoformat(),'report':report})
+            connection.send_result(msg['id'],report); return
+        raise ValueError('Unbekannte Aktion.')
+    except sm.SpritmonitorError as err: connection.send_error(msg['id'],'spritmonitor',str(err))
+    except (ValueError,TypeError,KeyError) as err: connection.send_error(msg['id'],'invalid_input',str(err))
+    except (ClientError,OSError,asyncio.TimeoutError): connection.send_error(msg['id'],'spritmonitor','Spritmonitor ist nicht erreichbar.')
 
 @websocket_api.websocket_command({'type':'haushalt_planer/backup',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response

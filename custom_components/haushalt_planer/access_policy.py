@@ -14,7 +14,7 @@ from .family_focus import personal_week
 
 ROLES=("legacy","member","child","guest","kiosk","display","blocked")
 RESTRICTED=frozenset(("child","guest","kiosk","display","blocked"))
-SHARED_ACTIONS=frozenset(("toggle","task_add","absence_add","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
+SHARED_ACTIONS=frozenset(("fuel_add","vehicle_service_done","toggle","task_add","absence_add","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
     "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard","pantry_thaw_reminder","pantry_inventory",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield","recipe_cooked","recipe_cook_consume","recipe_bulk_edit","recipe_cookbook_add","recipe_cookbook_delete","recipe_food_add","recipe_food_edit","recipe_food_merge",
@@ -22,9 +22,9 @@ SHARED_ACTIONS=frozenset(("toggle","task_add","absence_add","shopping_budget_set
     "list_add","list_edit","list_delete","store_add","store_edit","store_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_cancel","timer_ack"))
-ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog","family_absence_add","overdue_recover"))
+ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog","family_absence_add","overdue_recover","vehicle_add","vehicle_edit","vehicle_delete","fuel_edit","fuel_delete","vehicle_service_add","vehicle_service_edit","vehicle_service_delete"))
 SHARED_ENDPOINTS=frozenset(("get","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","calendar_plan","ai_draft","wall","import","bank"))
-ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup"))
+ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup","spritmonitor"))
 LIMITED_ACTIONS={
     "child":frozenset(("toggle","checklist_toggle","self_assign","shopping_add","shopping_toggle")),
     "guest":frozenset(("shopping_add","shopping_toggle")),

@@ -435,6 +435,18 @@ Fehlt ein Rezeptbild, bleibt die Rezeptkarte benutzbar. Auch eine ausgewählte s
 
 **Wartung nach Zählerstand (ab 0.60.0):** Ist eine Wartung mit einer HA-Entität verknüpft, etwa Betriebsstunden einer Wärmepumpe oder Spülgänge, trägst du zusätzlich „fällig alle … Einheiten“ ein. Das Feld erscheint, sobald eine Entität gewählt ist. Ab 0.61.0 gilt der Wert beim Speichern als Startpunkt, sofern die Entität eine Zahl liefert; sonst der erste spätere Wert. Wechselst du die Entität, beginnt die Zählung neu. Ist die Schwelle erreicht, wird die Wartung einmal auf heute fällig. Ein kleinerer Wert gilt als Zurücksetzen. Beim Erledigen merkt sich Alltagshub den aktuellen Zählerstand; die Liste zeigt „Zähler seit letzter Wartung: 87 / 100“. Das Datum kannst du jederzeit selbst ändern.
 
+### Fahrzeuge & Tankbuch (ab 0.84.0)
+
+Schalte unter **Einstellungen → Module** den Schalter **Fahrzeuge & Tankbuch** ein. Danach steht **Fahrzeuge** im Bereich Zuhause.
+
+- **Fahrzeug anlegen:** Name, Kennzeichen und Antrieb (Benzin, Diesel, Strom, Autogas, Erdgas, Wasserstoff). Optional wählst du einen Kilometerstand-Sensor aus Home Assistant, zum Beispiel von der Hersteller-Integration deines Autos. Dann zeigt Alltagshub den Kilometerstand live.
+- **Tankung erfassen:** Datum, Kilometerstand, Menge, Betrag, Volltank oder Teilbetankung, optional Tankstelle und Notiz. Den Verbrauch berechnet Alltagshub von Volltank zu Volltank. Teilbetankungen zählen zur nächsten Volltankung. Die erste Tankung eines Fahrzeugs markierst du als **Erste Tankung**. Die Karte zeigt Kilometerstand, Durchschnittsverbrauch, Kosten der letzten zwölf Monate und den Durchschnittspreis.
+- **Wartung:** Vorlagen für Ölwechsel, Inspektion, Hauptuntersuchung, Reifenwechsel und Bremsflüssigkeit. Jeder Punkt kann nach Monaten, Kilometern oder beidem fällig werden. Der nächste Termin ergibt sich aus der letzten Erledigung. Bis 30 Tage oder 1.000 km vorher heißt er **Bald fällig**, danach **Überfällig**. Fällige Punkte erscheinen auch unter **Benachrichtigungen**. **Erledigt** übernimmt das heutige Datum und den aktuellen Kilometerstand.
+- **Finanzen:** Ist das Finanzmodul an, kannst du pro Fahrzeug **Tankungen auch im Finanzbuch buchen** einschalten. Beim Erfassen wählst du dann eines deiner Finanzbücher; die Tankung wird dort als Ausgabe mit der Kategorie Auto gebucht.
+- **Rechte:** Alle Haushaltsmitglieder können Tankungen erfassen und Wartungen als erledigt markieren. Fahrzeuge anlegen, Einträge bearbeiten und löschen dürfen Administratoren.
+
+**Spritmonitor (optional):** Unter dem Fahrzeug öffnet **Spritmonitor** die Verbindung. Du brauchst deinen persönlichen Token von der Spritmonitor-Seite **Passwort** und, solange Alltagshub keine eigene App-ID hat, eine App-ID von Spritmonitor. Der Token wird nur in Home Assistant gespeichert, nicht in Sicherungen. Danach verknüpfst du dein Alltagshub-Fahrzeug mit Fahrzeug und Tank bei Spritmonitor. **Jetzt abgleichen** holt bis zu 500 Tankungen von Spritmonitor und schickt neue Tankungen aus Alltagshub dorthin. Doppelte Einträge entstehen nicht, auch nicht bei Wiederholungen. Änderungen und Löschungen werden nicht abgeglichen.
+
 ## 8. Erinnerungen und Benachrichtigungen
 
 Haushalt → Benachrichtigungen zeigt fällige Einträge und kommende Einträge bis zu 30 Tage, soweit die zugrunde liegenden Planungsdaten vorliegen. Neue Erinnerung mit Titel, Datum und optionaler Uhrzeit anlegen. Erledigte Erinnerungen lassen sich wieder öffnen. Optional Tablet-Hinweise einschalten; die genaue Uhrzeit orientiert sich an der HA-Zeitzone. Die Hinweise erscheinen nur bei geöffnetem Alltagshub, kein eigener Push-Dienst. Für HA-Erinnerungen an Aufgaben die gesonderte Benachrichtigungskonfiguration verwenden.

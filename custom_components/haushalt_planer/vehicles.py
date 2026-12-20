@@ -1,0 +1,298 @@
+"""Vehicles: fuel log and car maintenance by date or odometer.
+
+Everything is stored locally with the household data. The optional Spritmonitor
+link only adds the remote ids needed to import fuel ups and send new ones once.
+"""
+from datetime import date, timedelta
+from uuid import uuid4
+import re
+
+MAX_VEHICLES=10
+MAX_FUELINGS=3000
+MAX_SERVICES=60
+FUELS=('petrol','diesel','electric','lpg','cng','hydrogen','other')
+UNITS={'petrol':'l','diesel':'l','electric':'kWh','lpg':'l','cng':'kg','hydrogen':'kg','other':'l'}
+FILLS=('full','partial','first')
+ACTIONS=('vehicle_add','vehicle_edit','vehicle_delete','fuel_add','fuel_edit','fuel_delete',
+         'vehicle_service_add','vehicle_service_edit','vehicle_service_done','vehicle_service_delete')
+MEMBER_ACTIONS=('fuel_add','vehicle_service_done')
+SERVICE_TEMPLATES={
+    'oil':('Ölwechsel','Oil change',12,15000),
+    'inspection':('Inspektion','Service inspection',24,30000),
+    'mot':('Hauptuntersuchung (TÜV)','Roadworthiness test',24,0),
+    'tyres':('Reifenwechsel','Tyre change',6,0),
+    'brake_fluid':('Bremsflüssigkeit','Brake fluid',24,0),
+}
+ENTITY=re.compile(r'^sensor\.[a-z0-9_]+$')
+
+
+def txt(v,n,required=False):
+    if v is None: v=''
+    if not isinstance(v,str) or len(v)>n or required and not v.strip(): raise ValueError('Ungültiger Text.')
+    return v.strip()
+
+def day(v,required=False):
+    v=txt(v,10,required)
+    if not v: return ''
+    d=date.fromisoformat(v)
+    if d.isoformat()!=v or not 1990<=d.year<=2200: raise ValueError('Ungültiges Datum.')
+    return v
+
+def number(v,low,high,required=True,integer=False):
+    if v in (None,'') and not required: return None
+    if type(v) is bool or not isinstance(v,(int,float)) or v!=v: raise ValueError('Ungültige Zahl.')
+    if integer and int(v)!=v: raise ValueError('Ungültige Zahl.')
+    if not low<=v<=high: raise ValueError('Zahl außerhalb des Bereichs.')
+    return int(v) if integer else round(float(v),3)
+
+def flag(v):
+    if type(v) is not bool: raise ValueError('Ungültiger Schalter.')
+    return v
+
+def version(v):
+    if type(v) is not int or not 1<=v<=10**9: raise ValueError('Ungültige Version.')
+    return v
+
+def vehicles(data): return data.setdefault('vehicles',[])
+def fuelings(data): return data.setdefault('fuelings',[])
+def services(data): return data.setdefault('vehicle_services',[])
+
+def find(items,ident,label):
+    item=next((x for x in items if x.get('id')==ident),None)
+    if item is None: raise ValueError(label+' nicht gefunden.')
+    return item
+
+def clean_link(value):
+    if not value: return {}
+    if not isinstance(value,dict): raise ValueError('Ungültige Spritmonitor-Verknüpfung.')
+    out={'vehicle':number(value.get('vehicle'),1,10**12,integer=True),'tank':number(value.get('tank'),1,10**6,integer=True)}
+    for key,high in (('fuelsortid',1000),('quantityunitid',1000),('currencyid',1000)):
+        if value.get(key) is not None: out[key]=number(value.get(key),0,high,integer=True)
+    return out
+
+def clean_vehicle(data,p,current=None):
+    fuel=p.get('fuel','petrol')
+    if fuel not in FUELS: raise ValueError('Ungültige Antriebsart.')
+    entity=txt(p.get('odometer_entity',''),150)
+    if entity and not ENTITY.match(entity): raise ValueError('Bitte einen Kilometerstand-Sensor wählen.')
+    out={'name':txt(p.get('name'),60,True),'plate':txt(p.get('plate',''),20),'fuel':fuel,'unit':UNITS[fuel],
+         'odometer_entity':entity,'finance':flag(p.get('finance',False)),
+         'spritmonitor':clean_link(p.get('spritmonitor',current.get('spritmonitor',{}) if current else {}))}
+    start=number(p.get('start_odometer'),0,5_000_000,required=False,integer=True)
+    if start is not None: out['start_odometer']=start
+    return out
+
+def clean_fueling(data,p,vehicle):
+    fill=p.get('fill','full')
+    if fill not in FILLS: raise ValueError('Ungültige Tankart.')
+    out={'vehicle':vehicle['id'],'date':day(p.get('date'),True),'odometer':number(p.get('odometer'),0,5_000_000,integer=True),
+         'quantity':number(p.get('quantity'),0.01,10_000),'price_cents':number(p.get('price_cents'),0,10_000_000,integer=True),
+         'fill':fill,'station':txt(p.get('station',''),80),'note':txt(p.get('note',''),300)}
+    return out
+
+def clean_service(data,p,vehicle):
+    months=number(p.get('interval_months',0),0,120,integer=True)
+    km=number(p.get('interval_km',0),0,500_000,integer=True)
+    out={'vehicle':vehicle['id'],'title':txt(p.get('title'),80,True),'interval_months':months,'interval_km':km,
+         'last_date':day(p.get('last_date','')),'last_odometer':number(p.get('last_odometer'),0,5_000_000,required=False,integer=True),
+         'next_date':day(p.get('next_date','')),'next_odometer':number(p.get('next_odometer'),0,5_000_000,required=False,integer=True),
+         'note':txt(p.get('note',''),300)}
+    template=p.get('template','')
+    if template:
+        if template not in SERVICE_TEMPLATES: raise ValueError('Unbekannte Vorlage.')
+        out['template']=template
+    return schedule(out)
+
+def add_months(value,months):
+    d=date.fromisoformat(value); month=d.month-1+months; year=d.year+month//12; month=month%12+1
+    last=[31,29 if year%4==0 and (year%100 or year%400==0) else 28,31,30,31,30,31,31,30,31,30,31][month-1]
+    return date(year,month,min(d.day,last)).isoformat()
+
+def schedule(item):
+    """Next due date and odometer follow from the last service unless set by hand."""
+    if item.get('last_date') and item['interval_months'] and not item.get('next_date'):
+        item['next_date']=add_months(item['last_date'],item['interval_months'])
+    if item.get('last_odometer') is not None and item['interval_km'] and item.get('next_odometer') is None:
+        item['next_odometer']=item['last_odometer']+item['interval_km']
+    return item
+
+def known_odometer(data,vehicle_id):
+    values=[f['odometer'] for f in fuelings(data) if f['vehicle']==vehicle_id]
+    vehicle=next((v for v in vehicles(data) if v['id']==vehicle_id),{})
+    values+=[x for x in (vehicle.get('start_odometer'),vehicle.get('reported_odometer')) if isinstance(x,int)]
+    return max(values) if values else None
+
+def change_vehicles(data,p,today,actor=''):
+    action=p.get('action')
+    if action=='vehicle_add':
+        if len(vehicles(data))>=MAX_VEHICLES: raise ValueError('Höchstens zehn Fahrzeuge.')
+        item={'id':uuid4().hex,'version':1,**clean_vehicle(data,p)}
+        vehicles(data).append(item); return item['id']
+    if action=='vehicle_edit':
+        item=find(vehicles(data),p.get('id'),'Fahrzeug')
+        if version(p.get('version'))!=item['version']: raise ValueError('Fahrzeug wurde geändert. Bitte neu laden.')
+        item.update(clean_vehicle(data,p,item)); item['version']+=1; return item['id']
+    if action=='vehicle_delete':
+        item=find(vehicles(data),p.get('id'),'Fahrzeug')
+        if p.get('confirmation')!='DELETE': raise ValueError('Löschen muss bestätigt werden.')
+        data['vehicles']=[v for v in vehicles(data) if v['id']!=item['id']]
+        data['fuelings']=[f for f in fuelings(data) if f['vehicle']!=item['id']]
+        data['vehicle_services']=[s for s in services(data) if s['vehicle']!=item['id']]
+        return item['id']
+    if action=='fuel_add':
+        vehicle=find(vehicles(data),p.get('vehicle'),'Fahrzeug')
+        if len(fuelings(data))>=MAX_FUELINGS: raise ValueError('Das Tankbuch ist voll.')
+        entry={'id':uuid4().hex,'version':1,'client_id':uuid4().hex,**clean_fueling(data,p,vehicle),'created_by':actor}
+        if entry['date']>(today+timedelta(days=1)).isoformat(): raise ValueError('Datum liegt in der Zukunft.')
+        fuelings(data).append(entry); return entry['id']
+    if action=='fuel_edit':
+        entry=find(fuelings(data),p.get('id'),'Tankung')
+        if version(p.get('version'))!=entry['version']: raise ValueError('Tankung wurde geändert. Bitte neu laden.')
+        vehicle=find(vehicles(data),entry['vehicle'],'Fahrzeug')
+        entry.update(clean_fueling(data,p,vehicle)); entry['version']+=1; return entry['id']
+    if action=='fuel_delete':
+        entry=find(fuelings(data),p.get('id'),'Tankung')
+        data['fuelings']=[f for f in fuelings(data) if f['id']!=entry['id']]; return entry['id']
+    if action=='vehicle_service_add':
+        vehicle=find(vehicles(data),p.get('vehicle'),'Fahrzeug')
+        if len(services(data))>=MAX_SERVICES: raise ValueError('Zu viele Wartungspunkte.')
+        item={'id':uuid4().hex,'version':1,**clean_service(data,p,vehicle)}
+        services(data).append(item); return item['id']
+    if action=='vehicle_service_edit':
+        item=find(services(data),p.get('id'),'Wartungspunkt')
+        if version(p.get('version'))!=item['version']: raise ValueError('Wartungspunkt wurde geändert. Bitte neu laden.')
+        vehicle=find(vehicles(data),item['vehicle'],'Fahrzeug')
+        item.update(clean_service(data,p,vehicle)); item['version']+=1; return item['id']
+    if action=='vehicle_service_done':
+        item=find(services(data),p.get('id'),'Wartungspunkt')
+        done_on=day(p.get('date',today.isoformat()),True)
+        odo=number(p.get('odometer'),0,5_000_000,required=False,integer=True)
+        if odo is None: odo=known_odometer(data,item['vehicle'])
+        item.update(last_date=done_on,last_odometer=odo,next_date='',next_odometer=None)
+        schedule(item)
+        history=item.setdefault('history',[]); history.append({'date':done_on,'odometer':odo,'by':actor}); del history[:-20]
+        item['version']+=1; return item['id']
+    if action=='vehicle_service_delete':
+        item=find(services(data),p.get('id'),'Wartungspunkt')
+        data['vehicle_services']=[s for s in services(data) if s['id']!=item['id']]; return item['id']
+    raise ValueError('Unbekannte Aktion.')
+
+
+def consumption(entries):
+    """Full-to-full consumption: quantity since the previous full fill over the distance between them."""
+    rows=sorted(entries,key=lambda f:(f['odometer'],f['date']))
+    out=[];last_full=None;pending=0.0;cost=0
+    for f in rows:
+        if last_full is not None:
+            pending+=f['quantity'];cost+=f['price_cents']
+        if f['fill']=='full':
+            if last_full is not None and f['odometer']>last_full['odometer']:
+                km=f['odometer']-last_full['odometer']
+                out.append({'id':f['id'],'km':km,'per_100':round(pending/km*100,2),'cost_per_100_cents':round(cost/km*100)})
+            last_full=f;pending=0.0;cost=0
+        elif f['fill']=='first':
+            last_full=f;pending=0.0;cost=0
+    return out
+
+def service_status(item,today,odometer):
+    days=(date.fromisoformat(item['next_date'])-today).days if item.get('next_date') else None
+    km=(item['next_odometer']-odometer) if item.get('next_odometer') is not None and odometer is not None else None
+    if (days is not None and days<0) or (km is not None and km<0): state='overdue'
+    elif (days is not None and days<=30) or (km is not None and km<=1000): state='soon'
+    else: state='ok'
+    return {'state':state,'days_left':days,'km_left':km}
+
+def vehicles_view(data,today):
+    out=[]
+    year_ago=(today-timedelta(days=365)).isoformat()
+    for v in vehicles(data):
+        entries=sorted((f for f in fuelings(data) if f['vehicle']==v['id']),key=lambda f:(f['date'],f['odometer']),reverse=True)
+        cons=consumption(entries)
+        odo=known_odometer(data,v['id'])
+        total_km=sum(c['km'] for c in cons)
+        avg=round(sum(c['per_100']*c['km'] for c in cons)/total_km,2) if total_km else None
+        year=[f for f in entries if f['date']>=year_ago]
+        qty=sum(f['quantity'] for f in entries)
+        svc=[{**{k:s.get(k) for k in ('id','version','title','interval_months','interval_km','last_date','last_odometer','next_date','next_odometer','note','template')},**service_status(s,today,odo)}
+             for s in services(data) if s['vehicle']==v['id']]
+        svc.sort(key=lambda s:({'overdue':0,'soon':1,'ok':2}[s['state']],s.get('next_date') or '9999'))
+        link=v.get('spritmonitor') or {}
+        out.append({**{k:v.get(k) for k in ('id','version','name','plate','fuel','unit','odometer_entity','finance','start_odometer')},
+            'spritmonitor':{'vehicle':link.get('vehicle'),'tank':link.get('tank')} if link else {},
+            'odometer':odo,'average_per_100':avg,'year_cost_cents':sum(f['price_cents'] for f in year),
+            'average_price_cents':round(sum(f['price_cents'] for f in entries)/qty) if qty else None,
+            'fuelings':[{**{k:f.get(k) for k in ('id','version','date','odometer','quantity','price_cents','fill','station','note')},'synced':bool(f.get('remote_id')),
+                         **next(({'per_100':c['per_100']} for c in cons if c['id']==f['id']),{})} for f in entries[:100]],
+            'fueling_count':len(entries),'services':svc})
+    return out
+
+def due_services(data,today):
+    """Due and overdue car maintenance for hints and notifications."""
+    rows=[]
+    for v in vehicles_view(data,today):
+        for s in v['services']:
+            if s['state']!='ok': rows.append({'vehicle':v['name'],'vehicle_id':v['id'],**s})
+    return rows
+
+
+# Spritmonitor mapping. The API answers DD.MM.YYYY dates and plain numbers.
+def remote_date(value):
+    m=re.fullmatch(r'(\d{1,2})\.(\d{1,2})\.(\d{4})',str(value or '').strip())
+    if m: return date(int(m.group(3)),int(m.group(2)),int(m.group(1))).isoformat()
+    return day(str(value or '')[:10],True)
+
+def remote_number(row,*keys):
+    for key in keys:
+        value=row.get(key)
+        if isinstance(value,(int,float)) and not isinstance(value,bool): return value
+        if isinstance(value,str):
+            try: return float(value.replace(',','.'))
+            except ValueError: continue
+    return None
+
+def import_remote(data,vehicle_id,rows,today):
+    """Add remote fuel ups that are not yet stored. Returns the number of new entries."""
+    vehicle=find(vehicles(data),vehicle_id,'Fahrzeug')
+    known={str(f.get('remote_id')) for f in fuelings(data) if f.get('remote_id')}
+    added=0
+    for row in rows[:1000]:
+        if not isinstance(row,dict) or row.get('id') in (None,'') or str(row['id']) in known: continue
+        try:
+            odo=remote_number(row,'odometer'); qty=remote_number(row,'quantity'); price=remote_number(row,'price','cost','costs')
+            kind=str(row.get('type','full'))
+            if kind=='invalid' or odo is None or qty is None: continue
+            entry={'id':uuid4().hex,'version':1,'client_id':uuid4().hex,'remote_id':str(row['id']),'vehicle':vehicle['id'],
+                   'date':remote_date(row.get('date')),'odometer':int(odo),'quantity':round(float(qty),3),
+                   'price_cents':int(round((price or 0)*100)),'fill':'partial' if kind=='notfull' else 'first' if kind=='first' else 'full',
+                   'station':txt(str(row.get('stationname') or row.get('location') or '')[:80],80),'note':txt(str(row.get('note') or '')[:300],300),'created_by':'spritmonitor'}
+        except (ValueError,TypeError): continue
+        if len(fuelings(data))>=MAX_FUELINGS: break
+        fuelings(data).append(entry); known.add(entry['remote_id']); added+=1
+    return added
+
+def pending_push(data,vehicle_id):
+    return [f for f in fuelings(data) if f['vehicle']==vehicle_id and not f.get('remote_id')]
+
+def push_params(entry,link,previous_odometer=None):
+    """Query parameters for adding a fuel up; the client id makes a retry store it only once."""
+    y,m,d=entry['date'].split('-')
+    params={'date':f'{d}.{m}.{y}','type':{'full':'full','partial':'notfull','first':'first'}[entry['fill']],
+            'odometer':str(entry['odometer']),'quantity':str(entry['quantity']),'price':f"{entry['price_cents']/100:.2f}",
+            'clientid':entry['client_id']}
+    if previous_odometer is not None and entry['odometer']>previous_odometer: params['trip']=str(entry['odometer']-previous_odometer)
+    for key in ('fuelsortid','quantityunitid','currencyid'):
+        if link.get(key) is not None: params[key]=str(link[key])
+    if entry.get('station'): params['stationname']=entry['station']
+    if entry.get('note'): params['note']=entry['note']
+    return params
+
+def link_defaults(fuel,rows):
+    """Fuel sort, unit and currency from the newest remote fuel up, else sensible defaults."""
+    for row in rows or []:
+        if isinstance(row,dict) and row.get('fuelsortid') is not None:
+            out={}
+            for key in ('fuelsortid','quantityunitid','currencyid'):
+                value=remote_number(row,key)
+                if value is not None: out[key]=int(value)
+            if out: return out
+    return {'diesel':{'fuelsortid':1,'quantityunitid':1,'currencyid':0},'electric':{'fuelsortid':19,'quantityunitid':5,'currencyid':0}}.get(fuel,{'fuelsortid':6,'quantityunitid':1,'currencyid':0})
