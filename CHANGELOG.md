@@ -2,6 +2,28 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.82.1
+
+Calmer screens: lighter buttons, a tidier calendar and clearer task and progress pages.
+
+### Improved
+
+- **Buttons:** Secondary actions now have a thin outline instead of a grey fill. The filled button stays the main action.
+- **Calendar:** Only Week, Month and List remain in the switcher. By source, People, Free time, Transport and Plan tasks moved to Filters → More views. Refresh and Calendar settings sit in one ellipsis menu, and the next school break and holiday take one quiet line.
+- **My tasks and All tasks:** All actions share one row, with + Task last. The button to All tasks is called All tasks again, and the planning settings button is called Planning rules.
+- **Overdue tasks:** A small Catch up button replaces the large Overdue label.
+- **Plan tasks:** Tabs scroll in one row, the window closes with an × and the main action is filled.
+- **Help & tutorials:** The outdated New in 0.79.1 tour is gone. What changed in each version stays in the changelog.
+- **Milestones & history:** Next milestone and streak show as two tiles, and milestones, credits and history open as a tidy list.
+
+### Fixed
+
+- **Settings:** The Progress block under Modules no longer shows a stray frame around its fields.
+
+### Under the hood
+
+- Translations for the new texts in all nine languages.
+
 ## 0.82.0
 
 A small way to help Alltagshub grow: a star on GitHub, right from the settings.

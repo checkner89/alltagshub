@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.82.0-115e55" alt="Version 0.82.0">
+<img src="https://img.shields.io/badge/Version-0.82.1-115e55" alt="Version 0.82.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -75,7 +75,7 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-tour-en.jpg" width="100%" alt="Guided tour with a practice task on a laptop and the tutorial center on a phone"></p>
 
-**Guided tour.** New to Alltagshub, or someone new in the household? The guided tour walks you through the real interface step by step and highlights what matters on each page. You create and tick off a practice task, and your real lists, finances and points stay exactly as they are. Back, Skip and Pause are always there, and next time the tour picks up where you left off. More tours cover the kitchen, tasks and home, family, finances, the wall display and what is new in each version, and only show up for features you actually use. Kids get their own small practice mission. Open everything again any time through the ellipsis menu → Help & tutorials. Help & tutorials also includes a locally searchable FAQ with topics and keywords.
+**Guided tour.** New to Alltagshub, or someone new in the household? The guided tour walks you through the real interface step by step and highlights what matters on each page. You create and tick off a practice task, and your real lists, finances and points stay exactly as they are. Back, Skip and Pause are always there, and next time the tour picks up where you left off. More tours cover the kitchen, tasks and home, family, finances and the wall display, and only show up for features you actually use. Kids get their own small practice mission. Open everything again any time through the ellipsis menu → Help & tutorials. Help & tutorials also includes a locally searchable FAQ with topics and keywords.
 
 ## Why Alltagshub
 

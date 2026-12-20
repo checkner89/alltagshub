@@ -26,8 +26,8 @@ const COPY={
   progress:['Jede kleine Aufgabe zählt.','Hubits, Wochenziele und Belohnungen. Wenn ihr mögt.'],
   kids:['Eigene Ansichten für Kinder und Teens.','Kleine Schritte, große Freude.'],
   values:['Privat. Lokal. Kostenlos.',['Home Assistant','9 Sprachen','Open Source']],
-  outro:['Kostenlos auf GitHub','Gib uns einen Stern ★'],
-  voice:['Alltagshub. Ein Zuhause, ein Plan.','Fünf Apps, Zettel am Kühlschrank, und keiner weiß, wer dran war?','Mit Alltagshub sieht jeder, was heute ansteht.','Aufgaben werden fair verteilt und hängen gut sichtbar an der Wand.','Der Essensplan füllt die Einkaufsliste von selbst.','Jede erledigte Aufgabe bringt Hubits, wenn ihr mögt.','Und Kinder und Teens bekommen ihre eigene Ansicht.','Alles bleibt privat in deinem Home Assistant. Kostenlos.','Alltagshub. Jetzt auf GitHub.'],
+  outro:['Kostenlos für Home Assistant','Ein Zuhause. Ein Plan.'],
+  voice:['Alltagshub. Ein Zuhause, ein Plan.','Fünf Apps, Zettel am Kühlschrank, und keiner weiß, wer dran war?','Mit Alltagshub sieht jeder, was heute ansteht.','Aufgaben werden fair verteilt und hängen gut sichtbar an der Wand.','Der Essensplan füllt die Einkaufsliste von selbst.','Jede erledigte Aufgabe bringt Hubits, wenn ihr mögt.','Und Kinder und Teens bekommen ihre eigene Ansicht.','Alles bleibt privat in deinem Home Assistant. Kostenlos.','Alltagshub. Kostenlos für Home Assistant.'],
  },
  en:{
   intro:['One home. One plan.','The family hub for Home Assistant.'],
@@ -38,8 +38,8 @@ const COPY={
   progress:['Every little task counts.','Hubits, weekly goals and rewards. If you like.'],
   kids:['Views made for kids and teens.','Small steps, big smiles.'],
   values:['Private. Local. Free.',['Home Assistant','9 languages','Open source']],
-  outro:['Free on GitHub','Give us a star ★'],
-  voice:['Alltagshub. One home, one plan.','Five apps, notes on the fridge, and nobody knows whose turn it was?','With Alltagshub, everyone sees what is due today.','Chores are shared fairly and shown on the wall.','The meal plan fills the shopping list by itself.','Every finished task earns Hubits, if you like.','And kids and teens get a view of their own.','Everything stays private in your Home Assistant. Free.','Alltagshub. Now on GitHub.'],
+  outro:['Free for Home Assistant','One home. One plan.'],
+  voice:['Alltagshub. One home, one plan.','Five apps, notes on the fridge, and nobody knows whose turn it was?','With Alltagshub, everyone sees what is due today.','Chores are shared fairly and shown on the wall.','The meal plan fills the shopping list by itself.','Every finished task earns Hubits, if you like.','And kids and teens get a view of their own.','Everything stays private in your Home Assistant. Free.','Alltagshub. Free for Home Assistant.'],
  },
 };
 // Scene list: [key, seconds, layout, screens]
@@ -89,7 +89,7 @@ ${SCENES.map(([key,,layout,screens],i)=>{
   if(key==='intro')return `<section class="scene" data-i="${i}"><div class="card"><img class="a1" src="${logo}"><div class="name a1">Alltagshub</div><h1 class="a2">${c[0]}</h1><p class="a3">${c[1]}</p></div></section>`;
   if(key==='problem')return `<section class="scene" data-i="${i}"><div class="card"><h1 class="a1 big">${c[0]}</h1><p class="a3" style="font-size:52px;color:#2b2620;font-weight:700;margin-top:40px">${c[1]}</p></div></section>`;
   if(key==='values')return `<section class="scene" data-i="${i}"><div class="card"><h1 class="a1">${c[0]}</h1><div class="chips a3">${c[1].map(x=>`<span>${x}</span>`).join('')}</div></div></section>`;
-  return `<section class="scene" data-i="${i}"><div class="card"><img class="a1" src="${logo}"><div class="name a1">Alltagshub</div><h1 class="a2" style="font-size:80px">${c[0]}</h1><div class="url a2">github.com/checkner89/alltagshub</div><div class="star a3">${c[1]}</div><p class="a3" style="font-size:30px">${COPY[lang].intro[0]}</p></div></section>`;
+  return `<section class="scene" data-i="${i}"><div class="card"><img class="a1" src="${logo}"><div class="name a1">Alltagshub</div><h1 class="a2" style="font-size:80px">${c[0]}</h1><p class="a2">${c[1]}</p><div class="url a3">github.com/checkner89/alltagshub</div></div></section>`;
  }
  const strip=list=>`<div class="screen"><div class="strip">${list.map(n=>`<img src="${images[n]}">`).join('')}</div></div>`;
  let devices='';

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.82.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.82.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -12,7 +12,7 @@ Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Dre
 
 Auf der Startseite kannst du den Rundgang starten oder später über das Drei-Punkte-Menü → Hilfe & Tutorials wieder öffnen. Die Tour hebt Elemente der aktuellen Oberfläche hervor. Übungen laufen isoliert im Tutorial und verändern keine Haushaltsdaten. Zurück, Weiter, Überspringen und Schließen stehen jederzeit zur Verfügung. Beim Schließen wird die aktuelle Station lokal im Browser für das Konto und die Rolle gespeichert. Die Tour kann fortgesetzt oder neu gestartet werden. Abgeschlossene Rundgänge sind in der Zentrale gekennzeichnet; das Abschlussabzeichen verändert keine echten Belohnungspunkte.
 
-Zusätzlich gibt es Rundgänge für Küche, Aufgaben und Zuhause, Familie, Finanzen, KI, Wandmodus und die Neuerungen der Version. Nicht verfügbare Module werden ausgeblendet. In geeigneten Kinderprofilen gibt es eine eigene Übungsmission. Bei einem offenen Entwurf oder während einer geschützten Sitzung wird keine Tour gestartet.
+Zusätzlich gibt es Rundgänge für Küche, Aufgaben und Zuhause, Familie, Finanzen, KI und Wandmodus. Was sich in einer Version geändert hat, steht im Changelog. Nicht verfügbare Module werden ausgeblendet. In geeigneten Kinderprofilen gibt es eine eigene Übungsmission. Bei einem offenen Entwurf oder während einer geschützten Sitzung wird keine Tour gestartet.
 
 **FAQ:** Öffne das Drei-Punkte-Menü → Hilfe & Tutorials → FAQ durchsuchen. Suche nach Fragen oder Stichworten (auch ohne Umlaute) oder filtere nach einem Thema. Klappe eine Antwort auf. Die Suche läuft lokal und ändert keine Haushaltsdaten; nicht verfügbare Bereiche werden ausgeblendet. Deutsch und Englisch, sonst englische FAQ-Inhalte.
 
@@ -210,7 +210,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 **Alltag → Kalender** (ab 0.51.0) zeigt oben die Woche als Datumsleiste mit Pfeilen und **Heute**, darunter Ferien und Feiertage der Woche (oder die nächsten), dann die Tage mit Terminen, Mahlzeiten und Aufgaben und am Ende die Wochenbilanz. Ein Tipp auf ein Datum zeigt nur diesen Tag, **Ganze Woche** wieder alle.
 
 - Unter **Filter** wählst du Person, Raum, Fokus, Eintragsart, Aufgabenstatus, Sichtbarkeit, Quelle und Suchtext. **Anwenden** übernimmt die Auswahl, **Verwerfen** schließt den Entwurf. **Zurücksetzen** entfernt alle aktiven Filter direkt. Die Zahl am Filter zeigt die aktiven Kriterien. Ist die Sichtbarkeit eines Termins unbekannt, erscheint er nur bei **Alle**. Der Personenfilter nutzt die Zuordnung der Kalender. Die Suche prüft Termintitel.
-- **Woche**, **Monat**, **Liste** und **Nach Quelle** stehen nebeneinander. Die Listen nutzen die geladenen Termine der gewählten Woche. Die Monatsansicht lädt Termine für den ganzen Zeitraum. **Familienplanung** enthält Personen, gemeinsame Aufgabenplanung, freie Zeit und Fahrdienste. Die Suche nach freier Zeit berücksichtigt auch ausgeblendete Termine. Oben öffnest du die Kalenderverwaltung oder aktualisierst die Ansicht.
+- **Woche**, **Monat** und **Liste** stehen nebeneinander. Die Listen nutzen die geladenen Termine der gewählten Woche. Die Monatsansicht lädt Termine für den ganzen Zeitraum. Unter **Filter → Weitere Ansichten** findest du **Nach Quelle**, **Personen**, **Freie Zeit**, **Fahrdienste** und **Aufgaben planen** (ab 0.82.1). Die Suche nach freier Zeit berücksichtigt auch ausgeblendete Termine. Über das Drei-Punkte-Menü neben dem Titel aktualisierst du die Ansicht oder öffnest **Kalender verwalten**. Überfällige Aufgaben zeigen **Nachholen** mit Verschieben, Neu verteilen und Überspringen.
 
 **Kalenderplanung:** Die Ansicht **Monat** zeigt verbundene HA-Termine in vollständigen Kalenderwochen. Auf kleinen Displays erscheinen die Tage untereinander. Tippe auf einen Tag, um alle Termine zu sehen, oder auf **+**, um einen Entwurf anzulegen. In **Personen** bekommt jedes Haushaltsmitglied eine eigene Spalte. Ordne im Abschnitt **Kalender Personen zuordnen** einer Person einen oder mehrere Kalender zu und speichere die Auswahl. Die Zuordnung gilt für dein HA-Konto. Die Wochenansicht zeigt weiterhin auch Aufgaben und Mahlzeiten; private Familieneinträge werden nicht automatisch in andere Kalender kopiert.
 

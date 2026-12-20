@@ -1,6 +1,6 @@
-import {displayDate} from './design-system.js?v=0.82.0';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.82.0';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.82.0';
+import {displayDate} from './design-system.js?v=0.82.1';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.82.1';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.82.1';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -341,6 +341,11 @@ function renderCalendar(p,s,t){
  const tools=el(p,'div');tools.className='calendar-quick-tools';
  const manage=el(p,'button');manage.className='calendar-refresh-icon';const manageLabel=t('Kalender verwalten','Calendar settings');manage.setAttribute('aria-label',manageLabel);manage.title=manageLabel;manage.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15h8M8 18h5"/></svg>';manage.type='button';manage.dataset.calendarManage='true';manage.disabled=!!(p.busy||p.activeDialog||p.hasActiveEditor?.());manage.addEventListener('click',e=>{e.stopPropagation();openCalendarSettings(p)});tools.append(manage);
  if(s.ids.length){const reload=el(p,'button');reload.className='calendar-refresh-icon';const refreshLabel=s.busy?t('Wird geladen …','Loading …'):t('Aktualisieren','Refresh');reload.setAttribute('aria-label',refreshLabel);reload.title=refreshLabel;reload.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>';reload.type='button';reload.dataset.calendarLoad='true';reload.disabled=s.offline||s.busy||!valid.length;reload.addEventListener('click',()=>load(p,s));tools.append(reload)}
+ // Refresh and calendar settings live in one ellipsis menu so the title row stays calm.
+ {const menu=el(p,'details');menu.className='calendar-more-menu';const sum=el(p,'summary');const moreLabel=t('Weitere Aktionen','More actions');sum.setAttribute('aria-label',moreLabel);sum.title=moreLabel;sum.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+  const list=el(p,'div');list.className='calendar-more-list';
+  for(const b of [...tools.querySelectorAll(':scope>.calendar-refresh-icon')].reverse()){const label=el(p,'span',b.getAttribute('aria-label')||b.title);b.append(label);b.removeAttribute('title');list.append(b)}
+  menu.append(sum,list);menu.addEventListener('click',e=>{if(e.target.closest('.calendar-more-list button'))menu.open=false});tools.append(menu);}
  const header=calendar?.querySelector('.calendar-top');
  if(header){tools.style.marginBlock='0';tools.style.marginInlineStart='auto';header.append(tools);tools.style.justifyContent='flex-end';tools.style.flex='0 0 auto';tools.style.alignSelf='center';tools.style.flexWrap='wrap';}else calendar?.append(tools);
  if(s.eventFilter?.source&&!valid.includes(s.eventFilter.source)){s.eventFilter={...s.eventFilter,source:''};s.filterDraft={...s.eventFilter}}
@@ -352,6 +357,17 @@ function renderCalendar(p,s,t){
   toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label',t('Terminansicht und Filter','Event view and filters'));
   calendar.prepend(toolbar);tabs.classList.add('calendar-event-views');toolbar.append(tabs);
   renderEventFilter(p,s,t,toolbar,valid,advanced?null:filtered,name);
+  // Only Week, Month and List stay in the switcher. Further views move into the filter unless one is active.
+  const filterBox=toolbar.querySelector(':scope>.calendar-event-filter');
+  const extra=[...tabs.querySelectorAll(':scope>[data-calendar-event-view="sources"]')].filter(b=>b.getAttribute('aria-pressed')!=='true');
+  const fam=tabs.querySelector(':scope>.calendar-family-menu'),famActive=!!fam?.querySelector('[aria-pressed="true"]');
+  if(filterBox&&(extra.length||fam&&!famActive)){
+   const more=el(p,'div');more.className='calendar-more-views';more.append(el(p,'strong',t('Weitere Ansichten','More views')));
+   const row=el(p,'div');row.className='calendar-more-row';
+   for(const b of extra){b.querySelector('.calendar-label-short')?.remove();b.querySelector('svg')?.remove();b.removeAttribute('title');row.append(b)}
+   if(fam&&!famActive){for(const b of fam.querySelectorAll(':scope>div>button'))row.append(b);fam.remove()}
+   more.append(row);filterBox.querySelector(':scope>summary')?.after(more);
+  }
  }
  // One heading and one view switch position in every calendar mode.
  // Embedded demo views without a heading retain the same controls in the planner.

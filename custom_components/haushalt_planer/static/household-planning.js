@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.82.0';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.82.0';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.82.1';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.82.1';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);
@@ -60,7 +60,7 @@ function openPanel(p,t,family){
  p.activeDialog={element:dialog,finish};
  dialog.addEventListener('cancel',e=>{e.preventDefault();finish()});
  for(const type of ['click','input','change','keydown'])dialog.addEventListener(type,e=>e.stopPropagation());
- const close=node(heading,'button',t('Schließen','Close'));close.type='button';close.onclick=finish;
+ const close=node(heading,'button',null,'hp-close');close.type='button';close.onclick=finish;close.setAttribute('aria-label',t('Schließen','Close'));close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
  dialog.showModal();
  async function run(fn){
   if(busy||!active())return;
@@ -87,7 +87,7 @@ function openPanel(p,t,family){
  async function planning(filter='open'){
   const data=await work('view');if(!active())return;
   reset();
-  const tabs=bar(body),choices=[['open',t('Offen','Open')],['inbox',t('Eingang','Inbox')],['review',t('Freigaben','Reviews')],['done',t('Erledigt','Done')],['bundles',t('Pakete','Bundles')],['flow',t('Abhängigkeiten','Dependencies')],['sync',t('Listenabgleich','List sync')]];
+  const tabs=bar(body);tabs.classList.add('hp-tabs');const choices=[['open',t('Offen','Open')],['inbox',t('Eingang','Inbox')],['review',t('Freigaben','Reviews')],['done',t('Erledigt','Done')],['bundles',t('Pakete','Bundles')],['flow',t('Abhängigkeiten','Dependencies')],['sync',t('Listenabgleich','List sync')]];
   for(const [key,name] of choices)button(tabs,name,()=>planning(key),filter===key).setAttribute('aria-pressed',String(filter===key));
   const save=async(op,fields,next=filter)=>{
    await work(op,{...fields,revision:data.revision});changed=true;
@@ -392,9 +392,13 @@ export function installHouseholdPlanning(Panel,lang){
   const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
   const calendarTitle=this.tab==='week'&&main.querySelector('.calendar-pageintro h2');
   if(calendarTitle){
-   const familyMenu=main.querySelector('.calendar-family-menu>div');
+   const familyMenu=main.querySelector('.calendar-more-row,.calendar-family-menu>div');
    if(familyMenu)familyMenu.append(entry);
    else{calendarTitle.parentElement.classList.add('calendar-title-actions');calendarTitle.after(entry)}
+  }else if(!family&&main.querySelector(':scope > .pageintro .head')){
+   // Tasks pages: one action row with the page's own buttons, primary action last.
+   const head=main.querySelector(':scope > .pageintro .head'),primary=head.querySelector(':scope > .active');
+   entry.classList.add('hp-entry-inline');head.insertBefore(entry,primary||null);
   }else if(anchor)anchor.after(entry);else main.prepend(entry);
   if(!family){
    const rows=new Map([...(this.data.rows||[]),...(this.data.overdue||[]),...(this.data.calendar_rows||[])].map(x=>[x.id,x]));

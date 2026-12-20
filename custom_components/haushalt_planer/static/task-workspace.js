@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.82.0';
+import {displayDate} from './design-system.js?v=0.82.1';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -212,7 +212,7 @@ export function installTaskWorkspace(Panel,locale){
   const action=`<button class="active" data-action="quick-task-today">${t('+ Aufgabe','+ Task')}</button>`;
   const pattern=/<button class="active" data-action="new-task">[^<]*<\/button>/;
   html=pattern.test(html)?html.replace(pattern,action):html.replace('<div class="head task-workspace-actions">','<div class="head task-workspace-actions">'+action);
-  return html.replace(/(<button data-action="catalog">)[^<]*(<\/button>)/,'$1'+t('Bibliothek','Library')+'$2');
+  return html;
  };
  Panel.prototype.catalog=function(){return originalCatalog.call(this).replace('<p></p>',`<p>${t('Aufgaben ohne Planung erscheinen nicht im Tagesplan.','Tasks without scheduling stay out of the daily plan.')}</p>`)};
  Panel.prototype.projectView=function(){

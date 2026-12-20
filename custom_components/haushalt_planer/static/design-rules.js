@@ -246,6 +246,64 @@ export const RULES_CSS = String.raw`
 :host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *):not(#x){display:block;margin:0 0 var(--space-4,16px);padding:0 16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--tile-radius,17px);background:var(--surface)}
 :host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *)>summary:not(#x){min-height:52px;display:flex;align-items:center}
 :host main :is(details.org-family-timers,details.progress-detail[data-progress-settings])[open]:not(section *):not(#x){padding-bottom:16px}
+/* Secondary actions: outline instead of a grey fill. One filled primary per area stays as it is. */
+:host{--btn-line:color-mix(in srgb,var(--ink) 24%,var(--surface))}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.calendar-setup-edit,.claim-button,.recipe-shop-button,.ai-reset,.actual-button,.org-related-link,.workspace-add,.catalog-edit-action,.hp-dialog button,.hp-entry button,.calendar-planner-actions button,.calendar-more-row button,.calendar-filter-actions button):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y){background:transparent!important;border:1px solid var(--btn-line)!important;box-shadow:none!important;color:var(--ink)}
+:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.actual-button,.hp-dialog button,.hp-entry button,.calendar-planner-actions button,.calendar-more-row button,.calendar-filter-actions button):not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y){background:var(--tonal)!important}
+:host :is(main,dialog) :is(.task-options,.focused-row-actions)>summary:not(#x):not(#y){background:transparent!important;border:1px solid var(--btn-line)!important}
+:host :is(main,dialog) :is(.task-options,.focused-row-actions)>summary:hover:not(#x):not(#y){background:var(--tonal)!important}
+/* Overdue tasks: a small "Catch up" action instead of a large label. */
+:host :is(main,dialog) .task-options.task-overdue>summary:not(#x):not(#y){min-width:0;min-height:36px;padding:0 12px;font-size:var(--fs-label,13px);font-weight:600;line-height:1.2;white-space:nowrap;width:auto}
+:host :is(main,dialog) .task-options.task-overdue[open]>summary:not(#x):not(#y){width:auto;margin-inline-start:0}
+/* Tasks pages: one action row, secondary actions left, primary last. */
+:host main>.pageintro>.head:has(>.hp-entry-inline):not(#x):not(#y){display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;gap:6px;grid-template-columns:none!important;width:100%}
+:host main>.pageintro>.head>.hp-entry-inline{display:contents}
+:host main>.pageintro>.head:has(>.hp-entry-inline) :is(button):not(#x):not(#y){width:auto!important;flex:0 0 auto!important;min-height:40px!important;padding:8px 10px!important;font-size:var(--fs-label,13px)!important;white-space:nowrap}
+:host main>.pageintro>.head:has(>.hp-entry-inline)>button.active:not(#x):not(#y){margin-inline-start:auto}
+/* Progress settings inside Modules: a titled block, no browser fieldset frame. */
+:host main fieldset.progress-settings:not(#x){min-width:0;margin:12px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--line);display:grid;gap:12px}
+:host main fieldset.progress-settings>legend:not(#x){float:left;width:100%;margin:0 0 4px;padding:0;font-size:var(--fs-title,17px);font-weight:650;color:var(--ink)}
+:host main fieldset.progress-settings>legend+*{clear:both}
+:host main fieldset.progress-settings>small:not(#x){margin-top:-4px;color:var(--muted)}
+:host main fieldset.progress-settings>details:not(#x){padding:0;border:0}
+/* Milestones & history: compact head, two stat tiles, disclosures as a list. */
+:host main .progress-detail .pd-head:not(#x){display:flex;align-items:center;gap:12px;margin:0 0 12px}
+:host main .progress-detail .pd-head>.progress-photo:not(#x){width:44px;height:44px;margin:0;flex:none}
+:host main .progress-detail .pd-head>h2:not(#x){margin:0;min-width:0}
+:host main .progress-milestones .pd-stats:not(#x){display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 12px}
+:host main .progress-milestones .pd-stat:not(#x){display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+:host main .progress-milestones .pd-stat>.pd-value:not(#x){font-size:var(--fs-headline,20px);font-weight:700;line-height:1.2;color:var(--ink)}
+:host main .progress-milestones .pd-stat>small:not(#x){color:var(--muted);font-size:var(--fs-caption,13px)}
+:host main .progress-milestones .pd-chips:not(#x){display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+:host main .progress-milestones .pd-list:not(#x){display:grid;margin-top:4px;border-top:1px solid var(--line)}
+:host main .progress-milestones .pd-list>strong:not(#x){display:block;padding:12px 0 0}
+:host main .progress-milestones .pd-list>details:not(#x){margin:0;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+:host main .progress-milestones .pd-list>details>summary:not(#x){display:flex;align-items:center;min-height:52px;padding:0;font-size:var(--fs-body,15px);font-weight:600;color:var(--ink)}
+:host main .progress-milestones .pd-list>details[open]:not(#x){padding-bottom:12px}
+:host main .progress-milestones .pd-list>details>:is(p,h3):not(#x){margin:0;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:var(--fs-body,15px);line-height:1.4}
+:host main .progress-milestones .pd-list>details>p:first-of-type:not(#x){border-top:0;padding-top:0;color:var(--muted);font-size:var(--fs-caption,13px)}
+:host main .progress-milestones .pd-list>details>h3:not(#x){padding-top:16px;border-top:0;font-size:var(--fs-label,13px);font-weight:700;color:var(--muted);text-transform:none}
+:host main .progress-milestones .pd-list>details>p small:not(#x){color:var(--muted);font-size:var(--fs-caption,13px)}
+/* Calendar: views switcher, header menu, more views in the filter, compact holidays. */
+:host main .calendar-more-menu:not(#x){position:relative}
+:host main .calendar-more-menu>summary:not(#x){list-style:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--btn-line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+:host main .calendar-more-menu>summary::-webkit-details-marker{display:none}
+:host main .calendar-more-menu>summary::before,:host main .calendar-more-menu>summary::after{content:none!important;display:none!important}
+:host main .calendar-more-menu>summary svg{width:20px;height:20px}
+:host main .calendar-more-menu>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:host main .calendar-more-list:not(#x){position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;min-width:220px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.14)}
+:host main .calendar-more-list>button:not(#x):not(#y){display:flex!important;height:auto!important;width:100%!important;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0!important;border-radius:10px;background:transparent!important;color:var(--ink);font-size:var(--fs-body,15px);font-weight:500;text-align:left;justify-content:flex-start}
+:host main .calendar-more-list>button:hover:not(#x):not(#y){background:var(--tonal)!important}
+:host main .calendar-more-list>button svg{width:20px;height:20px;flex:none}
+:host main .calendar-more-views:not(#x){display:grid;gap:8px;margin:4px 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+:host main .calendar-more-views>strong:not(#x){font-size:var(--fs-label,13px);font-weight:600;color:var(--muted)}
+:host main .calendar-more-row:not(#x){display:flex;flex-wrap:wrap;gap:8px}
+:host main .calendar-more-row :is(button):not(#x):not(#y){width:auto;min-height:40px;padding:8px 14px;font-size:var(--fs-label,13px);white-space:nowrap}
+:host main .calendar-more-row>.hp-entry{display:contents}
+:host main .regional-holiday-next:not(#x):not(#y){display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:2px 0!important;margin:0;border:0;border-radius:0;background:transparent!important;font-size:var(--fs-caption,13px)}
+:host main .regional-holiday-next>b:not(#x){flex:none;font-size:var(--fs-caption,13px);font-weight:600;color:var(--muted)}
+:host main .regional-holiday-next>span:not(#x){flex:0 1 auto;font-size:var(--fs-caption,13px);color:var(--ink)}
+:host main .regional-holiday-next>small:not(#x){font-size:var(--fs-caption,13px);color:var(--muted)}
 `;
 
 
@@ -1241,4 +1299,13 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 /* Extra tools sit under the page title as a calm tonal action, never above it. */
 :host main>.pageintro+.hp-entry{margin:-4px 0 12px}
 :host main>.pageintro+.hp-entry .hp-primary{border-color:transparent;background:var(--tonal);font-size:var(--fs-label,13px);min-height:40px;padding:8px 14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hp-dialog .hp-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px;padding:4px;border-radius:999px;background:var(--tonal);flex-shrink:0}
+.hp-dialog .hp-tabs::-webkit-scrollbar{display:none}
+.hp-dialog .hp-tabs>button{flex:0 0 auto!important;width:auto!important;max-width:none!important;min-height:40px;padding:8px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;font-size:13px!important;white-space:nowrap!important;overflow-wrap:normal!important}
+.hp-dialog .hp-tabs>button[aria-pressed=true]{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+.hp-dialog .hp-close{flex:0 0 44px!important;display:grid!important;place-items:center;width:44px!important;height:44px;min-height:44px;padding:0!important;border:1px solid var(--btn-line,var(--line))!important;border-radius:999px!important;background:transparent!important;color:var(--ink)}
+.hp-dialog .hp-close:hover{background:var(--tonal)!important}
+.hp-dialog>.hp-bar{flex-wrap:nowrap!important}
+.hp-dialog>.hp-bar>h2{flex:1 1 auto;min-width:0}
+.hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.82.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.82.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -12,7 +12,7 @@ This guide describes available features and limitations. The ellipsis menu and d
 
 Start the guided tour from the dashboard or reopen it through the ellipsis menu → Help & tutorials. The tour highlights elements of the current interface. Practice takes place inside the tutorial and never changes household data. Back, Next, Skip and Close are available throughout. Closing saves the current step locally in the browser for the account and role. Resume or restart at any time. Completed tours are marked in the tutorial center; the achievement does not change real reward points.
 
-Additional tours cover the kitchen, tasks and home, family, finances, AI, wall display and what's new. Unavailable modules are hidden. Eligible child profiles have a separate practice mission. Tours do not start over active drafts or protected sessions.
+Additional tours cover the kitchen, tasks and home, family, finances, AI and the wall display. What changed in each version is in the changelog. Unavailable modules are hidden. Eligible child profiles have a separate practice mission. Tours do not start over active drafts or protected sessions.
 
 **FAQ:** Open the ellipsis menu → Help & tutorials → Search FAQ. Search by question or keyword, or choose a topic. Expand an answer to read it. Search runs locally and never changes household data; unavailable areas are hidden. German and English, with English fallback for other languages.
 
@@ -210,7 +210,7 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 **Everyday → Calendar** (from 0.51.0) shows the week as a date strip with arrows and **Today**, then the week's school breaks and holidays (or the next ones), then the days with events, meals and tasks, and the week summary at the end. Tap a date to show only that day; **Whole week** shows all days again.
 
 - Use **Filters** to choose a person, room, focus, entry type, task status, visibility, calendar and search text. **Apply** confirms your selection. **Discard** closes the draft. **Reset** immediately clears all active filters. The count shows how many criteria apply. Events without a visibility label appear only under **All**. The person filter uses calendar assignments. Search checks event titles.
-- **Week**, **Month**, **List** and **By source** share one navigation bar. Lists use the events already loaded for the selected week. Month loads events for the whole date range. **Family planning** groups people, shared task planning, free time and transport. Free time still considers hidden events. Open calendar settings or refresh the view at the top.
+- **Week**, **Month** and **List** share one navigation bar. Lists use the events already loaded for the selected week. Month loads events for the whole date range. **Filters → More views** holds **By source**, **People**, **Free time**, **Transport** and **Plan tasks** (from 0.82.1). Free time still considers hidden events. The ellipsis menu next to the title refreshes the view or opens **Calendar settings**. Overdue tasks show **Catch up** with Reschedule, Redistribute and Skip.
 
 **Calendar planning:** **Month** shows linked HA appointments across complete calendar weeks. On small screens the days are stacked. Open a day to see all its events, or select **+** to prepare a draft. In **People**, each household member has a column. Under **Assign calendars to people**, assign one or more calendars and save the selection. Assignments apply to your HA account. The week view still includes tasks and meals; private family entries are not automatically copied to other calendars.
 

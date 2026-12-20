@@ -2,6 +2,28 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.82.1
+
+Ruhigere Seiten: leichtere Schaltflächen, ein aufgeräumter Kalender und klarere Aufgaben- und Fortschrittsseiten.
+
+### Verbessert
+
+- **Schaltflächen:** Nebenaktionen haben jetzt eine feine Kontur statt einer grauen Fläche. Die gefüllte Schaltfläche bleibt die Hauptaktion.
+- **Kalender:** Im Umschalter bleiben nur Woche, Monat und Liste. Nach Quelle, Personen, Freie Zeit, Fahrdienste und Aufgaben planen liegen unter Filter → Weitere Ansichten. Aktualisieren und Kalender verwalten stecken in einem Drei-Punkte-Menü, nächste Ferien und Feiertage stehen in einer ruhigen Zeile.
+- **Meine Aufgaben und Alle Aufgaben:** Alle Aktionen stehen in einer Zeile, + Aufgabe zuletzt. Der Knopf zu Alle Aufgaben heißt wieder Alle Aufgaben, der Knopf zu den Planungseinstellungen heißt Planungsregeln.
+- **Überfällige Aufgaben:** Ein kleiner Knopf Nachholen ersetzt das große Rückstand.
+- **Aufgaben planen:** Die Reiter laufen in einer Zeile, das Fenster schließt mit einem ×, die Hauptaktion ist gefüllt.
+- **Hilfe & Tutorials:** Der veraltete Rundgang Neu in 0.79.1 ist weg. Was sich je Version ändert, steht weiter im Changelog.
+- **Meilensteine & Verlauf:** Nächster Erfolg und Erfolgsserie stehen als zwei Kacheln, Meilensteine, Gutschriften und Verlauf öffnen sich als aufgeräumte Liste.
+
+### Behoben
+
+- **Einstellungen:** Der Block Fortschritt unter Module zeigt keinen störenden Rahmen mehr um seine Felder.
+
+### Technisches
+
+- Übersetzungen der neuen Texte in allen neun Sprachen.
+
 ## 0.82.0
 
 Eine kleine Möglichkeit, Alltagshub bekannter zu machen: ein Stern auf GitHub, direkt aus den Einstellungen.
