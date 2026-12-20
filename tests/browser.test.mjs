@@ -23,8 +23,9 @@ async function settledNavigation(page){
  });
 }
 async function route(page,a){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const direct=dock.locator('[data-mobile-nav="'+a+'"]');if(await direct.isVisible())await direct.click();else {await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+a+'"]').click()}}else if(await page.locator('.workspace-sidebar').isVisible()&&await page.locator('.workspace-sidebar [data-workspace-route="'+a+'"]').count()){const target=page.locator('.workspace-sidebar [data-workspace-route="'+a+'"]');if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click()}else{const selector='nav [data-action="'+a+'"]';const target=page.locator(selector);if(!await target.isVisible()){await target.evaluate(el=>el.closest('details').querySelector('summary').click())}await target.click()}await page.waitForFunction(()=>!window.panel.busy)}
-async function openCalendarManagement(page){await page.waitForFunction(()=>!window.panel.busy&&!window.panel.activeDialog&&!window.panel.hasActiveEditor());await page.locator('[data-calendar-manage]').click();await page.waitForFunction(()=>window.panel.hass.user.is_admin?window.panel.tab==='settings'&&window.panel.editTab==='ai':!!window.panel.shadowRoot.querySelector('.device-settings'));const group=page.locator('[data-settings-group="calendar-link"]');if(await group.count()&&await group.getAttribute('open')===null)await group.locator(':scope > summary').click();const settings=page.locator('.calendar-settings');await settings.waitFor();if(await settings.evaluate(el=>el.tagName==='DETAILS'&&!el.open))await settings.locator('summary').click();await page.locator('[data-native-calendar]').first().waitFor();}
-async function closeCalendarManagement(page){if(await page.locator('.settings-exit').count())await page.locator('.settings-exit').click();else await page.locator('.device-settings-heading button').click();await page.waitForFunction(()=>window.panel.tab==='week'&&!window.panel.busy);await page.locator('[data-calendar-manage]').waitFor();}
+async function openMoreViews(page){const f=page.locator('.calendar-event-filter').first();if(await f.count()&&!(await f.evaluate(n=>n.open)))await f.locator(':scope>summary').click()}
+async function openCalendarManagement(page){await page.waitForFunction(()=>!window.panel.busy&&!window.panel.activeDialog&&!window.panel.hasActiveEditor());{const m=page.locator('.calendar-more-menu>summary');if(await m.count()&&!(await page.locator('.calendar-more-menu').evaluate(n=>n.open)))await m.click()}await page.locator('[data-calendar-manage]').click();await page.waitForFunction(()=>window.panel.hass.user.is_admin?window.panel.tab==='settings'&&window.panel.editTab==='ai':!!window.panel.shadowRoot.querySelector('.device-settings'));const group=page.locator('[data-settings-group="calendar-link"]');if(await group.count()&&await group.getAttribute('open')===null)await group.locator(':scope > summary').click();const settings=page.locator('.calendar-settings');await settings.waitFor();if(await settings.evaluate(el=>el.tagName==='DETAILS'&&!el.open))await settings.locator('summary').click();await page.locator('[data-native-calendar]').first().waitFor();}
+async function closeCalendarManagement(page){if(await page.locator('.settings-exit').count())await page.locator('.settings-exit').click();else await page.locator('.device-settings-heading button').click();await page.waitForFunction(()=>window.panel.tab==='week'&&!window.panel.busy);await page.locator('[data-calendar-manage]').waitFor({state:'attached'});}
 async function openFamilyCalendar(page,lang){await page.goto(url);await page.evaluate(async({fixture,lang})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');const {installFamilyCalendarUI}=await import('/family-calendar-ui.js');installFamilyCalendarUI(HaushaltPanel,lang);customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];const today=new Date().toISOString().slice(0,10),future=new Date(Date.now()+86400000).toISOString(),end=new Date(Date.now()+90000000).toISOString();const data={...structuredClone(fixture),today,week:today,access:{role:'admin',managed:false,restricted:false,actions:[]},preferences:{...fixture.preferences,family_enabled:true}};p.data=data;p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:{id:'family-fixture',is_admin:true},locale:{language:lang},states:{'calendar.school':{state:'off',attributes:{friendly_name:lang==='de'?'Schule':'School'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/calendar_read'))return {events:[{calendar:'calendar.school',start:future,end,summary:lang==='de'?'Elternabend · Beispiel':'Parent meeting · sample'}],failed:[]};if(v.type.endsWith('/private')){if(v.payload.action==='list')return [{id:'school',name:'Leo',profile_type:'child'},{id:'other',name:'Other',profile_type:'personal'}];if(v.payload.action==='detail')return {id:v.payload.id,name:v.payload.id==='school'?'Leo':'Other',profile_type:v.payload.id==='school'?'child':'personal',can_manage:true,revision:0,rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0};throw Error('Unexpected private mutation')}if(v.type.endsWith('/dashboard'))return p.dashboardDefault();throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p);p.tab='family';p.privateId='school';p.privateItems=[{id:'school',name:'Leo',profile_type:'child'}];p.privateRecord={id:'school',name:'Leo',profile_type:'child',can_manage:true,revision:0,rows:[],upcoming:[],organization:{open_count:0,overdue_count:0,grade_count:0},page:0,page_size:40,total:0};p.render()},{fixture,lang})}
 async function openAI(page,lang,tab='recipes'){await page.goto(url);await page.evaluate(async({fixture,lang,tab})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');const {installAIUI}=await import('/ai-ui.js');installAIUI(HaushaltPanel,lang);customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];const data={...structuredClone(fixture),access:{role:'admin',managed:false,restricted:false,actions:[]},preferences:{...fixture.preferences,ai_enabled:true,ai_text_entity:'ai_task.example',family_enabled:true}};p.data=data;p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:{id:'ai-fixture',is_admin:true},locale:{language:lang},states:{'ai_task.example':{entity_id:'ai_task.example',state:'unknown',attributes:{friendly_name:lang==='de'?'Beispiel-KI (Test)':'Sample AI (test)'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/dashboard'))return p.dashboardDefault();if(v.type.endsWith('/private')){if(v.payload.action==='list')return [{id:'personal',name:'Personal',profile_type:'personal'}];if(v.payload.action==='detail')return {id:'personal',name:'Personal',profile_type:'personal',revision:0,can_manage:true,rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0}}if(v.type.endsWith('/ai_draft')){const mode=v.payload.mode,tr=(a,b)=>lang==='de'?a:b;return {mode,draft:({recipe:{title:tr('Tomatenpasta','Tomato pasta'),servings:'2',ingredients:tr('200 g Pasta\n2 Tomaten','200 g pasta\n2 tomatoes'),instructions:tr('Pasta kochen.\nTomaten hinzufügen.','Cook pasta.\nAdd tomatoes.'),notes:''},meals:{suggestions:[{title:tr('Gemüsereis','Vegetable rice'),note:tr('Mit Gemüse','With vegetables')}]},meal_recipes:{suggestions:[{title:tr('Gemüsereis','Vegetable rice'),note:'',servings:'2',ingredients:'200 g Rice',instructions:'Cook rice',description:'Quick dinner',prep_time:'5 min',cook_time:'10 min',categories:['Dinner']}]},shopping:{items:[{name:tr('Tomaten','Tomatoes'),quantity:'2'}]},todos:{items:[{title:tr('Unterlagen vorbereiten','Prepare documents'),note:''}]},daily_brief:{items:[{title:'Fixture briefing',note:'Review open tasks'}]}})[mode]}}throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p);p.tab=tab;if(tab==='family'){p.privateId='personal';p.privateItems=[{id:'personal',name:'Personal',profile_type:'personal'}];p.privateRecord={id:'personal',name:'Personal',profile_type:'personal',can_manage:true,revision:0,rows:[],upcoming:[],organization:{},page:0,page_size:40,total:0}}p.render()},{fixture,lang,tab})}
 async function generateAI(page,source){await page.locator('.alltagshub-ai .ai-main').evaluate(d=>{d.open=true});await page.locator('[data-ai-text]').fill(source);await page.locator('[data-ai-generate]').click();await page.locator('[data-dialog-confirm]').click();await page.locator('[data-ai-adopt]').first().waitFor()}
@@ -1651,7 +1652,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  assert.equal(await page.locator('.calendar-event-list-row').count(),30);
  await page.locator('[data-calendar-list-more]').click();
  assert.equal(await page.locator('.calendar-event-list-row').count(),37);
- await page.locator('[data-calendar-event-view="sources"]').click();
+ await openMoreViews(page);await page.locator('[data-calendar-event-view="sources"]').click();
  assert.deepEqual(await page.locator('.calendar-event-list-group h3').allTextContents(),['Home events','Work events']);
  assert.equal(await page.locator('.calendar-event-list-row').count(),30);
  assert.equal(await page.evaluate(()=>window.calendarCalls.length),requestCount);
@@ -2020,7 +2021,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.locator('.calendar-event').count(),0);
    await noOverflow(page);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-agenda-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
-   await page.locator('[data-calendar-event-view="sources"]').click();
+   await openMoreViews(page);await page.locator('[data-calendar-event-view="sources"]').click();
    assert.equal(await page.locator('.calendar-event-list-group h3').textContent(),'Home events');
    await noOverflow(page);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await noOverflow(page);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-sources-mobile.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});}
@@ -2031,7 +2032,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.locator('[data-native-calendar="calendar.home"]').isVisible(),false);
    assert.ok(await page.locator('.calendar-title-tools .calendar-quick-tools').isVisible());assert.equal(await page.locator('.calendar-settings').count(),0);
    assert.equal(await page.locator('.calendar-view-toolbar').evaluate(e=>e.getBoundingClientRect().top<e.parentElement.querySelector('.calendar-top').getBoundingClientRect().top),true);
-   await page.locator('.calendar-family-menu>summary').click();await page.locator('.calendar-family-menu [data-household-plan=tasks]').waitFor();await page.locator('.calendar-family-menu>summary').click();
+   await openMoreViews(page);await page.locator('.calendar-more-row [data-household-plan=tasks]').waitFor();await openMoreViews(page);
    const gap=await page.evaluate(()=>{const root=window.panel.shadowRoot,grid=root.querySelector('.week-grid'),collection=root.querySelector('.collection-settings');return collection&&grid?collection.getBoundingClientRect().top-grid.getBoundingClientRect().bottom:null});
    if(gap!==null)assert.ok(gap>=12,String(gap));
    await noOverflow(page);await route(page,'dashboard');await route(page,'week');await page.getByText('Event version 1',{exact:true}).waitFor();
@@ -2051,7 +2052,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await openCalendarManagement(page);assert.equal(await page.locator('[data-calendar-auto]').count(),0);await closeCalendarManagement(page);
    await page.evaluate(()=>{window.eventsVersion=4;const now=Date.now;Date.now=()=>now()+301000;try{window.panel.refreshTick(false)}finally{Date.now=now}});
    await page.getByText('Event version 4',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.calendarCalls.length),4);
-   await page.evaluate(()=>window.rejectCalendar=true);await page.locator('[data-calendar-load]').click();
+   await page.evaluate(()=>window.rejectCalendar=true);await page.locator('.calendar-more-menu>summary').click();await page.locator('[data-calendar-load]').click();
    await page.locator('.calendar-status').waitFor();await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('[data-calendar-load]').disabled);
    assert.equal(await page.getByText('Event version 4',{exact:true}).count(),0);
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:calendars:v1:'+window.panel.hass.user.id)).version),4);
@@ -2999,12 +3000,13 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    },{lang});
    await page.setViewportSize({width:393,height:852});
    await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.render()},lang);
-   const weekTools=page.locator('.calendar-title-tools .calendar-quick-tools button');
-   assert.equal(await weekTools.count(),2);
+   assert.equal(await page.locator('.calendar-title-tools .calendar-quick-tools .calendar-more-list button').count(),2);
+   const weekTools=page.locator('.calendar-title-tools .calendar-quick-tools>.calendar-more-menu>summary');
+   assert.equal(await weekTools.count(),1);
    for(const width of [320,393,768,1024]){
     await page.setViewportSize({width,height:852});await noOverflow(page);
     const centers=await weekTools.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return Math.round(r.y+r.height/2)}));
-    assert.equal(new Set(centers).size,1,'Calendar source settings and refresh share one heading row');
+    assert.equal(new Set(centers).size,1,'Calendar actions stay in one heading row');
    }
    await page.setViewportSize({width:393,height:852});
    const emptyDays=page.locator('.week-grid>.day-card.day-card-empty:not(.current-day)');
@@ -3021,7 +3023,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await auditProgressAndCalendar(page);
    const titleTools=page.locator('.calendar-title-tools');assert.ok(await titleTools.isVisible());
    assert.equal(await titleTools.getByRole('button',{name:lang==='de'?'Aktualisieren':'Refresh',exact:true}).count(),1);
-   assert.ok(await titleTools.locator('[data-calendar-manage] svg').isVisible());
+   assert.ok(await titleTools.locator('.calendar-more-menu>summary svg').isVisible());
    for(const width of [320,393,768,1024]){await page.setViewportSize({width,height:852});await noOverflow(page)}
    await page.setViewportSize({width:393,height:852});
    const firstWeek=await page.locator('[data-calendar-plan-day]').evaluateAll(nodes=>nodes.slice(0,7).map(n=>n.getBoundingClientRect().top));
@@ -3041,9 +3043,9 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').dragTo(page.locator('[data-calendar-plan-day="2026-11-28"]'));
    await page.locator('[data-calendar-planner-editor]').waitFor();assert.match(await page.locator('[data-calendar-planner-editor] input[type="datetime-local"]').first().inputValue(),/^2026-11-28T09:00/);await page.locator('[data-calendar-plan-cancel]').click();
 
-   if(!await page.locator('[data-calendar-plan-mode="people"]').isVisible())await page.locator('.calendar-family-menu > summary').click();await page.locator('[data-calendar-plan-mode="people"]').click();await page.locator('.calendar-plan-person').first().getByText('Updated breakfast',{exact:true}).waitFor();assert.equal(await page.locator('.calendar-plan-person').count(),3);
+   if(!await page.locator('[data-calendar-plan-mode="people"]').isVisible())await openMoreViews(page);await openMoreViews(page);await page.locator('[data-calendar-plan-mode="people"]').click();await page.locator('.calendar-plan-person').first().getByText('Updated breakfast',{exact:true}).waitFor();assert.equal(await page.locator('.calendar-plan-person').count(),3);
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-planner-people.png',import.meta.url).pathname,fullPage:true});
-   await page.locator('[data-calendar-plan-mode="availability"]').click();await page.locator('.calendar-plan-availability input[type=checkbox]').first().check();await page.locator('.calendar-plan-availability input[type=checkbox]').nth(1).check();
+   await openMoreViews(page);await page.locator('[data-calendar-plan-mode="availability"]').click();await page.locator('.calendar-plan-availability input[type=checkbox]').first().check();await page.locator('.calendar-plan-availability input[type=checkbox]').nth(1).check();
    await page.locator('.calendar-plan-availability button').first().click();await page.locator('[data-calendar-plan-cancel]').click();
    await page.getByRole('button',{name:lang==='de'?'Importieren':'Import',exact:true}).click();
    await page.locator('.calendar-plan-import textarea').fill('Meeting 29.11.2026 13:00 - 14:00');await page.locator('.calendar-plan-import button[type=submit]').click();await page.getByText('Imported meeting',{exact:true}).waitFor();
@@ -3077,7 +3079,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    },lang);
    await page.locator('[data-calendar-event-view="agenda"]').click();
    await page.locator('.calendar-task-list-row').getByText('Saved household task',{exact:true}).waitFor();
-   await page.locator('[data-calendar-event-view="sources"]').click();
+   await openMoreViews(page);await page.locator('[data-calendar-event-view="sources"]').click();
    assert.equal(await page.locator('.calendar-task-list-group .calendar-task-list-row').count(),1);
    await page.locator('[data-calendar-plan-mode="month"]').click();
    await page.locator('[data-calendar-plan-day="2026-12-01"] [data-calendar-plan-open-day][data-has-events="true"]').waitFor();
@@ -3418,5 +3420,6 @@ for(const [lang,width] of [['de',1280],['en',1280],['de',430],['en',430]])await 
    assert.equal(await page.locator('[data-ah-star-hint]').count(),0);
   }finally{await page.close()}
  });
+
 
 await browser.close();await new Promise(r=>server.close(r))}

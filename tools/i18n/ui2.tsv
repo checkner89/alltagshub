@@ -4263,3 +4263,8 @@ Check the actual states in Home Assistant. Choose the entity and states yourself
 Home office days	Dni pracy zdalnej	Hjemmearbejdsdage	Días de teletrabajo	Giorni di smart working	Hemarbetsdagar
 Monday to Sunday	Od poniedziałku do niedzieli	Mandag til søndag	De lunes a domingo	Da lunedì a domenica	Måndag till söndag
 of scheduled Hubits or tasks; the team goal counts each scheduled member with at least one completed task.	zaplanowanych Hubits lub zadań; cel zespołowy liczy każdego zaplanowanego członka z co najmniej jednym wykonanym zadaniem.	af de planlagte Hubits eller opgaver; holdmålet tæller hvert planlagt medlem med mindst én fuldført opgave.	de los Hubits o tareas previstos; el objetivo de equipo cuenta a cada miembro previsto con al menos una tarea completada.	degli Hubits o attività previsti; l’obiettivo di squadra conta ogni membro pianificato con almeno un’attività completata.	av planerade Hubits eller uppgifter; lagmålet räknar varje planerad medlem med minst en slutförd uppgift.
+Catch up	Nadrób	Indhent	Recuperar	Recupera	Ta igen
+Next milestone	Następny kamień milowy	Næste milepæl	Próximo hito	Prossimo traguardo	Nästa milstolpe
+tasks done	zadania wykonane	opgaver klaret	tareas hechas	attività completate	uppgifter klara
+Goal per period	Cel na okres	Mål pr. periode	Objetivo por periodo	Obiettivo per periodo	Mål per period
+More views	Więcej widoków	Flere visninger	Más vistas	Altre viste	Fler vyer

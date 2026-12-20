@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.82.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.82.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -210,7 +210,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 **Alltag → Kalender** (ab 0.51.0) zeigt oben die Woche als Datumsleiste mit Pfeilen und **Heute**, darunter Ferien und Feiertage der Woche (oder die nächsten), dann die Tage mit Terminen, Mahlzeiten und Aufgaben und am Ende die Wochenbilanz. Ein Tipp auf ein Datum zeigt nur diesen Tag, **Ganze Woche** wieder alle.
 
 - Unter **Filter** wählst du Person, Raum, Fokus, Eintragsart, Aufgabenstatus, Sichtbarkeit, Quelle und Suchtext. **Anwenden** übernimmt die Auswahl, **Verwerfen** schließt den Entwurf. **Zurücksetzen** entfernt alle aktiven Filter direkt. Die Zahl am Filter zeigt die aktiven Kriterien. Ist die Sichtbarkeit eines Termins unbekannt, erscheint er nur bei **Alle**. Der Personenfilter nutzt die Zuordnung der Kalender. Die Suche prüft Termintitel.
-- **Woche**, **Monat**, **Liste** und **Nach Quelle** stehen nebeneinander. Die Listen nutzen die geladenen Termine der gewählten Woche. Die Monatsansicht lädt Termine für den ganzen Zeitraum. **Familienplanung** enthält Personen, gemeinsame Aufgabenplanung, freie Zeit und Fahrdienste. Die Suche nach freier Zeit berücksichtigt auch ausgeblendete Termine. Oben öffnest du die Kalenderverwaltung oder aktualisierst die Ansicht.
+- **Woche**, **Monat** und **Liste** stehen nebeneinander. Die Listen nutzen die geladenen Termine der gewählten Woche. Die Monatsansicht lädt Termine für den ganzen Zeitraum. Unter **Filter → Weitere Ansichten** findest du **Nach Quelle**, **Personen**, **Freie Zeit**, **Fahrdienste** und **Aufgaben planen** (ab 0.82.1). Die Suche nach freier Zeit berücksichtigt auch ausgeblendete Termine. Über das Drei-Punkte-Menü neben dem Titel aktualisierst du die Ansicht oder öffnest **Kalender verwalten**. Überfällige Aufgaben zeigen **Nachholen** mit Verschieben, Neu verteilen und Überspringen.
 
 **Kalenderplanung:** Die Ansicht **Monat** zeigt verbundene HA-Termine in vollständigen Kalenderwochen. Auf kleinen Displays erscheinen die Tage untereinander. Tippe auf einen Tag, um alle Termine zu sehen, oder auf **+**, um einen Entwurf anzulegen. In **Personen** bekommt jedes Haushaltsmitglied eine eigene Spalte. Ordne im Abschnitt **Kalender Personen zuordnen** einer Person einen oder mehrere Kalender zu und speichere die Auswahl. Die Zuordnung gilt für dein HA-Konto. Die Wochenansicht zeigt weiterhin auch Aufgaben und Mahlzeiten; private Familieneinträge werden nicht automatisch in andere Kalender kopiert.
 
