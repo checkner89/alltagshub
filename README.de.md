@@ -1,14 +1,15 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.81.9-115e55" alt="Version 0.81.9">
+<img src="https://img.shields.io/badge/Version-0.82.0-115e55" alt="Version 0.82.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
+<a href="https://github.com/checkner89/alltagshub/stargazers"><img src="https://img.shields.io/github/stars/checkner89/alltagshub?style=flat&color=115e55&label=Sterne" alt="GitHub-Sterne"></a>
 <a href="https://github.com/sponsors/checkner89"><img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white" alt="Alltagshub über GitHub Sponsors unterstützen"></a>
 </p>
 
-<p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md">Bedienungsanleitung</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.md">English</a></p>
+<p align="center"><a href="#installation">Installation</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md">Bedienungsanleitung</a> · <a href="#fragen">Fragen</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.md">English</a></p>
 
 <p align="center">
 <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=alltagshub&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Im Home-Assistant-Marketplace öffnen"></a>
@@ -102,8 +103,6 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
 - **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf.
 
-**Euer Fortschritt.** Wenn ihr mögt, verfolgt ihr Wochenziele oder startet eine gemeinsame Mission. Du kannst Punkte für eigene Belohnungen einlösen. Deine Erfahrung und deine Stufe bleiben dabei erhalten. Über Startseite anpassen wählst du die Anzeigen aus, die dir helfen.
-
 ## Gemacht für Home Assistant
 
 - **Aufgaben planen** bündelt Eingang, Zuteilung, Freigaben, Pakete, Anhänge und den manuellen Statusabgleich mit HA-Aufgabenlisten. Zeitfenster berücksichtigen Kalenderbelegungen.
@@ -152,13 +151,25 @@ Weitere Beispiele stehen in der [Anleitung](https://github.com/checkner89/alltag
 
 Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest (Mealie, Produktsuche), kontaktieren diese Dienste. Screenshots und Animation zeigen Beispieldaten. Was sich in welcher Version geändert hat: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.de.md).
 
+## Fragen
+
+**Verlassen unsere Haushaltsdaten das Haus?** Nein. Alles wird lokal in Home Assistant gespeichert. Nur optionale KI-Dienste und Importe, die du selbst startest, kontaktieren diese Dienste.
+
+**Brauche ich KI oder irgendwo ein Konto?** Nein. Essensvorschläge, faire Aufgabenplanung und der Rundgang funktionieren ohne KI. KI ist optional und sendet erst nach deiner Zustimmung Daten.
+
+**Wer kann es nutzen?** Alle mit einem Home-Assistant-Benutzer. Kinder bekommen eine einfache eigene Ansicht, ein Wandtablet ein eigenes Konto und eine Kindersperre.
+
+**Was kostet es?** Nichts. Kein Abo, keine gesperrten Funktionen.
+
+**Welche Sprachen?** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Home-Assistant-Sprache jeder Person.
+
 ## Hilfe und Unterstützung
 
 [Anleitung mit Screenshots](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md) · [Fehler melden oder Idee vorschlagen](https://github.com/checkner89/alltagshub/issues/new/choose) · [Forum-Thema](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
 
 ## Alltagshub unterstützen
 
-Alltagshub ist kostenlos und bleibt es, ohne Abo und ohne gesperrte Funktionen. Wenn es euch im Alltag Zeit spart, könnt ihr die Weiterentwicklung über [GitHub Sponsors](https://github.com/sponsors/checkner89) monatlich oder einmalig unterstützen, oder einen [Kaffee spendieren](https://buymeacoffee.com/christophht). In Home Assistant findest du beides unter Einstellungen → Allgemein → Alltagshub unterstützen.
+Alltagshub ist kostenlos und bleibt es, ohne Abo und ohne gesperrte Funktionen. Am einfachsten hilfst du mit einem [Stern auf GitHub](https://github.com/checkner89/alltagshub). So entdecken andere Haushalte das Projekt. Wenn es euch im Alltag Zeit spart, könnt ihr die Weiterentwicklung über [GitHub Sponsors](https://github.com/sponsors/checkner89) monatlich oder einmalig unterstützen, oder einen [Kaffee spendieren](https://buymeacoffee.com/christophht). In Home Assistant findest du all das unter Einstellungen → Allgemein → Alltagshub unterstützen.
 
 ## Lizenz
 

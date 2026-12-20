@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -3381,6 +3381,41 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.evaluate(()=>window.panel.render());
    assert.equal(await page.locator('.progress-feedback').count(),0);
    assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+for(const [lang,width] of [['de',1280],['en',1280],['de',430],['en',430]])await test(lang+' '+width+' GitHub star support block and one-time hint',async()=>{
+  const page=await browser.newPage({viewport:{width,height:width<600?1000:900},hasTouch:width<600});
+  try{
+   await open(page,lang,false,width<600);
+   await page.addScriptTag({path:new URL('../node_modules/axe-core/axe.min.js',import.meta.url).pathname});
+   await route(page,'edit-general');
+   await page.locator('[data-settings-group="support"]>summary').click();
+   const block=page.locator('[data-star-support]');await block.scrollIntoViewIfNeeded();
+   assert.match(await block.innerText(),lang==='de'?/Gefällt dir Alltagshub\?[\s\S]*Weitere Möglichkeiten/:/Enjoying Alltagshub\?[\s\S]*More ways to help/);
+   assert.equal(await block.locator('a.support-star').getAttribute('href'),'https://github.com/checkner89/alltagshub');
+   assert.equal(await block.locator('a').count(),5);
+   assert.ok(await block.locator('a.support-star').evaluate(a=>getComputedStyle(a).whiteSpace==='nowrap'&&a.getBoundingClientRect().height<=48));
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'&&width>=600){const b=await block.boundingBox();await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-support-star.png',import.meta.url).pathname,animations:'disabled',clip:{x:Math.max(0,b.x-32),y:Math.max(0,b.y-40),width:b.width+64,height:Math.max(320,b.height+80)}})}
+   // Seed four weeks of use for this HA user, then open the start page.
+   await page.evaluate(async lang=>{const p=window.panel,{installStarHint}=await import('/star-hint.js');installStarHint(p.constructor,lang);p._hass.user={...(p._hass.user||{}),id:'star-fixture'};localStorage.setItem('alltagshub:star:v1:star-fixture',JSON.stringify({first:'2026-10-01',last:'2026-11-20',active:12}));p.tab='dashboard';p.render()},lang);
+   const hint=page.locator('[data-ah-star-hint]');await hint.waitFor();
+   assert.equal(await hint.locator('a[data-ah-star-go]').getAttribute('target'),'_blank');
+   assert.ok(await hint.locator('a[data-ah-star-go],[data-ah-star-dismiss]').evaluateAll(list=>list.every(n=>n.scrollWidth<=n.clientWidth+1)),'hint labels fit');
+   await noOverflow(page);
+   const violations=await page.evaluate(async()=>(await axe.run(document.querySelector('alltagshub-test').shadowRoot.querySelector('[data-ah-star-hint]'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}})).violations.map(v=>v.id));
+   assert.deepEqual(violations,[]);
+   await page.evaluate(()=>window.scrollTo(0,0));await hint.evaluate(n=>n.scrollIntoView({block:'center'}));
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-star-hint'+(width<600?'-mobile':'')+'.png',import.meta.url).pathname,animations:'disabled'});
+   await hint.locator('[data-ah-star-dismiss]').click();
+   assert.equal(await hint.count(),0);
+   await page.evaluate(()=>window.panel.render());
+   assert.equal(await page.locator('[data-ah-star-hint]').count(),0);
+   assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('alltagshub:star:v1:star-fixture'))).done,true);
+   // Children and wall displays never see it.
+   await page.evaluate(()=>{localStorage.setItem('alltagshub:star:v1:star-fixture',JSON.stringify({first:'2026-10-01',last:'2026-11-20',active:12}));const p=window.panel;p.data.access={...(p.data.access||{}),role:'child'};p.render()});
+   assert.equal(await page.locator('[data-ah-star-hint]').count(),0);
   }finally{await page.close()}
  });
 

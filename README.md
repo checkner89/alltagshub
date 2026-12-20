@@ -1,14 +1,15 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.81.9-115e55" alt="Version 0.81.9">
+<img src="https://img.shields.io/badge/Version-0.82.0-115e55" alt="Version 0.82.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
+<a href="https://github.com/checkner89/alltagshub/stargazers"><img src="https://img.shields.io/github/stars/checkner89/alltagshub?style=flat&color=115e55&label=Stars" alt="GitHub stars"></a>
 <a href="https://github.com/sponsors/checkner89"><img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white" alt="Support Alltagshub on GitHub Sponsors"></a>
 </p>
 
-<p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md">User guide</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.de.md">Deutsch</a></p>
+<p align="center"><a href="#installation">Install</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md">User guide</a> · <a href="#questions">Questions</a> · <a href="https://github.com/checkner89/alltagshub/releases">Releases</a> · <a href="https://github.com/checkner89/alltagshub/blob/main/README.de.md">Deutsch</a></p>
 
 <p align="center">
 <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=checkner89&repository=alltagshub&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open in Home Assistant Marketplace"></a>
@@ -103,8 +104,6 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
 - **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync.
 
-**Your progress.** Track weekly goals or start a shared mission if you like. Spend points on your own rewards while keeping your experience and level. Use Customise start page to choose the widgets you find useful.
-
 ## Made for Home Assistant
 
 - **Plan tasks** brings together the inbox, assignments, approvals, bundles, attachments and on-demand status sync with HA to-do lists. Time windows account for calendar conflicts.
@@ -152,13 +151,25 @@ More examples are in the [user guide](https://github.com/checkner89/alltagshub/b
 
 Household data is stored locally in Home Assistant. Optional AI services and imports you start yourself (Mealie, product lookup) contact those services. Screenshots and the animation use sample data. What changed in each version: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.md).
 
+## Questions
+
+**Does my household data leave my home?** No. Everything is stored locally in Home Assistant. Only optional AI services and imports you start yourself contact those services.
+
+**Do I need AI or an account somewhere?** No. Meal suggestions, fair chore planning and the guided tour work without AI. AI is optional and only sends data after you agree.
+
+**Who can use it?** Everyone with a Home Assistant user. Kids get their own simple view, a wall tablet gets its own account and a child lock.
+
+**What does it cost?** Nothing. No subscription, no locked features.
+
+**Which languages?** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following each person's Home Assistant language.
+
 ## Help and support
 
 [Illustrated guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md) · [Report a bug or suggest an idea](https://github.com/checkner89/alltagshub/issues/new/choose) · [Community thread](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
 
 ## Support Alltagshub
 
-Alltagshub is free and stays free, with no subscription and no locked features. If it saves you time every day, you can support its development on [GitHub Sponsors](https://github.com/sponsors/checkner89), monthly or once, or [buy me a coffee](https://buymeacoffee.com/christophht). In Home Assistant both links are under Settings → General → Support Alltagshub.
+Alltagshub is free and stays free, with no subscription and no locked features. The easiest way to help: give the repository a [star on GitHub](https://github.com/checkner89/alltagshub). It helps other households discover the project. If it saves you time every day, you can support its development on [GitHub Sponsors](https://github.com/sponsors/checkner89), monthly or once, or [buy me a coffee](https://buymeacoffee.com/christophht). In Home Assistant you find all of this under Settings → General → Support Alltagshub.
 
 ## License
 

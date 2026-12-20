@@ -236,6 +236,12 @@ export const RULES_CSS = String.raw`
 :host main .catalog-row .actual-button{white-space:nowrap;flex:none}
 :host main .appearance-decor:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 :host main .appearance-decor>button:not(#x){min-width:0;width:100%;white-space:nowrap;padding-inline:4px;font-size:var(--fs-label,13px);overflow:hidden;text-overflow:ellipsis}
+/* Support Alltagshub: star invitation first, further options below. */
+:host main .support-block h3{margin:0 0 6px;font-size:var(--fs-title,17px)}
+:host main .support-block h3:not(:first-child){margin-top:24px}
+:host main .support-block .support-action{border-radius:999px;white-space:nowrap}
+:host main .support-block .support-action.support-star{background:var(--accent);border-color:transparent;color:var(--onaccent,#fff)}
+:host main .support-block .support-action.support-star:hover{background:color-mix(in srgb,var(--accent) 88%,var(--ink));color:var(--onaccent,#fff)}
 /* Loose disclosures between cards get the same card surface as their neighbours. */
 :host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *):not(#x){display:block;margin:0 0 var(--space-4,16px);padding:0 16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--tile-radius,17px);background:var(--surface)}
 :host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *)>summary:not(#x){min-height:52px;display:flex;align-items:center}

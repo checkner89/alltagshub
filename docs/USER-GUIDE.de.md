@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.81.9 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.82.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -594,7 +594,11 @@ Alltagshub folgt der Sprache deines Home-Assistant-Profils (Profil → Sprache):
 
 ### Alltagshub unterstützen (ab 0.56.0)
 
-Alltagshub ist kostenlos und bleibt es. Unter Einstellungen → Allgemein → Alltagshub unterstützen findest du Buy Me a Coffee und GitHub Sponsors. Unterstützung schaltet nichts frei, alle Funktionen stehen allen zur Verfügung.
+Alltagshub ist kostenlos und bleibt es. Unter Einstellungen → Allgemein → Alltagshub unterstützen kannst du dem Projekt einen Stern auf GitHub geben (ab 0.82.0). Darunter findest du unter **Weitere Möglichkeiten** Feedback im Community-Forum, das Melden von Fehlern, Buy Me a Coffee und GitHub Sponsors. Unterstützung schaltet nichts frei, alle Funktionen stehen allen zur Verfügung.
+
+![Alltagshub unterstützen mit Stern auf GitHub](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-support-star.png)
+
+Nach einigen Wochen aktiver Nutzung erscheint auf der Startseite einmal ein Hinweis mit derselben Bitte. **Nein, danke** blendet ihn dauerhaft aus, ein Klick auf den Stern ebenso. Er kommt nicht wieder, bringt keine Hubits und erscheint weder in Kinderansichten noch auf dem Wandtablet. Der Hinweis gilt je Home-Assistant-Benutzer und Browser.
 
 ### Wandmodus
 

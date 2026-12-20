@@ -2,6 +2,19 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.82.0
+
+A small way to help Alltagshub grow: a star on GitHub, right from the settings.
+
+### New
+
+- **Support Alltagshub:** Settings → General now invites you to give Alltagshub a star on GitHub. Below it, More ways to help links to feedback, bug reports, Buy Me a Coffee and GitHub Sponsors.
+- **Start page:** After a few weeks of active use, a single note asks for a star. No, thanks hides it for good. It never repeats, earns no Hubits and never shows in child views or on the wall tablet.
+
+### Improved
+
+- **README:** Short answers to common questions, a star badge and quick links to installation.
+
 ## 0.81.9
 
 A careful pass through every page on phone, tablet and desktop: calmer layouts, clearer labels and buttons that stay on one line.
