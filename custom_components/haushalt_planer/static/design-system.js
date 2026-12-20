@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.83.0';
+import {PREMIUM_CSS} from './premium-design.js?v=0.84.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -64,6 +64,7 @@ export const NAV_ICON_PATHS=Object.freeze({
   "rewards": "M3 8h18v5H3zm2 5v8h14v-8M12 8v13M12 8C5 8 4 2 8 3c2 0 4 5 4 5zm0 0c7 0 8-6 4-5-2 0-4 5-4 5z",
   "maintenance": "M14 6a5 5 0 0 0-6 6L2.5 17.5a2.8 2.8 0 0 0 4 4L12 16a5 5 0 0 0 6-6l-3 3-4-4 3-3z",
   "inventory": "M3 7l9-4 9 4-9 4zm0 0v10l9 4 9-4V7m-9 4v10M7.5 5l9 4",
+  "vehicles": "M5 17h14M3 13l2-6h14l2 6v5h-3m-12 0H3v-5zm2 0h14M7 17a2 2 0 1 0 0 .1M17 17a2 2 0 1 0 0 .1",
   "pantry": "M4 3h16v18H4zM4 10h16m-16 5h16M9 6h6m-6 6.5h6m-6 5.5h6",
   "notifications": "M18 8a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8m-8 12a2 2 0 0 0 4 0",
   "projects": "M3 4h18v16H3zM9 4v16m6-16v16M5 7h2m4 0h2m4 0h2M5 11h2m4 0h2m4 0h2m-14 4h2",

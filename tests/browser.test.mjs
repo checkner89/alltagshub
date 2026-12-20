@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -976,7 +976,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   await wallet.getByRole('button',{name:lang==='de'?'Wunsch hinzufügen':'Add wish',exact:true}).click();
   await wallet.getByText('Book',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='wallet_wish_add').payload.cents),1250);
-  assert.equal(await wallet.locator('progress').getAttribute('value'),'500');
+  assert.match(await wallet.locator('.savings-jar').first().getAttribute('aria-label'),/ \d+ % /);assert.equal(await wallet.locator('progress').count(),0,'children see a savings jar');
   await plan.locator('summary').click();await plan.getByRole('button',{name:lang==='de'?'Familienplan laden':'Load family plan',exact:true}).click();await plan.getByText('Family walks',{exact:true}).waitFor();
   assert.equal(await plan.locator('a').count(),0);assert.equal(await plan.getByRole('button',{name:lang==='de'?'Ziel hinzufügen':'Add goal',exact:true}).count(),0);
   for(const width of [320,390,844]){await page.setViewportSize({width,height:844});await noOverflow(page)}
@@ -1255,7 +1255,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.locator('.meal-workspace .meal-grid .meal-day').count(),7);assert.equal(await page.locator('.meal-workspace').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),2);
    assert.ok(await page.locator('.meal-workspace-side .meal-templates').isVisible());assert.ok(await page.locator('.meal-workspace-side .ai-main').isVisible());assert.equal(await page.locator('.pageintro .ai-context-trigger').count(),0);
    for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:950});await noOverflow(page)}
-   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['modules','progress','vacations','calendar','shopping','notifications','rooms','wall','access','backup','import','security','help','support','danger']);
+   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['modules','vacations','calendar','shopping','notifications','rooms','wall','access','backup','import','security','help','support','danger']);
    const draft=await page.evaluate(()=>window.panel.draftFingerprint(window.panel.draft));
    await route(page,'edit-ai');assert.equal(await page.evaluate(()=>window.panel.editTab),'ai');assert.equal(await page.locator('nav [data-action="edit-ai"][aria-current="page"]').count(),1);
    assert.equal(await page.locator('[data-settings-group="modules"]').count(),0);assert.ok(await page.locator('[data-settings-group="ai"]').isVisible());assert.ok(await page.locator('[data-settings-group="integration"]').isVisible());
@@ -2292,7 +2292,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     if(v.type.endsWith('/access'))return {...structuredClone(data.access),session_valid:true};
     if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}};
     if(v.type.endsWith('/calendar_read')){if(window.deferWallCalendar)return new Promise(resolve=>{window.resolveOldWallCalendar=resolve});return {events:[{calendar:'calendar.home',summary:tr('Fußballtraining Mia','Football practice Mia'),start:day+'T16:00:00+01:00',end:day+'T17:30:00+01:00'},{calendar:'calendar.home',summary:tr('Elternabend','Parents evening'),start:day+'T19:30:00+01:00',end:day+'T21:00:00+01:00'}],failed:[]};}
-    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0};if(v.payload.action==='privacy_verify'||v.payload.action==='kiosk_login')return v.payload.pin==='2468'?{ok:true,lease:'fixture-'+v.payload.action,seconds:60}:{ok:false,wait:0};if(v.payload.action==='wall_logout')return {ok:true};if(v.payload.action==='secret_read'){if(v.payload.pin!=='2468')return {ok:false,wait:0};if(v.payload.id==='private-note')return {ok:true,text:'protected-fixture-text'};if(v.payload.id==='generated-wifi'){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,64,64);ctx.fillStyle='black';ctx.fillRect(12,12,24,24);return {ok:true,qr:c.toDataURL('image/png').split(',')[1]}}}}
+    if(v.type.endsWith('/wall')){if(v.payload.action==='status'){if(window.failWallStatus)throw Error('offline fixture');return {pin:window.pinSet,wait:0}}if(v.payload.action==='verify')return {ok:v.payload.pin==='2468',wait:0};if(v.payload.action==='privacy_verify'||v.payload.action==='kiosk_login')return v.payload.pin==='2468'||v.payload.action==='kiosk_login'&&!('pin' in v.payload)&&!(window.panel.data.kiosk_pin_people||[]).includes(v.payload.person)?{ok:true,lease:'fixture-'+v.payload.action+'-'+(v.payload.person||''),seconds:60}:{ok:false,wait:0};if(v.payload.action==='wall_logout')return {ok:true};if(v.payload.action==='secret_read'){if(v.payload.pin!=='2468')return {ok:false,wait:0};if(v.payload.id==='private-note')return {ok:true,text:'protected-fixture-text'};if(v.payload.id==='generated-wifi'){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,64,64);ctx.fillStyle='black';ctx.fillRect(12,12,24,24);return {ok:true,qr:c.toDataURL('image/png').split(',')[1]}}}}
     if(v.type.endsWith('/change')&&v.payload.action==='toggle'){const r=data.rows.find(x=>x.id===v.payload.id);r.done=v.payload.done;data.revision++;return structuredClone(data)}
     if(v.type==='call_service'&&v.domain==='weather'&&v.service==='get_forecasts')return {response:{'weather.home':{forecast:[{datetime:'2026-12-12T12:00:00+01:00',temperature:6,templow:1,condition:'rainy'},{datetime:'2026-12-13T12:00:00+01:00',temperature:7,templow:2,condition:'cloudy'}]}}};
     if(v.type==='media_source/browse_media')return {children:[{media_content_id:'media-source://media_source/local/fotos/a.jpg',media_class:'image',can_expand:false}]};
@@ -2456,6 +2456,24 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('.wall-identity-lock').waitFor();
   assert.equal(await page.locator('.wall-task').count(),0);
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-privacy.png',import.meta.url).pathname,animations:'disabled'});
+  // 0.84: quick profile switch. People without a personal PIN sign in with one tap; a PIN still protects the others.
+  await page.evaluate(()=>{const p=window.panel;p.data.kiosk_pin_people=['a'];p.data.preferences.wall_accessibility={privacy:'off',kiosk:true,kiosk_quick:true,idle_lock:5};p.render()});
+  await page.locator('.wall-identity-lock').waitFor();
+  await page.locator('[data-wall-focus="identity-s"]').click();
+  await page.locator('.wall-body').waitFor();
+  const quickLogin=await page.evaluate(()=>window.calls.filter(x=>x.type?.endsWith("/wall")&&x.payload?.action==='kiosk_login').at(-1).payload);
+  assert.equal(quickLogin.person,'s');assert.equal('pin' in quickLogin,false);
+  const switcher=page.locator('.wall-profile-switch');await switcher.waitFor();
+  assert.match(await switcher.getAttribute('aria-label'),lang==='de'?/Profil wechseln, aktiv: Sam/:/Switch profile, active: Sam/);
+  const toggle=page.locator('.wall-task').first();await toggle.click();
+  const credited=await page.evaluate(()=>window.calls.filter(x=>x.payload?.action==='toggle').at(-1).payload);
+  assert.equal(credited.wall_kiosk_token,'fixture-kiosk_login-s');
+  await page.waitForFunction(()=>!window.panel.busy);
+  await page.evaluate(()=>{const p=window.panel;p.data.kiosk_pin_people=['a'];p.data.preferences.wall_accessibility={privacy:'off',kiosk:true,kiosk_quick:true,idle_lock:5};p.render()});
+  await switcher.click();await page.locator('.wall-identity-lock').waitFor();
+  await page.locator('[data-wall-focus="identity-a"]').click();
+  await page.locator('[data-wall-focus="identity-pin"]').waitFor();
+  assert.equal(await page.locator('.wall-body').count(),0);
   await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_accessibility={privacy:'discreet',patterns:true};p.render()});
   await page.locator('[data-wall-discreet="true"]').waitFor();
   await page.locator('[data-wall-discreet="true"] .wall-event-marker').first().waitFor();
@@ -3466,6 +3484,123 @@ await test('0.83 live audit: task menus, greeting, catalog and header rows',asyn
    assert.doesNotMatch(text,de?/Alle 1 /:/Every 1 /);
    assert.equal(await page.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('.catalog-row')].find(r=>r.innerText.includes('Bio')).querySelector('.mini-days')),null,'one-time tasks show no weekday chips');
    await noOverflow(page);
+  }finally{await page.close()}
+ }
+});
+
+
+await test('0.84 child dashboards: big pictures, routine mode, photo proof and savings jar',async()=>{
+ for(const lang of ['de','en']){
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{
+   await page.goto(url);
+   await page.evaluate(async ({lang})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');
+    const de=lang==='de';
+    const data={today:'2026-12-14',revision:1,access:{role:'child',restricted:true,managed:true,others:false,person_id:'kid',display_name:'Mila',actions:['toggle','checklist_toggle'],child_dashboard:'adventure',child_wallet:true},preferences:{shopping_enabled:false},shopping:[],personal_week:{done:0,total:2},
+     tasks:[{id:'morning',name:de?'Morgenroutine':'Morning routine',date:'2026-12-14',done:false,checklist:[de?'Zähne putzen':'Brush teeth',de?'Anziehen':'Get dressed',de?'Schuhe anziehen':'Shoes on'],checklist_done:[]},
+            {id:'room',name:de?'Zimmer aufräumen':'Tidy room',date:'2026-12-14',done:false,checklist:[],checklist_done:[],photo_proof:true}]};
+    window.kidCalls=[];window.kidData=data;
+    const wallet={balance_cents:1200,schedule:{cents:0,period:'weekly'},due:false,period_key:'',wishes:[{id:'w',title:'Lego',target_cents:3000,status:'open'}],entries:[],entry_count:0,revision:1};
+    h.hass={user:{id:'kid-fixture',is_admin:false},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.kidCalls.push(v);const d=window.kidData;
+     if(v.type.endsWith('/get'))return structuredClone(d);
+     if(v.type.endsWith('/reward'))return structuredClone(wallet);
+     if(v.type.endsWith('/change')){const x=v.payload,t=d.tasks.find(y=>y.id===x.id);if(x.action==='checklist_toggle'){t.checklist_done=x.done?[...t.checklist_done,x.item]:t.checklist_done.filter(i=>i!==x.item)}if(x.action==='toggle'){if(t.photo_proof)t.review_pending=true;else t.done=x.done}d.revision++;return structuredClone(d)}
+     if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};
+     return structuredClone(d)}};
+    document.getElementById('mount').append(h);window.host=h},{lang});
+   await page.waitForFunction(()=>window.host.innerPanel?.data?.access&&!window.host.innerPanel.busy);
+   await page.evaluate(()=>window.panel=window.host.innerPanel);
+   const de=lang==='de';
+   await page.locator('main.child-dashboard.child-picture-mode').waitFor();
+   const say=page.locator('.child-task-card .kid-say').first();
+   assert.match(await say.getAttribute('aria-label'),de?/Vorlesen: Morgenroutine/:/Read aloud: Morning routine/);
+   assert.ok((await say.boundingBox()).width>=100,'pictures are big for children who cannot read yet');
+   await page.locator('[data-kid-pictures]').click();
+   await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('main.child-picture-mode'));
+   await page.locator('[data-kid-pictures]').click();
+   await page.locator('main.child-picture-mode').waitFor();
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-child-picture-mode.png',import.meta.url).pathname,fullPage:true});
+   await page.locator('[data-kid-routine="morning"]').click();
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-child-routine-step.png',import.meta.url).pathname});
+   const overlay=page.locator('.kid-routine');await overlay.waitFor();
+   assert.match(await overlay.innerText(),de?/Zähne putzen/:/Brush teeth/);
+   for(let i=0;i<3;i++){await overlay.locator('.kid-routine-main').click();await page.waitForFunction(n=>(window.kidData.tasks[0].checklist_done.length===n),i+1)}
+   await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.kid-routine .kid-routine-main')?.dataset.action==='access-task-toggle');
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-child-routine-mode.png',import.meta.url).pathname});
+   await overlay.locator('.kid-routine-main').click();
+   await page.waitForFunction(()=>window.kidData.tasks[0].done===true);
+   await overlay.getByRole('button',{name:de?'Fertig':'Done',exact:true}).click();
+   assert.equal(await page.locator('.kid-routine').count(),0);
+   const room=page.locator('.child-task-card').nth(1).locator('[data-action="access-task-toggle"]');
+   await room.click();
+   const dialog=page.locator('.photo-proof-dialog');await dialog.waitFor();
+   await dialog.getByRole('button',{name:de?'Abbrechen':'Cancel',exact:true}).click();
+   assert.equal(await page.evaluate(()=>window.kidCalls.filter(v=>v.payload?.action==='toggle'&&v.payload.id==='room').length),0,'no submission without a photo');
+   await room.click();await dialog.waitFor();
+   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAO0lEQVR4Xu3QUQ0AMAyE0K6SqmliJ2upCe6HZ4CE8+5UQieiyzDG1RhXY1yNcTXG1RhXY1yNcTUmtvoDGYsBmuB5WFEAAAAASUVORK5CYII=','base64');
+   await page.locator('.photo-proof-dialog input[type=file]').setInputFiles({name:'room.png',mimeType:'image/png',buffer:png});
+   await page.waitForFunction(()=>window.kidCalls.some(v=>v.payload?.action==='toggle'&&v.payload.id==='room'&&v.payload.proof));
+   assert.match(await page.evaluate(()=>window.kidCalls.find(v=>v.payload?.proof).payload.proof),/^\/9j\//,'the photo is sent as a small JPEG');
+   const wallet=page.locator('.child-wallet-panel');await wallet.locator('summary').click();
+   await wallet.getByRole('button',{name:de?'Taschengeld laden':'Load pocket money',exact:true}).click();
+   const jar=wallet.locator('.savings-jar');await jar.waitFor();
+   assert.match(await jar.getAttribute('aria-label'),/Lego: 40 %/);
+   await noOverflow(page);
+  }finally{await page.close()}
+ }
+});
+
+
+await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
+ for(const [lang,width] of [['de',1100],['en',390]]){
+  const page=await browser.newPage({viewport:{width,height:900}});
+  try{
+   await page.goto(url);
+   await page.evaluate(async ({fixture,lang})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');
+    const vehicle={id:'car',version:1,name:'Passat',plate:'K-AB 1',fuel:'petrol',unit:'l',odometer_entity:'sensor.passat_odometer',finance:false,spritmonitor:{},odometer:29500,average_per_100:6.4,year_cost_cents:131000,average_price_cents:175,fueling_count:2,
+     fuelings:[{id:'f2',version:1,date:'2026-11-20',odometer:29500,quantity:40,price_cents:7000,fill:'full',station:'Aral',note:'',synced:false,per_100:6.4},{id:'f1',version:1,date:'2026-11-01',odometer:28875,quantity:41,price_cents:7200,fill:'first',station:'',note:'',synced:true}],
+     services:[{id:'s1',version:1,title:'Ölwechsel',interval_months:12,interval_km:15000,last_date:'2026-01-10',last_odometer:15000,next_date:'2027-01-10',next_odometer:30000,note:'',template:'oil',state:'soon',days_left:42,km_left:500}]};
+    const data={...fixture,access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]},preferences:{...fixture.preferences,vehicles_enabled:true},vehicles:[vehicle]};
+    window.vCalls=[];
+    h.hass={user:{id:'vehicle-test',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'sensor.passat_odometer':{state:'29610',attributes:{unit_of_measurement:'km',friendly_name:'Passat Kilometerstand'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.vCalls.push(v);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};
+     if(v.type.endsWith('/spritmonitor')){const a=v.payload.action;if(a==='status')return {enabled:!!window.smOn,app_id_builtin:false,app_id_set:!!window.smOn};if(a==='configure'){window.smOn=true;return {enabled:true,app_id_builtin:false,app_id_set:true}}if(a==='vehicles')return {vehicles:[{id:5,name:'VW Passat',tanks:[{id:1,name:'Benzin'}]}]};if(a==='link'){data.vehicles[0].spritmonitor={vehicle:5,tank:1};return {enabled:true}}if(a==='sync')return {imported:3,sent:1,failed:0}}
+     if(v.type.endsWith('/change')&&v.payload.action==='fuel_add'){data.vehicles[0].fuelings.unshift({id:'f3',version:1,date:v.payload.date,odometer:v.payload.odometer,quantity:v.payload.quantity,price_cents:v.payload.price_cents,fill:v.payload.fill,station:v.payload.station,note:'',synced:false});data.vehicles[0].fueling_count=3}
+     return structuredClone(data)}};
+    document.getElementById('mount').append(h);window.host=h},{fixture,lang});
+   await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
+   await page.evaluate(()=>window.panel=window.host.innerPanel);
+   const de=lang==='de';
+   await route(page,'vehicles');
+   const view=page.locator('.vehicles-view');await view.waitFor();
+   const text=await view.innerText();
+   assert.match(text,/29[.,]610 km/,'the live odometer from Home Assistant wins');
+   assert.match(text,de?/Bald fällig/:/Due soon/);
+   assert.match(text,de?/Tankbuch/:/Fuel log/);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-vehicles.png',import.meta.url).pathname,fullPage:true});
+   const smBox=page.locator('.vehicle-sm');await smBox.locator('summary').click();
+   await smBox.getByRole('button',{name:de?'Verbinden':'Connect',exact:true}).waitFor();
+   const smInputs=smBox.locator('input');await smInputs.nth(0).fill('t'.repeat(40));await smInputs.nth(1).fill('app-id');await smInputs.nth(2).check();
+   await smBox.getByRole('button',{name:de?'Verbinden':'Connect',exact:true}).click();
+   await smBox.getByRole('button',{name:de?'Spritmonitor-Fahrzeuge laden':'Load Spritmonitor vehicles',exact:true}).click();
+   await smBox.locator('select').selectOption('5:1');await smBox.getByRole('button',{name:de?'Verknüpfen':'Link',exact:true}).click();
+   await smBox.getByRole('button',{name:de?'Jetzt abgleichen':'Sync now',exact:true}).click();
+   await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.vehicle-sm')?.innerText.includes('3'));
+   const smCalls=await page.evaluate(()=>window.vCalls.filter(v=>v.type.endsWith('/spritmonitor')).map(v=>v.payload.action));
+   assert.deepEqual(smCalls.filter(a=>a!=='status'),['configure','vehicles','link','sync']);
+   assert.equal(await page.evaluate(()=>window.vCalls.find(v=>v.payload?.action==='configure').payload.confirmed),true);
+   await page.getByRole('button',{name:de?'+ Tankung':'+ Fuel up',exact:true}).click();
+   const editor=page.locator('.vehicle-editor');await editor.waitFor();
+   const inputs=editor.locator('input');
+   await inputs.nth(1).fill('30100');await inputs.nth(2).fill(de?'38,2':'38.2');await inputs.nth(3).fill(de?'65,99':'65.99');await inputs.nth(4).fill('Shell');
+   await editor.getByRole('button',{name:de?'Speichern':'Save',exact:true}).click();
+   await page.waitForFunction(()=>window.vCalls.some(v=>v.payload?.action==='fuel_add'));
+   const sent=await page.evaluate(()=>window.vCalls.find(v=>v.payload?.action==='fuel_add').payload);
+   assert.deepEqual([sent.vehicle,sent.odometer,sent.quantity,sent.price_cents,sent.fill,sent.station],['car',30100,38.2,6599,'full','Shell']);
+   await page.locator('.vehicle-log').waitFor();
+   assert.match(await page.locator('.vehicle-log').innerText(),/Shell/);
+   await noOverflow(page);
+   await route(page,'notifications');
+   assert.match(await page.locator('main.workspace-main').innerText(),/Passat: Ölwechsel/);
   }finally{await page.close()}
  }
 });

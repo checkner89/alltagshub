@@ -1,11 +1,11 @@
-import {installTaskWorkspace} from './task-workspace.js?v=0.83.0';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.83.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.83.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.83.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.83.0';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS} from './design-rules.js?v=0.83.0';
-import {phoneViewport} from './mobile-ui.js?v=0.83.0';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.83.0';
+import {installTaskWorkspace} from './task-workspace.js?v=0.84.0';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.84.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.84.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.84.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.84.0';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS} from './design-rules.js?v=0.84.0';
+import {phoneViewport} from './mobile-ui.js?v=0.84.0';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.84.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -490,6 +490,22 @@ function dayAtSample(day,offset){const d=new Date(day+'T12:00:00Z');d.setUTCDate
 
 // Explicit load only. Responses are scoped to this panel, session and currently connected account.
 // Pocket money is an offline record of real-world cash, not a payment system.
+export {childTaskIcon};
+// Savings jar for a child's wish: fills with the current balance up to the target.
+export function savingsJar(p,t,value,max,done,title){
+ const ns='http://www.w3.org/2000/svg',doc=p.ownerDocument,share=max>0?Math.max(0,Math.min(1,value/max)):0;
+ const box=doc.createElement('div');box.className='savings-jar';box.setAttribute('role','img');
+ box.setAttribute('aria-label',title+': '+Math.round(share*100)+' % '+t('gespart','saved'));
+ const svg=doc.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 80 100');svg.setAttribute('width','72');svg.setAttribute('height','90');svg.setAttribute('aria-hidden','true');
+ const make=(tag,attrs)=>{const n=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n};
+ const clip=make('clipPath',{id:'jar-'+Math.random().toString(36).slice(2)});clip.append(make('path',{d:'M18 22h44v8c6 4 10 10 10 18v36a10 10 0 0 1-10 10H18A10 10 0 0 1 8 84V48c0-8 4-14 10-18z'}));
+ const fillTop=94-share*64;
+ svg.append(clip,make('rect',{x:'8',y:String(fillTop),width:'64',height:String(94-fillTop),fill:done?'#2ecc71':'#f2b134','clip-path':'url(#'+clip.id+')'}),
+  make('path',{d:'M18 22h44v8c6 4 10 10 10 18v36a10 10 0 0 1-10 10H18A10 10 0 0 1 8 84V48c0-8 4-14 10-18z',fill:'none',stroke:'currentColor','stroke-width':'3'}),
+  make('rect',{x:'14',y:'10',width:'52',height:'12',rx:'4',fill:'none',stroke:'currentColor','stroke-width':'3'}));
+ const label=doc.createElement('strong');label.textContent=done?'🎉':Math.round(share*100)+' %';
+ box.append(svg,label);return box;
+}
 export function walletCents(text){
  const raw=String(text??'').trim();if(!/^\d{1,7}(?:[.,]\d{1,2})?$/.test(raw))return null;
  const [whole,fraction='']=raw.replace(',','.').split('.'),n=Number(whole)*100+Number(fraction.padEnd(2,'0'));
@@ -661,7 +677,7 @@ function childWalletPanel(p,t,container,target=null){
   body.append(el(p,'h3',t('Wünsche & Sparziele','Wishes & savings goals')),el(p,'small',''));
   const form=el(p,'div');form.className='child-reward-fields';const [tl,title]=field(t('Mein Wunsch','Wish')), [gl,goal]=field(t('Sparziel (€)','Savings target (€)'));goal.inputMode='decimal';
   form.append(tl,gl,btn(p,t('Wunsch hinzufügen','Add wish'),()=>{const cents=walletCents(goal.value);if(cents>0&&title.value.trim())send(admin?'wallet_admin_wish_add':'wallet_wish_add',{title:title.value.trim(),cents})}));body.append(form);
-  for(const wish of d.wishes){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',wish.title),el(p,'small',money(wish.target_cents)+' · '+(wish.status==='done'?t('Erfüllt','Fulfilled'):money(Math.max(0,wish.target_cents-d.balance_cents))+' '+t('fehlen','remaining'))));const bar=el(p,'progress');bar.max=wish.target_cents;bar.value=Math.min(wish.target_cents,d.balance_cents);bar.setAttribute('aria-label',wish.title);row.append(bar);
+  for(const wish of d.wishes){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',wish.title),el(p,'small',money(wish.target_cents)+' · '+(wish.status==='done'?t('Erfüllt','Fulfilled'):money(Math.max(0,wish.target_cents-d.balance_cents))+' '+t('fehlen','remaining'))));const bar=el(p,'progress');bar.max=wish.target_cents;bar.value=Math.min(wish.target_cents,d.balance_cents);bar.setAttribute('aria-label',wish.title);if(admin)row.append(bar);else row.append(savingsJar(p,t,Math.min(wish.target_cents,d.balance_cents),wish.target_cents,wish.status==='done',wish.title));
    if(admin)row.append(btn(p,wish.status==='done'?t('Wieder öffnen','Reopen'):t('Erfüllt markieren','Mark fulfilled'),()=>send(wish.status==='done'?'wallet_admin_wish_reopen':'wallet_admin_wish_done',{id:wish.id})));
    if(admin||wish.status==='open')row.append(btn(p,t('Entfernen','Remove'),()=>confirm(row,t('Wunsch entfernen?','Remove wish?'),()=>send(admin?'wallet_admin_wish_remove':'wallet_wish_remove',{id:wish.id}))));body.append(row)}
   body.append(el(p,'h3',t('Verlauf','History')));
@@ -797,7 +813,7 @@ const childRewardCSS=String.raw`
 .family-plan-add[open]{padding-bottom:12px}
 .shared-family-plan .family-life-section{margin:0;box-shadow:none;padding:12px}
 .shared-family-plan .child-reward-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end;gap:12px}
-`;
+.savings-jar{display:flex;align-items:center;gap:10px;color:var(--kid-ink,var(--ink))}.savings-jar strong{font-size:20px}`;
 
 const childDashboardCSS=String.raw`
 .child-dashboard{max-width:1080px!important;margin-inline:auto;display:grid;gap:14px;padding:clamp(12px,3vw,28px)!important;box-sizing:border-box}
@@ -1063,7 +1079,7 @@ function workspaceSidebar(p,t,main,demo=false){
  const group=(title,keys)=>{const buttons=keys.map(item).filter(Boolean);if(buttons.length){const h=el(p,'div',title);h.className='workspace-sidebar-label';inner.append(h,...buttons)}};
  group(t('Alltag','Everyday'),['dashboard','my-tasks',demo?'tasks':'catalog',demo?'calendar':'week','search','notifications']);
  group(t('Küche & Einkauf','Kitchen & shopping'),['shopping','meals','recipes','pantry']);
- group(t('Zuhause','Home'),['maintenance','projects','inventory','finance']);
+ group(t('Zuhause','Home'),['maintenance','projects','inventory','vehicles','finance']);
  group(t('Familie','Family'),['family','people-view','challenges','rewards','stats']);
  group(t('Meine Seiten','My pages'),[...items.keys()].filter(k=>k.startsWith('mypage')));
  group(t('Verwaltung','Manage'),['edit-ai']);

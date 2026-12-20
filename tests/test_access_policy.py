@@ -11,6 +11,7 @@ from test_planner import package
 from household_test import access_policy as p
 from household_test.sessions import Sessions
 from household_test.organization import ACTIONS as organization_actions
+from household_test.vehicles import MEMBER_ACTIONS as vehicle_member_actions
 
 ROOT=Path(__file__).resolve().parents[1]/"custom_components"/"haushalt_planer"
 def user(uid,admin=False,active=True,system=False):
@@ -213,7 +214,7 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         tree=ast.parse((ROOT/"__init__.py").read_text())
         self.functions={n.name:n for n in tree.body if isinstance(n,ast.AsyncFunctionDef)}
         from household_test.rewards import adult_reward_summary,adjust_points
-        self.namespace={"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"adult_reward_summary":adult_reward_summary,"adjust_points":adjust_points}
+        self.namespace={"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"vehicle_member_actions":vehicle_member_actions,"adult_reward_summary":adult_reward_summary,"adjust_points":adjust_points}
         for name,node in self.functions.items():
             if name=="authorize" or name.startswith("ws_"):
                 node=deepcopy(node); node.decorator_list=[]
@@ -227,7 +228,8 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_blocked_account_cannot_read_or_write_any_endpoint(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"blocked"})
         names=[n for n in self.functions if n.startswith("ws_") and n!="ws_access"]
-        self.assertEqual(len(names),24)
+        self.assertEqual(len(names),25)
+        self.assertIn('ws_spritmonitor',names)
         self.assertIn("ws_calendar_plan",names)
         self.assertIn('ws_bank',names)
         self.assertIn('ws_wall',names)

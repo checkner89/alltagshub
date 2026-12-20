@@ -2,6 +2,34 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.84.0
+
+Mehr für Kinder, ein Tankbuch fürs Auto und ruhigere Einstellungen: große Bilder für Kinder, die noch nicht lesen, ein geführter Routine-Modus, Foto als Nachweis bei Freigaben, ein Sparglas für Wünsche sowie Fahrzeuge mit Tankbuch und Autowartung.
+
+### Neu
+
+- **Kinderdashboard:** Große Bilder für jede Aufgabe. Ein Tipp auf das Bild liest die Aufgabe vor. In der Darstellung Abenteuer von Anfang an an, pro Gerät umschaltbar mit „Große Bilder“.
+- **Routine-Modus:** Aufgaben mit Checklistenschritten öffnen Schritt für Schritt im Vollbild mit großem Bild und dem Knopf „Geschafft!“.
+- **Foto als Nachweis:** Aufgaben mit Freigabe können ein Foto verlangen. Es wird im Browser verkleinert, ohne Kameradaten gespeichert, nur der freigebenden Person gezeigt und nach der Freigabe gelöscht.
+- **Sparglas:** Jeder Wunsch unter „Mein Taschengeld & Wünsche“ füllt ein Glas mit dem aktuellen Guthaben.
+- **Fahrzeuge:** Neues optionales Modul mit Tankbuch pro Auto. Verbrauch von Volltank zu Volltank, Kosten der letzten zwölf Monate, Durchschnittspreis und der Kilometerstand live aus einem Home-Assistant-Sensor.
+- **Autowartung:** Ölwechsel, Inspektion, Hauptuntersuchung, Reifen und Bremsflüssigkeit, fällig nach Datum, Kilometern oder beidem. Fällige Punkte erscheinen unter Benachrichtigungen.
+- **Spritmonitor:** Optionale Verbindung, die Tankungen von Spritmonitor holt und neue aus Alltagshub dorthin schickt, ohne doppelte Einträge. Der Token bleibt in Home Assistant.
+- **Finanzen:** Tankungen lassen sich pro Fahrzeug zusätzlich als Ausgabe in einem deiner Finanzbücher buchen.
+- **Schneller Profilwechsel am Wandtablet:** Oben auf deinen Avatar tippen und dein Profil wählen. Wer keine persönliche PIN hat, wechselt mit einem Tipp, alle anderen geben ihre PIN ein. Einschalten unter Einstellungen → Wandtablet → Datenschutz & Bedienhilfen.
+- **Gutschrift für die, die es erledigt:** Erledigt das aktive Profil eine Aufgabe, die jemand anderem zugeteilt war, zählen Statistik, Hubits und Belohnungen für die aktive Person. An der Aufgabe steht dann „Erledigt von …“.
+
+### Verbessert
+
+- **Einrichtungsassistent:** Projekte, Finanzen und Fahrzeuge stehen im Modulschritt und starten ausgeschaltet.
+- **Einstellungen:** „Fortschritt & Hubits“ erscheint nur, wenn das Fortschrittsmodul an ist. Die An- und Aus-Optionen in den Einstellungen sind jetzt Schalter, auch die Inhalte des Wandtablets.
+- **Einstellungen:** Die Mealie-Knöpfe stehen in einer Reihe, „Deaktivieren & Token löschen“ ist als Gefahr markiert, der Essenskalender nutzt die volle Breite und die PIN-Zeile des Wandtablets ist ausgerichtet.
+- **Kinder-Rundgang:** Die Übungsmission spricht Kinder an statt den Willkommenstext für Erwachsene zu zeigen.
+
+### Technisches
+
+- Neue Browsertests für Kinderdashboards und Fahrzeuge; Backend-Tests für Foto als Nachweis, Tankbuch, Autowartung und den Spritmonitor-Abgleich. Fahrzeuge sind Teil der Haushaltssicherung.
+
 ## 0.83.0
 
 Aufgeräumter Alltag nach einem vollständigen Live-Audit: ruhigere Menüs, ausgerichtete Knöpfe und Fortschritt mit eigenem Bereich.

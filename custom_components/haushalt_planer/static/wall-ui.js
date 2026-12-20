@@ -4,7 +4,7 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {WALL_ACCESS_CSS} from './design-rules.js?v=0.83.0';
+import {WALL_ACCESS_CSS} from './design-rules.js?v=0.84.0';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -55,7 +55,7 @@ function experience(p){return {mode:'photos',source:'',position:'bottom-left',fi
 function safeHttps(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u.href:''}catch{return ''}}
 function localMedia(p,raw){try{const base=p.ownerDocument.defaultView.location.origin,u=new URL(raw,base);return u.origin===base&&['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}}
 function entityMedia(p,id,domain){if(typeof id!=='string'||!id.startsWith(domain+'.'))return '';const entity=p.hass?.states?.[id],raw=entity?.attributes?.entity_picture;if(!entity||['unknown','unavailable'].includes(entity.state)||typeof raw!=='string'||!/^\/(?:api\/(?:camera_proxy\/|image_proxy\/|image\/serve\/)|local\/)[^\s\\]+$/.test(raw))return '';return localMedia(p,raw)}
-const ACCESS_DEFAULTS={privacy:'off',kiosk:false,idle_lock:5,contrast:false,eink:false,patterns:false,font:'system',text_scale:100,reduced_motion:false,large_targets:false,opacity:100,background:'theme'};
+const ACCESS_DEFAULTS={privacy:'off',kiosk:false,kiosk_quick:false,idle_lock:5,contrast:false,eink:false,patterns:false,font:'system',text_scale:100,reduced_motion:false,large_targets:false,opacity:100,background:'theme'};
 function wallAccess(p){return {...ACCESS_DEFAULTS,...(p.data?.preferences?.wall_accessibility||{}),...(activeProfile(p)?.accessibility||{})}}
 function privacyScope(p){return activeProfile(p)?.id||''}
 function leaseValid(p,s,kind){const lease=s[kind+'Lease'];return !!(lease&&lease.scope===privacyScope(p)&&lease.until>Date.now())}
@@ -232,7 +232,8 @@ function taskButton(p,t,r){
  b.setAttribute('aria-pressed',String(!!r.done));b.dataset.wallFocus='task-'+r.id;b.disabled=!allowed;
  const mark=el(p,'span',null,'wall-check');mark.innerHTML=CHECK;
  const text=el(p,'span',null,'wall-task-text');text.append(el(p,'span',r.name,'wall-task-name'));
- if(r.minutes)text.append(el(p,'span',r.minutes+' '+t('Min.','min'),'wall-task-minutes'));
+ if(r.done&&r.done_by&&r.done_by_name)text.append(el(p,'span',t('Erledigt von ','Done by ')+r.done_by_name,'wall-task-minutes wall-task-by'));
+ else if(r.minutes)text.append(el(p,'span',r.minutes+' '+t('Min.','min'),'wall-task-minutes'));
  b.append(mark,text);return b;
 }
 function personColumn(p,t,c,i=0){
@@ -361,19 +362,21 @@ function renderSaver(p,t,root,locale){
  const wake=e=>{e.preventDefault();s.saver=false;s.videoUrl='';s.videoPending=null;s.videoFailed=false;s.lastInput=Date.now();s.focusAfter='exit';p.render()};saver.addEventListener('pointerdown',wake);saver.addEventListener('keydown',e=>{if(['Enter',' ','Escape'].includes(e.key))wake(e)});
  root.append(saver);
 }
+function quickPerson(p,id){return wallAccess(p).kiosk_quick===true&&Array.isArray(p.data?.kiosk_pin_people)&&!!id&&!p.data.kiosk_pin_people.includes(id)}
 function renderIdentityLock(p,t,root,kind,locale){
  const s=state(p),panel=el(p,'div',null,'wall-identity-lock');panel.setAttribute('role','region');panel.setAttribute('aria-label',kind==='privacy'?t('Privatsphäre gesperrt','Privacy locked'):t('Kiosk-Anmeldung','Kiosk sign-in'));
  const box=el(p,'div',null,'wall-identity-panel');box.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'),el(p,'h2',kind==='privacy'?t('Privatsphäre geschützt','Privacy protected'):t('Wer nutzt das Wanddisplay?','Who is using the wall display?')));
  if(kind==='kiosk'){
   const choices=el(p,'div',null,'wall-identity-people'),people=p.data?.people||[];
   if(!people.some(x=>x.id===s.identityPerson))s.identityPerson='';
-  for(const person of people){const pick=button(p,'',()=>{s.identityPerson=person.id;s.identityError='';s.focusAfter='identity-pin';p.render()},'wall-identity-person');pick.setAttribute('aria-pressed',String(s.identityPerson===person.id));const avatar=el(p,'span',(person.name||'?')[0].toUpperCase(),'wall-avatar');paintAvatar(p,avatar,person);pick.append(avatar,el(p,'span',person.name));pick.dataset.wallFocus='identity-'+person.id;choices.append(pick)}box.append(choices)
+  for(const person of people){const pick=button(p,'',()=>{s.identityPerson=person.id;s.identityError='';if(quickPerson(p,person.id)){signIn('');return}s.focusAfter='identity-pin';p.render()},'wall-identity-person');pick.setAttribute('aria-pressed',String(s.identityPerson===person.id));const avatar=el(p,'span',(person.name||'?')[0].toUpperCase(),'wall-avatar');paintAvatar(p,avatar,person);pick.append(avatar,el(p,'span',person.name));pick.dataset.wallFocus='identity-'+person.id;choices.append(pick)}box.append(choices)
  }
- const label=el(p,'label',kind==='privacy'?t('Wand-PIN','Wall PIN'):t('Persönliche PIN','Personal PIN'),'settings-field'),input=el(p,'input');input.type='password';input.inputMode='numeric';input.autocomplete='off';input.maxLength=8;input.dataset.wallFocus='identity-pin';label.append(input);box.append(label);
- const login=button(p,t('Entsperren','Unlock'),async()=>{if(s.identityPending||kind==='kiosk'&&!s.identityPerson)return;const pin=input.value;input.value='';if(!/^\d{4,8}$/.test(pin)){s.identityError=t('PIN mit 4–8 Ziffern eingeben.','Enter a 4–8 digit PIN.');p.render();return}const pending={},scope=privacyScope(p),person=s.identityPerson;s.identityPending=pending;s.identityError='';login.disabled=true;const valid=()=>current(p,s)&&p.wallMode&&s.identityPending===pending&&scope===privacyScope(p)&&kind===lockedKind(p,s);
-  try{const r=await p.request('wall',{action:kind==='privacy'?'privacy_verify':'kiosk_login',profile:scope,pin,...(kind==='kiosk'?{person}:{})});if(!valid())return;if(r?.ok&&typeof r.lease==='string'&&Number.isFinite(r.seconds)&&r.seconds>0){s[kind+'Lease']={scope,token:r.lease,person:kind==='kiosk'?person:'',until:Date.now()+r.seconds*1000};s.lastInput=Date.now();s.focusAfter='exit';s.identityError=''}else s.identityError=r?.wait?t('Bitte '+r.wait+' Sekunden warten.','Wait '+r.wait+' seconds.'):t('PIN falsch oder nicht eingerichtet.','PIN incorrect or not configured.')}
+ const label=el(p,'label',kind==='privacy'?t('Wand-PIN','Wall PIN'):t('Persönliche PIN','Personal PIN'),'settings-field'),input=el(p,'input');input.type='password';input.inputMode='numeric';input.autocomplete='off';input.maxLength=8;input.dataset.wallFocus='identity-pin';label.append(input);const needsPin=kind==='privacy'||!quickPerson(p,s.identityPerson);if(needsPin)box.append(label);
+ const signIn=async(pin)=>{if(s.identityPending||kind==='kiosk'&&!s.identityPerson)return;const quick=kind==='kiosk'&&quickPerson(p,s.identityPerson);if(!quick&&!/^\d{4,8}$/.test(pin)){s.identityError=t('PIN mit 4–8 Ziffern eingeben.','Enter a 4–8 digit PIN.');p.render();return}const pending={},scope=privacyScope(p),person=s.identityPerson;s.identityPending=pending;s.identityError='';login.disabled=true;const valid=()=>current(p,s)&&p.wallMode&&s.identityPending===pending&&scope===privacyScope(p)&&kind===lockedKind(p,s);
+  try{const r=await p.request('wall',{action:kind==='privacy'?'privacy_verify':'kiosk_login',profile:scope,...(quick?{}:{pin}),...(kind==='kiosk'?{person}:{})});if(!valid())return;if(r?.ok&&typeof r.lease==='string'&&Number.isFinite(r.seconds)&&r.seconds>0){s[kind+'Lease']={scope,token:r.lease,person:kind==='kiosk'?person:'',until:Date.now()+r.seconds*1000};s.lastInput=Date.now();s.focusAfter='exit';s.identityError=''}else s.identityError=r?.wait?t('Bitte '+r.wait+' Sekunden warten.','Wait '+r.wait+' seconds.'):t('PIN falsch oder nicht eingerichtet.','PIN incorrect or not configured.')}
   catch{if(valid())s.identityError=t('Anmeldung nicht verfügbar.','Sign-in unavailable.')}
-  finally{if(current(p,s)&&p.wallMode&&s.identityPending===pending){s.identityPending=null;p.render()}}},'wall-action-button');login.disabled=!!s.identityPending||kind==='kiosk'&&!s.identityPerson;box.append(login);
+  finally{if(current(p,s)&&p.wallMode&&s.identityPending===pending){s.identityPending=null;p.render()}}};
+ const login=button(p,t('Entsperren','Unlock'),()=>{const pin=input.value;input.value='';signIn(pin)},'wall-action-button');login.disabled=!!s.identityPending||kind==='kiosk'&&!s.identityPerson;if(needsPin)box.append(login);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();login.click()}});
  if(s.identityError){const error=el(p,'p',s.identityError);error.setAttribute('role','alert');box.append(error)}
  const exit=button(p,t('Wandmodus beenden','Leave wall display'),()=>requestExit(p),'wall-action-button');exit.dataset.wallFocus='exit';box.append(exit);panel.append(box);root.append(panel)
@@ -390,7 +393,7 @@ function renderWall(p,t,locale){
  const style=el(p,'style');style.textContent=WALL_CSS+WALL_ACCESS_CSS;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
- top.append(when);if(!lockKind&&wallAccess(p).privacy==='locked'){const b=button(p,t('Privat sperren','Lock privacy'),()=>{dropWallLeases(p,s);p.render()},'wall-action-button');b.dataset.wallFocus='privacy-lock';top.append(b)}if(!lockKind&&wallAccess(p).kiosk){const person=(p.data?.people||[]).find(x=>x.id===s.kioskLease?.person);const b=button(p,(person?.name||'')+' · '+t('Abmelden','Sign out'),()=>{dropWallLeases(p,s,'kiosk');p.render()},'wall-action-button');b.dataset.wallFocus='kiosk-logout';top.append(b)}if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{clearAction(s);s.actionId=action.id;s.focusAfter=isProtected(action)?'action-pin':'action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}top.append(exit);root.append(top);
+ top.append(when);if(!lockKind&&wallAccess(p).privacy==='locked'){const b=button(p,t('Privat sperren','Lock privacy'),()=>{dropWallLeases(p,s);p.render()},'wall-action-button');b.dataset.wallFocus='privacy-lock';top.append(b)}if(!lockKind&&wallAccess(p).kiosk){const person=(p.data?.people||[]).find(x=>x.id===s.kioskLease?.person);const b=button(p,'',()=>{dropWallLeases(p,s,'kiosk');s.identityPerson='';s.identityError='';s.focusAfter=person?'identity-'+person.id:'exit';p.render()},'wall-action-button wall-profile-switch');const avatar=el(p,'span',(person?.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');if(person)paintAvatar(p,avatar,person);b.append(avatar,el(p,'span',person?.name||'','wall-profile-name'),el(p,'span',t('Wechseln','Switch'),'wall-profile-hint'));b.setAttribute('aria-label',t('Profil wechseln, aktiv: ','Switch profile, active: ')+(person?.name||''));b.dataset.wallFocus='kiosk-logout';top.append(b)}if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{clearAction(s);s.actionId=action.id;s.focusAfter=isProtected(action)?'action-pin':'action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}top.append(exit);root.append(top);
  const body=el(p,'div',null,'wall-body');applyWallLayout(body,activeProfile(p));
  const people=el(p,'div',null,'wall-people');const cols=lockKind||prefs(p).wall_tasks===false?[]:columns(p,t);
  if(cols.length)cols.forEach((c,i)=>people.append(personColumn(p,t,c,i)));
@@ -571,7 +574,7 @@ function bindAccessibility(p,t,host,value,save,inherited=null,profile=false){
  const select=(title,key,options)=>{const l=el(p,'label',title,'settings-field'),i=el(p,'select');for(const [v,de,en] of options){const o=el(p,'option',t(de,en));o.value=v;i.append(o)}i.value=cfg[key];i.addEventListener('change',e=>{e.stopPropagation();change(key,i.value)});l.append(i);body.append(l)};
  select(t('Kalender und Privatsphäre','Calendar and privacy'),'privacy',[['off','Normal','Normal'],['discreet','Diskret – nur Zeiten','Discreet – times only'],['locked','Privat – Wand-PIN','Private – wall PIN']]);
  body.append(el(p,'small',t('Privat sperrt die gesamte Anzeige. Eine Wand-PIN ist erforderlich. Das ist Sichtschutz, keine Änderung der HA-Berechtigungen.','Private mode locks the entire display. A wall PIN is required. This is display privacy, not a change to HA permissions.')));
- for(const [key,de,en] of [['kiosk','Persönliche Kiosk-Anmeldung','Personal kiosk sign-in'],['contrast','Hoher Kontrast','High contrast'],['eink','E-Ink','E-ink'],['patterns','Formen und Muster','Shapes and patterns'],['reduced_motion','Reduzierte Bewegung','Reduced motion'],['large_targets','Große Schaltflächen','Large touch targets']]){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=cfg[key];i.addEventListener('change',e=>{e.stopPropagation();change(key,i.checked)});l.append(i,p.ownerDocument.createTextNode(' '+t(de,en)));body.append(l)}
+ for(const [key,de,en] of [['kiosk','Persönliche Kiosk-Anmeldung','Personal kiosk sign-in'],['kiosk_quick','Schneller Profilwechsel ohne PIN für Personen ohne persönliche PIN','Quick profile switch without PIN for people without a personal PIN'],['contrast','Hoher Kontrast','High contrast'],['eink','E-Ink','E-ink'],['patterns','Formen und Muster','Shapes and patterns'],['reduced_motion','Reduzierte Bewegung','Reduced motion'],['large_targets','Große Schaltflächen','Large touch targets']]){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=cfg[key];i.addEventListener('change',e=>{e.stopPropagation();change(key,i.checked)});l.append(i,p.ownerDocument.createTextNode(' '+t(de,en)));body.append(l)}
  select(t('Schriftart','Font'),'font',[['system','System','System'],['sans','Gut lesbare Sans-Serif','Readable sans-serif'],['serif','Serif','Serif'],['mono','Feste Zeichenbreite','Monospace']]);
  select(t('Hintergrund','Background'),'background',[['theme','Aktuelles Theme','Current theme'],['calm','Dezente Fläche','Calm'],['gradient','Farbverlauf','Gradient'],['plain','Einfarbig','Plain']]);
  for(const [key,de,en,min,max,step,suffix] of [['idle_lock','Sperren nach (Minuten)','Lock after (minutes)',1,30,1,' min'],['text_scale','Textgröße','Text size',100,160,5,' %'],['opacity','Kartendeckkraft','Card opacity',70,100,5,' %']]){const l=el(p,'label',t(de,en),'settings-field'),i=el(p,'input'),amount=el(p,'small',cfg[key]+suffix);i.type='range';i.min=String(min);i.max=String(max);i.step=String(step);i.value=String(cfg[key]);i.addEventListener('input',e=>{e.stopPropagation();amount.textContent=i.value+suffix;change(key,Number(i.value))});i.addEventListener('change',e=>e.stopPropagation());l.append(i,amount);body.append(l)}
@@ -632,8 +635,8 @@ function bindSettings(p,t){
   group.append(el(p,'h3',t('Angezeigte Inhalte','Displayed content')));
   const items=[['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben anzeigen','Show people without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false],['wall_forecast','Wettervorhersage','Weather forecast',true]];
   for(const [key,de,en,defaultValue] of items){
-   const label=el(p,'label',null,'checkline'),input=el(p,'input');input.type='checkbox';input.dataset.pref=key;input.checked=draft[key]??defaultValue;
-   label.append(input,p.ownerDocument.createTextNode(' '+t(de,en)));group.append(label);
+   const label=el(p,'label',null,'checkline setting-switch'),input=el(p,'input');input.type='checkbox';input.setAttribute('role','switch');input.dataset.pref=key;input.checked=draft[key]??defaultValue;
+   label.append(input,el(p,'span',t(de,en)));group.append(label);
   }
   if(draft.wall_weather===true){
    const label=el(p,'label',t('Wetterentität','Weather entity'),'settings-field'),select=el(p,'select');select.dataset.pref='wall_weather_entity';
@@ -695,7 +698,7 @@ function renderImport(p,t,host){
    [t('Jetzt abgleichen','Sync now'),()=>syncRun({action:'run'})],
    [t('Deaktivieren & Token löschen','Disable & delete token'),async()=>{if(await p.confirmDialog(t('Wiederkehrenden Abgleich deaktivieren und gespeicherten Token entfernen?','Disable recurring sync and remove stored token?'))&&active())await syncRun({action:'disable'})}]
   ];
-  for(const [label,fn] of controls){const b=button(p,label,fn);b.disabled=!!s.busy;sync.append(b)}
+  const row=el(p,'div',null,'mealie-sync-actions');for(const [i,[label,fn]] of controls.entries()){const b=button(p,label,fn,i===controls.length-1?'danger':'');b.disabled=!!s.busy;row.append(b)}sync.append(row);
   if(s.syncStatus){const status=s.syncStatus,report=status.report||{};sync.append(el(p,'p',status.busy?t('Abgleich läuft bereits.','Sync already running.'):(status.enabled?t('Aktiv','Enabled')+' · '+status.interval+' h':t('Deaktiviert','Disabled'))+(status.last_run?' · '+status.last_run:'')));if(report.error)sync.append(el(p,'p',report.error));else if(report.found!==undefined){sync.append(el(p,'p',t('Neu / aktualisiert / unverändert / fehlend / Fehler: ','New / updated / unchanged / missing / failed: ')+[report.added,report.updated,report.unchanged,report.missing,report.failed].join(' / ')));for(const conflict of report.conflicts||[])sync.append(el(p,'p',t('Konflikt – lokal beibehalten: ','Conflict – kept local: ')+conflict.title+' ('+conflict.reason+')'))}}
   host.append(sync);
  }
@@ -769,6 +772,11 @@ const WALL_CSS=`
 :host .wall-task-text{display:grid;gap:1px;min-width:0}
 :host .wall-task-name{display:block;font-size:clamp(18px,1.6vw,22px);font-weight:600;overflow-wrap:anywhere}
 :host .wall-task-minutes{display:block;font-size:14px;color:var(--muted,#6e6e73)}
+:host .wall-profile-switch{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:4px 16px 4px 4px;border-radius:999px;white-space:nowrap;flex:none}
+@media (max-width:600px){:host .wall-profile-hint{display:none}}
+:host .wall-profile-switch .wall-avatar{width:40px;height:40px;font-size:18px;flex:none}
+:host .wall-profile-name{font-weight:600}
+:host .wall-profile-hint{color:var(--muted,#6e6e73);font-size:14px}
 :host .wall-task.is-done .wall-task-name{text-decoration:line-through;color:var(--muted,#6e6e73)}
 :host .wall-side{display:grid;gap:clamp(12px,1.6vw,20px);align-content:start;overflow:auto;min-height:0}
 :host .wall-card{padding:clamp(14px,1.6vw,22px);border-radius:24px;background:var(--surface,#fff);border:1px solid var(--tile-hairline,var(--line,#e5e5e5))}

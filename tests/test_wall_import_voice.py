@@ -181,6 +181,36 @@ class WallPinTests(unittest.TestCase):
         self.assertNotIn('wall_kiosk_audit',export_data(data,'all')['settings'])
         self.assertFalse(can_endpoint({'role':'kiosk'},'wall',{'action':'kiosk_login'}))
 
+    def test_quick_kiosk_switch_only_without_personal_pin(self):
+        from household_test.wall_identity import WallSessions
+        data=planner.initial();data['people']=[{'id':'p1','name':'Alex'},{'id':'p2','name':'Mia'}]
+        data['settings']={'wall_accessibility':{'kiosk':True,'kiosk_quick':True,'idle_lock':1},'wall_kiosk_pins':{'p1':'person-hash'}}
+        sessions=WallSessions(clock=lambda:100)
+        quick=sessions.issue('u','s','','kiosk','p2','',60)
+        self.assertEqual(sessions.valid(quick,'u','s','','kiosk',data),'p2')
+        data['settings']['wall_kiosk_pins']['p2']='new-hash'
+        self.assertIsNone(sessions.valid(quick,'u','s','','kiosk',data))
+        del data['settings']['wall_kiosk_pins']['p2']
+        quick=sessions.issue('u','s','','kiosk','p2','',60)
+        data['settings']['wall_accessibility']['kiosk_quick']=False
+        self.assertIsNone(sessions.valid(quick,'u','s','','kiosk',data))
+        self.assertFalse(planner.clean_wall_accessibility({})['kiosk_quick'])
+        with self.assertRaises(ValueError): planner.clean_wall_accessibility({'kiosk_quick':'yes'})
+
+    def test_completion_is_credited_to_the_active_profile(self):
+        from household_test.challenges import scored_rows,earned_by_person
+        from datetime import datetime
+        row={'id':'r1','task':'t','name':'Müll','date':'2026-12-14','person':'p1','person_name':'Alex','minutes':10,'done':False}
+        planner.set_done_by(row,'p2','Mia')
+        planner.toggle_done(row,True,datetime(2026,12,14,9))
+        self.assertEqual(planner.credited(row),'p2')
+        earned=earned_by_person(scored_rows([row],'2026-12-14'))
+        self.assertIn('p2',earned);self.assertNotIn('p1',earned)
+        self.assertEqual(row['person'],'p1')
+        planner.toggle_done(row,False,datetime(2026,12,14,10))
+        self.assertNotIn('done_by',row);self.assertEqual(planner.credited(row),'p1')
+        planner.set_done_by(row,'p1','Alex');self.assertNotIn('done_by',row)
+
     def test_wall_profiles_are_bounded_and_display_only(self):
         profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_weather':True,'wall_weather_entity':'weather.home'},
                  'order':['weather','calendar','meals','shopping'],'size':'widgets','people':['p1'],'calendars':['calendar.home']}

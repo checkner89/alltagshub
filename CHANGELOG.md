@@ -2,6 +2,34 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.84.0
+
+More for children, a fuel log for your car and calmer settings: big pictures for children who cannot read yet, a guided routine mode, photo proof for reviewed tasks, a savings jar for wishes, and vehicles with fuel log and car maintenance.
+
+### New
+
+- **Child dashboard:** Big pictures for every task. A tap on the picture reads the task aloud. On by default in the Adventure style, switchable per device with Big pictures.
+- **Routine mode:** Tasks with checklist steps open one step at a time in full screen with a big picture and a Done! button.
+- **Photo as proof:** Reviewed tasks can ask for a photo. It is shrunk in the browser, stored without camera data, shown only to the reviewer and deleted after the review.
+- **Savings jar:** Each wish under My pocket money & wishes fills a jar with the current balance.
+- **Vehicles:** A new optional module with a fuel log per car. Consumption from full tank to full tank, cost of the last twelve months, average price and the live odometer from a Home Assistant sensor.
+- **Car maintenance:** Oil change, inspection, roadworthiness test, tyres and brake fluid, due by date, kilometres or both. Due items show under Notifications.
+- **Spritmonitor:** Optional link that imports fuel ups from Spritmonitor and sends new ones from Alltagshub, without duplicates. The token stays in Home Assistant.
+- **Finance:** Fuel ups can be booked as an expense in one of your finance books, switchable per vehicle.
+- **Quick profile switch on the wall display:** Tap your avatar at the top and pick your profile. People without a personal PIN switch with one tap, everyone else enters their PIN. Turn it on under Settings → Wall display → Privacy & accessibility.
+- **Credit goes to whoever did it:** If the active profile completes a task that was assigned to someone else, statistics, Hubits and rewards count for the active person. The task shows "Done by …".
+
+### Improved
+
+- **Setup assistant:** Projects, Finance and Vehicles are part of the module step and start switched off.
+- **Settings:** Progress & Hubits only shows when the progress module is on. On and off options in Settings now use switches, including the wall tablet content.
+- **Settings:** The Mealie sync buttons sit in one row, Disable & delete token is marked as a danger action, the meal calendar field uses the full width and the wall tablet PIN row lines up.
+- **Child tour:** The practice mission card speaks to children instead of using the adult welcome text.
+
+### Under the hood
+
+- New browser tests for the child dashboards and vehicles; backend tests for photo proof, the fuel log, car maintenance and the Spritmonitor client. Vehicles are part of the household backup.
+
 ## 0.83.0
 
 A tidier everyday view after a full live audit: calmer menus, aligned buttons and progress settings in their own place.

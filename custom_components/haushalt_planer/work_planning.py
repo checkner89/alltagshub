@@ -54,12 +54,14 @@ def overview(data, now, uid, person, admin, profile=None):
                 r.get("review_pending") or (not r["done"] and r["date"]<today.isoformat())):
             continue
         item = {key:r[key] for key in ("id","task","name","date","minutes","person","person_name","done",
-            "slot","slot_unavailable","assignment_reason","manual","allocation_info","review_pending","review_returned") if key in r}
+            "slot","slot_unavailable","assignment_reason","manual","allocation_info","review_pending","review_returned","done_by","done_by_name") if key in r}
         item["window"] = t.get("window", [])
         item["reason"] = ("manual" if r.get("manual") else r.get("assignment_reason") or
                           ("fixed" if t.get("fixed") else "fair") if r.get("person") else "unassigned")
         item["can_edit"] = can_change(profile or {"role":"member","others":admin},"toggle",person,r)
         item["can_review"] = can_review(data,r,uid,person,admin)
+        if item["can_review"] and data.get("review_requests",{}).get(r["id"],{}).get("proof"): item["proof"] = data["review_requests"][r["id"]]["proof"]
+        if t.get("photo_proof"): item["photo_proof"] = True
         item["files"] = [{"name":x["name"],"id":x["id"]} for x in data.get("work_files",{}).get(r["id"],[])]
         rows.append(item)
     # Show the previous, current and next week. Preview rows are not materialized.
@@ -137,11 +139,12 @@ def apply(data, p, now, uid, person, profile, unlocked):
                 r["completion_source"]="review"
             else:
                 r["review_returned"]=True
+                r.pop("done_by",None); r.pop("done_by_name",None)
             r.pop("review_pending",None)
             data["review_requests"].pop(r["id"])
         elif op in ("complete","reopen"):
             if not allowed or r.get("review_pending"): raise PermissionError()
-            planner.complete_checked(data,r,op=="complete",now,uid)
+            planner.complete_checked(data,r,op=="complete",now,uid,p.get("proof") if len(rows)==1 else None)
         elif op in ("claim","assign"):
             target=person if op=="claim" else p.get("person")
             if r["done"] or r.get("review_pending") or (op=="claim" and (r.get("person") or not person)) or (op=="assign" and not unlocked):

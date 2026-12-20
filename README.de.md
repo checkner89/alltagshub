@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.83.0-115e55" alt="Version 0.83.0">
+<img src="https://img.shields.io/badge/Version-0.84.0-115e55" alt="Version 0.84.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -53,7 +53,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-de.jpg" width="100%" alt="Ansichten für Kinder und Teens"></p>
 
-**Kinder.** Kinder bekommen eine eigene, verspielte Ansicht mit Bildroutinen wie Zähneputzen, aufgeteilt in kleine Schritte, die sie allein schaffen. Teens bekommen eine ruhigere Liste mit denselben Punkten. Gemeinsame Wochenziele, Stufen und ein Belohnungswelt, den ihr selbst füllt, halten alle bei der Sache, ohne dass Hausarbeit zum Streit wird. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
+**Kinder.** Kinder bekommen eine eigene, verspielte Ansicht mit Bildroutinen wie Zähneputzen, aufgeteilt in kleine Schritte, die sie allein schaffen. Große Bilder helfen Kindern, die noch nicht lesen, der Routine-Modus zeigt immer nur einen Schritt, ein Sparglas füllt sich für jeden Wunsch, und eine Aufgabe kann ein Foto verlangen, bevor Eltern sie freigeben. Teens bekommen eine ruhigere Liste mit denselben Punkten. Gemeinsame Wochenziele, Stufen und ein Belohnungswelt, den ihr selbst füllt, halten alle bei der Sache, ohne dass Hausarbeit zum Streit wird. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="100%" alt="Wartungsliste und Projekte"></p>
 
@@ -103,7 +103,7 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In zwei Minuten eingerichtet:** Ein Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
 
 ## Gemacht für Home Assistant
 

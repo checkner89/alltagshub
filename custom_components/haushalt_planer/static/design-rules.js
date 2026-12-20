@@ -1261,6 +1261,7 @@ legend{min-height:0}
 `;
 
 export const HOUSEHOLD_PLANNING_CSS=String.raw`
+.hp-proof{display:block;max-width:min(320px,100%);max-height:240px;margin:8px 0;border-radius:12px;object-fit:cover}
 .hp-entry{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px;align-items:center}
 .hp-dialog{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:100%;max-height:90dvh;overflow:hidden;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);font:inherit;box-shadow:0 12px 50px #0003}
 .hp-dialog[open]{display:flex;flex-direction:column;gap:12px}
@@ -1310,7 +1311,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.83.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.84.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1359,4 +1360,13 @@ export const AUDIT083_CSS=String.raw`
 :host main [data-settings-group=progress] fieldset.progress-settings>:is(label,details,small):not(#x){grid-column:1/-1;margin:0}
 :host main [data-settings-group=progress] fieldset.progress-settings>label:not(.checkline):not(#x){display:grid;gap:6px}
 :host main [data-settings-group=progress] fieldset.progress-settings>small:not(#x){margin-top:-6px;color:var(--muted)}
+:host main .mealie-sync-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+:host main [data-settings-group=calendar] .module-calendar-settings:not(#x):not(#y){display:block;margin-top:12px;padding:0;border:0;background:transparent}
+:host main [data-settings-group=calendar] .module-calendar-settings label:not(#x){display:grid;gap:6px}
+:host main [data-settings-group=calendar] .module-calendar-settings select:not(#x){width:100%}
+:host main .wall-settings .wall-pin-row:not(#x):not(#y){align-items:flex-end}
+:host main .wall-settings .wall-pin-row>button:not(#x){min-height:44px;height:44px;margin:0}
+:host main .wall-settings .wall-pin-row input:not(#x){box-sizing:border-box;height:44px;min-height:44px}
+:host main .wall-content-settings>label.setting-switch:not(#x){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;border-top:1px solid var(--line)}
+:host main .wall-content-settings>label.setting-switch>input:not(#x){order:2;margin:0 0 0 auto}
 `;

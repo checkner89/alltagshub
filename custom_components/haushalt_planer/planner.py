@@ -28,7 +28,7 @@ SEASON_IDS=('newyear','spring','easter','summer','autumn','halloween','advent','
 LEVEL_TITLES=[[1,'Alltagsstarter','Getting started'],[3,'Routinenprofi','Routine pro'],[6,'Organisationstalent','Organiser'],[10,'Haushaltsheld','Household hero'],[20,'Alltagsmeister','Everyday expert'],[50,'Haushaltslegende','Household legend']]
 
 def preferences(data):
-    return {'progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
+    return {'progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 WALL_WIDGETS=('calendar','meals','shopping','weather')
@@ -93,9 +93,9 @@ def clean_wall_experience(value):
 
 def clean_wall_accessibility(value):
     """Display preferences only; never grant HA permissions."""
-    if not isinstance(value,dict) or set(value)-{'privacy','kiosk','idle_lock','contrast','eink','patterns','font','text_scale','reduced_motion','large_targets','opacity','background'}: raise ValueError('Ungültige Wanddisplay-Bedienhilfen.')
-    result={'privacy':'off','kiosk':False,'idle_lock':5,'contrast':False,'eink':False,'patterns':False,'font':'system','text_scale':100,'reduced_motion':False,'large_targets':False,'opacity':100,'background':'theme',**value}
-    for key in ('kiosk','contrast','eink','patterns','reduced_motion','large_targets'):
+    if not isinstance(value,dict) or set(value)-{'privacy','kiosk','kiosk_quick','idle_lock','contrast','eink','patterns','font','text_scale','reduced_motion','large_targets','opacity','background'}: raise ValueError('Ungültige Wanddisplay-Bedienhilfen.')
+    result={'privacy':'off','kiosk':False,'kiosk_quick':False,'idle_lock':5,'contrast':False,'eink':False,'patterns':False,'font':'system','text_scale':100,'reduced_motion':False,'large_targets':False,'opacity':100,'background':'theme',**value}
+    for key in ('kiosk','kiosk_quick','contrast','eink','patterns','reduced_motion','large_targets'):
         if type(result[key]) is not bool: raise ValueError('Ungültige Bedienhilfe.')
     for key,allowed in (('privacy',('off','discreet','locked')),('font',('system','sans','serif','mono')),('background',('theme','calm','gradient','plain'))):
         if result[key] not in allowed: raise ValueError('Ungültige Anzeigeoption.')
@@ -231,7 +231,25 @@ def dependency_blockers(data,row):
             blocked.append(catalog.get(pid,{}).get('name',pid))
     return blocked
 
-def complete_checked(data,row,done,now,actor=None):
+MAX_PENDING_PROOFS=20
+
+def clean_proof(value):
+    """Photo proof for a review: re-encoded small JPEG without metadata, never the original upload."""
+    if not isinstance(value,str) or not value or len(value)>4_000_000: raise ValueError('Foto als Nachweis fehlt oder ist zu groß.')
+    try:
+        raw=base64.b64decode(value,validate=True)
+        with Image.open(io.BytesIO(raw)) as im:
+            if im.format not in ('JPEG','PNG','WEBP') or im.width<1 or im.height<1 or im.width*im.height>40_000_000 or getattr(im,'is_animated',False): raise ValueError()
+            photo=ImageOps.exif_transpose(im).convert('RGB')
+            photo.thumbnail((720,720),Image.Resampling.LANCZOS)
+            clean=Image.new('RGB',photo.size); clean.paste(photo)
+            out=io.BytesIO(); clean.save(out,format='JPEG',quality=70,optimize=True)
+            if out.tell()>200*1024: raise ValueError()
+    except (OSError,ValueError,Image.DecompressionBombError) as err:
+        raise ValueError('Foto als Nachweis ist ungültig.') from err
+    return base64.b64encode(out.getvalue()).decode('ascii')
+
+def complete_checked(data,row,done,now,actor=None,proof=None):
     task=next((x for x in data.get('tasks',[]) if x['id']==row.get('task')), {})
     if row.get('review_pending'):
         if done and actor: return
@@ -239,9 +257,14 @@ def complete_checked(data,row,done,now,actor=None):
     if done and not row.get('done') and task.get('reviewer'):
         if not actor: raise ValueError('Submit for review in Alltagshub')
         if dependency_blockers(data,row): raise ValueError('Prerequisites incomplete')
+        request={'actor':actor,'reviewer':task['reviewer'],'at':now.isoformat()}
+        if task.get('photo_proof'):
+            requests=data.setdefault('review_requests',{})
+            if sum(1 for r in requests.values() if r.get('proof'))>=MAX_PENDING_PROOFS: raise ValueError('Zu viele Fotos warten auf Freigabe.')
+            request['proof']=clean_proof(proof)
         row['review_pending']=True
         row.pop('review_returned',None)
-        data.setdefault('review_requests',{})[row['id']]={'actor':actor,'reviewer':task['reviewer'],'at':now.isoformat()}
+        data.setdefault('review_requests',{})[row['id']]=request
         return
     row.pop('review_returned',None)
     if done and not row.get('done') and dependency_blockers(data,row): raise ValueError('Vorher müssen die abhängigen Aufgaben erledigt sein.')
@@ -669,6 +692,7 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
         reviewer=x.get('reviewer','')
         if not isinstance(reviewer,str) or reviewer and reviewer!='@admin' and reviewer not in ids: raise ValueError('Invalid reviewer')
         if reviewer: base['reviewer']=reviewer
+        if reviewer and x.get('photo_proof') is True: base['photo_proof']=True
         window=x.get('window',[])
         if not isinstance(window,list) or window and (len(window)!=2 or clock_minutes(window[1])-clock_minutes(window[0])<max(effort,1)): raise ValueError('Invalid task window')
         if window: base['window']=list(window)
@@ -919,6 +943,15 @@ def set_actual(row,minutes):
     elif type(minutes) is not int or not 1<=minutes<=1440: raise ValueError('Ist-Zeit muss zwischen 1 und 1440 Minuten liegen.')
     else: row['actual_minutes']=minutes
 
+def credited(row):
+    """Who gets credit: the active profile that completed the row, else the assignee."""
+    if row.get('done') and isinstance(row.get('done_by'),str) and row['done_by']: return row['done_by']
+    return row.get('person') or ''
+
+def set_done_by(row,person,name):
+    if person and person!=row.get('person'): row['done_by']=person; row['done_by_name']=name
+    else: row.pop('done_by',None); row.pop('done_by_name',None)
+
 def toggle_done(row,done,now,data=None):
     if type(done) is not bool or row.get('skipped'): raise ValueError('Ungültiger Status.')
     if done and not row.get('done'):
@@ -926,7 +959,7 @@ def toggle_done(row,done,now,data=None):
         # increase its award after a settings change or a reassignment.
         if data is not None:
             cfg=preferences(data)
-            if not data.get('progress_preferences',{}).get(row.get('person'),{}).get('participating',True):
+            if not data.get('progress_preferences',{}).get(row.get('done_by') or row.get('person'),{}).get('participating',True):
                 cfg['challenges_enabled']=False
             minutes=row.get('minutes',0)
             if not cfg['challenges_enabled']:
@@ -957,6 +990,7 @@ def toggle_done(row,done,now,data=None):
         if auto: row['checklist_done']=[x for x in row.get('checklist_done',[]) if x not in auto]
     if not done:
         row.pop('completed_at',None)
+        row.pop('done_by',None); row.pop('done_by_name',None)
         row.pop('actual_minutes',None)
         row.pop('completion_source',None); row.pop('completion_entity',None)
     row['done']=done
@@ -987,14 +1021,14 @@ def statistics(data,today):
                     bucket['recorded']+=1
             else: bucket['open']+=1
         for r in selected:
-            who=r['person']
+            who=credited(r)
             if r.get('assignment_kind')=='device' and not who:
                 add(total,r); continue
             if who not in people:
-                people[who]={'id':who,'name':r['person_name'],**{k:0 for k in total}}
+                people[who]={'id':who,'name':r.get('done_by_name') if who!=r['person'] else r['person_name'],**{k:0 for k in total}}
             add(people[who],r); add(total,r)
         recent=sorted((r for r in selected if r['done'] and not r.get('skipped')),key=lambda r:(r.get('completed_at') or r['date'],r['id']),reverse=True)
-        result[str(period)]={'start':start.isoformat(),'end':end.isoformat(),'weeks_recorded':sum(1 for k in data['weeks'] if start.isoformat()<=k<=current.isoformat()),'total':total,'people':list(people.values()),'history':[{'id':r['id'],'name':r['name'],'person':r['person'],'person_name':r['person_name'],'date':r['date'],'minutes':r['minutes'],'actual_minutes':r.get('actual_minutes'),'completed_at':r.get('completed_at')} for r in recent[:100]],'history_total':len(recent)}
+        result[str(period)]={'start':start.isoformat(),'end':end.isoformat(),'weeks_recorded':sum(1 for k in data['weeks'] if start.isoformat()<=k<=current.isoformat()),'total':total,'people':list(people.values()),'history':[{'id':r['id'],'name':r['name'],'person':r['person'],'person_name':r['person_name'],**({'done_by':r['done_by'],'done_by_name':r.get('done_by_name','')} if r.get('done_by') else {}),'date':r['date'],'minutes':r['minutes'],'actual_minutes':r.get('actual_minutes'),'completed_at':r.get('completed_at')} for r in recent[:100]],'history_total':len(recent)}
     return result
 
 def device_assignment_fields(t):
@@ -1008,7 +1042,8 @@ def generate(data,week,existing=None,start=None):
     for key,old in data['weeks'].items():
         if (week-timedelta(weeks=4)).isoformat()<=key<week.isoformat():
             for r in old:
-                if r['person'] in history and not r.get('skipped'): history[r['person']]+=r.get('actual_minutes',r['minutes']) if r.get('done') else r['minutes']
+                who=credited(r)
+                if who in history and not r.get('skipped'): history[who]+=r.get('actual_minutes',r['minutes']) if r.get('done') else r['minutes']
     def preserve(r):
         rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); task=tasks.get(r['task']);
         if not r.get('event_created') and (task is None or bool(r.get('one_time'))==(task.get('mode')=='once')): used.setdefault(r['task'],set()).add(day)
@@ -1150,7 +1185,7 @@ def configure(data,people,tasks,today,force_replan=False):
     stored_avatars={p['id']:p['avatar'] for p in data['people'] if p.get('avatar')}
     old_people,old_tasks=clean(data['people'],data['tasks'],today,stored_avatars=stored_avatars)
     previous={t['id']:t for t in old_tasks}
-    tasks=[{**{k:v for k,v in previous.get(t.get('id'),{}).items() if k in ('window','reviewer')},**t} if isinstance(t,dict) else t for t in tasks] if isinstance(tasks,list) else tasks
+    tasks=[{**{k:v for k,v in previous.get(t.get('id'),{}).items() if k in ('window','reviewer','photo_proof')},**t} if isinstance(t,dict) else t for t in tasks] if isinstance(tasks,list) else tasks
     new_people,new_tasks=clean(people,tasks,today,stored_avatars=stored_avatars)
     # Older clients omit the optional avatar; only an explicit empty value removes it.
     old_by_id={p['id']:p for p in old_people}
