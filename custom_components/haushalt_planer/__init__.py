@@ -26,7 +26,7 @@ from .bridge_entity import DATA_SIGNAL
 import homeassistant.helpers.config_validation as cv
 from .ha_bridge import find_open_row,find_task_id,newly_completed,split_summary
 from .holidays import HolidayCache, holiday_all, holiday_view, holiday_window, rolling_school_start
-from .collection import clean_collection,collection_tasks,collection_plan
+from .collection import clean_collection,collection_tasks,collection_plan,collection_prune
 from homeassistant.util import dt as dt_util
 from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping,offline_conflict
@@ -613,7 +613,9 @@ async def async_setup_entry(hass,entry):
                     count=await hass.async_add_executor_job(collection_tasks,updated,events,cfg,today,tz)
                 except (ValueError,TypeError):
                     _LOGGER.warning('Alltagshub collection tasks could not be generated'); return report('generation_error')
-                if count:
+                try: pruned=await hass.async_add_executor_job(collection_prune,updated,today)
+                except (ValueError,TypeError): pruned=0
+                if count or pruned:
                     updated['revision']+=1
                     await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
                 limited=sum(row['status']=='limit' for row in preview)

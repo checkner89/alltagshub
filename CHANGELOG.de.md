@@ -8,6 +8,7 @@ Aufgeräumter Alltag nach einem vollständigen Live-Audit: ruhigere Menüs, ausg
 
 ### Verbessert
 
+- **Müllabfuhr:** Erledigte Abholaufgaben werden 30 Tage nach ihrem Termin automatisch gelöscht, damit die Grenze von 500 Aufgaben nicht volläuft. Wochenverlauf und Statistiken behalten sie.
 - **Einstellungen:** Fortschritt hat einen eigenen Bereich „Fortschritt & Hubits“ als übersichtliche Liste statt eines engen Rasters unter Module.
 - **Aufgabenmenüs:** „Nachholen“ und „⋯“ öffnen ein kleines Menü neben der Aufgabe. Die Zeile bleibt stehen, ein Klick daneben schließt es, und Überspringen steht bei überfälligen Aufgaben nur noch einmal da.
 - **Aufgabenzeilen:** „Nachholen“, der Ziehgriff und „⋯“ haben dieselbe Höhe und stehen auf einer Linie.

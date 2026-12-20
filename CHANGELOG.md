@@ -8,6 +8,7 @@ A tidier everyday view after a full live audit: calmer menus, aligned buttons an
 
 ### Improved
 
+- **Waste pickups:** Finished pickup tasks are deleted automatically 30 days after their date, so the limit of 500 tasks never fills up. The weekly history and statistics keep them.
 - **Settings:** Progress settings have their own section, Progress & Hubits, laid out as one clean list instead of a crowded grid under Modules.
 - **Task menus:** Catch up and the ellipsis menu open as a small popover next to the task. The row stays in place, a click elsewhere closes it, and skipping an overdue task is offered once instead of twice.
 - **Task rows:** Catch up, the drag handle and the ellipsis button share one height and line.

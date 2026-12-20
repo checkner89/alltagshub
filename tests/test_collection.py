@@ -5,7 +5,7 @@ from pathlib import Path
 name='collection_test_package'
 p=types.ModuleType(name);p.__path__=[str(Path(__file__).resolve().parents[1]/'custom_components'/'haushalt_planer')]
 sys.modules[name]=p
-from collection_test_package.collection import clean_collection,collection_tasks,collection_view,collection_plan,collection_title
+from collection_test_package.collection import clean_collection,collection_tasks,collection_view,collection_plan,collection_title,collection_prune
 from collection_test_package.planner import initial
 from collection_test_package.calendar_read import calendar_events
 
@@ -20,6 +20,23 @@ class CollectionTests(unittest.TestCase):
         data=initial(); cfg=clean_collection({'enabled':True,'calendar':'calendar.waste','confirmation':True,'lead_days':1,'language':'de'},'admin')
         collection_tasks(data,[{**self.event,'summary':'Biotonne am 03.12.2026'}],cfg,self.today,timezone.utc)
         self.assertEqual(data['tasks'][0]['name'],'Müll bereitstellen: Biotonne')
+    def test_prune_removes_only_old_finished_pickups(self):
+        from collection_test_package.planner import configure
+        data=initial()
+        collection_tasks(data,[self.event,{**self.event,'start':'2026-12-10','summary':'Bio'}],self.cfg,self.today,timezone.utc)
+        manual={'id':'manual','name':'Manual','planned':True,'mode':'once','due_date':'2026-12-02','days':[2],'minutes':5,'fixed':'','priority':'normal','checklist':[]}
+        configure(data,data['people'],data['tasks']+[manual],self.today)
+        self.assertEqual(collection_prune(data,date(2026,12,20)),0,'too recent')
+        later=date(2027,1,20)
+        self.assertEqual(collection_prune(data,later),2)
+        self.assertEqual([t['id'] for t in data['tasks']],['manual'],'only automatic pickups are removed')
+        self.assertEqual(collection_tasks(data,[self.event],self.cfg,self.today,timezone.utc),0,'pruned pickups are not created again')
+    def test_prune_keeps_open_occurrence(self):
+        data=initial()
+        collection_tasks(data,[self.event],self.cfg,self.today,timezone.utc)
+        task=data['tasks'][0]
+        data['weeks']['2026-11-30']=[{'id':task['id']+':x','task':task['id'],'done':False,'date':'2027-01-05','one_time':True}]
+        self.assertEqual(collection_prune(data,date(2027,1,20)),0)
     def test_explicit_consent(self):
         for bad in ({'enabled':True,'calendar':'calendar.waste'}, {'enabled':True,'calendar':'sensor.waste','confirmation':True}, {'enabled':True,'calendar':'calendar.waste','confirmation':True,'lead_days':3}):
             with self.assertRaises(ValueError): clean_collection(bad,'admin')
