@@ -13,7 +13,7 @@ A tidier everyday view after a full live audit: calmer menus, aligned buttons an
 - **Task rows:** Catch up, the drag handle and the ellipsis button share one height and line.
 - **Top navigation:** Menu entries are a plain list without a grey tile behind every item. Long names like Kitchen & shopping stay on one line next to their arrow.
 - **My tasks and All tasks:** The page settings gear sits on the title row instead of alone under the buttons.
-- **All tasks:** Past waste pickup tasks leave the list once done. One time tasks no longer show weekday chips, and repeats read Every month or Every week instead of Every 1 months.
+- **All tasks:** Past waste pickup tasks leave the list once done. One time tasks no longer show weekday chips, monthly repeats read Every month instead of Every 1 months, and After completion · 1 week instead of 1 weeks.
 - **Waste pickups:** New pickup tasks drop the date at the end of the calendar title, so the task reads Prepare waste: Organic waste.
 - **Start page:** Open buttons on the cards are 44 px and use the thin outline style. Plan a meal no longer has a grey fill.
 - **Shopping list:** When everything is in the cart, the large All done block is gone. The counters already say it.

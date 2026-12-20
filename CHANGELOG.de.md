@@ -13,7 +13,7 @@ Aufgeräumter Alltag nach einem vollständigen Live-Audit: ruhigere Menüs, ausg
 - **Aufgabenzeilen:** „Nachholen“, der Ziehgriff und „⋯“ haben dieselbe Höhe und stehen auf einer Linie.
 - **Hauptnavigation:** Die Menüeinträge sind eine ruhige Liste ohne graue Fläche hinter jedem Eintrag. Lange Namen wie „Küche & Einkauf“ bleiben mit ihrem Pfeil in einer Zeile.
 - **Meine Aufgaben und Alle Aufgaben:** Das Zahnrad „Seite anpassen“ steht in der Titelzeile statt allein unter den Knöpfen.
-- **Alle Aufgaben:** Erledigte, vergangene Abholaufgaben verschwinden aus der Liste. Einmalige Aufgaben zeigen keine Wochentage mehr, und Wiederholungen heißen „Jeden Monat“ oder „Jede Woche“ statt „Alle 1 Monate“.
+- **Alle Aufgaben:** Erledigte, vergangene Abholaufgaben verschwinden aus der Liste. Einmalige Aufgaben zeigen keine Wochentage mehr, monatliche Wiederholungen heißen „Jeden Monat“ statt „Alle 1 Monate“ und „Nach Erledigung · 1 Woche“ statt „1 Wochen“.
 - **Müllabfuhr:** Neue Abholaufgaben übernehmen das Datum am Ende des Kalendertitels nicht mehr, die Aufgabe heißt dann „Müll bereitstellen: Biotonne“.
 - **Startseite:** Die Öffnen-Knöpfe der Karten sind 44 px groß und haben die feine Kontur. „Essen planen“ hat keine graue Fläche mehr.
 - **Einkaufsliste:** Liegt alles im Einkaufswagen, entfällt der große Block „Alles erledigt“. Die Zähler zeigen es bereits.

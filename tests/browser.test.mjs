@@ -1255,7 +1255,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.locator('.meal-workspace .meal-grid .meal-day').count(),7);assert.equal(await page.locator('.meal-workspace').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),2);
    assert.ok(await page.locator('.meal-workspace-side .meal-templates').isVisible());assert.ok(await page.locator('.meal-workspace-side .ai-main').isVisible());assert.equal(await page.locator('.pageintro .ai-context-trigger').count(),0);
    for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:950});await noOverflow(page)}
-   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['modules','vacations','calendar','shopping','notifications','rooms','wall','access','backup','import','security','help','support','danger']);
+   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['modules','progress','vacations','calendar','shopping','notifications','rooms','wall','access','backup','import','security','help','support','danger']);
    const draft=await page.evaluate(()=>window.panel.draftFingerprint(window.panel.draft));
    await route(page,'edit-ai');assert.equal(await page.evaluate(()=>window.panel.editTab),'ai');assert.equal(await page.locator('nav [data-action="edit-ai"][aria-current="page"]').count(),1);
    assert.equal(await page.locator('[data-settings-group="modules"]').count(),0);assert.ok(await page.locator('[data-settings-group="ai"]').isVisible());assert.ok(await page.locator('[data-settings-group="integration"]').isVisible());
@@ -3462,7 +3462,7 @@ await test('0.83 live audit: task menus, greeting, catalog and header rows',asyn
    assert.doesNotMatch(text,/Paper/,'past automatic pickups leave the catalog');
    assert.match(text,/Bio/);
    assert.match(text,de?/Jeden Monat/:/Every month/);
-   assert.match(text,de?/Nach Erledigung · Jede Woche/:/After completion · Every week/);
+   assert.match(text,de?/Nach Erledigung · 1 Woche/:/After completion · 1 week/);
    assert.doesNotMatch(text,de?/Alle 1 /:/Every 1 /);
    assert.equal(await page.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('.catalog-row')].find(r=>r.innerText.includes('Bio')).querySelector('.mini-days')),null,'one-time tasks show no weekday chips');
    await noOverflow(page);
