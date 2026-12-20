@@ -13,6 +13,7 @@ Calmer screens: lighter buttons, a tidier calendar and clearer task and progress
 - **My tasks and All tasks:** All actions share one row, with + Task last. The button to All tasks is called All tasks again, and the planning settings button is called Planning rules.
 - **Overdue tasks:** A small Catch up button replaces the large Overdue label.
 - **Plan tasks:** Tabs scroll in one row, the window closes with an × and the main action is filled.
+- **Help & tutorials:** The What's new tour now shows the changes of 0.82 instead of 0.79.1.
 - **Milestones & history:** Next milestone and streak show as two tiles, and milestones, credits and history open as a tidy list.
 
 ### Fixed
