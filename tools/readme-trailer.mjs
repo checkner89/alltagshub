@@ -2,6 +2,7 @@
 // Usage: ALLTAGSHUB_CAPTURE=1 node --test tests/browser.test.mjs   (fresh screenshots)
 //        PLAYWRIGHT_BROWSERS_PATH=... node tools/readme-trailer.mjs [de|en ...]
 // Output: build/trailer/alltagshub-trailer-<lang>.mp4 and matching .srt voice-over scripts.
+// Voice-over used for 0.82: Chatterbox Multilingual (MIT) for German, Kokoro af_heart (Apache 2.0) for English, original music.
 // Real interface only, fictional fixture data. Never use live Home Assistant data here.
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
@@ -27,7 +28,7 @@ const COPY={
   kids:['Eigene Ansichten für Kinder und Teens.','Kleine Schritte, große Freude.'],
   values:['Privat. Lokal. Kostenlos.',['Home Assistant','9 Sprachen','Open Source']],
   outro:['Kostenlos für Home Assistant','Ein Zuhause. Ein Plan.'],
-  voice:['Alltagshub. Ein Zuhause, ein Plan.','Fünf Apps, Zettel am Kühlschrank, und keiner weiß, wer dran war?','Mit Alltagshub sieht jeder, was heute ansteht.','Aufgaben werden fair verteilt und hängen gut sichtbar an der Wand.','Der Essensplan füllt die Einkaufsliste von selbst.','Jede erledigte Aufgabe bringt Hubits, wenn ihr mögt.','Und Kinder und Teens bekommen ihre eigene Ansicht.','Alles bleibt privat in deinem Home Assistant. Kostenlos.','Alltagshub. Kostenlos für Home Assistant.'],
+  voice:['Alltagshub. Ein Zuhause, ein Plan.','Fünf Apps. Zettel am Kühlschrank. Und wer war dran?','Mit Alltagshub sieht jeder, was heute ansteht. Aufgaben, Termine und Essen.','Aufgaben werden fair verteilt, und das Wandtablet zeigt, wer was macht.','Der Essensplan füllt die Einkaufsliste von selbst.','Jede erledigte Aufgabe bringt Hubits. Wenn ihr mögt, mit Belohnungen.','Kinder und Teens bekommen ihre eigene Ansicht.','Privat, lokal und kostenlos.','Alltagshub. Kostenlos für Home Assistant.'],
  },
  en:{
   intro:['One home. One plan.','The family hub for Home Assistant.'],
@@ -39,7 +40,7 @@ const COPY={
   kids:['Views made for kids and teens.','Small steps, big smiles.'],
   values:['Private. Local. Free.',['Home Assistant','9 languages','Open source']],
   outro:['Free for Home Assistant','One home. One plan.'],
-  voice:['Alltagshub. One home, one plan.','Five apps, notes on the fridge, and nobody knows whose turn it was?','With Alltagshub, everyone sees what is due today.','Chores are shared fairly and shown on the wall.','The meal plan fills the shopping list by itself.','Every finished task earns Hubits, if you like.','And kids and teens get a view of their own.','Everything stays private in your Home Assistant. Free.','Alltagshub. Free for Home Assistant.'],
+  voice:['Alltagshub. One home, one plan.','Five apps. Notes on the fridge. And whose turn was it?','With Alltagshub, everyone sees what is due today. Tasks, appointments and meals.','Chores are shared fairly, and the wall tablet shows who does what.','The meal plan fills the shopping list by itself.','Every finished task earns Hubits. With rewards, if you like.','Kids and teens get a view of their own.','Private, local and free.','Alltagshub. Free for Home Assistant.'],
  },
 };
 // Scene list: [key, seconds, layout, screens]
