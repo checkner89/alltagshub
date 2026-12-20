@@ -649,7 +649,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.83.0',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.84.0',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -939,7 +939,7 @@ async def ws_change(hass,connection,msg):
                         actor=rt['wall_sessions'].valid(payload.get('wall_kiosk_token'),connection.user.id,msg.get('session'),payload.get('wall_profile',''),'kiosk',previous)
                         if not actor: raise ValueError('Kiosk-Anmeldung erforderlich.')
                 changed=bool(row.get('done'))!=payload['done']
-                complete_checked(data,row,payload['done'],dt_util.now(),connection.user.id); await hass.async_add_executor_job(ensure_after,data,today)
+                await hass.async_add_executor_job(complete_checked,data,row,payload['done'],dt_util.now(),connection.user.id,payload.get('proof')); await hass.async_add_executor_job(ensure_after,data,today)
                 if actor and changed: append_wall_audit(data,actor,connection.user.id,row['id'],payload['done'],dt_util.now())
             elif action=='self_assign':
                 self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
@@ -2183,7 +2183,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.83.0')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.84.0')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -2204,7 +2204,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.83.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.84.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -2245,7 +2245,7 @@ async def ws_product_lookup(hass,connection,msg):
     try:
         # Short-lived, cookie-free request, no HA credentials.
         url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.83.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.84.0 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
             if response.status==404: result={'found':False}
             elif response.status==200:
                 chunks=bytearray()

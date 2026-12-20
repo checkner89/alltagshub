@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.83.0';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.83.0';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.84.0';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.84.0';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);
@@ -180,6 +180,7 @@ function openPanel(p,t,family){
   const reasons={manual:t('Manuell zugeteilt','Manually assigned'),fair:t('Auslastung und verfügbare Tage','Workload and available days'),rotation:t('Rotation','Rotation'),fixed:t('Feste Person','Fixed assignee'),substitute:t('Vertretung','Substitute'),unassigned:t('Ohne Zuteilung','Unassigned')};
   for(const x of visible){
    const el=node(body,'article'),check=field(el,x.name,'checkbox',false);
+   if(x.proof){const img=p.ownerDocument.createElement('img');img.className='hp-proof';img.src='data:image/jpeg;base64,'+x.proof;img.alt=t('Foto als Nachweis: ','Photo as proof: ')+x.name;img.loading='lazy';el.append(img)}
    check.disabled=filter==='review'&&!x.can_review;
    if(!check.disabled)boxes.push(check);
    check.onchange=()=>check.checked?picked.add(x.id):picked.delete(x.id);

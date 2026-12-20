@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.83.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.84.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -70,7 +70,7 @@ Unter **Einstellungen → Design & Farben** oder im Menü **Geräteeinstellungen
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen und bestätigen. Ein Passwort für die Einstellungen kannst du später unter Passwort & Sicherheit festlegen.
 4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** (ab 0.53.0) mit vier kurzen Schritten:
    - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
-   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen per Schalter. Aufgaben und Kalender sind immer dabei.
+   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte und Finanzen per Schalter. Aufgaben und Kalender sind immer dabei. Ab 0.84.0 starten Projekte und Finanzen ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du sie jederzeit unter **Einstellungen → Module**.
    - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
    - **Kalender & Ferien:** Bundesland für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen.
    Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
@@ -167,6 +167,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 Öffne **Meine Aufgaben → Aufgaben planen**. Der Eingang sammelt unzugeteilte Aufgaben. Lege neue Aufgaben mit Aufwand und Fälligkeit für die laufende Woche ab. Zum Übernehmen muss dein HA-Konto mit einer Person verknüpft sein. Markiere bis zu 40 Einträge, um sie gemeinsam zu erledigen, wieder zu öffnen oder bei entsperrter Administration zuzuteilen. Die gesamte Auswahl wird vor dem Speichern geprüft.
 
 - **Freigabe** lässt sich in der Aufgabenbearbeitung unter **Intelligente Aufgabenverteilung** einschalten. Wähle eine verknüpfte Person oder die Administration. Auch ein anderes Administrationskonto darf entscheiden. Wer die Aufgabe eingereicht hat, darf sie nicht selbst freigeben. Erst nach der Bestätigung unter **Freigaben** zählt die Aufgabe als erledigt. Nach einer Rückgabe kann sie erneut eingereicht werden.
+- **Foto als Nachweis (ab 0.84.0):** Ist eine Freigabe gewählt, kannst du zusätzlich **Foto als Nachweis verlangen** einschalten. Wer die Aufgabe erledigt, macht dann ein Foto, zum Beispiel vom aufgeräumten Zimmer. Das Foto wird im Browser verkleinert, ohne Kameradaten gespeichert und nur der freigebenden Person in **Aufgaben planen → Freigaben** angezeigt. Nach Freigeben oder Zurückgeben wird es gelöscht. Es landet nicht in Sicherungen. Höchstens 20 Fotos können gleichzeitig auf eine Freigabe warten.
 - **Zeitfenster** definierst du über frühesten Beginn und spätestes Ende am selben Tag. Der Aufwand muss hineinpassen. Für geplante Aufgaben berücksichtigt die automatische Verteilung die belegten Zeiträume des zugeordneten Personenkalenders und andere Aufgaben mit Uhrzeit. Bei fehlenden Kalenderdaten bleibt die automatische Zuteilung für dieses Fenster offen. Unter **Zuteilung und Anhänge** siehst du die Auswahlmöglichkeiten und bereits verplante Minuten. **Abhängigkeiten** zeigt Vorwoche, laufende Woche und Vorschau. Die Freigabeprüfung für Vorgänger bezieht sich weiterhin auf die jeweilige Woche.
 - **Pakete** entstehen aus markierten Aufgaben. Name, Beschreibung, Zeitfenster, Aufwand, Freigaberegel und Checkliste bleiben erhalten. Jede Verwendung legt neue einmalige Aufgaben für einen Tag dieser Woche im Eingang ab.
 - **Anhänge** sind für alle mit gemeinsamem Aufgabenzugriff sichtbar. Wähle JPG, PNG oder PDF bis 512 KiB. Je Aufgabe sind vier Dateien möglich, insgesamt 40. Anhänge und Pakete gehören zur vollständigen Haushaltssicherung. Nach einer Wiederherstellung müssen offene Freigaben erneut eingereicht werden.
@@ -650,6 +651,12 @@ Unter Aufgabenverwaltung → Aufgabenvorlagen → Kinder & Familienroutinen steh
 **Kindershop mit Elternfreigabe:** Aktiviere Erfolgswelt und Belohnungswelt sowie das Kinderdashboard. Unter Benutzer & Geräte → Kinderkonto → Kinder-Belohnungswelt verwalten → Belohnungen laden kann ein entsperrter HA-Administrator Angebote anlegen, bearbeiten oder ausdrücklich löschen und Anfragen freigeben oder ablehnen. Altersgerechte Ideen sind auswählbar. Im Kinderkonto unter Meine Belohnungen → Belohnungen laden sind verfügbare Alltagspunkte, eigene Angebote und Anfragestatus sichtbar. Anfragen können zurückgezogen werden. Punkte werden ausschließlich bei ausdrücklicher Freigabe und ausreichendem aktuellem Guthaben einmalig in der vorhandenen Punktehistorie abgezogen. Nach Änderungen des Angebots muss eine offene Anfrage abgelehnt und neu gestellt werden. Es erfolgen keine realen Käufe, Zahlungen oder Geräteaktionen. Anfragen bleiben lokal im laufenden Haushalt; sie sind nicht Bestandteil des regulären Belohnungs-Backups und gehen bei einer vollständigen Wiederherstellung verloren. Die bereits verbuchten Einlösungen folgen weiterhin der vorhandenen Backup-Logik.
 
 **Routinen mit Bildern (ab 0.60.0):** Hat eine Kinderaufgabe eine Checkliste, zeigen die bunten Kinderdashboards den aktuellen Schritt mit einem großen Bild und darunter alle Schritte als kleine Bilder. Erledigte Schritte bekommen einen Haken. Die Bilder kommen aus dem Schrittnamen, zum Beispiel „Zähne putzen“ 🪥, „Schuhe anziehen“ 👟 oder „Schlafanzug“ 🌙.
+
+**Große Bilder (ab 0.84.0):** Für Kinder, die noch nicht lesen, zeigt das Kinderdashboard jede Aufgabe als großes Bild. Ein Tipp auf das Bild liest den Namen vor, wenn das Gerät eine lokale Stimme hat. In der Darstellung Abenteuer ist das von Anfang an eingeschaltet; der Knopf **Große Bilder** schaltet es pro Gerät um.
+
+**Routine-Modus (ab 0.84.0):** Aufgaben mit mindestens zwei Checklistenschritten haben den Knopf **Los geht’s** (Entdecker: **Routine starten**). Er öffnet eine Vollbildansicht mit genau einem Schritt, großem Bild und dem Knopf **Geschafft!**. Am Ende meldet das Kind die Aufgabe fertig. Mit Freigabe geht sie wie gewohnt an die Eltern.
+
+**Sparglas (ab 0.84.0):** Unter **Mein Taschengeld & Wünsche** zeigt jeder Wunsch ein Glas, das sich mit dem aktuellen Guthaben füllt. Erfüllte Wünsche bekommen ein 🎉.
 
 ### Taschengeld, Wünsche und gemeinsame Aktivitäten (0.41.9)
 

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.83.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.84.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -70,7 +70,7 @@ In **Settings → Design & colours** or **Device settings**, choose Linen, Sage,
 3. Open **Settings → Devices & services → Add integration**, select Alltagshub and confirm. You can set a settings password later under Password & security.
 4. Open the sidebar entry. On first open, the **setup assistant** (from 0.53.0) takes four short steps:
    - **Who lives with you?** People from Home Assistant are preselected and linked; add further names directly.
-   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards. Tasks and calendar are always included.
+   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects and finance. Tasks and calendar are always included. From 0.84.0 projects and finance start switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
    - **What do you start with?** Tap from twelve common chores with a sensible rhythm and duration, e.g. tidy the kitchen daily or change bed sheets every two weeks. Alltagshub schedules them automatically and shares them between everyone.
    - **Calendars & holidays:** choose a German state for school breaks and public holidays and up to 20 HA calendars for the calendar and Today.
    Only **Done** saves, all at once. **Later** closes the assistant without changes, **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**.
@@ -167,6 +167,7 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an estimate and a due date in the current week. Claiming requires a linked HA person. Select up to 40 occurrences to complete, reopen or assign with administrator settings unlocked. Each selection is checked before it is saved.
 
 - **Review after completion** is optional under **Intelligent task assignment** in the task editor. Choose a linked person or an administrator. Another administrator may also decide. Submitters cannot approve their own submission. Only approved tasks count as complete. A returned task can be resubmitted.
+- **Photo as proof (from 0.84.0):** With a reviewer set, you can also turn on **Ask for a photo as proof**. Whoever completes the task then takes a photo, for example of the tidy room. The photo is shrunk in the browser, stored without camera data and shown only to the reviewer under **Plan tasks → Reviews**. It is deleted once approved or sent back, and never goes into backups. At most 20 photos can wait for review at the same time.
 - **Time windows** use an earliest start and latest finish on the same day. The estimate must fit. Automatic scheduling considers the linked person's calendar and other timed tasks. Missing calendar data leaves the automatic assignment open. Expand **Assignment and files** for eligible combinations and workload. **Dependencies** covers last week, this week and next week's preview. Prerequisites still apply within each week.
 - **Bundles** save the name, description, time window, estimate, approval rule and checklist of selected tasks. Applying one creates new one-time inbox tasks for a day in the current week.
 - **Files** are visible to everyone with shared task access. Choose JPG, PNG or PDF up to 512 KiB. Limits are four per occurrence and 40 overall. Files and bundles are part of the full household backup. Submit pending reviews again after restoring.
@@ -650,6 +651,12 @@ Under task management → task templates → Children & family routines there ar
 **Child shop with parent approval:** Enable progress hub and reward world as well as the child dashboard. Under Users & devices → child account → Manage child reward world → Load rewards, an unlocked HA administrator can add, edit or explicitly delete offers and approve or reject requests. Age-appropriate suggestions are available. In the child account, My rewards → Load rewards shows available points, own offers and request status. Requests can be withdrawn. Points are debited exactly once from the existing ledger only on explicit approval and sufficient current balance. If an offer changes, a pending request must be rejected and requested again. No real purchases, payments or device actions occur. Requests are local operational household state; they are not included in the standard reward backup and are lost on a full restore. Recorded redemptions retain the existing backup behavior.
 
 **Picture routines (from 0.60.0):** When a child's task has a checklist, the colourful child dashboards show the current step with a large picture and all steps as small pictures below. Done steps get a tick. Pictures come from the step name, for example “Brush teeth” 🪥, “Put on shoes” 👟 or “Pyjamas” 🌙.
+
+**Big pictures (from 0.84.0):** For children who cannot read yet, the child dashboard shows every task as a big picture. Tapping the picture reads the name aloud if the device has a local voice. It starts switched on in the Adventure style; the **Big pictures** button switches it per device.
+
+**Routine mode (from 0.84.0):** Tasks with at least two checklist steps get a **Let’s go** button (Explorer: **Start routine**). It opens a full screen view with one step, a big picture and a **Done!** button. At the end the child reports the task done. With review it goes to the parents as usual.
+
+**Savings jar (from 0.84.0):** Under **My pocket money & wishes** every wish shows a jar that fills with the current balance. Fulfilled wishes get a 🎉.
 
 ### Pocket money, wishes and shared activities (0.41.9)
 

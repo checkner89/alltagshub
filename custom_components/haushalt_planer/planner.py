@@ -231,7 +231,25 @@ def dependency_blockers(data,row):
             blocked.append(catalog.get(pid,{}).get('name',pid))
     return blocked
 
-def complete_checked(data,row,done,now,actor=None):
+MAX_PENDING_PROOFS=20
+
+def clean_proof(value):
+    """Photo proof for a review: re-encoded small JPEG without metadata, never the original upload."""
+    if not isinstance(value,str) or not value or len(value)>4_000_000: raise ValueError('Foto als Nachweis fehlt oder ist zu groß.')
+    try:
+        raw=base64.b64decode(value,validate=True)
+        with Image.open(io.BytesIO(raw)) as im:
+            if im.format not in ('JPEG','PNG','WEBP') or im.width<1 or im.height<1 or im.width*im.height>40_000_000 or getattr(im,'is_animated',False): raise ValueError()
+            photo=ImageOps.exif_transpose(im).convert('RGB')
+            photo.thumbnail((720,720),Image.Resampling.LANCZOS)
+            clean=Image.new('RGB',photo.size); clean.paste(photo)
+            out=io.BytesIO(); clean.save(out,format='JPEG',quality=70,optimize=True)
+            if out.tell()>200*1024: raise ValueError()
+    except (OSError,ValueError,Image.DecompressionBombError) as err:
+        raise ValueError('Foto als Nachweis ist ungültig.') from err
+    return base64.b64encode(out.getvalue()).decode('ascii')
+
+def complete_checked(data,row,done,now,actor=None,proof=None):
     task=next((x for x in data.get('tasks',[]) if x['id']==row.get('task')), {})
     if row.get('review_pending'):
         if done and actor: return
@@ -239,9 +257,14 @@ def complete_checked(data,row,done,now,actor=None):
     if done and not row.get('done') and task.get('reviewer'):
         if not actor: raise ValueError('Submit for review in Alltagshub')
         if dependency_blockers(data,row): raise ValueError('Prerequisites incomplete')
+        request={'actor':actor,'reviewer':task['reviewer'],'at':now.isoformat()}
+        if task.get('photo_proof'):
+            requests=data.setdefault('review_requests',{})
+            if sum(1 for r in requests.values() if r.get('proof'))>=MAX_PENDING_PROOFS: raise ValueError('Zu viele Fotos warten auf Freigabe.')
+            request['proof']=clean_proof(proof)
         row['review_pending']=True
         row.pop('review_returned',None)
-        data.setdefault('review_requests',{})[row['id']]={'actor':actor,'reviewer':task['reviewer'],'at':now.isoformat()}
+        data.setdefault('review_requests',{})[row['id']]=request
         return
     row.pop('review_returned',None)
     if done and not row.get('done') and dependency_blockers(data,row): raise ValueError('Vorher müssen die abhängigen Aufgaben erledigt sein.')
@@ -669,6 +692,7 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
         reviewer=x.get('reviewer','')
         if not isinstance(reviewer,str) or reviewer and reviewer!='@admin' and reviewer not in ids: raise ValueError('Invalid reviewer')
         if reviewer: base['reviewer']=reviewer
+        if reviewer and x.get('photo_proof') is True: base['photo_proof']=True
         window=x.get('window',[])
         if not isinstance(window,list) or window and (len(window)!=2 or clock_minutes(window[1])-clock_minutes(window[0])<max(effort,1)): raise ValueError('Invalid task window')
         if window: base['window']=list(window)
@@ -1150,7 +1174,7 @@ def configure(data,people,tasks,today,force_replan=False):
     stored_avatars={p['id']:p['avatar'] for p in data['people'] if p.get('avatar')}
     old_people,old_tasks=clean(data['people'],data['tasks'],today,stored_avatars=stored_avatars)
     previous={t['id']:t for t in old_tasks}
-    tasks=[{**{k:v for k,v in previous.get(t.get('id'),{}).items() if k in ('window','reviewer')},**t} if isinstance(t,dict) else t for t in tasks] if isinstance(tasks,list) else tasks
+    tasks=[{**{k:v for k,v in previous.get(t.get('id'),{}).items() if k in ('window','reviewer','photo_proof')},**t} if isinstance(t,dict) else t for t in tasks] if isinstance(tasks,list) else tasks
     new_people,new_tasks=clean(people,tasks,today,stored_avatars=stored_avatars)
     # Older clients omit the optional avatar; only an explicit empty value removes it.
     old_by_id={p['id']:p for p in old_people}

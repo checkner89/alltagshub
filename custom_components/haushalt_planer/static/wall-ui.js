@@ -4,7 +4,7 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {WALL_ACCESS_CSS} from './design-rules.js?v=0.83.0';
+import {WALL_ACCESS_CSS} from './design-rules.js?v=0.84.0';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -632,8 +632,8 @@ function bindSettings(p,t){
   group.append(el(p,'h3',t('Angezeigte Inhalte','Displayed content')));
   const items=[['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben anzeigen','Show people without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false],['wall_forecast','Wettervorhersage','Weather forecast',true]];
   for(const [key,de,en,defaultValue] of items){
-   const label=el(p,'label',null,'checkline'),input=el(p,'input');input.type='checkbox';input.dataset.pref=key;input.checked=draft[key]??defaultValue;
-   label.append(input,p.ownerDocument.createTextNode(' '+t(de,en)));group.append(label);
+   const label=el(p,'label',null,'checkline setting-switch'),input=el(p,'input');input.type='checkbox';input.setAttribute('role','switch');input.dataset.pref=key;input.checked=draft[key]??defaultValue;
+   label.append(input,el(p,'span',t(de,en)));group.append(label);
   }
   if(draft.wall_weather===true){
    const label=el(p,'label',t('Wetterentität','Weather entity'),'settings-field'),select=el(p,'select');select.dataset.pref='wall_weather_entity';
@@ -695,7 +695,7 @@ function renderImport(p,t,host){
    [t('Jetzt abgleichen','Sync now'),()=>syncRun({action:'run'})],
    [t('Deaktivieren & Token löschen','Disable & delete token'),async()=>{if(await p.confirmDialog(t('Wiederkehrenden Abgleich deaktivieren und gespeicherten Token entfernen?','Disable recurring sync and remove stored token?'))&&active())await syncRun({action:'disable'})}]
   ];
-  for(const [label,fn] of controls){const b=button(p,label,fn);b.disabled=!!s.busy;sync.append(b)}
+  const row=el(p,'div',null,'mealie-sync-actions');for(const [i,[label,fn]] of controls.entries()){const b=button(p,label,fn,i===controls.length-1?'danger':'');b.disabled=!!s.busy;row.append(b)}sync.append(row);
   if(s.syncStatus){const status=s.syncStatus,report=status.report||{};sync.append(el(p,'p',status.busy?t('Abgleich läuft bereits.','Sync already running.'):(status.enabled?t('Aktiv','Enabled')+' · '+status.interval+' h':t('Deaktiviert','Disabled'))+(status.last_run?' · '+status.last_run:'')));if(report.error)sync.append(el(p,'p',report.error));else if(report.found!==undefined){sync.append(el(p,'p',t('Neu / aktualisiert / unverändert / fehlend / Fehler: ','New / updated / unchanged / missing / failed: ')+[report.added,report.updated,report.unchanged,report.missing,report.failed].join(' / ')));for(const conflict of report.conflicts||[])sync.append(el(p,'p',t('Konflikt – lokal beibehalten: ','Conflict – kept local: ')+conflict.title+' ('+conflict.reason+')'))}}
   host.append(sync);
  }

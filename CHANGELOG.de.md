@@ -2,6 +2,28 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.84.0
+
+Mehr für Kinder und ruhigere Einstellungen: große Bilder für Kinder, die noch nicht lesen, ein geführter Routine-Modus, Foto als Nachweis bei Freigaben und ein Sparglas für Wünsche.
+
+### Neu
+
+- **Kinderdashboard:** Große Bilder für jede Aufgabe. Ein Tipp auf das Bild liest die Aufgabe vor. In der Darstellung Abenteuer von Anfang an an, pro Gerät umschaltbar mit „Große Bilder“.
+- **Routine-Modus:** Aufgaben mit Checklistenschritten öffnen Schritt für Schritt im Vollbild mit großem Bild und dem Knopf „Geschafft!“.
+- **Foto als Nachweis:** Aufgaben mit Freigabe können ein Foto verlangen. Es wird im Browser verkleinert, ohne Kameradaten gespeichert, nur der freigebenden Person gezeigt und nach der Freigabe gelöscht.
+- **Sparglas:** Jeder Wunsch unter „Mein Taschengeld & Wünsche“ füllt ein Glas mit dem aktuellen Guthaben.
+
+### Verbessert
+
+- **Einrichtungsassistent:** Projekte und Finanzen stehen im Modulschritt und starten ausgeschaltet.
+- **Einstellungen:** „Fortschritt & Hubits“ erscheint nur, wenn das Fortschrittsmodul an ist. Die An- und Aus-Optionen in den Einstellungen sind jetzt Schalter, auch die Inhalte des Wandtablets.
+- **Einstellungen:** Die Mealie-Knöpfe stehen in einer Reihe, „Deaktivieren & Token löschen“ ist als Gefahr markiert, der Essenskalender nutzt die volle Breite und die PIN-Zeile des Wandtablets ist ausgerichtet.
+- **Kinder-Rundgang:** Die Übungsmission spricht Kinder an statt den Willkommenstext für Erwachsene zu zeigen.
+
+### Technisches
+
+- Neuer Browsertest für große Bilder, Routine-Modus, Foto als Nachweis und Sparglas; Backend-Tests für Foto als Nachweis.
+
 ## 0.83.0
 
 Aufgeräumter Alltag nach einem vollständigen Live-Audit: ruhigere Menüs, ausgerichtete Knöpfe und Fortschritt mit eigenem Bereich.

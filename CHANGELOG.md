@@ -2,6 +2,28 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.84.0
+
+More for children and calmer settings: big pictures for children who cannot read yet, a guided routine mode, photo proof for reviewed tasks and a savings jar for wishes.
+
+### New
+
+- **Child dashboard:** Big pictures for every task. A tap on the picture reads the task aloud. On by default in the Adventure style, switchable per device with Big pictures.
+- **Routine mode:** Tasks with checklist steps open one step at a time in full screen with a big picture and a Done! button.
+- **Photo as proof:** Reviewed tasks can ask for a photo. It is shrunk in the browser, stored without camera data, shown only to the reviewer and deleted after the review.
+- **Savings jar:** Each wish under My pocket money & wishes fills a jar with the current balance.
+
+### Improved
+
+- **Setup assistant:** Projects and Finance are part of the module step and start switched off.
+- **Settings:** Progress & Hubits only shows when the progress module is on. On and off options in Settings now use switches, including the wall tablet content.
+- **Settings:** The Mealie sync buttons sit in one row, Disable & delete token is marked as a danger action, the meal calendar field uses the full width and the wall tablet PIN row lines up.
+- **Child tour:** The practice mission card speaks to children instead of using the adult welcome text.
+
+### Under the hood
+
+- New browser test for big pictures, routine mode, photo proof and the savings jar; backend tests for photo proof.
+
 ## 0.83.0
 
 A tidier everyday view after a full live audit: calmer menus, aligned buttons and progress settings in their own place.

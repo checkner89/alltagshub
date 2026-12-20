@@ -210,6 +210,7 @@ def restricted_snapshot(data,today,profile,person):
     """Minimal allowlisted projection for shared devices. Never copy raw rows."""
     role=profile["role"]; stamp=today.isoformat()
     tasks=[]
+    catalog={t.get("id"):t for t in data.get("tasks",[]) if isinstance(t,dict)}
     if role in ("child","kiosk","display"):
         for rows in data.get("weeks",{}).values():
             for row in rows:
@@ -224,6 +225,7 @@ def restricted_snapshot(data,today,profile,person):
                 if row.get("review_pending"): task["review_pending"]=True
                 if row.get("review_returned"): task["review_returned"]=True
                 if row.get("slot"): task["slot"]=row["slot"]
+                if role=="child" and catalog.get(row.get("task"),{}).get("reviewer") and catalog[row["task"]].get("photo_proof"): task["photo_proof"]=True
                 tasks.append(task)
     shopping=[]
     if role in ("child","guest","kiosk") and data.get("settings",{}).get("shopping_enabled",True):
