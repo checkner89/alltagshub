@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.81.8 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.81.9 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -610,7 +610,7 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 **Nachts** (22 bis 6 Uhr) wird die Anzeige dunkler. Das lässt sich unter **Nachts dunkler** ausschalten.
 
-**Angezeigte Inhalte und Profile:** Unter **Einstellungen → Wandtablet** die Inhalte und eine Wetterentität wählen. Die Tagesvorhersage zeigt bis zu vier Tage, sofern die Entität sie bereitstellt, und lässt sich separat ausschalten. Benannte Profile erlauben je Tablet unterschiedliche Personen, Kalender, Widget-Reihenfolgen, Kartengrößen, Anzeigedichte und die Breite der Widgetspalte. Die schematische Vorschau verändert keine echten Aufgaben. **Layout zurücksetzen** setzt den Profilentwurf zurück. Erst die Einstellungen speichern, dann das gespeicherte Profil starten oder den angezeigten Adresszusatz (`?wall=1&wall_profile=…`) an die Alltagshub-Adresse anhängen. Die Standardadresse nutzt weiter die gemeinsamen Einstellungen. Ein Profil verändert keine Kontoberechtigungen.
+**Angezeigte Inhalte und Profile:** Unter **Einstellungen → Wandtablet** die Inhalte und eine Wetterentität wählen. Die Tagesvorhersage zeigt bis zu vier Tage, sofern die Entität sie bereitstellt, und lässt sich separat ausschalten. Mit **+ Profil** am Ende des Bereichs legst du benannte Profile an. Sie erlauben je Tablet unterschiedliche Personen, Kalender, Widget-Reihenfolgen, Kartengrößen, Anzeigedichte und die Breite der Widgetspalte. Die schematische Vorschau verändert keine echten Aufgaben. **Layout zurücksetzen** setzt den Profilentwurf zurück. Erst die Einstellungen speichern, dann das gespeicherte Profil starten oder den angezeigten Adresszusatz (`?wall=1&wall_profile=…`) an die Alltagshub-Adresse anhängen. Die Standardadresse nutzt weiter die gemeinsamen Einstellungen. Ein Profil verändert keine Kontoberechtigungen.
 
 **Profilbilder der Mitglieder:** Unter **Einstellungen → Mitglieder** je Haushaltsperson eine JPEG-, PNG- oder WebP-Datei bis 10 MB auswählen oder ein vorhandenes Bild entfernen. Der Browser verkleinert das Foto auf 128×128 Pixel, der Server prüft es und speichert es ohne Metadaten neu. Wie gewohnt den Einstellungsentwurf speichern oder verwerfen. Die Bilder erscheinen als runde Avatare im Wandmodus und in der Mitgliederübersicht, sind für berechtigte Haushaltsansichten sichtbar und in der Haushaltssicherung enthalten. Verknüpfte lokale HA-Personenbilder oder Initialen dienen als Fallback. Eingeschränkte Konten können keine Haushaltsprofile bearbeiten.
 

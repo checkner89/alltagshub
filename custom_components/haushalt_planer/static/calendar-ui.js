@@ -1,6 +1,6 @@
-import {displayDate} from './design-system.js?v=0.81.8';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.81.8';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.81.8';
+import {displayDate} from './design-system.js?v=0.81.9';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.81.9';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.81.9';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -216,7 +216,9 @@ function renderEventFilter(p,s,t,calendar,ids,rows,name){
   for(const [key,prop] of taskFilters){
    const select=tasks.querySelector('[data-r5-'+key+'-filter]');
    if(!select)continue;
-   const label=el(p,'label',select.getAttribute('aria-label')||select.options[0]?.textContent);
+   const short={person:t('Person','Person'),room:t('Raum','Room'),focus:t('Fokus','Focus')}[key];
+   const label=el(p,'label',short||select.getAttribute('aria-label')||select.options[0]?.textContent);
+   if(short&&select.options[0])select.options[0].textContent=t('Alle','All');
    select.value=draft[prop]??p[prop]??select.value;
    select.onchange=()=>{draft[prop]=select.value};
    label.append(select);fields.append(label);
@@ -228,12 +230,11 @@ function renderEventFilter(p,s,t,calendar,ids,rows,name){
  choose('scope',t('Sichtbarkeit','Visibility'),[['',t('Alle','All')],['shared',t('Gemeinsam','Shared')],['private',t('Privat','Private')]]);
  if(ids.length){
   fields.append(sourceLabel);
-  form.append(el(p,'small',t('Wenn du nach Sichtbarkeit filterst, bleiben Termine ohne Kennzeichnung ausgeblendet.','Filtering by visibility hides events without a visibility label.')));
  }
- fields.append(searchLabel);
+ fields.prepend(searchLabel);
  form.append(fields);
  const controls=el(p,'div');controls.className='calendar-filter-actions';
- const apply=el(p,'button',t('Anwenden','Apply'));apply.type='submit';apply.dataset.calendarFilterApply='true';
+ const apply=el(p,'button',t('Anwenden','Apply'));apply.className='active';apply.type='submit';apply.dataset.calendarFilterApply='true';
  const reset=el(p,'button',t('Zurücksetzen','Reset'));reset.type='button';reset.dataset.calendarFilterReset='true';reset.dataset.action='calendar-filter-reset';
  const live=()=>safeScope(p)&&p.tab==='week'&&states.get(p)===s&&p.accessEpoch===s.accessEpoch;
  const redraw=()=>{s.visible=CALENDAR_PAGE_SIZE;s.filterOpen=false;p.render();p.shadowRoot.querySelector('.calendar-event-filter > summary')?.focus({preventScroll:true})};

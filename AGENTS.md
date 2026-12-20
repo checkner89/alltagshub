@@ -10,6 +10,8 @@ The banner and showcase images in assets/readme are marketing compositions, not 
 
 UI changes follow docs/DESIGN-RULES.md (type scale, spacing, buttons, fields, surfaces, child dashboards). Add new styling to design-rules.js instead of one-off sizes, and update that document when a rule changes.
 
+Versions follow docs/VERSIONING.md (Semantic Versioning, manifest as the single source). Never edit version numbers by hand: run `python3 tools/bump-version.py patch|minor|major` and finish with `python3 tools/bump-version.py --check`.
+
 CHANGELOG.md is English and is the source of GitHub release notes; CHANGELOG.de.md is the German log. Add every release to both in the same PR, with plain wording and no thought dashes.
 
 Structure every release entry the same way (from 0.80.1 on; older entries stay as they are). The quality workflow publishes everything between `## x.y.z` and the next `## ` heading, so `###` subheadings reach GitHub unchanged:
@@ -31,7 +33,3 @@ One or two sentences on what this version brings for households.
 - End a bullet with the issue number in brackets when there is one, for example `(#186)`.
 - "Under the hood" is for changes users do not see: tests, translations, manifest, build.
 - CHANGELOG.de.md uses the same structure with the headings Handlungsbedarf, Neu, Verbessert, Behoben and Technisches.
-
-## Active development agenda: 0.81.0
-
-Read [docs/ROADMAP-0.80.2-0.81.0.md](docs/ROADMAP-0.80.2-0.81.0.md) at the start of every development session. Base on final 0.80.1, develop internal checkpoints 0.80.2 through 0.80.13 (split further only if justified), extend existing modules, test each checkpoint, and publish only the fully verified 0.81.0. No intermediate releases or live installs; never restart Home Assistant. Use the Alltagshub skill whenever available. This release decision overrides older per-version publication procedures.

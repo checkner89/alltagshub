@@ -2,6 +2,39 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.81.9
+
+Ein gründlicher Durchgang durch alle Seiten auf Handy, Tablet und Desktop: ruhigere Layouts, klarere Beschriftungen und Schaltflächen, die einzeilig bleiben.
+
+### Verbessert
+
+- **Kalender:** Die Familienplanung öffnet sich als eigene Zeile mit einzeiligen Auswahlknöpfen, der Filter bleibt oben.
+- **Kalender:** Der Filter beginnt mit der Suche, nutzt kurze Bezeichnungen mit „Alle“ als erster Auswahl, hebt Anwenden hervor und zeigt keinen Erklärtext mehr.
+- **Kalender:** Tage ohne Einträge sehen aus wie die übrigen Tage statt wie eine lose Überschrift.
+- **Wanddisplay:** Bildschirmschoner, Datenschutz und Kiosk-PINs stehen zuerst, danach die Profile mit einem kompakten Knopf „+ Profil“. Eingeklappte Bereiche sind schlanker.
+- **Einstellungen:** Die Speicherleiste zeigt „Änderungen speichern“ einzeilig und verdeckt den letzten Bereich nicht mehr.
+- **Seiten:** Zusatzwerkzeuge wie „Aufgaben planen“ oder „Bon, Scanner und Preise“ stehen unter dem Seitentitel statt darüber.
+- **Willkommen:** „Tour starten“ nutzt auf dem Handy die volle Breite, die anderen Knöpfe teilen sich die nächste Zeile.
+- **Fortschritt:** Der Hubits-Verlauf beginnt mit der ersten aufgezeichneten Woche statt leere Wochen und Jahre aufzulisten.
+- **Haushaltsmitglieder:** Abwesenheiten heißen „1 Abwesenheit“ oder „Keine Abwesenheiten“.
+- **Navigation:** Die Gruppennamen der oberen Navigation bleiben auf Tablets einzeilig.
+- **Schaltflächen:** Essensplan, KI-Vorschläge, Statistiken und saisonale Dekoration zeigen ihre Beschriftung einzeilig.
+- **Sprachen:** Rund 1.500 Texte, die noch auf Englisch erschienen, sind jetzt auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch übersetzt.
+- **Projekte:** Die Seite heißt wie in der Navigation Projekte, der Hinweis in Alle Aufgaben ist kürzer.
+
+### Behoben
+
+- **Meine Aufgaben:** Erledigte Aufgaben stehen nicht mehr über den heutigen, wenn das Seitenlayout früher gespeichert wurde. Neue Seitenbereiche behalten in einem gespeicherten Layout ihren natürlichen Platz.
+- **Einstellungen:** Pfeile zum Aufklappen sind Symbole statt eines „v“.
+- **Englisch:** Die Beispiele für Geräteverknüpfungen und die Homeoffice-Tage im Aufgabeneditor erschienen auf Deutsch.
+- **Sprachen:** Nach einem Update lädt der Browser die neuen Übersetzungen statt eines älteren, zwischengespeicherten Wörterbuchs.
+
+### Technisches
+
+- Neu: docs/VERSIONING.md und tools/bump-version.py, das die Version in allen ausgelieferten Dateien setzt und prüft, ob sie übereinstimmt.
+- Neues Werbebild für die Fortschrittsfunktionen in README und Marketplace.
+- Veraltete Roadmaps, Audits und Checklisten, ein ungenutztes Übersetzungsskript und alte Screenshot-Kopien aus dem Repository entfernt.
+
 ## 0.81.8
 
 Plane wiederkehrende Haushaltsaufgaben in flexiblen Kalenderintervallen.

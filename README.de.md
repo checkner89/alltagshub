@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.81.8-115e55" alt="Version 0.81.8">
+<img src="https://img.shields.io/badge/Version-0.81.9-115e55" alt="Version 0.81.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -44,11 +44,11 @@ Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen
 
 **Kalender.** Die Wochenansicht bringt deine Home-Assistant-Kalender, Haushaltsaufgaben und den Essensplan zusammen. Schulferien und Feiertage für alle 16 Bundesländer sind schon eingebaut. Wähle Woche, Monat, Liste oder Nach Quelle. Leere Tage bleiben auf Smartphones kompakt. Tippe im Monat auf einen Tag, um Termine und gespeicherte Aufgaben darunter zu sehen. Über Filter kannst du Aufgaben und Termine gemeinsam eingrenzen und die Auswahl vor dem Anwenden verwerfen. Jedes Konto wählt seine eigenen Kalender, und Termine werden nie in Alltagshub kopiert. Zusätzlich kannst du bis zu 20 Kalender in der Monats- und Personenansicht planen, freie Zeit finden und Termine in beschreibbaren Kalendern bearbeiten. Importierte Einladungen werden vor dem Speichern geprüft.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
+
+**Erfolgswelt.** Jeder Handgriff zählt. Sammle Hubits für erledigte Aufgaben und Missionen, entwickle dein Alltagslevel und erreicht persönliche oder gemeinsame Wochenziele. Belohnungspunkte bleiben getrennt, beim Einlösen verlierst du also keine Stufe. Wähle Minimal, Motivation oder Family Game, oder schalte den Fortschritt ganz aus.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-de.jpg" width="100%" alt="Ansichten für Kinder und Teens"></p>
-
-**Fortschritt.** Entscheide selbst, ob du Wochenziele, Missionen und Belohnungen nutzen willst. Wer zum Beispiel eine Woche lang das Essen plant, kann dafür ein eigenes Abzeichen festlegen. Beim Einlösen von Punkten bleibt die erreichte Stufe erhalten.
-
-**Erfolgswelt.** Jeder Handgriff zählt. Sammle Hubits für dokumentierte Aufgaben und Missionen, entwickle dein Alltagslevel und erreiche persönliche oder gemeinsame Meilensteine. Belohnungspunkte bleiben getrennt einlösbar. Die Erfolgswelt ist optional und individuell konfigurierbar.
 
 **Kinder.** Kinder bekommen eine eigene, verspielte Ansicht mit Bildroutinen wie Zähneputzen, aufgeteilt in kleine Schritte, die sie allein schaffen. Teens bekommen eine ruhigere Liste mit denselben Punkten. Gemeinsame Wochenziele, Stufen und ein Belohnungswelt, den ihr selbst füllt, halten alle bei der Sache, ohne dass Hausarbeit zum Streit wird. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
 

@@ -1,5 +1,5 @@
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.81.8';
-import {tourText} from './guided-tour-copy.js?v=0.81.8';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.81.9';
+import {tourText} from './guided-tour-copy.js?v=0.81.9';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
 const TOUR_RELEASE='0.79.1';
@@ -57,12 +57,12 @@ const css=`
 .ah-tour-head,.ah-tour-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ah-tour-head small{font-weight:650}.ah-tour-card .ah-tour-close{border:0;background:var(--soft);border-radius:50%;min-width:44px;padding:0;font-size:22px}
 .ah-tour-actions button{flex:1 1 auto}.ah-tour-actions .active{flex:2 1 auto}
-.ah-tour-card .ah-tour-quiet{border:0;background:transparent;color:var(--muted)}
+.ah-tour-card .ah-tour-quiet,.ah-tour-entry .ah-tour-quiet{border:0!important;background:transparent!important;color:var(--muted)}
 .ah-tour-groups{display:grid;gap:8px}.ah-tour-groups button{text-align:start;display:flex;justify-content:space-between;gap:8px;border-color:var(--line)}
 .ah-tour-practice{display:grid;gap:8px;background:var(--soft);border-radius:12px;padding:12px}.ah-tour-practice small{color:var(--muted)}
 .ah-tour-practice input:not([type=checkbox]){width:100%;min-width:0}.ah-tour-practice .ah-tour-options{display:flex;flex-wrap:wrap;gap:6px}.ah-tour-options button{flex:1 1 auto}.ah-tour-practice output{font-weight:650;overflow-wrap:anywhere}
 .ah-tour-child .ah-tour-card{border:2px solid var(--accent);border-radius:24px}.ah-tour-star{font-size:38px;line-height:1;color:var(--accent);text-align:center}
-@media(max-width:600px){.ah-tour-card{padding:16px;gap:10px;border-radius:20px}.ah-tour-entry{padding:12px}.ah-tour-entry-actions{width:100%}.ah-tour-entry-actions button{flex:1}}
+@media(max-width:600px){.ah-tour-card{padding:16px;gap:10px;border-radius:20px}.ah-tour-entry{padding:12px}.ah-tour-entry-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ah-tour-entry-actions button{white-space:nowrap;min-width:0;padding-inline:12px}.ah-tour-entry-actions>.active:first-child,.ah-tour-entry-actions>button:only-child{grid-column:1/-1}}@media(max-width:359px){.ah-tour-entry-actions{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.ah-tour-dialog *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 `;
 const el=(p,tag,txt)=>{const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n};

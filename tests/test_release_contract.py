@@ -173,3 +173,19 @@ class ReleaseContractTests(unittest.TestCase):
         for name in ('NativeToolsActivity.java','ShareDraftActivity.java','LocalReminder.java'):
             found=set(re.findall(r'(?<!android\.)R\.string\.([a-z_]+)',(src/name).read_text(encoding='utf-8')))
             self.assertTrue(found<=resources,found-resources)
+
+class BumpToolTests(unittest.TestCase):
+    def test_bump_tool_reports_consistent_versions(self):
+        import subprocess,sys
+        result=subprocess.run([sys.executable,str(ROOT/'tools'/'bump-version.py'),'--check'],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
+    def test_bump_tool_keeps_feature_markers(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('bump_version',ROOT/'tools'/'bump-version.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        text='Version 1.2.3\nNeu (ab 1.2.3): Beispiel 1.2.3\nnot 11.2.3 or 1.2.34'
+        updated,count=module.replace_text(text,'1.2.3','1.2.4',None)
+        self.assertEqual(updated,'Version 1.2.4\nNeu (ab 1.2.3): Beispiel 1.2.4\nnot 11.2.3 or 1.2.34')
+        self.assertEqual(count,2)
+        self.assertEqual(module.version_code('0.81.9'),8109)
+        self.assertEqual(module.next_version('0.81.9','minor'),'0.82.0')

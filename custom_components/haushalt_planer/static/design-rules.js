@@ -225,6 +225,22 @@ export const RULES_CSS = String.raw`
 /* 0.68.0 audit fixes */
 :host [data-ai-test]:not(#x),:host [data-ai-save-activation]:not(#x){margin:4px 8px 4px 0}
 :host .portion-shortcuts button:not(#x){white-space:nowrap;font-size:var(--fs-label,13px);padding-inline:10px}
+/* My tasks: the date groups move as one block in page customizing. */
+:host main .my-task-groups{display:grid;gap:var(--space-4,16px);min-width:0}
+:host main .my-task-groups:empty{display:none}
+:host main .my-task-groups>section{margin:0;min-width:0;border-radius:var(--tile-radius,17px);border:1px solid var(--tile-hairline,var(--line));box-shadow:none}
+/* Buttons keep one line: rows wrap whole buttons instead of breaking their labels. */
+:host main .meal-week>button:is([data-action=meal-toggle-extras],[data-action=meal-month-open]){display:inline-flex!important;align-items:center;width:auto!important;max-width:100%;margin:8px 8px 0 0!important;min-height:40px;white-space:nowrap}
+:host main .ai-controls{display:flex;flex-wrap:wrap;gap:8px}
+:host main .ai-controls>button{flex:1 1 auto;min-width:0;white-space:nowrap}
+:host main .catalog-row .actual-button{white-space:nowrap;flex:none}
+:host main .appearance-decor:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:host main .appearance-decor>button:not(#x){min-width:0;width:100%;white-space:nowrap;padding-inline:4px;font-size:var(--fs-label,13px);overflow:hidden;text-overflow:ellipsis}
+:host nav.group-nav .nav-label{white-space:nowrap}
+/* Loose disclosures between cards get the same card surface as their neighbours. */
+:host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *):not(#x){display:block;margin:0 0 var(--space-4,16px);padding:0 16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--tile-radius,17px);background:var(--surface)}
+:host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *)>summary:not(#x){min-height:52px;display:flex;align-items:center}
+:host main :is(details.org-family-timers,details.progress-detail[data-progress-settings])[open]:not(section *):not(#x){padding-bottom:16px}
 `;
 
 
@@ -513,7 +529,11 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall-saver[data-position=center] .wall-saver-info{top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
 :host .wall-saver-overlay{font-size:clamp(16px,2vw,24px);overflow-wrap:anywhere}
 @media(max-width:600px){:host .wall-top{flex-wrap:wrap}:host .wall-top .wall-quick-actions{max-width:100%;order:3;justify-content:flex-start;margin-left:0}:host .wall-action-panel{padding:16px}}
-:host .wall-experience-editor{border:1px solid var(--line);border-radius:var(--radius-control,12px);padding:12px;min-width:0}
+:host .wall-experience-editor{border:1px solid var(--line);border-radius:var(--radius-control,12px);padding:0 12px;min-width:0}
+:host .wall-experience-editor[open]{padding-bottom:12px}
+:host .wall-profiles-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+:host .wall-profiles-head h3{margin:0}
+:host .wall-profiles-head button{flex:none;white-space:nowrap}
 :host .wall-experience-editor>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 :host .wall-experience-fields,:host .wall-quick-editor{display:grid;gap:12px;min-width:0}
 :host .wall-quick-editor{padding:12px;border:1px solid var(--line);border-radius:var(--radius-control,12px)}
@@ -583,8 +603,11 @@ export const CALENDAR_FILTER_CSS=String.raw`
 :host .calendar-filter-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
 :host .calendar-filter-fields label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:13px}
 :host .calendar-filter-fields :is(input,select){min-width:0;max-width:100%;width:100%;min-height:44px;box-sizing:border-box;font-size:16px}
-:host .calendar-filter-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-:host .calendar-filter-actions button{min-height:44px;white-space:normal}
+:host .calendar-filter-fields>label:has(input[type=search]){grid-column:1/-1}
+:host .calendar-filter-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+:host .calendar-filter-actions button{min-height:44px;min-width:0;white-space:nowrap;padding-inline:12px}
+:host .calendar-filter-actions [data-calendar-filter-apply]{grid-column:1/-1}
+@media(min-width:600px){:host .calendar-filter-actions{display:flex;justify-content:flex-end;flex-wrap:wrap}:host .calendar-filter-actions [data-calendar-filter-apply]{order:3}:host .calendar-filter-actions [data-calendar-filter-reset]{order:1;margin-inline-end:auto}:host .calendar-filter-actions [data-calendar-filter-cancel]{order:2}}
 :host .calendar-event-filter>small{display:block;overflow-wrap:anywhere;margin-block:6px}
 :host .calendar-event-views:not(#x){display:flex;gap:3px;margin-block:12px;padding:3px;min-width:0;border-radius:999px;background:var(--soft)}
 :host .calendar-event-views button:not(#x){flex:1 1 0;min-width:0;min-height:40px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:var(--fs-label,13px);font-weight:600;white-space:nowrap;hyphens:none;overflow:hidden;text-overflow:ellipsis}
@@ -649,8 +672,8 @@ export const RELEASE077_CSS=String.raw`
 :host .r5-settings-nav{container-type:inline-size;min-width:0}
 :host .r5-settings-switcher{display:none;margin:0 0 12px}
 :host .r5-settings-switcher summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-weight:650;cursor:pointer;list-style:none}
-:host .r5-settings-switcher summary::after{content:"⌄";font-size:20px}
-:host .r5-settings-switcher[open] summary::after{content:"⌃"}
+:host .r5-settings-switcher summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);font-size:0}
+:host .r5-settings-switcher[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 :host .r5-settings-choices{display:grid;gap:4px;padding:6px;margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
 :host .r5-settings-choices>button:not(#x){min-height:44px;width:100%;text-align:start;white-space:normal;overflow-wrap:normal;word-break:normal}
 :host .r5-settings-choices>button[aria-pressed=true]:not(#x){background:var(--accent-soft);color:var(--ink);font-weight:700}
@@ -905,9 +928,11 @@ export const KITCHEN081_CSS = `
 :host main .shopping-workflow-toolbar .shopping-profile-settings{width:100%;margin-top:8px}
 :host main .experience-shopping-batch .alltagshub-ai{margin:12px 0 0;padding:8px;border:0;border-top:1px solid var(--line);border-radius:0}
 :host([data-settings-scroll]){overflow-anchor:none}
-:host main .savebar[data-settings-savebar][data-wizard="false"]:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:host main .savebar[data-settings-savebar][data-wizard="false"]:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+:host main:has(.savebar[data-settings-savebar]:not([hidden])){padding-bottom:120px}
+@media(max-width:379px){:host main .savebar[data-settings-savebar][data-wizard="false"]:not([hidden]){grid-template-columns:minmax(0,1fr)}}
 :host main .savebar[data-settings-savebar][data-wizard="false"]>small,:host main .savebar[data-settings-savebar][data-wizard="false"]>[data-action="reload-draft"]{grid-column:1/-1}
-:host main .savebar[data-settings-savebar][data-wizard="false"]>button{width:100%;min-height:44px;margin:0;white-space:normal}
+:host main .savebar[data-settings-savebar][data-wizard="false"]>button{width:100%;min-height:44px;margin:0;white-space:nowrap}
 
 :host main .calendar-quick-tools button:not(#x){min-height:44px;white-space:normal;flex:0 1 auto}
 :host main [data-calendar-source-settings] .calendar-settings:not(#x),:host main .device-settings .calendar-settings:not(#x){margin:12px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
@@ -925,8 +950,8 @@ export const KITCHEN081_CSS = `
 :host main .task-room-picker{border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--field-radius);margin:0;padding:0;min-width:0}
 :host main .task-room-picker>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 12px;cursor:pointer;list-style:none;font-size:var(--fs-input);overflow-wrap:anywhere}
 :host main .task-room-picker>summary::before{content:none!important;display:none!important}
-:host main .task-room-picker>summary::after{content:'⌄';margin-inline-start:auto;color:var(--ink)}
-:host main .task-room-picker[open]>summary::after{content:'⌃'}
+:host main .task-room-picker>summary::after{content:'';margin-inline-start:auto;width:8px;height:8px;margin-top:-4px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+:host main .task-room-picker[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 :host main .task-room-options{border-top:1px solid var(--line);padding:4px 12px;display:grid;gap:0;max-height:300px;overflow:auto}
 :host main .task-room-options label.checkline{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:6px 0;overflow-wrap:anywhere}
 :host main .task-room-options input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
@@ -1128,10 +1153,22 @@ export const CALENDAR_PLANNER_CSS=String.raw`
  :host main .calendar .calendar-view-toolbar:not(#x){margin-block:0 6px!important}
  /* Empty dates are orientation, not a row of equally prominent content cards.
     Keep their day labels and drop targets, and emphasize today's date and entries. */
- :host main .week-grid>.day-card.day-card-empty:not(.current-day):not(#x){padding:5px 12px!important;background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+ :host main .week-grid>.day-card.day-card-empty:not(.current-day):not(#x){padding:6px 16px!important;box-shadow:none!important}
  :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open]):not(#x){margin:0!important;padding-block:0!important}
 }
 
+/* Family planning opens as its own full-width row with single-line chips. */
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]:not(#x){flex:1 1 100%!important;order:50;margin:6px 0 0!important;min-width:0}
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]>summary:not(#x){justify-content:flex-start!important;gap:8px!important;padding:0 12px!important;min-height:44px;font-size:var(--fs-label,13px)!important;font-weight:650;border-radius:12px;background:var(--soft)!important;color:var(--ink)}
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]>summary svg:not(#x){display:block!important;width:18px;height:18px}
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]>summary .calendar-label-full:not(#x){display:inline!important}
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]>summary .calendar-label-short:not(#x){display:none!important}
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div:not(#x){display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding:8px 0 2px!important}
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div>button:not(#x),
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div>.hp-entry .hp-primary:not(#x){flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:40px!important;padding:0 14px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;border-radius:999px!important;font-size:var(--fs-label,13px)!important;color:var(--ink)!important;background:var(--tonal,var(--soft))!important}
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div>button[aria-pressed=true]:not(#x){background:var(--accent)!important;color:var(--onaccent,#fff)!important}
+:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div>.hp-entry:not(#x){flex:0 0 auto!important;width:auto!important;margin:0!important;padding:0!important}
+:host main .calendar .calendar-view-toolbar:not(#x){align-items:flex-start!important}
 `;
 
 export const DASHBOARD_CARD_CSS = String.raw`
@@ -1196,4 +1233,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-face strong{font-size:clamp(48px,12vw,96px);font-variant-numeric:tabular-nums}
 .hp-dialog .hp-face p{font-size:17px;color:inherit}
 @media(max-width:500px){.hp-dialog{padding:10px}.hp-dialog .hp-bar>button{flex:1 1 auto}.hp-dialog .hp-body{gap:8px}}
+/* Extra tools sit under the page title as a calm tonal action, never above it. */
+:host main>.pageintro+.hp-entry{margin:-4px 0 12px}
+:host main>.pageintro+.hp-entry .hp-primary{border-color:transparent;background:var(--tonal);font-size:var(--fs-label,13px);min-height:40px;padding:8px 14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 `;

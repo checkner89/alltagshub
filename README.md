@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.81.8-115e55" alt="Version 0.81.8">
+<img src="https://img.shields.io/badge/Version-0.81.9-115e55" alt="Version 0.81.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -44,11 +44,11 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 **Calendar.** The week view brings together your Home Assistant calendars, household tasks and the meal plan. School holidays and public holidays for all 16 German states are already built in. Choose Week, Month, List or By source. Empty dates remain compact on phones. Select a date in the month grid to see events and saved tasks below it. Filters let you narrow tasks and events together and discard changes before applying them. Every account chooses its own calendars, and appointments are never copied into Alltagshub. Plan with up to 20 calendars in month and people views, find common free time, and edit events on writable calendars. Review imported invitations before saving.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
+
+**Progress.** Every little task counts. Collect Hubits for finished tasks and missions, grow your everyday level and reach personal or shared weekly goals. Reward points are kept separately, so redeeming them never costs you a level. Choose Minimal, Motivation or Family Game, or switch progress off completely.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-en.jpg" width="100%" alt="Child and teen views"></p>
-
-**Progress.** Choose whether to use weekly goals, missions and rewards. For example, set a custom badge for a week of meal planning. Redeeming points preserves your level.
-
-**Progress hub.** Every little task counts. Collect Hubits for recorded tasks and missions, develop your everyday level and reach personal or shared milestones. Spend separate reward points without losing your level. Progress is optional and configurable.
 
 **Kids.** Children get their own playful view with picture routines like brushing teeth, split into small steps they can do on their own. Teens get a calmer list with the same points. Shared weekly goals, levels and a reward world that you fill yourself keep everyone motivated without turning chores into a fight. Parents decide which profiles exist and what each child can see.
 

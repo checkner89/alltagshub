@@ -1,26 +1,26 @@
-import {installHouseholdTools} from './household-tools.js?v=0.81.8';
-import {installHouseholdPlanning} from './household-planning.js?v=0.81.8';
-import {installGuidedTour} from './guided-tour.js?v=0.81.8';
-import {installPrivateBackupUI} from './private-backup-ui.js?v=0.81.8';
-import {installExperienceUI} from './experience-ui.js?v=0.81.8';
-import {installAIUI} from './ai-ui.js?v=0.81.8';
-import {installMobileUI} from './mobile-ui.js?v=0.81.8';
-import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.81.8';
-import {installFinanceUI} from './finance-phase5-ui.js?v=0.81.8';
-import {installOrganizationUI} from './organization-ui.js?v=0.81.8';
-import {installCollectionUI} from './collection-ui.js?v=0.81.8';
-import {installCalendarUI} from './calendar-ui.js?v=0.81.8';
-import {installDeviceUI} from './device-ui.js?v=0.81.8';
-import {installSetupUI} from './setup-ui.js?v=0.81.8';
-import {installWallUI} from './wall-ui.js?v=0.81.8';
-import {installPagesUI,installPageLayoutUI} from './page-studio.js?v=0.81.8';
-import {installSeasonalScenes} from './seasonal-scenes.js?v=0.81.8';
-import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.81.8';
-import {setDateLanguage} from './design-system.js?v=0.81.8';
+import {installHouseholdTools} from './household-tools.js?v=0.81.9';
+import {installHouseholdPlanning} from './household-planning.js?v=0.81.9';
+import {installGuidedTour} from './guided-tour.js?v=0.81.9';
+import {installPrivateBackupUI} from './private-backup-ui.js?v=0.81.9';
+import {installExperienceUI} from './experience-ui.js?v=0.81.9';
+import {installAIUI} from './ai-ui.js?v=0.81.9';
+import {installMobileUI} from './mobile-ui.js?v=0.81.9';
+import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.81.9';
+import {installFinanceUI} from './finance-phase5-ui.js?v=0.81.9';
+import {installOrganizationUI} from './organization-ui.js?v=0.81.9';
+import {installCollectionUI} from './collection-ui.js?v=0.81.9';
+import {installCalendarUI} from './calendar-ui.js?v=0.81.9';
+import {installDeviceUI} from './device-ui.js?v=0.81.9';
+import {installSetupUI} from './setup-ui.js?v=0.81.9';
+import {installWallUI} from './wall-ui.js?v=0.81.9';
+import {installPagesUI,installPageLayoutUI} from './page-studio.js?v=0.81.9';
+import {installSeasonalScenes} from './seasonal-scenes.js?v=0.81.9';
+import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.81.9';
+import {setDateLanguage} from './design-system.js?v=0.81.9';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.81.8'),
-    en:()=>import('./panel_en.js?v=0.81.8')
+    de:()=>import('./panel_de.js?v=0.81.9'),
+    en:()=>import('./panel_en.js?v=0.81.9')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
@@ -81,7 +81,7 @@ class HouseholdHost extends HTMLElement {
             this.locale=locale;
             if(old&&!identityChanged){for(const k of ['accessSession','settingsReturnTab','accessGate','accessDeviceState','accessLastTouch','accessError','tab','filter','weekStart','selectedDay','editTab','statsPeriod','conflict','draft','draftBaseline','data','token','unlockUntil','wizard','guideOffered','pendingEdit','demoActive','demoPage','demoWeek','demoDone','demoState','demoCounter','demoBase','templateQuery','templateGroup','templateSelected','kitchenList','kitchenIngredientList','kitchenProductDraft','shoppingSource','shoppingNative','shoppingNativeLoaded','shoppingDraft','pantryDraft','pantryFilter','pantryQuery','recipeDraft','recipeEditing','recipeSelected','recipeQuery','recipeCategory','recipeCategoryList','recipeFavorites','recipeServings','recipeBaseOverride','recipeChecked','recipeCooking','recipeCookStep','importImages','importProgress','importResume','recipeItems','recipeTotal','recipePage','recipeDetail','recipePictures','importReport','importStatus','mealWeek','mealRows','mealEvents','mealDraft','mealQuery','mealRecipes','mealRecipePage','mealRecipeTotal','mealError','mealExternalError','mealPickerOpen','roomFilter','catalogRoom','catalogQuery','catalogStatus','catalogPriority','catalogProject','focusFilter','myTaskFilter','searchQuery','searchKind','openChecklists','templateRoom','ingredientReport','maintenanceDraft','maintenanceCompletion','maintenanceHistory','maintenanceFilter','maintenanceRoom','backupScope','backupPreview','backupSession','backupProgress','backupResume','backupBytes','importBytes','dashboardLayout','dashboardDraft','dashboardLoaded','dashboardInitialized','dashboardError','areaCatalog','areaEntities','areaError','areaLoaded','settingOpen','customPageId'])next[k]=old[k];}
             this.uiLang=lang;this.detachI18n?.();this.detachI18n=null;
-            if(lang!=='de'&&lang!=='en'){const epoch=this.loadEpoch;loadDictionary(lang,'0.79.1').then(dict=>{if(this.innerPanel===next&&this.loadEpoch===epoch&&next.shadowRoot)this.detachI18n=attachTranslator(next.shadowRoot,dict)}).catch(()=>{});}
+            if(lang!=='de'&&lang!=='en'){const epoch=this.loadEpoch;loadDictionary(lang,'0.81.9').then(dict=>{if(this.innerPanel===next&&this.loadEpoch===epoch&&next.shadowRoot)this.detachI18n=attachTranslator(next.shadowRoot,dict)}).catch(()=>{});}
             this.innerPanel=next; next.hass=h; this.syncHaChrome();
             this.replaceChildren(next);if(next.data?.access)next.accessPoll();if(next.accessGate)next.accessGateRefresh();if(next.tab==='search'&&!next.demoActive)next.scheduleGlobalSearch();if(next.tab==='rewards'&&!next.demoActive&&next.data)next.rewardLoad();
         }else this.innerPanel.hass=h;
