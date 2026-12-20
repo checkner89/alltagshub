@@ -1,8 +1,16 @@
 """Opt-in preparation tasks for an explicitly selected shared collection calendar."""
 from datetime import date,datetime,timedelta
 from hashlib import sha256
+import re
 from .meals import clean_calendar_entity
 from .planner import MAX_TASKS, configure
+
+_TRAILING_DATE=re.compile(r"\s*(?:[-,:(]\s*)?(?:(?:am|on|vom|ab)\s+)?(?:\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?|\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4})\)?\s*$",re.IGNORECASE)
+
+def collection_title(summary):
+    """Drop a trailing pickup date from the source title; the task shows the date itself."""
+    title=_TRAILING_DATE.sub("",summary).strip(" -,:")
+    return title or summary
 
 def clean_collection(value,owner):
     if not isinstance(value,dict) or not isinstance(owner,str) or not owner:
@@ -48,7 +56,7 @@ def collection_plan(data,events,cfg,today,tz):
         preview.append({"title":summary[:250],"date":day.isoformat(),"due":due.isoformat(),"status":status})
         if status!="new": continue
         de=cfg["language"]=="de"
-        new.append({"id":identity,"name":(("Müll bereitstellen: " if de else "Prepare waste: ")+summary)[:100],"description":("Abholtermin: " if de else "Collection date: ")+day.strftime("%d.%m.%Y"),"planned":True,"mode":"once","due_date":due.isoformat(),"minutes":cfg["minutes"],"fixed":"","priority":"normal","checklist":[]})
+        new.append({"id":identity,"name":(("Müll bereitstellen: " if de else "Prepare waste: ")+collection_title(summary))[:100],"description":("Abholtermin: " if de else "Collection date: ")+day.strftime("%d.%m.%Y"),"planned":True,"mode":"once","due_date":due.isoformat(),"minutes":cfg["minutes"],"fixed":"","priority":"normal","checklist":[]})
         seen[identity]=day.isoformat();existing.add(identity)
     preview.sort(key=lambda row:(row["date"],row["title"]))
     return new,seen,preview

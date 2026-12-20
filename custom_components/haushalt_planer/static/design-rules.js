@@ -440,7 +440,7 @@ export const STUDIO_CSS = String.raw`
 :host .studio-widget-head h3:not(#x){flex:1;margin:0;font-size:var(--fs-body,15px);font-weight:650;line-height:1.3;min-width:0}
 :host .studio-widget-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:11px;background:var(--accent-soft);color:var(--ink)}
 :host .studio-widget-icon .studio-icon{width:17px;height:17px}
-:host .studio-open:not(#x){display:grid;place-items:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink)}
+:host .studio-open:not(#x){display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:1px solid var(--btn-line,var(--line));border-radius:50%;background:transparent;color:var(--ink)}
 :host .studio-open .studio-icon{width:16px;height:16px}
 :host .studio-widget-body{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}
 :host .studio-metric{display:grid;gap:2px}
@@ -473,7 +473,7 @@ export const STUDIO_CSS = String.raw`
 :host .studio-day.today{background:var(--accent);color:var(--onaccent,#fff)}
 :host .studio-day.today small{color:inherit;opacity:.85}
 :host .studio-empty-text{margin:0;color:var(--muted);font-size:var(--fs-caption,13px)}
-:host .studio-more:not(#x),:host .studio-action:not(#x){align-self:flex-start;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font-size:var(--fs-label,13px);font-weight:600}
+:host .studio-more:not(#x),:host .studio-action:not(#x){align-self:flex-start;min-height:44px;padding:0 16px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:transparent;color:var(--ink);font-size:var(--fs-label,13px);font-weight:600}
 :host .studio-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 :host .studio-quick-action:not(#x){display:grid;justify-items:center;gap:6px;min-height:76px;padding:10px 6px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);font-size:var(--fs-label,13px);font-weight:600}
 :host .studio-hints{display:grid;gap:2px}
@@ -1308,4 +1308,55 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog>.hp-bar{flex-wrap:nowrap!important}
 .hp-dialog>.hp-bar>h2{flex:1 1 auto;min-width:0}
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
+`;
+
+/* 0.83.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+export const AUDIT083_CSS=String.raw`
+:host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
+:host nav.group-nav .nav-label>.nav-chevron{flex:none}
+@media(min-width:601px){:host nav.group-nav>:is(.nav-group,.nav-single):not(#x){flex:1 1 auto}:host nav.group-nav .nav-label:not(#x):not(#y){white-space:nowrap;overflow-wrap:normal;word-break:normal}}
+@media(min-width:601px) and (max-width:759px){:host nav.group-nav>:is(.nav-group,.nav-single)>summary>.nav-icon:not(#x),:host nav.group-nav>.nav-single>.nav-icon:not(#x){display:none}}
+:host main .pageintro:has(>:is(.task-workspace-actions,.head.hp-entry-row)):has(>.page-studio-actions):not(#x):not(#y){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 10px}
+:host main .pageintro:has(>:is(.task-workspace-actions,.head.hp-entry-row)):has(>.page-studio-actions)>:first-child:not(#x){grid-row:1;grid-column:1;min-width:0}
+:host main .pageintro:has(>:is(.task-workspace-actions,.head.hp-entry-row))>.page-studio-actions:not(#x){grid-row:1;grid-column:2;align-self:start;margin:0}
+:host main .pageintro:has(>.page-studio-actions)>:is(.task-workspace-actions,.head.hp-entry-row):not(#x){grid-column:1/-1;grid-row:2}
+:host main .organization-view>.pageintro+.hp-entry{margin:-4px 0 0}
+:host main .organization-view>:is(.pageintro,.hp-entry,.studio-toolbar)+.org-grid{margin-top:16px}
+:host main .finance-secondary-add:not(#x):not(#y){background:transparent!important;border:1px solid var(--btn-line,var(--line))!important;color:var(--ink)!important}
+:host main .task:has(.task-options[open]):not(#x){flex-wrap:nowrap}
+:host :is(main,dialog) .task-options:not(#x):not(#y){position:relative;width:auto!important;padding:0!important;border:0!important;margin-inline-start:auto}
+:host :is(main,dialog) .task-options[open]>summary:not(#x):not(#y){margin-inline-start:0;background:var(--tonal)!important}
+:host :is(main,dialog) .task-options>.task-menu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;display:grid;gap:8px;width:max-content;min-width:240px;max-width:min(320px,calc(100vw - 32px));padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+:host :is(main,dialog) .task-options>.task-menu label{display:grid;gap:6px;margin:0;font-size:var(--fs-label,13px);font-weight:600}
+:host :is(main,dialog) .task-options>.task-menu button{width:100%;min-height:44px}
+:host main .task-editor-card fieldset:has(>.task-room-picker)>legend:not(#x){padding:0;margin:0 0 6px;font-size:var(--fs-label,13px);font-weight:600;color:var(--ink)}
+:host main .quick-task-date>span{font-size:var(--fs-label,13px);font-weight:600;color:var(--ink)}
+:host main .task-room-picker>summary :is(span,b,strong):not(#x){font-weight:400;color:var(--ink)}
+:host main .task-room-picker>summary:not(#x):not(#y){font-weight:400;color:var(--ink)}
+:host main .task-room-picker>summary::after{width:7px!important;height:7px!important;border-right-width:1.5px!important;border-bottom-width:1.5px!important;border-color:var(--muted)!important}
+:host main .challenge-team-rule{color:var(--muted);font-size:var(--fs-caption,13px)}
+:host nav.group-nav .nav-dropdown{display:grid;gap:2px}
+:host nav.group-nav .nav-dropdown button:not(#x):not(#y){background:transparent!important;border:0!important;border-radius:10px!important;box-shadow:none!important;color:var(--ink)}
+:host nav.group-nav .nav-dropdown button:hover:not(#x):not(#y){background:var(--tonal)!important}
+:host nav.group-nav .nav-dropdown button.selected:not(#x):not(#y),:host nav.group-nav .nav-dropdown button[aria-current=page]:not(#x):not(#y){background:var(--accent-soft)!important;color:var(--accent)!important}
+:host :is(main,dialog) .task-options.task-overdue>summary:not(#x):not(#y){min-height:44px;padding:0 16px}
+:host main .task.r5-task>:is(.task-options,.draghandle,.actual-button,.claim-button){align-self:flex-start}
+:host main .task.r5-task .draghandle:not(#x){display:grid;place-items:center;width:28px;height:44px;line-height:1;color:var(--muted);cursor:grab}
+:host .studio-controls :is(.studio-grip,.studio-gear,.studio-remove):not(#x):not(#y){display:grid!important;place-items:center;flex:none;width:44px!important;min-width:44px!important;max-width:44px;height:44px!important;min-height:44px!important;max-height:44px;padding:0!important;line-height:1!important;aspect-ratio:1}
+:host .studio-controls :is(.studio-gear,.studio-remove):not(#x):not(#y){border-radius:50%!important}
+:host .studio-controls .studio-remove:not(#x):not(#y){font-size:18px}
+:host .studio-controls .studio-grip>span{display:block;line-height:1;letter-spacing:-2px;margin-inline-start:-2px}
+:host main .member-avatar-controls:not(#x){align-items:flex-end}
+:host main .member-avatar-controls input[type=file]:not(#x){box-sizing:border-box;min-height:44px;height:44px;padding-block:0;display:flex;align-items:center}
+:host main .member-avatar-controls>button:not(#x){min-height:44px;height:44px;margin:0}
+:host main .person-editor-card :is(label+label,label+.head,.food-profile+label):not(.checkline):not(.day):not(#x){margin-top:12px}
+:host main .person-name-row:not(#x):not(#y){display:flex!important;align-items:flex-end;gap:8px;flex-wrap:nowrap}
+:host main .person-name-row>label:not(#x){flex:1 1 auto;min-width:0;margin:0}
+:host main .person-name-row>label :is(input,select){box-sizing:border-box;height:44px;min-height:44px}
+:host main .person-name-row>button[data-action=delete-person]:not(#x):not(#y){flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;line-height:1}
+:host main .progress-settings-group fieldset.progress-settings>legend,:host main [data-settings-group=progress] fieldset.progress-settings>legend{display:none}
+:host main [data-settings-group=progress] fieldset.progress-settings:not(#x):not(#y){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px;margin:0;padding:0;border:0;max-inline-size:720px}
+:host main [data-settings-group=progress] fieldset.progress-settings>:is(label,details,small):not(#x){grid-column:1/-1;margin:0}
+:host main [data-settings-group=progress] fieldset.progress-settings>label:not(.checkline):not(#x){display:grid;gap:6px}
+:host main [data-settings-group=progress] fieldset.progress-settings>small:not(#x){margin-top:-6px;color:var(--muted)}
 `;

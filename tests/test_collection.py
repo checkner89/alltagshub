@@ -5,7 +5,7 @@ from pathlib import Path
 name='collection_test_package'
 p=types.ModuleType(name);p.__path__=[str(Path(__file__).resolve().parents[1]/'custom_components'/'haushalt_planer')]
 sys.modules[name]=p
-from collection_test_package.collection import clean_collection,collection_tasks,collection_view,collection_plan
+from collection_test_package.collection import clean_collection,collection_tasks,collection_view,collection_plan,collection_title
 from collection_test_package.planner import initial
 from collection_test_package.calendar_read import calendar_events
 
@@ -14,6 +14,12 @@ class CollectionTests(unittest.TestCase):
         self.today=date(2026,12,1)
         self.cfg=clean_collection({'enabled':True,'calendar':'calendar.waste','confirmation':True,'lead_days':1},'admin')
         self.event={'calendar':'calendar.waste','start':'2026-12-03','end':'2026-12-04','summary':'Paper'}
+    def test_title_drops_trailing_pickup_date(self):
+        for raw,want in (('Biotonne am 17.12.2026','Biotonne'),('Altpapier, blau, Gelbe Tonne am 18.12.2026','Altpapier, blau, Gelbe Tonne'),('Papier (17.12.)','Papier'),('Paper on 2026-12-17','Paper'),('Paper','Paper'),('12.12.2026','12.12.2026')):
+            self.assertEqual(collection_title(raw),want)
+        data=initial(); cfg=clean_collection({'enabled':True,'calendar':'calendar.waste','confirmation':True,'lead_days':1,'language':'de'},'admin')
+        collection_tasks(data,[{**self.event,'summary':'Biotonne am 03.12.2026'}],cfg,self.today,timezone.utc)
+        self.assertEqual(data['tasks'][0]['name'],'Müll bereitstellen: Biotonne')
     def test_explicit_consent(self):
         for bad in ({'enabled':True,'calendar':'calendar.waste'}, {'enabled':True,'calendar':'sensor.waste','confirmation':True}, {'enabled':True,'calendar':'calendar.waste','confirmation':True,'lead_days':3}):
             with self.assertRaises(ValueError): clean_collection(bad,'admin')

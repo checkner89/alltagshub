@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.82.1';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.82.1';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.83.0';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.83.0';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);
@@ -389,7 +389,7 @@ export function installHouseholdPlanning(Panel,lang){
   const label=family?(access.role==='child'?t('Mein Kinderdisplay','My display'):t('Familienkreise','Family circles')):t('Aufgaben planen','Plan tasks');
   const b=node(entry,'button',label,'hp-primary');b.type='button';b.dataset.householdPlan=family?'family':'tasks';
   b.onclick=e=>{e.stopPropagation();openPanel(this,t,family)};
-  const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
+  const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .organization-view > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
   const calendarTitle=this.tab==='week'&&main.querySelector('.calendar-pageintro h2');
   if(calendarTitle){
    const familyMenu=main.querySelector('.calendar-more-row,.calendar-family-menu>div');
@@ -398,7 +398,7 @@ export function installHouseholdPlanning(Panel,lang){
   }else if(!family&&main.querySelector(':scope > .pageintro .head')){
    // Tasks pages: one action row with the page's own buttons, primary action last.
    const head=main.querySelector(':scope > .pageintro .head'),primary=head.querySelector(':scope > .active');
-   entry.classList.add('hp-entry-inline');head.insertBefore(entry,primary||null);
+   entry.classList.add('hp-entry-inline');head.classList.add('hp-entry-row');head.insertBefore(entry,primary||null);
   }else if(anchor)anchor.after(entry);else main.prepend(entry);
   if(!family){
    const rows=new Map([...(this.data.rows||[]),...(this.data.overdue||[]),...(this.data.calendar_rows||[])].map(x=>[x.id,x]));
