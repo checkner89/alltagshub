@@ -2,6 +2,40 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.83.0
+
+Aufgeräumter Alltag nach einem vollständigen Live-Audit: ruhigere Menüs, ausgerichtete Knöpfe und Fortschritt mit eigenem Bereich.
+
+### Verbessert
+
+- **Müllabfuhr:** Erledigte Abholaufgaben werden 30 Tage nach ihrem Termin automatisch gelöscht, damit die Grenze von 500 Aufgaben nicht volläuft. Wochenverlauf und Statistiken behalten sie.
+- **Einstellungen:** Fortschritt hat einen eigenen Bereich „Fortschritt & Hubits“ als übersichtliche Liste statt eines engen Rasters unter Module.
+- **Aufgabenmenüs:** „Nachholen“ und „⋯“ öffnen ein kleines Menü neben der Aufgabe. Die Zeile bleibt stehen, ein Klick daneben schließt es, und Überspringen steht bei überfälligen Aufgaben nur noch einmal da.
+- **Aufgabenzeilen:** „Nachholen“, der Ziehgriff und „⋯“ haben dieselbe Höhe und stehen auf einer Linie.
+- **Hauptnavigation:** Die Menüeinträge sind eine ruhige Liste ohne graue Fläche hinter jedem Eintrag. Lange Namen wie „Küche & Einkauf“ bleiben mit ihrem Pfeil in einer Zeile.
+- **Meine Aufgaben und Alle Aufgaben:** Das Zahnrad „Seite anpassen“ steht in der Titelzeile statt allein unter den Knöpfen.
+- **Alle Aufgaben:** Erledigte, vergangene Abholaufgaben verschwinden aus der Liste. Einmalige Aufgaben zeigen keine Wochentage mehr, monatliche Wiederholungen heißen „Jeden Monat“ statt „Alle 1 Monate“ und „Nach Erledigung · 1 Woche“ statt „1 Wochen“.
+- **Müllabfuhr:** Neue Abholaufgaben übernehmen das Datum am Ende des Kalendertitels nicht mehr, die Aufgabe heißt dann „Müll bereitstellen: Biotonne“.
+- **Startseite:** Die Öffnen-Knöpfe der Karten sind 44 px groß und haben die feine Kontur. „Essen planen“ hat keine graue Fläche mehr.
+- **Einkaufsliste:** Liegt alles im Einkaufswagen, entfällt der große Block „Alles erledigt“. Die Zähler zeigen es bereits.
+- **Leere Seiten:** Projekte, Hauswartung und Inventar blenden Suche und Filter aus, solange es nichts zu finden gibt.
+- **Schnelle Aufgabe:** Fälligkeit und Räume sehen aus wie die anderen Felder.
+- **Haushaltsmitglieder:** Profilbild, „Profilbild entfernen“, das Namensfeld und sein Löschknopf stehen auf einer Linie, die Felder haben wieder Abstand.
+- **Startseite anpassen:** Zahnrad und Entfernen-Knopf sind wieder rund, das × steht mittig.
+- **Finanzen:** Der zweite Knopf „Buchung“ hat die feine Kontur wie andere Nebenschaltflächen.
+- **Inventar:** „Gerätekosten und Dokumente“ steht unter dem Seitentitel.
+
+### Behoben
+
+- **Startseite:** Die Begrüßung sagt nicht mehr „Keine offenen Aufgaben“, wenn eine Aufgabe überfällig ist.
+- **Erfolgswelt:** „1 Hubit“ statt „1 Hubits“, und die Regel der gemeinsamen Missionen ist eine kurze Zeile.
+- **Familienkarte:** „1 offene Aufgabe heute“ statt „1 offene Aufgaben heute“.
+
+### Technisches
+
+- Screenreader-Beschriftungen nennen die Aufgabe bei „Nachholen“, „Weitere Aktionen“ und „Ist-Zeit erfassen“.
+- Neuer Browsertest für Aufgabenmenüs, Begrüßung, Aufgabenliste und Seitenköpfe; Übersetzungen der neuen Texte in allen neun Sprachen.
+
 ## 0.82.1
 
 Ruhigere Seiten: leichtere Schaltflächen, ein aufgeräumter Kalender und klarere Aufgaben- und Fortschrittsseiten.

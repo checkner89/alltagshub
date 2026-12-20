@@ -1,5 +1,5 @@
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.82.1';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.82.1';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.83.0';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.83.0';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -531,7 +531,7 @@ export function installHouseholdTools(Panel,lang){
   node(root,'style',HOUSEHOLD_PLANNING_CSS);
   const entry=node(main,'div',null,'hp-entry'),b=button(entry,names[area],e=>{e.stopPropagation();openTools(this,t,area,names[area],lang)},true);
   b.dataset.householdTools=area;
-  const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
+  const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .organization-view > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
   if(anchor)anchor.after(entry);else main.prepend(entry);
   return result;
  };

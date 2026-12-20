@@ -33,6 +33,9 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - Text stays on one line where possible. Long labels wrap balanced, never with hyphens. Action rows wrap so each button keeps its full label.
 - **Segmented switch** (`.segmented`): tonal track, the selected option is a white pill with ink text. Use it to switch between sources of the same thing, for example **My recipes / With AI** in Suggest week (`suggestModeSwitch` in design-rules.js). An option that is not available yet stays visible but disabled, with one short hint below.
 - Icon-only buttons always carry an `aria-label` that names the object, for example “Remove room: Kitchen”.
+- Row menus (`details.task-options`) open as a popover anchored to their trigger (`.task-menu`). The row never reflows, the trigger stays in place, a click outside closes it, and only one row menu is open at a time.
+- Action buttons in one row share the same height (44 px), including text pills like **Catch up**, icon buttons and the drag handle.
+- Dropdown menus in the top navigation are plain lists: no fill per entry, a tonal hover and the accent only on the current page.
 
 ## Everyday views and configuration
 
@@ -61,6 +64,10 @@ One format, made by `displayDate`, `displayMonth`, `displayDateTime` and `format
 - Disclosures inside cards (`details > summary`) use label size, weight 600 and ink colour, never accent colour or heading size.
 - Hints on Today sit in one card with one row per hint.
 - Empty states inside a card are one muted caption line, left aligned.
+
+## Page header
+
+Title left, page settings (gear) top right on the title row. When a page has a row of actions under the title (My tasks, All tasks), that row spans the full width below, primary action last.
 
 ## App frame (desktop)
 

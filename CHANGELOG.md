@@ -2,6 +2,40 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.83.0
+
+A tidier everyday view after a full live audit: calmer menus, aligned buttons and progress settings in their own place.
+
+### Improved
+
+- **Waste pickups:** Finished pickup tasks are deleted automatically 30 days after their date, so the limit of 500 tasks never fills up. The weekly history and statistics keep them.
+- **Settings:** Progress settings have their own section, Progress & Hubits, laid out as one clean list instead of a crowded grid under Modules.
+- **Task menus:** Catch up and the ellipsis menu open as a small popover next to the task. The row stays in place, a click elsewhere closes it, and skipping an overdue task is offered once instead of twice.
+- **Task rows:** Catch up, the drag handle and the ellipsis button share one height and line.
+- **Top navigation:** Menu entries are a plain list without a grey tile behind every item. Long names like Kitchen & shopping stay on one line next to their arrow.
+- **My tasks and All tasks:** The page settings gear sits on the title row instead of alone under the buttons.
+- **All tasks:** Past waste pickup tasks leave the list once done. One time tasks no longer show weekday chips, monthly repeats read Every month instead of Every 1 months, and After completion · 1 week instead of 1 weeks.
+- **Waste pickups:** New pickup tasks drop the date at the end of the calendar title, so the task reads Prepare waste: Organic waste.
+- **Start page:** Open buttons on the cards are 44 px and use the thin outline style. Plan a meal no longer has a grey fill.
+- **Shopping list:** When everything is in the cart, the large All done block is gone. The counters already say it.
+- **Empty pages:** Projects, Maintenance and Inventory hide search and filters until there is something to find.
+- **Quick task:** Due date and Rooms look like the other fields.
+- **Household members:** Profile photo, Remove profile photo, the name field and its delete button line up, and fields keep their spacing.
+- **Customise start page:** The settings and remove buttons are round again with a centred ×.
+- **Finance:** The second Entry button uses the thin outline like other secondary buttons.
+- **Inventory:** Appliance costs and files sits under the page title.
+
+### Fixed
+
+- **Start page:** The greeting no longer says No open tasks while a task is overdue.
+- **Progress hub:** 1 Hubit instead of 1 Hubits, and the shared missions rule is one short line.
+- **Family card:** 1 open task today instead of 1 open tasks today.
+
+### Under the hood
+
+- Screen reader labels name the task on Catch up, More actions and Record actual time.
+- New browser test for task menus, greeting, catalog and page headers; translations for the new texts in all nine languages.
+
 ## 0.82.1
 
 Calmer screens: lighter buttons, a tidier calendar and clearer task and progress pages.
