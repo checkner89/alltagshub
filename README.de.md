@@ -21,7 +21,7 @@
 
 Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen?“. Alltagshub holt Aufgaben, Essen, Einkauf und Familienkalender dorthin, wo euer Zuhause sowieso läuft: in Home Assistant. Jeder sieht, was heute ansteht, Aufgaben werden fair verteilt, und die Einkaufsliste füllt sich aus dem Essensplan.
 
-<p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/assets/video/alltagshub-trailer-de.mp4"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/trailer-poster-de.jpg" width="720" alt="Den 45-Sekunden-Trailer von Alltagshub ansehen"></a></p>
+https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-de.jpg" width="100%" alt="Startseite mit Aufgaben, Terminen, Essen und Einkauf"></p>
 

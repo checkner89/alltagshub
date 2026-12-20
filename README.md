@@ -21,7 +21,7 @@
 
 Your household runs on five apps and a lot of “who was supposed to do that?”. Alltagshub puts chores, meals, shopping and the family calendar where your home already is: in Home Assistant. Everyone sees what is due today, chores are shared fairly, and the shopping list fills itself from the meal plan.
 
-<p align="center"><a href="https://github.com/checkner89/alltagshub/blob/main/assets/video/alltagshub-trailer-en.mp4"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/trailer-poster-en.jpg" width="720" alt="Watch the 45-second Alltagshub trailer"></a></p>
+https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="100%" alt="Today page with tasks, appointments, meals and shopping"></p>
 
