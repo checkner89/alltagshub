@@ -25,6 +25,8 @@ const COPY={
          en:['Your start page, your layout','Widgets in four sizes, a layout per device. Editing only when you want it.',['Widgets','Templates','Per device']]},
  shopping:{de:['Einkaufen ohne Zettel','Eine gemeinsame Liste nach Gängen sortiert, mit Einkaufsmodus für den Laden, offline nutzbar und mit Vorräten im Blick.',['Einkaufsliste','Vorräte','Offline']],
            en:['Shopping without paper notes','One shared list sorted by aisle, with a shopping mode for the store, works offline and keeps the pantry in view.',['Shopping list','Pantry','Offline']]},
+ progress:{de:['Jede kleine Aufgabe zählt','Hubits für erledigte Aufgaben und Missionen, ein Alltagslevel und gemeinsame Wochenziele. Belohnungspunkte löst ihr getrennt ein. Alles optional.',['Hubits','Missionen','Belohnungen']],
+           en:['Every little task counts','Hubits for finished tasks and missions, an everyday level and shared weekly goals. Reward points are spent separately. All optional.',['Hubits','Missions','Rewards']]},
  home:{de:['Haus und Wartung im Griff','Filter, Heizung und Rauchmelder rechtzeitig dran, Projekte mit Schritten und ein Inventar mit Garantien.',['Wartung','Projekte','Inventar']],
        en:['House and upkeep under control','Filters, heating and smoke alarms on time, projects with steps and an inventory with warranties.',['Maintenance','Projects','Inventory']]},
  finance:{de:['Haushaltsgeld im Blick','Budgets, feste Kosten und Kontoauszüge als CSV oder CAMT. Privat für jede Person, ohne Bankdaten in der App.',['Budget','Kontoauszug','Privat']],
@@ -88,6 +90,7 @@ async function stage(key,lang){
  if(key==='family')return phone(await img(L+'-child-teen-mobile.png'),10,120,-5)+phone(await img(L+'-child-adventure-mobile.png'),230,90,0)+phone(await img(L+'-child-explorer-mobile.png'),450,120,5);
  if(key==='studio')return laptop(await img(L+'-studio-desktop-light.png'),0,130,600,440)+phone(await img(L+'-studio-mobile-edit-light.png'),450,110,0,0,0.96);
  if(key==='shopping')return laptop(await img(L+'-shopping-desktop.png'),0,130,600,440)+phone(await img(L+'-shopping-focus-mobile.png'),450,110,0,0,0.96);
+ if(key==='progress')return laptop(await img(L+'-progress-studio.png'),0,130,600,440)+phone(await img(L+'-progress-mobile.png'),450,110,0,0,0.96);
  if(key==='home')return laptopFull(await img(L+'-projects.png'),150,70,560,330)+laptopFull(await img(L+'-maintenance.png'),0,260,620,420);
  if(key==='finance'){const de=lang==='de';const rows=de?[['Kontoauszug','CSV · CAMT'],['Doppelte','werden erkannt'],['Bankabruf','optional, nur lesend']]:[['Statement','CSV · CAMT'],['Duplicates','are skipped'],['Bank sync','optional, read only']];
   return laptopFull(await img(L+'-finance.png'),0,110,640,470)+`<div class="card entities" style="left:430px;top:430px;width:290px">${rows.map(([a,b])=>`<span><b>${a}</b> · ${b}</span>`).join('')}</div>`;}

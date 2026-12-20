@@ -2754,3 +2754,1512 @@ Opens a Home Assistant dashboard	Ouvre un tableau de bord Home Assistant	Opent e
 Default dashboard	Tableau de bord par défaut	Standaarddashboard
 Overview	Aperçu	Overzicht
 Open in Home Assistant	Ouvrir dans Home Assistant	Openen in Home Assistant
+absence	absence	afwezigheid
+absences	absences	afwezigheden
+No absences	Aucune absence	Geen afwezigheden
+Nothing recorded yet.	Rien n’a encore été enregistré.	Nog niets vastgelegd.
+Tasks without scheduling stay out of the daily plan.	Les tâches sans planification n’apparaissent pas dans le plan du jour.	Taken zonder planning verschijnen niet in de dagplanning.
+. Include ingredient quantities and cooking steps.	. Indique les quantités d’ingrédients et les étapes de préparation.	. Vermeld hoeveelheden ingrediënten en bereidingsstappen.
+Review suggestions. No automatic changes.	Vérifie les suggestions. Aucune modification automatique.	Controleer de suggesties. Er wordt niets automatisch gewijzigd.
+No planning suggestions available.	Aucune suggestion de planification disponible.	Geen planningssuggesties beschikbaar.
+Weekly planning	Planification de la semaine	Weekplanning
+Data for seven days	Données sur sept jours	Gegevens van zeven dagen
+Counts only. Preview values may change.	Uniquement des nombres. Les valeurs d’aperçu peuvent changer.	Alleen aantallen. Voorbeeldwaarden kunnen veranderen.
+Available members	Membres disponibles	Beschikbare gezinsleden
+Expiring stock	Stock bientôt périmé	Voorraad die bijna verloopt
+Suggest a weekly plan	Proposer un plan de la semaine	Weekplanning voorstellen
+View data used	Voir les données utilisées	Gebruikte gegevens bekijken
+Counts only, no names or private text.	Uniquement des nombres, sans noms ni texte privé.	Alleen aantallen, geen namen of privétekst.
+New suggestions	Nouvelles suggestions	Nieuwe suggesties
+Get planning ideas	Obtenir des idées de planification	Planningsideeën ophalen
+Seasonal themes	Thèmes saisonniers	Seizoensthema’s
+Calendar data is stale. Refresh before saving.	Les données du calendrier ne sont plus à jour. Actualise avant d’enregistrer.	De agendagegevens zijn verouderd. Vernieuw voor het opslaan.
+Check title, start and end.	Vérifie le titre, le début et la fin.	Controleer titel, begin en einde.
+Delete this event?	Supprimer cet événement ?	Deze afspraak verwijderen?
+The entire series will be deleted.	Toute la série sera supprimée.	De hele reeks wordt verwijderd.
+Future occurrences will also be deleted.	Les occurrences futures seront aussi supprimées.	Toekomstige herhalingen worden ook verwijderd.
+Event deleted.	Événement supprimé.	Afspraak verwijderd.
+Event saved.	Événement enregistré.	Afspraak opgeslagen.
+The event changed. Please reload.	L’événement a changé. Recharge la page.	De afspraak is gewijzigd. Laad opnieuw.
+Change not confirmed. Refresh before trying again.	Modification non confirmée. Actualise avant de réessayer.	Wijziging niet bevestigd. Vernieuw voordat je het opnieuw probeert.
+Edit event	Modifier l’événement	Afspraak bewerken
+New event	Nouvel événement	Nieuwe afspraak
+Pick-up	Aller chercher	Ophalen
+Drop-off	Déposer	Brengen
+Driver:	Conducteur :	Bestuurder:
+Driver	Conducteur	Bestuurder
+End (exclusive)	Fin (exclue)	Einde (exclusief)
+End	Fin	Einde
+Location	Lieu	Locatie
+Recurring event scope	Portée de l’événement récurrent	Bereik van terugkerende afspraak
+This occurrence only	Uniquement cette occurrence	Alleen deze keer
+This and future occurrences	Cette occurrence et les suivantes	Deze en toekomstige keren
+Delete entire series	Supprimer toute la série	Hele reeks verwijderen
+Does not repeat	Ne se répète pas	Herhaalt niet
+Existing rule	Règle existante	Bestaande regel
+Recurrence rule (optional edit)	Règle de récurrence (modification facultative)	Herhaalregel (optioneel aanpassen)
+Driver may be unavailable. Review this appointment.	Le conducteur n’est peut-être pas disponible. Vérifie ce rendez-vous.	De bestuurder is mogelijk niet beschikbaar. Controleer deze afspraak.
+Driver availability is not confirmed.	La disponibilité du conducteur n’est pas confirmée.	De beschikbaarheid van de bestuurder is niet bevestigd.
+Review all fields against the original. Exceptions, unclear dates and invitation responses are not imported automatically.	Compare tous les champs avec l’original. Les exceptions, les dates ambiguës et les réponses aux invitations ne sont pas importées automatiquement.	Vergelijk alle velden met het origineel. Uitzonderingen, onduidelijke datums en antwoorden op uitnodigingen worden niet automatisch geïmporteerd.
+Choose a child and a different driver.	Choisis un enfant et un autre conducteur.	Kies een kind en een andere bestuurder.
+Repeats	Répétition	Herhaling
+No matching entries	Aucune entrée correspondante	Geen passende items
+Only saved tasks from the weekly planner.	Uniquement les tâches enregistrées du planning de la semaine.	Alleen opgeslagen taken uit de weekplanning.
+Calendar assignments saved.	Attributions des calendriers enregistrées.	Agendatoewijzingen opgeslagen.
+Calendar assignments could not be saved.	Impossible d’enregistrer les attributions des calendriers.	Agendatoewijzingen konden niet worden opgeslagen.
+Assign calendars to people	Attribuer les calendriers aux personnes	Agenda’s aan personen toewijzen
+Save assignments	Enregistrer les attributions	Toewijzingen opslaan
+No calendar assigned	Aucun calendrier attribué	Geen agenda toegewezen
+Calendar data incomplete	Données du calendrier incomplètes	Agendagegevens onvolledig
+No events	Aucun événement	Geen afspraken
+Add event	Ajouter un événement	Afspraak toevoegen
+Pick-up and drop-off	Trajets aller et retour	Halen en brengen
+Plan pick-up	Planifier l’aller chercher	Ophalen plannen
+Plan drop-off	Planifier le dépôt	Brengen plannen
+No planned transport on this day.	Aucun trajet prévu ce jour-là.	Geen gepland vervoer op deze dag.
+Find a common free time	Trouver un créneau libre commun	Een gezamenlijk vrij moment vinden
+Suggestions include assigned calendars and absences. Only loaded calendars are known.	Les suggestions tiennent compte des calendriers attribués et des absences. Seuls les calendriers chargés sont connus.	Suggesties houden rekening met toegewezen agenda’s en afwezigheden. Alleen geladen agenda’s zijn bekend.
+Duration	Durée	Duur
+No confirmed free slots. Select people with fully loaded calendars and no absence.	Aucun créneau libre confirmé. Choisis des personnes dont les calendriers sont entièrement chargés et sans absence.	Geen bevestigde vrije momenten. Kies personen met volledig geladen agenda’s en zonder afwezigheid.
+File exceeds 1.5 MiB.	Le fichier dépasse 1,5 Mio.	Bestand is groter dan 1,5 MiB.
+Import unavailable. Check file type and size. Images require local OCR.	Import impossible. Vérifie le type et la taille du fichier. Les images nécessitent une reconnaissance de texte locale.	Importeren niet mogelijk. Controleer bestandstype en grootte. Afbeeldingen vereisen lokale tekstherkenning.
+Import event	Importer un événement	Afspraak importeren
+Paste email text or upload an ICS, EML, text, PDF, JPG or PNG file. Processing is local. Review the draft before saving.	Colle le texte d’un e-mail ou importe un fichier ICS, EML, texte, PDF, JPG ou PNG. Le traitement est local. Vérifie le brouillon avant d’enregistrer.	Plak e-mailtekst of upload een ICS-, EML-, tekst-, PDF-, JPG- of PNG-bestand. De verwerking is lokaal. Controleer het concept voor het opslaan.
+Original text	Texte original	Oorspronkelijke tekst
+File (max. 1.5 MiB)	Fichier (max. 1,5 Mio)	Bestand (max. 1,5 MiB)
+Create draft	Créer un brouillon	Concept maken
+Untitled	Sans titre	Zonder titel
+Review date	Vérifier la date	Datum controleren
+Review draft	Vérifier le brouillon	Concept controleren
+Calendar planning	Planification du calendrier	Agendaplanning
+Family planning	Organisation familiale	Gezinsplanning
+By source	Par source	Per bron
+Free time	Temps libre	Vrije tijd
+Transport	Trajets	Vervoer
+Sources	Sources	Bronnen
+Previous month	Mois précédent	Vorige maand
+Previous day	Jour précédent	Vorige dag
+Next month	Mois suivant	Volgende maand
+Next day	Jour suivant	Volgende dag
+Loading calendar …	Chargement du calendrier …	Agenda laden …
+Offline. Calendar changes are unavailable.	Hors ligne. Les modifications du calendrier sont indisponibles.	Offline. Agendawijzigingen zijn niet beschikbaar.
+Calendar data unavailable. Refresh the view.	Données du calendrier indisponibles. Actualise la vue.	Agendagegevens niet beschikbaar. Vernieuw de weergave.
+Incomplete calendars:	Calendriers incomplets :	Onvolledige agenda’s:
+Connect Home Assistant calendars first.	Connecte d’abord des calendriers Home Assistant.	Koppel eerst Home Assistant-agenda’s.
+Filters	Filtres	Filters
+Search entries	Rechercher des entrées	Items zoeken
+Entries	Entrées	Items
+Task status	Statut de la tâche	Taakstatus
+Visibility	Visibilité	Zichtbaarheid
+Shared	Partagé	Gedeeld
+Private	Privé	Privé
+Entries this week	Entrées de la semaine	Items deze week
+No matching entries this week.	Aucune entrée correspondante cette semaine.	Geen passende items deze week.
+Choose up to 20 Home Assistant calendars. Set the type of events for each calendar.	Choisis jusqu’à 20 calendriers Home Assistant. Définis le type d’événements pour chaque calendrier.	Kies tot 20 Home Assistant-agenda’s. Stel per agenda het soort afspraken in.
+The selection applies to your personal account. Calendars refresh in the calendar view.	La sélection s’applique à ton compte personnel. Les calendriers s’actualisent dans la vue calendrier.	De selectie geldt voor je persoonlijke account. Agenda’s worden vernieuwd in de agendaweergave.
+Calendar settings	Réglages du calendrier	Agenda-instellingen
+Event view and filters	Vue des événements et filtres	Afsprakenweergave en filters
+School	École	School
+Game night	Soirée jeux	Spelletjesavond
+Family outing	Sortie en famille	Gezinsuitje
+No entries for this selection.	Aucune entrée pour cette sélection.	Geen items voor deze selectie.
+Module disabled in Alltagshub.	Module désactivé dans Alltagshub.	Module uitgeschakeld in Alltagshub.
+Link your HA account to a person in Alltagshub.	Associe ton compte HA à une personne dans Alltagshub.	Koppel je HA-account aan een persoon in Alltagshub.
+Choose calendars in the editor or in Alltagshub.	Choisis les calendriers dans l’éditeur ou dans Alltagshub.	Kies agenda’s in de editor of in Alltagshub.
+Some calendars are unavailable.	Certains calendriers sont indisponibles.	Sommige agenda’s zijn niet beschikbaar.
+List unavailable. Choose another list.	Liste indisponible. Choisis une autre liste.	Lijst niet beschikbaar. Kies een andere lijst.
+Disconnected.	Déconnecté.	Verbinding verbroken.
+Access restricted. Open Alltagshub with your account.	Accès restreint. Ouvre Alltagshub avec ton compte.	Beperkte toegang. Open Alltagshub met je account.
+Data unavailable. Retrying in a minute.	Données indisponibles. Nouvel essai dans une minute.	Gegevens niet beschikbaar. Over een minuut opnieuw.
+Open in Alltagshub	Ouvrir dans Alltagshub	Openen in Alltagshub
+Show completed	Afficher les éléments terminés	Afgeronde tonen
+Maximum entries (1–20)	Nombre maximal d’entrées (1–20)	Maximaal aantal items (1–20)
+Compact layout	Affichage compact	Compacte indeling
+Link to Alltagshub	Lien vers Alltagshub	Link naar Alltagshub
+Lists unavailable.	Listes indisponibles.	Lijsten niet beschikbaar.
+Calendar sources	Sources du calendrier	Agendabronnen
+Select up to 20. Leave empty to use your selection in Alltagshub.	Choisis-en jusqu’à 20. Laisse vide pour utiliser ta sélection dans Alltagshub.	Kies er maximaal 20. Laat leeg om je selectie in Alltagshub te gebruiken.
+Optional planning ideas based on counts	Idées de planification facultatives fondées sur des nombres	Optionele planningsideeën op basis van aantallen
+Still editing	Modification en cours	Nog aan het bewerken
+Daily briefing on request	Point du jour sur demande	Dagoverzicht op verzoek
+Choose an AI entity in settings.	Choisis une entité d’IA dans les réglages.	Kies een AI-entiteit in de instellingen.
+today & overdue	aujourd’hui et en retard	vandaag en te laat
+Nothing else due this week.	Plus rien à faire cette semaine.	Verder niets meer deze week.
+Nothing due today or overdue.	Rien à faire aujourd’hui ni en retard.	Niets voor vandaag of te laat.
+Calendar temporarily unavailable	Calendrier temporairement indisponible	Agenda tijdelijk niet beschikbaar
+Nothing else due today	Plus rien à faire aujourd’hui	Verder niets meer vandaag
+In	Dans	Over
+Household Hubits	Hubits du foyer	Hubits van het huishouden
+Hubits this week	Hubits cette semaine	Hubits deze week
+Everyday level	Niveau du quotidien	Dagelijks niveau
+goal points	points d’objectif	doelpunten
+reward points	points de récompense	beloningspunten
+Best	Record	Beste
+Task completed	Tâche terminée	Taak afgerond
+No active mission	Aucune mission active	Geen actieve missie
+Move:	Déplacer :	Verplaatsen:
+Show week preview	Afficher l’aperçu de la semaine	Weekvoorbeeld tonen
+Choose the end date.	Choisis la date de fin.	Kies de einddatum.
+Choose a date.	Choisis une date.	Kies een datum.
+Choose the start date.	Choisis la date de début.	Kies de begindatum.
+Mode	Mode	Modus
+Share household level and Hubits with Home Assistant. Visible in history.	Partager le niveau du foyer et les Hubits avec Home Assistant. Visible dans l’historique.	Huishoudniveau en Hubits delen met Home Assistant. Zichtbaar in de geschiedenis.
+Hubits for level 2	Hubits pour le niveau 2	Hubits voor niveau 2
+Extra Hubits per subsequent level	Hubits supplémentaires par niveau suivant	Extra Hubits per volgend niveau
+0 = constant level costs. The curve applies to all saved Hubits and may change the displayed level without deducting Hubits.	0 = coût constant par niveau. La courbe s’applique à tous les Hubits enregistrés et peut changer le niveau affiché sans retirer de Hubits.	0 = gelijke kosten per niveau. De curve geldt voor alle opgeslagen Hubits en kan het getoonde niveau wijzigen zonder Hubits af te trekken.
+Customise level titles	Personnaliser les titres de niveau	Niveautitels aanpassen
+1 Hubit per started 5 minutes instead of fixed scoring	1 Hubit par tranche de 5 minutes entamée au lieu d’un score fixe	1 Hubit per begonnen 5 minuten in plaats van vaste punten
+Hubits per task (fixed scoring)	Hubits par tâche (score fixe)	Hubits per taak (vaste punten)
+Combine time per person and day before rounding	Cumuler le temps par personne et par jour avant d’arrondir	Tijd per persoon en dag optellen voor het afronden
+Count 25% extra time for high priority	Compter 25% de temps en plus pour la priorité haute	25% extra tijd rekenen bij hoge prioriteit
+Count 25% extra time for substitutions	Compter 25% de temps en plus pour les remplacements	25% extra tijd rekenen bij vervanging
+Include agreed task difficulty	Tenir compte de la difficulté convenue	Afgesproken moeilijkheid meerekenen
+Include agreed task responsibility	Tenir compte de la responsabilité convenue	Afgesproken verantwoordelijkheid meerekenen
+These rules apply only to time-based scoring. Bonuses add up.	Ces règles ne s’appliquent qu’au score basé sur le temps. Les bonus s’additionnent.	Deze regels gelden alleen voor punten op basis van tijd. Bonussen tellen op.
+Hubits for reaching a weekly goal (0 = off)	Hubits pour un objectif hebdomadaire atteint (0 = désactivé)	Hubits voor een behaald weekdoel (0 = uit)
+Hubits for a streak milestone (0 = off)	Hubits pour un palier de série (0 = désactivé)	Hubits voor een reeksmijlpaal (0 = uit)
+Successful periods per streak bonus	Périodes réussies par bonus de série	Geslaagde periodes per reeksbonus
+Bonuses count only as Hubits. Each person can earn at most one weekly-goal and one streak bonus per calendar week.	Les bonus ne comptent qu’en Hubits. Chaque personne peut gagner au plus un bonus d’objectif hebdomadaire et un bonus de série par semaine civile.	Bonussen tellen alleen als Hubits. Iedereen kan per kalenderweek hooguit één weekdoelbonus en één reeksbonus verdienen.
+Show milestones and badges	Afficher les jalons et les badges	Mijlpalen en badges tonen
+Enable missions and goal suggestions	Activer les missions et les suggestions d’objectifs	Missies en doelsuggesties inschakelen
+Allow seasonal suggestions	Autoriser les suggestions saisonnières	Seizoenssuggesties toestaan
+Choose seasonal events	Choisir les événements saisonniers	Seizoensgebeurtenissen kiezen
+New year	Nouvel an	Nieuwjaar
+Spring clean	Grand ménage de printemps	Voorjaarsschoonmaak
+Advent	Avent	Advent
+Christmas	Noël	Kerst
+Year end	Fin d’année	Jaareinde
+Allow voluntary adult comparisons	Autoriser les comparaisons volontaires entre adultes	Vrijwillige vergelijkingen tussen volwassenen toestaan
+Show streaks	Afficher les séries	Reeksen tonen
+Frequency	Fréquence	Frequentie
+Tasks per period for a streak	Tâches par période pour une série	Taken per periode voor een reeks
+Credits by task	Crédits par tâche	Punten per taak
+Up to 100 entries from saved weeks. Pooled time is rounded once per day.	Jusqu’à 100 entrées des semaines enregistrées. Le temps cumulé est arrondi une fois par jour.	Tot 100 items uit opgeslagen weken. Opgetelde tijd wordt één keer per dag afgerond.
+· pooled	· cumulé	· opgeteld
+· legacy	· ancien	· oud
+Completed every personal task for a week	Toutes les tâches personnelles d’une semaine terminées	Een week lang alle eigen taken afgerond
+Completed the same routine in four weeks	Même routine terminée pendant quatre semaines	Dezelfde routine vier weken lang afgerond
+Completed a morning routine	Routine du matin terminée	Ochtendroutine afgerond
+Completed an evening routine	Routine du soir terminée	Avondroutine afgerond
+Covered a task	Tâche reprise pour quelqu’un	Een taak overgenomen
+Finished a room’s weekly tasks	Tâches hebdomadaires d’une pièce terminées	Weektaken van een ruimte afgerond
+Completed a planned project	Projet planifié terminé	Gepland project afgerond
+Reached my weekly goal	Mon objectif hebdomadaire atteint	Mijn weekdoel behaald
+Reached our weekly goal	Notre objectif hebdomadaire atteint	Ons weekdoel behaald
+Finished a shared mission	Mission commune terminée	Gezamenlijke missie afgerond
+Common	Courant	Gewoon
+Uncommon	Peu courant	Ongewoon
+Rare	Rare	Zeldzaam
+Epic	Épique	Episch
+Legendary	Légendaire	Legendarisch
+Cooperation	Coopération	Samenwerking
+Milestones	Jalons	Mijlpalen
+Based on recorded tasks and weeks. Dates appear only when supported by records.	Basé sur les tâches et semaines enregistrées. Les dates n’apparaissent que si elles sont attestées.	Gebaseerd op vastgelegde taken en weken. Datums verschijnen alleen als ze zijn vastgelegd.
+All shared room tasks completed	Toutes les tâches communes d’une pièce terminées	Alle gezamenlijke ruimtetaken afgerond
+Shared weekly goal reached	Objectif hebdomadaire commun atteint	Gezamenlijk weekdoel behaald
+Leftovers used	Restes utilisés	Restjes gebruikt
+Stock review completed	Contrôle du stock terminé	Voorraadcontrole afgerond
+Completed four stock reviews	Quatre contrôles du stock terminés	Vier voorraadcontroles afgerond
+Household project finished	Projet du foyer terminé	Huishoudproject afgerond
+Recorded five cooking activities	Cinq séances de cuisine enregistrées	Vijf kookmomenten vastgelegd
+First shopping list completed	Première liste de courses terminée	Eerste boodschappenlijst afgerond
+Completed shopping lists on five days	Listes de courses terminées sur cinq jours	Op vijf dagen boodschappenlijsten afgerond
+First recipe cooked	Première recette cuisinée	Eerste recept gekookt
+Three recipes cooked	Trois recettes cuisinées	Drie recepten gekookt
+Seven days planned	Sept jours planifiés	Zeven dagen gepland
+Four weekly menus	Quatre menus de la semaine	Vier weekmenu’s
+Leftovers planned	Restes planifiés	Restjes gepland
+Pantry stock used	Réserves utilisées	Voorraad gebruikt
+Used pantry stock on seven days	Réserves utilisées sur sept jours	Op zeven dagen voorraad gebruikt
+Maintenance completed	Entretien terminé	Onderhoud afgerond
+Our household	Notre foyer	Ons huishouden
+Milestones & history	Jalons et historique	Mijlpalen en geschiedenis
+tasks towards your next milestone	tâches avant ton prochain jalon	taken tot je volgende mijlpaal
+Tasks per period	Tâches par période	Taken per periode
+Routine streaks	Séries de routines	Routinereeksen
+Only recorded weeks with scheduled occurrences count. Absences and unscheduled weeks are neutral.	Seules comptent les semaines enregistrées avec des occurrences prévues. Les absences et semaines sans planification sont neutres.	Alleen vastgelegde weken met geplande keren tellen. Afwezigheid en weken zonder planning zijn neutraal.
+Current	Actuel	Huidig
+Shared achievements	Succès communs	Gezamenlijke prestaties
+Hubits bonuses	Bonus de Hubits	Hubits-bonussen
+Streak	Série	Reeks
+Corrected	Corrigé	Gecorrigeerd
+My history	Mon historique	Mijn geschiedenis
+Customise my profile	Personnaliser mon profil	Mijn profiel aanpassen
+Earn Hubits and points from tasks	Gagner des Hubits et des points avec les tâches	Hubits en punten verdienen met taken
+Share my name and weekly goal percentage with participating adults	Partager mon nom et mon pourcentage d’objectif hebdomadaire avec les adultes participants	Mijn naam en weekdoelpercentage delen met deelnemende volwassenen
+Suggest weekly goals from open tasks	Proposer des objectifs hebdomadaires à partir des tâches à faire	Weekdoelen voorstellen op basis van open taken
+Show milestones in the app	Afficher les jalons dans l’app	Mijlpalen in de app tonen
+Send achievements through my configured reminder service	Envoyer les succès via mon service de rappel configuré	Prestaties versturen via mijn ingestelde herinneringsdienst
+At most once per calendar week and session	Au plus une fois par semaine civile et par session	Hooguit één keer per kalenderweek en sessie
+Hide milestone feedback during quiet hours	Masquer les messages de jalons pendant les heures calmes	Mijlpaalmeldingen verbergen tijdens stille uren
+Quiet hours from	Heures calmes à partir de	Stille uren vanaf
+Quiet hours until	Heures calmes jusqu’à	Stille uren tot
+Send unnamed events to Home Assistant. Others can see the time and type.	Envoyer des événements anonymes à Home Assistant. Les autres voient l’heure et le type.	Naamloze gebeurtenissen naar Home Assistant sturen. Anderen zien tijd en soort.
+Unlocked avatars	Avatars débloqués	Ontgrendelde avatars
+My photo	Ma photo	Mijn foto
+Show my profile photo	Afficher ma photo de profil	Mijn profielfoto tonen
+Feature an achievement	Mettre un succès en avant	Een prestatie uitlichten
+Show task badges	Afficher les badges des tâches	Taakbadges tonen
+Show my streak	Afficher ma série	Mijn reeks tonen
+My streak frequency	Fréquence de ma série	Frequentie van mijn reeks
+Household default	Valeur du foyer	Standaard van het huishouden
+My tasks per period (0 uses the household default)	Mes tâches par période (0 = valeur du foyer)	Mijn taken per periode (0 = standaard van het huishouden)
+Allow one gap after four successful periods	Autoriser une pause après quatre périodes réussies	Eén onderbreking toestaan na vier geslaagde periodes
+Suggest seasonal missions	Proposer des missions saisonnières	Seizoensmissies voorstellen
+Include Easter, Halloween, Advent and Christmas	Inclure Pâques, Halloween, l’Avent et Noël	Pasen, Halloween, advent en kerst meenemen
+Pause my streak this week	Mettre ma série en pause cette semaine	Mijn reeks deze week pauzeren
+Profile frame	Cadre du profil	Profielkader
+Sage	Sauge	Salie
+Berry	Baie	Bes
+Aurora	Aurore	Aurora
+Fresh start in January	Nouveau départ en janvier	Frisse start in januari
+Get ready for summer	Se préparer pour l’été	Klaar voor de zomer
+Prepare for autumn	Se préparer pour l’automne	Klaar voor de herfst
+Year-end tidy-up	Rangement de fin d’année	Opruimen voor het jaareinde
+Get ready for Halloween	Se préparer pour Halloween	Klaar voor Halloween
+Prepare for Advent	Se préparer pour l’Avent	Klaar voor de advent
+Get ready for Christmas	Se préparer pour Noël	Klaar voor kerst
+Get ready for Easter	Se préparer pour Pâques	Klaar voor Pasen
+Accept	Accepter	Accepteren
+Decline	Refuser	Weigeren
+Pause	Pause	Pauzeren
+Repeat mission	Répéter la mission	Missie herhalen
+Paused	En pause	Gepauzeerd
+Ended	Terminée	Beëindigd
+Declined	Refusée	Geweigerd
+Invitation	Invitation	Uitnodiging
+Waiting for replies	En attente de réponses	Wachten op antwoorden
+Completed room weeks	Semaines de pièces terminées	Afgeronde ruimteweken
+Shared weekly goals reached	Objectifs hebdomadaires communs atteints	Behaalde gezamenlijke weekdoelen
+Morning routines	Routines du matin	Ochtendroutines
+Evening routines	Routines du soir	Avondroutines
+Cooking activities	Séances de cuisine	Kookmomenten
+Confirmed stock reviews	Contrôles du stock confirmés	Bevestigde voorraadcontroles
+Completed projects	Projets terminés	Afgeronde projecten
+Days with planned leftovers	Jours avec restes planifiés	Dagen met geplande restjes
+Confirmed leftover days	Jours de restes confirmés	Bevestigde restjesdagen
+Planned weekly menus	Menus de la semaine planifiés	Geplande weekmenu’s
+Days with a completed shopping list	Jours avec une liste de courses terminée	Dagen met een afgeronde boodschappenlijst
+High-priority tasks	Tâches prioritaires	Taken met hoge prioriteit
+Substitutions	Remplacements	Vervangingen
+Recipes cooked for the first time	Recettes cuisinées pour la première fois	Voor het eerst gekookte recepten
+Days with meal plans	Jours avec menu	Dagen met weekmenu
+Days using pantry stock	Jours avec utilisation des réserves	Dagen met voorraadgebruik
+Maintenance jobs	Interventions d’entretien	Onderhoudstaken
+Custom	Personnalisé	Aangepast
+Agreed reward	Récompense convenue	Afgesproken beloning
+Total bonus	Bonus total	Totale bonus
+Achievement history	Historique des succès	Geschiedenis van prestaties
+Missions	Missions	Missies
+Pick a goal that fits your week.	Choisis un objectif adapté à ta semaine.	Kies een doel dat bij je week past.
+Household suggestion	Suggestion pour le foyer	Suggestie voor het huishouden
+Suggested this week	Suggéré cette semaine	Voorgesteld deze week
+New mission	Nouvelle mission	Nieuwe missie
+My weekly goal	Mon objectif hebdomadaire	Mijn weekdoel
+Goal	Objectif	Doel
+Count	Nombre	Aantal
+Replace personal mission	Remplacer la mission personnelle	Persoonlijke missie vervangen
+Keep all	Tout garder	Alles behouden
+Custom badge on completion	Badge personnalisé à la fin	Eigen badge bij afronding
+Rarity	Rareté	Zeldzaamheid
+Reveal badge on completion	Révéler le badge à la fin	Badge pas bij afronding tonen
+Can be repeated after completion	Peut être répétée une fois terminée	Kan na afronding worden herhaald
+Total Hubits bonus	Bonus total de Hubits	Totale Hubits-bonus
+Total reward points	Total des points de récompense	Totaal beloningspunten
+Shared bonuses are divided among confirmed participants.	Les bonus communs sont répartis entre les participants confirmés.	Gezamenlijke bonussen worden verdeeld onder bevestigde deelnemers.
+I am participating	Je participe	Ik doe mee
+Kitchen, shopping, pantry and maintenance use recorded household activity without a room filter.	Cuisine, courses, réserves et entretien utilisent l’activité enregistrée du foyer sans filtre de pièce.	Keuken, boodschappen, voorraad en onderhoud gebruiken vastgelegde huishoudactiviteit zonder ruimtefilter.
+Up to 366 days. Day, week and month use shorter limits. Pauses cover whole days. Shared missions start once everyone accepts.	Jusqu’à 366 jours. Jour, semaine et mois ont des limites plus courtes. Les pauses couvrent des jours entiers. Les missions communes démarrent quand tout le monde a accepté.	Tot 366 dagen. Dag, week en maand hebben kortere grenzen. Pauzes gelden voor hele dagen. Gezamenlijke missies starten zodra iedereen akkoord is.
+Choose All under Room for this goal.	Choisis Toutes sous Pièce pour cet objectif.	Kies Alle bij Ruimte voor dit doel.
+Choose at least one person.	Choisis au moins une personne.	Kies minstens één persoon.
+Only a personal mission can replace another.	Seule une mission personnelle peut en remplacer une autre.	Alleen een persoonlijke missie kan een andere vervangen.
+End the previous mission and start a new one?	Terminer la mission précédente et en commencer une nouvelle ?	Vorige missie beëindigen en een nieuwe starten?
+Create a new mission of the same duration after the previous mission ends?	Créer une nouvelle mission de même durée après la fin de la précédente ?	Een nieuwe missie van dezelfde duur maken nadat de vorige afloopt?
+End mission?	Terminer la mission ?	Missie beëindigen?
+Profile not saved. Please reload.	Profil non enregistré. Recharge la page.	Profiel niet opgeslagen. Laad opnieuw.
+Mission not saved. Check the dates and reload if the plan changed.	Mission non enregistrée. Vérifie les dates et recharge si le plan a changé.	Missie niet opgeslagen. Controleer de datums en laad opnieuw als de planning is gewijzigd.
+Close device settings	Fermer les réglages de l’appareil	Apparaatinstellingen sluiten
+Input was limited to 120 characters.	La saisie a été limitée à 120 caractères.	Invoer is beperkt tot 120 tekens.
+characters left	caractères restants	tekens over
+No quantity	Sans quantité	Geen hoeveelheid
+Read aloud	Lire à voix haute	Voorlezen
+No local voice available.	Aucune voix locale disponible.	Geen lokale stem beschikbaar.
+Reading aloud.	Lecture en cours.	Bezig met voorlezen.
+Stop reading	Arrêter la lecture	Voorlezen stoppen
+Children’s help requests	Demandes d’aide des enfants	Hulpvragen van kinderen
+Need help?	Besoin d’aide ?	Hulp nodig?
+Not an emergency service. For urgent help, speak directly to an adult.	Ce n’est pas un service d’urgence. En cas d’urgence, parle directement à un adulte.	Geen noodhulp. Praat bij spoed direct met een volwassene.
+Load requests	Charger les demandes	Verzoeken laden
+Check help status	Vérifier l’état de l’aide	Hulpstatus bekijken
+No pending requests.	Aucune demande en attente.	Geen openstaande verzoeken.
+Child account	Compte enfant	Kinderaccount
+Seen / offer help	Vu / proposer de l’aide	Gezien / hulp aanbieden
+Your request is waiting for an adult.	Ta demande attend un adulte.	Je verzoek wacht op een volwassene.
+An adult has seen your request.	Un adulte a vu ta demande.	Een volwassene heeft je verzoek gezien.
+You can send a help request.	Tu peux envoyer une demande d’aide.	Je kunt om hulp vragen.
+Withdraw request	Retirer la demande	Verzoek intrekken
+I need help	J’ai besoin d’aide	Ik heb hulp nodig
+Request unavailable. Please check again.	Demande indisponible. Vérifie à nouveau.	Verzoek niet beschikbaar. Kijk later opnieuw.
+Hi,	Salut,	Hoi,
+All done! 🎉	Tout est fait ! 🎉	Alles klaar! 🎉
+All done for today 🎉	Tout est fait pour aujourd’hui 🎉	Alles klaar voor vandaag 🎉
+My Hubits	Mes Hubits	Mijn Hubits
+Our household · Everyday level	Notre foyer · Niveau du quotidien	Ons huishouden · Dagelijks niveau
+My avatar	Mon avatar	Mijn avatar
+Save avatar	Enregistrer l’avatar	Avatar opslaan
+Please reload the page.	Recharge la page.	Laad de pagina opnieuw.
+Join	Participer	Meedoen
+No thanks	Non merci	Nee, bedankt
+Waiting for the others.	En attente des autres.	Wachten op de anderen.
+You did it together.	Vous l’avez fait ensemble.	Jullie hebben het samen gedaan.
+You did it.	Tu as réussi.	Het is je gelukt.
+Try the child dashboard	Essayer le tableau enfant	Kinderdashboard proberen
+Child dashboard style	Style du tableau enfant	Stijl van het kinderdashboard
+Adventure	Aventure	Avontuur
+Explorer	Explorateur	Ontdekker
+Teen	Ado	Tiener
+Style	Style	Stijl
+Choose a family movie	Choisir un film en famille	Een familiefilm kiezen
+Family noticeboard	Tableau d’affichage familial	Gezinsprikbord
+Shared notices for you.	Annonces partagées avec toi.	Gedeelde berichten voor jou.
+Only explicitly shared notices. Do not enter private profile data.	Uniquement les annonces partagées explicitement. N’indique pas de données de profil privées.	Alleen uitdrukkelijk gedeelde berichten. Voer geen privéprofielgegevens in.
+Notice	Annonce	Bericht
+Pin to top	Épingler en haut	Bovenaan vastzetten
+Also show on child dashboard	Afficher aussi sur le tableau enfant	Ook op het kinderdashboard tonen
+Post notice	Publier l’annonce	Bericht plaatsen
+Create notice	Créer une annonce	Bericht maken
+Visible to children	Visible par les enfants	Zichtbaar voor kinderen
+Adults only	Adultes uniquement	Alleen volwassenen
+No current notices.	Aucune annonce en cours.	Geen actuele berichten.
+Goal points	Points d’objectif	Doelpunten
+Target value	Valeur cible	Doelwaarde
+Goal points are manually recorded family progress, not a personal points balance.	Les points d’objectif sont un progrès familial saisi à la main, pas un solde de points personnel.	Doelpunten zijn handmatig vastgelegde gezinsvoortgang, geen persoonlijk puntensaldo.
+Shared reward:	Récompense commune :	Gezamenlijke beloning:
+Reward confirmed on	Récompense confirmée le	Beloning bevestigd op
+Ready for confirmation	Prêt à confirmer	Klaar voor bevestiging
+Not reached yet	Pas encore atteint	Nog niet behaald
+Total progress	Progression totale	Totale voortgang
+Save progress	Enregistrer la progression	Voortgang opslaan
+Confirm reward	Confirmer la récompense	Beloning bevestigen
+Confirm that the shared reward has been received?	Confirmer que la récompense commune a été reçue ?	Bevestigen dat de gezamenlijke beloning is ontvangen?
+Manage agreed rewards	Gérer les récompenses convenues	Afgesproken beloningen beheren
+Manage child reward world	Gérer l’univers de récompenses des enfants	Beloningswereld voor kinderen beheren
+Shared activity	Activité commune	Gezamenlijke activiteit
+Profile	Profil	Profiel
+Avatar	Avatar	Avatar
+Leaf	Feuille	Blad
+Mountain	Montagne	Berg
+Crown	Couronne	Kroon
+Compass	Boussole	Kompas
+Available from	Disponible à partir du	Beschikbaar vanaf
+Available until	Disponible jusqu’au	Beschikbaar tot
+Approval required	Validation requise	Goedkeuring vereist
+reward points available	points de récompense disponibles	beloningspunten beschikbaar
+Choose additional household members	Choisir d’autres membres du foyer	Extra gezinsleden kiezen
+Each selected member receives the same offer and uses their own balance. Children always require approval.	Chaque membre choisi reçoit la même offre et utilise son propre solde. Les enfants ont toujours besoin d’une validation.	Elk gekozen gezinslid krijgt hetzelfde aanbod en gebruikt het eigen saldo. Kinderen hebben altijd goedkeuring nodig.
+Shared offer	Offre commune	Gezamenlijk aanbod
+Currently unavailable	Actuellement indisponible	Momenteel niet beschikbaar
+Adjust points	Ajuster les points	Punten aanpassen
+Point adjustment	Ajustement de points	Puntenaanpassing
+Reason	Motif	Reden
+Review adjustment	Vérifier l’ajustement	Aanpassing controleren
+Change balance:	Modifier le solde :	Saldo wijzigen:
+Progress & goals	Progression et objectifs	Voortgang en doelen
+Shared Hubits	Hubits communs	Gezamenlijke Hubits
+Participation	Participation	Deelname
+Calendar preview unavailable	Aperçu du calendrier indisponible	Agendavoorbeeld niet beschikbaar
+Shopping settings	Réglages des courses	Boodschappeninstellingen
+Recipe missing	Recette manquante	Recept ontbreekt
+Recipe management	Gestion des recettes	Receptbeheer
+Filter bookings	Filtrer les écritures	Boekingen filteren
+Only recorded appointments and absences in authorized profiles. No entry means availability is unknown. School holiday pauses are not reconciled here.	Uniquement les rendez-vous et absences enregistrés dans les profils autorisés. Sans entrée, la disponibilité est inconnue. Les pauses des vacances scolaires ne sont pas comparées ici.	Alleen vastgelegde afspraken en afwezigheden in toegestane profielen. Geen item betekent dat beschikbaarheid onbekend is. Pauzes in schoolvakanties worden hier niet vergeleken.
+Absence recorded	Absence enregistrée	Afwezigheid vastgelegd
+No appointments recorded	Aucun rendez-vous enregistré	Geen afspraken vastgelegd
+Check school holiday status	Vérifier les vacances scolaires	Schoolvakantie controleren
+Timer suggestions from this step	Minuteurs proposés pour cette étape	Timersuggesties uit deze stap
+min start	min démarrer	min starten
++ Another timer	+ Un autre minuteur	+ Nog een timer
+Stop listening	Arrêter l’écoute	Stoppen met luisteren
+Voice command	Commande vocale	Spraakopdracht
+Command not recognized. Say Next, Back, Start timer, Timer 5 minutes or Stop timer.	Commande non reconnue. Dis Next, Back, Start timer, Timer 5 minutes ou Stop timer.	Opdracht niet herkend. Zeg Next, Back, Start timer, Timer 5 minutes of Stop timer.
+Speech recognition unavailable. Use the buttons.	Reconnaissance vocale indisponible. Utilise les boutons.	Spraakherkenning niet beschikbaar. Gebruik de knoppen.
+Microphone unavailable.	Microphone indisponible.	Microfoon niet beschikbaar.
+This browser does not support speech recognition.	Ce navigateur ne prend pas en charge la reconnaissance vocale.	Deze browser ondersteunt geen spraakherkenning.
+Shared household milestone	Jalon commun du foyer	Gezamenlijke huishoudmijlpaal
+You reached a new household level together!	Vous avez atteint ensemble un nouveau niveau du foyer !	Jullie hebben samen een nieuw huishoudniveau bereikt!
+Shared level-up with consent	Montée de niveau commune avec consentement	Gezamenlijk niveau omhoog met toestemming
+Neutral success message to the Companion App	Message de réussite neutre vers l’application Companion	Neutrale succesmelding naar de Companion-app
+Selected light scene is activated	La scène lumineuse choisie est activée	De gekozen lichtscène wordt geactiveerd
+Disable or delete the automation in Home Assistant	Désactive ou supprime l’automatisation dans Home Assistant	Schakel de automatisering uit of verwijder die in Home Assistant
+after wash	après le lavage	na de was
+by robot vacuum	par le robot aspirateur	door de robotstofzuiger
+to the list	à la liste	aan de lijst
+Household milestone: Companion App	Jalon du foyer : application Companion	Huishoudmijlpaal: Companion-app
+Household milestone: light scene	Jalon du foyer : scène lumineuse	Huishoudmijlpaal: lichtscène
+Target in HA	Cible dans HA	Doel in HA
+Select an available target before copying the recipe.	Choisis une cible disponible avant de copier la recette.	Kies een beschikbaar doel voordat je het recept kopieert.
+Weekly goal reached	Objectif hebdomadaire atteint	Weekdoel behaald
+Mission completed	Mission accomplie	Missie voltooid
+Household achievement unlocked	Succès du foyer débloqué	Huishoudprestatie ontgrendeld
+Level up	Niveau supérieur	Niveau omhoog
+Household level up	Le foyer monte de niveau	Huishouden niveau omhoog
+Achievement unlocked	Succès débloqué	Prestatie ontgrendeld
+Task badge earned	Badge de tâche obtenu	Taakbadge verdiend
+Choose up to 20 calendars. Selection applies to this profile and HA account in this browser. Events are a private read-only preview and are not shared automatically.	Choisis jusqu’à 20 calendriers. La sélection s’applique à ce profil et à ce compte HA dans ce navigateur. Les événements sont un aperçu privé en lecture seule et ne sont pas partagés automatiquement.	Kies tot 20 agenda’s. De selectie geldt voor dit profiel en HA-account in deze browser. Afspraken zijn een privévoorbeeld zonder bewerken en worden niet automatisch gedeeld.
+Connect school calendar	Connecter le calendrier scolaire	Schoolagenda koppelen
+If your school provides iCal/ICS or CalDAV, first configure the appropriate calendar integration in Home Assistant. Then select the authorized calendar entity here. Credentials remain in Home Assistant.	Si ton école fournit iCal/ICS ou CalDAV, configure d’abord l’intégration de calendrier correspondante dans Home Assistant. Choisis ensuite ici l’entité de calendrier autorisée. Les identifiants restent dans Home Assistant.	Als je school iCal/ICS of CalDAV aanbiedt, stel dan eerst de passende agenda-integratie in Home Assistant in. Kies daarna hier de toegestane agenda-entiteit. Inloggegevens blijven in Home Assistant.
+Copy as homework	Copier comme devoir	Als huiswerk kopiëren
+Savings goal reached	Objectif d’épargne atteint	Spaardoel behaald
+Budget planned	Budget planifié	Budget gepland
+Reviewed three monthly budgets	Trois budgets mensuels vérifiés	Drie maandbudgetten gecontroleerd
+Private milestones	Jalons privés	Privémijlpalen
+Only for you in this household book. No Hubits, comparisons or notifications.	Uniquement pour toi dans ce livre de comptes. Pas de Hubits, de comparaisons ni de notifications.	Alleen voor jou in dit huishoudboek. Geen Hubits, vergelijkingen of meldingen.
+Budget reviewed	Budget vérifié	Budget gecontroleerd
+This monthly budget was reviewed.	Ce budget mensuel a été vérifié.	Dit maandbudget is gecontroleerd.
+Expenses compared with	Dépenses comparées avec	Uitgaven vergeleken met
+Restore expense sharing	Restaurer le partage des dépenses	Kostenverdeling herstellen
+Map archived participants to existing authorized members. No access is granted.	Associe les participants archivés aux membres autorisés existants. Aucun accès n’est accordé.	Koppel gearchiveerde deelnemers aan bestaande toegestane gezinsleden. Er wordt geen toegang verleend.
+Participant	Participant	Deelnemer
+Choose	Choisir	Kiezen
+Expense sharing	Partage des dépenses	Kostenverdeling
+Positive amounts are owed to you. Negative amounts are still to be settled.	Les montants positifs te sont dus. Les montants négatifs restent à régler.	Positieve bedragen krijg je nog. Negatieve bedragen moeten nog worden verrekend.
+Paid by:	Payé par :	Betaald door:
+Edit split	Modifier la répartition	Verdeling bewerken
+Split	Répartition	Verdeling
+Remove split	Supprimer la répartition	Verdeling verwijderen
+Set expense shares	Définir les parts de dépense	Kostenaandelen instellen
+Choose a booked expense above.	Choisis une dépense enregistrée ci-dessus.	Kies hierboven een geboekte uitgave.
+Settlements	Règlements	Verrekeningen
+Record settlement	Enregistrer un règlement	Verrekening vastleggen
+Financial planning	Planification financière	Financiële planning
+Possible recurring expenses	Dépenses récurrentes possibles	Mogelijke terugkerende uitgaven
+Matching expenses in three consecutive months. Check whether they recur.	Dépenses similaires sur trois mois consécutifs. Vérifie si elles se répètent.	Overeenkomende uitgaven in drie opeenvolgende maanden. Controleer of ze terugkeren.
+Use as template	Utiliser comme modèle	Als sjabloon gebruiken
+Opening balance in EUR	Solde initial en EUR	Beginsaldo in EUR
+Save balance	Enregistrer le solde	Saldo opslaan
+Remove balance	Supprimer le solde	Saldo verwijderen
+Planned cash flow	Flux de trésorerie prévu	Geplande kasstroom
+Planned bookings only. An opening balance shows the projected month-end balance, not a live bank balance.	Écritures prévues uniquement. Un solde initial montre le solde prévu en fin de mois, pas un solde bancaire en direct.	Alleen geplande boekingen. Een beginsaldo toont het verwachte saldo aan het eind van de maand, geen actueel banksaldo.
+Monthly expense comparison	Comparaison mensuelle des dépenses	Maandelijkse uitgavenvergelijking
+Booked expenses by category compared with the previous month.	Dépenses enregistrées par catégorie comparées au mois précédent.	Geboekte uitgaven per categorie vergeleken met de vorige maand.
+Selected month	Mois sélectionné	Gekozen maand
+Cancel by	Résilier avant le	Opzeggen vóór
+Paid by	Payé par	Betaald door
+Split method	Mode de répartition	Verdeelmethode
+Equal	À parts égales	Gelijk
+Fixed amounts in EUR	Montants fixes en EUR	Vaste bedragen in EUR
+Percentage	Pourcentage	Percentage
+Equal: 1 for participants, blank for others. Otherwise enter euros or percentages with up to two decimals.	À parts égales : 1 pour les participants, vide pour les autres. Sinon, saisis des euros ou des pourcentages avec deux décimales au plus.	Gelijk: 1 voor deelnemers, leeg voor anderen. Voer anders euro’s of percentages in met hooguit twee decimalen.
+Split expense	Répartir la dépense	Uitgave verdelen
+Have you reviewed your monthly budget?	As-tu vérifié ton budget mensuel ?	Heb je je maandbudget gecontroleerd?
+Assign each participant uniquely.	Attribue chaque participant une seule fois.	Wijs elke deelnemer één keer toe.
+Restore archived expense sharing for this book?	Restaurer le partage des dépenses archivé pour ce livre ?	Gearchiveerde kostenverdeling voor dit boek herstellen?
+Enter an amount in euros.	Saisis un montant en euros.	Voer een bedrag in euro’s in.
+Remove expense split?	Supprimer la répartition de la dépense ?	Kostenverdeling verwijderen?
+Delete settlement?	Supprimer le règlement ?	Verrekening verwijderen?
+Choose two different people and a date.	Choisis deux personnes différentes et une date.	Kies twee verschillende personen en een datum.
+Record a payment that already took place?	Enregistrer un paiement déjà effectué ?	Een betaling vastleggen die al heeft plaatsgevonden?
+Enter a number with up to two decimal places.	Saisis un nombre avec deux décimales au plus.	Voer een getal in met hooguit twee decimalen.
+Amount too large.	Montant trop élevé.	Bedrag te groot.
+Practice · no real data	Entraînement · aucune donnée réelle	Oefenen · geen echte gegevens
+e.g. Water plants	p. ex. Arroser les plantes	bijv. Planten water geven
+e.g. Milk	p. ex. Lait	bijv. Melk
+Practice task	Tâche d’entraînement	Oefentaak
+Sample item	Article d’exemple	Voorbeeldartikel
+Practice amount in euros	Montant d’entraînement en euros	Oefenbedrag in euro’s
+Calculate example	Calculer l’exemple	Voorbeeld berekenen
+Remaining budget	Budget restant	Resterend budget
+One practice star!	Une étoile d’entraînement !	Eén oefenster!
+Question or keyword	Question ou mot-clé	Vraag of trefwoord
+e.g. recipes, tasks	p. ex. recettes, tâches	bijv. recepten, taken
+Topic	Thème	Onderwerp
+All topics	Tous les thèmes	Alle onderwerpen
+No matching answers. Try a shorter keyword or a different topic.	Aucune réponse correspondante. Essaie un mot-clé plus court ou un autre thème.	Geen passende antwoorden. Probeer een korter trefwoord of een ander onderwerp.
+Start related tutorial	Lancer le tutoriel associé	Bijbehorende tutorial starten
+Alltagshub tutorial	Tutoriel Alltagshub	Alltagshub-tutorial
+YOUR TOUR	TA VISITE	JOUW RONDLEIDING
+HELP & TUTORIALS	AIDE ET TUTORIELS	HULP EN TUTORIALS
+Pause and close tour	Mettre en pause et fermer la visite	Rondleiding pauzeren en sluiten
+Frequently asked questions	Questions fréquentes	Veelgestelde vragen
+Back to tutorials	Retour aux tutoriels	Terug naar tutorials
+Discover Alltagshub	Découvrir Alltagshub	Alltagshub ontdekken
+Choose a tour. Practice never changes household data.	Choisis une visite. L’entraînement ne modifie jamais les données du foyer.	Kies een rondleiding. Oefenen verandert nooit gegevens van het huishouden.
+Search FAQ	Rechercher dans la FAQ	FAQ doorzoeken
+Resume tour	Reprendre la visite	Rondleiding hervatten
+Loading area …	Chargement de la zone …	Onderdeel laden …
+The tour will continue.	La visite va continuer.	De rondleiding gaat verder.
+Tour complete!	Visite terminée !	Rondleiding voltooid!
+Achievement: Alltagshub discovered. Progress is saved in this browser.	Succès : Alltagshub découvert. La progression est enregistrée dans ce navigateur.	Prestatie: Alltagshub ontdekt. De voortgang wordt in deze browser bewaard.
+You can practice again anytime.	Tu peux t’entraîner à nouveau à tout moment.	Je kunt altijd opnieuw oefenen.
+Tour progress	Progression de la visite	Voortgang van de rondleiding
+Skip	Passer	Overslaan
+Finish	Terminer	Afronden
+Help & tutorials	Aide et tutoriels	Hulp en tutorials
+Explain this area	Expliquer cette zone	Dit onderdeel uitleggen
+Your mission	Ta mission	Jouw missie
+Repeat tours anytime.	Refais les visites à tout moment.	Herhaal rondleidingen wanneer je wilt.
+Learn Alltagshub step by step.	Découvre Alltagshub pas à pas.	Leer Alltagshub stap voor stap kennen.
+Open tutorials	Ouvrir les tutoriels	Tutorials openen
+Start tour	Démarrer la visite	Rondleiding starten
+Family circles	Cercles familiaux	Gezinskringen
+Plan tasks	Planifier les tâches	Taken plannen
+Choose JPG, PNG or PDF up to 512 KiB.	Choisis un JPG, PNG ou PDF de 512 Kio max.	Kies JPG, PNG of PDF tot 512 KiB.
+Not confirmed. Check the details and access. Reopen this view to refresh.	Non confirmé. Vérifie les détails et l’accès. Rouvre cette vue pour l’actualiser.	Niet bevestigd. Controleer de gegevens en toegang. Open deze weergave opnieuw om te vernieuwen.
+Inbox	Boîte de réception	Inbox
+Reviews	Vérifications	Controles
+Bundles	Lots	Bundels
+Dependencies	Dépendances	Afhankelijkheden
+List sync	Synchronisation de liste	Lijstsynchronisatie
+Unassigned tasks. Add items for this week.	Tâches non attribuées. Ajoute des éléments pour cette semaine.	Niet toegewezen taken. Voeg items toe voor deze week.
+No dependencies for these three weeks.	Aucune dépendance pour ces trois semaines.	Geen afhankelijkheden voor deze drie weken.
+Ready	Prêt	Klaar
+Waiting	En attente	Wachtend
+Select open tasks and save a bundle. Each use creates new inbox tasks.	Sélectionne des tâches à faire et enregistre un lot. Chaque utilisation crée de nouvelles tâches dans la boîte de réception.	Kies open taken en sla een bundel op. Elk gebruik maakt nieuwe inboxtaken.
+Date this week	Date cette semaine	Datum deze week
+Apply bundle	Appliquer le lot	Bundel toepassen
+Delete bundle	Supprimer le lot	Bundel verwijderen
+Earlier task	Tâche précédente	Eerdere taak
+No external HA to-do list available.	Aucune liste de tâches HA externe disponible.	Geen externe HA-takenlijst beschikbaar.
+External to-do list	Liste de tâches externe	Externe takenlijst
+Link individual entries. Only status is synced on demand. Import copies the title into the shared inbox.	Relie des entrées individuelles. Seul le statut est synchronisé sur demande. L’import copie le titre dans la boîte de réception commune.	Koppel losse items. Alleen de status wordt op verzoek gesynchroniseerd. Importeren kopieert de titel naar de gedeelde inbox.
+Load list	Charger la liste	Lijst laden
+No items with a unique ID.	Aucun élément avec un identifiant unique.	Geen items met een unieke ID.
+Outside current week	En dehors de la semaine en cours	Buiten de huidige week
+Sync	Synchroniser	Synchroniseren
+Use external status	Utiliser le statut externe	Externe status gebruiken
+Import into inbox	Importer dans la boîte de réception	Importeren in inbox
+Pair with	Associer à	Koppelen met
+Send status to HA	Envoyer le statut à HA	Status naar HA sturen
+Nothing here right now.	Rien pour le moment.	Hier staat nu niets.
+Select all	Tout sélectionner	Alles selecteren
+Assign to	Attribuer à	Toewijzen aan
+Assign	Attribuer	Toewijzen
+Bundle name	Nom du lot	Naam van bundel
+Save bundle	Enregistrer le lot	Bundel opslaan
+Send back	Renvoyer	Terugsturen
+Select up to 40 tasks. A conflict cancels the entire change.	Sélectionne jusqu’à 40 tâches. Un conflit annule toute la modification.	Kies tot 40 taken. Bij een conflict wordt de hele wijziging geannuleerd.
+Manually assigned	Attribuée manuellement	Handmatig toegewezen
+Workload and available days	Charge et jours disponibles	Werklast en beschikbare dagen
+Rotation	Rotation	Rotatie
+Fixed assignee	Responsable fixe	Vaste uitvoerder
+Substitute	Remplaçant	Vervanger
+Returned	Renvoyée	Teruggestuurd
+No free time confirmed	Aucun temps libre confirmé	Geen vrije tijd bevestigd
+Assignment and files	Attribution et fichiers	Toewijzing en bestanden
+Eligible person and day combinations	Combinaisons personne et jour possibles	Mogelijke combinaties van persoon en dag
+Already planned	Déjà planifié	Al gepland
+that day	ce jour-là	die dag
+previous turns	tours précédents	vorige beurten
+Remove attachment?	Supprimer la pièce jointe ?	Bijlage verwijderen?
+Shared photo or PDF, up to 512 KiB	Photo ou PDF partagé, 512 Kio max.	Gedeelde foto of pdf, tot 512 KiB
+Attach	Joindre	Bijvoegen
+New family circle	Nouveau cercle familial	Nieuwe gezinskring
+No family circle available yet.	Aucun cercle familial pour l’instant.	Nog geen gezinskring beschikbaar.
+All circles	Tous les cercles	Alle kringen
+Your wake-up time has not been set.	Ton heure de réveil n’est pas définie.	Je wektijd is niet ingesteld.
+Full screen	Plein écran	Volledig scherm
+Good morning!	Bonjour !	Goedemorgen!
+Quiet time	Moment calme	Rusttijd
+Wake up at	Réveil à	Opstaan om
+My morning	Mon matin	Mijn ochtend
+My evening	Mon soir	Mijn avond
+✓ Morning routine complete!	✓ Routine du matin terminée !	✓ Ochtendroutine klaar!
+✓ Evening routine complete!	✓ Routine du soir terminée !	✓ Avondroutine klaar!
+Messages	Messages	Berichten
+Contacts	Contacts	Contacten
+Countdowns	Comptes à rebours	Aftellers
+Documents	Documents	Documenten
+Delete entry?	Supprimer l’entrée ?	Item verwijderen?
+New message to this circle	Nouveau message à ce cercle	Nieuw bericht aan deze kring
+Read by	Lu par	Gelezen door
+No read receipts yet	Aucune confirmation de lecture	Nog geen leesbevestigingen
+Confirm read	Confirmer la lecture	Lezen bevestigen
+Read	Lu	Gelezen
+Add contact	Ajouter un contact	Contact toevoegen
+Relationship, e.g. school	Relation, p. ex. école	Relatie, bijv. school
+Birthday, yearly	Anniversaire, chaque année	Verjaardag, jaarlijks
+Members only. Choose a neutral visible label. This browser encrypts the file. The password cannot be recovered.	Réservé aux membres. Choisis un libellé visible neutre. Ce navigateur chiffre le fichier. Le mot de passe ne peut pas être récupéré.	Alleen voor leden. Kies een neutraal zichtbaar label. Deze browser versleutelt het bestand. Het wachtwoord kan niet worden hersteld.
+Protect document	Protéger le document	Document beveiligen
+Visible title	Titre visible	Zichtbare titel
+Password, at least 12 characters	Mot de passe, au moins 12 caractères	Wachtwoord, minstens 12 tekens
+Encrypt and save	Chiffrer et enregistrer	Versleutelen en opslaan
+Download decrypted file	Télécharger le fichier déchiffré	Ontsleuteld bestand downloaden
+Visitors see all contacts, messages and events in this circle until expiry and can acknowledge messages. Create a separate circle to share less.	Les visiteurs voient tous les contacts, messages et événements de ce cercle jusqu’à l’expiration et peuvent confirmer les messages. Crée un cercle séparé pour partager moins.	Bezoekers zien tot de vervaldatum alle contacten, berichten en afspraken in deze kring en kunnen berichten bevestigen. Maak een aparte kring om minder te delen.
+Select HA account	Choisir un compte HA	HA-account kiezen
+No other accounts available.	Aucun autre compte disponible.	Geen andere accounts beschikbaar.
+Account	Compte	Account
+Access	Accès	Toegang
+Child display	Affichage enfant	Kinderscherm
+Temporary visitor	Visiteur temporaire	Tijdelijke bezoeker
+Grant access	Accorder l’accès	Toegang verlenen
+Set up child display	Configurer l’affichage enfant	Kinderscherm instellen
+Wake up	Réveil	Opstaan
+Morning routine, one step per line	Routine du matin, une étape par ligne	Ochtendroutine, één stap per regel
+Evening routine, one step per line	Routine du soir, une étape par ligne	Avondroutine, één stap per regel
+Save display	Enregistrer l’affichage	Scherm opslaan
+Revoke access	Retirer l’accès	Toegang intrekken
+Delete circle	Supprimer le cercle	Kring verwijderen
+Permanently delete this circle and its contents?	Supprimer définitivement ce cercle et son contenu ?	Deze kring en de inhoud definitief verwijderen?
+My display	Mon affichage	Mijn scherm
+Awaiting review	En attente de vérification	Wacht op controle
+Needs another look	À revoir	Opnieuw bekijken
+Check your entries and reopen to refresh.	Vérifie tes saisies et rouvre pour actualiser.	Controleer je invoer en open opnieuw om te vernieuwen.
+Cupboard	Placard	Kast
+Fridge	Réfrigérateur	Koelkast
+Freezer	Congélateur	Vriezer
+Storage	Rangement	Opslag
+Estimated total	Total estimé	Geschat totaal
+Unpriced open items	Articles à acheter sans prix	Open artikelen zonder prijs
+Compare prices	Comparer les prix	Prijzen vergelijken
+Catalogue by store list and latest confirmed receipt prices. Only matching items and compatible units.	Catalogue par liste de magasin et derniers prix confirmés sur ticket. Uniquement les articles correspondants et les unités compatibles.	Catalogus per winkellijst en laatst bevestigde bonprijzen. Alleen passende artikelen en compatibele eenheden.
+All stores	Tous les magasins	Alle winkels
+Import receipt	Importer un ticket	Bon importeren
+Local Tesseract OCR. The photo is discarded. Confirmed items are shared with household members.	OCR Tesseract local. La photo est supprimée. Les articles confirmés sont partagés avec les membres du foyer.	Lokale Tesseract-OCR. De foto wordt verwijderd. Bevestigde artikelen worden gedeeld met gezinsleden.
+Take or choose receipt photo	Prendre ou choisir une photo du ticket	Foto van bon maken of kiezen
+Receipt text or manual entry	Texte du ticket ou saisie manuelle	Bontekst of handmatige invoer
+Read photo locally	Lire la photo localement	Foto lokaal lezen
+Photo unreadable or OCR unavailable. Enter receipt text.	Photo illisible ou OCR indisponible. Saisis le texte du ticket.	Foto onleesbaar of OCR niet beschikbaar. Voer de bontekst in.
+Make draft from text	Créer un brouillon à partir du texte	Concept maken van tekst
+Store	Magasin	Winkel
+No profile	Aucun profil	Geen profiel
+Line total (€)	Total de ligne (€)	Regeltotaal (€)
+Adjustment incl. discounts (€)	Ajustement remises comprises (€)	Correctie incl. kortingen (€)
+Receipt total (€)	Total du ticket (€)	Bontotaal (€)
+Calculated	Calculé	Berekend
+Also add to pantry	Ajouter aussi aux réserves	Ook aan voorraad toevoegen
+Optionally post to ledger	Enregistrer en option dans le livre de comptes	Optioneel boeken in het kasboek
+Create a finance book first.	Crée d’abord un livre de comptes.	Maak eerst een kasboek.
+No transfer	Pas de transfert	Geen overdracht
+Confirm purchase	Confirmer l’achat	Aankoop bevestigen
+Receipt and line totals differ.	Le total du ticket et la somme des lignes diffèrent.	Bontotaal en regeltotalen verschillen.
+Purchase saved.	Achat enregistré.	Aankoop opgeslagen.
+Purchase saved and posted.	Achat enregistré et comptabilisé.	Aankoop opgeslagen en geboekt.
+Purchase saved. Transfer pending. Review matches and permissions in Finance.	Achat enregistré. Transfert en attente. Vérifie les correspondances et les droits dans Finances.	Aankoop opgeslagen. Overdracht in behandeling. Controleer koppelingen en rechten in Financiën.
+Scan multiple products	Scanner plusieurs produits	Meerdere producten scannen
+Recent purchases	Achats récents	Recente aankopen
+Barcode from product catalogue	Code-barres du catalogue de produits	Barcode uit productcatalogus
+Unknown barcode. Save in product catalogue first.	Code-barres inconnu. Enregistre-le d’abord dans le catalogue de produits.	Onbekende barcode. Sla eerst op in de productcatalogus.
+Add scan	Ajouter le scan	Scan toevoegen
+Start camera	Démarrer la caméra	Camera starten
+Use manual entry.	Utilise la saisie manuelle.	Gebruik handmatige invoer.
+Stop camera	Arrêter la caméra	Camera stoppen
+Enter barcode by keyboard or USB scanner.	Saisis le code-barres au clavier ou avec un scanner USB.	Voer de barcode in met toetsenbord of USB-scanner.
+Add to pantry	Ajouter aux réserves	Aan voorraad toevoegen
+Count by location	Inventaire par emplacement	Tellen per locatie
+No stock yet.	Pas encore de stock.	Nog geen voorraad.
+Count every lot. Enter 0 for missing stock.	Compte chaque lot. Saisis 0 pour le stock manquant.	Tel elke partij. Voer 0 in voor ontbrekende voorraad.
+Complete count	Terminer l’inventaire	Telling afronden
+Transfer stock	Transférer du stock	Voorraad verplaatsen
+Lot	Lot	Partij
+Amount in lot units	Quantité en unités du lot	Hoeveelheid in eenheden van de partij
+Transfer	Transférer	Verplaatsen
+No available lots.	Aucun lot disponible.	Geen beschikbare partijen.
+Movements and waste	Mouvements et pertes	Bewegingen en verspilling
+Only discarded amounts	Uniquement les quantités jetées	Alleen weggegooide hoeveelheden
+Deleted	Supprimé	Verwijderd
+Review best-before dates	Vérifier les dates de consommation	Houdbaarheidsdatums controleren
+Best-before dates do not determine safety. Check stock yourself. Automatic restocking excludes these lots.	Les dates de consommation ne garantissent pas la sécurité. Vérifie toi-même le stock. Le réapprovisionnement automatique exclut ces lots.	Houdbaarheidsdatums zeggen niets over veiligheid. Controleer de voorraad zelf. Automatisch aanvullen slaat deze partijen over.
+Add an inventory item first.	Ajoute d’abord un objet à l’inventaire.	Voeg eerst een inventarisitem toe.
+Appliance	Appareil	Apparaat
+Purchase and service	Achat et entretien	Aankoop en service
+Costs and history	Coûts et historique	Kosten en geschiedenis
+Purchase price (€)	Prix d’achat (€)	Aankoopprijs (€)
+Save purchase price	Enregistrer le prix d’achat	Aankoopprijs opslaan
+Added to shopping list	Ajouté à la liste de courses	Toegevoegd aan boodschappenlijst
+Warranty, receipts and manuals	Garantie, factures et notices	Garantie, bonnen en handleidingen
+Shared with household members. PDF, JPG or PNG up to 512 KiB.	Partagé avec les membres du foyer. PDF, JPG ou PNG de 512 Kio max.	Gedeeld met gezinsleden. PDF, JPG of PNG tot 512 KiB.
+Upload	Importer	Uploaden
+Delete document?	Supprimer le document ?	Document verwijderen?
+Service and parts	Entretien et pièces	Service en onderdelen
+Create an open maintenance task first.	Crée d’abord une tâche d’entretien à faire.	Maak eerst een open onderhoudstaak.
+Select a task	Choisir une tâche	Een taak kiezen
+Spare part	Pièce de rechange	Reserveonderdeel
+No part	Aucune pièce	Geen onderdeel
+Order quantity	Quantité à commander	Bestelhoeveelheid
+Shop for part	Acheter la pièce	Onderdeel kopen
+Service date	Date d’entretien	Servicedatum
+Cost incl. parts (€)	Coût pièces comprises (€)	Kosten incl. onderdelen (€)
+Service provider	Prestataire	Dienstverlener
+Complete service	Terminer l’entretien	Service afronden
+Print or export recipe	Imprimer ou exporter la recette	Recept afdrukken of exporteren
+Print view	Vue d’impression	Afdrukweergave
+Save Schema.org JSON-LD	Enregistrer en JSON-LD Schema.org	Schema.org JSON-LD opslaan
+No recipes yet.	Pas encore de recettes.	Nog geen recepten.
+Import multiple recipe links	Importer plusieurs liens de recettes	Meerdere receptlinks importeren
+Up to ten public HTTPS pages. Home Assistant contacts each site separately with ten seconds between requests.	Jusqu’à dix pages HTTPS publiques. Home Assistant contacte chaque site séparément, avec dix secondes entre les requêtes.	Tot tien openbare HTTPS-pagina’s. Home Assistant benadert elke site apart, met tien seconden tussen de verzoeken.
+One URL per line	Une URL par ligne	Eén URL per regel
+Fetch and review pages	Récupérer et vérifier les pages	Pagina’s ophalen en controleren
+Reading recipe	Lecture de la recette	Recept lezen
+Could not read ·	Lecture impossible ·	Kon niet lezen ·
+Save selection	Enregistrer la sélection	Selectie opslaan
+Weekly menu	Menu de la semaine	Weekmenu
+Print weekly menu	Imprimer le menu de la semaine	Weekmenu afdrukken
+Save week	Enregistrer la semaine	Week opslaan
+Save a planned week as a template.	Enregistre une semaine planifiée comme modèle.	Sla een geplande week op als sjabloon.
+Family vote	Vote familial	Gezinsstemming
+One vote per account per week. Suggestions consider your favourites.	Un vote par compte et par semaine. Les suggestions tiennent compte de tes favoris.	Eén stem per account per week. Suggesties houden rekening met je favorieten.
+Dish and votes	Plat et votes	Gerecht en stemmen
+Vote or withdraw	Voter ou retirer	Stemmen of intrekken
+Schedule in an empty slot	Planifier dans un créneau libre	Inplannen in een leeg vak
+What fits today?	Qu’est-ce qui convient aujourd’hui ?	Wat past vandaag?
+Choose an empty slot. Review leftovers first, then recipes with known cooking times and pack prices. Check stored food and reheating time yourself.	Choisis un créneau libre. Examine d’abord les restes, puis les recettes avec temps de cuisson et prix d’emballage connus. Vérifie toi-même les aliments conservés et le temps de réchauffage.	Kies een leeg vak. Bekijk eerst restjes, daarna recepten met bekende kooktijd en verpakkingsprijs. Controleer bewaard eten en opwarmtijd zelf.
+Spend up to (€)	Dépenser au plus (€)	Maximaal uitgeven (€)
+Find dishes	Trouver des plats	Gerechten zoeken
+No match. Check time, budget, quantities and catalogue prices.	Aucun résultat. Vérifie le temps, le budget, les quantités et les prix du catalogue.	Geen resultaat. Controleer tijd, budget, hoeveelheden en catalogusprijzen.
+Left over from	Reste de	Restje van
+Schedule	Planifier	Inplannen
+Packs and leftovers	Emballages et restes	Verpakkingen en restjes
+Split by portions and current stock. Check dates on cooking day. Schedule leftover portions before shopping.	Réparti par portions et selon le stock actuel. Vérifie les dates le jour de la cuisson. Planifie les portions restantes avant les courses.	Verdeeld over porties en huidige voorraad. Controleer de datums op de kookdag. Plan restporties in voordat je boodschappen doet.
+left	restant	over
+Unused pack amount	Quantité d’emballage inutilisée	Ongebruikte verpakkingshoeveelheid
+No unused servings or matching packs across dishes found.	Aucune portion inutilisée ni emballage commun aux plats trouvé.	Geen ongebruikte porties of gedeelde verpakkingen tussen gerechten gevonden.
+Year	Année	Jaar
+Year comparison	Comparaison annuelle	Jaarvergelijking
+Balance	Solde	Saldo
+Additional planned balance	Solde prévu supplémentaire	Extra gepland saldo
+Monthly balance and prior year	Solde mensuel et année précédente	Maandsaldo en vorig jaar
+Expenses by category and prior year	Dépenses par catégorie et année précédente	Uitgaven per categorie en vorig jaar
+Project budgets	Budgets de projet	Projectbudgetten
+Shared with book members across all years. Choose the transaction year to assign expenses.	Partagé avec les membres du livre sur toutes les années. Choisis l’année de transaction pour attribuer les dépenses.	Gedeeld met boekleden over alle jaren. Kies het boekingsjaar om uitgaven toe te wijzen.
+Budget (€)	Budget (€)	Budget (€)
+New project	Nouveau projet	Nieuw project
+Assignment	Attribution	Toewijzing
+No project	Aucun projet	Geen project
+Save assignment	Enregistrer l’attribution	Toewijzing opslaan
+Match purchases	Rapprocher les achats	Aankopen koppelen
+Same amount within three days. Check the transaction description before confirming.	Même montant à trois jours près. Vérifie le libellé de la transaction avant de confirmer.	Zelfde bedrag binnen drie dagen. Controleer de omschrijving van de transactie voordat je bevestigt.
+Bank matches	Correspondances bancaires	Bankkoppelingen
+Choose match	Choisir la correspondance	Koppeling kiezen
+Confirming replaces the separate shopping entry with the bank transaction.	La confirmation remplace l’écriture d’achat séparée par la transaction bancaire.	Bevestigen vervangt de losse boodschappenboeking door de banktransactie.
+Confirm match	Confirmer la correspondance	Koppeling bevestigen
+Post as expense	Comptabiliser en dépense	Als uitgave boeken
+Unlink and keep entry	Dissocier et garder l’écriture	Ontkoppelen en boeking behouden
+Receipts, scanner and prices	Tickets, scanner et prix	Bonnen, scanner en prijzen
+Counts and movements	Inventaires et mouvements	Tellingen en bewegingen
+Weekly menu and vote	Menu de la semaine et vote	Weekmenu en stemming
+Batch import and export	Import et export groupés	Meervoudig importeren en exporteren
+Appliance costs and files	Coûts et documents des appareils	Apparaatkosten en bestanden
+Year comparison, projects and receipts	Comparaison annuelle, projets et justificatifs	Jaarvergelijking, projecten en bonnen
+Not specified	Non précisé	Niet opgegeven
+Estimate	Estimation	Schatting
+Product label	Étiquette du produit	Productetiket
+Recipe source	Source de la recette	Receptbron
+Allergen declarations	Déclarations d’allergènes	Allergeneninformatie
+Enter known declarations only. An empty selection does not mean allergen-free.	Indique uniquement les déclarations connues. Une sélection vide ne signifie pas sans allergènes.	Vul alleen bekende informatie in. Een lege selectie betekent niet allergeenvrij.
+Contains	Contient	Bevat
+May contain	Peut contenir	Kan bevatten
+Source / note	Source / remarque	Bron / opmerking
+Household rating	Note du foyer	Beoordeling van het huishouden
+Unrated	Non noté	Niet beoordeeld
+Cookbooks, tags and rating	Livres de recettes, étiquettes et note	Kookboeken, tags en beoordeling
+Shared recipe comment	Commentaire partagé sur la recette	Gedeelde receptopmerking
+Estimated cost of original recipe (€)	Coût estimé de la recette d’origine (€)	Geschatte kosten van het originele recept (€)
+Want to cook	À cuisiner	Wil ik koken
+Cooked on (YYYY-MM-DD, comma)	Cuisiné le (AAAA-MM-JJ, virgule)	Gekookt op (JJJJ-MM-DD, komma)
+Nutrition data source	Source des valeurs nutritionnelles	Bron van voedingswaarden
+Source reference	Référence de la source	Bronvermelding
+Structure ingredients	Structurer les ingrédients	Ingrediënten structureren
+Ingredient	Ingrédient	Ingrediënt
+Remove ingredient	Retirer l’ingrédient	Ingrediënt verwijderen
+Food catalog	Catalogue d’aliments	Voedingscatalogus
+Link unavailable	Lien indisponible	Koppeling niet beschikbaar
+Group, steps and options	Groupe, étapes et options	Groep, stappen en opties
+Cooking steps (numbers, comma)	Étapes de préparation (numéros, virgule)	Bereidingsstappen (nummers, komma)
+Structured ingredients	Ingrédients structurés	Gestructureerde ingrediënten
+Text mode	Mode texte	Tekstmodus
+Enter amounts without grouping separators. Only unambiguous units are matched to stock.	Saisis les quantités sans séparateur de milliers. Seules les unités sans ambiguïté sont rapprochées du stock.	Voer hoeveelheden in zonder scheidingstekens voor duizendtallen. Alleen eenduidige eenheden worden aan voorraad gekoppeld.
++ Ingredient	+ Ingrédient	+ Ingrediënt
+Use text mode? Structured fields will be flattened to text.	Utiliser le mode texte ? Les champs structurés seront convertis en texte.	Tekstmodus gebruiken? Gestructureerde velden worden omgezet naar tekst.
+Maximum 200 ingredients.	200 ingrédients au maximum.	Maximaal 200 ingrediënten.
+Alternative:	Alternative :	Alternatief:
+Staple	Produit de base	Basisproduct
+Ingredients for this step	Ingrédients pour cette étape	Ingrediënten voor deze stap
+Allergen declarations may be incomplete. Check ingredients and product labels yourself.	Les déclarations d’allergènes peuvent être incomplètes. Vérifie toi-même les ingrédients et les étiquettes.	Allergeneninformatie kan onvolledig zijn. Controleer ingrediënten en etiketten zelf.
+Last cooked	Dernière préparation	Laatst gekookt
+cooking days	jours de cuisine	kookdagen
+More filters & cookbooks	Plus de filtres et livres de recettes	Meer filters en kookboeken
+Tag	Étiquette	Tag
+Cookbook	Livre de recettes	Kookboek
+Minimum rating	Note minimale	Minimale beoordeling
+Maximum total time	Durée totale maximale	Maximale totale tijd
+Sort	Trier	Sorteren
+Rating	Note	Beoordeling
+Cooking time	Temps de cuisson	Kooktijd
+Recently cooked	Cuisiné récemment	Onlangs gekookt
+Duplicates	Doublons	Duplicaten
+Possible duplicates	Doublons possibles	Mogelijke duplicaten
+Planning rules	Règles de planification	Planningsregels
+Max cooking time (min, 0 = any)	Temps de cuisson max. (min, 0 = libre)	Max. kooktijd (min, 0 = maakt niet uit)
+Max repeats per week	Répétitions max. par semaine	Max. herhalingen per week
+Estimated weekly budget (€; 0 = any)	Budget hebdomadaire estimé (€ ; 0 = libre)	Geschat weekbudget (€; 0 = maakt niet uit)
+Budget uses your own recipe cost estimates. Existing meals with unknown costs block budget-constrained suggestions.	Le budget utilise tes propres estimations de coût des recettes. Les repas existants au coût inconnu bloquent les suggestions limitées par le budget.	Het budget gebruikt je eigen kostenschattingen van recepten. Bestaande maaltijden met onbekende kosten blokkeren suggesties binnen het budget.
+Skip days when selected people are absent	Ignorer les jours où les personnes choisies sont absentes	Dagen overslaan als gekozen personen afwezig zijn
+Vacation days stay free. Weekday rules override the general time limit.	Les jours de vacances restent libres. Les règles par jour priment sur la limite de temps générale.	Vakantiedagen blijven vrij. Regels per weekdag gaan voor de algemene tijdslimiet.
+Max minutes (0 = default)	Minutes max. (0 = par défaut)	Max. minuten (0 = standaard)
+Meal moved. Save to confirm.	Repas déplacé. Enregistre pour confirmer.	Maaltijd verplaatst. Sla op om te bevestigen.
+Statistics not loaded yet.	Statistiques pas encore chargées.	Statistieken nog niet geladen.
+Total recipes	Total des recettes	Totaal recepten
+Recipes cooked	Recettes cuisinées	Gekookte recepten
+Recorded recipe cooking days	Jours de cuisine enregistrés	Vastgelegde kookdagen
+Only recorded cooking dates for existing recipes. Different recipes on the same day count separately.	Uniquement les dates de cuisine enregistrées pour les recettes existantes. Plusieurs recettes le même jour comptent séparément.	Alleen vastgelegde kookdatums van bestaande recepten. Verschillende recepten op dezelfde dag tellen apart.
+Most cooked	Les plus cuisinées	Meest gekookt
+Shopping statistics	Statistiques des courses	Boodschappenstatistieken
+Only items retained in the selected list. Removed items and actual spending are not tracked.	Uniquement les articles conservés dans la liste choisie. Les articles supprimés et les dépenses réelles ne sont pas suivis.	Alleen artikelen die in de gekozen lijst staan. Verwijderde artikelen en werkelijke uitgaven worden niet bijgehouden.
+items linked to recipes	articles liés à des recettes	artikelen gekoppeld aan recepten
+Cooking statistics	Statistiques de cuisine	Kookstatistieken
+Smart cookbooks & bulk editing	Livres de recettes intelligents et modification groupée	Slimme kookboeken en bulkbewerking
+New smart cookbook	Nouveau livre de recettes intelligent	Nieuw slim kookboek
+Save current filters	Enregistrer les filtres actuels	Huidige filters opslaan
+Delete cookbook:	Supprimer le livre de recettes :	Kookboek verwijderen:
+End selection	Terminer la sélection	Selectie beëindigen
+Select recipes	Sélectionner des recettes	Recepten selecteren
+Field	Champ	Veld
+Tags	Étiquettes	Tags
+Categories	Catégories	Categorieën
+Cookbooks	Livres de recettes	Kookboeken
+selected	sélectionnés	geselecteerd
+Select this page	Sélectionner cette page	Deze pagina selecteren
+Edit selected	Modifier la sélection	Selectie bewerken
+Print cookbook / PDF	Imprimer le livre de recettes / PDF	Kookboek afdrukken / pdf
+Alltagshub cookbook	Livre de recettes Alltagshub	Alltagshub-kookboek
+Cookbook name required.	Nom du livre de recettes requis.	Naam van kookboek vereist.
+Delete smart cookbook? Recipes remain.	Supprimer le livre de recettes intelligent ? Les recettes sont conservées.	Slim kookboek verwijderen? Recepten blijven bestaan.
+Select recipes and values.	Sélectionne des recettes et des valeurs.	Kies recepten en waarden.
+recipes? Existing assignments are preserved.	recettes ? Les attributions existantes sont conservées.	recepten? Bestaande toewijzingen blijven behouden.
+Print window blocked.	Fenêtre d’impression bloquée.	Afdrukvenster geblokkeerd.
+Recipe library changed.	La bibliothèque de recettes a changé.	Receptenbibliotheek is gewijzigd.
+Foods & aliases	Aliments et alias	Voedingsmiddelen en aliassen
+Only link genuinely equivalent foods. Stock lots and expiry dates are preserved.	Ne relie que des aliments réellement équivalents. Les lots de stock et les dates de péremption sont conservés.	Koppel alleen echt gelijkwaardige voedingsmiddelen. Voorraadpartijen en vervaldatums blijven behouden.
+Select food	Choisir un aliment	Voedingsmiddel kiezen
+Aliases (comma)	Alias (virgule)	Aliassen (komma)
+Save food	Enregistrer l’aliment	Voedingsmiddel opslaan
+Merge into	Fusionner avec	Samenvoegen met
+Choose target	Choisir la cible	Doel kiezen
+Merge	Fusionner	Samenvoegen
+Name required.	Nom requis.	Naam vereist.
+Merge equivalent foods? References are remapped; stock lots remain.	Fusionner des aliments équivalents ? Les références sont réassociées ; les lots de stock restent.	Gelijkwaardige voedingsmiddelen samenvoegen? Verwijzingen worden omgezet; voorraadpartijen blijven.
+Source:	Source :	Bron:
+Not independently verified	Non vérifié de manière indépendante	Niet onafhankelijk gecontroleerd
+Per serving · Original recipe · Selected servings	Par portion · Recette d’origine · Portions choisies	Per portie · Origineel recept · Gekozen porties
+Step images and notes	Images et remarques des étapes	Stapafbeeldingen en notities
+Step number	Numéro d’étape	Stapnummer
+Recipe image	Image de la recette	Receptafbeelding
+No image	Aucune image	Geen afbeelding
+Image	Image	Afbeelding
++ Step detail	+ Détail d’étape	+ Stapdetail
+Add more cooking instructions first.	Ajoute d’abord d’autres instructions de préparation.	Voeg eerst meer bereidingsinstructies toe.
+Note:	Remarque :	Notitie:
+Month view	Vue mensuelle	Maandweergave
+Week view	Vue hebdomadaire	Weekweergave
+Open week:	Ouvrir la semaine :	Week openen:
+Outside planning range	Hors de la période de planification	Buiten planningsbereik
+Not fully loaded	Pas entièrement chargé	Niet volledig geladen
+No meal	Aucun repas	Geen maaltijd
+Choose a day to edit its week.	Choisis un jour pour modifier sa semaine.	Kies een dag om die week te bewerken.
+Loading month …	Chargement du mois …	Maand laden …
+Some weeks or external calendars could not be fully loaded.	Certaines semaines ou certains calendriers externes n’ont pas pu être entièrement chargés.	Sommige weken of externe agenda’s konden niet volledig worden geladen.
+My cooking journal	Mon carnet de cuisine	Mijn kookdagboek
+Visible only to your signed-in account. Not part of shared recipes or household backups.	Visible uniquement par ton compte connecté. Ne fait pas partie des recettes partagées ni des sauvegardes du foyer.	Alleen zichtbaar voor je ingelogde account. Geen deel van gedeelde recepten of back-ups van het huishouden.
+Show notes	Afficher les remarques	Notities tonen
++ Cooking note	+ Note de cuisine	+ Kooknotitie
+No personal cooking notes yet.	Pas encore de notes de cuisine personnelles.	Nog geen persoonlijke kooknotities.
+Delete personal cooking note?	Supprimer la note de cuisine personnelle ?	Persoonlijke kooknotitie verwijderen?
+What worked well? What would you change next time?	Qu’est-ce qui a bien marché ? Que changerais-tu la prochaine fois ?	Wat ging goed? Wat zou je de volgende keer anders doen?
+Personal cooking note	Note de cuisine personnelle	Persoonlijke kooknotitie
+Maximum 4000 characters.	4000 caractères au maximum.	Maximaal 4000 tekens.
+Pantry consumption	Consommation des réserves	Voorraadverbruik
+Review the actual stock lots before deducting. No automatic deduction.	Vérifie les lots de stock réels avant de déduire. Aucune déduction automatique.	Controleer de echte voorraadpartijen voordat je afboekt. Er wordt niets automatisch afgeboekt.
+Review consumption	Vérifier la consommation	Verbruik controleren
+Ingredients for	Ingrédients pour	Ingrediënten voor
+No unambiguous matching stock.	Aucun stock correspondant sans ambiguïté.	Geen eenduidig passende voorraad.
+Not in stock:	Pas en stock :	Niet op voorraad:
+Record cooking & deduct selection	Enregistrer la cuisine et déduire la sélection	Koken vastleggen en selectie afboeken
+Confirm original servings first.	Confirme d’abord les portions d’origine.	Bevestig eerst het oorspronkelijke aantal porties.
+Select at least one stock lot.	Choisis au moins un lot de stock.	Kies minstens één voorraadpartij.
+Deduct these quantities and record cooking?	Déduire ces quantités et enregistrer la cuisine ?	Deze hoeveelheden afboeken en koken vastleggen?
+Cook fresh	Cuisiner frais	Vers koken
+Linked leftover meal (check date)	Repas de restes lié (vérifier la date)	Gekoppelde restmaaltijd (datum controleren)
+Leftovers / batch cooking	Restes / cuisine en lot	Restjes / voorkoken
+Ingredients are accounted for in the original meal. Check storage and food safety yourself.	Les ingrédients sont comptés dans le repas d’origine. Vérifie toi-même la conservation et la sécurité alimentaire.	Ingrediënten zijn meegerekend in de oorspronkelijke maaltijd. Controleer bewaren en voedselveiligheid zelf.
+Extra servings to prepare	Portions supplémentaires à préparer	Extra porties om te bereiden
+Leftover meal	Repas de restes	Restmaaltijd
+Batch extra:	Supplément en lot :	Extra voorgekookt:
+Home Assistant – devices and actions	Home Assistant : appareils et actions	Home Assistant: apparaten en acties
+Devices are read-only. Actions require confirmation every time.	Les appareils sont en lecture seule. Chaque action demande une confirmation.	Apparaten zijn alleen-lezen. Acties vragen elke keer om bevestiging.
+Scripts / automations	Scripts / automatisations	Scripts / automatiseringen
+Kitchen devices	Appareils de cuisine	Keukenapparaten
+Label	Libellé	Label
+Kitchen devices & HA actions	Appareils de cuisine et actions HA	Keukenapparaten en HA-acties
+Execute HA action?	Exécuter l’action HA ?	HA-actie uitvoeren?
+HA action executed.	Action HA exécutée.	HA-actie uitgevoerd.
+Aisle order	Ordre des rayons	Volgorde van gangpaden
+List order	Ordre de la liste	Lijstvolgorde
+Set the shopping category order for each supermarket.	Définis l’ordre des catégories pour chaque supermarché.	Stel per supermarkt de volgorde van categorieën in.
+Supermarket	Supermarché	Supermarkt
+No supermarket profiles yet.	Pas encore de profils de supermarché.	Nog geen supermarktprofielen.
++ Supermarket	+ Supermarché	+ Supermarkt
+Arrival reminder	Rappel à l’arrivée	Herinnering bij aankomst
+Not enabled	Non activé	Niet ingeschakeld
+Configure zone and recipient	Configurer la zone et le destinataire	Zone en ontvanger instellen
+Save or discard your settings first.	Enregistre ou abandonne d’abord tes réglages.	Sla je instellingen eerst op of verwerp ze.
+Supermarket name	Nom du supermarché	Naam van supermarkt
+Rename supermarket	Renommer le supermarché	Supermarkt hernoemen
+Add supermarket	Ajouter un supermarché	Supermarkt toevoegen
+Delete supermarket profile?	Supprimer le profil du supermarché ?	Supermarktprofiel verwijderen?
+HA zone entity (e.g. zone.supermarket). Leave blank to disable.	Entité de zone HA (p. ex. zone.supermarket). Laisse vide pour désactiver.	HA-zone-entiteit (bijv. zone.supermarket). Laat leeg om uit te schakelen.
+HA zone	Zone HA	HA-zone
+Name of person with mobile reminders enabled:	Nom de la personne dont les rappels mobiles sont activés :	Naam van persoon met mobiele herinneringen:
+Choose recipient	Choisir le destinataire	Ontvanger kiezen
+Recipient not unique.	Destinataire ambigu.	Ontvanger niet eenduidig.
+Which shopping list should trigger the arrival reminder?	Quelle liste de courses doit déclencher le rappel à l’arrivée ?	Welke boodschappenlijst start de herinnering bij aankomst?
+Choose shopping list	Choisir la liste de courses	Boodschappenlijst kiezen
+Remind about open items on this list once daily on entering the zone?	Rappeler les articles à acheter de cette liste une fois par jour en entrant dans la zone ?	Eén keer per dag herinneren aan open artikelen op deze lijst bij het binnenkomen van de zone?
+Feeding	Repas	Voeren
+Vet appointment	Rendez-vous chez le vétérinaire	Afspraak bij dierenarts
+Vaccination	Vaccination	Vaccinatie
+Medication	Médicament	Medicatie
+Care log	Journal de soins	Verzorgingslogboek
+For authorized household members only. Record medication only according to your veterinarian’s instructions.	Réservé aux membres autorisés du foyer. N’enregistre les médicaments que selon les instructions de ton vétérinaire.	Alleen voor toegestane gezinsleden. Leg medicatie alleen vast volgens de instructies van je dierenarts.
+Caregiver	Soignant	Verzorger
+Add care entry	Ajouter une entrée de soins	Verzorging toevoegen
+Spare parts and consumables	Pièces de rechange et consommables	Reserveonderdelen en verbruiksartikelen
+Minimum stock	Stock minimum	Minimumvoorraad
+Add spare part	Ajouter une pièce de rechange	Reserveonderdeel toevoegen
+Check the name and stock quantities.	Vérifie le nom et les quantités en stock.	Controleer naam en voorraadhoeveelheden.
+QR/NFC reference	Référence QR/NFC	QR/NFC-referentie
+minimum stock	stock minimum	minimumvoorraad
+Plan care reminder	Planifier un rappel de soins	Verzorgingsherinnering plannen
+Read NFC tag	Lire la puce NFC	NFC-tag lezen
+NFC unavailable. Enter the reference in search.	NFC indisponible. Saisis la référence dans la recherche.	NFC niet beschikbaar. Voer de referentie in bij zoeken.
+Read QR code from image	Lire le code QR depuis une image	QR-code uit afbeelding lezen
+QR code unreadable. Enter the reference manually.	Code QR illisible. Saisis la référence à la main.	QR-code onleesbaar. Voer de referentie handmatig in.
+Reminders follow your own schedule. Follow your veterinarian’s medication instructions.	Les rappels suivent ton propre planning. Respecte les instructions de ton vétérinaire pour les médicaments.	Herinneringen volgen je eigen schema. Volg de medicatie-instructies van je dierenarts.
+Time	Heure	Tijd
+One-time imports with preview. Credentials are not stored.	Imports ponctuels avec aperçu. Les identifiants ne sont pas enregistrés.	Eenmalige imports met voorbeeld. Inloggegevens worden niet opgeslagen.
+Read-only access. Review the preview before importing.	Accès en lecture seule. Vérifie l’aperçu avant d’importer.	Alleen-lezen toegang. Controleer het voorbeeld voor het importeren.
+Server URL (HTTPS)	URL du serveur (HTTPS)	Server-URL (HTTPS)
+Updated	Mis à jour	Bijgewerkt
+Unchanged	Inchangé	Ongewijzigd
+Missing upstream	Absent à la source	Ontbreekt bij de bron
+Duplicate source IDs	Identifiants source en double	Dubbele bron-ID’s
+Fetch preview	Récupérer l’aperçu	Voorbeeld ophalen
+Connect to this server?	Se connecter à ce serveur ?	Verbinden met deze server?
+Import preview failed. Check connection and token.	Échec de l’aperçu d’import. Vérifie la connexion et le jeton.	Importvoorbeeld mislukt. Controleer verbinding en token.
+Could not import	Import impossible	Kon niet importeren
+Conflicts (left unchanged)	Conflits (laissés inchangés)	Conflicten (ongewijzigd gelaten)
+Confirm import	Confirmer l’import	Import bevestigen
+Apply this preview now?	Appliquer cet aperçu maintenant ?	Dit voorbeeld nu toepassen?
+Import applied.	Import appliqué.	Import toegepast.
+Preview expired or data changed. Fetch a new preview.	Aperçu expiré ou données modifiées. Récupère un nouvel aperçu.	Voorbeeld verlopen of gegevens gewijzigd. Haal een nieuw voorbeeld op.
+Automatic settings backups	Sauvegardes automatiques des réglages	Automatische back-ups van instellingen
+Local backups every twelve hours. Household records, private profiles, passwords and PINs are not included.	Sauvegardes locales toutes les douze heures. Les données du foyer, profils privés, mots de passe et codes PIN ne sont pas inclus.	Lokale back-ups elke twaalf uur. Huishoudgegevens, privéprofielen, wachtwoorden en pincodes zitten er niet in.
+Could not process backup. Check access and reload the history.	Impossible de traiter la sauvegarde. Vérifie l’accès et recharge l’historique.	Back-up kon niet worden verwerkt. Controleer toegang en laad de geschiedenis opnieuw.
+Load backup history	Charger l’historique des sauvegardes	Back-upgeschiedenis laden
+Invalid settings file.	Fichier de réglages non valide.	Ongeldig instellingenbestand.
+Inspect downloaded settings	Examiner les réglages téléchargés	Gedownloade instellingen bekijken
+Snapshots to keep	Sauvegardes à conserver	Te bewaren momentopnamen
+Save retention	Enregistrer la conservation	Bewaartermijn opslaan
+Change retention? Older backups may be removed.	Modifier la conservation ? Des sauvegardes plus anciennes peuvent être supprimées.	Bewaartermijn wijzigen? Oudere back-ups kunnen worden verwijderd.
+Back up now	Sauvegarder maintenant	Nu back-up maken
+Unknown date	Date inconnue	Onbekende datum
+Download	Télécharger	Downloaden
+Download an unencrypted settings backup?	Télécharger une sauvegarde des réglages non chiffrée ?	Een onversleutelde back-up van instellingen downloaden?
+Review changes	Vérifier les modifications	Wijzigingen controleren
+Review restore	Vérifier la restauration	Herstel controleren
+Setup completed	Configuration terminée	Instellen voltooid
+Vacation mode	Mode vacances	Vakantiemodus
+Vacations	Vacances	Vakanties
+Progress hub	Centre de progression	Voortgangscentrum
+Region	Région	Regio
+School holidays	Vacances scolaires	Schoolvakanties
+HA lists	Listes HA	HA-lijsten
+Wall display idle time	Délai d’inactivité du mode mural	Inactiviteitstijd van wandmodus
+Night mode	Mode nuit	Nachtmodus
+Wall display tasks	Tâches du mode mural	Taken in wandmodus
+Wall display calendar	Calendrier du mode mural	Agenda in wandmodus
+Wall display meals	Repas du mode mural	Maaltijden in wandmodus
+Wall display shopping	Courses du mode mural	Boodschappen in wandmodus
+Wall display weather	Météo du mode mural	Weer in wandmodus
+Weather forecast	Prévisions météo	Weersverwachting
+People without tasks	Personnes sans tâches	Personen zonder taken
+Wall display profiles	Profils du mode mural	Profielen voor wandmodus
+Wall display accessibility	Accessibilité du mode mural	Toegankelijkheid van wandmodus
+Current:	Actuel :	Huidig:
+After restore:	Après restauration :	Na herstel:
+No differences.	Aucune différence.	Geen verschillen.
+Restore settings	Restaurer les réglages	Instellingen herstellen
+Save or discard your pending settings first.	Enregistre ou abandonne d’abord tes réglages en cours.	Sla je openstaande instellingen eerst op of verwerp ze.
+Restore settings? The current settings will be backed up first.	Restaurer les réglages ? Les réglages actuels seront sauvegardés d’abord.	Instellingen herstellen? Eerst wordt een back-up van de huidige instellingen gemaakt.
+Settings restored.	Réglages restaurés.	Instellingen hersteld.
+Discard preview	Abandonner l’aperçu	Voorbeeld verwerpen
+Back up personal layout	Sauvegarder la disposition personnelle	Persoonlijke indeling back-uppen
+For your account only. The file may contain personal widget notes.	Uniquement pour ton compte. Le fichier peut contenir des notes personnelles de widgets.	Alleen voor jouw account. Het bestand kan persoonlijke widgetnotities bevatten.
+Save or discard your pending changes first.	Enregistre ou abandonne d’abord tes modifications en cours.	Sla je openstaande wijzigingen eerst op of verwerp ze.
+Could not process layout. Check file and account.	Impossible de traiter la disposition. Vérifie le fichier et le compte.	Indeling kon niet worden verwerkt. Controleer bestand en account.
+Download layout	Télécharger la disposition	Indeling downloaden
+Download an unencrypted personal layout?	Télécharger une disposition personnelle non chiffrée ?	Een onversleutelde persoonlijke indeling downloaden?
+Load automatic history	Charger l’historique automatique	Automatische geschiedenis laden
+No automatic backup yet.	Pas encore de sauvegarde automatique.	Nog geen automatische back-up.
+Inspect layout	Examiner la disposition	Indeling bekijken
+Order	Ordre	Volgorde
+Visible widgets	Widgets visibles	Zichtbare widgets
+Person filter	Filtre de personne	Personenfilter
+Start page	Page d’accueil	Startpagina
+Calendar selection	Sélection des calendriers	Agendakeuze
+Widget layouts	Dispositions des widgets	Widgetindelingen
+Page layouts	Dispositions des pages	Paginaindelingen
+Custom pages	Pages personnalisées	Eigen pagina’s
+Restore layout	Restaurer la disposition	Indeling herstellen
+Replace your personal layout?	Remplacer ta disposition personnelle ?	Je persoonlijke indeling vervangen?
+Layout restored.	Disposition restaurée.	Indeling hersteld.
+Absolute sensor threshold	Seuil absolu du capteur	Absolute sensordrempel
+At or above	Égal ou supérieur	Op of boven
+At or below	Égal ou inférieur	Op of onder
+Threshold	Seuil	Drempel
+Sensor unit (exact)	Unité du capteur (exacte)	Sensoreenheid (exact)
+Only matching units trigger. Counter interval must be 0.	Seules les unités correspondantes déclenchent. L’intervalle de compteur doit être 0.	Alleen passende eenheden starten iets. Het tellerinterval moet 0 zijn.
+Suggestion from recent service intervals:	Suggestion basée sur les derniers intervalles d’entretien :	Suggestie op basis van recente service-intervallen:
+Use interval	Utiliser l’intervalle	Interval gebruiken
+Submitted for approval.	Envoyé pour validation.	Ter goedkeuring ingediend.
+Task saved. Unscheduled tasks are available under All tasks.	Tâche enregistrée. Les tâches non planifiées se trouvent sous Toutes les tâches.	Taak opgeslagen. Niet ingeplande taken staan onder Alle taken.
+Archive all older open tasks for this month? Nothing will be deleted.	Archiver toutes les anciennes tâches à faire de ce mois ? Rien ne sera supprimé.	Alle oudere open taken van deze maand archiveren? Er wordt niets verwijderd.
+Restore archived tasks for this month?	Restaurer les tâches archivées de ce mois ?	Gearchiveerde taken van deze maand herstellen?
+Skip this occurrence?	Passer cette occurrence ?	Deze keer overslaan?
+Choose rooms	Choisir les pièces	Ruimtes kiezen
+Choose a starting focus. Tasks and calendar remain available; shopping and maintenance, kitchen or family profiles are added as appropriate. No sample data is written to your household.	Choisis un point de départ. Les tâches et le calendrier restent disponibles ; courses et entretien, cuisine ou profils familiaux sont ajoutés selon le cas. Aucune donnée d’exemple n’est écrite dans ton foyer.	Kies een startpunt. Taken en agenda blijven beschikbaar; boodschappen en onderhoud, keuken of gezinsprofielen worden waar nodig toegevoegd. Er worden geen voorbeeldgegevens in je huishouden geschreven.
+All people	Toutes les personnes	Alle personen
+Reward world	Univers des récompenses	Beloningswereld
+Complete all sample tasks due today or create new ones.	Termine toutes les tâches d’exemple prévues aujourd’hui ou crées-en de nouvelles.	Rond alle voorbeeldtaken voor vandaag af of maak nieuwe.
+Three people share the week; Mia takes smaller tasks.	Trois personnes se partagent la semaine ; Mia prend les petites tâches.	Drie personen verdelen de week; Mia neemt kleinere taken.
+All tasks today	Toutes les tâches du jour	Alle taken vandaag
+Sample data	Données d’exemple	Voorbeeldgegevens
+Quarters	Trimestres	Kwartalen
+Repeat every	Répéter tous les	Herhalen elke
+When overdue	En cas de retard	Bij achterstand
+Keep open	Garder à faire	Open houden
+Redistribute	Redistribuer	Opnieuw verdelen
+Only the sample data changes.	Seules les données d’exemple changent.	Alleen de voorbeeldgegevens veranderen.
+Confirm stock review	Confirmer le contrôle du stock	Voorraadcontrole bevestigen
+Cooked	Cuisiné	Gekookt
+Gamification mode (demo)	Mode ludique (démo)	Spelmodus (demo)
+Vacation & absence	Vacances et absence	Vakantie en afwezigheid
+Whole family	Toute la famille	Hele gezin
+Add absence	Ajouter une absence	Afwezigheid toevoegen
+Missions and weekly progress	Missions et progression de la semaine	Missies en weekvoortgang
+Weekly Hubits	Hubits de la semaine	Hubits per week
+Completed missions	Missions terminées	Voltooide missies
+Sample stock review confirmed.	Contrôle du stock d’exemple confirmé.	Voorbeeldvoorraadcontrole bevestigd.
+Cooking activity recorded.	Séance de cuisine enregistrée.	Kookmoment vastgelegd.
+Missions:	Missions :	Missies:
+shopping items,	articles de courses,	boodschappen,
+Tidy up together	Ranger ensemble	Samen opruimen
+Yearly overview	Vue annuelle	Jaaroverzicht
+My reward world	Mon univers des récompenses	Mijn beloningswereld
+Available reward points	Points de récompense disponibles	Beschikbare beloningspunten
+Sample absence saved.	Absence d’exemple enregistrée.	Voorbeeldafwezigheid opgeslagen.
+Choose a valid range.	Choisis une période valide.	Kies een geldige periode.
+Enter a name and date.	Saisis un nom et une date.	Voer een naam en datum in.
+Sample task saved.	Tâche d’exemple enregistrée.	Voorbeeldtaak opgeslagen.
+Offline storage is not fully available. Please check the list.	Le stockage hors ligne n’est pas entièrement disponible. Vérifie la liste.	Offline opslag is niet volledig beschikbaar. Controleer de lijst.
+Shopping changes await synchronization.	Des modifications de courses attendent la synchronisation.	Boodschappenwijzigingen wachten op synchronisatie.
+Not applied. Check the list and reapply missing changes.	Non appliqué. Vérifie la liste et réapplique les modifications manquantes.	Niet toegepast. Controleer de lijst en pas ontbrekende wijzigingen opnieuw toe.
+Dismiss notices	Masquer les avis	Meldingen sluiten
+From recipe:	Depuis la recette :	Uit recept:
+Direct HA list. Changes affect the selected list immediately; no copy or synchronization.	Liste HA directe. Les modifications s’appliquent immédiatement à la liste choisie ; pas de copie ni de synchronisation.	Directe HA-lijst. Wijzigingen gelden meteen voor de gekozen lijst; geen kopie of synchronisatie.
+Confirm inventory review	Confirmer le contrôle de l’inventaire	Inventariscontrole bevestigen
+Storage type	Type de conservation	Bewaarsoort
+Ambient	Température ambiante	Kamertemperatuur
+Total stock (date-adjusted)	Stock total (ajusté aux dates)	Totale voorraad (gecorrigeerd naar datum)
+Frozen on	Congelé le	Ingevroren op
+Thaw reminder	Rappel de décongélation	Ontdooiherinnering
+Thaw reminder created.	Rappel de décongélation créé.	Ontdooiherinnering gemaakt.
+Which stock did you review?	Quel stock as-tu vérifié ?	Welke voorraad heb je gecontroleerd?
+All locations	Tous les emplacements	Alle locaties
+Thaw reminder date (YYYY-MM-DD)	Date du rappel de décongélation (AAAA-MM-JJ)	Datum ontdooiherinnering (JJJJ-MM-DD)
+Time (HH:MM)	Heure (HH:MM)	Tijd (UU:MM)
+Optional note	Remarque facultative	Optionele notitie
+Create reminder	Créer un rappel	Herinnering maken
+each	chacun	per stuk
+Check number format	Vérifier le format du nombre	Getalnotatie controleren
+This amount is not scaled until its interpretation is confirmed.	Cette quantité n’est pas recalculée tant que son interprétation n’est pas confirmée.	Deze hoeveelheid wordt pas omgerekend als de betekenis is bevestigd.
+Edit as a grouped number	Modifier comme nombre avec séparateurs	Bewerken als getal met scheidingstekens
+Edit as a decimal	Modifier comme nombre décimal	Bewerken als decimaal getal
+Record as cooked	Enregistrer comme cuisiné	Als gekookt vastleggen
+Confirm ambiguous ingredient amounts and save the recipe first.	Confirme d’abord les quantités ambiguës et enregistre la recette.	Bevestig eerst onduidelijke hoeveelheden en sla het recept op.
+Select ingredients. Available stock has been considered.	Choisis les ingrédients. Le stock disponible a été pris en compte.	Kies ingrediënten. Er is rekening gehouden met beschikbare voorraad.
+items in stock.	articles en stock.	artikelen op voorraad.
+Shopping preview	Aperçu des courses	Boodschappenvoorbeeld
+Add selected	Ajouter la sélection	Selectie toevoegen
+Share internal recipe link	Partager le lien interne de la recette	Interne receptlink delen
+Print / PDF	Imprimer / PDF	Afdrukken / pdf
+Original:	Original :	Origineel:
+Mela, Paprika or Tandoor	Mela, Paprika ou Tandoor	Mela, Paprika of Tandoor
+Paste recipe text	Coller le texte de la recette	Recepttekst plakken
+Import shared recipe	Importer une recette partagée	Gedeeld recept importeren
+Import cooking video	Importer une vidéo de cuisine	Kookvideo importeren
+Paste recipe text with headings such as Ingredients and Instructions. The draft stays local until saved.	Colle le texte de la recette avec des titres comme Ingrédients et Préparation. Le brouillon reste local jusqu’à l’enregistrement.	Plak recepttekst met kopjes zoals Ingrediënten en Bereiding. Het concept blijft lokaal tot je het opslaat.
+Recipe from text	Recette à partir d’un texte	Recept uit tekst
+Recipe text	Texte de la recette	Recepttekst
+Review the draft and save.	Vérifie le brouillon et enregistre.	Controleer het concept en sla op.
+Review and paste shared recipe text or a public HTTPS link.	Vérifie et colle le texte d’une recette partagée ou un lien HTTPS public.	Controleer en plak gedeelde recepttekst of een openbare HTTPS-link.
+Shared recipe	Recette partagée	Gedeeld recept
+Public HTTPS cooking-video URL. No sign-in or video upload.	URL HTTPS publique d’une vidéo de cuisine. Sans connexion ni envoi de vidéo.	Openbare HTTPS-URL van een kookvideo. Geen inloggen of video-upload.
+Load metadata	Charger les métadonnées	Metadata laden
+Public HTTPS URL required.	URL HTTPS publique requise.	Openbare HTTPS-URL vereist.
+Review available video description and paste a transcript with ingredients and instructions if needed. No ingredients are invented.	Vérifie la description de la vidéo et colle si besoin une transcription avec ingrédients et préparation. Aucun ingrédient n’est inventé.	Bekijk de beschikbare videobeschrijving en plak zo nodig een transcript met ingrediënten en bereiding. Er worden geen ingrediënten verzonnen.
+Cooking video – recipe text	Vidéo de cuisine : texte de la recette	Kookvideo: recepttekst
+Video recipe draft: verify ingredients, servings and steps.	Brouillon de recette vidéo : vérifie les ingrédients, les portions et les étapes.	Concept van videorecept: controleer ingrediënten, porties en stappen.
+Internal recipe link copied. Sign-in and permission required.	Lien interne de la recette copié. Connexion et autorisation requises.	Interne receptlink gekopieerd. Inloggen en toestemming vereist.
+For signed-in, authorized household members only.	Réservé aux membres du foyer connectés et autorisés.	Alleen voor ingelogde, toegestane gezinsleden.
+Recipe link	Lien de la recette	Receptlink
+Recipe text exceeds the 48,000 character limit.	Le texte de la recette dépasse la limite de 48 000 caractères.	Recepttekst overschrijdt de limiet van 48.000 tekens.
+Number format updated. Review and save the recipe.	Format du nombre mis à jour. Vérifie et enregistre la recette.	Getalnotatie bijgewerkt. Controleer en sla het recept op.
+Enable reward world	Activer l’univers des récompenses	Beloningswereld inschakelen
+Enter an amount and reason.	Saisis un montant et un motif.	Voer een aantal en reden in.
+Adjust points?	Ajuster les points ?	Punten aanpassen?
+Goals and rewards	Objectifs et récompenses	Doelen en beloningen
+Reward world disabled.	Univers des récompenses désactivé.	Beloningswereld uitgeschakeld.
+Cosmetic item (optional, match the type)	Élément décoratif (facultatif, du même type)	Cosmetisch item (optioneel, passend type)
+Avatar: Leaf	Avatar : Feuille	Avatar: Blad
+Avatar: Mountain	Avatar : Montagne	Avatar: Berg
+Avatar: Crown	Avatar : Couronne	Avatar: Kroon
+Avatar: Compass	Avatar : Boussole	Avatar: Kompas
+Profile: Aurora	Profil : Aurore	Profiel: Aurora
+Optional agreement for this account. Basic needs and children’s rights are independent of points.	Accord facultatif pour ce compte. Les besoins de base et les droits des enfants ne dépendent pas des points.	Optionele afspraak voor dit account. Basisbehoeften en kinderrechten staan los van punten.
+Adjust my balance	Ajuster mon solde	Mijn saldo aanpassen
+Adjustments	Ajustements	Aanpassingen
+Progress and missions	Progression et missions	Voortgang en missies
+Your progress	Ta progression	Jouw voortgang
+Only	Plus que	Nog maar
+Hubits until everyday level	Hubits avant le niveau du quotidien	Hubits tot dagelijks niveau
+Everyday level progress	Progression du niveau du quotidien	Voortgang dagelijks niveau
+Earn Hubits together	Gagner des Hubits ensemble	Samen Hubits verdienen
+Shared missions	Missions communes	Gezamenlijke missies
+Mission	Mission	Missie
+The progress hub is disabled or not loaded yet.	Le centre de progression est désactivé ou pas encore chargé.	Het voortgangscentrum is uitgeschakeld of nog niet geladen.
+goal points to the weekly goal	points d’objectif jusqu’à l’objectif hebdomadaire	doelpunten tot het weekdoel
+Hubits to the weekly goal	Hubits jusqu’à l’objectif hebdomadaire	Hubits tot het weekdoel
+Link your HA person.	Associe ta personne HA.	Koppel je HA-persoon.
+Current week	Semaine en cours	Huidige week
+How do reward points work?	Comment fonctionnent les points de récompense ?	Hoe werken beloningspunten?
+Hubits determine your everyday level. New Hubits use planned time or a fixed value. Only reward points can be spent. Reopening a task reverses the credit.	Les Hubits déterminent ton niveau du quotidien. Les nouveaux Hubits utilisent le temps prévu ou une valeur fixe. Seuls les points de récompense peuvent être dépensés. Rouvrir une tâche annule le gain.	Hubits bepalen je dagelijks niveau. Nieuwe Hubits gebruiken geplande tijd of een vaste waarde. Alleen beloningspunten kun je uitgeven. Een taak heropenen draait de punten terug.
+Integrations	Intégrations	Integraties
+Workload and fairness	Charge et équité	Werklast en eerlijkheid
+Presence	Présence	Aanwezigheid
+Absences considered	Absences prises en compte	Afwezigheden meegerekend
+Estimated cost of existing and suggested meals	Coût estimé des repas existants et suggérés	Geschatte kosten van bestaande en voorgestelde maaltijden
+Review unknown costs	Vérifier les coûts inconnus	Onbekende kosten controleren
+Vacation days skipped	Jours de vacances ignorés	Vakantiedagen overgeslagen
+Apply all suggestions	Appliquer toutes les suggestions	Alle suggesties toepassen
+Lock dishes you want to keep and regenerate the rest. Changing planning rules clears the draft.	Verrouille les plats à garder et régénère le reste. Modifier les règles de planification efface le brouillon.	Zet gerechten vast die je wilt houden en genereer de rest opnieuw. Planningsregels wijzigen wist het concept.
+Regenerate remaining	Régénérer le reste	Rest opnieuw genereren
+· already on list	· déjà sur la liste	· al op de lijst
+Apply all suggestions? Existing meals and the shopping list remain unchanged.	Appliquer toutes les suggestions ? Les repas existants et la liste de courses restent inchangés.	Alle suggesties toepassen? Bestaande maaltijden en de boodschappenlijst blijven ongewijzigd.
+Hide past days	Masquer les jours passés	Afgelopen dagen verbergen
+Show past days	Afficher les jours passés	Afgelopen dagen tonen
+Hide breakfast and snacks	Masquer petit-déjeuner et en-cas	Ontbijt en tussendoortjes verbergen
+Show breakfast and snacks	Afficher petit-déjeuner et en-cas	Ontbijt en tussendoortjes tonen
+Thaw	Décongeler	Ontdooien
+Copy meal	Copier le repas	Maaltijd kopiëren
+Reminder date (YYYY-MM-DD)	Date du rappel (AAAA-MM-JJ)	Herinneringsdatum (JJJJ-MM-DD)
+What needs preparing? Optional note.	Que faut-il préparer ? Remarque facultative.	Wat moet worden voorbereid? Optionele notitie.
+Did you use the planned leftovers?	As-tu utilisé les restes prévus ?	Heb je de geplande restjes gebruikt?
+Remove room? Tasks keep their other rooms.	Supprimer la pièce ? Les tâches gardent leurs autres pièces.	Ruimte verwijderen? Taken houden hun andere ruimtes.
+No rooms configured.	Aucune pièce configurée.	Geen ruimtes ingesteld.
+Only exact ingredient names and compatible units are matched. Open shopping items are not added again; check their quantities.	Seuls les noms d’ingrédients exacts et les unités compatibles sont rapprochés. Les articles déjà sur la liste ne sont pas ajoutés à nouveau ; vérifie leurs quantités.	Alleen exacte ingrediëntnamen en compatibele eenheden worden gekoppeld. Open boodschappen worden niet opnieuw toegevoegd; controleer hun hoeveelheden.
+Review shopping list changes	Vérifier les modifications de la liste de courses	Wijzigingen in boodschappenlijst controleren
+The preview could not be loaded completely. Calculate again.	L’aperçu n’a pas pu être entièrement chargé. Recalcule.	Het voorbeeld kon niet volledig worden geladen. Bereken opnieuw.
+The shopping list is already up to date.	La liste de courses est déjà à jour.	De boodschappenlijst is al bijgewerkt.
+Update	Mettre à jour	Bijwerken
+More items:	Autres articles :	Meer artikelen:
+Manual and purchased entries remain unchanged.	Les entrées manuelles et achetées restent inchangées.	Handmatige en gekochte items blijven ongewijzigd.
+Review shopping sync	Vérifier la synchronisation des courses	Boodschappensynchronisatie controleren
+Update and remove	Mettre à jour et supprimer	Bijwerken en verwijderen
+Update list	Mettre à jour la liste	Lijst bijwerken
+Add ingredients	Ajouter les ingrédients	Ingrediënten toevoegen
+Create your first maintenance entry above.	Crée ta première entrée d’entretien ci-dessus.	Maak hierboven je eerste onderhoudsitem.
+Profile photos	Photos de profil	Profielfoto’s
+Only the included profile photos are replaced. All other profiles and household records stay unchanged.	Seules les photos de profil incluses sont remplacées. Tous les autres profils et données du foyer restent inchangés.	Alleen de meegeleverde profielfoto’s worden vervangen. Alle andere profielen en huishoudgegevens blijven ongewijzigd.
+No missions yet.	Pas encore de missions.	Nog geen missies.
+In selected rooms	Dans les pièces choisies	In gekozen ruimtes
+Simulate rescheduling	Simuler la replanification	Herplanning simuleren
+Known open tasks	Tâches à faire connues	Bekende open taken
+Changes	Modifications	Wijzigingen
+Select date range in calendar	Choisir la période dans le calendrier	Periode kiezen in de agenda
+Absence range	Période d’absence	Afwezigheidsperiode
+Select end date	Choisir la date de fin	Einddatum kiezen
+Select start date	Choisir la date de début	Begindatum kiezen
+During a household vacation, recurring chores are not scheduled. One-time tasks and explicitly marked exceptions remain.	Pendant les vacances du foyer, les tâches récurrentes ne sont pas planifiées. Les tâches ponctuelles et les exceptions marquées restent.	Tijdens een huishoudvakantie worden terugkerende klussen niet ingepland. Eenmalige taken en gemarkeerde uitzonderingen blijven.
++ Add vacation	+ Ajouter des vacances	+ Vakantie toevoegen
+Individual absences	Absences individuelles	Individuele afwezigheden
++ Add absence	+ Ajouter une absence	+ Afwezigheid toevoegen
+Connections and external services	Connexions et services externes	Verbindingen en externe diensten
+External data imports	Imports de données externes	Externe gegevensimports
+Home Assistant calendars	Calendriers Home Assistant	Home Assistant-agenda’s
+Identical completion rule for	Règle de fin identique pour	Identieke afrondingsregel voor
+Automatic completion is disabled until the rule is unique.	La fin automatique est désactivée jusqu’à ce que la règle soit unique.	Automatisch afronden staat uit tot de regel uniek is.
+Automatic completion applies while the occurrence is open. Manually reopening after a device signal suppresses further signals for that occurrence.	La fin automatique s’applique tant que l’occurrence est à faire. Rouvrir à la main après un signal d’appareil ignore les signaux suivants pour cette occurrence.	Automatisch afronden geldt zolang de keer open is. Handmatig heropenen na een apparaatsignaal negeert verdere signalen voor die keer.
+1. Observe the desired previous state. 2. Capture the new state only after a clearly successful task. 3. Review both values and explicitly save. These buttons only read the current state; they do not test execution or control devices.	1. Observe l’état précédent souhaité. 2. Enregistre le nouvel état seulement après une tâche clairement réussie. 3. Vérifie les deux valeurs et enregistre explicitement. Ces boutons lisent seulement l’état actuel ; ils ne testent pas l’exécution et ne pilotent pas d’appareils.	1. Bekijk de gewenste vorige toestand. 2. Leg de nieuwe toestand pas vast na een duidelijk geslaagde taak. 3. Controleer beide waarden en sla bewust op. Deze knoppen lezen alleen de huidige toestand; ze testen niets en bedienen geen apparaten.
+Estimated due dates (excluding absences)	Échéances estimées (hors absences)	Geschatte vervaldatums (zonder afwezigheden)
+How many times per week?	Combien de fois par semaine ?	Hoe vaak per week?
+quarters	trimestres	kwartalen
+Spread flexibly across the month	Répartir librement sur le mois	Flexibel over de maand verdelen
+First start (from date)	Premier début (à partir du)	Eerste start (vanaf datum)
+No occurrences before this date. Select the allowed weekdays below.	Aucune occurrence avant cette date. Choisis ci-dessous les jours autorisés.	Geen herhalingen voor deze datum. Kies hieronder de toegestane weekdagen.
+No location history; no delivery for unknown status.	Aucun historique de position ; pas d’envoi si l’état est inconnu.	Geen locatiegeschiedenis; geen bezorging bij onbekende status.
+Exclude allergens	Exclure les allergènes	Allergenen uitsluiten
+Declared allergens and possible traces are excluded for selected diners. Missing declarations are not evidence of safety.	Les allergènes déclarés et traces possibles sont exclus pour les convives choisis. L’absence de déclaration ne prouve pas l’absence de risque.	Opgegeven allergenen en mogelijke sporen worden uitgesloten voor gekozen eters. Ontbrekende informatie is geen bewijs van veiligheid.
+Assignee type	Type de responsable	Soort uitvoerder
+Device	Appareil	Apparaat
+Assigned device	Appareil attribué	Toegewezen apparaat
+Device unavailable. Assignment retained.	Appareil indisponible. Attribution conservée.	Apparaat niet beschikbaar. Toewijzing blijft behouden.
+Machine runtime (min)	Durée de fonctionnement de l’appareil (min)	Looptijd van apparaat (min)
+Human effort (min)	Effort humain (min)	Menselijke inzet (min)
+Only human effort counts towards personal workload and points. Device start and completion rule remain separate.	Seul l’effort humain compte pour la charge personnelle et les points. Le démarrage de l’appareil et la règle de fin restent séparés.	Alleen menselijke inzet telt mee voor persoonlijke werklast en punten. Apparaatstart en afrondingsregel blijven apart.
+Preparation by	Préparation par	Voorbereiding door
+Points per task (−1 = automatic)	Points par tâche (−1 = automatique)	Punten per taak (−1 = automatisch)
+0 = no points; automatic: 1 point per started 5 minutes. Completed tasks remain unchanged.	0 = aucun point ; automatique : 1 point par tranche de 5 minutes entamée. Les tâches terminées restent inchangées.	0 = geen punten; automatisch: 1 punt per begonnen 5 minuten. Afgeronde taken blijven ongewijzigd.
+Difficulty (0 = normal, 1 = demanding, 2 = very demanding)	Difficulté (0 = normale, 1 = exigeante, 2 = très exigeante)	Moeilijkheid (0 = normaal, 1 = zwaar, 2 = erg zwaar)
+Additional responsibility (0 = no, 1 = yes)	Responsabilité supplémentaire (0 = non, 1 = oui)	Extra verantwoordelijkheid (0 = nee, 1 = ja)
+Morning routine	Routine du matin	Ochtendroutine
+Evening routine	Routine du soir	Avondroutine
+Schedule even during vacation	Planifier même pendant les vacances	Ook tijdens vakantie inplannen
+Setup wizard	Assistant de configuration	Installatiewizard
+min runtime	min de fonctionnement	min looptijd
+Automatic completion paused for this occurrence	Fin automatique en pause pour cette occurrence	Automatisch afronden gepauzeerd voor deze keer
+Review older backlog	Vérifier l’arriéré plus ancien	Oudere achterstand controleren
+Backlog older than 12 weeks can be archived by month. Nothing is deleted. Restoring brings back all open occurrences in that month.	L’arriéré de plus de 12 semaines peut être archivé par mois. Rien n’est supprimé. La restauration ramène toutes les occurrences à faire de ce mois.	Achterstand ouder dan 12 weken kan per maand worden gearchiveerd. Er wordt niets verwijderd. Herstellen brengt alle open keren van die maand terug.
+Filter tasks	Filtrer les tâches	Taken filteren
+Household vacation	Vacances du foyer	Huishoudvakantie
+Recurring tasks paused unless explicitly enabled.	Tâches récurrentes en pause sauf activation explicite.	Terugkerende taken gepauzeerd, tenzij uitdrukkelijk ingeschakeld.
+Input	Saisie	Invoer
+Selection	Sélection	Selectie
+Homework & study plan	Devoirs et plan d’étude	Huiswerk en leerplan
+min planned today	min prévues aujourd’hui	min gepland vandaag
+Study day	Jour d’étude	Leerdag
+Study day not set	Jour d’étude non défini	Leerdag niet ingesteld
+No open homework.	Aucun devoir à faire.	Geen open huiswerk.
+More entries in history.	Plus d’entrées dans l’historique.	Meer items in de geschiedenis.
+Estimated study time (minutes)	Temps d’étude estimé (minutes)	Geschatte leertijd (minuten)
+Allow help requests (child account)	Autoriser les demandes d’aide (compte enfant)	Hulpvragen toestaan (kinderaccount)
+Shared shopping list (guest role only)	Liste de courses partagée (rôle invité uniquement)	Gedeelde boodschappenlijst (alleen gastrol)
+Deleted list	Liste supprimée	Verwijderde lijst
+8–128 characters; existing sessions will be revoked.	8–128 caractères ; les sessions existantes seront révoquées.	8–128 tekens; bestaande sessies worden ingetrokken.
+Undo step	Annuler l’étape	Stap ongedaan maken
+Price history (manually recorded)	Historique des prix (saisi à la main)	Prijsgeschiedenis (handmatig vastgelegd)
+Catalog prices, not receipts. List name and quantity show the context at the time.	Prix du catalogue, pas des tickets. Le nom de la liste et la quantité montrent le contexte de l’époque.	Catalogusprijzen, geen bonnen. Lijstnaam en hoeveelheid tonen de context van dat moment.
+External lookup only after confirmation. Product data from Open Food Facts (ODbL); please verify.	Recherche externe uniquement après confirmation. Données produit d’Open Food Facts (ODbL) ; à vérifier.	Externe opzoeking pas na bevestiging. Productgegevens van Open Food Facts (ODbL); controleer ze.
+Send barcode to Open Food Facts now? Only the number is queried; the server sees the public IP address.	Envoyer le code-barres à Open Food Facts maintenant ? Seul le numéro est demandé ; le serveur voit l’adresse IP publique.	Barcode nu naar Open Food Facts sturen? Alleen het nummer wordt opgevraagd; de server ziet het openbare IP-adres.
+100 g oats	100 g de flocons d’avoine	100 g havermout
+400 ml milk	400 ml de lait	400 ml melk
+1 piece apple	1 pomme	1 appel
+200 g pasta	200 g de pâtes	200 g pasta
+400 g tomatoes	400 g de tomates	400 g tomaten
+1 piece onion	1 oignon	1 ui
+15 ml olive oil	15 ml d’huile d’olive	15 ml olijfolie
+150 g rice	150 g de riz	150 g rijst
+300 ml water	300 ml d’eau	300 ml water
+150 g carrots	150 g de carottes	150 g wortels
+150 g peas	150 g de petits pois	150 g erwten
+Task deleted.	Tâche supprimée.	Taak verwijderd.
+Task completed.	Tâche terminée.	Taak afgerond.
+Task reopened.	Tâche rouverte.	Taak heropend.
+Occurrence skipped.	Occurrence passée.	Keer overgeslagen.
+Away time added.	Absence ajoutée.	Afwezigheid toegevoegd.
+Task moved.	Tâche déplacée.	Taak verplaatst.
+Assignment updated.	Attribution mise à jour.	Toewijzing bijgewerkt.
+Checklist updated.	Liste de contrôle mise à jour.	Checklist bijgewerkt.
+Task schedule updated.	Planning de la tâche mis à jour.	Taakplanning bijgewerkt.
+Recurrence & scheduling	Répétition et planification	Herhaling en planning
+Description & checklist	Description et liste de contrôle	Beschrijving en checklist
+Rooms, project & priority	Pièces, projet et priorité	Ruimtes, project en prioriteit
+Intelligent task assignment	Attribution intelligente des tâches	Slimme taakverdeling
+Review after completion	Vérification après réalisation	Controle na afronding
+No approval	Sans validation	Geen goedkeuring
+Finish by	Terminer avant	Klaar vóór
+Earliest start	Début au plus tôt	Vroegste start
+Leave both times empty or allow enough time for the whole task. Another administrator can also review it.	Laisse les deux heures vides ou prévois assez de temps pour toute la tâche. Un autre administrateur peut aussi la vérifier.	Laat beide tijden leeg of plan genoeg tijd voor de hele taak. Een andere beheerder kan hem ook controleren.
+Assignment mode	Mode d’attribution	Toewijzingsmodus
+Fair automatic assignment	Attribution automatique équitable	Eerlijke automatische toewijzing
+Voluntary task pool	Réserve de tâches volontaires	Vrijwillige takenpool
+Rotation considers the last twelve weeks. Substitutes are used only when the fixed person is unavailable or over budget.	La rotation tient compte des douze dernières semaines. Les remplaçants ne sont utilisés que si la personne fixe est indisponible ou dépasse son budget.	Rotatie houdt rekening met de laatste twaalf weken. Vervangers worden alleen ingezet als de vaste persoon niet beschikbaar is of boven budget zit.
+Required skills (comma separated)	Compétences requises (séparées par des virgules)	Vereiste vaardigheden (kommagescheiden)
+Substitutes	Remplaçants	Vervangers
+Task prerequisites	Prérequis de la tâche	Voorwaarden voor de taak
+The latest due occurrence of the prerequisite in the same week must be complete.	La dernière occurrence prévue du prérequis dans la même semaine doit être terminée.	De laatste geplande keer van de voorwaarde in dezelfde week moet zijn afgerond.
+Create only on device event	Créer uniquement sur événement d’appareil	Alleen aanmaken bij apparaatgebeurtenis
+Trigger entity	Entité déclencheur	Triggerentiteit
+Disabled / no entity	Désactivé / aucune entité	Uit / geen entiteit
+Unique state transitions only; no automatic device control. One open task per template and at most one creation per day.	Uniquement des changements d’état uniques ; aucun pilotage automatique d’appareil. Une tâche à faire par modèle et au plus une création par jour.	Alleen unieke statuswijzigingen; geen automatische apparaatbediening. Eén open taak per sjabloon en hooguit één keer aanmaken per dag.
+Assignment & reminders	Attribution et rappels	Toewijzing en herinneringen
+Skills (comma separated)	Compétences (séparées par des virgules)	Vaardigheden (kommagescheiden)
+Preferred skills (comma separated)	Compétences préférées (séparées par des virgules)	Voorkeursvaardigheden (kommagescheiden)
+Consider presence for today’s assignment suggestions	Tenir compte de la présence pour les suggestions d’attribution du jour	Aanwezigheid meenemen in de toewijzingssuggesties van vandaag
+Only high-priority task reminders	Rappels uniquement pour les tâches prioritaires	Alleen herinneringen voor taken met hoge prioriteit
+Reminders without task titles	Rappels sans titre de tâche	Herinneringen zonder taaktitels
+Extra reminder after overdue days (0 = off)	Rappel supplémentaire après jours de retard (0 = désactivé)	Extra herinnering na dagen achterstand (0 = uit)
+Escalation time	Heure d’escalade	Escalatietijd
+Presence is checked only when requesting suggestions. Unknown states are not treated as home.	La présence n’est vérifiée que lors d’une demande de suggestions. Les états inconnus ne comptent pas comme présent.	Aanwezigheid wordt alleen gecontroleerd bij het opvragen van suggesties. Onbekende statussen gelden niet als thuis.
+Continue editing	Continuer la modification	Verder bewerken
+Waiting for:	En attente de :	Wacht op:
+Task actions	Actions de la tâche	Taakacties
+Household & everyday life	Foyer et quotidien	Huishouden en dagelijks leven
+Household setup	Configuration du foyer	Huishouden instellen
+Data & security	Données et sécurité	Gegevens en beveiliging
+Help & information	Aide et informations	Hulp en informatie
+Reset data	Réinitialiser les données	Gegevens resetten
+Choose section	Choisir la section	Onderdeel kiezen
+Settings section	Section des réglages	Instellingenonderdeel
+Quick task	Tâche rapide	Snelle taak
+One time or recurring	Ponctuelle ou récurrente	Eenmalig of terugkerend
+What needs doing?	Que faut-il faire ?	Wat moet er gebeuren?
+Due on	À faire le	Uiterlijk op
+Choose date	Choisir une date	Datum kiezen
+Set recurrence	Définir la répétition	Herhaling instellen
+Library	Bibliothèque	Bibliotheek
+Search projects and tasks	Rechercher des projets et des tâches	Projecten en taken zoeken
+Sort tasks	Trier les tâches	Taken sorteren
+Unscheduled	Non planifiées	Niet ingepland
+unscheduled	non planifiées	niet ingepland
+Not scheduled yet	Pas encore planifiée	Nog niet ingepland
+No tasks match the selection.	Aucune tâche ne correspond à la sélection.	Geen taken passen bij de selectie.
+Show more tasks	Afficher plus de tâches	Meer taken tonen
+Show fewer tasks	Afficher moins de tâches	Minder taken tonen
+Show fewer	Afficher moins	Minder tonen
+Show all tasks	Afficher toutes les tâches	Alle taken tonen
++ Task with details	+ Tâche avec détails	+ Taak met details
+No matching projects. Adjust the filters.	Aucun projet correspondant. Ajuste les filtres.	Geen passende projecten. Pas de filters aan.
+Busy	Occupé	Bezet
+Weather unavailable	Météo indisponible	Weer niet beschikbaar
+Choose a weather entity	Choisir une entité météo	Een weerentiteit kiezen
+Daily forecast unavailable	Prévisions quotidiennes indisponibles	Dagverwachting niet beschikbaar
+Guest Wi-Fi QR code	Code QR du Wi-Fi invité	QR-code voor gastwifi
+Content is hidden after 60 seconds.	Le contenu est masqué après 60 secondes.	Inhoud wordt na 60 seconden verborgen.
+Enter PIN to reveal	Saisis le code PIN pour afficher	Voer pincode in om te tonen
+Reveal	Afficher	Tonen
+Enter a valid PIN.	Saisis un code PIN valide.	Voer een geldige pincode in.
+Wrong PIN.	Code PIN incorrect.	Verkeerde pincode.
+Protected content unavailable. Check PIN, permissions and configuration.	Contenu protégé indisponible. Vérifie le code PIN, les droits et la configuration.	Beveiligde inhoud niet beschikbaar. Controleer pincode, rechten en configuratie.
+QR code unavailable	Code QR indisponible	QR-code niet beschikbaar
+Open externally	Ouvrir à l’extérieur	Extern openen
+With child lock enabled, external links are view-only.	Avec la sécurité enfant activée, les liens externes sont en lecture seule.	Met kinderslot ingeschakeld zijn externe links alleen te bekijken.
+Media unavailable – tap to dismiss	Média indisponible : touche pour fermer	Media niet beschikbaar: tik om te sluiten
+Video disabled for reduced motion	Vidéo désactivée pour réduire les animations	Video uitgeschakeld voor minder beweging
+Loading video …	Chargement de la vidéo …	Video laden …
+External display	Affichage externe	Externe weergave
+External display · If blank, tap to dismiss	Affichage externe · Si vide, touche pour fermer	Externe weergave · Tik om te sluiten als het leeg blijft
+Privacy locked	Confidentialité verrouillée	Privacy vergrendeld
+Kiosk sign-in	Connexion kiosque	Kioskaanmelding
+Privacy protected	Confidentialité protégée	Privacy beschermd
+Who is using the wall display?	Qui utilise le mode mural ?	Wie gebruikt de wandmodus?
+Wall PIN	Code PIN mural	Wandpincode
+Personal PIN	Code PIN personnel	Persoonlijke pincode
+Enter a 4–8 digit PIN.	Saisis un code PIN de 4 à 8 chiffres.	Voer een pincode van 4–8 cijfers in.
+PIN incorrect or not configured.	Code PIN incorrect ou non configuré.	Pincode onjuist of niet ingesteld.
+Sign-in unavailable.	Connexion indisponible.	Aanmelden niet beschikbaar.
+Lock privacy	Verrouiller la confidentialité	Privacy vergrendelen
+Sign out	Se déconnecter	Afmelden
+No widgets selected	Aucun widget sélectionné	Geen widgets gekozen
+Profile photo	Photo de profil	Profielfoto
+Processing photo …	Traitement de la photo …	Foto verwerken …
+Could not load photo. Choose JPG, PNG or WebP up to 10 MB.	Impossible de charger la photo. Choisis un JPG, PNG ou WebP de 10 Mo max.	Foto kon niet worden geladen. Kies JPG, PNG of WebP tot 10 MB.
+Remove profile photo	Supprimer la photo de profil	Profielfoto verwijderen
+Screensaver & quick actions	Économiseur d’écran et actions rapides	Schermbeveiliging en snelle acties
+Override settings for this profile	Remplacer les réglages pour ce profil	Instellingen voor dit profiel overschrijven
+Entity	Entité	Entiteit
+Screensaver	Économiseur d’écran	Schermbeveiliging
+Photos from media folder	Photos du dossier multimédia	Foto’s uit mediamap
+Video from HA media	Vidéo depuis les médias HA	Video uit HA-media
+Camera (live stream)	Caméra (direct)	Camera (livestream)
+External HTTPS website	Site HTTPS externe	Externe HTTPS-website
+Clock / widgets only	Horloge / widgets uniquement	Alleen klok / widgets
+Video media ID	Identifiant du média vidéo	Video-media-ID
+HTTPS address	Adresse HTTPS	HTTPS-adres
+Sites must permit embedding. Do not enter credentials, tokens or private URLs.	Les sites doivent autoriser l’intégration. N’indique pas d’identifiants, de jetons ni d’URL privées.	Sites moeten insluiten toestaan. Voer geen inloggegevens, tokens of privé-URL’s in.
+Media fit	Ajustement du média	Mediaweergave
+Cover	Remplir	Vullen
+Contain	Contenir	Passend
+Media size	Taille du média	Mediagrootte
+Screensaver widgets	Widgets de l’économiseur d’écran	Widgets van schermbeveiliging
+Public content is visible to authorized viewers. Protected notes and generated Wi-Fi QR codes are stored separately and require a PIN.	Le contenu public est visible par les personnes autorisées. Les notes protégées et les codes QR Wi-Fi générés sont stockés à part et nécessitent un code PIN.	Openbare inhoud is zichtbaar voor toegestane kijkers. Beveiligde notities en gemaakte wifi-QR-codes worden apart opgeslagen en vereisen een pincode.
+Add button	Ajouter un bouton	Knop toevoegen
+Information	Informations	Informatie
+Button title	Titre du bouton	Knoptitel
+Emergency contacts	Contacts d’urgence	Noodcontacten
+Babysitter	Baby-sitter	Oppas
+External link	Lien externe	Externe link
+Guest Wi-Fi QR code (HA image)	Code QR du Wi-Fi invité (image HA)	QR-code voor gastwifi (HA-afbeelding)
+Generate guest Wi-Fi QR code	Générer le code QR du Wi-Fi invité	QR-code voor gastwifi maken
+Protected note	Note protégée	Beveiligde notitie
+Change secret separately. Existing values are not loaded.	Modifie le secret séparément. Les valeurs existantes ne sont pas chargées.	Wijzig het geheim apart. Bestaande waarden worden niet geladen.
+Save button and settings first, then reopen.	Enregistre d’abord le bouton et les réglages, puis rouvre.	Sla eerst knop en instellingen op en open dan opnieuw.
+Protected text	Texte protégé	Beveiligde tekst
+Network name (SSID)	Nom du réseau (SSID)	Netwerknaam (SSID)
+Wi-Fi password	Mot de passe Wi-Fi	Wifiwachtwoord
+Security	Sécurité	Beveiliging
+Hidden network	Réseau masqué	Verborgen netwerk
+Save all settings first.	Enregistre d’abord tous les réglages.	Sla eerst alle instellingen op.
+Content removed.	Contenu supprimé.	Inhoud verwijderd.
+Content saved.	Contenu enregistré.	Inhoud opgeslagen.
+Unable to save. Check permissions and input.	Enregistrement impossible. Vérifie les droits et la saisie.	Opslaan mislukt. Controleer rechten en invoer.
+Save protected content	Enregistrer le contenu protégé	Beveiligde inhoud opslaan
+Delete protected content	Supprimer le contenu protégé	Beveiligde inhoud verwijderen
+Delete protected content?	Supprimer le contenu protégé ?	Beveiligde inhoud verwijderen?
+Content	Contenu	Inhoud
+Remove button	Supprimer le bouton	Knop verwijderen
+Privacy & accessibility	Confidentialité et accessibilité	Privacy en toegankelijkheid
+Override privacy and accessibility	Remplacer confidentialité et accessibilité	Privacy en toegankelijkheid overschrijven
+Calendar and privacy	Calendrier et confidentialité	Agenda en privacy
+Private mode locks the entire display. A wall PIN is required. This is display privacy, not a change to HA permissions.	Le mode privé verrouille tout l’affichage. Un code PIN mural est requis. Il s’agit de confidentialité à l’écran, pas d’un changement des droits HA.	Privémodus vergrendelt het hele scherm. Een wandpincode is vereist. Dit is privacy op het scherm, geen wijziging van HA-rechten.
+Font	Police	Lettertype
+Background	Arrière-plan	Achtergrond
+Personal kiosk PINs	Codes PIN kiosque personnels	Persoonlijke kioskpincodes
+PINs identify household members at the wall display without changing HA permissions.	Les codes PIN identifient les membres du foyer au mode mural sans changer les droits HA.	Pincodes herkennen gezinsleden bij de wandmodus zonder HA-rechten te wijzigen.
+4–8 digits required.	4 à 8 chiffres requis.	4–8 cijfers vereist.
+Unable to save PIN.	Impossible d’enregistrer le code PIN.	Pincode kon niet worden opgeslagen.
+Remove personal PIN?	Supprimer le code PIN personnel ?	Persoonlijke pincode verwijderen?
+Show recent task actions	Afficher les dernières actions sur les tâches	Recente taakacties tonen
+Reopened	Rouverte	Heropend
+No actions	Aucune action	Geen acties
+Audit unavailable	Journal indisponible	Logboek niet beschikbaar
+For more tablets with their own display, for example in a child’s room.	Pour d’autres tablettes avec leur propre affichage, par exemple dans une chambre d’enfant.	Voor meer tablets met een eigen weergave, bijvoorbeeld in een kinderkamer.
++ Profile	+ Profil	+ Profiel
+Profile name	Nom du profil	Profielnaam
+Layout preview	Aperçu de la disposition	Voorbeeld van indeling
+Choose entity	Choisir une entité	Entiteit kiezen
+Layout	Disposition	Indeling
+Widget column width	Largeur de la colonne de widgets	Breedte widgetkolom
+Display density	Densité d’affichage	Weergavedichtheid
+Choose people	Choisir les personnes	Personen kiezen
+Choose calendars	Choisir les calendriers	Agenda’s kiezen
+Widget order	Ordre des widgets	Volgorde van widgets
+Card size	Taille de la carte	Kaartgrootte
+Reset layout	Réinitialiser la disposition	Indeling resetten
+Profile address	Adresse du profil	Profieladres
+Start saved profile	Démarrer le profil enregistré	Opgeslagen profiel starten
+Remove profile	Supprimer le profil	Profiel verwijderen
+Displayed content	Contenu affiché	Getoonde inhoud
+Set up a weather integration in Home Assistant first.	Configure d’abord une intégration météo dans Home Assistant.	Stel eerst een weerintegratie in Home Assistant in.
+Import recipe photos and restore missing covers	Importer les photos de recettes et restaurer les couvertures manquantes	Receptfoto’s importeren en ontbrekende omslagfoto’s herstellen
+Recurring Mealie sync	Synchronisation Mealie récurrente	Terugkerende Mealie-synchronisatie
+One-way sync: local changes and deletions are preserved. Conflicts are reported. Enabling sync stores the API token separately in HA.	Synchronisation à sens unique : les modifications et suppressions locales sont conservées. Les conflits sont signalés. Activer la synchronisation stocke le jeton API séparément dans HA.	Synchronisatie in één richting: lokale wijzigingen en verwijderingen blijven behouden. Conflicten worden gemeld. Inschakelen bewaart het API-token apart in HA.
+Sync interval	Intervalle de synchronisation	Synchronisatie-interval
+Enter Mealie URL and token above.	Saisis l’URL et le jeton Mealie ci-dessus.	Voer hierboven Mealie-URL en token in.
+Store the token in Home Assistant for recurring access?	Stocker le jeton dans Home Assistant pour un accès récurrent ?	Het token in Home Assistant bewaren voor terugkerende toegang?
+Sync now	Synchroniser maintenant	Nu synchroniseren
+Disable & delete token	Désactiver et supprimer le jeton	Uitschakelen en token verwijderen
+Disable recurring sync and remove stored token?	Désactiver la synchronisation récurrente et supprimer le jeton enregistré ?	Terugkerende synchronisatie uitschakelen en opgeslagen token verwijderen?
+Sync already running.	Synchronisation déjà en cours.	Synchronisatie loopt al.
+Disabled	Désactivé	Uitgeschakeld
+Conflict – kept local:	Conflit, version locale conservée :	Conflict, lokaal behouden:
+Status / conflicts	Statut / conflits	Status / conflicten
+Have you checked all	As-tu vérifié les	Heb je alle
+items and corrected discrepancies in stock?	articles et corrigé les écarts de stock ?	artikelen gecontroleerd en verschillen in de voorraad gecorrigeerd?
+correction	correction	correctie
+corrections	corrections	correcties
+Robot vacuum: use a state change that clearly confirms a successful clean. Returning to the dock alone can also happen after an aborted run.	Robot aspirateur : utilise un changement d’état qui confirme clairement un nettoyage réussi. Le simple retour à la base peut aussi arriver après une interruption.	Robotstofzuiger: gebruik een statuswijziging die een geslaagde schoonmaakbeurt duidelijk bevestigt. Alleen terugkeren naar het dock kan ook na een afgebroken beurt gebeuren.
+Washing machine: only use a programme end confirmed by the appliance, not simply switching off or a drop in power.	Lave-linge : utilise uniquement une fin de programme confirmée par l’appareil, pas une simple mise hors tension ni une baisse de consommation.	Wasmachine: gebruik alleen een programma-einde dat het apparaat bevestigt, niet alleen uitschakelen of een daling van het verbruik.
+Check the actual states in Home Assistant. Choose the entity and states yourself and save only after a successful test. No devices are controlled automatically.	Vérifie les états réels dans Home Assistant. Choisis toi-même l’entité et les états et n’enregistre qu’après un test réussi. Aucun appareil n’est piloté automatiquement.	Controleer de echte statussen in Home Assistant. Kies zelf entiteit en statussen en sla pas op na een geslaagde test. Er worden geen apparaten automatisch bediend.
+Home office days	Jours de télétravail	Thuiswerkdagen
+Monday to Sunday	Du lundi au dimanche	Maandag tot zondag
+of scheduled Hubits or tasks; the team goal counts each scheduled member with at least one completed task.	des Hubits ou tâches prévus ; l’objectif d’équipe compte chaque membre planifié ayant terminé au moins une tâche.	van de geplande Hubits of taken; het teamdoel telt elk ingepland lid met minstens één afgeronde taak.

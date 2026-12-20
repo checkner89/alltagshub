@@ -1,9 +1,9 @@
-import {renderDailyBrief} from './ai-ui.js?v=0.81.8';
+import {renderDailyBrief} from './ai-ui.js?v=0.81.9';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.81.8';
+import {navIconSvg} from './design-system.js?v=0.81.9';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -209,8 +209,10 @@ export function renderStudioScope(p,t,main,h,scope){
  const deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet','Wall tablet')};
  const legacy=todayCards(p);
  const max=sections?32:STUDIO_MAX_WIDGETS;
- // Module pages: every current native section appears once, new sections join at the end.
- const withSections=items=>{if(!sections||!items)return items;const known=new Set(items.filter(x=>x.id==='section').map(x=>x.key));const out=items.filter(x=>x.id!=='section'||sections.has(x.key));for(const key of sections.keys())if(!known.has(key))out.push({id:'section',key,size:'xl'});return out};
+ // Module pages: every current native section appears once. A section missing from the saved
+ // layout (for example a date group that was empty when the page was saved) keeps its natural
+ // place after the closest earlier native section instead of jumping to the end.
+ const withSections=items=>{if(!sections||!items)return items;const known=new Set(items.filter(x=>x.id==='section').map(x=>x.key));const out=items.filter(x=>x.id!=='section'||sections.has(x.key));const order=[...sections.keys()];for(const [index,key] of order.entries()){if(known.has(key))continue;let at=-1;for(let i=index-1;i>=0&&at<0;i--)at=out.findIndex(x=>x.id==='section'&&x.key===order[i]);const item={id:'section',key,size:'xl'};if(at>=0)out.splice(at+1,0,item);else{const first=out.findIndex(x=>x.id==='section');out.splice(first<0?out.length:first,0,item)}known.add(key)}return out};
  const defaults=()=>withSections(scope.defaults({allowed,device,legacy}));
  const stored=scope.stored()||{};
  const other=STUDIO_DEVICES.find(d=>d!==device&&Array.isArray(stored[d])&&stored[d].length);

@@ -4,7 +4,7 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {WALL_ACCESS_CSS} from './design-rules.js?v=0.81.8';
+import {WALL_ACCESS_CSS} from './design-rules.js?v=0.81.9';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -589,12 +589,12 @@ function bindKioskPins(p,t,host){
 function bindWallProfiles(p,t,host,draft){
  if(!host||host.querySelector('[data-wall-profiles]'))return;
  const section=el(p,'div',null,'wall-content-settings');section.dataset.wallProfiles='';
- section.append(el(p,'h3',t('Wanddisplay-Profile','Wall display profiles')));
- section.append(el(p,'small',t('Profile separat konfigurieren und mit den allgemeinen Einstellungen speichern.','Configure profiles separately and save using the general settings action.')));
  const profiles=Array.isArray(draft.wall_profiles)?draft.wall_profiles:[];
+ const head=el(p,'div',null,'wall-profiles-head');head.append(el(p,'h3',t('Wanddisplay-Profile','Wall display profiles')));section.append(head);
+ if(!profiles.length)section.append(el(p,'small',t('Für weitere Tablets mit eigener Anzeige, zum Beispiel im Kinderzimmer.','For more tablets with their own display, for example in a child’s room.')));
  const labels={calendar:t('Termine','Appointments'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),weather:t('Wetter','Weather')};
  const rerender=()=>{section.remove();bindWallProfiles(p,t,host,draft);p.updateSettingsSavebar?.()};
- const add=button(p,t('Profil hinzufügen','Add profile'),()=>{if(profiles.length>=12)return;if(!Array.isArray(draft.wall_profiles))draft.wall_profiles=profiles;const id='wall-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('');profiles.push({id,name:t('Wanddisplay','Wall display')+' '+(profiles.length+1),settings:{},order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal',people:null,calendars:null});rerender()});add.disabled=profiles.length>=12;section.append(add);
+ const add=button(p,t('+ Profil','+ Profile'),()=>{if(profiles.length>=12)return;if(!Array.isArray(draft.wall_profiles))draft.wall_profiles=profiles;const id='wall-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('');profiles.push({id,name:t('Wanddisplay','Wall display')+' '+(profiles.length+1),settings:{},order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal',people:null,calendars:null});rerender()});add.disabled=profiles.length>=12;add.setAttribute('aria-label',t('Profil hinzufügen','Add profile'));head.append(add);
  for(const profile of profiles){
   const card=el(p,'div',null,'wall-profile-editor');const nameLabel=el(p,'label',t('Profilname','Profile name'),'settings-field'),name=el(p,'input');name.type='text';name.maxLength=60;name.value=profile.name;name.addEventListener('input',e=>{e.stopPropagation();profile.name=name.value;p.updateSettingsSavebar?.()});name.addEventListener('change',e=>e.stopPropagation());nameLabel.append(name);card.append(nameLabel);
   const settings=profile.settings||{};
@@ -646,7 +646,7 @@ function bindSettings(p,t){
   }
   hostSettings.append(group);
  }
- if(hostSettings&&draft){bindWallProfiles(p,t,hostSettings,draft);if(!hostSettings.querySelector(':scope > [data-wall-experience-editor]'))bindExperienceEditor(p,t,hostSettings,draft.wall_experience,v=>{draft.wall_experience=v});if(!hostSettings.querySelector(':scope > [data-wall-accessibility-editor]'))bindAccessibility(p,t,hostSettings,draft.wall_accessibility,v=>{draft.wall_accessibility=v});bindKioskPins(p,t,hostSettings)}
+ if(hostSettings&&draft){if(!hostSettings.querySelector(':scope > [data-wall-experience-editor]'))bindExperienceEditor(p,t,hostSettings,draft.wall_experience,v=>{draft.wall_experience=v});if(!hostSettings.querySelector(':scope > [data-wall-accessibility-editor]'))bindAccessibility(p,t,hostSettings,draft.wall_accessibility,v=>{draft.wall_accessibility=v});bindKioskPins(p,t,hostSettings);bindWallProfiles(p,t,hostSettings,draft)}
  const start=sr.querySelector('[data-wall-start]');if(start&&!start.dataset.bound){start.dataset.bound='1';start.addEventListener('click',e=>{e.preventDefault();p.wallProfileId='';startWall(p)})}
  const status=sr.querySelector('[data-wall-pin-status]');const s=state(p);
  const pinLabel=()=>s.pin===null?t('Sperrstatus nicht verfügbar','Lock status unavailable'):s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set');

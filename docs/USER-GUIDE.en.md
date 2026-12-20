@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.81.8 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.81.9 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -610,7 +610,7 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 **At night** (10 pm to 6 am) the display gets dimmer; switch that off under **Dimmer at night**.
 
-**Displayed content and profiles:** Under **Settings → Wall tablet**, choose visible content and a weather entity. Daily forecasts (up to four days) appear when the selected entity provides them; disable forecasts independently. Add named profiles to select people, calendars, widget order, card sizes, density and the widget column width. The preview is schematic and does not change real tasks; **Reset layout** resets that profile's draft. Save the settings before starting a saved profile or appending the displayed query (`?wall=1&wall_profile=…`) to the Alltagshub address. The standard wall address still uses the shared defaults. Profile selection never changes account permissions.
+**Displayed content and profiles:** Under **Settings → Wall tablet**, choose visible content and a weather entity. Daily forecasts (up to four days) appear when the selected entity provides them; disable forecasts independently. Use **+ Profile** at the end of the section to add named profiles that select people, calendars, widget order, card sizes, density and the widget column width. The preview is schematic and does not change real tasks; **Reset layout** resets that profile's draft. Save the settings before starting a saved profile or appending the displayed query (`?wall=1&wall_profile=…`) to the Alltagshub address. The standard wall address still uses the shared defaults. Profile selection never changes account permissions.
 
 **Member profile photos:** In **Settings → Members**, select a JPEG, PNG or WebP (up to 10 MB) for each household member or remove the current upload. The browser resizes the photo to 128×128 pixels and the server validates and re-encodes it without metadata. Save or cancel the settings draft as usual. Photos are shared with authorized household views, appear as round avatars on the wall and member views and are included in household backups; linked local HA person images or initials are used as fallback. Restricted accounts cannot edit household profiles.
 

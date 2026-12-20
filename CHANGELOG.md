@@ -2,6 +2,38 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.81.9
+
+A careful pass through every page on phone, tablet and desktop: calmer layouts, clearer labels and buttons that stay on one line.
+
+### Improved
+
+- **Calendar:** Family planning opens as its own row with single line choices, and the Filter button stays at the top.
+- **Calendar:** The filter starts with the search field, uses short labels with "All" as the first choice, highlights Apply and no longer shows an explanation text.
+- **Calendar:** Days without entries look like the other days instead of a loose heading.
+- **Wall display:** Screensaver, privacy and kiosk PINs come first, profiles follow with a compact "+ Profile" button. Collapsed sections are slimmer.
+- **Settings:** The save bar keeps "Save changes" on one line and no longer covers the last section.
+- **Pages:** Extra tools such as "Plan tasks" or "Receipts, scanner and prices" sit under the page title instead of above it.
+- **Welcome:** Start tour gets the full width on phones, the other choices share the next row.
+- **Progress:** The Hubits history starts with the first recorded week instead of listing empty weeks and years.
+- **Household members:** Absences read "1 absence" or "No absences".
+- **Buttons:** Meal plan, AI suggestions, statistics and seasonal decoration keep their labels on one line.
+- **Languages:** About 1,500 texts that still appeared in English are now translated into French, Dutch, Polish, Danish, Spanish, Italian and Swedish.
+- **Projects:** The page is called Projects like in the navigation, and the hint in All tasks is shorter.
+
+### Fixed
+
+- **My tasks:** Completed tasks no longer appear above today's tasks when the page layout was saved earlier. New page sections now keep their natural place in a saved layout.
+- **Settings:** Disclosure arrows are drawn as icons instead of a "v" character.
+- **English:** The device link examples and home office days in the task editor were shown in German.
+- **Languages:** After an update the browser loads the new translations instead of an older cached dictionary.
+
+### Under the hood
+
+- Added docs/VERSIONING.md and tools/bump-version.py, which sets the version in all shipped files and checks that they agree.
+- New marketing image for the progress features in README and Marketplace.
+- Removed outdated roadmaps, audits and checklists, an unused translation script and stale screenshot copies from the repository.
+
 ## 0.81.8
 
 Plan recurring household tasks at flexible calendar intervals.
