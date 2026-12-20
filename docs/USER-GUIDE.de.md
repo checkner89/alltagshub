@@ -12,7 +12,7 @@ Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Dre
 
 Auf der Startseite kannst du den Rundgang starten oder später über das Drei-Punkte-Menü → Hilfe & Tutorials wieder öffnen. Die Tour hebt Elemente der aktuellen Oberfläche hervor. Übungen laufen isoliert im Tutorial und verändern keine Haushaltsdaten. Zurück, Weiter, Überspringen und Schließen stehen jederzeit zur Verfügung. Beim Schließen wird die aktuelle Station lokal im Browser für das Konto und die Rolle gespeichert. Die Tour kann fortgesetzt oder neu gestartet werden. Abgeschlossene Rundgänge sind in der Zentrale gekennzeichnet; das Abschlussabzeichen verändert keine echten Belohnungspunkte.
 
-Zusätzlich gibt es Rundgänge für Küche, Aufgaben und Zuhause, Familie, Finanzen, KI, Wandmodus und die Neuerungen der Version. Nicht verfügbare Module werden ausgeblendet. In geeigneten Kinderprofilen gibt es eine eigene Übungsmission. Bei einem offenen Entwurf oder während einer geschützten Sitzung wird keine Tour gestartet.
+Zusätzlich gibt es Rundgänge für Küche, Aufgaben und Zuhause, Familie, Finanzen, KI und Wandmodus. Was sich in einer Version geändert hat, steht im Changelog. Nicht verfügbare Module werden ausgeblendet. In geeigneten Kinderprofilen gibt es eine eigene Übungsmission. Bei einem offenen Entwurf oder während einer geschützten Sitzung wird keine Tour gestartet.
 
 **FAQ:** Öffne das Drei-Punkte-Menü → Hilfe & Tutorials → FAQ durchsuchen. Suche nach Fragen oder Stichworten (auch ohne Umlaute) oder filtere nach einem Thema. Klappe eine Antwort auf. Die Suche läuft lokal und ändert keine Haushaltsdaten; nicht verfügbare Bereiche werden ausgeblendet. Deutsch und Englisch, sonst englische FAQ-Inhalte.
 

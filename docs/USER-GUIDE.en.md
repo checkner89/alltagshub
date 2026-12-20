@@ -12,7 +12,7 @@ This guide describes available features and limitations. The ellipsis menu and d
 
 Start the guided tour from the dashboard or reopen it through the ellipsis menu → Help & tutorials. The tour highlights elements of the current interface. Practice takes place inside the tutorial and never changes household data. Back, Next, Skip and Close are available throughout. Closing saves the current step locally in the browser for the account and role. Resume or restart at any time. Completed tours are marked in the tutorial center; the achievement does not change real reward points.
 
-Additional tours cover the kitchen, tasks and home, family, finances, AI, wall display and what's new. Unavailable modules are hidden. Eligible child profiles have a separate practice mission. Tours do not start over active drafts or protected sessions.
+Additional tours cover the kitchen, tasks and home, family, finances, AI and the wall display. What changed in each version is in the changelog. Unavailable modules are hidden. Eligible child profiles have a separate practice mission. Tours do not start over active drafts or protected sessions.
 
 **FAQ:** Open the ellipsis menu → Help & tutorials → Search FAQ. Search by question or keyword, or choose a topic. Expand an answer to read it. Search runs locally and never changes household data; unavailable areas are hidden. German and English, with English fallback for other languages.
 

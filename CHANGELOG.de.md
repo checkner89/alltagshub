@@ -13,7 +13,7 @@ Ruhigere Seiten: leichtere Schaltflächen, ein aufgeräumter Kalender und klarer
 - **Meine Aufgaben und Alle Aufgaben:** Alle Aktionen stehen in einer Zeile, + Aufgabe zuletzt. Der Knopf zu Alle Aufgaben heißt wieder Alle Aufgaben, der Knopf zu den Planungseinstellungen heißt Planungsregeln.
 - **Überfällige Aufgaben:** Ein kleiner Knopf Nachholen ersetzt das große Rückstand.
 - **Aufgaben planen:** Die Reiter laufen in einer Zeile, das Fenster schließt mit einem ×, die Hauptaktion ist gefüllt.
-- **Hilfe & Tutorials:** Der Rundgang zu den Neuerungen zeigt jetzt die Änderungen aus 0.82 statt 0.79.1.
+- **Hilfe & Tutorials:** Der veraltete Rundgang Neu in 0.79.1 ist weg. Was sich je Version ändert, steht weiter im Changelog.
 - **Meilensteine & Verlauf:** Nächster Erfolg und Erfolgsserie stehen als zwei Kacheln, Meilensteine, Gutschriften und Verlauf öffnen sich als aufgeräumte Liste.
 
 ### Behoben
