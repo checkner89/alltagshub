@@ -236,7 +236,6 @@ export const RULES_CSS = String.raw`
 :host main .catalog-row .actual-button{white-space:nowrap;flex:none}
 :host main .appearance-decor:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 :host main .appearance-decor>button:not(#x){min-width:0;width:100%;white-space:nowrap;padding-inline:4px;font-size:var(--fs-label,13px);overflow:hidden;text-overflow:ellipsis}
-@media(min-width:900px){:host nav.group-nav .nav-label{white-space:nowrap}}
 /* Loose disclosures between cards get the same card surface as their neighbours. */
 :host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *):not(#x){display:block;margin:0 0 var(--space-4,16px);padding:0 16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--tile-radius,17px);background:var(--surface)}
 :host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *)>summary:not(#x){min-height:52px;display:flex;align-items:center}

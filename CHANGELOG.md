@@ -17,7 +17,6 @@ A careful pass through every page on phone, tablet and desktop: calmer layouts, 
 - **Welcome:** Start tour gets the full width on phones, the other choices share the next row.
 - **Progress:** The Hubits history starts with the first recorded week instead of listing empty weeks and years.
 - **Household members:** Absences read "1 absence" or "No absences".
-- **Navigation:** Group names in the top navigation stay on one line on tablets.
 - **Buttons:** Meal plan, AI suggestions, statistics and seasonal decoration keep their labels on one line.
 - **Languages:** About 1,500 texts that still appeared in English are now translated into French, Dutch, Polish, Danish, Spanish, Italian and Swedish.
 - **Projects:** The page is called Projects like in the navigation, and the hint in All tasks is shorter.

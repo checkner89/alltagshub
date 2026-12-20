@@ -17,7 +17,6 @@ Ein gründlicher Durchgang durch alle Seiten auf Handy, Tablet und Desktop: ruhi
 - **Willkommen:** „Tour starten“ nutzt auf dem Handy die volle Breite, die anderen Knöpfe teilen sich die nächste Zeile.
 - **Fortschritt:** Der Hubits-Verlauf beginnt mit der ersten aufgezeichneten Woche statt leere Wochen und Jahre aufzulisten.
 - **Haushaltsmitglieder:** Abwesenheiten heißen „1 Abwesenheit“ oder „Keine Abwesenheiten“.
-- **Navigation:** Die Gruppennamen der oberen Navigation bleiben auf Tablets einzeilig.
 - **Schaltflächen:** Essensplan, KI-Vorschläge, Statistiken und saisonale Dekoration zeigen ihre Beschriftung einzeilig.
 - **Sprachen:** Rund 1.500 Texte, die noch auf Englisch erschienen, sind jetzt auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch übersetzt.
 - **Projekte:** Die Seite heißt wie in der Navigation Projekte, der Hinweis in Alle Aufgaben ist kürzer.
