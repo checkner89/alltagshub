@@ -100,7 +100,7 @@ async function stage(key,lang){
   for(const [theme,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-season-'+theme+'-phone.png')}"></div></div>`;
   return html;
  }
- if(key==='tour')return laptop(await img(L+'-guided-tour-desktop.png'),0,130,600,440)+phone(await img(L+'-guided-tour-center-mobile.png'),450,110,0,0,0.96);
+ if(key==='tour')return laptopFull(await img(L+'-guided-tour-desktop.png'),0,130,600,440)+phone(await img(L+'-guided-tour-center-mobile.png'),450,110,0,0,0.96);
  if(key==='design')return laptop(await img(L+'-designstudio-desktop.png'),0,130,600,440)+phone(await img(L+'-designstudio-dark-mobile.png'),450,110,0,0,0.96);
  if(key==='ha'){
   const de=lang==='de';
