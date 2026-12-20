@@ -2,6 +2,19 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.82.0
+
+Eine kleine Möglichkeit, Alltagshub bekannter zu machen: ein Stern auf GitHub, direkt aus den Einstellungen.
+
+### Neu
+
+- **Alltagshub unterstützen:** Unter Einstellungen → Allgemein kannst du Alltagshub jetzt einen Stern auf GitHub geben. Darunter führen Weitere Möglichkeiten zu Feedback, Fehlermeldungen, Buy Me a Coffee und GitHub Sponsors.
+- **Startseite:** Nach einigen Wochen aktiver Nutzung bittet ein einmaliger Hinweis um einen Stern. Nein, danke blendet ihn dauerhaft aus. Er wiederholt sich nicht, bringt keine Hubits und erscheint weder in Kinderansichten noch auf dem Wandtablet.
+
+### Verbessert
+
+- **README:** Kurze Antworten auf häufige Fragen, ein Sterne-Badge und Schnelllinks zur Installation.
+
 ## 0.81.9
 
 Ein gründlicher Durchgang durch alle Seiten auf Handy, Tablet und Desktop: ruhigere Layouts, klarere Beschriftungen und Schaltflächen, die einzeilig bleiben.

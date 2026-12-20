@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.81.9 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.82.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -594,7 +594,11 @@ Alltagshub follows the language of your Home Assistant profile (Profile → Lang
 
 ### Supporting Alltagshub (from 0.56.0)
 
-Alltagshub is free and stays free. Under Settings → General → Support Alltagshub you find Buy Me a Coffee and GitHub Sponsors. Support does not unlock anything; every feature is available to everyone.
+Alltagshub is free and stays free. Under Settings → General → Support Alltagshub you can give the project a star on GitHub (from 0.82.0). Below, **More ways to help** links to feedback in the community forum, bug reports, Buy Me a Coffee and GitHub Sponsors. Support does not unlock anything; every feature is available to everyone.
+
+![Support Alltagshub with a star on GitHub](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-support-star.png)
+
+After a few weeks of active use, the start page shows the same invitation once. **No, thanks** hides it for good, and so does following the star link. It never comes back, earns no Hubits and never appears in child views or on the wall tablet. The note is stored per Home Assistant user and browser.
 
 ### Wall display
 
