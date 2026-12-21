@@ -756,7 +756,8 @@ function bindSettings(p,t){
    const label=el(p,'label',title),i=el(p,options?'select':'input');i.dataset.pref=key;
    if(options){for(const [v,name] of options){const o=el(p,'option',name);o.value=v;i.append(o)}i.value=draft[key]||''}
    else{label.className='checkline';i.type='checkbox';i.checked=draft[key]??key==='facts_enabled'}
-   label.append(i);grid.append(label);if(last){const date=p.data.source_dates?.[last];grid.append(el(p,'small',date?new Date(date).toLocaleString():t('Noch kein Abruf','Not fetched yet')))}
+   if(options)label.append(i);else label.replaceChildren(i,el(p,'span',title));
+   grid.append(label);if(last){const date=p.data.source_dates?.[last];grid.append(el(p,'small',date?new Date(date).toLocaleString():t('Noch kein Abruf','Not fetched yet')))}
   }
   const ids=Object.keys(p.hass.states||{}).sort();
   source('facts_enabled','Open Food Facts, Open Beauty Facts, Open Pet Food Facts, Open Products Facts · ODbL 1.0',null,'facts');
