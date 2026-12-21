@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.86.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.86.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -210,7 +210,15 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 ![Aufgaben – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks.png)
 ![Wochenplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar.png)
 
-**Wiederholung nach Erledigung (ab 0.80.1):** Unter **Wiederholung** gibt es „Nach Erledigung“. Du legst fest, nach wie vielen Tagen, Wochen oder Monaten die Aufgabe wieder fällig wird, gezählt ab dem Tag, an dem sie zuletzt erledigt wurde. Wird sie später erledigt, verschiebt sich auch die nächste Fälligkeit. **Erster Start (ab Datum)** ist die erste Fälligkeit; geplant wird am ersten erlaubten Wochentag ab der Fälligkeit. Solange eine fällige Aufgabe offen ist, plant Alltagshub keine weitere ein. Nimmst du das Abhaken zurück, verschwindet die schon geplante Folgeaufgabe wieder. Gut geeignet für Dinge wie Filter wechseln oder Pflanzen düngen.
+**Wiederholung & Planung** zeigt beim Bearbeiten eine Vorschau. Das Startdatum bestimmt den Rhythmus. Du kannst einen Abstand von 1 bis 52 wählen.
+
+- Für **jeden 2. Tag** wähle **Tagesabstand** und gib **2** ein. Bei Start am Montag folgen Mittwoch, Freitag, Sonntag und Dienstag. Wenn du Sonntag abwählst, entfällt dieser Termin. Dienstag bleibt bestehen.
+- Für **jede 2. Woche** wähle **Wochenabstand**, gib **2** ein und setze **Anzahl pro aktiver Woche** auf **1**. Wähle nur Montag für einen festen Montagstermin. Bei mehreren erlaubten Tagen zeigt die Vorschau mögliche Zeiträume. Die Verteilung berücksichtigt auch Verfügbarkeit und Urlaub.
+- In **Aufgaben planen** markierst du zuerst die Aufgaben. **Zuteilen** überträgt sie an die gewählte Person. **Als Paket sichern** speichert eine benannte Vorlage für die spätere Verwendung.
+
+![Vorschau der Wiederholung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-task-rhythm.png)
+
+**Wiederholung nach Erledigung (ab 0.80.1):** Unter **Wiederholung** gibt es „Nach Erledigung“. Du legst fest, nach wie vielen Tagen, Wochen oder Monaten die Aufgabe wieder fällig wird, gezählt ab dem Tag, an dem sie zuletzt erledigt wurde. Wird sie später erledigt, verschiebt sich auch die nächste Fälligkeit. **Startdatum** ist die erste Fälligkeit; geplant wird am ersten erlaubten Wochentag ab der Fälligkeit. Solange eine fällige Aufgabe offen ist, plant Alltagshub keine weitere ein. Nimmst du das Abhaken zurück, verschwindet die schon geplante Folgeaufgabe wieder. Gut geeignet für Dinge wie Filter wechseln oder Pflanzen düngen.
 
 **Gerät als Zuständiger (ab 0.79.1):** Unter **Planungsregeln → Zuständigkeitsart** wählst du statt „Person“ auch „Gerät“, zum Beispiel einen Saugroboter, und darunter das **zuständige Gerät**. **Maschinenlaufzeit (Min.)** hält fest, wie lange das Gerät läuft. **Menschlicher Aufwand (Min.)** ist die Zeit, die trotzdem bei einer Person anfällt, etwa den Boden freiräumen. Bei 0 Minuten bekommt niemand die Aufgabe: Sie zählt bei keinem Zeitbudget, erscheint nicht als „nicht zugeteilt“, und im Plan steht der Gerätename. Mit menschlichem Aufwand verteilt Alltagshub diesen Teil wie gewohnt an eine Person. Ist das Gerät in Home Assistant nicht verfügbar, bleibt die Zuordnung erhalten und die Aufgabe zeigt einen Hinweis. Abgehakt wird die Aufgabe von Hand oder automatisch über die Geräteverknüpfung (siehe unten). Alltagshub startet das Gerät nicht selbst; dafür brauchst du eine eigene Automation in Home Assistant, siehe [Automationsrezepte](#automationsrezepte).
 

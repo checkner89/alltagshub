@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.86.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.86.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -210,7 +210,15 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 ![Tasks – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks.png)
 ![Weekly plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar.png)
 
-**Repeat after completion (from 0.80.1):** Under **Recurrence**, choose "After completion". Set after how many days, weeks or months the task is due again, counted from the day it was last completed. If it is done late, the next due date moves with it. **First start (from date)** is the first due date; the task is planned on the first allowed weekday from its due date. While a due occurrence is still open, Alltagshub plans no further one. If you untick it again, the follow-up that was already planned disappears. Good for things like changing a filter or feeding the plants.
+**Recurrence & scheduling** previews your schedule as you edit. The start date anchors the interval. Choose a value from 1 to 52.
+
+- For **every other day**, choose **By day** and enter **2**. Starting on Monday gives Wednesday, Friday, Sunday and Tuesday. Deselect Sunday to skip that occurrence. Tuesday stays in place.
+- For **every other week**, choose **By week**, enter **2** and set **Times per active week** to **1**. Select only Monday for a fixed Monday schedule. With multiple allowed days the preview shows possible periods. Assignment also accounts for availability and vacations.
+- In **Plan tasks**, select the tasks first. **Assign** gives them to the selected person. **Save bundle** creates a named template for reuse.
+
+![Recurrence preview](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-task-rhythm.png)
+
+**Repeat after completion (from 0.80.1):** Under **Recurrence**, choose "After completion". Set after how many days, weeks or months the task is due again, counted from the day it was last completed. If it is done late, the next due date moves with it. **Start date** is the first due date; the task is planned on the first allowed weekday from its due date. While a due occurrence is still open, Alltagshub plans no further one. If you untick it again, the follow-up that was already planned disappears. Good for things like changing a filter or feeding the plants.
 
 **Device as assignee (from 0.79.1):** Under **Scheduling rules → Assignee type**, choose "Device" instead of "Person", for example a robot vacuum, and pick the **Assigned device**. **Machine runtime (min)** records how long the device runs. **Human effort (min)** is the time a person still spends, such as clearing the floor. With 0 minutes nobody gets the task: it counts towards no time budget, does not show up as unassigned, and the plan shows the device name. With human effort, Alltagshub assigns that part to a person as usual. If the device is unavailable in Home Assistant, the assignment is kept and the task shows a note. The task is ticked off by hand or automatically through the device link (see below). Alltagshub does not start the device itself; use your own Home Assistant automation for that, see [Automation recipes](#automation-recipes).
 

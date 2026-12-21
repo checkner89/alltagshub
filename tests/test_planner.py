@@ -20,6 +20,23 @@ class PlannerTests(unittest.TestCase):
             [{'id':'t','name':'Reinigung','minutes':20,'count':2,'days':list(range(7)),'fixed':''}],self.week)
 
 
+    def test_calendar_day_intervals_survive_week_and_year_boundaries(self):
+        start=date(2026,12,30)
+        task=dict(self.data['tasks'][0],mode='daily',start_date=start.isoformat(),every=2)
+        _,self.data['tasks']=planner.clean(self.data['people'],[task],self.week)
+        rows=[row for i in range(2) for row in planner.generate(self.data,planner.monday(start)+timedelta(weeks=i))]
+        self.assertEqual(sorted(row['date'] for row in rows),[(start+timedelta(days=i)).isoformat() for i in range(0,12,2)])
+        task['days']=[0,1,2,3,4]
+        self.assertEqual(planner.schedule(task,date(2027,1,4)),([1,3],2))
+        with self.assertRaises(ValueError):
+            planner.clean(self.data['people'],[dict(task,every=7,days=[0])],self.week)
+
+    def test_every_other_week_is_independent_of_count(self):
+        task=dict(self.data['tasks'][0],mode='weekly',start_date='2026-12-02',every=2,count=1,days=[0,2])
+        _,tasks=planner.clean(self.data['people'],[task],self.week)
+        self.assertEqual([planner.schedule(tasks[0],self.week+timedelta(weeks=i)) for i in range(3)],
+                         [([2],1),([],0),([0,2],1)])
+
     def test_absence_preview_is_read_only_across_cached_weeks(self):
         from copy import deepcopy
         for offset in (0,7,14):

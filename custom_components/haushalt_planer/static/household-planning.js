@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.86.0';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.86.0';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.86.1';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.86.1';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);
@@ -159,7 +159,8 @@ function openPanel(p,t,family){
   }
   const visible=data.rows.filter(x=>filter==='review'?x.review_pending:filter==='done'?x.done:!x.review_pending&&!x.done&&(filter!=='inbox'||!x.person));
   if(!visible.length){node(body,'p',t('Hier steht gerade nichts an.','Nothing here right now.'));return}
-  const picked=new Set(),actions=bar(body),ids=()=>({ids:[...picked]});
+  const bulk=node(body,'div',null,'hp-bulk'),pair=()=>node(bulk,'div',null,'hp-pair');
+  const picked=new Set(),actions=bar(bulk),ids=()=>({ids:[...picked]});
   const all=field(actions,t('Alle auswählen','Select all'),'checkbox',false);
   const boxes=[];
   all.onchange=()=>{for(const box of boxes){box.checked=all.checked;box.onchange()}};
@@ -167,16 +168,16 @@ function openPanel(p,t,family){
    button(actions,filter==='done'?t('Wieder öffnen','Reopen'):t('Erledigen','Complete'),()=>save(filter==='done'?'reopen':'complete',ids()),true);
    if(filter==='inbox'&&p.data.access.person_id)button(actions,t('Übernehmen','Claim'),()=>save('claim',ids()));
    if(filter!=='done'&&p.hass.user.is_admin&&(!p.data.protected||p.data.settings_unlocked)&&p.data.people.length){
-    const who=select(actions,t('Zuständig','Assign to'),p.data.people.map(x=>[x.id,x.name]));
-    button(actions,t('Zuteilen','Assign'),()=>save('assign',{...ids(),person:who.value}));
+    const assign=pair(),who=select(assign,t('Zuständig','Assign to'),p.data.people.map(x=>[x.id,x.name]));
+    button(assign,t('Zuteilen','Assign'),()=>save('assign',{...ids(),person:who.value}));
    }
-   const name=field(actions,t('Paketname','Bundle name'));
-   button(actions,t('Als Paket sichern','Save bundle'),()=>save('bundle',{...ids(),name:name.value},'bundles'));
+   const bundle=pair(),name=field(bundle,t('Paketname','Bundle name'));
+   button(bundle,t('Als Paket sichern','Save bundle'),()=>save('bundle',{...ids(),name:name.value},'bundles'));
   }else{
    button(actions,t('Freigeben','Approve'),()=>save('approve',ids()),true);
    button(actions,t('Zurückgeben','Send back'),()=>save('return',ids()));
   }
-  node(body,'small',t('Bis zu 40 Aufgaben gleichzeitig. Bei einem Konflikt bleibt die Auswahl unverändert.','Select up to 40 tasks. A conflict cancels the entire change.'));
+  node(body,'small',t('Wähle bis zu 40 Aufgaben aus. Ein Paket speichert die Auswahl als Vorlage für später.','Select up to 40 tasks. A bundle saves your selection as a reusable template.'));
   const reasons={manual:t('Manuell zugeteilt','Manually assigned'),fair:t('Auslastung und verfügbare Tage','Workload and available days'),rotation:t('Rotation','Rotation'),fixed:t('Feste Person','Fixed assignee'),substitute:t('Vertretung','Substitute'),unassigned:t('Ohne Zuteilung','Unassigned')};
   for(const x of visible){
    const el=node(body,'article'),check=field(el,x.name,'checkbox',false);

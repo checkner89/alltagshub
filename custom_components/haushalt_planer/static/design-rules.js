@@ -1019,7 +1019,13 @@ export const KITCHEN081_CSS = `
 :host main .task-room-options label.checkline{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:6px 0;overflow-wrap:anywhere}
 :host main .task-room-options input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
 :host main .task-room-picker>summary span{min-width:0}
-:host main .task-checklist:not(#x){padding:0 12px!important;margin-block:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+:host main .task-checklist:not(#x){padding:0 12px!important;margin-block:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+:host main .task-checklist:last-child:not(#x){margin-bottom:0}
+:host main .fields>.task-recurrence-fields:has(>.task-rhythm):not(#x){display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+:host main .task-recurrence-fields:has(>.task-rhythm)>label{flex:1 1 200px;min-width:0}
+:host main .task-recurrence-fields>.task-rhythm{flex:1 0 100%;min-width:0;box-sizing:border-box}
+:host main .task-recurrence-fields>small{grid-column:1/-1;order:1}
+:host main .task-rhythm{padding:10px 12px;border-radius:10px;background:var(--accent-soft);line-height:1.55;overflow-wrap:anywhere}
 :host main .task-checklist>summary:not(#x){display:flex;align-items:center;gap:8px;min-height:44px;padding:0!important;margin:0;font-size:var(--fs-label);line-height:1.35;list-style:none;cursor:pointer}
 :host main .task-checklist>summary::before{flex:none;margin:0!important;color:var(--accent)}
 :host main .task-checklist-label{min-width:0;flex:1}
@@ -1271,6 +1277,10 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog *{box-sizing:border-box;min-width:0;max-width:100%}
 .hp-dialog .hp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hp-dialog>.hp-bar{justify-content:space-between}
+.hp-dialog .hp-bulk{display:grid;gap:12px}
+.hp-dialog .hp-bulk .hp-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,30%);align-items:end;gap:12px}
+.hp-dialog .hp-bulk .hp-pair label{margin:0}
+@media(max-width:540px){.hp-dialog .hp-bulk .hp-pair{grid-template-columns:minmax(0,1fr);gap:8px}}
 .hp-dialog :is(h2,h3,p){margin:0;white-space:pre-wrap}
 .hp-dialog h2{font-size:20px;font-weight:680}
 .hp-dialog h3{font-size:17px;font-weight:650}
@@ -1311,7 +1321,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.86.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.86.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}

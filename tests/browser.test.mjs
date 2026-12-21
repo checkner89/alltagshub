@@ -1542,6 +1542,10 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    const modal=page.locator('.hp-dialog'),click=name=>modal.getByRole('button',{name,exact:true}).click();
    await page.locator('[data-household-plan=tasks]').click();
    await modal.getByText(t('Schultasche packen','Pack school bag'),{exact:true}).waitFor();
+   for(const pair of await modal.locator('.hp-pair').all()){
+    const control=await pair.locator('input,select').boundingBox(),button=await pair.locator('button').boundingBox();
+    assert.ok(Math.abs(control.y+control.height-button.y-button.height)<2&&button.x-control.x-control.width>=8);
+   }
    await modal.locator('summary').first().click();await shot('task-planning');
    await click(t('Eingang','Inbox'));await modal.locator('article input[type=checkbox]').check();
    await click(t('Erledigen','Complete'));
@@ -2629,6 +2633,50 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.evaluate(()=>{window.panel=window.host.innerPanel});
  }
 
+ for(const lang of ['de','en'])await test(lang+' single task workspace 075 task rhythm preview and checklist spacing',async()=>{
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.setDefaultTimeout(5000);
+  try{
+   const task={id:'t',name:lang==='de'?'Handtücher waschen':'Wash towels',planned:true,mode:'weekly',start_date:'2026-11-30',days:[0,1,2,3,4,5,6],count:1,every:1,minutes:10,fixed:'p',checklist:lang==='de'?['Waschen','Trocknen']:['Wash','Dry']};
+   const rows=['a','b'].map(id=>({...task,id,task:'t',date:fixture.today,person:'p',person_name:'Alex',done:false,checklist_done:[]}));
+   await openHost077(page,lang,{data:{tasks:[task],rows,calendar_rows:rows,self_person:'p'}});
+   await route(page,'my-tasks');
+   const list=page.locator('.task-checklist').first();
+   await list.waitFor();
+   for(const width of [1440,1024,390]){
+    await page.setViewportSize({width,height:width===1440?900:768});
+    await settledNavigation(page);
+    assert.ok(await list.evaluate(e=>e.nextElementSibling.getBoundingClientRect().top-e.getBoundingClientRect().bottom>=10));
+    await noOverflow(page);
+   }
+   await page.locator('.task-workspace-actions [data-action="catalog"]').click();
+   await page.locator('[data-catalog-results]').waitFor();
+   await page.evaluate(()=>{window.panel.startTaskEditor('t','catalog');window.panel.render()});
+   const field=key=>page.locator('.task-editor-card [data-field="'+key+'"]'),hint=page.locator('.task-rhythm');
+   await field('mode').selectOption('daily');
+   await field('every').fill('2');
+   assert.match(await hint.textContent(),/Jeden 2\. Tag|Every 2 days/);
+   const before=await hint.textContent();
+   await field('start_date').fill('2026-12-01');
+   assert.notEqual(await hint.textContent(),before);
+   await field('start_date').blur();
+   await page.locator('.task-primary-plan [data-day="3"]').uncheck();
+   assert.match(await hint.textContent(),/entfallen|skipped/);
+   await page.locator('.task-primary-plan [data-day="3"]').check();
+   for(const width of [390,1024,1440]){
+    await page.setViewportSize({width,height:width===1440?900:768});
+    await settledNavigation(page);
+    await hint.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await noOverflow(page);
+   }
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-task-rhythm.png',import.meta.url).pathname});
+   await field('mode').selectOption('weekly');
+   await field('every').fill('2');
+   assert.match(await hint.textContent(),/Jede 2\. Woche|Every 2 weeks/);
+   await field('count').fill('2');
+   assert.match(await hint.textContent(),/2×/);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' 0.81.4 multi-room editor, checklist and settings polish',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   page.setDefaultTimeout(5000);

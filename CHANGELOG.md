@@ -2,6 +2,20 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.86.1
+
+Tasks can repeat every other day or at another fixed interval. A live preview shows how your choices affect the schedule.
+
+### Improved
+
+- **Recurrence:** Clearer labels distinguish the start date, interval and number of tasks per active week. The preview updates as you edit.
+- **Plan tasks:** Assignment and bundle templates each have their own row with the matching action.
+
+### Fixed
+
+- **Daily schedules:** The planner keeps the selected day interval across week boundaries.
+- **My tasks:** Checklists leave space before the next task.
+
 ## 0.86.0
 
 Edit one wall display profile at a time and arrange your vehicle page to suit you.
