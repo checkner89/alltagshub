@@ -215,3 +215,9 @@ Use HOUSEHOLD_PLANNING_CSS for both modal workspaces. Keep a visible close actio
 ## Calendar and progress
 
 Keep Monday through Sunday in seven columns on phones. Show selected-day details below the grid. A date button announces the full date and counts. Use an outline for today and a filled control for selection. Keep the four views together and give icon controls accessible names. Keep the calendar heading actions in one horizontal group on phones. Empty non-current days retain their labels and day targets but use a compact, transparent row rather than another prominent card. Use the existing theme tokens for selection, focus and progress. Profile options, dates and optional mission details belong in disclosures. Never display another person's transaction history.
+
+## Settings
+
+Keep household changes inside the draft form. Label browser preferences explicitly and keep the local appearance shortcut collapsed on first use. Help uses a 44 px button with a small circled i, an accessible name and an expanded state. Show the explanation inline so touch and keyboard users can read it without hovering.
+
+Use the same period card for household and individual absences. Keep the name and remove action in the heading, dates together and actions in equal columns. Put simulation results below their action and let the calendar span both columns. Stack fields below 760 px. Use 12 px gaps and 16 px card padding.

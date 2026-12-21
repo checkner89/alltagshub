@@ -1311,7 +1311,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.84.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.85.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1369,4 +1369,46 @@ export const AUDIT083_CSS=String.raw`
 :host main .wall-settings .wall-pin-row input:not(#x){box-sizing:border-box;height:44px;min-height:44px}
 :host main .wall-content-settings>label.setting-switch:not(#x){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;border-top:1px solid var(--line)}
 :host main .wall-content-settings>label.setting-switch>input:not(#x){order:2;margin:0 0 0 auto}
+`;
+export const SETTINGS_CSS = String.raw`
+/* Settings: local presentation, inline help and date ranges. */
+:host main .local-appearance:not(#x){margin:0 0 16px}
+:host main .setting-info:not(#x){padding:0;margin:0;border:0;background:none;box-shadow:none}
+:host main .setting-info>button:not(#x):not(#y){display:grid;place-items:center;padding:0;width:44px;height:44px;min-height:44px;min-width:44px;color:var(--accent);font-size:15px;cursor:pointer}
+:host main .settings-group:has(>.settings-content>.setting-info),:host main form>section:has(>.setting-info),:host main .device-mode-help{position:relative}
+:host main .settings-group:has(>.settings-content>.setting-info)>summary:not(#x){padding-inline-end:52px}
+:host main .settings-content>.setting-info>button:not(#x){position:absolute;inset:0 4px auto auto}
+:host main .device-mode-help .setting-info>button:not(#x){position:absolute;inset:0 0 auto auto}
+:host main .device-mode-help:not(#x){display:grid;align-content:center;min-height:44px;padding-right:52px}
+:host main .device-mode-help>p:not(#x){margin:0}
+:host main .setting-info>button[aria-expanded]:not(#x)::after{content:none!important;display:none!important}
+:host main .setting-info>button:not(#x):not(#y){border:0!important;box-shadow:none!important;background:radial-gradient(circle,transparent 10px,currentColor 10px 11px,transparent 12px)!important}
+:host main :is(.settings-group,.device-settings){scroll-margin-top:76px}
+:host main .device-settings-heading:not(#x){top:64px}
+:host main form>section>.setting-info>button:not(#x){float:right;margin-left:8px}
+:host main form>section>.setting-info>p{clear:both}
+:host main .people-settings>.setting-info:not(#x){display:contents}
+:host main .people-settings>.setting-info>button:not(#x){position:absolute;top:16px;right:16px}
+:host main .people-settings>.head:not(#x){padding-right:52px}
+:host main .people-settings>.setting-info>p:not(#x){margin-right:52px}
+:host main .setting-info>p:not(#x){margin:0 0 12px;padding:12px;background:var(--accent-soft);border-radius:12px;line-height:1.5}
+:host main .absence-editor,:host main .vacation-period:not(#x),:host main .period-actions,:host main .period-dates,:host main .absence-add{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+:host main .absence-editor>button{justify-self:start}
+:host main .vacation-period:not(#x){padding:16px;border:1px solid var(--line);border-radius:12px}
+:host main .absence-editor :is(label,input,select,h4,p,button):not(#x){margin:0;min-width:0}
+:host main .absence-editor :is(input,select,button):not(#x){box-sizing:border-box;min-height:var(--touch-target,44px)}
+:host main .period-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+:host main .absence-editor :is(.period-dates,.absence-add){align-items:end}
+:host main .period-actions{align-items:start}
+:host main .period-actions>[role=group]{grid-column:1/-1;order:3;max-width:480px;width:100%;margin:auto}
+:host main .period-actions>[role=group]>.fields:not(#x){display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:center}
+:host main .absence-preview:not(#x):not(#y){display:grid;gap:8px;margin:0;padding:0;background:none;border:0;box-shadow:none}
+:host main .period-actions button:not(#x){width:100%;white-space:normal}
+:host main .experience-device-settings>:is(.device-display-title,.device-nav-title){margin:24px 0 12px}
+:host main .device-settings>.device-tools:not(#x){display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 0}
+:host main .device-settings>.device-tools>button:not(#x){flex:1 1 160px}
+@media(min-width:760px){
+ :host main .absence-editor :is(.period-dates,.period-actions,.absence-add){grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host main .period-actions :is([data-action=absence-range-open],[data-action=absence-preview-load]):not(#x){min-height:var(--touch-target,48px)}
+}
 `;

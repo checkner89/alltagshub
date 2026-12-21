@@ -2,6 +2,26 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.85.0
+
+Find shared household settings and browser preferences more easily.
+
+### New
+
+- **Settings:** Tap the small i for an explanation alongside the option.
+
+### Improved
+
+- **General:** Rooms and modules, dates and reminders, and access controls have their own groups.
+- **Integrations:** Home Assistant connections and external services appear in separate groups.
+- **Device settings:** Display and navigation have their own headings. Expand the colour picker in General when you need it.
+- **Planning:** Each scheduling card shows the task name.
+
+### Fixed
+
+- **Vacation & absence:** Dates and actions line up in equal columns. Simulations use the new dates immediately after manual edits.
+- **Wall tablet:** Navigation controls also expand in discreet mode.
+
 ## 0.84.0
 
 More for children, a fuel log for your car and calmer settings: big pictures for children who cannot read yet, a guided routine mode, photo proof for reviewed tasks, a savings jar for wishes, and vehicles with fuel log and car maintenance.

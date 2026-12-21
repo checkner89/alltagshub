@@ -1,4 +1,5 @@
-import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.84.0';
+import {settingInfo} from './design-system.js?v=0.85.0';
+import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.85.0';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','finance','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:'',decor:'festive',motion:true});
@@ -23,17 +24,23 @@ export function devicePresentation(p){return canAppearance(p)?record(p).pref:nul
 const css=':host([data-device-mode=tablet]),:host([data-device-mode=kiosk]){--touch-target:52px}:host([data-device-mode=kiosk]) main{max-width:1600px}:host{--font-body:calc(16px * var(--device-scale,1));--font-heading:calc(19px * var(--device-scale,1));--font-label:calc(13px * var(--device-scale,1))}:host([data-device-accent=blue]){--accent:#2456a2;--onaccent:#fff;--accent-soft:#e2ebfc}:host([data-device-accent=blue][data-theme=dark]){--accent:#a9c8ff;--onaccent:#152e54;--accent-soft:#263d60}:host([data-device-accent=purple]){--accent:#70439c;--onaccent:#fff;--accent-soft:#eee4f9}:host([data-device-accent=purple][data-theme=dark]){--accent:#dfbaff;--onaccent:#302044;--accent-soft:#48335e}.device-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.device-tools button{flex:0 1 auto}.device-settings>label{margin:var(--space-3) 0}.device-order{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;margin:var(--space-2) 0}.device-order label{flex:1;min-width:80px;margin:0}.device-order input{margin:0}:host(:fullscreen){overflow:auto;background:var(--bg)}';
 function setAppearance(p,r,key,value){const before=r.pref[key];r.pref=cleanDevice({...r.pref,[key]:value});store(r);apply(p,r);if(['accent','decor','motion'].includes(key)&&before!==r.pref[key]&&!p.activeDialog){const selector=key==='accent'?'[data-color-choice="'+r.pref.accent+'"]':key==='decor'?'[data-decor-choice="'+r.pref.decor+'"]':'[data-scene-motion]';queueMicrotask(()=>{if(!p.isConnected||p.activeDialog)return;p.render();p.shadowRoot.querySelector(selector)?.focus({preventScroll:true})})}return r.pref}
 function renderPreferences(p,r,t,main,locale){
- const section=el(p,'section');section.className='device-settings';const head=el(p,'div');head.className='head device-settings-heading';head.append(el(p,'h2',t('Dieses Gerät','This device')),button(p,'×',()=>{r.open=false;p.render();p.shadowRoot.querySelector('[data-device-settings]')?.focus({preventScroll:true})}));head.lastChild.setAttribute('aria-label',t('Geräteeinstellungen schließen','Close device settings'));section.append(head,el(p,'p',t('Nur Darstellung in diesem Browser. Keine Änderung der Zugriffsrechte.','Presentation in this browser only. Does not change access rights.')));
+ const section=el(p,'section');section.className='device-settings';const head=el(p,'div');head.className='head device-settings-heading';head.append(el(p,'h2',t('Dieses Gerät','This device')),button(p,'×',()=>{r.open=false;p.render();p.shadowRoot.querySelector('[data-device-settings]')?.focus({preventScroll:true})}));head.lastChild.setAttribute('aria-label',t('Geräteeinstellungen schließen','Close device settings'));section.append(head);
  const refresh=()=>{store(r);p.render()};
  const select=(title,key,options)=>{const label=el(p,'label',title),s=el(p,'select');s.dataset.device=key;for(const [v,caption] of options){const o=el(p,'option',caption);o.value=String(v);s.append(o)}s.value=String(r.pref[key]);s.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,[key]:key==='size'?Number(s.value):s.value});refresh()});label.append(s);section.append(label)};
+ const mode=el(p,'div');mode.className='device-mode-help';
+ settingInfo(mode,t('Gerätemodus','Device mode'),t('Tablet und Kiosk zeigen eure Schnellnavigation mit größeren Tasten. Welche Inhalte sichtbar sind, bestimmt ihr unter Allgemein im Bereich Wandtablet.','Tablet and kiosk show shortcuts with larger buttons. Choose shared content under General in Wall tablet.'),t);
+ mode.append(el(p,'p',t('Diese Auswahl gilt nur in diesem Browser. Eure Zugriffsrechte bleiben gleich.','These choices apply only in this browser. Access rights stay the same.')));
+ section.append(mode);
  select(t('Gerätemodus','Device mode'),'mode',[['standard',t('Standard','Standard')],['tablet','Tablet'],['kiosk','Kiosk']]);
  if(r.pref.mode!=='standard'){
   const privacy=el(p,'label'),check=el(p,'input');check.type='checkbox';check.checked=r.pref.wallDiscreet;check.dataset.wallDiscreet='true';check.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,wallDiscreet:check.checked});refresh()});privacy.append(check,el(p,'span',' '+t('Diskrete Wandansicht (nur Kennzahlen)','Discreet wall view (counts only)')));section.append(privacy,el(p,'small',''));
   const weather=p.platformClient?.entityStates('weather')||{},choices=[['',t('Kein Wetter','No weather')],...Object.entries(weather).filter(([id])=>/^weather[.][a-z0-9_]+$/.test(id)).map(([id,s])=>[id,s.attributes?.friendly_name||id])];if(choices.length>1)select(t('Wetterquelle (optional)','Weather source (optional)'),'wallWeather',choices)
  }
+ const displayTitle=el(p,'h3',t('Anzeige','Display'));displayTitle.className='device-display-title';section.append(displayTitle);
  select(t('Erscheinungsbild','Appearance'),'theme',[['system',t('System','System')],['light',t('Hell','Light')],['dark',t('Dunkel','Dark')]]);
  section.append(renderAppearance(p.ownerDocument,r.pref,locale,(key,value)=>setAppearance(p,r,key,value),false));
  select(t('Schriftgröße','Text size'),'size',[100,110,120,130].map(n=>[n,n+' %']));
+ const navigationTitle=el(p,'h3',t('Navigation','Navigation'));navigationTitle.className='device-nav-title';section.append(navigationTitle);
  select(t('Startseite beim Öffnen','Startup page'),'start',SHORTCUTS.filter(x=>allowed(p).has(x)).map(x=>[x,t(...names[x])]));
  section.append(el(p,'h3',t('Schnellnavigation','Quick navigation')));
  const active=allowed(p);
@@ -64,7 +71,12 @@ export function installDeviceUI(Panel,locale){
    const ns='http://www.w3.org/2000/svg',svg=this.ownerDocument.createElementNS(ns,'svg'),shape=this.ownerDocument.createElementNS(ns,'path');for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(key,value);shape.setAttribute('d',dark?'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3':'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z');svg.append(shape);toggle.append(svg);menu.before(toggle)
   }
   if(this.demoActive){r.open=false;return}
-  if(this.tab==='settings'&&this.editTab==='general'&&!this.wizard){const anchor=root.querySelector('[data-settings-group="modules"]');if(anchor)anchor.before(renderAppearance(this.ownerDocument,r.pref,locale,(key,value)=>setAppearance(this,r,key,value)));}
+  if(this.tab==='settings'&&this.editTab==='general'&&!this.wizard){const anchor=root.querySelector('[data-settings-group="modules"]');if(anchor){
+   const local=el(this,'details');local.className='local-appearance settings-group';local.open=!!r.showAppearance;
+   local.append(el(this,'summary',t('Design & Farben auf diesem Gerät','Design & colours on this device')),renderAppearance(this.ownerDocument,r.pref,locale,(key,value)=>setAppearance(this,r,key,value)));
+   local.addEventListener('toggle',()=>{if(local.isConnected)r.showAppearance=local.open});
+   anchor.before(local);
+  }}
   if(!eligible(this)){r.open=false;return}
   if(!main||!more)return;
   const toggle=button(this,t('Geräteeinstellungen','Device settings'),()=>{r.open=!r.open;r.openTab=this.tab;this.render()});toggle.dataset.deviceSettings='true';toggle.setAttribute('aria-expanded',String(r.open));more.prepend(toggle);

@@ -1,4 +1,4 @@
-import {RULES_CSS} from './design-rules.js?v=0.84.0';
+import {RULES_CSS,SETTINGS_CSS} from './design-rules.js?v=0.85.0';
 /* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
    https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
    Existing routes, palette values, permission checks and native controls are retained. */
@@ -779,6 +779,7 @@ ${UNSLOP_CSS}
 
 ${TILE_CSS}
 ${RULES_CSS}
+${SETTINGS_CSS}
 `;
 
 // Original Alltagshub visual layer; no external theme dependency.

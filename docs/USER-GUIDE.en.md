@@ -1,12 +1,30 @@
 # Alltagshub – User guide
 
-Version 0.84.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.85.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
+
+## Household and device settings
+
+Open **Administration → Settings**. Select **i** to show or hide an explanation in the form.
+
+| Section | What you configure |
+| --- | --- |
+| General | Modules, rooms, shopping, dates, reminders, access, wall display and backups |
+| Integrations | Home Assistant, calendars, automations, optional AI and imports |
+| Tasks | Templates, names, rooms and checklists |
+| Scheduling | Which tasks to schedule, when and for whom |
+| Members | Availability, weekly budgets and preferences |
+
+Under **General → Vacation & absence**, choose **+ Add vacation** for everyone. For one person, select the member and choose **+ Add absence**. Enter both dates or select the first and last days in the calendar. The last day is included. **Simulate rescheduling** checks this period against the saved plan. Review the preview and choose **Save changes**. **Remove** deletes a period from the draft.
+
+![Household vacation and individual absence](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-absence.png)
+
+Use **… → Device settings** for mode, colours, text size, start page and shortcuts. Adjust mobile buttons under **Phone & wall tablet**. Changes apply immediately in your browser. **Design & colours on this device** in General opens the same local colour picker. Choose shared wall content under **General → Wall tablet**.
 
 ## Guided introduction and tutorials
 
@@ -43,7 +61,7 @@ The Today shortcut opens the family area. New occasions, trips, goals and activi
 
 The Today view uses household progress as its focal point. Metrics and quick actions are understated. Existing actions and data in chores, kitchen, calendar, family, finance and settings are retained with more consistent spacing and controls. Labeled disclosures retain a visible chevron; icon menus and direct destinations omit redundant arrows.
 
-In **Settings → Design & colours** or **Device settings**, choose Linen, Sage, Mist, Ocean, Lavender, Sand, Terracotta or Graphite. Light, dark and system modes take effect immediately and persist per HA account and browser. The moon/sun button in the wide header switches directly between light and dark. Select System again for automatic switching. The desktop sidebar uses authorized areas, and smaller devices keep the phone navigation. On desktop the Alltagshub logo sits at the top of the sidebar, so logo and sidebar form one column. **Collapse sidebar** at the bottom of the sidebar shrinks it to icons; the logo stays visible. The choice is stored locally for the account. When the Home Assistant sidebar is docked, Alltagshub hides its own menu button (from 0.62.1). The task dial shows completed / all visible tasks scheduled today, not an estimate. Calendar counts require an enabled calendar preview. The calendar strip displays the actual week.
+In **Settings → General → Design & colours on this device** or **Device settings**, choose Linen, Sage, Mist, Ocean, Lavender, Sand, Terracotta or Graphite. Light, dark and system modes take effect immediately and persist per HA account and browser. The moon/sun button in the wide header switches directly between light and dark. Select System again for automatic switching. The desktop sidebar uses authorized areas, and smaller devices keep the phone navigation. On desktop the Alltagshub logo sits at the top of the sidebar, so logo and sidebar form one column. **Collapse sidebar** at the bottom of the sidebar shrinks it to icons; the logo stays visible. The choice is stored locally for the account. When the Home Assistant sidebar is docked, Alltagshub hides its own menu button (from 0.62.1). The task dial shows completed / all visible tasks scheduled today, not an estimate. Calendar counts require an enabled calendar preview. The calendar strip displays the actual week.
 
 
 ## Contents

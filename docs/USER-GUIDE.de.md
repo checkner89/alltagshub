@@ -1,12 +1,30 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.84.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.85.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
+
+## Haushalt und Gerät einrichten
+
+Öffne **Verwaltung → Einstellungen**. Mit **i** öffnest und schließt du die Erklärung direkt im Formular.
+
+| Bereich | Was ihr hier festlegt |
+| --- | --- |
+| Allgemein | Module, Räume, Einkauf, Termine, Erinnerungen, Zugriff, Wandansicht und Sicherungen |
+| Integrationen | Home Assistant, Kalender, Automationen, optionale KI und Importe |
+| Aufgaben | Vorlagen, Namen, Räume und Checklisten |
+| Planung | Welche Aufgaben wann anfallen und wer sie übernimmt |
+| Mitglieder | Verfügbarkeit, Wochenbudget und Vorlieben |
+
+Unter **Allgemein → Urlaub & Abwesenheit** gilt **+ Urlaub eintragen** für alle. Für eine einzelne Person wählt ihr das Mitglied und **+ Abwesenheit eintragen**. Gebt beide Daten ein oder wählt im Kalender den ersten und letzten Tag. Der letzte Tag zählt mit. **Neuplanung simulieren** prüft diesen Zeitraum anhand des gespeicherten Plans. Prüft die Vorschau und wählt **Änderungen speichern**. Mit **Entfernen** löscht ihr einen Zeitraum aus dem Entwurf.
+
+![Gemeinsamer Urlaub und persönliche Abwesenheit](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-absence.png)
+
+Über **… → Geräteeinstellungen** wählst du Modus, Design, Schriftgröße, Startseite und Schnellnavigation. Unter **Smartphone & Wandtablet** passt du die mobilen Tasten an. Diese Auswahl gilt sofort für deinen Browser. **Design & Farben auf diesem Gerät** unter Allgemein öffnet dieselbe lokale Farbauswahl. Die Inhalte der Wandansicht legt ihr gemeinsam unter **Allgemein → Wandtablet** fest.
 
 ## Geführter Einstieg & Tutorials
 
@@ -43,7 +61,7 @@ Auf Heute führt der Familienplan in den Familienbereich. Neue Anlässe, Reisen,
 
 Die Heute-Ansicht verwendet den Haushaltsfortschritt als visuellen Schwerpunkt. Statuszahlen und Schnellaktionen sind ruhiger angeordnet. In Aufgaben, Küche, Kalender, Familie, Finanzen und Einstellungen bleiben die bisherigen Aktionen und Daten erhalten; die Abstände und Feldgestaltung sind vereinheitlicht. Aufklappbereiche behalten einen erkennbaren Chevron, Symbolmenüs und direkte Ziele keine zusätzlichen Pfeile.
 
-Unter **Einstellungen → Design & Farben** oder im Menü **Geräteeinstellungen** kannst du Linen, Salbei, Mist, Ozean, Lavendel, Sand, Terrakotta und Graphit auswählen. Hell, Dunkel und System wirken sofort; die Auswahl wird je HA-Konto und Browser gespeichert. Der Mond-/Sonnen-Button im breiten Kopfbereich wechselt direkt zwischen Hell und Dunkel. Für automatische Umschaltung erneut System wählen. Die Desktop-Seitenleiste nutzt die freigegebenen Bereiche, auf kleinen Geräten bleibt die Smartphone-Navigation erhalten. Der Aufgabenring zeigt erledigte / alle für heute vorgesehenen sichtbaren Aufgaben; er ist keine Schätzung. Termine werden nur gezählt, wenn die Kalendervorschau aktiviert ist. Die Kalenderwochenleiste zeigt die tatsächliche Woche.
+Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder im Menü **Geräteeinstellungen** kannst du Linen, Salbei, Mist, Ozean, Lavendel, Sand, Terrakotta und Graphit auswählen. Hell, Dunkel und System wirken sofort; die Auswahl wird je HA-Konto und Browser gespeichert. Der Mond-/Sonnen-Button im breiten Kopfbereich wechselt direkt zwischen Hell und Dunkel. Für automatische Umschaltung erneut System wählen. Die Desktop-Seitenleiste nutzt die freigegebenen Bereiche, auf kleinen Geräten bleibt die Smartphone-Navigation erhalten. Der Aufgabenring zeigt erledigte / alle für heute vorgesehenen sichtbaren Aufgaben; er ist keine Schätzung. Termine werden nur gezählt, wenn die Kalendervorschau aktiviert ist. Die Kalenderwochenleiste zeigt die tatsächliche Woche.
 
 
 ## Inhalt

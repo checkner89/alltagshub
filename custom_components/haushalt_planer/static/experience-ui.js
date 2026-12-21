@@ -1,11 +1,12 @@
-import {installTaskWorkspace} from './task-workspace.js?v=0.84.0';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.84.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.84.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.84.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.84.0';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS} from './design-rules.js?v=0.84.0';
-import {phoneViewport} from './mobile-ui.js?v=0.84.0';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.84.0';
+import {SETTINGS_CSS} from './design-rules.js?v=0.85.0';
+import {installTaskWorkspace} from './task-workspace.js?v=0.85.0';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.85.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.85.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.85.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.85.0';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS} from './design-rules.js?v=0.85.0';
+import {phoneViewport} from './mobile-ui.js?v=0.85.0';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.85.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -1475,7 +1476,7 @@ function kitchenWideLayout(p,t,main){
 }
 function deviceLayout(p,t,main){
  const section=main.querySelector('.device-settings');if(!section)return;
- const rows=[...section.querySelectorAll(':scope > .device-order')];const title=section.querySelector(':scope > h3');const mobile=section.querySelector(':scope > .mobile-options');
+ const rows=[...section.querySelectorAll(':scope > .device-order')];const title=section.querySelector(':scope > h3:not([class])');const mobile=section.querySelector(':scope > .mobile-options');
  const shortcuts=disclosure(p,'device-shortcuts',t('Schnellnavigation anpassen','Customize shortcuts'),[title,...rows]);if(shortcuts){shortcuts.dataset.experienceSettings='shortcuts';if(title)title.hidden=true}
  const phone=disclosure(p,'device-phone',t('Smartphone & Wandtablet','Phone & wall tablet'),[mobile]);if(phone)phone.dataset.experienceSettings='phone';
  const actions=section.querySelector(':scope > .device-tools');if(actions)section.append(actions);
@@ -1717,7 +1718,11 @@ function updateWallClock(p){const clock=p.shadowRoot?.querySelector('[data-wall-
 function discreetWall(p,t,main){
  const pref=p.wallPreferences?.();if(!pref?.discreet||p.tab!=='dashboard'||!['tablet','kiosk'].includes(p.getAttribute('data-device-mode'))||p.dashboardDraft)return false;
  // Render only an allowlisted visual summary. This is not an authentication boundary.
- const settings=main.querySelector('.device-settings');main.replaceChildren();if(settings)main.append(settings);
+ const settings=main.querySelector('.device-settings');main.replaceChildren();if(settings){
+  main.append(settings);
+  deviceLayout(p,t,main);
+  p.shadowRoot.append(el(p,'style',SETTINGS_CSS));
+ }
  p.shadowRoot.querySelector('.org-popup')?.remove();
  const section=el(p,'section');section.className='wall-discreet';section.append(el(p,'h2',t('Dein Zuhause','Your home')),el(p,'small',t('Diskrete Ansicht · keine Namen oder Termindetails','Discreet view · no names or event details')));wallClock(p,section,t);
  const counts=wallCounts(p.data),grid=el(p,'div');grid.className='experience-wall-grid';const available=new Set(p.navigationGroups().flatMap(g=>g[3].map(x=>x[0])));for(const [key,label,value] of [['week',t('Offene Aufgaben','Open tasks'),counts.tasks],['shopping',t('Offene Einkäufe','Open shopping items'),counts.shopping],['meals',t('Geplante Mahlzeiten','Planned meals'),counts.meals]])if(available.has(key)){const tile=el(p,'div');tile.className='experience-wall-tile';tile.append(el(p,'strong',String(value)),el(p,'small',label));grid.append(tile)}section.append(grid,btn(p,t('Normale Ansicht','Standard view'),()=>p.setWallDiscreet(false)));main.append(section);updateWallClock(p);return true;

@@ -1,4 +1,4 @@
-import {displayDate} from './design-system.js?v=0.84.0';
+import {displayDate,settingInfo} from './design-system.js?v=0.85.0';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -131,6 +131,32 @@ function personPlanningFields(panel,t){
   fields.append(create('small',t('Anwesenheit wird nur beim Abruf der Vorschläge geprüft. Unbekannte Zustände werden nicht als Anwesenheit gewertet.','Presence is checked only when requesting suggestions. Unknown states are not treated as home.')));card.append(group)
  }
 }
+function settingsHelp(p,t){
+ const add=(target,title,body)=>settingInfo(target,title,body,t);
+ const hints={
+  modules:t('Die geplante Zeit ist eure Schätzung. Die tatsächliche Zeit tragt ihr beim Erledigen ein.','Planned time is your estimate. Record actual time when completing a task.'),
+  progress:t('Wählt, ob jedes Mitglied eigene Fortschritte sieht oder ihr gemeinsam sammelt.','Choose whether members track progress individually or together.'),
+  vacations:t('Die Simulation zeigt, was sich für diesen Zeitraum im gespeicherten Plan ändern würde. Erst Speichern übernimmt eure Abwesenheit.','Simulate to see how this period would affect the saved plan. Save to apply the absence.'),
+  rooms:t('Verknüpft einen Raum mit einem Bereich aus Home Assistant, damit beide denselben Ort bezeichnen.','Link a room to the corresponding area in Home Assistant.'),
+  wall:t('Hier legt ihr die Inhalte der Wandansicht fest. Den Tabletmodus wählt ihr auf dem jeweiligen Gerät unter Geräteeinstellungen.','Choose what appears on the wall display here. Select tablet mode in Device settings on each tablet.'),
+  access:t('Hier entscheidet ihr, wer welche Inhalte sehen darf. Der Gerätemodus ändert diese Rechte nicht.','Choose who can see each area. Device mode leaves these permissions unchanged.'),
+  ai:t('KI ist optional. Wählt für Text und Bilder die Dienste, die ihr in Home Assistant eingerichtet habt.','AI is optional. Choose text and image services configured in Home Assistant.'),
+  'calendar-link':t('Wählt die Kalender aus Home Assistant, deren Termine ihr im Alltagshub sehen möchtet.','Choose which Home Assistant calendars to show in Alltagshub.'),
+  automations:t('Mit einer Vorlage könnt ihr auf Ereignisse im Haushalt reagieren, zum Beispiel mit einer Nachricht.','Use a template to respond to household events, for example with a notification.'),
+  backup:t('Ladet vor dem Wiederherstellen eine aktuelle Sicherung herunter. So könnt ihr zum jetzigen Stand zurückkehren.','Download a current backup before restoring so you can return to this version.')
+ };
+ const root=p.shadowRoot;
+ for(const [key,body] of Object.entries(hints)){
+  const group=root.querySelector('[data-settings-group="'+key+'"]');
+  if(group)add(group.querySelector('.settings-content'),group.querySelector('summary span').textContent,body);
+ }
+ const tabs={
+  tasks:t('Legt hier Aufgaben für eure Bibliothek an. Im Bereich Planung bestimmt ihr, wann sie anfallen.','Create tasks for your library here. Set their schedule under Scheduling.'),
+  planning:t('Nehmt eine Aufgabe in die Planung auf, um Wiederholung und Zuständigkeit festzulegen. Deaktivierte Aufgaben bleiben in der Bibliothek.','Enable scheduling to choose recurrence and assignment. Disabled tasks remain in the library.'),
+  people:t('Das Wochenbudget gibt an, wie viele Minuten diese Person für Aufgaben zur Verfügung hat. Bei 0 gibt es keine Grenze.','The weekly budget is the time available for chores in minutes. Enter 0 for no limit.')
+ };
+ if(tabs[p.editTab])add(root.querySelector('main form > section:not([hidden])'),root.querySelector('.settings-tabs .active')?.textContent,tabs[p.editTab]);
+}
 export function installTaskWorkspace(Panel,locale){
  if(installed.has(Panel))return;installed.add(Panel);
  const t=(de,en)=>locale==='de'?de:en,originalStart=Panel.prototype.startTaskEditor,originalClose=Panel.prototype.closeTaskEditor;
@@ -154,16 +180,21 @@ export function installTaskWorkspace(Panel,locale){
    }
   }
   // Reorder only existing settings groups; keep their original form, permissions and bindings.
-  if(this.tab==='settings'&&this.editTab==='general'&&!this.wizard){
-   const modules=this.shadowRoot.querySelector('[data-settings-group="modules"]'),parent=modules?.parentElement;
+  if(this.tab==='settings'&&!this.wizard&&this.shadowRoot?.querySelector('.settings-tabs'))settingsHelp(this,t);
+  if(this.tab==='settings'&&['general','ai'].includes(this.editTab)&&!this.wizard){
+   const modules=this.shadowRoot.querySelector('.settings-group[data-settings-group]'),parent=modules?.parentElement;
    if(parent&&!parent.dataset.settingsHierarchy){
     parent.dataset.settingsHierarchy='true';
     const doc=this.ownerDocument;
     const groups=new Map([...parent.querySelectorAll(':scope > [data-settings-group]')].map(e=>[e.dataset.settingsGroup,e]));
     for(const heading of parent.querySelectorAll(':scope > .settings-category'))heading.remove();
-    const categories=[
-     [t('Haushalt & Alltag','Household & everyday life'),['modules','progress','vacations','calendar','shopping','notifications']],
-     [t('Haushalt einrichten','Household setup'),['rooms','wall','access']],
+    const categories=this.editTab==='ai'?[
+     [t('Home Assistant','Home Assistant'),['integration','calendar-link','automations']],
+     [t('KI & Importe','AI & imports'),['ai','external-imports']]
+    ]:[
+     [t('Haushalt','Household'),['modules','rooms','shopping','progress']],
+     [t('Termine & Erinnerungen','Dates & reminders'),['vacations','calendar','notifications']],
+     [t('Zugriff & Wandansicht','Access & wall display'),['access','wall']],
      [t('Daten & Sicherheit','Data & security'),['backup','import','security']],
      [t('Hilfe & Informationen','Help & information'),['help','support']],
      [t('Daten zurücksetzen','Reset data'),['danger']]
