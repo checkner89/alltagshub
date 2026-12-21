@@ -2,6 +2,25 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.87.1
+
+Plane den Einkauf nach Supermarkt und übernimm die Angaben vom Tankbeleg.
+
+### Neu
+
+- **Fahrzeuge:** Füge ein Profilbild und Sensoren aus Home Assistant hinzu.
+- **Tankbuch:** Prüfe erkannte Belegdaten und ergänze Reifen, Fahrstil und Ladedaten für Spritmonitor.
+- **Einkaufsliste:** Weise jedem Artikel einen Supermarkt zu.
+
+### Verbessert
+
+- **Scanner:** Öffne Kassenbons und Barcodes direkt und lies EAN-Codes auch ohne BarcodeDetector.
+
+### Behoben
+
+- **Aufgaben:** Verschiebe einen Termin unabhängig vom regulären Wochentag innerhalb dieser Woche.
+- **Einkaufsmodus:** Die Schaltfläche bleibt oben und die Karten haben mehr Abstand.
+
 ## 0.87.0
 
 Plant getrennte Gerichte und verteilt die Vorbereitung auf mehrere Tage.

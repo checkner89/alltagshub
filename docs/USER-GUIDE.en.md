@@ -1,12 +1,33 @@
 # Alltagshub – User guide
 
-Version 0.87.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.87.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
+
+## Move an occurrence earlier
+
+As an admin, open **⋯ → Move this occurrence** on an open task this week and choose **Today** or another remaining day. Recurrence settings stay the same. Completion-based intervals follow the actual completion date. Past days, duplicates and absences stay blocked. Reassign the task first if necessary.
+
+## Shopping and scanning
+
+Use **Add item → Quantity & category → Supermarket** to select a suggestion or enter a name. Once an open item has a supermarket, the local list groups items by supermarket alphabetically, followed by unassigned items. Shopping destination and supermarket are independent.
+
+- **Scan receipt** opens local photo recognition. Review items and totals before confirming.
+- **Scan barcode** recognises saved products with a camera, photo or handheld scanner. Hold the EAN code horizontally. Create a product from an unknown code. Open Food Facts lookup is optional.
+
+## Vehicle profiles and fuel receipts
+
+As an admin, select a Home Assistant entity under **Vehicles → Edit**. Where device information is available, Alltagshub suggests odometer, range and fuel level sensors. Review the selection and choose a status entity. An uploaded profile photo takes precedence over the local entity image.
+
+Open **+ Fuel up → Scan fuel receipt**. Choose a photo and **Read photo locally**. Both receipt features require Tesseract on the Home Assistant system for photo recognition. Alternatively paste the receipt text. Review the date, quantity, total and station. Add the odometer reading if missing. The photo is discarded.
+
+Under **Tyres, driving style and fuel details**, add road types, extras, distance, location and country code. Electric vehicles also support power, duration, current and measurement source. The optional fuel ID overrides the linked tank default. Enter amounts in euros. Sync sends new entries. Edits to previously synced entries stay local.
+
+![Fuel details](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-fuel-details.png)
 
 ## Plan meals and preparation
 

@@ -229,3 +229,7 @@ Show one wall profile at a time. Group its content, layout, screensaver and priv
 ### Task scheduling
 
 Leave 12 px after a checklist before the next task. Keep recurrence feedback on its own line below the fields. In bulk planning, pair each input with its action, align their bottom edges and stack the pair on phones.
+
+### Shopping and vehicle profiles
+
+Align the shopping mode button with the top of the list selector even when the selector expands. Keep 14 px of space below its settings and below the budget card. Allow scan actions and vehicle readings to wrap on small screens. Use an 88 px square crop for vehicle profile pictures.

@@ -78,9 +78,59 @@ def clean_vehicle(data,p,current=None):
     out={'name':txt(p.get('name'),60,True),'plate':txt(p.get('plate',''),20),'fuel':fuel,'unit':UNITS[fuel],
          'odometer_entity':entity,'finance':flag(p.get('finance',False)),
          'spritmonitor':clean_link(p.get('spritmonitor',current.get('spritmonitor',{}) if current else {}))}
+    for key in ('profile_entity','range_entity','level_entity','status_entity'):
+        value=txt(p.get(key,(current or {}).get(key,'')),150)
+        if value and not re.fullmatch(r'(?:sensor|binary_sensor|device_tracker|image|lock|switch|number|button|climate)\.[a-z0-9_]+',value):
+            raise ValueError('Ungültige Fahrzeugentität.')
+        if value: out[key]=value
+        elif current: out[key]=''
+    if 'photo' in p:
+        from .planner import clean_avatar
+        out['photo']=clean_avatar(p['photo'])
     start=number(p.get('start_odometer'),0,5_000_000,required=False,integer=True)
     if start is not None: out['start_odometer']=start
     return out
+
+# Optional parameters documented by Spritmonitor's Add_Fuel_Entry sample.
+OPTIONS={'tires':('summertires','wintertires','allyeartires'),'style':('slow','normal','fast'),
+         'current':('ac','dc'),'source':('source_wallbox','source_vehicle')}
+EXTRAS=('ac','heating','trailer')
+ROADS=('city','autobahn','land')
+LIMITS={'trip':5000000,'country':1000,'fuelsortid':1000,'percent':100,
+        'charging_power':10000,'charging_duration':100000}
+def fuel_details(values):
+    if not isinstance(values,dict): raise ValueError('Invalid fueling details')
+    result={}
+    for key,choices in OPTIONS.items():
+        value=values.get(key,'')
+        if value not in ('',*choices): raise ValueError('Invalid fueling option')
+        if value: result[key]=value
+    for key,choices in [('extras',EXTRAS),('streets',ROADS)]:
+        flags=values.get(key,[])
+        if not isinstance(flags,list) or len(flags)>len(choices) or any(x not in choices for x in flags):
+            raise ValueError('Invalid driving attributes')
+        if flags: result[key]=[x for x in choices if x in flags]
+    for key,high in LIMITS.items():
+        if values.get(key) not in ('',None):
+            result[key]=number(values[key],0,high,integer=key not in ('trip','charging_power'))
+    if values.get('location'): result['location']=txt(values['location'],120)
+    return result
+
+def remote_details(row):
+    def flags(key):
+        value=row.get(key,'')
+        return value if isinstance(value,list) else str(value).split(',')
+    attrs=flags('attributes')
+    result={'extras':[x for x in EXTRAS if x in attrs],'streets':[x for x in ROADS if x in flags('streets')],
+            'location':str(row.get('location') or '')[:120]}
+    for key,options in OPTIONS.items():
+        raw=attrs if key in ('style','tires') else flags('charge_info')
+        result[key]=next((x for x in options if x in raw),'')
+    for key,high in LIMITS.items():
+        value=remote_number(row,key)
+        if value is not None and 0<=value<=high and (key in ('trip','charging_power') or int(value)==value):
+            result[key]=value
+    return fuel_details(result)
 
 def clean_fueling(data,p,vehicle):
     fill=p.get('fill','full')
@@ -88,6 +138,7 @@ def clean_fueling(data,p,vehicle):
     out={'vehicle':vehicle['id'],'date':day(p.get('date'),True),'odometer':number(p.get('odometer'),0,5_000_000,integer=True),
          'quantity':number(p.get('quantity'),0.01,10_000),'price_cents':number(p.get('price_cents'),0,10_000_000,integer=True),
          'fill':fill,'station':txt(p.get('station',''),80),'note':txt(p.get('note',''),300)}
+    if 'details' in p: out['details']=fuel_details(p['details'])
     return out
 
 def clean_service(data,p,vehicle):
@@ -217,11 +268,11 @@ def vehicles_view(data,today):
              for s in services(data) if s['vehicle']==v['id']]
         svc.sort(key=lambda s:({'overdue':0,'soon':1,'ok':2}[s['state']],s.get('next_date') or '9999'))
         link=v.get('spritmonitor') or {}
-        out.append({**{k:v.get(k) for k in ('id','version','name','plate','fuel','unit','odometer_entity','finance','start_odometer')},
+        out.append({**{k:v.get(k) for k in ('id','version','name','plate','fuel','unit','odometer_entity','finance','start_odometer','profile_entity','range_entity','level_entity','status_entity','photo')},
             'spritmonitor':{'vehicle':link.get('vehicle'),'tank':link.get('tank')} if link else {},
             'odometer':odo,'average_per_100':avg,'year_cost_cents':sum(f['price_cents'] for f in year),
             'average_price_cents':round(sum(f['price_cents'] for f in entries)/qty) if qty else None,
-            'fuelings':[{**{k:f.get(k) for k in ('id','version','date','odometer','quantity','price_cents','fill','station','note')},'synced':bool(f.get('remote_id')),
+            'fuelings':[{**{k:f.get(k) for k in ('id','version','date','odometer','quantity','price_cents','fill','station','note','details')},'synced':bool(f.get('remote_id')),
                          **next(({'per_100':c['per_100']} for c in cons if c['id']==f['id']),{})} for f in entries[:100]],
             'fueling_count':len(entries),'services':svc})
     return out
@@ -264,7 +315,7 @@ def import_remote(data,vehicle_id,rows,today):
             entry={'id':uuid4().hex,'version':1,'client_id':uuid4().hex,'remote_id':str(row['id']),'vehicle':vehicle['id'],
                    'date':remote_date(row.get('date')),'odometer':int(odo),'quantity':round(float(qty),3),
                    'price_cents':int(round((price or 0)*100)),'fill':'partial' if kind=='notfull' else 'first' if kind=='first' else 'full',
-                   'station':txt(str(row.get('stationname') or row.get('location') or '')[:80],80),'note':txt(str(row.get('note') or '')[:300],300),'created_by':'spritmonitor'}
+                   'station':txt(str(row.get('stationname') or row.get('location') or '')[:80],80),'note':txt(str(row.get('note') or '')[:300],300),'details':remote_details(row),'created_by':'spritmonitor'}
         except (ValueError,TypeError): continue
         if len(fuelings(data))>=MAX_FUELINGS: break
         fuelings(data).append(entry); known.add(entry['remote_id']); added+=1
@@ -284,6 +335,13 @@ def push_params(entry,link,previous_odometer=None):
         if link.get(key) is not None: params[key]=str(link[key])
     if entry.get('station'): params['stationname']=entry['station']
     if entry.get('note'): params['note']=entry['note']
+    details=entry.get('details') or {}
+    for key in ('location','country','trip','fuelsortid','charging_power','charging_duration'):
+        if key in details: params[key]=str(details[key])
+    if 'percent' in details and entry['fill']=='partial': params['percent']=str(details['percent'])
+    for key,values in [('attributes',[details.get('tires'),details.get('style'),*details.get('extras',[])]),
+                       ('streets',details.get('streets',[])),('charge_info',[details.get('current'),details.get('source')])]:
+        if any(values): params[key]=','.join(filter(None,values))
     return params
 
 def link_defaults(fuel,rows):

@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.87.0-115e55" alt="Version 0.87.0">
+<img src="https://img.shields.io/badge/Version-0.87.1-115e55" alt="Version 0.87.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -45,6 +45,8 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 **Shopping.** There is one list for the whole household, sorted by aisle so you walk through the store once. The shopping mode shows large rows and keeps working without Wi-Fi; changes sync when you are back online. Quantities, several lists for different stores and favourites are included, and an optional monthly budget shows what is left. After shopping, the pantry is updated in one step. Product favourites retain a local history of manually saved catalog prices, with date, quantity and preferred list. Replenishment uses combined date-eligible stock across lots with matching names and compatible units. Mark frozen lots with their storage type and freezing date, filter the freezer and create shared thaw reminders. An expiring HA guest account can be limited to a single list; rejected offline changes are reported instead of silently overwriting changed items. Review receipt photos, compare store prices and count pantry lots by location.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="100%" alt="Family calendar with appointments, meals and holidays"></p>
+
+**Shopping and vehicles.** Group items by supermarket, scan groceries and review receipts before adding purchases or fuel ups. Vehicle profiles can show a photo and live Home Assistant values.
 
 **Meal plan.** Plan different dishes for the same meal. Create one-time tasks for meal prep, thawing and cooking a side.
 

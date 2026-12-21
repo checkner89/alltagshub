@@ -1,12 +1,33 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.87.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.87.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
+
+## Einzelne Termine vorziehen
+
+Öffne als Admin bei einer offenen Aufgabe der laufenden Woche **⋯ → Einmalig verschieben** und wähle zum Beispiel **Heute**. Der Serienrhythmus bleibt erhalten. Bei Wiederholung nach Erledigung zählt anschließend der tatsächliche Abschluss. Bereits belegte Tage, vergangene Tage und Abwesenheiten bleiben gesperrt. Ist die Person verhindert, weise die Aufgabe zuerst neu zu.
+
+## Einkaufen und scannen
+
+Unter **Artikel hinzufügen → Menge & Kategorie → Supermarkt** wählst du einen vorgeschlagenen Markt oder gibst einen Namen ein. Sobald ein offener Artikel einen Markt hat, zeigt die lokale Liste die Märkte alphabetisch und Artikel ohne Zuordnung am Ende. Einkaufsziel und Supermarkt sind unabhängig.
+
+- **Bon scannen** öffnet die lokale Texterkennung für Fotos. Prüfe Positionen und Summe vor dem Übernehmen.
+- **Barcode scannen** erkennt gespeicherte Produkte per Kamera, Foto oder Handscanner. Halte den EAN-Code waagerecht. Unbekannte Codes kannst du beim Anlegen eines Produkts übernehmen. Die Abfrage bei Open Food Facts ist freiwillig.
+
+## Fahrzeugprofil und Tankbelege
+
+Unter **Fahrzeuge → Bearbeiten** wählst du als Admin eine Entität aus Home Assistant. Wenn Geräteinformationen vorliegen, schlägt Alltagshub passende Sensoren für Kilometerstand, Reichweite und Füllstand vor. Prüfe die Auswahl und ergänze den Status. Ein hochgeladenes Profilbild hat Vorrang vor einem lokalen Entitätsbild.
+
+Öffne **+ Tankung → Tankbeleg scannen**. Wähle ein Foto und **Foto lokal lesen**. Beide Bonarten benötigen für die Fotoerkennung Tesseract auf dem Home-Assistant-System. Alternativ kannst du Bontext einfügen. Prüfe Datum, Menge, Gesamtbetrag und Tankstelle. Ergänze den Kilometerstand, wenn er fehlt. Das Foto wird nicht gespeichert.
+
+Unter **Reifen, Fahrstil und Tankdetails** ergänzt du Straßenarten, Extras, Strecke, Ort und Ländercode. Bei Elektroautos kommen Leistung, Dauer, Stromart und Messquelle hinzu. Die Kraftstoff-ID ist optional. Bei der Übertragung nutzt Alltagshub sonst die Vorgabe des verknüpften Tanks. Beträge werden in Euro erfasst. Der Abgleich überträgt neue Tankungen. Änderungen bereits synchronisierter Einträge bleiben lokal.
+
+![Tankdetails](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-fuel-details.png)
 
 ## Essen und Vorbereitung planen
 

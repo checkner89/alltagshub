@@ -145,7 +145,7 @@ def validated(data,scope,current,today):
                 if x.get('backlog_archived') is True: row['backlog_archived']=True
                 row['priority']=clean_priority(x.get('priority','normal')); row['project']=clean_project(x.get('project','')); row['checklist']=clean_checklist(x.get('checklist',[])); row['checklist_done']=clean_checklist(x.get('checklist_done',[]))
                 check(set(row['checklist_done'])<=set(row['checklist']))
-                for k in ('manual','skipped','one_time','event_created'):
+                for k in ('manual','manual_date','skipped','one_time','event_created'):
                     if k in x: row[k]=flag(x[k])
                 if 'postponed_from' in x:
                     original=day(x['postponed_from']); check(original<day(row['date']))

@@ -917,9 +917,10 @@ def edit_occurrence(data,week,today,payload):
     if action=='move':
         target=date.fromisoformat(payload.get('date',''))
         task=tasks.get(row['task'])
-        if not task or not is_planned(task) or not today<=target<week+timedelta(days=7) or target.weekday() not in task['days'] or (task.get('start_date') and target.isoformat()<task['start_date']):
+        override=payload.get('single_occurrence') is True
+        if not task or not is_planned(task) or not today<=target<week+timedelta(days=7) or (not override and (target.weekday() not in task['days'] or (task.get('start_date') and target.isoformat()<task['start_date']))):
             raise ValueError('Nur erlaubte, verbleibende Tage dieser Woche sind möglich.')
-        if task.get('mode')=='once' and target.isoformat()!=task['due_date']:
+        if not override and task.get('mode')=='once' and target.isoformat()!=task['due_date']:
             raise ValueError('Fälligkeit einmaliger Aufgaben bitte in den Einstellungen ändern.')
         if task.get('mode')=='monthly' and target.month!=date.fromisoformat(row['date']).month:
             raise ValueError('Monatliche Aufgaben bleiben im selben Monat.')
@@ -927,6 +928,10 @@ def edit_occurrence(data,week,today,payload):
             raise ValueError('Diese Aufgabe ist an diesem Tag bereits eingeplant.')
         if not available(row['person'],target): raise ValueError('Person ist an diesem Tag nicht verfügbar. Bitte zuerst neu zuweisen.')
         if target.isoformat()!=row['date']:
+            if override:
+                row['manual_date']=True
+                if task.get('mode')=='once':
+                    task.update(due_date=target.isoformat(),days=[target.weekday()],anchor=week.isoformat())
             previous_id=row['id']
             row.update(date=target.isoformat(),id='moved:'+uuid4().hex,manual=True)
             if previous_id in data.get('work_files',{}):
@@ -1078,7 +1083,7 @@ def generate(data,week,existing=None,start=None):
     for r in existing or []:
         if closed(r) or r.get('review_pending') or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date') or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
-        if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day not in planned_days(t)[0] or day in prev or len(prev)>=planned_days(t)[1] or (who and who not in people): continue
+        if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day in prev or (not r.get('manual_date') and (day not in planned_days(t)[0] or len(prev)>=planned_days(t)[1])) or (who and who not in people): continue
         row=dict(r,name=t['name'],description=t.get('description',''),**task_room_fields(t,'room_ids' in r),minutes=t['minutes'],person_name=people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),**device_assignment_fields(t),**checklist_fields(t,r))
         reschedule_slot(data,row,rows,strict=False)
         preserve(row)

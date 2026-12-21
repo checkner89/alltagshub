@@ -22,7 +22,7 @@ function clean(p,access){
         const list_id=field(p.list_id),category=field(p.category??'other',20);
         if(!categories.has(category)||access.role==='guest'&&list_id!==(access.guest_list_id||''))throw Error('Invalid list');
         return {action,request_id,list_id,category,name:field(p.name,120,true),quantity:field(p.quantity,60),
-            note:field(p.note,500),custom_category:field(p.custom_category,80)};
+            note:field(p.note,500),custom_category:field(p.custom_category,80),...(p.supermarket?{supermarket:field(p.supermarket,60)}:{})};
     }
     const b=p.offline_base;
     if(action!=='shopping_toggle'||typeof p.done!=='boolean'||typeof b?.done!=='boolean'||

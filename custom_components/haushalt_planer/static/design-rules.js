@@ -1006,7 +1006,16 @@ export const KITCHEN081_CSS = `
  :host main .calendar-quick-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-block:8px}
 :host main .calendar-quick-tools .calendar-refresh-icon:not(#x){width:44px;min-width:44px;height:44px;padding:10px;display:grid;place-items:center}
 :host main .calendar-refresh-icon svg{width:24px;height:24px}
-:host main .shopping-workflow-toolbar{align-items:center}
+:host main.kitchen-shopping-page .shopping-workflow-toolbar:not(#x){align-items:start;gap:12px;margin-bottom:16px}
+:host main .shopping-workflow-toolbar>.experience-shopping-source[open]:not(#x){padding-bottom:14px}
+:host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x){align-self:start;margin:0}
+:host main.experience-shopping-focus>.shopping-quick:not(#x){margin-top:16px}
+:host main .shopping-budget:not(#x){margin-bottom:14px}
+:host main .vehicle-avatar{width:88px;height:88px;object-fit:cover;border-radius:20px}
+:host main .vehicle-profile{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:host main .vehicle-editor details{margin-block:12px;min-width:0}
+:host main .vehicle-editor input[type=file]{width:100%;min-width:0;box-sizing:border-box}
+:host main .hp-entry{display:flex;gap:8px;flex-wrap:wrap}
 :host main .shopping-workflow-toolbar .shopping-store-choice{margin:8px 0;min-width:0}
 :host main .shopping-workflow-toolbar .shopping-profile-settings{width:100%;margin-top:8px}
 :host main .experience-shopping-batch .alltagshub-ai{margin:12px 0 0;padding:8px;border:0;border-top:1px solid var(--line);border-radius:0}
@@ -1341,7 +1350,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.87.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.87.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
