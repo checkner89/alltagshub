@@ -1387,6 +1387,8 @@ export const SETTINGS_CSS = String.raw`
 :host main .device-settings-heading:not(#x){top:64px}
 :host main form>section>.setting-info>button:not(#x){float:right;margin-left:8px}
 :host main form>section>.setting-info>p{clear:both}
+:host main form>section>.setting-info+h2:not(#x){display:flex;align-items:center;min-height:44px}
+:host main form>section>.setting-info~.task-editor-card{clear:both}
 :host main .people-settings>.setting-info:not(#x){display:contents}
 :host main .people-settings>.setting-info>button:not(#x){position:absolute;top:16px;right:16px}
 :host main .people-settings>.head:not(#x){padding-right:52px}
