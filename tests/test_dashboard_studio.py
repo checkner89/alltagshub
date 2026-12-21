@@ -54,6 +54,8 @@ class DashboardStudioTests(unittest.TestCase):
     def test_page_layouts_and_custom_pages_077(self):
         layout=dashboard.default_layout()
         layout['pages']={'shopping':{'mobile':[{'id':'section','key':'section-ab12','size':'xl','settings':{'hidden':True}},{'id':'notes','key':'notes-2','size':'m','settings':{'text':'Markt'}},{'id':'section','key':'section-cd34','size':'xl'}]}}
+        layout['pages']['vehicles']={'desktop':[{'id':'section','key':'section-log','size':'xl','settings':{'hidden':True}}]}
+        self.assertEqual(dashboard.clean_layout(layout,[])['pages']['vehicles'],layout['pages']['vehicles'])
         layout['custom_pages']=[{'id':'garten01','title':' Garten ','icon':'sun','studio':{'desktop':[{'id':'tasks','size':'l'},{'id':'weather','size':'s'}]}}]
         clean=dashboard.clean_layout(layout,[])
         self.assertEqual(clean['pages']['shopping']['mobile'][0],{'id':'section','key':'section-ab12','size':'xl','settings':{'hidden':True}})

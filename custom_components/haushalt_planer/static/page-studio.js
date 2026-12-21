@@ -2,14 +2,14 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.85.0';
-import {studioHelpers} from './experience-ui.js?v=0.85.0';
-import {customNavIcons} from './design-system.js?v=0.85.0';
+import {renderStudioScope} from './dashboard-studio.js?v=0.86.0';
+import {studioHelpers} from './experience-ui.js?v=0.86.0';
+import {customNavIcons} from './design-system.js?v=0.86.0';
 
-export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards']);
+export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
 export const CUSTOM_PAGES_MAX=12;
-const FIXED=':is(aside.workspace-sidebar,nav,.pageintro,.notice,.error,.experience-offline,style,script,template,dialog,.device-tools,.device-settings,.studio-toolbar,.studio-grid,.org-popup)';
+const FIXED=':is(aside.workspace-sidebar,nav,.pageintro,.vehicle-switch,.notice,.error,.experience-offline,style,script,template,dialog,.device-tools,.device-settings,.studio-toolbar,.studio-grid,.org-popup)';
 const BLOCK=':is(section,div,details,article,form,ul,ol,table,aside,fieldset)';
 const {el,btn,record,permitted}=studioHelpers;
 function compactCustomize(button,t){
@@ -171,13 +171,13 @@ export function installPageLayoutUI(Panel,locale){
    this._renderedRoute=route;
   }
   if(this.activeDialog||!PAGE_TABS.includes(this.tab)||!permitted(this)||!this.dashboardLoaded||this.data?.access?.role==='child'||focusedEditor(this))return;
-  const main=this.shadowRoot.querySelector('main'),intro=main?.querySelector(':scope>.pageintro,:scope>.organization-view>.pageintro');if(!main||!intro)return;
+  const main=this.shadowRoot.querySelector('main'),intro=main?.querySelector(':scope>.pageintro,:scope>.organization-view>.pageintro,:scope>.vehicles-view>.pageintro');if(!main||!intro||main.querySelector('.vehicle-editor'))return;
   const root=intro.parentElement;
   const sections=pageSections(root,t('Bereich','Section'),locale);if(!sections.size)return;
   const tab=this.tab;
   let actions=intro.querySelector(':scope>.page-studio-actions');
   const scope={
-   key:'tab:'+tab,hero:intro,presets:false,heroSelector:'main>.pageintro',sections,
+   key:'tab:'+tab,hero:intro,presets:false,heroSelector:tab==='vehicles'?'.vehicles-view>.pageintro':'main>.pageintro',sections,
    active:()=>this.tab===tab&&!focusedEditor(this),
    stored:()=>this.dashboardLayout?.pages?.[tab]||{},
    persist:(base,device,items)=>({...base,pages:{...(base.pages||{}),[tab]:{...(base.pages?.[tab]||{}),[device]:items}}}),
@@ -186,7 +186,7 @@ export function installPageLayoutUI(Panel,locale){
    placeCustomize:button=>{compactCustomize(button,t);if(!actions){actions=el(this,'div');actions.className='page-studio-actions';intro.append(actions)}actions.append(button)},
    placeToolbar:entry=>intro.after(entry),
    mount:(studio,{edit})=>{
-    const toolbar=root.querySelector(':scope>.studio-toolbar')||intro;
+    const toolbar=root.querySelector(':scope>.studio-toolbar')||root.querySelector(':scope>.vehicle-switch')||intro;
     if(edit){for(const s of sections.values())for(const n of s.nodes)hide(n);toolbar.after(studio);return}
     const seq=[];let run=null;
     for(const child of [...studio.children]){

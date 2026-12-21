@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.85.0';
+import {PREMIUM_CSS} from './premium-design.js?v=0.86.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -835,7 +835,17 @@ function badgeCatalog(profile,t,format){
  const categories={tasks:t('Aufgaben','Tasks'),family:t('Zusammenarbeit','Cooperation'),home:t('Haushalt','Home')};
  return `${featured?`<strong>★ ${badgeTitle(featured,t)}</strong>`:''}<details><summary>${t('Meilensteine','Milestones')} · ${all.filter(b=>b.unlocked).length} / ${all.length}</summary>
  <p>${t('Grundlage sind gespeicherte Aufgaben und Wochen. Ein Datum erscheint nur bei eindeutigem Nachweis.','Based on recorded tasks and weeks. Dates appear only when supported by records.')}</p>
- ${Object.entries(categories).map(([key,title])=>`<h3>${title}</h3>${all.filter(b=>b.category===key).map(b=>`<p>${b.unlocked?'✓':'○'} ${badgeTitle(b,t)}<br><small>${rarity[b.rarity]} · ${b.shared?t('Gemeinsam','Shared'):t('Persönlich','Personal')} · ${b.unlocked?(b.date?format(b.date):t('Erreicht','Earned')):b.current+' / '+b.target}</small></p>`).join('')}`).join('')}</details>`;
+ ${Object.entries(categories).map(([key,title])=>{
+  const items=all.filter(b=>b.category===key);
+  if(!items.length)return '';
+  return `<h3>${title} · ${items.filter(b=>b.unlocked).length} / ${items.length}</h3>
+   <ul class="milestone-grid">${items.map(b=>`<li>
+    <span class="milestone-mark" data-earned="${!!b.unlocked}" aria-hidden="true">${b.unlocked?'✓':''}</span>
+    <div><strong>${badgeTitle(b,t)}</strong>
+    <small>${rarity[b.rarity]} · ${b.shared?t('Gemeinsam','Shared'):t('Persönlich','Personal')}</small>
+    <small>${b.unlocked?t('Erreicht','Earned')+(b.date?' · '+format(b.date):''):b.current+' / '+b.target}</small></div>
+   </li>`).join('')}</ul>`;
+ }).join('')}</details>`;
 }
 export function progressDetails(profile,t,format,shared=false,member=null){
  if(!profile)return '';

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.85.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.86.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -455,7 +455,9 @@ Fehlt ein Rezeptbild, bleibt die Rezeptkarte benutzbar. Auch eine ausgewählte s
 
 ### Fahrzeuge & Tankbuch (ab 0.84.0)
 
-Schalte unter **Einstellungen → Module** den Schalter **Fahrzeuge & Tankbuch** ein. Danach steht **Fahrzeuge** im Bereich Zuhause.
+Schalte unter **Einstellungen → Allgemein → Module & Zeiterfassung** den Schalter **Fahrzeuge & Tankbuch** ein. Danach steht **Fahrzeuge** im Bereich Zuhause.
+
+Über das Zahnrad **Seite anpassen** ordnest du Fahrzeugübersicht, Wartung und Tankbuch neu, blendest Bereiche mit dem Auge aus oder ergänzt Widgets. **Fertig** speichert deine Ansicht für dein Konto und die jeweilige Bildschirmgröße. Die Auswahl des Fahrzeugs bleibt erreichbar.
 
 - **Fahrzeug anlegen:** Name, Kennzeichen und Antrieb (Benzin, Diesel, Strom, Autogas, Erdgas, Wasserstoff). Optional wählst du einen Kilometerstand-Sensor aus Home Assistant, zum Beispiel von der Hersteller-Integration deines Autos. Dann zeigt Alltagshub den Kilometerstand live.
 - **Tankung erfassen:** Datum, Kilometerstand, Menge, Betrag, Volltank oder Teilbetankung, optional Tankstelle und Notiz. Den Verbrauch berechnet Alltagshub von Volltank zu Volltank. Teilbetankungen zählen zur nächsten Volltankung. Die erste Tankung eines Fahrzeugs markierst du als **Erste Tankung**. Die Karte zeigt Kilometerstand, Durchschnittsverbrauch, Kosten der letzten zwölf Monate und den Durchschnittspreis.
@@ -649,7 +651,15 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 **Nachts** (22 bis 6 Uhr) wird die Anzeige dunkler. Das lässt sich unter **Nachts dunkler** ausschalten.
 
-**Angezeigte Inhalte und Profile:** Unter **Einstellungen → Wandtablet** die Inhalte und eine Wetterentität wählen. Die Tagesvorhersage zeigt bis zu vier Tage, sofern die Entität sie bereitstellt, und lässt sich separat ausschalten. Mit **+ Profil** am Ende des Bereichs legst du benannte Profile an. Sie erlauben je Tablet unterschiedliche Personen, Kalender, Widget-Reihenfolgen, Kartengrößen, Anzeigedichte und die Breite der Widgetspalte. Die schematische Vorschau verändert keine echten Aufgaben. **Layout zurücksetzen** setzt den Profilentwurf zurück. Erst die Einstellungen speichern, dann das gespeicherte Profil starten oder den angezeigten Adresszusatz (`?wall=1&wall_profile=…`) an die Alltagshub-Adresse anhängen. Die Standardadresse nutzt weiter die gemeinsamen Einstellungen. Ein Profil verändert keine Kontoberechtigungen.
+**Wanddisplay-Profile**
+
+1. Öffne **Einstellungen → Allgemein → Wandtablet**. Unter **Standard für alle Geräte** legst du die gemeinsamen Vorgaben fest. Wähle dort auch die Wetterentität für bis zu vier Tage Vorhersage.
+2. Wähle oben ein Profil oder **+ Profil**. Gib dem Display einen Namen, zum Beispiel Küche.
+3. Unter **Inhalte** wählst du Aufgaben, Personen, Kalender und Widgets. **Layout** steuert Reihenfolge, Größen, Dichte und Spaltenbreite. Die Vorschau folgt deinen Änderungen. **Layout zurücksetzen** behält die gewählten Inhalte und Personen bei.
+4. Über **Bildschirmschoner** und **Datenschutz & Bedienhilfen** kannst du für dieses Display eigene Vorgaben verwenden. Die Kontoberechtigungen bleiben gleich.
+5. Speichere die Änderungen. Wähle das Profil erneut und starte es oder hänge den angezeigten Zusatz `?wall=1&wall_profile=…` an die Alltagshub-Adresse an. Mit `?wall=1` gelten die gemeinsamen Vorgaben.
+
+![Profil für die Küche bearbeiten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-editor.png)
 
 **Profilbilder der Mitglieder:** Unter **Einstellungen → Mitglieder** je Haushaltsperson eine JPEG-, PNG- oder WebP-Datei bis 10 MB auswählen oder ein vorhandenes Bild entfernen. Der Browser verkleinert das Foto auf 128×128 Pixel, der Server prüft es und speichert es ohne Metadaten neu. Wie gewohnt den Einstellungsentwurf speichern oder verwerfen. Die Bilder erscheinen als runde Avatare im Wandmodus und in der Mitgliederübersicht, sind für berechtigte Haushaltsansichten sichtbar und in der Haushaltssicherung enthalten. Verknüpfte lokale HA-Personenbilder oder Initialen dienen als Fallback. Eingeschränkte Konten können keine Haushaltsprofile bearbeiten.
 
@@ -661,7 +671,9 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 **Persönliche Kiosk-Anmeldung:** Als Administrator unter „Persönliche Kiosk-PINs“ je Haushaltsperson eine eigene PIN mit 4–8 Ziffern speichern. Anschließend die persönliche Anmeldung unter Datenschutz & Bedienhilfen aktivieren. Am Display eine Person auswählen und ihre PIN eingeben. Die Anmeldung ist zeitlich begrenzt; Abmelden beendet sie. Aufgabenaktionen werden mit Haushaltsperson, HA-Konto, Aufgabe und Zeitpunkt im lokalen Protokoll festgehalten. Administratoren sehen die letzten 100 Aktionen in den Einstellungen. PINs und Protokoll sind nicht Teil gewöhnlicher Alltagshub-Exporte. Keine HA-Berechtigungen werden durch eine Personen-PIN erweitert.
 
-**Schneller Profilwechsel (ab 0.84.0):** Für ein gemeinsames Wandtablet mit einem Konto wie „Familie“ zusätzlich **Schneller Profilwechsel ohne PIN für Personen ohne persönliche PIN** einschalten. Oben im Wandmodus steht dann der Avatar der aktiven Person. Ein Tipp darauf öffnet die Auswahl, ein Tipp auf ein Profil wechselt sofort. Wer eine persönliche PIN hat, gibt sie weiter ein, zum Beispiel die Erwachsenen, damit Kinder sich nicht als jemand anderes ausgeben. Erledigt die aktive Person eine Aufgabe, die jemand anderem zugeteilt war, zählen Statistik, Hubits und Belohnungen für sie. Am Wandtablet und im Verlauf der Statistik steht dann „Erledigt von …“. Wer die Aufgabe ursprünglich hatte, bleibt unverändert sichtbar. Hakt jemand am eigenen Handy eine fremde Aufgabe ab, etwa ein Elternteil für sein Kind, bleibt die Gutschrift wie bisher bei der zugeteilten Person.
+**Schneller Profilwechsel (ab 0.84.0):** Für ein gemeinsames Wandtablet mit einem Konto wie „Familie“ zusätzlich **Schneller Profilwechsel ohne PIN für Personen ohne persönliche PIN** einschalten. Im Wandmodus steht der Profilwechsel direkt links neben dem Ausgang. Ein Tipp darauf öffnet die Auswahl, ein Tipp auf ein Profil wechselt sofort. Wer eine persönliche PIN hat, gibt sie weiter ein, zum Beispiel die Erwachsenen, damit Kinder sich nicht als jemand anderes ausgeben. Erledigt die aktive Person eine Aufgabe, die jemand anderem zugeteilt war, zählen Statistik, Hubits und Belohnungen für sie. Am Wandtablet und im Verlauf der Statistik steht dann „Erledigt von …“. Wer die Aufgabe ursprünglich hatte, bleibt unverändert sichtbar. Hakt jemand am eigenen Handy eine fremde Aufgabe ab, etwa ein Elternteil für sein Kind, bleibt die Gutschrift wie bisher bei der zugeteilten Person.
+
+![Profilwechsel neben dem Ausgang](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-switch.png)
 
 **Anzeige:** Je Display sind hoher Kontrast, E-Ink, zusätzliche Muster und Formen, Schriftart, Textgröße bis 160 %, größere Touch-Ziele, reduzierte Bewegung, Hintergrund und Kartendeckkraft einstellbar. E-Ink und hoher Kontrast erzwingen undurchsichtige Karten. E-Ink/reduzierte Bewegung unterdrücken Videos und externe bewegte Inhalte sowie Animationen; Kameras zeigen Standbilder. Für ein benanntes Wandprofil lassen sich die gemeinsamen Einstellungen überschreiben.
 

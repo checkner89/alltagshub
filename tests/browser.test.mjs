@@ -323,6 +323,13 @@ try{
        await shot('settings-notifications','[data-settings-group="notifications"]');
        await shot('settings-security','[data-settings-group="security"]');
        await shot('settings-backup','[data-settings-group="backup"]');
+       const wall=live.locator('[data-settings-group="wall"]');
+       await wall.locator(':scope>summary').click();
+       await wall.locator('.wall-profiles-head button').click();
+       await wall.locator('.wall-profile-editor input[type=text]').fill(lang==='de'?'Küche':'Kitchen');
+       await shot('wall-editor','[data-settings-group="wall"]');
+       await wall.locator('.wall-profile-actions .danger').click();
+       await wall.locator(':scope>summary').click();
        await route(live,'edit-ai');await shot('settings-integration','[data-settings-group="integration"]');await shot('settings-ai-desktop');await shot('settings-external-imports','[data-settings-group="external-imports"]');await route(live,'edit-general');
        await live.setViewportSize({width:430,height:1000});await shot('settings-modules-mobile','[data-settings-group="modules"]');
        await live.setViewportSize({width:1280,height:920});
@@ -2472,6 +2479,10 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   const quickLogin=await page.evaluate(()=>window.calls.filter(x=>x.type?.endsWith("/wall")&&x.payload?.action==='kiosk_login').at(-1).payload);
   assert.equal(quickLogin.person,'s');assert.equal('pin' in quickLogin,false);
   const switcher=page.locator('.wall-profile-switch');await switcher.waitFor();
+  const profileBox=await switcher.boundingBox(),exitBox=await page.locator('.wall-exit').boundingBox();
+  assert.ok(Math.abs(profileBox.x+profileBox.width+12-exitBox.x)<1);
+  assert.ok(Math.abs(profileBox.y+profileBox.height/2-exitBox.y-exitBox.height/2)<1);
+  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-switch.png',import.meta.url).pathname,animations:'disabled'});
   assert.match(await switcher.getAttribute('aria-label'),lang==='de'?/Profil wechseln, aktiv: Sam/:/Switch profile, active: Sam/);
   const toggle=page.locator('.wall-task').first();await toggle.click();
   const credited=await page.evaluate(()=>window.calls.filter(x=>x.payload?.action==='toggle').at(-1).payload);
@@ -2529,8 +2540,28 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   assert.ok(await wall.locator('[data-wall-start]').isVisible());assert.ok(await wall.locator('select[data-pref="wall_idle"]').isVisible());
   await wall.getByRole('button',{name:'Profil hinzufügen',exact:true}).click();
   await wall.locator('.wall-profile-preview').waitFor();
+  const picker=wall.locator('[data-wall-profile-picker]'),firstProfile=await picker.inputValue();
+  await wall.locator('.wall-profile-editor input[type=text]').fill('Küche');
+  await wall.getByRole('button',{name:'Profil hinzufügen',exact:true}).click();
+  assert.equal(await wall.locator('.wall-profile-editor').count(),1);
+  await wall.getByRole('button',{name:'Profil entfernen',exact:true}).click();
+  await picker.selectOption(firstProfile);
+  assert.equal(await wall.locator('.wall-profile-editor input[type=text]').inputValue(),'Küche');
+  assert.equal(await wall.locator('[data-wall-start]').isVisible(),false);
+  for(const i of [2,3]){
+   await wall.locator('.wall-profile-tabs button').nth(i).click();
+   await wall.locator('.wall-profile-editor .wall-experience-fields:visible input[type=checkbox]').first().check();
+   await noOverflow(page);
+  }
+  await wall.locator('.wall-profile-tabs button').first().click();
+  await wall.locator('.wall-profile-switches input').first().uncheck();
+  await wall.locator('.wall-profile-tabs').getByRole('button',{name:'Layout',exact:true}).click();
+  await wall.locator('.wall-profile-order select').first().selectOption('large');
   await wall.getByRole('button',{name:'Layout zurücksetzen',exact:true}).click();
   assert.equal(await wall.locator('.wall-profile-editor').count(),1);
+  assert.equal(await wall.locator('.wall-profile-order select').first().inputValue(),'normal');
+  await wall.locator('.wall-profile-tabs button').first().click();
+  assert.equal(await wall.locator('.wall-profile-switches input').first().isChecked(),false);
   await wall.getByRole('button',{name:'Profil entfernen',exact:true}).click();
   const experience=wall.locator('[data-wall-experience-editor]').last();await experience.locator('summary').click();
   await experience.getByRole('button',{name:'Button hinzufügen',exact:true}).click();
@@ -3612,7 +3643,7 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
      services:[{id:'s1',version:1,title:'Ölwechsel',interval_months:12,interval_km:15000,last_date:'2026-01-10',last_odometer:15000,next_date:'2027-01-10',next_odometer:30000,note:'',template:'oil',state:'soon',days_left:42,km_left:500}]};
     const data={...fixture,access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]},preferences:{...fixture.preferences,vehicles_enabled:true},vehicles:[vehicle]};
     window.vCalls=[];
-    h.hass={user:{id:'vehicle-test',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'sensor.passat_odometer':{state:'29610',attributes:{unit_of_measurement:'km',friendly_name:'Passat Kilometerstand'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.vCalls.push(v);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};
+    h.hass={user:{id:'vehicle-test',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'sensor.passat_odometer':{state:'29610',attributes:{unit_of_measurement:'km',friendly_name:'Passat Kilometerstand'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.vCalls.push(v);if(v.type.endsWith('/dashboard'))return v.payload.action==='save'?(window.savedVehiclePage=v.payload.layout):window.savedVehiclePage||{start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};
      if(v.type.endsWith('/spritmonitor')){const a=v.payload.action;if(a==='status')return {enabled:!!window.smOn,app_id_builtin:false,app_id_set:!!window.smOn};if(a==='configure'){window.smOn=true;return {enabled:true,app_id_builtin:false,app_id_set:true}}if(a==='vehicles')return {vehicles:[{id:5,name:'VW Passat',tanks:[{id:1,name:'Benzin'}]}]};if(a==='link'){data.vehicles[0].spritmonitor={vehicle:5,tank:1};return {enabled:true}}if(a==='sync')return {imported:3,sent:1,failed:0}}
      if(v.type.endsWith('/change')&&v.payload.action==='fuel_add'){data.vehicles[0].fuelings.unshift({id:'f3',version:1,date:v.payload.date,odometer:v.payload.odometer,quantity:v.payload.quantity,price_cents:v.payload.price_cents,fill:v.payload.fill,station:v.payload.station,note:'',synced:false});data.vehicles[0].fueling_count=3}
      return structuredClone(data)}};
@@ -3627,6 +3658,19 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
    assert.match(text,de?/Bald fällig/:/Due soon/);
    assert.match(text,de?/Tankbuch/:/Fuel log/);
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-vehicles.png',import.meta.url).pathname,fullPage:true});
+   await view.locator('[data-studio-edit]').click();
+   const blocks=view.locator('.studio-section-card');
+   assert.equal(await blocks.count(),3);
+   for(const size of await blocks.first().locator('.studio-eye,.studio-step').evaluateAll(nodes=>nodes.map(b=>[b.offsetWidth,b.offsetHeight])))assert.deepEqual(size,[44,44]);
+   await blocks.last().locator('[data-studio-section-toggle]').click();
+   await view.locator('[data-studio-done]').click();
+   await page.waitForFunction(()=>window.savedVehiclePage?.pages?.vehicles&&!window.panel.busy);
+   await route(page,'dashboard');await route(page,'vehicles');
+   assert.equal(await view.locator('.vehicle-log').isVisible(),false);
+   await view.locator('[data-studio-edit]').click();
+   await blocks.last().locator('[data-studio-section-toggle]').click();
+   await view.locator('[data-studio-done]').click();
+   await view.locator('.vehicle-log').waitFor();
    const smBox=page.locator('.vehicle-sm');await smBox.locator('summary').click();
    await smBox.getByRole('button',{name:de?'Verbinden':'Connect',exact:true}).waitFor();
    const smInputs=smBox.locator('input');await smInputs.nth(0).fill('t'.repeat(40));await smInputs.nth(1).fill('app-id');await smInputs.nth(2).check();

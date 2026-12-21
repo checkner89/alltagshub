@@ -1311,7 +1311,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.85.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.86.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1412,5 +1412,64 @@ export const SETTINGS_CSS = String.raw`
 @media(min-width:760px){
  :host main .absence-editor :is(.period-dates,.period-actions,.absence-add){grid-template-columns:repeat(2,minmax(0,1fr))}
  :host main .period-actions :is([data-action=absence-range-open],[data-action=absence-preview-load]):not(#x){min-height:var(--touch-target,48px)}
+}
+
+/* Wall session controls stay together even when quick actions wrap. */
+:host .wall-top{flex-wrap:wrap}
+:host .wall-session{display:flex;align-items:center;gap:12px;margin-inline-start:auto;max-width:100%;min-width:0}
+:host .wall-session .wall-exit{box-sizing:border-box;flex:0 0 52px}
+:host .wall-session .wall-profile-switch{flex:0 1 auto;min-width:0}
+:host .wall-session .wall-profile-name{overflow:hidden;text-overflow:ellipsis}
+:host .wall-session .wall-avatar{aspect-ratio:1;border-radius:50%;box-sizing:border-box}
+:host main .wall-settings.editing-wall-profile>:not([data-wall-profiles]),:host main .wall-profile-editor [hidden]{display:none!important}
+:host main .wall-settings [data-wall-profiles]:not(#x){padding:0 0 12px;border-top:0}
+:host main .wall-settings .wall-profiles-head:not(#x){display:flex;align-items:end;gap:12px;margin:0}
+:host main .wall-settings .wall-profiles-head label:not(#x){flex:1;min-width:0}
+:host main .wall-settings :is(.wall-profiles-head,.wall-pin-row,.wall-profile-editor) :is(input,label,select,button):not(#x):not(#y){margin:0}
+:host main .wall-settings .wall-pin-row:not(#x):not(#y){display:flex;align-items:end;gap:12px;padding:12px 0}
+:host main .wall-settings .wall-experience-editor:not(#x){margin:12px 0}
+:host main .wall-profile-editor:not(#x){display:grid;grid-template-columns:minmax(0,1fr);padding:0;border:0;gap:16px;margin-top:8px}
+:host main .wall-profile-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
+:host main .wall-profile-tabs button[aria-pressed=true]:not(#x):not(#y){background:var(--accent)!important;color:var(--onaccent)!important}
+:host main .wall-profile-tabs button:not(#x){white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+:host main :is(.wall-profile-content,.wall-profile-layout){display:grid;gap:12px;min-width:0}
+:host main :is(.wall-profile-switches,.wall-profile-fields,.wall-profile-filters){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 24px}
+:host main .wall-profile-switches .setting-switch:not(#x):not(#y){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);padding:0}
+:host main .wall-profile-editor .checkline:not(#x):not(#y){min-height:44px;gap:12px}
+:host main .wall-profile-fields input[type=range]{accent-color:var(--accent)}
+:host main .wall-profile-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+:host main .wall-profile-actions small{flex:1 1 200px}
+:host main .wall-profile-order{grid-template-columns:minmax(0,1fr) minmax(124px,28%) 44px 44px}
+@media(max-width:600px){
+ :host main .wall-profile-order{grid-template-columns:minmax(0,1fr) 44px 44px}
+ :host main .wall-profile-order select{grid-row:2;grid-column:1/-1}
+ :host main .wall-settings .wall-pin-row label{flex-basis:100%}
+ :host main .wall-profile-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host main .wall-profile-tabs button:not(#x){padding-inline:8px;min-width:0;font-size:13px}
+}
+:host main :is(.studio-eye,.studio-step,.studio-gear,.studio-remove,.wall-profile-order button,.page-studio-customize):not(#x):not(#y){box-sizing:border-box;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important}
+:host main .milestone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;list-style:none;padding:0;margin:0 0 12px}
+:host main .milestone-grid li{display:flex;align-items:start;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+:host main .milestone-grid li>div{display:grid;gap:4px;min-width:0}
+:host main .milestone-mark{box-sizing:border-box;flex:0 0 24px;height:24px;border:1px solid var(--muted);border-radius:50%;display:grid;place-items:center}
+:host main .milestone-mark[data-earned=true]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+:host main .catalog-row:has(>.actual-button){display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+:host main .catalog-row:has(>.actual-button) .catalog-main{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+:host main .catalog-row>.actual-button:not(#x):not(#y){width:auto!important;max-width:100%;white-space:normal;flex:none;margin-inline-start:auto}
+:host main .layout-backup-actions{display:flex;flex-wrap:wrap;gap:12px;margin-block:12px}
+:host main .collection-settings:not(#x):not(#y){margin-block-start:16px}
+:host main .org-family-timers .org-shared-timers:not(#x):not(#y){padding:12px 0 0;margin:0;border:0;background:none;box-shadow:none}
+:host main :is(.org-family-timers,.pantry-history):not(#x){margin-block:16px}
+:host main .pantry-workspace:has(>.pantry-inventory[hidden]){grid-template-columns:minmax(0,1fr)!important}
+:host main .pantry-workspace:has(>.pantry-inventory[hidden]) .pantry-inventory{display:none!important}
+:host main :is(.kitchen-food-catalog,.kitchen-recipe-collections,.ai-plan-constraints)[open]:not(#x){padding-block-end:16px}
+:host main :is(.kitchen-food-catalog,.kitchen-recipe-collections)>.fields:not(#x){margin-block:12px}
+:host main .ai-plan-constraints:not(#x){margin-block:12px}
+:host main .kitchen-recipe-collections>.experience-quick:empty{display:none}
+@container kitchen-page (min-width:800px){
+ :host main .shopping-workspace>.shopping-workspace-main{display:contents}
+ :host main .shopping-workspace .shopping-list-content{grid-column:1/-1;grid-row:2}
+ :host main .shopping-workspace>.shopping-workspace-side{grid-column:2;grid-row:1}
+ :host main .shopping-workspace:has(>.shopping-workspace-side[hidden]) .shopping-workspace-side{display:none!important}
 }
 `;
