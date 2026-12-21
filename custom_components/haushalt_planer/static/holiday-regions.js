@@ -1,0 +1,2 @@
+export const countries=[['AT', 'Österreich'], ['CH', 'Schweiz'], ['BE', 'Belgique / België'], ['FR', 'France'], ['NL', 'Nederland'], ['LU', 'Luxembourg'], ['IT', 'Italia'], ['ES', 'España'], ['PT', 'Portugal'], ['PL', 'Polska'], ['CZ', 'Česko'], ['SK', 'Slovensko'], ['HU', 'Magyarország'], ['SI', 'Slovenija'], ['HR', 'Hrvatska'], ['LI', 'Liechtenstein']];
+export const holidayRegions=states=>[...states.map(([c,n])=>['DE-'+c,n]),...countries];

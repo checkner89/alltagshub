@@ -1,3 +1,4 @@
+import {holidayRegions} from './holiday-regions.js?v=0.87.0';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".
@@ -134,8 +135,8 @@ function stepTasks(p,t,s,box){
 }
 function stepCalendar(p,t,s,box){
  box.append(header(p,t,s,t('Kalender & Ferien','Calendars & holidays')));
- const region=el(p,'label',t('Bundesland für Ferien und Feiertage','State for school breaks and holidays'),'setup-field');
- const select=el(p,'select');select.append(Object.assign(el(p,'option',t('Keins','None')),{value:''}));for(const [c,n] of REGIONS){const o=el(p,'option',n);o.value='DE-'+c;select.append(o)}select.value=s.region;select.addEventListener('change',()=>{s.region=select.value});region.append(select);box.append(region);
+ const region=el(p,'label',t('Region für Ferien und Feiertage','Region for school breaks and holidays'),'setup-field');
+ const select=el(p,'select');select.append(Object.assign(el(p,'option',t('Keins','None')),{value:''}));for(const [c,n] of holidayRegions(REGIONS)){const o=el(p,'option',n);o.value=c;select.append(o)}select.value=s.region;select.addEventListener('change',()=>{s.region=select.value});region.append(select);box.append(region);
  if(s.calendars.length){
   box.append(el(p,'h3',t('Welche Kalender sollen erscheinen?','Which calendars should appear?'),'setup-subhead'));
   const list=el(p,'div',null,'setup-list');const names=p.hass?.states||{};

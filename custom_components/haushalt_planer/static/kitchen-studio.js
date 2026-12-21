@@ -485,14 +485,24 @@ export async function cookingConsumptionAction(p,a,t){
 
 
 export function mealBatchMarkup(p,d,t){
- if(p.demoActive||p.data?.preferences?.recipes_enabled===false)return '';
+ if(p.demoActive)return '';
+ const prep='<div class="meal-batch-fields"><label>'+e(t('Resteverwertung / Vorkochen','Leftovers / batch cooking'))+
+ '<select data-meal-field="prep_kind">'+opt([['',t('Keine neue Aufgabe','No new task')],['batch','Meal Prep'],['thaw',t('Nur auftauen','Thaw only')],['side',t('Auftauen und Beilage kochen','Thaw and cook a side')]],d.prep_kind||'')+'</select></label>'+
+ '<label data-prep-date '+(d.prep_kind?'':'hidden')+'>'+e(t('Vorkochen oder auftauen am','Prepare or thaw on'))+'<input type="date" data-meal-field="prep_date" min="'+e(p.data.today)+'" value="'+e(d.prep_date||'')+'"></label>'+
+ '<label data-prep-side '+(d.prep_kind==='side'?'':'hidden')+'>'+e(t('Beilage am Essenstag, z. B. Nudeln kochen','Side on meal day, e.g. cook pasta'))+'<input data-meal-field="prep_side" maxlength="80" value="'+e(d.prep_side||'')+'"></label></div>';
+ if(p.data?.preferences?.recipes_enabled===false)return prep;
  const sources=(p.mealBatchSources||p.mealRows||[]).filter(r=>r.id!==d.id&&r.recipe_id&&r.batch_extra&&(r.date<d.date||r.date===d.date&&p.mealSlots().findIndex(x=>x[0]===r.slot)<p.mealSlots().findIndex(x=>x[0]===d.slot))&&(r.remaining>0||r.id===d.leftover_source_id));
  const current=d.leftover_source_id||'';
- const opts=[['',t('Frisch kochen','Cook fresh')],...sources.map(r=>[r.id,r.date+' · '+r.title+' · '+t('frei: ','available: ')+p.portionLabel(r.remaining+(current===r.id?d.servings:0))])];
+ const opts=[['',t('Keine Restportion verknüpft','No leftover portion linked')],...sources.map(r=>[r.id,r.date+' · '+r.title+' · '+t('frei: ','available: ')+p.portionLabel(r.remaining+(current===r.id?d.servings:0))])];
  if(current&&!sources.some(r=>r.id===current))opts.push([current,t('Verknüpfte Restemahlzeit (Datum prüfen)','Linked leftover meal (check date)')]);
- return '<div class="meal-batch-fields"><label>'+e(t('Resteverwertung / Vorkochen','Leftovers / batch cooking'))+'<select data-meal-batch-source>'+opt(opts,current)+'</select></label>'+(current?'<small>'+e(t('Die Zutaten wurden bereits der ursprünglichen Mahlzeit zugeordnet. Aufbewahrung und Haltbarkeit selbst prüfen.','Ingredients are accounted for in the original meal. Check storage and food safety yourself.'))+'</small>':d.recipe_id?'<label>'+e(t('Zusätzliche Portionen vorkochen','Extra servings to prepare'))+'<input type="number" min="0" max="'+Math.max(0,100-Math.ceil(d.servings))+'" step="1" data-meal-field="batch_extra" value="'+e(d.batch_extra||0)+'"></label>':'')+'</div>';
+ return prep+'<div class="meal-batch-fields"><label>'+e(t('Portionen zuordnen','Assign servings'))+'<select data-meal-batch-source>'+opt(opts,current)+'</select></label>'+(current?'<small>'+e(t('Die Zutaten wurden bereits der ursprünglichen Mahlzeit zugeordnet. Aufbewahrung und Haltbarkeit selbst prüfen.','Ingredients are accounted for in the original meal. Check storage and food safety yourself.'))+'</small>':d.recipe_id?'<label>'+e(t('Zusätzliche Portionen vorkochen','Extra servings to prepare'))+'<input type="number" min="0" max="'+Math.max(0,100-Math.ceil(d.servings))+'" step="1" data-meal-field="batch_extra" value="'+e(d.batch_extra||0)+'"></label>':'')+'</div>';
 }
 export function mealBatchInput(p,el,t){
+ if(el.dataset?.mealField==='prep_kind'){
+  const group=el.closest('.meal-batch-fields');
+  group.querySelector('[data-prep-date]').hidden=!el.value;
+  group.querySelector('[data-prep-side]').hidden=el.value!=='side';
+ }
  if(el.dataset?.mealBatchSource===undefined)return false;
  const d=p.mealDraft;if(!d)return true;
  const previous=d.leftover_source_id||'',source=(p.mealBatchSources||[]).find(x=>x.id===el.value);

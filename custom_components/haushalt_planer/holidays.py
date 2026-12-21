@@ -1,8 +1,9 @@
-"""Read-only, opt-in German regional holidays. Public data: OpenHolidays API (ODbL 1.0)."""
+"""Read-only, opt-in regional holidays. Public data: OpenHolidays API (ODbL 1.0)."""
 from datetime import date,timedelta
 from collections import OrderedDict
 
 REGIONS=frozenset('DE-'+x for x in ('BW','BY','BE','BB','HB','HH','HE','MV','NI','NW','RP','SL','SN','ST','SH','TH'))
+REGIONS=REGIONS.union(['AT', 'CH', 'BE', 'FR', 'NL', 'LU', 'IT', 'ES', 'PT', 'PL', 'CZ', 'SK', 'HU', 'SI', 'HR', 'LI'])
 KINDS={'school':'SchoolHolidays','public':'PublicHolidays'}
 TTL=86400
 MAX_CACHE=64
@@ -16,13 +17,13 @@ def rolling_school_start(payload,today):
 def holiday_query(payload,start):
     region,kind=payload.get('region'),payload.get('kind')
     if payload.get('consent') is not True or not isinstance(region,str) or region not in REGIONS or not isinstance(kind,str) or kind not in KINDS:
-        raise ValueError('Select a German state, holiday type and consent')
-    return KINDS[kind], {'countryIsoCode':'DE','subdivisionCode':region,'languageIsoCode':'DE','validFrom':start.isoformat(),'validTo':(start+timedelta(days=6)).isoformat()}
+        raise ValueError('Select a region, holiday type and consent')
+    return KINDS[kind], {'countryIsoCode':region[:2],**({'subdivisionCode':region} if '-' in region else {}),'languageIsoCode':'DE','validFrom':start.isoformat(),'validTo':(start+timedelta(days=6)).isoformat()}
 
 def holiday_window(payload,start):
     """One provider request covers the current and the next calendar year."""
-    endpoint,_=holiday_query(payload,start)
-    return endpoint,{'countryIsoCode':'DE','subdivisionCode':payload['region'],'languageIsoCode':'DE','validFrom':date(start.year,1,1).isoformat(),'validTo':date(start.year+1,12,31).isoformat()}
+    endpoint,params=holiday_query(payload,start)
+    return endpoint,{**params,'validFrom':date(start.year,1,1).isoformat(),'validTo':date(start.year+1,12,31).isoformat()}
 
 def holiday_all(doc,kind):
     """All provider rows with exclusive end, deduplicated and sorted."""

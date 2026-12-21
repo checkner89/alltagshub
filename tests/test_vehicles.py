@@ -80,10 +80,10 @@ class Vehicles(unittest.TestCase):
 
 
 class SpritmonitorConfig(unittest.TestCase):
-    def test_config_requires_token_app_id_and_consent(self):
+    def test_config_requires_token_and_consent(self):
         from vehicle_tests import spritmonitor as sm
         with self.assertRaises(ValueError): sm.clean_config({'token':'x','confirmed':True},'u')
-        with self.assertRaises(ValueError): sm.clean_config({'token':'t'*40,'confirmed':True},'u')
+        self.assertTrue(sm.app_id(sm.clean_config({'token':'t'*40,'confirmed':True},'u')))
         with self.assertRaises(ValueError): sm.clean_config({'token':'t'*40,'app_id':'a','confirmed':False},'u')
         cfg=sm.clean_config({'token':'t'*40,'app_id':'app','confirmed':True},'u')
         self.assertEqual(sm.public_status(cfg)['enabled'],True); self.assertNotIn('token',sm.public_status(cfg))
@@ -112,7 +112,7 @@ class SpritmonitorClient(unittest.TestCase):
         session=FakeSession([(200,[{'id':i,'tankid':1} for i in range(50)]),(200,[{'id':99,'tankid':2},{'id':100,'tankid':1}])])
         rows=asyncio.run(sm.remote_fuelings(session,cfg,5,1))
         self.assertEqual(len(rows),51)
-        self.assertEqual(session.calls[0][2]['Authorization'],'Bearer '+'t'*40); self.assertEqual(session.calls[0][2]['Application-ID'],'app')
+        self.assertEqual(session.calls[0][2]['Authorization'],'Bearer '+'t'*40); self.assertEqual(session.calls[0][2]['Application-ID'],sm.ALLTAGSHUB_APP_ID)
         self.assertEqual(session.calls[1][1],{'limit':50,'offset':50})
         with self.assertRaises(sm.SpritmonitorError): asyncio.run(sm.add_fueling(FakeSession([(200,{'errors':1,'errormessages':{'quantity':{}}})]),cfg,5,1,{}))
         self.assertEqual(asyncio.run(sm.add_fueling(FakeSession([(200,{'id':68820966})]),cfg,5,1,{})),'68820966')

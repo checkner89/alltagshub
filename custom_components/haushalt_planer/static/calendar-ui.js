@@ -1,6 +1,7 @@
-import {displayDate} from './design-system.js?v=0.86.1';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.86.1';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.86.1';
+import {holidayRegions} from './holiday-regions.js?v=0.87.0';
+import {displayDate} from './design-system.js?v=0.87.0';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.87.0';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.87.0';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -455,14 +456,14 @@ function dashboardPreview(p){
 const regionalStates=new WeakMap();
 const regions=[['BW','Baden-Württemberg'],['BY','Bayern'],['BE','Berlin'],['BB','Brandenburg'],['HB','Bremen'],['HH','Hamburg'],['HE','Hessen'],['MV','Mecklenburg-Vorpommern'],['NI','Niedersachsen'],['NW','Nordrhein-Westfalen'],['RP','Rheinland-Pfalz'],['SL','Saarland'],['SN','Sachsen'],['ST','Sachsen-Anhalt'],['SH','Schleswig-Holstein'],['TH','Thüringen']];
 export function regionalOptions(value){
- const region=regions.some(([code])=>'DE-'+code===value?.region)?value.region:'';
+ const region=holidayRegions(regions).some(([code])=>code===value?.region)?value.region:'';
  return {region,school:!!region&&value?.school===true,public:!!region&&value?.public===true};
 }
 export function readRegionalOptions(p){
  const pr=p?.data?.preferences||{};
  return regionalOptions({region:pr.holiday_region,school:pr.holiday_school===true,public:pr.holiday_public===true});
 }
-export function regionName(code){return regions.find(([c])=>'DE-'+c===code)?.[1]||''}
+export function regionName(code){return holidayRegions(regions).find(([c])=>c===code)?.[1]||''}
 function regionState(p){
  const user=key(p),epoch=p.accessEpoch,options=readRegionalOptions(p),optionsKey=JSON.stringify(options),old=regionalStates.get(p);
  if(old?.user===user&&old.epoch===epoch&&old.optionsKey===optionsKey)return old;
@@ -576,7 +577,7 @@ export function installCalendarUI(Panel,locale){
   const filter=record(this).eventFilter||{};
   return calendarTaskMatches(row,filter);
  };
- Panel.prototype.connectedCallback=function(){this._calendarVisibility=()=>{if(this.ownerDocument.hidden){clearCalendarPlanner(this);clear(record(this));regionalStates.delete(this);if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._calendarVisibility);connect.call(this)};
+ Panel.prototype.connectedCallback=function(){this._calendarVisibility=()=>{if(this.ownerDocument.hidden){clearCalendarPlanner(this);clear(record(this));regionalStates.delete(this);if(!this.activeDialog&&['week','dashboard'].includes(this.tab))this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._calendarVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._calendarVisibility);clearCalendarPlanner(this);clear(record(this));regionalStates.delete(this);disconnect.call(this)};
  Panel.prototype.refreshTick=function(hidden){const s=record(this),selection=this.shadowRoot?.querySelector('.calendar-settings');s.open=!!(selection?.open||selection?.classList.contains('calendar-settings-inline')&&selection.closest('[data-settings-group]')?.open);if(!hidden&&permitted(this)&&!this.shadowRoot?.querySelector('[data-calendar-planner-active]')&&!this.activeDialog&&!this.busy&&!this.hasActiveEditor()&&!s.open){const valid=calendarSources(s.ids,this.platformClient.entityStates('calendar')),online=observeCalendarConnection(s,this.platformClient);if(s.sourceKey!==JSON.stringify(valid)){this.render();return}if(online&&valid.length&&calendarRefreshDue(s)){load(this,s);return}}return tick.call(this,hidden)};
  Panel.prototype.render=function(){original.call(this);if(this.demoActive&&this.demoPage==='calendar')sampleCalendar(this,t);const s=record(this);if(s.accessEpoch!==this.accessEpoch){clear(s);s.accessEpoch=this.accessEpoch;s.open=false}if(!safeScope(this)){clearCalendarPlanner(this);clear(s);delete s.setupDraft;delete s.eventFilter;delete s.filterDraft;delete s.eventView;s.filterOpen=false;regionalStates.delete(this);s.open=false;return}const anchor=calendarSettingsAnchor(this);if(anchor&&!this.activeDialog)renderCalendarManagement(this,s,t,anchor);else s.open=false;if(!permitted(this)){clearCalendarPlanner(this);if(s.busy)clear(s);s.open=false;if(this.tab==='dashboard')renderRegional(this,t);return}if(this.activeDialog)return;if(this.tab==='dashboard'){clearCalendarPlanner(this);prepareDashboard(this,s);renderRegional(this,t);return}delete s.setupDraft;renderCalendar(this,s,t);renderRegional(this,t);};

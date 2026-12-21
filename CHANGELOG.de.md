@@ -2,6 +2,28 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.87.0
+
+Plant getrennte Gerichte und verteilt die Vorbereitung auf mehrere Tage.
+
+### Neu
+
+- **Essensplan:** Meal Prep, Auftauen und Beilagen lassen sich als Aufgaben einplanen.
+- **Assist:** „Wer isst heute was?“ nennt die zugeordneten Personen.
+- **Wanddisplay:** Profile steuern Uhr, Datum und saisonale Effekte.
+- **Kalender:** 16 weitere Länder stehen zur Auswahl.
+
+### Verbessert
+
+- **Aufgaben:** Eine Erledigung lässt sich direkt rückgängig machen.
+- **Spritmonitor:** Die App-ID ist hinterlegt.
+
+### Behoben
+
+- **Fahrzeuge:** Der Token bleibt beim erneuten Zeichnen des Formulars erhalten.
+- **Einkaufsliste:** Mengenfeld und Artikelaktionen sind besser ausgerichtet.
+- **Essensplan:** Aktionen lassen Platz für den Gerichtsnamen.
+
 ## 0.86.1
 
 Aufgaben können jeden zweiten Tag oder in anderen festen Abständen wiederkehren. Die Vorschau zeigt, wie sich die Auswahl auswirkt.

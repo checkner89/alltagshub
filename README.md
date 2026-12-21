@@ -1,11 +1,12 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.86.1-115e55" alt="Version 0.86.1">
+<img src="https://img.shields.io/badge/Version-0.87.0-115e55" alt="Version 0.87.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
 <a href="https://github.com/checkner89/alltagshub/stargazers"><img src="https://img.shields.io/github/stars/checkner89/alltagshub?style=flat&color=115e55&label=Stars" alt="GitHub stars"></a>
+<a href="https://github.com/checkner89/alltagshub/releases"><img src="https://img.shields.io/github/downloads/checkner89/alltagshub/total?color=115e55&amp;label=Downloads" alt="GitHub Release Downloads"></a>
 <a href="https://github.com/sponsors/checkner89"><img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white" alt="Support Alltagshub on GitHub Sponsors"></a>
 </p>
 
@@ -45,7 +46,9 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="100%" alt="Family calendar with appointments, meals and holidays"></p>
 
-**Calendar.** The week view brings together your Home Assistant calendars, household tasks and the meal plan. School holidays and public holidays for all 16 German states are already built in. Choose Week, Month, List or By source. Empty dates remain compact on phones. Select a date in the month grid to see events and saved tasks below it. Filters let you narrow tasks and events together and discard changes before applying them. Every account chooses its own calendars, and appointments are never copied into Alltagshub. Plan with up to 20 calendars in month and people views, find common free time, and edit events on writable calendars. Review imported invitations before saving.
+**Meal plan.** Plan different dishes for the same meal. Create one-time tasks for meal prep, thawing and cooking a side.
+
+**Calendar.** The week view brings together your Home Assistant calendars, household tasks and the meal plan. School holidays and public holidays for all 16 German states and 16 more countries are already built in. Choose Week, Month, List or By source. Empty dates remain compact on phones. Select a date in the month grid to see events and saved tasks below it. Filters let you narrow tasks and events together and discard changes before applying them. Every account chooses its own calendars, and appointments are never copied into Alltagshub. Plan with up to 20 calendars in month and people views, find common free time, and edit events on writable calendars. Review imported invitations before saving.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
 
@@ -99,7 +102,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list. Photo frame from your Home Assistant media folder, dimmer at night, child lock with a PIN.
 - **Fair chores:** schedule tasks every other day or every other week and preview upcoming dates or periods. Recurring tasks are shared by availability, absences and a weekly time budget. Plan absences for one person or the whole household, preview rescheduling and decide what happens to overdue recurring tasks. Tasks like changing a filter can repeat a set time after they were last done.
 - **From recipe to shopping list:** plan the week or let it be suggested from your own recipes, no AI needed, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie, optionally with Mealie recipe photos.
-- **One calendar:** your HA calendars, meal plan, tasks, and school holidays and public holidays for all 16 German states. Filter appointments by calendar or title, as a week plan, a list or by calendar.
+- **One calendar:** your HA calendars, meal plan, tasks, and school holidays and public holidays for all 16 German states and 16 more countries. Filter appointments by calendar or title, as a week plan, a list or by calendar.
 - **Move in easily:** take over lists from Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do or any other HA to-do list, or paste a list copied out of Cozi.
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
 - **Set up in two minutes:** a four-step assistant picks up your HA persons, features, starter chores and calendars.

@@ -1,11 +1,12 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.86.1-115e55" alt="Version 0.86.1">
+<img src="https://img.shields.io/badge/Version-0.87.0-115e55" alt="Version 0.87.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
 <a href="https://github.com/checkner89/alltagshub/stargazers"><img src="https://img.shields.io/github/stars/checkner89/alltagshub?style=flat&color=115e55&label=Sterne" alt="GitHub-Sterne"></a>
+<a href="https://github.com/checkner89/alltagshub/releases"><img src="https://img.shields.io/github/downloads/checkner89/alltagshub/total?color=115e55&amp;label=Downloads" alt="GitHub Release Downloads"></a>
 <a href="https://github.com/sponsors/checkner89"><img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white" alt="Alltagshub über GitHub Sponsors unterstützen"></a>
 </p>
 
@@ -45,7 +46,9 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="100%" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
 
-**Kalender.** Die Wochenansicht bringt deine Home-Assistant-Kalender, Haushaltsaufgaben und den Essensplan zusammen. Schulferien und Feiertage für alle 16 Bundesländer sind schon eingebaut. Wähle Woche, Monat, Liste oder Nach Quelle. Leere Tage bleiben auf Smartphones kompakt. Tippe im Monat auf einen Tag, um Termine und gespeicherte Aufgaben darunter zu sehen. Über Filter kannst du Aufgaben und Termine gemeinsam eingrenzen und die Auswahl vor dem Anwenden verwerfen. Jedes Konto wählt seine eigenen Kalender, und Termine werden nie in Alltagshub kopiert. Zusätzlich kannst du bis zu 20 Kalender in der Monats- und Personenansicht planen, freie Zeit finden und Termine in beschreibbaren Kalendern bearbeiten. Importierte Einladungen werden vor dem Speichern geprüft.
+**Essensplan.** Plant unterschiedliche Gerichte für dieselbe Mahlzeit. Für Meal Prep, Auftauen und Beilagen legt Alltagshub auf Wunsch einmalige Aufgaben an.
+
+**Kalender.** Die Wochenansicht bringt deine Home-Assistant-Kalender, Haushaltsaufgaben und den Essensplan zusammen. Schulferien und Feiertage für alle 16 Bundesländer und 16 weitere Länder sind schon eingebaut. Wähle Woche, Monat, Liste oder Nach Quelle. Leere Tage bleiben auf Smartphones kompakt. Tippe im Monat auf einen Tag, um Termine und gespeicherte Aufgaben darunter zu sehen. Über Filter kannst du Aufgaben und Termine gemeinsam eingrenzen und die Auswahl vor dem Anwenden verwerfen. Jedes Konto wählt seine eigenen Kalender, und Termine werden nie in Alltagshub kopiert. Zusätzlich kannst du bis zu 20 Kalender in der Monats- und Personenansicht planen, freie Zeit finden und Termine in beschreibbaren Kalendern bearbeiten. Importierte Einladungen werden vor dem Speichern geprüft.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
 
@@ -98,7 +101,7 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 - **Wandmodus:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste. Fotorahmen aus deinem Medienordner in Home Assistant, nachts dunkler, Kindersperre mit PIN.
 - **Faire Aufgabenverteilung:** Plane Aufgaben zum Beispiel jeden zweiten Tag oder jede zweite Woche. Die Vorschau zeigt die nächsten Termine oder Zeiträume. Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt. Plane Abwesenheiten für einzelne Personen oder den gesamten Haushalt, prüfe die Neuplanung in einer Vorschau und lege fest, was mit überfälligen wiederkehrenden Aufgaben geschieht. Aufgaben wie Filter wechseln können sich eine feste Zeit nach der letzten Erledigung wiederholen.
 - **Vom Rezept zur Einkaufsliste:** Woche planen oder aus deinen Rezepten vorschlagen lassen, auch ohne KI, Portionen umrechnen, fehlende Zutaten auf die gemeinsame Liste. Rezepte aus Mela oder Mealie übernehmen, optional mit Mealie-Rezeptbildern.
-- **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer.
+- **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer und 16 weitere Länder.
 - **Einfach umziehen:** Listen aus Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do oder jeder anderen HA-To-do-Liste übernehmen, oder eine aus Cozi kopierte Liste einfügen.
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In zwei Minuten eingerichtet:** Ein Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender.

@@ -1,3 +1,4 @@
+import {holidayRegions} from '../custom_components/haushalt_planer/static/holiday-regions.js';
 import {findFaq} from '../custom_components/haushalt_planer/static/faq-center.js';
 import * as kitchenStudio from '../custom_components/haushalt_planer/static/kitchen-studio.js';
 import {taskRhythm,taskMutationNotice} from '../custom_components/haushalt_planer/static/task-feedback.js';
@@ -36,8 +37,15 @@ class FakeElement {
 const data={today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[],tasks:[{id:'t',name:'Staubsaugen <test>',description:'Beschreibung',planned:false}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true};
 for(const lang of ['de','en']){
   const src=readFileSync(new URL('../custom_components/haushalt_planer/static/panel_'+lang+'.js',import.meta.url),'utf8');
-  const Panel=new Function('demoProgressPanel','personalProgressSettings','missionPanel','missionAction','progressSettings','progressDetails','taskRhythm','taskMutationNotice','ambiguousRecipeNumbers','normalizeRecipeNumber','isPackagedIngredient','HTMLElement','DESIGN_CSS','PlatformClient','consumeAndroidRoute','navIconMarkup','displayDate','displayDates','formatVisibleDates','displayDateTime','displayMonth','formatDuration','setDateLanguage','supportBlockMarkup',...Object.keys(kitchenStudio),src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(demoProgressPanel,personalProgressSettings,missionPanel,missionAction,progressSettings,progressDetails,taskRhythm,taskMutationNotice,ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient,FakeElement,DESIGN_CSS,PlatformClient,consumeAndroidRoute,navIconMarkup,displayDate,displayDates,formatVisibleDates,displayDateTime,displayMonth,formatDuration,setDateLanguage,supportBlockMarkup,...Object.values(kitchenStudio));
+  const Panel=new Function('holidayRegions','demoProgressPanel','personalProgressSettings','missionPanel','missionAction','progressSettings','progressDetails','taskRhythm','taskMutationNotice','ambiguousRecipeNumbers','normalizeRecipeNumber','isPackagedIngredient','HTMLElement','DESIGN_CSS','PlatformClient','consumeAndroidRoute','navIconMarkup','displayDate','displayDates','formatVisibleDates','displayDateTime','displayMonth','formatDuration','setDateLanguage','supportBlockMarkup',...Object.keys(kitchenStudio),src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(holidayRegions,demoProgressPanel,personalProgressSettings,missionPanel,missionAction,progressSettings,progressDetails,taskRhythm,taskMutationNotice,ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient,FakeElement,DESIGN_CSS,PlatformClient,consumeAndroidRoute,navIconMarkup,displayDate,displayDates,formatVisibleDates,displayDateTime,displayMonth,formatDuration,setDateLanguage,supportBlockMarkup,...Object.values(kitchenStudio));
   const make=()=>{const p=new Panel();p._hass={user:{is_admin:true},states:{},services:{notify:{}}};p.data=structuredClone(data);return p};
+  test(lang+' completed occurrence has an undo action and next date',async()=>{
+    const p=make();p.tab='week';
+    p.request=async()=>({...p.data,rows:[{id:'one',task:'t',done:true,date:'2026-11-23'},{id:'two',task:'t',date:'2026-11-25'}]});
+    await p.mutate({action:'toggle',id:'one',done:true});
+    assert.equal(p.undoTask.id,'one');assert.match(p.notice,/25/);
+    assert.match(p.shadowRoot.innerHTML,/data-action="undo-task"/);
+  });
   test(lang+' R5 task deletion uses correct notice, persists response and never reports failed writes as successful',async()=>{
     const p=make();p.tab='my-tasks';p.taskFocusId='t';p.taskFocusReturn='catalog';p.draft={tasks:[]};p.render=()=>{};p.askDialog=async()=>{throw new Error('Task success must not block')};
     p.request=async()=>({...p.data,tasks:[]});await p.mutate({action:'configure',tasks:[]});

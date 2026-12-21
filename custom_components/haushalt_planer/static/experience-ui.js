@@ -1,12 +1,12 @@
-import {SETTINGS_CSS} from './design-rules.js?v=0.86.1';
-import {installTaskWorkspace} from './task-workspace.js?v=0.86.1';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.86.1';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.86.1';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.86.1';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.86.1';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS} from './design-rules.js?v=0.86.1';
-import {phoneViewport} from './mobile-ui.js?v=0.86.1';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.86.1';
+import {SETTINGS_CSS} from './design-rules.js?v=0.87.0';
+import {installTaskWorkspace} from './task-workspace.js?v=0.87.0';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.87.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.87.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.87.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.87.0';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS} from './design-rules.js?v=0.87.0';
+import {phoneViewport} from './mobile-ui.js?v=0.87.0';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.87.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -977,7 +977,8 @@ function mealDashboard(p,t,grid,data,available,external=[]){
  for(const item of items.slice(0,4)){
   const row=el(p,'article');row.className='today-meal-card'+(items.length===1?' today-meal-featured':'');
   const picture=mealPicture(p),copy=el(p,'div');copy.className='today-meal-copy';copy.append(el(p,'small',p.mealSlots?.().find(x=>x[0]===item.slot)?.[1]||''),el(p,'strong',String(item.title||'')));
-  const portions=item.servings?(p.portionLabel?.(item.servings)||String(item.servings))+' '+t('Portionen','servings'):'',meta=el(p,'small',portions);copy.append(meta);row.append(picture,copy);meals.append(row);cards.push({item,row,picture,meta,portions});
+  const portions=item.servings?(p.portionLabel?.(item.servings)||String(item.servings))+' '+t('Portionen','servings'):'',diners=(data.people||[]).filter(person=>item.diners?.includes(person.id)).map(person=>person.name).join(', ');
+  const meta=el(p,'small',[portions,diners].filter(Boolean).join(' · '));copy.append(meta);row.append(picture,copy);meals.append(row);cards.push({item,row,picture,meta,portions});
   if(canRecipe&&item.recipe_available&&item.recipe_id){
    const actions=el(p,'div');actions.className='today-meal-actions';
    const open=async cook=>{if(!permitted(p)||p.tab!=='dashboard'||p.busy||p.activeDialog||p.hasActiveEditor?.()||!p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key==='recipes'))return;
@@ -2410,7 +2411,7 @@ export function installExperienceUI(Panel,locale){
  Panel.prototype.familyHolidayLabel=function(event){return schoolBreakLabel(this,t,event)};
  // Ingredients sent from a recipe get the catalogue category of their name (0.62.0).
  const originalRecipeRows=Panel.prototype.recipeShoppingRows;if(typeof originalRecipeRows==='function')Panel.prototype.recipeShoppingRows=function(...args){const rows=originalRecipeRows.apply(this,args),known=new Set((this.shoppingCategories?.()||[]).map(x=>x[0]));return rows.map(row=>{if(row.category&&row.category!=='other')return row;const hit=grocerySearch(row.name,locale==='de'?'de':'en',this.data?.shopping_products||[],3).find(x=>known.has(x.category));return hit?{...row,category:hit.category}:row})};
- Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){stopChildSpeech(this);const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog)this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this);const w=this.ownerDocument.defaultView;if(w?.ResizeObserver){this._studioObserver=new w.ResizeObserver(()=>{const toolbar=this.shadowRoot?.querySelector('.studio-toolbar');if(!toolbar||this.tab!=='dashboard'||this.busy||this.activeDialog||this.hasActiveEditor?.()||record(this).studioDraft||this.shadowRoot.querySelector('.device-settings,.setup-progress,.mobile-more-panel,.access-panel,details.today-card-settings[open]'))return;
+ Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){stopChildSpeech(this);const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog&&['family','dashboard'].includes(this.tab))this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this);const w=this.ownerDocument.defaultView;if(w?.ResizeObserver){this._studioObserver=new w.ResizeObserver(()=>{const toolbar=this.shadowRoot?.querySelector('.studio-toolbar');if(!toolbar||this.tab!=='dashboard'||this.busy||this.activeDialog||this.hasActiveEditor?.()||record(this).studioDraft||this.shadowRoot.querySelector('.device-settings,.setup-progress,.mobile-more-panel,.access-panel,details.today-card-settings[open]'))return;
  const current=studioDevice(this);if(toolbar.dataset.studioDevice===current)return;
  // Without any custom layout, legacy CSS already handles the viewport. Avoid replacing
  // its DOM and focus during resize; the edit action resolves the current device itself.

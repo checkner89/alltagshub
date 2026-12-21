@@ -1,6 +1,6 @@
 // Read-only per-user, per-profile HA calendar overlay. Calendar contents are never stored.
-import {cleanSelection,calendarSources,sortEvents,eventTime,CALENDAR_TTL,CALENDAR_PAGE_SIZE,MAX_CALENDAR_SOURCES,MAX_CALENDAR_ROWS,observeCalendarConnection,calendarRefreshDue,filterCalendarEvents} from './calendar-ui.js?v=0.86.1';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.86.1';
+import {cleanSelection,calendarSources,sortEvents,eventTime,CALENDAR_TTL,CALENDAR_PAGE_SIZE,MAX_CALENDAR_SOURCES,MAX_CALENDAR_ROWS,observeCalendarConnection,calendarRefreshDue,filterCalendarEvents} from './calendar-ui.js?v=0.87.0';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.87.0';
 const states=new WeakMap(),entityPattern=/^calendar\.[a-z0-9_]{1,200}$/;
 const dayAt=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 export function upcomingFamilyEvents(rows,today,now=Date.now()){
@@ -120,7 +120,7 @@ function render(p,s,t){
 }
 export function installFamilyCalendarUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback,tick=Panel.prototype.refreshTick;
- Panel.prototype.connectedCallback=function(){this._familyCalendarVisibility=()=>{if(this.ownerDocument.hidden){clear(record(this));if(!this.activeDialog)this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._familyCalendarVisibility);connect.call(this)};
+ Panel.prototype.connectedCallback=function(){this._familyCalendarVisibility=()=>{if(this.ownerDocument.hidden){clear(record(this));if(!this.activeDialog&&this.tab==='family')this.render()}else if(permitted(this)&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._familyCalendarVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._familyCalendarVisibility);clear(states.get(this));states.delete(this);disconnect.call(this)};
  Panel.prototype.refreshTick=function(hidden){const s=record(this);if(!hidden&&permitted(this)&&!this.busy&&!this.activeDialog&&!this.hasActiveEditor()&&observeCalendarConnection(s,this.platformClient)&&valid(this,s).length&&calendarRefreshDue(s)){load(this,s);return}return tick.call(this,hidden)};
  Panel.prototype.render=function(){original.call(this);const s=record(this);if(!permitted(this)){clear(s);delete s.filter;delete s.filterDraft;s.filterOpen=false;return}if(this.activeDialog)return;render(this,s,t)};

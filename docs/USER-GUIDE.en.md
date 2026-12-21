@@ -1,12 +1,27 @@
 # Alltagshub – User guide
 
-Version 0.86.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.87.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
+
+## Plan meals and preparation
+
+Choose the day you will eat the meal. Under **Leftovers / batch cooking**, select **Meal Prep**, **Thaw only** or **Thaw and cook a side** and set the preparation date. For the last option, enter a step such as “Cook pasta”. Saving creates a one-time preparation task and, if needed, a second task on the meal day. Edit those tasks separately if plans change. Ingredient matching stays the same.
+
+Use **+ Another dish** for a second dish at the same time. Select diners and servings for each dish. Ask Home Assistant Assist “Who is eating what today?”.
+
+![Thawing and cooking a side in the meal plan](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meal-prep.png)
+
+## Tasks, wall display and calendar
+
+- **Undo** reopens the task you just checked off. Completion-based schedules can show the next occurrence immediately.
+- Toggle the clock, date and seasonal effects separately in each wall profile. Animated symbols require enough space and stay off in night, e-ink, high contrast and reduced motion modes.
+- Under **Settings → General → Calendar**, select a German state or another country. OpenHolidays coverage varies by country. Country results can include multiple regions. Check the dates before using them for school planning.
+- The unsaved Spritmonitor token stays in memory while the vehicle session remains open. Reloading clears it.
 
 ## Household and device settings
 
@@ -90,7 +105,7 @@ In **Settings → General → Design & colours on this device** or **Device sett
    - **Who lives with you?** People from Home Assistant are preselected and linked; add further names directly.
    - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects and finance. Tasks and calendar are always included. From 0.84.0 projects and finance start switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
    - **What do you start with?** Tap from twelve common chores with a sensible rhythm and duration, e.g. tidy the kitchen daily or change bed sheets every two weeks. Alltagshub schedules them automatically and shares them between everyone.
-   - **Calendars & holidays:** choose a German state for school breaks and public holidays and up to 20 HA calendars for the calendar and Today.
+   - **Calendars & holidays:** choose a region for school breaks and public holidays and up to 20 HA calendars for the calendar and Today.
    Only **Done** saves, all at once. **Later** closes the assistant without changes, **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**.
 5. Change everything else, such as rooms, time tracking or single tasks, later in Settings.
 
@@ -473,7 +488,7 @@ Use the **Customize page** gear to reorder the vehicle overview, maintenance and
 - **Finance:** With the finance module on, turn on **Also book fuel ups in a finance book** per vehicle. When you add a fuel up you pick one of your finance books; it is booked there as an expense in the category Car.
 - **Permissions:** All household members can add fuel ups and mark maintenance as done. Adding vehicles, editing and deleting entries is for administrators.
 
-**Spritmonitor (optional):** Under the vehicle, **Spritmonitor** opens the connection. You need your personal token from the Spritmonitor **Password** page and, as long as Alltagshub has no application ID of its own, an application ID from Spritmonitor. The token is stored only in Home Assistant, never in backups. Then link your Alltagshub vehicle to a Spritmonitor vehicle and tank. **Sync now** fetches up to 500 fuel ups from Spritmonitor and sends new fuel ups from Alltagshub there. No duplicates are created, not even on retries. Edits and deletions are not synced.
+**Spritmonitor (optional):** Under the vehicle, **Spritmonitor** opens the connection. You need your personal token from the Spritmonitor **Password** page. The application ID is built in. The token is stored only in Home Assistant, never in backups. Then link your Alltagshub vehicle to a Spritmonitor vehicle and tank. **Sync now** fetches up to 500 fuel ups from Spritmonitor and sends new fuel ups from Alltagshub there. No duplicates are created, not even on retries. Edits and deletions are not synced.
 
 ## 8. Reminders and notifications
 
@@ -1077,7 +1092,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 ## Regional calendars and household insights (0.44.9)
 
-- **Settings → General → Calendar** (from 0.51.0): select a German state, then switch on school breaks and/or public holidays. The setting applies to the whole household on every device. The calendar tints those days in the date strip, shows them in the day cards and names the next break and holiday when the week has none. Both are independent of the five HA calendars. Only state, holiday type, year and fixed language are sent to [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0). No personal events, coordinates or account details. Home Assistant requests the current and the next year once per state and type and keeps the result in memory for up to 24 hours. An unavailable source is not proof of no holidays. Local or school-specific discretionary days may be missing; check official local dates. No automatic task or calendar changes. Germany is the initial supported country.
+- **Settings → General → Calendar** (from 0.51.0): select a region, then switch on school breaks and/or public holidays. The setting applies to the whole household on every device. The calendar tints those days in the date strip, shows them in the day cards and names the next break and holiday when the week has none. Both are independent of the five HA calendars. Only state, holiday type, year and fixed language are sent to [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0). No personal events, coordinates or account details. Home Assistant requests the current and the next year once per state and type and keeps the result in memory for up to 24 hours. An unavailable source is not proof of no holidays. Local or school-specific discretionary days may be missing; check official local dates. No automatic task or calendar changes. Germany is the initial supported country.
 - **Statistics → Household insights:** current month through today plus three prior months, based on retained task records. Personal views require a linked person; household views require authorization. Planned/actual differences only compare completed tasks with recorded actual time. No measured app time savings, fairness judgement or invisible mental-work score.
 - **Shopping overview:** currently retained open and checked list items by category, not full purchase history or spending.
 - **Inventory → Discard:** explicitly record actual disposal separately from consumption and adjustments. Monthly analysis includes only documented records, converts kg/g and l/ml, and keeps pieces and packs separate. The last 1,000 history entries are kept individually. From 0.59.0 older consumed and discarded amounts are kept as monthly totals (up to five years) and count in the monthly summary and in backups. Passing a best-before date does not automatically mean spoiled food.
@@ -1095,7 +1110,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 ## Automatic school holiday status in the timetable (0.46.0)
 
-1. **Settings → General → Calendar:** select a German state and switch on **School breaks**. The setting applies to the whole household.
+1. **Settings → General → Calendar:** select a region and switch on **School breaks**. The setting applies to the whole household.
 2. **Family → authorized child profile → Timetable:** create or edit a lesson and choose “Cancel during school holidays” in the school holiday pause field. Existing lessons are off by default; holiday childcare and other activities are unchanged.
 3. **Family week:** the next seven days are automatically compared with the authorized regional OpenHolidays API source (ODbL 1.0). Confirmed occurrences during school breaks are struck through and explicitly marked cancelled; upcoming events and the authorized cross-profile preview show the same status. Lessons return to their normal display after the break.
 4. With no consent, offline connection, provider failure or dates outside the confirmed seven-day interval, the status stays unknown. Only state, calendar type and date range are sent externally; no profile names, lesson subjects or private events. Responses are cached temporarily and not stored permanently.

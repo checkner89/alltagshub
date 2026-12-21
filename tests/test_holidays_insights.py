@@ -20,6 +20,13 @@ class HolidayTests(unittest.TestCase):
             with self.assertRaises(ValueError):holiday_query({'region':'DE-NW','kind':'school','consent':True,**bad},start)
         with self.assertRaises(ValueError):holiday_rows([dict(row,endDate='2026-12-01')],start,'school')
 
+    def test_country_without_subdivision(self):
+        for region in ('AT','CH','NL','FR'):
+            self.assertEqual(planner.clean_preferences({'holiday_region':region})['holiday_region'],region)
+            _,params=holiday_window(dict(region=region,kind='public',consent=True),date(2026,1,1))
+            self.assertEqual(params['countryIsoCode'],region)
+            self.assertNotIn('subdivisionCode',params)
+
     def test_year_window_and_upcoming(self):
         start=date(2026,12,7)
         endpoint,params=holiday_window({'region':'DE-NW','kind':'public','consent':True},start)

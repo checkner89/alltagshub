@@ -1,12 +1,27 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.86.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.87.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
+
+## Essen und Vorbereitung planen
+
+Wähle im Essensplan den Tag, an dem ihr esst. Unter **Resteverwertung / Vorkochen** wählst du **Meal Prep**, **Nur auftauen** oder **Auftauen und Beilage kochen** und gibst den Vorbereitungstag an. Bei der letzten Option trägst du etwa „Nudeln kochen“ ein. Speichern erstellt eine einmalige Aufgabe für die Vorbereitung und bei Bedarf eine zweite am Essenstag. Die Aufgaben bleiben unabhängig. Passe sie bei Planänderungen separat an. Die Auswahl ändert den Zutatenabgleich nicht.
+
+Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wähle pro Gericht die Personen und Portionen. Frag Home Assistant Assist „Wer isst heute was?“.
+
+![Auftauen und Beilage im Essensplan](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meal-prep.png)
+
+## Aufgaben, Wanddisplay und Kalender
+
+- **Rückgängig** öffnet die gerade abgehakte Aufgabe wieder. Bei Wiederholung ab Erledigung kann der nächste Termin sofort erscheinen.
+- Schalte im Wandprofil Uhrzeit, Datum und Jahreszeiten einzeln ein. Die animierten Symbole erscheinen nur bei ausreichend Platz und ohne Nachtmodus, E-Ink, hohen Kontrast oder reduzierte Bewegung.
+- Wähle unter **Einstellungen → Allgemein → Kalender** ein deutsches Bundesland oder ein weiteres Land. OpenHolidays liefert je nach Land unterschiedliche Daten. Landesweite Abfragen können mehrere Regionen enthalten. Prüfe Termine vor der Übernahme in die Schulplanung.
+- Beim App-Wechsel bleibt der Spritmonitor-Token während der offenen Fahrzeugsitzung im Arbeitsspeicher. Beim Neuladen musst du ungespeicherte Eingaben erneut eingeben.
 
 ## Haushalt und Gerät einrichten
 
@@ -90,7 +105,7 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
    - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
    - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte und Finanzen per Schalter. Aufgaben und Kalender sind immer dabei. Ab 0.84.0 starten Projekte und Finanzen ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du sie jederzeit unter **Einstellungen → Module**.
    - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
-   - **Kalender & Ferien:** Bundesland für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen.
+   - **Kalender & Ferien:** Region für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen.
    Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
 5. Alles Weitere, etwa Räume, Zeiterfassung oder einzelne Aufgaben, änderst du später in den Einstellungen.
 
@@ -473,7 +488,7 @@ Schalte unter **Einstellungen → Allgemein → Module & Zeiterfassung** den Sch
 - **Finanzen:** Ist das Finanzmodul an, kannst du pro Fahrzeug **Tankungen auch im Finanzbuch buchen** einschalten. Beim Erfassen wählst du dann eines deiner Finanzbücher; die Tankung wird dort als Ausgabe mit der Kategorie Auto gebucht.
 - **Rechte:** Alle Haushaltsmitglieder können Tankungen erfassen und Wartungen als erledigt markieren. Fahrzeuge anlegen, Einträge bearbeiten und löschen dürfen Administratoren.
 
-**Spritmonitor (optional):** Unter dem Fahrzeug öffnet **Spritmonitor** die Verbindung. Du brauchst deinen persönlichen Token von der Spritmonitor-Seite **Passwort** und, solange Alltagshub keine eigene App-ID hat, eine App-ID von Spritmonitor. Der Token wird nur in Home Assistant gespeichert, nicht in Sicherungen. Danach verknüpfst du dein Alltagshub-Fahrzeug mit Fahrzeug und Tank bei Spritmonitor. **Jetzt abgleichen** holt bis zu 500 Tankungen von Spritmonitor und schickt neue Tankungen aus Alltagshub dorthin. Doppelte Einträge entstehen nicht, auch nicht bei Wiederholungen. Änderungen und Löschungen werden nicht abgeglichen.
+**Spritmonitor (optional):** Unter dem Fahrzeug öffnet **Spritmonitor** die Verbindung. Du brauchst deinen persönlichen Token von der Spritmonitor-Seite **Passwort**. Die App-ID ist hinterlegt. Der Token wird nur in Home Assistant gespeichert, nicht in Sicherungen. Danach verknüpfst du dein Alltagshub-Fahrzeug mit Fahrzeug und Tank bei Spritmonitor. **Jetzt abgleichen** holt bis zu 500 Tankungen von Spritmonitor und schickt neue Tankungen aus Alltagshub dorthin. Doppelte Einträge entstehen nicht, auch nicht bei Wiederholungen. Änderungen und Löschungen werden nicht abgeglichen.
 
 ## 8. Erinnerungen und Benachrichtigungen
 
@@ -1077,7 +1092,7 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 
 ## Ferienkalender und Haushaltsanalysen (0.44.9)
 
-- **Einstellungen → Allgemein → Kalender** (ab 0.51.0): Bundesland wählen (z. B. Nordrhein-Westfalen), Schulferien und/oder gesetzliche Feiertage einschalten. Die Einstellung gilt für den ganzen Haushalt auf allen Geräten. Der Kalender färbt Ferien- und Feiertage in der Datumsleiste, zeigt sie in den Tageskarten und nennt ohne Ferien in der Woche die nächsten Ferien und den nächsten Feiertag. Beide sind unabhängig von den bis zu 20 HA-Kalendern. Nur Bundesland, Kalenderart, Jahr und feste Sprache werden an [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0) gesendet. Keine persönlichen Termine, Standortkoordinaten oder Kontodaten. Home Assistant fragt pro Bundesland und Art einmal das laufende und das folgende Jahr ab und hält das Ergebnis bis zu 24 Stunden im Arbeitsspeicher. Bei Ausfall wird kein fehlender Eintrag als bestätigter ferienfreier Tag interpretiert. Schul- oder ortsspezifische bewegliche Ferientage können fehlen; offizielle lokale Angaben prüfen. Keine automatische Änderung von Aufgaben oder Kalendern. Deutschland ist die erste unterstützte Region.
+- **Einstellungen → Allgemein → Kalender** (ab 0.51.0): Region wählen (z. B. Nordrhein-Westfalen), Schulferien und/oder gesetzliche Feiertage einschalten. Die Einstellung gilt für den ganzen Haushalt auf allen Geräten. Der Kalender färbt Ferien- und Feiertage in der Datumsleiste, zeigt sie in den Tageskarten und nennt ohne Ferien in der Woche die nächsten Ferien und den nächsten Feiertag. Beide sind unabhängig von den bis zu 20 HA-Kalendern. Nur Region, Kalenderart, Jahr und feste Sprache werden an [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0) gesendet. Keine persönlichen Termine, Standortkoordinaten oder Kontodaten. Home Assistant fragt pro Bundesland und Art einmal das laufende und das folgende Jahr ab und hält das Ergebnis bis zu 24 Stunden im Arbeitsspeicher. Bei Ausfall wird kein fehlender Eintrag als bestätigter ferienfreier Tag interpretiert. Schul- oder ortsspezifische bewegliche Ferientage können fehlen; offizielle lokale Angaben prüfen. Keine automatische Änderung von Aufgaben oder Kalendern. Deutschland ist die erste unterstützte Region.
 - **Statistiken → Haushalt im Überblick:** laufender Monat bis heute plus drei vorherige Monate, basierend auf erhaltenen Aufgabeneinträgen. Persönliche Auswertung nur bei verknüpfter Person, gemeinsame Auswertung bei entsprechender Berechtigung. Plan-Ist-Differenz nur für erledigte Aufgaben mit erfasster Ist-Zeit. Keine Messung der tatsächlich durch die App eingesparten Zeit, keine Bewertung von Fairness oder unsichtbarer mentaler Arbeit.
 - **Einkaufsübersicht:** aktuell gespeicherte offene und abgehakte Listenpositionen je Kategorie; keine vollständige Kaufhistorie oder Ausgabenstatistik.
 - **Vorräte → Entsorgung:** tatsächlich entsorgte Menge ausdrücklich buchen, getrennt von Verbrauch und Korrekturen. Monatsanalyse summiert nur dokumentierte Buchungen, kg/g und l/ml werden vereinheitlicht, Stück und Packungen getrennt. Die letzten 1.000 Verlaufseinträge bleiben einzeln erhalten. Ab 0.59.0 werden ältere Verbrauchs- und Entsorgungsmengen als Monatssummen (bis zu fünf Jahre) aufbewahrt und in der Monatsauswertung und im Backup berücksichtigt. Ein abgelaufenes MHD bedeutet nicht automatisch verdorbene Lebensmittel.
@@ -1095,10 +1110,10 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 
 ## Automatische Ferienkennzeichnung im Stundenplan (0.46.0)
 
-1. **Einstellungen → Allgemein → Kalender:** Bundesland wählen und **Schulferien** einschalten. Die Einstellung gilt für den ganzen Haushalt.
+1. **Einstellungen → Allgemein → Kalender:** Region wählen und **Schulferien** einschalten. Die Einstellung gilt für den ganzen Haushalt.
 2. **Familie → berechtigtes Kinderprofil → Stundenplan:** Unterricht anlegen oder bearbeiten und im Feld „Ferienpause“ die Option „In Schulferien entfällt der Unterricht“ wählen. Vorhandene Unterrichtseinträge sind standardmäßig nicht aktiviert; Ferienbetreuung und andere Aktivitäten werden nicht verändert.
 3. **Familienwoche:** Alltagshub gleicht die nächsten sieben Tage automatisch mit der freigegebenen regionalen Ferienquelle OpenHolidays API (ODbL 1.0) ab. Bestätigte Ferienvorkommen werden durchgestrichen und ausdrücklich als entfallend gekennzeichnet; die anstehenden Termine und berechtigte profilübergreifende Vorschau zeigen denselben Status. Am Ferienende wird Unterricht wieder normal angezeigt.
-4. Bei fehlender Freigabe, Offlinebetrieb, Fehlern oder Terminen außerhalb des bestätigten Sieben-Tage-Zeitraums bleibt der Ferienstatus offen. Nur Bundesland, Kalenderart und Zeitraum werden an den externen Dienst übermittelt; keine Profilnamen, Fächer oder privaten Termine. Die Antwort wird kurzzeitig zwischengespeichert und nicht dauerhaft gespeichert.
+4. Bei fehlender Freigabe, Offlinebetrieb, Fehlern oder Terminen außerhalb des bestätigten Sieben-Tage-Zeitraums bleibt der Ferienstatus offen. Nur Region, Kalenderart und Zeitraum werden an den externen Dienst übermittelt; keine Profilnamen, Fächer oder privaten Termine. Die Antwort wird kurzzeitig zwischengespeichert und nicht dauerhaft gespeichert.
 
 Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische Absage in HA-Kalendern oder Änderung gespeicherter Wiederholungen. Ab 0.59.0 löst ein Unterricht mit „In Schulferien entfällt der Unterricht“ an bestätigten Schulferientagen keine private Erinnerung aus. Bestätigt heißt: Die Schulferien für das Bundesland wurden seit dem letzten Neustart einmal im Kalender geladen. Ohne diese Daten bleibt die Erinnerung bestehen. Ferienbetreuung und andere Termine sind davon nicht betroffen. Schulindividuelle bewegliche Ferientage und gesetzliche Feiertage ohne Schulferien-Eintrag werden nicht automatisch ermittelt. Die Ferienpause-Einstellung bleibt im privaten JSON-Backup erhalten.
 

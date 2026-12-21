@@ -1,6 +1,6 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.86.1';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.87.0';
 const installed=new WeakSet();
 const records=new WeakMap();
 const TEMPLATES=[['oil','Ölwechsel','Oil change',12,15000],['inspection','Inspektion','Service inspection',24,30000],['mot','Hauptuntersuchung (TÜV)','Roadworthiness test',24,0],['tyres','Reifenwechsel','Tyre change',6,0],['brake_fluid','Bremsflüssigkeit','Brake fluid',24,0]];
@@ -9,6 +9,12 @@ const FUELS=[['petrol','Benzin','Petrol'],['diesel','Diesel','Diesel'],['electri
 function record(p){let r=records.get(p);if(!r){r={vehicle:'',draft:null,error:'',books:null,sm:null,remote:null,report:null};records.set(p,r)}return r}
 function el(p,tag,text,cls){const n=p.ownerDocument.createElement(tag);if(text!=null)n.textContent=String(text);if(cls)n.className=cls;return n}
 function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
+function bindDraft(draft,fields){
+ for(const [key,control] of Object.entries(fields)){
+  const update=()=>{draft[key]=control.type==='checkbox'?control.checked:control.value};
+  control.addEventListener('input',update);control.addEventListener('change',update);
+ }
+}
 function field(p,label,input){const l=el(p,'label',label);l.append(input);return l}
 function input(p,type,value,attrs={}){const i=el(p,'input');i.type=type;i.value=value??'';for(const [k,v] of Object.entries(attrs))i.setAttribute(k,v);i.addEventListener('input',e=>e.stopPropagation());i.addEventListener('change',e=>e.stopPropagation());return i}
 function select(p,options,value){const s=el(p,'select');for(const [v,n] of options){const o=el(p,'option',n);o.value=v;s.append(o)}s.value=value??'';s.addEventListener('change',e=>e.stopPropagation());s.addEventListener('input',e=>e.stopPropagation());return s}
@@ -35,6 +41,7 @@ function vehicleEditor(p,t,r,view){
  const sensors=odometerSensors(p),entity=select(p,[['',t('Kein Sensor','No sensor')],...sensors],d.odometer_entity||'');
  const start=input(p,'number',d.start_odometer??'',{min:'0',max:'5000000',inputmode:'numeric'});
  const finance=input(p,'checkbox','');finance.checked=!!d.finance;finance.setAttribute('role','switch');
+ bindDraft(d,{name,plate,fuel,odometer_entity:entity,start_odometer:start,finance});
  const financeLabel=el(p,'label',null,'checkline setting-switch');financeLabel.append(finance,el(p,'span',t('Tankungen auch im Finanzbuch buchen','Also book fuel ups in a finance book')));
  const grid=el(p,'div',null,'vehicle-fields');grid.append(field(p,t('Name','Name'),name),field(p,t('Kennzeichen (optional)','Number plate (optional)'),plate),field(p,t('Antrieb','Fuel'),fuel),field(p,t('Kilometerstand aus Home Assistant (optional)','Odometer from Home Assistant (optional)'),entity),field(p,t('Kilometerstand bei Start (optional)','Odometer at start (optional)'),start));
  box.append(grid);if(p.data.preferences?.finance_enabled)box.append(financeLabel);
@@ -54,9 +61,10 @@ function fuelEditor(p,t,r,view,v){
  const station=input(p,'text',d.station||'',{maxlength:'80'}),note=input(p,'text',d.note||'',{maxlength:'300'});
  const grid=el(p,'div',null,'vehicle-fields');grid.append(field(p,t('Datum','Date'),date),field(p,t('Kilometerstand','Odometer'),odo),field(p,t('Menge','Quantity')+' ('+unit+')',qty),field(p,t('Betrag (€)','Amount (€)'),price),field(p,t('Art','Type'),fill),field(p,t('Tankstelle (optional)','Station (optional)'),station),field(p,t('Notiz (optional)','Note (optional)'),note));
  box.append(grid);
+ bindDraft(d,{date,odometer:odo,quantity:qty,price,fill,station,note});
  let book=null;
  if(!d.id&&v.finance&&p.data.preferences?.finance_enabled){
-  book=select(p,[['',t('Nicht im Finanzbuch buchen','Do not book in finance')],...(r.books||[]).map(b=>[b.id,b.name])],r.books?.length===1?r.books[0].id:'');
+  book=select(p,[['',t('Nicht im Finanzbuch buchen','Do not book in finance')],...(r.books||[]).map(b=>[b.id,b.name])],d.book??(r.books?.length===1?r.books[0].id:''));bindDraft(d,{book});
   box.append(field(p,t('Finanzbuch','Finance book'),book));
   if(r.books===null){r.books=[];p.request('private',{module:'finance',action:'list'}).then(list=>{r.books=Array.isArray(list)?list:[];if(r.draft?.kind==='fuel')p.render()}).catch(()=>{r.books=[]})}
  }
@@ -78,6 +86,7 @@ function serviceEditor(p,t,r,view,v){
  if(!d.id){const chips=el(p,'div',null,'vehicle-chips');for(const [key,de,en,months,km] of TEMPLATES){const b=button(p,t(de,en),()=>{Object.assign(d,{template:key,title:t(de,en),interval_months:months,interval_km:km});p.render()});b.setAttribute('aria-pressed',String(d.template===key));chips.append(b)}box.append(chips)}
  const title=input(p,'text',d.title||'',{maxlength:'80'}),months=input(p,'number',d.interval_months??0,{min:'0',max:'120',inputmode:'numeric'}),km=input(p,'number',d.interval_km??0,{min:'0',max:'500000',inputmode:'numeric'});
  const last=input(p,'date',d.last_date||'',{max:p.data.today}),lastKm=input(p,'number',d.last_odometer??'',{min:'0',max:'5000000',inputmode:'numeric'}),next=input(p,'date',d.next_date||''),nextKm=input(p,'number',d.next_odometer??'',{min:'0',max:'5000000',inputmode:'numeric'});
+ bindDraft(d,{title,interval_months:months,interval_km:km,last_date:last,last_odometer:lastKm,next_date:next,next_odometer:nextKm});
  const grid=el(p,'div',null,'vehicle-fields');grid.append(field(p,t('Bezeichnung','Title'),title),field(p,t('Alle … Monate (0 = aus)','Every … months (0 = off)'),months),field(p,t('Alle … km (0 = aus)','Every … km (0 = off)'),km),field(p,t('Zuletzt erledigt','Last done'),last),field(p,t('Kilometerstand dabei','Odometer then'),lastKm),field(p,t('Nächster Termin (leer = berechnet)','Next date (empty = calculated)'),next),field(p,t('Nächster Kilometerstand (leer = berechnet)','Next odometer (empty = calculated)'),nextKm));
  box.append(grid);
  const actions=el(p,'div',null,'vehicle-actions');
@@ -96,11 +105,12 @@ function spritmonitorPanel(p,t,r,box,v){
  const body=el(p,'div',null,'vehicle-sm-body');details.append(body);
  const s=r.sm;if(!s){body.append(el(p,'small',t('Wird geladen …','Loading …')));return}
  if(!s.enabled){
-  const token=input(p,'password','',{autocomplete:'off',maxlength:'500'}),app=input(p,'text','',{autocomplete:'off',maxlength:'200'});
+  const token=input(p,'password',r.pendingToken||'',{autocomplete:'off',maxlength:'500'}),app=input(p,'text','',{autocomplete:'off',maxlength:'200'});
+  token.addEventListener('input',()=>{r.pendingToken=token.value});
   const consent=input(p,'checkbox','');const consentLabel=el(p,'label',null,'checkline');consentLabel.append(consent,p.ownerDocument.createTextNode(' '+t('Token dauerhaft in Home Assistant speichern','Store the token in Home Assistant')));
   body.append(field(p,t('Persönlicher Token (Spritmonitor → Passwort)','Personal token (Spritmonitor → Password)'),token));
   if(!s.app_id_builtin)body.append(field(p,t('App-ID','Application ID'),app));
-  body.append(consentLabel,button(p,t('Verbinden','Connect'),async()=>{if(p.busy)return;p.busy=true;try{r.sm=await sm(p,{action:'configure',token:token.value,app_id:app.value,confirmed:consent.checked,token_unlock:p.token});r.error=''}catch(e){r.error=e.message||String(e)}finally{p.busy=false;p.render()}},'active'));
+  body.append(consentLabel,button(p,t('Verbinden','Connect'),async()=>{if(p.busy)return;p.busy=true;try{r.sm=await sm(p,{action:'configure',token:token.value,app_id:app.value,confirmed:consent.checked,token_unlock:p.token});delete r.pendingToken;r.error=''}catch(e){r.error=e.message||String(e)}finally{p.busy=false;p.render()}},'active'));
   return;
  }
  const link=v.spritmonitor||{};
@@ -208,6 +218,10 @@ export function installVehiclesUI(Panel,lang){
  Panel.prototype.hasActiveEditor=function(...args){return !!records.get(this)?.draft||editor.apply(this,args)};
  Panel.prototype.click=async function(e){const a=e.composedPath?.().find(x=>x?.matches?.('[data-action]'))?.dataset.action;if(a!=='vehicles')return click.call(this,e);if(!enabled(this)||this.activeDialog||this.busy||this.tab==='vehicles')return;
   const r=record(this);if(this.hasActiveEditor()&&!['settings','locked'].includes(this.tab)){this.editorNotice?.();return}if(this.settingsDirty?.()&&!await this.confirmDialog(t('Ungespeicherte Änderungen verwerfen?','Discard unsaved changes?')))return;if(['family','finance'].includes(this.tab))this.privateClear?.();this.draft=null;r.error='';this.tab='vehicles';this.render()};
- Panel.prototype.render=function(...args){const out=original.apply(this,args);if(this.tab!=='vehicles')return out;if(!enabled(this)){this.tab='dashboard';original.apply(this,args);return out}const main=this.shadowRoot?.querySelector('main');if(!main||this.activeDialog)return out;
+ Panel.prototype.render=function(...args){const scope=JSON.stringify([this.hass?.user?.id,this.accessEpoch,this.accessSession]);
+  const prev=records.get(this);
+  if(prev&&(prev.scope!==undefined&&prev.scope!==scope||this.tab!=='vehicles'||!enabled(this)))records.delete(this);
+  if(this.tab==='vehicles')record(this).scope=scope;
+  const out=original.apply(this,args);if(this.tab!=='vehicles')return out;if(!enabled(this)){this.tab='dashboard';original.apply(this,args);return out}const main=this.shadowRoot?.querySelector('main');if(!main||this.activeDialog)return out;
   try{render(this,t,main);if(!this.shadowRoot.querySelector('style[data-vehicles]')){const s=el(this,'style',VEHICLES_CSS);s.dataset.vehicles='';this.shadowRoot.append(s)}}catch(err){console.warn('Alltagshub vehicles',err)}return out};
 }
