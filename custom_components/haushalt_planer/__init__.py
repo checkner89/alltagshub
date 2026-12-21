@@ -32,6 +32,7 @@ from .security import Access,hash_password,verify_password,confirmed_password
 from .shopping import change_shopping,offline_conflict
 from .dashboard_cards import card_data
 from . import family_circles, work_planning, household_tools, household_ledger
+from . import household_sources as sources
 from .kitchen_catalog import change_catalog, barcode, week_copy_preview,store_zone_jobs
 from .pantry import change_pantry
 from .recipe_media import Media
@@ -418,6 +419,64 @@ async def async_setup_entry(hass,entry):
                 rt['data']=updated
             publish_metrics(hass,rt)
     await refresh_week(dt_util.now())
+    async def refresh_sources(now):
+        if rt.get('sources_busy') or hass.data.get(DOMAIN) is not rt:return
+        rt['sources_busy']=True
+        try:
+            cfg=preferences(rt['data'])
+            dates=rt.setdefault('source_dates',{})
+            entity=cfg['forecast_entity']
+            if entity and monotonic()-rt.setdefault('weather_times',{}).get(entity,-1801)>=1800:
+                rt['weather_times'][entity]=monotonic()
+                try:
+                    async with asyncio.timeout(12):
+                        response=await hass.services.async_call('weather','get_forecasts',{'type':'daily'},target={'entity_id':entity},blocking=True,return_response=True)
+                    rows=response[entity]['forecast']
+                    state=hass.states.get(entity)
+                    rt['forecast']=(entity,sources.daily(rows,state.attributes))
+                    dates['weather']=dt_util.now().isoformat()
+                except Exception:
+                    rt.pop('forecast',None)
+            source,forecast=rt.get('forecast',(None,{}))
+            if entity and source==entity and forecast:
+                async with rt['lock']:
+                    if hass.data.get(DOMAIN) is not rt:return
+                    if preferences(rt['data'])['forecast_entity']==entity and any(t.get('conditions',{}).get('event') for t in rt['data']['tasks']):
+                        before=rt['data']
+                        today=dt_util.now().date()
+                        def plan_weather():
+                            updated=deepcopy(before)
+                            ensure(updated,today)
+                            return updated,sources.events(updated,today,forecast,device_create)
+                        updated,created=await hass.async_add_executor_job(plan_weather)
+                        if created or updated.get('weather_events')!=before.get('weather_events'):
+                            old_ids={r['id'] for r in before['weeks'].get(monday(today).isoformat(),[])}
+                            times={p['id']:clean_reminder(p.get('reminder',{}))['time'] for p in updated['people']}
+                            for row in updated['weeks'][monday(today).isoformat()]:
+                                if row['id'] not in old_ids and row.get('event_created') and dt_util.now().strftime('%H:%M')>=times.get(row['person'],'24:00'):
+                                    row['weather_late']=True
+                            updated['revision']+=1
+                            await store.async_save(updated)
+                            rt['data']=updated
+                            publish_metrics(hass,rt)
+                            fire_changes(hass,before,updated,'device')
+            if cfg['recalls_enabled'] and monotonic()-rt.get('feed_at',-21601)>=21600:
+                rt['feed_at']=monotonic()
+                region=cfg['recall_region']
+                try:
+                    async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False,timeout=ClientTimeout(total=15)) as client:
+                        async with client.get(sources.FEED,params={'state':region} if region else {},allow_redirects=False) as res:
+                            if res.status!=200:return
+                            raw=await sources.limited(res,5000000)
+                    feed=await hass.async_add_executor_job(sources.parse_feed,raw)
+                    rt.pop('recall_key',None)
+                    rt['feed']=(region,feed)
+                    dates['recalls']=dt_util.now().isoformat()
+                except Exception:
+                    return
+        finally:
+            rt['sources_busy']=False
+
     async def dispatch_reminders(now):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
@@ -426,6 +485,28 @@ async def async_setup_entry(hass,entry):
             local=dt_util.now(); updated,changed=rt['read_cache'].prepare(rt['data'],local.date())
             presence={p['entity']: state.state for p in updated['people'] if p.get('entity','').startswith('person.') and p.get('reminder',{}).get('home_only') is True and (state:=hass.states.get(p['entity'])) is not None}
             jobs=await hass.async_add_executor_job(reminder_jobs,updated,local.date(),local.strftime('%H:%M'),hass.config.language,presence)
+            cfg=preferences(updated)
+            region,feed=rt.get('feed',(None,[]))
+            recipient=cfg['recall_recipient']
+            if recipient and cfg['recalls_enabled'] and region==cfg['recall_region'] and not cfg['vacation_mode']:
+                person=next((x for x in updated['people'] if x['id']==recipient),None)
+                if person and person.get('entity'):
+                    state=hass.states.get(person['entity'])
+                    uid=state.attributes.get('user_id') if state else None
+                    user=await hass.auth.async_get_user(uid) if uid else None
+                    reminder=clean_reminder(person.get('reminder',{}))
+                    clock=local.strftime('%H:%M')
+                    if (user and policy.profile_for(rt['policy'],user)['role'] in ('admin','member','legacy')
+                        and reminder['enabled'] and reminder['time']==clock and not quiet_at(reminder,clock)
+                        and not any(a['start']<=local.date().isoformat()<=a['end'] for a in person.get('absences',[]))
+                        and (not reminder.get('home_only') or presence_status(person,presence)=='home')):
+                        items={k:updated.get(k,[]) for k in ('shopping_products','pantry') if cfg['shopping_enabled' if k=='shopping_products' else 'pantry_enabled']}
+                        hits=await hass.async_add_executor_job(sources.matches,items,feed)
+                        keys=[recipient+':recall-'+h['id'] for h in hits if recipient+':recall-'+h['id'] not in updated.get('recall_sent',{})]
+                        if keys:
+                            if not changed:updated=deepcopy(updated)
+                            updated['recall_sent']=dict(list(updated.get('recall_sent',{}).items())[-450:]+[(k,True) for k in keys])
+                            jobs.append(dict(key=keys[0],service=reminder['service'],title='Alltagshub',message='Möglicher Produktrückruf. Bitte prüfen.' if hass.config.language=='de' else 'Possible product recall. Please check.'))
             if jobs:
                 if not changed: updated=deepcopy(updated)
                 sent=updated.setdefault('reminder_sent',{})
@@ -653,7 +734,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.87.1',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.87.2',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -693,6 +774,8 @@ async def async_setup_entry(hass,entry):
     entry.async_on_unload(async_call_later(hass,120,refresh_issues))
     rt['refresh_issues']=refresh_issues
     entry.async_on_unload(async_track_time_change(hass,refresh_week,hour=0,minute=5,second=0))
+    entry.async_on_unload(async_track_time_change(hass,refresh_sources,second=40))
+    entry.async_on_unload(async_call_later(hass,5,refresh_sources))
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_shopping_zones,second=20))
     entry.async_on_unload(async_track_time_change(hass,run_mealie_sync,minute=35,second=0))
@@ -765,6 +848,30 @@ async def ws_get(hass,connection,msg):
             unlocked=rt['access'].allowed(connection.user,msg.get('token'),bool(data.get('settings',{}).get('password_hash')))
             person=linked_person(hass,data,connection.user)
             result=projected(rt,data,today,profile,person,msg.get('week'),unlocked,cache,connection.user)
+            if profile['role'] not in policy.RESTRICTED:
+                prefs=preferences(data)
+                result['source_dates']=dict(rt.get('source_dates',{}))
+                source,forecast=rt.get('forecast',(None,{}))
+                reader=await hass.auth.async_get_user(connection.user.id)
+                allowed=lambda e:bool(e and policy.valid_user(reader) and reader.permissions.check_entity(e,POLICY_READ))
+                if source!=prefs['forecast_entity'] or not allowed(source):forecast={}
+                if forecast:result['daily_forecast']=forecast
+                rules={t['id']:t['conditions'] for t in data['tasks'] if t.get('conditions')}
+                result['conditions']={}
+                for row in result.get('rows',[]):
+                    r=rules.get(row['task'])
+                    if not r or row.get('done'):continue
+                    entity=r.get('entity')
+                    state=hass.states.get(entity) if allowed(entity) else None
+                    result['conditions'][row['id']]=sources.advice(r,row['date'],forecast,state.state if state else None)
+                region,feed=rt.get('feed',(None,[]))
+                if prefs['recalls_enabled'] and region==prefs['recall_region']:
+                    items={k:result.get(k,[]) for k in ('shopping_products','pantry')}
+                    cache_key=(data['revision'],rt.get('feed_at'),region)
+                    if rt.get('recall_key')!=cache_key:
+                        rt['recall_matches']=await hass.async_add_executor_job(sources.matches,items,feed)
+                        rt['recall_key']=cache_key
+                    result['recalls']=rt['recall_matches']
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         connection.send_result(msg['id'],result)
 @websocket_api.websocket_command({'type':'haushalt_planer/unlock',vol.Optional('session'):str,'payload':dict})
@@ -1221,7 +1328,22 @@ async def ws_recipe_document(hass,connection,msg):
             connection.send_error(msg['id'],'rate_limit','Please retry later'); return
         rt['recipe_document_busy']=True; rt['recipe_document_at']=now
     try:
-        result=await extract_document(p['kind'],raw,p.get('language'))
+        structured=None
+        cfg=preferences(rt['data'])
+        entity=cfg['ai_text_entity']
+        if cfg['receipt_ai'] and not p.get('fuel_receipt') and p.get('receipt') is True and p.get('ai_consent') is True and p.get('entity')==entity and cfg['ai_enabled'] and entity:
+            user=await hass.auth.async_get_user(connection.user.id)
+            state=hass.states.get(entity)
+            if await authorize(hass,rt,connection,msg,'ai_draft') is None:return
+            if (policy.valid_user(user)
+                and user.permissions.check_entity(entity,POLICY_READ) and user.permissions.check_entity(entity,POLICY_CONTROL)
+                and state and (state.attributes.get('supported_features',0) or 0)&3==3):
+                try:
+                    structured=await sources.ai_receipt(hass,entity,raw,Context(user_id=user.id))
+                    rt.setdefault('source_dates',{})['ai']=dt_util.now().isoformat()
+                except Exception:
+                    structured=None
+        result='' if structured else await extract_document(p['kind'],raw,p.get('language'))
     except (ValueError,OSError,asyncio.TimeoutError) as err:
         connection.send_error(msg['id'],'invalid_input',str(err) if isinstance(err,ValueError) else 'Document extraction unavailable or timed out'); return
     finally:
@@ -1232,7 +1354,7 @@ async def ws_recipe_document(hass,connection,msg):
         if await authorize(hass,rt,connection,msg,'recipe_document') is None: return
         if not preferences(rt['data'])[module]:
             connection.send_error(msg['id'],'unauthorized','Module disabled'); return
-        connection.send_result(msg['id'],{'text':result})
+        connection.send_result(msg['id'],{'text':result,**({'receipt':structured} if structured else {})})
 
 @websocket_api.websocket_command({'type':'haushalt_planer/ai_draft',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
@@ -2269,7 +2391,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.87.1')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.87.2')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -2290,7 +2412,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.87.1','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.87.2','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -2309,7 +2431,7 @@ async def ws_platform(hass,connection,msg):
 @websocket_api.websocket_command({'type':'haushalt_planer/product_lookup','payload':dict,vol.Optional('session'):str})
 @websocket_api.async_response
 async def ws_product_lookup(hass,connection,msg):
-    """Explicit, single-barcode read from a fixed external host; no cookies or redirects."""
+    """Explicit, single-barcode read from approved hosts without cookies."""
     rt=hass.data.get(DOMAIN)
     if not rt: connection.send_error(msg['id'],'not_ready','Integration not configured'); return
     p=msg['payload']
@@ -2323,37 +2445,30 @@ async def ws_product_lookup(hass,connection,msg):
             if not code: raise ValueError()
         except (ValueError,TypeError):
             connection.send_error(msg['id'],'invalid_input','Invalid barcode'); return
+        if not preferences(rt['data'])['facts_enabled']:
+            connection.send_result(msg['id'],{'found':False});return
+        key=(code,p.get('language')=='de')
+        cache=rt.setdefault('facts_cache',{})
+        if key in cache and monotonic()-cache[key][0]<3600:
+            connection.send_result(msg['id'],cache[key][1]);return
         last=rt.get('product_lookup_at'); now=monotonic()
         if last is not None and now-last<2:
             connection.send_error(msg['id'],'rate_limit','Please retry later'); return
         rt['product_lookup_at']=now
     result=None
     try:
-        # Short-lived, cookie-free request, no HA credentials.
-        url='https://world.openfoodfacts.org/api/v3/product/'+code
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get(url,params={'fields':'code,product_name,product_name_de,product_name_en,quantity'},headers={'User-Agent':'Alltagshub/0.87.1 (https://github.com/checkner89/haushalt-planer)'},timeout=ClientTimeout(total=8),allow_redirects=False) as response:
-            if response.status==404: result={'found':False}
-            elif response.status==200:
-                chunks=bytearray()
-                async for chunk in response.content.iter_chunked(8192):
-                    chunks.extend(chunk)
-                    if len(chunks)>131072: raise ValueError('Response limit')
-                doc=json.loads(chunks)
-                item=doc.get('product',{})
-                if not isinstance(item,dict): raise ValueError('Invalid response')
-                def field(key,limit):
-                    value=item.get(key)
-                    return value.strip()[:limit] if isinstance(value,str) else ''
-                name=field('product_name_de' if p.get('language')=='de' else 'product_name_en',120) or field('product_name',120)
-                result={'found':bool(name),'name':name,'quantity':field('quantity',60),'barcode':code,'source':'Open Food Facts'}
-            else: raise ValueError('Lookup unavailable')
+        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
+            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.87.2 (https://github.com/checkner89/alltagshub)')
+        if len(cache)>=256:cache.pop(next(iter(cache)))
+        cache[key]=(monotonic(),result)
+        rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()
     except (ValueError,TypeError,AttributeError,ClientError,asyncio.TimeoutError):
-        connection.send_error(msg['id'],'unavailable','Product lookup unavailable; enter manually'); return
+        result={'found':False}
     async with rt['lock']:
         if hass.data.get(DOMAIN) is not rt:
             connection.send_error(msg['id'],'not_ready','Integration not configured'); return
         if await authorize(hass,rt,connection,msg,'product_lookup') is None: return
-        if not preferences(rt['data'])['shopping_enabled']:
+        if not preferences(rt['data'])['shopping_enabled'] or not preferences(rt['data'])['facts_enabled']:
             connection.send_error(msg['id'],'unauthorized','Module disabled'); return
         connection.send_result(msg['id'],result)
 

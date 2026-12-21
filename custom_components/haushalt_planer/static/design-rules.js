@@ -2,6 +2,12 @@
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
+:host main .shopping-category-group .market-category{font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 2px;overflow-wrap:anywhere}
+:host main .shopping-row .market-grip:not(#x){width:44px;min-width:44px;height:44px;flex:none;padding:0;border:0;box-shadow:none;cursor:grab;font-size:20px;color:var(--muted);background:transparent}
+:host main [data-market] .market-grip{touch-action:none}
+:host main .market-picker{width:100%;margin-block:8px}
+:host main .shopping-category-group.market-target{background:var(--soft);border-radius:12px}
+:host main .shopping-row.market-moving{opacity:.55}
 :host main .shopping-quick .grocery-stepper:not(#x):not(#y) > :is(input,button){border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;box-sizing:border-box;padding:0!important}
 :host main .shopping-quick .grocery-stepper:not(#x):not(#y) > input{border-inline:1px solid var(--line)!important}
 :host main .shopping-row .focused-row-actions[open]:not(#x){display:flex;align-items:center;gap:4px}
@@ -588,6 +594,10 @@ export const WALL_ACCESS_CSS=String.raw`
 
 :host .wall-profile-order button{min-width:44px}
 @media(max-width:820px) and (orientation:portrait),(max-width:560px){:host .wall-body:not(.wall-single)[data-wall-size]{grid-template-columns:minmax(0,1fr);overflow:auto}}
+ :host .wall-alerts{display:grid;gap:8px;max-height:24vh;overflow:auto;overflow-wrap:anywhere;min-width:0}
+:host .wall-saver .wall-alerts{position:absolute;inset:16px 16px auto;z-index:3;background:var(--surface);color:var(--text);padding:12px;border-radius:16px}
+:host main [data-sources] select[multiple]{min-height:132px;width:100%}
+:host .hp-dialog button[hidden]{display:none!important}
 :host .wall-top .wall-quick-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;align-items:center;margin-left:auto;max-width:60%}
 :host .wall-action-button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 :host .wall-action-overlay{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;overflow:auto}
@@ -1350,7 +1360,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.87.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.87.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}

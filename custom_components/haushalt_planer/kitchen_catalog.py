@@ -2,6 +2,7 @@
 import re
 from uuid import uuid4
 from datetime import date, timedelta
+from .household_sources import FACTS
 from .shopping import CATEGORIES, clean_text, clean_item, change_shopping
 from .meals import change_meals, week_start, meal_week
 
@@ -114,7 +115,13 @@ def change_catalog(data,p,today):
         if action=='store_add':
             if len(stores)>=30: raise ValueError('Store limit')
             stores.append({'id':uuid4().hex,**row})
-        else: lookup(stores,p.get('id')).update(row)
+        else:
+            store=lookup(stores,p.get('id'))
+            if store['name']!=row['name']:
+                for item in data.get('shopping',[]):
+                    if item.get('supermarket','').casefold()==store['name'].casefold():
+                        item['supermarket']=row['name']
+            store.update(row)
         return
     if action=="list_add":
         if len(lists)>=30: raise ValueError("List limit")
@@ -143,7 +150,7 @@ def change_catalog(data,p,today):
         if type(cents) is not int or not 0<=cents<=100000000: raise ValueError("Invalid price")
         row["price_cents"]=cents
         source=p.get("source","")
-        if source not in ("","Open Food Facts"): raise ValueError("Invalid source")
+        if not isinstance(source,str) or source and source not in FACTS.values(): raise ValueError("Invalid source")
         row["source"]=source
         if type(row["favorite"]) is not bool: raise ValueError("Invalid favourite")
         if row["barcode"] and any(x.get("barcode")==row["barcode"] and x["id"]!=p.get("id") for x in products): raise ValueError("Duplicate barcode")

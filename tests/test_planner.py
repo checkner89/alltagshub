@@ -655,9 +655,27 @@ class PlannerTests(unittest.TestCase):
 
     def test_supermarket_per_item(self):
         from household_test.shopping import change_shopping
-        change_shopping(self.data,dict(action='shopping_add_many',items=[dict(name='Milk',supermarket=x) for x in ('Aldi','REWE')]))
-        self.assertEqual([x['supermarket'] for x in self.data['shopping']],['Aldi','REWE'])
+        change_shopping(self.data,dict(action='shopping_add_many',items=[dict(name='Milk',supermarket=x) for x in ('Aldi Süd','REWE')]))
+        self.assertEqual([x['supermarket'] for x in self.data['shopping']],['Aldi Süd','REWE'])
         with self.assertRaises(ValueError):change_shopping(self.data,dict(action='shopping_add',name='Milk',supermarket='x'*61))
+
+    def test_move_store_preserves_recipe_and_requires_known_market(self):
+        from household_test.shopping import change_shopping
+        from household_test.kitchen_catalog import change_catalog
+        item=dict(id='item',name='Rice',category='pantry',quantity='2 kg',note='Long grain',done=False,supermarket='Old store',ingredient_week='2026-11-30')
+        self.data['shopping']=[item.copy()]
+        change_shopping(self.data,dict(action='shopping_edit',**item))
+        self.data['shopping']=[item.copy()]
+        move=dict(action='shopping_edit',id='item',market_only=True,supermarket='Hofladen')
+        with self.assertRaises(ValueError):change_shopping(self.data,move)
+        change_catalog(self.data,dict(action='store_add',name='Hofladen'),self.week)
+        change_shopping(self.data,move)
+        self.assertEqual(self.data['shopping'][0],dict(item,supermarket='Hofladen'))
+        store=self.data['shopping_stores'][0]
+        change_catalog(self.data,dict(action='store_edit',id=store['id'],name='Markthalle'),self.week)
+        self.assertEqual(self.data['shopping'][0]['supermarket'],'Markthalle')
+        change_shopping(self.data,dict(move,supermarket=''))
+        self.assertEqual(self.data['shopping'][0],dict(item,supermarket=''))
 
     def test_shopping_crud_and_clear(self):
         from household_test.shopping import change_shopping

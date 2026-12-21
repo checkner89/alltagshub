@@ -1,12 +1,13 @@
-import {SETTINGS_CSS} from './design-rules.js?v=0.87.1';
-import {installTaskWorkspace} from './task-workspace.js?v=0.87.1';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.87.1';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.87.1';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.87.1';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.87.1';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS} from './design-rules.js?v=0.87.1';
-import {phoneViewport} from './mobile-ui.js?v=0.87.1';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.87.1';
+import {marketOptions} from './kitchen-studio.js?v=0.87.2';
+import {SETTINGS_CSS} from './design-rules.js?v=0.87.2';
+import {installTaskWorkspace} from './task-workspace.js?v=0.87.2';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.87.2';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.87.2';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.87.2';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.87.2';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS} from './design-rules.js?v=0.87.2';
+import {phoneViewport} from './mobile-ui.js?v=0.87.2';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.87.2';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -1208,6 +1209,80 @@ function nativeImportUI(p,t,main){
  });
  box.append(el(p,'small',''),select,run);target.append(box)
 }
+function marketMoves(p,t,stack,items){
+ const scope=p.platformClient.requestScope(),listId=p.kitchenListId(),revision=p.data.revision;
+ let drag=null,target=null,picker=null;
+ function valid(item){
+  return permitted(p)&&!p.busy&&!p.activeDialog&&stack.isConnected&&p.tab==='shopping'&&p.shoppingSource==='local'&&p.platformClient.requestScope()===scope&&p.kitchenListId()===listId&&p.data.revision===revision&&p.shoppingDraft?.id!==item.id
+ }
+ function move(item,market){
+  if(valid(item)&&market.toLowerCase()!==(item.supermarket||'').toLowerCase())void p.kitchenWrite('shopping_edit',{id:item.id,market_only:true,supermarket:market})
+ }
+ function highlight(section){
+  if(section===target)return;
+  target?.classList.remove('market-target');
+  target=section;
+  target?.classList.add('market-target')
+ }
+ function finish(drop=false){
+  const item=drag?.item,market=target?.dataset.market;
+  drag?.row.classList.remove('market-moving');drag=null;highlight(null);
+  if(drop&&item&&market!==undefined)move(item,market)
+ }
+ function destination(node){
+  const section=node?.closest('[data-market]');
+  return section&&stack.contains(section)&&!section.contains(drag.row)?section:null
+ }
+ for(const row of stack.querySelectorAll('.shopping-row')){
+  const item=items.get(row.querySelector('[data-shopping-toggle]')?.dataset.shoppingToggle);
+  if(!item||item.done)continue;
+  const grip=el(p,'button','⠿');grip.type='button';grip.className='market-grip';
+  const title=t('Supermarkt wechseln','Change supermarket')+' · '+item.name;
+  grip.title=title;grip.setAttribute('aria-label',title);
+  row.querySelector('.taskcheck').after(grip);
+  let suppress=false;
+  grip.onclick=ev=>{
+   ev.stopPropagation();
+   if(suppress||!valid(item))return;
+   picker?.remove();picker=el(p,'select');picker.className='market-picker';picker.setAttribute('aria-label',title);
+   picker.innerHTML=marketOptions(p,item.supermarket,t);
+   const select=picker;
+   select.onchange=ev=>{ev.stopPropagation();move(item,select.value);select.remove()};
+   select.onblur=()=>select.remove();
+   select.onkeydown=ev=>{if(ev.key==='Escape'){select.remove();grip.focus()}};
+   row.after(select);select.focus()
+  };
+  if(!row.closest('[data-market]'))continue;
+  row.draggable=true;
+  row.ondragstart=ev=>{
+   if(!valid(item)){ev.preventDefault();return}
+   ev.stopPropagation();drag={item,row};ev.dataTransfer.effectAllowed='move';
+   ev.dataTransfer.setData('application/x-alltagshub-market','move');row.classList.add('market-moving')
+  };
+  row.ondragend=()=>finish();
+  // Only the grip captures touch so normal list scrolling still works.
+  grip.onpointerdown=ev=>{
+   suppress=false;
+   if(ev.pointerType==='mouse'||!ev.isPrimary||!valid(item))return;
+   grip.setPointerCapture(ev.pointerId);
+   const x=ev.clientX,y=ev.clientY;
+   grip.onpointermove=e=>{
+    if(!grip.hasPointerCapture(e.pointerId)||Math.hypot(e.clientX-x,e.clientY-y)<8&&!drag)return;
+    suppress=true;drag={item,row};row.classList.add('market-moving');
+    highlight(destination(p.shadowRoot.elementFromPoint(e.clientX,e.clientY)))
+   };
+   grip.onlostpointercapture=()=>{grip.onpointermove=null;finish()};
+   grip.onpointerup=()=>{finish(true);setTimeout(()=>{suppress=false},350)};
+   grip.onpointercancel=()=>finish()
+  }
+ }
+ stack.ondragover=ev=>{
+  if(!drag)return;
+  ev.preventDefault();ev.stopPropagation();highlight(destination(ev.target));ev.dataTransfer.dropEffect=target?'move':'none'
+ };
+ stack.ondragleave=ev=>{if(!stack.contains(ev.relatedTarget))highlight(null)};
+ stack.ondrop=ev=>{if(drag){ev.preventDefault();ev.stopPropagation();highlight(destination(ev.target));finish(true)}}
+}
 function shoppingLayout(p,t,main){if(p.tab!=='shopping')return;const source=main.querySelector('.shopping-source'),editor=main.querySelector('.shopping-quick'),counts=main.querySelector('.shopping-counts');if(!source||!editor)return;const select=source.querySelector('[data-kitchen-list]')||source.querySelector('[data-shopping-source]');const name=select?.selectedOptions?.[0]?.textContent?.trim()||t('Einkaufsliste','Shopping list');const list=disclosure(p,'shopping-source',t('Liste: ','List: ')+name,[source]);if(list)list.classList.add('experience-shopping-source');if(counts){const management=main.querySelector('.shopping-management');if(management)management.before(counts);else main.append(counts);counts.classList.add('experience-shopping-counts')}editor.classList.add('experience-shopping-editor');const addLine=editor.querySelector('.shopping-add-line'),extras=editor.querySelector('.shopping-extra'),cancel=editor.querySelector('.shopping-cancel'),batch=editor.querySelector('.experience-shopping-batch');if(addLine&&extras&&cancel&&!p.shoppingDraft?.id){const tools=el(p,'div');tools.className='experience-shopping-tools';extras.before(tools);tools.append(extras);if(batch)tools.append(batch);tools.append(cancel);cancel.textContent=t('Leeren','Clear');const name=addLine.querySelector('input');const sync=()=>{cancel.hidden=!name?.value?.trim()&&!p.shoppingDraft?.quantity&&!p.shoppingDraft?.note&&!p.shoppingDraft?.supermarket&&!p.shoppingDraft?.custom_category&&(!p.shoppingDraft?.category||p.shoppingDraft.category==='other')&&(p.shoppingDraft?.list_id??p.kitchenListId())===p.kitchenListId()};sync();name?.addEventListener('input',sync);for(const field of extras.querySelectorAll('input,select'))field.addEventListener('input',()=>{cancel.hidden=false})}}
 
 // Group existing controls rather than cloning inputs or changing write semantics.
@@ -1269,6 +1344,7 @@ function shoppingWorkspace(p,t,main){
    for(const action of Object.keys(paths)){const button=row.querySelector('[data-action="'+action+'"]');if(button){button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[action]+'</svg>';button.title=button.getAttribute('aria-label')||''}}
   }
  }
+ if(p.shoppingSource==='local'&&permitted(p))marketMoves(p,t,openStack,items);
  primary.append(editor,list);
  const extras=editor.querySelector('.shopping-extra>summary');if(extras){extras.textContent=t('Details','Details');extras.setAttribute('aria-label',t('Details: Menge, Kategorie, Notiz','Details: quantity, category, note'))}
  const batch=editor.querySelector('.experience-shopping-batch>summary');if(batch)batch.textContent=t('Liste einfügen','Paste a list');

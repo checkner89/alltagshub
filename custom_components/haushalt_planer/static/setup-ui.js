@@ -1,4 +1,4 @@
-import {holidayRegions} from './holiday-regions.js?v=0.87.1';
+import {holidayRegions} from './holiday-regions.js?v=0.87.2';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".

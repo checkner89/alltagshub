@@ -325,6 +325,7 @@ try{
        await shot('settings-backup','[data-settings-group="backup"]');
        const wall=live.locator('[data-settings-group="wall"]');
        await wall.locator(':scope>summary').click();
+       await wall.locator("[data-sources]>summary").click();await shot("data-sources","[data-sources]");await wall.locator("[data-sources]>summary").click();
        await wall.locator('.wall-profiles-head button').click();
        await wall.locator('.wall-profile-editor input[type=text]').fill(lang==='de'?'Küche':'Kitchen');
        await shot('wall-editor','[data-settings-group="wall"]');
@@ -1509,12 +1510,13 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await close();
    await launch('shopping');
    await main.getByText(t('Kassenbon übernehmen','Import receipt')).click();
-   await main.locator('textarea').fill(t('2 x Joghurt 2,40 A\nSUMME 2,40','2 x Yogurt 2.40 A\nTOTAL 2.40'));
+   await main.locator('textarea').fill(t('REWE 28.11.2026\n2 x Joghurt 2,40 A\nSUMME 2,30','REWE 28.11.2026\n2 x Yogurt 2.40 A\nTOTAL 2.30'));
    await main.getByText(t('Entwurf aus Text erstellen','Make draft from text')).click();
    await main.getByText(t('Berechnet','Calculated'),{exact:false}).scrollIntoViewIfNeeded();
+   await main.getByRole('button',{name:/^(Zuordnen|Match) · /}).click();
    await shot('receipt-review-mobile');
    await main.getByText(t('Einkauf bestätigen','Confirm purchase')).click();
-   await page.waitForFunction(()=>window.toolsCalls.some(x=>x.op==='checkout'&&x.cents===240&&Number(x.lines[0].quantity)===2));
+   await page.waitForFunction(()=>window.toolsCalls.some(x=>x.op==='checkout'&&x.cents===230&&x.adjustment===-10&&x.lines[0].product_id==='p1'&&x.note==='REWE'&&x.date==='2026-11-28'&&Number(x.lines[0].quantity)===2));
    await main.getByText(t('Einkauf gespeichert.','Purchase saved.'),{exact:true}).waitFor();
    await main.getByText(t('Mehrere Produkte scannen','Scan multiple products')).click();
    const code=main.locator('[inputmode=numeric]');
@@ -1808,13 +1810,47 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await name.fill('Fixture custom');await suggestions.locator('[role="option"]').first().click();assert.equal(await name.inputValue(),'Fixture custom milk');
    assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'drinks');
    if(await page.locator('.shopping-extra').getAttribute('open')===null)await page.locator('.shopping-extra>summary').click();await page.locator('[data-shopping-field="category"]').selectOption('other');
-   await page.locator('[data-shopping-field="supermarket"]').fill('REWE');
+   await page.locator('[data-shopping-field="supermarket"]').selectOption('REWE');
    await name.fill('Unique manual article xyz');assert.equal(await suggestions.isVisible(),false);for(const width of [320,390,430]){await page.setViewportSize({width,height:844});await noOverflow(page)}
    await page.locator('[data-action="shopping-save"]').click();await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='shopping_add'));
    const writes=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='shopping_add'));assert.equal(writes.length,1);assert.equal(writes[0].payload.name,'Unique manual article xyz');assert.equal(writes[0].payload.supermarket,'REWE');assert.equal(writes[0].payload.category,'other');assert.equal(writes[0].payload.quantity,'3 special packs');
    assert.equal(await page.evaluate(()=>window.calls.some(v=>v.type.endsWith('/product_lookup'))),false);
-   await page.evaluate(()=>{const p=window.panel;p.data.shopping=["REWE","Aldi"].map((supermarket,i)=>({id:"item"+i,name:"Milk"+i,category:"other",supermarket,quantity:"",note:"",done:false,list_id:""}));p.render()});
-   assert.deepEqual(await page.locator(".shopping-category-group h2").allTextContents(),["Aldi","REWE"]);
+   await page.evaluate(()=>{const p=window.panel;
+    const request=p.request.bind(p);
+    p.request=async(t,v)=>{
+     if(t==='change'&&v.action==='shopping_edit'&&v.market_only){
+      window.calls.push({type:'haushalt_planer/change',payload:v});
+      const data=structuredClone(p.data);data.shopping.find(x=>x.id===v.id).supermarket=v.supermarket;return data
+     }
+     return request(t,v)
+    };
+    p.data.shopping_stores=[{id:'m1',name:'Hofladen',order:p.shoppingCategories().map(x=>x[0])}];
+    p.data.shopping=['REWE','Aldi Süd','Aldi Süd','Aldi Süd'].map((supermarket,i)=>({id:'item'+i,name:'Item'+i,category:['dairy','frozen','produce','produce'][i],supermarket,quantity:'',note:'',done:false,list_id:''}));p.render()});
+   const markets=page.locator('[data-shopping-field="supermarket"] option');
+   const choices=await markets.allTextContents();
+   for(const name of ['Aldi Nord','Aldi Süd','Hofladen','REWE'])assert.ok(choices.includes(name));
+   assert.deepEqual(await page.locator('.shopping-category-group h2').allTextContents(),['Aldi Süd','REWE']);
+   const aldi=page.locator('[data-market="Aldi Süd"]');
+   assert.equal(await aldi.locator('h3').count(),2);
+   assert.deepEqual(await aldi.locator('.shopping-row strong').allTextContents(),['Item2','Item3','Item1']);
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-shopping-markets.png',import.meta.url).pathname,fullPage:true});
+   await aldi.locator('.shopping-row').last().dragTo(page.locator('[data-market="REWE"] h2'));
+   await page.locator('[data-market="REWE"] [data-shopping-toggle="item1"]').waitFor({timeout:3500});
+   assert.deepEqual(await page.locator('[data-market="REWE"] h3').allTextContents(),lang==='de'?['Milchprodukte & Eier','Tiefkühl']:['Dairy & eggs','Frozen']);
+   if(browser.browserType().name()==='chromium'){
+    const cdp=await page.context().newCDPSession(page);
+    const origin=page.locator('[data-market="REWE"] .market-grip').first();
+    await origin.scrollIntoViewIfNeeded();
+    const from=await origin.boundingBox(),to=await aldi.locator('h2').boundingBox();
+    const touch=(type,box)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:box?[{x:box.x+box.width/2,y:box.y+box.height/2}]:[]});
+    await touch('touchStart',from);await touch('touchMove',to);await touch('touchEnd');
+    await aldi.locator('[data-shopping-toggle="item0"]').waitFor({timeout:3500});
+    await cdp.detach();
+   }
+   await aldi.locator('.market-grip').first().click();
+   await page.locator('.market-picker').selectOption('Hofladen');
+   await page.waitForFunction(()=>window.calls.some(x=>x.payload?.market_only&&x.payload.supermarket==='Hofladen'&&x.payload.id==='item2'));
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' product flow: shopping first, import dialog, contextual AI and profile privacy',async()=>{
@@ -2338,10 +2374,10 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     rows:[{id:'w1',name:tr('Müll rausbringen','Take out the trash'),date:day,person:'a',minutes:5,done:false},{id:'w2',name:tr('Spülmaschine ausräumen','Empty the dishwasher'),date:day,person:'a',minutes:10,done:true},{id:'w3',name:tr('Bad putzen','Clean the bathroom'),date:day,person:'s',minutes:30,done:false},{id:'w4',name:tr('Zimmer aufräumen','Tidy your room'),date:day,person:'m',minutes:15,done:false},{id:'w5',name:tr('Pflanzen gießen','Water the plants'),date:day,person:'m',minutes:5,done:false},{id:'w6',name:tr('Staubsaugen','Vacuum'),date:'2026-12-12',person:'s',minutes:30,done:false}],
     today_meals:{items:[{id:'tm',title:tr('Kürbissuppe','Pumpkin soup'),slot:'lunch'},{id:'tm2',title:tr('Pizza vom Blech','Sheet pan pizza'),slot:'dinner'}],total:2},
     shopping:[{id:'x1',name:tr('Milch','Milk'),quantity:'2 l',done:false},{id:'x2',name:tr('Äpfel','Apples'),quantity:'1 kg',done:false},{id:'x3',name:tr('Brot','Bread'),quantity:'',done:false}],
-    preferences:{...fixture.preferences,guide_done:true,wall_idle:1,wall_photos:'media-source://media_source/local/fotos',wall_night:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle']}};
+    preferences:{...fixture.preferences,guide_done:true,warning_entities:['sensor.alert','binary_sensor.clear'],wall_idle:1,wall_photos:'media-source://media_source/local/fotos',wall_night:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle']}};
    window.calls=[];window.pinSet=true;window.failWallStatus=false;window.deferWallCalendar=false;
    const photo='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4a261"/><stop offset="1" stop-color="#264653"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#g)"/><circle cx="1180" cy="300" r="140" fill="#ffe8a3" opacity=".8"/><path d="M0 760 Q400 600 800 760 T1600 720 V1000 H0Z" fill="#1d3a43"/></svg>');
-   h.hass={user:{id:'wall-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Familie'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},hassUrl:u=>u,callWS:async v=>{window.calls.push(v);
+   h.hass={user:{id:'wall-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'sensor.alert':{state:'1',attributes:{warning_1_level:2,warning_1_headline:'Sturm'}},'binary_sensor.clear':{state:'off',attributes:{title:'Clear'}},'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Familie'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},hassUrl:u=>u,callWS:async v=>{window.calls.push(v);
     if(v.type.endsWith('/get'))return structuredClone(data);
     if(v.type.endsWith('/access'))return {...structuredClone(data.access),session_valid:true};
     if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}};
@@ -2359,6 +2395,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('.wall').waitFor();
   assert.equal(await page.locator('.wall-person').count(),3);
   assert.equal(await page.locator('.wall-task').count(),5);
+  assert.deepEqual(await page.locator('.wall-top [role=alert]').allTextContents(),['2 · Sturm']);
   await page.locator('.wall-row').filter({hasText:lang==='de'?'Fußballtraining':'Football'}).waitFor();
   assert.ok((await page.locator('.wall-top .wall-clock').textContent()).includes('17:30'));
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall.png',import.meta.url).pathname,animations:'disabled'});
@@ -2668,10 +2705,11 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   try{
    const task={id:'t',name:lang==='de'?'Handtücher waschen':'Wash towels',planned:true,mode:'weekly',start_date:'2026-11-30',days:[0,1,2,3,4,5,6],count:1,every:1,minutes:10,fixed:'p',checklist:lang==='de'?['Waschen','Trocknen']:['Wash','Dry']};
    const rows=['a','b'].map(id=>({...task,id,task:'t',date:fixture.today,person:'p',person_name:'Alex',done:false,checklist_done:[]}));
-   await openHost077(page,lang,{data:{tasks:[task],rows,calendar_rows:rows,self_person:'p'}});
+   await openHost077(page,lang,{data:{tasks:[task],rows,calendar_rows:rows,self_person:'p',conditions:{a:{weather:false,sensor:null,next:'2026-12-03'}}}});
    await route(page,'my-tasks');
    const list=page.locator('.task-checklist').first();
    await list.waitFor();
+   assert.match(await page.locator('[data-advice]').first().innerText(),/Wetter|Weather/);
    for(const width of [1440,1024,390]){
     await page.setViewportSize({width,height:width===1440?900:768});
     await settledNavigation(page);
@@ -2699,6 +2737,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     await noOverflow(page);
    }
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-task-rhythm.png',import.meta.url).pathname});
+   if(process.env.ALLTAGSHUB_CAPTURE==="1"){const conditions=page.locator("[data-condition=event]");await conditions.evaluate(i=>{i.closest("details").open=true;i.scrollIntoView({block:"start"})});await page.screenshot({path:new URL("../assets/screenshots/"+lang+"-task-conditions.png",import.meta.url).pathname});await conditions.evaluate(i=>i.closest("details").open=false)}
    await field('mode').selectOption('weekly');
    await field('every').fill('2');
    assert.match(await hint.textContent(),/Jede 2\. Woche|Every 2 weeks/);

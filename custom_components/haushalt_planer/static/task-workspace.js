@@ -1,4 +1,4 @@
-import {displayDate,settingInfo} from './design-system.js?v=0.87.1';
+import {displayDate,settingInfo} from './design-system.js?v=0.87.2';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -108,6 +108,31 @@ function planningFields(panel,t,editor,task){
  fields.append(create('strong',t('Aufgabenabhängigkeiten','Task prerequisites')),create('small',t('Die letzte fällige Ausführung der Vorgängeraufgabe in derselben Woche muss erledigt sein.','The latest due occurrence of the prerequisite in the same week must be complete.')));
  const tasks=(panel.draft?.tasks||[]).filter(x=>x.id!==task.id&&x.planned!==false);
  for(const other of tasks){const l=create('label');l.className='checkline';const i=create('input');i.type='checkbox';i.checked=(task.depends_on||[]).includes(other.id);i.addEventListener('input',e=>e.stopPropagation());i.addEventListener('change',e=>change(e,'depends_on',i.checked?[...new Set([...(task.depends_on||[]),other.id])]:(task.depends_on||[]).filter(x=>x!==other.id)));l.append(i,doc.createTextNode(' '+other.name));fields.append(l)}
+ const conditions=create('details');conditions.append(create('summary',t('Wetter und Sensoren','Weather and sensors')));
+ const grid=create('div');grid.className='allocation-grid';conditions.append(grid);group.before(conditions);
+ const config=task.conditions||{};
+ function setting(key,title,type='number',options=[]){
+  const label=create('label',title),i=create(type==='select'?'select':'input');i.dataset.condition=key;
+  if(type==='select'){for(const [v,n] of options){const o=create('option',n);o.value=v;i.append(o)}}else i.type=type;
+  if(type==='checkbox'){i.checked=!!config[key];label.className='checkline'}else i.value=config[key]??options[0]?.[0]??'';
+  i.addEventListener('input',e=>{e.stopPropagation();config[key]=type==='checkbox'?i.checked:i.value;
+   if(key==='event'){delete config.threshold;delete config.lead;task.event_only=!!i.value;delete task.create_trigger}
+   change(e,'conditions',config);if(key==='event')panel.render()});
+  label.append(i);grid.append(label);return i
+ }
+ setting('event',t('Wetterauslöser','Weather trigger'),'select',[['',t('Keiner','None')],['frost','Frost'],['storm',t('Sturm','Storm')],['heat',t('Hitze','Heat')],['rain',t('Starkregen','Heavy rain')]]);
+ if(config.event){
+  const [v,u]={frost:[0,'°C'],storm:[75,'km/h'],heat:[30,'°C'],rain:[25,'mm']}[config.event];
+  setting('threshold',t('Schwelle','Threshold')+' ('+u+')').placeholder=v;
+  setting('lead',t('Vorlauf in Tagen (0–7)','Days ahead (0–7)')).placeholder='1'
+ }
+ for(const [k,de,en] of [['rain','Regen höchstens (%)','Maximum rain probability (%)'],['min','Mindestens °C','Minimum °C'],['max','Höchstens °C','Maximum °C'],['wind','Wind bis km/h','Maximum wind km/h'],['gust','Böen bis km/h','Maximum gusts km/h']])setting(k,t(de,en));
+ setting('frost',t('Kein Frost','No frost'),'checkbox');
+ setting('entity',t('Entität','Entity'),'select',[['','–'],...Object.keys(panel.hass.states||{}).sort().map(id=>[id,id])]);
+ setting('op',t('Vergleich','Comparison'),'select',[['is',t('Zustand','State')],['above',t('Über','Above')],['below',t('Unter','Below')]]);
+ setting('value',t('Wert','Value'),'text');
+ (editor.querySelector('.task-editor-actions')||editor.lastElementChild)?.before(conditions);
+ if(!config.event){
  const eventLabel=create('label');eventLabel.className='checkline';const eventOnly=create('input');eventOnly.type='checkbox';eventOnly.checked=task.event_only===true;eventOnly.addEventListener('input',e=>e.stopPropagation());eventOnly.addEventListener('change',e=>{change(e,'event_only',eventOnly.checked);panel.render()});eventLabel.append(eventOnly,doc.createTextNode(' '+t('Nur durch Geräteereignis erstellen','Create only on device event')));fields.append(eventLabel);
  if(task.event_only){
  const trigger=task.create_trigger||{};
@@ -116,6 +141,7 @@ function planningFields(panel,t,editor,task){
  for(const id of ids){const option=create('option',panel.hass?.states?.[id]?.attributes?.friendly_name||id);option.value=id;entity.append(option)}entity.value=trigger.entity||'';entity.addEventListener('input',e=>e.stopPropagation());entity.addEventListener('change',e=>change(e,'create_trigger',entity.value?{...trigger,entity:entity.value}:{}));label.append(entity);fields.append(label);
  for(const [key,title] of [['from',t('Vorheriger Zustand','Previous state')],['to',t('Neuer Zustand','New state')]]){const l=create('label',title),i=create('input');i.type='text';i.maxLength=100;i.value=trigger[key]||'';i.addEventListener('input',e=>{const value={...(task.create_trigger||{}),[key]:i.value};change(e,'create_trigger',value)});i.addEventListener('change',e=>e.stopPropagation());l.append(i);fields.append(l)}
  fields.append(create('small',t('Nur eindeutige Zustandswechsel; keine automatische Geräteaktion. Eine offene Aufgabe pro Vorlage und höchstens eine Erstellung täglich.','Unique state transitions only; no automatic device control. One open task per template and at most one creation per day.')))
+ }
  }
  (editor.querySelector('.task-editor-actions')||editor.lastElementChild)?.before(group)
 }
@@ -167,6 +193,28 @@ export function installTaskWorkspace(Panel,locale){
   const result=originalRender.apply(this,args),form=this.shadowRoot?.querySelector('.quick-task-editor');
   const editor=this.shadowRoot?.querySelector('.single-task-editor');if(editor){const style=this.ownerDocument.createElement('style');style.textContent='@media(max-width:600px){.single-task-editor .task-editor-actions{position:sticky;bottom:calc(var(--mobile-bar-height,72px) + env(safe-area-inset-bottom,0px) + 6px);z-index:5;background:var(--surface);padding:8px;display:flex;flex-wrap:wrap;gap:6px;border-radius:12px}.single-task-editor .task-editor-actions button{flex:1;min-height:44px}.quick-task-editor .task-editor-card{padding:10px;gap:6px}.quick-task-editor h3{margin:0}.single-task-editor .task-editor-notice{margin:0 0 8px;overflow-wrap:anywhere}}';this.shadowRoot.append(style);const notice=this.shadowRoot.querySelector('.notice[role=status]');if(notice&&/Entwurf|draft/i.test(notice.textContent)){notice.classList.add('task-editor-notice');notice.style.position='static';notice.style.width='auto';notice.style.maxWidth='100%';notice.style.inset='auto';const actions=editor.querySelector('.task-editor-actions');if(actions){const message=this.ownerDocument.createElement('span');message.textContent=t('Ungespeicherte Änderungen – weiterbearbeiten oder verwerfen.','Unsaved changes – continue editing or discard.');notice.replaceChildren(message);const discard=this.ownerDocument.createElement('button');discard.type='button';discard.textContent=t('Verwerfen','Discard');discard.addEventListener('click',()=>editor.querySelector('[data-action="task-cancel-single"]')?.click());const keep=this.ownerDocument.createElement('button');keep.type='button';keep.textContent=t('Weiterbearbeiten','Continue editing');keep.addEventListener('click',()=>{this.notice='';notice.remove();editor.querySelector('[data-field="name"]')?.focus()});notice.append(keep,discard);actions.before(notice)}}}
   if(allowed(this)){if(editor&&this.taskFocusId){const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);compactTaskDetails(this,t,editor,task);planningFields(this,t,editor,task);}personPlanningFields(this,t);
+   for(const input of this.shadowRoot?.querySelectorAll?.('main .task [data-toggle]')||[]){
+    const a=this.data.conditions?.[input.dataset.toggle],card=input.closest('.task');if(!a||card.querySelector('[data-advice]'))continue;
+    const hint=this.ownerDocument.createElement('small');hint.dataset.advice='';
+    hint.textContent=['weather','sensor'].filter(k=>k in a).map(k=>(k==='weather'?t('Wetter','Weather'):'Sensor')+' · '+(a[k]==null?t('Unbekannt','Unknown'):a[k]?t('Passt','Suitable'):t('Passt nicht','Unsuitable'))).join(' / ');
+    if(a.next)hint.textContent+=' · '+t('Vorschlag ','Suggested ')+displayDate(a.next);
+    input.parentElement.querySelector('span')?.append(hint);
+    const move=card.querySelector('[data-move]');
+    if(a.next&&move&&Array.from(move.options).some(o=>o.value===a.next)){
+     const b=this.ownerDocument.createElement('button');b.textContent=t('Verschieben auf ','Move to ')+displayDate(a.next);
+     b.onclick=async e=>{e.preventDefault();e.stopPropagation();if(await this.confirmDialog(b.textContent+'?'))this.mutate({action:'move',single_occurrence:true,id:input.dataset.toggle,date:a.next})};move.parentElement.after(b)
+    }
+   }
+   if(['shopping','pantry','dashboard'].includes(this.tab)){
+    const main=this.shadowRoot?.querySelector('main');
+    for(const r of this.data.recalls||[]){
+     const key='ah-recall-'+this.hass.user.id+'-'+r.id;
+     try{if(localStorage.getItem(key))continue}catch{}
+     const box=this.ownerDocument.createElement('section'),a=this.ownerDocument.createElement('a'),b=this.ownerDocument.createElement('button');
+     a.textContent=t('Mögliche Übereinstimmung','Possible match')+' · '+r.product+' · '+r.title;a.href=r.link;a.target='_blank';a.rel='noopener noreferrer';
+     b.textContent=t('Ausblenden','Dismiss');b.onclick=()=>{try{localStorage.setItem(key,'1')}catch{}box.remove()};box.append(a,b);main?.prepend(box)
+    }
+   }
    const rows=[...(this.data?.rows||[]),...(this.data?.overdue||[]),...(this.data?.calendar_rows||[])],byId=new Map(rows.map(r=>[r.id,r]));
    for(const node of this.shadowRoot?.querySelectorAll?.('main [data-action="toggle"]')||[]){const row=byId.get(node.dataset.id);if(!row?.dependency_blockers?.length||row.done)continue;node.disabled=true;node.title=t('Wartet auf: ','Waiting for: ')+row.dependency_blockers.join(', ');const parent=node.closest('.task');if(parent&&!parent.querySelector('[data-dependency-hint]')){const hint=this.ownerDocument.createElement('small');hint.dataset.dependencyHint='';hint.textContent=node.title;parent.append(hint)}}
   }

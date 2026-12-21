@@ -833,3 +833,10 @@ test('fuel receipt separates total from unit price and ignores invalid dates',()
  assert.deepEqual(parseFuelReceipt('Aral\n21.12.26\n32,48 L x 1,599 EUR/L\nSumme EUR 51,94\nKM-Stand: 45678'),{station:'Aral',date:'2026-12-21',quantity:'32,48',price:'51,94',odometer:'45678'});
  assert.deepEqual(parseFuelReceipt('31.02.2026\n1,59 EUR/L'),{});
 });
+
+import {receiptMatch} from '../custom_components/haushalt_planer/static/household-tools.js';
+test('receipt suggestions need a tap and remembered names stay store-specific',()=>{
+ const milk={id:'a',name:'Milch'},name='JA H-MILCH 1,5%',aliases=[['m',name,'a']];
+ assert.equal(receiptMatch(name,'m',[milk],aliases).known,milk);
+ assert.deepEqual(receiptMatch(name,'n',[milk],aliases),{suggestion:milk});
+});

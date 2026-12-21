@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.87.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.87.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -8,13 +8,37 @@ The global add menu and the Tasks module open the same task editor. Calendar tas
 
 This guide describes available features and limitations. The ellipsis menu and direct mobile routes omit redundant arrows; labeled disclosures retain a chevron. Screenshots are captured from the browser test with fictional data; simplified demo screens have a demo banner. Menus vary by role and enabled modules.
 
+## Data sources and tasks
+
+As an admin open **Settings → General → Wall tablet → Data sources**. Select a weather entity and optional DWD or NINA warning sensors. Active warnings show a title and level on the unlocked wall. Timestamps show successful reads since integration startup.
+
+![Data sources](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-data-sources.png)
+
+Open a task and **Weather and sensors**. Daily forecasts refresh at most every 30 minutes. Set limits for daily lows and highs, rain probability, wind and gusts. Missing readings stay unknown. Review the next suitable day this week and confirm the move in task actions. Sensors check current state or numeric thresholds without storing history.
+
+For an event-only task select frost (low), heat (high), storm (gusts) or heavy rain (daily amount). Check the threshold, lead time of 0 to 7 days, assignment and personal reminders. Consecutive event days are grouped.
+
+![Conditions](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-task-conditions.png)
+
+**Barcodes.** After confirmation Open Food Facts receives the code. Redirects are limited to Open Food Facts, Open Beauty Facts, Open Pet Food Facts and Open Products Facts. If no match is found enter the name and save.
+
+**Receipts.** For AI enable the AI module, a text provider supporting attachments and receipt photos in data sources. Consent applies to one photo. The provider may receive the image. The temporary file in HA local media is removed afterwards. Without AI the photo path uses Tesseract. Alternatively paste text. Check the store, date, items, adjustment and total. Tap Match or select a product. Confirmation remembers item labels per store and updates price history. Pantry import is optional.
+
+**Recalls.** Enable lebensmittelwarnung.de and optionally select a German federal state. Official RSS reads are at least six hours apart, including after filter changes. Only the filter is sent. Possible matches cannot guarantee safety. Open the notice and verify batch and expiry. Dismissal is browser specific. For push select an adult linked to an HA account with reminders enabled. Notifications use their reminder time outside quiet hours.
+
 ## Move an occurrence earlier
 
 As an admin, open **⋯ → Move this occurrence** on an open task this week and choose **Today** or another remaining day. Recurrence settings stay the same. Completion-based intervals follow the actual completion date. Past days, duplicates and absences stay blocked. Reassign the task first if necessary.
 
 ## Shopping and scanning
 
-Use **Add item → Quantity & category → Supermarket** to select a suggestion or enter a name. Once an open item has a supermarket, the local list groups items by supermarket alphabetically, followed by unassigned items. Shopping destination and supermarket are independent.
+Use **Add item → Quantity & category → Supermarket** to select a store such as Aldi Nord, Aldi Süd, REWE or EDEKA. Admins can add custom stores under **Settings → General → Shopping → + Supermarket**. Existing free-text names remain available on the original items.
+
+The local list groups items by supermarket alphabetically, followed by unassigned items. Each supermarket uses its matching store profile’s aisle order or the selected aisle order if no profile matches. Custom categories follow alphabetically.
+
+Drag an open item by its **⠿** handle to another visible store. Activate the handle to choose an empty store or **No supermarket**. The category, quantity and list stay the same.
+
+![Supermarkets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-markets.png)
 
 - **Scan receipt** opens local photo recognition. Review items and totals before confirming.
 - **Scan barcode** recognises saved products with a camera, photo or handheld scanner. Hold the EAN code horizontally. Create a product from an unknown code. Open Food Facts lookup is optional.
@@ -361,7 +385,7 @@ Open items appear in one grouped list with category headings. Quantities and not
 
 Enter a barcode manually or use local photo detection where supported. Optional Open Food Facts lookup requires explicit confirmation: only the barcode is transmitted (the IP address is technically visible). Review suggestions before saving. Data source: Open Food Facts (ODbL). No automatic external synchronization.
 
-**Price history:** Under **Products & favourites**, edit a product and save its optional EUR price. Expand **Price history (manually recorded)** to see the last 20 observations, including date, package quantity and preferred list at the time. Up to 40 are retained locally and included in shopping backups. These are catalog prices, not receipts or live offers. Clearing the current price does not delete the history; deleting the product removes it. Older products receive their first dated entry when a price is saved.
+**Price history:** Under **Products & favourites**, edit a product and save its optional EUR price. Expand **Price history** to see the last 20 observations, including date, package quantity and preferred list at the time. Up to 40 are retained locally and included in shopping backups. Confirmed receipt items add the store and line total to the history. Clearing the current price does not delete the history; deleting the product removes it. Older products receive their first dated entry when a price is saved.
 
 ![Shopping list – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping.png)
 

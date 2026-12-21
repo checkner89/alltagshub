@@ -29,7 +29,7 @@ SEASON_IDS=('newyear','spring','easter','summer','autumn','halloween','advent','
 LEVEL_TITLES=[[1,'Alltagsstarter','Getting started'],[3,'Routinenprofi','Routine pro'],[6,'Organisationstalent','Organiser'],[10,'Haushaltsheld','Household hero'],[20,'Alltagsmeister','Everyday expert'],[50,'Haushaltslegende','Household legend']]
 
 def preferences(data):
-    return {'progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
+    return {'facts_enabled':True,'recall_recipient':'','receipt_ai':False,'recalls_enabled':False,'recall_region':'','warning_entities':[],'forecast_entity':'','progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('facts_enabled','recall_recipient','receipt_ai','recalls_enabled','recall_region','warning_entities','forecast_entity','progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 WALL_WIDGETS=('calendar','meals','shopping','weather')
@@ -183,6 +183,15 @@ def clean_preferences(value):
         elif k=='wall_accessibility': result[k]=clean_wall_accessibility(v)
         elif k=='wall_weather_entity':
             if not isinstance(v,str) or (v and not re.fullmatch(r'weather\.[a-z0-9_]{1,150}',v)): raise ValueError('Ungültige Wetterentität.')
+        elif k=='forecast_entity':
+            if not isinstance(v,str) or v and not re.fullmatch(r'weather\.[a-z0-9_]+',v):raise ValueError('Invalid forecast')
+        elif k=='warning_entities':
+            if not isinstance(v,list) or len(v)>20 or any(not isinstance(i,str) or not re.fullmatch(r'(?:binary_)?sensor\.[a-z0-9_]+',i) for i in v):raise ValueError('Invalid warnings')
+        elif k=='recall_recipient':
+            if not isinstance(v,str) or len(v)>100:raise ValueError('Invalid recipient')
+        elif k=='recall_region':
+            from .household_sources import REGIONS as recall_regions
+            if not isinstance(v,str) or v and v not in recall_regions:raise ValueError('Invalid region')
         elif k=='wall_photos':
             if not isinstance(v,str): raise ValueError('Ungültiger Fotoordner.')
             v=result[k]=v.strip()
@@ -271,10 +280,11 @@ def complete_checked(data,row,done,now,actor=None,proof=None):
     if done and not row.get('done') and dependency_blockers(data,row): raise ValueError('Vorher müssen die abhängigen Aufgaben erledigt sein.')
     toggle_done(row,done,now,data)
 
-def device_create(data,entity,before,after,today):
+def device_create(data,entity,before,after,today,*,weather_task=None):
     """At most one open occurrence per event-only template and one creation per day."""
     if before in ('unknown','unavailable',None) or after in ('unknown','unavailable',None) or before==after or on_vacation(data,today) or preferences(data)['vacation_mode']: return 0
     tasks=[t for t in data['tasks'] if is_planned(t) and t.get('event_only') and t.get('create_trigger')=={'entity':entity,'from':before,'to':after}]
+    if weather_task and is_planned(weather_task): tasks=[weather_task]
     if len(tasks)!=1: return 0
     t=tasks[0]; stamp=today.isoformat(); key=monday(today).isoformat()
     rows=data['weeks'].setdefault(key,[])
@@ -382,6 +392,13 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
         lang=cfg['language'] if cfg['language']!='auto' else push_language(language)
         task_priorities={t['id']:t.get('priority','normal') for t in data.get('tasks',[])}
         own=[r for r in rows if r['person']==person['id'] and (not cfg.get('priority_only') or task_priorities.get(r.get('task'))=='high')]
+        weather_ids={t['id'] for t in data.get('tasks',[]) if t.get('conditions',{}).get('event')}
+        if cfg['daily_tasks'] and clock>cfg['time']:
+            for row in own:
+                if row.get('event_created') and row['task'] in weather_ids and row['date']==stamp:
+                    key=person['id']+':weather-'+row['task']
+                    if sent.get(key)!=stamp and row.get('weather_late'):
+                        jobs.append(dict(key=key,service=cfg['service'],title='Alltagshub',message=tx(lang,'Neue Wetteraufgabe','New weather task')))
         extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
         if extra and clock==cfg['time']:
             key=person['id']+':daily'
@@ -677,6 +694,12 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
         if dependencies: base['depends_on']=dependencies
         event_only=x.get('event_only',False)
         if type(event_only) is not bool: raise ValueError('Ungültiger Geräteauslöser.')
+        if x.get('conditions'):
+            from .household_sources import rule
+            base['conditions']=rule(x['conditions'])
+            if base['conditions'].get('event'):
+                base['event_only']=True
+                event_only=False
         if event_only: base.update(event_only=True,create_trigger=clean_device(x.get('create_trigger',{})))
         allowed=days(x.get('days',[])); count=num(x.get('count',1),1,7); fixed=x.get('fixed') or ''
         mode=x.get('mode','weekly')
