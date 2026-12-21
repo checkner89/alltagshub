@@ -2,6 +2,26 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.86.0
+
+Jedes Wanddisplay bekommt eine übersichtliche Profilansicht. Die Fahrzeugseite könnt ihr jetzt selbst anordnen.
+
+### Neu
+
+- **Fahrzeuge:** Über das Zahnrad könnt ihr Bereiche verschieben, ausblenden und Widgets ergänzen.
+
+### Verbessert
+
+- **Wandtablet:** Wählt ein Profil aus und bearbeitet Inhalte, Layout, Bildschirmschoner oder Datenschutz direkt. Der Profilwechsel im Wandmodus steht neben dem Ausgang.
+- **Erfolgswelt:** Meilensteine zeigen Fortschritt und erreichte Ziele in Karten pro Kategorie.
+
+### Behoben
+
+- **Wanddisplay:** Das Zurücksetzen des Layouts erhält die Inhaltseinstellungen und Filter. PIN-Feld und Aktionen stehen auf einer Linie.
+- **Einkauf und Vorräte:** Die Liste nutzt die verfügbare Breite. Bei leeren Vorräten entfällt die freie Spalte.
+- **Seiteneditor:** Die runden Symboltasten behalten ihre Form.
+- **Formulare:** Mehr Platz zwischen Kalender, Sicherungsaktionen, Rezeptfeldern und Essensplan. Die Aufgabenhistorie lässt Platz für die Ist-Zeit. Gemeinsame Timer haben nur eine Überschrift.
+
 ## 0.85.0
 
 Ihr findet gemeinsame Einstellungen und die Anzeige auf diesem Gerät jetzt leichter.

@@ -2,6 +2,26 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.86.0
+
+Edit one wall display profile at a time and arrange your vehicle page to suit you.
+
+### New
+
+- **Vehicles:** Use the gear to move and hide sections or add widgets.
+
+### Improved
+
+- **Wall tablet:** Select a profile and open content, layout, screensaver or privacy settings directly. Switch people next to the exit button in wall mode.
+- **Progress hub:** Milestone cards show progress and earned achievements by category.
+
+### Fixed
+
+- **Wall display:** Resetting the layout preserves content settings and filters. PIN controls line up.
+- **Shopping and pantry:** The list uses the available width. An empty pantry leaves no unused column.
+- **Page editor:** Round icon buttons keep their shape.
+- **Forms:** Clearer spacing for calendar, backup actions, recipe fields and meal plans. Task history leaves space for actual time. Shared timers have a single heading.
+
 ## 0.85.0
 
 Find shared household settings and browser preferences more easily.

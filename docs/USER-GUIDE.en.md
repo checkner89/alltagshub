@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.85.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.86.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -455,7 +455,9 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 
 ### Vehicles & fuel log (from 0.84.0)
 
-Turn on **Vehicles & fuel log** under **Settings → Modules**. **Vehicles** then appears under Home.
+Turn on **Vehicles & fuel log** under **Settings → General → Modules & time tracking**. **Vehicles** then appears under Home.
+
+Use the **Customize page** gear to reorder the vehicle overview, maintenance and fuel log. Hide sections with the eye button or add widgets. **Done** saves the layout for your account and screen size. The vehicle selector remains available.
 
 - **Add a vehicle:** name, number plate and fuel (petrol, diesel, electric, LPG, CNG, hydrogen). Optionally pick an odometer sensor from Home Assistant, for example from your car maker's integration. Alltagshub then shows the odometer live.
 - **Add a fuel up:** date, odometer, quantity, amount, full or partial fill, optionally station and note. Consumption is calculated from full tank to full tank. Partial fills count towards the next full fill. Mark a vehicle's first fill as **First fill**. The card shows odometer, average consumption, cost of the last twelve months and average price.
@@ -649,7 +651,15 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 **At night** (10 pm to 6 am) the display gets dimmer; switch that off under **Dimmer at night**.
 
-**Displayed content and profiles:** Under **Settings → Wall tablet**, choose visible content and a weather entity. Daily forecasts (up to four days) appear when the selected entity provides them; disable forecasts independently. Use **+ Profile** at the end of the section to add named profiles that select people, calendars, widget order, card sizes, density and the widget column width. The preview is schematic and does not change real tasks; **Reset layout** resets that profile's draft. Save the settings before starting a saved profile or appending the displayed query (`?wall=1&wall_profile=…`) to the Alltagshub address. The standard wall address still uses the shared defaults. Profile selection never changes account permissions.
+**Wall display profiles**
+
+1. Open **Settings → General → Wall tablet**. Select **Default for all devices** for shared settings. Choose a weather entity there for up to four forecast days.
+2. Choose a profile at the top or select **+ Profile**. Give the display a name such as Kitchen.
+3. Use **Content** to choose tasks, people, calendars and widgets. **Layout** controls order, sizes, density and column width. The preview follows your edits. **Reset layout** keeps your content and people selections.
+4. Choose **Screensaver** or **Privacy & accessibility** to override shared settings for this display. Account permissions stay the same.
+5. Save changes. Select the profile again to start it or append the displayed suffix `?wall=1&wall_profile=…` to the Alltagshub address. Use `?wall=1` for the shared defaults.
+
+![Edit a kitchen display profile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-editor.png)
 
 **Member profile photos:** In **Settings → Members**, select a JPEG, PNG or WebP (up to 10 MB) for each household member or remove the current upload. The browser resizes the photo to 128×128 pixels and the server validates and re-encodes it without metadata. Save or cancel the settings draft as usual. Photos are shared with authorized household views, appear as round avatars on the wall and member views and are included in household backups; linked local HA person images or initials are used as fallback. Restricted accounts cannot edit household profiles.
 
@@ -661,7 +671,9 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 **Personal kiosk sign-in:** As an administrator, set a separate 4–8 digit PIN for each household member in Personal kiosk PINs. Enable personal sign-in under Privacy & accessibility. At the display choose a person and enter the PIN. The session is time limited; sign out to end it. Wall task actions record household member, HA account, task and timestamp in a local audit. Administrators can view the last 100 actions in settings. PINs and audit are excluded from ordinary Alltagshub exports. A person's PIN never grants additional HA permissions.
 
-**Quick profile switch (from 0.84.0):** For a shared wall tablet with one account such as "Family", also turn on **Quick profile switch without PIN for people without a personal PIN**. The wall display then shows the active person's avatar at the top. Tap it to open the picker, tap a profile to switch right away. People with a personal PIN still enter it, for example the adults, so children cannot pose as someone else. If the active person completes a task assigned to someone else, statistics, Hubits and rewards count for them. The wall display and the statistics history show "Done by …". The original assignee stays visible. If someone ticks off another person's task on their own phone, for example a parent for their child, credit stays with the assigned person as before.
+**Quick profile switch (from 0.84.0):** For a shared wall tablet with one account such as "Family", also turn on **Quick profile switch without PIN for people without a personal PIN**. The profile switch sits immediately to the left of the exit button. Tap it to open the picker, tap a profile to switch right away. People with a personal PIN still enter it, for example the adults, so children cannot pose as someone else. If the active person completes a task assigned to someone else, statistics, Hubits and rewards count for them. The wall display and the statistics history show "Done by …". The original assignee stays visible. If someone ticks off another person's task on their own phone, for example a parent for their child, credit stays with the assigned person as before.
+
+![Switch profiles next to the exit button](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-switch.png)
 
 **Display options:** Configure high contrast, e-ink, shapes and patterns, font, text scale up to 160%, larger touch targets, reduced motion, background and card opacity. E-ink and high contrast force opaque cards. E-ink/reduced motion suppress video, external animated content and animations, with still images for cameras. Named wall profiles can override the shared options.
 

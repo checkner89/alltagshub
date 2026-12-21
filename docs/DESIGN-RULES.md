@@ -221,3 +221,7 @@ Keep Monday through Sunday in seven columns on phones. Show selected-day details
 Keep household changes inside the draft form. Label browser preferences explicitly and keep the local appearance shortcut collapsed on first use. Help uses a 44 px button with a small circled i, an accessible name and an expanded state. Show the explanation inline so touch and keyboard users can read it without hovering.
 
 Use the same period card for household and individual absences. Keep the name and remove action in the heading, dates together and actions in equal columns. Put simulation results below their action and let the calendar span both columns. Stack fields below 760 px. Use 12 px gaps and 16 px card padding.
+
+## Wall profiles and page controls
+
+Show one wall profile at a time. Group its content, layout, screensaver and privacy controls at one level. Keep the active person and exit button in one row with a 12 px gap. Page editor icons and widget order arrows use fixed 44 px square hit areas and circular borders. Let lists span the full row below shopping tools and omit the unused inventory column when there is no stock.

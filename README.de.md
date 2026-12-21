@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.85.0-115e55" alt="Version 0.85.0">
+<img src="https://img.shields.io/badge/Version-0.86.0-115e55" alt="Version 0.86.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -141,7 +141,7 @@ Unter **Verwaltung → Einstellungen** richtet ihr euren Haushalt ein. Über **�
 3. Oben auf **Integration hinzufügen** klicken, oder **Einstellungen → Geräte & Dienste → Integration hinzufügen → Alltagshub**.
 4. Alltagshub in der Seitenleiste öffnen. Der Einrichtungsassistent startet von selbst. Oder zuerst den Demo-Haushalt ansehen.
 
-**Wandtablet:** Auf dem Tablet mit einem eigenen HA-Konto anmelden, Alltagshub öffnen und auf **Wandmodus** tippen. Für ein festes Wandtablet die Adresse mit `?wall=1` am Ende öffnen. Details stehen in der [Anleitung](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md#wandmodus).
+**Wandtablet:** Auf dem Tablet mit einem eigenen HA-Konto anmelden, Alltagshub öffnen und auf **Wandmodus** tippen. Für ein festes Wandtablet die Adresse mit `?wall=1` am Ende öffnen. Details stehen in der [Anleitung](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md#wandmodus). Unter **Einstellungen → Allgemein → Wandtablet** wählst du ein Profil für jedes Display. Im Wandmodus wechselst du die Person direkt neben dem Ausgang.
 
 <details><summary>Weitere Screenshots</summary>
 

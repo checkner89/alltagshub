@@ -22,7 +22,7 @@ KEY=re.compile(r'^[a-z][a-z0-9-]{0,23}$')
 HA_PATH=re.compile(r'^/(?:[a-z0-9_-]{1,100}(?:/[a-z0-9_-]{1,100}){0,3})?$')
 # 0.77: the same studio system on every page. Native page sections are ordered or hidden
 # with "section" items; custom pages hold their own widget layouts.
-PAGE_TABS=('my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards')
+PAGE_TABS=('my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles')
 PAGE_MAX=32
 CUSTOM_PAGES_MAX=12
 CUSTOM_PAGE_ID=re.compile(r'^[a-z0-9]{4,16}$')

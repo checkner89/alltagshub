@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.85.0-115e55" alt="Version 0.85.0">
+<img src="https://img.shields.io/badge/Version-0.86.0-115e55" alt="Version 0.86.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -141,7 +141,7 @@ Use **Administration → Settings** to set up your household. Under **… → De
 3. Click **Add integration** above, or open **Settings → Devices & services → Add integration → Alltagshub**.
 4. Open Alltagshub in the sidebar. The setup assistant starts by itself. Or try the demo household first.
 
-**Wall tablet:** sign in on the tablet with its own HA account, open Alltagshub and tap **Wall display**. For a fixed wall tablet, open the address with `?wall=1` at the end. Details are in the [guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md#wall-display).
+**Wall tablet:** sign in on the tablet with its own HA account, open Alltagshub and tap **Wall display**. For a fixed wall tablet, open the address with `?wall=1` at the end. Details are in the [guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md#wall-display). In **Settings → General → Wall tablet**, choose a profile for each display. Switch people next to the exit button in wall mode.
 
 <details><summary>More screenshots</summary>
 
