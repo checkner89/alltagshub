@@ -1309,7 +1309,14 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await page.locator('[data-pantry-field="name"]').fill('Fixture stock');await advanced.locator('summary').click();await page.locator('[data-pantry-field="minimum"]').fill('3');await page.locator('[data-pantry-field="auto_restock"]').check();
    await page.evaluate(()=>window.panel.render());assert.equal(await page.locator('[data-pantry-field="name"]').inputValue(),'Fixture stock');assert.equal(await page.locator('[data-pantry-field="minimum"]').inputValue(),'3');assert.equal(await page.locator('[data-pantry-field="auto_restock"]').isChecked(),true);
    for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:950});await noOverflow(page)}
-   assert.equal(await page.locator('.pantry-workspace').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),2);
+   const pantry=page.locator('.pantry-workspace'),inventory=pantry.locator('.pantry-inventory');
+   const columns=()=>pantry.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
+   assert.equal(await columns(),1);
+   assert.equal(await inventory.isVisible(),false);
+   await page.evaluate(()=>{const p=window.panel;p.data.pantry=[{id:'rice',name:'Rice',quantity:100,minimum:0,unit:'g',category:'pantry'}];p.render()});
+   assert.ok(await inventory.isVisible());
+   assert.equal(await columns(),2);
+   await noOverflow(page);
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>/\/(change|ai_draft)$/.test(v.type)).length),0);
   }finally{await page.close()}
  });
