@@ -2,6 +2,16 @@
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
+:host main .shopping-quick .grocery-stepper:not(#x):not(#y) > :is(input,button){border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;box-sizing:border-box;padding:0!important}
+:host main .shopping-quick .grocery-stepper:not(#x):not(#y) > input{border-inline:1px solid var(--line)!important}
+:host main .shopping-row .focused-row-actions[open]:not(#x){display:flex;align-items:center;gap:4px}
+:host main .shopping-row .focused-row-actions[open]::details-content{display:contents}
+:host main .shopping-row .focused-row-menu:not(#x){padding:0}
+:host main .meal-list .meal-day .meal-entry:not(#x):not(#y){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;align-items:start;padding:8px;gap:6px}
+:host main .meal-list .meal-day .meal-entry:has(.week-meal-picture):not(#x):not(#y){grid-template-columns:40px minmax(0,1fr)}
+:host main .meal-list .meal-day .meal-actions:not(#x):not(#y){grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:flex-start}
+:host main .meal-list .meal-entry .meal-entry-main:not(#x):not(#y){width:100%;min-width:0;box-sizing:border-box}
+
 :host .progress-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));align-items:center;gap:12px;padding:12px 0;border:none;min-width:0}
 :host .progress-settings label{min-width:0;overflow-wrap:anywhere}
 :host .progress-settings :is(select,input[type=number]){width:100%;min-height:44px;box-sizing:border-box}
@@ -529,6 +539,13 @@ export const STUDIO_CSS = String.raw`
 
 // Fullscreen wall display: maintain keyboard visibility and usable PIN controls on small screens.
 export const WALL_ACCESS_CSS=String.raw`
+:host .wall-season{align-self:center;display:flex;justify-content:space-evenly;flex:1;overflow:hidden;pointer-events:none;font-size:var(--fs-title,24px);padding-block:8px}
+:host .wall-season span{animation:wall-drift 6s ease-in-out infinite alternate}
+:host .wall-season span:nth-child(even){animation-delay:-4s}
+@keyframes wall-drift{from{transform:translateY(-5px) rotate(-8deg)}to{transform:translateY(5px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){:host .wall-season span{animation:none}}
+@media(max-width:600px){:host .wall-season{display:none}}
+
 :host .wall :is(button,[tabindex="0"]):focus-visible{outline:3px solid var(--accent,#3563d8);outline-offset:3px}
 :host .wall-avatar,:host .member-avatar-photo{position:relative;overflow:hidden;border-radius:50%}
 :host .member-avatar-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-block:12px}
@@ -897,7 +914,10 @@ export const KITCHEN081_CSS = `
 :host main .kitchen-consumption-row{display:flex;align-items:center;gap:12px;min-height:44px;overflow-wrap:anywhere}
 :host main .kitchen-consumption-row>input[type=checkbox]:not(#x){width:20px!important;height:20px!important;min-height:20px!important;flex:0 0 20px}
 
-:host main .meal-batch-fields{display:grid;gap:8px;grid-column:1/-1;min-width:0}
+:host main .meal-editor .fields .meal-batch-fields:not(#x):not(#y){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px;grid-column:1/-1!important;flex:1 0 100%;width:100%;min-width:0}
+:host main .meal-batch-fields label[hidden]{display:none!important}
+:host main .meal-batch-fields :is(input,select){width:100%;min-width:0;box-sizing:border-box}
+:host main .meal-slot-group{display:grid;align-content:start;gap:8px;min-width:0}
 
 :host main :is(.kitchen-ha,.kitchen-store){min-width:0;overflow-wrap:anywhere}
 :host main :is(.kitchen-ha,.kitchen-store)>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
@@ -1321,7 +1341,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.86.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.87.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}

@@ -6,9 +6,7 @@ answers HTTP 200 even when it rejects an entry, so every answer is checked.
 import asyncio
 
 API='https://api.spritmonitor.de/v1'
-# The application id Spritmonitor issues for Alltagshub. Empty until it is
-# granted; until then each household enters its own application id.
-ALLTAGSHUB_APP_ID=''
+ALLTAGSHUB_APP_ID='54c5c41eab2c89353fdc3fd7e47cff31'
 USER_AGENT='Alltagshub (+https://github.com/checkner89/alltagshub)'
 TIMEOUT=30
 

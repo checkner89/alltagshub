@@ -296,6 +296,24 @@ class KitchenIntegrationTests(unittest.TestCase):
         self.assertEqual(store_zone_jobs(*args,prev,{},WEEK.isoformat(),'12:00',lambda cfg,clock:True)[1],[])
         self.assertEqual(store_zone_jobs(*args,current,{},WEEK.isoformat(),'12:00',lambda cfg,clock:False)[1],[])
 
+    def test_preparation_tasks(self):
+        from household_test import planner
+        from household_test.meals import change_meals
+        data=planner.initial()
+        payload=dict(action='meal_add',date='2026-12-15',slot='dinner',title='Sauce',servings=1,
+                     prep_kind='side',prep_date=WEEK.isoformat(),prep_side='Pasta')
+        with self.assertRaises(ValueError): change_meals(data,{**payload,'prep_side':''},WEEK)
+        self.assertFalse(data['tasks'])
+        change_meals(data,payload,WEEK)
+        self.assertEqual([x['due_date'] for x in data['tasks']],[WEEK.isoformat(),'2026-12-15'])
+        self.assertIn('Pasta',data['tasks'][1]['name'])
+        change_meals(data,{**payload,'prep_kind':'batch','title':'Curry'},WEEK)
+        self.assertEqual(len(data['meals']),2)
+        change_meals(data,{**payload,'prep_kind':'thaw','title':'Soup'},WEEK)
+        self.assertEqual(len(data['tasks']),4)
+        self.assertEqual(data['tasks'][-1]['minutes'],5)
+        self.assertEqual(data['tasks'][-2]['name'],'Meal Prep · Curry')
+
     def test_preparation_reminder_and_duplicate_validation(self):
         from household_test.meals import meal_prep_reminder
         data={'meals':[{'id':'m',**meal(day='2026-12-15')}]}

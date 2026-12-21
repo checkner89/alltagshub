@@ -1,4 +1,4 @@
-import {displayDate,settingInfo} from './design-system.js?v=0.86.1';
+import {displayDate,settingInfo} from './design-system.js?v=0.87.0';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

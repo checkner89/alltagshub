@@ -1,7 +1,8 @@
 """Shared meal planning. No writes to external calendars."""
 from datetime import date,timedelta
 from uuid import uuid4
-from .planner import on_vacation
+from copy import deepcopy
+from .planner import on_vacation,add_task
 import re
 import math
 SLOTS=('breakfast','lunch','dinner','snack')
@@ -65,6 +66,24 @@ def batch_sources(data,start):
     names={r['id']:r['title'] for r in data.get('recipes',[])}
     return [{**{k:r[k] for k in ('id','date','slot','recipe_id','base_servings')},'title':names[r['recipe_id']],'batch_extra':r['batch_extra'],'remaining':max(0,r['batch_extra']*6-reserved.get(r['id'],0))/6} for r in rows if r.get('batch_extra') and r.get('recipe_id') in names and (start-timedelta(days=7)).isoformat()<=r['date']<(start+timedelta(days=7)).isoformat()]
 
+def schedule_preparation(data,row,payload,today):
+    """Stage independent one-time tasks alongside the meal, including the side dish."""
+    kind=payload['prep_kind']
+    due=clean_text(payload.get('prep_date',''),10)
+    if kind not in ('batch','thaw','side') or not due or not today<=date.fromisoformat(due)<=date.fromisoformat(row['date']):
+        raise ValueError('Vorbereitung zwischen heute und Essenstag wählen / Choose a preparation date between today and the meal')
+    side=clean_text(payload.get('prep_side',''),80)
+    if kind=='side' and not side: raise ValueError('Beilage angeben / Enter a side dish')
+    prefix='Meal Prep' if kind=='batch' else 'Auftauen / Thaw'
+    steps=[(due,prefix+' · '+row['title'],15 if kind=='batch' else 5)]
+    if kind=='side': steps.append((row['date'],side+' · '+row['title'],15))
+    staged=deepcopy(data)
+    for day,title,minutes in steps:
+        add_task(staged,dict(name=title[:100],description=row['date']+' · '+row['title']+'\n'+row['note'],
+            mode='once',planned=True,due_date=day,minutes=minutes,
+            fixed=row.get('cook_id','')),today)
+    data.update(staged)
+
 def change_meals(data,payload,today):
     # Stage every change so invalid leftover links never partly mutate the plan.
     items=[dict(x) for x in data.setdefault('meals',[])]
@@ -105,7 +124,10 @@ def change_meals(data,payload,today):
         item=next((x for x in items if x['id']==payload.get('id')),None)
         if item is None: raise ValueError('Eintrag nicht gefunden.')
         item.pop('batch_extra',None);item.pop('leftover_source_id',None);item.update(row)
-    validate_batches(items);data['meals']=items
+    validate_batches(items)
+    if payload.get('prep_kind'):
+        schedule_preparation(data,items[-1] if action=='meal_add' else item,payload,today)
+    data['meals']=items
 
 def apply_week_suggestion(data,payload,today):
     """Atomic confirmed batch, never overwrite a plan or change a shopping list."""
@@ -166,9 +188,9 @@ def save_generated_meal(data,payload,today,image_ref=''):
     if image_ref:
         recipe=dict(recipe); recipe["images"]=[image_ref,*[x for x in recipe.get("images") or [] if x!=image_ref]][:10]
         if existing: existing=recipe
-    proposed={"recipes":[recipe if r.get("id")==recipe["id"] else r for r in recipes] if existing else [*recipes,recipe],"meals":[*data.get("meals",[])],"people":data.get("people",[])}
+    proposed={**data,"recipes":[recipe if r.get("id")==recipe["id"] else r for r in recipes] if existing else [*recipes,recipe],"meals":[*data.get("meals",[])],"people":data.get("people",[])}
     change_meals(proposed,{**payload,"action":"meal_add","recipe_id":recipe["id"],"base_servings":0},today)
-    data["recipes"],data["meals"]=proposed["recipes"],proposed["meals"]
+    data.update(proposed)
 
 def meal_prep_reminder(data,payload,today):
     """Create an independent editable household reminder for a saved meal."""

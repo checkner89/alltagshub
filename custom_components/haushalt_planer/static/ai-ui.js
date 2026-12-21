@@ -1,4 +1,4 @@
-import {suggestModeSwitch} from './design-rules.js?v=0.86.1';
+import {suggestModeSwitch} from './design-rules.js?v=0.87.0';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
@@ -433,7 +433,7 @@ export function renderDailyBrief(p,t,locale,body){
 }
 export function installAIUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
- Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);dailyStates.delete(this);if(!this.activeDialog)this.render()}else if((permitted(this)||dailyAllowed(this))&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
+ Panel.prototype.connectedCallback=function(){this._aiVisibility=()=>{if(this.ownerDocument.hidden){clear(this);dailyStates.delete(this);if(!this.activeDialog&&(modes[this.tab]||this.tab==='dashboard'))this.render()}else if((permitted(this)||dailyAllowed(this))&&!this.activeDialog)this.render()};this.ownerDocument.addEventListener('visibilitychange',this._aiVisibility);connect.call(this)};
  Panel.prototype.disconnectedCallback=function(){this.ownerDocument.removeEventListener('visibilitychange',this._aiVisibility);clear(this);dailyStates.delete(this);weeklyBriefStates.delete(this);settingsState.delete(this);imageDrafts.delete(this);disconnect.call(this)};
  Panel.prototype.render=function(){original.call(this);if(!this.activeDialog){if(settingsAllowed(this))renderSettings(this,t,locale);else settingsState.delete(this)}if(!dailyAllowed(this)){dailyStates.delete(this);weeklyBriefStates.delete(this)}if(this.demoActive){clear(this);renderDemo(this,t);return}if(!permitted(this)){clear(this);imageDrafts.delete(this);if(!this.activeDialog)renderLocked(this,t);return}if(this.activeDialog)return;render(this,record(this),t,locale);renderImageDraft(this,t,locale)};
 }

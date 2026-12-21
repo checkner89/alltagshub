@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -468,6 +468,17 @@ try{
    assert.equal(await page.locator('.meal-list .meal-day').count(),7);
    assert.match(await page.locator('.meal-recipe-link').first().innerText(),lang==='de'?/Rezept/:/Recipe/);
    assert.ok(await page.locator('.meal-slot-add').count()>=10);
+   await page.evaluate(()=>{const p=window.panel;p.mealRows[0].title='Pasta mit Tomatensauce';p.render()});
+   const card=page.locator('.meal-entry').first();
+   assert.ok(await card.evaluate(n=>n.querySelector('.meal-entry-main').offsetWidth>n.offsetWidth*0.75));
+   await card.locator('[data-action="meal-add-slot"]').click();
+   assert.equal(await page.evaluate(()=>window.panel.mealDraft.slot),'dinner');
+   await page.locator('[data-meal-field="prep_kind"]').selectOption('side');
+   await page.locator('[data-meal-field="prep_date"]').fill('2026-11-29');
+   await page.locator('[data-meal-field="prep_side"]').fill('Pasta');
+   assert.equal(await page.evaluate(()=>window.panel.mealDraft.prep_side),'Pasta');
+
+   await page.evaluate(()=>{window.panel.mealDraft=null;window.panel.render()});
    await page.locator('.meal-slot-add').first().click();
    assert.equal(await page.evaluate(()=>window.panel.mealDraft?.slot),'lunch');
    await page.evaluate(()=>{const p=window.panel;p.mealDraft=null;p.data.pantry=[{id:'x',name:'Milk',quantity:1,unit:'l',minimum:0,category:'dairy',expiry:'2026-11-20',location:'',note:''}];p.tab='pantry';p.render()});
@@ -559,6 +570,12 @@ try{
    assert.equal(await page.evaluate(()=>window.panel.mealDraft.id),'');
    assert.equal(await page.evaluate(()=>window.panel.mealDraft.title),'Rice');
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   await page.evaluate(()=>{const p=window.panel;p.mealDraft={...p.mealBlank(p.data.today),title:'Curry',prep_kind:'side',prep_date:p.data.today,prep_side:'Reis / Rice'};p.render()});
+   await page.locator('[data-meal-field="prep_side"]').waitFor();
+   await page.setViewportSize({width:1280,height:1100});await settledNavigation(page);
+   assert.ok(await page.locator('[data-meal-field="prep_kind"]').evaluate(n=>n.offsetWidth>=255));
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.locator('.meal-editor').screenshot({path:new URL('../assets/screenshots/'+lang+'-meal-prep.png',import.meta.url).pathname,animations:'disabled'});
+   await page.setViewportSize({width:320,height:900});await settledNavigation(page);
    await noOverflow(page);
   }finally{await page.close()}
  });
@@ -1774,6 +1791,8 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'dairy');
    const amount=page.locator('[data-shopping-field="quantity"]'),stepper=page.locator('.grocery-stepper'),numeric=stepper.locator('input'),unit=page.locator('.grocery-amount-control select');
    assert.equal(await amount.inputValue(),'1 l');assert.equal(await unit.inputValue(),'l');assert.ok(await stepper.isVisible());
+   assert.equal(await numeric.evaluate(n=>getComputedStyle(n).borderRadius),'0px');
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-shopping-quantity.png',import.meta.url).pathname,animations:'disabled'});
    assert.equal(await page.locator('.shopping-more-details').getAttribute('open'),null);assert.equal(await amount.isVisible(),false);assert.equal(await page.locator('[data-shopping-field="note"]').isVisible(),false);
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});const form=await page.locator('.shopping-primary-fields').evaluate(el=>{const b=el.getBoundingClientRect(),children=[...el.children].map(c=>c.getBoundingClientRect());return {count:children.length,contained:children.every(c=>c.left>=b.left-1&&c.right<=b.right+1),height:children.map(c=>c.height),overflow:el.scrollWidth-el.clientWidth}});assert.ok(form.count===3&&form.contained&&form.overflow<=1,JSON.stringify(form));await noOverflow(page)}await page.setViewportSize({width:390,height:844});
 
@@ -2103,7 +2122,10 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.locator('[data-agenda-date="2026-11-25"] .agenda-meal').getByText('Sample dinner').count(),1);
    await page.locator('[data-action="select-day"][data-id="2026-11-26"]').click();assert.equal(await page.locator('.calendar-event').count(),1);assert.equal(await page.locator('.agenda-meal').count(),0);
    await noOverflow(page);await openCalendarManagement(page);assert.deepEqual(errors,[]);await page.locator('[data-calendar-dashboard]').check();await closeCalendarManagement(page);await route(page,'dashboard');await page.locator('.experience-today-calendar').getByText('Sample today',{exact:true}).waitFor();await route(page,'week');await openCalendarManagement(page);await page.locator('[data-calendar-dashboard]').uncheck();await closeCalendarManagement(page);await route(page,'dashboard');assert.equal(await page.locator('.experience-today-calendar').getByText('Sample today',{exact:true}).count(),0);await page.locator('.calendar-setup-action').click();const setup=page.locator('.dashboard-calendar-setup');await setup.waitFor();assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');await setup.locator('[data-preview-save]').click();await page.locator('.experience-today-calendar').getByText('Sample today',{exact:true}).waitFor();assert.equal(await setup.count(),0);await page.locator('.calendar-setup-edit').click();await setup.getByRole('button',{name:lang==='de'?'Vorschau deaktivieren':'Disable preview',exact:true}).click();assert.equal(await page.locator('.experience-today-calendar').getByText('Sample today',{exact:true}).count(),0);await page.waitForFunction(()=>window.panel.tab==='dashboard'&&!window.panel.busy&&!window.panel.activeDialog);await route(page,'shopping');assert.equal(await page.evaluate(()=>window.panel.tab),'shopping','Shopping navigation must complete');await page.locator('[data-shopping-focus]').click();
-   const row=page.locator('.shopping-row').first();assert.equal(await row.locator('[data-action="shopping-edit"]').isVisible(),false);await row.locator('.focused-row-actions summary').click();assert.equal(await row.locator('[data-action="shopping-edit"]').isVisible(),true);await row.locator('.focused-row-actions summary').click();
+   const row=page.locator('.shopping-row').first();assert.equal(await row.locator('[data-action="shopping-edit"]').isVisible(),false);await row.locator('.focused-row-actions summary').click();assert.equal(await row.locator('[data-action="shopping-edit"]').isVisible(),true);
+   assert.ok(await row.locator('.focused-row-actions').evaluate(n=>n.offsetHeight<=48));
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-shopping-actions.png',import.meta.url).pathname,animations:'disabled'});
+   await row.locator('.focused-row-actions summary').click();
    await page.locator('[data-shopping-focus]').click();assert.equal(await row.locator('[data-action="shopping-edit"]').isVisible(),true);
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);await noOverflow(page);assert.deepEqual(errors,[]);
   }finally{await page.close()}
@@ -2388,8 +2410,9 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.locator('[data-wall-pin-retry]').click();
   await page.locator('.wall').waitFor({state:'detached'});
   // Named profiles filter visible data, never grant permissions, and keep the standard wall intact.
-  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_profiles=[{id:'kitchen',name:'Kitchen',settings:{wall_tasks:true,wall_weather:true,wall_weather_entity:'weather.home',wall_shopping:false,wall_calendar:false},people:['a'],calendars:[],order:['weather','meals','calendar','shopping'],size:'widgets',width_percent:42,card_sizes:{weather:'large'},density:'compact'}];const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#336699';ctx.fillRect(0,0,128,128);p.data.people.find(x=>x.id==='a').avatar=canvas.toDataURL('image/png').split(',')[1];p.hass.states['weather.home']={entity_id:'weather.home',state:'partlycloudy',attributes:{temperature:4,temperature_unit:'°C',friendly_name:'Test weather'}};p.wallProfileId='kitchen';p.startWall()});
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_profiles=[{id:'kitchen',name:'Kitchen',settings:{wall_clock:false,wall_season:true,wall_tasks:true,wall_weather:true,wall_weather_entity:'weather.home',wall_shopping:false,wall_calendar:false},people:['a'],calendars:[],order:['weather','meals','calendar','shopping'],size:'widgets',width_percent:42,card_sizes:{weather:'large'},density:'compact'}];const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#336699';ctx.fillRect(0,0,128,128);p.data.people.find(x=>x.id==='a').avatar=canvas.toDataURL('image/png').split(',')[1];p.hass.states['weather.home']={entity_id:'weather.home',state:'partlycloudy',attributes:{temperature:4,temperature_unit:'°C',friendly_name:'Test weather'}};p.wallProfileId='kitchen';p.startWall()});
   await page.locator('.wall [data-wall-weather]').waitFor();
+  assert.equal(await page.locator('.wall-top .wall-clock').count(),0);
   assert.equal(await page.locator('.wall [data-wall-experience-editor]').count(),0);
   assert.equal(await page.locator('.wall [data-wall-profiles]').count(),0);
   assert.equal(await page.locator('.wall-person').count(),1);
@@ -3698,8 +3721,8 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
      services:[{id:'s1',version:1,title:'Ölwechsel',interval_months:12,interval_km:15000,last_date:'2026-01-10',last_odometer:15000,next_date:'2027-01-10',next_odometer:30000,note:'',template:'oil',state:'soon',days_left:42,km_left:500}]};
     const data={...fixture,access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]},preferences:{...fixture.preferences,vehicles_enabled:true},vehicles:[vehicle]};
     window.vCalls=[];
-    h.hass={user:{id:'vehicle-test',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'sensor.passat_odometer':{state:'29610',attributes:{unit_of_measurement:'km',friendly_name:'Passat Kilometerstand'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.vCalls.push(v);if(v.type.endsWith('/dashboard'))return v.payload.action==='save'?(window.savedVehiclePage=v.payload.layout):window.savedVehiclePage||{start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};
-     if(v.type.endsWith('/spritmonitor')){const a=v.payload.action;if(a==='status')return {enabled:!!window.smOn,app_id_builtin:false,app_id_set:!!window.smOn};if(a==='configure'){window.smOn=true;return {enabled:true,app_id_builtin:false,app_id_set:true}}if(a==='vehicles')return {vehicles:[{id:5,name:'VW Passat',tanks:[{id:1,name:'Benzin'}]}]};if(a==='link'){data.vehicles[0].spritmonitor={vehicle:5,tank:1};return {enabled:true}}if(a==='sync')return {imported:3,sent:1,failed:0}}
+    h.hass={user:{id:'vehicle-test',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'sensor.passat_odometer':{state:'29610',attributes:{unit_of_measurement:'km',friendly_name:'Passat Kilometerstand'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.vCalls.push(v);if(v.type.endsWith('/access'))return {...data.access,session_valid:true};if(v.type.endsWith('/dashboard'))return v.payload.action==='save'?(window.savedVehiclePage=v.payload.layout):window.savedVehiclePage||{start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};
+     if(v.type.endsWith('/spritmonitor')){const a=v.payload.action;if(a==='status')return {enabled:!!window.smOn,app_id_builtin:true,app_id_set:!!window.smOn};if(a==='configure'){window.smOn=true;return {enabled:true,app_id_builtin:true,app_id_set:true}}if(a==='vehicles')return {vehicles:[{id:5,name:'VW Passat',tanks:[{id:1,name:'Benzin'}]}]};if(a==='link'){data.vehicles[0].spritmonitor={vehicle:5,tank:1};return {enabled:true}}if(a==='sync')return {imported:3,sent:1,failed:0}}
      if(v.type.endsWith('/change')&&v.payload.action==='fuel_add'){data.vehicles[0].fuelings.unshift({id:'f3',version:1,date:v.payload.date,odometer:v.payload.odometer,quantity:v.payload.quantity,price_cents:v.payload.price_cents,fill:v.payload.fill,station:v.payload.station,note:'',synced:false});data.vehicles[0].fueling_count=3}
      return structuredClone(data)}};
     document.getElementById('mount').append(h);window.host=h},{fixture,lang});
@@ -3728,7 +3751,16 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
    await view.locator('.vehicle-log').waitFor();
    const smBox=page.locator('.vehicle-sm');await smBox.locator('summary').click();
    await smBox.getByRole('button',{name:de?'Verbinden':'Connect',exact:true}).waitFor();
-   const smInputs=smBox.locator('input');await smInputs.nth(0).fill('t'.repeat(40));await smInputs.nth(1).fill('app-id');await smInputs.nth(2).check();
+   const smInputs=smBox.locator('input');await smInputs.nth(0).fill('t'.repeat(40));
+   await page.evaluate(async()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await window.panel.accessPolling;
+    window.panel.render();
+   });
+   assert.equal(await smInputs.first().inputValue(),'t'.repeat(40));await smInputs.nth(1).check();
    await smBox.getByRole('button',{name:de?'Verbinden':'Connect',exact:true}).click();
    await smBox.getByRole('button',{name:de?'Spritmonitor-Fahrzeuge laden':'Load Spritmonitor vehicles',exact:true}).click();
    await smBox.locator('select').selectOption('5:1');await smBox.getByRole('button',{name:de?'Verknüpfen':'Link',exact:true}).click();

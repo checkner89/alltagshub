@@ -28,7 +28,7 @@ SENTENCES={
  'meals':[
   # de
   'was (gibt es|essen wir|gibts) heute [zu essen|zum essen]',
-  'was steht heute auf dem essensplan',
+  'was steht heute auf dem essensplan','wer isst heute was','who is eating what today',
   'was gibt es heute (mittag|abend|zum mittagessen|zum abendessen|zum frühstück)',
   # en
   'what is for (dinner|lunch|breakfast) [today]',
@@ -235,6 +235,8 @@ def meals_answer(data,today,german=True):
     for m in meals:
         slot=SLOTS.get(m.get('slot'),{}).get(lang,'')
         title=m.get('title') or m.get('recipe_title')
+        names=[p['name'] for p in data.get('people',[]) if p.get('id') in (m.get('diners') or []) and p.get('name')]
+        if names: title=_join(names,lang)+': '+title
         parts.append(f'{slot}: {title}' if slot and len(meals)>1 else title)
     if lang=='de': return 'Heute gibt es '+_join(parts,lang)+'.'
     return t['meals'].format(list=_join(parts,lang))

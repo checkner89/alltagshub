@@ -55,6 +55,10 @@ class WallPinTests(unittest.TestCase):
     def test_wall_display_content_and_weather(self):
         defaults=planner.clean_preferences({})
         self.assertTrue(defaults['wall_tasks'])
+        self.assertFalse(defaults['wall_season'])
+        settings=planner.clean_preferences({'wall_clock':False,'wall_date':False,'wall_season':True})
+        self.assertTrue(settings['wall_season'])
+        self.assertFalse(settings['wall_clock'] or settings['wall_date'])
         self.assertTrue(defaults['wall_calendar'])
         self.assertFalse(defaults['wall_weather'])
         self.assertFalse(defaults['wall_empty_people'])
@@ -212,7 +216,7 @@ class WallPinTests(unittest.TestCase):
         planner.set_done_by(row,'p1','Alex');self.assertNotIn('done_by',row)
 
     def test_wall_profiles_are_bounded_and_display_only(self):
-        profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_weather':True,'wall_weather_entity':'weather.home'},
+        profile={'id':'kitchen','name':' Kitchen ','settings':{'wall_clock':False,'wall_season':True,'wall_date':True,'wall_weather':True,'wall_weather_entity':'weather.home'},
                  'order':['weather','calendar','meals','shopping'],'size':'widgets','people':['p1'],'calendars':['calendar.home']}
         result=planner.clean_preferences({'wall_profiles':[profile]})['wall_profiles']
         self.assertEqual(result,[{**profile,'name':'Kitchen','width_percent':None,'card_sizes':{},'density':'normal'}])
@@ -297,6 +301,14 @@ class ImportTests(unittest.TestCase):
 
 
 class VoiceTests(unittest.TestCase):
+    def test_meal_diners(self):
+        data=dict(people=[dict(id='a',name='Anna'),dict(id='b',name='Ben')],
+                  meals=[dict(date=TODAY.isoformat(),slot='lunch',title=title,diners=[who])
+                         for who,title in [('a','Pasta'),('b','Pizza')]])
+        answer=voice.meals_answer(data,TODAY)
+        self.assertIn('Anna: Pasta',answer)
+        self.assertIn('Ben: Pizza',answer)
+
     def test_answers(self):
         d=household()
         self.assertEqual(voice.meals_answer(d,TODAY),'Heute gibt es Mittagessen: Nudeln und Abendessen: Pizza.')

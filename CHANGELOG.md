@@ -2,6 +2,28 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.87.0
+
+Plan different dishes for the same meal and spread preparation over several days.
+
+### New
+
+- **Meal plan:** Schedule tasks for meal prep, thawing and side dishes.
+- **Assist:** Ask “Who is eating what today?” to hear the assigned diners.
+- **Wall display:** Profiles control the clock, date and seasonal effects.
+- **Calendar:** Choose from 16 additional countries.
+
+### Improved
+
+- **Tasks:** Undo a completed task directly.
+- **Spritmonitor:** The application ID is built in.
+
+### Fixed
+
+- **Vehicles:** The token survives form redraws.
+- **Shopping list:** Quantity controls and item actions align better.
+- **Meal plan:** Actions leave room for dish names.
+
 ## 0.86.1
 
 Tasks can repeat every other day or at another fixed interval. A live preview shows how your choices affect the schedule.

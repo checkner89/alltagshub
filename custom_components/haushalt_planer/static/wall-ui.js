@@ -4,7 +4,7 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {WALL_ACCESS_CSS} from './design-rules.js?v=0.86.1';
+import {WALL_ACCESS_CSS} from './design-rules.js?v=0.87.0';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -393,14 +393,30 @@ function renderWall(p,t,locale){
  const style=el(p,'style');style.textContent=WALL_CSS+WALL_ACCESS_CSS;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=el(p,'div',null,'wall-when');when.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
- const controls=el(p,'div',null,'wall-session');top.append(when);if(!lockKind&&wallAccess(p).privacy==='locked'){const b=button(p,t('Privat sperren','Lock privacy'),()=>{dropWallLeases(p,s);p.render()},'wall-action-button');b.dataset.wallFocus='privacy-lock';top.append(b)}if(!lockKind&&wallAccess(p).kiosk){const person=(p.data?.people||[]).find(x=>x.id===s.kioskLease?.person);const b=button(p,'',()=>{dropWallLeases(p,s,'kiosk');s.identityPerson='';s.identityError='';s.focusAfter=person?'identity-'+person.id:'exit';p.render()},'wall-action-button wall-profile-switch');const avatar=el(p,'span',(person?.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');if(person)paintAvatar(p,avatar,person);b.append(avatar,el(p,'span',person?.name||'','wall-profile-name'),el(p,'span',t('Wechseln','Switch'),'wall-profile-hint'));b.setAttribute('aria-label',t('Profil wechseln, aktiv: ','Switch profile, active: ')+(person?.name||''));b.dataset.wallFocus='kiosk-logout';controls.append(b)}if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{clearAction(s);s.actionId=action.id;s.focusAfter=isProtected(action)?'action-pin':'action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}controls.append(exit);top.append(controls);root.append(top);
+ const controls=el(p,'div',null,'wall-session');top.append(when);
+ if(!lockKind){
+  const settings=prefs(p);
+  if(settings.wall_clock===false)when.querySelector('.wall-clock').remove();
+  if(settings.wall_date===false)when.querySelector('.wall-date').remove();
+  if(settings.wall_season&&!reducedWallMotion(p)&&!wallAccess(p).contrast&&!night(p)){
+   const month=new Date().getMonth(),symbols=['❄','❄','🌱','🌷','🌼','☀','☀','🌻','🍂','🍁','🍂','❄'];
+   const strip=el(p,'div',null,'wall-season');strip.setAttribute('aria-hidden','true');
+   for(let i=0;i<3;i++)strip.append(el(p,'span',symbols[month]));
+   top.append(strip);
+  }
+ }
+ if(!lockKind&&wallAccess(p).privacy==='locked'){const b=button(p,t('Privat sperren','Lock privacy'),()=>{dropWallLeases(p,s);p.render()},'wall-action-button');b.dataset.wallFocus='privacy-lock';top.append(b)}if(!lockKind&&wallAccess(p).kiosk){const person=(p.data?.people||[]).find(x=>x.id===s.kioskLease?.person);const b=button(p,'',()=>{dropWallLeases(p,s,'kiosk');s.identityPerson='';s.identityError='';s.focusAfter=person?'identity-'+person.id:'exit';p.render()},'wall-action-button wall-profile-switch');const avatar=el(p,'span',(person?.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');if(person)paintAvatar(p,avatar,person);b.append(avatar,el(p,'span',person?.name||'','wall-profile-name'),el(p,'span',t('Wechseln','Switch'),'wall-profile-hint'));b.setAttribute('aria-label',t('Profil wechseln, aktiv: ','Switch profile, active: ')+(person?.name||''));b.dataset.wallFocus='kiosk-logout';controls.append(b)}if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{clearAction(s);s.actionId=action.id;s.focusAfter=isProtected(action)?'action-pin':'action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}controls.append(exit);top.append(controls);root.append(top);
  const body=el(p,'div',null,'wall-body');applyWallLayout(body,activeProfile(p));
  const people=el(p,'div',null,'wall-people');const cols=lockKind||prefs(p).wall_tasks===false?[]:columns(p,t);
  if(cols.length)cols.forEach((c,i)=>people.append(personColumn(p,t,c,i)));
  else if(!lockKind&&prefs(p).wall_tasks!==false){const done=el(p,'div',null,'wall-person wall-free');done.append(el(p,'span',t('Heute steht nichts an','Nothing planned today')));people.append(done)}
  const side=el(p,'div',null,'wall-side');
  if(!lockKind&&calendarIds(p).length)side.append(calendarCard(p,t,s));
- if(!lockKind&&prefs(p).wall_meals!==false&&prefs(p).meals_enabled!==false){const slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittag','Lunch'),dinner:t('Abend','Dinner'),snack:'Snack'};const card=sideCard(p,t('Essen','Meals'),(p.data?.today_meals?.items||[]).map(m=>[slots[m.slot]||'',m.title]),t('Noch nichts geplant','Nothing planned yet'));card.dataset.wallWidget='meals';side.append(card)}
+ if(!lockKind&&prefs(p).wall_meals!==false&&prefs(p).meals_enabled!==false){const slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittag','Lunch'),dinner:t('Abend','Dinner'),snack:'Snack'};const card=sideCard(p,t('Essen','Meals'),(p.data?.today_meals?.items||[]).map(m=>{
+  const selected=activeProfile(p)?.people;
+  const diners=(p.data.people||[]).filter(person=>(!Array.isArray(selected)||selected.includes(person.id))&&m.diners?.includes(person.id)).map(person=>person.name).join(', ');
+  return [slots[m.slot]||'',[m.title,diners].filter(Boolean).join(' · ')]
+ }),t('Noch nichts geplant','Nothing planned yet'));card.dataset.wallWidget='meals';side.append(card)}
  if(!lockKind&&prefs(p).wall_shopping!==false&&prefs(p).shopping_enabled!==false){const items=(p.data?.shopping||[]).filter(x=>!x.done);const card=sideCard(p,t('Einkaufsliste','Shopping list')+(items.length?' · '+items.length:''),items.slice(0,8).map(x=>[x.quantity||'',x.name]),t('Alles da','All stocked'));card.dataset.wallWidget='shopping';side.append(card)}
  if(!lockKind&&prefs(p).wall_weather===true)side.append(weatherCard(p,t));
  for(const id of activeProfile(p)?.order||WALL_WIDGETS){const card=side.querySelector('[data-wall-widget="'+id+'"]');if(card){setWallCardSize(card,activeProfile(p));side.append(card)}}
@@ -638,7 +654,7 @@ function bindWallProfiles(p,t,host,draft){
   const settings=profile.settings||{};
   const preview=el(p,'div',null,'wall-profile-preview');preview.setAttribute('role','img');preview.setAttribute('aria-label',t('Schematische Layoutvorschau','Layout preview'));
   const refreshPreview=()=>{p.updateSettingsSavebar?.();preview.replaceChildren();applyWallLayout(preview,profile);const body=el(p,'div',null,'wall-preview-body'),people=el(p,'div',null,'wall-preview-tasks'),widgets=el(p,'div',null,'wall-preview-widgets');if((settings.wall_tasks??draft.wall_tasks)!==false){const selected=(p.draft?.people||[]).filter(x=>!Array.isArray(profile.people)||profile.people.includes(x.id));for(const person of selected.slice(0,6))people.append(el(p,'div',person.name||'—','wall-preview-tile'));if(!selected.length)people.append(el(p,'div',t('Aufgaben','Tasks'),'wall-preview-tile'));body.append(people)}for(const id of profile.order||WALL_WIDGETS){const key='wall_'+id;if((settings[key]??draft[key]??(id!=='weather'))===true){const tile=el(p,'div',labels[id]||id,'wall-preview-tile');tile.dataset.wallWidget=id;setWallCardSize(tile,profile);widgets.append(tile)}}if(widgets.childElementCount)body.append(widgets);body.classList.toggle('wall-preview-single',body.childElementCount<2);if(!body.childElementCount)body.append(el(p,'small',t('Keine Widgets ausgewählt','No widgets selected')));preview.append(body)};
-  for(const [key,de,en,def] of [['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben','People without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false],['wall_forecast','Wettervorhersage','Weather forecast',true]]){
+  for(const [key,de,en,def] of [['wall_season','Jahreszeiten','Seasonal effects',false],['wall_clock','Uhrzeit','Clock',true],['wall_date','Datum','Date',true],['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben','People without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false],['wall_forecast','Wettervorhersage','Weather forecast',true]]){
    if(key==='wall_forecast'&&!(settings.wall_weather??draft.wall_weather))continue;
    if(key==='wall_empty_people'&&(settings.wall_tasks??draft.wall_tasks)===false)continue;
    const label=el(p,'label',null,'checkline setting-switch'),input=el(p,'input');input.type='checkbox';input.setAttribute('role','switch');input.checked=settings[key]??draft[key]??def;input.addEventListener('change',e=>{e.stopPropagation();profile.settings=settings;settings[key]=input.checked;if(key==='wall_weather'||key==='wall_tasks')rerender();else refreshPreview()});label.append(el(p,'span',t(de,en)),input);switches.append(label)}
@@ -693,7 +709,7 @@ function bindSettings(p,t){
  if(hostSettings&&draft&&!hostSettings.querySelector('[data-wall-content-settings]')){
   const group=el(p,'div',null,'wall-content-settings');group.dataset.wallContentSettings='';
   group.append(el(p,'h3',t('Angezeigte Inhalte','Displayed content')));
-  const items=[['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben anzeigen','Show people without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false],['wall_forecast','Wettervorhersage','Weather forecast',true]];
+  const items=[['wall_season','Jahreszeiten','Seasonal effects',false],['wall_clock','Uhrzeit','Clock',true],['wall_date','Datum','Date',true],['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben anzeigen','Show people without tasks',false],['wall_calendar','Termine','Appointments',true],['wall_meals','Essensplan','Meal plan',true],['wall_shopping','Einkaufsliste','Shopping list',true],['wall_weather','Wetter','Weather',false],['wall_forecast','Wettervorhersage','Weather forecast',true]];
   for(const [key,de,en,defaultValue] of items){
    const label=el(p,'label',null,'checkline setting-switch'),input=el(p,'input');input.type='checkbox';input.setAttribute('role','switch');input.dataset.pref=key;input.checked=draft[key]??defaultValue;
    label.append(input,el(p,'span',t(de,en)));group.append(label);
