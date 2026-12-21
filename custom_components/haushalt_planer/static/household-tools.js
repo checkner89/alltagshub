@@ -1,10 +1,19 @@
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.87.1';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.87.1';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.87.2';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.87.2';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
  if(!/^-?\d{1,8}(?:\.\d{1,2})?$/.test(s))throw Error('amount');
  return Math.round(Number(s)*100);
+}
+const normalized=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+export function receiptMatch(name,market,products,aliases=[]){
+ const key=normalized(name);
+ const id=market&&[...aliases].reverse().find(([s,n])=>normalized(s)===normalized(market)&&normalized(n)===key)?.[2];
+ const known=products.find(x=>x.id===id);
+ if(known)return {known};
+ const suggestion=products.filter(x=>normalized(x.name).length>=3&&key.includes(normalized(x.name))).sort((a,b)=>b.name.length-a.name.length)[0];
+ return {suggestion}
 }
 export function parseReceipt(raw){
  const lines=[];let total=null,adjustment=0;
@@ -198,11 +207,13 @@ function openTools(panel,t,area,title,lang,initial=0){
    for(const item of entry.items)node(x,'p',[item.name,item.quantity,item.cents==null?'?':money(item.cents)].filter(Boolean).join(' · '));
   }
   const receipt=group(t('Kassenbon übernehmen','Import receipt'),1);
-  node(receipt,'small',t('Nur lokal mit Tesseract. Das Foto wird nicht gespeichert. Alle bestätigten Positionen sind im Haushalt sichtbar.','Local Tesseract OCR. The photo is discarded. Confirmed items are shared with household members.'));
+  node(receipt,'small',t('Lokale Texterkennung mit Tesseract. Alle bestätigten Positionen sind im Haushalt sichtbar.','Local Tesseract OCR. The photo is discarded. Confirmed items are shared with household members.'));
   const photo=field(receipt,t('Bon fotografieren oder auswählen','Take or choose receipt photo'),'file');photo.accept='image/jpeg,image/png';
   const raw=field(receipt,t('Bontext oder manuelle Eingabe','Receipt text or manual entry'),'textarea');
   const draft=node(receipt,'div');
-  act(receipt,t('Foto lokal lesen','Read photo locally'),async()=>{
+  const provider=prefs.ai_text_entity;
+  const ai=prefs.receipt_ai&&prefs.ai_enabled&&provider&&((panel.hass.states?.[provider]?.attributes?.supported_features||0)&3)===3?field(receipt,t('Foto einmalig an KI senden','Send photo once to AI')+' · '+provider,'checkbox'):null;
+  act(receipt,ai?t('Foto auswerten','Read photo'):t('Foto lokal lesen','Read photo locally'),async()=>{
    const f=photo.files[0];if(!f||f.size>18*1024*1024)throw Error('file');
    const bitmap=await createImageBitmap(f),canvas=dialog.ownerDocument.createElement('canvas');
    const scale=Math.min(1,2100/Math.max(bitmap.width,bitmap.height));
@@ -210,33 +221,50 @@ function openTools(panel,t,area,title,lang,initial=0){
    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
    let data=canvas.toDataURL('image/jpeg',.84).split(',')[1];
    if(data.length>2097152)data=canvas.toDataURL('image/jpeg',.6).split(',')[1];
-   try{raw.value=(await ask('recipe_document',{kind:'image',file:data,receipt:true,language:lang,consent:true})).text}
+   try{
+    const consent=!!ai?.checked;if(ai)ai.checked=false;
+    const result=await ask('recipe_document',{kind:'image',file:data,receipt:true,language:lang,consent:true,...(consent?{ai_consent:true,entity:provider}:{})});
+    check();photo.value='';raw.value=result.text||'';review(result.receipt);return
+   }
    catch(e){if(e.code==='unauthorized')throw e;fail(t('Foto nicht lesbar oder OCR fehlt. Bitte Bontext eingeben.','Photo unreadable or OCR unavailable. Enter receipt text.'))}
-   review();
   });
-  button(receipt,t('Entwurf aus Text erstellen','Make draft from text'),review);
+  button(receipt,t('Entwurf aus Text erstellen','Make draft from text'),()=>review());
   receipt.append(draft);
-  function review(){
+  function review(aiDraft){
    draft.replaceChildren();
-   const parsed=parseReceipt(raw.value),choice=bar(draft),store=picker(choice,t('Supermarkt','Store'),d.stores,t('Ohne Profil','No profile'));
+   const parsed=aiDraft||parseReceipt(raw.value),choice=bar(draft),store=picker(choice,t('Supermarkt','Store'),d.stores,t('Ohne Profil','No profile'));
    const date=field(choice,t('Kaufdatum','Purchase date'),'date',d.today);
+   const stamp=raw.value.match(/\b(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})\b/);
+   if(parsed.date)date.value=parsed.date;
+   else if(stamp)date.value=stamp[3].padStart(4,'20')+'-'+stamp[2].padStart(2,'0')+'-'+stamp[1].padStart(2,'0');
+   const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
+   store.value=d.stores.find(s=>normalized(parsed.store||raw.value.slice(0,200)).includes(normalized(s.name)))?.id||'';
    const items=node(draft,'div'),lines=[];
+   const refresh=()=>lines.forEach(x=>x.match());store.onchange=market.onchange=refresh;
    function add(item={}){
     const row=node(items,'article'),name=field(row,t('Artikel','Item'),'text',item.name||''),line=bar(row),
      qty=number(line,t('Menge','Quantity'),item.quantity||1,.001,'0.001'),
      unit=select(line,t('Einheit','Unit'),[['piece',t('Stück','pieces')],['pack',t('Packung','pack')],...['kg','g','l','ml'].map(u=>[u,u])]),
      cost=number(line,t('Positionspreis (€)','Line total (€)'),item.cents?price(item.cents):'',.01,'.01');
     unit.value=item.unit||'piece';
-    lines.push({row,read:()=>({name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
+    const product=picker(row,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
+    const suggest=button(row,'',()=>{product.value=suggest.dataset.product;suggest.hidden=true});
+    function match(){
+     const {known,suggestion}=receiptMatch(name.value,store.value||market.value,d.products||[],d.aliases);
+     product.value=known?.id||'';suggest.hidden=!suggestion;
+     if(suggestion){suggest.dataset.product=suggestion.id;suggest.textContent=t('Zuordnen','Match')+' · '+suggestion.name}
+    }
+    name.onchange=match;match();
+    lines.push({row,match,read:()=>({...(product.value?{product_id:product.value}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
     button(row,t('Entfernen','Remove'),()=>{row.remove();calculate()});
    }
    for(const x of parsed.lines.length?parsed.lines:[{}])add(x);
    button(draft,t('Artikel ergänzen','Add item'),()=>add());
-   const totals=bar(draft),adjust=number(totals,t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)'),price(parsed.adjustment),-100000,'.01'),
+   const totals=bar(draft),adjust=number(totals,t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)'),price(parsed.total==null?parsed.adjustment:parsed.total-parsed.lines.reduce((sum,x)=>sum+x.cents,0)),-100000,'.01'),
     total=number(totals,t('Bonbetrag (€)','Receipt total (€)'),parsed.total?price(parsed.total):'',.01,'.01');
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
    function calculate(){
-    try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))}catch{summary.textContent=''}
+    try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?t(' · Differenz übernommen',' · Difference applied'):'')}catch{summary.textContent=''}
    }
    draft.oninput=calculate;calculate();
    const stock=prefs.pantry_enabled===false?null:field(draft,t('Auch als Vorräte einbuchen','Also add to pantry'),'checkbox');
@@ -255,7 +283,7 @@ function openTools(panel,t,area,title,lang,initial=0){
     const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
     if(!rows.length||rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)fail(t('Bonbetrag und Positionen stimmen nicht überein.','Receipt and line totals differ.'));
     const target=account?.value;
-    const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),confirmed:true});
+    const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,note:market.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),confirmed:true});
     changed=true;
     let message=t('Einkauf gespeichert.','Purchase saved.');
     if(target){

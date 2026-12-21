@@ -9,6 +9,7 @@ from .planner import clean, clean_preferences, initial, ensure, clean_priority, 
 from .rooms import clean_rooms, assign_rooms, task_room_fields
 from .shopping import clean_item,clean_completed_lists
 from .pantry import clean_stock, amount, UNITS
+from .household_sources import FACTS
 from .kitchen_catalog import clean_list, clean_store, barcode, clean_price_history
 from .recipes import clean_recipe
 from .recipe_library import clean_cookbook
@@ -110,6 +111,7 @@ def validated(data,scope,current,today):
             if 'create_trigger' in t: t['create_trigger']={}
         out.update(people=pp,tasks=tt)
         out['settings']={**clean_preferences(data['settings']),'password_hash':current.get('settings',{}).get('password_hash',''),'wall_pin_hash':current.get('settings',{}).get('wall_pin_hash','')}
+        out['settings'].update(recall_recipient='',receipt_ai=False,recalls_enabled=False,forecast_entity='',warning_entities=[])
         if current.get('settings',{}).get('meal_calendar'): out['settings']['meal_calendar']=current['settings']['meal_calendar']
         check(isinstance(data['weeks'],dict) and len(data['weeks'])<=600)
         seen=set()
@@ -192,7 +194,7 @@ def validated(data,scope,current,today):
     if 'shopping_lists' in data: out['shopping_lists']=[{'id':rid,**clean_list(x)} for rid,x in identified(data['shopping_lists'],30)]
     if 'shopping_stores' in data: out['shopping_stores']=[{'id':rid,**clean_store({**x,'enabled':False})} for rid,x in identified(data['shopping_stores'],30)]
     if 'shopping_products' in data:
-        out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':'Open Food Facts' if x.get('source')=='Open Food Facts' else '',**({'price_history':clean_price_history(x['price_history'])} if 'price_history' in x else {})} for rid,x in identified(data['shopping_products'],500)]
+        out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':x['source'] if x.get('source') in FACTS.values() else '',**({'price_history':clean_price_history(x['price_history'])} if 'price_history' in x else {})} for rid,x in identified(data['shopping_products'],500)]
         codes=[x['barcode'] for x in out['shopping_products'] if x['barcode']]; check(len(codes)==len(set(codes)))
     if 'pantry_history' in data:
         out['pantry_history']=[]

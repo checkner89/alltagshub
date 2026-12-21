@@ -4,7 +4,7 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {WALL_ACCESS_CSS} from './design-rules.js?v=0.87.1';
+import {WALL_ACCESS_CSS} from './design-rules.js?v=0.87.2';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -265,6 +265,14 @@ function refreshWeather(p,t){const weather=p.shadowRoot?.querySelector('[data-wa
 async function loadForecast(p,t){
  const s=state(p),id=forecastKey(p);if(!current(p,s)||!p.wallMode||lockedKind(p,s))return;
  if(s.forecastKey!==id){s.forecastKey=id;s.forecast=null;s.forecastAt=0;s.forecastPending=null}
+ if(id&&id===prefs(p).forecast_entity){
+  s.forecast=Object.entries(p.data.daily_forecast||{}).slice(0,4) .map(([datetime,row])=>{
+   const display={...row,datetime};
+   if(p.hass.states[id]?.attributes?.temperature_unit==='°F')for(const k of ['temperature','templow'])if(Number.isFinite(row[k]))display[k]=row[k]*1.8+32;
+   return display
+  });
+  refreshWeather(p,t);return
+ }
  if(!id||s.forecastPending||(s.forecastAt&&Date.now()-s.forecastAt<FORECAST_TTL))return;
  const token={};s.forecastPending=token;s.forecastAt=Date.now();
  const valid=()=>current(p,s)&&p.wallMode&&s.forecastPending===token&&!lockedKind(p,s)&&forecastKey(p)===id;
@@ -381,6 +389,24 @@ function renderIdentityLock(p,t,root,kind,locale){
  if(s.identityError){const error=el(p,'p',s.identityError);error.setAttribute('role','alert');box.append(error)}
  const exit=button(p,t('Wandmodus beenden','Leave wall display'),()=>requestExit(p),'wall-action-button');exit.dataset.wallFocus='exit';box.append(exit);panel.append(box);root.append(panel)
 }
+function refreshWarnings(p,t,root){
+ if(!root)return;
+ const s=state(p),host=root.querySelector(s.saver?'.wall-saver':'.wall-top');
+ if(!host||lockedKind(p,s)||s.pinOpen)return;
+ const alerts=el(p,'div',null,'wall-alerts');
+ for(const id of prefs(p).warning_entities||[]){
+  const w=p.hass.states?.[id],a=w?.attributes||{},n=Number(w?.state);
+  if(!w||!(w.state==='on'||n>0||['warning','alert','active'].includes(w.state)))continue;
+  for(let i=1;i<=Math.min(10,n>0?n:1);i++){
+   const key='warning_'+i+'_',title=a[key+'headline']||a[key+'name']||a.headline||a.title||a.friendly_name||id;
+   const level=a[key+'level']??a.warning_level??a.level??a.severity??t('Warnung','Warning');
+   const banner=el(p,'strong',level+' · '+title);banner.setAttribute('role','alert');alerts.append(banner)
+  }
+ }
+ const old=host.querySelector('.wall-alerts');
+ if(old?.textContent===alerts.textContent)return;
+ old?.remove();if(alerts.childElementCount)host.prepend(alerts)
+}
 function renderWall(p,t,locale){
  const s=state(p);const sr=p.shadowRoot;if(!sr||!current(p,s))return;
  // Never render cached content from a previous calendar selection or media folder.
@@ -447,7 +473,7 @@ function renderWall(p,t,locale){
  for(const node of [...sr.children]){if(node.tagName==='STYLE')continue;if(lockKind){node.remove();continue}if(node.inert)continue;node.inert=true;node.dataset.wallInert='true'}
  if(s.saver||s.pinOpen||activeAction){top.inert=true;body.inert=true}if(s.pinOpen&&lockKind)root.querySelector('.wall-identity-lock').inert=true;
  if(s.pinOpen){const saver=root.querySelector('.wall-saver');if(saver)saver.inert=true}
- sr.append(root);
+ sr.append(root);refreshWarnings(p,t,root);
  const scope=s.pinOpen?root.querySelector('.wall-pin'):lockKind?root.querySelector('.wall-identity-lock'):s.saver?root.querySelector('.wall-saver'):activeAction?root.querySelector('.wall-action-overlay'):root;
  const focusKey=s.focusAfter||s.lastFocus;s.focusAfter=null;
  const candidates=[...(scope?.matches('[data-wall-focus]')?[scope]:[]),...(scope?.querySelectorAll('[data-wall-focus]')||[])].filter(n=>!n.disabled&&!n.closest('[inert]'));
@@ -488,7 +514,7 @@ function tick(p,t,locale){
  if(lockedKind(p,s)){keepAwake(p);return}
  if(!s.saver&&!s.pinOpen&&!s.actionId&&idle>0&&Date.now()-s.lastInput>=idle*60000){s.saver=true;s.photoAt=Date.now();p.render();if(experience(p).mode==='photos')nextPhoto(p);return}
  if(s.saver&&Date.now()-(s.photoAt||0)>=PHOTO_MS){s.photoAt=Date.now();const cfg=experience(p);if(cfg.mode==='photos')nextPhoto(p);if(cfg.mode==='camera'){const img=p.shadowRoot?.querySelector('[data-wall-camera]'),src=entityMedia(p,cfg.source,'camera');if(img&&src){const u=new URL(src);u.searchParams.set('_wall',String(Date.now()));img.src=u.href}}}
- refreshWeather(p,t);loadForecast(p,t);
+ refreshWarnings(p,t,p.shadowRoot.querySelector('.wall'));refreshWeather(p,t);loadForecast(p,t);
  loadEvents(p);keepAwake(p);
 }
 
@@ -724,6 +750,24 @@ function bindSettings(p,t){
    if(!ids.length)group.append(el(p,'small',t('Richte zuerst eine Wetterintegration in Home Assistant ein.','Set up a weather integration in Home Assistant first.')));
   }
   hostSettings.append(group);
+  const sources=el(p,'details');sources.dataset.sources='';sources.append(el(p,'summary',t('Datenquellen','Data sources')));
+  const grid=el(p,'div',null,'wall-content-settings');sources.append(grid);hostSettings.prepend(sources);
+  function source(key,title,options,last){
+   const label=el(p,'label',title),i=el(p,options?'select':'input');i.dataset.pref=key;
+   if(options){for(const [v,name] of options){const o=el(p,'option',name);o.value=v;i.append(o)}i.value=draft[key]||''}
+   else{label.className='checkline';i.type='checkbox';i.checked=draft[key]??key==='facts_enabled'}
+   label.append(i);grid.append(label);if(last){const date=p.data.source_dates?.[last];grid.append(el(p,'small',date?new Date(date).toLocaleString():t('Noch kein Abruf','Not fetched yet')))}
+  }
+  const ids=Object.keys(p.hass.states||{}).sort();
+  source('facts_enabled','Open Food Facts, Open Beauty Facts, Open Pet Food Facts, Open Products Facts · ODbL 1.0',null,'facts');
+  source('receipt_ai',t('Bonfoto · KI-Anbieter','Receipt photo · AI provider')+' · '+(draft.ai_text_entity||'–'),null,'ai');
+  source('recall_recipient',t('Rückruf-Push an Erwachsene','Recall alert for adult'),[['',t('Aus','Off')],...(p.draft.people||[]).filter(x=>x.entity&&x.reminder?.enabled).map(x=>[x.id,x.name])]);
+  source('recalls_enabled','lebensmittelwarnung.de · © BVL / Länder',null,'recalls');
+  source('recall_region',t('Bundesland','Federal state'),[['',t('Alle','All')],...'Baden-Württemberg Bayern Berlin Brandenburg Bremen Hamburg Hessen Mecklenburg-Vorpommern Niedersachsen Nordrhein-Westfalen Rheinland-Pfalz Saarland Sachsen Sachsen-Anhalt Schleswig-Holstein Thüringen'.split(' ').map(n=>[n.toLowerCase().replaceAll('-','').replace('ü','ue'),n])]);
+  source('forecast_entity',t('Aufgabenwetter · HA-Anbieter','Task weather · HA provider'),[['',t('Aus','Off')],...ids.filter(x=>x.startsWith('weather.')).map(x=>[x,x])],'weather');
+  const label=el(p,'label',t('Warnungen · NINA / DWD','Warnings · NINA / DWD')),sel=el(p,'select');sel.multiple=true;
+  for(const id of ids.filter(x=>/^(binary_)?sensor\./.test(x))){const o=el(p,'option',id);o.value=id;o.selected=draft.warning_entities?.includes(id)||false;sel.append(o)}
+  sel.addEventListener('input',e=>{e.stopPropagation();draft.warning_entities=Array.from(sel.selectedOptions,o=>o.value);p.updateSettingsSavebar?.()});label.append(sel);grid.append(label);
  }
  if(hostSettings&&draft){if(!hostSettings.querySelector(':scope > [data-wall-experience-editor]'))bindExperienceEditor(p,t,hostSettings,draft.wall_experience,v=>{draft.wall_experience=v});if(!hostSettings.querySelector(':scope > [data-wall-accessibility-editor]'))bindAccessibility(p,t,hostSettings,draft.wall_accessibility,v=>{draft.wall_accessibility=v});bindKioskPins(p,t,hostSettings);bindWallProfiles(p,t,hostSettings,draft)}
  const start=sr.querySelector('[data-wall-start]');if(start&&!start.dataset.bound){start.dataset.bound='1';start.addEventListener('click',e=>{e.preventDefault();p.wallProfileId='';startWall(p)})}

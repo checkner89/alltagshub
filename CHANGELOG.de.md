@@ -2,6 +2,21 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.87.2
+
+Plane Aufgaben mit Wetterdaten und prüfe beim Einkauf Bonpositionen und mögliche Rückrufe.
+
+### Neu
+
+- **Aufgaben:** Prüfe Wetter und Sensorwerte, bestätige einen besseren Termin oder lege Auslöser für Frost, Sturm, Hitze und Starkregen an.
+- **Wanddisplay:** Zeige aktive Warnungen aus Home Assistant an.
+- **Einkauf:** Nutze auf Wunsch KI für Bonfotos und bestätige Produktzuordnungen je Markt.
+- **Vorrat:** Aktiviere Hinweise von lebensmittelwarnung.de für dein Bundesland.
+
+### Verbessert
+
+- **Barcode:** Suche auch nach Kosmetik, Tierfutter und Haushaltsartikeln. Die Quelle bleibt beim Produkt gespeichert.
+
 ## 0.87.1
 
 Plane den Einkauf nach Supermarkt und übernimm die Angaben vom Tankbeleg.

@@ -6,7 +6,7 @@ from math import ceil
 import re
 from uuid import uuid4
 
-from .kitchen_catalog import change_catalog, validate_list
+from .kitchen_catalog import PRICE_HISTORY_LIMIT, change_catalog, validate_list
 from .maintenance import change_maintenance
 from .meals import meal_week, week_start, cooking_servings, batch_sources, change_meals, SLOTS
 from .pantry import (amount, auto_restock_group, change_pantry, ingredient_key,
@@ -91,11 +91,16 @@ def receipt_lines(rows):
             raise ValueError('Check quantity')
         result.append(dict(name=text(r['name'],120,True), quantity=qty, unit=r['unit'],
                            cents=integer(r['cents'],1,10000000)))
+        if r.get('product_id') and r.get('receipt_name'):
+            result[-1].update(product_id=text(r['product_id'],100,True),receipt_name=text(r['receipt_name'],120,True))
     return result
 
 
 def checkout(data, p, today, actor, prefs):
     lines = receipt_lines(p['lines'])
+    for line in lines:
+        line.pop('receipt_name',None)
+        line.pop('product_id',None)
     store = find(data.get('shopping_stores',[]), p['store']) if p.get('store') else {}
     total = sum(x['cents'] for x in lines) + integer(p.get('adjustment',0),-10000000,10000000)
     if p.get('confirmed') is not True or total != integer(p['cents'],1,10000000):
@@ -103,6 +108,13 @@ def checkout(data, p, today, actor, prefs):
     change_budget(data, dict(action='shopping_spend_add',date=day(p['date']),cents=total,
                   note=store.get('name') or text(p.get('note',''),120)),today,actor)
     spend = data['shopping_spend'][-1]
+    for original,row in zip(p['lines'],lines):
+        if not original.get('product_id'):continue
+        product=find(data.get('shopping_products',[]),original['product_id'])
+        row.update(product_id=product['id'],receipt_name=row['name'],name=product['name'])
+        history=product.setdefault('price_history',[])
+        history.append(dict(date=p['date'],price_cents=row['cents'],quantity=str(row['quantity'])+' '+row['unit'],list_name=store.get('name') or text(p.get('note',''),80)))
+        product['price_history']=sorted(history,key=lambda h:h['date'])[-PRICE_HISTORY_LIMIT:]
     spend.update(lines=lines, store=store.get('id',''), adjustment=p.get('adjustment',0))
     if p.get('stock') is True:
         if not prefs['pantry_enabled']:
@@ -256,6 +268,7 @@ def shared(data,p,today,user,actor,prefs):
     result = dict(today=today.isoformat(),revision=data['revision'])
     if area=='shopping':
         if op=='view':
+            result['aliases']=[(s.get('store') or s.get('note',''),line['receipt_name'],line['product_id']) for s in data.get('shopping_spend',[]) for line in s.get('lines',[]) if line.get('receipt_name')][-2000:]
             result.update(prices=prices(data,p.get('list_id','')),stores=data.get('shopping_stores',[]),
                           lists=data.get('shopping_lists',[]),products=data.get('shopping_products',[]),
                           spend=data.get('shopping_spend',[])[-20:])

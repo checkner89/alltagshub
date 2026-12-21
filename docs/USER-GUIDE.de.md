@@ -1,12 +1,30 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.87.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.87.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
 Über das globale Plus-Menü und den Aufgabenbereich öffnet sich dieselbe Aufgabenerfassung. Im Kalender stehen die Aufgabenfilter Personen, Räume und Fokus zur Verfügung.
 
 Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Drei-Punkte-Menü und mobile Direktziele kommen ohne zusätzliche Pfeile aus; beschriftete Aufklappbereiche behalten einen Chevron. Screenshots stammen aus dem Browser-Test mit fiktiven Daten; vereinfachte Demo-Ansichten sind am Demo-Banner erkennbar. Je nach Rolle und aktivierten Modulen können Menüs abweichen.
+
+## Datenquellen und Aufgaben
+
+Öffne als Admin **Einstellungen → Allgemein → Wandtablet → Datenquellen**. Wähle die Wetterentität und bei Bedarf mehrere Warnsensoren von DWD oder NINA. Aktive Warnungen erscheinen mit Titel und Stufe im entsperrten Wandmodus. Die Zeiten zeigen erfolgreiche Abrufe seit dem Start der Integration.
+
+![Datenquellen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-data-sources.png)
+
+Öffne eine Aufgabe und **Wetter und Sensoren**. Die Tagesprognose wird frühestens nach 30 Minuten erneuert. Lege Grenzen für Tiefstwert, Höchstwert, Regenwahrscheinlichkeit, Wind und Böen fest. Fehlende Werte bleiben unbekannt. Prüfe den nächsten passenden Tag derselben Woche und bestätige das Verschieben im Aufgabenmenü. Sensoren prüfen den aktuellen Zustand oder eine Zahl, ohne Verlauf.
+
+Wähle für eine reine Ereignisaufgabe Frost (Tiefstwert), Hitze (Höchstwert), Sturm (Böen) oder Starkregen (Tagesmenge). Prüfe Schwelle, Vorlauf von 0 bis 7 Tagen, Zuständigkeit und persönliche Erinnerungen. Aufeinanderfolgende Ereignistage werden zusammengefasst.
+
+![Bedingungen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-task-conditions.png)
+
+**Barcodes.** Nach Bestätigung erhält Open Food Facts die Nummer. Weiterleitungen sind nur innerhalb der vier Kataloge Open Food Facts, Open Beauty Facts, Open Pet Food Facts und Open Products Facts erlaubt. Ohne Treffer den Namen ergänzen und speichern.
+
+**Kassenbon.** Aktiviere für KI zusätzlich das KI-Modul, einen Textanbieter mit Bildanhängen und Bonfoto in den Datenquellen. Die Freigabe am Foto gilt einmalig. Das Foto kann an den Anbieter gehen. Die temporäre Datei im lokalen HA-Medienordner wird danach entfernt. Ohne KI nutzt die Fotoerkennung Tesseract. Alternativ Bontext einfügen. Prüfe Markt, Datum, Positionen, Differenz und Summe. Tippe auf Zuordnen oder wähle ein Produkt. Beim Bestätigen merkt sich Alltagshub den Bontext der Position je Markt und ergänzt den Preisverlauf. Vorratsübernahme ist optional.
+
+**Rückrufe.** Aktiviere lebensmittelwarnung.de und wähle bei Bedarf das Bundesland. Der offizielle RSS-Abruf erfolgt höchstens alle sechs Stunden. Nach Filterwechsel kann es entsprechend dauern. Nur der Filter wird übermittelt. Mögliche Übereinstimmungen sind keine Sicherheitsgarantie. Öffne die Meldung und prüfe Charge und Haltbarkeit. Ausblenden gilt für diesen Browser. Für Push eine erwachsene, mit einem HA-Konto verknüpfte Person mit aktiver Erinnerung auswählen. Die Zustellung erfolgt zur Erinnerungszeit außerhalb der Ruhezeiten.
 
 ## Einzelne Termine vorziehen
 
@@ -23,7 +41,7 @@ Unter **Artikel hinzufügen → Menge & Kategorie → Supermarkt** wählst du ei
 
 Unter **Fahrzeuge → Bearbeiten** wählst du als Admin eine Entität aus Home Assistant. Wenn Geräteinformationen vorliegen, schlägt Alltagshub passende Sensoren für Kilometerstand, Reichweite und Füllstand vor. Prüfe die Auswahl und ergänze den Status. Ein hochgeladenes Profilbild hat Vorrang vor einem lokalen Entitätsbild.
 
-Öffne **+ Tankung → Tankbeleg scannen**. Wähle ein Foto und **Foto lokal lesen**. Beide Bonarten benötigen für die Fotoerkennung Tesseract auf dem Home-Assistant-System. Alternativ kannst du Bontext einfügen. Prüfe Datum, Menge, Gesamtbetrag und Tankstelle. Ergänze den Kilometerstand, wenn er fehlt. Das Foto wird nicht gespeichert.
+Öffne **+ Tankung → Tankbeleg scannen**. Wähle ein Foto und **Foto lokal lesen**. Die lokale Fotoerkennung beider Bonarten benötigt Tesseract auf dem Home-Assistant-System. Alternativ kannst du Bontext einfügen. Prüfe Datum, Menge, Gesamtbetrag und Tankstelle. Ergänze den Kilometerstand, wenn er fehlt. Das Foto wird nicht gespeichert.
 
 Unter **Reifen, Fahrstil und Tankdetails** ergänzt du Straßenarten, Extras, Strecke, Ort und Ländercode. Bei Elektroautos kommen Leistung, Dauer, Stromart und Messquelle hinzu. Die Kraftstoff-ID ist optional. Bei der Übertragung nutzt Alltagshub sonst die Vorgabe des verknüpften Tanks. Beträge werden in Euro erfasst. Der Abgleich überträgt neue Tankungen. Änderungen bereits synchronisierter Einträge bleiben lokal.
 
@@ -363,7 +381,7 @@ Unter **Mehrere Artikel hinzufügen** kann man bis zu 50 Artikel zeilenweise erf
 
 Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal erkennen. Optional Open Food Facts ausdrücklich abfragen: Nur der Barcode wird übertragen (IP technisch sichtbar); Ergebnisse prüfen, bevor sie gespeichert werden. Datenquelle: Open Food Facts (ODbL). Keine automatische externe Synchronisation.
 
-**Preisverlauf:** Unter **Produkte & Favoriten** ein Produkt bearbeiten und den optionalen EUR-Preis speichern. **Preisverlauf (manuell erfasst)** zeigt die letzten 20 Einträge mit Datum, Packungsmenge und damaliger bevorzugter Liste. Bis zu 40 Einträge bleiben lokal erhalten und sind in Einkaufssicherungen enthalten. Es handelt sich um Katalogpreise, nicht um Kaufbelege oder Live-Angebote. Wird der aktuelle Preis geleert, bleibt der Verlauf erhalten. Beim Löschen des Produkts entfällt auch der Verlauf. Bei älteren Produkten entsteht der erste datierte Eintrag beim Speichern eines Preises.
+**Preisverlauf:** Unter **Produkte & Favoriten** ein Produkt bearbeiten und den optionalen EUR-Preis speichern. **Preisverlauf** zeigt die letzten 20 Einträge mit Datum, Packungsmenge und damaliger bevorzugter Liste. Bis zu 40 Einträge bleiben lokal erhalten und sind in Einkaufssicherungen enthalten. Bestätigte Bonpositionen ergänzen den Verlauf mit Markt und Positionssumme. Wird der aktuelle Preis geleert, bleibt der Verlauf erhalten. Beim Löschen des Produkts entfällt auch der Verlauf. Bei älteren Produkten entsteht der erste datierte Eintrag beim Speichern eines Preises.
 
 ![Einkaufsliste – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping.png)
 

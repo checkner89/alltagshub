@@ -2,6 +2,21 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.87.2
+
+Plan tasks around forecasts and check receipt items and possible recalls when shopping.
+
+### New
+
+- **Tasks:** Check weather and sensor conditions, confirm a better date or trigger tasks for frost, storms, heat and heavy rain.
+- **Wall display:** Show active Home Assistant alerts.
+- **Shopping:** Optionally use AI for receipt photos and confirm product matches by store.
+- **Pantry:** Enable German product recall alerts for your federal state.
+
+### Improved
+
+- **Barcodes:** Look up cosmetics, pet food and household goods and keep the source with each product.
+
 ## 0.87.1
 
 Plan shopping by supermarket and review fuel receipts before saving.

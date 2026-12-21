@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.87.1-115e55" alt="Version 0.87.1">
+<img src="https://img.shields.io/badge/Version-0.87.2-115e55" alt="Version 0.87.2">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -83,6 +83,8 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-tour-de.jpg" width="100%" alt="Geführter Rundgang mit Übungsaufgabe auf dem Laptop und Tutorial-Zentrale auf dem Handy"></p>
 
 **Guided Tour.** Neu in Alltagshub oder neu im Haushalt? Der Rundgang führt dich Schritt für Schritt durch die echte Oberfläche und zeigt auf jeder Seite, worauf es ankommt. Du legst eine Übungsaufgabe an und hakst sie ab, an euren Listen, Finanzen und Punkten ändert sich dabei nichts. Zurück, Überspringen und Pausieren gehen jederzeit, und beim nächsten Mal geht es dort weiter, wo du aufgehört hast. Weitere Rundgänge gibt es für Küche, Aufgaben und Zuhause, Familie, Finanzen, und den Wandmodus, aber nur für Bereiche, die ihr auch nutzt. Kinder bekommen ihre eigene kleine Übungsmission. Alles lässt sich jederzeit über das Drei-Punkte-Menü → Hilfe & Tutorials wieder öffnen. Unter Hilfe & Tutorials findest du außerdem ein lokal durchsuchbares FAQ nach Themen und Stichworten.
+
+Aufgaben lassen sich nach Wetter und Sensorwerten planen. Beim Einkauf helfen die Produktsuche für Haushalt und Pflege, prüfbare Bonentwürfe und optionale Rückrufhinweise für Deutschland.
 
 ## Warum Alltagshub
 
