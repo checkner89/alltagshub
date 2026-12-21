@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="100%" alt="Family calendar with appointments, meals and holidays"></p>
 
-**Shopping and vehicles.** Group items by supermarket, scan groceries and review receipts before adding purchases or fuel ups. Vehicle profiles can show a photo and live Home Assistant values.
+**Shopping and vehicles.** Move items between stores with their own aisle orders, scan groceries and review receipts before adding purchases or fuel ups. Vehicle profiles can show a photo and live Home Assistant values.
 
 **Meal plan.** Plan different dishes for the same meal. Create one-time tasks for meal prep, thawing and cooking a side.
 

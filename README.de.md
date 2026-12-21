@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="100%" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
 
-**Einkauf und Auto.** Gruppiere Artikel nach Supermarkt, scanne Lebensmittel und übernimm Kassenbons oder Tankbelege nach Prüfung. Dein Fahrzeugprofil zeigt auf Wunsch ein Foto und Werte aus Home Assistant.
+**Einkauf und Auto.** Verschiebe Artikel zwischen Supermärkten mit eigener Kategorienreihenfolge, scanne Lebensmittel und übernimm Kassenbons oder Tankbelege nach Prüfung. Dein Fahrzeugprofil zeigt auf Wunsch ein Foto und Werte aus Home Assistant.
 
 **Essensplan.** Plant unterschiedliche Gerichte für dieselbe Mahlzeit. Für Meal Prep, Auftauen und Beilagen legt Alltagshub auf Wunsch einmalige Aufgaben an.
 

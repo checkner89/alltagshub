@@ -8,6 +8,7 @@ Plan tasks around forecasts and check receipt items and possible recalls when sh
 
 ### New
 
+- **Shopping list:** Choose common supermarkets, add custom stores in settings and drag items between stores grouped by category.
 - **Tasks:** Check weather and sensor conditions, confirm a better date or trigger tasks for frost, storms, heat and heavy rain.
 - **Wall display:** Show active Home Assistant alerts.
 - **Shopping:** Optionally use AI for receipt photos and confirm product matches by store.

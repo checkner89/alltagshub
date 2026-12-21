@@ -115,7 +115,13 @@ def change_catalog(data,p,today):
         if action=='store_add':
             if len(stores)>=30: raise ValueError('Store limit')
             stores.append({'id':uuid4().hex,**row})
-        else: lookup(stores,p.get('id')).update(row)
+        else:
+            store=lookup(stores,p.get('id'))
+            if store['name']!=row['name']:
+                for item in data.get('shopping',[]):
+                    if item.get('supermarket','').casefold()==store['name'].casefold():
+                        item['supermarket']=row['name']
+            store.update(row)
         return
     if action=="list_add":
         if len(lists)>=30: raise ValueError("List limit")

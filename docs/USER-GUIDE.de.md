@@ -32,7 +32,13 @@ Wähle für eine reine Ereignisaufgabe Frost (Tiefstwert), Hitze (Höchstwert), 
 
 ## Einkaufen und scannen
 
-Unter **Artikel hinzufügen → Menge & Kategorie → Supermarkt** wählst du einen vorgeschlagenen Markt oder gibst einen Namen ein. Sobald ein offener Artikel einen Markt hat, zeigt die lokale Liste die Märkte alphabetisch und Artikel ohne Zuordnung am Ende. Einkaufsziel und Supermarkt sind unabhängig.
+Unter **Artikel hinzufügen → Menge & Kategorie → Supermarkt** wählst du einen Markt aus, etwa Aldi Nord, Aldi Süd, REWE oder EDEKA. Eigene Märkte legt ein Admin unter **Einstellungen → Allgemein → Einkauf → + Supermarkt** an. Bereits gespeicherte Freitexte bleiben beim jeweiligen Artikel erhalten.
+
+Die lokale Liste zeigt Märkte alphabetisch und Artikel ohne Zuordnung am Ende. Innerhalb jedes Markts erscheinen die Kategorien in der Reihenfolge des gleichnamigen Supermarktprofils. Sonst gilt die ausgewählte Einkaufsreihenfolge. Eigene Kategorien folgen alphabetisch.
+
+Ziehe einen offenen Artikel am Griff **⠿** in einen anderen sichtbaren Markt. Tippe auf den Griff, um auch einen leeren Markt oder **Ohne Supermarkt** auszuwählen. Die Kategorie, Menge und Liste bleiben erhalten.
+
+![Supermärkte](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-markets.png)
 
 - **Bon scannen** öffnet die lokale Texterkennung für Fotos. Prüfe Positionen und Summe vor dem Übernehmen.
 - **Barcode scannen** erkennt gespeicherte Produkte per Kamera, Foto oder Handscanner. Halte den EAN-Code waagerecht. Unbekannte Codes kannst du beim Anlegen eines Produkts übernehmen. Die Abfrage bei Open Food Facts ist freiwillig.

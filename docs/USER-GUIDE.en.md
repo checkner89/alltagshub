@@ -32,7 +32,13 @@ As an admin, open **⋯ → Move this occurrence** on an open task this week and
 
 ## Shopping and scanning
 
-Use **Add item → Quantity & category → Supermarket** to select a suggestion or enter a name. Once an open item has a supermarket, the local list groups items by supermarket alphabetically, followed by unassigned items. Shopping destination and supermarket are independent.
+Use **Add item → Quantity & category → Supermarket** to select a store such as Aldi Nord, Aldi Süd, REWE or EDEKA. Admins can add custom stores under **Settings → General → Shopping → + Supermarket**. Existing free-text names remain available on the original items.
+
+The local list groups items by supermarket alphabetically, followed by unassigned items. Each supermarket uses its matching store profile’s aisle order or the selected aisle order if no profile matches. Custom categories follow alphabetically.
+
+Drag an open item by its **⠿** handle to another visible store. Activate the handle to choose an empty store or **No supermarket**. The category, quantity and list stay the same.
+
+![Supermarkets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-markets.png)
 
 - **Scan receipt** opens local photo recognition. Review items and totals before confirming.
 - **Scan barcode** recognises saved products with a camera, photo or handheld scanner. Hold the EAN code horizontally. Create a product from an unknown code. Open Food Facts lookup is optional.

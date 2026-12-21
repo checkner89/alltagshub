@@ -1810,13 +1810,47 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await name.fill('Fixture custom');await suggestions.locator('[role="option"]').first().click();assert.equal(await name.inputValue(),'Fixture custom milk');
    assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'drinks');
    if(await page.locator('.shopping-extra').getAttribute('open')===null)await page.locator('.shopping-extra>summary').click();await page.locator('[data-shopping-field="category"]').selectOption('other');
-   await page.locator('[data-shopping-field="supermarket"]').fill('REWE');
+   await page.locator('[data-shopping-field="supermarket"]').selectOption('REWE');
    await name.fill('Unique manual article xyz');assert.equal(await suggestions.isVisible(),false);for(const width of [320,390,430]){await page.setViewportSize({width,height:844});await noOverflow(page)}
    await page.locator('[data-action="shopping-save"]').click();await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='shopping_add'));
    const writes=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='shopping_add'));assert.equal(writes.length,1);assert.equal(writes[0].payload.name,'Unique manual article xyz');assert.equal(writes[0].payload.supermarket,'REWE');assert.equal(writes[0].payload.category,'other');assert.equal(writes[0].payload.quantity,'3 special packs');
    assert.equal(await page.evaluate(()=>window.calls.some(v=>v.type.endsWith('/product_lookup'))),false);
-   await page.evaluate(()=>{const p=window.panel;p.data.shopping=["REWE","Aldi"].map((supermarket,i)=>({id:"item"+i,name:"Milk"+i,category:"other",supermarket,quantity:"",note:"",done:false,list_id:""}));p.render()});
-   assert.deepEqual(await page.locator(".shopping-category-group h2").allTextContents(),["Aldi","REWE"]);
+   await page.evaluate(()=>{const p=window.panel;
+    const request=p.request.bind(p);
+    p.request=async(t,v)=>{
+     if(t==='change'&&v.action==='shopping_edit'&&v.market_only){
+      window.calls.push({type:'haushalt_planer/change',payload:v});
+      const data=structuredClone(p.data);data.shopping.find(x=>x.id===v.id).supermarket=v.supermarket;return data
+     }
+     return request(t,v)
+    };
+    p.data.shopping_stores=[{id:'m1',name:'Hofladen',order:p.shoppingCategories().map(x=>x[0])}];
+    p.data.shopping=['REWE','Aldi Süd','Aldi Süd','Aldi Süd'].map((supermarket,i)=>({id:'item'+i,name:'Item'+i,category:['dairy','frozen','produce','produce'][i],supermarket,quantity:'',note:'',done:false,list_id:''}));p.render()});
+   const markets=page.locator('[data-shopping-field="supermarket"] option');
+   const choices=await markets.allTextContents();
+   for(const name of ['Aldi Nord','Aldi Süd','Hofladen','REWE'])assert.ok(choices.includes(name));
+   assert.deepEqual(await page.locator('.shopping-category-group h2').allTextContents(),['Aldi Süd','REWE']);
+   const aldi=page.locator('[data-market="Aldi Süd"]');
+   assert.equal(await aldi.locator('h3').count(),2);
+   assert.deepEqual(await aldi.locator('.shopping-row strong').allTextContents(),['Item2','Item3','Item1']);
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-shopping-markets.png',import.meta.url).pathname,fullPage:true});
+   await aldi.locator('.shopping-row').last().dragTo(page.locator('[data-market="REWE"] h2'));
+   await page.locator('[data-market="REWE"] [data-shopping-toggle="item1"]').waitFor({timeout:3500});
+   assert.deepEqual(await page.locator('[data-market="REWE"] h3').allTextContents(),lang==='de'?['Milchprodukte & Eier','Tiefkühl']:['Dairy & eggs','Frozen']);
+   if(browser.browserType().name()==='chromium'){
+    const cdp=await page.context().newCDPSession(page);
+    const origin=page.locator('[data-market="REWE"] .market-grip').first();
+    await origin.scrollIntoViewIfNeeded();
+    const from=await origin.boundingBox(),to=await aldi.locator('h2').boundingBox();
+    const touch=(type,box)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:box?[{x:box.x+box.width/2,y:box.y+box.height/2}]:[]});
+    await touch('touchStart',from);await touch('touchMove',to);await touch('touchEnd');
+    await aldi.locator('[data-shopping-toggle="item0"]').waitFor({timeout:3500});
+    await cdp.detach();
+   }
+   await aldi.locator('.market-grip').first().click();
+   await page.locator('.market-picker').selectOption('Hofladen');
+   await page.waitForFunction(()=>window.calls.some(x=>x.payload?.market_only&&x.payload.supermarket==='Hofladen'&&x.payload.id==='item2'));
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' product flow: shopping first, import dialog, contextual AI and profile privacy',async()=>{

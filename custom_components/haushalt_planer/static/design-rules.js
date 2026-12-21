@@ -2,6 +2,12 @@
 // Loaded last, so these rules win over older layers. See docs/DESIGN-RULES.md.
 
 export const RULES_CSS = String.raw`
+:host main .shopping-category-group .market-category{font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 2px;overflow-wrap:anywhere}
+:host main .shopping-row .market-grip:not(#x){width:44px;min-width:44px;height:44px;flex:none;padding:0;border:0;box-shadow:none;cursor:grab;font-size:20px;color:var(--muted);background:transparent}
+:host main [data-market] .market-grip{touch-action:none}
+:host main .market-picker{width:100%;margin-block:8px}
+:host main .shopping-category-group.market-target{background:var(--soft);border-radius:12px}
+:host main .shopping-row.market-moving{opacity:.55}
 :host main .shopping-quick .grocery-stepper:not(#x):not(#y) > :is(input,button){border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;box-sizing:border-box;padding:0!important}
 :host main .shopping-quick .grocery-stepper:not(#x):not(#y) > input{border-inline:1px solid var(--line)!important}
 :host main .shopping-row .focused-row-actions[open]:not(#x){display:flex;align-items:center;gap:4px}

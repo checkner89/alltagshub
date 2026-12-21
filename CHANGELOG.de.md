@@ -8,6 +8,7 @@ Plane Aufgaben mit Wetterdaten und prüfe beim Einkauf Bonpositionen und möglic
 
 ### Neu
 
+- **Einkaufsliste:** Wähle bekannte Supermärkte, ergänze eigene in den Einstellungen und ziehe Artikel zwischen den nach Kategorien sortierten Märkten.
 - **Aufgaben:** Prüfe Wetter und Sensorwerte, bestätige einen besseren Termin oder lege Auslöser für Frost, Sturm, Hitze und Starkregen an.
 - **Wanddisplay:** Zeige aktive Warnungen aus Home Assistant an.
 - **Einkauf:** Nutze auf Wunsch KI für Bonfotos und bestätige Produktzuordnungen je Markt.
