@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.84.0';
+import {PREMIUM_CSS} from './premium-design.js?v=0.85.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -1053,4 +1053,23 @@ export function demoProgressPanel(host,t,dayAt){
    if(x.op==='repeat'){const original=host.demoMissionState().find(m=>m.id===x.id);if(!original?.completed_on||!row.repeatable||state.missions.some(m=>m.repeated_from===row.id))throw Error('Mission');const start=dayAt(row.end,1),duration=Math.round((Date.parse(row.end)-Date.parse(row.start))/86400000);state.missions.push({...row,id:'sample'+state.missions.length,repeated_from:row.id,start,end:dayAt(start,duration),status:'active'});return}
    row.status={pause:'paused',resume:'active',cancel:'cancelled'}[x.op]||row.status;
   },load:async()=>{if(host.demoActive&&host.demoState===state)host.render()}};
+}
+
+// Inline explanations remain readable on touch screens and at high zoom.
+export function settingInfo(target,title,body,t){
+ if(!target||target.querySelector(':scope > .setting-info'))return;
+ const doc=target.ownerDocument,box=doc.createElement('div'),button=doc.createElement('button'),text=doc.createElement('p');
+ box.className='setting-info';
+ button.type='button';
+ button.textContent='i';
+ button.setAttribute('aria-label',t('Hilfe zu ','Help for ')+title);
+ button.setAttribute('aria-expanded','false');
+ text.hidden=true;
+ text.textContent=body;
+ button.addEventListener('click',()=>{
+  text.hidden=!text.hidden;
+  button.setAttribute('aria-expanded',String(!text.hidden));
+ });
+ box.append(button,text);
+ target.prepend(box);
 }

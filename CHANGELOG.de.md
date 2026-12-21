@@ -2,6 +2,26 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.85.0
+
+Ihr findet gemeinsame Einstellungen und die Anzeige auf diesem Gerät jetzt leichter.
+
+### Neu
+
+- **Einstellungen:** Tippt auf das kleine i für eine Erklärung direkt neben der Option.
+
+### Verbessert
+
+- **Allgemein:** Räume und Module, Termine und Erinnerungen sowie Zugriffsrechte haben eigene Gruppen.
+- **Integrationen:** Home Assistant und externe Dienste sind getrennt gruppiert.
+- **Geräteeinstellungen:** Anzeige und Navigation haben eigene Überschriften. Die Designauswahl unter Allgemein lässt sich aufklappen.
+- **Planung:** Jede Regelkarte nennt die zugehörige Aufgabe.
+
+### Behoben
+
+- **Urlaub & Abwesenheit:** Datumsfelder und Aktionen stehen in gleich breiten Spalten. Nach manueller Eingabe verwendet die Simulation den geänderten Zeitraum.
+- **Wandtablet:** Auch in der diskreten Ansicht lassen sich die Navigationseinstellungen aufklappen.
+
 ## 0.84.0
 
 Mehr für Kinder, ein Tankbuch fürs Auto und ruhigere Einstellungen: große Bilder für Kinder, die noch nicht lesen, ein geführter Routine-Modus, Foto als Nachweis bei Freigaben, ein Sparglas für Wünsche sowie Fahrzeuge mit Tankbuch und Autowartung.

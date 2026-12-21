@@ -308,7 +308,15 @@ try{
        await route(live,'inventory');await live.locator('.organization-view').waitFor();await shot('inventory');
        await route(live,'notifications');await live.locator('.organization-view').waitFor();await shot('notifications');
        await route(live,'week');await openCalendarManagement(live);await live.locator('[data-native-calendar="calendar.home"]').check();await live.locator('[data-native-calendar="calendar.work"]').check();await closeCalendarManagement(live);await live.locator('.calendar-event').first().waitFor();await shot('calendar-live');await live.setViewportSize({width:430,height:1000});await live.locator('[data-action="select-day"][data-id="2026-11-25"]').click();await shot('calendar-agenda-mobile','.week-grid');await live.locator('[data-action="all-days"]').click();await live.setViewportSize({width:1280,height:920});
-       await route(live,'edit-general');await live.locator('[data-appearance]').waitFor();await shot('themes');
+       await route(live,'edit-general');await live.locator('.local-appearance>summary').click();await live.locator('[data-appearance]').waitFor();await shot('themes','[data-appearance]');
+       await live.locator('.local-appearance>summary').click();
+       await live.locator('[data-settings-group="vacations"]>summary').click();
+       await live.locator('[data-action="vacation-add"]').click();
+       await live.locator('[data-action="person-absence-add"]').click();
+       await shot('settings-absence','[data-settings-group="vacations"]');
+       await live.locator('[data-action="vacation-delete"]').click();
+       await live.locator('[data-action="person-absence-delete"]').click();
+       await live.locator('[data-settings-group="vacations"]>summary').click();
        await live.evaluate(()=>{const p=window.panel;p.draft.rooms=[{id:'r',name:'Kitchen',ha_area_id:'kitchen',ha_floor_name:'Ground floor'},{id:'r2',name:'Living room'},{id:'r3',name:'Utility room'},{id:'r4',name:'Garden'}];if(p.draft.people.length<2)p.draft.people.push({id:'sample-person',name:'Sam',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}});p.render();for(const d of p.shadowRoot.querySelectorAll('[data-settings-group]'))d.open=['modules','rooms','notifications','security','backup','integration'].includes(d.dataset.settingsGroup)});
        await shot('settings-modules','[data-settings-group="modules"]');
        await shot('settings-rooms','[data-settings-group="rooms"]');
@@ -1255,7 +1263,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.locator('.meal-workspace .meal-grid .meal-day').count(),7);assert.equal(await page.locator('.meal-workspace').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),2);
    assert.ok(await page.locator('.meal-workspace-side .meal-templates').isVisible());assert.ok(await page.locator('.meal-workspace-side .ai-main').isVisible());assert.equal(await page.locator('.pageintro .ai-context-trigger').count(),0);
    for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:950});await noOverflow(page)}
-   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['modules','vacations','calendar','shopping','notifications','rooms','wall','access','backup','import','security','help','support','danger']);
+   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['modules','rooms','shopping','vacations','calendar','notifications','access','wall','backup','import','security','help','support','danger']);
    const draft=await page.evaluate(()=>window.panel.draftFingerprint(window.panel.draft));
    await route(page,'edit-ai');assert.equal(await page.evaluate(()=>window.panel.editTab),'ai');assert.equal(await page.locator('nav [data-action="edit-ai"][aria-current="page"]').count(),1);
    assert.equal(await page.locator('[data-settings-group="modules"]').count(),0);assert.ok(await page.locator('[data-settings-group="ai"]').isVisible());assert.ok(await page.locator('[data-settings-group="integration"]').isVisible());
@@ -1602,7 +1610,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
 
 }finally{await page.close()}});
 
- await test('device presentation via the actual host, local storage and restricted view',async()=>{const page=await browser.newPage({viewport:{width:768,height:900}});try{await page.goto(url);await page.evaluate(async ({fixture})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');h.hass={user:{id:'device-test',is_admin:true},locale:{language:'en'},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return {...fixture,access:{role:'admin',restricted:false,managed:false,others:true,person_id:'',actions:['configure','toggle','actual','move','reassign','swap','skip']}};if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(h);window.host=h},{fixture});await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});await page.locator('.header-more summary').click();await page.locator('[data-device-settings]').click();await page.locator('[data-device="mode"]').selectOption('tablet');await page.locator('[data-device="theme"]').selectOption('dark');assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-device-mode'),'tablet');assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-theme'),'dark');assert.ok(await page.locator('.device-tools').count()>0);await page.locator('[data-color-choice="sand"]').click();assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-device-accent'),'sand');await page.locator('.device-settings').getByRole('button',{name:'Close',exact:true}).click();await page.evaluate(()=>{window.panel=window.host.innerPanel});await route(page,'edit-general');const info=await page.evaluate(()=>({tab:window.panel.tab,editTab:window.panel.editTab,draft:!!window.panel.draft,settings:!!window.panel.shadowRoot.querySelector('[data-settings-group="modules"]'),appearance:!!window.panel.shadowRoot.querySelector('[data-appearance]')}));assert.equal(info.settings,true,JSON.stringify(info));assert.equal(info.appearance,true,JSON.stringify(info));await page.locator('[data-color-choice="clay"]').click();assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-device-accent'),'clay');assert.equal(await page.locator('[data-color-choice="clay"]').getAttribute('aria-pressed'),'true');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:device:v1:device-test')).accent),'clay');assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),false);await page.locator('[data-theme-choice="light"]').click();assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-theme'),'light');for(const mode of ['light','dark']){await page.locator('[data-theme-choice="'+mode+'"]').click();const colors=[];for(const theme of ['linen','green','mist','blue','purple','sand','clay','graphite','christmas','newyear','winter','easter','summer','autumn','halloween']){await page.locator('[data-color-choice="'+theme+'"]').click();if(['christmas','newyear','winter','easter','summer','autumn','halloween'].includes(theme)){assert.equal(await page.locator('[aria-pressed="true"][data-color-choice="'+theme+'"] .appearance-motif').count(),1);assert.ok(await page.locator('[aria-pressed="true"][data-color-choice="'+theme+'"] .appearance-active').isVisible());colors.push(theme);continue}const result=await page.evaluate(()=>{const p=window.panel,logo=p.shadowRoot.querySelector('.theme-logo'),preview=p.shadowRoot.querySelector('[aria-pressed="true"][data-color-choice] .appearance-logo');return {bg:getComputedStyle(logo.querySelector('.logo-bg')).fill,fg:getComputedStyle(logo.querySelector('.logo-outline')).stroke,previewBg:getComputedStyle(preview.firstElementChild).fill,previewFg:getComputedStyle(preview.querySelector('path')).stroke}});assert.equal(result.bg,result.previewBg);assert.equal(result.fg,result.previewFg);assert.notEqual(result.bg,result.fg);colors.push(result.bg)}assert.equal(new Set(colors).size,15)}await page.evaluate(()=>{const p=window.host.innerPanel;p.accessPurge({role:'blocked'});});assert.equal(await page.locator('[data-device-settings]').count(),0);assert.equal(await page.locator('.device-settings').count(),0)}finally{await page.close()}});
+ await test('device presentation via the actual host, local storage and restricted view',async()=>{const page=await browser.newPage({viewport:{width:768,height:900}});try{await page.goto(url);await page.evaluate(async ({fixture})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');h.hass={user:{id:'device-test',is_admin:true},locale:{language:'en'},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return {...fixture,access:{role:'admin',restricted:false,managed:false,others:true,person_id:'',actions:['configure','toggle','actual','move','reassign','swap','skip']}};if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(h);window.host=h},{fixture});await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});await page.locator('.header-more summary').click();await page.locator('[data-device-settings]').click();await page.locator('[data-device="mode"]').selectOption('tablet');await page.locator('[data-device="theme"]').selectOption('dark');assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-device-mode'),'tablet');assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-theme'),'dark');assert.ok(await page.locator('.device-tools').count()>0);await page.locator('[data-color-choice="sand"]').click();assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-device-accent'),'sand');await page.locator('.device-settings').getByRole('button',{name:'Close',exact:true}).click();await page.evaluate(()=>{window.panel=window.host.innerPanel});await route(page,'edit-general');await page.locator('.local-appearance>summary').click();const info=await page.evaluate(()=>({tab:window.panel.tab,editTab:window.panel.editTab,draft:!!window.panel.draft,settings:!!window.panel.shadowRoot.querySelector('[data-settings-group="modules"]'),appearance:!!window.panel.shadowRoot.querySelector('[data-appearance]')}));assert.equal(info.settings,true,JSON.stringify(info));assert.equal(info.appearance,true,JSON.stringify(info));await page.locator('[data-color-choice="clay"]').click();assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-device-accent'),'clay');assert.equal(await page.locator('[data-color-choice="clay"]').getAttribute('aria-pressed'),'true');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:device:v1:device-test')).accent),'clay');assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),false);await page.locator('[data-theme-choice="light"]').click();assert.equal(await page.locator('haushalt-panel-en-v049').getAttribute('data-theme'),'light');for(const mode of ['light','dark']){await page.locator('[data-theme-choice="'+mode+'"]').click();const colors=[];for(const theme of ['linen','green','mist','blue','purple','sand','clay','graphite','christmas','newyear','winter','easter','summer','autumn','halloween']){await page.locator('[data-color-choice="'+theme+'"]').click();if(['christmas','newyear','winter','easter','summer','autumn','halloween'].includes(theme)){assert.equal(await page.locator('[aria-pressed="true"][data-color-choice="'+theme+'"] .appearance-motif').count(),1);assert.ok(await page.locator('[aria-pressed="true"][data-color-choice="'+theme+'"] .appearance-active').isVisible());colors.push(theme);continue}const result=await page.evaluate(()=>{const p=window.panel,logo=p.shadowRoot.querySelector('.theme-logo'),preview=p.shadowRoot.querySelector('[aria-pressed="true"][data-color-choice] .appearance-logo');return {bg:getComputedStyle(logo.querySelector('.logo-bg')).fill,fg:getComputedStyle(logo.querySelector('.logo-outline')).stroke,previewBg:getComputedStyle(preview.firstElementChild).fill,previewFg:getComputedStyle(preview.querySelector('path')).stroke}});assert.equal(result.bg,result.previewBg);assert.equal(result.fg,result.previewFg);assert.notEqual(result.bg,result.fg);colors.push(result.bg)}assert.equal(new Set(colors).size,15)}await page.evaluate(()=>{const p=window.host.innerPanel;p.accessPurge({role:'blocked'});});assert.equal(await page.locator('[data-device-settings]').count(),0);assert.equal(await page.locator('.device-settings').count(),0)}finally{await page.close()}});
 
  for(const lang of ['de','en'])await test(lang+' regional holidays opt-in and household insight dashboard',async()=>{
   const page=await browser.newPage({viewport:{width:390,height:900}});
@@ -2184,7 +2192,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await page.locator('.workspace-sidebar-label').first().evaluate(e=>getComputedStyle(e).textTransform),'none');
    assert.equal(await page.locator('.experience-today-counts strong').first().evaluate(e=>getComputedStyle(e).fontVariantNumeric),'tabular-nums');
    await page.locator('.workspace-header-theme').click();assert.equal(await p.getAttribute('data-theme'),'dark');
-   await page.locator('[data-workspace-route="edit-general"]').click();await page.locator('[data-color-choice="linen"]').waitFor();assert.equal(await page.locator('[data-color-choice]').count(),15);
+   await page.locator('[data-workspace-route="edit-general"]').click();await page.locator('.local-appearance>summary').click();await page.locator('[data-color-choice="linen"]').waitFor();assert.equal(await page.locator('[data-color-choice]').count(),15);
    for(const mode of ['light','dark']){await page.locator('[data-theme-choice="'+mode+'"]').click();for(const key of ['linen','green','mist','blue','purple','sand','clay','graphite','christmas','newyear','winter','easter','summer']){await page.locator('[data-color-choice="'+key+'"]').click();assert.equal(await p.getAttribute('data-device-accent'),key);assert.equal(await p.getAttribute('data-theme'),mode)}}
    const {PALETTES,SEASONAL_PALETTE_KEYS}=await import('../custom_components/haushalt_planer/static/appearance.js');
    const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
@@ -2620,6 +2628,48 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await noOverflow(page);assert.deepEqual(page.pageErrors077,[]);
   }finally{await page.close()}
  });
+ for(const [width,height] of [[1440,900],[1024,768]])await test('settings date changes and touch help '+width,async()=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width===1024});
+  try{
+   await openHost077(page,'de');
+   await route(page,'edit-general');
+   const group=page.locator('[data-settings-group="vacations"]');
+   await group.locator(':scope > summary').click();
+   const help=group.locator('.setting-info button');
+   if(width===1024)await help.tap();else await help.press('Enter');
+   assert.equal(await help.getAttribute('aria-expanded'),'true');
+   assert.ok(await group.locator('.setting-info p').isVisible());
+   assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),false);
+   await group.locator('[data-action="vacation-add"]').click();
+   await group.locator('[data-action="person-absence-add"]').click();
+   const cards=group.locator('.vacation-period');
+   assert.equal(await cards.count(),2);
+   for(const card of await cards.all()){
+    const start=card.locator('[data-part=start]'),end=card.locator('[data-part=end]');
+    await start.fill('2027-01-03');
+    assert.equal(await end.getAttribute('min'),'2027-01-03');
+    assert.equal(await card.locator('[data-action=absence-preview-load]').count(),0);
+    await end.fill('2027-01-07');
+    const simulate=card.locator('[data-action=absence-preview-load]');
+    assert.equal(await simulate.getAttribute('data-start'),'2027-01-03');
+    assert.equal(await simulate.getAttribute('data-end'),'2027-01-07');
+    const calendar=await card.locator('[data-action=absence-range-open]').boundingBox(),preview=await simulate.boundingBox();
+    assert.ok(Math.abs(calendar.y-preview.y)<1&&Math.abs(calendar.height-preview.height)<1);
+    assert.ok(Math.abs((await start.boundingBox()).y-(await end.boundingBox()).y)<1);
+   }
+   await page.evaluate(()=>{
+    const panel=window.panel,request=panel.request.bind(panel);
+    panel.request=async(type,payload,...args)=>{
+     if(payload?.action!=='absence_preview')return request(type,payload,...args);
+     window.preview=payload;
+     return {total:0,changes:[]};
+    };
+   });
+   await cards.last().locator('[data-action=absence-preview-load]').click();
+   assert.deepEqual(await page.evaluate(()=>window.preview),{action:'absence_preview',start:'2027-01-03',end:'2027-01-07',person:'p'});
+   await noOverflow(page);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' 0.81.5 absence range and demo recovery controls',async()=>{
   const page=await browser.newPage({viewport:{width:430,height:1000},isMobile:true,hasTouch:true});
   page.setDefaultTimeout(5000);
@@ -2967,7 +3017,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     const animated=await page.locator('.scene-bulb').first().evaluate(e=>e.getAnimations().length);
     assert.equal(animated>0,motion==='no-preference');
     // Theme switch replaces the scene; New Year bursts once per session and continues across re-renders.
-    await route(page,'edit-general');for(const key of ['christmas','newyear','winter','easter','summer','autumn','halloween']){await page.locator('[data-color-choice="'+key+'"]').click();assert.equal(await page.locator('[data-color-choice="'+key+'"] .appearance-motif').count(),1);assert.ok(await page.locator('[data-color-choice="'+key+'"] .appearance-active').isVisible())}
+    await route(page,'edit-general');await page.locator('.local-appearance>summary').click();for(const key of ['christmas','newyear','winter','easter','summer','autumn','halloween']){await page.locator('[data-color-choice="'+key+'"]').click();assert.equal(await page.locator('[data-color-choice="'+key+'"] .appearance-motif').count(),1);assert.ok(await page.locator('[data-color-choice="'+key+'"] .appearance-active').isVisible())}
     await page.locator('[data-color-choice="newyear"]').click();await page.locator('[data-decor-choice="festive"]').click();
     assert.equal(await page.locator('[data-decor-choice="festive"]').getAttribute('aria-pressed'),'true');
     await route(page,'dashboard');assert.equal(await page.locator('.scene-santa').count(),0);assert.equal(await page.locator('.scene-burst').count(),2);
