@@ -724,7 +724,11 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
             unit=x.get('after_unit','days')
             if unit not in AFTER_UNITS: raise ValueError('Ungültige Einheit für die Wiederholung.')
             after={'after_every':num(x.get('after_every',1),1,365),'after_unit':unit}
-        if mode not in ('weekly','monthly'): every=1
+        if mode=='daily' and every>1:
+            start_date=start_date or (date.fromisoformat(anchor) if x.get('anchor') else today)
+            if every%7==0 and start_date.weekday() not in allowed:
+                raise ValueError('Der Wochentag des Startdatums muss für diesen Abstand erlaubt sein.')
+        if mode not in ('weekly','daily','monthly'): every=1
         if mode!='weekly': count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
         t.append({**base,'days':allowed,'count':count,'minutes':effort,'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'monthly_unit':monthly_unit} if mode=='monthly' else {}),**({'vacation_keep':True} if vacation_keep else {}),**({'monthly_flexible':True} if monthly_flexible and mode=='monthly' else {}),**({'start_date':start_date.isoformat()} if start_date else {}),**after,'device':clean_device(x.get('device',{}))})
@@ -799,7 +803,12 @@ def schedule(t,week):
     if mode=='after': return [],0
     start=date.fromisoformat(t['start_date']) if t.get('start_date') else None
     eligible=[d for d in allowed if not start or week+timedelta(days=d)>=start]
-    if mode=='daily': return eligible,len(eligible)
+    if mode=='daily':
+        interval=t.get('every',1)
+        if interval>1:
+            origin=start or date.fromisoformat(t['anchor'])
+            eligible=[d for d in eligible if ((week-origin).days+d)%interval==0 and week+timedelta(days=d)>=origin]
+        return eligible,len(eligible)
     if mode=='monthly':
         # Month boundary is never crossed. If no allowed weekday remains after
         # the target, use the last allowed weekday before it.

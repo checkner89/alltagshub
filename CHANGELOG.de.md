@@ -2,6 +2,20 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.86.1
+
+Aufgaben können jeden zweiten Tag oder in anderen festen Abständen wiederkehren. Die Vorschau zeigt, wie sich die Auswahl auswirkt.
+
+### Verbessert
+
+- **Wiederholung:** Startdatum, Abstand und Anzahl pro aktiver Woche sind klarer beschriftet. Die Vorschau reagiert auf Änderungen.
+- **Aufgaben planen:** Zuteilung und Paketvorlage haben eigene Zeilen mit passenden Schaltflächen.
+
+### Behoben
+
+- **Tagesabstand:** Die Planung behält den gewählten Abstand auch beim Wochenwechsel bei.
+- **Meine Aufgaben:** Zwischen Checkliste und nächster Aufgabe bleibt Platz.
+
 ## 0.86.0
 
 Jedes Wanddisplay bekommt eine übersichtliche Profilansicht. Die Fahrzeugseite könnt ihr jetzt selbst anordnen.

@@ -225,3 +225,7 @@ Use the same period card for household and individual absences. Keep the name an
 ## Wall profiles and page controls
 
 Show one wall profile at a time. Group its content, layout, screensaver and privacy controls at one level. Keep the active person and exit button in one row with a 12 px gap. Page editor icons and widget order arrows use fixed 44 px square hit areas and circular borders. Let lists span the full row below shopping tools and omit the unused inventory column when there is no stock.
+
+### Task scheduling
+
+Leave 12 px after a checklist before the next task. Keep recurrence feedback on its own line below the fields. In bulk planning, pair each input with its action, align their bottom edges and stack the pair on phones.
