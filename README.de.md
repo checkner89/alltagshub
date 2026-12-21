@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.87.0-115e55" alt="Version 0.87.0">
+<img src="https://img.shields.io/badge/Version-0.87.1-115e55" alt="Version 0.87.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -45,6 +45,8 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 **Einkauf.** Es gibt eine Liste für den ganzen Haushalt, nach Gängen sortiert, damit du einmal durch den Laden gehst. Der Einkaufsmodus zeigt große Zeilen und funktioniert auch ohne WLAN, Änderungen gleichen sich an, sobald du wieder online bist. Mengen, mehrere Listen für verschiedene Läden und Favoriten sind dabei, und ein optionales Monatsbudget zeigt, was noch übrig ist. Nach dem Einkauf aktualisierst du die Vorräte in einem Schritt. Produktfavoriten behalten einen lokalen Verlauf manuell gespeicherter Katalogpreise mit Datum, Menge und bevorzugter Liste. Nachkaufvorschläge berücksichtigen den gemeinsamen datumsbereinigten Bestand gleichnamiger Chargen mit kompatiblen Einheiten. Tiefkühlchargen lassen sich mit Lagerart und Einfrierdatum erfassen, gezielt filtern und mit gemeinsamen Auftauerinnerungen versehen. Ein befristetes HA-Gastkonto kann auf eine einzelne Liste beschränkt werden; abgelehnte Offline-Änderungen werden angezeigt, statt geänderte Artikel still zu überschreiben. Prüft Bonfotos, vergleicht Preise eurer Märkte und zählt Vorräte je Lagerort.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="100%" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
+
+**Einkauf und Auto.** Gruppiere Artikel nach Supermarkt, scanne Lebensmittel und übernimm Kassenbons oder Tankbelege nach Prüfung. Dein Fahrzeugprofil zeigt auf Wunsch ein Foto und Werte aus Home Assistant.
 
 **Essensplan.** Plant unterschiedliche Gerichte für dieselbe Mahlzeit. Für Meal Prep, Auftauen und Beilagen legt Alltagshub auf Wunsch einmalige Aufgaben an.
 

@@ -22,6 +22,7 @@ def clean_item(payload):
     category=payload.get('category','other')
     if category not in CATEGORIES: raise ValueError('Ungültige Einkaufskategorie.')
     row={'name':name,'quantity':quantity,'note':note,'category':category}
+    if 'supermarket' in payload: row['supermarket']=clean_text(payload['supermarket'],60)
     if 'list_id' in payload: row['list_id']=clean_text(payload['list_id'],100)
     if 'custom_category' in payload: row['custom_category']=clean_text(payload['custom_category'],80)
     if 'recipe_sources' in payload:
@@ -93,7 +94,7 @@ def change_shopping(data,payload,today=None):
         rows=payload.get('items')
         if not isinstance(rows,list) or not 1<=len(rows)<=200 or any(not isinstance(x,dict) for x in rows): raise ValueError('Ungültige Zutatenliste.')
         values=[checked(x) for x in rows]
-        def key(x): return (' '.join(x['name'].casefold().split()),' '.join(x['quantity'].casefold().split()),x.get('list_id',''))
+        def key(x): return (' '.join(x['name'].casefold().split()),' '.join(x['quantity'].casefold().split()),x.get('list_id',''),x.get('supermarket','').casefold())
         existing={key(x) for x in items if not x['done']}
         additions=[]
         for value in values:

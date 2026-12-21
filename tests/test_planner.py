@@ -266,6 +266,18 @@ class PlannerTests(unittest.TestCase):
         rows=planner.generate(self.data,date(2027,2,22))
         self.assertEqual([r['date'] for r in rows],['2027-02-28'])
 
+    def test_move_towels_to_today_without_changing_rhythm(self):
+        monday=date(2026,12,21)
+        task=dict(id='t',name='Handtücher',minutes=10,days=[4],fixed='',mode='after',after_every=7,after_unit='days',start_date='2026-12-25')
+        self.data['people'],self.data['tasks']=planner.clean(self.data['people'],[task],monday)
+        planner.ensure(self.data,monday)
+        rows=self.data['weeks'][monday.isoformat()]
+        self.assertEqual(rows[0]['date'],'2026-12-25')
+        planner.edit_occurrence(self.data,monday,monday,dict(action='move',single_occurrence=True,id=rows[0]['id'],date='2026-12-21'))
+        rebuilt=planner.generate(self.data,monday,rows,monday)
+        self.assertEqual([x['date'] for x in rebuilt],['2026-12-21'])
+        self.assertEqual(self.data['tasks'][0]['days'],[4])
+
     def test_move_swap_skip(self):
         planner.ensure(self.data,self.week)
         rows=self.data['weeks'][self.week.isoformat()]
@@ -640,6 +652,12 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(result['revision'],10)
         self.assertNotIn('calendar_cache',result)
         self.assertNotIn('reminder_sent',result)
+
+    def test_supermarket_per_item(self):
+        from household_test.shopping import change_shopping
+        change_shopping(self.data,dict(action='shopping_add_many',items=[dict(name='Milk',supermarket=x) for x in ('Aldi','REWE')]))
+        self.assertEqual([x['supermarket'] for x in self.data['shopping']],['Aldi','REWE'])
+        with self.assertRaises(ValueError):change_shopping(self.data,dict(action='shopping_add',name='Milk',supermarket='x'*61))
 
     def test_shopping_crud_and_clear(self):
         from household_test.shopping import change_shopping

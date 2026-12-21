@@ -1,5 +1,5 @@
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.87.0';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.87.0';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.87.1';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.87.1';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -62,7 +62,65 @@ function unitName(unit,t){
  return unit==='piece'?t('Stk.','pcs'):unit==='pack'?t('Packung','pack'):unit;
 }
 function localDate(s){return String(s||'').replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$3.$2.$1')}
-function openTools(panel,t,area,title,lang){
+// EAN fallback for browsers without BarcodeDetector. Read horizontal scan lines
+// in both directions. Require intact guards, valid parity and a matching check digit.
+const eanWidths=['3211','2221','2122','1411','1132','1231','1114','1312','1213','3112'];
+const eanParity=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+export function readEanLine(line){
+ let low=255,high=0;
+ for(const v of line){low=Math.min(low,v);high=Math.max(high,v)}
+ if(high-low<55)return '';
+ const threshold=(high+low)/2,runs=[];
+ let dark=false;
+ for(const v of line){
+  if((v<threshold)!==dark){runs.push(1);dark=!dark}
+  else if(runs.length)runs[runs.length-1]++;
+ }
+ if(!dark)runs.pop();
+ for(const arr of [runs,[...runs].reverse()]){
+  for(let i=0;i+43<=arr.length;i+=2){
+   const unit=(arr[i]+arr[i+1]+arr[i+2])/3;
+   if(unit<1.3||arr.slice(i,i+3).some(x=>Math.abs(x-unit)>unit*.55))continue;
+   for(const count of [12,8]){
+    const center=i+3+count*2,end=center+5+count*2;
+    if(end+3>arr.length||[...arr.slice(center,center+5),...arr.slice(end,end+3)].some(x=>Math.abs(x-unit)>unit*.6))continue;
+    let digits='',parity='';
+    for(let n=0;n<count;n++){
+     const start=i+3+n*4+(n>=count/2?5:0),bars=arr.slice(start,start+4);
+     const width=bars.reduce((a,b)=>a+b)/7;
+     if(Math.abs(width-unit)>unit*.5)break;
+     const key=bars.map(x=>Math.round(x/width)).join('');
+     let digit=eanWidths.indexOf(key);
+     if(n<count/2){
+      if(digit<0&&count===12){digit=eanWidths.indexOf([...key].reverse().join(''));parity+='G'}
+      else parity+='L';
+     }
+     if(digit<0)break;
+     digits+=digit;
+    }
+    if(digits.length!==count)continue;
+    if(count===12){const lead=eanParity.indexOf(parity);if(lead<0)continue;digits=lead+digits}
+    if([...digits].reverse().reduce((sum,x,n)=>sum+Number(x)*(n%2?3:1),0)%10===0)return digits;
+   }
+  }
+ }
+ return '';
+}
+function eanImage(image,doc){
+ const w=image.videoWidth||image.width,h=image.videoHeight||image.height;
+ if(!w||!h)return '';
+ const c=doc.createElement('canvas'),scale=Math.min(1,1600/Math.max(w,h));
+ c.width=w*scale;c.height=h*scale;
+ const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,c.width,c.height);
+ for(const y of [.5,.45,.55,.4,.6,.35,.65,.3,.7,.25,.75,.2,.8]){
+  const data=ctx.getImageData(0,Math.floor(c.height*y),c.width,1).data,line=new Uint8Array(c.width);
+  for(let x=0;x<c.width;x++)line[x]=(data[x*4]+data[x*4+1]*2+data[x*4+2])/4;
+  const code=readEanLine(line);if(code)return code
+ }
+ return ''
+}
+
+function openTools(panel,t,area,title,lang,initial=0){
  if(panel.activeDialog||panel.busy||panel.demoActive||!panel.isConnected)return;
  const root=panel.shadowRoot,dialog=node(root,'dialog',null,'hp-dialog'),head=bar(dialog);
  node(head,'h2',title);dialog.setAttribute('aria-label',title);
@@ -70,7 +128,7 @@ function openTools(panel,t,area,title,lang){
  status.setAttribute('role','status');
  const scope=panel.platformClient.requestScope(),prefs=panel.data.preferences||{};
  const active=()=>panel.activeDialog?.element===dialog&&panel.isConnected&&panel.platformClient.requestScope()===scope&&!panel.demoActive&&!panel.accessGate;
- let changed=false,busy=false,stopCamera=()=>{},d={},book,books=[],openSection=0,selectedId='';
+ let changed=false,busy=false,stopCamera=()=>{},d={},book,books=[],openSection=initial,selectedId='';
  let list=panel.kitchenListId?.()||'',week=panel.mealWeek||panel.data.week,year=Number(panel.data.today.slice(0,4));
  function close(){
   stopCamera();dialog.close();dialog.remove();
@@ -222,10 +280,24 @@ function openTools(panel,t,area,title,lang){
   const code=field(box,t('Barcode aus dem Produktkatalog','Barcode from product catalogue'));
   code.inputMode='numeric';const actions=bar(box),video=node(box,'video');video.muted=true;video.playsInline=true;video.hidden=true;
   const message=node(box,'p'),cart=node(box,'div'),basket=new Map();
+  const create=button(box,t('Produkt mit diesem Barcode anlegen','Create product with this barcode'),async()=>{
+   if(!active()||!/^\d{8,14}$/.test(code.value.trim()))return;
+   const barcode=code.value.trim();
+   if(panel.kitchenProductDraft||panel.shoppingDraft?.name||panel.shoppingDraft?.id||basket.size){
+    message.textContent=t('Bitte zuerst den Entwurf oder die gescannten Artikel speichern.','Save the draft or scanned items first.');return
+   }
+   close();await panel.kitchenAct('kitchen-product-new','');
+   if(panel.platformClient.requestScope()===scope&&panel.kitchenProductDraft&&panel.tab==='shopping'){
+    panel.kitchenProductDraft.barcode=barcode;panel.render();
+    const target=panel.shadowRoot.querySelector('[data-kitchen-product="barcode"]');
+    for(let parent=target;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+    target?.focus();
+   }
+  });create.hidden=true;
   function add(raw){
    if(!raw?.trim())return;
    const product=d.products.find(x=>x.barcode&&x.barcode===raw.trim());
-   if(!product){message.textContent=t('Unbekannter Barcode. Bitte zuerst im Produktkatalog speichern.','Unknown barcode. Save in product catalogue first.');return}
+   create.hidden=!!product||!/^\d{8,14}$/.test(raw.trim());if(!product){code.value=raw.trim();stopCamera();message.textContent=t('Unbekannter Barcode. Bitte zuerst im Produktkatalog speichern.','Unknown barcode. Save in product catalogue first.');return}
    const item=basket.get(product.id)||{id:product.id,name:product.name,count:0};
    item.count++;basket.set(product.id,item);message.textContent=product.name;draw();
    code.value='';code.focus();
@@ -239,11 +311,23 @@ function openTools(panel,t,area,title,lang){
   }
   code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add(code.value)}});
   button(actions,t('Erfassen','Add scan'),()=>add(code.value));
-  if(globalThis.BarcodeDetector&&navigator.mediaDevices?.getUserMedia){
+  const photo=field(box,t('Barcode fotografieren','Photograph barcode'),'file');
+  photo.accept='image/*';photo.setAttribute('capture','environment');
+  photo.addEventListener('change',()=>run(async()=>{
+   const file=photo.files[0];if(!file||file.size>12*1024*1024)throw Error('file');
+   const image=await createImageBitmap(file);
+   try{
+    const hit=globalThis.BarcodeDetector?(await new BarcodeDetector().detect(image).catch(()=>[]))[0]?.rawValue:'';
+    if(!active())return;
+    const value=hit||eanImage(image,dialog.ownerDocument);
+    if(value)add(value);else message.textContent=t('Barcode waagerecht und scharf aufnehmen.','Keep the barcode horizontal and in focus.');
+   }finally{image.close();photo.value=''}
+  }));
+  if(navigator.mediaDevices?.getUserMedia){
    let stream,timer,epoch=0;
    stopCamera=()=>{epoch++;clearTimeout(timer);stream?.getTracks().forEach(x=>x.stop());video.srcObject=null;video.hidden=true};
    act(actions,t('Kamera starten','Start camera'),async()=>{
-    stopCamera();const id=epoch,detector=new BarcodeDetector();
+    stopCamera();const id=epoch,detector=globalThis.BarcodeDetector?new BarcodeDetector():null;
     const current=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
     if(!active()||epoch!==id){current.getTracks().forEach(x=>x.stop());return}
     stream=current;video.srcObject=current;video.hidden=false;
@@ -252,7 +336,7 @@ function openTools(panel,t,area,title,lang){
     async function tick(){
      if(!active()||id!==epoch){current.getTracks().forEach(x=>x.stop());return}
      try{
-      const hit=(await detector.detect(video))[0]?.rawValue;
+      const hit=detector?(await detector.detect(video))[0]?.rawValue:eanImage(video,dialog.ownerDocument);
       if(id!==epoch||!active())return;
       if(hit){if(hit!==last||Date.now()-seen>1300)add(hit);last=hit;seen=Date.now()}
       timer=setTimeout(tick,400);
@@ -531,6 +615,10 @@ export function installHouseholdTools(Panel,lang){
   node(root,'style',HOUSEHOLD_PLANNING_CSS);
   const entry=node(main,'div',null,'hp-entry'),b=button(entry,names[area],e=>{e.stopPropagation();openTools(this,t,area,names[area],lang)},true);
   b.dataset.householdTools=area;
+  if(area==='shopping')for(const [index,label] of [[1,t('Bon scannen','Scan receipt')],[2,t('Barcode scannen','Scan barcode')]]){
+   const shortcut=button(entry,label,e=>{e.stopPropagation();openTools(this,t,area,names[area],lang,index)});
+   shortcut.dataset.scanSection=String(index);
+  }
   const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .organization-view > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
   if(anchor)anchor.after(entry);else main.prepend(entry);
   return result;

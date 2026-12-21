@@ -1,6 +1,6 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.87.0';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.87.1';
 const installed=new WeakSet();
 const records=new WeakMap();
 const TEMPLATES=[['oil','Ölwechsel','Oil change',12,15000],['inspection','Inspektion','Service inspection',24,30000],['mot','Hauptuntersuchung (TÜV)','Roadworthiness test',24,0],['tyres','Reifenwechsel','Tyre change',6,0],['brake_fluid','Bremsflüssigkeit','Brake fluid',24,0]];
@@ -35,6 +35,149 @@ async function send(p,t,payload,notice){
 }
 async function sm(p,payload){return p.request('spritmonitor',payload)}
 
+async function imageData(p,file,size,square=false){
+ if(!file||file.size>18*1024*1024)throw Error('JPEG / PNG');
+ const bitmap=await createImageBitmap(file);
+ try{
+  const c=p.ownerDocument.createElement('canvas'),side=Math.min(bitmap.width,bitmap.height);
+  const w=square?side:bitmap.width,h=square?side:bitmap.height,scale=Math.min(1,size/Math.max(w,h));
+  c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+  c.getContext('2d').drawImage(bitmap,(bitmap.width-w)/2,(bitmap.height-h)/2,w,h,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.82).split(',')[1]
+ }finally{bitmap.close()}
+}
+function profileFields(p,t,d,box,name,odometer){
+ const states=p.hass.states||{},registry=p.hass.entities||{};
+ const options=Object.keys(states).filter(id=>/^(sensor|binary_sensor|device_tracker|image|lock|switch|number|button|climate)\./.test(id));
+ const controls={};
+ for(const [key,label] of [['profile_entity',t('Auto aus Home Assistant','Car from Home Assistant')],['range_entity',t('Reichweite','Range')],['level_entity',t('Tank oder Akku','Fuel or battery')],['status_entity',t('Status','Status')]]){
+  const ids=options.filter(id=>key==='profile_entity'||key==='status_entity'||id.startsWith('sensor.'));
+  if(d[key]&&!ids.includes(d[key]))ids.push(d[key]);
+  const control=select(p,[['','–'],...ids.map(id=>[id,(states[id]?.attributes?.friendly_name||id)+' · '+id])],d[key]||'');
+  control.dataset.vehicleEntity=key;controls[key]=control;box.append(field(p,label,control));
+ }
+ bindDraft(d,controls);
+ controls.profile_entity.addEventListener('change',()=>{
+  const id=controls.profile_entity.value,device=registry[id]?.device_id;
+  if(!id)return;
+  if(!name.value)name.value=d.name=p.hass.devices?.[device]?.name_by_user||p.hass.devices?.[device]?.name||states[id]?.attributes?.friendly_name||id;
+  const related=options.filter(x=>x===id||(device&&registry[x]?.device_id===device));
+  for(const [key,re,control] of [['odometer_entity',/odometer|kilometerstand|mileage/i,odometer],['range_entity',/range|reichweite/i,controls.range_entity],['level_entity',/fuel_level|battery_level|tankstand|ladezustand|state_of_charge/i,controls.level_entity]]){
+   const match=related.find(x=>re.test(x+' '+states[x]?.attributes?.friendly_name)&&Array.from(control.options).some(o=>o.value===x));
+   if(!control.value&&match)control.value=d[key]=match;
+  }
+ });
+ const photo=input(p,'file','',{accept:'image/jpeg,image/png,image/webp'}),status=el(p,'small','');
+ photo.addEventListener('change',async()=>{
+  if(!photo.files.length)return;
+  d.uploading=true;
+  try{d.newPhoto=await imageData(p,photo.files[0],192,true);status.textContent=t('Foto ausgewählt','Photo selected')}
+  catch{status.textContent=t('Foto nicht lesbar','Cannot read photo')}
+  finally{d.uploading=false}
+ });
+ box.append(field(p,t('Profilbild','Profile photo'),photo),status);
+ if(d.photo||d.newPhoto)box.append(button(p,t('Foto entfernen','Remove photo'),()=>{d.newPhoto='';photo.value='';status.textContent=t('Foto wird entfernt','Photo will be removed')}));
+}
+function showProfile(p,t,v,name,card){
+ const states=p.hass.states||{},source=states[v.profile_entity],picture=source?.attributes?.entity_picture;
+ const avatar=v.photo?'data:image/png;base64,'+v.photo:typeof picture==='string'&&/^\/(?:api\/|local\/|media\/)/.test(picture)?picture:'';
+ if(avatar){
+  const img=el(p,'img',null,'vehicle-avatar');img.src=avatar;img.alt=v.name;img.onerror=()=>img.remove();
+  name.classList.add('vehicle-profile');name.prepend(img);
+ }
+ const info=el(p,'div',null,'vehicle-profile');
+ for(const [key,label] of [['range_entity',t('Reichweite','Range')],['level_entity',t('Füllstand','Level')],['status_entity','Status']]){
+  const state=states[v[key]];if(!state)continue;
+  info.append(el(p,'small',label+' · '+state.state+' '+(state.attributes?.unit_of_measurement||'')));
+ }
+ if(info.childElementCount)card.append(info)
+}
+
+export function parseFuelReceipt(text){
+ const raw=String(text||'').slice(0,24000),result={};
+ const date=raw.match(/\b(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})\b/);
+ if(date){
+  const iso=(date[3].length===2?'20':'')+date[3]+'-'+date[2].padStart(2,'0')+'-'+date[1].padStart(2,'0');
+  if(Number.isFinite(Date.parse(iso))&&new Date(iso).toISOString().startsWith(iso))result.date=iso;
+ }
+ const quantity=raw.match(/\b(\d{1,4}[.,]\d{1,3}|\d{1,3})\s*(?:l(?:iter)?|kwh|kg)\b/i);
+ if(quantity)result.quantity=quantity[1];
+ const total=raw.match(/(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\s*[:=]?\s*(?:EUR|€)?\s*(\d{1,5}[.,]\d{2})\b/i);
+ const fallback=raw.match(/\b(\d{1,5}[.,]\d{2})\s*(?:EUR|€)(?!\s*\/)/i);
+ if(total||fallback)result.price=(total||fallback)[1];
+ const brand=raw.match(/\b(?:Aral|Shell|JET|Esso|TotalEnergies|Total Tankstelle|AVIA|HEM|OMV|BP|Westfalen|Q1|Star Tankstelle|Agip|Eni|Orlen|Raiffeisen)\b/i);
+ if(brand)result.station=brand[0];
+ const km=raw.match(/(?:kilometerstand|km-?stand|odometer)\s*:?\s*(\d{1,7})\b/i);
+ if(km)result.odometer=km[1];
+ return result
+}
+function fuelReceipt(p,t,r,box,fields){
+ const details=el(p,'details'),photo=input(p,'file','',{accept:'image/jpeg,image/png',capture:'environment'}),raw=el(p,'textarea'),status=el(p,'p');
+ details.append(el(p,'summary',t('Tankbeleg scannen','Scan fuel receipt')),el(p,'small',t('Lokale Texterkennung in Home Assistant mit Tesseract. Das Foto wird nicht gespeichert.','Local OCR in Home Assistant with Tesseract. The photo is not stored.')),field(p,t('Foto aufnehmen','Take photo'),photo));
+ const draft=r.draft;
+ function apply(){
+  const values=parseFuelReceipt(raw.value);
+  for(const [key,value] of Object.entries(values)){
+   if(!fields[key].value||key==='date'&&!draft.receiptDateEdited)fields[key].value=draft[key]=value;
+  }
+  status.textContent=Object.keys(values).length?t('Bitte alle Angaben vor dem Speichern prüfen.','Review all fields before saving.'):t('Keine Werte erkannt. Bitte ergänzen.','No values detected. Enter them manually.')
+ }
+ fields.date.addEventListener('input',()=>{draft.receiptDateEdited=true});
+ const scan=button(p,t('Foto lokal lesen','Read photo locally'),async()=>{
+  if(!photo.files.length||scan.disabled)return;
+  scan.disabled=true;status.textContent=t('Lese Beleg …','Reading receipt…');
+  const current=()=>records.get(p)===r&&r.draft===draft&&p.tab==='vehicles'&&enabled(p);
+  try{
+   const file=await imageData(p,photo.files[0],1800);
+   if(!current())return;
+   const result=await p.request('recipe_document',{kind:'image',file,fuel_receipt:true,consent:true,language:t('de','en')});
+   if(!current())return;
+   raw.value=result.text;apply()
+  }catch{status.textContent=t('Foto nicht lesbar oder Tesseract fehlt. Bontext einfügen.','Image unreadable or Tesseract unavailable. Paste receipt text.')}
+  finally{scan.disabled=false}
+ });
+ details.append(scan,field(p,t('Bontext','Receipt text'),raw),button(p,t('Werte übernehmen','Apply values'),apply),status);box.append(details)
+}
+function fuelOptions(p,t,d,box,v,fill){
+ const group=el(p,'details'),grid=el(p,'div',null,'vehicle-fields'),values=d.details={...(d.details||{})};
+ group.append(el(p,'summary',t('Reifen, Fahrstil und Tankdetails','Tyres, driving style and fuel details')),grid);box.append(group);
+ const choice=(key,label,options)=>{
+  const control=select(p,[['','–'],...options],values[key]||'');control.dataset.fuelField=key;
+  bindDraft(values,{[key]:control});grid.append(field(p,label,control))
+ };
+ const numeric=(key,label,max)=>{
+  const control=input(p,'number',values[key]??'',{min:0,max,step:['trip','charging_power'].includes(key)?'0.001':1});
+  control.dataset.fuelField=key;
+  control.addEventListener('input',()=>{if(control.value==='')delete values[key];else values[key]=Number(control.value)});
+  grid.append(field(p,label,control));return control
+ };
+ const flags=(key,choices)=>{
+  const list=new Set(values[key]||[]);
+  for(const [value,label] of choices){
+   const control=input(p,'checkbox','');control.checked=list.has(value);control.dataset.fuelFlag=value;
+   control.addEventListener('change',()=>{if(control.checked)list.add(value);else list.delete(value);values[key]=[...list]});
+   const line=el(p,'label',null,'checkline');line.append(control,el(p,'span',label));grid.append(line)
+  }
+ };
+ choice('tires',t('Reifen','Tyres'),[['summertires',t('Sommerreifen','Summer tyres')],['wintertires',t('Winterreifen','Winter tyres')],['allyeartires',t('Ganzjahresreifen','All-season tyres')]]);
+ choice('style',t('Fahrstil','Driving style'),[['slow',t('Sparsam','Economical')],['normal','Normal'],['fast',t('Sportlich','Sporty')]]);
+ flags('streets',[['city',t('Stadt','City')],['land',t('Landstraße','Country road')],['autobahn',t('Autobahn','Motorway')]]);
+ flags('extras',[['ac',t('Klimaanlage','Air conditioning')],['heating',t('Heizung','Heating')],['trailer',t('Anhänger','Trailer')]]);
+ numeric('trip',t('Tageskilometer','Trip distance (km)'),5000000);
+ const location=input(p,'text',values.location||'',{maxlength:120});bindDraft(values,{location});grid.append(field(p,t('Ort','Location'),location));
+ numeric('country',t('Land (1 DE, 2 AT, 3 CH)','Country (1 DE, 2 AT, 3 CH)'),1000);
+ numeric('fuelsortid',t('Spritmonitor-Kraftstoff-ID (optional)','Spritmonitor fuel ID (optional)'),1000);
+ if(v.fuel==='electric'||v.unit==='kWh'){
+  const percent=numeric('percent',t('Ladestand nach Teilladung (%)','Level after partial charge (%)'),100);
+  const sync=()=>{percent.disabled=fill.value!=='partial';if(percent.disabled){percent.value='';delete values.percent}};
+  fill.addEventListener('change',sync);sync();
+  numeric('charging_power',t('Ladeleistung (kW)','Charging power (kW)'),10000);
+  numeric('charging_duration',t('Ladedauer (Min.)','Charging duration (min)'),100000);
+  choice('current',t('Stromart','Current'),[['ac','AC'],['dc','DC']]);
+  choice('source',t('Messung','Measurement'),[['source_wallbox','Wallbox'],['source_vehicle',t('Fahrzeug','Vehicle')]])
+ }
+}
+
 function vehicleEditor(p,t,r,view){
  const d=r.draft,box=el(p,'section',null,'vehicle-editor');box.append(el(p,'h2',d.id?t('Fahrzeug bearbeiten','Edit vehicle'):t('Fahrzeug anlegen','Add vehicle')));
  const name=input(p,'text',d.name,{maxlength:'60',required:''}),plate=input(p,'text',d.plate,{maxlength:'20'}),fuel=select(p,FUELS.map(([v,de,en])=>[v,t(de,en)]),d.fuel||'petrol');
@@ -44,10 +187,12 @@ function vehicleEditor(p,t,r,view){
  bindDraft(d,{name,plate,fuel,odometer_entity:entity,start_odometer:start,finance});
  const financeLabel=el(p,'label',null,'checkline setting-switch');financeLabel.append(finance,el(p,'span',t('Tankungen auch im Finanzbuch buchen','Also book fuel ups in a finance book')));
  const grid=el(p,'div',null,'vehicle-fields');grid.append(field(p,t('Name','Name'),name),field(p,t('Kennzeichen (optional)','Number plate (optional)'),plate),field(p,t('Antrieb','Fuel'),fuel),field(p,t('Kilometerstand aus Home Assistant (optional)','Odometer from Home Assistant (optional)'),entity),field(p,t('Kilometerstand bei Start (optional)','Odometer at start (optional)'),start));
+ profileFields(p,t,d,grid,name,entity);
  box.append(grid);if(p.data.preferences?.finance_enabled)box.append(financeLabel);
  const actions=el(p,'div',null,'vehicle-actions');
  actions.append(button(p,t('Abbrechen','Cancel'),()=>{r.draft=null;p.render()}),button(p,t('Speichern','Save'),()=>{
-  const payload={action:d.id?'vehicle_edit':'vehicle_add',name:name.value,plate:plate.value,fuel:fuel.value,odometer_entity:entity.value,finance:finance.checked,...(start.value!==''?{start_odometer:Number(start.value)}:{}),...(d.id?{id:d.id,version:d.version}:{})};
+  if(d.uploading)return;
+  const payload={profile_entity:d.profile_entity||'',range_entity:d.range_entity||'',level_entity:d.level_entity||'',status_entity:d.status_entity||'',...(d.newPhoto!==undefined?{photo:d.newPhoto}:{}),action:d.id?'vehicle_edit':'vehicle_add',name:name.value,plate:plate.value,fuel:fuel.value,odometer_entity:entity.value,finance:finance.checked,...(start.value!==''?{start_odometer:Number(start.value)}:{}),...(d.id?{id:d.id,version:d.version}:{})};
   send(p,t,payload,t('Fahrzeug gespeichert.','Vehicle saved.'))},'active'));
  if(d.id)actions.append(button(p,t('Fahrzeug löschen','Delete vehicle'),async()=>{if(await p.confirmDialog(t('Fahrzeug mit Tankbuch und Wartung löschen?','Delete vehicle with its fuel log and maintenance?')+'\n'+d.name))send(p,t,{action:'vehicle_delete',id:d.id,confirmation:'DELETE'},t('Fahrzeug gelöscht.','Vehicle deleted.'))},'danger'));
  box.append(actions);view.append(box);name.focus({preventScroll:true});
@@ -55,6 +200,8 @@ function vehicleEditor(p,t,r,view){
 
 function fuelEditor(p,t,r,view,v){
  const d=r.draft,box=el(p,'section',null,'vehicle-editor');box.append(el(p,'h2',d.id?t('Tankung bearbeiten','Edit fuel up'):t('Tankung erfassen','Add fuel up')));
+ const sensor=p.hass?.states?.[v.odometer_entity];
+ if(!d.id&&d.odometer==null&&sensor?.attributes?.unit_of_measurement==="km"&&sensor.state.trim()&&Number.isFinite(Number(sensor.state))&&Number(sensor.state)>=0)d.odometer=Math.round(Number(sensor.state));
  const unit=v.unit==='kWh'?'kWh':v.unit==='kg'?'kg':t('Liter','litres');
  const date=input(p,'date',d.date,{max:p.data.today}),odo=input(p,'number',d.odometer??'',{min:'0',max:'5000000',inputmode:'numeric'}),qty=input(p,'text',d.quantity??'',{inputmode:'decimal'}),price=input(p,'text',d.price??'',{inputmode:'decimal'});
  const fill=select(p,[['full',t('Volltank','Full tank')],['partial',t('Teilbetankung','Partial fill')],['first',t('Erste Tankung','First fill')]],d.fill||'full');
@@ -62,6 +209,8 @@ function fuelEditor(p,t,r,view,v){
  const grid=el(p,'div',null,'vehicle-fields');grid.append(field(p,t('Datum','Date'),date),field(p,t('Kilometerstand','Odometer'),odo),field(p,t('Menge','Quantity')+' ('+unit+')',qty),field(p,t('Betrag (€)','Amount (€)'),price),field(p,t('Art','Type'),fill),field(p,t('Tankstelle (optional)','Station (optional)'),station),field(p,t('Notiz (optional)','Note (optional)'),note));
  box.append(grid);
  bindDraft(d,{date,odometer:odo,quantity:qty,price,fill,station,note});
+ if(!d.id)fuelReceipt(p,t,r,box,{date,odometer:odo,quantity:qty,price,station});
+ fuelOptions(p,t,d,box,v,fill);
  let book=null;
  if(!d.id&&v.finance&&p.data.preferences?.finance_enabled){
   book=select(p,[['',t('Nicht im Finanzbuch buchen','Do not book in finance')],...(r.books||[]).map(b=>[b.id,b.name])],d.book??(r.books?.length===1?r.books[0].id:''));bindDraft(d,{book});
@@ -72,7 +221,7 @@ function fuelEditor(p,t,r,view,v){
  actions.append(button(p,t('Abbrechen','Cancel'),()=>{r.draft=null;p.render()}),button(p,t('Speichern','Save'),async()=>{
   const q=decimal(qty.value),cents=euroToCents(price.value);
   if(!date.value||odo.value===''||q===null||cents===null){r.error=t('Bitte Datum, Kilometerstand, Menge und Betrag eintragen.','Please enter date, odometer, quantity and amount.');p.render();return}
-  const payload={action:d.id?'fuel_edit':'fuel_add',vehicle:v.id,date:date.value,odometer:Number(odo.value),quantity:q,price_cents:cents,fill:fill.value,station:station.value,note:note.value,...(d.id?{id:d.id,version:d.version}:{})};
+  const payload={details:d.details,action:d.id?'fuel_edit':'fuel_add',vehicle:v.id,date:date.value,odometer:Number(odo.value),quantity:q,price_cents:cents,fill:fill.value,station:station.value,note:note.value,...(d.id?{id:d.id,version:d.version}:{})};
   const chosen=book?.value,target=(r.books||[]).find(b=>b.id===chosen);
   const ok=await send(p,t,payload,t('Tankung gespeichert.','Fuel up saved.'));
   if(ok&&target){try{await p.request('private',{module:'finance',area:'entry',action:'add',book_id:target.id,id:crypto.randomUUID().replace(/-/g,''),revision:target.revision,amount:cents,direction:'expense',status:'booked',date:date.value,category:t('Auto','Car'),note:t('Tanken','Fuel')+' · '+v.name+' · '+num(p,q,2)+' '+unit});r.books=null;p.notice=t('Tankung gespeichert und im Finanzbuch gebucht.','Fuel up saved and booked in finance.')}catch(e){r.books=null;r.error=t('Tankung gespeichert, aber nicht im Finanzbuch gebucht: ','Fuel up saved, but not booked in finance: ')+(e.message||e)}p.render()}
@@ -152,7 +301,7 @@ function render(p,t,main){
  const card=el(p,'section',null,'vehicle-card');
  const top=el(p,'div',null,'head');const name=el(p,'div');name.append(el(p,'h2',v.name),el(p,'small',[v.plate,FUELS.find(f=>f[0]===v.fuel)?.[t(1,2)]].filter(Boolean).join(' · ')));top.append(name);
  if(admin(p)){const edit=button(p,t('Bearbeiten','Edit'),()=>{r.draft={kind:'vehicle',...v};p.render()});edit.setAttribute('aria-label',t('Fahrzeug bearbeiten: ','Edit vehicle: ')+v.name);top.append(edit)}
- card.append(top);
+ card.append(top);showProfile(p,t,v,name,card);
  const unit=v.unit==='kWh'?'kWh':v.unit==='kg'?'kg':'l',odo=liveOdometer(p,v);
  const metrics=el(p,'div',null,'vehicle-metrics');
  for(const [label,value] of [[t('Kilometerstand','Odometer'),odo==null?'–':num(p,odo)+' km'],[t('Ø Verbrauch','Avg. consumption'),v.average_per_100==null?'–':num(p,v.average_per_100,1)+' '+unit+'/100 km'],[t('Kosten 12 Monate','Cost 12 months'),money(p,v.year_cost_cents)],[t('Ø Preis','Avg. price'),v.average_price_cents==null?'–':money(p,v.average_price_cents)+'/'+unit]]){const m=el(p,'div');m.append(el(p,'small',label),el(p,'strong',value));metrics.append(m)}

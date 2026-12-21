@@ -69,6 +69,22 @@ class Vehicles(unittest.TestCase):
         self.assertEqual(v.link_defaults('diesel',[])['fuelsortid'],1)
         self.assertEqual(v.link_defaults('petrol',[{'fuelsortid':7,'quantityunitid':1,'currencyid':0}])['fuelsortid'],7)
 
+    def test_ha_profile_and_attributes(self):
+        v.change_vehicles(self.data,dict(action='vehicle_edit',id=self.car,version=1,name='Passat',profile_entity='device_tracker.car',range_entity='sensor.range'),self.today)
+        with self.assertRaises(ValueError):
+            v.change_vehicles(self.data,dict(action='vehicle_add',name='Car',profile_entity='https://invalid'),self.today)
+        options=dict(tires='wintertires',style='normal',extras=['ac','trailer'],streets=['city','land'],country=1,location='Köln',trip=432.5,fuelsortid=6)
+        payload=dict(action='fuel_add',vehicle=self.car,date='2026-12-18',odometer=12345,quantity=42,price_cents=7000,details=options)
+        with self.assertRaises(ValueError): v.change_vehicles(self.data,{**payload,'details':dict(tires='bad')},self.today)
+        v.change_vehicles(self.data,payload,self.today)
+        params=v.push_params(self.data['fuelings'][0],{})
+        self.assertEqual(params['attributes'],'wintertires,normal,ac,trailer')
+        self.assertEqual(params['streets'],'city,land')
+        self.assertEqual(v.remote_details(params),options)
+        restored=backup.validated(backup.export_data(self.data,'all'),'all',self.data,self.today)
+        self.assertEqual(restored['vehicles'][0]['range_entity'],'sensor.range')
+        self.assertEqual(restored['fuelings'][0]['details'],options)
+
     def test_backup_roundtrip(self):
         self.fuel('2026-12-01',1000,10,1000)
         v.change_vehicles(self.data,{'action':'vehicle_service_add','vehicle':self.car,'title':'TÜV','interval_months':24,'last_date':'2026-03-01'},self.today)

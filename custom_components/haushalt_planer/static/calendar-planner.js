@@ -1,6 +1,6 @@
 // The planning surface shares the native calendar selection; content stays in memory.
-import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.87.0';
-import {eventAgendaDays,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.87.0';
+import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.87.1';
+import {eventAgendaDays,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.87.1';
 const records=new WeakMap(), DATE=/^\d{4}-\d{2}-\d{2}$/, TTL=5*60*1000;
 const dayAt=(d,n)=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+n);return a.toISOString().slice(0,10)};
 const monthStart=d=>d.slice(0,7)+'-01';

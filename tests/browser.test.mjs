@@ -1504,6 +1504,9 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
     await main.locator('.hp-body details').first().waitFor();
    }
    const close=()=>main.getByText(t('Schließen','Close'),{exact:true}).click();
+   await page.locator('[data-scan-section="2"]').click();
+   await main.locator('details[open] input[inputmode="numeric"]').first().waitFor();
+   await close();
    await launch('shopping');
    await main.getByText(t('Kassenbon übernehmen','Import receipt')).click();
    await main.locator('textarea').fill(t('2 x Joghurt 2,40 A\nSUMME 2,40','2 x Yogurt 2.40 A\nTOTAL 2.40'));
@@ -1794,7 +1797,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await numeric.evaluate(n=>getComputedStyle(n).borderRadius),'0px');
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-shopping-quantity.png',import.meta.url).pathname,animations:'disabled'});
    assert.equal(await page.locator('.shopping-more-details').getAttribute('open'),null);assert.equal(await amount.isVisible(),false);assert.equal(await page.locator('[data-shopping-field="note"]').isVisible(),false);
-   for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});const form=await page.locator('.shopping-primary-fields').evaluate(el=>{const b=el.getBoundingClientRect(),children=[...el.children].map(c=>c.getBoundingClientRect());return {count:children.length,contained:children.every(c=>c.left>=b.left-1&&c.right<=b.right+1),height:children.map(c=>c.height),overflow:el.scrollWidth-el.clientWidth}});assert.ok(form.count===3&&form.contained&&form.overflow<=1,JSON.stringify(form));await noOverflow(page)}await page.setViewportSize({width:390,height:844});
+   for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});const form=await page.locator('.shopping-primary-fields').evaluate(el=>{const b=el.getBoundingClientRect(),children=[...el.children].map(c=>c.getBoundingClientRect());return {count:children.length,contained:children.every(c=>c.left>=b.left-1&&c.right<=b.right+1),height:children.map(c=>c.height),overflow:el.scrollWidth-el.clientWidth}});assert.ok(form.count===4&&form.contained&&form.overflow<=1,JSON.stringify(form));await noOverflow(page)}await page.setViewportSize({width:390,height:844});
 
    await stepper.locator('button').last().tap();assert.equal(await amount.inputValue(),lang==='de'?'1,25 l':'1.25 l');await numeric.fill(lang==='de'?'2,5':'2.5');await numeric.press('Enter');assert.equal(await amount.inputValue(),lang==='de'?'2,5 l':'2.5 l');
    assert.equal(await page.evaluate(()=>window.panel.shoppingDraft.quantity),lang==='de'?'2,5 l':'2.5 l');
@@ -1805,10 +1808,13 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    await name.fill('Fixture custom');await suggestions.locator('[role="option"]').first().click();assert.equal(await name.inputValue(),'Fixture custom milk');
    assert.equal(await page.locator('[data-shopping-field="category"]').inputValue(),'drinks');
    if(await page.locator('.shopping-extra').getAttribute('open')===null)await page.locator('.shopping-extra>summary').click();await page.locator('[data-shopping-field="category"]').selectOption('other');
+   await page.locator('[data-shopping-field="supermarket"]').fill('REWE');
    await name.fill('Unique manual article xyz');assert.equal(await suggestions.isVisible(),false);for(const width of [320,390,430]){await page.setViewportSize({width,height:844});await noOverflow(page)}
    await page.locator('[data-action="shopping-save"]').click();await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='shopping_add'));
-   const writes=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='shopping_add'));assert.equal(writes.length,1);assert.equal(writes[0].payload.name,'Unique manual article xyz');assert.equal(writes[0].payload.category,'other');assert.equal(writes[0].payload.quantity,'3 special packs');
+   const writes=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='shopping_add'));assert.equal(writes.length,1);assert.equal(writes[0].payload.name,'Unique manual article xyz');assert.equal(writes[0].payload.supermarket,'REWE');assert.equal(writes[0].payload.category,'other');assert.equal(writes[0].payload.quantity,'3 special packs');
    assert.equal(await page.evaluate(()=>window.calls.some(v=>v.type.endsWith('/product_lookup'))),false);
+   await page.evaluate(()=>{const p=window.panel;p.data.shopping=["REWE","Aldi"].map((supermarket,i)=>({id:"item"+i,name:"Milk"+i,category:"other",supermarket,quantity:"",note:"",done:false,list_id:""}));p.render()});
+   assert.deepEqual(await page.locator(".shopping-category-group h2").allTextContents(),["Aldi","REWE"]);
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' product flow: shopping first, import dialog, contextual AI and profile privacy',async()=>{
@@ -3749,6 +3755,10 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
    await blocks.last().locator('[data-studio-section-toggle]').click();
    await view.locator('[data-studio-done]').click();
    await view.locator('.vehicle-log').waitFor();
+   await view.locator('.vehicle-card .head button').first().click();
+   await page.locator('[data-vehicle-entity="profile_entity"]').selectOption('sensor.passat_odometer');
+   assert.equal(await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-vehicle-entity="profile_entity"]').value),'sensor.passat_odometer');
+   await page.locator('.vehicle-editor').getByRole('button',{name:de?'Abbrechen':'Cancel',exact:true}).click();
    const smBox=page.locator('.vehicle-sm');await smBox.locator('summary').click();
    await smBox.getByRole('button',{name:de?'Verbinden':'Connect',exact:true}).waitFor();
    const smInputs=smBox.locator('input');await smInputs.nth(0).fill('t'.repeat(40));
@@ -3771,11 +3781,23 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
    assert.equal(await page.evaluate(()=>window.vCalls.find(v=>v.payload?.action==='configure').payload.confirmed),true);
    await page.getByRole('button',{name:de?'+ Tankung':'+ Fuel up',exact:true}).click();
    const editor=page.locator('.vehicle-editor');await editor.waitFor();
+   await editor.locator('details summary').first().click();
+   await editor.locator('textarea').fill('Shell\n20.11.2026\n38,20 L\nSUMME 65,99 EUR');
+   await editor.getByRole('button',{name:de?'Werte übernehmen':'Apply values'}).click();
    const inputs=editor.locator('input');
+   assert.equal(await inputs.nth(2).inputValue(),'38,20');
+   assert.equal(await inputs.nth(3).inputValue(),'65,99');
+   await editor.locator('details summary').first().click();
+   await editor.locator('details summary').last().click();
+   await editor.locator('[data-fuel-field="tires"]').selectOption('wintertires');
+   await editor.locator('[data-fuel-flag="city"]').check();
+   await noOverflow(page);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await editor.screenshot({path:new URL('../assets/screenshots/'+lang+'-fuel-details.png',import.meta.url).pathname,animations:'disabled'});
    await inputs.nth(1).fill('30100');await inputs.nth(2).fill(de?'38,2':'38.2');await inputs.nth(3).fill(de?'65,99':'65.99');await inputs.nth(4).fill('Shell');
    await editor.getByRole('button',{name:de?'Speichern':'Save',exact:true}).click();
    await page.waitForFunction(()=>window.vCalls.some(v=>v.payload?.action==='fuel_add'));
    const sent=await page.evaluate(()=>window.vCalls.find(v=>v.payload?.action==='fuel_add').payload);
+   assert.equal(sent.details.tires,'wintertires');assert.deepEqual(sent.details.streets,['city']);
    assert.deepEqual([sent.vehicle,sent.odometer,sent.quantity,sent.price_cents,sent.fill,sent.station],['car',30100,38.2,6599,'full','Shell']);
    await page.locator('.vehicle-log').waitFor();
    assert.match(await page.locator('.vehicle-log').innerText(),/Shell/);

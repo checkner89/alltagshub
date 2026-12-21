@@ -819,3 +819,17 @@ test('receipt review separates totals, quantities, discounts and payment',async(
  assert.equal(recipe['@type'],'Recipe');assert.equal(recipe.totalTime,'PT15M');
  assert.equal(recipe.url,undefined);assert.equal(recipe.recipeInstructions[1].text,'Cook');
 });
+
+import {readEanLine} from '../custom_components/haushalt_planer/static/household-tools.js';
+import {parseFuelReceipt} from '../custom_components/haushalt_planer/static/vehicles-ui.js';
+test('EAN scan accepts both directions and checks the final digit',()=>{
+ const line=last=>[...('000000000101'+'0001101'+'0100111'+'0101111'+'0111101'+'0001001'+'0110011'+'01010'+'1000010'.repeat(3)+'1110100'+'1000010'+last+'101000000000')].flatMap(b=>Array(3).fill(b==='1'?0:255));
+ const pixels=line('1100110');
+ assert.equal(readEanLine(pixels),'4006381333931');
+ assert.equal(readEanLine(pixels.reverse()),'4006381333931');
+ assert.equal(readEanLine(line('1110010')),'');
+});
+test('fuel receipt separates total from unit price and ignores invalid dates',()=>{
+ assert.deepEqual(parseFuelReceipt('Aral\n21.12.26\n32,48 L x 1,599 EUR/L\nSumme EUR 51,94\nKM-Stand: 45678'),{station:'Aral',date:'2026-12-21',quantity:'32,48',price:'51,94',odometer:'45678'});
+ assert.deepEqual(parseFuelReceipt('31.02.2026\n1,59 EUR/L'),{});
+});
