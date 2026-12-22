@@ -38,7 +38,8 @@ public final class DayWidget extends AppWidgetProvider {
         if(!home.signedIn())head=c.getString(R.string.widget_signed_out);
         else if(now==null||!now.today.equals(LocalDate.now().toString()))head=c.getString(R.string.widget_waiting);
         else{
-            for(Snapshot.Task task:now.mine())if(!task.done)tasks.add(task.name);
+            // Same order as in the app: today first, then what was left over.
+            for(boolean late:new boolean[]{false,true})for(Snapshot.Task task:now.mine())if(!task.done&&task.overdue==late)tasks.add(task.name);
             head=tasks.isEmpty()?c.getString(R.string.today_all_done):c.getResources().getQuantityString(R.plurals.tasks_open,tasks.size(),tasks.size());
         }
         if(home.signedIn()&&now!=null&&now.shoppingEnabled){

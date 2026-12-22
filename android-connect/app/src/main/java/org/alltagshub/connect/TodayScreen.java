@@ -52,9 +52,8 @@ final class TodayScreen {
         List<Snapshot.Task> shown=all?now.tasks:now.mine(),late=new ArrayList<>(),due=new ArrayList<>(),done=new ArrayList<>();
         for(Snapshot.Task task:shown)(task.done?done:task.overdue?late:due).add(task);
         int open=late.size()+due.size();
-        rows.add(RowList.head("tasks",open==0?ui.string(R.string.today_all_done):host.getResources().getQuantityString(R.plurals.tasks_open,open,open),
+        rows.add(RowList.head("tasks",shown.isEmpty()?ui.string(R.string.today_none):open==0?ui.string(R.string.today_all_done):host.getResources().getQuantityString(R.plurals.tasks_open,open,open),
             others?ui.string(all?R.string.today_show_mine:R.string.today_show_all):"",()->{prefs.everyone(!all);render();}));
-        if(shown.isEmpty())rows.add(RowList.item("none",ui.string(R.string.today_none),"",null));
         for(Snapshot.Task task:due)rows.add(row(now,task,all));
         if(!late.isEmpty()){
             rows.add(RowList.head("late",ui.string(R.string.today_late),"",null));

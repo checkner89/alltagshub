@@ -78,6 +78,7 @@ public class AppLogicTest {
         LocalDateTime six=LocalDateTime.of(2026,1,7,6,0);
         assertEquals(3_600_000L,SyncTimes.untilOverview(six,7,""));assertEquals(0L,SyncTimes.untilOverview(six.plusHours(2),7,""));
         assertEquals(23*3_600_000L,SyncTimes.untilOverview(six.plusHours(2),7,"2026-01-07"));assertEquals(19*3_600_000L,SyncTimes.untilOverview(six.plusHours(6),7,""));
+        assertEquals("Never in a loop while offline",SyncTimes.PAUSE,SyncTimes.afterAttempt(six.plusHours(2),7,""));assertEquals(23*3_600_000L,SyncTimes.afterAttempt(six.plusHours(2),7,"2026-01-07"));
         Digest.Words words=new Digest.Words(){
             @Override public String title(int n){return n+" tasks";}@Override public String nothingOpen(){return "none";}@Override public String meal(String t){return "dinner "+t;}@Override public String shopping(int n){return n+" items";}};
         JSONObject data=new JSONObject().put("today","2026-01-07").put("access",access("member",false)).put("rows",new JSONArray().put(row("Bad","mia","2026-01-07")).put(row("Leos","leo","2026-01-07")))

@@ -37,14 +37,15 @@ public final class SyncJob extends JobService {
                 if(jobs.getPendingJob(REFRESH)==null)jobs.schedule(job(c,REFRESH).setPeriodic(3_600_000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build());
             }else jobs.cancel(REFRESH);
             if(home.outbox.waiting()>0)jobs.schedule(job(c,SEND).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setBackoffCriteria(60_000L,JobInfo.BACKOFF_POLICY_EXPONENTIAL).build());
-            overview(c,jobs);
+            overview(c,jobs,false);
         }catch(RuntimeException e){/* The system refused the job. The app refreshes when it is opened. */}
     }
-    private static void overview(Context c,JobScheduler jobs){
+    private static void overview(Context c,JobScheduler jobs,boolean tried){
         int hour=new AppPrefs(c).overview();
         if(hour<0){jobs.cancel(OVERVIEW);return;}
-        long wait=SyncTimes.untilOverview(LocalDateTime.now(),hour,new AppPrefs(c).overviewShown());
-        jobs.schedule(job(c,OVERVIEW).setMinimumLatency(wait).setOverrideDeadline(wait+20*60_000L).build());
+        String shown=new AppPrefs(c).overviewShown();LocalDateTime now=LocalDateTime.now();
+        long wait=tried?SyncTimes.afterAttempt(now,hour,shown):SyncTimes.untilOverview(now,hour,shown);
+        jobs.schedule(job(c,OVERVIEW).setMinimumLatency(wait).setOverrideDeadline(wait+SyncTimes.PAUSE).build());
     }
     @Override public boolean onStartJob(JobParameters params){
         HomeLink link=HomeLink.get(this);
@@ -57,7 +58,7 @@ public final class SyncJob extends JobService {
                 if(stopped.remove(params.getJobId()))return;
                 boolean again=params.getJobId()==SEND&&result==Household.Outcome.OFFLINE&&link.home.outbox.waiting()>0;
                 jobFinished(params,again);
-                if(params.getJobId()==OVERVIEW)plan(this);
+                if(params.getJobId()==OVERVIEW&&link.home.signedIn())overview(this,getSystemService(JobScheduler.class),true);
             });
         });
         return true;

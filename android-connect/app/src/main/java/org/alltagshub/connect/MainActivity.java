@@ -98,7 +98,8 @@ public final class MainActivity extends ComponentActivity {
         boolean whole=AppPrefs.PANEL.equals(next);
         // Alltagshub brings its own navigation. Two bars on top of each other would only take away space.
         header.setVisibility(whole?View.GONE:View.VISIBLE);nav.setVisibility(whole?View.GONE:View.VISIBLE);
-        if(nav.getSelectedItemId()!=IDS[index])nav.setSelectedItemId(IDS[index]);
+        // Marks the tab without reporting it as a new tap.
+        nav.getMenu().findItem(IDS[index]).setChecked(true);
         if(moved)panel.visible(whole);
         if(moved&&getCurrentFocus()!=null){
             android.view.inputmethod.InputMethodManager keys=getSystemService(android.view.inputmethod.InputMethodManager.class);
